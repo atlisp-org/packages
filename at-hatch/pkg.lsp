@@ -2,18 +2,19 @@
         (:FULL-NAME . "@lisp填充")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.1.3")
+        (:VERSION . "0.1.4")
         (:LOCALE . "chs")
         (:CATEGORY . "通用")
         (:REQUIRED . "base")
         (:OPENSOURCE . 0)
-        (:DESCRIPTION . "填充工具：快捷填充、超级填充、图案提取、填充移动对齐、边界生成、批量分离、全能裁刀、SOLID 转换等，复现 iMini 填充类命令。")
+        (:DESCRIPTION . "填充工具：预设填充 H（29 种常用样式，实时切图层/颜色/角度/比例/图案/原点）、快捷填充、超级填充、图案提取、填充移动对齐、边界生成、批量分离、全能裁刀、SOLID 转换等，复现 iMini 填充类命令。")
         (:URL . "http://atlisp.cn")
         (:FILES "at-hatch"
             "create"
             "edit"
             "pattern"
             "preview"
+            "preset"
             "marble1.pat"
             "stone2.pat"
             "woodfloor1.pat"

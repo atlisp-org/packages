@@ -21,4 +21,5 @@
             "layout-draw"
             "layout"
             "vport"
+            "detail"
             "plot")))

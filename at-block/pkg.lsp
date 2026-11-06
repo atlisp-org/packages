@@ -2,7 +2,7 @@
         (:FULL-NAME . "@lisp Block")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "1.1.13")
+        (:VERSION . "1.1.14")
         (:LOCALE . "CHS")
         (:CATEGORY . "图块相关")
         (:REQUIRED . "base")
@@ -12,6 +12,7 @@
         (:URL . "http://atlisp.cn")
         (:FILES "at-block"
             "embed"
+            "source-export"
             "xref"
             "insert-all"
             "numbering-by-route"

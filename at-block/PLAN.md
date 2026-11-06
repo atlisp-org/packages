@@ -1,8 +1,19 @@
 # at-block 功能扩展计划
 
-> @lisp 图块工具集（核心包 v1.1.13）。块编号、块替换、块爆炸（含可炸标志/循环爆炸）、重叠块定位/块视图、基点变换、xref 管理、跨块/跨图纸复制、分堆建块、按线转块等 15 个功能文件。
+> @lisp 图块工具集（核心包 v1.1.14）。块编号、块替换、块爆炸（含可炸标志/循环爆炸）、重叠块定位/块视图、基点变换、xref 管理、跨块/跨图纸复制、分堆建块、按线转块等 15 个功能文件。
 
-## 0. 2026-11-01 新增（clean-room）
+## 0. 2026-11-02 新增（批量）
+
+- `source-export.lsp`：`@block:ai-blocks->lisp` / `@block:blocks->lisp`，dwg 文件/目录
+  → UTF-8 Lisp 源码。临时插入（`vla-InsertBlock`）读取模型空间，导出
+  `MakeBlock-<块名>` 与 `Create-<块名>`；嵌套块按依赖顺序输出；匿名块/视口/外部参照/
+  标注块跳过；同名块去重；函数前缀可配置。
+- 生成源码已用 CAD 实测：LINE+CIRCLE+LWPOLYLINE 的 dwg → 删除块 → 加载源码 →
+  `MakeBlock-*` 重建后实体数一致；嵌套块依赖补建、同名去重、中文块名/图层、
+  POLYLINE/VERTEX/SEQEND 均通过；生成文件通过 `atlispcc validate` 与 `compile`。
+- 版本 1.1.14。
+
+## 0.1 2026-11-01 新增（clean-room）
 
 - `embed.lsp`：`@block:ai-block->lisp` / `@block:block->lisp`，把普通块定义生成为
   `(entmake '(...))` Lisp 源码，支持嵌套块、ATTDEF、常见几何/文字图元；不支持的

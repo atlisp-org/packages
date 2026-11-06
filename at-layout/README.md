@@ -30,6 +30,7 @@
 | `add-mapsheet.lsp` | |
 | `lock-vp.lsp` | |
 | `purge.lsp` | |
+| `detail.lsp` | 模型空间局部放大（详图） |
 
 ## 作者
 
@@ -64,6 +65,7 @@
 | 布局分图 | `@layout:layout-isolate` | 一个布局里的多个视口拆成多个布局（每视口一个布局），原布局删除 |
 | 布局选字重命名 | `@layout:layout-rename` | 用图纸空间内一段文字的内容重命名当前布局 |
 | 局部取图 | `@layout:jbqt` | 模型空间框选区域生成新布局，视口对准该区域并按 1:N 出图 |
+| 局部放大（详图） | `@layout:detail` | 框选区域复制放大到目标点，可加圆/矩形/闭合多段线边界并 XCLIP |
 | 编辑视口比例... | `@layout:vp-scale` | 给一组视口设置统一比例 1:N |
 | 同步对齐视口 | `@layout:vp-sync` | 把一组视口按网格对齐排布（行列、间距可设，自动列数） |
 | 在模型空间绘制视口外框 | `@layout:vp-outline` | 在模型空间为每个视口画带编号的外框（线+文字，可指定图层） |
@@ -101,9 +103,43 @@
 | `@layout:ai-ms-scale` | 布局图纸空间实体打块插入模型空间（scale nil=按主视口 1:N 自动），返回块 ename | `(@layout:ai-ms-scale "布局1" '(0 0 0) nil)` |
 | `@layout:ai-ms-exp` | 炸开一组块插入，返回已炸开 ename 列表 | `(@layout:ai-ms-exp (@layout:ss-to-list ss))` |
 | `@layout:ai-regen` | 模型空间两角点区域，重生成相交视口，返回已重生成视口列表 | `(@layout:ai-regen '(0 0 0) '(5000 5000 0))` |
+| `@layout:ai-detail` | 复制源图元→以 base 放大 scale 倍→移到 dest，写「详图 A 2:1」，返回新图元列表 | `(@layout:ai-detail (ssget) '(0 0 0) 2.0 '(100 0 0) "A")` |
+| `@layout:ai-detail-clip` | 带圆/矩形/闭合多段线边界的局部放大，优先块+XCLIP，返回块参照或新图元列表 | `(@layout:ai-detail-clip (ssget) '(0 0 0) 2.0 '(200 0 0) nil bnd)` |
 
 约定：AI 入口均无交互、不弹模态框，提示走 `princ`；成功返回实体/列表，失败返回 nil。
 `vp-list`/`ents` 类参数既接受 ename 列表，也接受选择集。
+
+### 局部放大（详图）
+
+`@layout:ai-detail ents base scale dest label`
+
+- `ents`：源图元表或选择集（不改动源图元）
+- `base`：放大基点；`scale`：放大系数（`2` 表示 2:1）
+- `dest`：目标插入点（放大基点落在该点）
+- `label`：详图编号，缺省 `A`；标注文字为「详图 A  2:1」
+
+`@layout:ai-detail-clip ents base scale dest label boundary` 额外接受边界：
+
+| 边界写法 | 说明 |
+|---|---|
+| 圆/闭合多段线的 ename | 按实体几何做边界 |
+| `("rect" p1 p2)` | 两点矩形 |
+| `("circle" 圆心 半径)` | 圆心 + 半径 |
+| `("poly" 点表)` | 闭合点表 |
+
+能裁剪时把放大件收进临时块并按边界执行 `XCLIP`，返回块参照；当前 CAD
+不提供 XCLIP 或裁剪失败时，保留全部放大件并在边界上画粗线提示，返回图元列表。
+`@layout:ai-detail` 返回的是新复制的图元（不含边界/标注），边界、标注、
+裁剪标志和跳过数同时记录在全局 `*@layout-detail-last*`（alist）。
+
+```lisp
+;; 无边界：100x100 矩形放大 2 倍，基点在原点，插到 (200 0)
+(@layout:ai-detail (ssget) '(0 0 0) 2.0 '(200 0 0) "A")
+
+;; 圆形边界：选择窗内全部图元，以 (0 0) 为基点，放大 2 倍放到 (300 0)
+(@layout:ai-detail-clip (ssget) '(0 0 0) 2.0 '(300 0 0) "B"
+  (list "circle" '(0 0 0) 50.0))
+```
 
 ## 新增源文件
 
@@ -113,3 +149,4 @@
 | `layout.lsp` | 布局管理：改名增减排序/合并/分图/选字重命名/局部取图 |
 | `vport.lsp` | 视口工具：比例/同步对齐/外框/锁定/图层状态/变灰还原 |
 | `plot.lsp` | 布图工具：图纸空间1:1/做块布图/炸开/局部重生成 |
+| `detail.lsp` | 模型空间局部放大（详图）：复制/放大/平移 + 边界/XCLIP + 比例标注 |

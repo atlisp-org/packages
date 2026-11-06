@@ -21,6 +21,7 @@
 | 本地图库：按名称插入 | `(at-library:local-insert)` | 关键字 → 序号 → 插入点，dwg 直接作块插入 |
 | 幻灯片库名称 | `(at-library:slb-list)` | 选 `.slb`，列出库内全部幻灯片名称 |
 | 本地图库：多库浏览插入 | `(at-library:local-browse)` | 跨多个根目录浏览 → 多选 → 给一个基点批量插入 |
+| 本地图库：选中预览 | `(at-library:local-preview)` | 检索 → 选序号 → 临时插入并缩放到包围盒 → Enter 保留 / Esc 取消 |
 | 本地图库：设置根目录 | `(at-library:local-set-roots)` | 配置多个根目录（`;` 分隔），写回配置 |
 
 ## AI 调用（无交互）
@@ -34,6 +35,7 @@
 | `(at-library:ai-local-search "银杏" 5 "D:/lib")` | 本地图库检索，不打印、不交互 |
 | `(at-library:ai-local-search "银杏" 10 "D:/libA;D:/libB")` | 跨库检索（也可传字符串表），按 rel 去重 |
 | `(at-library:ai-local-insert "银杏" '(0 0) "D:/lib" 1.0 0.0)` | 按名称或 dwg 全路径插入，返回块参照 ename |
+| `(at-library:ai-local-preview "门" '(0 0) nil 1.0 0.0)` | 临时插入到 `LIB-PREVIEW` 并缩放到包围盒，返回 `(ename bbox)`，失败 nil |
 | `(at-library:ai-slb-names "D:/lib/old.slb")` | 读取幻灯片库名称列表，不打开图形 |
 
 ## 本地文件夹图库
@@ -90,6 +92,32 @@
 - 插入走 `block:insert`，dwg 直接作为块定义引入当前图，不复制文件。
 - 不同子目录下的同名 dwg 会复用同名块定义（CAD 块表按名称唯一），
   需要区分时请让文件名唯一。
+
+### 选中即预览
+
+```lisp
+;; 交互：关键字 → 序号 → 插入点 → Enter 保留 / N 或 Esc 取消
+(at-library:local-preview)
+
+;; 程序化预览（不交互）：返回 (ename bbox)，失败返回 nil
+(setq r (at-library:ai-local-preview "门" '(0 0) nil 1.0 0.0))
+
+;; 取消：删除预览图元并恢复调用前的视图
+(at-library:preview-discard (car r) (at-library:preview-view-save))
+
+;; 保留：把预览图元放回当前图层
+(at-library:preview-keep (car r))
+```
+
+- 候选列表最多 20 条，显示「相对路径 [来源根目录]」；多根检索排序与
+  `local-search-multi` 一致（前缀命中优先）。
+- 预览图元放在临时图层 `LIB-PREVIEW`（自动创建，颜色 8），插入前图层名记在
+  `*at-library:preview-orig-layer*`；Enter 保留时放回当前图层。
+- 预览后自动 `ZOOM` 到图元包围盒，四周留 10% 边距。
+- N / Esc 取消会删除预览图元，并用 `ZOOM` 中心点 + 高度恢复调用前的
+  `VIEWCTR` / `VIEWSIZE`，不动图面其他内容。
+- `ai-local-preview` 不保存视图也不删除图元，方便 Agent 自行决定保留或回滚；
+  需要回滚时先调用 `preview-view-save`，再调用 `preview-discard`。
 
 ## 依赖
 

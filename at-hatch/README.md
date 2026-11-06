@@ -1,11 +1,12 @@
 # @lisp 填充（at-hatch）
 
-填充工具包：快捷填充、超级填充、填充参数修改、填充移动对齐、由填充生成边界、
+填充工具包：预设填充 H（29 种常用样式，创建后实时切图层/颜色/角度/比例/图案/原点）、
+快捷填充、超级填充、填充参数修改、填充移动对齐、由填充生成边界、
 批量分离填充、全能裁刀裁填充、SOLID 与填充互转、图案提取与自定义图案、修复填充不显示。
 复现 iMini 填充类命令。
 
 - 包名：`at-hatch`（菜单组「填充工具」，分类：通用，依赖 `base`）
-- 版本：0.1.2
+- 版本：0.1.4
 
 ## 安装
 
@@ -15,12 +16,13 @@ CAD 命令行：`@I at-hatch`，或
 (@:package-install "at-hatch")
 ```
 
-菜单：`填充工具`（12 项）+ `图案预览`（3 项），与下表命令一一对应。
+菜单：`填充工具`（13 项）+ `图案预览`（3 项），与下表命令一一对应。
 
 ## 命令
 
 | 命令（菜单） | 交互入口 | 说明 |
 |---|---|---|
+| 预设填充 H | `at-hatch:preset-hatch` | 选闭合边界 → 选 29 种常用预设 → 生成填充后实时切图层/颜色/角度/比例/图案/原点，Enter 保留、Esc 取消 |
 | 快捷填充 | `at-hatch:quick-hatch` | 选边界（实体或区域内部点）→ 图案/比例/角度 → 生成填充 |
 | 超级填充 | `at-hatch:superhatch` | 多个封闭区域各生成一个填充，区域内孔洞自动作内边界 |
 | 选现有图案填充 | `at-hatch:hatch-select` | 选已有填充，重新指定图案/比例/角度（回车保持原值） |
@@ -53,8 +55,37 @@ CAD 命令行：`@I at-hatch`，或
 | PARQUET | `PARQUET.PAT` |
 | ENDSHAKE | `ENDSHAKE.PAT` |
 
-标准图案（`SOLID`/`ANSI31`~`ANSI63`/`BRICK`/`CONCRETE`/`GRID`/`LINES`/`DOTS`/
-`GRASS`/`CROSS`/`DENSE`/`DASHED`）无需 `.pat` 文件，可直接使用。
+标准图案（`SOLID`/`ANSI31`~`ANSI38`/`BRICK`/`CONCRETE`/`GRID`/`LINES`/`DOTS`/
+`GRASS`/`CROSS`/`DENSE`/`DASHED`/`STEEL`/`INSUL`/`SAND`）无需 `.pat` 文件，可直接使用。
+
+## 预设填充（29 种）
+
+`at-hatch:preset-hatch` 内置 29 项预设（`at-hatch:*presets*`，每项
+`key label pattern scale angle layer color`；`layer` 为 `nil` 表示当前图层，
+`color` 为 `nil` 表示随层）：
+
+| 分类 | key |
+|---|---|
+| 实体 / 金属 | `SOLID` `ANSI31` `ANSI32` `ANSI33` `ANSI34` `ANSI36` `ANSI37` `ANSI38` `STEEL` |
+| 防火 / 保温 | `ANSI35` `INSUL` |
+| 建筑 / 材料 | `BRICK` `CONCRETE` `GRID` `LINES` `CROSS` `DENSE` `DASHED` |
+| 景观 / 土壤 | `DOTS` `SAND` `GRASS` |
+| 内置 `.pat` | `MARBLE` `STONE` `WOODFLR` `WOOD` `HERRING` `BRICKJ` `PARQUET` `SHAKE` |
+
+创建后命令不退出，直接按键实时修改（始终只更新同一个 HATCH）：
+
+| 按键 | 作用 |
+|---|---|
+| `L` | 换图层（列出图中已有图层，输入名称） |
+| `C` | 换颜色（1–255，`0` = 随层） |
+| `A` | 改填充角度（度） |
+| `S` | 改填充比例（> 0） |
+| `P` | 换图案（重新从 29 项预设中选，带出该预设的比例/角度） |
+| `R` | 点取新的图案原点（对齐点） |
+| `Enter` | 保留填充 |
+| `Esc` | 删除预览，不留残余 |
+
+整个命令由 `_.UNDO Begin/End` 包住，一次 `U` 可整体回退。
 
 ## AI 调用
 
@@ -64,6 +95,7 @@ CAD 命令行：`@I at-hatch`，或
 | 函数 | 参数 | 说明 / 示例 |
 |---|---|---|
 | `at-hatch:ai-hatch` | `boundary pattern scale ang / layer color` | 由边界创建填充。`boundary` 可为闭合图元、图元表、选择集、点表、点表列表或区域内部点。`(at-hatch:ai-hatch (car (entsel)) "ANSI31" 2.0 45.0 nil 7)` |
+| `at-hatch:ai-preset-hatch` | `boundary index layer color scale ang` | 按 29 项预设创建填充（无交互），`index` 为序号/键名/名称（缺省 ANSI31），`layer/color/scale/ang` 非 nil 时覆盖预设值，`color` 传 `0` 表示随层。`(at-hatch:ai-preset-hatch (car (entsel)) "CONCRETE" nil nil nil nil)` |
 | `at-hatch:ai-superhatch` | `boundary pattern scale` | 每个封闭区域各一个填充，孔洞自动作内边界，返回填充表。`(at-hatch:ai-superhatch (pickset:to-list (ssget)) "ANSI31" 2.0)` |
 | `at-hatch:ai-hatch-select` | `hatch-ent pattern scale ang` | 改已有填充的图案/比例/角度（`nil` 保持原值），返回结果填充表。`(at-hatch:ai-hatch-select (car (entsel)) "ANSI37" 4.0 15.0)` |
 | `at-hatch:ai-hatch-move` | `hatch-ent op param` | `op` 为 `"move"`（位移 `(dx dy)` 或两点）/`"rotate"`（角度或 `(基点 角度)`）/`"scale"`（比例或 `(基点 比例)`）。`(at-hatch:ai-hatch-move h "rotate" '((0 0) 45.0))` |
@@ -91,6 +123,8 @@ CAD 命令行：`@I at-hatch`，或
   （避免生成“看不见”的填充）。
 - 实体填充只写 `70 = 1` 与图案类型，不写比例/角度（部分 CAD 会判为非法 DXF）。
 - 裁切用面域布尔（`0` 并集 / `1` 交集 / `2` 差集），结果面域直接作填充边界。
+- 预设填充始终用 `entmod`/`entupd` 更新同一个 HATCH，不删除重建；`Esc` 由
+  `vl-catch-all-apply` 接住并删除预览，`*error*` 兜底恢复，避免残留预览。
 - 程序内不使用 `let`、不使用全局 `tan`，局部变量一律走形参/局部变量表。
 
 ## 文件
@@ -102,4 +136,5 @@ CAD 命令行：`@I at-hatch`，或
 | `edit.lsp` | 改填充参数、填充移动、生成边界、批量分离、裁切、修复显示 |
 | `pattern.lsp` | 图案提取输出、自定义图案 |
 | `preview.lsp` | 图案预览表、任意 `.pat` 实尺预览与清除 |
+| `preset.lsp` | 29 种常用填充预设、`H` 连续交互、预设 AI 入口 |
 | `*.pat` | 内置图案资源 |

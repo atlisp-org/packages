@@ -2,7 +2,7 @@
         (:FULL-NAME . "@lisp curve")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.1.35")
+        (:VERSION . "0.1.36")
         (:LOCALE . "chs")
         (:CATEGORY . "Common")
         (:REQUIRED . "base")
@@ -12,6 +12,7 @@
         (:URL . "http://atlisp.cn")
         (:FILES "at-curve"
             "notch"
+            "miter"
             "optimize-lwpl"
             "fillet-road"
             "chain-line"

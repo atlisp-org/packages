@@ -2,7 +2,7 @@
         (:FULL-NAME . "@lisp文本")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "1.1.6")
+        (:VERSION . "1.1.7")
         (:DESCRIPTION . "@lisp常用文本操作工具。功能有文字对齐、加前后缀、多个单选文本的排版等。")
         (:CATEGORY . "文本")
         (:URL . "http://atlisp.cn")
@@ -30,5 +30,6 @@
             "font-ext"
             "att-ext"
             "misc-ext"
+            "painter"
             "floor.txt"
             "room.txt")))

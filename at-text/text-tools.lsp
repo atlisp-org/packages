@@ -23,6 +23,7 @@
     ("块属性转文字" "(@text:att2text)")
     ("文字变块属性" "(@text:text2att)")
     ("刷块属性" "(@text:match-att)")
+    ("文字刷" "(@text:paint-text)")
     ("块属性统计表" "(@text:att-list)")
     )))
 ;; 按需加载函数库

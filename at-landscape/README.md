@@ -29,6 +29,7 @@ CAD 命令行：`@I at-landscape` 或 `(@:package-install "at-landscape")`。
 | `at-landscape:random-elevation` | 闭合范围内随机高程点（点 + 高程文字） |
 | `at-landscape:section-lines` | 沿路线按间隔画断面线并标注桩号 |
 | `at-landscape:elev-color` | 高程点/高程文字按高程分层设色 |
+| `at-landscape:interp-elev` | 两点高程点内插（按中间点数等分生成点 + 高程文字） |
 
 ## AI 调用
 
@@ -49,6 +50,7 @@ CAD 命令行：`@I at-landscape` 或 `(@:package-install "at-landscape")`。
 | `at-landscape:ai-random-elevation` | bounds [n] [lo] [hi] [prec] | 闭合范围内随机高程点；n 缺省 20，高程缺省 0~10，prec 缺省 2 |
 | `at-landscape:ai-section-lines` | pline-ent [dist] [half-len] [start] | 断面线 + 桩号；dist 缺省 20000，half-len 缺省 10000 |
 | `at-landscape:ai-elev-color` | ents [bands] | 按高程区间改色；bands 缺省按实际高程均分 5 段 |
+| `at-landscape:ai-interp-elev` | p1 p2 [n] [prec] | 两点线性内插高程点；p1/p2 为三维点或高程图元，n 缺省 5（1~100），prec 缺省 2（0~6） |
 
 示例：
 
@@ -70,6 +72,12 @@ CAD 命令行：`@I at-landscape` 或 `(@:package-install "at-landscape")`。
 
 ;; 按实际高程均分 5 段给高程点改色
 (at-landscape:ai-elev-color (ssget) nil)
+
+;; 在 (0,0,0) 与 (100,0,10) 之间内插 4 个高程点（Z 依次 2 4 6 8）
+(at-landscape:ai-interp-elev '(0 0 0) '(100 0 10) 4 2)
+
+;; 也可以在两个已选高程点/高程文字之间内插 5 个点
+(at-landscape:ai-interp-elev (car (entsel)) (car (entsel)) 5 2)
 ```
 
 ## 资源

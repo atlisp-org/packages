@@ -20,6 +20,7 @@
 | 明经需求：范围内随机高程点 | `at-landscape:random-elevation` / `ai-random-elevation` | survey.lsp | ✅ |
 | 明经需求：断面线及桩号 | `at-landscape:section-lines` / `ai-section-lines` | survey.lsp | ✅ |
 | 明经需求：高程点分层设色 | `at-landscape:elev-color` / `ai-elev-color` | survey.lsp | ✅ |
+| 明经需求：高程点内插（两点线性） | `at-landscape:interp-elev` / `ai-interp-elev` | survey.lsp | ✅ |
 
 > 2026-10-31 需求来源与取舍见 `../docs/forum-requirements-2026-10-31.md`。
 
@@ -39,6 +40,20 @@
 | 断面线 | `(at-landscape:ai-section-lines ent 20000 10000 0)` | 6 条 LINE + 6 个 TEXT；线长 20000、与水平路线垂直；桩号 K0+000~K100+000 |
 | 分层设色 | `(at-landscape:ai-elev-color ss nil)` | 30 个点按实际高程均分 5 段改色（颜色 1/2/3/5/6） |
 | 自定义区间 | `(at-landscape:ai-elev-color ss '((5 10 1) (10 15 3)))` | 30 个点只出现颜色 1/3，按区间正确分色 |
+
+### 高程点内插真机回归（2026-11-07，AutoCAD 24.1s / MCP）
+
+| 用例 | 调用 | 实测结果 |
+|---|---|---|
+| 基本内插 | `(at-landscape:ai-interp-elev '(0 0 0) '(100 0 10) 4 2)` | 8 个图元 = 4 POINT + 4 TEXT；点为 (20 0 2)(40 0 4)(60 0 6)(80 0 8)，文字 2.00/4.00/6.00/8.00，全部在 ELEV-POINT 层 |
+| 重合点 | `(at-landscape:ai-interp-elev '(5 5 5) '(5 5 5) 3 2)` | 返回 nil，entlast 不变，仅 princ 提示 |
+| 距离 < 1e-6 | `(at-landscape:ai-interp-elev '(0 0 0) '(0 0 0.0000001) 3 2)` | 返回 nil，entlast 不变 |
+| ename 输入 | 两个 POINT 作 p1/p2，n=2 | 生成 4 个图元，点为 1/3、2/3 处 |
+| TEXT 输入 | POINT (100 0 10) 与文字 "30.00" | Z 按文字值 30 内插，prec=1 时文字 16.7/23.3 |
+| UNDO 回退 | UNDO Begin → 内插 → End → U | 一次 U 后 entlast 恢复到内插前 |
+
+同一组用例在 ZWCAD 2026 上复测通过（含 n=0 钳到 1、n=200 钳到 100、prec=9 钳到 6、
+传入 LINE ename 返回 nil）。
 
 未测：退化范围（点数 <3 的点表）。当前实现会在 `loop-pts` 返回 nil，理论安全。
 

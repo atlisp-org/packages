@@ -1,6 +1,6 @@
 # at-select 功能扩展计划
 
-> @lisp 选择工具。填充/线域选块、选择集过滤、链式/触碰选择、快速选择。v0.1.9，自研，依赖 base。
+> @lisp 选择工具。填充/线域选块、选择集过滤、链式/触碰选择、快速选择。v0.1.10，自研，依赖 base。
 
 ## 1. 概览
 - 版本 0.1.9 / 依赖 base / 自研
@@ -27,6 +27,21 @@
 | at-select:ai-chain / @select:chain-from | quick-sel.lsp | 链式选择：从曲线端点出发沿首尾相接递归扩展整条链 |
 | at-select:ai-touch / @select:touch-from | quick-sel.lsp | 触碰选择：选中与实体相交或端点相接的所有实体（递归） |
 | c:touch-sel | quick-sel.lsp | 交互：触碰选择 |
+| at-select:ai-select-region | region-sel.lsp | 范围（窗选/交叉）+ 图层清单选择 |
+| c:sel-region-layer | region-sel.lsp | 交互：输入图层后窗选/交叉选范围 |
+
+## 2.1 2026-11 新增：范围选图层
+
+论坛需求「按范围选择指定图层」已落地到 `region-sel.lsp`：
+
+- `at-select:ai-select-region p1 p2 layers mode`：`ssget "_W"/"_C"` + 图层过滤，
+  图层名用 `@select:chain-escape-wildcards` 逐个转义（`*`、`?`、`[` 等不会被
+  当通配符）；图层不存在时返回 nil 且不建图层。
+- `c:sel-region-layer`：输入图层清单（逗号分隔，回车=当前层）→ 选择 W/C →
+  两点 → `sssetfirst` 高亮并打印数量。
+
+CAD 实测（AutoCAD 24.1s）：A/B 两图层矩形范围内，`W` 只选中完全在范围内的
+1 条，`C` 选中范围内 1 条 + 跨越边界 1 条；不存在的图层返回 nil。
 
 ## 3. 新功能（NEW，iMini 未实现项）
 - **F1 fastsel 高级选项（P2）**：iMini `mini_fastsel`（2020-01-05）有 [沿线触碰 F]、[沿线触碰及范围内 CP]、[范围内 WP] 选项；c:touch-sel 目前仅支持曲线相交/端点相接（递归）。

@@ -153,7 +153,7 @@
 
 ## 版本
 
-1.1.7
+1.1.8
 
 ## iMini 复现命令（文字增强，2026-10）
 
@@ -171,7 +171,8 @@
 | 刷新外框 | `@text:ai-tbox-refresh ent` / `@text:ai-tbox-refresh-all ents` | 文字改动后更新框大小 |
 | 输出到剪贴板 | `@text:ai-text2clipboard ents [sep]` | 文字内容写入系统剪贴板 |
 | 词库输入 | `@text:ai-text-lib word pt [style] [height]` | 从词库取词插入为文字 |
-| 多文件查找替换 | `@text:ai-find find replace [files]` | 在打开的多个 dwg 中查找替换 |
+| 多文件查找替换 | `@text:ai-find find replace [files]` | 在当前活动 dwg 中查找替换（其他图纸切换后分别执行） |
+| 多字符串查找替换 | `@text:ai-find-multi pairs [files] [dry-run]` | 一次执行多组查找→替换，逐组计数，支持预演和防级联（当前活动 dwg） |
 | 替换缺失字库 | `@text:ai-fix-fonts [repl-font] [dry-run]` | 字体文件缺失的样式改为替代字体 |
 | 全部用我的字库 | `@text:ai-use-myfonts font` | 所有文字样式字体统一替换 |
 | 块属性转文字 | `@text:ai-att2text blocks [del-block]` | ATTRIB → 独立 TEXT |

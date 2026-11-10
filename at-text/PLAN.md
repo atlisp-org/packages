@@ -1,5 +1,26 @@
 # at-text 功能扩展计划
 
+## 2026-11 多字符串查找替换
+
+论坛需求「一次性多字符串查找替换程序」已落地到 `misc-ext.lsp`：
+
+- `@text:replace-pairs`：单遍扫描，按最先出现的匹配替换，替换文本不再参与
+  后续匹配（`("A"."B") ("B"."C")` 对 `"A"` 只得到 `"B"`），返回逐组计数。
+- `@text:ai-find-multi`：AI 入口，一次多组映射，支持 dry-run 预演和文件过滤。
+- `@text:find-multi`：交互入口，读 UTF-8 映射文件（每行 `查找=替换` 或
+  `查找<TAB>替换`，跳过空行和 `#`/`;` 注释），或手工逐行输入。
+- 同时修复既有 `@text:ai-find` 的多处运行时问题：`vla-get-filename` /
+  `vlax-vla-item` / `vl-filename-as-tstring` 在本方言不存在，改为
+  `vla-get-fullname` / `vla-item`；`@text:entity-content` 末尾多余 `nil`
+  导致恒返回 nil。
+
+已知限制：CAD 脚本内 `vla-activate` 不能同步切换文档，`ssget` 始终作用于
+当前图纸，因此 `ai-find` / `ai-find-multi` 只处理当前活动图纸；其他已打开
+图纸需切换后分别执行。
+
+CAD 实测（AutoCAD 24.1s）：`QQ甲QQ乙` + `QQA` 经四组映射后得到
+`QQAQQB` + `QQB`（无级联）；dry-run 内容不变且计数一致。
+
 ## 2026-11 文字刷（支持块内文字）
 
 论坛需求「文字刷-支持块内及部份天正文字」已落地到 `painter.lsp`：

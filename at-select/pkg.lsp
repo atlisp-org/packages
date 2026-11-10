@@ -2,7 +2,7 @@
         (:FULL-NAME . "@lisp选择工具")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.1.9")
+        (:VERSION . "0.1.10")
         (:LOCALE . "chs")
         (:CATEGORY . "Common")
         (:REQUIRED . "base")
@@ -16,4 +16,5 @@
             "object-align"
             "chain-sel"
             "quick-sel"
+            "region-sel"
             "menus")))

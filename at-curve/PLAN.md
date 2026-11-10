@@ -1,12 +1,27 @@
 # at-curve 功能扩展计划
 
-> @lisp curve。曲线工具集：双线互连、平滑路口（道路圆角）、曲线面积/长度标注、单线变双、交点编号、排线相连、样条转多段线、悬空线检查等。v0.1.35，自研，依赖 base + lib(curve/line/stat/ui/entity)。
+> @lisp curve。曲线工具集：双线互连、平滑路口（道路圆角）、曲线面积/长度标注、单线变双、两线中线、交点编号、排线相连、样条转多段线、悬空线检查等。v0.1.37，自研，依赖 base + lib(curve/line/stat/ui/entity)。
 
 ## 1. 概览
-- 版本 0.1.35 / 分类 Common / 依赖 base / 自研
-- 规模：13 个 .lsp 共约 1160 行 26 个函数；`de-chamfer.lsp` 为未实现桩且未入 `:FILES`
-- 两个菜单组："曲线工具"（15 项）、"曲线工具2"（3 项）；8 项 `@:define-config` 配置
+- 版本 0.1.37 / 分类 Common / 依赖 base / 自研
+- 规模：14 个 .lsp 共约 1350 行 31 个函数；`de-chamfer.lsp` 为未实现桩且未入 `:FILES`
+- 两个菜单组："曲线工具"（16 项）、"曲线工具2"（3 项）；10 项 `@:define-config` 配置
 - 核心几何计算大量复用 `lib/src/curve/`（pline-3dpoints/subsegment-*/o2bulge/optimize-lwpl/inters 等）
+
+## 1.1 2026-11 新增：两曲线中线
+
+论坛 thread-108832「求两条多段线的中线」落地到 `midline.lsp`：
+
+- `at-curve:ai-midline e1 e2 [samples]`：支持 LINE/LWPOLYLINE/POLYLINE/SPLINE/ARC，
+  按归一化弧长采样、按首末点距离自动统一第二条曲线方向，逐点取中后剔除共线点；
+  闭合曲线拒绝并提示，返回开放 LWPOLYLINE ename。
+- `at-curve:midline`：交互入口，菜单「曲线工具 → 两线中线」。
+- 配置：`@curve:midline-tol`（共线容差，默认 1e-3）、
+  `@curve:midline-layer`（空=当前层）。
+
+CAD 实测（AutoCAD 24.1s，192.168.1.55）：y=0 与 y=10 两条多段线（第二条反向）
+生成 2 个点，全部 y=5，首末 x=0/100；r=40/60 同心圆弧 samples=64 生成 64 个点，
+到圆心距离全部 50；闭合多段线返回 nil。
 
 ## 2. 现状功能清单
 | 函数 | 位置 | 功能 |
@@ -17,6 +32,7 @@
 | at-curve:length | at-curve.lsp:84 | 曲线总长文本标注（中点处，"mb" 文字样式） |
 | at-curve:per-length | at-curve.lsp:105 | 逐段长度标注（MLINE/LWPOLYLINE 分支，弧段中点偏移） |
 | at-curve:dualline | at-curve.lsp:196 | 单线双向偏移成双线（DASHDOT 线型 + 直线/半圆封口） |
+| at-curve:ai-midline / at-curve:midline | midline.lsp | 两曲线中线：弧长采样、方向归一、共线点剔除 |
 | at-curve:link-end | chain-line.lsp:15 | 取所选线的最左/最右端点各连一条竖向多段线 |
 | @curve:left-points / right-points | chain-line.lsp:28/:34 | 端点 x 排序辅助（全局函数） |
 | at-curve:de-chamfer | de-chamfer.lsp:1 | **桩**：仅提示"反倒角"，未实现，未入 :FILES/菜单 |

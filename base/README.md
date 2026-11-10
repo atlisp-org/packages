@@ -8,6 +8,7 @@ Base package, support @lisp package to run.
 |------|------|
 | `push-var` | 当前变量状态入栈, 参数支持单个字符串，符号，nil(默认变量表)  |
 | `plot:to-pdf` | 打印到PDF文件。参数： 图幅 纵横 第一点 第二点 输出文件名。 |
+| `plot:ai-pdf` | 参数化打印 PDF。参数：窗口两点、输出文件、opts（paper/orient/scale/ctb/rotation/device/center）。返回文件路径或 nil。 |
 | `plot:to-dev` | 打印到设备。参数： 图幅 纵横 第一点 第二点 输出文件名。 |
 
 ## 配置

@@ -6,6 +6,7 @@
 |---|---|---|
 | mini_create_image / mini_create_image_x | `@plot:screenshot` / `@plot:ai-screenshot` | ✅ |
 | mini_tzml（批量打印目录拆图） | `@plot:split-layout` / `@plot:ai-split-by-layout` | ✅（拆图；打印部分尽力而为） |
+| 论坛：通用打印参数化 PDF | `@plot:ai-plot-pdf` / `plot:ai-pdf`（base） | ✅（代码 + lint；CAD 输出待环境恢复后补测） |
 
 ## backlog
 

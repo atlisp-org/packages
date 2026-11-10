@@ -1,35 +1,42 @@
 
-(@:add-menus '("图层"
-	       ("关闭其它" "(@layer:off-other)")
-	       ("冻结其它" "(@layer:frozen-other)")
-	       ("锁定其它" "(@layer:lock-other)")
-	       ("解锁全部" "(@layer:unlock-all)")
-	       ("解冻全部" "(@layer:thaw-all)")
-	       ("图层全开" "layon")
-	       ("图层恢复" "layerp")
-	       ("特性随层" "laycur")
-	       ("合并图层" "laymrg")
-	       ("删除图层" "laydel")
-	       ("图层漫游" "laywalk")
-	       ("选图进层" "(@layer:ent-to-clayer)")
-
-	       ("保存图层状态" "(@layer:save-state)")
-	       ("恢复图层状态" "(@layer:restore-state)")
-	       ("状态列表" "(@layer:state-list)")
-	       ("隐藏实体" "(@layer:hide-ents)")
-	       ("显示已隐藏" "(@layer:show-hidden)")
-	       ("独立显示" "(@layer:isolate)")
-	       ("取消独立显示" "(@layer:un-isolate)")
-	       ("锁定实体" "(@layer:lock-ents)")
-	       ("解锁实体" "(@layer:unlock-ents)")
-	       ("解锁全部实体" "(@layer:unlock-ents-all)")
-	       ("清理双$图层" "(@layer:kill-dollar)")
-	       ("层名大小写" "(@layer:strcase)")
-	       ("按颜色分层" "(@layer:by-color)")
-	       ("图层调整顺序" "(@layer:ldorder)")
-	       ("图层提取器" "(@layer:extract)")
-
-	       ))
+;; 命令面板每列 = 一个「菜单类」，列高取所有类里按钮数的最大值
+;; （@::panel-calc-layout 的 max-menus）。27 项挤在「图层」一列会让整个面板
+;; 变成 27 行高，所以按用途拆成 5 组，每组 ≤8 项。
+(@:add-menus
+  '(("图层开关"
+     ("关闭其它" "(@layer:off-other)")
+     ("冻结其它" "(@layer:frozen-other)")
+     ("锁定其它" "(@layer:lock-other)")
+     ("解锁全部" "(@layer:unlock-all)")
+     ("解冻全部" "(@layer:thaw-all)")
+     ("图层全开" "layon")
+     ("图层恢复" "layerp"))
+    ("图层实体"
+     ("隐藏实体" "(@layer:hide-ents)")
+     ("显示已隐藏" "(@layer:show-hidden)")
+     ("独立显示" "(@layer:isolate)")
+     ("取消独立显示" "(@layer:un-isolate)")
+     ("锁定实体" "(@layer:lock-ents)")
+     ("解锁实体" "(@layer:unlock-ents)")
+     ("解锁全部实体" "(@layer:unlock-ents-all)")
+     ("按颜色分层" "(@layer:by-color)"))
+    ("图层状态"
+     ("保存图层状态" "(@layer:save-state)")
+     ("恢复图层状态" "(@layer:restore-state)")
+     ("状态列表" "(@layer:state-list)")
+     ("图层提取器" "(@layer:extract)"))
+    ("图层编辑"
+     ("选图进层" "(@layer:ent-to-clayer)")
+     ("特性随层" "laycur")
+     ("合并图层" "laymrg")
+     ("删除图层" "laydel")
+     ("图层漫游" "laywalk"))
+    ("图层整理"
+     ("清理双$图层" "(@layer:kill-dollar)")
+     ("层名大小写" "(@layer:strcase)")
+     ("图层调整顺序" "(@layer:ldorder)")
+     ("由TXT建层" "(@layer:layers-from-file)")
+     ("文字建层" "(@layer:layer-from-text)"))))
 ;; (@:add-menu "图层" "常用命令" "(@layer:ent-to-clayer)")
 
 (defun @layer:get-layers-by-ss(ss / layer ti% ename e)

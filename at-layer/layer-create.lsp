@@ -6,8 +6,8 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (require '(entity:* pickset:*))
 
-(@:add-menu "图层" "由TXT建层" "(@layer:layers-from-file)")
-(@:add-menu "图层" "文字建层" "(@layer:layer-from-text)")
+;; 菜单统一在 at-layer.lsp 的「图层整理」组里注册（原先这里单独往「图层」加两项，
+;; 拆分后会在两处各出现一次）。
 
 (defun @layer:sanitize-name (s / r)
   "把字符串整理成合法图层名：去掉首尾空白，非法字符替换为下划线。"

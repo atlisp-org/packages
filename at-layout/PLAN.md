@@ -13,6 +13,7 @@
 | `layout.lsp` | 原 `mini-layout/layout.lsp` | 布局改名增减排序/合并/分图/选字重命名/局部取图 |
 | `vport.lsp` | 原 `mini-layout/vport.lsp` | 视口比例/同步对齐/外框/锁定/图层状态/变灰还原 |
 | `plot.lsp` | 原 `mini-layout/plot.lsp` | 图纸空间 1:1 布图/模型空间做块布图/炸开/局部重生成 |
+| `detail.lsp` | 论坛 thread-106891（重写） | 模型空间局部放大（详图）/边界 XCLIP/比例标注 |
 
 命名空间统一为 `@layout:`（原 `mini-layout:`）。
 
@@ -57,6 +58,11 @@
 - **F7 收敛重复功能（P1）**：本包原有 `@layout:merge` / `divide-map` 与新并入的
   `@layout:layout-merge` / `layout-isolate` 功能相近（前者按图块/多视口拆图，后者按
   主视口合并/拆分），后续可合并交互入口，保留一套语义。
+- **F8 模型空间局部放大（已完成）**：来自论坛 thread-106891（Gu_xl c:ZoomMap）。
+  `detail.lsp` 提供 `@layout:ai-detail`（复制→放大→平移→比例标注）与
+  `@layout:ai-detail-clip`（圆/矩形/闭合多段线边界，优先块 + XCLIP，失败时粗线
+  边界提示），交互入口 `@layout:detail`。源图元不改动，AI 入口无交互。
+  与 `at-edit:ai-zoom-detail` 功能重叠，后续评估是否收敛到单一入口。
 
 ## 3. 改进（IMPROVE）
 

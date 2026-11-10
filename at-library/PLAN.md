@@ -18,6 +18,7 @@
 | 幻灯片库名称读取 | `at-library:slb-names` / `ai-slb-names` / `slb-list` | slb.lsp | ✅ |
 | 本地多根目录 | `at-library:local-roots-list` / `local-scan-multi` / `local-search-multi` | local.lsp | ✅ |
 | 多库浏览与多选插入 | `at-library:local-browse` / `local-browse-insert` / `local-insert-items` | local.lsp | ✅ |
+| 本地图库选中即预览 | `at-library:local-preview` / `ai-local-preview` / `preview-keep` / `preview-discard` | preview.lsp | ✅ |
 | 多根配置 | `at-library:local-roots` 配置 + `at-library:local-set-roots` | at-library.lsp / local.lsp | ✅ |
 
 ## 2. CAD 实测（2026-11-01，AutoCAD 24.1s / MCP）
@@ -51,6 +52,28 @@
 - `(at-library:local-browse)` 在 `FILEDIA=0` 下直接返回 nil、不弹框、不占命令行；
   DCL 多选本身需人工点选（`FILEDIA=1`）。
 - 旧接口：`ai-local-scan` 单目录返回 1 条、`local-search` 单目录命中 1 条，行为不变。
+
+### 选中即预览（2026-11-02）
+
+测试目录（中文多根）：`tmp/atlib-preview-test/图库A/{门/双开门.dwg}`、
+`图库B/{门/折叠门,窗/推拉窗}.dwg`，配置
+`at-library:local-roots = "…/图库A;…/图库B"`。
+
+ZWCAD 2026（`.55`，Drawing8）实测：
+
+- `(at-library:ai-local-preview "门" '(0 0) nil 1.0 0.0)` →
+  `INSERT` / 块名 `双开门` / 图层 `LIB-PREVIEW` /
+  包围盒 `((0 0 0) (1000 500 0))`；`VIEWCTR` = `(500 250 0)`（包围盒中心），
+  打印 `预览: 门/双开门.dwg  [来源根目录 …/图库A/]`。
+- 取消：`preview-discard` 后 `(ssget "X" '((8 . "LIB-PREVIEW")))` 为 nil，
+  `VIEWCTR` / `VIEWSIZE` 恢复到调用前且 `equal` 1e-8 为 T。
+- 保留：`preview-keep` 后图层回到 `0`（当前层），图中 1 个 `INSERT`；
+  再插入同名块仍只有 1 个块定义（`tblsearch` 命中），无重复定义报错。
+- 全路径入口、关键字无匹配（返回 nil）均已验证。
+- `local-preview` 的 `getstring` / `getint` / `getpoint` 输入提示没有 MCP 键盘通道，
+  未逐键模拟；其保留 / 取消分支已通过 `preview-keep` / `preview-discard` 单独验证。
+- AutoCAD 24.1s 实例在本次会话中无可打开图纸（COM 返回
+  `RPC_E_SERVERCALL_RETRYLATER` / `No open document`），该平台实测待补。
 
 ## 3. 未实现（backlog）
 

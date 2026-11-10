@@ -1,6 +1,6 @@
 # at-dim - @lisp标注
 
-标注斜率、线长、坐标标注、剖切符号、弧长等分等综合标注工具包。
+标注斜率、线长、坐标标注、剖切符号、弧长等分、表面粗糙度、批量尺寸等综合标注工具包。
 
 ## 包信息
 
@@ -8,7 +8,7 @@
 |------|----|
 | 标识名 | `at-dim` |
 | 显示名 | @lisp标注 |
-| 版本 | 0.0.28 |
+| 版本 | 0.0.29 |
 | 分类 | 标注 |
 | 语言 | CHS |
 | 作者 | VitalGG |
@@ -28,6 +28,8 @@
 | 设置比例 | `at-dim:set-scale` | 快速设置当前标注比例 |
 | 标等分弧长 | `at-dim:menu-dimarc-div` | 选择圆弧并输入等分数，自动标注每段弧长 |
 | 剖切符号 | `at-dim:cutting-symbol` | 绘制剖切符号，支持向视和剖视两种模式，自动编号 |
+| 表面粗糙度 | `at-dim:roughness` | 动态放置 GB/T 131 表面粗糙度符号，支持基本/去除材料/不去除材料三种模式，可旋转、缩放、切换模式与改 Ra |
+| 批量标注 | `at-dim:batch-dim` | 框选直线/多段线/圆弧/圆，批量出线性/对齐/半径/直径标注，统一偏移并一次 UNDO |
 | 标注求和 | `@dim:sum-dim` | 选择多个标注，计算并显示标注值之和 |
 | 标注面积 | `at-dim:area` | 选择闭合多段线，标注面积值（m²） |
 | 尺寸偏差 | `at-dim:make-deviation` | 对选中尺寸统一增减指定偏差值 |
@@ -78,6 +80,18 @@ Agent / MCP 可直接调用下列**无交互**入口（全部走形参，失败�
 | `at-dim:ai-leader2mleader` | `leaders` | 多重引线 ename 列表 | 转换并删除原引线 |
 | `at-dim:ai-bzmc` | `ents` | TEXT ename 列表 | 块名/图案名标注 |
 | `at-dim:ai-index-name` | `str pt box` | `(文字 ename)` | 图名文字，`box` 非 nil 加矩形框否则下划线 |
+| `at-dim:ai-batch-dim` | `ents offset mode` | DIMENSION ename 列表 | 批量标注直线/多段线直段；`mode` 为 `auto`/`linear`/`aligned`，`offset` 为 nil 时用 6 倍字高 |
+| `at-dim:ai-dim-radius` | `ent mode offset` | DIMENSION ename | ARC 默认半径、CIRCLE 默认直径；`mode` 为 `radius`/`diameter` |
+| `at-dim:ai-roughness` | `pt ang scale mode ra` | INSERT ename | 插入粗糙度块；`ang` 弧度、`scale` 为文字高度倍数、`mode` 为 `basic`/`removed`/`prohibited`、`ra` 为字符串或 nil |
+| `at-dim:ai-roughness-edit` | `ins ra` | t/nil | 按 `RA` 标签修改已有粗糙度块的 Ra 值 |
+
+```lisp
+;; 示例：放置“去除材料”粗糙度符号，并读取块内 RA 属性
+(setq ins (at-dim:ai-roughness '(0 0 0) 0 1.0 "removed" "Ra 3.2"))
+(cdr (assoc 2 (entget ins)))            ; => "AT-ROUGHNESS-REMOVED"
+(block:get-attributes ins)              ; => (("RA" . "Ra 3.2"))
+(at-dim:ai-roughness-edit ins "Ra 1.6") ; => T
+```
 
 ```lisp
 ;; 示例：合并选区内的标注，并对不符的标注恢复原值
@@ -86,6 +100,30 @@ Agent / MCP 可直接调用下列**无交互**入口（全部走形参，失败�
 (setq bad (at-dim:ai-dim-check dims))
 (at-dim:ai-dim-reassoc (mapcar 'car bad))
 ```
+
+```lisp
+;; 示例：批量尺寸 + 零件编号 + 块统计表（复用 at-number / at-stat）
+(setq ents (pickset:to-list
+             (ssget '((0 . "LINE,LWPOLYLINE,POLYLINE,ARC,CIRCLE")))))
+(setq straight (vl-remove-if
+                 '(lambda (en)
+                    (member (at-dim:dxf en 0) '("ARC" "CIRCLE")))
+                 ents))
+(setq dims (at-dim:ai-batch-dim straight 10 "auto"))  ; 直线/多段线直段
+(foreach en ents                                      ; 圆弧半径、圆直径
+  (if (member (at-dim:dxf en 0) '("ARC" "CIRCLE"))
+    (at-dim:ai-dim-radius en nil 10)))
+(setq nums (at-number:ai-number ents "M" 1 1 "x" nil))  ; 零件标号
+(setq data (at-stat:ai-block-list
+             (ssget "_X" '((0 . "INSERT"))) nil nil))
+(at-stat:make-table "零件统计" '("块名" "数量" "尺寸(WxH)") data '(0 0 0))
+```
+
+> `at-dim:batch-dim` 会自动跳过锁定图层、零长度段和 bulge 弧段，并在命令行汇总数量；
+> 共享端点按 1e-4 精度去重，不会重复出尺寸。
+> 交互标注后可用 `at-number:xuhao` 给零件编号；脚本/Agent 用上面的
+> `at-number:ai-number`。统计交互入口是 `at-stat:block-list`，脚本用
+> `at-stat:ai-block-list`，再用 `at-stat:make-table` 落表。
 
 
 ## 配置项
@@ -107,6 +145,8 @@ Agent / MCP 可直接调用下列**无交互**入口（全部走形参，失败�
 | `@dim:elevation` | `1` | 是否标注标高，`0`=不标注，`1`=标注 |
 | `@dim:switch-xy` | `1` | XY坐标是否互换，`0`=不交换，`1`=交换 |
 | `@dim:dimarc-gap` | `1000` | 弧长标注到弧线的距离 |
+| `@dim:roughness-layer` | `""` | 表面粗糙度符号放置图层，为空时使用当前图层 |
+| `@dim:roughness-default` | `"Ra 6.3"` | 表面粗糙度默认 Ra 值 |
 
 ## 函数列表
 
@@ -132,12 +172,49 @@ Agent / MCP 可直接调用下列**无交互**入口（全部走形参，失败�
 |------|------|------|
 | `at-dim:cutting-symbol` | `cutting-symbol.lsp` | 交互式绘制剖切符号，支持向视/剖视模式切换、自动编号、正交切换 |
 
+### 表面粗糙度（GB/T 131）
+
+| 函数 | 文件 | 说明 |
+|------|------|------|
+| `at-dim:roughness` | `roughness.lsp` | 命令入口：选模式 → 确认 Ra → 指定顶点 → 动态旋转/缩放/切换模式 → 左键放置 |
+| `at-dim:roughness-points` | `roughness.lsp` | 返回单位几何 `(p0 p1 p2 extra)`，短边 1.4/120°、长边 2.8/60°，`extra` 描述横杠或小圆 |
+| `at-dim:roughness-make-block` | `roughness.lsp` | 首次调用创建 `AT-ROUGHNESS-*` 块定义（LINE/CIRCLE + `RA` 属性定义） |
+| `at-dim:roughness-insert` | `roughness.lsp` | 内部无交互入口：插入块并创建 `RA` 属性，返回 INSERT ename |
+| `at-dim:ai-roughness` | `roughness.lsp` | AI 入口：插入粗糙度块，返回 INSERT ename |
+| `at-dim:ai-roughness-edit` | `roughness.lsp` | AI 入口：按 `RA` 标签修改块属性，返回 t/nil |
+
+三种模式对应的块名与块内实体：
+
+| 模式 | 参数值 | 块名 | 块内实体 |
+|------|--------|------|----------|
+| 基本符号 | `basic` / `B` | `AT-ROUGHNESS-BASIC` | 2 条 LINE |
+| 去除材料 | `removed` / `R` | `AT-ROUGHNESS-REMOVED` | 3 条 LINE（多一条横杠） |
+| 不去除材料 | `prohibited` / `P` | `AT-ROUGHNESS-PROHIBITED` | 2 条 LINE + 1 个 CIRCLE（半径 0.35） |
+
+> 块内单位几何按文字高度 1 绘制，插入比例 = `@dim:textheight × scale`，因此缩放符号时 Ra 文字同步缩放。
+> Esc 取消时预览块（图层 `ROUGHNESS-PREVIEW`）会被完全删除，并恢复 `clayer` / `osmode`。
+
 ### 弧长标注
 
 | 函数 | 文件 | 说明 |
 |------|------|------|
 | `at-dim:dimarc` | `dimarc.lsp` | 标注指定圆弧的弧长 |
 | `at-dim:menu-dimarc-div` | `dimarc.lsp` | 等分标注圆弧，输入等分数后自动标注每段弧长 |
+
+### 批量标注（批量尺寸 + 弧半径）
+
+| 函数 | 文件 | 说明 |
+|------|------|------|
+| `at-dim:batch-dim` | `batch-dim.lsp` | 命令入口：框选 LINE/LWPOLYLINE/POLYLINE/ARC/CIRCLE，输入偏移和模式，一次 UNDO 可回退 |
+| `at-dim:ai-batch-dim` | `batch-dim.lsp` | AI 入口：批量标注直线/多段线直段，返回 DIMENSION ename 列表 |
+| `at-dim:ai-dim-radius` | `batch-dim.lsp` | AI 入口：ARC 半径 / CIRCLE 直径标注，返回 DIMENSION ename |
+| `at-dim:lw-straight-segs` | `batch-dim.lsp` | 提取直线段 `((p1 p2) ...)`，跳过 bulge 非 0 弧段和零长度段 |
+| `at-dim:batch-key` | `batch-dim.lsp` | 端点四舍五入到 1e-4、方向无关的去重键 |
+| `at-dim:straight-scan` | `batch-dim.lsp` | 内部：扫描去重并统计零长度/弧段/锁定层/不支持数量 |
+| `at-dim:make-dim-for-seg` | `batch-dim.lsp` | 内部：按 `auto`/`linear`/`aligned` 为单段创建标注 |
+
+`auto` 模式对近水平/近竖直线用旋转标注、其余用对齐标注；`linear` 强制水平或竖直投影；
+`aligned` 全部用对齐标注。偏移缺省为 `6 × 字高`，非正数会提示并改用默认值。
 
 ### 面积标注
 
@@ -200,6 +277,8 @@ Agent / MCP 可直接调用下列**无交互**入口（全部走形参，失败�
 | `merge-dim.lsp` | 71 | 标注合并（未注册菜单）：合并连续标注，内部辅助用 |
 | `dim-core.lsp` | 529 | 标注增强核心：菜单注册 + 公共工具（dxf 读写、标注数据读取、建标注、几何运算、多段线取点、文字处理、撤销标记） |
 | `dim-tools-ext.lsp` | 719 | 标注增强命令：14 个交互入口 `at-dim:xxx` + 14 个 AI 入口 `at-dim:ai-xxx` |
+| `roughness.lsp` | 480 | 表面粗糙度：GB/T 131 三种模式、动态预览旋转/缩放、RA 属性块、AI 插入与改值入口 |
+| `batch-dim.lsp` | 481 | 批量标注：直线段自动判向/线性/对齐、弧半径与圆直径、端点去重、锁定层与弧段跳过统计 |
 
 ## 使用示例
 
@@ -226,6 +305,53 @@ Agent / MCP 可直接调用下列**无交互**入口（全部走形参，失败�
 3. 鼠标左击放置符号，右键切换向视/剖视模式
 4. 按 `S` 键可设置文字高度和箭头大小
 5. 输入字母可切换编号
+
+### 表面粗糙度
+1. 点击菜单"表面粗糙度"或输入 `at-dim:roughness`
+2. 选择模式：`B` 基本符号 / `R` 去除材料（默认）/ `P` 不去除材料
+3. 确认 Ra 值，直接回车使用 `@dim:roughness-default`（默认 `Ra 6.3`）
+4. 指定被测表面的顶点（符号顶点贴合该点）
+5. 移动鼠标旋转符号；`+` / `-` 缩放；`M` 循环切换模式；`T` 修改 Ra；左键放置
+6. 按 `Esc` 取消，预览图元全部删除并恢复图层/捕捉
+
+放置结果是带 `RA` 属性的块参照，可整体移动、缩放，也可用
+`at-dim:ai-roughness-edit` 或 CAD 原生属性编辑修改 Ra 值。
+
+### 批量标注
+1. 点击菜单"批量标注"或输入 `at-dim:batch-dim`
+2. 框选直线、多段线、圆弧、圆（Esc 取消不会留下任何标注）
+3. 输入偏移距离（回车用默认 `6 × 当前字高`）
+4. 选择模式：`Auto` 自动判线性/对齐 / `Linear` 强制水平或竖直 / `Aligned` 对齐
+5. 命令行汇总"直线段 n / 圆弧 n / 圆 n / 跳过 m"，一次 `UNDO` 可全部回退
+
+## 验证记录（2026-11-07）
+
+**AutoCAD 24.1s (LMS Tech)** — 实际返回：
+
+```lisp
+(at-dim:roughness-points "basic")
+;; SHORT 1.4 / LONG 2.8 / ANGLE_DEG 60.0
+;; removed  : ("bar" (-0.7 1.21244) (0.7 1.21244))，两端 y 相等
+;; prohibited: ("circle" (0 0.7) 0.35)
+
+(at-dim:ai-roughness '(0 0 0) 0.0 1.0 "removed" "Ra 3.2")
+;; => INSERT，块名 AT-ROUGHNESS-REMOVED，属性 ((RA . "Ra 3.2"))
+(at-dim:ai-roughness-edit ins "Ra 1.6")  ; => T
+;; 块定义实体：BASIC 2 LINE + ATTDEF；REMOVED 3 LINE + ATTDEF；
+;; PROHIBITED 2 LINE + 1 CIRCLE + ATTDEF
+```
+
+交互模拟（`grread` 输入：移动 → `+` → `-` → `M` → `T` → 左键）实际返回：
+`RES_TYPE=INSERT`、`RES_BLOCK=AT-ROUGHNESS-PROHIBITED`、`RES_RA="Ra 2.0"`、
+`PREVIEW_LEFT=NIL`、`ROUGH_CNT=1`、`CLAYER_OK=YES`、`OSMODE_OK=YES`；
+Esc 分支：`ESC_RET=NIL`、`ESC_PREVIEW=NIL`、`ESC_ROUGH=NIL`，系统变量恢复。
+
+**ZWCAD 20.0 (2026)** — 同一套测试全部通过，返回值与 AutoCAD 一致，无报错。
+
+**静态检查**：`bash packages/validate-all.sh at-dim` → `Errors: 0`、`STATUS: PASSED`。
+
+> 交互测试通过替换 `grread` / `getpoint` / `getkword` / `getstring` 模拟鼠标与按键；
+> 真实鼠标手感仍需在 CAD 界面人工确认。
 
 ## 许可证
 

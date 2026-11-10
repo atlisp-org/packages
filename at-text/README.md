@@ -78,6 +78,11 @@
 | `@text:remove-mtext-style` | 去除多行文本格式 |
 | `@text:set-style` | 统一设置文本字体格式 |
 | `@text:MText` | 创建多行文字对象（内部函数） |
+| `@text:text-props` | 取文字的格式组码（样式/字高/宽度/旋转/倾斜/颜色/图层） |
+| `@text:text-ents` | 列出目标文字及块内文字（递归嵌套块） |
+| `@text:paint-one` | 把源格式刷到单个文字图元 |
+| `@text:ai-paint-text` | 文字刷 AI 入口，返回已刷/跳过/块定义数 |
+| `@text:paint-text` | 文字刷交互命令（支持块内文字） |
 | `@:set-fonts` | 设置文字样式字体 |
 
 ## 配置
@@ -139,6 +144,7 @@
 | `handle-overlap-text.lsp` | 重叠文字检测、避让和删除 |
 | `box.lsp` | 文本加框和删框功能 |
 | `translate.lsp` | 文本翻译功能 |
+| `painter.lsp` | 文字刷：格式复制、块内文字递归、天正文字尽力而为 |
 
 ## 作者
 
@@ -147,7 +153,7 @@
 
 ## 版本
 
-1.1.6
+1.1.7
 
 ## iMini 复现命令（文字增强，2026-10）
 
@@ -187,3 +193,38 @@
 ```
 
 词库文件位于包根目录：`floor.txt`（楼层名）、`room.txt`（房间名）。`ai-text-lib` 的 `word` 参数可直接给词条，也可给 `文件名:行号` 形式按词库取词。
+
+## 文字刷（支持块内文字，2026-11）
+
+菜单「文字工具 → 文字刷」，命令 `@text:paint-text`。把源文字的样式、字高、宽度因子、旋转、倾斜、颜色、图层复制到目标文字；默认不改内容，选择 `Y` 时同时复制内容。
+
+目标可以是顶层 TEXT/MTEXT/ATTRIB，也可以是 INSERT：先刷块参照自身可见的属性，再递归遍历块定义里的 TEXT/MTEXT/ATTRIB/ATTDEF，嵌套块同样递归。
+
+> **注意：块内文字改的是块定义，会影响所有同名参照。** 命令结束时会提示涉及的块定义数量；如只想刷某一个参照的属性值，请使用「刷块属性」。
+
+天正文字 `TCH_TEXT`/`TCH_MTEXT` 只做组码级尽力同步，不引入外部 DLL；
+`TCH_DIMENSION` 等不支持的子类型跳过并计数。实现直接写 DXF 组码，
+不调用 `_.MATCHPROP`（原生格式刷到不了块内，也无法统计数量）。
+
+AI 无交互入口：
+
+```lisp
+(@text:ai-paint-text src targets opts)
+```
+
+| opts 键 | 说明 |
+|---|---|
+| `content` | 为真时复制文字内容，缺省不改内容 |
+| `defs` | 为 nil 时只刷块参照可见属性，不进入块定义 |
+| `style` / `height` / `width` / `rotation` / `oblique` / `color` / `layer` | 为 nil 时关闭对应格式项，缺省全部复制（`oblique` 对 MTEXT 无效） |
+
+返回 `((updated . n) (skipped . n) (definitions . n))`。示例：
+
+```lisp
+;; 只刷格式，不改内容
+(@text:ai-paint-text src (list tgt) nil)
+
+;; 刷格式并复制内容
+(@text:ai-paint-text src (ssget '((0 . "TEXT,MTEXT,INSERT")))
+                     (list (cons 'content t)))
+```

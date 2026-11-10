@@ -18,11 +18,13 @@
     ("刷新文字外框" "(@text:ai-tbox-refresh-all)")
     ("输出文字到粘贴板" "(@text:text2clipboard)")
     ("多文件查找替换" "(@text:find)")
+    ("多字符串查找替换" "(@text:find-multi)")
     ("自动替换缺失的字库" "(@text:fix-fonts)")
     ("全部字体用我的字库" "(@text:use-myfonts)")
     ("块属性转文字" "(@text:att2text)")
     ("文字变块属性" "(@text:text2att)")
     ("刷块属性" "(@text:match-att)")
+    ("文字刷" "(@text:paint-text)")
     ("块属性统计表" "(@text:att-list)")
     )))
 ;; 按需加载函数库
@@ -256,8 +258,8 @@
       ((= "MTEXT" (cdr (assoc 0 dx)))
        (text:get-mtext e))
       ((member (cdr (assoc 0 dx)) (list "TEXT" "ATTRIB"))
-       (cdr (assoc 1 dx)))))
-  nil)
+       (cdr (assoc 1 dx))))
+    nil))
 
 (defun @text:entity-contains (e str / c)
   "判断图元文字内容是否包含 str。

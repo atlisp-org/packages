@@ -277,3 +277,128 @@
   示例: (at-stat:ai-cale-txt (ssget \"x\" '((0 . \"TEXT\"))) \"sum\" '(0 0 0))"
   (setq d (at-stat:cale-mark (at-stat:to-ents ents) op result-pt nil))
   (if d d nil))
+
+;; ---------- 文字筛选导出 ----------
+
+(defun at-stat:text-rows (ents / res ent typ content pt layer style height)
+  "提取文字逐条信息：内容、图层、样式、字高、X、Y，按 Y 降序、X 升序排序。
+  ents: TEXT/MTEXT 图元列表。
+  返回二维列表 ((内容 图层 样式 字高 X Y) ...)；无有效文字返回 nil。"
+  "list 或 nil"
+  "示例: (at-stat:text-rows (at-stat:pick-ents \"选: \" '((0 . \"TEXT\"))))"
+  (if (null text:get-mtext) (require 'text:*))
+  (setq res nil)
+  (foreach ent ents
+    (cond
+     ((null ent) nil)
+     ((= "TEXT" (entity:getdxf ent 0))
+      (setq content (at-stat:clean-text (entity:getdxf ent 1))))
+     ((= "MTEXT" (entity:getdxf ent 0))
+      (setq content (at-stat:clean-text (text:get-mtext ent))))
+     (t (setq content nil)))
+    (if (and content (/= "" content))
+        (progn
+          (setq pt (entity:getdxf ent 10))
+          (setq layer (entity:getdxf ent 8))
+          (setq style (entity:getdxf ent 7))
+          (setq height (entity:getdxf ent 40))
+          (if pt
+              (setq res (cons (list content layer style height
+                                    (car pt) (cadr pt))
+                              res))))))
+  (setq res (reverse res))
+  (if res
+      (sort res
+            (function
+             (lambda (a b)
+               (if (/= (nth 5 a) (nth 5 b))
+                   (> (nth 5 a) (nth 5 b))
+                   (< (nth 4 a) (nth 4 b))))))
+      nil))
+
+(defun at-stat:text-keyword-hit-p (content keywords / hit kw)
+  "判断文字内容是否命中任一关键字（不区分大小写，OR）。
+  keywords 为空表示全部命中。
+  返回 t 或 nil。"
+  "t 或 nil"
+  "示例: (at-stat:text-keyword-hit-p \"DN100\" '(\"dn\")) => T"
+  (if (null keywords)
+      t
+      (progn
+        (setq hit nil)
+        (foreach kw keywords
+          (if (and (not hit) kw (/= "" (at-stat:to-str kw)))
+              (if (vl-string-search (strcase (at-stat:to-str kw))
+                                    (strcase content))
+                  (setq hit t))))
+        hit)))
+
+(defun at-stat:text-row-pass-p (row layers keywords mode / layer content hit)
+  "判断一行文字是否通过图层/关键字筛选。
+  row: (内容 图层 样式 字高 X Y)；layers: 图层列表（nil=全部，精确匹配）；
+  keywords: 关键字列表（nil=全部）；mode: \"include\"/\"exclude\"。
+  返回 t 或 nil。"
+  "t 或 nil"
+  "示例: (at-stat:text-row-pass-p '(\"DN100\" \"PIPE\" nil nil 0 0)
+          '(\"PIPE\") '(\"DN\") \"include\") => T"
+  (setq layer (nth 1 row) content (car row))
+  (setq hit (if layers (if (member layer layers) t nil) t))
+  (if hit
+      (progn
+        (setq hit (at-stat:text-keyword-hit-p content keywords))
+        (if (= "EXCLUDE" (strcase (if mode (at-stat:to-str mode) "INCLUDE")))
+            (setq hit (if hit nil t)))))
+  hit)
+
+(defun at-stat:ai-text-export (ss out-file layers keywords mode / rows data)
+  "AI 入口：按图层/关键字筛选文字并导出 CSV/XLSX，无交互、不弹窗。
+  ss: 选择集或 ename 列表；out-file: 输出路径（.csv/.xlsx，nil=只返回数据）；
+  layers: 图层名列表（nil/空=全部，精确匹配）；
+  keywords: 关键字列表（nil/空=全部，不区分大小写，任一命中）；
+  mode: \"include\"（默认，任一关键字命中）/\"exclude\"（排除关键字）。
+  返回二维矩阵（含表头：内容/图层/样式/字高/X/Y）；无数据返回 nil 且不写文件。"
+  "list 或 nil"
+  "示例: (at-stat:ai-text-export (ssget \"x\" '((0 . \"TEXT\"))) \"d:/t.csv\"
+          '(\"PIPE\") '(\"DN\") \"include\")"
+  (setq rows (at-stat:text-rows (at-stat:to-ents ss)))
+  (setq data nil)
+  (foreach row rows
+    (if (at-stat:text-row-pass-p row layers keywords mode)
+        (setq data (cons row data))))
+  (setq data (reverse data))
+  (if data
+      (progn
+        (setq data (cons (list "内容" "图层" "样式" "字高" "X" "Y") data))
+        (if out-file (at-stat:write-table-file data out-file))
+        data)
+      (progn (princ "\nat-stat: 没有符合筛选条件的文字。") nil)))
+
+(defun at-stat:text-export (/ ents layer-str kw-str layers keywords mode file)
+  "文字筛选导出：选择文字后按图层/关键字筛选，导出 CSV/XLSX。
+  返回 nil。"
+  "nil"
+  (setq ents (at-stat:pick-ents "选择文字(TEXT/MTEXT): "
+                                '((0 . "TEXT,MTEXT"))))
+  (if ents
+      (progn
+        (if (null string:split) (require 'string:*))
+        (setq layer-str (getstring t "\n图层(逗号分隔, 回车=全部): "))
+        (setq layers (if (= "" layer-str)
+                         nil
+                         (vl-remove ""
+                                    (string:split layer-str
+                                                  '("," "，" ";")))))
+        (setq kw-str (getstring t "\n关键字(逗号分隔, 回车=全部): "))
+        (setq keywords (if (= "" kw-str)
+                           nil
+                           (vl-remove ""
+                                      (string:split kw-str
+                                                    '("," "，" ";")))))
+        (setq mode (getkword "\n筛选方式 [包含(I)/排除(E)] <I>: "))
+        (if (= mode "E") (setq mode "exclude") (setq mode "include"))
+        (if (setq file (at-stat:pick-file "另存为:"))
+            (if (at-stat:ai-text-export ents file layers keywords mode)
+                (princ "\nat-stat: 导出完成。")
+                (princ "\nat-stat: 没有符合筛选条件的文字。")))))
+  (princ))
+

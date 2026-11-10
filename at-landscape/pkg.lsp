@@ -2,7 +2,7 @@
         (:FULL-NAME . "@lisp景观")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.1.2")
+        (:VERSION . "0.1.3")
         (:LOCALE . "chs")
         (:CATEGORY . "园林")
         (:REQUIRED . "base")

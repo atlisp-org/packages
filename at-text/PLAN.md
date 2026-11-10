@@ -1,5 +1,16 @@
 # at-text 功能扩展计划
 
+## 2026-11 文字刷（支持块内文字）
+
+论坛需求「文字刷-支持块内及部份天正文字」已落地到 `painter.lsp`：
+
+- `@text:text-props` / `@text:paint-one` / `@text:text-ents`
+- `@text:ai-paint-text`（无交互，返回 updated/skipped/definitions）
+- `@text:paint-text`（菜单「文字工具 → 文字刷」）
+
+已知限制：块内文字修改的是块定义，影响所有同名参照；天正只做
+`TCH_TEXT`/`TCH_MTEXT` 的组码级尽力同步，其余 TCH 子类型跳过并计数。
+
 ## 2026-10 iMini 复现（文字增强）
 
 并入自原 mini-text，共 18 个 AI 无交互入口、16 个交互命令，分 4 个文件：

@@ -11,6 +11,7 @@
    ("曲线长度" (at-curve:length))
    ("每段长度" (at-curve:per-length))
    ("垂线缺口" (at-curve:notch))
+   ("45° 斜接" (at-curve:miter))
    ("连线端点" (at-curve:link-end))
    ("统计线长" (at-curve:stat))
    ("单线变双" (at-curve:dualline))

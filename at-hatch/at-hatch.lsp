@@ -8,6 +8,7 @@
 
 (@:add-menus
  '("填充工具"
+   ("预设填充 H" "(at-hatch:preset-hatch)")
    ("快捷填充" "(at-hatch:quick-hatch)")
    ("超级填充" "(at-hatch:superhatch)")
    ("选现有图案填充" "(at-hatch:hatch-select)")
@@ -187,7 +188,8 @@
   (list "SOLID" "ANSI31" "ANSI32" "ANSI33" "ANSI34" "ANSI35" "ANSI36"
         "ANSI37" "ANSI38" "ANSI39" "ANSI40" "ANSI50" "ANSI51" "ANSI52"
         "ANSI53" "ANSI54" "ANSI61" "ANSI62" "ANSI63" "BRICK" "CONCRETE"
-        "GRID" "LINES" "DOTS" "GRASS" "CROSS" "DENSE" "DASHED"))
+        "GRID" "LINES" "DOTS" "GRASS" "CROSS" "DENSE" "DASHED"
+        "STEEL" "INSUL" "SAND"))
 
 (defun at-hatch:std-pattern-p (name)
   "图案名是否为 CAD 自带标准图案"

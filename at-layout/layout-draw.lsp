@@ -19,6 +19,7 @@
     ("布局分图" "(@layout:layout-isolate)")
     ("布局选字重命名" "(@layout:layout-rename)")
     ("局部取图" "(@layout:jbqt)")
+    ("局部放大（详图）" "(@layout:detail)")
     ("编辑视口比例..." "(@layout:vp-scale)")
     ("同步对齐视口" "(@layout:vp-sync)")
     ("在模型空间绘制视口外框" "(@layout:vp-outline)")

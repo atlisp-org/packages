@@ -5,6 +5,7 @@
     ("线域选块" "(at-select:select-blk-by-lwpl)")
     ("线域选择" "(at-select:select-by-lwpl)")
     ("填充选择" "(at-select:select-by-hatch)")
+    ("范围选图层" "(c:sel-region-layer)")
     ("绘线指引" "(@select:line-to-ss)")
     ("链式选择" "(c:chain-sel)")
     ("快速选择" "(c:quick-sel)")

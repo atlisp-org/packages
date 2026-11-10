@@ -1,10 +1,11 @@
 ;; ============================================================
 ;; at-landscape/survey.lsp
-;; 测绘辅助：范围内随机高程点、沿路线断面线、高程点分层设色
-;; 需求来源：明经论坛 2026-10 热帖
+;; 测绘辅助：范围内随机高程点、沿路线断面线、高程点分层设色、高程点内插
+;; 需求来源：明经论坛热帖
 ;;   「多段线范围内输入高程区间随机生成高程点」
 ;;   「自动生成断面线及桩号」
 ;;   「更改零散高程点的颜色」
+;;   「高程点内插NX」（2026-11-05）
 ;; ============================================================
 (require '(entity:* curve:* pickset:*))
 
@@ -13,7 +14,8 @@
  '("景观测绘"
    ("范围内随机高程点" "(at-landscape:random-elevation)")
    ("沿路线断面线" "(at-landscape:section-lines)")
-   ("高程点分层设色" "(at-landscape:elev-color)")))
+   ("高程点分层设色" "(at-landscape:elev-color)")
+   ("高程点内插" "(at-landscape:interp-elev)")))
 
 ;; ------------------------------------------------------------
 ;; 公共辅助
@@ -370,3 +372,108 @@
   (setq res (at-landscape:do-elev-color ents bands))
   (princ (strcat "at-landscape:ai-elev-color 改色 " (itoa res) " 个图元"))
   res)
+
+;; ------------------------------------------------------------
+;; 4. 两点线性内插高程点
+;; ------------------------------------------------------------
+(defun at-landscape:--elev-pt (src / d z p)
+  "内部：把三维点或高程图元统一成三维点 (x y z)。
+  src 为三维点表时直接取用（缺 Z 按 0.0）；
+  src 为 ename 时，Z 由 at-landscape:ent-elev 取，
+  XY 取组码 10（POINT 为点位，TEXT 为插入点）。
+  示例: (at-landscape:--elev-pt (car (entsel)))"
+  "三维点，失败返回 nil"
+  "(at-landscape:--elev-pt '(0 0 5)) => (0 0 5.0)"
+  (cond
+   ((listp src)
+    (if (and (numberp (car src)) (numberp (cadr src)))
+        (list (car src)
+              (cadr src)
+              (if (numberp (caddr src)) (caddr src) 0.0))))
+   ((= 'ename (type src))
+    (setq z (at-landscape:ent-elev src))
+    (if (numberp z)
+        (progn
+          (setq d (entget src))
+          (setq p (cdr (assoc 10 d)))
+          (if p (list (car p) (cadr p) z)))))
+   (t nil)))
+
+(defun at-landscape:ai-interp-elev (p1 p2 n prec / q1 q2 nn pc i tt px py pz pt txt ts lyr res)
+  "AI 调用入口：在两个高程点之间线性内插高程点（POINT + 高程文字）。
+  p1/p2: 三维点或高程图元 ename（POINT 取 Z，TEXT 取数字内容）；
+  n: 中间点数（1~100，缺省 5）；prec: 高程小数位（0~6，缺省 2）。
+  按 i/(n+1)（i=1..n）等分插值，两端点不重复生成；
+  两点重合或距离小于 1e-6 时返回 nil 并 princ 提示。
+  返回的 ename 列表按 i=1..n 排列，每段依次为 POINT、TEXT。
+  示例: (at-landscape:ai-interp-elev '(0 0 0) '(100 0 10) 4 2)"
+  "生成的图元 ename 列表，失败返回 nil"
+  "(at-landscape:ai-interp-elev '(0 0 0) '(100 0 10) 4 2) => 8 个 ename"
+  (setq q1 (at-landscape:--elev-pt p1))
+  (setq q2 (at-landscape:--elev-pt p2))
+  (cond
+   ((or (null q1) (null q2))
+    (princ "at-landscape:ai-interp-elev p1/p2 必须是三维点或有效高程图元")
+    nil)
+   ((< (distance q1 q2) 1e-6)
+    (princ "at-landscape:ai-interp-elev 两点重合，无法内插")
+    nil)
+   (t
+    (setq nn (fix (if (numberp n) n 5)))
+    (if (< nn 1) (setq nn 1))
+    (if (> nn 100) (setq nn 100))
+    (setq pc (fix (if (numberp prec) prec 2)))
+    (if (< pc 0) (setq pc 0))
+    (if (> pc 6) (setq pc 6))
+    (setq ts (at-landscape:text-size))
+    (setq lyr (at-landscape:elev-layer))
+    (setq res nil)
+    (setq i 1)
+    ;; 用参数 tt=i/(n+1) 直接插值：逐坐标调用 m:linear-interpolation
+    ;; 会在两点坐标相同时除零，故此处用统一参数。
+    (while (<= i nn)
+      (setq tt (/ (float i) (float (1+ nn))))
+      (setq px (+ (car q1) (* (- (car q2) (car q1)) tt)))
+      (setq py (+ (cadr q1) (* (- (cadr q2) (cadr q1)) tt)))
+      (setq pz (+ (caddr q1) (* (- (caddr q2) (caddr q1)) tt)))
+      (if (setq pt (entity:make-point (list px py pz)))
+          (setq res (cons (at-landscape:put-layer pt lyr) res)))
+      (if (setq txt (at-landscape:text
+                     (at-landscape:num-str pz pc)
+                     (list (+ px (* 1.2 ts)) (+ py (* 0.6 ts)))
+                     ts "MM"))
+          (setq res (cons (at-landscape:put-layer txt lyr) res)))
+      (setq i (1+ i)))
+    (reverse res))))
+
+(defun at-landscape:interp-elev (/ e1 e2 n prec res)
+  "高程点内插：依次选两个高程点/高程文字，按中间点数等分内插。
+  空选、Esc、中间点数小于 1 时直接退出，不生成任何图元。
+  示例: (at-landscape:interp-elev)"
+  "生成的图元 ename 列表，失败返回 nil"
+  "(at-landscape:interp-elev)"
+  (setq e1 (car (entsel "\n请选择起始高程点或高程文字:")))
+  (cond
+   ((null e1) (princ "\n未选择起始高程点，已退出。"))
+   ((null (at-landscape:ent-elev e1))
+    (princ "\n所选图元不是高程点或数字文字，已退出。"))
+   ((null (setq e2 (car (entsel "\n请选择终止高程点或高程文字:"))))
+    (princ "\n未选择终止高程点，已退出。"))
+   ((null (at-landscape:ent-elev e2))
+    (princ "\n所选图元不是高程点或数字文字，已退出。"))
+   (t
+    (setq n (getint "\n中间点数 <5>:"))
+    (if (null n) (setq n 5))
+    (if (< n 1)
+        (princ "\n中间点数必须大于 0，已退出。")
+        (progn
+          (setq prec (getint "\n高程小数位 <2>:"))
+          (if (null prec) (setq prec 2))
+          (command "_.UNDO" "Begin")
+          (setq res (at-landscape:ai-interp-elev e1 e2 n prec))
+          (command "_.UNDO" "End")
+          (if res
+              (princ (strcat "\n已内插高程点，共 "
+                             (itoa (length res)) " 个图元。"))
+              (princ "\n内插高程点失败。"))))))
+  (princ))

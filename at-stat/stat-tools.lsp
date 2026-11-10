@@ -20,6 +20,7 @@
     ("同形状统计" "(at-stat:shape-list)")
     ("标准层面积分摊表" "(at-stat:area-analyze)")
     ("文字输出Excel" "(at-stat:text2excel)")
+    ("文字筛选导出" "(at-stat:text-export)")
     ("文字计算" "(at-stat:cale-txt)")
     ("苗木统计表" "(at-stat:mmtj)")
     )))

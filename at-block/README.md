@@ -6,7 +6,7 @@
 |------|-----|
 | 包名 | `at-block` |
 | 全名 | @lisp Block |
-| 版本 | 1.1.13 |
+| 版本 | 1.1.14 |
 | 作者 | VitalGG |
 | 邮箱 | vitalgg@gmail.com |
 | 分类 | 图块相关 |
@@ -89,6 +89,8 @@
 | 分堆建块 | `@block:block-cluster` | 按间隙将选中对象分堆并各自建块 |
 | 设置分堆间隙 | `@block:set-clustergap` | 设置分堆建块的间隙值 |
 | 按线转块 | `@block:rotate-blk-by-line` | 选择块内一条直线，按该直线水平旋转块 |
+| 块转Lisp源码 | `@block:block->lisp` | 选择块参照，导出可重建该块定义的 Lisp 源码 |
+| 批量块转Lisp源码 | `@block:blocks->lisp` | 选择一个 dwg 或目录，批量导出其中的块定义为 Lisp 源码 |
 
 ### 块参照操作 菜单
 
@@ -155,6 +157,43 @@ SPLINE 等常见图元，嵌套块会按依赖顺序一并生成；不支持的�
 生成的文件可独立加载，用 `(at-block:embed-block "MYBLOCK")` 重建块定义。注意：目标
 图纸需已存在块内使用的图层、线型、文字样式；动态块/剪裁块/复杂标注可能丢失特性。
 
+### 批量块/目录转 Lisp 源码
+
+`source-export.lsp` 面向**符号库封装分发**：把一个 dwg 文件或目录（顶层，不递归子目录）
+里的 dwg 逐个临时插入当前图，把模型空间内容导出为同名块定义，再递归导出嵌套块，最后
+生成 UTF-8 Lisp 源码。生成的文件不依赖 @lisp 内核，可直接 `(load ...)` 分发。
+
+```lisp
+;; AI 入口：dwg 文件、目录或文件列表 → .lsp；outfile 为 nil 时返回源码字符串
+(@block:ai-blocks->lisp "C:/lib/doors" "C:/tmp/doors.lsp" nil)
+(@block:ai-blocks->lisp "C:/lib/door.dwg" nil "MakeBlock-")
+
+;; 交互入口：选 dwg（取消后输入目录）→ 选输出文件 → 输入函数前缀
+(@block:blocks->lisp)
+```
+
+生成内容：
+
+| 函数 | 说明 |
+|---|---|
+| `(MakeBlock-<块名>)` | 重建块定义；已存在则直接返回块名 |
+| `(Create-<块名> pt scl rot)` | 先确保块已定义，再在 `pt` 插入一个参照，返回 ename |
+| `<前缀>Ensure-Layer lay col ltype` | 内部辅助：目标图缺少图层时按原颜色/线型补建 |
+
+规则：
+
+- 至少支持 LINE/CIRCLE/ARC/LWPOLYLINE/TEXT/MTEXT/SOLID/POINT/INSERT；另外透传
+  POLYLINE/VERTEX/SEQEND、ELLIPSE/SPLINE/HATCH/3DFACE/ATTDEF/ATTRIB 等；
+- 嵌套块按依赖顺序输出（被依赖块在前），`MakeBlock-父块` 会先补建依赖块；
+- 匿名块（`*U…`）、布局/视口、外部参照、DIMENSION 跳过，并在返回值的 `skipped` 中列出；
+- 同名块只生成一份（先到先得），重复项在 `duplicates` 中列出；
+- `MakeBlock-` 函数前缀可配置（默认 `MakeBlock-`，create 函数固定为 `Create-<块名>`）；
+  块名/文件名支持中文，输出 UTF-8；
+- 不生成 DCL，也不做 VLX 打包；
+- 导出过程会临时插入 dwg，结束后清理临时块定义和临时文件；插入带来的新图层/
+  文字样式可能保留在当前图中（不影响导出结果）；
+- 建议在**空白图/临时图**中批量导出，避免当前图已有的同名块影响嵌套块解析。
+
 ### 嵌套块统计
 递归统计指定块名的总参照个数，支持多级嵌套。例如块B内嵌2个A、块C内嵌3个A，可正确计算总数。
 
@@ -193,6 +232,7 @@ SPLINE 等常见图元，嵌套块会按依赖顺序一并生成；不支持的�
 | `@block:has-attribute-p` | 判断块是否含指定属性（标签不区分大小写） | `(@block:has-attribute-p blkref "NUMBER")` |
 | `@block:missing-attribute-hint` | 对缺少属性的块打印提示并写入 `@block:last-hint`，返回跳过数量 | `(@block:missing-attribute-hint blks "NUMBER")` |
 | `@block:ai-block->lisp` | 把块定义生成可重建的 Lisp 源码，支持嵌套块；返回文件路径/块数/跳过类型 | `(@block:ai-block->lisp "MYBLOCK" "C:/tmp/myblock.lsp")` |
+| `@block:ai-blocks->lisp` | 批量把 dwg 文件/目录导出为可重建块定义的 Lisp 源码；返回 blocks/count/duplicates/skipped/failed，outfile 为 nil 时返回 source | `(@block:ai-blocks->lisp "C:/lib/doors" "C:/tmp/doors.lsp" nil)` |
 
 ## 源文件
 
@@ -200,7 +240,8 @@ SPLINE 等常见图元，嵌套块会按依赖顺序一并生成；不支持的�
 |------|------|
 | `pkg.lsp` | 包清单文件 |
 | `at-block.lsp` | 核心功能：配置、块替换、编号、基点操作、分解、嵌套统计等 |
-| `embed.lsp` | 块定义转 Lisp 源码（clean-room，支持嵌套块） |
+| `embed.lsp` | 单块定义转 Lisp 源码（clean-room，支持嵌套块） |
+| `source-export.lsp` | dwg 文件/目录批量转 Lisp 源码（临时插入、嵌套块依赖排序、同名去重、UTF-8） |
 | `xref.lsp` | 外部参照管理（重载/卸载/拆离/绑定） |
 | `insert-all.lsp` | 插入所有块 |
 | `numbering-by-route.lsp` | 按曲线路线编号 |

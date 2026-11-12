@@ -2,7 +2,7 @@
 ;; This file was created by @lisp DEV-tools
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; define a first config item  'kml2dxf:first for package kml2dxf 's configitem first 
-(@:add-menu "澶栭儴绋嬪簭" "acmecad2021" "(acmecad2021:open)" )
+(@:add-menu "外部程序" "acmecad2021" "(acmecad2021:open)" )
 
 (defun acmecad2021:open (/ vm )
   (setq vm "bin\\AcmeCAD2021.exe")

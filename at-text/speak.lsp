@@ -1,5 +1,5 @@
 (defun @text:menu-speak ()
-  (prompt "璇烽€夋嫨瑕佹湕璇荤殑鏂囨湰:")
+  (prompt "请选择要朗读的文本:")
   (setq texts (ssget '((0 . "*text,ACAD_TABLE,TCH_DRAWINGNAME"))))
   (setq texts (pickset:sort
 	       (pickset:to-list texts)

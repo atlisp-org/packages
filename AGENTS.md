@@ -70,6 +70,26 @@ iMini 复现工作产生的 `mini-*` 包已全部并入 `at-*` 包（`docs/imini
 静态自查脚本（本机 `/tmp/opencode/check-lisp-pitfalls.py`，可复制进仓库复用）能扫出
 上述问题。
 
+## 菜单注册约定（服务端面板）
+
+`palette.html` / `/api/pull-menus` 的面板数据由服务端**静态扫描**源码里的
+`@:add-menu` / `@:add-menus` 重建（`server/lib/biz/menu-scan.lisp`，每次 `flush-data`
+跑一遍，手工入口 `make menus`）。能扫到的写法：
+
+- 名字与命令用**字面量**：`(@:add-menu "组" "项" "(@pkg:fn)")`、
+  `(@:add-menus '("组" ("项" "(@pkg:fn)") ...))`、
+  `(@:add-menus '((组1 ...) (组2 ...)))`（两种形状都认）
+- `(_ "English")` 包一层可以：服务端会读同目录 `<包>-<locale>.lang`（历史 GBK 也行）
+  翻译，没有 .lang 就显示英文原文（at-pm / at-color 是这种写法）
+- `(list …)` / `(strcat "前缀" "后缀")` 包装也可以（at-block 的 `Block2` 就是 strcat 拼的）
+- `--` / `---` / `===` 是分隔线，不进面板；`*-whole.lsp` 汇总文件不扫
+- 嵌在 `defun` / `if` / `cond` / `progn` 里的注册照样扫得到
+
+扫不到的：**运行时用 `cons` / 变量 / `foreach` 拼出来的菜单**（目前只有 dim-leader
+的 9 个布局项）。这类菜单在 CAD 里正常显示，但服务端面板里没有那一组；要进面板就
+把菜单数据写成字面量（集中在 `menus.lsp` 里声明最省事）。`private-packages/`
+默认不扫——不对外分发的包不该出现在公开面板里。
+
 ## AI 调用约定（agent 通过 MCP eval_lisp 调用）
 
 包代码不只服务交互用户，也会被 AI agent 直接调用。凡是有 agent 可能用到的能力，

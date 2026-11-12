@@ -44,13 +44,18 @@
 	    (vl-some '(lambda (k) (equal (@plot:pts->box (car x)) k 1e-6)) kept))
 	 @plot:*frames*))
   (- before (length @plot:*frames*)))
-(defun @plot:frame-recognition ()
+(defun @plot:frame-recognition (/ block-err)
   (@plot:delete-mark)
   (@plot:frame-recognition-by-polyline)
-  ;; 块图框：图框画成属性块/普通块的情况（旧版此模式只选中不记录）
-  (@plot:frame-recognition-by-block)
-  ;; 直线模式默认不开（线数量大时噪声多、也最慢），需要时用菜单「识别直线框」
-  ;; (@plot:frame-recognition-by-line)
+  ;; 块图框是**可选通道**：lib 的 block:* / point:* 在部分机器上加载失败（实测
+  ;; (require 'block:*) 直接报「输入的列表有缺陷」），旧实现会让整个识别流程
+  ;; 在这里中断——已经识别出的多段线图框既不标记也不报数。这里隔离掉：
+  ;; 块通道失败只提示，不影响主通道的结果。
+  (setq block-err (vl-catch-all-apply '@plot:frame-recognition-by-block nil))
+  (if (vl-catch-all-error-p block-err)
+      (@:prompt (strcat "块图框识别已跳过："
+			(vl-catch-all-error-message block-err)
+			"\n（多段线图框不受影响；需要块图框时请更新函数库：@i lib）\n")))
   (setq deduped (@plot:frames-dedupe))
   (@plot:mark-frames)
   (@:prompt (strcat "AI 共识别了 "
@@ -495,7 +500,8 @@ w/h 为图框实际宽高；返回点对 (图幅名 . 方向)，方向 L=横 P=�
 
 (@:add-menu "通用打印" "识别块图框" "(@plot:frame-recognition-by-block)")
 
-(defun @plot:frame-recognition-by-block (/ ss i ref fi bname seen hits rs j n box pts layout)
+(defun @plot:frame-recognition-by-block (/ ss i ref fi bname seen hits rs j n box pts layout
+					 errs req-err ns)
   "识别**块图框**并把结果并入 @plot:*frames*。
 核心判定在 lib 的 `frame:ref-p`（块参照世界包围盒 → 标准图幅匹配），本函数只负责：
 1. **按块名去重**后判定：块参照可能有几千个，但唯一块名通常只有几十个——
@@ -505,9 +511,23 @@ w/h 为图框实际宽高；返回点对 (图幅名 . 方向)，方向 L=横 P=�
 说明：旧实现只 `sssetfirst` 选中，不记录、不标记、不报数，且依赖 at-pm 的 @pm:frame-p。
 注意：本函数依赖 lib 的 `frame:ref-p`（与 lib 版本耦合），缺失时提示先更新 lib。"
   (@plot:ensure-tables)
-  ;; 版本耦合守卫：atoms-family 的 format=1 返回**字符串**，必须按字符串比对
-  (if (not (member "FRAME:REF-P" (atoms-family 1)))
-      (@:alert "本功能需要 lib 的 frame:ref-p。请先更新函数库：@i lib")
+  ;; 版本耦合守卫：atoms-family 的 format=1 返回**字符串**，必须按字符串比对。
+  ;; 另外不能只看符号是否存在：实测 .50 会话里 frame:ref-p 在，但它内部
+  ;; (require 'block:*) 直接报「输入的列表有缺陷」——不预检就会在第一个块上抛错。
+  (setq errs nil)
+  (foreach ns '(frame:* entity:* block:* point:*)
+    (setq req-err (vl-catch-all-apply 'require (list ns)))
+    (if (vl-catch-all-error-p req-err)
+	(setq errs (cons (strcat (vl-symbol-name ns) ": "
+				 (vl-catch-all-error-message req-err))
+			 errs))))
+  (if (or errs (not (member "FRAME:REF-P" (atoms-family 1))))
+      ;; 不能用 @:alert：模态框会卡住自动化/MCP 调用
+      (@:prompt (strcat "块图框识别跳过："
+			(if errs
+			    (apply 'strcat (reverse errs))
+			  "缺少 frame:ref-p")
+			"。请更新函数库：@i lib\n"))
     (progn
       (setq n 0
 	    seen nil

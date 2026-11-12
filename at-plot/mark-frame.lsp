@@ -1,7 +1,12 @@
 (@:add-menu "通用打印" "标记图框" "(@plot:mark-frames)")
 (defun @plot:mark-frames (/ tks)
   (@plot:init)
-  
+  ;; 先清掉上一次的标记：菜单「标记图框」连点两次会叠出两套线（实测 4 → 8）。
+  ;; 注意不能调 @plot:delete-mark——它会把 @plot:*frames* 一起清空。
+  (if (setq tks (ssget "x" '((8 . "temp-frames")
+			     (0 . "LWPOLYLINE"))))
+      (pickset:erase tks))
+
   (foreach frame-pts @plot:*frames*
 	   ;; (print (cdr frame-pts))
 	   (@plot:draw-frame

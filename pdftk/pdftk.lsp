@@ -577,12 +577,16 @@
               (princ (strcat "\npdftk: 超时或未生成输出 - " out-file))
               nil)))))
 
-(defun pdftk:tools-ok ( / app)
-  "确保 pdftk.exe 存在（需要时下载）。"
+(defun pdftk:tools-ok ( / app n)
+  "确保 pdftk.exe 存在（需要时下载，解压是异步的，最多等 20 秒）。"
   "T / nil"
   "示例: (pdftk:tools-ok)"
   (setq app "bin\\pdftk.exe")
   (pdftk:download)
+  (setq n 0)
+  (while (and (< n 20) (null (findfile (strcat @:*prefix* app))))
+    (sleep 1)
+    (setq n (1+ n)))
   (if (findfile (strcat @:*prefix* app)) T nil))
 
 (defun pdftk:rotate (pdf pages angle out-file / app dirw out cmd)

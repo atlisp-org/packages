@@ -16,7 +16,7 @@
           (princ (strcat "\n找到 " (itoa (sslength ss)) " 个闭合" type))
           (setq ss-list (cons ss ss-list)))))
   (if (not ss-list)
-      (progn (princ "\n未找到闭合多段线!") (exit)))
+      (progn (princ "\n未找到闭合多段线!") nil))
   (princ "\n开始绘制盘管...")
   (setq i 0 total 0)
   (foreach ss ss-list
@@ -79,7 +79,7 @@
   (princ (strcat "\n正在搜索闭合多段线..."))
   (setq ss (ssget "_X" (list (cons 0 "LWPOLYLINE") (cons 70 1))))
   (if (not ss)
-      (progn (princ "\n未找到闭合多段线!") (exit)))
+      (progn (princ "\n未找到闭合多段线!") nil))
   (princ (strcat "\n找到 " (itoa (sslength ss)) " 个闭合区域"))
   (setq i 0)
   (repeat (sslength ss)
@@ -118,33 +118,29 @@
   (princ "\n全部完成!"))
 
 (defun hvac:floor-heating (boundary spacing / box pts width height rows cols row-height col-width start-x start-y x y i start-pos)
-  "在闭合多段线内绘制地暖盘管
+  "在闭合多段线内绘制蛇形地暖盘管
 参数:
-  boundary: 闭合多段线或选择该多段线时的提示
-  spacing: 管间距（默认150）
-  type: 盘管类型，0=蛇形（默认），1=螺旋形
-  start-corner: 起点角落，0=左下，1=左上，2=右下，3=右上（默认0）
-  tube-diameter: 管径（默认0）
-返回值: 生成的多段线图元名
+  boundary: 闭合多段线图元名；nil 时提示选择
+  spacing: 管间距，nil 时取 150
+返回值: 生成的多段线图元名；边界无效返回 nil
 示例:
-  (hvac:floor-heating nil 150)
-  (hvac:floor-heating (car (entsel)) 200 0 1)"
+  (hvac:floor-heating (car (entsel)) 200)"
   (princ "\n选择地暖区域边界（闭合多段线）: ")
   (if (not boundary)
       (setq boundary (car (entsel))))
   (if (not boundary)
-      (progn (princ "\n未选择边界!") (exit)))
+      (progn (princ "\n未选择边界!") nil))
   (if (not (equal (cdr (assoc 70 (entget boundary))) 1))
-      (progn (princ "\n选择的对象不是闭合多段线!") (exit)))
+      (progn (princ "\n选择的对象不是闭合多段线!") nil))
   (if (not spacing)
       (setq spacing 150))
   (setq box (entity:getbox boundary 0)
         width (abs (- (car (cadr box)) (car (car box))))
         height (abs (- (cadr (cadr box)) (cadr (car box)))))
   (if (< width spacing)
-      (progn (princ "\n区域宽度小于管间距!") (exit)))
+      (progn (princ "\n区域宽度小于管间距!") nil))
   (if (< height spacing)
-      (progn (princ "\n区域高度小于管间距!") (exit)))
+      (progn (princ "\n区域高度小于管间距!") nil))
   (setq rows (fix (/ height spacing))
         cols (fix (/ width spacing))
         row-height (/ height (1+ rows))
@@ -202,9 +198,9 @@
       (progn (princ "\n选择地暖区域边界（闭合多段线）: ")
              (setq boundary (car (entsel)))))
   (if (not boundary)
-      (progn (princ "\n未选择边界!") (exit)))
+      (progn (princ "\n未选择边界!") nil))
   (if (not (equal (cdr (assoc 70 (entget boundary))) 1))
-      (progn (princ "\n选择的对象不是闭合多段线!") (exit)))
+      (progn (princ "\n选择的对象不是闭合多段线!") nil))
   (if (not spacing)
       (setq spacing 150))
   (setq box (entity:getbox boundary 0)
@@ -221,7 +217,7 @@
     (setq pts (cons (list (+ cx (* radius (cos ang))) (+ cy (* radius (sin ang)))) pts)
           ang (+ ang step-angle)
           radius (- radius (/ spacing 10.0))))
-(setq pts (reverse pts))
+  (setq pts (reverse pts))
   (if (> (length pts) 1)
       (progn
         (setq dxf-list (list (cons 0 "LWPOLYLINE") 
@@ -234,3 +230,37 @@
           (setq dxf-list (append dxf-list (list (cons 10 p) (cons 40 0) (cons 41 0) (cons 42 0)))))
         (entmakex dxf-list))
       (princ "\n生成的点太少!")))
+;;; ---------- 交互入口（菜单用） ----------
+
+(defun hvac:read-spacing ( / sp)
+  "读取管间距，空回车取 150"
+  (setq sp (getreal "\n管间距 <150>: "))
+  (if sp sp 150))
+
+(defun hvac:floor-heating-ui ( / sp bd)
+  "交互：在选定闭合多段线内绘制蛇形地暖盘管"
+  (setq bd (car (entsel "\n选择地暖区域边界（闭合多段线）: ")))
+  (if bd
+      (progn
+        (setq sp (hvac:read-spacing))
+        (hvac:floor-heating bd sp))
+      (progn (princ "\n未选择边界!") nil)))
+
+(defun hvac:floor-heating-spiral-ui ( / sp bd)
+  "交互：在选定闭合多段线内绘制螺旋形地暖盘管"
+  (setq bd (car (entsel "\n选择地暖区域边界（闭合多段线）: ")))
+  (if bd
+      (progn
+        (setq sp (hvac:read-spacing))
+        (hvac:floor-heating-spiral bd sp))
+      (progn (princ "\n未选择边界!") nil)))
+
+(defun hvac:floor-heating-auto-ui ( / sp)
+  "交互：对图中全部闭合多段线批量绘制蛇形地暖盘管"
+  (setq sp (hvac:read-spacing))
+  (hvac:floor-heating-auto sp))
+
+(defun hvac:floor-heating-auto-snake-ui ( / sp)
+  "交互：对图中全部闭合多段线批量绘制螺旋形地暖盘管"
+  (setq sp (hvac:read-spacing))
+  (hvac:floor-heating-auto-snake sp))

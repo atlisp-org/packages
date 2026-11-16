@@ -2,7 +2,7 @@
         (:FULL-NAME . "@lisp暖通")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.0.33")
+        (:VERSION . "0.0.34")
         (:LOCALE . "chs")
         (:CATEGORY . "暖通")
         (:REQUIRED . "at-pm")
@@ -13,5 +13,6 @@
             "ai"
             "dim-pipe"
             "equip"
+            "floor-heating"
             "方壁式轴流风机.dwg"
             "新风机组.dwg")))

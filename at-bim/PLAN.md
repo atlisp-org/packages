@@ -55,7 +55,7 @@
 | M2 二维↔三维 | ✅ 7/7 | 双线/柱梁/轴网/门窗识别（含共线合并）、平面重绘、楼层、自检、立/剖面 |
 | M3 属性交付 | ✅ 7/7 | PSet 模板/批量编辑、明细表、JSON 往返、IFC、校验 |
 | M4 视图校验协同 | ✅ 7/7 | 显隐、范围框、碰撞、钢筋、管线/设备、MCP 工具、材质 |
-| M5 打磨发布 | 🔄 | ZWCAD 24.1s 双机复测通过；AutoCAD/GStarCAD/BricsCAD 待测、发布待做 |
+| M5 打磨发布 | 🔄 | ZWCAD 24.1s 双机复测通过；guard / 标准层复制 / 性能基线已补；先行版待上传；AutoCAD/GStarCAD/BricsCAD 待测 |
 
 > 闭环已通：**识别/画构件 + 开洞 → 楼层 → 明细表/CSV/JSON → IFC4 → 立/剖面**，
 > 并可通过 9 个 `bim_*` MCP 工具由 AI 直接调用
@@ -254,7 +254,7 @@ at-bim 的 M2/M3/M4 直接站在它上面，不重复造轮子。
 | M0-3 | 环境保存恢复 | `at-bim:env-save` / `at-bim:env-restore` | `DELOBJ`/`OSMODE`/`CMDECHO`/`CLAYER`/`INSUNITS`，配 `UNDO Begin/End` | ✅ |
 | M0-4 | 数据模型 CRUD | `at-bim:set-data` / `get-data` / `tag` / `elems` | XData 索引 + LData 载荷 | ✅ |
 | M0-5 | 项目/楼层 | `at-bim:proj-get/set`、`at-bim:level-add` / `ai-level-list` | 标高体系、单位（内部 mm） | ✅ |
-| M0-6 | 错误处理 | `at-bim:guard` | 统一捕获 + `princ` 提示，不弹模态框 | ⬜ |
+| M0-6 | 错误处理 | `at-bim:guard` | 统一捕获 + `princ` 提示，不弹模态框 | ✅ v0.3.0 |
 
 ### M1 构件建模（P0/P1，≈88h）
 
@@ -287,7 +287,7 @@ at-bim 的 M2/M3/M4 直接站在它上面，不重复造轮子。
 | M2-3 | 识别门窗块 | `at-bim:ai-recognize-openings` | 块包围盒取宽高 → 最近墙开洞（门 2100、窗 1500/窗台 900） | 4 | ✅ |
 | M2-4 | 三维 → 平面 | `at-bim:ai-plan` | **按参数重绘**（不依赖 ACIS），可控且跨 CAD 一致 | 12 | ✅ |
 | M2-5 | 三维 → 立面/剖面 | `at-bim:ai-elevation` / `ai-section` | 按参数投影（无 ACIS 消隐）：立面取包围范围、剖面求轮廓与剖切线交点 | 10 | ✅ 示意 |
-| M2-6 | 楼层操作 | `at-bim:level-add` / `ai-level-list` | 楼层增改与查看；标准层复制待补 | 4 | ✅ 基础 |
+| M2-6 | 楼层操作 | `at-bim:level-add` / `ai-level-list` / `ai-level-copy` | 楼层增改、查看与标准层复制（抬高 `dz`、重新编号） | 4 | ✅ 含复制 |
 | M2-7 | 失同步检查 | `at-bim:ai-sync` | 检查非实体/无参数/无轮廓/体积异常 | 4 | ✅ |
 
 ### M3 属性 / 统计 / 交付（P1，≈60h）
@@ -317,6 +317,13 @@ at-bim 的 M2/M3/M4 直接站在它上面，不重复造轮子。
 ### M5 打磨发布（≈32h）
 
 多 CAD 适配矩阵实测、性能优化、文档与示例图、发布到 atlisp.cn。
+
+- ✅ 错误处理统一（`at-bim:guard`）
+- ✅ 标准层复制（`at-bim:ai-level-copy` / `level-copy-ui`）
+- ✅ 性能基线脚本（§7.4 回填）
+- ✅ README 5 分钟上手 / 版本 0.3.0
+- 🔄 先行版上传（files 池；stable 等非 ZWCAD 矩阵）
+- ⬜ AutoCAD 2024 / GStarCAD 2025 / BricsCAD V24 实测
 
 ## 5. 关键技术方案
 
@@ -526,12 +533,15 @@ BlenderBIM / Navisworks 能打开并看到楼层与属性；同一模型二次�
 
 ### 7.4 性能基线
 
-| 指标 | 目标 |
-|---|---|
-| 单层 500 构件生成 | ≤ 30s（ZWCAD 24.1s） |
-| 1000 构件明细表 | ≤ 5s |
-| 1000 构件 JSON 导出 | ≤ 3s |
-| 1000 构件 IFC 导出 | ≤ 10s |
+| 指标 | 目标 | 实测（2026-11-16，ZWCAD 24.1s / 192.168.1.55） |
+|---|---|---|
+| 单层 500 构件生成 | ≤ 30s | **19.6s**（矩形柱走 `vla-AddBox` 快路径） |
+| 1000 构件明细表 | ≤ 5s | **0.84s** |
+| 1000 构件 JSON 导出 | ≤ 3s | **2.70s**（200 KB） |
+| 1000 构件 IFC 导出 | ≤ 10s | **5.88s**（1.14 MB，21033 实体，0 悬空） |
+
+> IFC 校验原先按行 `member` 查引用，1000 构件要 **281s**；改为 ADODB 整文件读 +
+> RegExp 匹配（ID 连续时退化为范围判断）后降到 **5.9s**。COM 不可用时仍保留按行回退。
 
 ### 7.5 验收标准
 

@@ -200,13 +200,13 @@ DIMZIN≠0 时 rtos 会抑制末尾零（0.0 → \"0\"），STEP 里会被当成
         (close fp)))
   (reverse r))
 
-(defun at-bim:ifc-validate (path / lines n ascii header footer bad)
+(defun at-bim:ifc-validate (path lines / n ascii header footer bad)
   "校验 IFC 文件：头/尾/实体数/是否纯 ASCII。
 返回 (文件 头 实体数 尾 ascii)，ascii 为 OK 或第一个非 ASCII 行的行号。"
   "list"
   "示例: (at-bim:ifc-validate \"C:/tmp/a.ifc\")"
-  (setq lines (at-bim:read-lines path)
-        n 0
+  (if (null lines) (setq lines (at-bim:read-lines path)))
+  (setq n 0
         ascii "OK"
         header nil
         footer nil
@@ -257,7 +257,7 @@ path 为 nil 时写到 %TEMP% 下的 atbim-selftest.ifc。"
                             (at-bim:ifc-en "ELEMENT")
                             (at-bim:ifc-length 0.0)))
         (at-bim:ifc-close fp)
-        (setq real (at-bim:ifc-validate path))
+        (setq real (at-bim:ifc-validate path nil))
         (strcat "file=" (car real)
                 " header=" (cadr real)
                 " entities=" (itoa (caddr real))

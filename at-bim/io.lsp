@@ -106,7 +106,7 @@
         el)))
 
 (defun at-bim:ai-export-ifc (path / levels name data cls level out inner z h id
-                             en-ifc rep refs n opens mat owner params)
+                             en-ifc rep refs n opens mat owner params lines)
   "AI 入口：把图中全部 BIM 构件导出为 IFC4，返回校验报告字符串；失败返回 FAIL。
 路径为 nil 时写到当前 DWG 同目录 <图名>.ifc。"
   "string"
@@ -164,8 +164,9 @@
                                               (at-bim:ifc-material mat))))
                 (setq n (1+ n)))))
         (at-bim:ifc-end)
-        (setq rep (at-bim:ifc-validate path))
-        (setq refs (at-bim:ifc-refs path))
+        (setq lines (at-bim:read-lines path))
+        (setq rep (at-bim:ifc-validate path lines))
+        (setq refs (at-bim:ifc-refs path lines))
         (strcat "file=" path
                 " header=" (cadr rep)
                 " entities=" (itoa (caddr rep))

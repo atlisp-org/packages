@@ -201,4 +201,31 @@ justify: \"CENTER\"（默认，中心线居中）/ \"LEFT\" / \"RIGHT\"。"
                                            (list (cons 8 (at-bim:ensure-layer layer 7))))))
                        solid)))))))))
 
+;;; ---------------------------------------------------------------- 快速体量
+
+(defun at-bim:make-box (pt w d h z layer / ms p solid en)
+  "用 vla-AddBox 快速创建轴对齐长方体（矩形柱/快速体量），返回 ename；失败 nil。
+pt 为中心点，w/d/h 为长宽高，z 为底面标高。比 region+extrude 快一个数量级。"
+  "ename 或 nil"
+  "示例: (at-bim:make-box '(0 0) 400 400 3000 0.0 \"BIM-COLUMN\")"
+  (if (or (null pt) (null w) (null d) (null h) (<= h 0.0))
+      (progn (princ "\nat-bim:make-box: 参数不合法。") nil)
+      (progn
+        (setq ms (vla-get-modelspace (vla-get-activedocument (vlax-get-acad-object))))
+        (setq p (vlax-3d-point (- (car pt) (/ w 2.0))
+                               (- (cadr pt) (/ d 2.0))
+                               (if z z 0.0)))
+        (setq solid (vl-catch-all-apply 'vla-AddBox (list ms p w d h)))
+        (if (vl-catch-all-error-p solid)
+            (progn
+              (princ (strcat "\nat-bim:make-box: 创建失败 - "
+                             (vl-catch-all-error-message solid)))
+              nil)
+            (progn
+              (setq en (vlax-vla-object->ename solid))
+              (if layer
+                  (entmod (append (entget en)
+                                  (list (cons 8 (at-bim:ensure-layer layer 7))))))
+              en)))))
+
 (princ)

@@ -611,46 +611,123 @@ levels: ((\"F1\" \"一层\" 0.0) (\"F2\" \"二层\" 3600.0) ...)"
 
 ;;; ---------------------------------------------------------------- 引用校验
 
-(defun at-bim:line-refs (line / i n c num out)
-  "取出一行里所有 #引用 的数字串（不含 #）。"
+(defun at-bim:line-refs (line / c num out on)
+  "取出一行里所有 #引用 的数字串（不含 #）；用整数累加，避免逐字符 substr。"
   "字符串列表"
   "示例: (at-bim:line-refs \"#1=IFCX(#2,#3);\") => (\"2\" \"3\")"
-  (setq i 1
-        n (strlen line)
-        out nil)
-  (while (<= i n)
-    (setq c (substr line i 1))
-    (if (= c "#")
-        (progn
-          (setq i (1+ i)
-                num "")
-          (while (and (<= i n) (<= 48 (ascii (substr line i 1)))
-                      (<= (ascii (substr line i 1)) 57))
-            (setq num (strcat num (substr line i 1))
-                  i (1+ i)))
-          (if (/= num "") (setq out (cons num out))))
-        (setq i (1+ i))))
+  (setq out nil num nil on nil)
+  (foreach c (vl-string->list line)
+    (cond
+      ((= c 35)
+       (if num (setq out (cons (itoa num) out)))
+       (setq num nil on T))
+      ((and on (<= 48 c) (<= c 57))
+       (setq num (if num (+ (* num 10) (- c 48)) (- c 48))))
+      (t
+       (if num (setq out (cons (itoa num) out)))
+       (setq num nil on nil))))
+  (if num (setq out (cons (itoa num) out)))
   (reverse out))
 
-(defun at-bim:ifc-refs (path / lines defs refs line i id bad)
-  "检查 IFC 引用完整性：每个 #id 都有定义。
-返回 (定义数 引用数 悬空数 第一个悬空引用)。"
+(defun at-bim:read-text (path / ad s)
+  "用 ADODB.Stream 一次读入整个文本文件；COM 不可用时返回 nil。"
+  "字符串或 nil"
+  "示例: (at-bim:read-text \"C:/tmp/a.ifc\")"
+  (setq ad (vl-catch-all-apply 'vlax-create-object (list "ADODB.Stream")))
+  (if (vl-catch-all-error-p ad)
+      nil
+      (progn
+        (vl-catch-all-apply 'vlax-put-property (list ad 'Type 2))
+        (vl-catch-all-apply 'vlax-put-property (list ad 'Charset "utf-8"))
+        (vl-catch-all-apply 'vlax-invoke (list ad 'Open))
+        (vl-catch-all-apply 'vlax-invoke-method (list ad 'LoadFromFile path))
+        (setq s (vl-catch-all-apply 'vlax-invoke-method (list ad 'ReadText -1)))
+        (vl-catch-all-apply 'vlax-invoke-method (list ad 'Close))
+        (vl-catch-all-apply 'vlax-release-object (list ad))
+        (if (vl-catch-all-error-p s) nil s))))
+
+(defun at-bim:regexp-matches (txt pat / re ms res m)
+  "用 VBScript.RegExp 全局匹配，返回匹配字符串表；COM 不可用返回 nil。"
+  "字符串表或 nil"
+  "示例: (at-bim:regexp-matches \"#1 #22\" \"#[0-9]+\")"
+  (setq re (vl-catch-all-apply 'vlax-create-object (list "Vbscript.RegExp")))
+  (if (vl-catch-all-error-p re)
+      nil
+      (progn
+        (vlax-put-property re "Global" 1)
+        (vlax-put-property re "Multiline" 1)
+        (vlax-put-property re "Pattern" pat)
+        (setq ms (vl-catch-all-apply 'vlax-invoke-method (list re "Execute" txt)))
+        (setq res nil)
+        (if (not (vl-catch-all-error-p ms))
+            (vlax-for m ms
+              (setq res (cons (vlax-get-property m "Value") res))))
+        (vlax-release-object re)
+        (reverse res))))
+
+(defun at-bim:ifc-refs-lines (lines / line i n maxdef refs bad defs sd r id)
+  "按行解析的引用完整性检查（COM 不可用时的回退）。"
   "list"
-  "示例: (at-bim:ifc-refs \"C:/tmp/a.ifc\")"
-  (setq lines (at-bim:read-lines path)
-        defs nil
-        refs nil
-        bad nil)
+  "示例: (at-bim:ifc-refs-lines (at-bim:read-lines \"C:/tmp/a.ifc\"))"
+  (setq n 0 maxdef 0 refs nil defs nil bad nil)
   (foreach line lines
     (if (at-bim:string-prefix-p line "#")
         (progn
           (setq i (vl-string-search "=" line))
-          (if i (setq defs (cons (substr line 2 (1- i)) defs)))
+          (if i
+              (progn
+                (setq n (1+ n))
+                (setq defs (cons (substr line 2 (1- i)) defs))
+                (setq maxdef (max maxdef (atoi (substr line 2 (1- i)))))))
           (setq refs (append (at-bim:line-refs line) refs)))))
-  (foreach id refs
-    (if (and (null (member id defs)) (null bad))
-        (setq bad id)))
-  (list (length defs) (length refs) (if bad 1 0) bad))
+  (if (= n maxdef)
+      (foreach r refs
+        (setq id (atoi r))
+        (if (or (< id 1) (> id maxdef))
+            (if (null bad) (setq bad r))))
+      (progn
+        (setq sd (vl-sort defs (function (lambda (a b) (< (atoi a) (atoi b))))))
+        (foreach r (vl-sort refs (function (lambda (a b) (< (atoi a) (atoi b)))))
+          (while (and sd (< (atoi (car sd)) (atoi r)))
+            (setq sd (cdr sd)))
+          (if (or (null sd) (/= (atoi (car sd)) (atoi r)))
+              (if (null bad) (setq bad r))))))
+  (list n (length refs) (if bad 1 0) bad))
+
+(defun at-bim:ifc-refs (path lines / txt defs refs n maxdef bad d r id)
+  "检查 IFC 引用完整性：每个 #id 都有定义。
+优先用 ADODB + RegExp 整文件匹配（1000 构件约 0.5s）；COM 不可用时按行回退。
+at-bim 导出器的实体 ID 连续（1..N），悬空检查退化为 id 范围判断。
+返回 (定义数 引用数 悬空数 第一个悬空引用)。"
+  "list"
+  "示例: (at-bim:ifc-refs \"C:/tmp/a.ifc\")"
+  (setq txt (at-bim:read-text path))
+  (if (null txt)
+      (progn
+        (if (null lines) (setq lines (at-bim:read-lines path)))
+        (at-bim:ifc-refs-lines lines))
+      (progn
+        (setq defs (at-bim:regexp-matches txt "#[0-9]+=")
+              refs (at-bim:regexp-matches txt "#[0-9]+"))
+        (if (or (null defs) (null refs))
+            (progn
+              (if (null lines) (setq lines (at-bim:read-lines path)))
+              (at-bim:ifc-refs-lines lines))
+            (progn
+              (setq n (length defs) maxdef 0 bad nil)
+              (foreach d defs
+                (setq id (atoi (substr d 2 (1- (strlen d)))))
+                (if (> id maxdef) (setq maxdef id)))
+              (if (= n maxdef)
+                  (progn
+                    (foreach r refs
+                      (setq id (atoi (substr r 2)))
+                      (if (and (or (< id 1) (> id maxdef)) (null bad))
+                          (setq bad r)))
+                    (list n (length refs) (if bad 1 0) bad))
+                  (progn
+                    (if (null lines) (setq lines (at-bim:read-lines path)))
+                    (at-bim:ifc-refs-lines lines))))))))
 
 ;;; ---------------------------------------------------------------- 示例模型（验收用）
 
@@ -704,8 +781,8 @@ levels: ((\"F1\" \"一层\" 0.0) (\"F2\" \"二层\" 3600.0) ...)"
                                   (list (cons "MATERIAL" "木材")
                                         (cons "WIDTH" 1000.0)))))
         (at-bim:ifc-end)
-        (setq rep (at-bim:ifc-validate path))
-        (setq refs (at-bim:ifc-refs path))
+        (setq rep (at-bim:ifc-validate path nil))
+        (setq refs (at-bim:ifc-refs path nil))
         (strcat "file=" path
                 " header=" (cadr rep)
                 " entities=" (itoa (caddr rep))

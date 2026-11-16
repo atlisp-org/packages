@@ -72,7 +72,9 @@ w/d: 矩形宽/深或圆形直径；h: 柱高；z: 柱底标高。"
         (cond ((listp shape) (setq pts shape))
               ((= shape "CIRCLE") (setq pts (at-bim:circle-pts pt (/ ww 2.0) 24)))
               (T (setq pts (at-bim:rect-pts pt ww dd))))
-        (setq en (at-bim:make-solid pts (float z) (float h) "BIM-COLUMN"))
+        (setq en (if (equal shape "RECT")
+                     (at-bim:make-box pt ww dd h z "BIM-COLUMN")
+                     (at-bim:make-solid pts (float z) (float h) "BIM-COLUMN")))
         (if (null en)
             nil
             (progn

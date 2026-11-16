@@ -268,4 +268,19 @@ op: \"UNION\" / \"INTERSECTION\" / \"SUBTRACT\"（a 减去 b）。
               nil)
             (at-bim:->obj a)))))
 
+;;; ---------------------------------------------------------------- 异常处理
+
+(defun at-bim:guard (fn args / r)
+  "执行 (fn . args)，捕获异常；失败打印一行原因并返回 nil，不中断 CAD。
+fn: 函数符号；args: 参数表。
+只应在 AI / UI 入口的顶层使用，不要包内部函数。"
+  "函数返回值；异常时 nil"
+  "示例: (at-bim:guard 'at-bim:ai-level-copy (list \"L1\" \"L2\" 3600.0))"
+  (setq r (vl-catch-all-apply fn args))
+  (if (vl-catch-all-error-p r)
+      (progn
+        (princ (strcat "\nat-bim: " (vl-catch-all-error-message r)))
+        nil)
+      r))
+
 (princ)

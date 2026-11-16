@@ -3,9 +3,10 @@
 BIM 三维建模：由二维图生成带语义的墙 / 柱 / 梁 / 板 / 门窗 / 楼梯，支持楼层、
 属性集、工程量与 IFC 导出。
 
-> **状态：M0-M4 完成（v0.2.0）**
+> **状态：M0-M4 完成，M5 先行版（v0.3.0）**
 > 完整开发计划见 [PLAN.md](PLAN.md)。已打通「画构件 → 楼层 → 明细表/JSON → IFC4」闭环，
 > IFC 用 IfcOpenShell 的 schema + EXPRESS 规则双校验 0 error。
+> 已在 ZWCAD 24.1s 双机实测；AutoCAD / GStarCAD / BricsCAD 矩阵待补，故先发先行版。
 >
 > **已定方向**：包名 `at-bim`；IFC 由 LISP 直写（移植 `tg306` 的 IFC4 导出器）；
 > 内部单位 mm、导出转 m；对 `at-arch` 软依赖；tg306 只复用通用部分
@@ -17,7 +18,7 @@ BIM 三维建模：由二维图生成带语义的墙 / 柱 / 梁 / 板 / 门窗 
 |------|-----|
 | 包名 | `at-bim` |
 | 全名 | @lisp BIM |
-| 版本 | 0.2.1 |
+| 版本 | 0.3.0 |
 | 作者 | VitalGG |
 | 分类 | 建筑工程 |
 | 依赖 | `base` |
@@ -34,6 +35,21 @@ BIM 三维建模：由二维图生成带语义的墙 / 柱 / 梁 / 板 / 门窗 
 | `at-bim:proj-init` / `at-bim:proj-get` / `at-bim:proj-set` | 图形级项目数据（单位、楼层、序号计数器） |
 | `at-bim:new-id` | 生成构件编号 `W-L1-0001` |
 | `at-bim:bool` | 布尔并/交/差，自动适配不同 CAD 的操作码 |
+| `at-bim:guard fn args` | 顶层异常捕获：失败打印一行原因并返回 nil，不中断 CAD |
+
+## 5 分钟上手
+
+```lisp
+(at-bim:proj-init)                                                  ; 初始化项目
+(setq w (at-bim:ai-wall '((0 0) (6000 0) (6000 4000) (0 4000)) 200 3000 0.0 nil)) ; 环墙
+(at-bim:ai-opening w (list 1000 0) 1000 2100 0 "DOOR")              ; 开门洞
+(at-bim:level-add "L2" "二层" 3600.0 3000.0)                        ; 加楼层
+(at-bim:ai-level-copy "L1" "L2" 3600.0)                             ; 标准层复制
+(princ (at-bim:ai-schedule))                                        ; 工程量
+(at-bim:ai-export-ifc "C:/tmp/model.ifc")                           ; 导出 IFC4
+```
+
+> `ai-wall` 的第四参是底标高、第五参是 opts；详细签名见下表。
 
 ## 已实现（M1-1：墙）
 
@@ -102,6 +118,8 @@ BIM 三维建模：由二维图生成带语义的墙 / 柱 / 梁 / 板 / 门窗 
 | `at-bim:ai-plan level` | 按参数重绘该层轮廓到 `BIM-PLAN` 图层（不依赖 ACIS 投影） |
 | `at-bim:level-add` / `ai-level-list` | 楼层增改与查看（ID/名称/标高/层高） |
 | `at-bim:ai-level-visibility level` | 只显示某层构件（`level` 为 nil 恢复全部） |
+| `at-bim:ai-level-copy from to dz` | 标准层复制：源层构件复制到目标层并抬高 `dz`，重新编号、洞口随墙 |
+| `at-bim:level-copy-ui` | 交互：输入源/目标楼层与标高差 |
 | `at-bim:ai-sync` | 模型自检：非实体 / 无参数 / 无轮廓 / 体积异常 |
 | `at-bim:ai-clash level` | 同层构件包围盒碰撞粗检（扫描线，最多列 10 对） |
 
@@ -297,6 +315,7 @@ IfcOpenShell 0.9 的 schema 与 EXPRESS 规则校验均为 0 error。
 | BIM → 墙上开洞(门) | `(at-bim:opening-ui "DOOR")` | 选墙开 1000×2100 门洞 |
 | BIM → 墙上开洞(窗) | `(at-bim:opening-ui "WINDOW")` | 选墙开窗洞（默认 1500×1500、窗台 900） |
 | BIM → 能力探测 | `(at-bim:ai-probe)` | 打印当前 CAD 的 3D 能力 |
+| BIM → 复制到楼层 | `(at-bim:level-copy-ui)` | 标准层复制（抬高 `dz`） |
 
 ## 数据模型（构件）
 

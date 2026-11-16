@@ -19,6 +19,7 @@
 | mini_dy_offset | `at-edit:dy-offset` / `at-edit:ai-dy-offset` | ✅ |
 | mini_MOffset / mini_moffset | `at-edit:multi-offset` / `at-edit:ai-multi-offset` | ✅ |
 | mini_extrim | `at-edit:extrim` / `at-edit:ai-extrim` | ✅ |
+| 论坛：框选矩形裁剪 | `at-edit:clip-window` / `at-edit:ai-clip-window` | ✅ 2026-11-16 |
 | mini_break_inter | `at-edit:break-inter` / `at-edit:ai-break-inter` | ✅ |
 | mini_break_at | `at-edit:break-at` / `at-edit:ai-break-at` | ✅ |
 | mini_extendtopoint | `at-edit:extend2point` / `at-edit:ai-extend2point` | ✅ |
@@ -31,6 +32,7 @@
 | mini_pljoin | `at-edit:pljoin` / `at-edit:ai-pljoin` | ✅ |
 | mini_pwidth | `at-edit:pwidth` / `at-edit:ai-pwidth` | ✅ |
 | mini_add_vertex | `at-edit:add-vertex` / `at-edit:ai-add-vertex` | ✅ |
+| 论坛：等分插点 | `at-edit:divide-vertex` / `at-edit:ai-divide-vertex` | ✅ 2026-11-16 |
 | mini_delete_vertex | `at-edit:delete-vertex` / `at-edit:ai-delete-vertex` | ✅ |
 | mini_lw_arc | `at-edit:lw-arc` / `at-edit:ai-lw-arc` | ✅ |
 | mini_pline_batch | `at-edit:pline-batch` / `at-edit:ai-pline-batch` | ✅ |

@@ -18,6 +18,7 @@
     ("多选多重偏移" "(at-edit:multi-offset)")
     ("--" "--")
     ("全能修剪" "(at-edit:extrim)")
+    ("框选裁剪" "(at-edit:clip-window)")
     ("交点断开" "(at-edit:break-inter)")
     ("连续点打断" "(at-edit:break-at)")
     ("延长或修剪到两点连线" "(at-edit:extend2point)")
@@ -28,6 +29,7 @@
     ("连接多段线" "(at-edit:pljoin)")
     ("宽度批量修改" "(at-edit:pwidth)")
     ("增加顶点" "(at-edit:add-vertex)")
+    ("等分插点" "(at-edit:divide-vertex)")
     ("删除顶点" "(at-edit:delete-vertex)")
     ("线弧转换" "(at-edit:lw-arc)")
     ("扩展批处理多义线" "(at-edit:pline-batch)")
@@ -443,7 +445,8 @@
                       (/ (at-edit:ang-diff (angle o a) (angle o q))
                          4.0)))
             (setq res (append res (list (list a q b2)))))
-        (setq a q)))))
+          )
+        (setq a q))))
   res)
 
 (defun at-edit:make-pl (pts bulges w1s w2s globalw closed layer color

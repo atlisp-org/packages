@@ -28,6 +28,7 @@ CAD 命令行：`@I at-edit` 或 `(@:package-install "at-edit")`。
 | `at-edit:dy-offset` | 单选动态偏移 |
 | `at-edit:multi-offset` | 多选多重偏移（多个距离批量） |
 | `at-edit:extrim` | 全能修剪（多边界） |
+| `at-edit:clip-window` | 框选矩形裁剪（保留框内/框外，文字块填充不炸开） |
 | `at-edit:break-inter` | 交点断开 |
 | `at-edit:break-at` | 连续点打断 |
 | `at-edit:extend2point` | 延长或修剪到两点连线 |
@@ -74,6 +75,7 @@ CAD 命令行：`@I at-edit` 或 `(@:package-install "at-edit")`。
 | `at-edit:ai-dy-offset` | ent dirpt dist [side] | 向 dirpt 方向偏移 dist |
 | `at-edit:ai-multi-offset` | ents dists [side] | dists 为距离列表 |
 | `at-edit:ai-extrim` | targets boundaries [extend] | 修剪目标到边界 |
+| `at-edit:ai-clip-window` | ents pt1 pt2 keep-inside | 矩形框裁剪，保留框内/框外 |
 | `at-edit:ai-break-inter` | ents | 实体两两在交点断开 |
 | `at-edit:ai-break-at` | ent pts | 沿实体在点列表处打断 |
 | `at-edit:ai-extend2point` | p1 p2 targets | 以两点连线为界延长/修剪 |
@@ -87,6 +89,8 @@ CAD 命令行：`@I at-edit` 或 `(@:package-install "at-edit")`。
 | `at-edit:ai-pljoin` | ents [tol] [del] | 连接首尾相接的线弧为多段线 |
 | `at-edit:ai-pwidth` | ents width [head-tail] | head-tail 为 `(头宽 尾宽)` |
 | `at-edit:ai-add-vertex` | ent pt | 在最接近 pt 的边上插入顶点 |
+| `at-edit:ai-divide-vertex` | ent n make-3d | 每条子段等分插点（保凸度/变宽），可生成 3D 多段线 |
+| `at-edit:divide-vertex` | 无 | 等分插点交互入口 |
 | `at-edit:ai-delete-vertex` | ent pt [idx] | 删除顶点（pt 或 0 基索引） |
 | `at-edit:ai-lw-arc` | ent mode | mode = `a2l` 弧变直 / `l2a` 直变弧 |
 | `at-edit:ai-pline-batch` | ents op [arg] | op = join/close/reverse/clean/fillet |

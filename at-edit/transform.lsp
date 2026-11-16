@@ -23,6 +23,7 @@
       ("多选多重偏移" "(at-edit:multi-offset)")
       ("--" "--")
       ("全能修剪" "(at-edit:extrim)")
+      ("框选裁剪" "(at-edit:clip-window)")
       ("交点断开" "(at-edit:break-inter)")
       ("连续点打断" "(at-edit:break-at)")
       ("延长或修剪到两点连线" "(at-edit:extend2point)")
@@ -993,6 +994,105 @@
       (progn
         (setq kw (getkword "\n修剪方式 [修剪内部/修剪外部] <修剪内部>: "))
         (at-edit:ai-extrim tg bnd (eq kw "修剪外部"))))))
+
+;; ------------------------------------------------------------
+;; 10b. 框选矩形裁剪
+;; ------------------------------------------------------------
+
+(defun at-edit:ent-anchor (e / ty p box)
+  "取不可切割图元（文字/块/填充/点）的定位点，用于判断是否在框内。"
+  "二维点或 nil"
+  "(at-edit:ent-anchor (car (entsel)))"
+  (setq ty (at-edit:ent-type e))
+  (cond
+    ((member ty '("TEXT" "MTEXT" "INSERT" "POINT" "ATTRIB" "ATTDEF"))
+     (setq p (entity:getdxf e 10))
+     (if p (at-edit:2d p) nil))
+    (t
+     (setq box (entity:getbox e 0))
+     (if box
+       (list (/ (+ (car (car box)) (car (cadr box))) 2.0)
+             (/ (+ (cadr (car box)) (cadr (cadr box))) 2.0))
+       (progn
+         (setq p (entity:getdxf e 10))
+         (if p (at-edit:2d p) nil))))))
+
+(defun at-edit:clip-window-core (curves others rect keep-inside rsegs
+                                 / res kept e se mid ins p)
+  "框选裁剪的工作函数（临时矩形由调用方删除）。"
+  "保留的图元列表"
+  "(at-edit:clip-window-core curves others rect T rsegs)"
+  (setq res nil)
+  (if curves
+    (progn
+      (setq res (at-edit:ai-extrim curves (list rect) keep-inside))
+      (setq kept nil)
+      (foreach e res
+        (if (member e curves)
+          (progn
+            (setq se (at-edit:ent2segs e)
+                  mid (at-edit:segs-mid se)
+                  ins (if mid (at-edit:pt-inside mid rsegs) nil))
+            (if (if keep-inside ins (not ins))
+              (setq kept (cons e kept))
+              (at-edit:del-ent e)))
+          (setq kept (cons e kept))))
+      (setq res (reverse kept))))
+  (foreach e others
+    (setq p (at-edit:ent-anchor e)
+          ins (if p (at-edit:pt-inside p rsegs) nil))
+    (if (if keep-inside ins (not ins))
+      (setq res (append res (list e)))
+      (at-edit:del-ent e)))
+  res)
+
+(defun at-edit:ai-clip-window (ents pt1 pt2 keep-inside
+                               / norm rect curves others rsegs res ty)
+  "AI 入口：用矩形框裁剪图元，保留框内或框外，返回保留的图元列表。
+曲线按矩形边界精确切断；文字/块/填充/点按定位点整体保留或删除。
+keep-inside 为 T 保留框内，nil 保留框外。"
+  "图元名列表或 nil"
+  "(at-edit:ai-clip-window (pickset:to-list (ssget)) '(0 0) '(6000 4000) T)"
+  (setq norm (at-edit:norm-ents ents))
+  (if (or (null norm) (null pt1) (null pt2))
+    (progn (princ "\nat-edit:ai-clip-window: 参数为空。") nil)
+    (progn
+      (setq rect (entity:make-rectangle pt1 pt2)
+            rsegs (at-edit:ent2segs rect))
+      (if (null rect)
+        (progn (princ "\nat-edit:ai-clip-window: 无法创建裁剪框。") nil)
+        (progn
+          (foreach e norm
+            (setq ty (at-edit:ent-type e))
+            (if (member ty '("LINE" "LWPOLYLINE" "POLYLINE" "ARC" "CIRCLE"
+                             "SPLINE" "ELLIPSE"))
+              (setq curves (append curves (list e)))
+              (setq others (append others (list e)))))
+          (setq res (vl-catch-all-apply 'at-edit:clip-window-core
+                                        (list curves others rect keep-inside rsegs)))
+          (if (at-edit:valid-ent rect) (at-edit:del-ent rect))
+          (if (vl-catch-all-error-p res)
+            (progn
+              (princ (strcat "\nat-edit:ai-clip-window: "
+                             (vl-catch-all-error-message res)))
+              nil)
+            res))))))
+
+(defun at-edit:clip-window (/ sel p1 p2 kw)
+  "交互入口：框选矩形裁剪，可保留框内或框外。"
+  "保留的图元列表或 nil"
+  "(at-edit:clip-window)"
+  (at-edit:ensure-libs)
+  (initget "框内 框外")
+  (setq kw (getkword "\n保留方式 [框内/框外] <框内>: "))
+  (if (setq sel (at-edit:ss-ents "\n选择要裁剪的图元: "))
+    (progn
+      (setq p1 (getpoint "\n矩形第一角点: "))
+      (if p1
+        (progn
+          (setq p2 (getcorner p1 "\n对角点: "))
+          (if p2
+            (at-edit:ai-clip-window sel p1 p2 (not (eq kw "框外")))))))))
 
 ;; ------------------------------------------------------------
 ;; 11. 交点断开

@@ -72,7 +72,8 @@
       (progn
         (setq r (vl-catch-all-apply '@plot:plot-doc-core
                                     (list doc path out-root (@plot:opt opts "merge" nil))))
-        (vl-catch-all-apply 'vla-Close (list doc :vlax-false))
+        ;; 不关闭处理过的文档：ZWCAD 实测关闭最后一张会进入“无文档”状态。
+        ;; 下一张用 vla-Open 替换；队列结束再恢复原图或新建空白图。
         (if (vl-catch-all-error-p r)
             (progn
               (princ (strcat "\n[at-plot] 处理失败: " path " - "
@@ -93,23 +94,35 @@
 
 (defun @plot:ai-plot-dir (dir out-root opts
                           / files act acad oks fails skipped f name pdfs open
-                          pattern recurse)
+                          pattern recurse saved ss nent orig-path docs d2)
   "AI 入口：文件夹多图纸批打队列（顺序执行）。
 dir: DWG 目录；out-root: 输出根目录（nil 用 @plot:export-path）；
-opts: ((\"recurse\" . T) (\"merge\" . T) (\"pattern\" . \"*.dwg\"))。
+opts: (("recurse" . T) ("merge" . T) ("pattern" . "*.dwg"))。
 返回 ((成功 PDF...) (失败 (文件 . 原因)...) (跳过文件...))。"
   "list"
-  "示例: (@plot:ai-plot-dir \"D:/dwg\" nil '((\"merge\" . T)))"
-  (if (or (null dir) (not (vl-file-directory-p dir)))
-      (progn (princ "\n[at-plot] 文件夹不存在。") nil)
-      (progn
-        (setq pattern (@plot:opt opts "pattern" "*.dwg")
-              recurse (@plot:opt opts "recurse" nil))
-        (if (null out-root) (setq out-root (@:get-config '@plot:export-path)))
+  "示例: (@plot:ai-plot-dir "D:/dwg" nil '(("merge" . T)))"
+  (cond
+    ((or (null dir) (not (vl-file-directory-p dir)))
+     (princ "\n[at-plot] 文件夹不存在。")
+     nil)
+    (t
+     (setq pattern (@plot:opt opts "pattern" "*.dwg")
+           recurse (@plot:opt opts "recurse" nil))
+     (if (null out-root) (setq out-root (@:get-config '@plot:export-path)))
+     (setq acad (vlax-get-acad-object)
+           docs (vla-get-Documents acad)
+           act (vla-get-ActiveDocument acad)
+           orig-path (vl-catch-all-apply 'vla-get-FullName (list act))
+           saved (vl-catch-all-apply 'vla-get-Saved (list act))
+           ss (ssget "X")
+           nent (if ss (sslength ss) 0))
+     (cond
+       ((and (not (vl-catch-all-error-p saved)) (not saved) (> nent 0))
+        (princ "\n[at-plot] 当前图纸有未保存修改，请先保存后再批打（避免关闭时弹窗）。")
+        nil)
+       (t
         (setq files (@plot:dir-files dir pattern recurse)
               open (@plot:open-names)
-              acad (vlax-get-acad-object)
-              act (vla-get-ActiveDocument acad)
               oks nil fails nil skipped nil)
         (foreach f files
           (setq name (strcase f))
@@ -121,11 +134,18 @@ opts: ((\"recurse\" . T) (\"merge\" . T) (\"pattern\" . \"*.dwg\"))。
              (if pdfs
                  (setq oks (append oks (if (listp pdfs) pdfs (list pdfs))))
                  (setq fails (cons (cons f "无图框或打印失败") fails))))))
-        (vl-catch-all-apply 'vla-Activate (list act))
+        (if (and (not (vl-catch-all-error-p orig-path))
+                 orig-path (findfile orig-path))
+            (vl-catch-all-apply 'vla-Open (list docs orig-path :vlax-false))
+            (progn
+              (setq d2 (vl-catch-all-apply 'vla-get-ActiveDocument (list acad)))
+              (if (vl-catch-all-error-p d2)
+                  (vl-catch-all-apply 'vla-Add (list docs)))))
         (princ (strcat "\n[at-plot] 文件夹批打完成：成功 " (itoa (length oks))
                        " / 失败 " (itoa (length fails))
                        " / 跳过 " (itoa (length skipped)) "。"))
-        (list oks (reverse fails) (reverse skipped)))))
+        (list oks (reverse fails) (reverse skipped)))))))
+
 
 (defun @plot:plot-dir (/ dir out-root kw1 kw2)
   "交互入口：选择文件夹，批量打印其中（或递归子目录）的 DWG。"

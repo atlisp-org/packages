@@ -19,6 +19,7 @@
 | 本地多根目录 | `at-library:local-roots-list` / `local-scan-multi` / `local-search-multi` | local.lsp | ✅ |
 | 多库浏览与多选插入 | `at-library:local-browse` / `local-browse-insert` / `local-insert-items` | local.lsp | ✅ |
 | 本地图库选中即预览 | `at-library:local-preview` / `ai-local-preview` / `preview-keep` / `preview-discard` | preview.lsp | ✅ |
+| 本地图库分页浏览 | `at-library:local-browse-paged` / `pick-parse` / `pick-page` | browse-paged.lsp | ✅ 2026-11-16 |
 | 多根配置 | `at-library:local-roots` 配置 + `at-library:local-set-roots` | at-library.lsp / local.lsp | ✅ |
 
 ## 2. CAD 实测（2026-11-01，AutoCAD 24.1s / MCP）

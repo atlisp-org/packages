@@ -80,6 +80,7 @@
 | 73 | svg2dxf | 3/3 | ⬜ | | |
 | 74 | xgjmtxcx | 3/1 | ⬜ | | |
 | 75 | youyun-plot | 2/1 | ⬜ | | |
+| 76 | at-bim | 19/241 | 🔄 | 多 CAD 适配与发布；日照待 lib 实现 | ≈320h |
 
 ## 跨包主题（B10 收尾时统一复核）
 - [x] agent 适配：at-xdata AI 入口（0.0.6 stable）、qrencode `ai-make`（0.0.9 release，exe 缺失时返回 nil）

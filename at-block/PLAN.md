@@ -44,7 +44,7 @@
 | | @block:count-inblk / count-nested | 块内统计 / 嵌套块统计 |
 | numbering-by-route.lsp | @block:numbering-by-route / find-on-curve / sort-by-curve / curve-fence-points / number-blocks / ai-number-by-route | 沿曲线路径编号；按距离采样围栏(支持弧段/圆/样条)、按投影距离排序、无交互 AI 入口 |
 | auto-block-break.lsp (552) | c:auto-block-break 等 17 函数 | 第三方"自动断块"（mxv/trp/mxm 矩阵 + VLA） |
-| copy-to-drawings.lsp (637) | c:copy-to-drawings 等 19 函数 | 跨图纸复制（DCL 文件浏览器，browseforfolder COM） |
+| copy-to-drawings.lsp (637) | c:copy-to-drawings 等 19 函数 | 跨图纸复制（文件多选改用 lib `ui:select-files`，COM 浏览失败时可手输目录） |
 | xref.lsp (207) | @block:xref-layer / xref-to-insert / help-xref-hk | xref 转插块 / xref 层管理 |
 | overkill.lsp | @block:overblocks / overblocks2 / box-overlap? / overlap-pairs | 重叠块定位（size 阈值）/任意重叠；包围盒正面积重叠判定（overlap-tol 容差，并排块边线相接不算重叠） |
 | explode.lsp | @block:explode-cliped | 炸剪裁块（按外框裁剪后炸） |

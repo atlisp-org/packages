@@ -2,7 +2,7 @@
         (:FULL-NAME . "@打印输出-测试版")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.0.16")
+        (:VERSION . "0.0.17")
         (:LOCALE . "CHS")
         (:CATEGORY . "打印输出")
         (:REQUIRED . "base")
@@ -15,4 +15,5 @@
             "export"
             "train"
             "screenshot"
-            "split-layout")))
+            "split-layout"
+            "batch")))

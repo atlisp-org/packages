@@ -2,13 +2,14 @@
         (:FULL-NAME . "@lisp字体库")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "1.0.30")
+        (:VERSION . "1.0.31")
         (:DESCRIPTION . "CAD 常用字体。包含天正、PKPM、探索者等字体。")
         (:CATEGORY . "文本")
               (:TAGS "字体")
 	      (:free . t)
         (:URL . "http://atlisp.cn")
         (:FILES "fonts"
+            "unify"
             "fix-font"
             "style"
             "font-list"

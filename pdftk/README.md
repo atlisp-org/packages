@@ -8,6 +8,9 @@
 |--------|----------|----------|------|
 | PDF相关 | PDF设置 | `(pdftk:setup)` | 配置戳记和水印文件路径 |
 | PDF相关 | 合并PDF | `(pdftk:menu-merge)` | 合并文件夹下所有 PDF |
+| PDF相关 | 有序合并PDF | `(pdftk:menu-merge-files)` | 逐个选文件、按选择顺序合并 |
+| PDF相关 | 按页提取PDF | `(pdftk:menu-extract)` | 按页码范围提取为新 PDF |
+| PDF相关 | 旋转PDF页面 | `(pdftk:menu-rotate)` | 按页旋转 90/180/270 |
 | PDF相关 | 拆分PDF | `(pdftk:menu-burst)` | 拆分 PDF 为单页文件 |
 | PDF相关 | PDF加戳记 | `(pdftk:menu-stamp)` | 给 PDF 加戳记 |
 | PDF相关 | 批量加戳记 | `(pdftk:menu-batch-stamp)` | 批量加戳记 |
@@ -24,6 +27,11 @@
 | `pdftk:download` | 无 | 下载 pdftk.exe 和相关文件 |
 | `pdftk:menu-merge` | 无 | 合并 PDF 菜单入口 |
 | `pdftk:merge` | `folder` | 合并指定文件夹下所有 PDF |
+| `pdftk:merge-files` | `files out-file` | 按给定顺序合并 PDF；`out-file` 可 nil |
+| `pdftk:extract` | `pdf pages out-file` | 按页码范围提取；`pages` 如 `1-3,5,8-end` |
+| `pdftk:rotate` | `pdf pages angle out-file` | 按页旋转；`angle` 只接受 90/180/270 |
+| `pdftk:page-spec-p` | `spec` | 页码范围白名单校验（防命令注入） |
+| `pdftk:menu-merge-files` / `menu-extract` / `menu-rotate` | 无 | 对应菜单入口 |
 | `pdftk:menu-burst` | 无 | 拆分 PDF 菜单入口 |
 | `pdftk:burst` | `pdf-filename` | 拆分 PDF 为单页 |
 | `pdftk:menu-encrypt` | 无 | 加密 PDF 菜单入口 |
@@ -31,11 +39,26 @@
 | `pdftk:menu-decrypt` | 无 | 解密 PDF 菜单入口 |
 | `pdftk:decrypt` | `filename owner-pw` | 解密 PDF |
 | `pdftk:menu-stamp` | 无 | 加戳记菜单入口 |
-| `pdftk:stamp` | `filename` | 给 PDF 加戳记 |
-| `pdftk:menu-batch-stamp` | 无 | 批量加戳记入口 |
+| `pdftk:stamp` | `filename` | 给 PDF 加戳记，返回输出路径 |
+| `pdftk:stamp-to` | `filename out-file` | 同步加戳记并等待输出（120s 超时） |
+| `pdftk:menu-batch-stamp` | 无 | 批量加戳记入口（汇总成功/失败） |
+| `pdftk:ai-batch-stamp` | `folder` | AI 入口：批量加戳记，返回成功/失败清单 |
 | `pdftk:menu-background` | 无 | 加水印菜单入口 |
 | `pdftk:background` | `filename` | 给 PDF 加水印 |
 | `pdftk:menu-batch-background` | 无 | 批量加水印入口 |
+
+## AI 调用（无交互）
+
+```lisp
+(pdftk:rotate "D:/a.pdf" "1-3,5" 90 nil)      ; → D:/a-rot90.pdf
+(pdftk:extract "D:/a.pdf" "2-4" nil)          ; → D:/a-pages.pdf
+(pdftk:merge-files '("D:/a.pdf" "D:/c.pdf" "D:/b.pdf") nil)
+(pdftk:ai-batch-stamp "D:/PDF")               ; → ((成功...) (失败 (文件 . 原因)...))
+```
+
+- 页码只允许数字、`-`、`,` 与 `end`；空格、引号、`; & | > < % $` 等一律拒绝，不会拼进命令行。
+- 输出重名自动追加 `-1`、`-2`，不覆盖原文件（`stamp-to` 会先删旧输出再生成，避免 pdftk 交互询问）。
+- 批量戳记跳过 `*-stamp.pdf`、`*-background.pdf`，并按 120 秒/文件同步等待。
 
 ## 配置项
 

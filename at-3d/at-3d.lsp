@@ -13,6 +13,8 @@
 (defpackage :at-3d
   (:use :cl)
   (:export :slice-by-pts
+           :z-by-length
+           :z-by-length-ui
            ::slice-by-route) 
   )
 (defun at-3d:slice-by-pts ()
@@ -203,3 +205,112 @@
   (princ)
   )
 
+
+;;; ---------------------------------------------------------------- 按水平长度分配高差
+
+(@:add-menu "3D相关" "按长度分配高差" "(at-3d:z-by-length-ui)")
+
+(defun at-3d:z-values (cum total z0 z1 / zs c)
+  "按累计水平长度比例把 z0..z1 分配到各顶点。"
+  "实数列表"
+  "示例: (at-3d:z-values '(0.0 30.0 100.0) 100.0 10.0 20.0) => (10.0 13.0 20.0)"
+  (setq zs nil)
+  (foreach c cum
+    (setq zs (append zs (list (if (zerop total)
+                               z0
+                               (+ z0 (* (- z1 z0) (/ c total))))))))
+  zs)
+
+(defun at-3d:z-line (ent z-start z-end
+                     / p1 p2 z0 z1 dx dy total zs d)
+  "直线端点按高差赋值。"
+  "图元名或 nil"
+  "示例: (at-3d:z-line (car (entsel)) 10.0 20.0)"
+  (setq p1 (entity:getdxf ent 10)
+        p2 (entity:getdxf ent 11)
+        z0 (if z-start z-start (caddr p1))
+        z1 (if z-end z-end (caddr p2))
+        dx (- (car p2) (car p1))
+        dy (- (cadr p2) (cadr p1))
+        total (sqrt (+ (* dx dx) (* dy dy))))
+  (setq zs (if (zerop total) (list z0 z0) (list z0 z1)))
+  (setq d (entget ent))
+  (setq d (subst (cons 10 (list (car p1) (cadr p1) (car zs)))
+                 (assoc 10 d) d))
+  (setq d (subst (cons 11 (list (car p2) (cadr p2) (cadr zs)))
+                 (assoc 11 d) d))
+  (if (entmod d) (progn (entupd ent) ent) nil))
+
+(defun at-3d:z-poly (ent z-start z-end
+                     / e verts pts cum total i p zs z0 z1 dx dy seglen)
+  "3D 多段线顶点按累计水平长度比例赋值。"
+  "图元名或 nil"
+  "示例: (at-3d:z-poly (car (entsel)) 10.0 20.0)"
+  (setq e (entnext ent) verts nil pts nil)
+  (while (and e (= "VERTEX" (entity:getdxf e 0)))
+    (setq verts (append verts (list e)))
+    (setq pts (append pts (list (entity:getdxf e 10))))
+    (setq e (entnext e)))
+  (if (< (length pts) 2)
+      (progn (princ "\nat-3d:z-poly: 顶点不足。") nil)
+      (progn
+        (setq z0 (if z-start z-start (caddr (car pts)))
+              z1 (if z-end z-end (caddr (car (reverse pts))))
+              cum (list 0.0)
+              total 0.0
+              i 0)
+        (while (< (1+ i) (length pts))
+          (setq dx (- (car (nth (1+ i) pts)) (car (nth i pts)))
+                dy (- (cadr (nth (1+ i) pts)) (cadr (nth i pts)))
+                seglen (sqrt (+ (* dx dx) (* dy dy))))
+          (setq total (+ total seglen))
+          (setq cum (append cum (list total)))
+          (setq i (1+ i)))
+        (setq zs (at-3d:z-values cum total z0 z1)
+              i 0)
+        (foreach e verts
+          (setq p (nth i pts))
+          (entmod (subst (cons 10 (list (car p) (cadr p) (nth i zs)))
+                         (assoc 10 (entget e))
+                         (entget e)))
+          (setq i (1+ i)))
+        (entupd ent)
+        (princ (strcat "\nat-3d:z-by-length: 总水平长 "
+                       (rtos total 2 3) "，高差 " (rtos (- z1 z0) 2 3) "。"))
+        ent)))
+
+(defun at-3d:z-by-length (ent z-start z-end / typ flag)
+  "按水平投影长度比例，把起末高差线性分配到 3D 多段线 / 直线的各顶点。
+z-start/z-end 为 nil 时取当前首末 Z；闭合 3D 多段线、LWPOLYLINE 返回 nil 并提示。
+返回 ent；失败 nil。"
+  "图元名或 nil"
+  "示例: (at-3d:z-by-length (car (entsel)) 10.0 20.0)"
+  (if (null ent)
+      (progn (princ "\nat-3d:z-by-length: 图元为空。") nil)
+      (progn
+        (setq typ (entity:getdxf ent 0))
+        (cond
+          ((= typ "LINE") (at-3d:z-line ent z-start z-end))
+          ((= typ "LWPOLYLINE")
+           (princ "\nat-3d:z-by-length: 这是二维多段线，请先转为 3D 多段线。")
+           nil)
+          ((= typ "POLYLINE")
+           (setq flag (entity:getdxf ent 70))
+           (if (and flag (= 1 (logand 1 flag)))
+               (progn (princ "\nat-3d:z-by-length: 闭合 3D 多段线请先断开。") nil)
+               (at-3d:z-poly ent z-start z-end)))
+          (t
+           (princ "\nat-3d:z-by-length: 只支持 LINE / 3D POLYLINE。")
+           nil)))))
+
+(defun at-3d:z-by-length-ui (/ ent z0 z1)
+  "交互：按水平长度比例分配 3D 多段线/直线的高差。"
+  "图元名或 nil"
+  "示例: (at-3d:z-by-length-ui)"
+  (setq ent (car (entsel "\n选择 3D 多段线或直线: ")))
+  (if (null ent)
+      (progn (princ "\n未选择对象。") nil)
+      (progn
+        (setq z0 (getreal "\n起点 Z <取当前>: ")
+              z1 (getreal "\n终点 Z <取当前>: "))
+        (at-3d:z-by-length ent z0 z1))))

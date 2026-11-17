@@ -88,3 +88,19 @@
 - `ai-hatch-move` 的 `scale` 对带嵌图定义的自定义图案同样有效（缩放填充对象本身，不改图案定义）。
 - 本方言 `and`/`or` 只返回 `T`/`nil`，代码中所有取值的写法均用 `if`/`cond`。
 - 本方言 `(nth n nil)` 会报 “consp nil”，凸度表等可能为空的列表取值均已加长度判断。
+
+## 三领设计（SLdesign）复现 ✅ 2026-11-17
+
+来源：`/media/data/Public/raw/SLdesign/`（分析见 `docs/sldesign-reproduce-plan.md`）。
+
+- 新增文件：`inherit.lsp`
+- 新增能力：继承填充、矩形/圆 SOLID 涂黑
+- 全部提供无交互 AI 入口与 `C:` 命令，菜单已注册，`atlisp-lint` 0 error。
+
+来源：iMini 填充类命令复现（`docs/imini-reproduce-plan.md`）。
+
+## 第三轮（2026-11-17）
+
+- ✅ 关联填充 `assoc.lsp`：`ai-hatch-reassoc` / `ai-hatch-assoc`（拉伸边界时填充跟随）。
+- 说明：本环境 Hatch 的 Associative 属性不可读（ActiveX 无该属性），
+  验证以“创建时 associative=true + 绑定边界”为准。

@@ -138,3 +138,32 @@ CAD 命令行：`@I at-hatch`，或
 | `preview.lsp` | 图案预览表、任意 `.pat` 实尺预览与清除 |
 | `preset.lsp` | 29 种常用填充预设、`H` 连续交互、预设 AI 入口 |
 | `*.pat` | 内置图案资源 |
+
+## 继承填充与涂黑（inherit.lsp）
+
+| 函数 | 参数 | 说明 |
+|---|---|---|
+| `at-hatch:ai-inherit` | `src targets` | 把源填充的图案/比例/角度/颜色继承给目标填充 |
+| `at-hatch:ai-fill-rect` | `p1 p2 color layer` | 矩形区域 SOLID 涂黑 |
+| `at-hatch:ai-fill-circle` | `cen r color layer` | 圆形区域 SOLID 涂黑 |
+
+命令：`JCTC` 继承填充、`SLTH` 选闭合对象涂黑、`TCJX` 矩形涂黑、`TCYX` 圆涂黑。
+
+```lisp
+(at-hatch:ai-inherit (car (entsel)) (ssget))
+(at-hatch:ai-fill-rect '(0 0) '(1000 500) 8 nil)
+```
+
+## 关联填充（assoc.lsp，2026-11-17）
+
+把已有填充重建为**关联填充**：与边界多段线建立关联后，用夹点拉伸边界时填充会跟着变。
+
+| 函数 / 命令 | 参数 | 说明 |
+|---|---|---|
+| `at-hatch:ai-hatch-reassoc` | `hatch boundary` | 单个填充重建为关联填充（保留图案/比例/角度/颜色/图层） |
+| `at-hatch:ai-hatch-assoc` | `ents` | 批量配对（填充, 边界, 填充, 边界 …） |
+| `填充关联边界(随夹点拉伸)` | — | 交互入口 |
+
+```lisp
+(at-hatch:ai-hatch-reassoc (car (entsel)) (car (entsel)))
+```

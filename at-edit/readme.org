@@ -1,0 +1,25 @@
+#+title: @lisp编辑工具
+* 概述
+通用编辑增强：全能缩放、移动/复制增强、修剪裁剪、交点断开、多段线处理等。
+* 多段线满铺 / 局部变虚 / 挖路
+| 命令 | 说明 |
+|------+------|
+| PLSOLID | 闭合曲线内部做 SOLID 满铺（关联填充，可随边界拉伸） |
+| PLVDASH | 多段线两点之间的部分改为指定线型（默认 DASHED） |
+| （函数）at-edit:ai-pline-excavate | 封闭多段线挖路：外轮廓减内轮廓 |
+* AI 调用（无交互）
+| 函数 | 参数 | 说明 |
+|------+------+------|
+| at-edit:ai-pline-solid | ents pattern layer | 满铺，pattern 为 nil 时用 SOLID |
+| at-edit:ai-pline-partial-ltype | ent p1 p2 ltype | 局部换线型，返回中间段图元 |
+| at-edit:ai-pline-excavate | outer inners | 布尔相减，返回结果多段线表 |
+| at-edit:ai-pline-bool | ents mode del | 多段线并/差/交 |
+* 示例
+#+begin_src lisp
+(at-edit:ai-pline-solid (list pl) nil nil)
+(at-edit:ai-pline-partial-ltype pl '(50 0) '(200 0) "DASHED")
+(at-edit:ai-pline-excavate outer (ssget))
+#+end_src
+* 说明
+- 局部变虚通过 =ai-break-at= 在两点打断，再把中间段线型改为目标线型。
+- 满铺用 ActiveX 关联填充，边界用夹点拉伸时填充跟随。

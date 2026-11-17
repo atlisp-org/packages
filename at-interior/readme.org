@@ -1,0 +1,24 @@
+#+title: @lisp装修工具
+* 概述
+室内装修绘图：柜体平面/立面/剖面、衣柜、窗帘盒、玻璃隔断、天花角线、灯具、板材截面等。
+* 柜体与吊顶细部
+| 命令 | 说明 |
+|------+------|
+| DRAWER-SEC | 抽屉/层板剖面：柜体轮廓 + 每层抽屉面板（内缩 20）+ 拉手 + 柜深线 |
+| CEILING-STEP | 跌级吊顶剖面：两级吊顶 + 灯槽 + 吊杆 |
+| WALL-PAD | 墙面垫板：沿墙线布置木方垫板（宽/间距/板厚可调） |
+* AI 调用（无交互）
+| 函数 | 参数 | 说明 |
+|------+------+------|
+| at-interior:ai-drawer-sec | p1 p2 height n depth | 抽屉层数 n，柜深 depth |
+| at-interior:ai-ceiling-step | p1 p2 drop step-width step-drop | 总下吊/跌级宽/二级下吊 |
+| at-interior:ai-wall-pad | p1 p2 height pad-w gap thick | 垫板高/单块宽/间距/板厚 |
+* 示例
+#+begin_src lisp
+(at-interior:ai-drawer-sec '(0 0) '(600 0) 800 3 500)
+(at-interior:ai-ceiling-step '(0 3000) '(6000 3000) 300 600 150)
+(at-interior:ai-wall-pad '(0 6000) '(3000 6000) 200 400 600 18)
+#+end_src
+* 说明
+- 单位 mm；图层 =mi-gj=（柜体/垫板）、=mi-ceil=（吊顶）由命令自动创建并设为当前层。
+- 参数缺省：抽屉 800/3/500，跌级 300/600/150，垫板 200/400/600/18。

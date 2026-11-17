@@ -1,14 +1,14 @@
 (@::def-pkg '((:NAME . "at-layout")
-        (:FULL-NAME . "@lisp甯冨眬")
+        (:FULL-NAME . "@lisp布局")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "1.0.11")
+        (:VERSION . "1.0.12")
         (:LOCALE . "CHS")
-        (:CATEGORY . "甯冨眬")
+        (:CATEGORY . "布局")
         (:REQUIRED . "base")
         (:OPENSOURCE . 0)
         (:FREE . T)
-        (:DESCRIPTION . "甯冨眬宸ュ叿")
+        (:DESCRIPTION . "布局工具")
         (:URL . "http://atlisp.cn")
         (:FILES "at-layout"
             "pvp"

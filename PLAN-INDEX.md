@@ -31,7 +31,7 @@
 | 24 | at-nlp | 4/9 | ⬜ | | |
 | 25 | at-number | 3/3 | ⬜ | | |
 | 26 | at-planning | 3/14 | ⬜ | | |
-| 27 | at-plot | 6/23 | ⬜ | | |
+| 27 | at-plot | 7/23 | ✅ | 文件夹多图纸批打队列（顺序执行/逐图失败隔离）；参数化 PDF 打印 | ≈6h |
 | 28 | at-pm ⚠子模块 | 19/93 | ⬜ | | |
 | 29 | at-purge | 3/61 | ✅ | 不同属性合并重线 mini_line_union2(P2)；空选忽略属性合并(P2)；打断并删除短线 mini_break_erase(P2) | ≈11h |
 | 30 | at-select | 7/58 | ✅ | fastsel 沿线触碰/范围选项(P2)；链式支持 DIMENSION/SOLID/3DFACE(P2)；过滤引擎扩展(P2) | ≈10h |
@@ -67,7 +67,7 @@
 | 60 | ocr | 3/1 | ⬜ | | |
 | 61 | ole | 2/20 | ✅ | iMini image2ole + oleimage_crop 复现 | ≈4h |
 | 62 | opendcl | 3/2 | ⬜ | | |
-| 63 | pdftk | 3/16 | ⬜ | | |
+| 63 | pdftk | 3/16 | ✅ | 页面旋转/按页提取/有序合并；盖章同步等待、跳过已盖章、失败汇总；下载改用 @:: API | ≈9h |
 | 64 | prefabricated-building | 7/17 | ⬜ | | |
 | 65 | psk-tools | 31/561 | ⬜ | | |
 | 66 | qrencode | 2/3 | ⬜ | | |
@@ -80,8 +80,12 @@
 | 73 | svg2dxf | 3/3 | ⬜ | | |
 | 74 | xgjmtxcx | 3/1 | ⬜ | | |
 | 75 | youyun-plot | 2/1 | ⬜ | | |
+| 76 | at-bim | 20/242 | 🔄 | 先行版：guard/标准层复制/性能基线已完成；IFC 1000 构件 5.9s；多 CAD 矩阵与 stable 待做 | ≈320h |
 
 ## 跨包主题（B10 收尾时统一复核）
+- [x] 论坛批次 2026-11-16：pdftk 旋转/提取/有序合并 + 盖章健壮化；at-edit 框选裁剪 + 等分插点；
+      fonts 字体统一；at-3d 按长度分配高差；at-library 分页浏览；at-plot 文件夹批打；at-bim M5 先行版；
+      lib `ui:files-in-dir` / `ui:select-files`（at-block 复用）
 - [x] agent 适配：at-xdata AI 入口（0.0.6 stable）、qrencode `ai-make`（0.0.9 release，exe 缺失时返回 nil）
 - [x] agent 适配：领域包批量统计入口 — at-elec 0.1.1 / at-hvac 0.0.32 / at-structure 0.0.21 / at-planning 0.1.2（stable，已发布）
 - [x] at-block 1.1.13：块定义转 Lisp 源码（clean-room，支持嵌套块/ATTDEF），stable 已发布

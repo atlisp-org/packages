@@ -15,6 +15,7 @@
 | 删图框标记 | `@plot:delete-mark` |  |
 | 批打输出 | `@plot:plot-all` | 按图框实际尺寸自动识别图幅/横竖 |
 | 批打并合并 | `(@plot:ai-plot-all nil T)` | 无交互批打，可选合并为一个 PDF |
+| 文件夹批打 | `@plot:plot-dir` | 选文件夹逐张打开、识别图框、输出 PDF、汇总结果 |
 | 训练学习 | `@plot:train` |  |
 
 ## 配置
@@ -74,6 +75,7 @@
 
 ## 版本
 
+- 0.0.16：块图框识别失败不再中断多段线识别（提示后继续去重/标记）；标记图框连点不叠线
 - 0.0.13：图幅识别歧义修复（A4@1:100 与 A2@1:200 等尺寸相同时按 1:100 优先）
 - 0.0.12
 
@@ -91,8 +93,11 @@
 | 命令 | AI 入口 | 说明 |
 |---|---|---|
 | `@plot:plot-all` | `@plot:ai-plot-all out-dir merge-p` | 无交互批打 `temp-frames` 图层上的图框，返回 PDF 路径表；merge-p=T 时按图框左上角排序后用 pdftk 合并，返回合并文件路径 |
+| `@plot:ai-plot-dir` | `dir out-root opts` | 文件夹多图纸批打队列：逐张打开 DWG、识别图框、输出 PDF，返回 ((成功 PDF...) (失败...) (跳过...)) |
+| `@plot:plot-dir` | 无 | 文件夹批打交互入口 |
 | `@plot:screenshot` | `@plot:ai-screenshot out-file [region]` | 当前视图或指定窗口截图存图；region 为 `(左下点 右上点)` 模型坐标 |
 | `@plot:split-layout` | `@plot:ai-split-by-layout out-dir [to-pdf]` | 按布局把当前图拆成多个 dwg；to-pdf=T 时同时整幅打印 PDF |
+| 参数化 PDF | `@plot:ai-plot-pdf pt1 pt2 opts` | 薄封装 `plot:ai-pdf`，opts 含 file/paper/orient/scale/ctb 等；未给图幅时按窗口尺寸映射 canonical 名 |
 
 示例：
 

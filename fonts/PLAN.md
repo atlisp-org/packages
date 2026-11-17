@@ -2,7 +2,7 @@
 
 > @lisp 字体库：CAD 常用字体集合 + 文字样式管理。含天正、PKPM、探索者等字体，
 > 自动配置 ACAD 环境变量，修复缺失字体。
-> v1.0.30，文本类，独立字体包（无依赖）。
+> v1.0.31，文本类，独立字体包（无依赖）。
 
 ## 1. 概览
 
@@ -19,6 +19,7 @@
 | 2 | HZ 字形设置 | `fonts:style-hz` | `fonts:ai-style-hz` | 批量设置 hztxt/hzdbt/hztr 样式（主字体+大字体） |
 | 3 | KHZ 字形设置 | `fonts:style-khz` | `fonts:ai-style-khz` | 批量设置 kht/kdb/khtz 样式（主字体+大字体） |
 | 4 | 字体库清单 | `fonts:font-list` | `fonts:ai-font-list` | 列出支持路径 SHX 文件 + 当前图文字样式 |
+| 5 | 字体统一 | `fonts:unify` | `fonts:ai-unify` | 目标字体可控、仅缺失/全部、dry-run 预览、一次 U 回退（2026-11-16） |
 
 新增底层函数：`fonts:make-style`、`fonts:set-fonts`、`fonts:apply-series`、`fonts:series-hz`、
 `fonts:series-khz`、`fonts:collect-shx`、`fonts:collect-styles`、`fonts:style-line`、`fonts:support-paths`。

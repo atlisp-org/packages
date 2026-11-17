@@ -262,3 +262,26 @@ merge-p: T 时按图框左上角排序后用 pdftk 合并为一个 PDF
                          " 个 PDF 到 "
                          dir))))))
   (princ))
+
+(defun @plot:ai-plot-pdf (pt1 pt2 opts / file w h media)
+  "薄封装：调用 base 的 plot:ai-pdf 参数化打印 PDF。
+pt1/pt2: 窗口两个角点；opts: 同 plot:ai-pdf 的 alist（file 必填）。
+未给 paper/media 时按窗口尺寸用 @plot:iso-media 映射 canonical 图幅名。
+返回 PDF 路径；失败 nil。
+示例: (@plot:ai-plot-pdf '(0 0) '(420 297)
+        '((file . \"D:/out/a.pdf\") (scale . 1) (ctb . \"monochrome.ctb\")))"
+  "string 或 nil"
+  (setq file (cdr (assoc 'file opts)))
+  (if (null file)
+      (progn (princ "\n@plot:ai-plot-pdf: opts 缺少 file") nil)
+      (progn
+        (if (and (null (assoc 'paper opts)) (null (assoc 'media opts)))
+            (progn
+              (setq w (abs (- (car pt2) (car pt1)))
+                    h (abs (- (cadr pt2) (cadr pt1))))
+              (setq media (if @plot:iso-media
+                              (@plot:iso-media w h)
+                              (strcat "ANSER-ISO-" (itoa (fix w)) "x"
+                                      (itoa (fix h)) "-MILLIMETERS")))
+              (setq opts (append opts (list (cons 'media media))))))
+        (plot:ai-pdf pt1 pt2 file opts))))

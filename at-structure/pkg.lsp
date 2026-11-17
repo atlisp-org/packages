@@ -2,7 +2,7 @@
         (:FULL-NAME . "@lisp结构工具")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.0.21")
+        (:VERSION . "0.0.23")
         (:LOCALE . "CHS")
         (:CATEGORY . "结构")
         (:REQUIRED . "base")
@@ -16,4 +16,15 @@
             "stat"
             "beam"
             "column"
+            "retaining-wall"
+            "weld"
+            "steel"
+            "steel-data"
+            "steel-lib"
+            "rebar-draw"
+            "stirrup"
+            "slab-rebar"
+            "takeoff"
+            "portal-frame"
+            "steel-panel.dcl"
             "hotkey")))

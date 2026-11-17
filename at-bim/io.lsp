@@ -1,0 +1,368 @@
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; at-bim / io.lsp — M3-6 IFC 导出 / M3-4 JSON / M3-3 明细表 / M2-3 平面重绘
+;; 全部从构件 LData 读取，不依赖 ACIS 几何反推。
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+;;; ---------------------------------------------------------------- 公共
+
+(defun at-bim:ifc-levels (/ raw out)
+  "项目楼层转 IFC 需要的 ((ID 名称 标高) ...)；无楼层时给一层。"
+  "list"
+  "示例: (at-bim:ifc-levels)"
+  (setq raw (at-bim:level-raw))
+  (if (null raw)
+      (setq raw (list (list (cons "ID" "L1") (cons "NAME" "一层") (cons "ELEV" 0.0)))))
+  (setq out nil)
+  (foreach l raw
+    (setq out (append out (list (list (cdr (assoc "ID" l))
+                                      (if (cdr (assoc "NAME" l))
+                                          (cdr (assoc "NAME" l))
+                                          (cdr (assoc "ID" l)))
+                                      (if (cdr (assoc "ELEV" l))
+                                          (cdr (assoc "ELEV" l))
+                                          0.0))))))
+  out)
+
+(defun at-bim:pset-of (data)
+  "构件属性集：内置 ElementId/Type/Level + 用户 PSet。"
+  "alist"
+  "示例: (at-bim:pset-of (at-bim:get-data (car (entsel))))"
+  (append (list (cons "ElementId" (cdr (assoc "ID" data)))
+                (cons "ElementType" (cdr (assoc "TYPE" data)))
+                (cons "Level" (cdr (assoc "LEVEL" data))))
+          (cdr (assoc "PSET" data))))
+
+(defun at-bim:export-wall-openings (wall-ifc level data / params op box oid n)
+  "把墙 LData 里的洞口导出为 IfcOpeningElement + IfcDoor/IfcWindow。"
+  "洞口数"
+  (setq params (cdr (assoc "PARAMS" data)))
+  (setq n 0)
+  (foreach op (cdr (assoc "OPENINGS" data))
+    (setq box (at-bim:opening-box params (cdr (assoc "PT" op))
+                                  (cdr (assoc "W" op)) (cdr (assoc "H" op))
+                                  (cdr (assoc "SILL" op))))
+    (if box
+        (progn
+          (setq oid (at-bim:ifc-opening level (cdr (assoc "ID" op))
+                                        (car box) (cadr box)
+                                        (cdr (assoc "H" op)) wall-ifc))
+          (if oid
+              (progn
+                (at-bim:ifc-fill level (cdr (assoc "ID" op))
+                                 (if (equal (cdr (assoc "KIND" op)) "WINDOW")
+                                     "WINDOW" "DOOR")
+                                 (car box) (cadr box) (cdr (assoc "H" op))
+                                 (cdr (assoc "W" op)) oid)
+                (setq n (1+ n)))))))
+  n)
+
+;;; ---------------------------------------------------------------- IFC
+
+(defun at-bim:ifc-stair-entity (level name p1 p2 width steps rise z opts
+                                / sp dir nrm run h tread prof2 i plc axis ref pt
+                                prof solid shape el owner)
+  "楼梯专用导出：侧面踏步轮廓沿梯段宽方向拉伸，几何是真实台阶而不是包围盒。"
+  "实体 ID"
+  "示例: (at-bim:ifc-stair-entity \"L1\" \"T-01\" p1 p2 1200 10 150 0 nil)"
+  (setq sp (at-bim:ifc-storey-info level))
+  (setq dir (at-bim:unit-vec p1 p2))
+  (if (or (null sp) (null dir)) nil
+      (progn
+        (setq nrm (list (- (cadr dir)) (car dir)))
+        (setq run (distance p1 p2)
+              h (* (float rise) steps)
+              tread (/ run steps))
+        ;; 侧面轮廓（局部 x=沿梯段，y=向上）
+        (setq prof2 (list (list 0.0 0.0) (list run 0.0) (list run h)))
+        (setq i (1- steps))
+        (while (>= i 0)
+          (setq prof2 (append prof2 (list (list (* i tread) (* (1+ i) rise)))))
+          (if (> i 0)
+              (setq prof2 (append prof2 (list (list (* i tread) (* i rise))))))
+          (setq i (1- i)))
+        ;; 放置：原点在梯段一侧，局部 Z 指向另一侧，局部 X 沿走向
+        (setq pt (at-bim:pt-add2 p1 0.0 dir (/ width 2.0) nrm))
+        (setq axis (at-bim:ifc-dir (- (car nrm)) (- (cadr nrm)) 0.0))
+        (setq ref (at-bim:ifc-dir (car dir) (cadr dir) 0.0))
+        (setq plc (at-bim:ifc-localplacement
+                   (cadr sp)
+                   (at-bim:ifc-axis3d
+                    (at-bim:ifc-pt (car pt) (cadr pt) (- z (caddr sp)))
+                    axis ref)))
+        (setq prof (at-bim:ifc-profile name prof2))
+        (setq solid (at-bim:ifc-extrude prof width))
+        (setq shape (at-bim:ifc-shape solid))
+        (setq owner (at-bim:ctx-get "OWNER"))
+        (setq el (at-bim:ifc-w "IFCSTAIR"
+                               (list (at-bim:ifc-s (at-bim:ifc-guid)) (at-bim:ifc-r owner)
+                                     (at-bim:ifc-s name) "$" "$" (at-bim:ifc-r plc)
+                                     (at-bim:ifc-r shape) "$"
+                                     (at-bim:ifc-en "STRAIGHT_RUN_STAIR"))))
+        (at-bim:ifc-contained-add (car sp) el)
+        (if (cdr (assoc "PSET" opts))
+            (at-bim:ifc-relpset owner el
+                                (at-bim:ifc-pset owner "Pset_AtBim"
+                                                 (cdr (assoc "PSET" opts)))))
+        el)))
+
+(defun at-bim:ai-export-ifc (path / levels name data cls level out inner z h id
+                             en-ifc rep refs n opens mat owner params lines)
+  "AI 入口：把图中全部 BIM 构件导出为 IFC4，返回校验报告字符串；失败返回 FAIL。
+路径为 nil 时写到当前 DWG 同目录 <图名>.ifc。"
+  "string"
+  "示例: (at-bim:ai-export-ifc nil)"
+  (if (null path)
+      (setq path (strcat (getvar "DWGPREFIX")
+                         (vl-filename-base (getvar "DWGNAME")) ".ifc")))
+  (setq levels (at-bim:ifc-levels))
+  (setq name (at-bim:proj-get "NAME"))
+  (if (null name) (setq name (vl-filename-base (getvar "DWGNAME"))))
+  (if (null (at-bim:ifc-begin path name levels))
+      "FAIL: 无法创建 IFC 文件"
+      (progn
+        (setq n 0
+              opens 0)
+        (foreach e (at-bim:elems nil)
+          (setq data (at-bim:get-data e))
+          (setq cls (cdr (assoc "CLASS" data))
+                level (cdr (assoc "LEVEL" data))
+                out (cdr (assoc "OUTLINE" data))
+                inner (cdr (assoc "INNER" data))
+                id (cdr (assoc "ID" data)))
+          (setq params (cdr (assoc "PARAMS" data)))
+          (setq h (cdr (assoc "H" params)))
+          (setq z (cdr (assoc "Z" params)))
+          (if (and out z h (not (equal cls "DOOR")) (not (equal cls "WINDOW")))
+              (progn
+                (cond
+                  ((equal cls "STAIR")
+                   (setq en-ifc (at-bim:ifc-stair-entity
+                                 level id
+                                 (cdr (assoc "P1" params))
+                                 (cdr (assoc "P2" params))
+                                 (cdr (assoc "WIDTH" params))
+                                 (cdr (assoc "STEPS" params))
+                                 (cdr (assoc "RISE" params))
+                                 z (list (cons "PSET" (at-bim:pset-of data))))))
+                  ((equal cls "PIPE")
+                   (setq en-ifc (at-bim:ifc-pipe-entity
+                                 level id (cdr (assoc "PTS" params))
+                                 (cdr (assoc "D" params))
+                                 (list (cons "PSET" (at-bim:pset-of data))))))
+                  (T
+                   (setq en-ifc (at-bim:ifc-element
+                                 cls level id out z h
+                                 (list (cons "INNER" inner)
+                                       (cons "PSET" (at-bim:pset-of data)))))))
+                (if (and en-ifc (equal cls "WALL"))
+                    (setq opens (+ opens (at-bim:export-wall-openings en-ifc level data))))
+                (setq mat (cdr (assoc "MATERIAL" data)))
+                (if (and en-ifc mat)
+                    (progn
+                      (setq owner (at-bim:ctx-get "OWNER"))
+                      (at-bim:ifc-relmaterial owner (list en-ifc)
+                                              (at-bim:ifc-material mat))))
+                (setq n (1+ n)))))
+        (at-bim:ifc-end)
+        (setq lines (at-bim:read-lines path))
+        (setq rep (at-bim:ifc-validate path lines))
+        (setq refs (at-bim:ifc-refs path lines))
+        (strcat "file=" path
+                " header=" (cadr rep)
+                " entities=" (itoa (caddr rep))
+                " footer=" (cadddr rep)
+                " ascii=" (nth 4 rep)
+                " elements=" (itoa n)
+                " openings=" (itoa opens)
+                " defs=" (itoa (car refs))
+                " dangling=" (itoa (caddr refs))))))
+
+;;; ---------------------------------------------------------------- JSON
+
+(defun at-bim:json-str (s / out c)
+  "JSON 字符串：转义引号/反斜杠，非 ASCII 转 \\uXXXX（文件保持纯 ASCII）。"
+  "字符串"
+  "示例: (at-bim:json-str \"墙体A\")"
+  (setq out "")
+  (foreach c (vl-string->list s)
+    (cond ((= c 34) (setq out (strcat out "\\\"")))
+          ((= c 92) (setq out (strcat out "\\\\")))
+          ((< c 32) (setq out (strcat out " ")))
+          ((> c 126) (setq out (strcat out "\\u" (at-bim:hex4 c))))
+          (T (setq out (strcat out (chr c))))))
+  (strcat "\"" out "\""))
+
+(defun at-bim:json-enc (v / tp)
+  "递归编码为 JSON：字符串/数/布尔/对象（点对表）/数组。"
+  "字符串"
+  "示例: (at-bim:json-enc '((\"a\" . 1)))"
+  (setq tp (type v))
+  (cond
+    ((eq tp 'STR) (at-bim:json-str v))
+    ((eq tp 'INT) (itoa v))
+    ((eq tp 'REAL) (rtos v 2 6))
+    ((null v) "null")
+    ((eq v T) "true")
+    ((listp v)
+     (if (and v (consp (car v)) (stringp (car (car v))))
+         (strcat "{"
+                 (at-bim:join
+                  (mapcar (function (lambda (p)
+                                      (strcat (at-bim:json-str (car p)) ":"
+                                              (at-bim:json-enc (cdr p)))))
+                          v)
+                  ",")
+                 "}")
+         (strcat "[" (at-bim:join (mapcar 'at-bim:json-enc v) ",") "]")))
+    (T (at-bim:json-str (vl-princ-to-string v)))))
+
+(defun at-bim:ai-export-json (path / fp els data obj)
+  "AI 入口：把模型导出为 JSON（纯 ASCII），返回文件路径；失败 nil。"
+  "文件路径或 nil"
+  "示例: (at-bim:ai-export-json \"C:/tmp/model.json\")"
+  (setq els nil)
+  (foreach e (at-bim:elems nil)
+    (setq data (at-bim:get-data e))
+    (setq els (cons (list (cons "id" (cdr (assoc "ID" data)))
+                          (cons "class" (cdr (assoc "CLASS" data)))
+                          (cons "type" (cdr (assoc "TYPE" data)))
+                          (cons "level" (cdr (assoc "LEVEL" data)))
+                          (cons "params" (cdr (assoc "PARAMS" data)))
+                          (cons "pset" (cdr (assoc "PSET" data)))
+                          (cons "openings" (cdr (assoc "OPENINGS" data))))
+                    els)))
+  (setq obj (list (cons "format" "at-bim/1")
+                  (cons "units" "mm")
+                  (cons "name" (if (at-bim:proj-get "NAME")
+                                   (at-bim:proj-get "NAME")
+                                   (vl-filename-base (getvar "DWGNAME"))))
+                  (cons "levels" (at-bim:level-raw))
+                  (cons "elements" (reverse els))))
+  (setq fp (open path "w"))
+  (if (null fp)
+      (progn (princ (strcat "\nat-bim:ai-export-json: 无法写入 " path)) nil)
+      (progn
+        (write-line (at-bim:json-enc obj) fp)
+        (close fp)
+        (princ (strcat "\nJSON 已导出：" path))
+        path)))
+
+;;; ---------------------------------------------------------------- 明细表
+
+(defun at-bim:schedule-data (/ agg data cls vol area hit opens pp)
+  "汇总各类构件：((类型 数量 体积m³ 面积m²) ...)。"
+  "list"
+  "示例: (at-bim:schedule-data)"
+  (setq agg nil
+        opens 0)
+  (foreach e (at-bim:elems nil)
+    (setq data (at-bim:get-data e))
+    (setq cls (cdr (assoc "CLASS" data)))
+    (setq vol (vl-catch-all-apply 'vla-get-Volume (list (vlax-ename->vla-object e))))
+    (if (vl-catch-all-error-p vol) (setq vol 0.0))
+    (setq pp (cdr (assoc "PARAMS" data)))
+    (cond
+      ;; 管线只把最后一段圆柱注册成构件，体积按参数算全段
+      ((equal cls "PIPE")
+       (setq vol (* pi (/ (cdr (assoc "D" pp)) 2.0) (/ (cdr (assoc "D" pp)) 2.0)
+                      (at-bim:path-len (cdr (assoc "PTS" pp))))))
+      ;; 设备是 INSERT，按包围盒面积 × 高度估体积
+      ((equal cls "EQUIPMENT")
+       (setq vol (* (at-bim:poly-area (cdr (assoc "OUTLINE" data)))
+                    (cdr (assoc "H" pp))))))
+    (setq area (at-bim:poly-area (cdr (assoc "OUTLINE" data))))
+    (if (cdr (assoc "INNER" data))
+        (setq area (- area (at-bim:poly-area (cdr (assoc "INNER" data))))))
+    (setq hit (assoc cls agg))
+    (if hit
+        (setq agg (cons (list cls (1+ (cadr hit))
+                              (+ (/ vol 1000000000.0) (caddr hit))
+                              (+ (/ area 1000000.0) (cadddr hit)))
+                        (vl-remove hit agg)))
+        (setq agg (cons (list cls 1 (/ vol 1000000000.0) (/ area 1000000.0)) agg)))
+    (if (equal cls "WALL")
+        (setq opens (+ opens (length (cdr (assoc "OPENINGS" data)))))))
+  (list (reverse agg) opens))
+
+(defun at-bim:ai-schedule (/ d rows opens r)
+  "AI 入口：构件工程量汇总，返回制表符分隔的多行文本。"
+  "string"
+  "示例: (at-bim:ai-schedule)"
+  (setq d (at-bim:schedule-data)
+        rows (car d)
+        opens (cadr d))
+  (setq r (strcat "类型\t数量\t体积(m3)\t面积(m2)\n"))
+  (foreach row rows
+    (setq r (strcat r (car row) "\t" (itoa (cadr row)) "\t"
+                    (rtos (caddr row) 2 3) "\t" (rtos (cadddr row) 2 3) "\n")))
+  (strcat r "洞口(门窗)\t" (itoa opens) "\n"))
+
+(defun at-bim:ai-schedule-csv (path / d rows opens fp)
+  "AI 入口：工程量明细导出 CSV，返回路径；失败 nil。"
+  "文件路径或 nil"
+  "示例: (at-bim:ai-schedule-csv \"C:/tmp/schedule.csv\")"
+  (setq d (at-bim:schedule-data)
+        rows (car d)
+        opens (cadr d))
+  (setq fp (open path "w"))
+  (if (null fp)
+      (progn (princ (strcat "\nat-bim:ai-schedule-csv: 无法写入 " path)) nil)
+      (progn
+        (write-line "类型,数量,体积(m3),面积(m2)" fp)
+        (foreach row rows
+          (write-line (strcat (car row) "," (itoa (cadr row)) ","
+                              (rtos (caddr row) 2 3) ","
+                              (rtos (cadddr row) 2 3))
+                      fp))
+        (write-line (strcat "洞口(门窗)," (itoa opens) ",,") fp)
+        (close fp)
+        (princ (strcat "\nCSV 已导出：" path))
+        path)))
+
+;;; ---------------------------------------------------------------- 平面重绘
+
+(defun at-bim:plan-color (cls)
+  "构件在平面图中的颜色。"
+  "整数"
+  "示例: (at-bim:plan-color \"WALL\")"
+  (cond ((equal cls "WALL") 7)
+        ((equal cls "COLUMN") 2)
+        ((equal cls "BEAM") 3)
+        ((equal cls "SLAB") 8)
+        ((equal cls "STAIR") 6)
+        (T 7)))
+
+(defun at-bim:ai-plan (level / n data out inner pl)
+  "AI 入口：按构件参数重绘某一层平面轮廓到 BIM-PLAN 图层，返回图元数。
+不依赖 ACIS 投影，跨 CAD 结果一致。level 为 nil 时画全部。"
+  "整数"
+  "示例: (at-bim:ai-plan \"L1\")"
+  (at-bim:ensure-layer "BIM-PLAN" 7)
+  (setq n 0)
+  (foreach e (at-bim:elems nil)
+    (setq data (at-bim:get-data e))
+    (if (or (null level) (equal (cdr (assoc "LEVEL" data)) level))
+        (progn
+          (setq out (cdr (assoc "OUTLINE" data))
+                inner (cdr (assoc "INNER" data)))
+          (if out
+              (progn
+                (setq pl (at-bim:make-pline out 0.0))
+                (if pl
+                    (entmod (append (entget pl)
+                                    (list (cons 8 "BIM-PLAN")
+                                          (cons 62 (at-bim:plan-color
+                                                    (cdr (assoc "CLASS" data))))))))
+                (if inner
+                    (progn
+                      (setq pl (at-bim:make-pline inner 0.0))
+                      (if pl
+                          (entmod (append (entget pl)
+                                          (list (cons 8 "BIM-PLAN")
+                                                (cons 62 (at-bim:plan-color
+                                                          (cdr (assoc "CLASS" data))))))))))
+                (setq n (1+ n)))))))
+  (princ (strcat "\n平面重绘 " (if level level "全部") "：" (itoa n) " 个轮廓。"))
+  n)
+
+(princ)

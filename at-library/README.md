@@ -22,6 +22,7 @@
 | 幻灯片库名称 | `(at-library:slb-list)` | 选 `.slb`，列出库内全部幻灯片名称 |
 | 本地图库：多库浏览插入 | `(at-library:local-browse)` | 跨多个根目录浏览 → 多选 → 给一个基点批量插入 |
 | 本地图库：选中预览 | `(at-library:local-preview)` | 检索 → 选序号 → 临时插入并缩放到包围盒 → Enter 保留 / Esc 取消 |
+| 本地图库：分页浏览 | `(at-library:local-browse-paged)` | 关键字过滤 + 分页 + 范围多选 + 预览 + 批量插入 |
 | 本地图库：设置根目录 | `(at-library:local-set-roots)` | 配置多个根目录（`;` 分隔），写回配置 |
 
 ## AI 调用（无交互）

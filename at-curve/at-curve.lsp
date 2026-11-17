@@ -15,6 +15,7 @@
    ("连线端点" (at-curve:link-end))
    ("统计线长" (at-curve:stat))
    ("单线变双" (at-curve:dualline))
+   ("两线中线" (at-curve:midline))
    ("交点编号" (@curve:inters-number))
    ("排线相连" (@curve:link-obj))
    ("样条转多段" (@curve:spline2lwpl))

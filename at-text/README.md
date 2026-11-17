@@ -134,6 +134,7 @@
 | `at-text.lsp` | 核心功能：文本对齐、前后缀、属性转文本、单行转多行、绘线查找、格式化数字 |
 | `inc-word.lsp` | 字母数字动态递增功能 |
 | `table.lsp` | 文本生成表格功能 |
+| `table-align.lsp` | 表格图元对齐（按单元格左/中/右、垂直居中） |
 | `speak.lsp` | 文本朗读功能 |
 | `add-order.lsp` | 批量添加序号功能 |
 | `mtext.lsp` | 多行文本样式处理 |
@@ -153,7 +154,7 @@
 
 ## 版本
 
-1.1.7
+1.1.8
 
 ## iMini 复现命令（文字增强，2026-10）
 
@@ -171,7 +172,8 @@
 | 刷新外框 | `@text:ai-tbox-refresh ent` / `@text:ai-tbox-refresh-all ents` | 文字改动后更新框大小 |
 | 输出到剪贴板 | `@text:ai-text2clipboard ents [sep]` | 文字内容写入系统剪贴板 |
 | 词库输入 | `@text:ai-text-lib word pt [style] [height]` | 从词库取词插入为文字 |
-| 多文件查找替换 | `@text:ai-find find replace [files]` | 在打开的多个 dwg 中查找替换 |
+| 多文件查找替换 | `@text:ai-find find replace [files]` | 在当前活动 dwg 中查找替换（其他图纸切换后分别执行） |
+| 多字符串查找替换 | `@text:ai-find-multi pairs [files] [dry-run]` | 一次执行多组查找→替换，逐组计数，支持预演和防级联（当前活动 dwg） |
 | 替换缺失字库 | `@text:ai-fix-fonts [repl-font] [dry-run]` | 字体文件缺失的样式改为替代字体 |
 | 全部用我的字库 | `@text:ai-use-myfonts font` | 所有文字样式字体统一替换 |
 | 块属性转文字 | `@text:ai-att2text blocks [del-block]` | ATTRIB → 独立 TEXT |
@@ -228,3 +230,72 @@ AI 无交互入口：
 (@text:ai-paint-text src (ssget '((0 . "TEXT,MTEXT,INSERT")))
                      (list (cons 'content t)))
 ```
+
+## AI 调用：表格对齐
+
+| 函数 | 参数 | 说明 |
+|---|---|---|
+| `@text:ai-table-align` | `lines ents mode margin` | 按表格线单元格对齐图元，`mode` 为 `"L"/"C"/"R"`，返回移动个数 |
+
+```lisp
+;; 表格线 + 内容，全部居中
+(@text:ai-table-align lines ents "C" 0.0)
+```
+
+## AI 调用：字符系统与文字属性（chars.lsp）
+
+| 函数 | 参数 | 说明 |
+|---|---|---|
+| `@text:ai-char` | `cat key` | 取字符；`cat` 为 `"num"/"bar"/"elev"/"unit"/"sym"`，`key=nil` 返回键列表，`cat=nil` 返回类别 |
+| `@text:ai-char-table` | — | 完整字符表 `((类别 标签 文本) ...)` |
+| `@text:ai-insert-char` | `pt cat key h layer` | 在 pt 插入字符，返回 TEXT |
+| `@text:ai-text-substr` | `ent start len` | 按字符（汉字算 1 个）取子串 |
+| `@text:ai-char-at` | `ent pt` | 屏幕选字：按拾取位置取单个字符 |
+| `@text:ai-text-props` | `ents h ang w style layer` | 批量改字高/角度/宽度/样式/图层 |
+| `@text:ai-text-along` | `ent str spacing h offset` | 沿曲线逐字符排布（随切线旋转） |
+| `@text:ai-text-arrow` | `ent pt len h layer` | 给文字加指向 pt 的箭头 |
+
+```lisp
+(@text:ai-char "bar" "三级")            ;; => "%%132"
+(@text:ai-insert-char '(0 0) "sym" "≥" nil nil)
+(@text:ai-char-at (car (entsel)) (getpoint))
+(@text:ai-text-props (ssget) 250 nil 0.8 "Standard" nil)
+(@text:ai-text-along (car (entsel)) "ABC" 1000 250 0)
+```
+
+
+## AI 调用：文字避让（avoid.lsp）
+
+| 函数 | 参数 | 说明 |
+|---|---|---|
+| `@text:ai-text-avoid` | `ents dir gap maxpass` | 按方向错开重叠文字，`dir` = right/left/up/down/auto，返回移动个数 |
+| `@text:ai-overlap-list` | `ents gap` | 列出重叠的文字对 |
+
+```lisp
+(@text:ai-overlap-list (ssget) 0)
+(@text:ai-text-avoid (ssget) "down" 100 10)
+```
+
+命令 `TXT-AVOID`。
+
+## 文字匹配 / 文字图元（match.lsp、explode.lsp，2026-11-17）
+
+| 命令 | 作用 | AI 入口 |
+|---|---|---|
+| `MATCHTH` | 匹配字高 | `@text:ai-match-height` |
+| `MATCHTS` | 匹配文字样式 | `@text:ai-match-style` |
+| `MATCHTC` | 匹配文字内容 | `@text:ai-match-content` |
+| `MATCHTA` | 匹配旋转角 | `@text:ai-match-angle` |
+| `MATCHTX` / `MATCHTY` | 匹配 X / Y 坐标（保持对齐关系） | `@text:ai-match-x` / `-y` |
+
+```lisp
+(@text:ai-match-height (car (entsel)) (ssget))
+(@text:ai-match-x src (ssget))
+```
+
+`explode.lsp`：
+- `@text:ai-text-to-geometry`：把 TEXT/MTEXT 炸成几何图元（依赖 CAD 的 Explode 能力；
+  AutoCAD 原生 TEXT 无 Explode 接口，此环境会返回 nil 并提示，装了 Express Tools 的
+  可用 `TXTEXP` 手工处理）。
+- `@text:ai-geometry-to-text`：反向——在线/闭合线中心写 `L=` 长度或 `A=` 面积，
+  命令 `GEOM2TXT`。

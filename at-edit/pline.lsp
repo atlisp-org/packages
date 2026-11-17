@@ -568,12 +568,12 @@
 ;; ------------------------------------------------------------
 
 (defun at-edit:pl-to-lw (ent / data new)
-  "把重多段线(POLYLINE)转成 LWPOLYLINE，LWPOLYLINE 原样返回"
+  "把直线(LINE)/重多段线(POLYLINE)转成 LWPOLYLINE，LWPOLYLINE 原样返回"
   "图元名或 nil"
   "(at-edit:pl-to-lw (car (entsel)))"
   (cond
     ((= "LWPOLYLINE" (at-edit:ent-type ent)) ent)
-    ((= "POLYLINE" (at-edit:ent-type ent))
+    ((member (at-edit:ent-type ent) '("POLYLINE" "LINE"))
      (setq data (at-edit:pline-data ent))
      (if data
        (progn
@@ -645,6 +645,143 @@
          (at-edit:pl-undo-end)
          (if ent (princ "\n已插入顶点。") (princ "\n插入失败。"))
          ent)))))
+
+;; ------------------------------------------------------------
+;; 3b. 等分插点
+;; ------------------------------------------------------------
+
+(defun at-edit:seg-frac-pt (p1 p2 b f / o r a1 sweep a)
+  "取段 (p1 p2 b) 上参数 f (0..1) 处的点；圆弧按角度等分。"
+  "二维点"
+  "(at-edit:seg-frac-pt '(0 0) '(10 0) 0 0.5) => (5.0 0.0)"
+  (if (zerop b)
+    (list (+ (car p1) (* f (- (car p2) (car p1))))
+          (+ (cadr p1) (* f (- (cadr p2) (cadr p1)))))
+    (progn
+      (setq o (at-edit:2d (curve:bulge2o p1 p2 b))
+            r (at-edit:2d-dist o p1)
+            a1 (angle o p1)
+            sweep (if (> b 0)
+                    (at-edit:ang-diff a1 (angle o p2))
+                    (- (at-edit:ang-diff (angle o p2) a1)))
+            a (+ a1 (* f sweep)))
+      (list (+ (car o) (* r (cos a)))
+            (+ (cadr o) (* r (sin a)))))))
+
+(defun at-edit:ai-divide-vertex (ent n make-3d
+                                  / ty data pts bulges w1s w2s gw closed nseg
+                                  i j k p1 p2 b w1 w2 wlast cuts subs f0 f1
+                                  starts newbulges nw1 nw2 newent out3d layer color)
+  "AI 调用：把多段线每条子段等分成 n 份并插入 n-1 个顶点，保持凸度与变宽。
+make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
+返回：make-3d 时为 (list 新多段线 3D多段线)，否则为新多段线；失败 nil。
+不修改源多段线的 Z。"
+  "图元名 / 图元名列表 / nil"
+  "(at-edit:ai-divide-vertex (car (entsel)) 4 nil)"
+  (setq ty (at-edit:ent-type ent))
+  (cond
+    ((not (member ty '("LINE" "LWPOLYLINE" "POLYLINE")))
+     (princ "\nat-edit:ai-divide-vertex: 只支持 LINE/LWPOLYLINE/POLYLINE；弧线请先转多段线。")
+     nil)
+    ((or (not (numberp n)) (< n 2) (> n 50))
+     (princ "\nat-edit:ai-divide-vertex: n 必须是 2..50 的整数。") nil)
+    (t
+     (at-edit:pl-undo-begin)
+     (setq ent (at-edit:pl-to-lw ent)
+           data (at-edit:pline-data ent))
+     (if (or (null data) (< (length (car data)) 2))
+       (progn (at-edit:pl-undo-end) nil)
+       (progn
+         (setq pts (car data)
+               bulges (cadr data)
+               w1s (caddr data)
+               w2s (cadddr data)
+               gw (nth 4 data)
+               closed (nth 5 data)
+               layer (nth 6 data)
+               color (nth 7 data)
+               nseg (if closed (length pts) (1- (length pts)))
+               i 0
+               starts nil newbulges nil nw1 nil nw2 nil)
+         (while (< i nseg)
+           (setq p1 (nth i pts)
+                 p2 (if (< (1+ i) (length pts)) (nth (1+ i) pts) (car pts))
+                 b (if (and bulges (nth i bulges)) (nth i bulges) 0.0)
+                 w1 (if (and w1s (nth i w1s)) (nth i w1s) 0.0)
+                 w2 (if (and w2s (nth i w2s)) (nth i w2s) 0.0)
+                 cuts nil
+                 k 1)
+           (while (< k n)
+             (setq cuts (append cuts
+                                (list (at-edit:seg-frac-pt p1 p2 b (/ (float k) n)))))
+             (setq k (1+ k)))
+           (setq subs (at-edit:split-seg (list p1 p2 b) cuts))
+           (if (= n (length subs))
+             (progn
+               (setq j 0)
+               (while (< j n)
+                 (setq f0 (/ (float j) n)
+                       f1 (/ (float (1+ j)) n))
+                 (setq starts (append starts (list (car (nth j subs)))))
+                 (setq newbulges (append newbulges (list (caddr (nth j subs)))))
+                 (if w1s
+                   (setq nw1 (append nw1 (list (+ w1 (* f0 (- w2 w1)))))
+                         nw2 (append nw2 (list (+ w1 (* f1 (- w2 w1)))))))
+                 (setq j (1+ j))))
+             (princ "\nat-edit:ai-divide-vertex: 存在零长段，已跳过该段。"))
+           (setq i (1+ i)))
+         (if (null starts)
+           (progn (at-edit:pl-undo-end) nil)
+           (progn
+             (if (not closed)
+               (progn
+                 (setq p2 (nth (1- (length pts)) pts)
+                       wlast (if (and w2s (nth (1- nseg) w2s))
+                               (nth (1- nseg) w2s) 0.0))
+                 (setq starts (append starts (list p2)))
+                 (if w1s
+                   (setq nw1 (append nw1 (list wlast))
+                         nw2 (append nw2 (list wlast))))))
+             (setq newent (at-edit:pl-put-verts ent starts newbulges
+                                                (if w1s nw1 nil)
+                                                (if w2s nw2 nil)
+                                                closed gw))
+             (if (null newent)
+               (progn (at-edit:pl-undo-end) nil)
+               (progn
+                 (princ (strcat "\n已插入 " (itoa (* nseg (1- n))) " 个顶点。"))
+                 (setq out3d nil)
+                 (if make-3d
+                   (progn
+                     (setq out3d (entity:make-polyline-ax
+                                  (mapcar (function (lambda (p)
+                                                     (list (car p) (cadr p) 0.0)))
+                                          starts)
+                                  (if closed T nil)))
+                     (if out3d
+                       (progn
+                         (entity:putdxf out3d 8 (if layer layer "0"))
+                         (if (and color (/= color 256))
+                           (entity:putdxf out3d 62 color))))))
+                 (at-edit:pl-undo-end)
+                 (if make-3d (list newent out3d) newent))))))))))
+
+(defun at-edit:divide-vertex (/ ent n kw)
+  "交互：把多段线每条子段等分并插入顶点，可同时生成 3D 多段线。"
+  "图元名 / 图元名列表 / nil"
+  "(at-edit:divide-vertex)"
+  (setq ent (car (entsel "\n选择多段线: ")))
+  (cond
+    ((null ent) (princ "\n未选择对象。") nil)
+    ((not (member (at-edit:ent-type ent) '("LINE" "LWPOLYLINE" "POLYLINE")))
+     (princ "\n不是直线或多段线。") nil)
+    (t
+     (initget 6)
+     (setq n (getint "\n每段等分数 <2>: "))
+     (if (null n) (setq n 2))
+     (initget "是 否")
+     (setq kw (getkword "\n同时生成3D多段线? [是/否] <否>: "))
+     (at-edit:ai-divide-vertex ent n (eq kw "是")))))
 
 ;; ------------------------------------------------------------
 ;; 4. 删除顶点
@@ -1671,5 +1808,123 @@
   (at-edit:pl-undo-end)
   (princ (strcat "\n已删除 " (itoa (if res (length res) 0)) " 个遮罩。"))
   res)
+
+;; ------------------------------------------------------------
+;; 满铺 / 局部变虚 / 挖路（复现 iMini 多段线处理）
+;; ------------------------------------------------------------
+
+(defun at-edit:ltype-ensure (name / lts)
+  "内部：确保线型已加载，返回线型名或 nil。"
+  "字符串或 nil"
+  "(at-edit:ltype-ensure \"DASHED\")"
+  (setq lts (std:linetypes))
+  (if (vl-catch-all-error-p (vl-catch-all-apply 'vla-item (list lts name)))
+      (vl-catch-all-apply 'vla-load (list lts name "acad.lin")))
+  (if (vl-catch-all-error-p (vl-catch-all-apply 'vla-item (list lts name)))
+      nil
+      name))
+
+(defun at-edit:ai-pline-solid (ents pattern layer / res e h lay)
+  "AI 入口：对闭合曲线内部做满铺（SOLID 填充），返回填充图元表。
+  ents: 闭合曲线（多段线/圆/椭圆/样条）；pattern: 图案名（nil=SOLID）；
+  layer: 填充图层（nil=与曲线同层）。
+  示例: (at-edit:ai-pline-solid (ssget) nil nil)"
+  "图元表或 nil"
+  "(at-edit:ai-pline-solid (ssget) nil nil)"
+  (foreach e (at-edit:pl-ents ents)
+    (if (member (entity:getdxf e 0) '("LWPOLYLINE" "POLYLINE" "CIRCLE" "ELLIPSE" "SPLINE"))
+        (progn
+          (setq h (vl-catch-all-apply
+                   'vla-addhatch
+                   (list (std:model-space) 0 (if pattern pattern "SOLID") :vlax-true)))
+          (if (not (vl-catch-all-error-p h))
+              (progn
+                (vl-catch-all-apply 'vla-appendouterloop
+                                    (list h (vla:objarray
+                                             (list (vlax-ename->vla-object e)))))
+                (vl-catch-all-apply 'vla-evaluate (list h))
+                (setq lay (if (and layer (/= layer "")) layer (entity:getdxf e 8)))
+                (if lay (vl-catch-all-apply 'vla-put-layer (list h lay)))
+                (setq res (cons (vlax-vla-object->ename h) res)))))))
+  (reverse res))
+
+(defun at-edit:pl-mid (e / b)
+  "内部：取图元包围盒中心点。"
+  "点表或 nil"
+  "(at-edit:pl-mid (car (entsel)))"
+  (setq b (vl-catch-all-apply 'entity:getbox (list e 0)))
+  (if (and b (listp b) (= (length b) 2))
+      (list (/ (+ (car (car b)) (car (cadr b))) 2.0)
+            (/ (+ (cadr (car b)) (cadr (cadr b))) 2.0)
+            0.0)
+      nil))
+
+(defun at-edit:ai-pline-partial-ltype (ent p1 p2 ltype / pieces mid best bestd d)
+  "AI 入口：把多段线在 P1~P2 之间的部分改为指定线型，返回该段图元或 nil。
+  ent: 多段线；p1/p2: 两个断点（自动吸附到曲线）；ltype: 线型名（如 DASHED）。
+  示例: (at-edit:ai-pline-partial-ltype (car (entsel)) '(0 0) '(100 0) \"DASHED\")"
+  "图元或 nil"
+  "(at-edit:ai-pline-partial-ltype ent p1 p2 \"DASHED\")"
+  (cond
+    ((null (at-edit:ltype-ensure ltype))
+     (princ (strcat "\n线型不可用：" ltype))
+     nil)
+    (t
+     (setq pieces (at-edit:ai-break-at ent (list p1 p2)))
+     (if (null pieces)
+         nil
+         (progn
+           (setq mid (list (/ (+ (car p1) (car p2)) 2.0)
+                           (/ (+ (cadr p1) (cadr p2)) 2.0)
+                           0.0)
+                 best nil bestd nil)
+           (foreach e pieces
+             (if (setq d (at-edit:pl-mid e))
+                 (progn
+                   (setq d (distance d mid))
+                   (if (or (null bestd) (< d bestd))
+                       (setq best e bestd d)))))
+           (if best
+               (progn
+                 (entity:putdxf best 6 ltype)
+                 best)
+               nil))))))
+
+(defun at-edit:ai-pline-excavate (outer inners / ents)
+  "AI 入口：封闭多段线挖路（外轮廓减内轮廓），返回结果多段线表。
+  outer: 外轮廓；inners: 要挖掉的闭合曲线（图元/表/选择集）。
+  示例: (at-edit:ai-pline-excavate (car (entsel)) (ssget))"
+  "图元表或 nil"
+  "(at-edit:ai-pline-excavate outer inners)"
+  (setq ents (cons outer (at-edit:pl-ents inners)))
+  (at-edit:ai-pline-bool ents "subtract" nil))
+
+(defun at-edit:plsolid (/ ents res)
+  "交互：选择闭合曲线做满铺（SOLID 填充）。"
+  "图元表或 nil"
+  "(at-edit:plsolid)"
+  (setq ents (at-edit:pl-ssget "\n选择闭合曲线（圆/多段线/样条）: "
+                               "LWPOLYLINE,POLYLINE,CIRCLE,ELLIPSE,SPLINE"))
+  (at-edit:pl-undo-begin)
+  (setq res (at-edit:ai-pline-solid ents nil nil))
+  (at-edit:pl-undo-end)
+  (princ (strcat "\n已满铺 " (itoa (if res (length res) 0)) " 个。"))
+  res)
+
+(defun at-edit:plvdash (/ ent p1 p2 lt)
+  "交互：多段线局部变虚（选曲线→两点→线型）。"
+  "图元或 nil"
+  "(at-edit:plvdash)"
+  (if (setq ent (car (entsel "\n选择多段线: ")))
+      (progn
+        (setq p1 (getpoint "\n起点: "))
+        (if p1
+            (progn
+              (setq p2 (getpoint p1 "\n终点: "))
+              (if p2
+                  (progn
+                    (setq lt (getstring "\n线型 <DASHED>: "))
+                    (if (= lt "") (setq lt "DASHED"))
+                    (at-edit:ai-pline-partial-ltype ent p1 p2 lt))))))))
 
 (princ)

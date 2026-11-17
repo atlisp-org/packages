@@ -12,6 +12,7 @@
 | 线域选块 | 选择一个单环闭合多段线，选中曲线内的块 |
 | 线域选择 | 选择一个单环闭合多段线，选中曲线内的图元 |
 | 填充选择 | 选择一个或多填充图形，再选择在填充图形内需要选中的图形 |
+| 范围选图层 | 窗选或交叉选范围，一次选中范围内指定图层的图元 |
 | 绘线指引 | 绘制指向选择集的线 |
 | 链式选择 | 从一条线出发，沿首尾相接递归选出整条链 |
 | 快速选择 | 按过滤表达式（图层=墙,块=门*,颜色=1）快速选择 |
@@ -53,6 +54,8 @@
 | `at-select:select-blk-by-lwpl` | 选择一个单环闭合多段线，选中曲线内的块 |
 | `at-select:select-by-lwpl` | 选择一个单环闭合多段线，选中曲线内的图元 |
 | `at-select:select-by-hatch` | 选择一个或多填充图形，再选择在填充图形内需要选中的图形 |
+| `at-select:ai-select-region` | AI 入口：按矩形范围（窗选/交叉）+ 图层列表选择图元 |
+| `c:sel-region-layer` | 交互：输入图层清单后窗选/交叉选范围并高亮结果 |
 | `@select:line-to-ss` | 绘制指向选择集的线 |
 | `at-select:select-closed-lwpl` | 选择闭合的多段线 |
 | `at-select:select-unclosed-lwpl` | 选择未闭合的多段线 |
@@ -82,6 +85,7 @@
 | `at-select:ai-getsel` | filter：同 quick 语法，另支持 类型=LINE,ARC（值可含多个逗号分隔类型） | ename 列表，失败 nil | `(at-select:ai-getsel "类型=LINE,图层=墙")` |
 | `at-select:ai-chain` | start-ent：起始曲线实体；tol：端点容差（nil 用 1e-6） | 链上 ename 列表（含起始实体），失败 nil | `(at-select:ai-chain (car (entsel)) 0.001)` |
 | `at-select:ai-touch` | ent：曲线实体；tol：容差（nil 用 0.001） | ename 列表（含 ent），失败 nil | `(at-select:ai-touch (car (entsel)) 0.001)` |
+| `at-select:ai-select-region` | p1/p2：两角点；layers：图层名列表（nil=全部）；mode：`"W"` 窗选 / `"C"` 交叉（默认 C） | ename 列表，失败 nil | `(at-select:ai-select-region '(0 0) '(100 100) '("A" "B") "W")` |
 
 ## 配置
 | 配置项 | 默认值 | 说明 |
@@ -115,13 +119,14 @@
 | `chain-sel.lsp` | 链式选择 |
 | `object-align.lsp` | 曲线对齐 |
 | `quick-sel.lsp` | 快速选择/获得选择集/触碰选择：过滤引擎（图层=/块=/颜色=/类型=）、链式选择、触碰选择 |
+| `region-sel.lsp` | 范围选图层：窗选/交叉 + 图层清单，图层名通配符自动转义 |
 | `menus.lsp` | 菜单注册：选择菜单和选择1菜单 |
 
 ## 作者
 - **VitalGG** - vitalgg@gmail.com
 
 ## 版本
-- 0.1.9
+- 0.1.10
 
 ## 网站
 - http://atlisp.cn

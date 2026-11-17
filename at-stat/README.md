@@ -22,6 +22,7 @@
 | 统计表格 → 同形状统计 | `(at-stat:shape-list)` | 按类型+尺寸（长度/面积）分组计数 |
 | 统计表格 → 标准层面积分摊表 | `(at-stat:area-analyze)` | 各区域面积 + 按比例分摊总面积 |
 | 统计表格 → 文字输出Excel | `(at-stat:text2excel)` | 文字按行列排布导出 CSV/XLSX |
+| 统计表格 → 文字筛选导出 | `(at-stat:text-export)` | 按图层/关键字筛选文字，导出内容/图层/样式/字高/坐标 |
 | Excel表格 → 导入CAD表格 | `(at-stat:excel2table)` | 读 Excel/CSV 已用区域绘制表格（线+文字，支持合并单元格） |
 | 统计表格 → 文字计算 | `(at-stat:cale-txt)` | 求文字中数值表达式的和/积 |
 | 统计表格 → 苗木统计表 | `(at-stat:mmtj)` | 苗木名称/规格/数量统计表 |
@@ -70,6 +71,7 @@
 | `at-stat:ai-area-analyze` | `(zones shared-area table)` 区域点或图元 / 分摊面积 / 是否绘表 | 二维矩阵 |
 | `at-stat:ai-text-length` | `(ents prefix suffix layer)` 线型实体 / 前后缀 / 文字图层 | `((实体 长度 文字) ...)` |
 | `at-stat:ai-text2excel` | `(ents out-file rows cols)` 文字 / 输出文件 / 行列数 | 二维矩阵 |
+| `at-stat:ai-text-export` | `(ss out-file layers keywords mode)` 选择集或文字列表 / 输出文件 / 图层列表 / 关键字列表 / `"include"`或`"exclude"` | 二维矩阵（内容/图层/样式/字高/X/Y） |
 | `at-stat:ai-cale-txt` | `(ents op result-pt)` 文字 / `"sum"`/`"prod"` / 结果放置点 | 数值 |
 | `at-stat:ai-mmtj` | `(blk-names area-ent)` 苗木块名列表（nil=全部）/ 面积边界（nil=不追加） | `((名称 数量) ...)` |
 | `at-stat:ai-hatch-area` | `(ents factor)` 填充表 / 换算系数（nil=1e-6） | `((图案 面积 数量) ...)` |
@@ -125,6 +127,6 @@
 ## 作者
 
 - **VitalGG** - vitalgg@gmail.com
-- 版本: 0.0.7
+- 版本: 0.0.9
 - 分类: Common
 - 网站: http://atlisp.cn

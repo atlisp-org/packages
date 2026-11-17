@@ -2,7 +2,7 @@
         (:FULL-NAME . "@图库")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.1.5")
+        (:VERSION . "0.1.6")
         (:LOCALE . "chs")
         (:CATEGORY . "图块相关")
         (:REQUIRED . "base")
@@ -15,4 +15,5 @@
             "normalize"
             "local"
             "preview"
+            "browse-paged"
             "slb")))

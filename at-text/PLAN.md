@@ -1,5 +1,26 @@
 # at-text 功能扩展计划
 
+## 2026-11 多字符串查找替换
+
+论坛需求「一次性多字符串查找替换程序」已落地到 `misc-ext.lsp`：
+
+- `@text:replace-pairs`：单遍扫描，按最先出现的匹配替换，替换文本不再参与
+  后续匹配（`("A"."B") ("B"."C")` 对 `"A"` 只得到 `"B"`），返回逐组计数。
+- `@text:ai-find-multi`：AI 入口，一次多组映射，支持 dry-run 预演和文件过滤。
+- `@text:find-multi`：交互入口，读 UTF-8 映射文件（每行 `查找=替换` 或
+  `查找<TAB>替换`，跳过空行和 `#`/`;` 注释），或手工逐行输入。
+- 同时修复既有 `@text:ai-find` 的多处运行时问题：`vla-get-filename` /
+  `vlax-vla-item` / `vl-filename-as-tstring` 在本方言不存在，改为
+  `vla-get-fullname` / `vla-item`；`@text:entity-content` 末尾多余 `nil`
+  导致恒返回 nil。
+
+已知限制：CAD 脚本内 `vla-activate` 不能同步切换文档，`ssget` 始终作用于
+当前图纸，因此 `ai-find` / `ai-find-multi` 只处理当前活动图纸；其他已打开
+图纸需切换后分别执行。
+
+CAD 实测（AutoCAD 24.1s）：`QQ甲QQ乙` + `QQA` 经四组映射后得到
+`QQAQQB` + `QQB`（无级联）；dry-run 内容不变且计数一致。
+
 ## 2026-11 文字刷（支持块内文字）
 
 论坛需求「文字刷-支持块内及部份天正文字」已落地到 `painter.lsp`：
@@ -50,3 +71,24 @@
 - 文字外框（tbox）为静态矩形，需手动或调用 `ai-tbox-refresh` 更新。
 - `ai-find` 只处理已打开的文档，不遍历磁盘 dwg。
 - 词库按行读取，UTF-8 无 BOM。
+
+## 三领设计（SLdesign）复现 ✅ 2026-11-17
+
+来源：`/media/data/Public/raw/SLdesign/`（分析见 `docs/sldesign-reproduce-plan.md`）。
+
+- 新增文件：`chars.lsp`
+- 新增能力：字符系统（数字/钢筋/标高/单位/符号）、屏幕选字、文字属性批量修改、沿线写字、文字箭头
+- 全部提供无交互 AI 入口与 `C:` 命令，菜单已注册，`atlisp-lint` 0 error。
+
+## SLdesign 字节码复核新增 ✅ 2026-11-17
+
+- 新增文件：`avoid.lsp`
+- 能力：文字避让（right/left/up/down/auto + 间隙），复现 SLdesign `wzbr`
+- 已在 `.55`（AutoCAD 2022 + 天正 T20）实测，lint / validate 通过。
+
+## 第三轮（2026-11-17）
+
+- ✅ 文字匹配 6 连（`match.lsp`）：字高/样式/内容/角度/X/Y，AI 入口 `@text:ai-match-*`。
+- ✅ 图元转文字（`explode.lsp`）：`@text:ai-geometry-to-text`（写 L= / A=）。
+- ⚠ 文字转图元：本环境 TEXT 的 ActiveX 无 Explode 方法（报“未知名称: Explode”），
+  已实现尽力而为并提示；批量文字变线需 ET 的 TXTEXP 或自绘字形，暂不实现。

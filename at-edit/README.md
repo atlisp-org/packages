@@ -28,6 +28,7 @@ CAD 命令行：`@I at-edit` 或 `(@:package-install "at-edit")`。
 | `at-edit:dy-offset` | 单选动态偏移 |
 | `at-edit:multi-offset` | 多选多重偏移（多个距离批量） |
 | `at-edit:extrim` | 全能修剪（多边界） |
+| `at-edit:clip-window` | 框选矩形裁剪（保留框内/框外，文字块填充不炸开） |
 | `at-edit:break-inter` | 交点断开 |
 | `at-edit:break-at` | 连续点打断 |
 | `at-edit:extend2point` | 延长或修剪到两点连线 |
@@ -74,11 +75,15 @@ CAD 命令行：`@I at-edit` 或 `(@:package-install "at-edit")`。
 | `at-edit:ai-dy-offset` | ent dirpt dist [side] | 向 dirpt 方向偏移 dist |
 | `at-edit:ai-multi-offset` | ents dists [side] | dists 为距离列表 |
 | `at-edit:ai-extrim` | targets boundaries [extend] | 修剪目标到边界 |
+| `at-edit:ai-clip-window` | ents pt1 pt2 keep-inside | 矩形框裁剪，保留框内/框外 |
 | `at-edit:ai-break-inter` | ents | 实体两两在交点断开 |
 | `at-edit:ai-break-at` | ent pts | 沿实体在点列表处打断 |
 | `at-edit:ai-extend2point` | p1 p2 targets | 以两点连线为界延长/修剪 |
 | `at-edit:ai-fix-line` | corner1 corner2 [minlen] [tol] | 框内删短线并串接 |
 | `at-edit:ai-zoom-detail` | p1 p2 factor insert-pt [shape] [layer] [label] [mode] | 局部放大（详图），见下方说明 |
+| `at-edit:ai-scale-xy` | ents basept sx sy | X/Y 非等比缩放（块/线/多段线/点/文字等） |
+| `at-edit:ai-rect-angled` | p1 p2 ang [layer] | 按参考角度生成斜矩形 |
+| `at-edit:ai-rect-3pt` | p1 p2 width [layer] | 三点自由矩形，width 为带符号垂直宽度 |
 
 ### 多段线、转换与块
 
@@ -87,6 +92,8 @@ CAD 命令行：`@I at-edit` 或 `(@:package-install "at-edit")`。
 | `at-edit:ai-pljoin` | ents [tol] [del] | 连接首尾相接的线弧为多段线 |
 | `at-edit:ai-pwidth` | ents width [head-tail] | head-tail 为 `(头宽 尾宽)` |
 | `at-edit:ai-add-vertex` | ent pt | 在最接近 pt 的边上插入顶点 |
+| `at-edit:ai-divide-vertex` | ent n make-3d | 每条子段等分插点（保凸度/变宽），可生成 3D 多段线 |
+| `at-edit:divide-vertex` | 无 | 等分插点交互入口 |
 | `at-edit:ai-delete-vertex` | ent pt [idx] | 删除顶点（pt 或 0 基索引） |
 | `at-edit:ai-lw-arc` | ent mode | mode = `a2l` 弧变直 / `l2a` 直变弧 |
 | `at-edit:ai-pline-batch` | ents op [arg] | op = join/close/reverse/clean/fillet |
@@ -153,3 +160,55 @@ LWPOLYLINE / POLYLINE / INSERT / ELLIPSE / SPLINE；其余类型（HATCH、DIMEN
   VLA 缩放、不使用 `command`），MCP/agent 可直接调用；不支持的图元类型跳过并
   计入 `skipped`，不会中断。
 - 本包复现 iMini「全能编辑」类命令，未实现项见 `PLAN.md`。
+
+## 制图辅助（draft.lsp，复现 SLdesign）
+
+| 命令 | AI 入口 | 说明 |
+|---|---|---|
+| `PXX` | `at-edit:ai-parallel-line p1 p2 num gap side layer` | 以两点连线为基准画 N 条平行线 |
+| `DIVLIN` | `at-edit:ai-divide-line p1 p2 num tick layer` | 画线并等分，可带垂直刻度 |
+| `AYPER` | `at-edit:ai-perp-curve ent pt layer` | 从点向曲线作垂线，返回 `(垂线 垂足)` |
+| `2PARC` | `at-edit:ai-arc-3pt p1 p2 p3 layer` | 过三点的圆弧 |
+| `M2P` | `at-edit:ai-move-to-mid ents p1 p2 base` | 移动到两点中点 |
+| `C2P` | `at-edit:ai-copy-to-mid ents p1 p2 base` | 复制到两点中点 |
+| `MOVEBY` | `at-edit:ai-move-by ents ang dist` | 定距移动 |
+| `COPYBY` | `at-edit:ai-copy-by ents ang dist` | 定距复制 |
+| `SLJF` | `at-edit:ai-join ents fuzz` | 首尾相接的线/弧连成多段线 |
+| `ZZZ0` | `at-edit:ai-z0 ents` / `ai-z0-all` | Z 坐标归零（含多段线标高/顶点），传 `"ALL"` 处理全图 |
+| `KUA00` / `GJK` | `at-edit:ai-thin-rect p1 p2 width layer` | 带宽度的细线矩形（默认 0.45mm×比例） |
+
+```lisp
+(at-edit:ai-parallel-line '(0 0) '(1000 0) 3 500 1 nil)
+(at-edit:ai-divide-line '(0 0) '(4000 0) 4 100 nil)
+(at-edit:ai-move-to-mid (ssget) '(0 0) '(1000 1000) nil)
+(at-edit:ai-join (ssget) 0.01)
+(at-edit:ai-z0 "ALL")
+(at-edit:ai-thin-rect '(0 0) '(1000 600) nil nil)
+```
+
+
+## 两端延伸（extend-both.lsp）
+
+| 函数 | 参数 | 说明 |
+|---|---|---|
+| `at-edit:ai-extend-both` | `ents dist` | 直线/圆弧/开放多段线两端各延伸 dist，返回处理个数 |
+
+```lisp
+(at-edit:ai-extend-both (ssget) 100)
+```
+
+命令 `SL-EXTEND`。
+
+## 多段线满铺 / 局部变虚 / 挖路（pline.lsp，2026-11-17）
+
+| 命令 / 函数 | 作用 |
+|---|---|
+| `at-edit:ai-pline-solid` / `PLSOLID` | 闭合曲线内部做 SOLID 满铺（关联填充） |
+| `at-edit:ai-pline-partial-ltype` / `PLVDASH` | 多段线两点之间的部分改为指定线型（局部变虚） |
+| `at-edit:ai-pline-excavate` | 封闭多段线挖路（外轮廓减内轮廓，内部走布尔相减） |
+
+```lisp
+(at-edit:ai-pline-solid (list pl) nil nil)
+(at-edit:ai-pline-partial-ltype pl '(50 0) '(200 0) "DASHED")
+(at-edit:ai-pline-excavate outer (ssget))
+```

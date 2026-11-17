@@ -31,6 +31,7 @@
 | mini_mmtj | `at-stat:mmtj` | `at-stat:ai-mmtj` | ✅ |
 | 论坛需求：按填充图案统计面积 | `at-stat:hatch-area` | `at-stat:ai-hatch-area` / `ai-hatch-area-table` | ✅ |
 | 论坛需求：Excel/CSV → CAD 表格 | `at-stat:excel2table` | `at-stat:ai-excel2table` | ✅ |
+| 论坛需求：文字按图层/关键字筛选导出 | `at-stat:text-export` | `at-stat:ai-text-export` | ✅ |
 
 文件分工：
 
@@ -42,6 +43,14 @@
 | `misc.lsp` | 杂项（标注线段长度/文字输出 Excel/文字计算）+ AI 入口 |
 | `hatch-area.lsp` | 填充面积统计（按图案汇总面积/数量 + 表格）+ AI 入口 |
 | `excel-import.lsp` | Excel/CSV → CAD 表格（UsedRange/合并单元格/CSV 回退）+ AI 入口 |
+
+## CAD 实测（2026-11-10，AutoCAD 24.1s / MCP）
+
+- `at-stat:ai-text-export`：ZZPIPE/ZZPIPE2/ZZA 三图层四条文字
+  `DN100`/`DN200`/`WALL`/`DN150`，图层 `("ZZPIPE")` + 关键字 `("DN")`
+  → 表头 + `DN150`、`DN100`（Y 降序），2 条数据；`exclude` + 关键字 `("DN")`
+  → 表头 + `WALL`；无匹配返回 nil 且不写文件。
+- `at-stat:text-rows`：两条文字 Y=0/10 → `(DN200 DN100)`，排序正确。
 
 ## CAD 实测（2026-11-01，AutoCAD 24.1s / MCP）
 

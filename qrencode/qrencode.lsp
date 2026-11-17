@@ -3,11 +3,13 @@
 ;; 依赖 bin/QRencodeForLisp.exe（Windows）生成矩阵，再用多段线绘制到 DWG。
 ;; AI 入口 qrencode:ai-make 不弹窗、不下载、不取点，失败返回 nil。
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(require '(entity:* block:*))
+(if (null entity:block) (require 'entity:*))
+(if (null block:insert) (require 'block:*))
 
 (@::define-config 'qrencode:scale 100 "二维码绘制比例。")
 
 (@::add-menu "文本2" "生成二维码" "(qrencode:draw)")
+(@::add-menu "文本2" "生成EAN-13条码" "(qrencode:ean13)")
 
 (defun qrencode:exe ()
   "QRencodeForLisp.exe 全路径，不存在返回 nil。"

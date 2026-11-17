@@ -31,6 +31,10 @@
 | 风机统计 | `@hvac:stat-fengji` | 统计所选风机并生成材料表 |
 | 标地暖管 | `@hvac:dim-pipe` | 标注单根地暖管的间距与长度 |
 | 批量标地暖管 | `@hvac:batch-dim-pipe` | 批量标注地暖管，未成功标注的管道变红色 |
+| 地暖盘管(蛇形) | `hvac:floor-heating-ui` | 选闭合边界，按给定间距绘制蛇形地暖盘管 |
+| 地暖盘管(螺旋) | `hvac:floor-heating-spiral-ui` | 选闭合边界，按给定间距绘制螺旋形地暖盘管 |
+| 批量地暖盘管(蛇形) | `hvac:floor-heating-auto-ui` | 对图中所有闭合多段线批量绘制蛇形盘管 |
+| 批量地暖盘管(螺旋) | `hvac:floor-heating-auto-snake-ui` | 对图中所有闭合多段线批量绘制螺旋形盘管 |
 | 分集水器平衡分析 | `@hvac:equip-balance` | 分析采暖分集水器各回路长度平衡 |
 | 绘制设备表 | `@hvac:make-equip-bom` | 生成分集水器主要设备表 |
 

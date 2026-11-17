@@ -17,6 +17,8 @@ CAD 常用字体集合。包含天正、PKPM、探索者等字体。自动配置
 | `fonts:style-hz` | 无 | 批量设置 HZ 系列文字样式 |
 | `fonts:style-khz` | 无 | 批量设置 KHZ 系列文字样式 |
 | `fonts:font-list` | 无 | 字体库清单（SHX 文件 + 当前图样式） |
+| `fonts:unify` | 无 | 字体统一：目标字体可控、仅缺失/全部、预览后执行、U 回退 |
+| `fonts:ai-unify` | `target mode dry-run` | 字体统一 AI 入口，返回变更清单 |
 
 ## 包含字体文件
 
@@ -56,6 +58,7 @@ CAD 常用字体集合。包含天正、PKPM、探索者等字体。自动配置
 | `fonts:ai-style-hz` | 无 | 批量设置 HZ 系列样式（hztxt/hzdbt/hztr）。`(fonts:ai-style-hz)` |
 | `fonts:ai-style-khz` | 无 | 批量设置 KHZ 系列样式（kht/kdb/khtz）。`(fonts:ai-style-khz)` |
 | `fonts:ai-font-list` | `out-file` | 列出 SHX 字体与当前图样式；无 `out-file` 返回 `(shx列表 样式表)`，有则写文件并返回路径。`(fonts:ai-font-list nil)` |
+| `fonts:ai-unify` | `target mode dry-run` | 统一样式字体。`target` 为 TTF 名或 `"主.shx,大.shx"`；`mode` 为 `"missing"`/`"all"`；`dry-run` 为 T 只预览。`(fonts:ai-unify "仿宋" "missing" T)` |
 
 ## 源文件
 
@@ -65,6 +68,7 @@ CAD 常用字体集合。包含天正、PKPM、探索者等字体。自动配置
 | `fix-font.lsp` | 字体修复工具 |
 | `style.lsp` | 文字样式管理（style-any/hz/khz） |
 | `font-list.lsp` | 字体库清单 |
+| `unify.lsp` | 字体统一（可预览/可回退） |
 | `*.shx` | 字体文件 |
 | `pkg.lsp` | 包清单 |
 

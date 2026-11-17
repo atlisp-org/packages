@@ -40,6 +40,8 @@
     ("圆环转圆" "(at-edit:donut2circle)")
     ("--" "--")
     ("多段线布尔运算" "(at-edit:pline-bool)")
+    ("闭合线满铺" "(at-edit:plsolid)")
+    ("多段线局部变虚" "(at-edit:plvdash)")
     ("智能外轮廓" "(at-edit:boundary)")
     ("--" "--")
     ("快速作块" "(at-edit:quick-block)")

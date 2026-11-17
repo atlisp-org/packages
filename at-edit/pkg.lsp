@@ -2,7 +2,7 @@
         (:FULL-NAME . "@lisp全能编辑")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.2.1")
+        (:VERSION . "0.2.2")
         (:LOCALE . "chs")
         (:CATEGORY . "通用")
         (:REQUIRED . "base")
@@ -11,5 +11,9 @@
         (:URL . "http://atlisp.cn")
         (:FILES "at-edit"
             "transform"
+            "rect"
+            "draft"
+            "scale-xy"
             "pline"
+            "extend-both"
             "zoom-detail")))

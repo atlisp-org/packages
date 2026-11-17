@@ -96,3 +96,24 @@ INSERT/ELLIPSE/SPLINE，其余类型跳过并计入 `skipped`。
 - 面域布尔依赖 `vla-Boolean`，BricsCAD 部分版本返回值不同，已做兼容判断。
 - WIPEOUT 生成依赖 `_.WIPEOUT` 命令，个别 CAD 版本需先 `_P`（多段线模式）。
 - 未在 CAD 中实机验证（本轮为静态 lint 通过）；首次使用建议先在试验图纸上跑一遍。
+
+## 三领设计（SLdesign）复现 ✅ 2026-11-17
+
+来源：`/media/data/Public/raw/SLdesign/`（分析见 `docs/sldesign-reproduce-plan.md`）。
+
+- 新增文件：`draft.lsp`
+- 新增能力：平行线、等分画线、曲线垂线、三点圆弧、移动到/复制到 2P 中心、定距移动/复制、连线成多段线、Z 坐标归零、细线矩形
+- 全部提供无交互 AI 入口与 `C:` 命令，菜单已注册，`atlisp-lint` 0 error。
+
+
+## SLdesign 字节码复核新增 ✅ 2026-11-17
+
+- 新增文件：`extend-both.lsp`
+- 能力：两端延伸（`sl-extend`）
+- 已在 `.55`（AutoCAD 2022 + 天正 T20）实测，`atlisp-lint` / `atlispcc validate` 均通过。
+
+## 第三轮（2026-11-17）
+
+- ✅ 闭合线满铺 `ai-pline-solid` / PLSOLID（SOLID 关联填充）。
+- ✅ 多段线局部变虚 `ai-pline-partial-ltype` / PLVDASH（两点打断+中线型）。
+- ✅ 多段线挖路 `ai-pline-excavate`（布尔相减封装）。

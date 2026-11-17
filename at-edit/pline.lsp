@@ -1809,4 +1809,122 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
   (princ (strcat "\n已删除 " (itoa (if res (length res) 0)) " 个遮罩。"))
   res)
 
+;; ------------------------------------------------------------
+;; 满铺 / 局部变虚 / 挖路（复现 iMini 多段线处理）
+;; ------------------------------------------------------------
+
+(defun at-edit:ltype-ensure (name / lts)
+  "内部：确保线型已加载，返回线型名或 nil。"
+  "字符串或 nil"
+  "(at-edit:ltype-ensure \"DASHED\")"
+  (setq lts (std:linetypes))
+  (if (vl-catch-all-error-p (vl-catch-all-apply 'vla-item (list lts name)))
+      (vl-catch-all-apply 'vla-load (list lts name "acad.lin")))
+  (if (vl-catch-all-error-p (vl-catch-all-apply 'vla-item (list lts name)))
+      nil
+      name))
+
+(defun at-edit:ai-pline-solid (ents pattern layer / res e h lay)
+  "AI 入口：对闭合曲线内部做满铺（SOLID 填充），返回填充图元表。
+  ents: 闭合曲线（多段线/圆/椭圆/样条）；pattern: 图案名（nil=SOLID）；
+  layer: 填充图层（nil=与曲线同层）。
+  示例: (at-edit:ai-pline-solid (ssget) nil nil)"
+  "图元表或 nil"
+  "(at-edit:ai-pline-solid (ssget) nil nil)"
+  (foreach e (at-edit:pl-ents ents)
+    (if (member (entity:getdxf e 0) '("LWPOLYLINE" "POLYLINE" "CIRCLE" "ELLIPSE" "SPLINE"))
+        (progn
+          (setq h (vl-catch-all-apply
+                   'vla-addhatch
+                   (list (std:model-space) 0 (if pattern pattern "SOLID") :vlax-true)))
+          (if (not (vl-catch-all-error-p h))
+              (progn
+                (vl-catch-all-apply 'vla-appendouterloop
+                                    (list h (vla:objarray
+                                             (list (vlax-ename->vla-object e)))))
+                (vl-catch-all-apply 'vla-evaluate (list h))
+                (setq lay (if (and layer (/= layer "")) layer (entity:getdxf e 8)))
+                (if lay (vl-catch-all-apply 'vla-put-layer (list h lay)))
+                (setq res (cons (vlax-vla-object->ename h) res)))))))
+  (reverse res))
+
+(defun at-edit:pl-mid (e / b)
+  "内部：取图元包围盒中心点。"
+  "点表或 nil"
+  "(at-edit:pl-mid (car (entsel)))"
+  (setq b (vl-catch-all-apply 'entity:getbox (list e 0)))
+  (if (and b (listp b) (= (length b) 2))
+      (list (/ (+ (car (car b)) (car (cadr b))) 2.0)
+            (/ (+ (cadr (car b)) (cadr (cadr b))) 2.0)
+            0.0)
+      nil))
+
+(defun at-edit:ai-pline-partial-ltype (ent p1 p2 ltype / pieces mid best bestd d)
+  "AI 入口：把多段线在 P1~P2 之间的部分改为指定线型，返回该段图元或 nil。
+  ent: 多段线；p1/p2: 两个断点（自动吸附到曲线）；ltype: 线型名（如 DASHED）。
+  示例: (at-edit:ai-pline-partial-ltype (car (entsel)) '(0 0) '(100 0) \"DASHED\")"
+  "图元或 nil"
+  "(at-edit:ai-pline-partial-ltype ent p1 p2 \"DASHED\")"
+  (cond
+    ((null (at-edit:ltype-ensure ltype))
+     (princ (strcat "\n线型不可用：" ltype))
+     nil)
+    (t
+     (setq pieces (at-edit:ai-break-at ent (list p1 p2)))
+     (if (null pieces)
+         nil
+         (progn
+           (setq mid (list (/ (+ (car p1) (car p2)) 2.0)
+                           (/ (+ (cadr p1) (cadr p2)) 2.0)
+                           0.0)
+                 best nil bestd nil)
+           (foreach e pieces
+             (if (setq d (at-edit:pl-mid e))
+                 (progn
+                   (setq d (distance d mid))
+                   (if (or (null bestd) (< d bestd))
+                       (setq best e bestd d)))))
+           (if best
+               (progn
+                 (entity:putdxf best 6 ltype)
+                 best)
+               nil))))))
+
+(defun at-edit:ai-pline-excavate (outer inners / ents)
+  "AI 入口：封闭多段线挖路（外轮廓减内轮廓），返回结果多段线表。
+  outer: 外轮廓；inners: 要挖掉的闭合曲线（图元/表/选择集）。
+  示例: (at-edit:ai-pline-excavate (car (entsel)) (ssget))"
+  "图元表或 nil"
+  "(at-edit:ai-pline-excavate outer inners)"
+  (setq ents (cons outer (at-edit:pl-ents inners)))
+  (at-edit:ai-pline-bool ents "subtract" nil))
+
+(defun at-edit:plsolid (/ ents res)
+  "交互：选择闭合曲线做满铺（SOLID 填充）。"
+  "图元表或 nil"
+  "(at-edit:plsolid)"
+  (setq ents (at-edit:pl-ssget "\n选择闭合曲线（圆/多段线/样条）: "
+                               "LWPOLYLINE,POLYLINE,CIRCLE,ELLIPSE,SPLINE"))
+  (at-edit:pl-undo-begin)
+  (setq res (at-edit:ai-pline-solid ents nil nil))
+  (at-edit:pl-undo-end)
+  (princ (strcat "\n已满铺 " (itoa (if res (length res) 0)) " 个。"))
+  res)
+
+(defun at-edit:plvdash (/ ent p1 p2 lt)
+  "交互：多段线局部变虚（选曲线→两点→线型）。"
+  "图元或 nil"
+  "(at-edit:plvdash)"
+  (if (setq ent (car (entsel "\n选择多段线: ")))
+      (progn
+        (setq p1 (getpoint "\n起点: "))
+        (if p1
+            (progn
+              (setq p2 (getpoint p1 "\n终点: "))
+              (if p2
+                  (progn
+                    (setq lt (getstring "\n线型 <DASHED>: "))
+                    (if (= lt "") (setq lt "DASHED"))
+                    (at-edit:ai-pline-partial-ltype ent p1 p2 lt))))))))
+
 (princ)

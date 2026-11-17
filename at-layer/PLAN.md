@@ -62,3 +62,17 @@ CAD 实测：TXT 含 `WALL`、`A/B`、`COLUMN` → `X-WALL`、`X-A_B`、`X-COLUM
 ## 5. 验证记录
 - 2026-10-29：atlisp-lint 0 错误（at-layer.lsp 60 警告/7 信息、layers-ext.lsp 12 警告/29 信息，均为风格类）；dialect 陷阱脚本通过。
 - CAD 实测待做：`@I at-layer` 安装后按 README「AI 调用」表逐项冒烟（save/restore-state、isolate、lock/unlock、kill-dollar、strcase、by-color、ldorder、extract）。
+
+## 三领设计（SLdesign）复现 ✅ 2026-11-17
+
+来源：`/media/data/Public/raw/SLdesign/`（分析见 `docs/sldesign-reproduce-plan.md`）。
+
+- 新增文件：`merge.lsp`
+- 新增能力：图层合并（并入目标层并删除空层）、按层删除图元
+- 全部提供无交互 AI 入口与 `C:` 命令，菜单已注册，`atlisp-lint` 0 error。
+
+## 第三轮（2026-11-17）
+
+- ✅ 图层连击：`layer-tools.lsp`（SLLAYOFF/ON/FRZ/THW/LCK/ULK/ISO/LCKISO/CUR + 全部三连），
+  含 A/Z/S/Q/U 选项与状态快照撤销；AI 入口 `@layer:ai-freeze/thaw/layer-current/lock-others/off-all/on-all/free-all`。
+- 已知限制：屏幕菜单层名列表（iMini 的 MAILAYERxx 机制）未复现，改为直接点实体/选层名输入。

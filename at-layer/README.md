@@ -241,3 +241,45 @@
 ## 配置
 
 无需额外配置。加载后自动注册「图层」菜单。
+
+## 图层合并（merge.lsp）
+
+| 函数 | 参数 | 说明 |
+|---|---|---|
+| `@layer:ai-merge` | `layers target` | 把源图层图元并入目标层，删除已空的源层，返回移动个数 |
+| `@layer:ai-erase-by-layer` | `layers` | 删除指定图层上的图元（不删层） |
+
+`layers` 可为图层名列表或 `"A,B"` 字符串；合并时跳过 `0`、`Defpoints` 与当前层。
+命令：`SLSSTC` 合并图层、`DELLAYER` 按层删除。
+
+```lisp
+(@layer:ai-merge '("WALL-A" "WALL-B") "WALL")
+(@layer:ai-erase-by-layer '("TEMP"))
+```
+
+## 图层连击（layer-tools.lsp，2026-11-17）
+
+复现 iMini 的 layeroff/on/frz/thaw/lck/ulk/iso/lckiso/cur 系列：命令不退出，
+点一个实体处理它所在的层，ESC 结束。
+
+| 命令 | 作用 | 可选键 |
+|---|---|---|
+| `SLLAYOFF` | 连击关闭实体所在层 | A 全部关 / Z 全部开 / S 切换 / Q 嵌套选 / U 撤销 |
+| `SLLAYON` | 连击打开实体所在层 | 同上 |
+| `SLLAYFRZ` | 连击冻结实体所在层 | A 全冻 / Z 全解冻 / S / Q / U |
+| `SLLAYTHW` | 连击解冻实体所在层 | 同上 |
+| `SLLAYLCK` | 连击锁定实体所在层 | A 全锁 / Z 全解锁 / S / Q / U |
+| `SLLAYULK` | 连击解锁实体所在层 | 同上 |
+| `SLLAYISO` | 只显示所选层（并设为当前层） | — |
+| `SLLAYLCKISO` | 锁定其它所有层 | — |
+| `SLLAYCUR` | 拾取实体→设为当前层 | — |
+| `SLLAYOFFALL` / `SLLAYONALL` / `SLLAYFREEALL` | 全部关 / 全部开 / 全部解冻解锁 | — |
+
+AI 入口（无交互）：`@layer:ai-freeze` `@layer:ai-thaw` `@layer:ai-layer-current`
+`@layer:ai-lock-others` `@layer:ai-off-all` `@layer:ai-on-all` `@layer:ai-free-all`。
+
+```lisp
+(@layer:ai-freeze (pickset:to-list (ssget)))   ;; 冻结所选层
+(@layer:ai-layer-current (car (entsel)))       ;; 设为当前层
+(@layer:ai-lock-others (car (entsel)))         ;; 只解锁当前对象层
+```

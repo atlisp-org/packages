@@ -1,0 +1,22 @@
+#+title: @lisp填充工具
+* 概述
+填充相关：预设填充、快捷填充、图案提取、填充移动对齐、边界生成、批量分离、SOLID 转换等。
+* 关联填充（随夹点拉伸）
+把已有填充重建为“关联填充”：与边界多段线建立关联后，用夹点拉伸边界时填充会自动跟随。
+| 命令 | 说明 |
+|------+------|
+| HATCH-ASSOC | 先选填充，再选它的闭合边界，重建为关联填充 |
+* AI 调用（无交互）
+| 函数 | 参数 | 说明 |
+|------+------+------|
+| at-hatch:ai-hatch-reassoc | hatch boundary | 单个填充重建（保留图案/比例/角度/颜色/图层） |
+| at-hatch:ai-hatch-assoc | ents | 批量配对：填充1 边界1 填充2 边界2 … |
+* 示例
+#+begin_src lisp
+(at-hatch:ai-hatch-reassoc (car (entsel)) (car (entsel)))
+(at-hatch:ai-hatch-assoc (pickset:to-list (ssget)))
+#+end_src
+* 说明
+- 原填充会被删除，新填充保持原图案名/比例/角度。
+- 部分 CAD 的 Hatch 对象没有 Associative 属性可读，判断以“创建时关联 + 绑定边界”为准，
+  可用夹点拉伸边界实际验证。

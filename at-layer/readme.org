@@ -1,0 +1,43 @@
+#+title: @lisp图层工具
+* 概述
+图层开关、锁定、冻结与“图层连击”命令：点一个实体就处理它所在的层，命令不退出，可以连续点，ESC 结束。
+另有图层状态保存/恢复、隐藏实体、独立显示、按颜色分层、图层提取器等工具。
+* 图层连击
+| 命令 | 说明 | 选项 |
+|------+------+------|
+| SLLAYOFF | 连击关闭实体所在层 | A 全部关 / Z 全部开 / S 切换 / Q 嵌套选 / U 撤销 |
+| SLLAYON | 连击打开实体所在层 | 同上 |
+| SLLAYFRZ | 连击冻结实体所在层 | A 全冻 / Z 全解冻 / S / Q / U |
+| SLLAYTHW | 连击解冻实体所在层 | 同上 |
+| SLLAYLCK | 连击锁定实体所在层 | A 全锁 / Z 全解锁 / S / Q / U |
+| SLLAYULK | 连击解锁实体所在层 | 同上 |
+| SLLAYISO | 只显示所选层并设为当前层 | — |
+| SLLAYLCKISO | 锁定其它所有层 | — |
+| SLLAYCUR | 拾取实体设为当前层 | — |
+| SLLAYOFFALL / SLLAYONALL / SLLAYFREEALL | 全部关 / 全部开 / 全部解冻解锁 | — |
+
+每点一次都是独立的撤销步，U 只回退上一步。
+* 其它命令
+- 关闭其它 / 冻结其它 / 锁定其它 / 解锁全部 / 解冻全部（命令面板“图层开关”组）
+- 隐藏实体、显示已隐藏、独立显示、取消独立显示（“图层实体”组）
+- 保存/恢复图层状态、状态列表、图层提取器（“图层状态”组）
+- 清理双 $ 图层、层名大小写、按图层调整顺序（“图层整理”组）
+* AI 调用（无交互）
+| 函数 | 参数 | 说明 |
+|------+------+------|
+| @layer:ai-freeze | ents | 冻结实体所在层，返回层名表 |
+| @layer:ai-thaw | names | 解冻层名（或层名表） |
+| @layer:ai-layer-current | ent | 把实体所在层设为当前层 |
+| @layer:ai-lock-others | ent | 只解锁该层，锁定其它层 |
+| @layer:ai-off-all / @layer:ai-on-all | — | 全部关 / 全部开 |
+| @layer:ai-free-all | — | 全部解冻 + 解锁 + 打开 |
+| @layer:ai-hide / @layer:ai-isolate / @layer:ai-lock / @layer:ai-unlock | ents | 隐藏/独立显示/锁定/解锁实体 |
+* 示例
+#+begin_src lisp
+(@layer:ai-freeze (pickset:to-list (ssget)))
+(@layer:ai-layer-current (car (entsel)))
+(@layer:ai-lock-others (car (entsel)))
+#+end_src
+* 说明
+- 连击命令统一用 =SL-= 前缀，避免与 Express Tools 的 LAYOFF/LAYFRZ 冲突。
+- iMini 的屏幕菜单层名列表（MAILAYERxx）未复现，改为直接点实体。

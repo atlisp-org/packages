@@ -1,36 +1,30 @@
-#+title: @lisp会话管理
-
+#+title: @lisp会话与文件工具
 * 概述
-** 使用场景1
-我们正在编辑十多个 dwg 文件，快下班了，我们需要保存全部并关机。但是第二天上班我们还需要把这些文件逐个找到并打开各个不同的 dwg 文件，继续工作。
-
-或者需要临时离开办公地点且需要关闭CAD，但是回来后需要恢复原来打开的 dwg 。
-
-** 使用场景2
-有时我们需要管理一组相关的 dwg 文件，如一个小区的不同建筑施工图。如果所有的dwg文件都在一个文件夹处，我们选择所有就可以全部打开。
-
-如果不在同一个文件夹下，我们需要多次进入不同的文件夹打开每个 dwg 文件。
-
-** @lisp会话管理
-现在，使用 @lisp会话管理，可以轻松地一键打开多个 dwg 图档集。
-
-记录您当前打开的所有 dwg 图档名，经过一段时间后您可以一次性地打开所有这些 dwg 图档。
-
-* 功能说明
-** 上班
-恢复最后一次保存的名称为 *下班* 的会话。与下班功能配合使用。
-** 恢复会话
-恢复最后一次保存的会话。会话指可操作的多个 dwg 图档集。
-** 保存会话
-保存当前打开的 dwg 图档集记录。可用于以后恢复会话和关闭会话。
-如果你当前打开的 dwg 图档集是一个项目的文件，可以在保存文件时输入项目名称作为会话的名称。方便以后直接打开项目的这些dwg 文件。
-** 历史会话
-查看历史保存的会话信息对话框。如果选定了某一个会话记录并确定。就可以打开这个会话记录的DWG文件了。
-** 关闭会话
-关闭最近会话包含的 dwg 图档集文件。
-** 关所有dwg
-关闭所有已打开的 dwg 图档。
-** 下班
-记录当前会话，保存并关闭所有 dwg 图档，以供下次打开 CAD 时，重新打开当前所有已打开的 dwg 图档。
-** 打开目录
-打开选定文件夹下的所有dwg文件。
+图纸会话与文件级工具：批量重命名、打开目录图纸、局部导出、暂存等。
+本轮新增批处理（多图清理、编码转换、PLT 导入）与图纸保护。
+* 批处理
+| 命令 | 说明 |
+|------+------|
+| PURGEDWGS | 批量清理目录内 DWG（打开→PURGEALL×2→保存→关闭） |
+| GBK2UTF8 / UTF82GBK | 目录内 LSP 批量转码（ADODB.Stream） |
+| PLT2DWG | HPGL(.plt) 按线段导入（PU/PD/PA，比例可调） |
+| SEAL / UNSEAL | 图纸保护 / 解除保护 |
+* AI 调用（无交互）
+| 函数 | 参数 | 说明 |
+|------+------+------|
+| at-session:ai-purge-dwgs | dir dry | dry 为真只列清单 |
+| at-session:ai-convert-encoding | files from to | from/to: gb2312 / utf-8 |
+| at-session:ai-plt-to-dwg | file scale layer | scale 默认 0.0254（mm/单位） |
+| at-session:ai-seal-drawing | pad | 全图 SOLID 遮罩 + 全图层锁定 |
+| at-session:ai-unseal-drawing | — | 解锁并删除遮罩 |
+* 示例
+#+begin_src lisp
+(at-session:ai-purge-dwgs "D:/图纸" T)      ;; 先看清单
+(at-session:ai-convert-encoding '("a.lsp") "gb2312" "utf-8")
+(at-session:ai-plt-to-dwg "a.plt" 0.0254 nil)
+(at-session:ai-seal-drawing 1000)
+#+end_src
+* 说明
+- 批量清理会真实打开并保存每个 DWG，建议先 dry 看清单，并确认图纸已备份。
+- UTF-8 输出带 BOM（AutoCAD 可正常加载）。
+- 图纸保护不是文件加密，只是“防误改”：遮罩在 =SEAL= 层，所有图层锁定；=UNSEAL= 会先解锁再删遮罩。

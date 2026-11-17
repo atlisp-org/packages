@@ -1,9 +1,35 @@
-#+TITLE: @lisp结构工具
+#+title: @lisp结构工具
+* 概述
+结构专业工具：钢结构焊缝、钢板重量、型钢截面与型号库、钢筋绘制/箍筋/板筋、构件提料与构件表、门钢构件表。
+* 门式刚架构件表
+| 命令 | 说明 |
+|------+------|
+| PORTAL-FRAME-TABLE | 选择构件文字，生成门钢构件表 |
+表列为：编号 / 类别（柱·梁·檩条·支撑）/ 规格 / 材质 / 长度 / 数量 / 单重 / 总重 / 备注，末行自动合计。
+* AI 调用（无交互）
+| 函数 | 参数 | 说明 |
+|------+------+------|
+| at-structure:ai-portal-frame-table | items pt layer | items: (编号 类别 规格 长度 数量 材质 备注) |
+| at-structure:ai-portal-frame-from-texts | ents pt layer | 从构件文字自动识别类别与材质 |
+| at-structure:ai-steel-profile | name | 型号库取截面（A/g/Ix/Wx） |
+| at-structure:ai-steel-profile-double | name gap axis | 双拼截面组合特性 |
+| at-structure:ai-steel-profile-draw | name pt ang layer | 按型号画截面 |
+| at-structure:ai-takeoff / ai-takeoff-table | ents … | 提料汇总 / 提料表 |
+* 型材型号库（529 条）
+- 工字钢 40、槽钢 41、等边/不等边角钢 189、H 型钢 118（HW/HM/HN/HT）：
+  尺寸、截面面积 A、理论重量 g 取 GB/T 706-2016、GB/T 11263 表值；H 型钢另带 Ix/Iy/ix/iy/Wx/Wy 真值。
+- 方矩管 41、圆管 39、圆钢 35、冷弯 C 型 12、冷弯 Z 型 10：按几何精确计算。
+- 钢轨 QU70/QU80/QU100/QU120：A/g 为表值（Ix 未录）。
+- 工字钢/槽钢/角钢的 Ix/Wx 为几何计算值（source=calc），偏差约 1~3%。
+* 示例
+#+begin_src lisp
+(at-structure:ai-portal-frame-table
+ '((\"GJ-1\" \"梁\" \"HN400x200\" 6000 2 \"Q355B\" \"\")
+   (\"GZ-1\" \"柱\" \"HN400x200\" 7000 4 \"Q355B\" \"\"))
+ '(0 0) nil)
 
-* 结构
-** 动态查钢筋面积
-   
-* 结构抗震
-** 地震影响系数最大值 amax 
-** 特征周期值
-** 防震缝宽度计算
+(at-structure:ai-steel-profile \"HN400x200\")
+;; => A=8337mm2  g=65.4  Ix=2.2775e8  source=table
+#+end_src
+* 其它命令
+- SLHHF / XTH：焊接符号；GANGJIND / GJTH：钢筋点与标注；HGUJ / GUJIN：箍筋；BAN-ZJ / BAN-FJ：板筋；TLCP：提料表；XCSEL：型材选型面板（DCL）。

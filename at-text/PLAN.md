@@ -71,3 +71,24 @@ CAD 实测（AutoCAD 24.1s）：`QQ甲QQ乙` + `QQA` 经四组映射后得到
 - 文字外框（tbox）为静态矩形，需手动或调用 `ai-tbox-refresh` 更新。
 - `ai-find` 只处理已打开的文档，不遍历磁盘 dwg。
 - 词库按行读取，UTF-8 无 BOM。
+
+## 三领设计（SLdesign）复现 ✅ 2026-11-17
+
+来源：`/media/data/Public/raw/SLdesign/`（分析见 `docs/sldesign-reproduce-plan.md`）。
+
+- 新增文件：`chars.lsp`
+- 新增能力：字符系统（数字/钢筋/标高/单位/符号）、屏幕选字、文字属性批量修改、沿线写字、文字箭头
+- 全部提供无交互 AI 入口与 `C:` 命令，菜单已注册，`atlisp-lint` 0 error。
+
+## SLdesign 字节码复核新增 ✅ 2026-11-17
+
+- 新增文件：`avoid.lsp`
+- 能力：文字避让（right/left/up/down/auto + 间隙），复现 SLdesign `wzbr`
+- 已在 `.55`（AutoCAD 2022 + 天正 T20）实测，lint / validate 通过。
+
+## 第三轮（2026-11-17）
+
+- ✅ 文字匹配 6 连（`match.lsp`）：字高/样式/内容/角度/X/Y，AI 入口 `@text:ai-match-*`。
+- ✅ 图元转文字（`explode.lsp`）：`@text:ai-geometry-to-text`（写 L= / A=）。
+- ⚠ 文字转图元：本环境 TEXT 的 ActiveX 无 Explode 方法（报“未知名称: Explode”），
+  已实现尽力而为并提示；批量文字变线需 ET 的 TXTEXP 或自绘字形，暂不实现。

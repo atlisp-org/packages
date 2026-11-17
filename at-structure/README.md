@@ -32,6 +32,7 @@
 | `at-structure:ai-steel-area str` | 解析钢筋文字返回面积（mm²），失败 nil |
 | `at-structure:ai-steel-area-text ent` | 解析单行文字中 `;` 分隔的多组钢筋，返回 `((文字 . 面积) ...)` |
 | `at-structure:ai-stat-beam-size sel` | 统计梁截面尺寸，返回去重排序列表；`sel` 为 nil 时扫描梁图层文字 |
+| `at-structure:ai-retaining-wall pt b h m bt wt wh [layer]` | 生成重力式挡土墙断面，返回多段线 ename |
 
 ```lisp
 (at-structure:ai-steel-area "%%1328@100")
@@ -79,6 +80,7 @@
 | `stat.lsp` | 统计相关 |
 | `beam.lsp` | 梁相关 |
 | `column.lsp` | 柱相关 |
+| `retaining-wall.lsp` | 重力式挡土墙断面参数化绘制 |
 | `hotkey.lsp` | 快捷键 |
 
 ## 作者
@@ -87,3 +89,116 @@
 - 版本: 0.0.21
 - 分类: 结构
 - 网站: http://atlisp.cn
+
+## 焊接符号（weld.lsp）
+
+| 函数 | 参数 | 说明 |
+|---|---|---|
+| `at-structure:ai-weld` | `pt ang type size field note layer` | 画焊缝符号，返回图元列表 |
+
+`type`：`"fillet"` 角焊 / `"fillet-b"` 双面角焊 / `"bevel"` 单边V形 /
+`"butt"` 对接V形 / `"square"` 平接 / `"plug"` 塞焊 / `"slot"` 槽焊 / `"spot"` 点焊。
+`field` 非 nil 画现场旗标；`size` 为焊脚尺寸(mm)，`note` 为附加文字。
+命令：`SLHHF` 绘焊缝、`XTH` 现场焊缝、`FXTH` 非现场焊缝、`YZHF` 一字焊缝。
+
+```lisp
+(at-structure:ai-weld '(0 0) 0.0 "fillet" 6 t nil nil)
+```
+
+## 型钢与钢筋（steel.lsp）
+
+| 函数 | 参数 | 说明 |
+|---|---|---|
+| `at-structure:ai-plate-weight` | `thick width len num density` | 钢板重量(kg)，参数 mm |
+| `at-structure:ai-steel-section` | `spec` | 截面特征关联表（A/Ix/Iy/Wx/Wy/ix/iy/g） |
+| `at-structure:ai-steel-section-text` | `spec pt h layer` | 在图上写截面特征文字 |
+| `at-structure:ai-steel-draw` | `spec pt ang layer` | 画型钢截面轮廓 |
+| `at-structure:ai-rebar-table` | `pt row-h col-w layer` | 绘钢筋选筋表（直径×根数→面积） |
+| `at-structure:ai-rebar-set` | `ents count grade` | 改写钢筋文字为 n 根 m 级，保留直径与间距 |
+
+规格写法：`H400x200x8x13`、`BOX200x200x8`、`L100x10`、`C200x75x9`、`PL10x300`。
+
+```lisp
+(at-structure:ai-plate-weight 10 2000 6000 2 nil)
+(at-structure:ai-steel-section "HN400x200x8x13")
+(at-structure:ai-steel-draw "C200x75x9" '(0 0) 0.0 nil)
+(at-structure:ai-rebar-set (ssget) 2 3)
+```
+
+
+## AI 调用：型材型号库与钢筋布置（steel-lib / rebar-draw）
+
+| 函数 | 参数 | 说明 |
+|---|---|---|
+| `at-structure:ai-steel-profile` | `name` | 按型号取截面（525 条 9 类）：`I16` / `C20a` / `L100x10` / `L125x80x12` / `HW200x200` / `HN400x200` / `BOX100x100x4` / `PIPE108x4` / `ROUND20` / `CC120x50x20x2.5` / `ZZ160x60x20x2.5` |
+| `at-structure:ai-steel-profile-list` | `kind` | 列出型号（nil=全部；`I`/`C`/`L`/`H`/`BOX`/`PIPE`/`ROUND`/`CCOLD`/`ZCOLD`） |
+| `at-structure:ai-steel-profile-text` | `name pt h layer` | 写型号+规格+A/g/Ix/Wx 文字 |
+| `at-structure:ai-steel-profile-draw` | `name pt ang layer` | 画型材截面轮廓（圆管/圆钢画圆） |
+| `at-structure:ai-steel-profile-double` | `name gap axis` | 双拼截面组合特性（平行轴定理，`gap`=形心距） |
+| `at-structure:ai-steel-profile-double-draw` | `name pt gap axis layer` | 画双拼截面 |
+| `at-structure:ai-rebar-dot` | `pt grade dia size layer` | 钢筋点（实心菱形 + 可选级别文字） |
+| `at-structure:ai-rebar-row` | `p1 p2 n grade dia size layer` | 等距布置 n 个钢筋点 |
+| `at-structure:ai-rebar-row-spacing` | `p1 p2 spacing …` | 按间距布置钢筋点 |
+| `at-structure:ai-rebar-label` | `p1 p2 n grade dia spacing h layer` | 钢筋标注 `n<符号>dia@spacing` |
+
+```lisp
+(at-structure:ai-steel-profile "I16")        ;; A=2611mm2 g=20.5kg/m（表值）
+(at-structure:ai-steel-profile "HN400x200")  ;; A=8337mm2 Ix=2.2775e8mm4 Wx=1.139e6mm3
+(at-structure:ai-steel-profile "PIPE108x4")  ;; A=1306.9mm2 g=10.26kg/m（几何计算）
+(at-structure:ai-steel-profile-draw "C20a" '(0 0) 0.0 nil)
+(at-structure:ai-steel-profile-double-draw "L100x10" '(0 0) 150 "y" nil)
+(at-structure:ai-rebar-row '(0 0) '(3000 0) 4 3 20 nil nil)
+(at-structure:ai-rebar-label '(0 0) '(3000 0) 4 3 20 200 nil nil)
+```
+
+命令 `XCSEL`（型材选型面板：DCL 对话框选类别/型号后插入）、`GANGJIND`（钢筋点）、`GJTH`（钢筋成排）。
+
+型材数据（`steel-data.lsp`，525 条）：
+- 工字钢 40 / 槽钢 41 / 等边+不等边角钢 189 / H 型钢 118（HW/HM/HN/HT）：
+  尺寸、截面面积 A、理论重量 g **取 GB/T 706-2016、GB/T 11263 表值**；
+- H 型钢另带 **Ix/Iy/ix/iy/Wx/Wy 表值真值**；工字钢/槽钢/角钢的 Ix/Wx 按几何计算（忽略圆角，偏差 1~3%），
+  返回值的 `source` 字段标明 `table` / `calc`；
+- 方矩管 41 / 圆管 39 / 圆钢 35 / 冷弯 C 型 12 / 冷弯 Z 型 10：按精确几何计算（圆管圆钢用解析式，
+  冷弯 C/Z 按腹板+翼缘+卷边矩形组合），A/g/Ix 与产品表一致（无圆角偏差 <1%）。
+
+
+## AI 调用：箍筋 / 板筋 / 提料（stirrup / slab-rebar / takeoff）
+
+| 函数 | 参数 | 说明 |
+|---|---|---|
+| `at-structure:ai-stirrup` | `p1 p2 dia grade hook size layer` | 矩形箍筋（封闭矩形 + 135 度弯钩 + 标注） |
+| `at-structure:ai-stirrup-label` | `pt grade dia sp1 sp2 legs h layer` | 箍筋标注 `%%1328@100/200(2)` |
+| `at-structure:ai-stirrup-edit` | `ents grade dia sp1 sp2 legs` | 改写箍筋标注（未给的参数保留原值） |
+| `at-structure:ai-slab-rebar` | `p1 p2 kind grade dia hook spacing h layer` | 板筋：`"bottom"` 正筋/`"top"` 负筋，带两端弯钩与标注 |
+| `at-structure:ai-slab-rebar-text` | `pt grade dia spacing h layer` | 板筋标注 `%%1328@200` |
+| `at-structure:ai-takeoff` | `ents` | 从构件文字汇总提料：`(规格 长度 数量 单重 总重)` |
+| `at-structure:takeoff-parse` | `str` | 解析单条构件文字（规格 / `L=` 长度 / `x2` 数量） |
+| `at-structure:ai-takeoff-table` | `ents pt layer` | 汇总并画提料表（序号/规格/长度/数量/单重/总重/合计） |
+| `at-structure:ai-member-table` | `rows pt col-w row-h h layer` | 通用构件表绘制 |
+
+```lisp
+(at-structure:ai-stirrup '(0 0) '(400 600) 8 3 nil nil nil)
+(at-structure:ai-stirrup-edit (ssget) 3 10 100 150 4)
+(at-structure:ai-slab-rebar '(0 0) '(3000 0) "bottom" 3 8 nil 200 nil nil)
+(at-structure:ai-takeoff (ssget))          ;; => (("H400x200x8x13" 6000 2 385.84 771.69) ...)
+(at-structure:ai-takeoff-table (ssget) '(0 0) nil)
+```
+
+命令 `HGUJ`（箍筋）、`GUJIN`（改写箍筋）、`BAN-ZJ`/`BAN-FJ`（板正筋/负筋）、`TLCP`（提料表）。
+提料解析支持型材型号库（`I16`/`C20a`/`HW200x200`/`H400x200x8x13`/`L100x10`/`PL10x300`），
+长度取文字中的 `L=xxxx`（mm），数量取 `x2`/`2件`，单重 = g×L/1000。
+
+## 门钢构件表 / 钢轨（portal-frame.lsp、steel-data.lsp，2026-11-17）
+
+| 函数 / 命令 | 参数 | 说明 |
+|---|---|---|
+| `at-structure:ai-portal-frame-table` / `门钢构件表` | `items pt layer` | 专用列：编号/类别（柱·梁·檩条·支撑）/规格/材质/长度/数量/单重/总重/备注 + 合计 |
+| `at-structure:ai-portal-frame-from-texts` | `ents pt layer` | 从构件文字自动识别类别与材质后出表 |
+| 型材库新增 | — | 钢轨 `QU70/QU80/QU100/QU120`（A/g 表值，Ix 未录真值） |
+
+```lisp
+(at-structure:ai-portal-frame-table
+ '(("GJ-1" "梁" "HN400x200" 6000 2 "Q355B" "")
+   ("GZ-1" "柱" "HN400x200" 7000 4 "Q355B" ""))
+ '(0 0) nil)
+```

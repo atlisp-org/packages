@@ -102,3 +102,17 @@ CAD 命令行：`@I at-interior`，或
   （部分 CAD 如 ZWCAD 24.1s 没有 `startundo`/`endundo`），结尾 `(princ)`。
 - 依赖加载用 `(if (null <fn>) (require 'ns:*))`（部分 CAD 没有 `fboundp`）。
 - 交互命令的中文选项（材料/类型等）在交互函数内映射为内部代号，`ai-*` 入口直接收代号。
+
+## 室内细部（detail2.lsp，2026-11-17）
+
+| 函数 / 命令 | 参数 | 说明 |
+|---|---|---|
+| `at-interior:ai-drawer-sec` / `抽屉剖面` | `p1 p2 height n depth` | 抽屉/层板剖面（面板内缩、拉手、柜深线） |
+| `at-interior:ai-ceiling-step` / `跌级吊顶剖面` | `p1 p2 drop step-width step-drop` | 两级跌级吊顶 + 灯槽 + 吊杆 |
+| `at-interior:ai-wall-pad` / `墙面垫板` | `p1 p2 height pad-w gap thick` | 沿墙线布置木方垫板 |
+
+```lisp
+(at-interior:ai-drawer-sec '(0 0) '(600 0) 800 3 500)
+(at-interior:ai-ceiling-step '(0 3000) '(6000 3000) 300 600 150)
+(at-interior:ai-wall-pad '(0 6000) '(3000 6000) 200 400 600 18)
+```

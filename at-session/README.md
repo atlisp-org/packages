@@ -32,6 +32,8 @@
 | `at-session:open-directory-dwgs` | 批量打开文件夹内所有 DWG |
 | `at-session:backup-current` | 交互备份当前图纸（默认保留 10 份） |
 | `at-session:ai-backup-current` | AI 入口：`(dest keep)`，返回备份路径，无交互 |
+| `at-session:ai-save-timestamped` | AI 入口：`(dir)`，另存为 `原名[YYYYMMDD-HHMM].dwg`，返回路径 |
+| `at-session:ai-rename-dwgs` | AI 入口：`(dir prefix suffix start step dry-run)`，批量重命名 DWG，返回点对表 |
 
 ## 典型工作流
 
@@ -63,6 +65,8 @@
 |------|------|
 | `pkg.lsp` | 包清单定义 |
 | `at-session.lsp` | 主程序源码（会话读写、打开关闭逻辑） |
+| `stamped-save.lsp` | 时间戳另存（原名[YYYYMMDD-HHMM].dwg） |
+| `rename-dwgs.lsp` | DWG 批量重命名（前缀+序号+后缀，支持试运行） |
 
 ## 作者
 
@@ -70,3 +74,44 @@
 - 版本: 0.1.9
 - 分类: Efficiency tools
 - 网站: http://atlisp.cn
+
+## 文件输出（file-io.lsp，复现 SLdesign）
+
+| 函数 | 参数 | 说明 |
+|---|---|---|
+| `at-session:ai-save-dxf` | `file` | 当前图另存为 DXF，返回文件路径 |
+| `at-session:ai-save-partial` | `p1 p2 file` | 窗口内图元导出为独立 DXF（局部存盘，ActiveX Export，不弹对话框） |
+| `at-session:ai-quick-save` | — | 暂存：复制带时间戳的备份到 `backup/` |
+
+命令：`SLDXF` 另存 DXF、`JBCP` 局部存盘、`SLQSAVE` 暂存备份。
+
+> 导出使用 `Document.Export` + 临时选择集，不走 DXFOUT/WBLOCK 命令行提示，
+> 避免 MCP/agent 调用时卡在交互对话框；局部存盘输出 DXF（需要 DWG 时在 CAD 中另存）。
+
+```lisp
+(at-session:ai-save-dxf "C:/tmp/out.dxf")
+(at-session:ai-save-partial '(0 0) '(5000 5000) "C:/tmp/part")
+(at-session:ai-quick-save)
+```
+
+> 实测（AutoCAD 2022 + 天正 T20）：`ssget "_W"` 只认当前视图内图元，窗口在屏幕外会返回空，
+> 因此局部存盘改为遍历数据库后按 WCS 包围盒过滤（`at-session:window-ss`）。
+> `Document.Export` 会自动追加扩展名，内部已去掉原扩展名后再导出。
+
+## 批处理 / 图纸保护（batch.lsp、seal.lsp，2026-11-17）
+
+| 函数 / 命令 | 作用 |
+|---|---|
+| `at-session:ai-purge-dwgs` | 批量打开目录内 DWG → PURGEALL×2 → 保存 → 关闭（`dry` 参数可先列清单） |
+| `at-session:ai-convert-encoding` | 批量转码（ADODB.Stream，GBK↔UTF-8；UTF-8 带 BOM，CAD 可正常加载） |
+| `at-session:gbk2utf8` / `utf82gbk` | 目录内 LSP 批量转码（交互） |
+| `at-session:ai-plt-to-dwg` / `PLT2DWG` | HPGL(.plt) 按线段导入（PU/PD/PA，比例可调） |
+| `at-session:ai-seal-drawing` / `SEAL` | 图纸保护：全图 SOLID 遮罩 + 全图层锁定 |
+| `at-session:ai-unseal-drawing` | 解除保护：删 SEAL 层实体并解锁全部图层 |
+
+```lisp
+(at-session:ai-purge-dwgs "D:/图纸" T)          ;; 先看清单
+(at-session:ai-convert-encoding '("a.lsp") "gb2312" "utf-8")
+(at-session:ai-plt-to-dwg "a.plt" 0.0254 nil)
+(at-session:ai-seal-drawing 1000)               ;; 保护（非文件加密）
+```

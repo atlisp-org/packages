@@ -83,3 +83,10 @@
   - 覆盖了 I4 的"67 标志同步写入"意图（新入口 `@color:set-ent-color` 均同步写 67），但既有 one-color/del-rgb 未改动，I4 本身仍待处理
   - F2（颜色统计）未做；"改色前预览确认"（F5）在 ai-change 中未加（AI 入口按约定不做交互确认）
 - 遗留 P0（I1 按钮映射错乱、I2 (exit)）未动，优先处理
+
+
+## SLdesign 字节码复核新增 ✅ 2026-11-17
+
+- 新增文件：`color-mode.lsp`
+- 能力：真彩↔索引互转、出图换色（`alldwg:cotorgb` / `sl-saohuang`）
+- 已在 `.55`（AutoCAD 2022 + 天正 T20）实测，`atlisp-lint` / `atlispcc validate` 均通过。

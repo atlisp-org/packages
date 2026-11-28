@@ -79,3 +79,17 @@
 - 版本: 0.1.2
 - 分类: Color
 - 网站: http://atlisp.cn
+
+
+## AI 调用：颜色模式互转（color-mode.lsp）
+
+| 函数 | 参数 | 说明 |
+|---|---|---|
+| `at-color:ai-color-mode` | `ents mode` | `"aci"` 真彩→索引 / `"rgb"` 索引→真彩 / `"print"` 出图换色（浅色改 7 号） |
+
+```lisp
+(at-color:ai-color-mode nil "print")   ;; 全图出图换色
+(at-color:ai-color-mode (ssget) "rgb")
+```
+
+命令 `CH-RGB` / `CH-ACI` / `CH-PRINT`。

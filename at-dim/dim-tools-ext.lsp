@@ -1,7 +1,12 @@
 ;; dim-tools-ext.lsp — 标注增强命令：交互入口 at-dim:xxx + AI 入口 at-dim:ai-xxx
 ;; 依赖 dim-core.lsp 的公共工具函数（at-dim:dxf / make-rotated-dim / proj-line 等）
 (vl-load-com)
-(require '(entity:* point:* curve:* pickset:* string:* layer:*))
+(if (null entity:make-line) (require 'entity:*))
+(if (null point:mid) (require 'point:*))
+(if (null curve:join) (require 'curve:*))
+(if (null pickset:to-list) (require 'pickset:*))
+(if (null string:substr) (require 'string:*))
+(if (null layer:make) (require 'layer:*))
 
 ;;; ---------------------------------------------------------------
 ;;; 命令 1：标注文字移动

@@ -22,4 +22,7 @@
             "dim-core"
             "dim-tools-ext"
             "roughness"
-            "batch-dim")))
+            "batch-dim"
+            "revcloud"
+            "dim-split"
+            "tolerance")))

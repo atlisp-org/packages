@@ -16,6 +16,8 @@
 (@:define-config '@dim:prefix "XY" "标注方式，可选 XY,AB,NE")
 (@:define-config '@dim:elevation 1 "标注标高，0不标注标高，1标注标高")
 (@:define-config '@dim:switch-xy 1 "XY坐标互换。0 不交换，1 交换")
+(@:define-config '@dim:revcloud-layer "REVCLOUD" "修订云线图层，打印图层。")
+(@:define-config '@dim:revcloud-color 1 "修订云线颜色(ACI 颜色号)，1 为红色。")
 ;; (@:get-config 'at-dim:first) 
 ;; (@:set-config 'at-dim:first  "New Value")
 ;; Add menu in @lisp panel
@@ -25,6 +27,7 @@
 (@:add-menu "标注" "设置比例" "(at-dim:set-scale)" )
 (@:add-menu "标注" "标等分弧长" "(at-dim:menu-dimarc-div)" )
 (@:add-menu "标注" "剖切符号" "(at-dim:cutting-symbol)")
+(@:add-menu "标注" "修订云线" "(at-dim:revcloud)")
 (@:add-menu "标注" "表面粗糙度" "(at-dim:roughness)")
 (@:add-menu "标注" "批量标注" "(progn (at-dim:batch-dim) (princ))" )
 (@:add-menu "标注" "标注求和" "(@dim:sum-dim)")

@@ -78,6 +78,7 @@ Agent / MCP 可直接调用下列**无交互**入口（全部走形参，失败�
 | `at-dim:ai-dim-room` | `pt area-only` | MTEXT ename | 点所在闭合多段线的周长/面积，`area-only` 只标面积 |
 | `at-dim:ai-mleader-align` | `mleaders p1 p2` | 成功个数 | 多重引线文字对齐到基线 |
 | `at-dim:ai-leader2mleader` | `leaders` | 多重引线 ename 列表 | 转换并删除原引线 |
+| `at-dim:ai-revcloud` | `ent arc-len [layer] [color]` | 云线 ename | 沿闭合多段线/圆生成修订云线 |
 | `at-dim:ai-bzmc` | `ents` | TEXT ename 列表 | 块名/图案名标注 |
 | `at-dim:ai-index-name` | `str pt box` | `(文字 ename)` | 图名文字，`box` 非 nil 加矩形框否则下划线 |
 | `at-dim:ai-batch-dim` | `ents offset mode` | DIMENSION ename 列表 | 批量标注直线/多段线直段；`mode` 为 `auto`/`linear`/`aligned`，`offset` 为 nil 时用 6 倍字高 |
@@ -275,6 +276,7 @@ Agent / MCP 可直接调用下列**无交互**入口（全部走形参，失败�
 | `sum-dim.lsp` | 14 | 标注求和：选择标注计算值之和 |
 | `deviation.lsp` | 19 | 尺寸偏差与原值：增减偏差或恢复实际测量值 |
 | `merge-dim.lsp` | 71 | 标注合并（未注册菜单）：合并连续标注，内部辅助用 |
+| `revcloud.lsp` | 165 | 云线批注：沿闭合多段线/圆生成修订云线 |
 | `dim-core.lsp` | 529 | 标注增强核心：菜单注册 + 公共工具（dxf 读写、标注数据读取、建标注、几何运算、多段线取点、文字处理、撤销标记） |
 | `dim-tools-ext.lsp` | 719 | 标注增强命令：14 个交互入口 `at-dim:xxx` + 14 个 AI 入口 `at-dim:ai-xxx` |
 | `roughness.lsp` | 480 | 表面粗糙度：GB/T 131 三种模式、动态预览旋转/缩放、RA 属性块、AI 插入与改值入口 |
@@ -356,3 +358,24 @@ Esc 分支：`ESC_RET=NIL`、`ESC_PREVIEW=NIL`、`ESC_ROUGH=NIL`，系统变量�
 ## 许可证
 
 请查看源码获取许可信息。
+
+
+## AI 调用：标注等分与尺寸公差（dim-split / tolerance）
+
+| 函数 | 参数 | 说明 |
+|---|---|---|
+| `at-dim:ai-dim-divide` | `dim n keep` | 把一段标注等分成 n 段尺寸链（keep 非 nil 保留原标注） |
+| `at-dim:ai-dim-chain` | `p1 p2 n offset` | 两点之间直接生成 n 段等分尺寸链 |
+| `at-dim:ai-tolerance` | `size code` | 查上下偏差（H/h/js 5~12 级，≤500mm） |
+| `at-dim:ai-tolerance-text` | `size code` | 返回 `H7(+0.021/0)` 形式文字 |
+| `at-dim:ai-tolerance-apply` | `dim code size` | 把公差写到尺寸标注上（`<>H7(...)`） |
+| `at-dim:ai-tolerance-insert` | `pt code size h layer` | 写独立公差文字 |
+
+```lisp
+(at-dim:ai-dim-divide (car (entsel)) 4 nil)
+(at-dim:ai-dim-chain '(0 0) '(4000 0) 4 500)
+(at-dim:ai-tolerance-text 30 "H7")      ;; => "H7(+0.021/0)"
+(at-dim:ai-tolerance-apply (car (entsel)) "H7" 30)
+```
+
+命令 `DIMDF`（标注等分）、`TOL`（公差查询）。

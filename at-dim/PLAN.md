@@ -139,3 +139,10 @@
 - **MULTILEADER 无 `TextLocation` 属性**：文字位置改 10 组码 + `entmod` + `entupd`。
 - `at-dim:dim-dir`：仅当实体含 `AcDbRotatedDimension` 时才用 50，否则用 13→14 方向
   （aligned 标注也带 50=0，误用会把竖直标注算成 0）。
+
+
+## SLdesign 字节码复核新增 ✅ 2026-11-17
+
+- 新增文件：`dim-split.lsp / tolerance.lsp`
+- 能力：标注等分（`dimdf`）、尺寸公差查询与标注（`slgc-ccao`）
+- 已在 `.55`（AutoCAD 2022 + 天正 T20）实测，`atlisp-lint` / `atlispcc validate` 均通过。

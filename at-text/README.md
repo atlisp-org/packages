@@ -319,3 +319,16 @@ AI 无交互入口：
 - 配置：`@text:word-dir`（词库目录）、`@text:word-height`（默认 300）、`@text:word-style`（-宋体）、`@text:word-layer`（空=当前层）。
 - 天正文字：`TCH_TEXT` 已纳入查找/替换；写回依次尝试 entmod 组码 1 → `vla-put-TextString` → `vla-put-Text`，失败计入 skipped。
 - 词典文件编码应与 CAD 端文字编码一致（中文 Windows 通常为 ANSI/GBK）。
+
+## 文字互换 / 属性刷新 / DCL 文字输入（edit-ext.lsp，2026-11-28）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `@text:ai-swap-text` | `e1 e2` | 交换两个文字内容，返回 T/nil |
+| `@text:swap-text` / `C:TSWAP` | — | 点选两个文字互换 |
+| `@text:ai-attr-refresh` | `ents` | 按块名 `ATTSYNC`（同步属性定义，保留已填值），返回块名表 |
+| `@text:attr-refresh` / `C:ATTRREF` | — | 选块刷新属性文字 |
+| `@text:ai-text-input` | `content pt height layer` | 插入单行文字 |
+| `@text:text-input` / `C:TXIN` | — | DCL 输入文字与字高 |
+
+配置：`@text:input-layer`（空=当前层）、`@text:input-height`（默认 2.5）。

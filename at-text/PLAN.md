@@ -100,3 +100,9 @@ CAD 实测（AutoCAD 24.1s）：`QQ甲QQ乙` + `QQA` 经四组映射后得到
 - `text-tools.lsp` 增加 `@text:tch-text-p` / `tch-get-content` / `tch-set-content`，`entity-content` / `set-content` 支持 TCH_TEXT。
 - `misc-ext.lsp` 的多组替换过滤器加入 `TCH_TEXT`。
 - 待 CAD 实测：单词插入/多行插入、词典预演/执行、TCH_TEXT 替换回读、普通 TEXT 不受影响。
+
+## 公众号需求：文字互换/属性刷新/DCL 输入（✅ 2026-11-28）
+
+- 新增 `edit-ext.lsp`：`ai-swap-text` / `ai-attr-refresh` / `ai-text-input` 与三个命令。
+- 属性刷新用 `_.ATTSYNC _N <块名>`；语义是同步属性定义、保留已填值，不重置默认值。CAD 实测返回块名表且不抛错。
+- DCL 输入面板只做文字+字高，确定后点取插入点。

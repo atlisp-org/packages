@@ -100,3 +100,11 @@
 - 门窗为简化符号（门框+门扇+弧 / 三线窗），未做参数化门窗库。
 - 墙体配对按「同顶点数 + 逐点距离近似相等」，异形墙可能配不上。
 - 本轮仅静态 lint 通过，未在 CAD 实测（at-edit/at-landscape 已实测）。
+
+## 三领设计（SLdesign）复现 ✅ 2026-11-17
+
+来源：`/media/data/Public/raw/SLdesign/`（分析见 `docs/sldesign-reproduce-plan.md`）。
+
+- 新增文件：`symbol-extra.lsp`
+- 新增能力：指引符号、序号球、剖切符、剖面号、对称符、箭头/空心箭头、圆柱截断线
+- 全部提供无交互 AI 入口与 `C:` 命令，菜单已注册，`atlisp-lint` 0 error。

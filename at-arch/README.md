@@ -201,3 +201,22 @@ AI 调用入口：
 ;; ±0.000 标高符号
 (at-arch:ai-elev '(0 0) "±0.000")
 ```
+
+## 建筑符号（symbol-extra.lsp，复现 SLdesign）
+
+| 命令 | AI 入口 | 说明 |
+|---|---|---|
+| 指引符号 | `at-arch:ai-leader-symbol pt1 pt2 text h layer` | 箭头 + 引线 + 文字 |
+| 序号球 | `at-arch:ai-balloon pt1 pt2 num radius layer` | 引线 + 圆 + 编号 |
+| 改写序号球 | `at-arch:ai-balloon-set ent val` | 改文字内容 |
+| 剖切符 | `at-arch:ai-section-cut p1 p2 side thick tick layer` | 粗剖切位置线 + 端部短线 + 投射箭头 |
+| 剖面号 | `at-arch:ai-section-mark p1 p2 num radius layer` | 引线 + 圆 + 剖面号 |
+| 对称符 | `at-arch:ai-symmetry p1 p2 gap len layer` | 对称线 + 两端双短线 |
+| 箭头 | `at-arch:ai-arrow pt1 pt2 filled width layer` | 实心/空心箭头 |
+| 圆柱截断线 | `at-arch:ai-cyl-break p1 p2 amp gap layer` | S 形折断线 + 平行第二条 |
+
+```lisp
+(at-arch:ai-balloon '(0 0) '(2000 0) "5" nil nil)
+(at-arch:ai-section-cut '(0 0) '(5000 0) 1 nil nil nil)
+(at-arch:ai-arrow '(0 0) '(1000 0) t nil nil)
+```

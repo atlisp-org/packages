@@ -1,0 +1,3 @@
+("line:get-lwpoints" "生成多段线的点序" "(line:get-lwpoints en0)" "1 en0  : 单个图元\n" "" "")
+("line:length" "求线段实体长度" "(line:length ent-line)" "1 ent-line  : 单个图元\n" "" "")
+("line:mid" "求线段实体中点坐标" "(line:mid ent-line)" "1 ent-line  : 单个图元\n" "" "")

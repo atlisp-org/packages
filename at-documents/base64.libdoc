@@ -1,0 +1,4 @@
+("base64:encode" "将字节列表内容转为 base64 编码。" "(base64:encode lst-uint8)" "1 lst-uint8  : 列表\n" "String" "")
+("base64:decode" "Decode base64 string." "(base64:decode str-base64)" "1 str-base64  : 字符串\n" "list of unsigned 8bit integer." "")
+("base64:encode-from-file" "将文件 file 转为 base64 编码。文件过大会转换失败。" "(base64:encode-from-file file)" "1 file  : 未明确定义\n" "String" "")
+("base64:base64-to-file" "" "(base64:base64-to-file file str-base64)" "1 file  : 未明确定义\n2 str-base64  : 字符串\n" "" "")

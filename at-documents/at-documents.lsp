@@ -166,9 +166,14 @@
   (close dcl_fp)
   
   (setq dcl_id (load_dialog dcl-tmp))
-  (if (not (new_dialog "lib_man" dcl_id ))
-      (exit))
-  (start_list "category")
+  (if (not (new_dialog "lib_man" dcl_id))
+      (progn
+        (princ "\n对话框加载失败。")
+        (unload_dialog dcl_id)
+        (vl-file-delete dcl-tmp)
+        nil)
+      (progn
+        (start_list "category")
   (add_list "")
   (mapcar 'add_list @:*libdoc-category*)
   (end_list)
@@ -186,7 +191,7 @@
   (start_dialog)
   ;;(new_dialog "Package-man" dcl_id "(show-libdocs-list)" )
   (unload_dialog dcl_id)
-  )
+  )))
 (defun at-documents:gen-libdoc (/ files fp opt%)
   ;; 删除原临时
   (while (setq files (vl-directory-files (strcat @:*prefix* "packages\\base\\") "lib-*.to-gendoc.lsp" 1))

@@ -1,0 +1,5 @@
+("layout:list" "按照当前屏幕显示的顺序返回所有布局名称" "(layout:list )" "None" "布局名列表" "")
+("layout:sort" "自动按布局名排序布局" "(layout:sort )" "None" "" "")
+("layout:set-position" "根据指定布局名称修改布局的位置" "(layout:set-position name n)" "1 name  : 未明确定义\n2 n  : 未明确定义\n" "" "")
+("layout:make-viewport" "从模型空间生成布局" "(layout:make-viewport layout pt-center width height pt-model pt2)" "1 layout  : 未明确定义\n2 pt-center  : 单个2D/3D坐标点\n3 width  : 未明确定义\n4 height  : 未明确定义\n5 pt-model  : 单个2D/3D坐标点\n6 pt2  : 单个2D/3D坐标点\n" "" "")
+("layout:vla-list" "按照当前屏幕显示的顺序返回所有布局对象" "(layout:vla-list )" "None" "布局对象列表" "")

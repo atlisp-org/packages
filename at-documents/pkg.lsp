@@ -2,7 +2,7 @@
         (:FULL-NAME . "@lisp开发文档")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.6.41")
+        (:VERSION . "0.6.42")
         (:LOCALE . "CHS")
         (:CATEGORY . "DevelopTools")
         (:REQUIRED . "dev-tools")

@@ -23,6 +23,7 @@
 *.dwl
 *.dwl2
 *.libdoc
+!at-documents/*.libdoc
 *.cdc
 #*.*#
 .#*

@@ -22,6 +22,7 @@ CAD 命令行：`@I at-edit` 或 `(@:package-install "at-edit")`。
 | `at-edit:exmove` | 移动增强（支持块内实体） |
 | `at-edit:excopy` | 复制增强（支持块内实体、多次复制） |
 | `at-edit:exmirror` | 镜像增强（保留原件可选） |
+| `at-edit:four-param` / `C:4PARAM` | 四参数坐标转换（转点/选中集/全图） |
 | `at-edit:exerase` | 删除增强（支持块内实体） |
 | `at-edit:mstretch` | 多窗口拉伸 |
 | `at-edit:rotate-center` | 批量中心旋转（绕各自形心） |
@@ -69,6 +70,7 @@ CAD 命令行：`@I at-edit` 或 `(@:package-install "at-edit")`。
 | `at-edit:ai-exmove` | ents p1 p2 | 按向量 p1→p2 移动 |
 | `at-edit:ai-excopy` | ents p1 p2 [n] | 复制，n 缺省 1 |
 | `at-edit:ai-exmirror` | ents mp1 mp2 [copy] | 镜像，copy 缺省 T 保留原件 |
+| `at-edit:ai-four-param` | ents src dst [mode] | 四参数转换；mode=`POINT`/`SELECT`/`ALL`，返回点或 `(处理数 跳过数)` |
 | `at-edit:ai-exerase` | ents | 删除（含块内实体） |
 | `at-edit:ai-mstretch` | ents windows disp | windows 为 `((p1 p2) ...)` 窗口对角点 |
 | `at-edit:ai-rotate-center` | ents ang | 绕各实体形心旋转，角度制 |
@@ -212,3 +214,23 @@ LWPOLYLINE / POLYLINE / INSERT / ELLIPSE / SPLINE；其余类型（HATCH、DIMEN
 (at-edit:ai-pline-partial-ltype pl '(50 0) '(200 0) "DASHED")
 (at-edit:ai-pline-excavate outer (ssget))
 ```
+
+## 四参数坐标转换（four-param.lsp，2026-11-28）
+
+由两对（或更多）公共点解算 `dst = T + m·R(θ)·src`，支持转点、选中集、全图。
+
+```lisp
+;; 解算参数（m θ dx dy）
+(setq params (geometry:four-param-solve
+               '((0 0) (100 0)) '((1000 2000) (1000 2100))))
+;; 只转一个点
+(geometry:four-param-apply params '(10 0))      ;; => (1000 2010.0 0.0)
+;; 转选中集（跳过锁定图层/VIEWPORT/外参块）
+(at-edit:ai-four-param (pickset:to-list (ssget)) src dst "SELECT")
+;; 全图
+(at-edit:ai-four-param nil src dst "ALL")
+```
+
+- 逆变换：`geometry:four-param-inverse`；残差：`geometry:four-param-residual`。
+- 4×4 矩阵：`geometry:four-param-matrix`（与 `matrix:translation` 布局一致）。
+- 限制：标注/文字只做 `TransformBy`，不保证标注测量值自动重算；块参照整体变换一次，不展开块内图元。

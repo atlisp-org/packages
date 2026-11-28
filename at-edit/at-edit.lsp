@@ -10,6 +10,7 @@
     ("移动增强" "(at-edit:exmove)")
     ("从图块中复制图元" "(at-edit:excopy)")
     ("镜像增强" "(at-edit:exmirror)")
+    ("四参数转换" "(at-edit:four-param)")
     ("删除增强" "(at-edit:exerase)")
     ("多窗口拉伸" "(at-edit:mstretch)")
     ("批量中心旋转" "(at-edit:rotate-center)")

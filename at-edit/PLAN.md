@@ -117,3 +117,10 @@ INSERT/ELLIPSE/SPLINE，其余类型跳过并计入 `skipped`。
 - ✅ 闭合线满铺 `ai-pline-solid` / PLSOLID（SOLID 关联填充）。
 - ✅ 多段线局部变虚 `ai-pline-partial-ltype` / PLVDASH（两点打断+中线型）。
 - ✅ 多段线挖路 `ai-pline-excavate`（布尔相减封装）。
+
+## 论坛需求：四参数坐标转换（✅ 2026-11-28）
+
+- lib 新增 `geometry:four-param-solve/apply/inverse/matrix/residual`（`lib/src/geometry/four-param.lsp`）。
+- at-edit 新增 `four-param.lsp`：`at-edit:ai-four-param`、`at-edit:four-param`、`C:4PARAM`。
+- 支持 POINT/SELECT/ALL；跳过锁定/冻结图层、VIEWPORT、外参块；块参照整体变换一次。
+- 待 CAD 实测：两点解算、回代误差、逆变换回到原点、锁定图层跳过数。

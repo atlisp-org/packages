@@ -269,3 +269,38 @@ P2 不做（需字库/加密库/面板 DLL）：空心字、动态文字拖动�
 - 需要外部二进制/运行时的能力：图纸加密、空心字字库、动态拖动面板、工具选项板 `.atc` 生成。
 - `psk-tools`/`block-view` 等第三方大体量包的重构。
 - 服务端/agent/MCP 侧的新能力（另见各独立仓库计划）。
+
+---
+
+## 7. 执行记录
+
+### 2026-11-28 · B0 收口 ✅
+
+- 13 个提交，工作区从 53 个未提交路径降到 0：
+  `3a9ebb1` 逆向分析文档 / `143998a` at-scale / `719e120` at-dim /
+  `ade2366` at-number / `8189314` at-color / `d0d2ece` at-arch /
+  `4c1a436` at-block / `10655a0` at-cnc / `e5b298c` at-linetype /
+  `7886932` at-stat / `df87da1` at-arch 线宽修复 / `e87fbbd` at-bim IFC 着色 /
+  `b199631` 本计划与索引。
+- `./validate-all.sh`：0 error；`make lint`：exit 0。
+- Gitee `main` 为保护分支，推送后自动创建 PR #467；GitHub 镜像已直接更新。
+  根仓库子模块指针尚未更新，等 PR 合并后再提交。
+
+### 2026-11-28 · B1 质量门禁 ✅（待 CAD 回归）
+
+| 项 | 提交 | 结果 |
+|---|---|---|
+| Q1 at-3d | `6a9fe1d` | 删除 `(in-package :cl)`，修正导出符号 |
+| Q4 at-block | `e98a0e4` | 删除未加载死文件与重复 `@block:set-number` |
+| Q2 at-color | `f903593` | 取消不再 `(exit)`；按钮映射修正 + ByBlock |
+| Q3 at-curve | `a6204e4` | `spline2lwpl` 退出/顶点数 + 悬空检查崩溃 |
+| Q7 at-dim | `ecf073e` | 6 项 P1（I6 merge-dim 留待 CAD 实测） |
+| Q6 align-array | `e0e45ff` | 未定义函数补桩；图框路径改配置 |
+| Q5 at-documents | `f6b5915` | 21 个 `.libdoc` 入库；`new_dialog` 失败不再退出 |
+
+- 验证：`./validate-all.sh` 0 error（25,520 warnings）；所有改动文件单文件 lint exit 0。
+- **未做**：CAD 内实测。Q1~Q7 的运行时行为需按 `AGENTS.md`「在CAD中测试」流程补跑，
+  尤其 at-color 对话框、at-curve 闭合样条顶点数、at-documents 文档浏览器。
+- 遗留：`at-dim` I6 `merge-dim` 仍未入包（需 CAD 实测后决定修或删）。
+
+**下一步**：B2（4 个 S 级论坛需求，≈22h）。

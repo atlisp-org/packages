@@ -2,7 +2,7 @@
         (:FULL-NAME . "@lisp标注")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.0.30")
+        (:VERSION . "0.0.31")
         (:LOCALE . "CHS")
         (:CATEGORY . "标注")
         (:REQUIRED . "base")
@@ -20,6 +20,7 @@
             "centerline"
             "dim-tools"
             "dim-core"
+            "dim-convert"
             "dim-tools-ext"
             "roughness"
             "batch-dim"

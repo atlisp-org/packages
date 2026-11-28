@@ -379,3 +379,21 @@ Esc 分支：`ESC_RET=NIL`、`ESC_PREVIEW=NIL`、`ESC_ROUGH=NIL`，系统变量�
 ```
 
 命令 `DIMDF`（标注等分）、`TOL`（公差查询）。
+
+## AI 调用：对齐标注转线性（dim-convert）
+
+| 函数 | 参数 | 说明 |
+|---|---|---|
+| `at-dim:ai-dim-aligned->rotated` | `dims mode ang` | 批量转换；`mode` = `"auto"/"horizontal"/"vertical"`，`ang` 为弧度且优先；返回 `(转换数 跳过数 重建数)` |
+| `at-dim:dim-aligned->rotated` | — | 交互入口：选标注 → 选方向 |
+| `at-dim:dim-aligned-p` | `en` | 判断是否对齐标注（70 低 3 位 = 1） |
+| `at-dim:dim-convert-angle` | `en mode ang` | 计算目标角度 |
+
+```lisp
+;; 两个对齐标注转成水平线性标注
+(at-dim:ai-dim-aligned->rotated
+  (pickset:to-list (ssget '((0 . "DIMENSION")))) "horizontal" nil)
+```
+
+保留图层、标注样式、颜色、线宽、文字覆盖（组码 1）与文字位置；原位 `entmod` 失败时按原 DXF 重建。
+命令 `DIM2ROT`。

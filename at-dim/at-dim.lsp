@@ -30,6 +30,7 @@
 (@:add-menu "标注" "修订云线" "(at-dim:revcloud)")
 (@:add-menu "标注" "表面粗糙度" "(at-dim:roughness)")
 (@:add-menu "标注" "批量标注" "(progn (at-dim:batch-dim) (princ))" )
+(@:add-menu "标注" "对齐转线性" "(at-dim:dim-aligned->rotated)")
 (@:add-menu "标注" "标注求和" "(@dim:sum-dim)")
 (@:add-menu "标注" "标注面积" "(at-dim:area)")
 (@:add-menu "标注" "尺寸偏差" "(at-dim:make-deviation)")

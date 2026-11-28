@@ -146,3 +146,9 @@
 - 新增文件：`dim-split.lsp / tolerance.lsp`
 - 能力：标注等分（`dimdf`）、尺寸公差查询与标注（`slgc-ccao`）
 - 已在 `.55`（AutoCAD 2022 + 天正 T20）实测，`atlisp-lint` / `atlispcc validate` 均通过。
+
+## 论坛需求：对齐标注转线性（✅ 2026-11-28）
+
+- 新增 `dim-convert.lsp`：`at-dim:ai-dim-aligned->rotated` / `dim-aligned->rotated` / `C:DIM2ROT`。
+- 只处理 70 低 3 位 = 1 的对齐标注；按自动/水平/垂直重算 50；原位 entmod 失败时重建。
+- 待 CAD 实测：`make-aligned` → 转换后 `dim-dir`/`vla-get-Measurement`、文字覆盖与图层样式保留。

@@ -87,3 +87,11 @@
 | P2 | 面积分摊多方案 | 支持按面积比、按户数比、自定义系数分摊 |
 | P2 | 苗木统计规格分组 | 按块属性（规格/胸径）分组统计，现仅按块名计数 |
 | P2 | 字段联动 | 统计表用 FIELD 关联源对象，改图后自动更新 |
+
+## 三领设计（SLdesign）复现 ✅ 2026-11-17
+
+来源：`/media/data/Public/raw/SLdesign/`（分析见 `docs/sldesign-reproduce-plan.md`）。
+
+- 新增文件：`inspect.lsp`
+- 新增能力：DXF 组码显示、实体信息、点距/线距查询
+- 全部提供无交互 AI 入口与 `C:` 命令，菜单已注册，`atlisp-lint` 0 error。

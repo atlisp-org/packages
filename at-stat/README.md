@@ -130,3 +130,18 @@
 - 版本: 0.0.9
 - 分类: Common
 - 网站: http://atlisp.cn
+
+## AI 调用：查询（inspect.lsp）
+
+| 函数 | 参数 | 说明 |
+|---|---|---|
+| `at-stat:ai-dxf` | `ent` | 返回并打印图元 DXF 组码表 |
+| `at-stat:ai-entity-info` | `ent` | 类型/图层/颜色/线型/长度/面积/字高 |
+| `at-stat:ai-measure` | `p1 p2` | 距离、角度、ΔX、ΔY |
+| `at-stat:ai-line-gap` | `e1 e2` | 两条线/曲线的最小间距 |
+
+```lisp
+(at-stat:ai-dxf (car (entsel)))
+(at-stat:ai-measure '(0 0) '(3000 4000))
+(at-stat:ai-line-gap (car (entsel)) (car (entsel)))
+```

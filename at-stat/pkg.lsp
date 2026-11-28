@@ -14,5 +14,6 @@
             "count"
             "area"
             "misc"
+            "inspect"
             "hatch-area"
             "excel-import")))

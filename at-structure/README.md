@@ -202,3 +202,24 @@
    ("GZ-1" "柱" "HN400x200" 7000 4 "Q355B" ""))
  '(0 0) nil)
 ```
+
+## 紧固件参数化图库（fastener.lsp，2026-11-28）
+
+数据：GB/T 5782 六角头螺栓、GB/T 6170 六角螺母、GB/T 97.1 平垫圈，规格 M6~M24。
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-structure:ai-fastener` | `kind spec pt view layer` | `kind`=BOLT/NUT/WASHER；`view`=TOP/SIDE/BOTH；返回 ename 表 |
+| `at-structure:ai-fastener-text` | `kind spec pt h layer` | 写规格文字，返回 ename |
+| `at-structure:fastener` / `C:FASTENER` | — | 交互入口 |
+
+```lisp
+(at-structure:ai-fastener "BOLT" "M12x50" '(0 0) "BOTH" nil)
+(at-structure:ai-fastener "NUT" "M12" '(2000 0) "BOTH" nil)
+(at-structure:ai-fastener "WASHER" "M12" '(4000 0) "BOTH" nil)
+(at-structure:ai-fastener-text "BOLT" "M12x50" '(0 -100) 2.5 nil)
+```
+
+- 主视图：六角（对边 s / 对角 e）；螺栓画 d 与 0.85d 圆，螺母画 0.85d 孔，垫圈画 d2/d1。
+- 侧视图：螺栓头 s×k + 杆 d×L + 螺纹段 b（`2d+6 / 2d+12 / 2d+25`）；螺母 s×m；垫圈 d2×h。
+- 未知规格返回 nil 且不产生图元；一次 UNDO 可回退。

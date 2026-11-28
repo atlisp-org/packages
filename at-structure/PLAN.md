@@ -42,3 +42,10 @@
 - ✅ 门钢构件表 `ai-portal-frame-table` / `ai-portal-frame-from-texts`（类别/材质专用列 + 合计）。
 - ✅ 型材库补钢轨 QU70/80/100/120（A/g 表值；Ix 未录真值，接口返回 nil）。
 - ⚠ 工字钢/槽钢/角钢的 Ix/Wx 仍为几何计算值。
+
+## 论坛需求：紧固件参数化图库（✅ 2026-11-28）
+
+- 新增 `fastener-data.lsp`（M6~M24 七档 GB 数据）与 `fastener.lsp`。
+- `at-structure:ai-fastener` / `ai-fastener-text` / `fastener` / `C:FASTENER`；`结构工具` 菜单已注册。
+- 主/侧/两视图；螺栓螺纹长度按 GB/T 5782 分三档；螺母孔用 0.85d，垫圈用 d1/d2/h。
+- 待 CAD 实测：M12x50 主视 20.03×18、侧视 57.5/头宽 18/杆 12/螺纹 30；M6 对角 11.05、对边 10；未知规格零图元。

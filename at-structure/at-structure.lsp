@@ -12,6 +12,7 @@
 (@:add-menu "结构工具" "画钢筋排" "(at-structure:menu-draw-edge-rebar)" )
 (@:add-menu "结构工具" "画箍筋" "(at-structure:menu-draw-stirrup)")
 (@:add-menu "结构工具" "绘柱截面" "(at-structure:menu-draw-columns)")
+(@:add-menu "结构工具" "画紧固件" "(at-structure:fastener)")
 (defun at-structure:menu-draw-one-rebar()
   (@::help "画点钢筋")
   (at-structure:draw-one-rebar

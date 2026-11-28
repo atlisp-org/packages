@@ -64,3 +64,10 @@
 - 候选提取：`bulge2pts`（凸度拆弧）、`pt-in-poly`、`poly-area`、`pline-verts`/`pline-closed-p`
   与 at-linetype 之外的包重复度高，≥2 包复用时迁到 `lib/src/curve/`。
 - 候选提取：`tan`（本方言无全局 tan），可进 `lib/src/math/tan.lsp`。
+
+
+## SLdesign 字节码复核新增 ✅ 2026-11-17
+
+- 新增文件：`line-edit.lsp`
+- 能力：线编辑器：批量改线型/线宽/颜色/线比/图层（SLdesign `lin-edt`）
+- 已在 `.55`（AutoCAD 2022 + 天正 T20）实测，`atlisp-lint` / `atlispcc validate` 均通过。

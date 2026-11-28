@@ -17,4 +17,5 @@
             "ltype-tools"
             "ltype-ext"
             "shape-ext"
-            "tree-ext")))
+            "tree-ext"
+            "line-edit")))

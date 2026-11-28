@@ -137,3 +137,16 @@ CAD 线型管理工具，加载、编辑、编译自定义线型和形文件。
 | `ltype-ext.lsp` | 批量改线型 / 局部变虚线 / 反转 / 输出线型（原 ltype.lsp） |
 | `shape-ext.lsp` | 制作形文件 / 线型快捷命令（原 shape.lsp） |
 | `tree-ext.lsp` | 炸线型为块 / 变线为树 / 成片布树（原 tree.lsp） |
+
+
+## AI 调用：线编辑器（line-edit.lsp）
+
+| 函数 | 参数 | 说明 |
+|---|---|---|
+| `at-linetype:ai-line-edit` | `ents ltype width color ltscale layer` | 批量改线的线型/线宽/颜色/线型比例/图层，返回处理个数 |
+
+```lisp
+(at-linetype:ai-line-edit (ssget) "DASHED" 0.45 3 2.0 "AXIS")
+```
+
+命令 `LIN-EDT`：选对象后逐项改线宽/线型/颜色/线比/图层。

@@ -2,7 +2,7 @@
         (:FULL-NAME . "@lisp Color")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.1.2")
+        (:VERSION . "0.1.3")
         (:LOCALE . "CHS")
         (:CATEGORY . "Color")
         (:OPENSOURCE . 0)

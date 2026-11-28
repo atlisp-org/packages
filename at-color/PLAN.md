@@ -34,8 +34,8 @@
 - **F5 变单色预览（P2）**：one-color 落色前 dyndraw 预览 + 确认，避免全图误变（配合 I5 撤销）。
 
 ## 4. 改进（IMPROVE）
-- **I1 改色对话框按钮映射错乱（P0）**：DCL 对象色区 key 11=随层、12=随块、10=其它，但 cond 映射为 re11→gs11(色15)、re12→gsqt(调色板)、re10→gssc(随层)、re13→gssc（无 13 号 tile，死代码）——即点"随层"变咖色、点"随块"开调色板、点"其它"才变随层，**byblock 完全未实现**；图层色区同理 key 60=其它却映射 gcs10(色190)，gcsqt 死代码（at-color.lsp:59-61 vs 123-149）。
-- **I2 `(exit)` 终止 LISP 运行时（P0）**：one-color 取消选色时 `(if (null color) (exit))`（at-color.lsp:14）会直接退出 AutoLISP 会话，应改 `(princ)`。
+- **I1 改色对话框按钮映射错乱（P0，✅ 已修 2026-11-28）**：DCL 对象色区 key 11=随层、12=随块、10=其它，但 cond 映射为 re11→gs11(色15)、re12→gsqt(调色板)、re10→gssc(随层)、re13→gssc（无 13 号 tile，死代码）——即点"随层"变咖色、点"随块"开调色板、点"其它"才变随层，**byblock 完全未实现**；图层色区同理 key 60=其它却映射 gcs10(色190)，gcsqt 死代码（at-color.lsp:59-61 vs 123-149）。已改为 10→调色板、11→随层、12→ByBlock，图层 60→调色板，并新增 `GL:gbyblock`。
+- **I2 `(exit)` 终止 LISP 运行时（P0，✅ 已修 2026-11-28）**：one-color 取消选色时 `(if (null color) (exit))`（at-color.lsp:14）会直接退出 AutoLISP 会话，已改为打印“已取消”并返回 nil。
 - **I3 跨平台 ProgID（P1）**：`vlax-create-object "AutoCAD.AcCmColor.<ACADVER>"`（:16）在 ZWCAD/GStarCAD/BricsCAD 下创建失败；改 `"AcCmColor"` 或 `entity:get-truecolor` 同族取色对象。
 - **I4 颜色源标志 67 未处理（P1）**：one-color 设 62、del-rgb 删 420 后，67=1（真彩色源）的图元显示不变；两处均需同步写 67=0。
 - **I5 无撤销事务（P1）**：全部经 `change` 命令逐次执行，无法一次 UNDO 回滚；改 `entity:putdxf`/`vla-put-color` + undo mark/back（base 暂无事务函数，见第 6 节）。
@@ -56,8 +56,8 @@
 ## 7. 优先级与工作量
 | 条目 | 优先级 | 预估 | 备注 |
 |---|---|---|---|
-| I1 按钮映射 | P0 | 0.5h | 含补 byblock 实现 |
-| I2 exit 修复 | P0 | 0.1h | — |
+| I1 按钮映射 | P0 | 0.5h | ✅ 已修 2026-11-28，含 byblock |
+| I2 exit 修复 | P0 | 0.1h | ✅ 已修 2026-11-28 |
 | I3 ProgID | P1 | 0.5h | — |
 | I4 67 标志 | P1 | 1h | — |
 | I5 事务化 | P1 | 1.5h | 依赖事务助手 |
@@ -82,7 +82,7 @@
 - 与计划条目的关系：
   - 覆盖了 I4 的"67 标志同步写入"意图（新入口 `@color:set-ent-color` 均同步写 67），但既有 one-color/del-rgb 未改动，I4 本身仍待处理
   - F2（颜色统计）未做；"改色前预览确认"（F5）在 ai-change 中未加（AI 入口按约定不做交互确认）
-- 遗留 P0（I1 按钮映射错乱、I2 (exit)）未动，优先处理
+- 遗留 P0（I1 按钮映射错乱、I2 (exit)）已于 2026-11-28 修复，待 CAD 回归
 
 
 ## SLdesign 字节码复核新增 ✅ 2026-11-17

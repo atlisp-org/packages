@@ -299,7 +299,7 @@ at-bim 的 M2/M3/M4 直接站在它上面，不重复造轮子。
 | M3-3 | 明细表 | `at-bim:ai-schedule` / `ai-schedule-csv` | 按类型汇总数量/体积/面积 + 洞口数，出 CSV | 10 | ✅ |
 | M3-4 | JSON 导出/导入 | `at-bim:ai-export-json` / `ai-import-json` | 纯 ASCII JSON（`\uXXXX`）；自带解析器支持导入，往返实测一致 | 8 | ✅ |
 | M3-5 | IFC 核心移植 + 泛化 | `at-bim/ifc-write.lsp` + `ifc-core.lsp` | 单位/上下文/OwnerHistory/项目-场地-建筑-多楼层/placement/任意轮廓/构件/洞口/材料/PSet/关系 | 14 | ✅ |
-| M3-6 | IFC 构件映射 + PSet | `at-bim:ai-export-ifc` | 遍历图中构件（LData）→ IFC；墙环用 `IfcArbitraryProfileDefWithVoids`，楼梯用真实踏步轮廓，门窗生成 Fill | 8 | ✅ |
+| M3-6 | IFC 构件映射 + PSet | `at-bim:ai-export-ifc` | 遍历图中构件（LData）→ IFC；墙环用 `IfcArbitraryProfileDefWithVoids`，楼梯用真实踏步轮廓，门窗生成 Fill；按类型写 `IfcStyledItem` 颜色 | 8 | ✅ |
 | M3-7 | IFC 回读校验 | `at-bim:ifc-validate` / `ifc-refs` | 内置头/尾/实体数/纯 ASCII + 引用完整性；外部 IfcOpenShell 已用于验收 | 6 | ✅ 内置 |
 
 ### M4 视图 / 校验 / 协同（P1–P2，≈48h）
@@ -433,6 +433,22 @@ BlenderBIM / Navisworks 能打开并看到楼层与属性；同一模型二次�
 | 洞口关系 | 墙 S 体积 3.6 → 3.18 m³，`IfcRelVoidsElement` 生效 |
 | 楼层与归属 | `一层 0.0 / 二层 3.6`，构件 `ContainedInStructure` 正确 |
 | PSet | `Pset_AtBim`：`IsExternal=True`、`FireRating='2h'` |
+
+**与 3d-viewer 联动**：`../3d-viewer/` 已加 IFC 支持（web-ifc WASM），并按 IFC 类型上色；
+at-bim 写出的是 `IfcStyledItem`（线性 RGB），两边调色板一致。
+
+| 类型 | sRGB | IFC 线性 |
+|---|---|---|
+| 墙 | `#a7b6c9` | 0.386 / 0.468 / 0.584 |
+| 柱 | `#e0a458` | 0.745 / 0.371 / 0.098 |
+| 梁 | `#7fb069` | 0.212 / 0.434 / 0.141 |
+| 板 | `#d6cfae` | 0.672 / 0.624 / 0.423 |
+| 楼梯 | `#b58db6` | 0.462 / 0.266 / 0.468 |
+| 门 / 窗 | `#9c6b3f` / `#6fb3d2` | … |
+| 管线 / 设备 | `#4f9da6` / `#c9a227` | … |
+
+> IFC 的 `IfcColourRgb` 是**线性**颜色空间，直接写 sRGB 值会偏亮；导出时把调色板
+> sRGB → 线性，Revit / Navisworks / 3d-viewer 显示的才是设计色。
 
 **实测结果 B**（`at-bim:ai-export-ifc`，真实绘制模型：2 层、8 个构件、1 个门洞）：
 

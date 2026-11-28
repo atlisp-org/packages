@@ -91,6 +91,7 @@
                     axis ref)))
         (setq prof (at-bim:ifc-profile name prof2))
         (setq solid (at-bim:ifc-extrude prof width))
+        (at-bim:ifc-style solid "STAIR")
         (setq shape (at-bim:ifc-shape solid))
         (setq owner (at-bim:ctx-get "OWNER"))
         (setq el (at-bim:ifc-w "IFCSTAIR"

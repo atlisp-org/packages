@@ -308,6 +308,43 @@ rep-type 默认 SweptSolid；IfcSweptDiskSolid 必须用 AdvancedSweptSolid。"
   (at-bim:ifc-w "IFCPRODUCTDEFINITIONSHAPE"
                 (list "$" "$" (at-bim:ifc-l (list (at-bim:ifc-r rep))))))
 
+(defun at-bim:ifc-rgb (cls)
+  "构件类型 → IFC 颜色（**线性** RGB，0..1）。
+IFC 的 IfcColourRgb 按线性颜色空间解释；这里存的是调色板 sRGB 值换算到线性的结果，
+这样 Revit / Navisworks / 3d-viewer 显示的才是设计色。"
+  "list"
+  "示例: (at-bim:ifc-rgb \"WALL\")"
+  (cond ((equal cls "WALL") '(0.386 0.468 0.584))
+        ((equal cls "COLUMN") '(0.745 0.371 0.098))
+        ((equal cls "BEAM") '(0.212 0.434 0.141))
+        ((equal cls "SLAB") '(0.672 0.624 0.423))
+        ((equal cls "STAIR") '(0.462 0.266 0.468))
+        ((equal cls "DOOR") '(0.332 0.147 0.05))
+        ((equal cls "WINDOW") '(0.159 0.451 0.644))
+        ((equal cls "PIPE") '(0.078 0.337 0.381))
+        ((equal cls "EQUIPMENT") '(0.584 0.361 0.02))
+        (T '(0.323 0.371 0.445))))
+
+(defun at-bim:ifc-style (item cls / rgb col shade style)
+  "给 representation item 加按类型着色的 IfcStyledItem（IFC4 样式三元组）。"
+  "StyledItem 实体 ID"
+  "示例: (at-bim:ifc-style solid \"WALL\")"
+  (setq rgb (at-bim:ifc-rgb cls))
+  (setq col (at-bim:ifc-w "IFCCOLOURRGB"
+                          (list "$" (at-bim:ifc-real (car rgb))
+                                (at-bim:ifc-real (cadr rgb))
+                                (at-bim:ifc-real (caddr rgb)))))
+  (setq shade (at-bim:ifc-w "IFCSURFACESTYLESHADING"
+                            (list (at-bim:ifc-r col) "$")))
+  (setq style (at-bim:ifc-w "IFCSURFACESTYLE"
+                            (list (at-bim:ifc-s (strcat "ATBIM-" cls))
+                                  (at-bim:ifc-en "BOTH")
+                                  (at-bim:ifc-l (list (at-bim:ifc-r shade))))))
+  (at-bim:ifc-w "IFCSTYLEDITEM"
+                (list (at-bim:ifc-r item)
+                      (at-bim:ifc-l (list (at-bim:ifc-r style)))
+                      "$")))
+
 ;;; ---------------------------------------------------------------- 材料 / 属性集
 
 (defun at-bim:ifc-material (name / p id)
@@ -406,6 +443,7 @@ opts: ((\"MATERIAL\" . \"C30\") (\"PSET\" . ((\"k\" . v)...)) (\"WIDTH\" . 1000.
             (setq prof (at-bim:ifc-profile-voids name pts inner))
             (setq prof (at-bim:ifc-profile name pts)))
         (setq solid (at-bim:ifc-extrude prof h))
+        (at-bim:ifc-style solid class)
         (setq shape (at-bim:ifc-shape solid))
         (setq owner (at-bim:ctx-get "OWNER"))
         (setq w (cdr (assoc "WIDTH" opts)))
@@ -504,6 +542,7 @@ opts: ((\"MATERIAL\" . \"C30\") (\"PSET\" . ((\"k\" . v)...)) (\"WIDTH\" . 1000.
         (setq plc (at-bim:ifc-plc (cadr sp) 0.0 0.0 (- z (caddr sp))))
         (setq prof (at-bim:ifc-profile name pts))
         (setq solid (at-bim:ifc-extrude prof h))
+        (at-bim:ifc-style solid kind)
         (setq shape (at-bim:ifc-shape solid))
         (setq el (at-bim:ifc-w (if (= kind "DOOR") "IFCDOOR" "IFCWINDOW")
                                (list (at-bim:ifc-s (at-bim:ifc-guid)) (at-bim:ifc-r owner)
@@ -541,6 +580,7 @@ opts: ((\"MATERIAL\" . \"C30\") (\"PSET\" . ((\"k\" . v)...)) (\"WIDTH\" . 1000.
                    (/ dia 2.0)))
           (setq solids (append solids (list s)))
           (setq i (1+ i)))
+        (foreach s solids (at-bim:ifc-style s "PIPE"))
         (setq shape (at-bim:ifc-shape-multi solids "AdvancedSweptSolid"))
         (setq el (at-bim:ifc-w "IFCPIPESEGMENT"
                                (list (at-bim:ifc-s (at-bim:ifc-guid)) (at-bim:ifc-r owner)

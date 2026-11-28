@@ -134,3 +134,15 @@
 
 ## 网站
 - http://atlisp.cn
+
+## 选择计数（count.lsp，2026-11-28）
+
+| 函数/命令 | 说明 |
+|---|---|
+| `at-select:ai-selection-count` | 返回选择集/图元表/当前隐含选择的数量 |
+| `C:SELCOUNT` | 统计当前选择或新选对象，写入状态栏 `MODEMACRO` |
+| `C:SELCOUNT-ON` / `C:SELCOUNT-OFF` | 开关命令结束时的准实时计数（命令反应器） |
+
+```lisp
+(at-select:ai-selection-count (ssget))  ;; => 整数
+```

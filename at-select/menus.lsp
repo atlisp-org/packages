@@ -10,6 +10,8 @@
     ("链式选择" "(c:chain-sel)")
     ("快速选择" "(c:quick-sel)")
     ("按多色选择" "(c:quick-colors)")
+    ("选择计数" "(c:selcount)")
+    ("选择计数开关" "(if *at-select:count-reactor* (c:selcount-off) (c:selcount-on))")
     ("获得选择集" "(c:getsel)")
     ("触碰选择" "(c:touch-sel)")
     ("曲线对齐" "(c:obj-align)")

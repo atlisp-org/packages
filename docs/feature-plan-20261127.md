@@ -304,3 +304,16 @@ P2 不做（需字库/加密库/面板 DLL）：空心字、动态文字拖动�
 - 遗留：`at-dim` I6 `merge-dim` 仍未入包（需 CAD 实测后决定修或删）。
 
 **下一步**：B2（4 个 S 级论坛需求，≈22h）。
+
+### 2026-11-28 · B2 论坛 S 级需求 ✅（待 CAD 回归）
+
+| 项 | 提交 | 结果 |
+|---|---|---|
+| F2 对齐标注转线性 | `05522f0` | `at-dim/dim-convert.lsp`：AI + `DIM2ROT`，原位 entmod/失败重建 |
+| F3 多色选择 | `ae2ee56` | `at-select`：颜色多值 + 随层解析 + `C:QUICK-COLORS` |
+| F4 四参数 | `eb42eb5` + lib `9303790` | `geometry:four-param-*` + `at-edit/ai-four-param` / `C:4PARAM` |
+| F1 快捷填充即关联 | `b4e158a` | `at-hatch`：AddHatch assoc + 内外环 + `@hatch:quick-assoc` |
+
+- `./validate-all.sh`：0 error（25,479 warnings）；新文件单文件 lint 均为 0 error。
+- **未做**：CAD 实测。F1 需验证 71/97/330 与边界移动跟随；F2 验证 70/50/测量值；
+  F3 验证多色计数与一次 U 恢复；F4 验证两点解算与逆变换误差。

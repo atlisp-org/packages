@@ -9,6 +9,7 @@
     ("绘线指引" "(@select:line-to-ss)")
     ("链式选择" "(c:chain-sel)")
     ("快速选择" "(c:quick-sel)")
+    ("按多色选择" "(c:quick-colors)")
     ("获得选择集" "(c:getsel)")
     ("触碰选择" "(c:touch-sel)")
     ("曲线对齐" "(c:obj-align)")

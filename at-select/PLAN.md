@@ -68,3 +68,12 @@ CAD 实测（AutoCAD 24.1s）：A/B 两图层矩形范围内，`W` 只选中完�
 | I1/I2 性能 | P2 | 2h | 大图才明显 |
 
 合计 ≈10h
+
+## 论坛需求：多色选择与批量操作（✅ 2026-11-28）
+
+- 新增 `@select:color-values` / `@select:color-match-p`：颜色号支持 `1,3,5` 与 `1/3/5`，随层色用 `entity:get-color` 解析。
+- `@select:parse-filter` 的 `颜色=` 现在与 `类型=` 一样支持多值续接，不再截断 `颜色=1,3`。
+- 新增 `at-select:ai-quick-colors`（无交互）与 `C:QUICK-COLORS`（拷贝/移动/删除/仅选择）。
+- 待 CAD 实测：红/绿/蓝三线过滤计数、ByLayer 命中、批量删除一次 U 恢复。
+
+对应 PLAN F3「过滤引擎扩展」，多值颜色部分完成；按线型/线宽等组码扩展仍待做。

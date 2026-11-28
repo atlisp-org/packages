@@ -1,0 +1,3234 @@
+{
+ "source": {
+  "dir": "/media/data/Public/raw/iMini",
+  "version": "V8.7.1 (2026.10.01)",
+  "core": [
+   "iMini.fas",
+   "iMini.zelx",
+   "iMini.des"
+  ],
+  "tool": "atlispcc info/decompile（sys.setrecursionlimit 400000）"
+ },
+ "fas": {
+  "size": 2884574,
+  "format": "FAS4 compact",
+  "nsyms": 29490,
+  "seg0": 2002925,
+  "seg1_encrypted": 881539,
+  "items": 3331,
+  "functions": 1423,
+  "mai_functions": 670,
+  "commands": 419,
+  "symbols": 38515,
+  "strings": 17035,
+  "trailer": ";fas4 crunch ;$;A10/28/26"
+ },
+ "layers": {
+  "autoload_files": 28,
+  "autoload_commands": [
+   "htck",
+   "lm_ldedit",
+   "lm_ldoff",
+   "lm_ldon",
+   "lm_tbox",
+   "mini_bzmc",
+   "mini_column_panel",
+   "mini_exedit",
+   "mini_hatch_panel",
+   "mini_indexer10",
+   "mini_indexer2",
+   "mini_indexer3",
+   "mini_indexer4",
+   "mini_indexer5",
+   "mini_indexer6",
+   "mini_indexer7",
+   "mini_indexer8",
+   "mini_indexer9",
+   "mini_indexer_text",
+   "mini_mleader_mirror",
+   "mini_number_panel",
+   "mini_pwidth_panel",
+   "mini_style_any",
+   "mini_style_hz",
+   "mini_style_khz",
+   "mini_symbol",
+   "mini_tkk",
+   "mini_wall_panel",
+   "mini_window_panel",
+   "mini_zxmb",
+   "tt1",
+   "xall"
+  ],
+  "plugin_files": 89,
+  "plugin_commands": 103,
+  "plugin_dirs": {
+   "迷你收录插件": 86
+  },
+  "resources": {
+   "Dwgs_lib": 12,
+   "Pattern": 7,
+   "menu_files": 529,
+   "slb": "IMINI.SLB 2.4MB",
+   "fonts": true,
+   "lin": true
+  }
+ },
+ "mai_groups": [
+  {
+   "seg": "GET",
+   "count": 48,
+   "samples": [
+    "mai_get_a_inside_point",
+    "mai_get_str_split_num2",
+    "mai_get_door_mt",
+    "mai_get_point_side"
+   ]
+  },
+  {
+   "seg": "DATA",
+   "count": 27,
+   "samples": [
+    "mai_data_chkpoint",
+    "mai_data_chkpointl",
+    "mai_data_chkline",
+    "mai_data_chkdonut"
+   ]
+  },
+  {
+   "seg": "INTERS",
+   "count": 21,
+   "samples": [
+    "mai_inters_x_line_circle",
+    "mai_inters_x_line_polyline",
+    "mai_inters_x_circle_polyline",
+    "mai_inters_x_polyline_polyline"
+   ]
+  },
+  {
+   "seg": "FIX",
+   "count": 16,
+   "samples": [
+    "mai_fix_dir1",
+    "mai_fix_dir",
+    "mai_fix_filep",
+    "mai_fix_linux_save_file"
+   ]
+  },
+  {
+   "seg": "CURVE",
+   "count": 15,
+   "samples": [
+    "mai_curve_2_fence",
+    "mai_curve_getderiv",
+    "mai_curve_getpointatparam",
+    "mai_curve_getparamatpoint"
+   ]
+  },
+  {
+   "seg": "DOS",
+   "count": 13,
+   "samples": [
+    "mai_dos_subdir",
+    "mai_dos_delete",
+    "mai_dos_shortpath",
+    "mai_dos_searchafile"
+   ]
+  },
+  {
+   "seg": "LIST",
+   "count": 13,
+   "samples": [
+    "mai_list_select",
+    "mai_list_divide",
+    "mai_list_trim",
+    "mai_list_sub"
+   ]
+  },
+  {
+   "seg": "PLINE",
+   "count": 11,
+   "samples": [
+    "mai_pline_extrim",
+    "mai_pline_clean",
+    "mai_pline_join",
+    "mai_pline_join_closed"
+   ]
+  },
+  {
+   "seg": "POINT",
+   "count": 10,
+   "samples": [
+    "mai_point_offset",
+    "mai_point_per2line",
+    "mai_point_per2face",
+    "mai_point_in_line"
+   ]
+  },
+  {
+   "seg": "STR",
+   "count": 9,
+   "samples": [
+    "mai_str_2gb",
+    "mai_str_fix_tpf",
+    "mai_str_repeat",
+    "mai_str_replace"
+   ]
+  },
+  {
+   "seg": "PUT",
+   "count": 9,
+   "samples": [
+    "mai_put_layer_locked",
+    "mai_put_property",
+    "mai_put_color",
+    "mai_put_xdata"
+   ]
+  },
+  {
+   "seg": "DRAW",
+   "count": 9,
+   "samples": [
+    "mai_draw_text",
+    "mai_draw_table",
+    "mai_draw_auto_wall",
+    "mai_draw_lines"
+   ]
+  },
+  {
+   "seg": "CREATE",
+   "count": 8,
+   "samples": [
+    "mai_create_layer",
+    "mai_create_layerx",
+    "mai_create_style",
+    "mai_create_dbxapp"
+   ]
+  },
+  {
+   "seg": "DCL",
+   "count": 8,
+   "samples": [
+    "mai_dcl_pop_real",
+    "mai_dcl_modelx",
+    "mai_dcl_fill_slides",
+    "mai_dcl_mode_boxs"
+   ]
+  },
+  {
+   "seg": "MAKE",
+   "count": 7,
+   "samples": [
+    "mai_make_matrix",
+    "mai_make_door",
+    "mai_make_window",
+    "mai_make_dcl"
+   ]
+  },
+  {
+   "seg": "READ",
+   "count": 7,
+   "samples": [
+    "mai_read_config",
+    "mai_read_file",
+    "mai_read_his",
+    "mai_read_comfile"
+   ]
+  },
+  {
+   "seg": "HATCH",
+   "count": 7,
+   "samples": [
+    "mai_hatch_2_pl_2",
+    "mai_hatch_area",
+    "mai_hatch_getinf",
+    "mai_hatch_putinf"
+   ]
+  },
+  {
+   "seg": "SS",
+   "count": 7,
+   "samples": [
+    "mai_ss_rectangle_o",
+    "mai_ss_rectangle",
+    "mai_ss_sortx",
+    "mai_ss_flips"
+   ]
+  },
+  {
+   "seg": "ORDER",
+   "count": 6,
+   "samples": [
+    "mai_order_point_in_curve2",
+    "mai_order_point_in_line",
+    "mai_order_text",
+    "mai_order_ent"
+   ]
+  },
+  {
+   "seg": "BLK",
+   "count": 6,
+   "samples": [
+    "mai_blk_revmatrix",
+    "mai_blk_matrix",
+    "mai_blk_noatt_sclae",
+    "mai_blk_att_sclae"
+   ]
+  },
+  {
+   "seg": "SSGET",
+   "count": 6,
+   "samples": [
+    "mai_ssget_win",
+    "mai_ssget_through_apoint",
+    "mai_ssget_2_objs",
+    "mai_ssget_2_list"
+   ]
+  },
+  {
+   "seg": "TEXT",
+   "count": 6,
+   "samples": [
+    "mai_text_box",
+    "mai_text_reorder",
+    "mai_text_2_xml",
+    "mai_text_2_csv"
+   ]
+  },
+  {
+   "seg": "FILE",
+   "count": 6,
+   "samples": [
+    "mai_file_trans_code",
+    "mai_file_bin_open",
+    "mai_file_bin_read",
+    "mai_file_bin_close"
+   ]
+  },
+  {
+   "seg": "BROWSE",
+   "count": 6,
+   "samples": [
+    "mai_browse_data2txts",
+    "mai_browse_data2paths",
+    "mai_browse_addpath2data",
+    "mai_browse_closepathindata"
+   ]
+  },
+  {
+   "seg": "LINE",
+   "count": 6,
+   "samples": [
+    "mai_line_2_cell",
+    "mai_line_mod",
+    "mai_line_clean_select",
+    "mai_line_2_dline"
+   ]
+  },
+  {
+   "seg": "ADD",
+   "count": 5,
+   "samples": [
+    "mai_add_win_att",
+    "mai_add_doorline",
+    "mai_add_ploter_papers",
+    "mai_add_path"
+   ]
+  }
+ ],
+ "command_categories": {
+  "其他": {
+   "count": 77,
+   "samples": [
+    "mini_3dzb",
+    "mini_3p_rectang",
+    "mini_air_brick",
+    "mini_area_analyze",
+    "mini_background",
+    "mini_blank",
+    "mini_boundary",
+    "mini_break_inter"
+   ]
+  },
+  "文字/词库": {
+   "count": 34,
+   "samples": [
+    "mini_att2text",
+    "mini_axis_text",
+    "mini_cht",
+    "mini_date_text",
+    "mini_dim_fix_text",
+    "mini_exp_text",
+    "mini_find",
+    "mini_fix_fonts"
+   ]
+  },
+  "图层/线型/颜色": {
+   "count": 29,
+   "samples": [
+    "layercur",
+    "layerfreeall",
+    "layerfrz",
+    "layeriso",
+    "layerlck",
+    "layerlckiso",
+    "layeroff",
+    "layeroffall"
+   ]
+  },
+  "编辑/变形": {
+   "count": 28,
+   "samples": [
+    "mini_bo_inter",
+    "mini_cell_center",
+    "mini_dicts",
+    "mini_dy_offset",
+    "mini_exalign",
+    "mini_excopy",
+    "mini_excopy_d",
+    "mini_excopy_m"
+   ]
+  },
+  "图块/属性": {
+   "count": 25,
+   "samples": [
+    "mai_edatt",
+    "mini_attrib_list",
+    "mini_attribon",
+    "mini_batting_fill",
+    "mini_blk2lay0",
+    "mini_blk_along_line",
+    "mini_blk_insertion",
+    "mini_blk_rename"
+   ]
+  },
+  "标注/标高": {
+   "count": 24,
+   "samples": [
+    "mini_bg",
+    "mini_dim_align",
+    "mini_dim_check",
+    "mini_dim_devide",
+    "mini_dim_flip",
+    "mini_dim_home",
+    "mini_dim_line",
+    "mini_dim_merge"
+   ]
+  },
+  "曲线/路径": {
+   "count": 22,
+   "samples": [
+    "mini_add_path",
+    "mini_add_vertex",
+    "mini_break_at",
+    "mini_break_erase",
+    "mini_chk_open",
+    "mini_circle_2_donut",
+    "mini_copyalongcurve",
+    "mini_curve_2_pline"
+   ]
+  },
+  "门窗": {
+   "count": 20,
+   "samples": [
+    "mini_coner_win",
+    "mini_curtain",
+    "mini_door",
+    "mini_door_elev",
+    "mini_door_line",
+    "mini_elev_arcwin",
+    "mini_hole_door",
+    "mini_hole_win"
+   ]
+  },
+  "图库/符号/箭头": {
+   "count": 17,
+   "samples": [
+    "mini_arrow_line",
+    "mini_arrow_line1",
+    "mini_arrow_line2",
+    "mini_arrow_line3",
+    "mini_arrow_line4",
+    "mini_arrow_line5",
+    "mini_arrow_line6",
+    "mini_arrow_line7"
+   ]
+  },
+  "填充/图案": {
+   "count": 16,
+   "samples": [
+    "mini_custom_pattern",
+    "mini_dtbl",
+    "mini_fill_column",
+    "mini_fix_pattern",
+    "mini_fix_pattern_slds",
+    "mini_hatch",
+    "mini_hatch_fixarea",
+    "mini_hatch_isolate"
+   ]
+  },
+  "墙体": {
+   "count": 16,
+   "samples": [
+    "mini_dim_wall",
+    "mini_erase_wall",
+    "mini_fix_wall",
+    "mini_gypsumsec_wall",
+    "mini_line_to_wall",
+    "mini_mqblpm",
+    "mini_pline_to_beam",
+    "mini_wall"
+   ]
+  },
+  "剖面/立面/详图": {
+   "count": 15,
+   "samples": [
+    "mini_analyzeview",
+    "mini_cdpm",
+    "mini_closet",
+    "mini_elev_interior",
+    "mini_gdgpm",
+    "mini_ggpm",
+    "mini_grass",
+    "mini_gypsumsec_cell"
+   ]
+  },
+  "装修材料截面": {
+   "count": 15,
+   "samples": [
+    "mini_blgd_wall",
+    "mini_cement_consec",
+    "mini_cement_mortarsec",
+    "mini_glasssec",
+    "mini_gypsumsec",
+    "mini_jggk",
+    "mini_jiaban",
+    "mini_mfdb"
+   ]
+  },
+  "柱梁": {
+   "count": 14,
+   "samples": [
+    "mini_axis_column",
+    "mini_beam",
+    "mini_beam_2_axis",
+    "mini_beam_width",
+    "mini_c_column",
+    "mini_dimpoly",
+    "mini_fix_beam",
+    "mini_foundation_beam"
+   ]
+  },
+  "设置/面板/菜单": {
+   "count": 13,
+   "samples": [
+    "mini_chk_var",
+    "mini_close_toolbar",
+    "mini_config",
+    "mini_drawing_scale",
+    "mini_fix_menu",
+    "mini_menu",
+    "mini_merge_menu",
+    "mini_pgp_edit"
+   ]
+  },
+  "图框/布局/打印": {
+   "count": 13,
+   "samples": [
+    "mini_layout_isolate",
+    "mini_layoutmerge",
+    "mini_ps_scale",
+    "mini_tabsort",
+    "mini_tk",
+    "mini_tzml",
+    "mini_vplayer_iso",
+    "mini_vplayer_off"
+   ]
+  },
+  "房间/面积": {
+   "count": 8,
+   "samples": [
+    "mini_area_landscape",
+    "mini_area_text",
+    "mini_bylayer_area",
+    "mini_dim_room",
+    "mini_jzd",
+    "mini_mmtj_hatch",
+    "mini_pline_divide",
+    "mini_point_area"
+   ]
+  },
+  "选择/隔离/锁定": {
+   "count": 8,
+   "samples": [
+    "mini_chain_sel",
+    "mini_erase_wipeout",
+    "mini_fastsel",
+    "mini_isolateobjects",
+    "mini_lockobjects",
+    "mini_ss",
+    "mini_wipeout",
+    "mini_wipeout_frames"
+   ]
+  },
+  "文件/图片/导出": {
+   "count": 7,
+   "samples": [
+    "mini_create_image",
+    "mini_create_image_x",
+    "mini_create_lsp_image",
+    "mini_image2ole",
+    "mini_mod_slides",
+    "mini_open_folder",
+    "mini_pgp_dir"
+   ]
+  },
+  "表格/统计/提料": {
+   "count": 5,
+   "samples": [
+    "mini_atoms",
+    "mini_cale_txt",
+    "mini_shape_list",
+    "mini_total_length",
+    "mini_unest"
+   ]
+  },
+  "轴网": {
+   "count": 5,
+   "samples": [
+    "mini_axis_arc",
+    "mini_axis_line",
+    "mini_axis_out",
+    "mini_axis_update",
+    "mini_dim_axis"
+   ]
+  },
+  "楼梯": {
+   "count": 4,
+   "samples": [
+    "mini_arc_stair",
+    "mini_auto_stair",
+    "mini_stair_plan",
+    "mini_stair_section"
+   ]
+  },
+  "屋面/场地": {
+   "count": 3,
+   "samples": [
+    "mini_build_shadow",
+    "mini_hip_roof",
+    "mini_tree_group"
+   ]
+  },
+  "幕墙/五金": {
+   "count": 1,
+   "samples": [
+    "mini_hbsk"
+   ]
+  }
+ },
+ "commands": [
+  {
+   "name": "layercur",
+   "cn": "",
+   "cat": "图层/线型/颜色"
+  },
+  {
+   "name": "layerfreeall",
+   "cn": "自由所有图层",
+   "cat": "图层/线型/颜色"
+  },
+  {
+   "name": "layerfrz",
+   "cn": "冻结图层",
+   "cat": "图层/线型/颜色"
+  },
+  {
+   "name": "layeriso",
+   "cn": "分离层",
+   "cat": "图层/线型/颜色"
+  },
+  {
+   "name": "layerlck",
+   "cn": "",
+   "cat": "图层/线型/颜色"
+  },
+  {
+   "name": "layerlckiso",
+   "cn": "",
+   "cat": "图层/线型/颜色"
+  },
+  {
+   "name": "layeroff",
+   "cn": "",
+   "cat": "图层/线型/颜色"
+  },
+  {
+   "name": "layeroffall",
+   "cn": "",
+   "cat": "图层/线型/颜色"
+  },
+  {
+   "name": "layeron",
+   "cn": "",
+   "cat": "图层/线型/颜色"
+  },
+  {
+   "name": "layeronall",
+   "cn": "打开所有图层",
+   "cat": "图层/线型/颜色"
+  },
+  {
+   "name": "layerthaw",
+   "cn": "解冻图层",
+   "cat": "图层/线型/颜色"
+  },
+  {
+   "name": "layerulk",
+   "cn": "",
+   "cat": "图层/线型/颜色"
+  },
+  {
+   "name": "layerunlall",
+   "cn": "解锁所有图层",
+   "cat": "图层/线型/颜色"
+  },
+  {
+   "name": "lm_layerextract",
+   "cn": "图层提取器",
+   "cat": "图层/线型/颜色"
+  },
+  {
+   "name": "mai_edatt",
+   "cn": "",
+   "cat": "图块/属性"
+  },
+  {
+   "name": "mini_3dzb",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_3p_rectang",
+   "cn": "全能矩形",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_add_path",
+   "cn": "封闭多义线搭桥",
+   "cat": "曲线/路径"
+  },
+  {
+   "name": "mini_add_vertex",
+   "cn": "增加顶点",
+   "cat": "曲线/路径"
+  },
+  {
+   "name": "mini_air_brick",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_analyzeview",
+   "cn": "视线升高剖面",
+   "cat": "剖面/立面/详图"
+  },
+  {
+   "name": "mini_arc_stair",
+   "cn": "平面圆弧楼梯",
+   "cat": "楼梯"
+  },
+  {
+   "name": "mini_area_analyze",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_area_landscape",
+   "cn": "内轮廓面积标注",
+   "cat": "房间/面积"
+  },
+  {
+   "name": "mini_area_text",
+   "cn": "面积标注",
+   "cat": "房间/面积"
+  },
+  {
+   "name": "mini_arrow_line",
+   "cn": "",
+   "cat": "图库/符号/箭头"
+  },
+  {
+   "name": "mini_arrow_line1",
+   "cn": "",
+   "cat": "图库/符号/箭头"
+  },
+  {
+   "name": "mini_arrow_line2",
+   "cn": "",
+   "cat": "图库/符号/箭头"
+  },
+  {
+   "name": "mini_arrow_line3",
+   "cn": "",
+   "cat": "图库/符号/箭头"
+  },
+  {
+   "name": "mini_arrow_line4",
+   "cn": "",
+   "cat": "图库/符号/箭头"
+  },
+  {
+   "name": "mini_arrow_line5",
+   "cn": "",
+   "cat": "图库/符号/箭头"
+  },
+  {
+   "name": "mini_arrow_line6",
+   "cn": "",
+   "cat": "图库/符号/箭头"
+  },
+  {
+   "name": "mini_arrow_line7",
+   "cn": "",
+   "cat": "图库/符号/箭头"
+  },
+  {
+   "name": "mini_arrow_trace",
+   "cn": "",
+   "cat": "图库/符号/箭头"
+  },
+  {
+   "name": "mini_atoms",
+   "cn": "开发函数变量列表",
+   "cat": "表格/统计/提料"
+  },
+  {
+   "name": "mini_att2text",
+   "cn": "转块属性为文字",
+   "cat": "文字/词库"
+  },
+  {
+   "name": "mini_attrib_list",
+   "cn": "生成图块属性统计表",
+   "cat": "图块/属性"
+  },
+  {
+   "name": "mini_attribon",
+   "cn": "",
+   "cat": "图块/属性"
+  },
+  {
+   "name": "mini_auto_stair",
+   "cn": "平面自动扶梯",
+   "cat": "楼梯"
+  },
+  {
+   "name": "mini_axis_arc",
+   "cn": "圆弧轴网",
+   "cat": "轴网"
+  },
+  {
+   "name": "mini_axis_column",
+   "cn": "",
+   "cat": "柱梁"
+  },
+  {
+   "name": "mini_axis_line",
+   "cn": "直线轴网",
+   "cat": "轴网"
+  },
+  {
+   "name": "mini_axis_out",
+   "cn": "",
+   "cat": "轴网"
+  },
+  {
+   "name": "mini_axis_text",
+   "cn": "",
+   "cat": "文字/词库"
+  },
+  {
+   "name": "mini_axis_update",
+   "cn": "",
+   "cat": "轴网"
+  },
+  {
+   "name": "mini_background",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_batting_fill",
+   "cn": "",
+   "cat": "图块/属性"
+  },
+  {
+   "name": "mini_beam",
+   "cn": "画梁",
+   "cat": "柱梁"
+  },
+  {
+   "name": "mini_beam_2_axis",
+   "cn": "梁生轴线",
+   "cat": "柱梁"
+  },
+  {
+   "name": "mini_beam_width",
+   "cn": "批量修改梁宽",
+   "cat": "柱梁"
+  },
+  {
+   "name": "mini_bg",
+   "cn": "建筑标高",
+   "cat": "标注/标高"
+  },
+  {
+   "name": "mini_blank",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_blgd_wall",
+   "cn": "玻璃隔断平面",
+   "cat": "装修材料截面"
+  },
+  {
+   "name": "mini_blk2lay0",
+   "cn": "",
+   "cat": "图块/属性"
+  },
+  {
+   "name": "mini_blk_along_line",
+   "cn": "",
+   "cat": "图块/属性"
+  },
+  {
+   "name": "mini_blk_insertion",
+   "cn": "改变块的插入点",
+   "cat": "图块/属性"
+  },
+  {
+   "name": "mini_blk_rename",
+   "cn": "图块重命名",
+   "cat": "图块/属性"
+  },
+  {
+   "name": "mini_blk_replace",
+   "cn": "替换图块",
+   "cat": "图块/属性"
+  },
+  {
+   "name": "mini_block_clist",
+   "cn": "绘制块统计表",
+   "cat": "图块/属性"
+  },
+  {
+   "name": "mini_block_flipm",
+   "cn": "批量翻转图块",
+   "cat": "图块/属性"
+  },
+  {
+   "name": "mini_block_flips",
+   "cn": "单选自由翻转图块",
+   "cat": "图块/属性"
+  },
+  {
+   "name": "mini_blocksee",
+   "cn": "慧眼识块",
+   "cat": "图块/属性"
+  },
+  {
+   "name": "mini_blocksee_set",
+   "cn": "慧眼识块设置",
+   "cat": "图块/属性"
+  },
+  {
+   "name": "mini_blockwipeouts",
+   "cn": "给块添加遮罩",
+   "cat": "图块/属性"
+  },
+  {
+   "name": "mini_bo_inter",
+   "cn": "内轮廓内偏移",
+   "cat": "编辑/变形"
+  },
+  {
+   "name": "mini_boundary",
+   "cn": "智能外轮廓",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_break_at",
+   "cn": "连续一点打断",
+   "cat": "曲线/路径"
+  },
+  {
+   "name": "mini_break_erase",
+   "cn": "框选打断并删除短线",
+   "cat": "曲线/路径"
+  },
+  {
+   "name": "mini_break_inter",
+   "cn": "交点断开",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_break_line",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_build_high",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_build_shadow",
+   "cn": "绘制建筑阴影",
+   "cat": "屋面/场地"
+  },
+  {
+   "name": "mini_bylayer_area",
+   "cn": "面积分层统计表",
+   "cat": "房间/面积"
+  },
+  {
+   "name": "mini_c_column",
+   "cn": "",
+   "cat": "柱梁"
+  },
+  {
+   "name": "mini_cale_txt",
+   "cn": "表达式计算",
+   "cat": "表格/统计/提料"
+  },
+  {
+   "name": "mini_cbj",
+   "cn": "车边镜",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_cdpm",
+   "cn": "抽屉、层板剖面",
+   "cat": "剖面/立面/详图"
+  },
+  {
+   "name": "mini_cell_center",
+   "cn": "表格内实体居中",
+   "cat": "编辑/变形"
+  },
+  {
+   "name": "mini_cement_consec",
+   "cn": "素混凝土截面",
+   "cat": "装修材料截面"
+  },
+  {
+   "name": "mini_cement_mortarsec",
+   "cn": "水泥砂浆截面",
+   "cat": "装修材料截面"
+  },
+  {
+   "name": "mini_chain_sel",
+   "cn": "链式连锁反应选择",
+   "cat": "选择/隔离/锁定"
+  },
+  {
+   "name": "mini_chg_units",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_chk_open",
+   "cn": "在断开处画圆",
+   "cat": "曲线/路径"
+  },
+  {
+   "name": "mini_chk_var",
+   "cn": "",
+   "cat": "设置/面板/菜单"
+  },
+  {
+   "name": "mini_cht",
+   "cn": "文字修改",
+   "cat": "文字/词库"
+  },
+  {
+   "name": "mini_circle_2_donut",
+   "cn": "将圆变实心圆环",
+   "cat": "曲线/路径"
+  },
+  {
+   "name": "mini_close_toolbar",
+   "cn": "关闭图标",
+   "cat": "设置/面板/菜单"
+  },
+  {
+   "name": "mini_closet",
+   "cn": "衣柜平面",
+   "cat": "剖面/立面/详图"
+  },
+  {
+   "name": "mini_coner_win",
+   "cn": "",
+   "cat": "门窗"
+  },
+  {
+   "name": "mini_config",
+   "cn": "修改谜你设置",
+   "cat": "设置/面板/菜单"
+  },
+  {
+   "name": "mini_copyalongcurve",
+   "cn": "沿路径无缝连接复制",
+   "cat": "曲线/路径"
+  },
+  {
+   "name": "mini_create_image",
+   "cn": "快速截图",
+   "cat": "文件/图片/导出"
+  },
+  {
+   "name": "mini_create_image_x",
+   "cn": "高精度快速截图",
+   "cat": "文件/图片/导出"
+  },
+  {
+   "name": "mini_create_lsp_image",
+   "cn": "",
+   "cat": "文件/图片/导出"
+  },
+  {
+   "name": "mini_curtain",
+   "cn": "窗帘平面",
+   "cat": "门窗"
+  },
+  {
+   "name": "mini_curve_2_line",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_curve_2_pline",
+   "cn": "转换曲线为多义线",
+   "cat": "曲线/路径"
+  },
+  {
+   "name": "mini_curve_div",
+   "cn": "加线等分曲线",
+   "cat": "曲线/路径"
+  },
+  {
+   "name": "mini_custom_pattern",
+   "cn": "自定义填充",
+   "cat": "填充/图案"
+  },
+  {
+   "name": "mini_date_text",
+   "cn": "",
+   "cat": "文字/词库"
+  },
+  {
+   "name": "mini_delete_vertex",
+   "cn": "删除多义线顶点",
+   "cat": "曲线/路径"
+  },
+  {
+   "name": "mini_dicts",
+   "cn": "删除图中常规词典",
+   "cat": "编辑/变形"
+  },
+  {
+   "name": "mini_dim_align",
+   "cn": "",
+   "cat": "标注/标高"
+  },
+  {
+   "name": "mini_dim_axis",
+   "cn": "沿轴线标注",
+   "cat": "轴网"
+  },
+  {
+   "name": "mini_dim_check",
+   "cn": "检查标注",
+   "cat": "标注/标高"
+  },
+  {
+   "name": "mini_dim_devide",
+   "cn": "全能标注",
+   "cat": "标注/标高"
+  },
+  {
+   "name": "mini_dim_fix_text",
+   "cn": "",
+   "cat": "文字/词库"
+  },
+  {
+   "name": "mini_dim_flip",
+   "cn": "",
+   "cat": "标注/标高"
+  },
+  {
+   "name": "mini_dim_home",
+   "cn": "",
+   "cat": "标注/标高"
+  },
+  {
+   "name": "mini_dim_line",
+   "cn": "沿直线标注",
+   "cat": "标注/标高"
+  },
+  {
+   "name": "mini_dim_merge",
+   "cn": "尺寸合并",
+   "cat": "标注/标高"
+  },
+  {
+   "name": "mini_dim_move",
+   "cn": "",
+   "cat": "标注/标高"
+  },
+  {
+   "name": "mini_dim_room",
+   "cn": "标注房间内尺寸、周长和面积",
+   "cat": "房间/面积"
+  },
+  {
+   "name": "mini_dim_total",
+   "cn": "标注总尺寸",
+   "cat": "标注/标高"
+  },
+  {
+   "name": "mini_dim_trim",
+   "cn": "标注延长线修剪",
+   "cat": "标注/标高"
+  },
+  {
+   "name": "mini_dim_update",
+   "cn": "",
+   "cat": "标注/标高"
+  },
+  {
+   "name": "mini_dim_wall",
+   "cn": "沿墙线轴线标注",
+   "cat": "墙体"
+  },
+  {
+   "name": "mini_dim_win",
+   "cn": "",
+   "cat": "标注/标高"
+  },
+  {
+   "name": "mini_dimpoly",
+   "cn": "标注柱子",
+   "cat": "柱梁"
+  },
+  {
+   "name": "mini_dimreassoc",
+   "cn": "标注恢复原值",
+   "cat": "标注/标高"
+  },
+  {
+   "name": "mini_disablelock",
+   "cn": "解锁实体使能编辑",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_divide_sp",
+   "cn": "等弦长均分曲线",
+   "cat": "曲线/路径"
+  },
+  {
+   "name": "mini_dksf",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_dline",
+   "cn": "简易多线",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_donut_2_circle",
+   "cn": "圆环转圆",
+   "cat": "曲线/路径"
+  },
+  {
+   "name": "mini_door",
+   "cn": "",
+   "cat": "门窗"
+  },
+  {
+   "name": "mini_door_elev",
+   "cn": "门立面",
+   "cat": "门窗"
+  },
+  {
+   "name": "mini_door_line",
+   "cn": "",
+   "cat": "门窗"
+  },
+  {
+   "name": "mini_dot_line",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_draw_hole",
+   "cn": "绘制洞口符号",
+   "cat": "标注/标高"
+  },
+  {
+   "name": "mini_drawing_scale",
+   "cn": "设置绘图比例",
+   "cat": "设置/面板/菜单"
+  },
+  {
+   "name": "mini_dtbl",
+   "cn": "动态线型、块、填充比例",
+   "cat": "填充/图案"
+  },
+  {
+   "name": "mini_dtwg",
+   "cn": "动态网格",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_dy_offset",
+   "cn": "单选动态全能偏移",
+   "cat": "编辑/变形"
+  },
+  {
+   "name": "mini_elec_line",
+   "cn": "灯具连线或标注",
+   "cat": "标注/标高"
+  },
+  {
+   "name": "mini_elev_arcwin",
+   "cn": "圆弧立面窗",
+   "cat": "门窗"
+  },
+  {
+   "name": "mini_elev_interior",
+   "cn": "生成立面框架",
+   "cat": "剖面/立面/详图"
+  },
+  {
+   "name": "mini_elevator",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_erase_wall",
+   "cn": "",
+   "cat": "墙体"
+  },
+  {
+   "name": "mini_erase_wipeout",
+   "cn": "",
+   "cat": "选择/隔离/锁定"
+  },
+  {
+   "name": "mini_exalign",
+   "cn": "扩展对齐",
+   "cat": "编辑/变形"
+  },
+  {
+   "name": "mini_excopy",
+   "cn": "全能复制",
+   "cat": "编辑/变形"
+  },
+  {
+   "name": "mini_excopy_d",
+   "cn": "定距复制增强",
+   "cat": "编辑/变形"
+  },
+  {
+   "name": "mini_excopy_m",
+   "cn": "定点复制增强",
+   "cat": "编辑/变形"
+  },
+  {
+   "name": "mini_exerase",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_exmirror",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_exmove",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_exmove_d",
+   "cn": "定距移动增强",
+   "cat": "编辑/变形"
+  },
+  {
+   "name": "mini_exmove_m",
+   "cn": "定点移动增强",
+   "cat": "编辑/变形"
+  },
+  {
+   "name": "mini_exp_mblk",
+   "cn": "全能炸块",
+   "cat": "图块/属性"
+  },
+  {
+   "name": "mini_exp_text",
+   "cn": "文字打断",
+   "cat": "文字/词库"
+  },
+  {
+   "name": "mini_exptoblay",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_exscale",
+   "cn": "全能缩放",
+   "cat": "编辑/变形"
+  },
+  {
+   "name": "mini_extendtopoint",
+   "cn": "延长或修剪到两点连线",
+   "cat": "编辑/变形"
+  },
+  {
+   "name": "mini_extrim",
+   "cn": "批量清理多义线或圆内部",
+   "cat": "曲线/路径"
+  },
+  {
+   "name": "mini_face_brick",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_fas_chg_com",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_fas_view_com",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_fastsel",
+   "cn": "触碰连锁反应选择",
+   "cat": "选择/隔离/锁定"
+  },
+  {
+   "name": "mini_fill_column",
+   "cn": "",
+   "cat": "填充/图案"
+  },
+  {
+   "name": "mini_find",
+   "cn": "批量多文件全换文字",
+   "cat": "文字/词库"
+  },
+  {
+   "name": "mini_fix_beam",
+   "cn": "修补梁柱",
+   "cat": "柱梁"
+  },
+  {
+   "name": "mini_fix_dline",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_fix_fonts",
+   "cn": "",
+   "cat": "文字/词库"
+  },
+  {
+   "name": "mini_fix_line",
+   "cn": "框选修补线",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_fix_menu",
+   "cn": "",
+   "cat": "设置/面板/菜单"
+  },
+  {
+   "name": "mini_fix_pattern",
+   "cn": "修复其他填充不显示问题",
+   "cat": "填充/图案"
+  },
+  {
+   "name": "mini_fix_pattern_slds",
+   "cn": "修复谜你填充sld显示比例",
+   "cat": "填充/图案"
+  },
+  {
+   "name": "mini_fix_wall",
+   "cn": "",
+   "cat": "墙体"
+  },
+  {
+   "name": "mini_flat",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_flex",
+   "cn": "连接软管",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_foundation_beam",
+   "cn": "筏板梁倒角",
+   "cat": "柱梁"
+  },
+  {
+   "name": "mini_freehand",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_furniture",
+   "cn": "家具布置",
+   "cat": "图库/符号/箭头"
+  },
+  {
+   "name": "mini_fzx",
+   "cn": "象qdim一样在临时图层画辅助线",
+   "cat": "图层/线型/颜色"
+  },
+  {
+   "name": "mini_gbk2utf",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_gcbg",
+   "cn": "高程标高",
+   "cat": "标注/标高"
+  },
+  {
+   "name": "mini_gdgpm",
+   "cn": "高低柜剖面",
+   "cat": "剖面/立面/详图"
+  },
+  {
+   "name": "mini_getsel",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_ggpm",
+   "cn": "高柜平面",
+   "cat": "剖面/立面/详图"
+  },
+  {
+   "name": "mini_glasssec",
+   "cn": "玻璃截面",
+   "cat": "装修材料截面"
+  },
+  {
+   "name": "mini_grass",
+   "cn": "画立面草",
+   "cat": "剖面/立面/详图"
+  },
+  {
+   "name": "mini_group_creat",
+   "cn": "快速建组",
+   "cat": "编辑/变形"
+  },
+  {
+   "name": "mini_group_explode",
+   "cn": "快速炸组",
+   "cat": "编辑/变形"
+  },
+  {
+   "name": "mini_guiti",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_gypsumsec",
+   "cn": "石膏板截面",
+   "cat": "装修材料截面"
+  },
+  {
+   "name": "mini_gypsumsec_cell",
+   "cn": "石膏板吊顶剖面",
+   "cat": "剖面/立面/详图"
+  },
+  {
+   "name": "mini_gypsumsec_wall",
+   "cn": "轻钢龙骨石膏板墙面剖面",
+   "cat": "墙体"
+  },
+  {
+   "name": "mini_gzlm",
+   "cn": "柜子立面",
+   "cat": "剖面/立面/详图"
+  },
+  {
+   "name": "mini_gzpm",
+   "cn": "柜子剖面",
+   "cat": "剖面/立面/详图"
+  },
+  {
+   "name": "mini_hatch",
+   "cn": "",
+   "cat": "填充/图案"
+  },
+  {
+   "name": "mini_hatch_fixarea",
+   "cn": "",
+   "cat": "填充/图案"
+  },
+  {
+   "name": "mini_hatch_isolate",
+   "cn": "批量分离填充",
+   "cat": "填充/图案"
+  },
+  {
+   "name": "mini_hatch_key",
+   "cn": "定义填充快捷命令",
+   "cat": "填充/图案"
+  },
+  {
+   "name": "mini_hatch_move",
+   "cn": "对齐填充图案",
+   "cat": "填充/图案"
+  },
+  {
+   "name": "mini_hatch_out",
+   "cn": "提取填充输出",
+   "cat": "填充/图案"
+  },
+  {
+   "name": "mini_hatch_select",
+   "cn": "选现有图案填充",
+   "cat": "填充/图案"
+  },
+  {
+   "name": "mini_hatchb",
+   "cn": "",
+   "cat": "填充/图案"
+  },
+  {
+   "name": "mini_hbsk",
+   "cn": "画背栓孔",
+   "cat": "幕墙/五金"
+  },
+  {
+   "name": "mini_hip_roof",
+   "cn": "四坡顶",
+   "cat": "屋面/场地"
+  },
+  {
+   "name": "mini_hm",
+   "cn": "曲线立面",
+   "cat": "曲线/路径"
+  },
+  {
+   "name": "mini_hole_door",
+   "cn": "",
+   "cat": "门窗"
+  },
+  {
+   "name": "mini_hole_win",
+   "cn": "",
+   "cat": "门窗"
+  },
+  {
+   "name": "mini_image2ole",
+   "cn": "图片转OLE对象",
+   "cat": "文件/图片/导出"
+  },
+  {
+   "name": "mini_index_elev",
+   "cn": "立面索引",
+   "cat": "图库/符号/箭头"
+  },
+  {
+   "name": "mini_index_mirror",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_index_name",
+   "cn": "标注图名",
+   "cat": "标注/标高"
+  },
+  {
+   "name": "mini_index_north",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_index_sec1",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_index_sec2",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_indexnum1",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_indexnum2",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_indexnum3",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_isolateobjects",
+   "cn": "独立显示实体",
+   "cat": "选择/隔离/锁定"
+  },
+  {
+   "name": "mini_jbqt",
+   "cn": "局部取图",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_jggk",
+   "cn": "角钢钢框",
+   "cat": "装修材料截面"
+  },
+  {
+   "name": "mini_jiaban",
+   "cn": "夹板截面",
+   "cat": "装修材料截面"
+  },
+  {
+   "name": "mini_jianxian_elev",
+   "cn": "角线立面",
+   "cat": "剖面/立面/详图"
+  },
+  {
+   "name": "mini_jianxian_plan",
+   "cn": "角线天花平面",
+   "cat": "剖面/立面/详图"
+  },
+  {
+   "name": "mini_jieju",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_join_text",
+   "cn": "智能连接文字",
+   "cat": "文字/词库"
+  },
+  {
+   "name": "mini_jzd",
+   "cn": "界址点编号",
+   "cat": "房间/面积"
+  },
+  {
+   "name": "mini_kqx",
+   "cn": "门窗立面开启线",
+   "cat": "门窗"
+  },
+  {
+   "name": "mini_l_column",
+   "cn": "",
+   "cat": "柱梁"
+  },
+  {
+   "name": "mini_last_com",
+   "cn": "上一个谜你命令",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_layer_bycolor",
+   "cn": "按颜色分层",
+   "cat": "图层/线型/颜色"
+  },
+  {
+   "name": "mini_layer_key",
+   "cn": "新建图层快捷命令",
+   "cat": "图层/线型/颜色"
+  },
+  {
+   "name": "mini_layer_killdollar",
+   "cn": "清理图层名中双美元符号 $?$",
+   "cat": "标注/标高"
+  },
+  {
+   "name": "mini_layer_strcase",
+   "cn": "层名变大小写",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_layerstates",
+   "cn": "图层状态管理",
+   "cat": "图层/线型/颜色"
+  },
+  {
+   "name": "mini_layerstates_res",
+   "cn": "恢复图层状态",
+   "cat": "图层/线型/颜色"
+  },
+  {
+   "name": "mini_layerstates_save",
+   "cn": "保存图层状态",
+   "cat": "图层/线型/颜色"
+  },
+  {
+   "name": "mini_layout_isolate",
+   "cn": "布局分图",
+   "cat": "图框/布局/打印"
+  },
+  {
+   "name": "mini_layout_rename",
+   "cn": "布局选字重命名",
+   "cat": "文字/词库"
+  },
+  {
+   "name": "mini_layoutmerge",
+   "cn": "布局合并",
+   "cat": "图框/布局/打印"
+  },
+  {
+   "name": "mini_ldorder",
+   "cn": "按图层调整绘图顺序",
+   "cat": "图层/线型/颜色"
+  },
+  {
+   "name": "mini_leader_2_mleader",
+   "cn": "批量转换普通索引为多重索引",
+   "cat": "图库/符号/箭头"
+  },
+  {
+   "name": "mini_light_plan",
+   "cn": "动态沿线布天花筒灯",
+   "cat": "剖面/立面/详图"
+  },
+  {
+   "name": "mini_line_clean",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_line_to_beam",
+   "cn": "单线变梁",
+   "cat": "柱梁"
+  },
+  {
+   "name": "mini_line_to_dline",
+   "cn": "单线变双线",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_line_to_road",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_line_to_wall",
+   "cn": "单线变墙",
+   "cat": "墙体"
+  },
+  {
+   "name": "mini_line_union",
+   "cn": "合并重线",
+   "cat": "编辑/变形"
+  },
+  {
+   "name": "mini_lockobjects",
+   "cn": "锁定实体不能编辑",
+   "cat": "选择/隔离/锁定"
+  },
+  {
+   "name": "mini_lt_out",
+   "cn": "输出线型定义到外部文件",
+   "cat": "图层/线型/颜色"
+  },
+  {
+   "name": "mini_lt_shp2blk",
+   "cn": "",
+   "cat": "图块/属性"
+  },
+  {
+   "name": "mini_ltype",
+   "cn": "修改线型命令",
+   "cat": "图层/线型/颜色"
+  },
+  {
+   "name": "mini_ltype_key",
+   "cn": "定义线形快捷命令",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_lw_arc",
+   "cn": "转换多义线中的线或弧",
+   "cat": "曲线/路径"
+  },
+  {
+   "name": "mini_lxlc",
+   "cn": "路线里程标注",
+   "cat": "标注/标高"
+  },
+  {
+   "name": "mini_match_mleader",
+   "cn": "批量刷多重索引",
+   "cat": "图库/符号/箭头"
+  },
+  {
+   "name": "mini_match_text_angle",
+   "cn": "匹配文字角度",
+   "cat": "文字/词库"
+  },
+  {
+   "name": "mini_match_text_size",
+   "cn": "匹配文字大小",
+   "cat": "文字/词库"
+  },
+  {
+   "name": "mini_match_text_style",
+   "cn": "匹配文字样式",
+   "cat": "文字/词库"
+  },
+  {
+   "name": "mini_match_text_value",
+   "cn": "匹配文字内容",
+   "cat": "文字/词库"
+  },
+  {
+   "name": "mini_match_text_x",
+   "cn": "",
+   "cat": "文字/词库"
+  },
+  {
+   "name": "mini_match_text_y",
+   "cn": "",
+   "cat": "文字/词库"
+  },
+  {
+   "name": "mini_match_win",
+   "cn": "",
+   "cat": "门窗"
+  },
+  {
+   "name": "mini_matchattribs",
+   "cn": "",
+   "cat": "图块/属性"
+  },
+  {
+   "name": "mini_matchprop",
+   "cn": "可选属性刷",
+   "cat": "图块/属性"
+  },
+  {
+   "name": "mini_menu",
+   "cn": "",
+   "cat": "设置/面板/菜单"
+  },
+  {
+   "name": "mini_merge_dwgs",
+   "cn": "合并多个DWG文件功能",
+   "cat": "编辑/变形"
+  },
+  {
+   "name": "mini_merge_menu",
+   "cn": "",
+   "cat": "设置/面板/菜单"
+  },
+  {
+   "name": "mini_mfdb",
+   "cn": "木方垫板",
+   "cat": "装修材料截面"
+  },
+  {
+   "name": "mini_mfillet",
+   "cn": "多线倒角",
+   "cat": "编辑/变形"
+  },
+  {
+   "name": "mini_mfpm",
+   "cn": "木方剖面",
+   "cat": "剖面/立面/详图"
+  },
+  {
+   "name": "mini_middle_line",
+   "cn": "两根线的中间线",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_mkshape",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_mleader_align",
+   "cn": "多重引线对齐",
+   "cat": "标注/标高"
+  },
+  {
+   "name": "mini_mleader_list",
+   "cn": "统计多重索引材料",
+   "cat": "图库/符号/箭头"
+  },
+  {
+   "name": "mini_mmtj",
+   "cn": "苗木统计表",
+   "cat": "图库/符号/箭头"
+  },
+  {
+   "name": "mini_mmtj_hatch",
+   "cn": "填充面积统计",
+   "cat": "房间/面积"
+  },
+  {
+   "name": "mini_mod_slides",
+   "cn": "批量处理sld文件",
+   "cat": "文件/图片/导出"
+  },
+  {
+   "name": "mini_modify_win",
+   "cn": "",
+   "cat": "门窗"
+  },
+  {
+   "name": "mini_moffset",
+   "cn": "多选多重偏移",
+   "cat": "编辑/变形"
+  },
+  {
+   "name": "mini_mouse",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_mpolyout",
+   "cn": "带宽度多段线变线框",
+   "cat": "曲线/路径"
+  },
+  {
+   "name": "mini_mqblpm",
+   "cn": "幕墙玻璃剖面",
+   "cat": "墙体"
+  },
+  {
+   "name": "mini_ms_exp",
+   "cn": "还原炸开布图块",
+   "cat": "图块/属性"
+  },
+  {
+   "name": "mini_ms_scale",
+   "cn": "模型空间做块布图",
+   "cat": "图块/属性"
+  },
+  {
+   "name": "mini_mstretch",
+   "cn": "多窗口拉伸",
+   "cat": "门窗"
+  },
+  {
+   "name": "mini_mugongban",
+   "cn": "木工板",
+   "cat": "装修材料截面"
+  },
+  {
+   "name": "mini_multimerge",
+   "cn": "合并图层.字样.线型等...",
+   "cat": "文字/词库"
+  },
+  {
+   "name": "mini_nature_soil",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_o_column",
+   "cn": "",
+   "cat": "柱梁"
+  },
+  {
+   "name": "mini_ocr",
+   "cn": "碎线转字、OCR识别文字或表格",
+   "cat": "文字/词库"
+  },
+  {
+   "name": "mini_oleimage_crop",
+   "cn": "裁剪OLE图像",
+   "cat": "编辑/变形"
+  },
+  {
+   "name": "mini_open_folder",
+   "cn": "打开谜你文件夹",
+   "cat": "文件/图片/导出"
+  },
+  {
+   "name": "mini_osnap_non",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_osnap_use",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_path",
+   "cn": "最短路径描边",
+   "cat": "曲线/路径"
+  },
+  {
+   "name": "mini_patrial_offset",
+   "cn": "多义线局部动态偏移",
+   "cat": "编辑/变形"
+  },
+  {
+   "name": "mini_patrial_ortho",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_patrial_stretch",
+   "cn": "不封闭的多义线动态拉伸",
+   "cat": "编辑/变形"
+  },
+  {
+   "name": "mini_pgp_dir",
+   "cn": "打开缩写命令文件目录",
+   "cat": "文件/图片/导出"
+  },
+  {
+   "name": "mini_pgp_edit",
+   "cn": "快捷键编辑及命令搜索",
+   "cat": "设置/面板/菜单"
+  },
+  {
+   "name": "mini_plant_text",
+   "cn": "标注苗木数量",
+   "cat": "标注/标高"
+  },
+  {
+   "name": "mini_pline_batch",
+   "cn": "扩展批量处理多义线",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_pline_booler",
+   "cn": "多段线填充布尔运算",
+   "cat": "填充/图案"
+  },
+  {
+   "name": "mini_pline_divide",
+   "cn": "封闭多段线分面积",
+   "cat": "房间/面积"
+  },
+  {
+   "name": "mini_pline_intersect",
+   "cn": "多段线两组相交布尔运算",
+   "cat": "曲线/路径"
+  },
+  {
+   "name": "mini_pline_jbbx",
+   "cn": "多义线内局部变虚",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_pline_subtract",
+   "cn": "多段线两组相减布尔运算",
+   "cat": "曲线/路径"
+  },
+  {
+   "name": "mini_pline_to_beam",
+   "cn": "带宽度多义线变双线混凝土墙",
+   "cat": "墙体"
+  },
+  {
+   "name": "mini_pline_to_column",
+   "cn": "多义线变柱",
+   "cat": "柱梁"
+  },
+  {
+   "name": "mini_pline_to_solid",
+   "cn": "将多义线用solid满铺",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_pline_union1",
+   "cn": "多段线相加布尔运算",
+   "cat": "曲线/路径"
+  },
+  {
+   "name": "mini_pline_union2",
+   "cn": "多段线两组相加布尔运算",
+   "cat": "曲线/路径"
+  },
+  {
+   "name": "mini_pljoin",
+   "cn": "多义线连接",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_plt2dwg",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_point_area",
+   "cn": "点选、框选标面积",
+   "cat": "房间/面积"
+  },
+  {
+   "name": "mini_ps_scale",
+   "cn": "图纸空间1：1布图",
+   "cat": "图框/布局/打印"
+  },
+  {
+   "name": "mini_purge",
+   "cn": "",
+   "cat": "设置/面板/菜单"
+  },
+  {
+   "name": "mini_purge_dwgs",
+   "cn": "",
+   "cat": "设置/面板/菜单"
+  },
+  {
+   "name": "mini_pwidth",
+   "cn": "批量修改多段线宽度",
+   "cat": "图层/线型/颜色"
+  },
+  {
+   "name": "mini_qnsy",
+   "cn": "全能索引",
+   "cat": "图库/符号/箭头"
+  },
+  {
+   "name": "mini_quick_block",
+   "cn": "快速作块",
+   "cat": "图块/属性"
+  },
+  {
+   "name": "mini_quzheng",
+   "cn": "实体基点取整",
+   "cat": "编辑/变形"
+  },
+  {
+   "name": "mini_qxjz",
+   "cn": "曲线内实体<文字>居中",
+   "cat": "文字/词库"
+  },
+  {
+   "name": "mini_r_column",
+   "cn": "",
+   "cat": "柱梁"
+  },
+  {
+   "name": "mini_readme",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_regen",
+   "cn": "局部重生",
+   "cat": "设置/面板/菜单"
+  },
+  {
+   "name": "mini_region_2_pline",
+   "cn": "将面域转成多义线",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_reinforced_consec",
+   "cn": "钢筋混凝土截面",
+   "cat": "装修材料截面"
+  },
+  {
+   "name": "mini_remove_path",
+   "cn": "封闭多义线挖路",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_reverse_line",
+   "cn": "修改线型方向",
+   "cat": "图层/线型/颜色"
+  },
+  {
+   "name": "mini_rotate_center",
+   "cn": "中心旋转实体",
+   "cat": "编辑/变形"
+  },
+  {
+   "name": "mini_sbpdx",
+   "cn": "四边剖断线",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_sedit",
+   "cn": "超级文字编辑",
+   "cat": "文字/词库"
+  },
+  {
+   "name": "mini_shape_list",
+   "cn": "形状统计",
+   "cat": "表格/统计/提料"
+  },
+  {
+   "name": "mini_shell_text",
+   "cn": "",
+   "cat": "文字/词库"
+  },
+  {
+   "name": "mini_shp2blk",
+   "cn": "形变块",
+   "cat": "图块/属性"
+  },
+  {
+   "name": "mini_shrub_edge",
+   "cn": "多义线变草灌木边缘线",
+   "cat": "装修材料截面"
+  },
+  {
+   "name": "mini_solid_2_hatch",
+   "cn": "将SOLID实体变填充",
+   "cat": "填充/图案"
+  },
+  {
+   "name": "mini_ss",
+   "cn": "选择易过滤器",
+   "cat": "选择/隔离/锁定"
+  },
+  {
+   "name": "mini_stair_plan",
+   "cn": "楼梯平面",
+   "cat": "楼梯"
+  },
+  {
+   "name": "mini_stair_section",
+   "cn": "楼梯剖面",
+   "cat": "楼梯"
+  },
+  {
+   "name": "mini_steel",
+   "cn": "钢板截面",
+   "cat": "装修材料截面"
+  },
+  {
+   "name": "mini_stjz",
+   "cn": "选实体区域内居中",
+   "cat": "编辑/变形"
+  },
+  {
+   "name": "mini_stonesec",
+   "cn": "石材截面",
+   "cat": "装修材料截面"
+  },
+  {
+   "name": "mini_stonesec_wall",
+   "cn": "干挂海棠角石材剖面",
+   "cat": "剖面/立面/详图"
+  },
+  {
+   "name": "mini_styx",
+   "cn": "审图云线",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_superhatch",
+   "cn": "超级填充",
+   "cat": "填充/图案"
+  },
+  {
+   "name": "mini_sxcj",
+   "cn": "批量双线裁剪",
+   "cat": "编辑/变形"
+  },
+  {
+   "name": "mini_t_column",
+   "cn": "",
+   "cat": "柱梁"
+  },
+  {
+   "name": "mini_tabsort",
+   "cn": "布局增减及重排序",
+   "cat": "图框/布局/打印"
+  },
+  {
+   "name": "mini_tamped_soil",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_text2att",
+   "cn": "",
+   "cat": "文字/词库"
+  },
+  {
+   "name": "mini_text2excel",
+   "cn": "",
+   "cat": "文字/词库"
+  },
+  {
+   "name": "mini_text2mtext",
+   "cn": "智能一组文字变多重文字",
+   "cat": "文字/词库"
+  },
+  {
+   "name": "mini_text2pl",
+   "cn": "批量文字变线",
+   "cat": "文字/词库"
+  },
+  {
+   "name": "mini_text_2_clipboard",
+   "cn": "",
+   "cat": "文字/词库"
+  },
+  {
+   "name": "mini_text_align",
+   "cn": "文字随线",
+   "cat": "文字/词库"
+  },
+  {
+   "name": "mini_text_length",
+   "cn": "批量标注线段长度",
+   "cat": "标注/标高"
+  },
+  {
+   "name": "mini_text_lib",
+   "cn": "词库取词",
+   "cat": "文字/词库"
+  },
+  {
+   "name": "mini_text_list",
+   "cn": "生成文字统计表",
+   "cat": "文字/词库"
+  },
+  {
+   "name": "mini_text_order",
+   "cn": "文字重排版",
+   "cat": "文字/词库"
+  },
+  {
+   "name": "mini_tk",
+   "cn": "",
+   "cat": "图框/布局/打印"
+  },
+  {
+   "name": "mini_total_length",
+   "cn": "长度统计",
+   "cat": "表格/统计/提料"
+  },
+  {
+   "name": "mini_trans",
+   "cn": "中英翻译或简繁转码",
+   "cat": "文字/词库"
+  },
+  {
+   "name": "mini_trans_reg",
+   "cn": "四边形变形",
+   "cat": "编辑/变形"
+  },
+  {
+   "name": "mini_tree_group",
+   "cn": "成片布树",
+   "cat": "屋面/场地"
+  },
+  {
+   "name": "mini_tree_style",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_tube",
+   "cn": "绘制管线",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_tzml",
+   "cn": "目录、拆图、批量打印",
+   "cat": "图框/布局/打印"
+  },
+  {
+   "name": "mini_unblank",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_unest",
+   "cn": "全能材料排版",
+   "cat": "表格/统计/提料"
+  },
+  {
+   "name": "mini_unload",
+   "cn": "绿色卸载谜你",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_unlockobjects",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_use_myfonts",
+   "cn": "",
+   "cat": "文字/词库"
+  },
+  {
+   "name": "mini_utf2gbk",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_view_slb",
+   "cn": "编辑slb幻灯库",
+   "cat": "图库/符号/箭头"
+  },
+  {
+   "name": "mini_vp_outline",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_vplayer_iso",
+   "cn": "视口分离",
+   "cat": "图框/布局/打印"
+  },
+  {
+   "name": "mini_vplayer_match",
+   "cn": "刷视口图层状态",
+   "cat": "图层/线型/颜色"
+  },
+  {
+   "name": "mini_vplayer_off",
+   "cn": "视口关闭",
+   "cat": "图框/布局/打印"
+  },
+  {
+   "name": "mini_vplayer_on",
+   "cn": "视口打开",
+   "cat": "图框/布局/打印"
+  },
+  {
+   "name": "mini_vplayers",
+   "cn": "视口图层状态编辑",
+   "cat": "图层/线型/颜色"
+  },
+  {
+   "name": "mini_vport_grey",
+   "cn": "视口选层变灰",
+   "cat": "图框/布局/打印"
+  },
+  {
+   "name": "mini_vport_ungrey",
+   "cn": "还原视口颜色",
+   "cat": "图层/线型/颜色"
+  },
+  {
+   "name": "mini_vportlock",
+   "cn": "视口锁定或解锁",
+   "cat": "图框/布局/打印"
+  },
+  {
+   "name": "mini_vpscale",
+   "cn": "编辑布局视口比例",
+   "cat": "图框/布局/打印"
+  },
+  {
+   "name": "mini_vpsync",
+   "cn": "同步调整视口",
+   "cat": "图框/布局/打印"
+  },
+  {
+   "name": "mini_wall",
+   "cn": "画墙",
+   "cat": "墙体"
+  },
+  {
+   "name": "mini_wall_2_axis",
+   "cn": "墙生轴线",
+   "cat": "墙体"
+  },
+  {
+   "name": "mini_wall_area",
+   "cn": "房间墙面面积统计",
+   "cat": "墙体"
+  },
+  {
+   "name": "mini_wall_area_2p",
+   "cn": "两点墙面面积统计",
+   "cat": "墙体"
+  },
+  {
+   "name": "mini_wall_cover",
+   "cn": "生成墙体完成面或保温层线",
+   "cat": "墙体"
+  },
+  {
+   "name": "mini_wall_erase_mark",
+   "cn": "标注拆墙",
+   "cat": "墙体"
+  },
+  {
+   "name": "mini_wall_width",
+   "cn": "批量修改墙宽",
+   "cat": "墙体"
+  },
+  {
+   "name": "mini_weld_line",
+   "cn": "焊缝",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_win",
+   "cn": "",
+   "cat": "门窗"
+  },
+  {
+   "name": "mini_win_direction1",
+   "cn": "",
+   "cat": "门窗"
+  },
+  {
+   "name": "mini_win_direction2",
+   "cn": "",
+   "cat": "门窗"
+  },
+  {
+   "name": "mini_win_list",
+   "cn": "生成门窗表",
+   "cat": "门窗"
+  },
+  {
+   "name": "mini_win_text",
+   "cn": "",
+   "cat": "文字/词库"
+  },
+  {
+   "name": "mini_win_text_elev",
+   "cn": "由门窗表生成大样边框",
+   "cat": "门窗"
+  },
+  {
+   "name": "mini_win_width",
+   "cn": "",
+   "cat": "门窗"
+  },
+  {
+   "name": "mini_win_xdata",
+   "cn": "给门窗添加扩展数据",
+   "cat": "门窗"
+  },
+  {
+   "name": "mini_winelev",
+   "cn": "窗立面",
+   "cat": "门窗"
+  },
+  {
+   "name": "mini_winelev2",
+   "cn": "幕墙立面",
+   "cat": "墙体"
+  },
+  {
+   "name": "mini_wipeout",
+   "cn": "由边界生成生成遮罩",
+   "cat": "选择/隔离/锁定"
+  },
+  {
+   "name": "mini_wipeout_frames",
+   "cn": "遮罩外框开关",
+   "cat": "选择/隔离/锁定"
+  },
+  {
+   "name": "mini_wire_cross",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_woodsec",
+   "cn": "实木收口截面",
+   "cat": "装修材料截面"
+  },
+  {
+   "name": "mini_woodsec_floor",
+   "cn": "木地板截面",
+   "cat": "装修材料截面"
+  },
+  {
+   "name": "mini_xclip",
+   "cn": "超级裁刀",
+   "cat": "编辑/变形"
+  },
+  {
+   "name": "mini_xdlj",
+   "cn": "外部参照绝对路径改相对路径",
+   "cat": "图块/属性"
+  },
+  {
+   "name": "mini_xg",
+   "cn": "型钢截面面板",
+   "cat": "设置/面板/菜单"
+  },
+  {
+   "name": "mini_xref2blk",
+   "cn": "复制外部参照为无名块",
+   "cat": "图块/属性"
+  },
+  {
+   "name": "mini_xuhao",
+   "cn": "全能编号",
+   "cat": "文字/词库"
+  },
+  {
+   "name": "mini_xxdq",
+   "cn": "形心对齐",
+   "cat": "编辑/变形"
+  },
+  {
+   "name": "mini_ygpx",
+   "cn": "圆管剖断线",
+   "cat": "曲线/路径"
+  },
+  {
+   "name": "mini_yjbh",
+   "cn": "全能改色",
+   "cat": "图层/线型/颜色"
+  },
+  {
+   "name": "mini_zb",
+   "cn": "",
+   "cat": "其他"
+  },
+  {
+   "name": "mini_znmf",
+   "cn": "智能墙面垫板",
+   "cat": "墙体"
+  },
+  {
+   "name": "mini_ztbg",
+   "cn": "总图标高",
+   "cat": "标注/标高"
+  },
+  {
+   "name": "minimenu",
+   "cn": "",
+   "cat": "设置/面板/菜单"
+  }
+ ],
+ "plan_gap": {
+  "plan_commands": 303,
+  "fas_not_in_plan": [
+   "layercur",
+   "layerfreeall",
+   "layerfrz",
+   "layeriso",
+   "layerlck",
+   "layerlckiso",
+   "layeroff",
+   "layeroffall",
+   "layeron",
+   "layeronall",
+   "layerthaw",
+   "layerulk",
+   "layerunlall",
+   "mai_edatt",
+   "mini_arrow_line",
+   "mini_arrow_line1",
+   "mini_arrow_line2",
+   "mini_arrow_line3",
+   "mini_arrow_line4",
+   "mini_arrow_line5",
+   "mini_arrow_line6",
+   "mini_arrow_line7",
+   "mini_blank",
+   "mini_cbj",
+   "mini_cdpm",
+   "mini_cell_center",
+   "mini_chain_sel",
+   "mini_chk_var",
+   "mini_cht",
+   "mini_close_toolbar",
+   "mini_create_image",
+   "mini_create_image_x",
+   "mini_create_lsp_image",
+   "mini_curve_2_line",
+   "mini_date_text",
+   "mini_dicts",
+   "mini_disablelock",
+   "mini_drawing_scale",
+   "mini_erase_wipeout",
+   "mini_exalign",
+   "mini_excopy_d",
+   "mini_excopy_m",
+   "mini_exmove_d",
+   "mini_exmove_m",
+   "mini_fas_chg_com",
+   "mini_fas_view_com",
+   "mini_fastsel",
+   "mini_fix_dline",
+   "mini_fix_menu",
+   "mini_fix_pattern_slds",
+   "mini_flat",
+   "mini_furniture",
+   "mini_fzx",
+   "mini_gbk2utf",
+   "mini_gdgpm",
+   "mini_ggpm",
+   "mini_glasssec",
+   "mini_group_creat",
+   "mini_group_explode",
+   "mini_guiti",
+   "mini_gypsumsec",
+   "mini_gypsumsec_cell",
+   "mini_gypsumsec_wall",
+   "mini_gzlm",
+   "mini_gzpm",
+   "mini_hatch_fixarea",
+   "mini_hm",
+   "mini_image2ole",
+   "mini_jianxian_elev",
+   "mini_jianxian_plan",
+   "mini_jieju",
+   "mini_last_com",
+   "mini_layer_key",
+   "mini_layer_killdollar",
+   "mini_layerstates",
+   "mini_layerstates_res",
+   "mini_layerstates_save",
+   "mini_line_to_road",
+   "mini_lockobjects",
+   "mini_match_text_angle",
+   "mini_match_text_size",
+   "mini_match_text_style",
+   "mini_match_text_value",
+   "mini_match_text_x",
+   "mini_match_text_y",
+   "mini_matchprop",
+   "mini_menu",
+   "mini_merge_menu",
+   "mini_mfdb",
+   "mini_mfpm",
+   "mini_mmtj",
+   "mini_mmtj_hatch",
+   "mini_mod_slides",
+   "mini_oleimage_crop",
+   "mini_osnap_non",
+   "mini_osnap_use",
+   "mini_pgp_dir",
+   "mini_pline_intersect",
+   "mini_pline_subtract",
+   "mini_pline_union1",
+   "mini_pline_union2",
+   "mini_plt2dwg",
+   "mini_purge_dwgs",
+   "mini_quzheng",
+   "mini_qxjz",
+   "mini_readme",
+   "mini_ss",
+   "mini_steel",
+   "mini_stjz",
+   "mini_stonesec",
+   "mini_styx",
+   "mini_text_align",
+   "mini_tk",
+   "mini_unblank",
+   "mini_unload",
+   "mini_unlockobjects",
+   "mini_utf2gbk",
+   "mini_vplayer_iso",
+   "mini_vplayer_match",
+   "mini_vplayer_off",
+   "mini_vplayer_on",
+   "mini_wall_area",
+   "mini_wall_area_2p",
+   "mini_win_xdata",
+   "mini_wipeout",
+   "mini_wire_cross",
+   "mini_woodsec",
+   "mini_woodsec_floor",
+   "mini_xxdq",
+   "mini_znmf",
+   "minimenu"
+  ],
+  "plan_in_autoload": [
+   "mini_bzmc",
+   "mini_exedit",
+   "mini_hatch_panel",
+   "mini_indexer2",
+   "mini_indexer4",
+   "mini_indexer8",
+   "mini_indexer9",
+   "mini_mleader_mirror",
+   "mini_style_any",
+   "mini_style_hz",
+   "mini_style_khz",
+   "mini_tkk",
+   "mini_zxmb"
+  ]
+ },
+ "autoload": {
+  "BricsCAD迷你命令和收录命令嵌套套面板[xall].lsp": [
+   "xall"
+  ],
+  "文字关联外框[lm_tbox]V1-2.lsp": [
+   "lm_tbox"
+  ],
+  "迷你建筑符号图像面板[mini_symbol].lsp": [
+   "mini_symbol"
+  ],
+  "快捷填充面板[mini_hatch_panel].lsp": [
+   "mini_hatch_panel"
+  ],
+  "迷你大部分多重索引文件，用户可自行修改.lsp": [
+   "mini_bzmc",
+   "mini_indexer10",
+   "mini_indexer2",
+   "mini_indexer3",
+   "mini_indexer4",
+   "mini_indexer5",
+   "mini_indexer6",
+   "mini_indexer7",
+   "mini_indexer8",
+   "mini_indexer9",
+   "mini_indexer_text",
+   "mini_mleader_mirror"
+  ],
+  "墙功能数字面板[mini_wall_panel].lsp": [
+   "mini_wall_panel"
+  ],
+  "AutoCAD迷你命令和收录命令嵌套套面板[xall].lsp": [
+   "xall"
+  ],
+  "动态菜单编辑文字-瀚唐词库[htck].lsp": [
+   "htck",
+   "tt1"
+  ],
+  "批量修改多义线宽度面板[mini_pwidth_panel].lsp": [
+   "mini_pwidth_panel"
+  ],
+  "GSTARCAD迷你命令和收录命令嵌套套面板[xall].lsp": [
+   "xall"
+  ],
+  "按命令自动归层加载.lsp": [
+   "lm_ldedit",
+   "lm_ldoff",
+   "lm_ldon"
+  ],
+  "装修面板[mini_zxmb].lsp": [
+   "mini_zxmb"
+  ],
+  "ZWCAD迷你命令和收录命令嵌套套面板[xall].lsp": [
+   "xall"
+  ],
+  "门窗数字面板[mini_window_panel].lsp": [
+   "mini_window_panel"
+  ],
+  "Autoload-图框命令tkk.lsp": [
+   "mini_tkk"
+  ],
+  "偏移倒角命令数字面板[mini_number_panel].lsp": [
+   "mini_number_panel"
+  ],
+  "动态菜单编辑文字[mini_exedit].lsp": [
+   "mini_exedit",
+   "tt1"
+  ],
+  "柱子命令数字面板[mini_column_panel].lsp": [
+   "mini_column_panel"
+  ],
+  "文字字形设置向导对话框.lsp": [
+   "mini_style_any",
+   "mini_style_hz",
+   "mini_style_khz"
+  ]
+ },
+ "plugins": {
+  "迷你收录插件/用外部文本编辑器编辑快捷键文件acad.pgp[mini_pgp_shelledit].lsp": [
+   "mini_pgp_shelledit"
+  ],
+  "迷你收录插件/文字和表格/单文件查找替换文字-B[YJR_find]-mod.lsp": [
+   "czhth",
+   "yjr_find"
+  ],
+  "迷你收录插件/文字和表格/文字递增复制超强套装[LM_numinc]V3-9.lsp": [
+   "lm_numinc"
+  ],
+  "迷你收录插件/文字和表格/广东中山梁伯全-文字样式管理器[lbq_cstyles].lsp": [
+   "cs",
+   "lbq_cstyles"
+  ],
+  "迷你收录插件/文字和表格/批量处理图纸集属性[SheetSetEditor]_V1.1.lsp": [
+   "sheetseteditor"
+  ],
+  "迷你收录插件/文字和表格/多文字动态对齐曲线[lm_TxAlign]V1-6.lsp": [
+   "lm_txalign"
+  ],
+  "迷你收录插件/文字和表格/文字递增复制[LM_incarray].lsp": [
+   "incarrayd",
+   "lm_incarray"
+  ],
+  "迷你收录插件/文字和表格/转换旧表格为新表格[convert_old_table]V1-6a.lsp": [
+   "cot"
+  ],
+  "迷你收录插件/文字和表格/输入Excel表格到CAD迷你修改版[gu_x2c].lsp": [
+   "gu_x2c"
+  ],
+  "迷你收录插件/文字和表格/动态曲线布文字[lm_CurveText]V1-4.lsp": [
+   "lm_curvetext"
+  ],
+  "迷你收录插件/文字和表格/导出图中所有字库文件[mini_Export_Fonts].lsp": [
+   "mini_export_fonts"
+  ],
+  "迷你收录插件/文字和表格/单文件查找替换文字-B[YJR_find].lsp": [
+   "yjr_find"
+  ],
+  "迷你收录插件/标注/焊接符号标注[col_hfbz].lsp": [
+   "col_hfbz"
+  ],
+  "迷你收录插件/标注/将尺寸值改为固定数值[mini_bzgd].lsp": [
+   "mini_bzgd"
+  ],
+  "迷你收录插件/标注/对齐标注转线形标注[mini_DIM_Aligned_Linear].lsp": [
+   "mini_dim_aligned_linear"
+  ],
+  "迷你收录插件/测绘/CASS横断面数据转高程[mini_dmsjzgc].lsp": [
+   "mini_dmsjzgc"
+  ],
+  "迷你收录插件/测绘/两点测量高程点坡度[mini_gc_pd].lsp": [
+   "mini_gc_pd"
+  ],
+  "迷你收录插件/测绘/坐标展点[fjw_ZBZD].lsp": [
+   "fjw_zbzd"
+  ],
+  "迷你收录插件/测绘/由离散点生成三角网[mini_triangle].lsp": [
+   "mini_old_triangle",
+   "mini_triangle"
+  ],
+  "迷你收录插件/测绘/由三角网计算土方平衡[mini_tfph].lsp": [
+   "mini_tfph"
+  ],
+  "迷你收录插件/测绘/输出等高线多段线坐标[mini_sczb].lsp": [
+   "mini_sczb"
+  ],
+  "迷你收录插件/测绘/仿CASS生成里程文件[col_lcwj].lsp": [
+   "col_lcwj"
+  ],
+  "迷你收录插件/测绘/提取数字高程[mini_gc_tqsz].lsp": [
+   "mini_gc_tqsz"
+  ],
+  "迷你收录插件/外部引用/重新定义外部引用、图片文件引用路径[WG_XrefRepath].lsp": [
+   "wg_xrefrepath"
+  ],
+  "迷你收录插件/绘图/在两根曲线的最小间距处画线[WG_MinDistLine].lsp": [
+   "mdl",
+   "wg_mindistline"
+  ],
+  "迷你收录插件/绘图/动态仿三维拉高多段线[mini_pline_extrusion].lsp": [
+   "mini_pline_extrusion"
+  ],
+  "迷你收录插件/绘图/最小外接圆[mini_MinEncCircle].lsp": [
+   "mini_minenccircle"
+  ],
+  "迷你收录插件/结构/轴网交点布挖孔桩[mini_wkz_draw].lsp": [
+   "mini_wkz_draw"
+  ],
+  "迷你收录插件/结构/批量标记封闭多段线的形心[mini_xx1].lsp": [
+   "mini_xx1"
+  ],
+  "迷你收录插件/结构/板面筋[mini_bmj].lsp": [
+   "mini_bmj"
+  ],
+  "迷你收录插件/结构/板筋处理[mini_bjcl].lsp": [
+   "mini_bjcl"
+  ],
+  "迷你收录插件/结构/已知箍筋总面积求根数、直径及间距[mini_rein_cale4].lsp": [
+   "mini_rein_cale4"
+  ],
+  "迷你收录插件/结构/板筋面积查询[mini_bjmj].lsp": [
+   "mini_bjmj"
+  ],
+  "迷你收录插件/结构/画标准桩基和承台[mini_ct].lsp": [
+   "mini_ct"
+  ],
+  "迷你收录插件/结构/画椭圆桩[mini_htyz].lsp": [
+   "mini_htyz"
+  ],
+  "迷你收录插件/结构/加二级钢筋头[mini_gjt2].lsp": [
+   "mini_gjt2"
+  ],
+  "迷你收录插件/结构/PKPM梁配筋图归并.lsp": [
+   "bygjgb",
+   "lgb",
+   "qgb",
+   "zgb"
+  ],
+  "迷你收录插件/结构/加一级钢筋头[mini_gjt1].lsp": [
+   "mini_gjt1"
+  ],
+  "迷你收录插件/结构/板底筋-一级[mini_bdj1].lsp": [
+   "mini_bdj1"
+  ],
+  "迷你收录插件/结构/画矩形断面及配筋[mini_dmpj].lsp": [
+   "mini_dmpj"
+  ],
+  "迷你收录插件/结构/画正交矩形箍筋[mini_jxkj].lsp": [
+   "mini_jxkj"
+  ],
+  "迷你收录插件/结构/计算桩数-抗压桩[mini_jszs].lsp": [
+   "mini_jszs"
+  ],
+  "迷你收录插件/结构/自动给挖孔桩排序号[mini_wkz_txt].lsp": [
+   "mini_wkz_txt"
+  ],
+  "迷你收录插件/结构/已知钢筋总面积求根数及直径[mini_rein_cale2].lsp": [
+   "mini_rein_cale2"
+  ],
+  "迷你收录插件/结构/转角放射筋[mini_zjfsj].lsp": [
+   "mini_zjfsj"
+  ],
+  "迷你收录插件/结构/钢筋级差检查[mini_jcjc].lsp": [
+   "mini_jcjc"
+  ],
+  "迷你收录插件/结构/已知梁宽及钢筋直径求梁顶梁底可配根数[mini_rein_cale3].lsp": [
+   "mini_rein_cale3"
+  ],
+  "迷你收录插件/结构/画单根箍筋-S筋[mini_dgsj].lsp": [
+   "mini_dgsj"
+  ],
+  "迷你收录插件/结构/统计图中所使用的钢筋种类[mini_GJZL].lsp": [
+   "mini_gjzl"
+  ],
+  "迷你收录插件/结构/对大样图的点钢筋根据比例缩放[mini_rein_scl].lsp": [
+   "mini_rein_scl"
+  ],
+  "迷你收录插件/结构/PKPM桩筏筏板有限元配筋过滤[mini_zfpj].lsp": [
+   "mini_zfpj"
+  ],
+  "迷你收录插件/结构/谜你结构专业设置文件[mini_jiegou_config].lsp": [
+   "mini_jiegou_config"
+  ],
+  "迷你收录插件/结构/画单根箍筋-拉筋[mini_dgkj].lsp": [
+   "mini_dgkj"
+  ],
+  "迷你收录插件/结构/纵横向线和文字标注分离[mini_Label_Split].lsp": [
+   "mini_label_split"
+  ],
+  "迷你收录插件/结构/查改统一钢筋等级[mini_gdj&mini_bjth1].lsp": [
+   "mini_bjth1",
+   "mini_gdj"
+  ],
+  "迷你收录插件/结构/梁纵向钢筋单排最大根数[mini_ljjj].lsp": [
+   "mini_ljjj"
+  ],
+  "迷你收录插件/结构/已知根数、直径求钢筋面积[mini_rein_cale1].lsp": [
+   "mini_rein_cale1"
+  ],
+  "迷你收录插件/结构/画单圈角筋[mini_dqjj].lsp": [
+   "mini_dqjj"
+  ],
+  "迷你收录插件/结构/删除板配筋值[mini_sbpjz].lsp": [
+   "mini_sbpjz"
+  ],
+  "迷你收录插件/结构/板底筋-二级[mini_bdj2].lsp": [
+   "mini_bdj2"
+  ],
+  "迷你收录插件/结构/批量在柱填充层填充实体[mini_hatch_solid].lsp": [
+   "mini_hatch_solid"
+  ],
+  "迷你收录插件/结构/计算最小配筋率[mini_zxpjl].lsp": [
+   "mini_zxpjl"
+  ],
+  "迷你收录插件/结构/标注板厚[mini_bhbz].lsp": [
+   "mini_bhbz"
+  ],
+  "迷你收录插件/结构/箍筋保留[mini_gjbl].lsp": [
+   "mini_gjbl"
+  ],
+  "迷你收录插件/编辑/点阵复制[mini_copy2points].lsp": [
+   "mini_copy2points"
+  ],
+  "迷你收录插件/编辑/StretchMultiple 1.0.lsp": [
+   "sm",
+   "stretchmultiple"
+  ],
+  "迷你收录插件/编辑/加强版偏移-可偏移标注和文字[mini_offset_txt].lsp": [
+   "mini_offset_txto"
+  ],
+  "迷你收录插件/编辑/动态箭头线型[qgjt]-3.lsp": [
+   "qgjt"
+  ],
+  "迷你收录插件/块和属性/批量改块属性[mini_bat_attedit].lsp": [
+   "mini_bat_attedit"
+  ],
+  "迷你收录插件/块和属性/动态调整块属性宽度[LM_attw].lsp": [
+   "lm_attw"
+  ],
+  "迷你收录插件/块和属性/包括嵌套块的统计表[lm_BlockCount]V1-5.lsp": [
+   "lm_blockcount"
+  ],
+  "迷你收录插件/块和属性/碰到块的线自动断[LM_abb&LM_abbs]V1-7.lsp": [
+   "lm_abb"
+  ],
+  "迷你收录插件/块和属性/属性批量改颜色[lm_AttCol].lsp": [
+   "lm_attcol"
+  ],
+  "迷你收录插件/块和属性/块内嵌套实体移动[lm_block_move]V1-2.lsp": [
+   "lm_block_move"
+  ],
+  "迷你收录插件/块和属性/批量属性处理[lm_BAtte]V1-4.lsp": [
+   "lm_batte"
+  ],
+  "迷你收录插件/块和属性/块内嵌套实体增减[lm_Block_Add&del]V1-1.lsp": [
+   "lm_block_add",
+   "lm_block_del"
+  ],
+  "迷你收录插件/块和属性/全部属性提取或编辑[lm_MacAtt]V3-1.lsp": [
+   "lm_macatt",
+   "macattedit",
+   "macattext"
+  ],
+  "迷你收录插件/块和属性/批量属性编辑[lm_xxAtt]V1-1.lsp": [
+   "lm_edatt",
+   "lm_mvatt",
+   "lm_roatt"
+  ],
+  "迷你收录插件/块和属性/分离块里面的嵌套块[lm_enb].lsp": [
+   "lm_enb"
+  ],
+  "迷你收录插件/块和属性/多文件属性提取或编辑[lm_MacAtt]V3-1.lsp": [
+   "lm_macatt",
+   "macattedit",
+   "macattext"
+  ],
+  "迷你收录插件/布局/四个立面方向，UCS旋转命令[Z1-Z4].lsp": [
+   "mini_z1",
+   "mini_z2",
+   "mini_z3",
+   "mini_z4",
+   "mini_zo"
+  ],
+  "迷你收录插件/转换/选择实体，保存为Lsp或Wmf图像.lsp": [
+   "mini_create_lsp_image"
+  ],
+  "迷你收录插件/转换/实体由模型空间转到图纸空间[lm_ms2ps].lsp": [
+   "lm_ms2ps"
+  ],
+  "迷你收录插件/转换/复制实体到外部文件[lm_c2dwg].lsp": [
+   "lm_c2dwg"
+  ],
+  "迷你收录插件/转换/复制实体到外部参照文件[lm_c2xref].lsp": [
+   "lm_c2xref"
+  ],
+  "迷你收录插件/转换/复制实体到布局[lm_c2layouts].lsp": [
+   "lm_c2layouts"
+  ]
+ }
+}

@@ -452,6 +452,34 @@
 | ET_* | Express Tools | 不实现（ACAD 选装组件） |
 | mini_getsel | 获得选择集 | at-select 补充 |
 
+## 字节码核对与补充清单（2026-11-17）
+
+用 atlispcc 反编译 `iMini.fas` 后核对（详见 `docs/imini-bytecode-analysis.md`、
+数据 `docs/imini-modules.json`）：
+
+- FAS 内实际 **419 个命令**（本计划覆盖 303 个），131 个未列入；另有 `Autoload/` 32 个命令
+  （面板/反应器）与 `Plus_lib/迷你收录插件/` 103 个命令，全产品 553 个。
+- 本计划里 15 个「FAS 无」的命令，13 个在 `Autoload`（`mini_exedit` `mini_hatch_panel`
+  `mini_zxmb` `mini_indexer2/4/8/9` `mini_style_*` `mini_tkk` `mini_bzmc` `mini_mleader_mirror`），
+  2 个是面板入口（`mini_tbox`→`lm_tbox`，`mini_batch_xref`）——不算漏项。
+
+### 未列入计划的 131 个命令（按功能补，优先 A 类）
+
+| 分组 | 数量 | 代表命令 | 目标包 |
+|---|---|---|---|
+| 图层连击/状态 | 18 | `layeron/off/frz/lck/iso/thaw/ulk/unlall`、自由所有图层、图层状态管理 | at-layer |
+| 装修/柜体/材料截面 | 19 | 高柜/高低柜/柜子平剖面、抽屉层板、石膏板墙/吊顶、石材/玻璃/钢板/木工板/混凝土/实木收口/木地板截面、家具布置、智能墙面垫板 | at-interior / at-structure |
+| 文字匹配/编辑 | 9 | 匹配文字大小/样式/内容/角度/X/Y、文字随线、日期文字 | at-text |
+| 箭头 | 8 | `mini_arrow_line` + `1~7` 七种箭头 | at-arch / at-text |
+| 复制/移动/对齐增强 | 5 | 定距/定点复制移动增强、扩展对齐 | at-edit |
+| 组/遮罩/锁定 | 7 | 快速建组/炸组、边界生成遮罩、锁定/解锁实体、独立显示 | at-block / at-layer |
+| 截图/图片 | 5 | 快速截图、高精度截图（png/pdf/wmf）、图片转 OLE、裁剪 OLE、SLD 批处理 | at-session（用 Document.Export 替代） |
+| 视口 | 4 | 视口分离/开关、刷视口图层状态 | at-layout |
+| 多段线布尔 | 4 | 多段线相加/两组相加/相减/相交 | at-edit |
+| 杂项/开发 | 53 | 审图云线、形心对齐、多义线满铺/变虚、GBK↔UTF8 转码、清理双美元图层名、上一条命令、绿色卸载、`mini_fas_*`（FAS 改名器） | 按需 |
+
+完整 419 条（含中文名/分类）见 `docs/imini-modules.json`。
+
 ## 实施策略
 
 1. 每个新建包遵循 AGENTS.md 规范：`pkg.lsp`（`@::def-pkg`）、`<pkg>.lsp` 主文件、`@:add-menus` 菜单、UTF-8、docstring、行长 ≤100。

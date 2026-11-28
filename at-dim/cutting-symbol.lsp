@@ -127,8 +127,8 @@
 	     (if (wcmatch s "[A-Z]")
 		 (progn
 		   (setq cutn  s)
-		   (entity:putdxf curttext1 1 cutn)
-		   (entity:putdxf curttext2 1 cutn)
+		   (entity:putdxf cuttext1 1 cutn)
+		   (entity:putdxf cuttext2 1 cutn)
 		   ;; (entity:putdxf curttext3 1 tex)
 		   )
 	       )
@@ -322,14 +322,14 @@
 			   (list cutline2 cuttext2))
 		   ;;绘制向视(改line1 text1)
 		   (curve:put-points
-		    curline1
+		    cutline1
 		    (list pt0
 			  (polar pt0 pi (* cscale 8))
 			  (polar pt0 pi (* cscale 10))
 			  (polar pt0 pi (* cscale 12))
 			  ))
-		   (entity:putdxf cuttext11 1 (strcat cutn  "向"))
-		   (entity:putdxf cuttext11 11
+		   (entity:putdxf cuttext1 1 (strcat cutn  "向"))
+		   (entity:putdxf cuttext1 11
 				  (polar
 				   (point:mid
 				    pt0
@@ -354,7 +354,7 @@
 					     (polar pt0(m:fix-angle (- r (* 0.5 pi))) (* cscale 4)))
 				       
 				       )
-		     (entity:putdxf cuttext11 1 (strcat cutn ))
+		     (entity:putdxf cuttext1 1 (strcat cutn ))
 		     (mapcar '(lambda(x)
 				(if (e2o  x)
 				    (vla-put-visible
@@ -378,7 +378,7 @@
    '(lambda (x)
       (if (and x
 	       (e2o x)
-	       (= :vlax-false(vla-get-visible (e2o x))))
+	       (= :vlax-false (vla-get-visible (e2o x))))
 	  (entdel x)))
    (list l0
 	 cutline1 cuttext1

@@ -63,7 +63,8 @@
   (foreach ent% ss1
 	   (at-dim:dim-slope ent%)))
 
-(defun at-dim:dim-slope (ent1 / pts pt-mid len1 ent-text angle-arrow  angle-text scale1)
+(defun at-dim:dim-slope (ent1 / pts pt-mid len1 ent-text angle-arrow
+                                angle-text scale1 dx dy slope-text)
   ;; (setq ent1 (car (entsel "请选择一个多段线：")))
   (setq scale1 (@:get-config '@dim:scale))
   (setq pts (curve:pline-2dpoints ent1))
@@ -76,12 +77,16 @@
       ((and (>= angle-text  pi) (< angle-text (* 1.5 pi)))
        (setq angle-text (- angle-text pi))))
 
+    ;; 竖直线段分母为 0：分别输出“水平/垂直”，避免除零崩溃
+    (setq dx (- (car (nth i% pts)) (car (nth (1+ i%) pts)))
+          dy (- (cadr (nth i% pts)) (cadr (nth (1+ i%) pts)))
+          slope-text
+          (cond
+            ((equal dy 0.0 1e-9) "水平")
+            ((equal dx 0.0 1e-9) "垂直")
+            (t (strcat "1:" (rtos (abs (/ dx dy)) 2 2)))))
     (setq ent-text
-	  (entity:make-text (strcat "1:" (rtos (abs (/ (- (car (nth i% pts))
-							  (car (nth (1+ i%) pts)))
-						       (- (cadr (nth i% pts))
-							  (cadr (nth (1+ i%) pts)))))
-					       2 2))
+	  (entity:make-text slope-text
 			    (setq pt-mid (polar  (nth i% pts) (angle (nth i% pts) (nth (1+ i%) pts))
 						 (* 0.5 (distance (nth i% pts) (nth (1+ i%) pts)))))
 			    (* scale1 2.5)

@@ -39,14 +39,14 @@
 - **F7 标注样式库（P2）**：dimstyle 模板保存/应用（现 set-env 只建"坡度标注"一种，硬编码组码）。
 
 ## 4. 改进（IMPROVE）
-- **I1 true-value 逻辑错误（P1）**：`(entity:putdxf x 1 "")` 写空覆盖文本，显示为空而不是原值（deviation.lsp:15-18）；应删 1 组（`entity:deldxf`）。
-- **I2 make-deviation 截断（P1）**：`(itoa (fix (+ ... (dxf 42))))`（deviation.lsp:8）截断小数（123.45→123），且覆盖后无 regen 提示；改 rtos + `@dim:units` 精度。
-- **I3 斜率除零（P1）**：dim-slope 对竖直线段 `(- (cadr ...) (cadr ...))=0` 除零崩溃（at-dim.lsp:73-76）；竖线应标"无穷/90°"。
-- **I4 等分弧角度回绕错误（P1）**：menu-dimarc-div 中 `(+ pi ang-all)`（dimarc.lsp:36-37）应为 `(+ (* 2 pi) ang-all)`，跨 0° 弧的等分位置全错。
-- **I5 area 单位硬编码（P1）**：固定 `* 1e-6`（mm→m²）忽略 `@dim:draw-units`/`@dim:text-units` 配置（area.lsp:10）；文字样式 "MM" 硬编码。
+- **I1 true-value 逻辑错误（P1，✅ 已修 2026-11-28）**：`(entity:putdxf x 1 "")` 写空覆盖文本，显示为空而不是原值（deviation.lsp:15-18）；已改为 `entity:deldxf` 删除 1 组。
+- **I2 make-deviation 截断（P1，✅ 已修 2026-11-28）**：`(itoa (fix (+ ... (dxf 42))))`（deviation.lsp:8）截断小数（123.45→123），且覆盖后无 regen 提示；已改 `rtos` + `@dim:units` 精度。
+- **I3 斜率除零（P1，✅ 已修 2026-11-28）**：dim-slope 对竖直线段 `(- (cadr ...) (cadr ...))=0` 除零崩溃（at-dim.lsp:73-76）；已分别输出“水平/垂直”。
+- **I4 等分弧角度回绕错误（P1，✅ 已修 2026-11-28）**：menu-dimarc-div 中 `(+ pi ang-all)`（dimarc.lsp:36-37）应为 `(+ (* 2 pi) ang-all)`，跨 0° 弧的等分位置全错。
+- **I5 area 单位硬编码（P1，✅ 已修 2026-11-28）**：固定 `* 1e-6`（mm→m²）忽略 `@dim:draw-units`/`@dim:text-units` 配置（area.lsp:10）；已按 `@dim:draw-units` / `@dim:text-units` 换算；文字样式仍待统一。
 - **I6 merge-dim 未打包且多 bug（P1）**：未入 `:FILES`/菜单；`getxx` 接收 entget 列表而非 ename（merge-dim.lsp:47 调用处）、`getmxy` 内 `SA` 未定义（:23）、`Lsort` i=2 永远走 x 排序（:29-32）——修好并入包或整删。
-- **I7 cutting-symbol 拼写 bug（P1）**：`curttext1`（:130-131）、`curline1`（:325）、`cuttext11`（:331-332/:357）三处拼错 → 对应分支运行时报未定义符号；结尾清理 `:vlax-false(...)`（:381）缺空格被解析为单一符号必报错。
-- **I8 cutting-symbol 全局状态（P2）**：`setvar "CELTYPE" "BYLAYER"` 不还原；DASHED 线型加载用 `*linefile*` 全局；文字样式 "MM" 硬编码。
+- **I7 cutting-symbol 拼写 bug（P1，✅ 已修 2026-11-28）**：`curttext1`（:130-131）、`curline1`（:325）、`cuttext11`（:331-332/:357）三处拼错 → 对应分支运行时报未定义符号；结尾清理 `:vlax-false(...)`（:381）缺空格被解析为单一符号必报错。
+- **I8 cutting-symbol 全局状态（P2）**：`setvar "CELTYPE" "BYLAYER"` 不还原；DASHED 线型加载用 `*linefile*` 全局；已按 `@dim:draw-units` / `@dim:text-units` 换算；文字样式仍待统一。
 - **I9 坐标标注 UX（P2）**：menu-zbbz 的 `(ssget pt-b)`（coord.lsp:37）以坐标点为窗角二次选择求相对方位，流程意外；应改为自动按象限或可选方位。
 - **I10 set-scale 精度（P2）**：getint 限制比例只能整数（at-dim.lsp:95），配置默认 100.0 为浮点；改 getreal。
 - **I11 多引线缩放（P2）**：`(vla-put-ScaleFactor ... (* 10 scale))`（coord.lsp:148）×10 系数可疑（scale=100 → 1000）；需实测核对。
@@ -69,13 +69,13 @@
 ## 7. 优先级与工作量
 | 条目 | 优先级 | 预估 | 备注 |
 |---|---|---|---|
-| I1 true-value | P1 | 0.3h | — |
-| I2 偏差截断 | P1 | 0.5h | — |
-| I3 斜率除零 | P1 | 0.5h | — |
-| I4 弧等分回绕 | P1 | 0.5h | — |
-| I5 area 单位 | P1 | 0.5h | — |
-| I6 merge-dim | P1 | 2h | 修或删二选一 |
-| I7 cutting 拼写 | P1 | 1h | — |
+| I1 true-value | P1 | 0.3h | ✅ 已修 |
+| I2 偏差截断 | P1 | 0.5h | ✅ 已修 |
+| I3 斜率除零 | P1 | 0.5h | ✅ 已修 |
+| I4 弧等分回绕 | P1 | 0.5h | ✅ 已修 |
+| I5 area 单位 | P1 | 0.5h | ✅ 已修 |
+| I6 merge-dim | P1 | 2h | 待定（需 CAD 实测，本轮未动） |
+| I7 cutting 拼写 | P1 | 1h | ✅ 已修 |
 | R1 文本模板 | P1 | 1.5h | — |
 | F1 尺寸链 | P1 | 3h | — |
 | F2 批量对齐 | P1 | 3h | — |

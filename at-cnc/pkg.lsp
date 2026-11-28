@@ -9,4 +9,5 @@
         (:OPENSOURCE . 0)
         (:DESCRIPTION . "CAD 曲线生成G code,用于CNC数控机床加工CAM")
         (:URL . "http://atlisp.cn")
-        (:FILES "at-cnc")))
+        (:FILES "at-cnc"
+            "gear")))

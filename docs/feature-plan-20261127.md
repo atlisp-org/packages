@@ -352,3 +352,30 @@ P2 不做（需字库/加密库/面板 DLL）：空心字、动态文字拖动�
 
 - F8 原计划期望 `alpha=2.809980 / 面积=52687.2` 与公式不符，实测 `2.809926 / 52686.11` 为正确值，已在 `al-plate/PLAN.md` 更正。
 - F6 图例文字已固定两位小数（临时置 DIMZIN=0 后恢复），避免 `DIMZIN=8` 时出现 `0 ~ 10`。
+
+### 2026-11-28 · B4 公众号 12 项 ✅（7 个工作项）
+
+| 项 | 提交 | 结果 |
+|---|---|---|
+| W1 at-pm 自动页码 | `ddaa84c` + `9847d02` | 属性「页码/页数」优先，无属性时右下角写「第X页 / 共Y页」 |
+| W2 at-layer 图层特性表 | `b7a616a` | `@layer:ai-props-table`：图层/颜色/线型/线宽/状态/实体数 |
+| W3 at-select 选择计数 | `44996fa` | `at-select:ai-selection-count` + `C:SELCOUNT` + 状态栏开关 |
+| W4 at-block 包围框/块名引线 | `50fffd4` | `@block:ai-bbox` / `ai-name-leader` + 两个命令 |
+| W5 at-edit 转正/复制到当前层 | `4958b6d` | `ai-upright` / `ai-copy-to-clayer` + 两个命令 |
+| W6 at-text 互换/属性刷新/文字输入 | `a896968` | `ai-swap-text` / `ai-attr-refresh` / DCL `C:TXIN` |
+| W7 at-cnc 型材截面 | `e9d9bf1` | `at-cnc:ai-profile-section`，复用 at-structure 型材库 |
+
+#### B4 CAD 实测（.51，2026-11-28）
+
+| 项 | 实测 | 判定 |
+|---|---|---|
+| W3 | 选择集 3 / 单 ename 1 / 空 0 | **PASS** |
+| W2 | 76 行文字、标题/6 列表头齐全、TEST-LAYER 颜色 3/Continuous/状态含「锁」、全在 LAYER-TABLE 层 | **PASS** |
+| W5 | 30° LINE → 0°；TEXT 50 → 0；A 层复制件到 B 层且原图元保留 | **PASS** |
+| W4 | 100×60 包围框在 BBOX 层；块名引线 LINE+TEXT，内容 TESTBLK | **PASS** |
+| W7 | L100x10 返回 6 个图元（轮廓+特性文字）；非法型号 nil；需先加载 at-structure 的 takeoff.lsp（steel-lib 依赖 `at-structure:take`） | **PASS** |
+| W6 | 甲乙互换、AI 文字输入、DCL 输入逻辑均正常；`ATTSYNC` 语义为保留已填值（不重置默认值），CAD 返回块名表且不抛错 | **PASS（语义已注明）** |
+| W1 | 无属性图框返回 (1 1) 并写「第1页 / 共1页」；有属性两个图框返回 (2 2)，属性 1/2 与 2/2 | **PASS** |
+
+- 环境注记：`.51` 上 `entmake` LWPOLYLINE 需显式子类标记；`vla-InsertBlock` 对 entmake 块报「实例太多」，`_.-INSERT` 正常；`send_esc` 通道不可用。
+- W7 依赖：`at-structure/steel-lib.lsp` 依赖 `takeoff.lsp` 的 `at-structure:take`；单独加载 steel 库时需一并加载 takeoff。

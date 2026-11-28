@@ -23,7 +23,7 @@
 - **F5 剖面标注（P2）**：每个切面自动标序号 + 位置（配合 at-dim）。
 
 ## 4. 改进（IMPROVE）
-- **I1 `(in-package :cl)`（P0）**：at-3d.lsp:10 直接切入 `:cl` 包——后续所有符号解析到 CL 包，与 defpackage :at-3d 冲突且危险；删除该行。
+- **I1 `(in-package :cl)`（P0，✅ 已修 2026-11-28）**：at-3d.lsp:10 直接切入 `:cl` 包——后续所有符号解析到 CL 包，与 defpackage :at-3d 冲突且危险；已删除该行，并把 `::slice-by-route` 导出改为 `:slice-by-route`。
 - **I2 defpackage 导出错误（P1）**：`(:export :slice-by-pts ::slice-by-route)` 双冒号=不可访问导出；菜单靠字符串调用不受影响，但规范应改为 `:slice-by-route`。
 - **I3 slice 交互 hack（P1）**：`(while (> (getvar "cmdactive") 0) (command ""))` 用回车应答 slice 的后续提示（输出面选择等），行为依赖提示顺序，CAD 版本/语言不同可能错位；改 `command-s` 显式应答。
 - **I4 无错误处理（P1）**：未选点/未选曲面时 `pickset:to-list` 返回 nil 后 `entity:getdxf` 报错；补空检查与 `*error*`（pop-var 恢复）。
@@ -40,7 +40,7 @@
 ## 7. 优先级与工作量
 | 条目 | 优先级 | 预估 | 备注 |
 |---|---|---|---|
-| I1 in-package | P0 | 0.1h | 现隐患 |
+| I1 in-package | P0 | 0.1h | ✅ 已修 2026-11-28 |
 | F1 实体剖切 | P1 | 1h | — |
 | I3 command-s | P1 | 1.5h | 需验证各版本提示序 |
 | R1 统一切片 | P1 | 1.5h | — |

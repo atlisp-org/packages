@@ -6,8 +6,6 @@
 ;; (@:get-config 'at-3d:first) ;; 获取配置顶的值
 ;; (@:set-config 'at-3d:first  "新设的值") ;; 设置配置顶的值
 ;; 向系统中添加菜单 
-(in-package :cl)
-
 (@:add-menu "3D相关" "选点剖切" "(at-3d:slice-by-pts)")
 (@:add-menu "3D相关" "路径剖切" "(at-3d:slice-by-route)")
 (defpackage :at-3d
@@ -15,7 +13,7 @@
   (:export :slice-by-pts
            :z-by-length
            :z-by-length-ui
-           ::slice-by-route) 
+           :slice-by-route) 
   )
 (defun at-3d:slice-by-pts ()
   (@:help '("将一个曲面用过多个点的平面剖切"))

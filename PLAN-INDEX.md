@@ -126,6 +126,14 @@
 | at-select / at-purge / at-color | 合并 | +3 lsp / 10 命令 | ✅ | 快速选择/获得选择集/链式/触碰选择，一键清理/清理短线/词典/合并重线，全能变色/按层变色 |
 | at-pm / at-plot / ole / fonts / composing / at-math / at-number | 合并 | 🔄 | 🔄 | 图框合并、截图拆图、图片转 OLE、字形设置、矩形嵌套、文字计算、全能编号（子代理进行中） |
 
+## 公众号插件合集功能对照（2026-11）
+
+> 对照表：`docs/wechat-cad-plugins-album-20261117.md`（「cad插件免费分享01」213 篇 → 包/状态/说明）。
+> 本轮新增：at-number 带圈数字；at-edit 斜矩形/三点矩形/XY 分别缩放；at-dim 修订云线；
+> at-structure 重力式挡土墙；at-cnc 渐开线齿轮；at-session 时间戳另存/批量重命名；at-text 表格对齐。
+> 待实现：页码、图层特性清单、选择计数、包围框、块名引线、一键转正、复制到当前图层、
+> 文字互换、属性文字刷新、DCL 文字输入、型材截面。
+
 ### 方言坑（已写入 AGENTS.md「方言限制」）
 `let`/`let*` 不存在、无全局 `tan`、局部表不能绑 `t`/`nil`/`type`、`entity:make-lwpline` 不存在、
 `(last '(1 2 3))` 返回 3、`entmakex` 不能含 nil、`and`/`or` 只返回 T/nil、`member` 不适用于字符串、
@@ -135,3 +143,21 @@ DIMENSION 的 11/70 组码需 `vla-put-TextPosition`。
 - `check-lisp-pitfalls.py`：扫方言坑
 - `fix-let.py`：`let` → `setq` 并自动补局部变量表
 - `lisp-balance.py`：定位括号不平衡的具体函数
+
+## 新增包（2026-11-17，SLdesign 复现）
+
+| 包 | 规模 | 状态 | 说明 |
+|---|------|------|------|
+| at-scale | 1/17 | 🔄 | 绘图比例系统（SLdesign `HTBL`）：设置/换算/应用到标注线型填充文字、专业画法；待补比例面板与视口联动 |
+
+完整功能对照见 `docs/sldesign-reproduce-plan.md`。
+
+## 新功能开发计划（2026-11-27）
+
+> 完整计划：`docs/feature-plan-20261127.md`（现状体检 + B0~B6 批次 + 验收标准 + 排期）。
+> 一句话：先收口 53 个未提交路径、修 7 项已核实 P0，再按「4 个 S 级论坛需求 → 4 个 M 级论坛需求 →
+> 公众号 12 项 → SLdesign 剩余项」推进，约 234h。
+>
+> ⚠ 状态口径：本索引历史 ✅ 表示“PLAN 已产出”，**不代表 PLAN 内缺陷已修**。
+> 2026-11-27 抽查 `at-3d`、`at-color`、`at-curve`、`at-block`、`at-documents`、`align-array`
+> 仍有 PLAN 中 P0 原样存在，以 `docs/feature-plan-20261127.md` §1.2 的代码证据为准。

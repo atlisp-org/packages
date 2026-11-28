@@ -22,6 +22,7 @@
  '("铝板"
    ("铝板配置" (al-plate:setup))
    ("铝构展开" (al-plate:draw1))
+   ("圆台展开" (al-plate:cone-unfold))
    ))
 
 (defun al-plate:setup ()

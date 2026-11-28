@@ -234,3 +234,14 @@ LWPOLYLINE / POLYLINE / INSERT / ELLIPSE / SPLINE；其余类型（HATCH、DIMEN
 - 逆变换：`geometry:four-param-inverse`；残差：`geometry:four-param-residual`。
 - 4×4 矩阵：`geometry:four-param-matrix`（与 `matrix:translation` 布局一致）。
 - 限制：标注/文字只做 `TransformBy`，不保证标注测量值自动重算；块参照整体变换一次，不展开块内图元。
+
+## 一键转正 / 复制到当前图层（edit-ext.lsp，2026-11-28）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-edit:ai-upright` | `ents mode base` | 旋到最近水平/垂直；文字只改旋转角 |
+| `at-edit:upright` / `C:UPRIGHT` | — | 交互选择图元与方向 |
+| `at-edit:ai-copy-to-clayer` | `ents layer` | 复制图元到指定层，返回新图元表 |
+| `at-edit:copy-to-clayer` / `C:COPY2CLAYER` | — | 复制到当前图层 |
+
+`mode`=`auto`（最近 0/90/180/270）/`horizontal`/`vertical`。

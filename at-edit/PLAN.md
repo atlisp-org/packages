@@ -124,3 +124,8 @@ INSERT/ELLIPSE/SPLINE，其余类型跳过并计入 `skipped`。
 - at-edit 新增 `four-param.lsp`：`at-edit:ai-four-param`、`at-edit:four-param`、`C:4PARAM`。
 - 支持 POINT/SELECT/ALL；跳过锁定/冻结图层、VIEWPORT、外参块；块参照整体变换一次。
 - 待 CAD 实测：两点解算、回代误差、逆变换回到原点、锁定图层跳过数。
+
+## 公众号需求：一键转正 + 复制到当前图层（✅ 2026-11-28）
+
+- 新增 `edit-ext.lsp`：`ai-upright` / `upright` / `ai-copy-to-clayer` / `copy-to-clayer`。
+- 文字类只改 50 组码不移动位置；其余图元绕包围盒中心或给定基点旋转。

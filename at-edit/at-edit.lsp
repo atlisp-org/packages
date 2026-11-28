@@ -14,6 +14,8 @@
     ("删除增强" "(at-edit:exerase)")
     ("多窗口拉伸" "(at-edit:mstretch)")
     ("批量中心旋转" "(at-edit:rotate-center)")
+    ("一键转正" "(at-edit:upright)")
+    ("复制到当前图层" "(at-edit:copy-to-clayer)")
     ("--" "--")
     ("单选动态偏移" "(at-edit:dy-offset)")
     ("多选多重偏移" "(at-edit:multi-offset)")

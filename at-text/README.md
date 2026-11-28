@@ -299,3 +299,23 @@ AI 无交互入口：
   可用 `TXTEXP` 手工处理）。
 - `@text:ai-geometry-to-text`：反向——在线/闭合线中心写 `L=` 长度或 `A=` 面积，
   命令 `GEOM2TXT`。
+
+## @云词库 + 词典替换（word-lab.lsp / word-replace.lsp，2026-11-28）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `@text:ai-word-insert` | `word pt style height layer` | 插入词条；`style` 为 0/1（单行/多行）或文字样式名 |
+| `@text:word-dialog` / `C:CK` | — | DCL 词库：浏览/插入单行多行/添加/改图中字 |
+| `@text:ai-word-replace` | `pairs ents dry-run` | 词典批量替换，返回 `(计数表 skipped表)` |
+| `@text:word-replace` / `C:WORD-REPLACE` | — | 选词典 → 全图/选区 → 预演 → 执行 |
+| `@text:word-map-load` | `file` | 读词典（`旧=新` 或 `旧<TAB>新`） |
+
+```lisp
+(@text:ai-word-insert "三层" '(0 0) 0 2.5 nil)
+(@text:ai-word-replace '(("甲" . "A") ("乙" . "B")) nil t)  ;; 只预演
+(@text:word-replace)                                        ;; 交互
+```
+
+- 配置：`@text:word-dir`（词库目录）、`@text:word-height`（默认 300）、`@text:word-style`（-宋体）、`@text:word-layer`（空=当前层）。
+- 天正文字：`TCH_TEXT` 已纳入查找/替换；写回依次尝试 entmod 组码 1 → `vla-put-TextString` → `vla-put-Text`，失败计入 skipped。
+- 词典文件编码应与 CAD 端文字编码一致（中文 Windows 通常为 ANSI/GBK）。

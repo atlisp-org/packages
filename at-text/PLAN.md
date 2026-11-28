@@ -92,3 +92,11 @@ CAD 实测（AutoCAD 24.1s）：`QQ甲QQ乙` + `QQA` 经四组映射后得到
 - ✅ 图元转文字（`explode.lsp`）：`@text:ai-geometry-to-text`（写 L= / A=）。
 - ⚠ 文字转图元：本环境 TEXT 的 ActiveX 无 Explode 方法（报“未知名称: Explode”），
   已实现尽力而为并提示；批量文字变线需 ET 的 TXTEXP 或自绘字形，暂不实现。
+
+## 论坛需求：词库与词典替换打通（✅ 2026-11-28）
+
+- 重写 `word-lab.lsp`：去掉加载期全局变量/硬编码图层，改为 `@text:` 命名空间 + 4 个配置项；`C:CK` 保留。
+- 新增 `word-replace.lsp`：`@text:word-map-load` / `ai-word-replace` / `word-replace` / `C:WORD-REPLACE`。
+- `text-tools.lsp` 增加 `@text:tch-text-p` / `tch-get-content` / `tch-set-content`，`entity-content` / `set-content` 支持 TCH_TEXT。
+- `misc-ext.lsp` 的多组替换过滤器加入 `TCH_TEXT`。
+- 待 CAD 实测：单词插入/多行插入、词典预演/执行、TCH_TEXT 替换回读、普通 TEXT 不受影响。

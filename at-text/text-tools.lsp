@@ -135,24 +135,64 @@
     (setq res (cons (cdr (assoc 'ent info)) res)))
   (reverse res))
 
+(defun @text:tch-text-p (ent / typ)
+  "判断图元是否为天正文字（TCH_TEXT 或以 TCH_ 为前缀的类型）。"
+  "T 或 nil"
+  "(@text:tch-text-p (car (entsel)))"
+  (setq typ (if (= 'ename (type ent)) (entity:getdxf ent 0) ent))
+  (and (= 'str (type typ)) (= "TCH_" (substr typ 1 4))))
+
+(defun @text:tch-get-content (ent / s)
+  "取天正文字内容（组码 1），失败返回 nil。"
+  "string 或 nil"
+  "(@text:tch-get-content (car (entsel)))"
+  (setq s (entity:getdxf ent 1))
+  (if (= 'str (type s)) s nil))
+
+(defun @text:tch-set-content (ent str / r obj)
+  "写天正文字内容：依次尝试 entmod 组码 1、vla-TextString、vla-Text。"
+  "T 或 nil"
+  "(@text:tch-set-content (car (entsel)) \"新文字\")"
+  (setq r (vl-catch-all-apply
+            (function (lambda () (entity:putdxf ent 1 str)))))
+  (if (and (not (vl-catch-all-error-p r))
+           (equal str (@text:tch-get-content ent)))
+      t
+      (progn
+        (setq obj (vl-catch-all-apply
+                    'vlax-ename->vla-object (list ent)))
+        (if (vl-catch-all-error-p obj)
+            nil
+            (progn
+              (setq r (vl-catch-all-apply
+                        'vla-put-TextString (list obj str)))
+              (if (not (vl-catch-all-error-p r))
+                  t
+                  (progn
+                    (setq r (vl-catch-all-apply
+                              'vla-put-Text (list obj str)))
+                    (if (vl-catch-all-error-p r) nil t))))))))
+
 (defun @text:set-content (e str / dx new g)
-  "设置文字图元内容（TEXT/MTEXT/ATTRIB，MTEXT 会移除旧的多段 group 1）。
+  "设置文字图元内容（TEXT/MTEXT/ATTRIB/TCH_TEXT，MTEXT 会移除旧的多段 group 1）。
   返回成功 t，失败 nil。"
   "t 或 nil"
-  (if (setq dx (entget e))
-    (progn
-      (setq new nil)
-      (foreach g dx
-        (cond
-          ((= 1 (car g))
-           (if (null (assoc 1 new))
-               (setq new (cons (cons 1 str) new))))
-          (t
-           (setq new (cons g new)))))
-      (entmod (reverse new))
-      (entupd e)
-      t)
-    nil))
+  (cond
+    ((@text:tch-text-p e) (@text:tch-set-content e str))
+    ((setq dx (entget e))
+     (progn
+       (setq new nil)
+       (foreach g dx
+         (cond
+           ((= 1 (car g))
+            (if (null (assoc 1 new))
+                (setq new (cons (cons 1 str) new))))
+           (t
+            (setq new (cons g new)))))
+       (entmod (reverse new))
+       (entupd e)
+       t))
+    (t nil)))
 
 (defun @text:set-style-ext (e style / dx)
   "设置文字图元样式。
@@ -250,16 +290,18 @@
     nil))
 
 (defun @text:entity-content (e / dx)
-  "取文字图元的原始内容（MTEXT 含格式码）。
+  "取文字图元的内容（MTEXT 含格式码；TCH_TEXT 取组码 1）。
   返回 string 或 nil。"
   "string 或 nil"
-  (if (setq dx (entget e))
-    (cond
-      ((= "MTEXT" (cdr (assoc 0 dx)))
-       (text:get-mtext e))
-      ((member (cdr (assoc 0 dx)) (list "TEXT" "ATTRIB"))
-       (cdr (assoc 1 dx))))
-    nil))
+  (cond
+    ((@text:tch-text-p e) (@text:tch-get-content e))
+    ((setq dx (entget e))
+     (cond
+       ((= "MTEXT" (cdr (assoc 0 dx)))
+        (text:get-mtext e))
+       ((member (cdr (assoc 0 dx)) (list "TEXT" "ATTRIB"))
+        (cdr (assoc 1 dx)))))
+    (t nil)))
 
 (defun @text:entity-contains (e str / c)
   "判断图元文字内容是否包含 str。

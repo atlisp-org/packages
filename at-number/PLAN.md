@@ -31,3 +31,9 @@
 
 ## 4. 归属与复用
 - 排序（x/y/snake）为通用原子能力，若被 ≥2 包复用可提取到 `lib/src/<ns>/<fn>.lsp`（当前仅 at-number 使用，暂留包内）。
+
+## SLdesign 字节码复核新增 ✅ 2026-11-17
+
+- 新增文件：`num-start.lsp`
+- 能力：编号起始串 1/001/a/A/一/壹 及自定义前缀（`ss-numstr+`）
+- 已在 `.55`（AutoCAD 2022 + 天正 T20）实测，lint / validate 通过。

@@ -9,6 +9,7 @@
 | 数学2 → 范围选数 | `(@math:select-number)` | 范围选择数字 |
 | 数学2 → 线域标数 | `(@math:mark-in-lwpl)` | 在多段线区域内标注数字 |
 | 数学2 → 框选标数 | `(@math:mark-in-w)` | 框选区域标注数字 |
+| 数学2 → 分级标数 | `(@math:mark-ranges)` | 按数值区间分色圆框 + 可选图例 |
 | 数学2 → 提物理量 | `(@math:unit-number)` | 提取带单位的物理量数值 |
 | 数学2 → 代数运算 | `(@m:cal-text-post)` | 对文本中的数字进行代数运算 |
 | 数学 → 全能计算 | `(at-math:cale-txt)` | 选中数字/算式文字，求和、求积或逐项求值 |
@@ -39,7 +40,7 @@
 
 ### 标数工具 (mark-in-zone.lsp)
 
-在指定区域内标注数字。
+在指定区域内标注数字；新增按数值区间分级、分色圆框与图例（`@math:ai-mark-ranges` / `@math:mark-ranges`）。
 
 ### 单位换算 (unit-number.lsp)
 

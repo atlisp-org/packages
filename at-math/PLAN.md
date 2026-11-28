@@ -35,3 +35,10 @@
 
 ## 4. 归属与复用
 - 表达式解析器为原子能力，若后续被 ≥2 包复用，可提取到 `lib/src/<ns>/<fn>.lsp`（当前仅 at-math 使用，暂留包内）。
+
+## 论坛需求：数值分级分色圆框（✅ 2026-11-28）
+
+- 新增 `@math:range-split` / `@math:text-num` / `@math:classify-nums` / `@math:ai-mark-ranges` / `@math:mark-ranges`。
+- 支持 TEXT/MTEXT/TCH_TEXT；阈值 `0,10,100,1000`，颜色循环、半径可配、图例可插入。
+- 旧 `@math:mark-in-ss` / `mark-in-w` / `mark-in-lwpl` 行为不变。
+- 待 CAD 实测：5 个数值分 4 档、颜色 1/3/5/7、圆心为文字包围盒中心、TCH_TEXT 参与。

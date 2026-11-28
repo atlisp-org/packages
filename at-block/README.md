@@ -314,3 +314,14 @@ SPLINE 等常见图元，嵌套块会按依赖顺序一并生成；不支持的�
 ```
 
 命令 `SLMAKGROUP` / `SL-RENAMGROUP`。
+
+## 一键包围框 / 块名引线（annotate.lsp，2026-11-28）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `@block:ai-bbox` | `ents offset layer` | 每个图元一个包围框，返回矩形表 |
+| `@block:ai-name-leader` | `ents offset layer height` | 块名/类型名 + 引线 |
+| `@block:bbox` / `C:BBOX` | — | 交互包围框 |
+| `@block:name-leader` / `C:BLKLEAD` | — | 交互块名引线 |
+
+配置：`@block:bbox-layer`（BBOX）、`@block:name-leader-layer`（BLOCK-NAME）、文字高度/引线长度。

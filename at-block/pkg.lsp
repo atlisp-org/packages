@@ -2,7 +2,7 @@
         (:FULL-NAME . "@lisp Block")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "1.1.15")
+        (:VERSION . "1.1.16")
         (:LOCALE . "CHS")
         (:CATEGORY . "图块相关")
         (:REQUIRED . "base")
@@ -30,4 +30,5 @@
             "copy-to-drawings"
             "blk-manage"
             "xref-tools"
-            "group")))
+            "group"
+            "annotate")))

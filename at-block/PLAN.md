@@ -68,8 +68,8 @@
 - **F6 编号结果预览（P2）**：编号前 dyndraw 预览编号布局（复用 ui:dyndraw），确认后再写属性。
 
 ## 4. 改进（IMPROVE）
-- **I0 重复定义（P0）**：`at-block/at-arch.lsp:11` 与 `at-block/at-block.lsp:94` 均定义 `@block:set-number`（参数表不同，后者覆盖前者）——文件 at-arch.lsp 疑似误放（内容属 at-arch 包的编号逻辑）；确认归属后删除其一，at-validate 应能捕获此类问题。
-- **I1 备份文件（P0）**：`rotate-blk-by-line.lsp~` 残留，删除并确认 .gitignore 覆盖 `*~`。
+- **I0 重复定义（P0，✅ 已修 2026-11-28）**：`at-block/at-arch.lsp:11` 与 `at-block/at-block.lsp:239` 均定义 `@block:set-number`（参数表不同，后者覆盖前者）——at-arch.lsp 是误放且未进 `:FILES` 的死文件，已删除，保留 at-block.lsp 的实现。
+- **I1 备份文件（P0，✅ 已修 2026-11-28）**：`rotate-blk-by-line.lsp~` 残留，已删除；`.gitignore` 的 `*~` 已覆盖该模式。
 - **I2 硬编码库路径（P1）**：`@block:lib "D:/Design/standard/lib/"` 默认值写死 D 盘；改为相对包路径或首次使用时 getfiled 设定。
 - **I3 sort-order 容错（P1）**：配置 "xY" 任意两两组合，无输入校验；非法值（如 "xx"）静默错序；补 initget 校验。
 - **I4 copy-to-drawings 的 COM 依赖（P1）**：browseforfolder 用 Shell COM（:534），部分环境无；回退 `getfiled` 目录选择。
@@ -88,8 +88,8 @@
 ## 7. 优先级与工作量
 | 条目 | 优先级 | 预估 | 备注 |
 |---|---|---|---|
-| I0 重复定义 | P0 | 0.5h | 需确认 at-arch.lsp 归属 |
-| I1 备份文件 | P0 | 0.1h | — |
+| I0 重复定义 | P0 | 0.5h | ✅ 已修 2026-11-28（删死文件） |
+| I1 备份文件 | P0 | 0.1h | ✅ 已修 2026-11-28 |
 | F1 动态块 | P1 | 4h | 核心痛点 |
 | F2 续号/跳号 | P1 | 2h | — |
 | I2 库路径 | P1 | 0.5h | — |

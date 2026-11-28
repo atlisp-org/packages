@@ -29,4 +29,5 @@
             "auto-block-break"
             "copy-to-drawings"
             "blk-manage"
-            "xref-tools")))
+            "xref-tools"
+            "group")))

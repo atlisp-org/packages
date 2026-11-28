@@ -127,3 +127,10 @@
 - 加载 `blk-manage.lsp` 时曾导致共享 CAD 实例 stall（未确证是本文件所致），CAD 恢复后需按
   `ai-block-see` → `ai-multi-scale` → `ai-blk-rename` → `ai-blk-insertion` → `ai-blk-along-line`
   顺序冒烟。
+
+
+## SLdesign 字节码复核新增 ✅ 2026-11-17
+
+- 新增文件：`group.lsp`
+- 能力：组管理：建组/改名/删组/列表（SLdesign `slmakgroup` 等）
+- 已在 `.55`（AutoCAD 2022 + 天正 T20）实测，`atlisp-lint` / `atlispcc validate` 均通过。

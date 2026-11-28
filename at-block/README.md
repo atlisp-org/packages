@@ -297,3 +297,20 @@ SPLINE 等常见图元，嵌套块会按依赖顺序一并生成；不支持的�
 ;; 批量翻转（上下方向）
 (@block:ai-block-flipm (pickset:to-list (ssget '((0 . "INSERT")))) "x" "auto")
 ```
+
+
+## AI 调用：组管理（group.lsp）
+
+| 函数 | 参数 | 说明 |
+|---|---|---|
+| `@block:ai-group-make` | `ents name` | 建组，重名自动加 `-1/-2` 后缀，返回组名 |
+| `@block:ai-group-rename` | `old new` | 组改名 |
+| `@block:ai-group-delete` | `name` | 删组（图元保留） |
+| `@block:ai-group-list` | — | 返回 `(("组名" . 图元数) ...)` |
+
+```lisp
+(@block:ai-group-make (ssget) "门窗")
+(@block:ai-group-list)
+```
+
+命令 `SLMAKGROUP` / `SL-RENAMGROUP`。

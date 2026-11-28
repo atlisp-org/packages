@@ -269,20 +269,33 @@
            pts)
           (t nil)))))
 
-(defun at-arch:line (p1 p2 layer lwidth)
-  "在指定图层创建直线。"
+(defun at-arch:line (p1 p2 layer lwidth / e a b)
+  "在指定图层创建直线；lwidth 为正值时用带宽度的多段线（线宽，图面单位）。
+参数: p1/p2 端点，layer 图层（nil 用当前图层），lwidth 线宽（nil/0 为普通直线）。
+返回: 图元名。"
   "ename"
   "(at-arch:line '(0 0) '(100 0) \"AXIS\" 0.18)"
-  (entmakex (list (cons 0 "LINE")
-                  (cons 100 "AcDbEntity")
-                  (cons 100 "AcDbLine")
-                  (cons 8 layer)
-                  (cons 10 (list (car p1) (cadr p1)
-                            (if (caddr p1) (caddr p1) 0)))
-                  (cons 11 (list (car p2) (cadr p2)
-                            (if (caddr p2) (caddr p2) 0)))
-                  (cons 42 (if lwidth lwidth 0.18))))
-  (entlast))
+  (setq a (list (car p1) (cadr p1) (if (caddr p1) (caddr p1) 0))
+        b (list (car p2) (cadr p2) (if (caddr p2) (caddr p2) 0)))
+  (if (and (numberp lwidth) (> lwidth 0.0))
+      ;; LINE 不支持 42 组码（恒宽），带线宽时用 2 点多段线
+      (progn
+        (setq e (entmakex (list (cons 0 "LWPOLYLINE")
+                                (cons 100 "AcDbEntity")
+                                (cons 100 "AcDbPolyline")
+                                (cons 8 (if layer layer (getvar "CLAYER")))
+                                (cons 90 2)
+                                (cons 70 0)
+                                (cons 43 lwidth)
+                                (cons 10 (list (car a) (cadr a)))
+                                (cons 10 (list (car b) (cadr b)))))))
+      (setq e (entmakex (list (cons 0 "LINE")
+                              (cons 100 "AcDbEntity")
+                              (cons 100 "AcDbLine")
+                              (cons 8 (if layer layer (getvar "CLAYER")))
+                              (cons 10 a)
+                              (cons 11 b)))))
+  (if e e (entlast)))
 
 (defun at-arch:pline (pts closed layer / dxf p)
   "在指定图层创建二维多段线。"

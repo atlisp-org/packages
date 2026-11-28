@@ -24,7 +24,8 @@
      ("保存图层状态" "(@layer:save-state)")
      ("恢复图层状态" "(@layer:restore-state)")
      ("状态列表" "(@layer:state-list)")
-     ("图层提取器" "(@layer:extract)"))
+     ("图层提取器" "(@layer:extract)")
+     ("图层特性表" "(@layer:props-table)"))
     ("图层编辑"
      ("选图进层" "(@layer:ent-to-clayer)")
      ("特性随层" "laycur")

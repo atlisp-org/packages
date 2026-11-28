@@ -2,7 +2,7 @@
         (:FULL-NAME . "@lisp图层")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "1.2.19")
+        (:VERSION . "1.2.20")
         (:DESCRIPTION . "@lisp图层工具：功能包括图层的开关，锁定/解锁、冻结/解冻之类的。")
         (:CATEGORY . "通用")
         (:URL . "http://atlisp.cn")
@@ -78,6 +78,7 @@
          (:DESCRIPTION . "全部解冻、解锁、打开")))
         (:FILES "at-layer"
             "layers-ext"
+            "props-table"
             "layer-tools"
             "layer-create"
             "merge")))

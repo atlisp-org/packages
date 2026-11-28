@@ -76,3 +76,8 @@ CAD 实测：TXT 含 `WALL`、`A/B`、`COLUMN` → `X-WALL`、`X-A_B`、`X-COLUM
 - ✅ 图层连击：`layer-tools.lsp`（SLLAYOFF/ON/FRZ/THW/LCK/ULK/ISO/LCKISO/CUR + 全部三连），
   含 A/Z/S/Q/U 选项与状态快照撤销；AI 入口 `@layer:ai-freeze/thaw/layer-current/lock-others/off-all/on-all/free-all`。
 - 已知限制：屏幕菜单层名列表（iMini 的 MAILAYERxx 机制）未复现，改为直接点实体/选层名输入。
+
+## 公众号需求：图层特性清单（✅ 2026-11-28）
+
+- 新增 `props-table.lsp`：`@layer:ai-props-table` / `@layer:props-table` / `C:LAYTB`。
+- 已有 `@layer:ai-extract` 负责 CSV；本功能负责落图成表。

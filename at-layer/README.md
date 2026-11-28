@@ -283,3 +283,12 @@ AI 入口（无交互）：`@layer:ai-freeze` `@layer:ai-thaw` `@layer:ai-layer-
 (@layer:ai-layer-current (car (entsel)))       ;; 设为当前层
 (@layer:ai-lock-others (car (entsel)))         ;; 只解锁当前对象层
 ```
+
+## 图层特性表（props-table.lsp，2026-11-28）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `@layer:ai-props-table` | `pt pattern layer height` | 在 pt 处绘制图层特性表，返回图元表 |
+| `@layer:props-table` / `C:LAYTIB` | — | 交互输入过滤/插入点/字高 |
+
+列：图层 / 颜色 / 线型 / 线宽 / 状态（开关冻锁）/ 实体数。复用 `tblnext` 数据，不依赖外部表格。

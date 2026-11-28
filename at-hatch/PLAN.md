@@ -104,3 +104,11 @@
 - ✅ 关联填充 `assoc.lsp`：`ai-hatch-reassoc` / `ai-hatch-assoc`（拉伸边界时填充跟随）。
 - 说明：本环境 Hatch 的 Associative 属性不可读（ActiveX 无该属性），
   验证以“创建时 associative=true + 绑定边界”为准。
+
+## 论坛需求：快捷填充创建即关联（✅ 2026-11-28）
+
+- 新增 `at-hatch:ai-hatch-assoc-create`：真实闭合边界 → `vla-AddHatch(assoc=true)` + `AppendOuterLoop/AppendInnerLoop` + `Evaluate`。
+- 新增 `at-hatch:quick-hatch-assoc` / `quick-hatch-assoc-ui`：点内部点 → `bpoly` 真实边界 → 保留边界 → 关联填充。
+- 新增配置 `@hatch:quick-assoc`（默认 1）与 `@hatch:retain-boundary`（默认 1）；`quick-hatch` 已接关联分支。
+- 非标准图案、非闭合边界、ActiveX 失败均退回原非关联路径并 `princ` 说明，不静默降级。
+- 待 CAD 实测：71/97/330 组码、移动边界后填充跟随、孔洞 97=2、面积 8400。

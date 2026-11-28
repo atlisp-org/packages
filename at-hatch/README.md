@@ -23,7 +23,8 @@ CAD 命令行：`@I at-hatch`，或
 | 命令（菜单） | 交互入口 | 说明 |
 |---|---|---|
 | 预设填充 H | `at-hatch:preset-hatch` | 选闭合边界 → 选 29 种常用预设 → 生成填充后实时切图层/颜色/角度/比例/图案/原点，Enter 保留、Esc 取消 |
-| 快捷填充 | `at-hatch:quick-hatch` | 选边界（实体或区域内部点）→ 图案/比例/角度 → 生成填充 |
+| 快捷填充 | `at-hatch:quick-hatch` | 选边界（实体或区域内部点）→ 图案/比例/角度 → 生成填充；默认关联 |
+| 快捷关联填充 | `at-hatch:quick-hatch-assoc-ui` | 点内部点 → 保留边界并创建关联填充 |
 | 超级填充 | `at-hatch:superhatch` | 多个封闭区域各生成一个填充，区域内孔洞自动作内边界 |
 | 选现有图案填充 | `at-hatch:hatch-select` | 选已有填充，重新指定图案/比例/角度（回车保持原值） |
 | 填充移动对齐 | `at-hatch:hatch-move` | 选填充后平移 / 旋转 / 缩放（基点在提示中指定） |
@@ -162,6 +163,8 @@ CAD 命令行：`@I at-hatch`，或
 |---|---|---|
 | `at-hatch:ai-hatch-reassoc` | `hatch boundary` | 单个填充重建为关联填充（保留图案/比例/角度/颜色/图层） |
 | `at-hatch:ai-hatch-assoc` | `ents` | 批量配对（填充, 边界, 填充, 边界 …） |
+| `at-hatch:ai-hatch-assoc-create` | `boundary pattern scale ang layer color` | 由真实边界直接创建关联填充（非标准图案/非闭合边界自动退回非关联） |
+| `at-hatch:quick-hatch-assoc` | `pt pattern scale ang layer color` | 点内部点 → 保留边界 → 关联填充 |
 | `填充关联边界(随夹点拉伸)` | — | 交互入口 |
 
 ```lisp

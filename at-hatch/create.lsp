@@ -94,7 +94,8 @@ scale/ang 可 nil；layer/color 可 nil（随当前图层/随层）"
     (progn (princ "\n未能取得有效闭合边界。") nil)))
 
 (defun at-hatch:quick-hatch (/ ss ents pt be pattern scale ang res)
-  "快捷填充：选边界（实体或内部点）后指定图案/比例/角度生成填充"
+  "快捷填充：选边界（实体或内部点）后指定图案/比例/角度生成填充。
+@hatch:quick-assoc=1 时优先创建关联填充（随夹点拉伸）。"
   "填充图元名或 nil"
   "(at-hatch:quick-hatch)"
   (at-hatch:undo-start)
@@ -102,22 +103,26 @@ scale/ang 可 nil；layer/color 可 nil（随当前图层/随层）"
   (cond
     (ss (setq ents (pickset:to-list ss)))
     (t (setq pt (getpoint "\n点取封闭区域内部一点: "))))
-  (if pt
-    (progn
-      (setq be (at-hatch:region-from-pt pt))
-      (if be
-        (progn
-          (setq ents (list be))
-          (setq res (at-hatch:ai-hatch ents (at-hatch:get-pattern "ANSI31") nil nil nil nil))
-          (at-hatch:del-ent be))
-        (setq res nil)))
-    (if ents
-      (progn
-        (setq pattern (at-hatch:get-pattern "ANSI31"))
-        (setq scale (at-hatch:get-scale 1.0))
-        (setq ang (at-hatch:get-angle 0.0))
-        (setq res (at-hatch:ai-hatch ents pattern scale ang nil nil)))
-      (setq res nil)))
+  (setq pattern (at-hatch:get-pattern "ANSI31")
+        scale (at-hatch:get-scale 1.0)
+        ang (at-hatch:get-angle 0.0))
+  (cond
+    (pt
+     (setq res
+           (if (= 1 (@:get-config '@hatch:quick-assoc))
+               (at-hatch:quick-hatch-assoc pt pattern scale ang nil nil)
+               (progn
+                 (setq be (at-hatch:region-from-pt pt))
+                 (if be
+                     (prog1
+                       (at-hatch:ai-hatch (list be) pattern scale ang nil nil)
+                       (at-hatch:del-ent be)))))))
+    (ents
+     (setq res
+           (if (= 1 (@:get-config '@hatch:quick-assoc))
+               (at-hatch:ai-hatch-assoc-create ents pattern scale ang nil nil)
+               (at-hatch:ai-hatch ents pattern scale ang nil nil))))
+    (t (setq res nil)))
   (at-hatch:undo-end)
   (if res
     (progn (princ "\n已生成填充。") res)

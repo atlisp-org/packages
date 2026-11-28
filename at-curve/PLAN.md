@@ -59,10 +59,10 @@ CAD 实测（AutoCAD 24.1s，192.168.1.55）：y=0 与 y=10 两条多段线（�
 - **F6 曲线拆分/分割（P1）**：按交点/点/段长把 lwpolyline 打断（curve:subsegment-points 已有取点能力，缺落图元）。
 
 ## 4. 改进（IMPROVE）
-- **I1 悬空线检查崩溃（P0）**：noclosed-endpt 中 `n` 从未赋值，首次 foreach 执行 `(< ... (> n 0) ...)` 即 "bad argument" 报错（unclosed.lsp:16）；且 `n100` 死变量、`pts` 等全局泄漏。
+- **I1 悬空线检查崩溃（P0，✅ 已修 2026-11-28）**：noclosed-endpt 中 `n` 从未赋值，首次 foreach 执行 `(< ... (> n 0) ...)` 即 "bad argument" 报错（unclosed.lsp:16）；且 `n100` 死变量、`pts` 等全局泄漏。已删除死变量、收敛局部变量，并对空选择/空结果/`ssget "C"` 返回 nil 做保护。
 - **I2 悬空线检查过滤缺陷（P1）**：过滤器 `(-4 . "&")(70 . 1)`（合取）要求图元必须带 70 组，导致 LINE/ARC/ELLIPSE 全部漏检——只有开口 LWPOLYLINE/POLYLINE 被检查；应改为 OR 分支（有 70 且 ≠1，或无 70 组）。
-- **I3 spline2lwpl `(exit)`（P0）**：3 处 `(exit)`（sp2pl.lsp:10/:20/:31）在取消选择/段数=0/entmake 失败时直接终止 LISP 运行时，应改 `(princ)` 返回。
-- **I4 spline2lwpl 顶点数不匹配（P1）**：`(cons 90 (1+ count))` 声明 count+1 个顶点，实际只写 1+segcount=count 个（sp2pl.lsp:27-31），entmake 顶点数错乱；闭口曲线还缺闭合点。
+- **I3 spline2lwpl `(exit)`（P0，✅ 已修 2026-11-28）**：3 处 `(exit)`（sp2pl.lsp:10/:20/:31）在取消选择/段数=0/entmake 失败时直接终止 LISP 运行时；已改为打印提示并返回 nil。
+- **I4 spline2lwpl 顶点数不匹配（P1，✅ 已修 2026-11-28）**：`(cons 90 (1+ count))` 声明 count+1 个顶点，实际只写 1+segcount=count 个（sp2pl.lsp:27-31），entmake 顶点数错乱；闭口曲线还缺闭合点。已按开口/闭口分别计算 90，闭口不再重复起点。
 - **I5 join 健壮性（P1）**：仅取 car/cadr（选 1 条报 nil、选 3+ 条静默丢弃）；新线丢失原图层/颜色/线型（make-lwpline-bold 默认值）；`curves` 全局泄漏。
 - **I6 fillet-road 颜色过滤硬编码（P1）**：`(62 . 1)` 只处理红色道路线（fillet-road.lsp:276）；改为过滤器配置（默认不过滤）。
 - **I7 闭口分支条件重复（P2）**：fillet-road 闭口 repeat-3 首 cond 中 n2-n3 长度条件写了两次，第二次应为 n3-n4（fillet-road.lsp:204-210）。
@@ -88,10 +88,10 @@ CAD 实测（AutoCAD 24.1s，192.168.1.55）：y=0 与 y=10 两条多段线（�
 ## 7. 优先级与工作量
 | 条目 | 优先级 | 预估 | 备注 |
 |---|---|---|---|
-| I1 悬空检查崩溃 | P0 | 0.5h | — |
-| I3 spline exit | P0 | 0.2h | — |
+| I1 悬空检查崩溃 | P0 | 0.5h | ✅ 已修 2026-11-28 |
+| I3 spline exit | P0 | 0.2h | ✅ 已修 2026-11-28 |
 | I2 悬空检查过滤 | P1 | 1h | — |
-| I4 顶点数 | P1 | 0.5h | — |
+| I4 顶点数 | P1 | 0.5h | ✅ 已修 2026-11-28 |
 | I5 join 健壮 | P1 | 1h | — |
 | I6 颜色过滤配置 | P1 | 0.5h | — |
 | I10 排序性能 | P1 | 1.5h | — |

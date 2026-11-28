@@ -2,7 +2,7 @@
         (:FULL-NAME . "@CNC测试版")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.1.9")
+        (:VERSION . "0.2.0")
         (:LOCALE . "chs")
         (:CATEGORY . "机械")
         (:REQUIRED . "base")
@@ -10,4 +10,5 @@
         (:DESCRIPTION . "CAD 曲线生成G code,用于CNC数控机床加工CAM")
         (:URL . "http://atlisp.cn")
         (:FILES "at-cnc"
-            "gear")))
+            "gear"
+            "profile-section")))

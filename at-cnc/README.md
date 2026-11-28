@@ -102,3 +102,13 @@ CAD 曲线生成 G 代码，用于 CNC 数控机床加工 CAM。
 - 版本: 0.1.9
 - 分类: 机械
 - 网站: http://atlisp.cn
+
+## 型材截面参数化生成（profile-section.lsp，2026-11-28）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-cnc:ai-profile-section` | `name pt scale layer` | 复用 at-structure 型材库画截面 + 特性文字 |
+| `at-cnc:profile-section` / `C:XSEC` | — | 交互输入型号/插入点/缩放/图层 |
+
+支持 I/C/L/H/BOX/PIPE/ROUND 等型号与 `H400x200x8x13`、`L100x10` 规格。
+at-structure 未安装时返回 nil 并提示，不静默失败。

@@ -61,3 +61,8 @@
 | F5 曲面 | P2 | 4h | 依赖 at-3d |
 | R3 命名空间 | P2 | 2h | 配置迁移风险 |
 | F6 | P3 | 1.5h | — |
+
+## 公众号需求：型材截面（✅ 2026-11-28）
+
+- 新增 `profile-section.lsp`：`at-cnc:ai-profile-section` / `profile-section` / `C:XSEC`。
+- 数据与绘制复用 at-structure（`ai-steel-profile-draw` / `ai-steel-profile-text`），不在 at-cnc 重复型号库。

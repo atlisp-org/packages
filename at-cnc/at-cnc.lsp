@@ -6,6 +6,7 @@
 )
 (defpackage :at-cnc
   (:use :cl)
+  (:export :ai-profile-section :profile-section)
   )
 (@:define-config '@cnc::init 0 "首行是否加载初始化指令")
 (@:define-config '@cnc::units 0.001  "加工精细度，即最小精度，单位为mm,默认为0.001 即1微米")
@@ -34,6 +35,7 @@
 (@::add-menus '("@CNC"
 	       ("生成G代码" (at-cnc::gen-gcode))
 	       ("配置@CNC" (at-cnc::setup))
+	       ("型材截面" (at-cnc:profile-section))
 	       ("删除刀路" (at-cnc::remove-route))
 	       ("打开Candle" (at-cnc::open-candle))
 	       ("打开NC库" (at-cnc::explorer))

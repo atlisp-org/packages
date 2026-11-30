@@ -71,3 +71,8 @@
 - 新增文件：`line-edit.lsp`
 - 能力：线编辑器：批量改线型/线宽/颜色/线比/图层（SLdesign `lin-edt`）
 - 已在 `.55`（AutoCAD 2022 + 天正 T20）实测，`atlisp-lint` / `atlispcc validate` 均通过。
+
+## SLdesign P1：线型映射与比例（✅ 2026-11-30）
+
+- 新增 `ai-ext.lsp`：标准线型名映射、批量设线型、批量线型比例。
+- 线型缺失时依次尝试 acad.lin / acadiso.lin；失败返回 0 并提示。

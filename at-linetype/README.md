@@ -150,3 +150,12 @@ CAD 线型管理工具，加载、编辑、编译自定义线型和形文件。
 ```
 
 命令 `LIN-EDT`：选对象后逐项改线宽/线型/颜色/线比/图层。
+
+## 标准线型映射 / 批量线型比例（ai-ext.lsp，2026-11-30）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-linetype:ai-std-name` | `name` | 中文/别名 → 标准线型名（实线/虚线/点划线/双点划线/中心线） |
+| `at-linetype:ai-apply-ltype` | `ents name` | 批量设线型，缺失时尝试加载 acad.lin，返回修改数 |
+| `at-linetype:ai-lt-scale` | `ents scale` | 批量设 48 组码线型比例 |
+| `C:STDLT` / `C:LTSCALE` | — | 交互入口 |

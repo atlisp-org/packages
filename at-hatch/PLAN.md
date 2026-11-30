@@ -112,3 +112,7 @@
 - 新增配置 `@hatch:quick-assoc`（默认 1）与 `@hatch:retain-boundary`（默认 1）；`quick-hatch` 已接关联分支。
 - 非标准图案、非闭合边界、ActiveX 失败均退回原非关联路径并 `princ` 说明，不静默降级。
 - 待 CAD 实测：71/97/330 组码、移动边界后填充跟随、孔洞 97=2、面积 8400。
+
+## SLdesign P1：动态填充比例（✅ 2026-11-30）
+
+- 新增 `ai-ext.lsp`：批量改填充比例，改后 Evaluate，返回修改数。

@@ -8,6 +8,8 @@
 	       ("编辑我的线型" (at-linetype:edit))
 	       ("编辑形文件" (at-linetype:edit-shp))
 	       ("编译形文件" '(at-linetype:compile-shp))
+	       ("标准线型映射" (at-linetype:std-ltype))
+	       ("批量线型比例" (at-linetype:lt-scale))
 	       ("我要定制线型" '(at-linetype:require))))
 (defun at-linetype:reload (filename-lt) 
   (@::prompt '("重新加载线型"))

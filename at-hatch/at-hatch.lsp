@@ -22,6 +22,7 @@
    ("填充图案提取输出" "(at-hatch:hatch-out)")
    ("自定义填充" "(at-hatch:custom-pattern)")
    ("修复填充显示" "(at-hatch:fix-pattern)")
+   ("动态填充比例" "(at-hatch:hatch-scale)")
    ))
 
 (@:define-config '@hatch:quick-assoc 1

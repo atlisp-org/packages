@@ -170,3 +170,10 @@ CAD 命令行：`@I at-hatch`，或
 ```lisp
 (at-hatch:ai-hatch-reassoc (car (entsel)) (car (entsel)))
 ```
+
+## 动态填充比例（ai-ext.lsp，2026-11-30）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-hatch:ai-hatch-scale` | `ents scale` | 批量设 41 组码填充比例并 `vla-Evaluate` |
+| `at-hatch:hatch-scale` / `C:HSCALE` | — | 交互入口 |

@@ -95,3 +95,9 @@
 - 新增文件：`inspect.lsp`
 - 新增能力：DXF 组码显示、实体信息、点距/线距查询
 - 全部提供无交互 AI 入口与 `C:` 命令，菜单已注册，`atlisp-lint` 0 error。
+
+## 论坛需求：Excel 列宽自动换算（✅ 2026-11-30）
+
+- 新增 `at-stat:excel-column-widths` / `excel2table-data3`；`excel2table-data` 保留兼容签名。
+- Excel 分支读 `ColumnWidth` 后换算列宽；CSV 回退旧算法；手输列宽优先。
+- CAD 实测（2026-11-30）：CSV 分支、手输列宽、`data` 仍 2 元素均 PASS；Excel COM 的 `ColumnWidth` 返回 variant，已加 `at-stat:excel-number` 解 variant；该机 Excel COM 退出会阻塞 CAD，xlsx 入口标“环境不支持”，代码路径待有稳定 Excel 的环境补测。

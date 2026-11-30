@@ -9,6 +9,9 @@
  '(("Excel表格"
     ("Excel表格导入" "(at-stat:excel2table)"))))
 
+(@:define-config '@stat:excel-use-colwidth T
+  "Excel→表格时是否按 Excel 列宽自动换算（nil 回到旧文字长度算法）。")
+
 ;; ================= 数据读取 =================
 
 (defun at-stat:cell-str (x)
@@ -122,15 +125,64 @@
                nil))
         (if (vl-catch-all-error-p res) nil res))))
 
-(defun at-stat:excel2table-data (file sheet /
-                                 ext xl ur vals matrix merges base csv)
-  "读取 Excel/CSV 表格数据，返回 (matrix merges)；失败 nil。
+(defun at-stat:excel-number (v / r)
+  "COM 返回值转实数：解 variant，非数值返回 nil。"
+  "实数或 nil"
+  "(at-stat:excel-number #<variant 5 10>)"
+  (setq r (if (= 'variant (type v)) (vlax-variant-value v) v))
+  (if (numberp r) r nil))
+
+(defun at-stat:excel-column-widths (ur / cols n i c w res)
+  "读取 UsedRange 每列的 Excel ColumnWidth，返回实数表；失败 nil。"
+  "实数表或 nil"
+  "(at-stat:excel-column-widths (excel:get-usedrange xl nil))"
+  (if ur
+      (progn
+        ;; 优先用 For Each 遍历 Columns（部分 COM 桥下 Item 返回 variant）
+        (vl-catch-all-apply
+          (function
+           (lambda ()
+             (vlax-for col (vlax-get-property ur 'Columns)
+               (setq w (at-stat:excel-number
+                         (vl-catch-all-apply
+                           'vlax-get-property (list col 'ColumnWidth))))
+               (if w (setq res (cons w res))))))
+          nil)
+        (if res
+            (reverse res)
+            ;; 回退：Count + Item
+            (progn
+              (setq cols (vl-catch-all-apply 'vlax-get-property (list ur 'Columns)))
+              (if (not (vl-catch-all-error-p cols))
+                  (progn
+                    (setq n (vl-catch-all-apply 'vlax-get-property (list cols 'Count)))
+                    (if (numberp n)
+                        (progn
+                          (setq i 1)
+                          (while (<= i n)
+                            (setq c (vl-catch-all-apply
+                                      'vlax-invoke-method (list cols 'Item i)))
+                            (if (not (vl-catch-all-error-p c))
+                                (progn
+                                  (if (= 'variant (type c))
+                                      (setq c (vlax-variant-value c)))
+                                  (setq w (at-stat:excel-number
+                                            (vl-catch-all-apply
+                                              'vlax-get-property
+                                              (list c 'ColumnWidth))))
+                                  (if w (setq res (cons w res)))))
+                            (setq i (1+ i)))
+                          (if res (reverse res)))))))))))
+
+(defun at-stat:excel2table-data3 (file sheet /
+                                 ext xl ur vals matrix merges widths base csv)
+  "读取 Excel/CSV 表格数据，返回 (matrix merges widths)；失败 nil。
   file: .xlsx/.xls/.csv；sheet: 工作表名（nil=第一张）。"
-  "(matrix merges)"
-  "(at-stat:excel2table-data \"d:/t.xlsx\" nil)"
+  "(matrix merges widths)"
+  "(at-stat:excel2table-data3 \"d:/t.xlsx\" nil)"
   (setq ext (at-stat:ext file))
   (cond
-   ((= "CSV" ext) (list (at-stat:csv-read file) nil))
+   ((= "CSV" ext) (list (at-stat:csv-read file) nil nil))
    ((or (= "XLS" ext) (= "XLSX" ext))
     (setq xl (vl-catch-all-apply 'excel:open (list file nil)))
     (if (or (null xl) (vl-catch-all-error-p xl))
@@ -141,7 +193,7 @@
           (if csv
               (progn
                 (princ (strcat "at-stat: Excel 不可用，读取同名 CSV: " csv))
-                (list (at-stat:csv-read csv) nil))
+                (list (at-stat:csv-read csv) nil nil))
               (progn
                 (princ "at-stat: Excel 不可用且无同名 CSV，无法导入。")
                 nil)))
@@ -156,13 +208,21 @@
                       (setq vals (vlax-get-property ur 'Value2))
                       (at-stat:norm-matrix
                        (excel:utils-getvalue vals)))))
-          (setq merges (if ur (at-stat:excel-merges ur) nil))
+          (setq merges (if ur (at-stat:excel-merges ur) nil)
+                widths (if ur (at-stat:excel-column-widths ur) nil))
           (vl-catch-all-apply 'excel:quit (list xl nil))
-          (if matrix (list matrix merges) nil))))
+          (if matrix (list matrix merges widths) nil))))
    (t
     (princ (strcat "at-stat: 不支持的文件类型: "
                    (at-stat:to-str ext)))
     nil)))
+
+(defun at-stat:excel2table-data (file sheet / d)
+  "兼容入口：返回 (matrix merges)，内部复用 data3。"
+  "(matrix merges)"
+  "(at-stat:excel2table-data \"d:/t.xlsx\" nil)"
+  (setq d (at-stat:excel2table-data3 file sheet))
+  (if d (list (car d) (cadr d))))
 
 ;; ================= 绘制 =================
 
@@ -408,10 +468,11 @@
 ;; ================= 入口 =================
 
 (defun at-stat:ai-excel2table (file pt sheet col-widths row-height
-                               text-height layer / data)
+                               text-height layer
+                               / data widths h cw i w)
   "AI 调用入口：Excel/CSV → CAD 表格，无交互、不弹窗。
   file: .xlsx/.xls/.csv；pt: 插入点（左上角）；sheet: 工作表名（nil=第一张）；
-  col-widths: 列宽表（nil=自动）；row-height/text-height/layer 可 nil。
+  col-widths: 列宽表（nil=自动；Excel 有列宽时按 Excel 换算）；row-height/text-height/layer 可 nil。
   返回表格图元 ename 列表，失败 nil。
   示例: (at-stat:ai-excel2table \"d:/t.xlsx\" '(0 0) nil nil nil nil nil)"
   "ename 列表或 nil"
@@ -422,11 +483,28 @@
                        (at-stat:to-str file)))
         nil)
       (progn
-        (setq data (at-stat:excel2table-data file sheet))
+        (setq data (at-stat:excel2table-data3 file sheet))
         (if (null data)
             nil
-            (at-stat:excel-draw (car data) (cadr data) pt
-                                col-widths row-height text-height layer)))))
+            (progn
+              (setq widths (caddr data))
+              (if (and (null col-widths)
+                       widths
+                       (@:get-config '@stat:excel-use-colwidth))
+                  (progn
+                    (setq h (if (and (numberp text-height) (> text-height 0))
+                                text-height
+                                (at-stat:scaled 3.5))
+                          i 0
+                          cw nil)
+                    (foreach w widths
+                      (setq cw (append cw
+                                       (list (max (* 2.0 h)
+                                                  (* 0.7 h w)))))
+                      (setq i (1+ i)))
+                    (setq col-widths cw)))
+              (at-stat:excel-draw (car data) (cadr data) pt
+                                  col-widths row-height text-height layer))))))
 
 (defun at-stat:excel2table (/ file pt sheet th rh layer cw res)
   "Excel表格导入：选择 Excel/CSV，指定插入点后绘制表格。"
@@ -449,7 +527,7 @@
                         'read
                         (list (strcat "("
                                       (at-stat:trim
-                                       (getstring "\n列宽(空格分隔,空=自动): "))
+                                       (getstring "\n列宽(空格分隔,空=按Excel列宽): "))
                                       ")"))))
               (if (vl-catch-all-error-p cw) (setq cw nil))
               (if (or (null cw) (null (car cw))) (setq cw nil))

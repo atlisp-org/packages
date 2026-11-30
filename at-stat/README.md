@@ -145,3 +145,11 @@
 (at-stat:ai-measure '(0 0) '(3000 4000))
 (at-stat:ai-line-gap (car (entsel)) (car (entsel)))
 ```
+
+## Excel 列宽自动换算（excel-import.lsp，2026-11-30）
+
+- `at-stat:excel2table-data3` 返回 `(matrix merges widths)`；`widths` 来自 Excel `UsedRange.Columns.ColumnWidth`。
+- `at-stat:ai-excel2table`：`col-widths=nil` 且 Excel 有列宽时按 `max(2×字高, 0.7×字高×列宽)` 换算；
+  手输 `col-widths` 完全覆盖；CSV 无列宽信息，仍走旧“文字长度”算法。
+- 配置 `@stat:excel-use-colwidth`（默认 T），置 nil 可回到旧算法。
+- 旧 `at-stat:excel2table-data` 仍返回 `(matrix merges)`，不影响现有调用。

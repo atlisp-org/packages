@@ -275,3 +275,41 @@ at-text 避让网格算法等。这批不先收口，后面的新功能没有稳
 | Excel 列宽 | `4b600eb` | CSV 分支/手输列宽/`data` 2 元素 PASS；Excel COM `ColumnWidth` 为 variant，已加 `at-stat:excel-number` 解 variant；该机 Excel COM 退出会阻塞 CAD，xlsx 入口标“环境不支持”，待稳定 Excel 环境补测 |
 
 > 局部倒圆角验收说明：闭合多段线倒角后角点被两个切点替换，凸度落在收尾段（最后顶点），不是原顶点 0；几何与长度正确，按实际输出记录。
+
+### 2026-11-30 · N2 SLdesign P0 ✅
+
+| 项 | 提交 | CAD 实测 |
+|---|---|---|
+| 标注族（逐点/平行线/角度/尺寸界线） | `cbf15e2` | 逐点 2 个（1000/800）；平行线 500；角度 VLA `AddDimAngular` 90°=1.57079633、45°=0.78539816；DIMSE1/2 PASS |
+| 编辑族（阵列/镜像移动/相同刷/粘贴成块/比例圆） | `cbf15e2` | 3×4 阵列 11 个；镜像移动 (500,0)-(400,0)；相同刷 A/3/DASHED；比例圆 5×100=500；粘贴成块保留原图元、同名块可复用 |
+
+### 2026-11-30 · N3 SLdesign P1 ✅
+
+| 项 | 提交 | CAD 实测 |
+|---|---|---|
+| 标准线型映射/线型比例/填充比例 | `152ab42` | 虚线→DASHED；48=0.5；填充 41=2.0 |
+| 锚栓/形心 | `5b6856f` | M12x100 四图元 21.6×100；形心十字+C |
+| 房间信息 | `5b6856f` | 4000×3000 → “房间1\P12.00 m²”（修了 rtos 尾零） |
+| 图审规则/智能绘线 | `e7f7e47` | TEXT 高 1 → TEXT-MIN；直线/曲线两种 |
+| 自测 | `48f64aa` | at-structure 8/0、at-arch 8/0、at-stat 10/0、al-plate 11/0 |
+
+### 2026-11-30 · N4 平台化 ✅
+
+- perf 推广：at-plot/at-3d/at-dim/at-bim（N0）+ at-session/at-purge/at-arch（`48f64aa`）。
+- 自测：at-structure/at-arch/at-stat/al-plate 4 份 `test.lsp`，CAD 全 PASS。
+- 交付：`private-packages/scripts/release-package.js` 已存在且 `node --check` 通过；at-sidebar 多版本矩阵已在 N0 完成。
+
+### 2026-11-30 · N5 欠账（部分）
+
+| 项 | 状态 |
+|---|---|
+| at-scale 4 项（面板/视口/图框校验/DIMSCALE） | ✅ `panel.lsp` |
+| 6 个活跃包 PLAN.md | ✅ at-hvac/at-lab/at-xdata/at-nlp 新增；at-planning/at-validate 已在 N3 补 |
+| lib 提取 | 🔄 仅 `math:tan`，at-linetype/at-hatch 已改为优先调用；`pt-in-poly/poly-area/bulge2pts/text-metrics` 未做 |
+| dim-leader 阶段 1–2 | ⬜ 未做（需专门 CAD 回归，本轮未动） |
+| at-bim M5 多 CAD 矩阵 | ⬜ 未做（缺 GStarCAD/BricsCAD 环境） |
+
+### 2026-11-30 · N6 iMini 覆盖审计 ✅（文档）
+
+- 新增 `docs/imini-coverage-20261130.md`：131 条未列入命令按 18 类给出“已覆盖/部分/缺口”判断与 P1/P2 建议。
+- 明确不按命令名盲写；剖面系列/家具等需样图后再立项。

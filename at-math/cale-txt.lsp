@@ -12,7 +12,14 @@
    str: 算式字符串。
    return: 记号列表，如 \"(2+3)*4\" => (\"(\" 2.0 \"+\" 3.0 \")\" \"*\" 4.0)。
    示例: (@math:cale-tokenize \"12.5*2\")"
-  (setq str (vl-string-translate "{[]}（） \t\n" "(())     " str))
+  (setq str (vl-string-translate "{[]}" "(())" str))
+  ;; 全角括号单独替换：中文字符在部分平台上按多字节处理，
+  ;; 放进 vl-string-translate 的对齐会错位（实测 ） 被映射成 ( ）。
+  (while (vl-string-search "（" str)
+    (setq str (vl-string-subst "(" "（" str)))
+  (while (vl-string-search "）" str)
+    (setq str (vl-string-subst ")" "）" str)))
+  (setq str (vl-string-translate " \t\n" "   " str))
   (setq toks nil
         tok "")
   (while (/= "" str)

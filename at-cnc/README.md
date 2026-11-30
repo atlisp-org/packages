@@ -96,6 +96,15 @@ CAD 曲线生成 G 代码，用于 CNC 数控机床加工 CAM。
 (at-cnc:ai-gear '(0 0) 2.0 20 (* pi (/ 20.0 180.0)) 0 "gear")
 ```
 
+## 自测（纯齿轮几何，不绘图）
+
+```lisp
+(load "at-cnc/test.lsp")
+(at-cnc:test-run)   ; 返回 T 全部通过
+```
+
+覆盖 `inv(20°)`、采样半径首尾、齿廓点半径范围；不需要选择曲线或生成实体。
+
 ## 作者
 
 - **VitalGG** - vitalgg@gmail.com

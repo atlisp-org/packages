@@ -2,7 +2,7 @@
         (:FULL-NAME . "@CNC测试版")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.2.0")
+        (:VERSION . "0.2.1")
         (:LOCALE . "chs")
         (:CATEGORY . "机械")
         (:REQUIRED . "base")

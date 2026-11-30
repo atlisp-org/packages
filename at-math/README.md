@@ -100,6 +100,16 @@
 | `cale-txt.lsp` | 全能文字计算 |
 | `menu.lsp` | 菜单定义 |
 
+## 自测（纯函数，不绘图）
+
+```lisp
+(load "at-math/test.lsp")
+(@math:test-run)   ; 返回 T 全部通过
+```
+
+覆盖算式切分/求值（含一元负号、括号、除零）、格式化；全角括号 `（）` 会先转成
+半角再解析。测试不需要点选或绘图，可在任何平台重复跑。
+
 ## 作者
 
 - **VitalGG** - vitalgg@gmail.com

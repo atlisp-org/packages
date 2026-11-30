@@ -131,6 +131,20 @@ iMini 复现工作产生的 `mini-*` 包已全部并入 `at-*` 包（`docs/imini
 - 满足以下任一条件归本包体系：完整交互流（选择→处理→确认→回滚）、带资源/外部依赖、注册命令菜单等全局状态、单一场景的领域逻辑。
 - 拿不准默认归包；通用原子函数被 ≥2 个包复用时，提取到 `lib/src/<ns>/<fn>.lsp`。
 
+## 性能指标 / 状态 / 自测（2026-11-30）
+
+- `base/perf.lsp` 提供 `@:perf-measure` / `@:perf-record` / `@:support-bundle`：
+  内核有 `@::perf-*` 时记录到 `~/@lisp/log/perf.json`，老内核自动降级（只执行，不报错）。
+  长流程（批打、导出、排版、碰撞、IFC）在阶段边界加一行即可，指标名用字符串，
+  例如 `"at-plot:plot"`。
+- `base/state.lsp` 提供 `@:state-save/restore`、`@:view-save/restore`、`@:with-state`：
+  交互/拖动/临时视图结束（含 `*error*`）时恢复 GRIDMODE/UCS/OSNAP/视图。
+- 纯逻辑自测：`at-math/test.lsp`（`(@math:test-run)`）、`at-cnc/test.lsp`
+  （`(at-cnc:test-run)`）、`at-text` 的 `(@text:avoid-selftest)`；
+  `nesting/test.lsp`、`road-boundary/test.lsp` 继续保留。
+- 交付：`private-packages/scripts/release-package.js` 生成
+  `manifest.json + SHA256SUMS.txt`（见 private-packages/scripts/README.md）。
+
 ## 参考
 - 父仓库 `../AGENTS.md` 含全局规范（函数库命名 `lib/src/<ns>/<fn>.lsp` → `ns:fn`、各子项目构建命令、VSCode 扩展构建等）；其中与 packages 仓库实际 git 结构冲突的部分（包级独立仓库、push-pkg.sh）以上文"提交与发布"为准。
 - `dev-tools/AGENTS.md` 是 dev-tools 包自身规范（编译 LISPSYS 编码坑等）。

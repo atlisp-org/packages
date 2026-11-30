@@ -2,7 +2,7 @@
         (:FULL-NAME . "@lisp标注")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.0.32")
+        (:VERSION . "0.0.33")
         (:LOCALE . "CHS")
         (:CATEGORY . "标注")
         (:REQUIRED . "base")
@@ -22,6 +22,7 @@
             "dim-core"
             "dim-convert"
             "dim-tools-ext"
+            "dim-more"
             "roughness"
             "batch-dim"
             "revcloud"

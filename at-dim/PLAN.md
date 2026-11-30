@@ -152,3 +152,9 @@
 - 新增 `dim-convert.lsp`：`at-dim:ai-dim-aligned->rotated` / `dim-aligned->rotated` / `C:DIM2ROT`。
 - 只处理 70 低 3 位 = 1 的对齐标注；按自动/水平/垂直重算 50；原位 entmod 失败时重建。
 - 待 CAD 实测：`make-aligned` → 转换后 `dim-dir`/`vla-get-Measurement`、文字覆盖与图层样式保留。
+
+## SLdesign P0：标注族扩展（✅ 2026-11-30）
+
+- 新增 `dim-more.lsp`：逐点标注 / 平行线间距 / 角度标注 / 尺寸界线（DIMSE1/2 设置）。
+- 角度标注用 `_.DIMANGULAR` 显式点序列；无法出标注时返回 nil，不弹模态框。
+- CAD 实测（2026-11-30）：逐点 3 点出 2 个标注（1000/800）；平行线间距 500；角度用 VLA `AddDimAngular`，90°=1.57079633、45°=0.78539816；DIMSE1/2 设置 PASS。

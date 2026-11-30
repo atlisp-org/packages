@@ -258,3 +258,16 @@ LWPOLYLINE / POLYLINE / INSERT / ELLIPSE / SPLINE；其余类型（HATCH、DIMEN
 - 只处理相邻两段均为直段（bulge=0）的转角；带弧段/变宽段的顶点自动跳过。
 - 圆角放不下（短边）时该顶点跳过，其它选中顶点仍处理；一次 U 可回退。
 - 旧 `at-edit:pl-fillet`（全段倒角）行为不变。
+
+## 参数化阵列 / 镜像移动 / 相同刷 / 粘贴成块 / 比例圆（array-ext.lsp，2026-11-30）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-edit:ai-array-param` | `ents rows cols dx dy` | 行列阵列复制，不含原图元 |
+| `at-edit:ai-mirror-move` | `ents mp1 mp2 base to` | 镜像并平移定位 |
+| `at-edit:ai-match-props` | `src ents props` | 特性刷；props 可含 height/rotation/width |
+| `at-edit:ai-paste-block` | `ents pt name` | 图元转块并插入（保留原图元） |
+| `at-edit:ai-scaled-circle` | `pt r layer` | 半径按 `@::draw-scale` 放大 |
+| `C:ARRAYPARAM` / `C:MIRRORMOVE` / `C:MATCHPROPS` / `C:PASTEBLOCK` / `C:SCALEDCIRCLE` | — | 交互入口 |
+
+比例圆用于“打印半径 → 图面半径”；比例取不到时按 1。

@@ -397,3 +397,19 @@ Esc 分支：`ESC_RET=NIL`、`ESC_PREVIEW=NIL`、`ESC_ROUGH=NIL`，系统变量�
 
 保留图层、标注样式、颜色、线宽、文字覆盖（组码 1）与文字位置；原位 `entmod` 失败时按原 DXF 重建。
 命令 `DIM2ROT`。
+
+## 逐点/平行线/角度标注（dim-more.lsp，2026-11-30）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-dim:ai-dim-points` | `pts offset layer` | 逐点连续标注，返回标注表 |
+| `at-dim:ai-dim-parallel` | `l1 l2 offset layer` | 两条平行线间距标注 |
+| `at-dim:ai-dim-angle` | `l1 l2 offset layer` | 两线夹角标注（DIMANGULAR） |
+| `at-dim:ai-dim-ext` | `mode` | 设置 DIMSE1/DIMSE2（BOTH/NONE/1/2，影响后续新建标注） |
+| `C:DIMM` | — | 交互入口：逐点/平行线/角度/尺寸界线 |
+
+```lisp
+(at-dim:ai-dim-points '((0 0) (1000 0) (1000 800)) 300 nil)
+(at-dim:ai-dim-parallel l1 l2 200 nil)
+(at-dim:ai-dim-angle l1 l2 500 nil)
+```

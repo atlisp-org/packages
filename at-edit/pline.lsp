@@ -1536,7 +1536,9 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
   "图元名或 nil"
   "(at-edit:pl-boundary-at '(5 5 0) \"0\")"
   (setq last-ent (entlast))
-  (vl-catch-all-apply 'command (list "_.-BOUNDARY" pt ""))
+  (vl-catch-all-apply
+     (function (lambda () (command "_.-BOUNDARY" pt "")))
+     nil)
   (setq e (entlast))
   (if (and e (not (equal e last-ent)) (entget e))
     (progn (if layer (at-edit:pl-put-layer e layer)) e)
@@ -1629,8 +1631,10 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
                              (list (vlax-ename->vla-object e)))))
      (setq ss (ssadd))
      (foreach e ents2 (ssadd e ss))
-     (setq res (vl-catch-all-apply 'command
-                                   (list "_.-BLOCK" name basept ss "")))
+     (setq res (vl-catch-all-apply
+                  (function (lambda ()
+                    (command "_.-BLOCK" name basept ss "")))
+                  nil))
      (cond
        ((vl-catch-all-error-p res)
         (princ "\n创建块失败。")
@@ -1640,8 +1644,10 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
              (= name (entity:getdxf ins 2)))
         ins)
        ((tblsearch "BLOCK" name)
-        (vl-catch-all-apply 'command
-                            (list "_.-INSERT" name basept 1.0 1.0 0.0))
+        (vl-catch-all-apply
+              (function (lambda ()
+                (command "_.-INSERT" name basept 1.0 1.0 0.0)))
+              nil)
         (setq ins (entlast))
         (if (and del-src (= "INSERT" (at-edit:ent-type ins)))
           (foreach e ents2
@@ -1750,8 +1756,9 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
     (progn (princ "\n需要闭合边界对象。") nil)
     (progn
       (setq last-ent (entlast))
-      (setq res (vl-catch-all-apply 'command
-                                    (list "_.WIPEOUT" "_P" ent)))
+      (setq res (vl-catch-all-apply
+                 (function (lambda () (command "_.WIPEOUT" "_P" ent)))
+                 nil))
       (if (vl-catch-all-error-p res)
         (progn (princ "\n遮罩创建失败。") nil)
         (progn

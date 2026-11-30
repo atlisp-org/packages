@@ -2,7 +2,7 @@
         (:FULL-NAME . "@侧边栏")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.1.24")
+        (:VERSION . "0.1.25")
         (:LOCALE . "chs")
         (:CATEGORY . "Common")
         (:REQUIRED . "base")
@@ -21,4 +21,6 @@
             "palette.cs"
             "atlispwv.cs"
             "compile.bat"
+            "build-matrix.ps1"
+            "build-matrix.sh"
             "install-dotnet.bat")))

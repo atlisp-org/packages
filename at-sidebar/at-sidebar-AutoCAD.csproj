@@ -1,59 +1,65 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <!--
+    现代 SDK 风格工程（2026-11-30）：去掉旧式 Microsoft.Common.props /
+    Microsoft.CSharp.targets 双重导入，TargetFramework 才能按 -f 覆盖。
+    version matrix：
+      2021-2024  net48              AutoCAD.NET 24.3.0
+      2025-2026  net8.0-windows     AutoCAD.NET 25.0.0
+      2027       net10.0-windows    AutoCAD.NET 26.0.0
+    宿主 SDK DLL 不随包复制（ExcludeAssets="runtime"），NETLOAD 时用 CAD 自带程序集。
+  -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net48</TargetFramework>
     <LangVersion>preview</LangVersion>
     <RootNamespace>at_sidebar</RootNamespace>
-    <TargetFrameworkVersion>v4.8.1</TargetFrameworkVersion>
-    <FileAlignment>512</FileAlignment>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- 允许在非 Windows 主机交叉编译（需要对应 Windows targeting pack） -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <Deterministic>False</Deterministic>
+    <AutoCadNetVersion Condition="'$(AutoCadNetVersion)' == ''">24.3.0</AutoCadNetVersion>
   </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <DebugSymbols>true</DebugSymbols>
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
     <DebugType>full</DebugType>
     <Optimize>false</Optimize>
     <OutputPath>bin\Debug\</OutputPath>
     <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
   </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
     <DebugType>pdbonly</DebugType>
     <Optimize>true</Optimize>
     <OutputPath>net\</OutputPath>
     <DefineConstants>TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <!-- AutoCAD.NET 25.0.0 的 nuspec 依赖 AutoCAD.NET.Core [25.0.0-V058]（公共源缺失）；
+       直接引用 25.0.0 让 NuGet 用“直接依赖优先”解析，NU1608 是预期警告。 -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net8.0-windows'">
+    <NoWarn>$(NoWarn);NU1608</NoWarn>
+  </PropertyGroup>
+  <!-- 每档编译符号：默认 net48 按 2021-2024；matrix 的 -p:DefineConstants 会覆盖 -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net48'">
+    <DefineConstants>$(DefineConstants);ACAD2021</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net8.0-windows'">
+    <DefineConstants>$(DefineConstants);ACAD2025</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-windows'">
+    <DefineConstants>$(DefineConstants);ACAD2027</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3650.58" />
     <PackageReference Include="WebView2.Runtime.X64" Version="143.0.3650.139" />
-    <PackageReference Include="AutoCAD.NET" Version="24.3.0" />
-    <PackageReference Include="ZWCAD.NET"  Version="24.0.0"/>
-    <PackageReference Include="GStarCad.Net" Version="20.25.0" /> 
-    <Reference Include="System" />
-    <Reference Include="System.Core" />
-    <Reference Include="System.Drawing" />
-    <Reference Include="System.Windows.Forms" />
-    <Reference Include="System.Xml.Linq" />
-    <Reference Include="System.Data.DataSetExtensions" />
-    <Reference Include="Microsoft.CSharp" />
-    <Reference Include="System.Data" />
-    <Reference Include="System.Net.Http" />
-    <Reference Include="System.Xml" />
-    <Reference Include="PresentationCore" />
-    <Reference Include="PresentationFramework" />
-    <Reference Include="System.Drawing.Common" />
-    <Reference Include="System.Drawing.Design" />
-    <Reference Include="System.Runtime.InteropServices.RuntimeInformation" />
-    <Reference Include="System.Runtime.Serialization.Formatters.Soap" />
-    <Reference Include="System.Windows.Forms.DataVisualization" />
-    <Reference Include="System.Windows.Forms.DataVisualization.Design" />
-    <Reference Include="WindowsBase" />
-    <Reference Include="WindowsFormsIntegration" />
+    <!-- AutoCAD 主机程序集只参与编译，不复制到输出目录 -->
+    <PackageReference Include="AutoCAD.NET" Version="$(AutoCadNetVersion)" ExcludeAssets="runtime" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <!-- Linux/非 Windows 主机编译 net48 需要引用程序集包 -->
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-windows'">
+    <PackageReference Include="AutoCAD.NET.Core" Version="25.0.0" />
+  </ItemGroup>
+  <ItemGroup>
     <Compile Remove="*-ZWCAD.cs" />
     <Compile Remove="*-GstarCAD.cs" />
   </ItemGroup>
-
- <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

@@ -246,3 +246,32 @@ at-text 避让网格算法等。这批不先收口，后面的新功能没有稳
 - 本计划新增 N1（论坛 11-30 Top 3）和 N6（iMini 覆盖审计），并把 AutoCAD-CS/AGENTS 的平台要求
   从“背景”提升为 N4 的独立交付项。
 - 截至本计划，公众号合集 12 项已清零；旧 6 条 pending 计划代码已完成，只差台账归档。
+
+---
+
+## 7. 执行记录
+
+### 2026-11-30 · N0 收口 ✅
+
+| 内容 | 提交 |
+|---|---|
+| base 性能/状态/支持包 | `c2eb0c0` |
+| at-math/at-cnc 自测 + 全角括号修复 | `f3e931e` |
+| at-plot/at-3d/at-dim 计时与状态恢复 | `8aba06b` |
+| at-bim QTO/重量 + IFC 计时 | `091b894` |
+| at-text 避让空间网格 | `39feb58` |
+| at-sidebar 多版本矩阵 | `d219ad4` |
+| AutoCAD-CS 评估文档 | `6aa2077` |
+
+- CAD 冒烟：base perf/state、at-math（14 通过 / 0 失败）、at-cnc（8 / 0）全部 PASS。
+- 已把 6 条已实现的旧 pending 计划移入 `plans/archive/`，`plans/pending` 只剩 3 条 11-30 新需求。
+
+### 2026-11-30 · N1 论坛 Top 3 ✅（Excel 部分环境受限）
+
+| 项 | 提交 | CAD 实测 |
+|---|---|---|
+| 局部倒圆角 | `438b826` | 单角 r=10 长度 395.707963；对角两角 391.415927；短边 r=50 跳过；旧 `pl-fillet` 不再报 DXF nil；U 可恢复 |
+| 一键孔洞 | `d8e6711` | 240 厚双线墙开 900 矩形洞：4 段墙、缺口 1350~2250；BOTH 7 图元；圆 r=300；toggle 可逆；U 恢复 |
+| Excel 列宽 | `4b600eb` | CSV 分支/手输列宽/`data` 2 元素 PASS；Excel COM `ColumnWidth` 为 variant，已加 `at-stat:excel-number` 解 variant；该机 Excel COM 退出会阻塞 CAD，xlsx 入口标“环境不支持”，待稳定 Excel 环境补测 |
+
+> 局部倒圆角验收说明：闭合多段线倒角后角点被两个切点替换，凸度落在收尾段（最后顶点），不是原顶点 0；几何与长度正确，按实际输出记录。

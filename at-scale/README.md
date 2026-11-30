@@ -72,3 +72,12 @@
   `DIMSCALE`、`DIMTXT`、`LTSCALE`、`CELTSCALE`，不动图元。
 - 专业画法的块（`ARCHTICK`、`DIMDOT`）在首次使用时自动创建，块单位按
   `DIMSCALE` 放大，打印尺寸约 2~3mm。
+
+## 比例面板 / 视口 / 图框校验（panel.lsp，2026-11-30）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-scale:panel` / `C:HTPANEL` | — | DCL 面板：输入比例、常用比例、专业画法 |
+| `at-scale:ai-dims` | `dims scale` | 批量改已有标注 ScaleFactor，返回修改数 |
+| `at-scale:ai-viewport` | `vp scale` | 设置视口 CustomScale=1/scale（nil=当前视口） |
+| `at-scale:ai-check-frame` | `frames` | 比较图框「比例」属性/ScaleFactor 与当前比例 |

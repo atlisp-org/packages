@@ -22,10 +22,14 @@
 (@:add-menus
  '(("绘图比例"
     ("设置绘图比例 HTBL" "(at-scale:set-scale)")
+    ("比例面板" "(at-scale:panel)")
     ("--" "--")
     ("全局按 1:1 绘图" "(at-scale:global-1-1)")
     ("全局按 1:100 绘图" "(at-scale:global-1-100)")
     ("按比例应用到标注/线型" "(at-scale:apply-all)")
+    ("批量改 DIMSCALE" "(at-scale:ai-dims (pickset:to-list (ssget)) nil)")
+    ("视口比例" "(at-scale:ai-viewport nil (@:get-config '@::draw-scale))")
+    ("图框比例校验" "(at-scale:ai-check-frame nil)")
     ("--" "--")
     ("专业画法-建筑(短斜线)" "(at-scale:prof \"arch\")")
     ("专业画法-机械(箭头)" "(at-scale:prof \"mech\")")

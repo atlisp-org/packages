@@ -8,6 +8,23 @@
 
 (@:add-menu "通用打印" "文件夹批打" "(@plot:plot-dir)")
 
+;; ---- @lisp base 兼容层：老 base（无 perf/state）时安静降级 ----
+(if (not (member (type @:perf-record) '(SUBR USUBR)))
+  (defun @:perf-record (name ms) ms))
+(if (not (member (type @:perf-now) '(SUBR USUBR)))
+  (defun @:perf-now (/ ms)
+    (setq ms (getvar "MILLISECS"))
+    (if (numberp ms) ms (* 86400000.0 (getvar "date")))))
+(if (not (member (type @:state-save) '(SUBR USUBR)))
+  (defun @:state-save (names) nil))
+(if (not (member (type @:state-restore) '(SUBR USUBR)))
+  (defun @:state-restore (saved) t))
+(if (not (member (type @:view-save) '(SUBR USUBR)))
+  (defun @:view-save () nil))
+(if (not (member (type @:view-restore) '(SUBR USUBR)))
+  (defun @:view-restore (saved) t))
+;; ---------------------------------------------------------------------------
+
 (defun @plot:opt (opts key def / v)
   "读取 alist 选项，缺省返回 def。"
   "值"
@@ -36,22 +53,28 @@
   (or (zerop (vl-file-size file))
       (= "$" (substr (vl-filename-base file) 1 1))))
 
-(defun @plot:open-doc (path / docs d)
+(defun @plot:open-doc (path / docs d t0)
   "只读打开 DWG，返回 VLA Document；失败 nil。"
   "VLA 对象或 nil"
   "示例: (@plot:open-doc \"D:/a.dwg\")"
+  (setq t0 (@:perf-now))
   (setq docs (vla-get-Documents (vlax-get-acad-object)))
   (setq d (vl-catch-all-apply 'vla-Open (list docs path :vlax-true)))
+  (@:perf-record "at-plot:open" (- (@:perf-now) t0))
   (if (vl-catch-all-error-p d) nil d))
 
-(defun @plot:plot-doc-core (doc path out-root mergep / sub pdfs)
+(defun @plot:plot-doc-core (doc path out-root mergep / sub pdfs t0)
   "在当前文档识别图框并打印（内部函数，调用方负责关闭）。"
   "PDF 路径表或 nil"
   "示例: (@plot:plot-doc-core doc \"D:/a.dwg\" nil nil)"
   (vla-Activate doc)
+  (setq t0 (@:perf-now))
   (@plot:frame-recognition)
+  (@:perf-record "at-plot:frame-recognition" (- (@:perf-now) t0))
   (setq sub (@plot:ensure-dir (@plot:sub-dir path out-root)))
+  (setq t0 (@:perf-now))
   (setq pdfs (@plot:ai-plot-all sub mergep))
+  (@:perf-record "at-plot:plot" (- (@:perf-now) t0))
   pdfs)
 
 (defun @plot:sub-dir (path out-root)
@@ -94,7 +117,7 @@
 
 (defun @plot:ai-plot-dir (dir out-root opts
                           / files act acad oks fails skipped f name pdfs open
-                          pattern recurse saved ss nent orig-path docs d2)
+                          pattern recurse saved ss nent orig-path docs d2 t0 i total)
   "AI 入口：文件夹多图纸批打队列（顺序执行）。
 dir: DWG 目录；out-root: 输出根目录（nil 用 @plot:export-path）；
 opts: (("recurse" . T) ("merge" . T) ("pattern" . "*.dwg"))。
@@ -106,6 +129,7 @@ opts: (("recurse" . T) ("merge" . T) ("pattern" . "*.dwg"))。
      (princ "\n[at-plot] 文件夹不存在。")
      nil)
     (t
+     (setq t0 (@:perf-now))
      (setq pattern (@plot:opt opts "pattern" "*.dwg")
            recurse (@plot:opt opts "recurse" nil))
      (if (null out-root) (setq out-root (@:get-config '@plot:export-path)))
@@ -123,8 +147,12 @@ opts: (("recurse" . T) ("merge" . T) ("pattern" . "*.dwg"))。
        (t
         (setq files (@plot:dir-files dir pattern recurse)
               open (@plot:open-names)
-              oks nil fails nil skipped nil)
+              oks nil fails nil skipped nil
+              i 0 total (length files))
         (foreach f files
+          (setq i (1+ i))
+          (princ (strcat "\n[at-plot] (" (itoa i) "/" (itoa total) ") "
+                         (vl-filename-base f)))
           (setq name (strcase f))
           (cond
             ((or (@plot:skip-dwg-p f) (member name open))
@@ -144,6 +172,7 @@ opts: (("recurse" . T) ("merge" . T) ("pattern" . "*.dwg"))。
         (princ (strcat "\n[at-plot] 文件夹批打完成：成功 " (itoa (length oks))
                        " / 失败 " (itoa (length fails))
                        " / 跳过 " (itoa (length skipped)) "。"))
+        (@:perf-record "at-plot:batch" (- (@:perf-now) t0))
         (list oks (reverse fails) (reverse skipped)))))))
 
 

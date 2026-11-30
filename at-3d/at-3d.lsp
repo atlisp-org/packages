@@ -15,6 +15,23 @@
            :z-by-length-ui
            :slice-by-route) 
   )
+;; ---- @lisp base 兼容层：老 base（无 perf/state）时安静降级 ----
+(if (not (member (type @:perf-record) '(SUBR USUBR)))
+  (defun @:perf-record (name ms) ms))
+(if (not (member (type @:perf-now) '(SUBR USUBR)))
+  (defun @:perf-now (/ ms)
+    (setq ms (getvar "MILLISECS"))
+    (if (numberp ms) ms (* 86400000.0 (getvar "date")))))
+(if (not (member (type @:state-save) '(SUBR USUBR)))
+  (defun @:state-save (names) nil))
+(if (not (member (type @:state-restore) '(SUBR USUBR)))
+  (defun @:state-restore (saved) t))
+(if (not (member (type @:view-save) '(SUBR USUBR)))
+  (defun @:view-save () nil))
+(if (not (member (type @:view-restore) '(SUBR USUBR)))
+  (defun @:view-restore (saved) t))
+;; ---------------------------------------------------------------------------
+
 (defun at-3d:slice-by-pts ()
   (@:help '("将一个曲面用过多个点的平面剖切"))
   (@:prompt "请选择需要剖切的曲面:")
@@ -33,6 +50,7 @@
   ;;   (setq surface-vr nil)
   ;;   )
   (push-var nil)
+  (setq at-3d:*saved-view* (@:view-save))
   (foreach
    pt% pts
    (setq pt1 (entity:getdxf pt% 10))
@@ -108,6 +126,7 @@
    
    )
   (entdel ent-last)
+  (@:view-restore at-3d:*saved-view*)
   (pop-var)
   (princ)
   )
@@ -124,6 +143,7 @@
   (setq slicesurfaces (mapcar 'read (ui:select-multi "请选择切面方式"
    				      '("1 平行于xy面 " "2 平行于yz面" "3 平行于zx面" "4 垂直于导向线"))))
   (push-var nil)
+  (setq at-3d:*saved-view* (@:view-save))
   (setq i 0)
   (repeat
    (1- n)
@@ -199,6 +219,7 @@
    
    )
   (entdel ent-last)
+  (@:view-restore at-3d:*saved-view*)
   (pop-var)
   (princ)
   )

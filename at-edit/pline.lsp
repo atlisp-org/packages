@@ -284,6 +284,7 @@
                           (if (and w2s (> (length w2s) i))
                             (cons 41 (nth i w2s)) nil))))
         (setq i (1+ i)))
+      (setq new (vl-remove nil new))
       (if (entmod (append d new))
         (progn (entupd ent) ent)
         nil))))
@@ -1928,3 +1929,168 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
                     (at-edit:ai-pline-partial-ltype ent p1 p2 lt))))))))
 
 (princ)
+
+;;; ---------------------------------------------------------------
+;;; 局部倒圆角（只对选中顶点，2026-11-30）
+;;; ---------------------------------------------------------------
+
+(defun at-edit:pl-pick-vertex (ent pt tol / data pts n obj idx d0 d1 closed)
+  "由点选位置解析到最近的顶点索引（0 起）。tol 非 nil 时点离线超过 tol 返回 nil。"
+  "整数或 nil"
+  "(at-edit:pl-pick-vertex (car (entsel)) (getpoint) nil)"
+  (if (and ent pt (setq data (at-edit:pline-data ent)))
+      (progn
+        (setq pts (car data)
+              n (length pts)
+              closed (nth 5 data)
+              obj (vlax-ename->vla-object ent))
+        (if (and tol
+                 (> (distance pt (vlax-curve-getclosestpointto obj pt)) tol))
+            nil
+            (progn
+              (setq idx (curve:subsegment-picked-param obj pt))
+              (if (>= idx n) (setq idx (1- n)))
+              (setq d0 (distance (at-edit:2d pt) (nth idx pts)))
+              (setq d1 (cond
+                         ((< (1+ idx) n)
+                          (distance (at-edit:2d pt) (nth (1+ idx) pts)))
+                         (closed
+                          (distance (at-edit:2d pt) (car pts)))
+                         (t nil)))
+              (if (and d1 (< d1 d0))
+                  (if (< (1+ idx) n) (1+ idx) 0)
+                  idx))))))
+
+(defun at-edit:pl-has-width-p (lst / found x)
+  "列表中是否有大于 0 的宽度值。"
+  "T 或 nil"
+  "(at-edit:pl-has-width-p '(0.0 0.0 5.0))"
+  (foreach x lst
+    (if (and (numberp x) (> x 0.0)) (setq found T)))
+  found)
+
+(defun at-edit:pl-fillet-verts (ent rad idxs
+                                / data pts bulges gw closed n segs cor c
+                                  cur st k out-pts)
+  "只在 idxs 指定的顶点（0 起）倒圆角，其余顶点原样保留。
+变宽多段线本期跳过；返回图元名或 nil。"
+  "图元名或 nil"
+  "(at-edit:pl-fillet-verts (car (entsel)) 5.0 '(1 3))"
+  (setq ent (at-edit:pl-to-lw ent)
+        data (at-edit:pline-data ent))
+  (if (or (null data) (null rad) (<= rad 0.0) (null idxs))
+      nil
+      (if (or (at-edit:pl-has-width-p (nth 2 data))
+              (at-edit:pl-has-width-p (nth 3 data))
+              (and (numberp (nth 4 data)) (> (nth 4 data) 0.0)))
+          (progn
+            (princ "\n变宽多段线暂不支持局部倒圆角，已跳过。")
+            nil)
+          (progn
+            (setq pts (car data)
+                  bulges (cadr data)
+                  gw (nth 4 data)
+                  closed (nth 5 data)
+                  n (length pts)
+                  segs (at-edit:pts2segs
+                         (if closed (append pts (list (car pts))) pts)
+                         bulges))
+            (setq k 0 cor '())
+            (while (< k n)
+              (if (member k idxs)
+                  (setq c (at-edit:pl-corner
+                            (cond ((> k 0) (nth (1- k) pts))
+                                  (closed (nth (1- n) pts))
+                                  (t nil))
+                            (nth k pts)
+                            (cond ((< k (1- n)) (nth (1+ k) pts))
+                                  (closed (car pts))
+                                  (t nil))
+                            rad))
+                  (setq c nil))
+              ;; 相邻段有弧/变宽时不倒角
+              (if (and c
+                       (zerop (if (> k 0) (caddr (nth (1- k) segs))
+                                  (if closed (caddr (nth (1- n) segs)) 1.0)))
+                       (zerop (if (< k (length segs))
+                                  (caddr (nth k segs)) 1.0)))
+                  (setq cor (append cor (list c)))
+                  (setq cor (append cor (list nil))))
+              (setq k (1+ k)))
+            (setq c (car cor)
+                  cur (if (and closed c) (cadr c) (car pts))
+                  st (list (list cur) '())
+                  k 1)
+            (while (< k (if closed n (1- n)))
+              (setq c (nth k cor))
+              (if c
+                  (progn
+                    (setq st (at-edit:pl-emit st (car c) 0.0)
+                          st (at-edit:pl-emit st (cadr c) (caddr c))
+                          cur (cadr c)))
+                  (if (not (at-edit:pl-near cur (nth k pts) 1e-9))
+                      (setq st (at-edit:pl-emit st (nth k pts) 0.0)
+                            cur (nth k pts))))
+              (setq k (1+ k)))
+            (cond
+              (closed
+               (setq c (car cor))
+               (cond
+                 (c (setq st (at-edit:pl-emit st (car c) 0.0)
+                          st (at-edit:pl-emit st (cadr c) (caddr c))))
+                 ((not (at-edit:pl-near cur (car pts) 1e-9))
+                  (setq st (at-edit:pl-emit st (car pts) 0.0)))))
+              ((not (at-edit:pl-near cur (car (reverse pts)) 1e-9))
+               (setq st (at-edit:pl-emit st (car (reverse pts)) 0.0))))
+            (setq out-pts (car st))
+            (if closed
+                (setq out-pts (reverse (cdr (reverse out-pts)))))
+            (at-edit:pl-put-verts ent out-pts (cadr st) nil nil closed gw)))))
+
+(defun at-edit:ai-fillet-vertex (ent rad pts tol
+                                 / lw idxs p idx ok)
+  "AI 入口：只对 pts 命中的顶点倒圆角，返回图元名；无有效顶点返回 nil。
+ent: 多段线；rad: 半径；pts: 点表；tol: 拾取容差（nil 不校验）。"
+  "图元名或 nil"
+  "(at-edit:ai-fillet-vertex (car (entsel)) 10.0 '((0 0)) nil)"
+  (setq lw (at-edit:pl-to-lw ent))
+  (if (or (null lw) (null rad) (null pts))
+      nil
+      (progn
+        (foreach p pts
+          (if (setq idx (at-edit:pl-pick-vertex lw p tol))
+              (if (not (member idx idxs))
+                  (setq idxs (cons idx idxs)))))
+        (if (null idxs)
+            (progn (princ "\n点未落在多段线顶点附近。") nil)
+            (progn
+              (setq ok (at-edit:pl-fillet-verts lw rad idxs))
+              (if ok
+                  (progn
+                    (princ (strcat "\n已对 " (itoa (length idxs))
+                                   " 个顶点倒圆角。"))
+                    ok)
+                  nil))))))
+
+(defun at-edit:fillet-vertex (/ ss ent rad pts p tol)
+  "交互入口：选一条多段线 → 循环拾取转角点（回车结束）→ 半径 → 局部倒圆角。"
+  "图元名或 nil"
+  "(at-edit:fillet-vertex)"
+  (@:prompt "局部倒圆角：先选多段线，再点选要倒角的转角，回车结束。")
+  (setq ss (ssget ":S:E" '((0 . "LWPOLYLINE,POLYLINE,LINE"))))
+  (if (null ss)
+      (progn (princ "\n未选择多段线。") nil)
+      (progn
+        (setq ent (at-edit:pl-to-lw (ssname ss 0))
+              tol (* 0.01 (getvar "VIEWSIZE")))
+        (while (setq p (getpoint "\n点选转角（回车结束）: "))
+          (setq pts (cons p pts)))
+        (if (null pts)
+            (progn (princ "\n未点选转角。") nil)
+            (progn
+              (setq rad (getreal "\n圆角半径 <5.0>: "))
+              (if (null rad) (setq rad 5.0))
+              (command "_.UNDO" "Begin")
+              (setq p (at-edit:ai-fillet-vertex ent rad pts tol))
+              (command "_.UNDO" "End")
+              p)))))

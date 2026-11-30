@@ -129,3 +129,10 @@ INSERT/ELLIPSE/SPLINE，其余类型跳过并计入 `skipped`。
 
 - 新增 `edit-ext.lsp`：`ai-upright` / `upright` / `ai-copy-to-clayer` / `copy-to-clayer`。
 - 文字类只改 50 组码不移动位置；其余图元绕包围盒中心或给定基点旋转。
+
+## 论坛需求：多段线局部倒圆角（✅ 2026-11-30）
+
+- 新增 `pl-pick-vertex` / `pl-fillet-verts` / `ai-fillet-vertex` / `fillet-vertex`。
+- 实现方式复用 `pl-corner` 的切点/凸度计算和 `pl-put-verts` 回写；只对选中顶点生成切点。
+- 变宽多段线直接提示并跳过，避免回写丢 40/41 宽度。
+- CAD 实测（2026-11-30）：100×100 单角 r=10 长度 395.707963；闭合多段线倒角后角点被两个切点替换，凸度落在收尾段（最后顶点），其余段为 0；对角两角长度 391.415927；短边 r=50 跳过且顶点数不变；旧 `pl-fillet` 不再报 DXF nil；一次 U 恢复。

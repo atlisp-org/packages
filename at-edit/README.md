@@ -245,3 +245,16 @@ LWPOLYLINE / POLYLINE / INSERT / ELLIPSE / SPLINE；其余类型（HATCH、DIMEN
 | `at-edit:copy-to-clayer` / `C:COPY2CLAYER` | — | 复制到当前图层 |
 
 `mode`=`auto`（最近 0/90/180/270）/`horizontal`/`vertical`。
+
+## 多段线局部倒圆角（pline.lsp，2026-11-30）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-edit:ai-fillet-vertex` | `ent rad pts tol` | 只对 pts 命中的顶点倒圆角，返回图元 |
+| `at-edit:fillet-vertex` / `C:FILLETVERT` | — | 选多段线 → 点转角（回车结束）→ 半径 |
+| `at-edit:pl-pick-vertex` | `ent pt tol` | 点选位置解析到最近顶点索引（0 起） |
+| `at-edit:pl-fillet-verts` | `ent rad idxs` | 只对 idxs 指定顶点倒圆角 |
+
+- 只处理相邻两段均为直段（bulge=0）的转角；带弧段/变宽段的顶点自动跳过。
+- 圆角放不下（短边）时该顶点跳过，其它选中顶点仍处理；一次 U 可回退。
+- 旧 `at-edit:pl-fillet`（全段倒角）行为不变。

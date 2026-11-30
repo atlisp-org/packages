@@ -2,7 +2,7 @@
         (:FULL-NAME . "@lisp结构工具")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.0.24")
+        (:VERSION . "0.0.25")
         (:LOCALE . "CHS")
         (:CATEGORY . "结构")
         (:REQUIRED . "base")
@@ -23,6 +23,7 @@
             "steel-lib"
             "fastener-data"
             "fastener"
+            "anchor"
             "rebar-draw"
             "stirrup"
             "slab-rebar"

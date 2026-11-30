@@ -223,3 +223,11 @@
 - 主视图：六角（对边 s / 对角 e）；螺栓画 d 与 0.85d 圆，螺母画 0.85d 孔，垫圈画 d2/d1。
 - 侧视图：螺栓头 s×k + 杆 d×L + 螺纹段 b（`2d+6 / 2d+12 / 2d+25`）；螺母 s×m；垫圈 d2×h。
 - 未知规格返回 nil 且不产生图元；一次 UNDO 可回退。
+
+## 锚栓与形心标注（anchor.lsp，2026-11-30）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-structure:ai-anchor` | `spec pt layer` | 锚栓侧视图（M8~M24，M12x100），返回图元表 |
+| `at-structure:ai-centroid` | `ents layer` | 闭合多段线/圆/面域形心十字 + C |
+| `C:ANCHOR` / `C:CENTROID` | — | 交互入口 |

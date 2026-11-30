@@ -52,3 +52,10 @@
 ## 依赖
 
 - `base`
+
+## 房间名称/面积批量标注（room.lsp，2026-11-30）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-planning:ai-room-info` | `ents prefix layer` | 闭合房间批量写「名称+面积 m²」 |
+| `at-planning:room-info` / `C:ROOMINFO` | — | 交互入口 |

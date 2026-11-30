@@ -13,6 +13,8 @@
 (@:add-menu "结构工具" "画箍筋" "(at-structure:menu-draw-stirrup)")
 (@:add-menu "结构工具" "绘柱截面" "(at-structure:menu-draw-columns)")
 (@:add-menu "结构工具" "画紧固件" "(at-structure:fastener)")
+(@:add-menu "结构工具" "锚栓" "(at-structure:anchor)")
+(@:add-menu "结构工具" "形心标注" "(at-structure:centroid)")
 (defun at-structure:menu-draw-one-rebar()
   (@::help "画点钢筋")
   (at-structure:draw-one-rebar

@@ -2,7 +2,7 @@
         (:FULL-NAME . "@lisp全能编辑")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.2.6")
+        (:VERSION . "0.2.7")
         (:LOCALE . "chs")
         (:CATEGORY . "通用")
         (:REQUIRED . "base")
@@ -14,6 +14,7 @@
             "four-param"
             "edit-ext"
             "array-ext"
+            "smart-line"
             "rect"
             "draft"
             "scale-xy"

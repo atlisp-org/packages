@@ -143,3 +143,7 @@ INSERT/ELLIPSE/SPLINE，其余类型跳过并计入 `skipped`。
 - 粘贴成块复用 `ai-quick-block`；比例圆复用 `@::draw-scale`。
 - CAD 实测（2026-11-30）：3×4 阵列 11 个新图元；镜像移动端点 (500,0)-(400,0)；相同刷图层/颜色/线型一致；比例圆 5×100=500；粘贴成块保留原图元、同名块可复用。
 - `ai-paste-block` 独立实现，不复用 `ai-quick-block`（后者会把 nil del-src 归一成 T，导致源图元被删）。
+
+## SLdesign P1：智能绘线（✅ 2026-11-30）
+
+- 新增 `smart-line.lsp`：角度+长度绘线，curved 时用 2 点 LWPOLYLINE + 90° 凸度画弧。

@@ -271,3 +271,10 @@ LWPOLYLINE / POLYLINE / INSERT / ELLIPSE / SPLINE；其余类型（HATCH、DIMEN
 | `C:ARRAYPARAM` / `C:MIRRORMOVE` / `C:MATCHPROPS` / `C:PASTEBLOCK` / `C:SCALEDCIRCLE` | — | 交互入口 |
 
 比例圆用于“打印半径 → 图面半径”；比例取不到时按 1。
+
+## 智能绘线（smart-line.lsp，2026-11-30）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-edit:ai-smart-line` | `p1 ang len curved layer` | 按角度/长度画直线或曲线段 |
+| `at-edit:smart-line` / `C:SMARTLINE` | — | 交互输入起点/角度/长度/类型 |

@@ -35,6 +35,7 @@
     ("局部放大" "(at-edit:zoom-detail)")
     ("--" "--")
     ("局部倒圆角" "(at-edit:fillet-vertex)")
+    ("智能绘线" "(at-edit:smart-line)")
     ("连接多段线" "(at-edit:pljoin)")
     ("宽度批量修改" "(at-edit:pwidth)")
     ("增加顶点" "(at-edit:add-vertex)")

@@ -28,6 +28,7 @@
     ("两点画门" "(at-arch:door)")
     ("两点画窗" "(at-arch:win)")
     ("墙上开门" "(at-arch:hole-door)")
+    ("一键孔洞" "(at-arch:hole)")
     ("门窗编号" "(at-arch:win-text)")
     ("门窗表" "(at-arch:win-list)")
     ("--" "--")

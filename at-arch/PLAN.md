@@ -108,3 +108,9 @@
 - 新增文件：`symbol-extra.lsp`
 - 新增能力：指引符号、序号球、剖切符、剖面号、对称符、箭头/空心箭头、圆柱截断线
 - 全部提供无交互 AI 入口与 `C:` 命令，菜单已注册，`atlisp-lint` 0 error。
+
+## 论坛需求：一键孔洞/洞口-孔洞切换（✅ 2026-11-30）
+
+- 新增 `hole-points` / `hole-geom` / `ai-hole-cut` / `ai-hole-mark` / `ai-hole-toggle` / `ai-hole` / `C:HOLE`。
+- 矩形沿墙方向切墙，圆形以直径切墙；MARK 不动墙，CUT 只切墙，BOTH 切墙+标识。
+- 待 CAD 实测：240 厚墙开 900 矩形洞缺口 900、圆 r=300 缺口 600、标识线数量、toggle 可逆、一次 U 恢复。

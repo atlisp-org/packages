@@ -220,3 +220,16 @@ AI 调用入口：
 (at-arch:ai-section-cut '(0 0) '(5000 0) 1 nil nil nil)
 (at-arch:ai-arrow '(0 0) '(1000 0) t nil nil)
 ```
+
+## 一键孔洞 / 洞口-孔洞切换（win.lsp，2026-11-30）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-arch:ai-hole` | `ents pt width th shape mode` | `mode`=MARK/CUT/BOTH；`shape`=RECT/CIRCLE |
+| `at-arch:ai-hole-cut` | `ents pt width th shape` | 在双线墙上切洞，返回新墙线 |
+| `at-arch:ai-hole-mark` | `pt width th shape layer hatch-p ang` | 洞口标识：矩形+对角线 / 圆+十字线，可选填充 |
+| `at-arch:ai-hole-toggle` | `ents` | 切换标识可见性（可逆） |
+| `at-arch:hole` / `C:HOLE` | — | 交互入口 |
+
+配置：`@arch:hole-layer`（默认 A-洞口）、`@arch:hole-hatch`（默认 ANSI31）。
+不改 `at-arch:ai-hole-door` / `hole-door` 的墙上开门行为，不依赖 at-bim。

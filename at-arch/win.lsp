@@ -198,7 +198,7 @@ return: 图元 ename 列表（新墙线+门）；无有效墙线返回 nil。
                   (setq i (1+ i)))
                 (if c
                     (progn
-                      (setq cs (cons (caddr c) cs))
+                      (setq cs (cons (cadr (caddr c)) cs))
                       (if (null best)
                           (setq best (list (car d) (car c) (cadr c)))))))
               (if (null best)
@@ -450,4 +450,242 @@ return: ((编号 宽 高 数量) ...)；没有门窗编号返回 nil。
                        (cadddr r))))
               rows)))
             (command "_.UNDO" "End")))
+  (princ))
+
+;;; ---------------------------------------------------------------
+;;; 一键孔洞 / 洞口-孔洞切换（2026-11-30）
+;;; ---------------------------------------------------------------
+
+(@:define-config '@arch:hole-layer "A-洞口" "洞口/孔洞标识图层。")
+(@:define-config '@arch:hole-hatch "ANSI31" "洞口标识填充图案。")
+
+(defun at-arch:hole-points (pt width th shape ang / d n hw ht)
+  "洞口闭合点表（矩形）；shape=CIRCLE 时返回 nil。ang 为墙方向（弧度）。"
+  "点表或 nil"
+  "(at-arch:hole-points '(0 0) 900 240 \"RECT\" 0.0)"
+  (if (= (strcase (if shape shape "RECT")) "CIRCLE")
+      nil
+      (progn
+        (setq ang (if (numberp ang) ang 0.0)
+              d (list (cos ang) (sin ang))
+              n (list (- (sin ang)) (cos ang))
+              hw (/ width 2.0)
+              ht (/ th 2.0))
+        (list (at-arch:vadd pt (at-arch:vadd (at-arch:vscale d hw)
+                                             (at-arch:vscale n ht)))
+              (at-arch:vadd pt (at-arch:vadd (at-arch:vscale d (- hw))
+                                             (at-arch:vscale n ht)))
+              (at-arch:vadd pt (at-arch:vadd (at-arch:vscale d (- hw))
+                                             (at-arch:vscale n (- ht))))
+              (at-arch:vadd pt (at-arch:vadd (at-arch:vscale d hw)
+                                             (at-arch:vscale n (- ht))))))))
+
+(defun at-arch:hole-geom (ents pt / data e d i n a b cc c cs best c-mid
+                                   dir nrm l)
+  "由墙线求洞口中心/方向/法向/墙线数据，返回 (center dir normal data)。"
+  "list 或 nil"
+  "(at-arch:hole-geom (ssget) '(1800 0))"
+  (setq data nil)
+  (foreach e (at-arch:ent-list ents)
+    (if (and (at-arch:alive-p e) (setq d (at-arch:ent-pts e)))
+        (setq data (cons (list e d) data))))
+  (if (null data)
+      (progn (princ "\nat-arch: 没有有效墙线。") nil)
+      (progn
+        (setq cs nil best nil)
+        (foreach d data
+          (setq i 0 n (1- (length (cadr d))) c nil)
+          (while (< i n)
+            (setq a (nth i (cadr d))
+                  b (nth (1+ i) (cadr d))
+                  cc (at-arch:pt-seg pt a b))
+            (if (or (null c) (< (car cc) (car c)))
+                (setq c (list a b cc)))
+            (setq i (1+ i)))
+          (if c
+              (progn
+                (setq cs (cons (cadr (caddr c)) cs))
+                (if (null best) (setq best (list (car d) (car c) (cadr c)))))))
+        (if (null best)
+            (progn (princ "\nat-arch: 无法定位墙线。") nil)
+            (progn
+              (setq c-mid nil)
+              (foreach p cs
+                (if c-mid
+                    (setq c-mid (at-arch:vadd c-mid p))
+                    (setq c-mid (list (car p) (cadr p)))))
+              (setq c-mid (list (/ (car c-mid) (length cs))
+                                 (/ (cadr c-mid) (length cs))))
+              (setq l (distance (cadr best) (caddr best)))
+              (setq dir (if (< l 1e-9)
+                            '(1 0)
+                            (at-arch:vscale (at-arch:vec (cadr best)
+                                                          (caddr best))
+                                            (/ 1.0 l))))
+              (setq nrm (at-arch:normal (cadr best) (caddr best)))
+              (list c-mid dir nrm data))))))
+
+(defun at-arch:ai-hole-cut (ents pt width th shape
+                            / geom c dir nrm data ext p1 p2 j1a j1b j2a j2b
+                              pieces res d l)
+  "AI 入口：在双线墙上切矩形/圆形洞口，返回新墙线表。
+width: 洞口宽（圆为直径）；th: 墙厚；shape: RECT/CIRCLE。"
+  "ename 表或 nil"
+  "(at-arch:ai-hole-cut (ssget) '(1800 0) 900 240 \"RECT\")"
+  (setq geom (at-arch:hole-geom ents pt))
+  (if (null geom)
+      nil
+      (progn
+        (setq c (car geom) dir (cadr geom) nrm (caddr geom)
+              data (cadddr geom)
+              ext (+ (/ (if (numberp th) th 240) 2.0) 500.0)
+              p1 (at-arch:vadd c (at-arch:vscale dir (/ width -2.0)))
+              p2 (at-arch:vadd c (at-arch:vscale dir (/ width 2.0)))
+              j1a (at-arch:vadd p1 (at-arch:vscale nrm (- ext)))
+              j1b (at-arch:vadd p1 (at-arch:vscale nrm ext))
+              j2a (at-arch:vadd p2 (at-arch:vscale nrm (- ext)))
+              j2b (at-arch:vadd p2 (at-arch:vscale nrm ext))
+              res nil)
+        (foreach d data
+          (if (setq pieces (at-arch:split-poly (cadr d) j1a j1b j2a j2b))
+              (progn
+                (setq l (if (at-arch:alive-p (car d))
+                            (entity:getdxf (car d) 8)
+                            nil))
+                (if (at-arch:alive-p (car d)) (entdel (car d)))
+                (foreach p pieces
+                  (setq res (append res
+                                    (list (at-arch:pline p 0 (if l l "0")))))))))
+        (if res
+            (progn (princ (strcat "\n洞口切墙完成，" (itoa (length res))
+                                  " 段墙线。"))
+                   res)
+            (progn (princ "\nat-arch: 切墙失败。") nil)))))
+
+(defun at-arch:ai-hole-mark (pt width th shape layer hatch-p ang
+                             / lay pts b d1 d2 c r res h)
+  "AI 入口：画洞口/孔洞标识（矩形闭合线+对角线，或圆+十字线），返回图元表。
+hatch-p 为 T 时尝试加填充；ang 为矩形旋转角（弧度）。"
+  "ename 表或 nil"
+  "(at-arch:ai-hole-mark '(0 0) 900 240 \"RECT\" nil nil 0.0)"
+  (setq shape (strcase (if shape shape "RECT"))
+        lay (if (and (= 'str (type layer)) (/= layer ""))
+                layer
+                (@:get-config '@arch:hole-layer)))
+  (if (and lay (/= lay "") (not (at-arch:layer-exists-p lay)))
+      (at-arch:ensure-layer lay 7))
+  (if (= shape "CIRCLE")
+      (progn
+        (setq r (/ width 2.0)
+              c (entity:make-circle (list (car pt) (cadr pt) 0.0) r)
+              d1 (entity:make-line
+                   (list (- (car pt) r) (cadr pt) 0.0)
+                   (list (+ (car pt) r) (cadr pt) 0.0))
+              d2 (entity:make-line
+                   (list (car pt) (- (cadr pt) r) 0.0)
+                   (list (car pt) (+ (cadr pt) r) 0.0))
+              res (list c d1 d2))
+        (foreach e res (if e (entity:putdxf e 8 lay))))
+      (progn
+        (setq pts (at-arch:hole-points pt width th shape ang)
+              b (at-arch:pline pts 1 lay)
+              d1 (entity:make-line
+                   (list (car (nth 0 pts)) (cadr (nth 0 pts)) 0.0)
+                   (list (car (nth 2 pts)) (cadr (nth 2 pts)) 0.0))
+              d2 (entity:make-line
+                   (list (car (nth 1 pts)) (cadr (nth 1 pts)) 0.0)
+                   (list (car (nth 3 pts)) (cadr (nth 3 pts)) 0.0))
+              res (list b d1 d2))
+        (foreach e (list d1 d2) (if e (entity:putdxf e 8 lay)))))
+  (if (and hatch-p b)
+      (progn
+        (setq h (vl-catch-all-apply
+                  'entity:addhatch
+                  (list (list b) nil (@:get-config '@arch:hole-hatch))))
+        (if (not (vl-catch-all-error-p h))
+            (progn
+              (vl-catch-all-apply 'vla-evaluate (list h))
+              (setq res (append res (list (vlax-vla-object->ename h))))))))
+  (if res
+      (progn (princ (strcat "\n洞口标识完成，" (itoa (length res))
+                            " 个图元。"))
+             res)
+      (progn (princ "\nat-arch: 标识创建失败。") nil)))
+
+(defun at-arch:ai-hole (ents pt width th shape mode
+                        / geom cut mark ang)
+  "AI 入口：一键孔洞。mode: MARK 只标识 / CUT 只切墙 / BOTH 切墙+标识。
+返回图元表；shape: RECT/CIRCLE。"
+  "ename 表或 nil"
+  "(at-arch:ai-hole (ssget) '(1800 0) 900 240 \"RECT\" \"BOTH\")"
+  (setq mode (strcase (if mode mode "MARK")))
+  (setq geom (at-arch:hole-geom ents pt))
+  (setq ang (if geom
+                (angle '(0 0) (cadr geom))
+                0.0))
+  (setq cut (if (or (= mode "CUT") (= mode "BOTH"))
+                (at-arch:ai-hole-cut ents pt width th shape)))
+  (setq mark (if (or (= mode "MARK") (= mode "BOTH"))
+                 (at-arch:ai-hole-mark pt width th shape nil nil ang)))
+  (cond
+    ((and cut mark) (append cut mark))
+    (cut cut)
+    (mark mark)
+    (t nil)))
+
+(defun at-arch:ai-hole-toggle (ents / lst e o vis n)
+  "AI 入口：切换洞口标识的可见性（可逆），返回切换个数。"
+  "整数"
+  "(at-arch:ai-hole-toggle (pickset:to-list (ssget)))"
+  (setq lst (at-arch:ent-list ents) n 0)
+  (foreach e lst
+    (setq o (vl-catch-all-apply 'vlax-ename->vla-object (list e)))
+    (if (not (vl-catch-all-error-p o))
+        (progn
+          (setq vis (vl-catch-all-apply 'vla-get-visible (list o)))
+          (if (not (vl-catch-all-error-p vis))
+              (progn
+                (vl-catch-all-apply
+                  'vla-put-visible
+                  (list o (if (= vis :vlax-true) :vlax-false :vlax-true)))
+                (setq n (1+ n)))))))
+  (princ (strcat "\n已切换 " (itoa n) " 个标识的可见性。"))
+  n)
+
+(defun at-arch:hole (/ ss pt w th shape mode)
+  "交互入口：一键孔洞（矩形/圆形，洞口标识/孔洞切墙）。"
+  "ename 表或 nil"
+  "(at-arch:hole)"
+  (@:prompt "一键孔洞：选双线墙，点洞口中心，输入宽/墙厚，选择表示。")
+  (if (setq ss (ssget '((0 . "LINE,LWPOLYLINE"))))
+      (if (setq pt (getpoint "\n洞口中心(在墙上取点): "))
+          (progn
+            (setq w (getreal "\n洞口宽 <900>: "))
+            (if (null w) (setq w 900.0))
+            (setq th (getreal "\n墙厚 <240>: "))
+            (if (null th) (setq th 240.0))
+            (initget "Rect Circle")
+            (setq shape (getkword "\n形状 [矩形(R)/圆形(C)] <矩形>: "))
+            (if (null shape) (setq shape "Rect"))
+            (initget "Mark Cut Both Toggle")
+            (setq mode (getkword
+                         "\n表示 [洞口(M)/孔洞(C)/两者(B)/切换(T)] <洞口>: "))
+            (if (null mode) (setq mode "Mark"))
+            (if (= mode "Toggle")
+                (progn
+                  (princ "\n请选择要切换的洞口标识。")
+                  (at-arch:ai-hole-toggle (ssget))
+                  nil)
+                (progn
+                  (command "_.UNDO" "Begin")
+                  (setq ss (at-arch:ai-hole ss pt w th
+                                            (strcase shape) (strcase mode)))
+                  (command "_.UNDO" "End")
+                  ss))))
+      (progn (princ "\n未选择墙线。") nil))
+  (princ))
+
+(defun c:hole ()
+  "命令入口：一键孔洞。"
+  (at-arch:hole)
   (princ))

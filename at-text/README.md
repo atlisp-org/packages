@@ -147,6 +147,20 @@
 | `translate.lsp` | 文本翻译功能 |
 | `painter.lsp` | 文字刷：格式复制、块内文字递归、天正文字尽力而为 |
 
+## 文字避让（2026-11-30）
+
+`TXT-AVOID` / `@text:ai-text-avoid` 的方向参数新增更聪明的 `"auto"`：
+
+- 用空间网格找重叠文字，不再两两扫描；
+- `auto` 在右/左/上/下 + 四个斜向中选“撞到其他文字最少”的位置
+  （借鉴 AutoCAD-CS 的 PlanDrawing 标签避让）；
+- 纯几何自检（不绘图）：
+
+```lisp
+(load "at-text/avoid.lsp")
+(@text:avoid-selftest)   ; T 通过
+```
+
 ## 作者
 
 - **VitalGG** - vitalgg@gmail.com

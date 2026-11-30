@@ -453,6 +453,15 @@ return: ((编号 宽 高 数量) ...)；没有门窗编号返回 nil。
   (princ))
 
 ;;; ---------------------------------------------------------------
+;; ---- perf 兼容层：老 base 无 perf 时安静降级 ----
+(if (not (member (type @:perf-now) '(SUBR USUBR)))
+  (defun @:perf-now (/ ms)
+    (setq ms (getvar "MILLISECS"))
+    (if (numberp ms) ms (* 86400000.0 (getvar "date")))))
+(if (not (member (type @:perf-record) '(SUBR USUBR)))
+  (defun @:perf-record (name ms) ms))
+;; ---------------------------------------------------------------------------
+
 ;;; 一键孔洞 / 洞口-孔洞切换（2026-11-30）
 ;;; ---------------------------------------------------------------
 
@@ -527,11 +536,12 @@ return: ((编号 宽 高 数量) ...)；没有门窗编号返回 nil。
 
 (defun at-arch:ai-hole-cut (ents pt width th shape
                             / geom c dir nrm data ext p1 p2 j1a j1b j2a j2b
-                              pieces res d l)
+                              pieces res d l t0)
   "AI 入口：在双线墙上切矩形/圆形洞口，返回新墙线表。
 width: 洞口宽（圆为直径）；th: 墙厚；shape: RECT/CIRCLE。"
   "ename 表或 nil"
   "(at-arch:ai-hole-cut (ssget) '(1800 0) 900 240 \"RECT\")"
+  (setq t0 (@:perf-now))
   (setq geom (at-arch:hole-geom ents pt))
   (if (null geom)
       nil
@@ -557,17 +567,19 @@ width: 洞口宽（圆为直径）；th: 墙厚；shape: RECT/CIRCLE。"
                   (setq res (append res
                                     (list (at-arch:pline p 0 (if l l "0")))))))))
         (if res
-            (progn (princ (strcat "\n洞口切墙完成，" (itoa (length res))
+            (progn (@:perf-record "at-arch:hole-cut" (- (@:perf-now) t0))
+                   (princ (strcat "\n洞口切墙完成，" (itoa (length res))
                                   " 段墙线。"))
                    res)
             (progn (princ "\nat-arch: 切墙失败。") nil)))))
 
 (defun at-arch:ai-hole-mark (pt width th shape layer hatch-p ang
-                             / lay pts b d1 d2 c r res h)
+                             / lay pts b d1 d2 c r res h t0)
   "AI 入口：画洞口/孔洞标识（矩形闭合线+对角线，或圆+十字线），返回图元表。
 hatch-p 为 T 时尝试加填充；ang 为矩形旋转角（弧度）。"
   "ename 表或 nil"
   "(at-arch:ai-hole-mark '(0 0) 900 240 \"RECT\" nil nil 0.0)"
+  (setq t0 (@:perf-now))
   (setq shape (strcase (if shape shape "RECT"))
         lay (if (and (= 'str (type layer)) (/= layer ""))
                 layer
@@ -607,7 +619,8 @@ hatch-p 为 T 时尝试加填充；ang 为矩形旋转角（弧度）。"
               (vl-catch-all-apply 'vla-evaluate (list h))
               (setq res (append res (list (vlax-vla-object->ename h))))))))
   (if res
-      (progn (princ (strcat "\n洞口标识完成，" (itoa (length res))
+      (progn (@:perf-record "at-arch:hole-mark" (- (@:perf-now) t0))
+             (princ (strcat "\n洞口标识完成，" (itoa (length res))
                             " 个图元。"))
              res)
       (progn (princ "\nat-arch: 标识创建失败。") nil)))

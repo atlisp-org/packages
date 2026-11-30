@@ -2,7 +2,7 @@
         (:FULL-NAME . "图面清理")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.0.7")
+        (:VERSION . "0.0.8")
         (:LOCALE . "CHS")
         (:CATEGORY . "文件")
         (:REQUIRED . "base")

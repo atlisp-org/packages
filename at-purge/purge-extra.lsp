@@ -9,6 +9,16 @@
 
 (vl-load-com)
 
+;; ---- perf 兼容层：老 base 无 perf 时安静降级 ----
+(if (not (member (type @:perf-now) '(SUBR USUBR)))
+  (defun @:perf-now (/ ms)
+    (setq ms (getvar "MILLISECS"))
+    (if (numberp ms) ms (* 86400000.0 (getvar "date")))))
+(if (not (member (type @:perf-record) '(SUBR USUBR)))
+  (defun @:perf-record (name ms) ms))
+;; ---------------------------------------------------------------------------
+
+
 (@:add-menu "实体" "一键清理" "(c:purge-quick)")
 (@:add-menu "实体" "清理短线点空字" "(c:clean-lines)")
 (@:add-menu "实体" "删除常规词典" "(c:del-dicts)")
@@ -201,7 +211,7 @@
 
 ;; AI 入口：一键清理
 
-(defun at-purge:ai-quick (what / pre post empt dups)
+(defun at-purge:ai-quick (what / pre post empt dups t0 res)
   "AI 入口：一键清理：purge 未引用的 图层/块/文字样式/线型 + 清理空块 + 合并重复块（几何相同）
    what：\"layer\"/\"blk\"/\"style\"/\"ltype\"，nil=全部类型
    \"((:layers n) (:blks n) (:styles n) (:ltypes n) (:empties n) (:dups n))，失败返回 nil\"
@@ -210,6 +220,7 @@
       (setq what (symbol-name what)))
   (if what
       (setq what (strcase (vl-string-trim " \t" what))))
+  (setq t0 (@:perf-now))
   (command "_.UNDO" "Begin")
   (setq pre (list (@purge:table-names "layer")
                   (@purge:blk-names)
@@ -246,13 +257,16 @@
                    (@purge:blk-names)
                    (@purge:table-names "style")
                    (@purge:table-names "linetype")))
-  (list
+  (setq res
+        (list
    (cons '(:layers) (max 0 (- (length (nth 0 pre)) (length (nth 0 post)))))
    (cons '(:blks) (max 0 (- (length (nth 1 pre)) (length (nth 1 post)))))
    (cons '(:styles) (max 0 (- (length (nth 2 pre)) (length (nth 2 post)))))
    (cons '(:ltypes) (max 0 (- (length (nth 3 pre)) (length (nth 3 post)))))
    (cons '(:empties) (if empt empt 0))
    (cons '(:dups) (if dups dups 0))))
+  (@:perf-record "at-purge:quick" (- (@:perf-now) t0))
+  res)
 
 ;; 交互命令：一键清理
 

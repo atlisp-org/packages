@@ -5,6 +5,23 @@
 
 ;;; ---------------------------------------------------------------- 公共
 
+;; ---- @lisp base 兼容层：老 base（无 perf/state）时安静降级 ----
+(if (not (member (type @:perf-record) '(SUBR USUBR)))
+  (defun @:perf-record (name ms) ms))
+(if (not (member (type @:perf-now) '(SUBR USUBR)))
+  (defun @:perf-now (/ ms)
+    (setq ms (getvar "MILLISECS"))
+    (if (numberp ms) ms (* 86400000.0 (getvar "date")))))
+(if (not (member (type @:state-save) '(SUBR USUBR)))
+  (defun @:state-save (names) nil))
+(if (not (member (type @:state-restore) '(SUBR USUBR)))
+  (defun @:state-restore (saved) t))
+(if (not (member (type @:view-save) '(SUBR USUBR)))
+  (defun @:view-save () nil))
+(if (not (member (type @:view-restore) '(SUBR USUBR)))
+  (defun @:view-restore (saved) t))
+;; ---------------------------------------------------------------------------
+
 (defun at-bim:ifc-levels (/ raw out)
   "项目楼层转 IFC 需要的 ((ID 名称 标高) ...)；无楼层时给一层。"
   "list"
@@ -22,6 +39,53 @@
                                           (cdr (assoc "ELEV" l))
                                           0.0))))))
   out)
+
+(defun at-bim:density (mat)
+  "按材质名估密度 kg/m³；未知返回 nil。"
+  "实数或 nil"
+  "示例: (at-bim:density \"C30\") => 2500.0"
+  (cond ((null mat) nil)
+        ((or (wcmatch (strcase mat) "*C[2-6]0*")
+             (wcmatch (strcase mat) "*混凝土*")) 2500.0)
+        ((or (wcmatch (strcase mat) "*钢*")
+             (wcmatch (strcase mat) "*Q2*")
+             (wcmatch (strcase mat) "*Q3*")) 7850.0)
+        ((wcmatch (strcase mat) "*木*") 600.0)
+        (T nil)))
+
+(defun at-bim:qto-of (data en / cls p vol area len mat dens r d)
+  "构件工程量：Area/Volume/Length/Weight，写进 PSet 供 3d-viewer 的 BOM 使用。"
+  "alist"
+  "示例: (at-bim:qto-of (at-bim:get-data (car (entsel))) (car (entsel)))"
+  (setq cls (cdr (assoc "CLASS" data))
+        p (cdr (assoc "PARAMS" data)))
+  (setq area (/ (at-bim:poly-area (cdr (assoc "OUTLINE" data))) 1000000.0))
+  (cond
+    ;; 管线只注册了最后一段圆柱，体积按 πr²×总长
+    ((equal cls "PIPE")
+     (setq d (cdr (assoc "D" p)))
+     (setq vol (* pi (/ d 2.0) (/ d 2.0) (at-bim:path-len (cdr (assoc "PTS" p))))))
+    ;; 设备是 INSERT，按包围盒面积 × 高度
+    ((equal cls "EQUIPMENT")
+     (setq vol (* area (cdr (assoc "H" p)))))
+    (T
+     (setq vol (vl-catch-all-apply 'vla-get-Volume (list (vlax-ename->vla-object en))))
+     (if (vl-catch-all-error-p vol)
+         (setq vol nil)
+         (setq vol (/ vol 1000000000.0)))))
+  (cond ((equal cls "BEAM")
+         (setq len (distance (cdr (assoc "P1" p)) (cdr (assoc "P2" p)))))
+        ((equal cls "PIPE")
+         (setq len (at-bim:path-len (cdr (assoc "PTS" p)))))
+        ((equal cls "WALL")
+         (setq len (at-bim:path-len (cdr (assoc "PTS" p))))))
+  (setq mat (cdr (assoc "MATERIAL" data))
+        dens (at-bim:density mat))
+  (setq r (list (cons "Area" area)))
+  (if vol (setq r (cons (cons "Volume" vol) r)))
+  (if len (setq r (cons (cons "Length" (float len)) r)))
+  (if (and vol dens) (setq r (cons (cons "Weight" (* vol dens)) r)))
+  r)
 
 (defun at-bim:pset-of (data)
   "构件属性集：内置 ElementId/Type/Level + 用户 PSet。"
@@ -107,11 +171,12 @@
         el)))
 
 (defun at-bim:ai-export-ifc (path / levels name data cls level out inner z h id
-                             en-ifc rep refs n opens mat owner params lines)
+                             en-ifc rep refs n opens mat owner params lines t0)
   "AI 入口：把图中全部 BIM 构件导出为 IFC4，返回校验报告字符串；失败返回 FAIL。
 路径为 nil 时写到当前 DWG 同目录 <图名>.ifc。"
   "string"
   "示例: (at-bim:ai-export-ifc nil)"
+  (setq t0 (@:perf-now))
   (if (null path)
       (setq path (strcat (getvar "DWGPREFIX")
                          (vl-filename-base (getvar "DWGNAME")) ".ifc")))
@@ -144,17 +209,20 @@
                                  (cdr (assoc "WIDTH" params))
                                  (cdr (assoc "STEPS" params))
                                  (cdr (assoc "RISE" params))
-                                 z (list (cons "PSET" (at-bim:pset-of data))))))
+                                 z (list (cons "PSET" (append (at-bim:pset-of data)
+                                                               (at-bim:qto-of data e)))))))
                   ((equal cls "PIPE")
                    (setq en-ifc (at-bim:ifc-pipe-entity
                                  level id (cdr (assoc "PTS" params))
                                  (cdr (assoc "D" params))
-                                 (list (cons "PSET" (at-bim:pset-of data))))))
+                                 (list (cons "PSET" (append (at-bim:pset-of data)
+                                                             (at-bim:qto-of data e)))))))
                   (T
                    (setq en-ifc (at-bim:ifc-element
                                  cls level id out z h
                                  (list (cons "INNER" inner)
-                                       (cons "PSET" (at-bim:pset-of data)))))))
+                                       (cons "PSET" (append (at-bim:pset-of data)
+                                                          (at-bim:qto-of data e))))))))
                 (if (and en-ifc (equal cls "WALL"))
                     (setq opens (+ opens (at-bim:export-wall-openings en-ifc level data))))
                 (setq mat (cdr (assoc "MATERIAL" data)))
@@ -165,9 +233,11 @@
                                               (at-bim:ifc-material mat))))
                 (setq n (1+ n)))))
         (at-bim:ifc-end)
+        (@:perf-record "at-bim:ifc-write" (- (@:perf-now) t0))
         (setq lines (at-bim:read-lines path))
         (setq rep (at-bim:ifc-validate path lines))
         (setq refs (at-bim:ifc-refs path lines))
+        (@:perf-record "at-bim:ifc-export" (- (@:perf-now) t0))
         (strcat "file=" path
                 " header=" (cadr rep)
                 " entities=" (itoa (caddr rep))

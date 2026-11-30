@@ -38,7 +38,8 @@
   "正切函数（本方言无全局 tan，自备）"
   "实数"
   "(at-hatch:tan 0.7853982) => 1.0"
-  (/ (sin x) (cos x)))
+  (if (null math:tan) (require 'math:*))
+  (if math:tan (math:tan x) (/ (sin x) (cos x))))
 
 (defun at-hatch:d2r (a)
   "角度转弧度"

@@ -116,3 +116,16 @@ CAD 命令行：`@I at-interior`，或
 (at-interior:ai-ceiling-step '(0 3000) '(6000 3000) 300 600 150)
 (at-interior:ai-wall-pad '(0 6000) '(3000 6000) 200 400 600 18)
 ```
+
+## 双线管动态绘制（pipe.lsp，2026-12-01）
+
+由 `~/gd.lsp` 重构并入，命名空间 `at-interior:`，参数改为 `@interior:pipe-*` 配置。
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-interior:ai-pipe-double` | `pts width opts` | 无交互双线管；opts 可含 centerline/offset-mode/elbow-radius/cap-style/layer |
+| `at-interior:pipe-double` / `C:GD` | — | 动态拾取：S 宽 / D 弯头 / F 封头 / Q 方式 / A 中心线 / E 角度吸附 |
+| `at-interior:pipe-reset` | — | 参数恢复默认 |
+| `C:GDCAP` | — | 单独画封头 |
+
+配置：`@interior:pipe-width`（100）、`pipe-centerline`（1）、`pipe-offset-mode`（0）、`pipe-elbow-radius`（0）、`pipe-cap-style`（0）、`pipe-angle-lock`（1）。

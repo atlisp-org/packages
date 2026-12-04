@@ -766,10 +766,51 @@
    示例: (at-proxy:ai-convert 352.593)"
   (at-proxy:run height nil))
 
+(defun at-proxy:purge (dry / ss i n e cnt byclass k doc blk bn bcnt lst)
+  "清理代理对象：模型/布局空间的 ACAD_PROXY_ENTITY + 块定义里的僵尸实体(ZombieEntity)。
+   dry: T = 只统计不删除。返回 (空间内数 块内数 类别统计)。
+   示例: (at-proxy:purge T) / (at-proxy:purge nil)"
+  (setq ss (ssget "_X" '((0 . "ACAD_PROXY_ENTITY"))))
+  (setq n (if ss (sslength ss) 0) cnt 0 byclass nil)
+  (setq i 0)
+  (while (< i n)
+    (setq e (ssname ss i) i (1+ i))
+    (setq k (at-proxy:gv 91 (entget e)))
+    (if (assoc k byclass)
+      (setq byclass (subst (cons k (1+ (cdr (assoc k byclass)))) (assoc k byclass) byclass))
+      (setq byclass (cons (cons k 1) byclass)))
+    (if (not dry) (entdel e))
+    (setq cnt (1+ cnt)))
+  ;; 块定义里的（VLA 里显示为 AcDbZombieEntity）
+  (setq doc (vla-get-ActiveDocument (vlax-get-acad-object)) bcnt 0)
+  (vlax-for blk (vla-get-Blocks doc)
+    (setq bn (vla-get-Name blk))
+    (if (not (member bn '("*Model_Space" "*Paper_Space" "Model_Space" "Paper_Space")))
+      (progn
+        (setq lst nil)
+        (vlax-for o blk
+          (if (wcmatch (strcase (vla-get-ObjectName o)) "*ZOMBIE*")
+            (setq lst (cons o lst))))
+        (setq bcnt (+ bcnt (length lst)))
+        (if (not dry)
+          (foreach o lst (vl-catch-all-apply 'vla-Delete (list o)))))))
+  (princ (strcat (if dry "\n[试算] 模型/布局空间 " "\n已删除 模型/布局空间 ")
+                 (itoa cnt) " 个代理实体，块定义内 "
+                 (itoa bcnt) " 个僵尸实体" (if dry "（未动）" "（已删）")))
+  (list cnt bcnt byclass))
+
+(defun C:PROXYPURGE ()
+  "命令：清理当前图形里的代理实体（模型/布局空间，块内不动）"
+  (initget "Y N")
+  (if (= "Y" (getkword "\n确实要删除所有代理实体吗? [Y/N] <N>: "))
+    (at-proxy:purge nil)
+    (at-proxy:purge T))
+  (princ))
+
 (defun C:PROXY2TEXT ()
   "命令：把当前图形里的天正代理文字转换成 TEXT"
   (at-proxy:run nil nil)
   (princ))
 
-(princ "\nat-proxy 已加载。命令 PROXY2TEXT，或 (at-proxy:run)")
+(princ "\nat-proxy 已加载。命令 PROXY2TEXT / PROXYPURGE，或 (at-proxy:run)")
 (princ)

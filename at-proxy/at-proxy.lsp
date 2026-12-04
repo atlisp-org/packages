@@ -198,6 +198,56 @@
           (if s s (at-proxy:scan sb (- n 191))))))
     nil))
 
+;; ---------------------------------------------------------------- 多行文字解码
+;; TCH_MTEXT(class 91=530) 的 311 里，正文不是固定从 444 开始：前面有 GUID、
+;; TDBXDATAMAP_BLOCK_BEGIN_ 等变长字段，正文是「紧跟某个 0x01 之后的一段
+;; UTF-16LE」，以 0x384A(㡊) 结尾，行间用 CRLF 分隔。
+(defun at-proxy:text-char-ok (cp)
+  "判断一个码值是否算「正文里会出现的字符」。
+   cp: Unicode 码值。返回 T/nil。
+   示例: (at-proxy:text-char-ok 20013) => T"
+  (cond
+    ((or (= cp 9) (= cp 10) (= cp 13)) T)
+    ((and (>= cp 32) (<= cp 126)) T)       ;; ASCII
+    ((and (>= cp 160) (<= cp 255)) T)      ;; Latin-1
+    ((and (>= cp 880) (<= cp 1023)) T)     ;; 希腊字母(φ Φ 等)
+    ((and (>= cp 1024) (<= cp 1279)) T)    ;; 西里尔
+    ((and (>= cp 8192) (<= cp 8303)) T)    ;; 通用标点
+    ((and (>= cp 8448) (<= cp 8607)) T)    ;; 罗马数字/箭头
+    ((and (>= cp 8704) (<= cp 8959)) T)    ;; 数学符号(≤ ≥ 等)
+    ((and (>= cp 12288) (<= cp 12351)) T)  ;; CJK 标点
+    ((and (>= cp 19968) (<= cp 40959)) T)  ;; 常用汉字
+    ((and (>= cp 65280) (<= cp 65519)) T)  ;; 全角符号
+    (T nil)))
+
+(defun at-proxy:mtext-text (bytes / idx cur cands p best bs be s e cp txt)
+  "从 311 字节流里取多行文字正文（含 CRLF 原文）。
+   bytes: 311 解码后的字节表。返回：正文字符串或 nil。
+   示例: (at-proxy:mtext-text (at-proxy:shift-bytes (at-proxy:hex->bytes h)))"
+  (setq idx 0 cur bytes cands '())
+  (while cur
+    (if (= (car cur) 1) (setq cands (cons idx cands)))
+    (setq cur (cdr cur) idx (1+ idx)))
+  (setq best nil)
+  (foreach p cands
+    (foreach s (list (1+ p) (+ p 2))
+      (setq e s cur (at-proxy:skip bytes s))
+      (while (and cur (cdr cur)
+                  (at-proxy:text-char-ok (logior (car cur) (lsh (cadr cur) 8))))
+        (setq e (+ e 2) cur (cddr cur)))
+      (if (and (>= (- e s) 20)
+               (or (null best) (> (- e s) (- (cadr best) (car best)))))
+        (setq best (list s e)))))
+  (if (null best)
+    nil
+    (progn
+      (setq bs (car best) be (cadr best) txt "" cur (at-proxy:skip bytes bs))
+      (while (< bs be)
+        (setq cp (logior (car cur) (lsh (cadr cur) 8)))
+        (setq txt (strcat txt (at-proxy:char cp)))
+        (setq cur (cddr cur) bs (+ bs 2)))
+      txt)))
+
 ;; ---------------------------------------------------------------- 坐标解码
 (defun at-proxy:bit (bytes pos / b)
   "取字节表里第 pos 个 bit(0 起，MSB 在前)。用表而不是字符串，
@@ -233,16 +283,24 @@
        (setq m (* (+ 1.0 m) (expt 2.0 (if (= e 0) (- 1022) (- e 1023)))))
        (if (= sign 1) (- m) m))))
 
-(defun at-proxy:coords (hex / bytes n x y)
+(defun at-proxy:coords (hex / bytes n x y mtext)
   "310 数据块 -> (x y)；解不出返回 nil。
+   头部为 0A 11 90 55 的是多行文字(TCH_MTEXT)：Y@84、X@152；
+   其余(0A 11 81 04)是单行文字：Y@36，X 在 30 字节块取 168、22 字节块取 104。
    hex: 最后一个 310 组码的十六进制串。
    示例: (at-proxy:coords (car (reverse (at-proxy:groups 310 el))))"
   (setq bytes (at-proxy:hex->bytes hex))
   (if (and bytes (>= (length bytes) 22))
     (progn
       (setq n (length bytes))
-      (setq y (at-proxy:f64 bytes 36))
-      (setq x (at-proxy:f64 bytes (if (>= n 30) 168 104)))
+      (setq mtext (and (>= n 30)
+                       (= 10 (nth 0 bytes)) (= 17 (nth 1 bytes))
+                       (= 144 (nth 2 bytes)) (= 85 (nth 3 bytes))))
+      (if mtext
+        (setq y (at-proxy:f64 bytes 84) x (at-proxy:f64 bytes 152))
+        (progn
+          (setq y (at-proxy:f64 bytes 36))
+          (setq x (at-proxy:f64 bytes (if (>= n 30) 168 104)))))
       (if (and x y (< (abs x) 1.0e9) (< (abs y) 1.0e9) (/= x 0.0) (/= y 0.0))
         (list x y)
         nil))
@@ -312,8 +370,17 @@
     (princ (strcat "\n  " (car p) " : " (itoa (cdr p)) " 个")))
   out)
 
+(defun at-proxy:first-line (s / i n c)
+  "取字符串的第一行（到 CR/LF 为止）。
+   s: 字符串。返回：第一行。
+   示例: (at-proxy:first-line \"甲\\r\\n乙\") => \"甲\""
+  (setq i 1 n (strlen s))
+  (while (and (<= i n) (not (setq c (member (ascii (substr s i 1)) '(10 13)))))
+    (setq i (1+ i)))
+  (if (> i n) s (substr s 1 (1- i))))
+
 (defun at-proxy:height (txt el / h ov)
-  "决定字高：运行参数 > 实体自带 40 组码 > *at-proxy:height-table* > 默认字高。
+  "决定字高：运行参数 > 实体自带 40 组码 > 对照表(整段/首行) > 默认字高。
    txt: 正文字符串；el: entget 结果。
    示例: (at-proxy:height \"散水\" el) => 352.5926"
   (setq ov *at-proxy:run-height*)
@@ -324,6 +391,10 @@
     (T (setq h (if *at-proxy:height-table*
                  (cdr (assoc txt *at-proxy:height-table*))
                  nil))
+       (if (null h)
+         (setq h (if *at-proxy:height-table*
+                   (cdr (assoc (at-proxy:first-line txt) *at-proxy:height-table*))
+                   nil)))
        (if (and h (> h 0.0))
          h
          (at-proxy:cfg '@proxy:default-height 350.0)))))
@@ -354,6 +425,33 @@
                            (cons 73 0))))
   (entmakex (vl-remove nil lst)))
 
+(defun at-proxy:make-mtext (txt x y h layer col style / lst)
+  "创建 MTEXT(附着点左上)，返回 ename；失败返回 nil。
+   txt 里的 CRLF 全部转成 \\P；正文整段写进组码 1（超过 250 字由 CAD 自己分段，
+   用 vla-get-TextString 能读回完整内容）。
+   txt: 正文；x/y: 左上角点；h: 字高；layer/col/style: 图层/颜色/样式(nil 则省略)。
+   示例: (at-proxy:make-mtext \"1、做法\\r\\n2、做法\" 279119.0 303819.0 297.5 \"0\" 3 \"Standard\")"
+  (if (= 'str (type col)) (setq col (atoi col)))
+  (while (vl-string-search (strcat (chr 13) (chr 10)) txt)
+    (setq txt (vl-string-subst "\\P" (strcat (chr 13) (chr 10)) txt)))
+  (while (vl-string-search (chr 13) txt) (setq txt (vl-string-subst "" (chr 13) txt)))
+  (while (vl-string-search (chr 10) txt) (setq txt (vl-string-subst "" (chr 10) txt)))
+  (setq lst (list '(0 . "MTEXT") '(100 . "AcDbEntity")))
+  (if layer (setq lst (append lst (list (cons 8 layer)))))
+  (if (and col (> col 0) (/= col 256))
+    (setq lst (append lst (list (cons 62 col)))))
+  (if style (setq lst (append lst (list (cons 7 style)))))
+  (setq lst (append lst
+                     (list '(100 . "AcDbMText")
+                           (cons 10 (list (float x) (float y) 0.0))
+                           (cons 40 (float h))
+                           (cons 41 0.0)
+                           (cons 71 1)
+                           (cons 72 1)
+                           (cons 1 txt)
+                           (cons 44 1.0))))
+  (entmakex (vl-remove nil lst)))
+
 (defun at-proxy:layer-name (orig / v)
   "取配置里的目标图层名；空则用原图层。
    orig: 代理实体的图层名。
@@ -370,24 +468,48 @@
     v
     (at-proxy:style-of (cdr (assoc 340 el)))))
 
-(defun at-proxy:convert-el (el dry / t311 t310 txt xy hd h de)
+(defun at-proxy:convert-el (el dry / t311 t310 txt xy hd h de cls mt crlf)
   "从组码 alist 还原一条文字。entget 结果和 DXF 文件解析出的记录都能用。
+   class 91=530 的按多行文字(MTEXT)还原；正文里带换行的也按 MTEXT。
    el: 代理实体的组码 alist；dry: T = 只试算不创建。
    返回：T = 可转换(或已创建)，nil = 解不出。
    示例: (at-proxy:convert-el (entget e) nil)"
+  (setq cls (at-proxy:gv 91 el))
   (setq t311 (at-proxy:groups 311 el))
   (setq t310 (at-proxy:groups 310 el))
-  (setq txt (if t311 (at-proxy:decode-text (apply (function strcat) t311)) nil))
+  (setq txt (if t311
+              (if (= cls "530")
+                (at-proxy:mtext-text
+                 (at-proxy:shift-bytes
+                  (at-proxy:hex->bytes (apply (function strcat) t311))))
+                (at-proxy:decode-text (apply (function strcat) t311)))
+              nil))
+  ;; 固定偏移解不出时，再按多行文字那种「任意偏移」的取法试一次
+  (if (and (null txt) t311)
+    (progn
+      (setq txt (at-proxy:mtext-text
+                 (at-proxy:shift-bytes
+                  (at-proxy:hex->bytes (apply (function strcat) t311)))))
+      (if (and txt (vl-string-search "TDBXDATAMAP" (strcase txt)))
+        (setq txt nil))))
+  (setq crlf (strcat (chr 13) (chr 10)))
+  (setq mt (or (= cls "530")
+               (and txt (vl-string-search crlf txt))))
   (setq xy (if t310 (at-proxy:coords (at-proxy:last t310)) nil))
   (if (and txt xy)
     (if dry
       T
       (progn
         (setq hd (at-proxy:height txt el))
-        (if (at-proxy:make-text txt (car xy) (cadr xy) hd
-                                (at-proxy:layer-name (cdr (assoc 8 el)))
-                                (cdr (assoc 62 el))
-                                (at-proxy:style-name el))
+        (if (if mt
+              (at-proxy:make-mtext txt (car xy) (cadr xy) hd
+                                   (at-proxy:layer-name (cdr (assoc 8 el)))
+                                   (cdr (assoc 62 el))
+                                   (at-proxy:style-name el))
+              (at-proxy:make-text txt (car xy) (cadr xy) hd
+                                  (at-proxy:layer-name (cdr (assoc 8 el)))
+                                  (cdr (assoc 62 el))
+                                  (at-proxy:style-name el)))
           (progn
             (if (= 1 (at-proxy:cfg '@proxy:erase-proxy 0))
               (progn

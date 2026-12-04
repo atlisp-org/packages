@@ -404,6 +404,24 @@
     (setq i (1+ i)))
   cnt)
 
+(defun at-proxy:bbox-box (el / e o r)
+  "取代理图形的包围盒，返回 (minx miny maxx maxy)；没有图形时返回 nil。
+   el: 代理实体的组码 alist。
+   示例: (at-proxy:bbox-box (entget e)) => (67486.9 287478.3 69167.4 288528.1)"
+  (setq e (if el (handent (cdr (assoc 5 el))) nil))
+  (if e
+    (progn
+      (setq o (vlax-ename->vla-object e))
+      (setq r (vl-catch-all-apply 'vla-getboundingbox (list o 'mn 'mx)))
+      (if (or (vl-catch-all-error-p r) (null mn) (null mx))
+        nil
+        (progn
+          (setq mn (vlax-safearray->list mn) mx (vlax-safearray->list mx))
+          (if (and (> (- (car mx) (car mn)) 0.01) (> (- (cadr mx) (cadr mn)) 0.01))
+            (list (car mn) (cadr mn) (car mx) (cadr mx))
+            nil))))
+    nil))
+
 (defun at-proxy:bbox-height (el txt / e o r a b bh n)
   "从代理图形包围盒估算字高：单行 = 盒高；多行 = 盒高 / 行数。
    代理没有图形（包围盒无效）时返回 nil。
@@ -533,7 +551,7 @@
     (setq cur (cdr cur) idx (1+ idx)))
   ok)
 
-(defun at-proxy:convert-el (el dry / t311 t310 sb txt xy hd h de cls mt crlf)
+(defun at-proxy:convert-el (el dry / t311 t310 sb txt xy hd h de cls mt crlf bb)
   "从组码 alist 还原一条文字。entget 结果和 DXF 文件解析出的记录都能用。
    class 91=530 的按多行文字(MTEXT)还原；正文里带换行的也按 MTEXT。
    el: 代理实体的组码 alist；dry: T = 只试算不创建。
@@ -554,6 +572,9 @@
               nil))
   ;; 固定偏移解不出时，再按多行文字那种「任意偏移」的取法试一次
   (if (and (null txt) sb) (setq txt (at-proxy:mtext-text sb)))
+  ;; 还是解不出：某些导出里原文字就在组码 1（代理只有图形+1，没有 311）
+  (if (and (null txt) (cdr (assoc 1 el)))
+    (setq txt (cdr (assoc 1 el))))
   ;; 图框/表格类代理(91=541)本来就不是单条文字，单独归类
   (if (= cls "541") (setq txt 'nontext))
   ;; 连正文区都没有 → 空文字，不是解析失败
@@ -561,7 +582,13 @@
   (setq crlf (strcat (chr 13) (chr 10)))
   (setq mt (or (= cls "530")
                (and (= 'str (type txt)) (vl-string-search crlf txt))))
-  (setq xy (if t310 (at-proxy:coords (at-proxy:last t310)) nil))
+  ;; 位置：优先用代理图形包围盒（左下/TEXT，左上/MTEXT），没有图形再用 310
+  (setq bb (at-proxy:bbox-box el))
+  (setq xy (cond
+             ((and bb mt) (list (car bb) (cadddr bb)))
+             (bb (list (car bb) (cadr bb)))
+             (t310 (at-proxy:coords (at-proxy:last t310)))
+             (T nil)))
   (cond
     ((eq txt 'empty) 'empty)
     ((eq txt 'nontext) 'nontext)

@@ -11,6 +11,12 @@
 ;;;   310 = 几何数据流(最后一个 310 块: bit 36 起 Y, 30 字节块 bit 168 起 X,
 ;;;         22 字节块 bit 104 起 X, 均为小端 double)
 ;;;
+;;; 两个取数据的通道：
+;;;   A. entget 直接读(多数 CAD)：一次 in-place，最快；
+;;;   B. 导出临时 DXF 再解析(ZWCAD 等 entget 不返回 310/311 的 CAD)：
+;;;      自动降级，DXFOUT 到临时文件 -> 逐行解析 ENTITIES 段 -> 建 TEXT -> 删临时文件。
+;;;      DXFOUT 出来的 DXF 里代理组码是完整的（实测 ZWCAD 2024）。
+;;;
 ;;; 限制：
 ;;;   1) 字高不在代理数据里 —— 用配置的默认值或 *at-proxy:height-table* 对照表；
 ;;;   2) 一个代理只生成一条 TEXT，多段不同字高的文字(如「散水(600宽)」)只能取
@@ -325,7 +331,9 @@
 (defun at-proxy:make-text (txt x y h layer col style / lst)
   "创建 TEXT，返回 ename；失败返回 nil。
    txt: 正文；x/y: 插入点；h: 字高；layer/col/style: 图层/颜色/样式(nil 则省略)。
+   col 允许是整数或 DXF 里的字符串。
    示例: (at-proxy:make-text \"散水\" 271986.177 287326.645 352.59 \"WALL\" 3 \"Standard\")"
+  (if (= 'str (type col)) (setq col (atoi col)))
   (setq lst (list '(0 . "TEXT") '(100 . "AcDbEntity")))
   (if layer (setq lst (append lst (list (cons 8 layer)))))
   (if (and col (> col 0) (/= col 256))
@@ -362,12 +370,11 @@
     v
     (at-proxy:style-of (cdr (assoc 340 el)))))
 
-(defun at-proxy:convert (e dry / el t311 t310 txt xy hd)
-  "转换单个代理实体。
-   e: 代理实体 ename；dry: T = 只试算不创建。
+(defun at-proxy:convert-el (el dry / t311 t310 txt xy hd h de)
+  "从组码 alist 还原一条文字。entget 结果和 DXF 文件解析出的记录都能用。
+   el: 代理实体的组码 alist；dry: T = 只试算不创建。
    返回：T = 可转换(或已创建)，nil = 解不出。
-   示例: (at-proxy:convert (ssname ss 0) nil)"
-  (setq el (entget e))
+   示例: (at-proxy:convert-el (entget e) nil)"
   (setq t311 (at-proxy:groups 311 el))
   (setq t310 (at-proxy:groups 310 el))
   (setq txt (if t311 (at-proxy:decode-text (apply (function strcat) t311)) nil))
@@ -382,17 +389,103 @@
                                 (cdr (assoc 62 el))
                                 (at-proxy:style-name el))
           (progn
-            (if (= 1 (at-proxy:cfg '@proxy:erase-proxy 0)) (entdel e))
+            (if (= 1 (at-proxy:cfg '@proxy:erase-proxy 0))
+              (progn
+                (setq h (cdr (assoc 5 el)))
+                (if (and h (setq de (handent h))) (entdel de))))
             T)
           nil)))
     nil))
 
-(defun at-proxy:run (height dry / ss i n e created failed bad)
-  "转换当前图形里全部天正代理文字，返回 (成功数 失败数 失败句柄表)。
-   height: 覆盖默认字高(nil = 用配置)；dry: T = 只统计不创建。
-   示例: (at-proxy:run nil nil) / (at-proxy:run 400.0 T)"
-  (setq *at-proxy:run-height* (if (and height (> height 0.0)) (float height) nil))
-  (setq ss (ssget "_X" '((0 . "ACAD_PROXY_ENTITY"))))
+(defun at-proxy:convert (e dry)
+  "转换单个代理实体(ename)。
+   e: 代理实体 ename；dry: T = 只试算不创建。
+   示例: (at-proxy:convert (ssname ss 0) nil)"
+  (at-proxy:convert-el (entget e) dry))
+
+;; ---------------------------------------------------------------- DXF 方式
+;; 部分 CAD(如 ZWCAD)的 entget 不返回代理实体的 310/311 二进制组码，
+;; 但 DXFOUT 出来的 DXF 里是完整的。所以退化成「导出 DXF -> 解析 -> 建 TEXT」。
+(defun at-proxy:temp-file (/ d)
+  "给本次导出用的临时 DXF 路径。
+   返回：完整路径字符串。
+   示例: (at-proxy:temp-file) => \"C:\\\\Users\\\\...\\\\Temp\\\\at-proxy-export.dxf\""
+  (setq d (vl-catch-all-apply 'getvar (list "TEMPPREFIX")))
+  (if (or (vl-catch-all-error-p d) (null d) (= "" d) (null (vl-file-directory-p d)))
+    (setq d (if (boundp '@::*prefix*) (strcat @::*prefix* "tmp\\") (getvar "DWGPREFIX"))))
+  (strcat d "at-proxy-export.dxf"))
+
+(defun at-proxy:dxf-open (path / fp)
+  "以 UTF-8 打开 DXF(AC1027 起 DXF 固定 UTF-8)，失败退回默认编码。
+   path: DXF 路径。
+   示例: (at-proxy:dxf-open \"C:/tmp/a.dxf\")"
+  (setq fp (vl-catch-all-apply 'open (list path "r" "utf8")))
+  (if (or (null fp) (vl-catch-all-error-p fp))
+    (setq fp (vl-catch-all-apply 'open (list path "r"))))
+  (if (or (null fp) (vl-catch-all-error-p fp)) nil fp))
+
+(defun at-proxy:dxf-proxies (path / fp ln code val section cur out)
+  "读取 DXF 里 ENTITIES 段的代理实体记录(组码 alist 列表)。
+   path: DXF 路径。返回：((组码 . 值) ...) 的列表。
+   示例: (at-proxy:dxf-proxies \"C:/tmp/a.dxf\")"
+  (setq fp (at-proxy:dxf-open path))
+  (if (null fp)
+    nil
+    (progn
+      (setq out '() cur nil section nil)
+      (while (setq ln (read-line fp))
+        (setq code (atoi ln))
+        (setq val (if (setq ln (read-line fp)) (vl-string-trim " \t\r" ln) ""))
+        (cond
+          ((= code 0)
+           (if cur (setq out (cons (reverse cur) out) cur nil))
+           (cond
+             ((= val "SECTION") (setq section 'pending))
+             ((= val "ENDSEC") (setq section nil))
+             ((and (= section "ENTITIES") (= val "ACAD_PROXY_ENTITY"))
+              (setq cur (list (cons 0 val))))))
+          ((and (= code 2) (eq section 'pending)) (setq section val))
+          (T (if cur (setq cur (cons (cons code val) cur))))))
+      (close fp)
+      (reverse out))))
+
+(defun at-proxy:run-dxf (dry / path oldfd recs el created failed bad n)
+  "导出临时 DXF 并解析其中 ENTITIES 段的代理文字，然后建 TEXT。
+   dry: T = 只统计不创建。返回 (成功数 失败数 失败句柄表)。
+   示例: (at-proxy:run-dxf nil)"
+  (setq path (at-proxy:temp-file))
+  (if (findfile path) (vl-file-delete path))
+  (setq oldfd (getvar "filedia"))
+  (setvar "filedia" 0)
+  (vl-catch-all-apply 'vl-cmdf (list "_.DXFOUT" path "16"))
+  (setvar "filedia" oldfd)
+  (if (null (findfile path))
+    (progn
+      (princ "\n导出 DXF 失败(DXFOUT)，无法解析代理数据。")
+      (list 0 0 nil))
+    (progn
+      (setq recs (at-proxy:dxf-proxies path))
+      (vl-file-delete path)
+      (setq n (length recs) created 0 failed 0 bad '())
+      (foreach el recs
+        (if (at-proxy:convert-el el dry)
+          (setq created (1+ created))
+          (setq failed (1+ failed) bad (cons (cdr (assoc 5 el)) bad))))
+      (setq bad (reverse bad))
+      (princ (strcat (if dry "\n可转换代理文字 " "\n代理实体 ")
+                     (itoa n) " 个: "
+                     (if dry "可还原 " "生成 TEXT ")
+                     (itoa created) " 个, 未能解析 " (itoa failed) " 个"))
+      (if bad
+        (progn
+          (princ "\n未能解析的句柄: ")
+          (foreach h bad (princ (strcat h " ")))))
+      (list created failed bad))))
+
+(defun at-proxy:run-entget (ss dry / i n e created failed bad)
+  "用 entget 直接读当前图形里的代理文字。
+   ss: 代理实体选择集(可为 nil)；dry: T = 只统计。
+   示例: (at-proxy:run-entget (ssget \"_X\" '((0 . \"ACAD_PROXY_ENTITY\"))) nil)"
   (setq i 0 n (if ss (sslength ss) 0)
         created 0 failed 0 bad '())
   (while (< i n)
@@ -406,15 +499,32 @@
                  (itoa n) " 个: "
                  (if dry "可还原 " "生成 TEXT ")
                  (itoa created) " 个, 未能解析 " (itoa failed) " 个"))
-  (if (and (= created 0) (> failed 0))
-    (princ (strcat "\n提示: 若代理实体 entget 里拿不到 310/311 组码，"
-                   "本包无法解码；可在天正环境下打开后直接读真实体。")))
   (if bad
     (progn
       (princ "\n未能解析的句柄: ")
       (foreach h bad (princ (strcat h " ")))))
-  (setq *at-proxy:run-height* nil)
   (list created failed bad))
+
+(defun at-proxy:run (height dry / ss r)
+  "转换当前图形里全部天正代理文字，返回 (成功数 失败数 失败句柄表)。
+   height: 覆盖默认字高(nil = 用配置)；dry: T = 只统计不创建。
+   先试 entget；若一条都取不到 310/311(部分 CAD 会隐藏)，自动改用 DXF 方式。
+   示例: (at-proxy:run nil nil) / (at-proxy:run 400.0 T)"
+  (setq *at-proxy:run-height* (if (and height (> height 0.0)) (float height) nil))
+  (setq ss (ssget "_X" '((0 . "ACAD_PROXY_ENTITY"))))
+  (if (null ss)
+    (progn
+      (princ "\n当前图形里没有代理实体(ACAD_PROXY_ENTITY)。")
+      (setq r (list 0 0 nil)))
+    (progn
+      (setq r (at-proxy:run-entget ss dry))
+      (if (and (= 0 (car r)) (> (cadr r) 0))
+        (progn
+          (princ (strcat "\n该 CAD 的 entget 不返回代理的 310/311 组码，"
+                         "改用「导出 DXF 再解析」方式..."))
+          (setq r (at-proxy:run-dxf dry))))))
+  (setq *at-proxy:run-height* nil)
+  r)
 
 (defun at-proxy:report ()
   "只统计当前图形里有多少代理文字可还原，不创建任何实体。

@@ -2,7 +2,7 @@
         (:FULL-NAME . "代理图形处理")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.0.1")
+        (:VERSION . "0.0.2")
         (:LOCALE . "chs")
         (:CATEGORY . "通用")
         (:REQUIRED . "base")

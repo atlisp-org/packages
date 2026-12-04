@@ -394,8 +394,37 @@
     (setq i (1+ i)))
   (if (> i n) s (substr s 1 (1- i))))
 
+(defun at-proxy:line-count (txt / i n c cnt)
+  "数一数正文有几行（按 CR/LF）。
+   txt: 字符串。
+   示例: (at-proxy:line-count \"a\\r\\nb\") => 2"
+  (setq i 1 n (strlen txt) cnt 1)
+  (while (<= i n)
+    (if (= 10 (ascii (substr txt i 1))) (setq cnt (1+ cnt)))
+    (setq i (1+ i)))
+  cnt)
+
+(defun at-proxy:bbox-height (el txt / e o r a b bh n)
+  "从代理图形包围盒估算字高：单行 = 盒高；多行 = 盒高 / 行数。
+   代理没有图形（包围盒无效）时返回 nil。
+   el: 代理实体的组码 alist；txt: 正文字符串。
+   示例: (at-proxy:bbox-height (entget e) \"散水\") => 350.4"
+  (setq e (if el (handent (cdr (assoc 5 el))) nil))
+  (if e
+    (progn
+      (setq o (vlax-ename->vla-object e))
+      (setq r (vl-catch-all-apply 'vla-getboundingbox (list o 'mn 'mx)))
+      (if (or (vl-catch-all-error-p r) (null mn) (null mx))
+        nil
+        (progn
+          (setq a (vlax-safearray->list mn) b (vlax-safearray->list mx))
+          (setq bh (- (cadr b) (cadr a)))
+          (setq n (if (and txt (> (strlen txt) 0)) (at-proxy:line-count txt) 1))
+          (if (and (> bh 1.0) (> n 0)) (/ bh n) nil))))
+    nil))
+
 (defun at-proxy:height (txt el / h ov)
-  "决定字高：运行参数 > 实体自带 40 组码 > 对照表(整段/首行) > 默认字高。
+  "决定字高：运行参数 > 实体自带 40 组码 > 对照表(整段/首行) > 代理图形包围盒 > 默认字高。
    txt: 正文字符串；el: entget 结果。
    示例: (at-proxy:height \"散水\" el) => 352.5926"
   (setq ov *at-proxy:run-height*)
@@ -410,6 +439,9 @@
          (setq h (if *at-proxy:height-table*
                    (cdr (assoc (at-proxy:first-line txt) *at-proxy:height-table*))
                    nil)))
+       ;; 对照表没命中：代理有图形时用包围盒量（单行=盒高，多行=盒高/行数）
+       (if (or (null h) (<= h 0.0))
+         (setq h (at-proxy:bbox-height el txt)))
        (if (and h (> h 0.0))
          h
          (at-proxy:cfg '@proxy:default-height 350.0)))))

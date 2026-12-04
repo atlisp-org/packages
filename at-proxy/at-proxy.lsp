@@ -473,56 +473,74 @@
     v
     (at-proxy:style-of (cdr (assoc 340 el)))))
 
-(defun at-proxy:convert-el (el dry / t311 t310 txt xy hd h de cls mt crlf)
+(defun at-proxy:has-text (bytes / n idx cur ok L s)
+  "粗判 311 里到底有没有正文：正文区(尾部 191 字节之前)存在一个
+   [01][长度] 段、且不是 TDBXDATAMAP 之类的数据标记。
+   bytes: 311 解码后的字节表。返回 T/nil。
+   示例: (at-proxy:has-text sb) => nil   ; 空文字"
+  (setq n (length bytes) idx 0 cur bytes ok nil)
+  (while (and cur (null ok))
+    (if (and (= (car cur) 1) (< idx (- n 191)))
+      (progn
+        (setq L (cadr cur))
+        (if (and L (>= L 2) (<= L 255))
+          (progn
+            (setq s (at-proxy:read-utf16 (cddr cur) (min L 8)))
+            (if (and s (null (vl-string-search "TDBX" s)))
+              (setq ok T))))))
+    (setq cur (cdr cur) idx (1+ idx)))
+  ok)
+
+(defun at-proxy:convert-el (el dry / t311 t310 sb txt xy hd h de cls mt crlf)
   "从组码 alist 还原一条文字。entget 结果和 DXF 文件解析出的记录都能用。
    class 91=530 的按多行文字(MTEXT)还原；正文里带换行的也按 MTEXT。
    el: 代理实体的组码 alist；dry: T = 只试算不创建。
-   返回：T = 可转换(或已创建)，nil = 解不出。
+   返回：T = 可转换(或已创建)，'empty = 空文字(没有正文)，nil = 解不出。
    示例: (at-proxy:convert-el (entget e) nil)"
   (setq cls (at-proxy:gv 91 el))
   (setq t311 (at-proxy:groups 311 el))
   (setq t310 (at-proxy:groups 310 el))
-  (setq txt (if t311
+  (setq sb (if t311
+             (at-proxy:shift-bytes
+              (at-proxy:hex->bytes (apply (function strcat) t311)))
+             nil))
+  (setq txt (if sb
               (if (= cls "530")
-                (at-proxy:mtext-text
-                 (at-proxy:shift-bytes
-                  (at-proxy:hex->bytes (apply (function strcat) t311))))
+                (at-proxy:mtext-text sb)
                 (at-proxy:decode-text (apply (function strcat) t311)))
               nil))
   ;; 固定偏移解不出时，再按多行文字那种「任意偏移」的取法试一次
-  (if (and (null txt) t311)
-    (progn
-      (setq txt (at-proxy:mtext-text
-                 (at-proxy:shift-bytes
-                  (at-proxy:hex->bytes (apply (function strcat) t311)))))
-      (if (and txt (vl-string-search "TDBXDATAMAP" (strcase txt)))
-        (setq txt nil))))
+  (if (and (null txt) sb) (setq txt (at-proxy:mtext-text sb)))
+  ;; 连正文区都没有 → 空文字，不是解析失败
+  (if (and (null txt) sb (not (at-proxy:has-text sb))) (setq txt 'empty))
   (setq crlf (strcat (chr 13) (chr 10)))
   (setq mt (or (= cls "530")
-               (and txt (vl-string-search crlf txt))))
+               (and (= 'str (type txt)) (vl-string-search crlf txt))))
   (setq xy (if t310 (at-proxy:coords (at-proxy:last t310)) nil))
-  (if (and txt xy)
-    (if dry
-      T
-      (progn
-        (setq hd (at-proxy:height txt el))
-        (if (if mt
-              (at-proxy:make-mtext txt (car xy) (cadr xy) hd
+  (cond
+    ((eq txt 'empty) 'empty)
+    ((and txt xy)
+     (if dry
+       T
+       (progn
+         (setq hd (at-proxy:height txt el))
+         (if (if mt
+               (at-proxy:make-mtext txt (car xy) (cadr xy) hd
+                                    (at-proxy:layer-name (cdr (assoc 8 el)))
+                                    (cdr (assoc 62 el))
+                                    (at-proxy:style-name el))
+               (at-proxy:make-text txt (car xy) (cadr xy) hd
                                    (at-proxy:layer-name (cdr (assoc 8 el)))
                                    (cdr (assoc 62 el))
-                                   (at-proxy:style-name el))
-              (at-proxy:make-text txt (car xy) (cadr xy) hd
-                                  (at-proxy:layer-name (cdr (assoc 8 el)))
-                                  (cdr (assoc 62 el))
-                                  (at-proxy:style-name el)))
-          (progn
-            (if (= 1 (at-proxy:cfg '@proxy:erase-proxy 0))
-              (progn
-                (setq h (cdr (assoc 5 el)))
-                (if (and h (setq de (handent h))) (entdel de))))
-            T)
-          nil)))
-    nil))
+                                   (at-proxy:style-name el)))
+           (progn
+             (if (= 1 (at-proxy:cfg '@proxy:erase-proxy 0))
+               (progn
+                 (setq h (cdr (assoc 5 el)))
+                 (if (and h (setq de (handent h))) (entdel de))))
+             T)
+           nil))))
+    (T nil)))
 
 (defun at-proxy:convert (e dry)
   "转换单个代理实体(ename)。
@@ -576,8 +594,8 @@
       (close fp)
       (reverse out))))
 
-(defun at-proxy:run-dxf (dry / path oldfd recs el created failed bad n)
-  "导出临时 DXF 并解析其中 ENTITIES 段的代理文字，然后建 TEXT。
+(defun at-proxy:run-dxf (dry / path oldfd recs el created failed skipped bad n r)
+  "导出临时 DXF 并解析其中 ENTITIES 段的代理文字，然后建 TEXT/MTEXT。
    dry: T = 只统计不创建。返回 (成功数 失败数 失败句柄表)。
    示例: (at-proxy:run-dxf nil)"
   (setq path (at-proxy:temp-file))
@@ -593,39 +611,45 @@
     (progn
       (setq recs (at-proxy:dxf-proxies path))
       (vl-file-delete path)
-      (setq n (length recs) created 0 failed 0 bad '())
+      (setq n (length recs) created 0 failed 0 skipped 0 bad '())
       (foreach el recs
-        (if (at-proxy:convert-el el dry)
-          (setq created (1+ created))
-          (setq failed (1+ failed) bad (cons (cdr (assoc 5 el)) bad))))
+        (setq r (at-proxy:convert-el el dry))
+        (cond
+          ((eq r 'empty) (setq skipped (1+ skipped)))
+          (r (setq created (1+ created)))
+          (T (setq failed (1+ failed) bad (cons (cdr (assoc 5 el)) bad)))))
       (setq bad (reverse bad))
-      (princ (strcat (if dry "\n可转换代理文字 " "\n代理实体 ")
+      (princ (strcat (if dry "\n代理文字 " "\n代理实体 ")
                      (itoa n) " 个: "
-                     (if dry "可还原 " "生成 TEXT ")
-                     (itoa created) " 个, 未能解析 " (itoa failed) " 个"))
+                     (if dry "可还原 " "还原 ")
+                     (itoa created) " 个, 空文字 " (itoa skipped)
+                     " 条, 未能解析 " (itoa failed) " 个"))
       (if bad
         (progn
           (princ "\n未能解析的句柄: ")
           (foreach h bad (princ (strcat h " ")))))
       (list created failed bad))))
 
-(defun at-proxy:run-entget (ss dry / i n e created failed bad)
+(defun at-proxy:run-entget (ss dry / i n e r created failed skipped bad)
   "用 entget 直接读当前图形里的代理文字。
    ss: 代理实体选择集(可为 nil)；dry: T = 只统计。
    示例: (at-proxy:run-entget (ssget \"_X\" '((0 . \"ACAD_PROXY_ENTITY\"))) nil)"
   (setq i 0 n (if ss (sslength ss) 0)
-        created 0 failed 0 bad '())
+        created 0 failed 0 skipped 0 bad '())
   (while (< i n)
     (setq e (ssname ss i) i (1+ i))
-    (if (at-proxy:convert e dry)
-      (setq created (1+ created))
-      (setq failed (1+ failed)
-            bad (cons (cdr (assoc 5 (entget e))) bad))))
+    (setq r (at-proxy:convert e dry))
+    (cond
+      ((eq r 'empty) (setq skipped (1+ skipped)))
+      (r (setq created (1+ created)))
+      (T (setq failed (1+ failed)
+               bad (cons (cdr (assoc 5 (entget e))) bad)))))
   (setq bad (reverse bad))
-  (princ (strcat (if dry "\n可转换代理文字 " "\n代理实体 ")
+  (princ (strcat (if dry "\n代理文字 " "\n代理实体 ")
                  (itoa n) " 个: "
-                 (if dry "可还原 " "生成 TEXT ")
-                 (itoa created) " 个, 未能解析 " (itoa failed) " 个"))
+                 (if dry "可还原 " "还原 ")
+                 (itoa created) " 个, 空文字 " (itoa skipped)
+                 " 条, 未能解析 " (itoa failed) " 个"))
   (if bad
     (progn
       (princ "\n未能解析的句柄: ")

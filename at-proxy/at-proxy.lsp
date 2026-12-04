@@ -220,37 +220,46 @@
     ((and (>= cp 65280) (<= cp 65519)) T)  ;; 全角符号
     (T nil)))
 
-(defun at-proxy:mtext-text (bytes / idx cur pos cands p best s e cp txt res)
-  "从 311 字节流里取多行文字正文（含 CRLF 原文）。
+(defun at-proxy:mtext-text (bytes / n idx cur pos cands p s e cp txt res pass lo hi minlen)
+  "从 311 字节流里取正文（含 CRLF 原文）。
    bytes: 311 解码后的字节表。返回：正文字符串或 nil。
-   做法：以 0x01 为锚点、向后读到 0x384A(㡊) 或非法字符为止，
-   在所有候选段里取最长的（跳过 TDBXDATAMAP 之类的数据标记）。
+   做法：以 0x01 为锚点、向后读到 0x384A(㡊) 或非法字符为止。
+   第一轮只在「正文区」(起点 >=430、且在尾部 191 字节之前) 找，允许短到 2 个字
+   （短标签如「涂料顶棚」）；找不到再放宽到全流，要求 >=10 个字防误判。
+   跳过 TDBXDATAMAP 之类的数据标记。
    示例: (at-proxy:mtext-text (at-proxy:shift-bytes (at-proxy:hex->bytes h)))"
-  (setq idx 0 cur bytes pos '())
+  (setq n (length bytes) idx 0 cur bytes pos '())
   (while cur
     (if (= (car cur) 1) (setq pos (cons idx pos)))
     (setq cur (cdr cur) idx (1+ idx)))
-  (setq cands '())
-  (foreach p pos
-    (foreach s (list (1+ p) (+ p 2))
-      (setq e s cur (at-proxy:skip bytes s))
-      (while (and cur (cdr cur)
-                  (at-proxy:text-char-ok (logior (car cur) (lsh (cadr cur) 8))))
-        (setq e (+ e 2) cur (cddr cur)))
-      (if (>= (- e s) 20)
-        (setq cands (cons (list s e) cands)))))
-  (setq res nil)
-  (foreach c (vl-sort cands
-                      '(lambda (a b) (> (- (cadr a) (car a)) (- (cadr b) (car b)))))
-    (if (null res)
-      (progn
-        (setq txt "" s (car c) cur (at-proxy:skip bytes s))
-        (while (< s (cadr c))
-          (setq cp (logior (car cur) (lsh (cadr cur) 8)))
-          (setq txt (strcat txt (at-proxy:char cp)))
-          (setq cur (cddr cur) s (+ s 2)))
-        (if (not (vl-string-search "TDBXDATAMAP" (strcase txt)))
-          (setq res txt)))))
+  (setq res nil pass 0)
+  (while (and (null res) (< pass 2))
+    (setq lo (if (= pass 0) 430 0)
+          hi (- n 191)
+          minlen (if (= pass 0) 4 20)
+          cands '())
+    (foreach p pos
+      (foreach s (list (1+ p) (+ p 2))
+        (if (and (>= s lo) (< s hi))
+          (progn
+            (setq e s cur (at-proxy:skip bytes s))
+            (while (and cur (cdr cur)
+                        (at-proxy:text-char-ok (logior (car cur) (lsh (cadr cur) 8))))
+              (setq e (+ e 2) cur (cddr cur)))
+            (if (>= (- e s) minlen)
+              (setq cands (cons (list s e) cands)))))))
+    (foreach c (vl-sort cands
+                        '(lambda (a b) (> (- (cadr a) (car a)) (- (cadr b) (car b)))))
+      (if (null res)
+        (progn
+          (setq txt "" s (car c) cur (at-proxy:skip bytes s))
+          (while (< s (cadr c))
+            (setq cp (logior (car cur) (lsh (cadr cur) 8)))
+            (setq txt (strcat txt (at-proxy:char cp)))
+            (setq cur (cddr cur) s (+ s 2)))
+          (if (not (vl-string-search "TDBXDATAMAP" (strcase txt)))
+            (setq res txt)))))
+    (setq pass (1+ pass)))
   res)
 
 ;; ---------------------------------------------------------------- 坐标解码
@@ -302,7 +311,8 @@
                        (= 10 (nth 0 bytes)) (= 17 (nth 1 bytes))
                        (= 144 (nth 2 bytes)) (= 85 (nth 3 bytes))))
       (if mtext
-        (setq y (at-proxy:f64 bytes 84) x (at-proxy:f64 bytes 152))
+        (setq y (at-proxy:f64 bytes 84)
+              x (at-proxy:f64 bytes (if (>= n 36) 216 152)))
         (progn
           (setq y (at-proxy:f64 bytes 36))
           (setq x (at-proxy:f64 bytes (if (>= n 30) 168 104)))))

@@ -505,7 +505,8 @@
   "从组码 alist 还原一条文字。entget 结果和 DXF 文件解析出的记录都能用。
    class 91=530 的按多行文字(MTEXT)还原；正文里带换行的也按 MTEXT。
    el: 代理实体的组码 alist；dry: T = 只试算不创建。
-   返回：T = 可转换(或已创建)，'empty = 空文字(没有正文)，nil = 解不出。
+   返回：T = 可转换(或已创建)，'empty = 空文字(没有正文)，
+         'nontext = 图框/表格类代理(class 91=541)，nil = 解不出。
    示例: (at-proxy:convert-el (entget e) nil)"
   (setq cls (at-proxy:gv 91 el))
   (setq t311 (at-proxy:groups 311 el))
@@ -521,6 +522,8 @@
               nil))
   ;; 固定偏移解不出时，再按多行文字那种「任意偏移」的取法试一次
   (if (and (null txt) sb) (setq txt (at-proxy:mtext-text sb)))
+  ;; 图框/表格类代理(91=541)本来就不是单条文字，单独归类
+  (if (= cls "541") (setq txt 'nontext))
   ;; 连正文区都没有 → 空文字，不是解析失败
   (if (and (null txt) sb (not (at-proxy:has-text sb))) (setq txt 'empty))
   (setq crlf (strcat (chr 13) (chr 10)))
@@ -529,6 +532,7 @@
   (setq xy (if t310 (at-proxy:coords (at-proxy:last t310)) nil))
   (cond
     ((eq txt 'empty) 'empty)
+    ((eq txt 'nontext) 'nontext)
     ((and txt xy)
      (if dry
        T
@@ -604,7 +608,7 @@
       (close fp)
       (reverse out))))
 
-(defun at-proxy:run-dxf (dry / path oldfd recs el created failed skipped bad n r)
+(defun at-proxy:run-dxf (dry / path oldfd recs el created failed skipped other bad n r)
   "导出临时 DXF 并解析其中 ENTITIES 段的代理文字，然后建 TEXT/MTEXT。
    dry: T = 只统计不创建。返回 (成功数 失败数 失败句柄表)。
    示例: (at-proxy:run-dxf nil)"
@@ -621,11 +625,12 @@
     (progn
       (setq recs (at-proxy:dxf-proxies path))
       (vl-file-delete path)
-      (setq n (length recs) created 0 failed 0 skipped 0 bad '())
+      (setq n (length recs) created 0 failed 0 skipped 0 other 0 bad '())
       (foreach el recs
         (setq r (at-proxy:convert-el el dry))
         (cond
           ((eq r 'empty) (setq skipped (1+ skipped)))
+          ((eq r 'nontext) (setq other (1+ other)))
           (r (setq created (1+ created)))
           (T (setq failed (1+ failed) bad (cons (cdr (assoc 5 el)) bad)))))
       (setq bad (reverse bad))
@@ -633,6 +638,7 @@
                      (itoa n) " 个: "
                      (if dry "可还原 " "还原 ")
                      (itoa created) " 个, 空文字 " (itoa skipped)
+                     " 条, 非文字(图框/表格) " (itoa other)
                      " 条, 未能解析 " (itoa failed) " 个"))
       (if bad
         (progn
@@ -640,17 +646,18 @@
           (foreach h bad (princ (strcat h " ")))))
       (list created failed bad))))
 
-(defun at-proxy:run-entget (ss dry / i n e r created failed skipped bad)
+(defun at-proxy:run-entget (ss dry / i n e r created failed skipped other bad)
   "用 entget 直接读当前图形里的代理文字。
    ss: 代理实体选择集(可为 nil)；dry: T = 只统计。
    示例: (at-proxy:run-entget (ssget \"_X\" '((0 . \"ACAD_PROXY_ENTITY\"))) nil)"
   (setq i 0 n (if ss (sslength ss) 0)
-        created 0 failed 0 skipped 0 bad '())
+        created 0 failed 0 skipped 0 other 0 bad '())
   (while (< i n)
     (setq e (ssname ss i) i (1+ i))
     (setq r (at-proxy:convert e dry))
     (cond
       ((eq r 'empty) (setq skipped (1+ skipped)))
+      ((eq r 'nontext) (setq other (1+ other)))
       (r (setq created (1+ created)))
       (T (setq failed (1+ failed)
                bad (cons (cdr (assoc 5 (entget e))) bad)))))

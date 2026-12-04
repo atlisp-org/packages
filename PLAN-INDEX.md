@@ -165,3 +165,9 @@ DIMENSION 的 11/70 组码需 `vla-put-TextPosition`。
 > ⚠ 状态口径：本索引历史 ✅ 表示“PLAN 已产出”，**不代表 PLAN 内缺陷已修**。
 > 2026-11-27 抽查 `at-3d`、`at-color`、`at-curve`、`at-block`、`at-documents`、`align-array`
 > 仍有 PLAN 中 P0 原样存在，以 `docs/feature-plan-20261127.md` §1.2 的代码证据为准。
+
+## 新增包（2026-12-04，代理图形处理）
+
+| 包 | 规模 | 状态 | 说明 |
+|---|------|------|------|
+| at-proxy | 3/31 | 🔄 | 代理实体(ACAD_PROXY_ENTITY)处理：按类别(90/91/94)统计代理、把天正(TCH)代理的 310/311 组码解成可编辑 TEXT，无需导出 DXF。实测 `test.dxf` 205 条代理中 194 条可还原，文字/坐标与离线 Python 脚本逐条一致；字高不在代理数据里，用默认值或对照表补齐 |

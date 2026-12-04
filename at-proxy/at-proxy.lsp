@@ -1,0 +1,438 @@
+;;; ============================================================================
+;;; at-proxy.lsp --- 代理实体(ACAD_PROXY_ENTITY)处理
+;;;
+;;; 目前提供两项能力：
+;;;   1) 按类别统计图纸里的代理实体(90/91/94 组码)；
+;;;   2) 把天正(TCH)代理里存的文字还原成可编辑 TEXT。
+;;;
+;;; 天正把文字存进代理实体的二进制组码里。本包在 CAD 内部直接解这些组码，
+;;; 生成 TEXT 实体，不需要导出/导入 DXF：
+;;;   311 = 正文字符串数据流(UUID + 字段 + [01][字节长][UTF-16LE]正文 + 尾部)
+;;;   310 = 几何数据流(最后一个 310 块: bit 36 起 Y, 30 字节块 bit 168 起 X,
+;;;         22 字节块 bit 104 起 X, 均为小端 double)
+;;;
+;;; 限制：
+;;;   1) 字高不在代理数据里 —— 用配置的默认值或 *at-proxy:height-table* 对照表；
+;;;   2) 一个代理只生成一条 TEXT，多段不同字高的文字(如「散水(600宽)」)只能取
+;;;      整条一个字高；
+;;;   3) 约 5% 的代理(块定义/图框类数据流)解不出正文，会打印句柄。
+;;;   要 1:1 精确还原(含逐段字高)，仍建议先离线导出 DXF 再处理，或在天正环境
+;;;   里打开后直接读真实体。
+;;;
+;;; 命令：PROXY2TEXT（文字还原）
+;;; 入口：(at-proxy:run) / (at-proxy:run 400.0) / (at-proxy:run nil T)
+;;;       (at-proxy:class-report)
+;;; ============================================================================
+
+(@:define-config '@proxy:default-height 350.0
+                 "代理文字还原时的默认字高(代理数据里没有字高)")
+(@:define-config '@proxy:layer ""
+                 "还原出的文字放到哪个图层；空字符串表示沿用代理实体的图层")
+(@:define-config '@proxy:style ""
+                 "还原出的文字用什么文字样式；空字符串表示沿用代理实体的样式")
+(@:define-config '@proxy:erase-proxy 0
+                 "转换后是否删除原代理实体：0 保留，1 删除")
+
+(setq *at-proxy:height-table* nil)
+(setq *at-proxy:run-height* nil)
+(setq *at-proxy:unicode*
+      (not (vl-catch-all-error-p
+            (vl-catch-all-apply (function chr) (list 20013)))))
+
+(defun at-proxy:cfg (key default / v)
+  "安全读取配置：配置缺失或读取失败时返回 default。
+   key: 配置符号；default: 默认值。
+   返回：配置值或默认值。
+   示例: (at-proxy:cfg '@proxy:default-height 350.0)"
+  (setq v (vl-catch-all-apply '@::get-config (list key)))
+  (if (or (vl-catch-all-error-p v) (null v)) default v))
+
+;; ---------------------------------------------------------------- 基础工具
+(defun at-proxy:hexv (c)
+  "十六进制字符的码值 -> 0-15，非法返回 nil。
+   c: 字符码值。
+   示例: (at-proxy:hexv 65) => 10"
+  (cond ((and (>= c 48) (<= c 57)) (- c 48))
+        ((and (>= c 65) (<= c 70)) (- c 55))
+        ((and (>= c 97) (<= c 102)) (- c 87))
+        (T nil)))
+
+(defun at-proxy:hex->bytes (hex / lst a b va vb out)
+  "十六进制串 -> 字节表(0-255)。
+   hex: DXF 组码里的十六进制字符串；非法时返回 nil。
+   示例: (at-proxy:hex->bytes \"0A11\") => (10 17)"
+  (setq lst (vl-string->list hex) out '())
+  (while (and lst (cdr lst))
+    (setq a (car lst) b (cadr lst) lst (cddr lst)
+          va (at-proxy:hexv a) vb (at-proxy:hexv b))
+    (if (and va vb)
+      (setq out (cons (+ (* va 16) vb) out))
+      (setq lst nil out nil)))
+  (if out (reverse out) nil))
+
+(defun at-proxy:shift-bytes (bytes / b out v)
+  "去掉数据流头部 10 bit，按 8 bit 重组为字节表。
+   bytes: 字节表。
+   示例: (at-proxy:shift-bytes '(10 17 129 4)) => (69 54)"
+  (setq b bytes out '())
+  (while (cddr b)
+    (setq v (logior (lsh (logand (cadr b) 63) 2) (lsh (caddr b) -6)))
+    (setq out (cons v out) b (cdr b)))
+  (reverse out))
+
+(defun at-proxy:hex4 (n / s d)
+  "整数 -> 4 位十六进制串(用于 \\U+XXXX 转义)。
+   n: 非负整数。
+   示例: (at-proxy:hex4 20013) => \"4E2D\""
+  (setq s "")
+  (repeat 4
+    (setq d (logand n 15))
+    (setq s (strcat (substr "0123456789ABCDEF" (1+ d) 1) s))
+    (setq n (lsh n -4)))
+  s)
+
+(defun at-proxy:char (cp)
+  "码值 -> 字符串。支持 Unicode 的 CAD 直接 (chr)，否则退化成 \\U+XXXX 转义。
+   cp: Unicode 码值。
+   示例: (at-proxy:char 20013) => \"中\""
+  (if *at-proxy:unicode*
+    (chr cp)
+    (if (< cp 128)
+      (chr cp)
+      (strcat "\\U+" (at-proxy:hex4 (logand cp 65535))))))
+
+(defun at-proxy:printable (s / ok)
+  "判断字符串是否全为可打印字符(与离线解包脚本的 isprintable 对齐)。
+   s: 待判断字符串。
+   示例: (at-proxy:printable \"散水\") => T"
+  (setq ok (and s (> (strlen s) 0)))
+  (if ok
+    (foreach c (vl-string->list s)
+      (if (or (< c 32) (= c 127) (and (>= c 55296) (<= c 57343)))
+        (setq ok nil))))
+  ok)
+
+(defun at-proxy:skip (tl n / i)
+  "列表向后跳过 n 个元素。
+   tl: 列表；n: 元素个数。
+   示例: (at-proxy:skip '(1 2 3 4) 2) => (3 4)"
+  (setq i 0)
+  (while (and tl (< i n)) (setq tl (cdr tl) i (1+ i)))
+  tl)
+
+(defun at-proxy:read-utf16 (tl n / i b0 b1 cp out ok)
+  "从列表读 n 个 UTF-16LE 码元并拼成字符串，失败返回 nil。
+   tl: 字节表起点；n: 码元个数。
+   示例: (at-proxy:read-utf16 '(87 21) 1) => \"散\""
+  (setq i 0 ok T out "")
+  (while (and ok (< i n))
+    (setq b0 (car tl) b1 (cadr tl))
+    (if (or (null b1) (> b0 255) (> b1 255))
+      (setq ok nil)
+      (progn
+        (setq cp (+ b0 (* 256 b1)))
+        (setq out (strcat out (at-proxy:char cp)))
+        (setq tl (cddr tl) i (1+ i)))))
+  (if ok out nil))
+
+;; ---------------------------------------------------------------- 文字解码
+(defun at-proxy:segments (tl target strict / q segs ok n2 s)
+  "从列表起贪心读取连续的 [01][长度][UTF-16LE] 段。
+   strict 非 nil 时要求恰好读到 target 字节(逐位扫描时防误判)。
+   tl: 字节表起点；target: 正文区字节数；strict: 是否严格要求对齐。
+   返回：拼好的字符串或 nil。
+   示例: (at-proxy:segments txt-tail 472 nil)"
+  (setq q 0 segs '() ok T)
+  (while (and ok (< q target))
+    (if (or (null tl) (/= (car tl) 1))
+      (setq ok nil)
+      (progn
+        (setq n2 (cadr tl))
+        (if (or (null n2) (< n2 1) (> n2 255) (> (+ q 2 (* 2 n2)) target))
+          (setq ok nil)
+          (progn
+            (setq s (at-proxy:read-utf16 (cddr tl) n2))
+            (if (or (null s) (not (at-proxy:printable s)))
+              (setq ok nil)
+              (progn
+                (setq segs (cons s segs))
+                (setq tl (at-proxy:skip (cddr tl) (* 2 n2)))
+                (setq q (+ q 2 (* 2 n2))))))))))
+  (cond
+    ((null segs) nil)
+    ((and strict (not (and ok (= q target)))) nil)
+    (T (apply (function strcat) (reverse segs)))))
+
+(defun at-proxy:scan (bytes target / cur i best s)
+  "在字节流里逐位试读正文段(处理不同的前缀偏移)，必须正好读到尾部。
+   bytes: 字节表；target: 正文区字节数。
+   示例: (at-proxy:scan sb (- n 191))"
+  (setq cur bytes i 0 best nil)
+  (while (and cur (< i target))
+    (if (= (car cur) 1)
+      (progn
+        (setq s (at-proxy:segments cur (- target i) T))
+        (if s (setq best s))))
+    (setq cur (cdr cur) i (1+ i)))
+  best)
+
+(defun at-proxy:decode-text (hex / bytes sb n s)
+  "311 数据流 -> 正文字符串；解不出返回 nil。
+   hex: 311 组码拼接后的十六进制串。
+   示例: (at-proxy:decode-text (apply 'strcat (at-proxy:groups 311 el)))"
+  (setq bytes (at-proxy:hex->bytes hex))
+  (if bytes
+    (progn
+      (setq sb (at-proxy:shift-bytes bytes))
+      (setq n (length sb))
+      (if (< n 200)
+        nil
+        (progn
+          (setq s (at-proxy:segments (at-proxy:skip sb 444) (- n 191) nil))
+          (if s s (at-proxy:scan sb (- n 191))))))
+    nil))
+
+;; ---------------------------------------------------------------- 坐标解码
+(defun at-proxy:bit (bytes pos / b)
+  "取字节表里第 pos 个 bit(0 起，MSB 在前)。用表而不是字符串，
+   因为数据流里常有 0x00，字符串会被 NUL 截断。
+   bytes: 字节表；pos: 位序号。
+   示例: (at-proxy:bit '(69) 1) => 1"
+  (setq b (nth (lsh pos -3) bytes))
+  (if b
+    (logand (lsh b (- (logand pos 7) 7)) 1)
+    0))
+
+(defun at-proxy:dbit (bytes pos b)
+  "取 double 的第 b 位(b=0 为最低位)。数据流按字节 MSB 在前、字节序为小端，
+   所以同一字节内要反过来读。
+   bytes: 字节表；pos: 起点位；b: double 内的位序号。
+   示例: (at-proxy:dbit bytes 36 63)"
+  (at-proxy:bit bytes (+ pos (* 8 (lsh b -3)) (- 7 (logand b 7)))))
+
+(defun at-proxy:f64 (bytes pos / sign e i m)
+  "把字节表里 pos 起的 64 bit 解释成小端 IEEE-754 double。
+   bytes: 字节表；pos: 起点位。
+   示例: (at-proxy:f64 bytes 36) => 300439.859193464"
+  (setq sign (at-proxy:dbit bytes pos 63) e 0 i 0)
+  (while (< i 11)
+    (setq e (+ (* e 2) (at-proxy:dbit bytes pos (- 62 i))) i (1+ i)))
+  (cond
+    ((= e 2047) (if (= sign 1) -1.0e308 1.0e308))
+    (T (setq m 0.0 i 0)
+       (while (< i 52)
+         (if (= (at-proxy:dbit bytes pos (- 51 i)) 1)
+           (setq m (+ m (expt 2.0 (- (1+ i))))))
+         (setq i (1+ i)))
+       (setq m (* (+ 1.0 m) (expt 2.0 (if (= e 0) (- 1022) (- e 1023)))))
+       (if (= sign 1) (- m) m))))
+
+(defun at-proxy:coords (hex / bytes n x y)
+  "310 数据块 -> (x y)；解不出返回 nil。
+   hex: 最后一个 310 组码的十六进制串。
+   示例: (at-proxy:coords (car (reverse (at-proxy:groups 310 el))))"
+  (setq bytes (at-proxy:hex->bytes hex))
+  (if (and bytes (>= (length bytes) 22))
+    (progn
+      (setq n (length bytes))
+      (setq y (at-proxy:f64 bytes 36))
+      (setq x (at-proxy:f64 bytes (if (>= n 30) 168 104)))
+      (if (and x y (< (abs x) 1.0e9) (< (abs y) 1.0e9) (/= x 0.0) (/= y 0.0))
+        (list x y)
+        nil))
+    nil))
+
+;; ---------------------------------------------------------------- 实体处理
+(defun at-proxy:groups (code el / out)
+  "取实体表里所有组码为 code 的值(310/311 会分块出现多次)。
+   code: 组码；el: entget 结果。
+   示例: (at-proxy:groups 310 (entget e))"
+  (foreach p el
+    (if (= (car p) code) (setq out (cons (cdr p) out))))
+  (reverse out))
+
+(defun at-proxy:last (lst)
+  "取末元素(本运行时的 (last ...) 语义不同，统一用 car/reverse)。
+   lst: 列表。
+   示例: (at-proxy:last '(1 2 3)) => 3"
+  (car (reverse lst)))
+
+(defun at-proxy:style-of (h / e)
+  "样式句柄 -> 样式名。
+   h: 样式句柄字符串(如 \"1F4\")。
+   示例: (at-proxy:style-of (cdr (assoc 340 el))) => \"Standard\""
+  (if (and h (setq e (handent h)))
+    (cdr (assoc 2 (entget e)))
+    nil))
+
+(defun at-proxy:gv (code el / v)
+  "取实体表里某个组码值的字符串形式，缺失返回 \"-\"。
+   code: 组码；el: entget 结果。
+   示例: (at-proxy:gv 8 (entget e)) => \"WALL\""
+  (setq v (cdr (assoc code el)))
+  (cond ((null v) "-")
+        ((= (type v) 'STR) v)
+        ((= (type v) 'INT) (itoa v))
+        ((= (type v) 'REAL) (rtos v 2 0))
+        (T "-")))
+
+(defun at-proxy:class-summary (els / out key old)
+  "按代理类别(90/91/94 三个组码)统计数量。
+   els: entget 结果列表。
+   返回：((\"90/91/94\" . 个数) ...)，顺序不保证。
+   示例: (at-proxy:class-summary (list el1 el2))"
+  (foreach el els
+    (setq key (strcat (at-proxy:gv 90 el) "/"
+                      (at-proxy:gv 91 el) "/"
+                      (at-proxy:gv 94 el)))
+    (setq old (assoc key out))
+    (if old
+      (setq out (subst (cons key (1+ (cdr old))) old out))
+      (setq out (cons (cons key 1) out))))
+  (reverse out))
+
+(defun at-proxy:class-report (/ ss i n els e out)
+  "统计当前图形里代理实体按类别的数量并打印，返回统计表。
+   示例: (at-proxy:class-report)"
+  (setq ss (ssget "_X" '((0 . "ACAD_PROXY_ENTITY"))))
+  (setq i 0 n (if ss (sslength ss) 0) els '())
+  (while (< i n)
+    (setq e (ssname ss i) i (1+ i))
+    (setq els (cons (entget e) els)))
+  (setq out (at-proxy:class-summary els))
+  (princ (strcat "\n代理实体 " (itoa n) " 个，共 "
+                 (itoa (length out)) " 种类别(90/91/94):"))
+  (foreach p out
+    (princ (strcat "\n  " (car p) " : " (itoa (cdr p)) " 个")))
+  out)
+
+(defun at-proxy:height (txt el / h ov)
+  "决定字高：运行参数 > 实体自带 40 组码 > *at-proxy:height-table* > 默认字高。
+   txt: 正文字符串；el: entget 结果。
+   示例: (at-proxy:height \"散水\" el) => 352.5926"
+  (setq ov *at-proxy:run-height*)
+  (setq h (cdr (assoc 40 el)))
+  (cond
+    ((and ov (> ov 0.0)) ov)
+    ((and h (> h 0.0)) h)
+    (T (setq h (if *at-proxy:height-table*
+                 (cdr (assoc txt *at-proxy:height-table*))
+                 nil))
+       (if (and h (> h 0.0))
+         h
+         (at-proxy:cfg '@proxy:default-height 350.0)))))
+
+(defun at-proxy:make-text (txt x y h layer col style / lst)
+  "创建 TEXT，返回 ename；失败返回 nil。
+   txt: 正文；x/y: 插入点；h: 字高；layer/col/style: 图层/颜色/样式(nil 则省略)。
+   示例: (at-proxy:make-text \"散水\" 271986.177 287326.645 352.59 \"WALL\" 3 \"Standard\")"
+  (setq lst (list '(0 . "TEXT") '(100 . "AcDbEntity")))
+  (if layer (setq lst (append lst (list (cons 8 layer)))))
+  (if (and col (> col 0) (/= col 256))
+    (setq lst (append lst (list (cons 62 col)))))
+  (if style (setq lst (append lst (list (cons 7 style)))))
+  (setq lst (append lst
+                     (list '(100 . "AcDbText")
+                           (cons 10 (list (float x) (float y) 0.0))
+                           (cons 40 (float h))
+                           (cons 1 txt)
+                           (cons 50 0.0)
+                           (cons 41 1.0)
+                           (cons 51 0.0)
+                           (cons 71 0)
+                           (cons 72 0)
+                           (cons 11 (list (float x) (float y) 0.0))
+                           '(100 . "AcDbText")
+                           (cons 73 0))))
+  (entmakex (vl-remove nil lst)))
+
+(defun at-proxy:layer-name (orig / v)
+  "取配置里的目标图层名；空则用原图层。
+   orig: 代理实体的图层名。
+   示例: (at-proxy:layer-name \"WALL\") => \"WALL\""
+  (setq v (at-proxy:cfg '@proxy:layer ""))
+  (if (and v (/= v "")) v orig))
+
+(defun at-proxy:style-name (el / v)
+  "取配置里的目标样式名；空则用代理实体自带的样式。
+   el: entget 结果。
+   示例: (at-proxy:style-name el) => \"Standard\""
+  (setq v (at-proxy:cfg '@proxy:style ""))
+  (if (and v (/= v ""))
+    v
+    (at-proxy:style-of (cdr (assoc 340 el)))))
+
+(defun at-proxy:convert (e dry / el t311 t310 txt xy hd)
+  "转换单个代理实体。
+   e: 代理实体 ename；dry: T = 只试算不创建。
+   返回：T = 可转换(或已创建)，nil = 解不出。
+   示例: (at-proxy:convert (ssname ss 0) nil)"
+  (setq el (entget e))
+  (setq t311 (at-proxy:groups 311 el))
+  (setq t310 (at-proxy:groups 310 el))
+  (setq txt (if t311 (at-proxy:decode-text (apply (function strcat) t311)) nil))
+  (setq xy (if t310 (at-proxy:coords (at-proxy:last t310)) nil))
+  (if (and txt xy)
+    (if dry
+      T
+      (progn
+        (setq hd (at-proxy:height txt el))
+        (if (at-proxy:make-text txt (car xy) (cadr xy) hd
+                                (at-proxy:layer-name (cdr (assoc 8 el)))
+                                (cdr (assoc 62 el))
+                                (at-proxy:style-name el))
+          (progn
+            (if (= 1 (at-proxy:cfg '@proxy:erase-proxy 0)) (entdel e))
+            T)
+          nil)))
+    nil))
+
+(defun at-proxy:run (height dry / ss i n e created failed bad)
+  "转换当前图形里全部天正代理文字，返回 (成功数 失败数 失败句柄表)。
+   height: 覆盖默认字高(nil = 用配置)；dry: T = 只统计不创建。
+   示例: (at-proxy:run nil nil) / (at-proxy:run 400.0 T)"
+  (setq *at-proxy:run-height* (if (and height (> height 0.0)) (float height) nil))
+  (setq ss (ssget "_X" '((0 . "ACAD_PROXY_ENTITY"))))
+  (setq i 0 n (if ss (sslength ss) 0)
+        created 0 failed 0 bad '())
+  (while (< i n)
+    (setq e (ssname ss i) i (1+ i))
+    (if (at-proxy:convert e dry)
+      (setq created (1+ created))
+      (setq failed (1+ failed)
+            bad (cons (cdr (assoc 5 (entget e))) bad))))
+  (setq bad (reverse bad))
+  (princ (strcat (if dry "\n可转换代理文字 " "\n代理实体 ")
+                 (itoa n) " 个: "
+                 (if dry "可还原 " "生成 TEXT ")
+                 (itoa created) " 个, 未能解析 " (itoa failed) " 个"))
+  (if (and (= created 0) (> failed 0))
+    (princ (strcat "\n提示: 若代理实体 entget 里拿不到 310/311 组码，"
+                   "本包无法解码；可在天正环境下打开后直接读真实体。")))
+  (if bad
+    (progn
+      (princ "\n未能解析的句柄: ")
+      (foreach h bad (princ (strcat h " ")))))
+  (setq *at-proxy:run-height* nil)
+  (list created failed bad))
+
+(defun at-proxy:report ()
+  "只统计当前图形里有多少代理文字可还原，不创建任何实体。
+   返回：(可还原数 失败数 失败句柄表)。
+   示例: (at-proxy:report)"
+  (at-proxy:run nil T))
+
+(defun at-proxy:ai-convert (height)
+  "AI 无交互入口：把当前图形里的天正代理文字全部转成 TEXT。
+   height: 默认字高，nil = 用配置 @proxy:default-height。
+   返回：(成功数 失败数 失败句柄表)，不弹模态框。
+   示例: (at-proxy:ai-convert 352.593)"
+  (at-proxy:run height nil))
+
+(defun C:PROXY2TEXT ()
+  "命令：把当前图形里的天正代理文字转换成 TEXT"
+  (at-proxy:run nil nil)
+  (princ))
+
+(princ "\nat-proxy 已加载。命令 PROXY2TEXT，或 (at-proxy:run)")
+(princ)

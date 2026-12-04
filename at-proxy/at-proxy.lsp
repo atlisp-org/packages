@@ -220,33 +220,38 @@
     ((and (>= cp 65280) (<= cp 65519)) T)  ;; 全角符号
     (T nil)))
 
-(defun at-proxy:mtext-text (bytes / idx cur cands p best bs be s e cp txt)
+(defun at-proxy:mtext-text (bytes / idx cur pos cands p best s e cp txt res)
   "从 311 字节流里取多行文字正文（含 CRLF 原文）。
    bytes: 311 解码后的字节表。返回：正文字符串或 nil。
+   做法：以 0x01 为锚点、向后读到 0x384A(㡊) 或非法字符为止，
+   在所有候选段里取最长的（跳过 TDBXDATAMAP 之类的数据标记）。
    示例: (at-proxy:mtext-text (at-proxy:shift-bytes (at-proxy:hex->bytes h)))"
-  (setq idx 0 cur bytes cands '())
+  (setq idx 0 cur bytes pos '())
   (while cur
-    (if (= (car cur) 1) (setq cands (cons idx cands)))
+    (if (= (car cur) 1) (setq pos (cons idx pos)))
     (setq cur (cdr cur) idx (1+ idx)))
-  (setq best nil)
-  (foreach p cands
+  (setq cands '())
+  (foreach p pos
     (foreach s (list (1+ p) (+ p 2))
       (setq e s cur (at-proxy:skip bytes s))
       (while (and cur (cdr cur)
                   (at-proxy:text-char-ok (logior (car cur) (lsh (cadr cur) 8))))
         (setq e (+ e 2) cur (cddr cur)))
-      (if (and (>= (- e s) 20)
-               (or (null best) (> (- e s) (- (cadr best) (car best)))))
-        (setq best (list s e)))))
-  (if (null best)
-    nil
-    (progn
-      (setq bs (car best) be (cadr best) txt "" cur (at-proxy:skip bytes bs))
-      (while (< bs be)
-        (setq cp (logior (car cur) (lsh (cadr cur) 8)))
-        (setq txt (strcat txt (at-proxy:char cp)))
-        (setq cur (cddr cur) bs (+ bs 2)))
-      txt)))
+      (if (>= (- e s) 20)
+        (setq cands (cons (list s e) cands)))))
+  (setq res nil)
+  (foreach c (vl-sort cands
+                      '(lambda (a b) (> (- (cadr a) (car a)) (- (cadr b) (car b)))))
+    (if (null res)
+      (progn
+        (setq txt "" s (car c) cur (at-proxy:skip bytes s))
+        (while (< s (cadr c))
+          (setq cp (logior (car cur) (lsh (cadr cur) 8)))
+          (setq txt (strcat txt (at-proxy:char cp)))
+          (setq cur (cddr cur) s (+ s 2)))
+        (if (not (vl-string-search "TDBXDATAMAP" (strcase txt)))
+          (setq res txt)))))
+  res)
 
 ;; ---------------------------------------------------------------- 坐标解码
 (defun at-proxy:bit (bytes pos / b)

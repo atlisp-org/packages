@@ -799,13 +799,25 @@
                  (itoa bcnt) " 个僵尸实体" (if dry "（未动）" "（已删）")))
   (list cnt bcnt byclass))
 
-(defun C:PROXYPURGE ()
-  "命令：清理当前图形里的代理实体（模型/布局空间，块内不动）"
+(defun at-proxy:purge-ui ()
+  "交互式清理代理对象：先问一句，再删；选 N 则只试算。
+   示例: (at-proxy:purge-ui)"
   (initget "Y N")
-  (if (= "Y" (getkword "\n确实要删除所有代理实体吗? [Y/N] <N>: "))
+  (if (= "Y" (getkword "\n确实要删除所有代理对象(含块内僵尸实体)吗? [Y/N] <N>: "))
     (at-proxy:purge nil)
     (at-proxy:purge T))
   (princ))
+
+(defun at-proxy:ai-purge (dry)
+  "AI 无交互入口：清理代理对象。
+   dry: 非 nil = 只统计不删除。
+   返回：(空间内数 块内数 类别统计)，不弹模态框。
+   示例: (at-proxy:ai-purge T) / (at-proxy:ai-purge nil)"
+  (at-proxy:purge dry))
+
+(defun C:PROXYPURGE ()
+  "命令：清理当前图形里的代理对象（模型/布局空间 + 块内僵尸实体）"
+  (at-proxy:purge-ui))
 
 (defun C:PROXY2TEXT ()
   "命令：把当前图形里的天正代理文字转换成 TEXT"

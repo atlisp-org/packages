@@ -2,7 +2,7 @@
         (:FULL-NAME . "装配式建筑")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.1.0")
+        (:VERSION . "0.1.1")
         (:LOCALE . "chs")
         (:CATEGORY . "专用")
         (:REQUIRED . "base")
@@ -14,4 +14,5 @@
             "gen-detail"
             "beam"
             "slab"
+            "rate"
             "menus")))

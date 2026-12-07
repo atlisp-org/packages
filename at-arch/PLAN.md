@@ -130,6 +130,10 @@
   非法数据返回 nil，河北省原值 0.45 不受影响）。
 - ⬜ **R1.2 限值校核**：`at-arch:energy-limits` 现为参考示例（体形系数 ≤3/4-8/≥9 层、窗墙比南 0.45/北 0.30/东西 0.35），
   须对照 GB55015 / 河北 75% / 天津 DB29-1 逐项校核，校核前不转 stable。
-- ⬜ **R1.3 登记表/专篇**：复用 `河北省…节能设计审查备案登记表.dwg` 与 `绿建专篇.dwg`，
-  把计算结果写入属性并生成节能专篇（依赖 R1.2 的字段映射）。
+- ✅ **R1.3 登记表/专篇（2026-12-07）**：新增 `at-arch:ai-energy-form`（按属性标签关键词
+  写 9 个字段）、`at-arch:energy-form-values`、`at-arch:ai-energy-brochure`
+  （10 行专篇文本）、`at-arch:energy-brochure-write`（单行 TEXT 落图）、
+  交互 `energy-form` / `energy-brochure`，菜单加「填写节能登记表」「生成节能专篇」；
+  **CAD 实测通过**（9 字段写入、missing 空；专篇 10 行、写入 10 个 TEXT）；
+  `atlisp-lint` 0 error。模板实际属性名需按项目登记表图块配置。
 - ⬜ **R1.4 采光**：`窗地比.lsp` 目前只做窗地面积比，未算采光系数；按需补 `at-arch:daylight-check`。

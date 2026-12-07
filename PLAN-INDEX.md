@@ -74,7 +74,7 @@
 | 63 | ole | 2/20 | ✅ | iMini image2ole + oleimage_crop 复现 | ≈4h |
 | 64 | opendcl | 3/2 | ⬜ | | |
 | 65 | pdftk | 3/16 | ✅ | 页面旋转/按页提取/有序合并；盖章同步等待、跳过已盖章、失败汇总；下载改用 @:: API | ≈9h |
-| 66 | prefabricated-building | 7/17 | ⬜ | | |
+| 66 | prefabricated-building | 8/34 | ✅ | 装配率计算（五类权重/等级/CSV）；出图与构件自动统计待做 | ≈8h |
 | 67 | psk-tools | 31/561 | ⬜ | | |
 | 68 | qrencode | 2/3 | ⬜ | | |
 | 69 | quadrilateral | 3/3 | ⬜ | | |
@@ -183,17 +183,19 @@ DIMENSION 的 11/70 组码需 `vla-put-TextPosition`。
 > 已落地并 CAD 实测：`at-arch/energy.lsp`（窗墙比/体形系数 + 限值文件导入，职责 2）、
 > `at-validate/rules.lsp`（规则引擎 + 图签规则，职责 7/12/13）、
 > `at-structure/overlimit.lsp`（超限判定 + 抗震设防审查表 CSV，职责 9~11）、
-> `at-material`（目录检查 + 材料表，职责 6/7）。
+> `at-material`（目录检查 + 材料表，职责 6/7）、`at-green`（绿建评分/申报表，职责 8）、
+> `prefabricated-building/rate.lsp`（装配率，职责 5）。
 > 实测环境：ZWCAD 24.1s（LMS Tech）+ atlisp-mcp；算例与真实返回值见计划 §8。
 > ⚠ 三处限值表均为参考示例，转 stable 前必须按现行标准校核（校核记录见计划 §9）。
 
 | 包 | 新增 | 状态 | 职责 |
 |---|---|---|---|
-| at-arch | `energy.lsp` | ✅ 代码 + CAD 实测；限值待校核 | 建筑节能 |
+| at-arch | `energy.lsp` | ✅ 代码 + CAD 实测；限值待校核；登记表/专篇已通 | 建筑节能 |
 | at-validate | `rules.lsp` + `rules-sample.lsp` | ✅ 代码 + CAD 实测（含 `title-block`） | 限禁目录 / 施工图审查 / 图签 |
 | at-structure | `overlimit.lsp` | ✅ 代码 + CAD 实测；限值待校核；审查表 CSV 已通，出图待做 | 抗震设防 / 超限高层 |
 | at-material | `material.lsp` + `catalog-sample.csv` | ✅ 代码 + CAD 实测；目录示例待替换 | 材料设备使用管理 |
 | at-green | `green.lsp` | ✅ 代码 + CAD 实测；指标/阈值示例待校核 | 绿建评价 / 绿色建材标识 |
+| prefabricated-building | `rate.lsp` | ✅ 代码 + CAD 实测；权重/阈值示例待校核 | 装配率 / 建筑产业现代化 |
 
-待办计划：`plans/pending/*.plan`（Z3/Z5/Z6/Z10），批准用
+待办计划：`plans/pending/*.plan`（Z5/Z6），批准用
 `bash automation/plan-manager.sh approve <id>`。

@@ -14,8 +14,8 @@
   R4 材料设备目录 → R5 装配率与绿建评价。
 - 2026-12-07 已落地 R0 全部、R1.1（窗墙比/体形系数）+ Z2 限值表导入支撑、
   R2.1（规则引擎）+ 图签规则（Z12）、R3.1（超限判定）+ R3.2 审查表 CSV、
-  R4.1（`at-material` 目录检查与材料表）、R5.1（`at-green` 评分表 + 绿色建材申报表），
-  并在 ZWCAD 24.1s + atlisp-mcp 上实测通过
+  R4.1（`at-material` 目录检查与材料表）、R5.1（`at-green` 评分表 + 绿色建材申报表）、
+  R1.2（节能登记表/专篇）、R5.Z10（装配率），并在 ZWCAD 24.1s + atlisp-mcp 上实测通过
   （算例与返回值见 §8）；规范限值表标注为「示例值，待专业校核」，
   校核是各批转 stable 的前置条件。
 
@@ -37,7 +37,7 @@
 | 2 | 建筑节能（2） | 体形系数、窗墙面积比、传热系数、能耗限值 | `at-arch/窗地比.lsp`（采光窗地比）、`河北省…节能设计审查备案登记表.dwg`（模板插入）、`绿建专篇.dwg` | 无窗墙比/体形系数计算、无限值表、无登记表自动填充 | `at-arch/energy.lsp` |
 | 3 | 重大科技课题（3） | — | — | 项目管理非图面 | 不做 |
 | 4 | 新技术/新产品推广（4） | 产品/图块目录 | `at-library`（24699 符号）、`at-block`（块→源码） | 无产品目录维度（厂商/规格/认证） | `at-library` 数据源扩展 |
-| 5 | 节能减排/绿建/产业现代化（5） | 装配率、绿建得分 | `prefabricated-building`（7 文件）、`at-bim/material.lsp` | 无装配率、无评分表 | `prefabricated-building` + `at-green` |
+| 5 | 节能减排/绿建/产业现代化（5） | 装配率、绿建得分 | `prefabricated-building`（7 文件）、`at-bim/material.lsp` | 装配率已补（示例权重），绿建评分已补 | `prefabricated-building` + `at-green` |
 | 6 | 材料设备使用管理（6） | 图内块名/属性 vs 目录 | **零覆盖** | 目录导入、合规检查、材料表 | 新包 `at-material` |
 | 7 | 限制/禁用目录发布（7） | 禁用清单命中 | `at-validate/check.lsp` 只有字高/图层/线宽 | 无块名/材料名黑名单 | `at-validate/rules.lsp` 的 `block-name` 规则 |
 | 8 | 绿建评价、绿建建材标识（8） | 评分表、标识申报表 | **零覆盖** | 评分表已补（示例指标），待校核 | `at-green`（复用 `at-stat` 出表） |
@@ -105,11 +105,17 @@
 - 校核表格与流程：`packages/docs/energy-limits-checklist.md`（逐项填来源/结论）。
 - **仍待办**：把上表数值按现行标准逐项校核（Z2 的转 stable 前置条件）。
 
-**R1.2 登记表/专篇自动填充（⏳ ≈20h）**
+**R1.2 登记表/专篇自动填充（✅ 2026-12-07，≈8h）**
 
-- 目标：`at-arch:energy-fill-form (template blocks values)`：把计算结果写入
-  `河北省…节能设计审查备案登记表.dwg` 的属性；`at-arch:energy-make-brochure` 生成节能专篇文本。
-- 前置：Z2 完成（限值字段需与表格栏目一一对应）。
+- 新增 `at-arch:ai-energy-form (values tmpl-block)`：按属性标签关键词把 9 个字段
+  （地区/层数/体形系数/体形系数限值/四向窗墙比/结论）写入登记表图块；未匹配字段返回
+  `missing` 并提示。`at-arch:energy-form-values` 负责结果 → 字段表。
+- 新增 `at-arch:ai-energy-brochure (res)`：生成 10 行专篇文本；
+  `at-arch:energy-brochure-write (lines pt h)` 用单行 TEXT 落图；
+  交互 `energy-form` / `energy-brochure` 复用最近一次检查结果（`at-arch:*energy-last*`）。
+- 菜单「@建筑节能」增加「填写节能登记表」「生成节能专篇（文本）」。
+- **CAD 实测**：9 字段全部写入、`missing` 空；专篇 10 行、写入 10 个 TEXT；
+  `atlisp-lint` 0 error。模板实际标签名需按项目登记表图块调整。
 
 ### R2 · 施工图审查引擎（Z4 ✅ / Z5 / Z6，≈40h）
 
@@ -173,7 +179,7 @@
   未登记 1，报告 6 行、材料表 4 行（断桥铝合金窗合并 2 樘）、CSV 379 字节。
 - ⬜ 未做：目录版本/生效日期字段、禁止项自动转图审规则、材料表出图。
 
-### R5 · 装配率与绿建评价（Z11 ✅ 首版 / Z10 待做，≈32h）
+### R5 · 装配率与绿建评价（Z11 ✅ / Z10 ✅ 首版，≈32h）
 
 - ✅ **R5.1 绿色建筑评分（2026-12-07，≈10h）**：新包 `at-green`（`green.lsp`）；
   控制项/评分项/加分项三级示例指标、控制项不满足总分归零 + `missing`、
@@ -186,8 +192,15 @@
 - ⬜ **R5.2 指标版本化**：指标表增加标准名称/版本/生效日期，报告注明版本。
 - ⬜ **R5.3 与 at-material 联动**：目录命中项直接生成申报表行。
 - ⬜ **R5.4 评分表出图**：二维表 → `at-table` / `at-text` 落图，或 `at-pm` 图框 + PDF。
-- ⬜ **Z10 装配率**：`prefabricated-building` 加装配率（竖向/水平/围护/内隔墙权重可配）；
-  出表统一走 `at-stat`，出图统一走 `at-pm` + `at-plot`。
+- ✅ **R5.Z10 装配率（2026-12-07，≈8h）**：`prefabricated-building/rate.lsp`：
+  五类权重（竖向/水平/围护/内隔墙/装修）、比例归一（0~1 或百分数）、加权得分、
+  等级阈值、未提供类别清单、CSV；`prefabricated-building:ai-rate` / `rate` / `rate-csv`；
+  权重/等级可用 `.lsp` 文件整表替换；菜单「装配建筑 → 装配率计算」。
+  **CAD 实测**：0.3/0.5/0.8/0.6/0.9 → 55.5%（未达 A 级）；百分数输入同为 55.5%；
+  权重覆盖（竖向 1.0、其余 0）→ 50.0%；等级覆盖阈值 50 → 50.0% 判「合格」；
+  CSV 155 字节。`atlisp-lint` 0 error。
+- ⬜ **R5.Z10b 图层/块名自动统计**：按图层或块名识别构件并自动生成比例。
+- ⬜ **R5.2 指标版本化**：指标表增加标准名称/版本/生效日期，报告注明版本。
 
 ## 5. 排期与最小切片
 
@@ -351,6 +364,24 @@
   评分 CSV 561 字节、申报表 CSV 78 字节；外置指标文件（2 项）→ `7.0/10.0`。
   临时文件已清理。
 
+**R1.2 节能登记表/专篇（`at-arch`）**
+
+- 新增 `at-arch:ai-energy-form` / `energy-form-values` / `ai-energy-brochure` /
+  `energy-brochure-write`，交互 `energy-form` / `energy-brochure`，菜单两项；
+  `at-arch/pkg.lsp` 0.1.4 → 0.1.5；`atlisp-lint` 0 error。
+- **CAD 实测**：构造 9 属性登记表块（地区/层数/体形系数/限值/四向窗墙比/结论）→
+  `written 9`、`missing nil`，属性回读值正确（0.633 / 0.33 / 0.4 / 0.1 / 0.2 / 0.2）；
+  专篇 10 行，落图 10 个 TEXT（字高 3.0）；测试块与文字已清理。
+
+**R5.Z10 装配率（`prefabricated-building`）**
+
+- 新增 `rate.lsp`、`PLAN.md`；`pkg.lsp` 0.1.0 → 0.1.1、`:FILES` 加 `"rate"`；
+  菜单「装配建筑」加「装配率计算」「装配率权重/等级」；`atlisp-lint` 0 error。
+- **CAD 实测**：默认权重 0.3/0.5/0.8/0.6/0.9 → `55.5%`（未达 A 级），明细 7 行；
+  百分数输入 30/50/80/60/90 → 同样 `55.5%`；
+  权重覆盖（竖向 1.0、其余 0）+ 竖向 0.5 → `50.0%`；
+  等级覆盖阈值 50 → `50.0%` 判「合格」；CSV 155 字节；临时文件已清理。
+
 ## 9. 校核记录（规范数值）
 
 | 表 | 当前值来源 | 状态 | 校核人/日期 |
@@ -359,6 +390,9 @@
 | `at-arch:energy-limits` 窗墙比 | 南北东西分向常用档（南 0.45/北 0.30/东西 0.35） | ⬜ 待校核 | — |
 | `at-structure:height-limits` A 级高度 | GB50011 现浇结构常用档 | ⬜ 待校核 | — |
 | `at-structure:ratio-limits` 高宽比 | GB50011 常用档 | ⬜ 待校核 | — |
+| `prefabricated-building:rate-weights` 五类权重 | 行业常用权重（30/30/15/10/15） | ⬜ 待校核 | — |
+| `prefabricated-building:rate-levels` 等级阈值 | 示例 60/75/90 | ⬜ 待校核 | — |
+| `at-green:criteria` 指标/分值/阈值 | 示例 10 项、满分 100+10、60/75/90 | ⬜ 待校核 | — |
 
 校核方式：对照现行标准原文逐项填表 → 在本表记「✅ 日期/依据版本」→ 同步更新函数 docstring
 与 README，去掉「示例」字样。

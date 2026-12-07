@@ -28,8 +28,12 @@
 (@:add-menus
  '(("@建筑节能"
     ("窗墙比/体形系数检查" "(at-arch:energy-check)")
+    ("填写节能登记表" "(at-arch:energy-form)")
+    ("生成节能专篇（文本）" "(at-arch:energy-brochure)")
     ("节能限值表" "(at-arch:energy-limits-show)")
     ("导入地区限值表" "(at-arch:energy-limits-import)"))))
+
+(setq at-arch:*energy-last* nil)
 
 ;;; ---------------------------------------------------------------
 ;;; 基础工具
@@ -414,17 +418,18 @@ region 地区代号（nil 取配置）。外墙无效返回 nil。"
                         (list (strcat "体形系数 " (rtos shape 2 3)
                                       " > 限值 " (rtos lim 2 3)))
                       nil)))
-        (list (cons "region" (if region region (@:get-config '@arch:energy-region)))
-              (cons "height" height)
-              (cons "storeys" storeys)
-              (cons "wall" wall)
-              (cons "window" win)
-              (cons "wwr" wwr)
-              (cons "wwr-bad" (at-arch:energy-bad-orients wwr region))
-              (cons "shape" shape)
-              (cons "shape-limit" lim)
-              (cons "shape-ok" (if (and shape lim) (<= shape lim) nil))
-              (cons "violations" viol)))))
+        (setq at-arch:*energy-last*
+              (list (cons "region" (if region region (@:get-config '@arch:energy-region)))
+                    (cons "height" height)
+                    (cons "storeys" storeys)
+                    (cons "wall" wall)
+                    (cons "window" win)
+                    (cons "wwr" wwr)
+                    (cons "wwr-bad" (at-arch:energy-bad-orients wwr region))
+                    (cons "shape" shape)
+                    (cons "shape-limit" lim)
+                    (cons "shape-ok" (if (and shape lim) (<= shape lim) nil))
+                    (cons "violations" viol))))))
 
 (defun at-arch:energy-set-color (e c / ed)
   "内部：修改图元颜色索引。"
@@ -524,3 +529,256 @@ region 地区代号（nil 取配置）。外墙无效返回 nil。"
   (foreach x (cdr (assoc "wwr" lst))
     (princ (strcat "\n  " (car x) "向：" (rtos (cdr x) 2 2))))
   (princ))
+
+;;; ---------------------------------------------------------------
+;;; 节能登记表 / 专篇（R1.2，需求 Z3）
+;;; ---------------------------------------------------------------
+
+(defun at-arch:energy-join (lst sep / s x)
+  "内部：用分隔符拼接字符串表。"
+  "字符串"
+  "(at-arch:energy-join '(\"a\" \"b\") \"；\") => \"a；b\""
+  (setq s "")
+  (foreach x lst
+    (setq s (if (= s "") (if x x "") (strcat s sep (if x x "")))))
+  s)
+
+(defun at-arch:energy-wwr-text (wwr orient / hit)
+  "内部：取某朝向窗墙比的显示文本，缺失返回空串。"
+  "字符串"
+  "(at-arch:energy-wwr-text '((\"南\" . 0.4)) \"南\") => \"0.400\""
+  (setq hit (assoc orient wwr))
+  (if (and hit (numberp (cdr hit))) (rtos (cdr hit) 2 3) ""))
+
+(defun at-arch:energy-form-values (res / wwr region)
+  "把节能计算结果转成「字段 . 文本」表，供登记表属性匹配。"
+  "alist 或 nil"
+  "(at-arch:energy-form-values at-arch:*energy-last*)"
+  (if (null res)
+      nil
+    (progn
+      (setq wwr (cdr (assoc "wwr" res))
+            region (cdr (assoc "region" res)))
+      (list
+       (cons "地区" (if region region ""))
+       (cons "层数" (if (numberp (cdr (assoc "storeys" res)))
+                        (itoa (fix (cdr (assoc "storeys" res)))) ""))
+       (cons "体形系数限值" (if (numberp (cdr (assoc "shape-limit" res)))
+                                 (rtos (cdr (assoc "shape-limit" res)) 2 3) ""))
+       (cons "体形系数" (if (numberp (cdr (assoc "shape" res)))
+                             (rtos (cdr (assoc "shape" res)) 2 3) ""))
+       (cons "南向窗墙比" (at-arch:energy-wwr-text wwr "南"))
+       (cons "北向窗墙比" (at-arch:energy-wwr-text wwr "北"))
+       (cons "东向窗墙比" (at-arch:energy-wwr-text wwr "东"))
+       (cons "西向窗墙比" (at-arch:energy-wwr-text wwr "西"))
+       (cons "结论" (if (cdr (assoc "violations" res))
+                        (strcat "不满足："
+                                (at-arch:energy-join
+                                 (cdr (assoc "violations" res)) "；"))
+                      "满足"))))))
+
+(defun at-arch:energy-tag-match (tag label)
+  "内部：属性标签是否对应目标字段；只做关键词匹配，避免误填。"
+  "T 或 nil"
+  "(at-arch:energy-tag-match \"南向窗墙比\" \"南向窗墙比\") => T"
+  (cond
+    ((= label "体形系数限值")
+     (or (vl-string-search "体形系数限" tag)
+         (vl-string-search "体型系数限" tag)))
+    ((= label "体形系数")
+     (or (vl-string-search "体形系数" tag)
+         (vl-string-search "体型系数" tag)))
+    ((= label "南向窗墙比")
+     (and (vl-string-search "南" tag) (vl-string-search "窗" tag)))
+    ((= label "北向窗墙比")
+     (and (vl-string-search "北" tag) (vl-string-search "窗" tag)))
+    ((= label "东向窗墙比")
+     (and (vl-string-search "东" tag) (vl-string-search "窗" tag)))
+    ((= label "西向窗墙比")
+     (and (vl-string-search "西" tag) (vl-string-search "窗" tag)))
+    ((= label "层数")
+     (and (vl-string-search "层" tag) (not (vl-string-search "层高" tag))))
+    ((= label "地区")
+     (or (vl-string-search "地区" tag)
+         (vl-string-search "气候" tag)
+         (vl-string-search "标准" tag)))
+    ((= label "结论")
+     (or (vl-string-search "结论" tag)
+         (vl-string-search "判定" tag)
+         (vl-string-search "审查" tag)))
+    (t nil)))
+
+(defun at-arch:energy-attrib-pairs (e / sub ed res)
+  "内部：读取块参照的属性 ((标签 . ATTRIB ename) ...)。"
+  "alist 或 nil"
+  "(at-arch:energy-attrib-pairs (car (entsel)))"
+  (setq sub (entnext e) res nil)
+  (while (and sub (setq ed (entget sub))
+              (/= "SEQEND" (cdr (assoc 0 ed))))
+    (if (= "ATTRIB" (cdr (assoc 0 ed)))
+        (setq res (cons (cons (cdr (assoc 2 ed)) sub) res)))
+    (setq sub (entnext sub)))
+  (reverse res))
+
+(defun at-arch:energy-attrib-set (sub val / ed)
+  "内部：写单个 ATTRIB 的值（组码 1）。"
+  "T 或 nil"
+  "(at-arch:energy-attrib-set attrib-ename \"0.52\")"
+  (setq ed (entget sub))
+  (if (and ed (assoc 1 ed) (numberp val))
+      (setq val (rtos val 2 3)))
+  (if (and ed (assoc 1 ed))
+      (progn
+        (setq ed (subst (cons 1 (if (stringp val) val (vl-princ-to-string val)))
+                        (assoc 1 ed) ed))
+        (if (entmod ed) T nil))
+    nil))
+
+(defun at-arch:ai-energy-form (values tmpl-block
+                               / fields atts e used n missing lab hit pair)
+  "AI 入口：把节能计算结果写入登记表图块属性（不取点、不弹框）。
+values 为 at-arch:ai-energy-check 的结果；tmpl-block 为 INSERT 的 ename 或块名。
+按属性标签关键词匹配：地区/层数/体形系数(限值)/南东北西窗墙比/结论。"
+  "alist 或 nil"
+  "(at-arch:ai-energy-form at-arch:*energy-last* \"节能登记表\")"
+  (cond
+    ((null values)
+     (princ "\nat-arch: 无节能计算结果。")
+     nil)
+    ((= (type tmpl-block) 'ENAME) (setq e tmpl-block))
+    ((stringp tmpl-block)
+     (setq e (if (ssget "_X" (list (cons 0 "INSERT")
+                                   (cons 2 tmpl-block)))
+                 (ssname (ssget "_X" (list (cons 0 "INSERT")
+                                           (cons 2 tmpl-block))) 0)
+               nil)))
+    (t (setq e nil)))
+  (if (or (null e) (/= (entity:getdxf e 0) "INSERT"))
+      (progn (princ "\nat-arch: 未找到登记表图块。") nil)
+    (progn
+      (setq fields (at-arch:energy-form-values values)
+            atts (at-arch:energy-attrib-pairs e)
+            used nil n 0 missing nil)
+      (foreach lab fields
+        (if (/= (cdr lab) "")
+            (progn
+              (setq hit nil)
+              (foreach pair atts
+                (if (and (null hit)
+                         (not (member (car pair) used))
+                         (at-arch:energy-tag-match (car pair) (car lab)))
+                    (setq hit pair)))
+              (if hit
+                  (progn
+                    (if (at-arch:energy-attrib-set (cdr hit) (cdr lab))
+                        (setq n (1+ n)))
+                    (setq used (cons (car hit) used)))
+                (setq missing (cons (car lab) missing))))))
+      (if missing
+          (princ (strcat "\nat-arch: 未匹配属性："
+                         (at-arch:energy-join (reverse missing) "，"))))
+      (list (cons "block" e)
+            (cons "written" n)
+            (cons "missing" (reverse missing))))))
+
+(defun at-arch:ai-energy-brochure (res / wwr region lines viol orient v lim)
+  "AI 入口：生成节能专篇文本行（不落图），返回字符串表或 nil。"
+  "字符串表或 nil"
+  "(at-arch:ai-energy-brochure at-arch:*energy-last*)"
+  (if (null res)
+      (progn (princ "\nat-arch: 无节能计算结果。") nil)
+    (progn
+      (setq wwr (cdr (assoc "wwr" res))
+            region (cdr (assoc "region" res))
+            viol (cdr (assoc "violations" res))
+            lines (list "建筑节能设计专篇（自检辅助，不代表审查结论）"
+                        (strcat "一、设计参数：地区 " (if region region "")
+                                "；地上层数 "
+                                (if (numberp (cdr (assoc "storeys" res)))
+                                    (itoa (fix (cdr (assoc "storeys" res)))) "")
+                                "；层高 "
+                                (if (numberp (cdr (assoc "height" res)))
+                                    (strcat (rtos (cdr (assoc "height" res)) 2 2) " m")
+                                  ""))
+                        (strcat "二、体形系数："
+                                (if (numberp (cdr (assoc "shape" res)))
+                                    (rtos (cdr (assoc "shape" res)) 2 3) "未计算")
+                                (if (numberp (cdr (assoc "shape-limit" res)))
+                                    (strcat "；限值 "
+                                            (rtos (cdr (assoc "shape-limit" res)) 2 3))
+                                  "")
+                                (if (cdr (assoc "shape-ok" res))
+                                    "；判定：满足"
+                                  (if (numberp (cdr (assoc "shape" res))) "；判定：不满足" "")))
+                        "三、分朝向窗墙面积比："))
+      (foreach orient '("南" "北" "东" "西")
+        (setq v (assoc orient wwr)
+              lim (at-arch:energy-wwr-limit orient region))
+        (setq lines
+              (append lines
+                      (list (strcat orient "向："
+                                    (if (and v (numberp (cdr v)))
+                                        (rtos (cdr v) 2 3) "未计算")
+                                    (if (and lim v (numberp (cdr v)))
+                                        (strcat "（限值 " (rtos lim 2 3) "，"
+                                                (if (<= (cdr v) lim) "满足" "超限") "）")
+                                      ""))))))
+      (setq lines (append lines
+                          (list "四、结论："
+                                (if viol
+                                    (strcat "共 " (itoa (length viol)) " 项不满足："
+                                            (at-arch:energy-join viol "；"))
+                                  "未发现窗墙比/体形系数超限。"))))
+      lines)))
+
+(defun at-arch:energy-brochure-write (lines pt h / out i y)
+  "把专篇文本行写到当前空间（单行 TEXT），返回 ename 表。"
+  "ename 表或 nil"
+  "(at-arch:energy-brochure-write lines '(0 0 0) 3.0)"
+  (if (or (null lines) (null pt)
+          (not (numberp h)) (<= h 0.0))
+      (progn (princ "\nat-arch: 文本行/插入点/字高无效。") nil)
+    (progn
+      (setq out nil i 0)
+      (foreach line lines
+        (setq y (- (cadr pt) (* i h 1.8)))
+        (setq out (cons (entity:make-text line
+                                          (list (car pt) y (caddr pt))
+                                          h 0 0.8 0 "LB")
+                        out))
+        (setq i (1+ i)))
+      (reverse out))))
+
+(defun at-arch:energy-form (/ res e)
+  "交互命令：用最近一次节能检查结果填写登记表图块属性。"
+  "填写结果 alist 或 nil"
+  "(at-arch:energy-form)"
+  (setq res at-arch:*energy-last*)
+  (if (null res)
+      (progn (princ "\nat-arch: 请先运行「窗墙比/体形系数检查」。") nil)
+    (progn
+      (setq e (car (entsel "\n选择节能登记表图块：")))
+      (if e
+          (at-arch:ai-energy-form res e)
+        (princ "\nat-arch: 未选择图块。"))
+      (princ))))
+
+(defun at-arch:energy-brochure (/ res lines pt h out)
+  "交互命令：用最近一次节能检查结果生成专篇文本并落图。"
+  "文字 ename 表或 nil"
+  "(at-arch:energy-brochure)"
+  (setq res at-arch:*energy-last*)
+  (if (null res)
+      (progn (princ "\nat-arch: 请先运行「窗墙比/体形系数检查」。") nil)
+    (progn
+      (setq lines (at-arch:ai-energy-brochure res))
+      (setq pt (getpoint "\n专篇插入点："))
+      (if pt
+          (progn
+            (setq h (getreal "\n字高 <3.0>: "))
+            (if (or (null h) (<= h 0.0)) (setq h 3.0))
+            (setq out (at-arch:energy-brochure-write lines pt h))
+            (if out
+                (princ (strcat "\n已写入 " (itoa (length out)) " 行专篇文本。")))
+            out)
+        (progn (princ "\nat-arch: 已取消。") nil)))))

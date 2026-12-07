@@ -8,7 +8,7 @@
 |------|-----|
 | 包名 | `at-arch` |
 | 全名 | @建筑 |
-| 版本 | 0.1.4 |
+| 版本 | 0.1.5 |
 | 作者 | VitalGG |
 | 邮箱 | vitalgg@gmail.com |
 | 分类 | 建筑工程 |
@@ -250,6 +250,11 @@ AI 调用入口：
 | `at-arch:energy-limits-set` | `region data` | 设置/替换某地区限值，返回该地区表或 nil |
 | `at-arch:energy-limits-file` | `file` | 从 `.lsp` 导入 `((地区 . 数据) ...)`，返回导入数 |
 | `at-arch:energy-limits-import` | — | 交互选择限值文件导入并显示合并结果 |
+| `at-arch:ai-energy-form` | `values tmpl-block` | 把计算结果写入登记表图块属性（按标签关键词匹配） |
+| `at-arch:energy-form-values` | `res` | 结果 → 9 个字段（地区/层数/体形系数/四向窗墙比/结论） |
+| `at-arch:ai-energy-brochure` | `res` | 生成节能专篇文本行（不落图） |
+| `at-arch:energy-brochure-write` | `lines pt h` | 文本行写成单行 TEXT，返回 ename 表 |
+| `at-arch:energy-form` / `energy-brochure` | — | 用最近一次检查结果填表 / 落图 |
 
 ```lisp
 (at-arch:shape-coefficient 60.0 200.0 3.0)          ; => 0.6333
@@ -266,6 +271,8 @@ AI 调用入口：
 - 已知限制：异形/圆弧平面朝向可能误判；限值表需按项目适用标准校核。
 - 状态：2026-12-07 CAD 实测通过（20×10 闭合外墙 + 4×6 窗：体形系数 0.633333、
   东向窗墙比 0.4、2 条违规、超限窗上色 1 个；限值文件导入 demo 地区返回 1）。
+- 登记表/专篇实测：9 个字段全部写入（地区/层数/体形系数/限值/四向窗墙比/结论，
+  missing 空）；专篇 10 行文本，写入 10 个 TEXT。
 - 导入示例：
 
 ```lisp

@@ -198,5 +198,25 @@ DIMENSION 的 11/70 组码需 `vla-put-TextPosition`。
 | at-green | `green.lsp` | ✅ 代码 + CAD 实测；指标/阈值示例待校核 | 绿建评价 / 绿色建材标识 |
 | prefabricated-building | `rate.lsp` | ✅ 代码 + CAD 实测；权重/阈值示例待校核 | 装配率 / 建筑产业现代化 |
 
-待办计划：`plans/pending/*.plan`（住建局条目已全部完成首版，剩余为论坛需求），批准用
+待办计划：`plans/pending/*.plan`（住建局条目已全部完成首版；P1 完善计划 + 9 份论坛需求），批准用
 `bash automation/plan-manager.sh approve <id>`。
+
+## 下一阶段（2026-12-08 起）
+
+完整计划：[`docs/feature-plan-20261208-phase2.md`](docs/feature-plan-20261208-phase2.md)。
+
+| 阶段 | 时间 | 重点 | 估算 |
+|---|---|---|---|
+| P0 质量收口 | 12-08 ~ 12-10 | 全量 lint/验证基线、版本/文档一致、CAD 回归清单、计划卫生 | ≈8h |
+| P1 住建局完善 | 12-11 ~ 12-19 | 多页意见书、最短疏散路径、装配率图面统计、绿建出表/材料联动 | ≈32h |
+| P2 论坛高优先级 | 12-22 ~ 01-09 | 9 份待审批论坛计划（先 S 后 M） | ≈54h |
+| P3 稳定发布 | 01-12 ~ 01-23 | 数值校核签署、双 CAD 回归、stable 发布 | ≈20h |
+
+新增 P1 待审批计划：
+
+| ID | 任务 | 包 | 优先级 |
+|---|---|---|---|
+| `1796639754711877920` | P1-1 多页意见书 | at-validate | high |
+| `1796639754711877921` | P1-2 消防最短疏散路径 | at-validate | high |
+| `1796639754711877922` | P1-3 装配率图面自动统计 | prefabricated-building | medium |
+| `1796639754711877923` | P1-4 绿建评分表出图 + 材料申报联动 | at-green / at-material | medium |

@@ -66,12 +66,13 @@
 ;;; 表格
 ;;; ---------------------------------------------------------------
 
-(defun at-validate:table-widths (rows avail / widths i n len w total f)
+(defun at-validate:table-widths (rows avail / widths i n ncols len w total f)
   "按各列最长文字估算列宽（mm），并按可用宽度等比缩放。"
   "实数表"
   "(at-validate:table-widths rows 390.0)"
-  (setq widths nil i 0)
-  (while (< i 8)
+  (setq widths nil i 0
+        ncols (if (and rows (car rows)) (length (car rows)) 0))
+  (while (< i ncols)
     (setq n 0)
     (foreach row rows
       (setq len (strlen (at-validate:fmt (nth i row))))

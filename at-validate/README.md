@@ -35,7 +35,7 @@
 
 ## 版本
 
-- 0.3.0
+- 0.3.1
 
 ## 许可证
 
@@ -99,7 +99,7 @@
 
 | 函数/命令 | 参数 | 说明 |
 |---|---|---|
-| `at-validate:ai-report-table` | `rows pt widths` | 报告行画成 CAD 表格（线 + 文字），返回图元表 |
+| `at-validate:ai-report-table` | `rows pt widths` | 任意列二维表画成 CAD 表格（线 + 文字），返回图元表 |
 | `at-validate:ai-report-sheet` | `rows title pt use-pm` | 图框 + 表体；`use-pm` 非 nil 尝试 at-pm 图框，失败用内置图框 |
 | `at-validate:report-plot` | `sheet pdf` | 按图框范围导出 PDF（`plot:ai-pdf`，失败回退 `plot:to-pdf`） |
 | `at-validate:ai-check-sheet` | `rules pt pdf` | 检查 → 意见书 → 可选 PDF |
@@ -123,6 +123,9 @@ A3 420×297；PDF 16135 字节）。at-pm 图框分支未在当前环境加载�
 | `at-validate:fire-rules-load` | `file` | 加载消防限值文件（末表达式返回规则表） |
 | `at-validate:fire-rules-show` | — | 显示限值表 |
 | `at-validate:fire-save` | `rows file` | 检查报告写 CSV |
+| `at-validate:fire-road-radius` | `e` | 从多段线圆弧 bulge 取最小转弯半径（m） |
+| `at-validate:ai-fire-sheet` | `params pt pdf` | 消防检查 → 「消防设计自检意见书」→ 可选 PDF |
+| `at-validate:fire-check-sheet` | — | 交互：选类别/分区/路径/车道 → 意见书 → 可选 PDF |
 
 `params` 键：`category`（住宅/公共/地下）、`fire-areas`（闭合多段线/面域）、
 `corridors`（LINE/LWPOLYLINE）、`roads`（`width/height/radius` alist 或闭合多段线）。
@@ -133,4 +136,5 @@ A3 420×297；PDF 16135 字节）。at-pm 图框分支未在当前环境加载�
 
 状态：2026-12-07 CAD 实测通过（2400/2800 m² 分区 → 1 条面积超限；
 25/45 m 疏散 → 1 条距离超限；车道 3.5/3.8/9 → 宽/高/半径 3 条；4.5/4.2/13 → 0 条；
-CSV 375 字节）。
+CSV 375 字节）。补充实测：半径 12000 mm、bulge 0.4142 的圆弧 → 12.0 m；
+消防意见书 5 列 6 行 → 43 个表格图元 + 10 个图框图元。

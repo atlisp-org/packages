@@ -151,18 +151,22 @@
 - 违规码：`FIRE-AREA`、`FIRE-EGRESS`、`FIRE-ROAD-W`、`FIRE-ROAD-H`、`FIRE-TURN`；
   AI 入口 `ai-fire-check`、交互 `fire-check`、CSV；单位按「图形单位/米」配置换算。
 - **CAD 实测**：2400/2800 m² 分区 → 1 条面积超限；25/45 m 疏散 → 1 条距离超限；
-  车道 3.5/3.8/9 → 宽/高/半径 3 条；4.5/4.2/13 → 0 条；CSV 375 字节。
-- 未做：最短疏散路径自动搜索、防火分区自动识别、车道转弯半径从弧段反算。
+  车道 3.5/3.8/9 → 宽/高/半径 3 条；4.5/4.2/13 → 0 条；CSV 375 字节；
+  半径 12000 mm / bulge 0.4142 的圆弧 → 12.0 m。
+- 车道转弯半径可从 LWPOLYLINE 的 bulge 反算（`fire-road-radius`）；
+  新增 `ai-fire-sheet` / `fire-check-sheet`，消防检查结果可直接出「消防设计自检意见书」。
+- 未做：最短疏散路径自动搜索、防火分区自动识别。
 
 **R2.3 意见书出图（✅ 2026-12-07，≈10h）**
 
-- 新增 `at-validate/report.lsp`：报告行 → CAD 表格（线 + 文字）→ 图框 → PDF；
+- 新增 `at-validate/report.lsp`：报告行 → CAD 表格（线 + 文字，支持任意列）→ 图框 → PDF；
   `ai-report-table` / `ai-report-sheet` / `report-plot` / `ai-check-sheet` /
   `dwg-check-sheet`；标题固定「施工图自检意见书」。
 - 图框优先尝试 `@pm:ai-insert-tukuang`，不可用/失败时用内置 A3 图框；
   PDF 优先 `plot:ai-pdf`，失败回退 `plot:to-pdf`。
 - **CAD 实测**：4 行报告 → 46 个表格图元 + 10 个图框图元；A3 420×297；
-  PDF 16135 字节。at-pm 图框分支当前环境未加载，已保留自动回退。
+  PDF 16135 字节。消防 5 列 6 行意见书 → 43 个表格图元 + 10 个图框图元。
+  at-pm 图框分支当前环境未加载，已保留自动回退。
 
 ### R3 · 抗震与超限（Z7 ✅ / Z8，≈18h）
 
@@ -416,6 +420,16 @@
   PDF 16135 字节；测试图元与 PDF 已清理。
 - 注意：测试中误用 `entsel` 导致 CAD 进入等待输入，最终用 `send_esc`/`cad_kill`
   重建文档；后续 CAD 测试脚本禁止使用 `entsel`/`getpoint` 等交互函数。
+
+**2026-12-07 · Z5/Z6 完善**
+
+- 表格支持任意列（不再写死 8 列），消防 5 列意见书可复用同一套表格/图框/PDF。
+- `at-validate:fire-road-radius`：从 LWPOLYLINE 的 bulge 反算最小转弯半径；
+  半径 12000 mm / bulge 0.4142 → `12.0 m`。
+- 新增 `at-validate:ai-fire-sheet` / `fire-check-sheet`：消防检查 → 消防设计自检意见书
+  → 可选 PDF；菜单「消防审查 → 消防意见书」。
+- **CAD 实测**：5 列 6 行消防意见书 → 43 个表格图元 + 10 个图框图元，范围 420×297；
+  测试图元已清理。`at-validate` 版本 0.3.0 → 0.3.1。
 
 ## 9. 校核记录（规范数值）
 

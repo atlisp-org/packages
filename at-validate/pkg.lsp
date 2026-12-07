@@ -2,7 +2,7 @@
         (:FULL-NAME . "@lisp包验证工具")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.3.0")
+        (:VERSION . "0.3.1")
         (:LOCALE . "chs")
         (:CATEGORY . "开发工具")
         (:REQUIRED . "base")

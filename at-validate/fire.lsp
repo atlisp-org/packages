@@ -16,6 +16,7 @@
 (@:add-menus
  '(("消防审查"
     ("消防规则检查" "(at-validate:fire-check)")
+    ("消防意见书" "(at-validate:fire-check-sheet)")
     ("消防限值表" "(at-validate:fire-rules-show)"))))
 
 ;; 消防限值（示例，按建筑类别/耐火等级与地方细则校核）
@@ -49,6 +50,16 @@
         ((stringp x) x)
         ((numberp x) (rtos x 2 2))
         (t (vl-princ-to-string x))))
+
+(defun at-validate:fire-csv-cell (x / s)
+  "CSV 单元格转义（逗号/引号/换行替换为安全字符）。"
+  "字符串"
+  "(at-validate:fire-csv-cell \"a,b\") => \"a，b\""
+  (setq s (at-validate:fire-fmt x))
+  (while (vl-string-search "," s) (setq s (vl-string-subst "，" "," s)))
+  (while (vl-string-search "\"" s) (setq s (vl-string-subst "”" "\"" s)))
+  (while (vl-string-search "\n" s) (setq s (vl-string-subst " " "\n" s)))
+  s)
 
 (defun at-validate:fire-ent-list (ss / res i n)
   "选择集 / ename / ename 列表统一成 ename 列表。"
@@ -109,6 +120,38 @@
       (if (and (numberp w) (numberp h))
           (/ (min (abs w) (abs h)) (at-validate:fire-scale))
         nil))))
+
+(defun at-validate:fire-road-radius (e / ed pair pts bulges cur b i n
+                                       p1 p2 chord rr minr)
+  "取多段线各圆弧段的最小半径（m）；无圆弧返回 nil。"
+  "实数或 nil"
+  "(at-validate:fire-road-radius (car (entsel)))"
+  (setq ed (entget e) pts nil bulges nil cur nil b 0.0)
+  (foreach pair ed
+    (cond
+      ((= (car pair) 10)
+       (if cur (setq pts (cons cur pts) bulges (cons b bulges)))
+       (setq cur (cdr pair) b 0.0))
+      ((= (car pair) 42) (setq b (cdr pair)))))
+  (if cur (setq pts (cons cur pts) bulges (cons b bulges)))
+  (setq pts (reverse pts) bulges (reverse bulges)
+        n (length pts) i 0 minr nil)
+  (while (< i n)
+    (setq b (nth i bulges)
+          p1 (nth i pts)
+          p2 (if (< (1+ i) n)
+                 (nth (1+ i) pts)
+               (if (and (> n 0) (= 1 (cdr (assoc 70 ed)))) (car pts) nil)))
+    (if (and p2 (numberp b) (/= b 0.0))
+        (progn
+          (setq chord (distance (list (car p1) (cadr p1) 0.0)
+                                (list (car p2) (cadr p2) 0.0)))
+          (setq rr (/ chord (* 2.0 (sin (* 2.0 (atan b))))))
+          (if (and (numberp rr) (> rr 0.0)
+                   (or (null minr) (< rr minr)))
+              (setq minr rr))))
+    (setq i (1+ i)))
+  (if minr (/ minr (at-validate:fire-scale)) nil))
 
 ;;; ---------------------------------------------------------------
 ;;; 规则表
@@ -231,7 +274,10 @@ params 字符串键 alist：
              ename nil))
       ((= (type road-pair) 'ENAME)
        (setq w (at-validate:fire-box-width road-pair)
-             h nil r nil ename road-pair))
+             h nil
+             r (at-validate:fire-road-radius road-pair)
+             ename road-pair)
+       (if (and (numberp w) (< w 0.1)) (setq w nil)))
       (t (setq w nil h nil r nil ename nil)))
     (if (and (numberp w) (numberp road-w))
         (progn
@@ -299,7 +345,7 @@ params 字符串键 alist：
           (foreach row rows
             (write-line
              (at-validate:fire-join
-              (mapcar (function (lambda (x) (at-validate:fire-fmt x))) row)
+              (mapcar 'at-validate:fire-csv-cell row)
               ",") fp))
           (close fp)
           (princ (strcat "\nat-validate: 已写入 " file))
@@ -330,3 +376,78 @@ params 字符串键 alist：
              (@:get-config '@validate:fire-report-file)))
         res)
     (progn (princ "\nat-validate: 已取消。") nil)))
+
+;;; ---------------------------------------------------------------
+;;; 消防意见书（复用 report.lsp 的表格/图框/PDF）
+;;; ---------------------------------------------------------------
+
+(defun at-validate:ai-fire-sheet (params pt pdf
+                                  / res rows sheet)
+  "AI 入口：消防检查 → 生成「消防设计自检意见书」→ 可选 PDF。
+params 同 at-validate:ai-fire-check；pt 为插入点；pdf 为空不导出。
+返回 sheet alist（含 fire 结果）或 nil。"
+  "alist 或 nil"
+  "(at-validate:ai-fire-sheet params '(0 0 0) \"d:/fire.pdf\")"
+  (if (null at-validate:ai-report-sheet)
+      (progn (princ "\nat-validate: 未加载 report.lsp，无法出意见书。") nil)
+    (progn
+      (setq res (at-validate:ai-fire-check params)
+            rows (cdr (assoc "rows" res)))
+      (if (null (cdr rows))
+          (progn (princ "\nat-validate: 未提供可检查对象。") nil)
+        (progn
+          (setq sheet (at-validate:ai-report-sheet
+                       rows "消防设计自检意见书" pt T))
+          (if (and sheet pdf (/= pdf ""))
+              (at-validate:report-plot sheet pdf))
+          (if sheet (append sheet (list (cons "fire" res))) sheet))))))
+
+(defun at-validate:fire-check-sheet (/ cat ss1 ss2 rw rh rr roads res rows pt sheet pdf)
+  "交互命令：消防检查 → 选插入点 → 意见书 → 可选 PDF。"
+  "意见书 alist 或 nil"
+  "(at-validate:fire-check-sheet)"
+  (setq cat (ui:input
+             "消防意见书"
+             '(("建筑类别" ("住宅" "公共" "地下") "按项目适用规范选择"))))
+  (if (null cat)
+      (progn (princ "\nat-validate: 已取消。") nil)
+    (progn
+      (princ "\n选择防火分区（闭合多段线/面域）：")
+      (setq ss1 (ssget '((0 . "LWPOLYLINE,POLYLINE,REGION"))))
+      (princ "\n选择疏散路径（LINE/LWPOLYLINE，可回车跳过）：")
+      (setq ss2 (ssget '((0 . "LINE,LWPOLYLINE,POLYLINE"))))
+      (setq rw (getreal "\n消防车道宽度(m，回车跳过): ")
+            rh (getreal "\n消防车道净高(m，回车跳过): ")
+            rr (getreal "\n消防车道转弯半径(m，回车跳过): "))
+      (if rw
+          (progn
+            (setq roads (list (list (cons "width" rw))))
+            (if rh
+                (setq roads (list (append (car roads)
+                                          (list (cons "height" rh))))))
+            (if rr
+                (setq roads (list (append (car roads)
+                                          (list (cons "radius" rr))))))))
+      (setq res (at-validate:ai-fire-check
+                 (list (cons "category" (cdr (assoc "建筑类别" cat)))
+                       (cons "fire-areas" (at-validate:fire-ent-list ss1))
+                       (cons "corridors" (at-validate:fire-ent-list ss2))
+                       (cons "roads" roads)))
+            rows (cdr (assoc "rows" res)))
+      (at-validate:fire-print res)
+      (if (null (cdr rows))
+          (progn (princ "\nat-validate: 未提供可检查对象。") nil)
+        (progn
+          (setq pt (getpoint "\n意见书插入点（图框左下角）："))
+          (if (null pt)
+              (progn (princ "\nat-validate: 已取消。") nil)
+            (progn
+              (setq sheet (at-validate:ai-report-sheet
+                           rows "消防设计自检意见书" pt T))
+              (if sheet
+                  (progn
+                    (setq pdf (getfiled "导出 PDF（取消=不导出）"
+                                        "fire-review" "pdf" 1))
+                    (if (and pdf (/= pdf ""))
+                        (at-validate:report-plot sheet pdf))))
+              sheet)))))))

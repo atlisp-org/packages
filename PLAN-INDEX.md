@@ -26,66 +26,67 @@
 | 15 | at-dim | 11/21 | ✅ | true-value 置空非复原(P1)；cutting-symbol 三处拼写bug(P1)；尺寸链/批量对齐 | ≈32h |
 | 16 | at-documents | 2/17 | ✅ | 22个.libdoc全部缺失(P0)；文档覆盖 lib/src(58 ns)；(exit)修复(P0) | ≈22h |
 | 17 | at-elec | 2/8 | ✅ | @::*prefix* 未定义双崩(P0)；dyndraw 用法错误；配电箱回路统计 | ≈29h |
-| 18 | at-hvac | 5/14 | ⬜ | | |
-| 19 | at-lab | 20/39 | ⬜ | | |
-| 20 | at-layer | 2/8 | ⬜ | | |
-| 21 | at-layout | 9/19 | ⬜ | | |
-| 22 | at-linetype | 3/6 | ⬜ | | |
-| 23 | at-material | 2/31 | ✅ | 材料设备目录 CSV 导入；允许/限制/禁止/未登记检查；材料表汇总 | ≈6h |
-| 24 | at-math | 12/74 | ⬜ | | |
-| 25 | at-nlp | 4/9 | ⬜ | | |
-| 26 | at-number | 3/3 | ⬜ | | |
-| 27 | at-planning | 3/14 | ⬜ | | |
-| 28 | at-plot | 7/23 | ✅ | 文件夹多图纸批打队列（顺序执行/逐图失败隔离）；参数化 PDF 打印 | ≈6h |
-| 29 | at-pm ⚠子模块 | 19/93 | ⬜ | | |
-| 30 | at-purge | 3/61 | ✅ | 不同属性合并重线 mini_line_union2(P2)；空选忽略属性合并(P2)；打断并删除短线 mini_break_erase(P2) | ≈11h |
-| 31 | at-select | 7/58 | ✅ | fastsel 沿线触碰/范围选项(P2)；链式支持 DIMENSION/SOLID/3DFACE(P2)；过滤引擎扩展(P2) | ≈10h |
-| 32 | at-session | 3/14 | ⬜ | | |
-| 33 | at-sidebar | 3/9 | ⬜ | | |
-| 34 | at-stat | 3/3 | ⬜ | | |
-| 35 | at-structure | 11/51 | ⬜ | | |
-| 36 | at-text | 20/141 | ⬜ | | |
-| 37 | at-validate | 2/24 | ⬜ | | |
-| 38 | at-wsad | 3/5 | ⬜ | | |
-| 39 | at-xdata | 3/6 | ⬜ | | |
-| 40 | autohotkey | 2/1 | ⬜ | | |
-| 41 | base | 29/159 | ⬜ | | |
-| 42 | block-update | 2/4 | ⬜ | | |
-| 43 | block-view | 4/338 | ⬜ | | |
-| 44 | boundary | 3/6 | ⬜ | | |
-| 45 | cmd-ext | 3/0 | ⬜ | | |
-| 46 | composing | 4/7 | ⬜ | | |
-| 47 | dev-tools ⚠子模块 | 23/158 | ⬜ | | |
-| 48 | dim-leader | 3/75 | 🔄 | 写图安全(*error*/回滚/图层)；text-box 按 TBOX2 重算 72/73；布局 5/7/8 接 obstacles；选择范围+试运行 | ≈43h |
-| 49 | doslib | 2/2 | ⬜ | | |
-| 50 | everything | 3/1 | ⬜ | | |
-| 51 | flange | 3/2 | ⬜ | | |
-| 52 | fonts | 4/27 | ✅ | iMini style_any/hz/khz + font_list 复现 | ≈5h |
-| 53 | game-wzq | 2/1 | ⬜ | | |
-| 54 | gis-tools (无pkg.lsp) | 0/py | ⬜ | | |
-| 55 | helloworld | 2/1 | ⬜ | | |
-| 56 | landscape-plants | 2/1 | ⬜ | | |
-| 57 | list-rec-wxh | 2/5 | ⬜ | | |
-| 58 | lpsidemenu | 3/4 | ⬜ | | |
-| 59 | mark-order | 3/4 | ⬜ | | |
-| 60 | networkx | 5/3 | ⬜ | | |
-| 61 | ocr | 3/1 | ⬜ | | |
-| 62 | ole | 2/20 | ✅ | iMini image2ole + oleimage_crop 复现 | ≈4h |
-| 63 | opendcl | 3/2 | ⬜ | | |
-| 64 | pdftk | 3/16 | ✅ | 页面旋转/按页提取/有序合并；盖章同步等待、跳过已盖章、失败汇总；下载改用 @:: API | ≈9h |
-| 65 | prefabricated-building | 7/17 | ⬜ | | |
-| 66 | psk-tools | 31/561 | ⬜ | | |
-| 67 | qrencode | 2/3 | ⬜ | | |
-| 68 | quadrilateral | 3/3 | ⬜ | | |
-| 69 | road-cross | 3/75 | ⬜ | | |
-| 70 | route-of-hole2shape | 2/12 | ⬜ | | |
-| 71 | saw-blade | 3/7 | ⬜ | | |
-| 72 | sidebar | 2/4 | ⬜ | | |
-| 73 | structure-tools | 3/2 | ⬜ | | |
-| 74 | svg2dxf | 3/3 | ⬜ | | |
-| 75 | xgjmtxcx | 3/1 | ⬜ | | |
-| 76 | youyun-plot | 2/1 | ⬜ | | |
-| 77 | at-bim | 20/242 | 🔄 | 先行版：guard/标准层复制/性能基线已完成；IFC 1000 构件 5.9s；多 CAD 矩阵与 stable 待做 | ≈320h |
+| 18 | at-green | 2/22 | ✅ | 绿建评分（控制/评分/加分、控制项归零）；指标外置；绿色建材申报表 | ≈10h |
+| 19 | at-hvac | 5/14 | ⬜ | | |
+| 20 | at-lab | 20/39 | ⬜ | | |
+| 21 | at-layer | 2/8 | ⬜ | | |
+| 22 | at-layout | 9/19 | ⬜ | | |
+| 23 | at-linetype | 3/6 | ⬜ | | |
+| 24 | at-material | 2/31 | ✅ | 材料设备目录 CSV 导入；允许/限制/禁止/未登记检查；材料表汇总 | ≈6h |
+| 25 | at-math | 12/74 | ⬜ | | |
+| 26 | at-nlp | 4/9 | ⬜ | | |
+| 27 | at-number | 3/3 | ⬜ | | |
+| 28 | at-planning | 3/14 | ⬜ | | |
+| 29 | at-plot | 7/23 | ✅ | 文件夹多图纸批打队列（顺序执行/逐图失败隔离）；参数化 PDF 打印 | ≈6h |
+| 30 | at-pm ⚠子模块 | 19/93 | ⬜ | | |
+| 31 | at-purge | 3/61 | ✅ | 不同属性合并重线 mini_line_union2(P2)；空选忽略属性合并(P2)；打断并删除短线 mini_break_erase(P2) | ≈11h |
+| 32 | at-select | 7/58 | ✅ | fastsel 沿线触碰/范围选项(P2)；链式支持 DIMENSION/SOLID/3DFACE(P2)；过滤引擎扩展(P2) | ≈10h |
+| 33 | at-session | 3/14 | ⬜ | | |
+| 34 | at-sidebar | 3/9 | ⬜ | | |
+| 35 | at-stat | 3/3 | ⬜ | | |
+| 36 | at-structure | 11/51 | ⬜ | | |
+| 37 | at-text | 20/141 | ⬜ | | |
+| 38 | at-validate | 2/24 | ⬜ | | |
+| 39 | at-wsad | 3/5 | ⬜ | | |
+| 40 | at-xdata | 3/6 | ⬜ | | |
+| 41 | autohotkey | 2/1 | ⬜ | | |
+| 42 | base | 29/159 | ⬜ | | |
+| 43 | block-update | 2/4 | ⬜ | | |
+| 44 | block-view | 4/338 | ⬜ | | |
+| 45 | boundary | 3/6 | ⬜ | | |
+| 46 | cmd-ext | 3/0 | ⬜ | | |
+| 47 | composing | 4/7 | ⬜ | | |
+| 48 | dev-tools ⚠子模块 | 23/158 | ⬜ | | |
+| 49 | dim-leader | 3/75 | 🔄 | 写图安全(*error*/回滚/图层)；text-box 按 TBOX2 重算 72/73；布局 5/7/8 接 obstacles；选择范围+试运行 | ≈43h |
+| 50 | doslib | 2/2 | ⬜ | | |
+| 51 | everything | 3/1 | ⬜ | | |
+| 52 | flange | 3/2 | ⬜ | | |
+| 53 | fonts | 4/27 | ✅ | iMini style_any/hz/khz + font_list 复现 | ≈5h |
+| 54 | game-wzq | 2/1 | ⬜ | | |
+| 55 | gis-tools (无pkg.lsp) | 0/py | ⬜ | | |
+| 56 | helloworld | 2/1 | ⬜ | | |
+| 57 | landscape-plants | 2/1 | ⬜ | | |
+| 58 | list-rec-wxh | 2/5 | ⬜ | | |
+| 59 | lpsidemenu | 3/4 | ⬜ | | |
+| 60 | mark-order | 3/4 | ⬜ | | |
+| 61 | networkx | 5/3 | ⬜ | | |
+| 62 | ocr | 3/1 | ⬜ | | |
+| 63 | ole | 2/20 | ✅ | iMini image2ole + oleimage_crop 复现 | ≈4h |
+| 64 | opendcl | 3/2 | ⬜ | | |
+| 65 | pdftk | 3/16 | ✅ | 页面旋转/按页提取/有序合并；盖章同步等待、跳过已盖章、失败汇总；下载改用 @:: API | ≈9h |
+| 66 | prefabricated-building | 7/17 | ⬜ | | |
+| 67 | psk-tools | 31/561 | ⬜ | | |
+| 68 | qrencode | 2/3 | ⬜ | | |
+| 69 | quadrilateral | 3/3 | ⬜ | | |
+| 70 | road-cross | 3/75 | ⬜ | | |
+| 71 | route-of-hole2shape | 2/12 | ⬜ | | |
+| 72 | saw-blade | 3/7 | ⬜ | | |
+| 73 | sidebar | 2/4 | ⬜ | | |
+| 74 | structure-tools | 3/2 | ⬜ | | |
+| 75 | svg2dxf | 3/3 | ⬜ | | |
+| 76 | xgjmtxcx | 3/1 | ⬜ | | |
+| 77 | youyun-plot | 2/1 | ⬜ | | |
+| 78 | at-bim | 20/242 | 🔄 | 先行版：guard/标准层复制/性能基线已完成；IFC 1000 构件 5.9s；多 CAD 矩阵与 stable 待做 | ≈320h |
 
 ## 跨包主题（B10 收尾时统一复核）
 - [x] 论坛批次 2026-11-16：pdftk 旋转/提取/有序合并 + 盖章健壮化；at-edit 框选裁剪 + 等分插点；
@@ -192,7 +193,7 @@ DIMENSION 的 11/70 组码需 `vla-put-TextPosition`。
 | at-validate | `rules.lsp` + `rules-sample.lsp` | ✅ 代码 + CAD 实测（含 `title-block`） | 限禁目录 / 施工图审查 / 图签 |
 | at-structure | `overlimit.lsp` | ✅ 代码 + CAD 实测；限值待校核；审查表 CSV 已通，出图待做 | 抗震设防 / 超限高层 |
 | at-material | `material.lsp` + `catalog-sample.csv` | ✅ 代码 + CAD 实测；目录示例待替换 | 材料设备使用管理 |
-| at-green（计划） | 绿建评分 + 绿色建材标识 | ⬜ | 绿建评价 |
+| at-green | `green.lsp` | ✅ 代码 + CAD 实测；指标/阈值示例待校核 | 绿建评价 / 绿色建材标识 |
 
-待办计划：`plans/pending/*.plan`（Z3/Z5/Z6/Z10/Z11），批准用
+待办计划：`plans/pending/*.plan`（Z3/Z5/Z6/Z10），批准用
 `bash automation/plan-manager.sh approve <id>`。

@@ -27,8 +27,10 @@
 | 文件 | 说明 |
 |---|---|
 | `graph.lsp` | LINE/LWPOLYLINE/ARC 建图、节点容差合并、多源 Dijkstra |
-| `sim.lsp` | 事件驱动出口排队、时间/队列指标 |
+| `sim.lsp` | 事件驱动出口排队、时间/队列指标（E1） |
+| `step.lsp` | 时间步 + 边容量/拥堵模拟（E3） |
 | `evac.lsp` | 参数校验、公共 API、CSV、交互入口 |
+| `draw.lsp` | 人员标记、按时间快照、动画、汇总文字（E2） |
 | `test.lsp` | 纯逻辑自测 `at-evac:test-run` |
 
 ## 模型
@@ -40,7 +42,9 @@
 - 路径：多源 Dijkstra（所有出口距离 0），每人选最近出口。
 - 排队：事件驱动。到达时间 = 预动作 + 路径长度/速度；
   出口按能力顺序服务，记录开始服务/完成/等待/清空时间。
-- 首版不建模走廊边容量；E3 再扩展。
+- 模式：
+  - `event`（默认）：出口排队，解析计算；
+  - `step`：时间步 + 边容量（`edge-capacity`>0），可模拟走廊瓶颈。
 
 ## 输入格式
 
@@ -57,7 +61,8 @@
                          (cons "count" . 20))))
        (cons "speed" 1.2)
        (cons "pre-move" 60.0)
-       (cons "units" 1000.0)))
+       (cons "units" 1000.0)
+       (cons "mode" "event")))
 ```
 
 人员源也可以使用房间：
@@ -80,6 +85,11 @@
 | `at-evac:report-rows` | `result` | 汇总二维表 |
 | `at-evac:print-result` | `result` | 命令行打印 |
 | `at-evac:csv-save` | `rows file` | 二维表写 CSV |
+| `at-evac:draw-agents` | `result t opts` | 画时间 t 的人员标记 |
+| `at-evac:draw-report` | `result pt h` | 汇总表文字落图 |
+| `at-evac:animate` | `params opts` | 运行并动画（交互） |
+| `at-evac:animate-result` | `result opts` | 对已有结果动画 |
+| `at-evac:draw-last` / `animate-last` | — | 最近一次结果绘制/动画 |
 | `at-evac:test-run` | — | 纯逻辑自测 |
 | `at-evac:help` | — | 参数/假设说明 |
 
@@ -108,6 +118,10 @@
 | 配置 | 默认 | 说明 |
 |---|---|---|
 | `@evac:units-per-meter` | 1000.0 | 图形单位/米 |
+| `@evac:mode` | `"event"` | event / step |
+| `@evac:edge-capacity` | 0.0 | 边通行能力 人/s（step） |
+| `@evac:step-dt` | 0.5 | 时间步长 s（step） |
+| `@evac:max-time` | 3600 | 最大仿真时间 s |
 | `@evac:node-tol` | 50.0 | 节点合并容差（图形单位） |
 | `@evac:attach-tol` | 5000.0 | 出口/人员源挂接容差（图形单位） |
 | `@evac:speed` | 1.2 | 步行速度 m/s |
@@ -116,10 +130,17 @@
 | `@evac:density` | 0.5 | 房间人数密度 人/m² |
 | `@evac:max-agents` | 1000 | 最大人数 |
 | `@evac:queue-threshold` | 5 | 瓶颈队列阈值 |
+| `@evac:draw-layer` | `"0"` | 可视化图层 |
+| `@evac:draw-radius` | 100.0 | 人员标记半径（图形单位） |
+| `@evac:draw-color` | `"1"` | 人员颜色；非数字=按出口 |
+| `@evac:draw-limit` | 200 | 动画人数上限 |
 
 ## 状态
 
-2026-12-07 E0/E1 完成并 CAD 实测通过：40m 走廊/1 人 → 33.33s；
-10 人/出口 1 人/s → 10.0s（队列 9）；两出口各 10m → 3/2 人、8.334s；
-断开 5 人 → unreachable 5；CSV 330 字节；T1~T4 自测 PASS。
-E2 可视化/报告、E3 边容量/时间步、E4 网格/CA 待做。
+2026-12-07 E0/E1/E2/E3 首版完成并 CAD 实测：
+- E1：40m/1 人 → 33.33s；10 人/出口 1/s → 10.0s（队列 9）；
+  两出口各 10m → 3/2 人、8.334s；断开 5 人 → unreachable 5；CSV 330 字节。
+- E2：时间 0/10s 人员标记 3 个；汇总文字 9 行；动画代码已实现（交互，未自动测试）。
+- E3：10 人、10m、边容量 1 人/s → 18.10s、最大队列 9；
+  边容量 100 → 9.40s；`max-time=5` → unfinished 10。
+E4 网格/CA 待评估；E3 为简化令牌模型，不含反向流/密度。

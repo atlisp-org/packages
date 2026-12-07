@@ -1,0 +1,219 @@
+;;; ============================================================
+;;; at-evac/draw.lsp — 疏散仿真可视化（E2）
+;;; 静态人员标记、按时间快照、动画、汇总文字。
+;;; 动画为交互功能，AI 入口不调用；人员上限由 @evac:draw-limit 控制。
+;;; ============================================================
+(vl-load-com)
+
+(@:define-config '@evac:draw-layer "0" "疏散可视化图层")
+(@:define-config '@evac:draw-radius 100.0 "人员标记半径（图形单位）")
+(@:define-config '@evac:draw-color "1" "人员标记颜色 ACI；nil=按出口")
+
+(defun at-evac:erase (enames / n)
+  "删除图元表（忽略已删除）。"
+  "整数"
+  "(at-evac:erase enames)"
+  (setq n 0)
+  (foreach e enames
+    (if (and e (entget e)) (progn (entdel e) (setq n (1+ n)))))
+  n)
+
+(defun at-evac:node-pt (graph nid / hit)
+  "取节点坐标。"
+  "点或 nil"
+  "(at-evac:node-pt graph 0)"
+  (setq hit (assoc nid (cdr (assoc "nodes" graph))))
+  (if hit (list (cadr hit) (caddr hit) 0.0) nil))
+
+(defun at-evac:path-position (graph path dist units / pt p1 p2 seg rem)
+  "沿路径节点走 dist 米后的点；超出返回末节点。"
+  "点或 nil"
+  "(at-evac:path-position graph path 10.0)"
+  (if (or (null path) (null graph))
+      nil
+    (progn
+      (setq rem dist pt (at-evac:node-pt graph (car path)))
+      (setq p1 (car path) path (cdr path))
+      (while (and path (> rem 0.0))
+        (setq p2 (car path)
+              seg (/ (at-evac:pt-dist (at-evac:node-pt graph p1)
+                                      (at-evac:node-pt graph p2))
+                     units))
+        (if (<= rem seg)
+            (progn
+              (setq pt (polar (at-evac:node-pt graph p1)
+                              (angle (at-evac:node-pt graph p1)
+                                     (at-evac:node-pt graph p2))
+                              (* rem units)))
+              (setq rem 0.0))
+          (progn
+            (setq rem (- rem seg)
+                  pt (at-evac:node-pt graph p2)
+                  p1 p2
+                  path (cdr path)))))
+      pt)))
+
+(defun at-evac:agent-position (result agent tt
+                               / pre speed units start startd dist arrival
+                               path exit-time)
+  "人员在时间 t 的位置；已疏散返回 nil。"
+  "点或 nil"
+  "(at-evac:agent-position result agent 10.0)"
+  (setq pre (cdr (assoc "pre-move" result))
+        speed (cdr (assoc "speed" result))
+        units (cdr (assoc "units" result))
+        start (cdr (assoc "start-point" agent))
+        startd (cdr (assoc "start-dist" agent))
+        arrival (cdr (assoc "arrival" agent))
+        exit-time (cdr (assoc "exit-time" agent))
+        path (cdr (assoc "path" agent)))
+  (cond
+    ((or (null tt) (< tt pre)) start)
+    ((and (numberp exit-time) (>= tt exit-time)) nil)
+    ((and (numberp arrival) (>= tt arrival))
+     (if path (at-evac:node-pt (cdr (assoc "graph" result)) (car (reverse path))) start))
+    (t
+     (setq dist (* speed (- tt pre)))
+     (if (<= dist (if (numberp startd) startd 0.0))
+         (if (and start path)
+             (polar start
+                    (angle start (at-evac:node-pt (cdr (assoc "graph" result))
+                                                  (car path)))
+                    (* dist units))
+           start)
+       (at-evac:path-position (cdr (assoc "graph" result))
+                              path
+                              (- dist (if (numberp startd) startd 0.0))
+                              units)))))
+
+(defun at-evac:make-circle (pt r layer color / dxf)
+  "画人员圆点。"
+  "ename 或 nil"
+  "(at-evac:make-circle '(0 0 0) 100.0 \"0\" 1)"
+  (setq dxf (list (cons 0 "CIRCLE") (cons 8 layer) (cons 10 pt)
+                  (cons 40 r) (if color (cons 62 color))))
+  (entmakex (vl-remove nil dxf)))
+
+(defun at-evac:draw-agents (result tt opts
+                            / layer r color-by graph color n step i enames en)
+  "在时间 tt 画人员标记；tt=nil 用开始时刻。opts 支持 layer/radius/color。
+返回 ename 表。"
+  "ename 表或 nil"
+  "(at-evac:draw-agents result 30.0 nil)"
+  (if (null result)
+      (progn (princ "\nat-evac: 无仿真结果。") nil)
+    (progn
+      (setq layer (if (and opts (cdr (assoc "layer" opts)))
+                      (cdr (assoc "layer" opts))
+                    (@:get-config '@evac:draw-layer))
+            r (if (and opts (numberp (cdr (assoc "radius" opts))))
+                  (cdr (assoc "radius" opts))
+                (@:get-config '@evac:draw-radius))
+            color-by (if (and opts (cdr (assoc "color" opts)))
+                         (cdr (assoc "color" opts))
+                       (@:get-config '@evac:draw-color))
+            graph (cdr (assoc "graph" result))
+            n (length (cdr (assoc "agents" result)))
+            step (if (and (> n (@:get-config '@evac:draw-limit)))
+                     (fix (+ (/ (float n) (@:get-config '@evac:draw-limit)) 0.999))
+                   1)
+            i 0 enames nil)
+      (foreach a (cdr (assoc "agents" result))
+        (if (= (rem i step) 0)
+            (progn
+              (setq en (at-evac:agent-position
+                        result a
+                        (if tt tt (cdr (assoc "pre-move" result)))))
+              (if en
+                  (progn
+                    (setq color (if (numberp color-by)
+                                    color-by
+                                  (nth (rem (cdr (assoc "exit" a)) 7)
+                                       '(1 2 3 4 5 6 7))))
+                    (setq enames (cons (at-evac:make-circle en r layer color)
+                                       enames))))))
+        (setq i (1+ i)))
+      (reverse enames))))
+
+(defun at-evac:animate-result (result opts
+                               / tnow end step delay enames gr frames stop)
+  "对已有结果做动画；ESC/右键停止。"
+  "帧数或 nil"
+  "(at-evac:animate-result result nil)"
+  (if (null result)
+      nil
+    (progn
+      (setq end (cdr (assoc "evac-time" result))
+            step (if (and opts (numberp (cdr (assoc "step" opts))))
+                     (cdr (assoc "step" opts)) 1.0)
+            delay (if (and opts (numberp (cdr (assoc "delay" opts))))
+                      (cdr (assoc "delay" opts)) 0.05)
+            tnow 0.0 frames 0 stop nil)
+      (while (and (not stop) (<= tnow (+ end step)))
+        (setq enames (at-evac:draw-agents result tnow opts))
+        (setq frames (1+ frames))
+        (sleep delay)
+        (at-evac:erase enames)
+        (setq gr (grread T 0 0))
+        (if (and (listp gr) (= (car gr) 2)
+                 (member (cadr gr) '(25 27)))
+            (setq stop T))
+        (setq tnow (+ tnow step)))
+      (princ (strcat "\nat-evac: 动画结束，共 " (itoa frames) " 帧。"))
+      frames)))
+
+(defun at-evac:animate (params opts)
+  "运行仿真并动画；opts 支持 step/delay/layer/radius/color。"
+  "帧数或 nil"
+  "(at-evac:animate params nil)"
+  (at-evac:animate-result (at-evac:ai-simulate params) opts))
+
+(defun at-evac:draw-last (/ res tt)
+  "交互：绘制最近一次仿真在指定时间的人员位置。"
+  "ename 表或 nil"
+  "(at-evac:draw-last)"
+  (setq res at-evac:*last*)
+  (if (null res)
+      (progn (princ "\nat-evac: 请先运行仿真。") nil)
+    (progn
+      (setq tt (getreal (strcat "\n时间(s) <"
+                               (at-evac:fmt (cdr (assoc "pre-move" res)))
+                               ">：")))
+      (if (null tt) (setq tt (cdr (assoc "pre-move" res))))
+      (at-evac:draw-agents res tt nil))))
+
+(defun at-evac:animate-last (/ res)
+  "交互：动画最近一次仿真结果。"
+  "帧数或 nil"
+  "(at-evac:animate-last)"
+  (setq res at-evac:*last*)
+  (if res
+      (at-evac:animate-result res nil)
+    (progn (princ "\nat-evac: 请先运行仿真。") nil)))
+
+(defun at-evac:make-text (str pt h layer / dxf)
+  "画单行文字。"
+  "ename 或 nil"
+  "(at-evac:make-text \"文字\" '(0 0 0) 2.5 \"0\")"
+  (setq dxf (list (cons 0 "TEXT") (cons 8 layer) (cons 10 pt)
+                  (cons 40 h) (cons 1 (if str str ""))))
+  (entmakex (vl-remove nil dxf)))
+
+(defun at-evac:draw-report (result pt h / layer rows i enames line y)
+  "把汇总表画成文字（每行一个 TEXT），返回 ename 表。"
+  "ename 表或 nil"
+  "(at-evac:draw-report result '(0 0 0) 2.5)"
+  (if (or (null result) (null pt))
+      (progn (princ "\nat-evac: 无结果或插入点。") nil)
+    (progn
+      (setq layer (@:get-config '@evac:draw-layer)
+            h (if (and (numberp h) (> h 0.0)) h 2.5)
+            rows (cdr (assoc "rows" result))
+            i 0 enames nil)
+      (foreach row rows
+        (setq line (at-evac:join row " | ")
+              y (- (cadr pt) (* i h 1.8)))
+        (setq enames (cons (at-evac:make-text line (list (car pt) y 0) h layer)
+                           enames))
+        (setq i (1+ i)))
+      (reverse enames))))

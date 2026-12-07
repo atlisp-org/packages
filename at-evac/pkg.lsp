@@ -11,5 +11,7 @@
         (:URL . "http://atlisp.cn")
         (:FILES "graph"
             "sim"
+            "step"
             "evac"
+            "draw"
             "test")))

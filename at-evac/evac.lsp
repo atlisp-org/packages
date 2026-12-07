@@ -11,6 +11,10 @@
 (@:define-config '@evac:attach-tol 5000.0 "出口/人员源挂接容差（图形单位）")
 (@:define-config '@evac:speed 1.2 "步行速度 m/s（示例，按项目标定）")
 (@:define-config '@evac:pre-move 60.0 "预动作时间 s（示例）")
+(@:define-config '@evac:mode "event" "仿真模式：event=事件排队；step=时间步+边容量")
+(@:define-config '@evac:edge-capacity 0.0 "边通行能力 人/s；0=不限（仅 step 模式）")
+(@:define-config '@evac:step-dt 0.5 "时间步长 s（step 模式）")
+(@:define-config '@evac:max-time 3600.0 "最大仿真时间 s")
 (@:define-config '@evac:exit-capacity 1.3 "单个出口通行能力 人/s（示例）")
 (@:define-config '@evac:density 0.5 "房间人数密度 人/m²（示例）")
 (@:define-config '@evac:max-agents 1000 "最大仿真人数")
@@ -20,7 +24,11 @@
 (@:add-menus
  '(("疏散仿真"
     ("疏散仿真" "(at-evac:simulate)")
+    ("绘制人员" "(at-evac:draw-last)")
+    ("疏散动画" "(at-evac:animate-last)")
     ("参数/假设说明" "(at-evac:help)"))))
+
+(setq at-evac:*last* nil)
 
 ;;; ---------------------------------------------------------------
 ;;; 参数与输入
@@ -134,7 +142,8 @@
   res)
 
 (defun at-evac:validate-input (params / units density speed pre cap
-                               network exits sources tol attach tol2 maxa th)
+                               network exits sources tol attach maxa th
+                               mode edgecap dt max-time)
   "校验并补默认参数；无效返回 nil 并 princ 原因。"
   "alist 或 nil"
   "(at-evac:validate-input params)"
@@ -147,6 +156,11 @@
         attach (at-evac:num-param params "attach-tol" (@:get-config '@evac:attach-tol))
         maxa (at-evac:num-param params "max-agents" (@:get-config '@evac:max-agents))
         th (at-evac:num-param params "queue-threshold" (@:get-config '@evac:queue-threshold))
+        mode (at-evac:param params "mode" (@:get-config '@evac:mode))
+        edgecap (at-evac:num-param params "edge-capacity"
+                                   (@:get-config '@evac:edge-capacity))
+        dt (at-evac:num-param params "step-dt" (@:get-config '@evac:step-dt))
+        max-time (at-evac:num-param params "max-time" (@:get-config '@evac:max-time))
         network (at-evac:ent-list (at-evac:param params "network" nil))
         exits (at-evac:normalize-exits (at-evac:param params "exits" nil) cap)
         sources (at-evac:normalize-sources (at-evac:param params "sources" nil)
@@ -165,6 +179,14 @@
      (princ "\nat-evac: 出口能力无效。") nil)
     ((or (not (numberp maxa)) (<= maxa 0.0))
      (princ "\nat-evac: 最大人数无效。") nil)
+    ((not (member mode '("event" "step")))
+     (princ "\nat-evac: mode 须为 event 或 step。") nil)
+    ((or (not (numberp edgecap)) (< edgecap 0.0))
+     (princ "\nat-evac: 边容量无效。") nil)
+    ((or (not (numberp dt)) (<= dt 0.0))
+     (princ "\nat-evac: 时间步长无效。") nil)
+    ((or (not (numberp max-time)) (<= max-time 0.0))
+     (princ "\nat-evac: 最大仿真时间无效。") nil)
     (t
      (list (cons "network" network)
            (cons "exits" exits)
@@ -177,7 +199,11 @@
            (cons "tol" tol)
            (cons "attach-tol" attach)
            (cons "max-agents" maxa)
-           (cons "queue-threshold" th)))))
+           (cons "queue-threshold" th)
+           (cons "mode" mode)
+           (cons "edge-capacity" edgecap)
+           (cons "step-dt" dt)
+           (cons "max-time" max-time)))))
 
 ;;; ---------------------------------------------------------------
 ;;; 挂接
@@ -227,7 +253,8 @@
                             / norm graph ex dij srcres valid invalid
                             total unrea agents id src node d exidx exinfo
                             exdist path len speed pre units assumptions
-                            res rows src-index room-est i)
+                            res rows src-index room-est i mode edgecap dt
+                            max-time unfinished resstep)
   "AI 入口：疏散仿真（网络+出口排队），返回结果 alist 或 nil。
 params 键：network / exits / sources / speed / pre-move / units / tol /
 attach-tol / exit-capacity / density / max-agents / queue-threshold。"
@@ -270,6 +297,10 @@ attach-tol / exit-capacity / density / max-agents / queue-threshold。"
                   (setq speed (cdr (assoc "speed" norm))
                         pre (cdr (assoc "pre-move" norm))
                         units (cdr (assoc "units" norm))
+                        mode (cdr (assoc "mode" norm))
+                        edgecap (cdr (assoc "edge-capacity" norm))
+                        dt (cdr (assoc "step-dt" norm))
+                        max-time (cdr (assoc "max-time" norm))
                         agents nil
                         id 0
                         src-index 0
@@ -300,13 +331,27 @@ attach-tol / exit-capacity / density / max-agents / queue-threshold。"
                                                           (cdr (assoc "name" exinfo)))
                                                     (cons "length" len)
                                                     (cons "path" path)
+                                                    (cons "start-point"
+                                                          (cdr (assoc "point" src)))
+                                                    (cons "start-dist" (/ d units))
                                                     (cons "arrival"
                                                           (+ pre (/ len speed)))))))
                           (setq id (1+ id) i (1+ i)))))
                     (setq src-index (1+ src-index)))
-                  (setq res (at-evac:run-queues
-                             agents ex
-                             (cdr (assoc "queue-threshold" norm))))
+                  (if (and (= mode "step") (> edgecap 0.0))
+                      (setq res (at-evac:run-step
+                                 agents graph ex units speed pre edgecap
+                                 dt max-time
+                                 (cdr (assoc "queue-threshold" norm))))
+                    (setq res (at-evac:run-queues
+                               agents ex
+                               (cdr (assoc "queue-threshold" norm)))))
+                  (if (null res)
+                      (progn (princ "\nat-evac: 仿真失败。") nil)
+                    (progn
+                  (setq unfinished
+                        (if (numberp (cdr (assoc "unfinished" res)))
+                            (cdr (assoc "unfinished" res)) 0))
                   (setq assumptions
                         (list (strcat "速度 " (at-evac:fmt speed) " m/s")
                               (strcat "预动作 " (at-evac:fmt pre) " s")
@@ -314,6 +359,10 @@ attach-tol / exit-capacity / density / max-agents / queue-threshold。"
                                                   (cdr (assoc "exit-capacity" norm)))
                                       " 人/s")
                               (strcat "单位 " (at-evac:fmt units) " /m")
+                              (if (= mode "step")
+                                  (strcat "模式 step，边容量 "
+                                          (at-evac:fmt edgecap) " 人/s")
+                                "模式 event（出口排队）")
                               "方案级自检，非认证模型"))
                   (if room-est
                       (setq assumptions
@@ -331,6 +380,11 @@ attach-tol / exit-capacity / density / max-agents / queue-threshold。"
                                     (at-evac:fmt (cdr (assoc "median-time" res))) "")
                               (list "最大队列(人)"
                                     (itoa (cdr (assoc "max-queue" res))) "")))
+                  (if (> unfinished 0)
+                      (setq rows (append rows
+                                         (list (list "未完成"
+                                                     (itoa unfinished)
+                                                     "达到最大仿真时间")))))
                   (foreach src (cdr (assoc "per-exit" res))
                     (setq rows (append rows
                                        (list (list (strcat "出口 " (car src))
@@ -351,8 +405,12 @@ attach-tol / exit-capacity / density / max-agents / queue-threshold。"
                                           (cons "exits" ex)
                                           (cons "units" units)
                                           (cons "speed" speed)
-                                          (cons "pre-move" pre))))
-                  res)))))))))
+                                          (cons "pre-move" pre)
+                                          (cons "mode" mode)
+                                          (cons "edge-capacity" edgecap)
+                                          (cons "unfinished" unfinished))))
+                        (setq at-evac:*last* res)
+                        res)))))))))))
 
 ;;; ---------------------------------------------------------------
 ;;; 报告/CSV
@@ -374,6 +432,10 @@ attach-tol / exit-capacity / density / max-agents / queue-threshold。"
         (princ (strcat "\n  总人数 " (itoa (cdr (assoc "total" result)))
                        "，已疏散 " (itoa (cdr (assoc "evacuated" result)))
                        "，不可达 " (itoa (cdr (assoc "unreachable-count" result)))
+                       (if (and (numberp (cdr (assoc "unfinished" result)))
+                                (> (cdr (assoc "unfinished" result)) 0))
+                           (strcat "，未完成 " (itoa (cdr (assoc "unfinished" result))))
+                         "")
                        "，总时间 " (at-evac:fmt (cdr (assoc "evac-time" result))) "s"))
         (foreach row (cdr (assoc "rows" result))
           (setq line "")

@@ -1,6 +1,6 @@
 # 疏散仿真开发计划（at-evac）
 
-> 状态：设计阶段（2026-12-07）。
+> 状态：E0/E1 已实现并 CAD 实测（2026-12-07）；E2 可视化/报告待做。
 > 上游计划：`docs/feature-plan-20261208-phase2.md` P2。
 > 定位：CAD 平面图上的**方案级疏散自检**，估算总疏散时间、出口负载、排队瓶颈；
 > 不是消防性能化设计/疏散仿真认证模型，不替代专业软件与审查结论。
@@ -471,7 +471,27 @@ packages/at-evac/
 - `plans/pending/` 中 E1/E2 执行计划。
 - README/PLAN、版本、AI 入口表。
 
-## 20. 变更记录
+## 20. 实施记录
+
+### 2026-12-07 · E0/E1 ✅
+
+- 新包 `packages/at-evac`：`pkg.lsp` 0.0.1、`graph.lsp`、`sim.lsp`、`evac.lsp`、
+  `test.lsp`、`README.md`、`PLAN.md`。
+- 已实现：LINE/LWPOLYLINE/ARC 建图、节点容差合并、多段线 bulge 弧长、
+  多源 Dijkstra、事件驱动出口排队、人员/出口挂接、房间面积/密度估算、
+  `ai-simulate` / `simulate` / `simulate-csv`、汇总/分出口/瓶颈/不可达、菜单。
+- **CAD 实测**：
+  - 40m 走廊、1 人、1.2m/s、预动作 0 → `33.3334s`；
+  - 10 人、出口能力 1 人/s → `10.0s`，最大队列 9；
+  - 两出口各 10m：3 人走 E1、2 人走 E2，总时间 `8.334s`；
+  - 断开人员源 5 人 → `unreachable-count 5`，evacuated 2；
+  - CSV（汇总+每人明细）330 字节；
+  - T1~T4 纯逻辑自测 PASS。
+- 静态验证：5 个 LISP 文件 0 error；`validate-all.sh at-evac` PASSED。
+- 已知限制：仅出口排队、单层、网络端点必须连通；参数为示例。
+
+## 21. 变更记录
 
 - 2026-12-07：创建疏散仿真专项计划；确定 E1 事件驱动出口排队、
   E2 可视化/报告、E3/E4 可选扩展。
+- 2026-12-07：E0/E1 实现并 CAD 实测；新增 `at-evac` 包。

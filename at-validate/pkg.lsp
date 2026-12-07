@@ -2,7 +2,7 @@
         (:FULL-NAME . "@lisp包验证工具")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.1.1")
+        (:VERSION . "0.2.1")
         (:LOCALE . "chs")
         (:CATEGORY . "开发工具")
         (:REQUIRED . "base")
@@ -10,4 +10,6 @@
         (:DESCRIPTION . "运行时包验证工具：括号匹配检查、未定义函数检测、重复定义检测、依赖检查等。")
         (:URL . "http://atlisp.cn")
         (:FILES "at-validate"
-            "check")))
+            "check"
+            "rules"
+            "rules-sample.lsp")))

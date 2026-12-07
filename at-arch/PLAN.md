@@ -114,3 +114,22 @@
 - 新增 `hole-points` / `hole-geom` / `ai-hole-cut` / `ai-hole-mark` / `ai-hole-toggle` / `ai-hole` / `C:HOLE`。
 - 矩形沿墙方向切墙，圆形以直径切墙；MARK 不动墙，CUT 只切墙，BOTH 切墙+标识。
 - 待 CAD 实测：240 厚墙开 900 矩形洞缺口 900、圆 r=300 缺口 600、标识线数量、toggle 可逆、一次 U 恢复。
+
+## 住建局职责映射：建筑节能（2026-12-07）
+
+来源：`docs/feature-plan-20261207-zhujianju.md`（职责 2「拟订建筑节能…规划和政策并指导实施」）。
+
+- ✅ **R1.1 窗墙比 / 体形系数**：新增 `energy.lsp`（朝向换算、分朝向墙/窗面积、窗归属最近墙段、
+  体形系数 `1/H + P/A`、分朝向限值判定、超限外窗上色、AI 入口 `at-arch:ai-energy-check`）；
+  菜单组「@建筑节能」；`atlisp-lint` 0 error；**CAD 实测通过**（20×10 外墙 + 4×6 窗：
+  体形系数 0.633333、东向窗墙比 0.4、2 条违规、超限窗上色 1 个）。
+- ✅ **R1.1b 限值表导入（Z2 代码部分）**：新增 `at-arch:energy-limits-valid-p` /
+  `at-arch:energy-limits-set` / `at-arch:energy-limits-file` / `at-arch:energy-limits-import`；
+  菜单加「导入地区限值表」；校核清单见 `docs/energy-limits-checklist.md`；
+  **CAD 实测通过**（导入 demo 地区 → 返回 1，南向窗墙比 0.5、5 层体形系数 0.35；
+  非法数据返回 nil，河北省原值 0.45 不受影响）。
+- ⬜ **R1.2 限值校核**：`at-arch:energy-limits` 现为参考示例（体形系数 ≤3/4-8/≥9 层、窗墙比南 0.45/北 0.30/东西 0.35），
+  须对照 GB55015 / 河北 75% / 天津 DB29-1 逐项校核，校核前不转 stable。
+- ⬜ **R1.3 登记表/专篇**：复用 `河北省…节能设计审查备案登记表.dwg` 与 `绿建专篇.dwg`，
+  把计算结果写入属性并生成节能专篇（依赖 R1.2 的字段映射）。
+- ⬜ **R1.4 采光**：`窗地比.lsp` 目前只做窗地面积比，未算采光系数；按需补 `at-arch:daylight-check`。

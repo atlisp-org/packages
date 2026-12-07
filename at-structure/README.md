@@ -33,6 +33,7 @@
 | `at-structure:ai-steel-area-text ent` | 解析单行文字中 `;` 分隔的多组钢筋，返回 `((文字 . 面积) ...)` |
 | `at-structure:ai-stat-beam-size sel` | 统计梁截面尺寸，返回去重排序列表；`sel` 为 nil 时扫描梁图层文字 |
 | `at-structure:ai-retaining-wall pt b h m bt wt wh [layer]` | 生成重力式挡土墙断面，返回多段线 ename |
+| `at-structure:ai-overlimit type liedu height width` | 超限高层判定（高度 + 高宽比），返回 alist，参数无效 nil |
 
 ```lisp
 (at-structure:ai-steel-area "%%1328@100")
@@ -81,12 +82,13 @@
 | `beam.lsp` | 梁相关 |
 | `column.lsp` | 柱相关 |
 | `retaining-wall.lsp` | 重力式挡土墙断面参数化绘制 |
+| `overlimit.lsp` | 超限高层判定 + 抗震设防审查表（住建局 R3.1/R3.2） |
 | `hotkey.lsp` | 快捷键 |
 
 ## 作者
 
 - **VitalGG** - vitalgg@gmail.com
-- 版本: 0.0.21
+- 版本: 0.0.27
 - 分类: 结构
 - 网站: http://atlisp.cn
 
@@ -231,3 +233,42 @@
 | `at-structure:ai-anchor` | `spec pt layer` | 锚栓侧视图（M8~M24，M12x100），返回图元表 |
 | `at-structure:ai-centroid` | `ents layer` | 闭合多段线/圆/面域形心十字 + C |
 | `C:ANCHOR` / `C:CENTROID` | — | 交互入口 |
+
+## 超限高层判定（overlimit.lsp，2026-12-07）
+
+依据 `docs/feature-plan-20261207-zhujianju.md` §4 R3.1；仅判定高度与高宽比，扭转/刚度比需计算模型。
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-structure:ai-overlimit` | `type liedu height width` | 返回判定 alist（限值/是否超限/违规说明），无交互 |
+| `at-structure:overlimit` | — | 交互：选结构体系/烈度，输入高度与宽度 |
+| `at-structure:overlimit-check` | `type liedu height width` | 判定核心函数 |
+| `at-structure:overlimit-height-limit` / `-ratio-limit` | `type liedu` | 查表取限值 |
+| `at-structure:overlimit-limits-show` | — | 打印限值表 |
+| `at-structure:ai-seismic-sheet` | `params` | 生成抗震设防审查表（二维表），参数为字符串键 alist |
+| `at-structure:seismic-sheet` | — | 交互：填参数 → 打印审查表 → 可选导出 CSV |
+| `at-structure:seismic-sheet-rows` | `params` | 审查表核心：8 列（烈度/场地/分组/体系/高度/宽度/超限项/结论） |
+| `at-structure:seismic-sheet-save` | `rows file` | 审查表写 CSV |
+| `at-structure:overlimit-csv` | `type liedu height width site group file` | 判定 + 审查表 CSV 一步完成 |
+
+```lisp
+(at-structure:ai-overlimit "框架结构" 7 55.0 15.0)
+(at-structure:ai-overlimit "框架-剪力墙结构" 7 110.0 20.0)
+(at-structure:ai-seismic-sheet
+ '(("type" . "框架结构") ("liedu" . 7) ("height" . 55.0)
+   ("width" . 15.0) ("site" . 2) ("group" . 1)))
+```
+
+`params` 键：`type` 结构体系、`liedu` 设防烈度、`height` 高度(m)、`width` 平面宽度(m)、
+`site` 场地类别（0=I0…4=IV，默认 2）、`group` 设计分组（1~3，默认 1）。
+审查表复用 `seismic:amax` / `seismic:period-of-ground-motion`；场地/分组越界自动回退默认。
+
+- 烈度键：6 / 7 / 7.5（与 7 同档）/ 8 / 8.5（8 度 0.30g）/ 9。
+- 限值表 `at-structure:height-limits` / `at-structure:ratio-limits` 可整表 `setq` 覆盖。
+- 数值为参考示例，须按现行标准与地方超限细则校核后再用于正式审查。
+- 状态：2026-12-07 CAD 实测通过（框架 7 度 55/15 → 限高 50 超限；框剪 7 度 110/20 → 双项满足；
+  8.5 度 → 35；全角「框架－剪力墙」归一 → 120；7.5 度按 7 度档）。
+- 审查表实测：框架 7 度 55/15、场地 II、第一组 → 表头 + 1 行 × 8 列；
+  超限项「高度 55 m > A 级限值 50 m」、结论含 `amax=0.08`、`Tg=0.35s`、
+  「存在超限项，需按规定进行专项论证」；框剪 7 度 110/20 → 「未发现高度/高宽比超限」；
+  `overlimit-csv` 一步写 CSV 223 字节。

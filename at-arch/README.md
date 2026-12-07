@@ -8,7 +8,7 @@
 |------|-----|
 | 包名 | `at-arch` |
 | 全名 | @建筑 |
-| 版本 | 0.1.1 |
+| 版本 | 0.1.4 |
 | 作者 | VitalGG |
 | 邮箱 | vitalgg@gmail.com |
 | 分类 | 建筑工程 |
@@ -133,6 +133,7 @@ AI 调用入口：
 | `win.lsp` | 门窗（iMini 复现） |
 | `stair.lsp` | 楼梯/电梯（iMini 复现） |
 | `symbol.lsp` | 标高/坐标/折断线/剖面符号/指北针（iMini 复现） |
+| `energy.lsp` | 节能检查：窗墙比/体形系数/地区限值导入（住建局 R1.1） |
 
 ## 安装
 
@@ -233,3 +234,42 @@ AI 调用入口：
 
 配置：`@arch:hole-layer`（默认 A-洞口）、`@arch:hole-hatch`（默认 ANSI31）。
 不改 `at-arch:ai-hole-door` / `hole-door` 的墙上开门行为，不依赖 at-bim。
+
+## 节能检查：窗墙比 / 体形系数（energy.lsp，2026-12-07）
+
+依据 `docs/feature-plan-20261207-zhujianju.md` §4 R1.1；限值表为参考示例，转 stable 前须校核。
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-arch:ai-energy-check` | `walls windows height storeys region` | 按图元统计窗墙比/体形系数并判定，返回 alist，无交互 |
+| `at-arch:energy-check` | — | 交互：选外墙/外窗，打印结果并把超限朝向的外窗改色 |
+| `at-arch:ai-shape-check` | `area perimeter height storeys region` | 直接按数值判定体形系数 |
+| `at-arch:energy-limits-show` | — | 打印当前地区限值表 |
+| `at-arch:shape-coefficient` | `perimeter area height` | 体形系数 = 1/H + P/A（单一地上体量） |
+| `at-arch:energy-limits-valid-p` | `data` | 校验单地区限值结构（shape/wwr 数值） |
+| `at-arch:energy-limits-set` | `region data` | 设置/替换某地区限值，返回该地区表或 nil |
+| `at-arch:energy-limits-file` | `file` | 从 `.lsp` 导入 `((地区 . 数据) ...)`，返回导入数 |
+| `at-arch:energy-limits-import` | — | 交互选择限值文件导入并显示合并结果 |
+
+```lisp
+(at-arch:shape-coefficient 60.0 200.0 3.0)          ; => 0.6333
+(at-arch:ai-shape-check 200.0 60.0 3.0 5 "hebei")   ; => (("shape" . 0.6333) ...)
+(at-arch:ai-energy-check walls win 3.0 6 "hebei")
+```
+
+- 朝向按世界坐标：90°=北；墙段支持 LINE / LWPOLYLINE（顶点折线，忽略 bulge）。
+- 外窗按「到最近外墙段的距离」归属朝向；外窗面积取闭合多段线/圆面积，其它取包围盒。
+- 体形系数只在选中闭合外墙（LWPOLYLINE）时计算；否则跳过并提示。
+- 配置：`@arch:energy-region`（gb55015/hebei/tianjin）、`@arch:energy-mark`（超限外窗颜色，0=不改色）。
+- 限值可整表替换或用 `at-arch:energy-limits-file` 导入；校核清单见
+  `docs/energy-limits-checklist.md`（逐项填条文来源与结论）。
+- 已知限制：异形/圆弧平面朝向可能误判；限值表需按项目适用标准校核。
+- 状态：2026-12-07 CAD 实测通过（20×10 闭合外墙 + 4×6 窗：体形系数 0.633333、
+  东向窗墙比 0.4、2 条违规、超限窗上色 1 个；限值文件导入 demo 地区返回 1）。
+- 导入示例：
+
+```lisp
+;; limits-demo.lsp 末表达式返回该表
+(at-arch:energy-limits-file "d:/limits-demo.lsp")   ; => 1
+(at-arch:energy-limits-import)                       ; 交互选择文件
+```

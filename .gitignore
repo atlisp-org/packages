@@ -3,6 +3,7 @@
 *.dll
 *.bak
 *.csv
+!at-material/catalog-sample.csv
 *.cui
 *.cuix
 *.mnu

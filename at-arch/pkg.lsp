@@ -2,7 +2,7 @@
         (:FULL-NAME . "@建筑")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.1.2")
+        (:VERSION . "0.1.4")
         (:LOCALE . "chs")
         (:CATEGORY . "建筑工程")
         (:REQUIRED . "base")
@@ -16,6 +16,7 @@
             "column"
             "wall"
             "win"
+            "energy"
             "stair"
             "symbol"
             "symbol-extra"

@@ -40,7 +40,10 @@ iMini 复现工作产生的 `mini-*` 包已全部并入 `at-*` 包（`docs/imini
 - **没有全局 `tan`** —— 需自备 `(defun ns:tan (x) (/ (sin x) (cos x)))`。
 - 局部变量表**不能**绑定保护符号 `t` / `nil`（`(defun f (/ t) ...)` 直接报
   “要绑定的对象不正确: T”），也不要绑定内置函数名 `type`（动态作用域会让
-  `entity:getdxf`、`(type x)` 等全部失效）。
+  `entity:getdxf`、`(type x)` 等全部失效）。**形参名同样不能用 `type`**：
+  2026-12-07 实测 `(defun f (type) ... (stringp type))` 报参数类型错误，
+  并且会让当前 CAD 会话的 `(type ...)` / `stringp` 接连失败，需新建文档 + 重载内核才恢复。
+  结构体系之类的参数用 `stype`。
 - `entity:make-lwpline` 不存在，用 `entity:make-lwpolyline`。
 - `(last '(1 2 3))` 在本运行时返回 `3` 而非 `(3)`，取末元素请用
   `(car (reverse lst))`。
@@ -50,6 +53,10 @@ iMini 复现工作产生的 `mini-*` 包已全部并入 `at-*` 包（`docs/imini
   需要取值的写法必须用 `if` 或 `(cond (测试 值) (t 默认))`，例如
   `(setq x (and a b))` 拿到的是 `T` 而不是 `b` 的值。
 - `member` 只用于表；判断字符是否在字符串里用 `vl-string-search`。
+- **关键字 `:key` 不是自求值符号**（2026-12-07 在 ZWCAD 24.1s 实测）：`(type :b)` 返回 nil，
+  `(cons :a 1)` 得到 `(nil . 1)`，`(= :a :b)` 为 T。alist 的键一律用**字符串**
+  （`(cons "type" x)` / `(assoc "type" r)`）；若必须用符号键，读取和查找两侧都要 `'` 引用，
+  不能把未引用的 `:key` 当常量传参。
 - DIMENSION 的 11（文字位置）/ 70 组码用 `entmod` 常静默失效，改文字位置用
   `vla-put-TextPosition`；旋转标注（70=32）的 50 组码必须写在
   `AcDbAlignedDimension` 段内。

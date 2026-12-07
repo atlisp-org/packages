@@ -204,6 +204,7 @@ DIMENSION 的 11/70 组码需 `vla-put-TextPosition`。
 ## 下一阶段（2026-12-08 起）
 
 完整计划：[`docs/feature-plan-20261208-phase2.md`](docs/feature-plan-20261208-phase2.md)。
+疏散仿真专项：[`docs/feature-plan-20261208-evacuation.md`](docs/feature-plan-20261208-evacuation.md)。
 
 | 阶段 | 时间 | 重点 | 估算 |
 |---|---|---|---|

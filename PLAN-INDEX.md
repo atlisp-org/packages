@@ -46,7 +46,7 @@
 | 35 | at-stat | 3/3 | ⬜ | | |
 | 36 | at-structure | 11/51 | ⬜ | | |
 | 37 | at-text | 20/141 | ⬜ | | |
-| 38 | at-validate | 2/24 | ⬜ | | |
+| 38 | at-validate | 8/75 | ✅ | 规则引擎 + 图签规则；消防规则集；意见书出图（表格/图框/PDF） | ≈30h |
 | 39 | at-wsad | 3/5 | ⬜ | | |
 | 40 | at-xdata | 3/6 | ⬜ | | |
 | 41 | autohotkey | 2/1 | ⬜ | | |
@@ -184,18 +184,19 @@ DIMENSION 的 11/70 组码需 `vla-put-TextPosition`。
 > `at-validate/rules.lsp`（规则引擎 + 图签规则，职责 7/12/13）、
 > `at-structure/overlimit.lsp`（超限判定 + 抗震设防审查表 CSV，职责 9~11）、
 > `at-material`（目录检查 + 材料表，职责 6/7）、`at-green`（绿建评分/申报表，职责 8）、
-> `prefabricated-building/rate.lsp`（装配率，职责 5）。
+> `prefabricated-building/rate.lsp`（装配率，职责 5）、`at-validate/fire.lsp`（消防规则）
+> 与 `at-validate/report.lsp`（意见书出图，职责 12/13）。
 > 实测环境：ZWCAD 24.1s（LMS Tech）+ atlisp-mcp；算例与真实返回值见计划 §8。
 > ⚠ 三处限值表均为参考示例，转 stable 前必须按现行标准校核（校核记录见计划 §9）。
 
 | 包 | 新增 | 状态 | 职责 |
 |---|---|---|---|
 | at-arch | `energy.lsp` | ✅ 代码 + CAD 实测；限值待校核；登记表/专篇已通 | 建筑节能 |
-| at-validate | `rules.lsp` + `rules-sample.lsp` | ✅ 代码 + CAD 实测（含 `title-block`） | 限禁目录 / 施工图审查 / 图签 |
+| at-validate | `rules.lsp` / `report.lsp` / `fire.lsp` | ✅ 代码 + CAD 实测（图签/消防/意见书 PDF） | 施工图审查 / 消防 / 图签 |
 | at-structure | `overlimit.lsp` | ✅ 代码 + CAD 实测；限值待校核；审查表 CSV 已通，出图待做 | 抗震设防 / 超限高层 |
 | at-material | `material.lsp` + `catalog-sample.csv` | ✅ 代码 + CAD 实测；目录示例待替换 | 材料设备使用管理 |
 | at-green | `green.lsp` | ✅ 代码 + CAD 实测；指标/阈值示例待校核 | 绿建评价 / 绿色建材标识 |
 | prefabricated-building | `rate.lsp` | ✅ 代码 + CAD 实测；权重/阈值示例待校核 | 装配率 / 建筑产业现代化 |
 
-待办计划：`plans/pending/*.plan`（Z5/Z6），批准用
+待办计划：`plans/pending/*.plan`（住建局条目已全部完成首版，剩余为论坛需求），批准用
 `bash automation/plan-manager.sh approve <id>`。

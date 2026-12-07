@@ -24,6 +24,8 @@
 |------|------|
 | `at-validate.lsp` | 主程序 |
 | `rules.lsp` | 规则驱动图审引擎（6 类 + title-block） |
+| `report.lsp` | 图审意见书出图（表格 + 图框 + PDF） |
+| `fire.lsp` | 消防设计审查规则集（分区面积/疏散距离/消防车道） |
 | `rules-sample.lsp` | 规则文件示例（含图签规则） |
 
 ## 作者
@@ -33,7 +35,7 @@
 
 ## 版本
 
-- 0.2.1
+- 0.3.0
 
 ## 许可证
 
@@ -88,3 +90,47 @@
 内置规则命中 3 条；规则文件缺失时回退内置规则）。同日实测 `title-block`：
 无匹配图框 → `TB-MISSING`，属性缺 `PROJ` → `TB-EMPTY`，`NUM=A-123`（长度 5 < 6）→ `TB-FORMAT`；
 合法图签（`NUM=A-12345`、`PROJ` 有值）→ 0 条违规。
+
+
+## 图审意见书出图（report.lsp，2026-12-07）
+
+依据 `docs/feature-plan-20261207-zhujianju.md` §4 R2.3（需求 Z5）。定位仍是自检意见书，
+标题固定「施工图自检意见书」，不出具审查结论。
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-validate:ai-report-table` | `rows pt widths` | 报告行画成 CAD 表格（线 + 文字），返回图元表 |
+| `at-validate:ai-report-sheet` | `rows title pt use-pm` | 图框 + 表体；`use-pm` 非 nil 尝试 at-pm 图框，失败用内置图框 |
+| `at-validate:report-plot` | `sheet pdf` | 按图框范围导出 PDF（`plot:ai-pdf`，失败回退 `plot:to-pdf`） |
+| `at-validate:ai-check-sheet` | `rules pt pdf` | 检查 → 意见书 → 可选 PDF |
+| `at-validate:dwg-check-sheet` | — | 交互：检查 → 选插入点 → 意见书 → 可选 PDF |
+
+配置：`@validate:sheet-mapsheet`（默认 A3）、`@validate:sheet-scale`、
+`@validate:sheet-layer`、`@validate:sheet-title`、`@validate:table-text-height`。
+
+状态：2026-12-07 CAD 实测通过（4 行报告 → 46 个表格图元、10 个图框图元；
+A3 420×297；PDF 16135 字节）。at-pm 图框分支未在当前环境加载，已保留自动回退。
+
+## 消防设计审查（fire.lsp，2026-12-07）
+
+依据 `docs/feature-plan-20261207-zhujianju.md` §4 R2.2（需求 Z6，职责 13）。
+数值为示例，须按现行消防规范与地方细则校核；只输出提示，不改图。
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-validate:ai-fire-check` | `params` | 检查防火分区面积/疏散距离/消防车道，返回 violations + rows |
+| `at-validate:fire-check` | — | 交互：选类别、防火分区、疏散路径 → 打印 → 可选 CSV |
+| `at-validate:fire-rules-load` | `file` | 加载消防限值文件（末表达式返回规则表） |
+| `at-validate:fire-rules-show` | — | 显示限值表 |
+| `at-validate:fire-save` | `rows file` | 检查报告写 CSV |
+
+`params` 键：`category`（住宅/公共/地下）、`fire-areas`（闭合多段线/面域）、
+`corridors`（LINE/LWPOLYLINE）、`roads`（`width/height/radius` alist 或闭合多段线）。
+违规码：`FIRE-AREA`、`FIRE-EGRESS`、`FIRE-ROAD-W`、`FIRE-ROAD-H`、`FIRE-TURN`。
+
+配置：`@validate:fire-rules-file`、`@validate:fire-report-file`、
+`@validate:fire-units-per-meter`（默认 1000）、`@validate:fire-category`。
+
+状态：2026-12-07 CAD 实测通过（2400/2800 m² 分区 → 1 条面积超限；
+25/45 m 疏散 → 1 条距离超限；车道 3.5/3.8/9 → 宽/高/半径 3 条；4.5/4.2/13 → 0 条；
+CSV 375 字节）。

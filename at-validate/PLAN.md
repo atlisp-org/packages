@@ -12,9 +12,17 @@
   自带通配匹配、规则文件加载、报告行 + CSV 导出、AI 入口 `at-validate:ai-check`；
   `atlisp-lint` 0 error；**CAD 实测通过**（5 条规则命中 6 条违规、报告 7 行、
   CSV 415 字节、内置规则 3 条命中 3 条）。
-- ⬜ **R2.2 消防规则集**：`fire.lsp` — 防火分区面积（闭合多段线/面域）、疏散距离（沿折线长度）、
-  消防车道（宽度/转弯半径/净高）；规则数据化，条文数值单独校核。
-- ⬜ **R2.3 意见书出图**：报告行 → `at-pm` 图框 → `at-text` 排版 → `at-plot` 导 PDF。
+- ✅ **R2.2 消防规则集（2026-12-07）**：新增 `fire.lsp` — 防火分区面积（vla-Area）、
+  疏散距离（曲线长度）、消防车道宽度/净高/转弯半径；限值表可外置；
+  违规码 `FIRE-AREA`/`FIRE-EGRESS`/`FIRE-ROAD-W`/`FIRE-ROAD-H`/`FIRE-TURN`；
+  AI 入口 `ai-fire-check`、交互 `fire-check`、CSV；`atlisp-lint` 0 error；
+  **CAD 实测通过**（2400/2800 m² → 1 条面积超限；25/45 m → 1 条疏散超限；
+  3.5/3.8/9 → 宽高半径 3 条；4.5/4.2/13 → 0 条；CSV 375 字节）。
+- ✅ **R2.3 意见书出图（2026-12-07）**：新增 `report.lsp` — 报告行画表格、
+  图框（at-pm 可用则用，否则内置 A3 框）、`plot:ai-pdf`/`plot:to-pdf` 导 PDF；
+  交互 `dwg-check-sheet`、AI `ai-check-sheet`；标题固定「施工图自检意见书」；
+  `atlisp-lint` 0 error；**CAD 实测通过**（4 行报告 → 46 表格图元 + 10 图框图元，
+  A3 420×297，PDF 16135 字节）。
 - ⬜ **R2.4 兼容收口**：`check.lsp` 的 3 条配置规则与 `rules.lsp` 合并（保留旧入口，内部转规则表）。
 - ✅ **R2.5 图签资质校验（规则部分，2026-12-07）**：`title-block` 规则类型 —
   `patterns` 图框块名、`required` 必填属性标签、`format` 为 `(标签 最小长度 最大长度 字符集)`；

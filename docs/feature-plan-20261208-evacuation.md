@@ -485,6 +485,7 @@ packages/at-evac/
   - 10 人、出口能力 1 人/s → `10.0s`，最大队列 9；
   - 两出口各 10m：3 人走 E1、2 人走 E2，总时间 `8.334s`；
   - 断开人员源 5 人 → `unreachable-count 5`，evacuated 2；
+  - 100m² 房间、密度 0.5 → 50 人（标注估算），evac-time 14.23s；
   - CSV（汇总+每人明细）330 字节；
   - T1~T4 纯逻辑自测 PASS。
 - 静态验证：5 个 LISP 文件 0 error；`validate-all.sh at-evac` PASSED。

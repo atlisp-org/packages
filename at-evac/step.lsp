@@ -40,7 +40,8 @@
                           / edge-next exit-next done-count exit-free exit-maxq
                           tnow done total m edge-interval a idx eid elen
                           st seg pos x interval start maxq qcount
-                          exit-count times avg evac per-exit bottlenecks)
+                          exit-count times avg evac per-exit bottlenecks
+                          edge-count edge-maxq pair hit)
   "时间步 + 边容量模拟（E3）。返回与 run-queues 兼容的 alist。"
   "alist"
   "(at-evac:run-step agents graph exits 1000.0 1.2 60.0 1.0 0.5 3600 5)"
@@ -172,6 +173,24 @@
           (if (> x (nth idx exit-maxq))
               (setq exit-maxq (at-evac:list-set exit-maxq idx x)))
           (setq idx (1+ idx)))
+        ;; 边排队统计
+        (setq edge-count nil)
+        (foreach a agents
+          (if (= (cdr (assoc "state" a)) "queue")
+              (progn
+                (setq eid (car (nth (cdr (assoc "seg" a))
+                                    (cdr (assoc "edge-list" a)))))
+                (if eid
+                    (setq edge-count
+                          (at-evac:assoc-put
+                           edge-count eid
+                           (1+ (if (setq hit (assoc eid edge-count))
+                                   (cdr hit) 0))))))))
+        (foreach pair edge-count
+          (setq hit (assoc (car pair) edge-maxq))
+          (if (or (null hit) (> (cdr pair) (cdr hit)))
+              (setq edge-maxq (at-evac:assoc-put
+                               edge-maxq (car pair) (cdr pair)))))
         (setq tnow (+ tnow dt)))
       ;; 结果
       (foreach x exit-maxq (if (> x maxq) (setq maxq x)))
@@ -190,6 +209,12 @@
         (if (> (nth 3 row) threshold)
             (setq bottlenecks (append bottlenecks
                                       (list (list (car row) "出口排队" (nth 3 row)))))))
+      (foreach pair edge-maxq
+        (if (> (cdr pair) threshold)
+            (setq bottlenecks
+                  (append bottlenecks
+                          (list (list (strcat "边" (itoa (car pair)))
+                                      "边排队" (cdr pair)))))))
       (setq times nil)
       (foreach a agents
         (if (and (= (cdr (assoc "state" a)) "done")
@@ -203,6 +228,7 @@
             (cons "median-time" (at-evac:median times))
             (cons "max-queue" maxq)
             (cons "per-exit" per-exit)
+            (cons "edge-maxq" edge-maxq)
             (cons "bottlenecks" bottlenecks)
             (cons "agents" agents)
             (cons "mode" "step")))))

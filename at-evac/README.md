@@ -99,6 +99,7 @@
 (("total" . 100) ("evacuated" . 100) ("evac-time" . 212.4)
  ("avg-time" . 150.2) ("median-time" . 148.0) ("max-queue" . 17)
  ("per-exit" . (("E1" 40 120.0 17) ...))
+ ("edge-maxq" . ((0 . 9) ...))
  ("bottlenecks" . (("E1" "出口排队" 17) ...))
  ("rows" . 二维表)
  ("assumptions" . (...))

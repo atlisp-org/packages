@@ -473,8 +473,39 @@
                   (* 1.4 h))))
       (list (* (max 2 (strlen (if (eq 'str (type txt)) txt ""))) h) (* 1.4 h))))
 
+(defun at-dim:text-rotation (en / r)
+  "取标注文字旋转角（弧度），失败返回 0。"
+  "实数"
+  "(at-dim:text-rotation (car (entsel)))"
+  (setq r (vl-catch-all-apply 'vla-get-TextRotation
+                              (list (vl-catch-all-apply 'e2o (list en)))))
+  (if (or (vl-catch-all-error-p r) (null r) (not (numberp r))) 0.0 r))
+
+(defun at-dim:rot-rect-pts (tp w hh ang / ca sa w2 h2)
+  "以 tp 为中心的旋转矩形四角点。"
+  "点表"
+  "(at-dim:rot-rect-pts '(0 0) 10 4 0.5)"
+  (setq ca (cos ang) sa (sin ang) w2 (/ w 2.0) h2 (/ hh 2.0))
+  (mapcar '(lambda (uv)
+             (list (+ (car tp) (- (* (car uv) ca) (* (cadr uv) sa)))
+                   (+ (cadr tp) (+ (* (car uv) sa) (* (cadr uv) ca)))
+                   0.0))
+          (list (list (- w2) (- h2)) (list w2 (- h2))
+                (list w2 h2) (list (- w2) h2))))
+
+(defun at-dim:rect-pl (pts layer)
+  "由四点建闭合 LWPOLYLINE。"
+  "ename 或 nil"
+  "(at-dim:rect-pl pts \"0\")"
+  (entmakex (append (list '(0 . "LWPOLYLINE")
+                          '(100 . "AcDbEntity")
+                          (cons 8 (if layer layer (getvar "clayer")))
+                          '(100 . "AcDbPolyline")
+                          '(90 . 4) '(70 . 1))
+                    (mapcar '(lambda (p) (list 10 (car p) (cadr p))) pts))))
+
 (defun at-dim:ai-dim-mask (dims factor layer / lst f res en tp h txt n w hh sz
-                           x1 y1 x2 y2 wo ss)
+                           ang ca sa ex ey x1 y1 x2 y2 wo ss)
   "在标注文字位置画 WIPEOUT 遮罩（AI 入口，无交互）。
    dims: 标注 ename 列表/选择集；factor: 宽度系数（nil=1.0）；
    layer: WIPEOUT 图层（nil=当前层）。
@@ -502,10 +533,15 @@
                       n (max 2 (strlen txt))
                       w (* (car sz) f)
                       hh (* (cadr sz) 1.25)
-                      x1 (- (car tp) (/ w 2.0))
-                      y1 (- (cadr tp) (/ hh 2.0))
-                      x2 (+ (car tp) (/ w 2.0))
-                      y2 (+ (cadr tp) (/ hh 2.0))
+                      ang (at-dim:text-rotation en)
+                      ca (abs (cos ang))
+                      sa (abs (sin ang))
+                      ex (+ (* (/ w 2.0) ca) (* (/ hh 2.0) sa))
+                      ey (+ (* (/ w 2.0) sa) (* (/ hh 2.0) ca))
+                      x1 (- (car tp) ex)
+                      y1 (- (cadr tp) ey)
+                      x2 (+ (car tp) ex)
+                      y2 (+ (cadr tp) ey)
                       wo (at-dim:extra-wipeout
                           (list (list x1 y1) (list x2 y1)
                                 (list x2 y2) (list x1 y2))
@@ -525,8 +561,7 @@
 ;;; 12 值加外框
 ;;; ---------------------------------------------------------------
 
-(defun at-dim:ai-dim-frame (dims factor layer / lst f res en tp h txt n w hh sz
-                            x1 y1 x2 y2 fr)
+(defun at-dim:ai-dim-frame (dims factor layer / lst f res en tp h txt n w hh sz ang fr)
   "在标注文字位置画矩形外框（AI 入口，无交互）。
    dims: 标注 ename 列表/选择集；factor: 宽度系数（nil=1.2）；
    layer: 外框图层（nil=当前层）。
@@ -553,11 +588,9 @@
                       n (max 2 (strlen txt))
                       w (* (car sz) f)
                       hh (* (cadr sz) 1.25)
-                      x1 (- (car tp) (/ w 2.0))
-                      y1 (- (cadr tp) (/ hh 2.0))
-                      x2 (+ (car tp) (/ w 2.0))
-                      y2 (+ (cadr tp) (/ hh 2.0))
-                      fr (at-dim:extra-rect (list x1 y1) (list x2 y2) layer))
+                      ang (at-dim:text-rotation en)
+                      fr (at-dim:rect-pl
+                          (at-dim:rot-rect-pts tp w hh ang) layer))
                 (if fr (setq res (cons fr res))))))
         (command "_.UNDO" "End")
         (princ (strcat "\n已添加 " (itoa (length res)) " 个文字外框"))

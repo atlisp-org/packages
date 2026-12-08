@@ -11,7 +11,8 @@
  '(("@lisp选择4"
     ("直径选圆" "(c:sel-diameter)")
     ("动态块选择" "(c:sel-dynblk)")
-    ("匿名块选择" "(c:sel-anonblk)"))))
+    ("匿名块选择" "(c:sel-anonblk)")
+    ("按多值选" "(c:sel-multi)"))))
 
 ;; ============ 直径选圆 ============
 
@@ -127,4 +128,56 @@
       (princ "\n未选择图块"))
   (princ))
 
+(princ)
+
+;; ============ 多值组合选择（类型/图层/颜色/块名） ============
+
+(defun at-select:ai-by-multi (sel kind values / lst vals res en d v)
+  "按多值选择（AI 入口，无交互）。
+   sel: nil(全图)/选择集/ename 列表；
+   kind: type/layer/color/block（大小写不敏感）；
+   values: 单值或值表（type 如 \"LINE\"，layer 如 (\"A\" \"B\")，
+           color 如 (1 3)，block 为块名表）。
+   返回匹配任一值的 ename 列表，失败返回 nil。"
+  "ename 列表或 nil"
+  "(at-select:ai-by-multi nil \"layer\" '(\"WALL\" \"COLUMN\"))"
+  (setq lst (@select:sel-ents sel)
+        vals (if (listp values) values (list values))
+        kind (strcase (if (eq 'str (type kind)) kind "type"))
+        res nil)
+  (if (or (null lst) (null vals))
+      (progn (princ "at-select:ai-by-multi: 参数无效") nil)
+      (progn
+        (foreach en lst
+          (setq d (entget en))
+          (if d
+              (progn
+                (setq v (cond
+                          ((= kind "TYPE") (cdr (assoc 0 d)))
+                          ((= kind "LAYER") (cdr (assoc 8 d)))
+                          ((= kind "COLOR") (cdr (assoc 62 d)))
+                          ((= kind "BLOCK")
+                           (if (= "INSERT" (cdr (assoc 0 d)))
+                               (cdr (assoc 2 d))
+                               nil))
+                          (t nil)))
+                (if v
+                    (foreach x vals
+                      (if (cond ((numberp v) (= v x))
+                                ((eq 'str (type v))
+                                 (= (strcase v) (strcase (if (eq 'str (type x)) x (vl-princ-to-string x)))))
+                                (t nil))
+                          (setq res (cons en res))))))))
+        (if res (reverse res) nil))))
+
+(defun c:sel-multi (/ sel kind vals)
+  "按多值选：输入类别与值表，选择匹配的图元。"
+  "无返回值（交互命令）"
+  "(c:sel-multi)"
+  (initget "Type Layer Color Block")
+  (setq kind (getkword "\n类别 [类型(T)/图层(L)/颜色(C)/块名(B)] <图层>: "))
+  (if (null kind) (setq kind "Layer"))
+  (setq vals (getstring t "\n值（逗号分隔）: "))
+  (setq sel (at-select:ai-by-multi nil kind (string:to-list vals ",")))
+  (@select:show-result sel (strcat kind " 匹配")))
 (princ)

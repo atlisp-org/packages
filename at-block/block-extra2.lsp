@@ -505,11 +505,39 @@
 ;; 7. 随机布块
 ;; ============================================================
 
+(defun @block:x2-swap (lst i j / a b res k)
+  "交换列表第 i、j 个元素。"
+  "list"
+  "(@block:x2-swap '(1 2 3) 0 2)"
+  (if (= i j)
+      lst
+      (progn
+        (setq a (nth i lst) b (nth j lst) res nil k 0)
+        (foreach x lst
+          (cond ((= k i) (setq res (cons b res)))
+                ((= k j) (setq res (cons a res)))
+                (t (setq res (cons x res))))
+          (setq k (1+ k)))
+        (reverse res))))
+
+(defun @block:x2-shuffle (lst / n i j arr)
+  "用内部随机数洗牌（Fisher-Yates，纯表操作）。"
+  "list"
+  "(@block:x2-shuffle '(1 2 3))"
+  (setq n (length lst) arr lst i (1- n))
+  (while (> i 0)
+    (setq j (fix (* (@block:x2-rnd) (1+ i))))
+    (setq arr (@block:x2-swap arr i j))
+    (setq i (1- i)))
+  arr)
+
 (defun @block:ai-random-blocks (name pts count min-dist layer
                                 / pl box x0 y0 x1 y1 lay i p ok tries q e
-                                res placed)
-  "AI 入口：在多边形包围盒内随机插入 count 个块，尽量满足最小间距
-   （每个块最多尝试 200 次；仍不满足时按最后一次位置插入）。"
+                                res placed cands gx gy step left)
+  "AI 入口：在多边形内随机插入 count 个块。
+   min-dist>0 时按 min-dist 为网格单元生成候选点（单元内抖动），
+   用洗牌保证间距（候选不足或随机补齐时宁可不放，间距优先，数量可能少于 count）。
+   返回 INSERT ename 表，参数无效返回 nil。"
   "INSERT ename 表，参数无效返回 nil"
   "(@block:ai-random-blocks \"树\" pts 20 2000 nil)"
   (setq pl (@block:x2-pts pts) box (@block:x2-bbox pl))
@@ -526,26 +554,47 @@
      (setq lay (@block:x2-layer layer) i 0 res nil placed nil)
      (if (not (numberp min-dist)) (setq min-dist 0))
      (@block:x2-undo T)
-     (while (< i count)
+     (if (> min-dist 0)
+         (progn
+           (setq step (* 1.4 min-dist) cands nil gy y0)
+           (while (< gy y1)
+             (setq gx x0)
+             (while (< gx x1)
+               (setq p (list (+ gx (* step (+ 0.36 (* 0.28 (@block:x2-rnd)))))
+                             (+ gy (* step (+ 0.36 (* 0.28 (@block:x2-rnd)))))))
+               (if (@block:x2-in-poly pl p)
+                   (setq cands (cons p cands)))
+               (setq gx (+ gx step)))
+             (setq gy (+ gy step)))
+           (setq cands (@block:x2-shuffle cands)))
+         (setq cands nil))
+     (while (and cands (< i count))
+       (setq p (car cands) cands (cdr cands))
+       (setq e (@block:x2-insert name p 0.0 1.0 lay))
+       (if e (setq res (cons e res) placed (cons p placed)))
+       (setq i (1+ i)))
+     ;; 候选不足：随机补齐（仍做间距检查，最多 200 次/个）
+     (setq left (- count i) i 0)
+     (while (< i left)
        (setq tries 0 ok nil p nil)
        (while (and (null ok) (< tries 200))
          (setq p (list (+ x0 (* (@block:x2-rnd) (- x1 x0)))
                        (+ y0 (* (@block:x2-rnd) (- y1 y0)))))
          (setq ok T)
-         (foreach q placed
-           (if (and (> min-dist 0) (< (distance p q) min-dist))
-               (setq ok nil)))
+         (if (not (@block:x2-in-poly pl p))
+             (setq ok nil))
+         (if (and ok (> min-dist 0))
+             (foreach q placed
+               (if (< (distance p q) min-dist) (setq ok nil))))
          (setq tries (1+ tries)))
-       (setq e (@block:x2-insert name p 0.0 1.0 lay))
-       (if e (setq res (cons e res) placed (cons p placed)))
+       (if ok
+           (progn
+             (setq e (@block:x2-insert name p 0.0 1.0 lay))
+             (if e (setq res (cons e res) placed (cons p placed)))))
        (setq i (1+ i)))
      (@block:x2-undo nil)
      (princ (strcat "\n已随机布置 " (itoa (length res)) " 个块"))
      (if res (reverse res)))))
-
-;; ============================================================
-;; 8. 递进布块
-;; ============================================================
 
 (defun @block:ai-step-blocks (name pts step scale-step layer
                               / pl total lay dst k sc p e res)
@@ -600,7 +649,12 @@
      (while (<= y y1)
        (setq x (+ x0 (/ spacing 2.0)))
        (while (<= x x1)
-         (if (@block:x2-in-poly pl (list x y))
+         ;; 内缩 spacing/2：四个方向邻点都在边界内才放
+         (if (and (@block:x2-in-poly pl (list x y))
+                  (@block:x2-in-poly pl (list (+ x (/ spacing 2.0)) y))
+                  (@block:x2-in-poly pl (list (- x (/ spacing 2.0)) y))
+                  (@block:x2-in-poly pl (list x (+ y (/ spacing 2.0))))
+                  (@block:x2-in-poly pl (list x (- y (/ spacing 2.0)))))
              (if (setq e (@block:x2-insert name (list x y) 0.0 1.0 lay))
                  (setq res (cons e res))))
          (setq x (+ x spacing)))

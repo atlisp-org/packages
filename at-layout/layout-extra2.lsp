@@ -22,23 +22,25 @@
 
 ;; ============ 1. 批量视口网格 ============
 
-(defun @layout:ai-vports-grid (rows cols gap size / r c g w h x0 y0 i j v res)
-  "AI 调用入口：在当前布局按 rows×cols 创建视口网格。
-  rows/cols 缺省 2×2；gap 为视口间距（图纸单位，缺省 20）；
-  size 为 (宽 高) 或单一宽度（缺省 (200 150)）。模型空间调用返回 nil。
-  用 VLA AddPViewport 创建（VPORTS 命令无法指定位置与尺寸）。
-  成功返回视口 ename 表，失败返回 nil。
-  示例: (@layout:ai-vports-grid 2 3 20 '(200 150))"
+(defun @layout:ai-vports-grid-ex (rows cols gap size mx my scale
+                                 / r c g w h x0 y0 i j v res)
+  "AI 调用入口：在当前布局按 rows×cols 创建视口网格（可指定模型中心与比例）。
+  rows/cols 缺省 2×2；gap 为视口间距（缺省 20）；size 为 (宽 高) 或单宽；
+  mx/my 为每个视口的模型中心（缺省 0）；scale 为 customscale（缺省 1）。
+  成功返回视口 ename 表，失败返回 nil。"
   "视口 ename 表 / nil"
-  "示例: (@layout:ai-vports-grid 2 2 20 nil)"
+  "(@layout:ai-vports-grid-ex 2 2 20 (list 200 150) 1000 500 0.02)"
   (if (= 1 (getvar "tilemode"))
       (progn
-        (princ "\n@layout:ai-vports-grid: 请在布局(图纸空间)中调用")
+        (princ "\n@layout:ai-vports-grid-ex: 请在布局(图纸空间)中调用")
         nil)
       (progn
         (setq r (if (and (numberp rows) (>= (fix rows) 1)) (fix rows) 2)
               c (if (and (numberp cols) (>= (fix cols) 1)) (fix cols) 2)
-              g (if (and (numberp gap) (>= gap 0.0)) (float gap) 20.0))
+              g (if (and (numberp gap) (>= gap 0.0)) (float gap) 20.0)
+              mx (if (numberp mx) (float mx) 0.0)
+              my (if (numberp my) (float my) 0.0)
+              scale (if (and (numberp scale) (> scale 0.0)) (float scale) 1.0))
         (cond
          ((and (listp size) (numberp (car size)))
           (setq w (float (car size)))
@@ -54,7 +56,7 @@
                                      (list (+ x0 (* j (+ w g)))
                                            (+ y0 (* i (+ h g)))
                                            0.0)
-                                     w h 0.0 0.0 1.0))
+                                     w h mx my scale))
             (if v (setq res (cons v res)))
             (setq j (1+ j)))
           (setq i (1+ i)))
@@ -62,7 +64,16 @@
             (progn
               (princ (strcat "\n已创建 " (itoa (length res)) " 个视口网格"))
               (reverse res))
-            (progn (princ "\n@layout:ai-vports-grid: 创建失败") nil)))))
+            (progn (princ "\n@layout:ai-vports-grid-ex: 创建失败") nil)))))
+
+(defun @layout:ai-vports-grid (rows cols gap size / res)
+  "AI 调用入口：在当前布局按 rows×cols 创建视口网格（模型中心 0、比例 1）。
+   等价于 (@layout:ai-vports-grid-ex rows cols gap size 0 0 1)。
+   成功返回视口 ename 表，失败返回 nil。"
+  "视口 ename 表 / nil"
+  "(@layout:ai-vports-grid 2 2 20 nil)"
+  (setq res (@layout:ai-vports-grid-ex rows cols gap size 0.0 0.0 1.0))
+  res)
 
 (defun @layout:vports-grid (/ rows cols gap w h res)
   "批量视口网格（交互）：按行列数与单个视口尺寸创建视口网格。"

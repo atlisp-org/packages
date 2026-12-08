@@ -137,3 +137,7 @@ LWPOLYLINE，wp 模式只返回完全在内的 CIRCLE/TEXT；图案名大小写�
 ## CAD 实测（2026-12-08）
 
 - 按直径、匿名块通过；动态块因无动态块样本返回 nil（无报错）。
+
+## 补充（2026-12-08）
+
+- 新增 `at-select:ai-by-multi`（type/layer/color/block 多值选择）与 `c:sel-multi`，覆盖「按多字选/按多块选/按多色选/按多层选/按多类选」中的块/色/层/类；按多字（内容组合）仍缺。实测 layer 6 个、color 1 个、block 1 个。

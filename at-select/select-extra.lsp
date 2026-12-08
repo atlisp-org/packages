@@ -218,20 +218,20 @@
       (princ "\n未选中填充，命令取消。"))
   (princ))
 
-(defun c:sel-dim (/ ss type lo hi res)
+(defun c:sel-dim (/ ss dt lo hi res)
   "按标注选：按标注类型和测量值范围选择 DIMENSION。"
   "无返回值（交互命令）"
   "(c:sel-dim)"
   (initget "Any Linear Aligned Angular Diameter Radius Angular3pt Ordinate")
-  (setq type (getkword
-              "\n类型 [不限(A)/线性(L)/对齐(A)/角度(G)/直径(D)/半径(R)/三点角度(T)/坐标(O)] <不限>: "))
-  (if (or (null type) (= type "Any")) (setq type nil))
+  (setq dt (getkword
+            "\n类型 [不限(A)/线性(L)/对齐(A)/角度(G)/直径(D)/半径(R)/三点角度(T)/坐标(O)] <不限>: "))
+  (if (or (null dt) (= dt "Any")) (setq dt nil))
   (setq lo (getreal "\n最小测量值 (回车不限): "))
   (setq hi (getreal "\n最大测量值 (回车不限): "))
   (setq ss (ssget '((0 . "DIMENSION"))))
   (if ss
       (progn
-        (setq res (at-select:ai-by-dim (pickset:to-list ss) type nil lo hi))
+        (setq res (at-select:ai-by-dim (pickset:to-list ss) dt nil lo hi))
         (@select:show-result res "已选择标注"))
       (princ "\n未选择标注"))
   (princ))

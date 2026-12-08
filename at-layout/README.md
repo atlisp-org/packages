@@ -201,3 +201,9 @@
 限制（未 CAD 实测）：网格视口模型视图均对准原点 1:1；拆分子视口只按图纸偏移×比例
 平移模型中心，不重算视图范围；图纸空间主视口(id=1)不能拆分或删除；对齐图纸只改
 INSERT 插入点，不动图框内几何。
+
+## 视口网格参数（2026-12-08）
+
+- `@layout:ai-vports-grid-ex rows cols gap size mx my scale`：批量视口可指定模型中心与比例；
+  旧 `ai-vports-grid` 等价于 mx/my=0、scale=1。
+- 底层 `@layout:make-vp` 用 VLA `CustomScale` + `Target` 设置视图（ZWCAD 24.1s 无 `ViewCenter` 属性）。

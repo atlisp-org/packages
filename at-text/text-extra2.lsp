@@ -761,3 +761,49 @@
   (princ))
 
 (princ)
+
+;; ============ 字对齐线（补充） ============
+
+(defun @text:ai-align-line (ents line offset / lst p1 p2 ang len n i pt e)
+  "字对齐线：把文字按顺序沿直线均分排列，文字角度跟随直线。
+   ents: 文字 ename 列表；line: 直线/曲线（取起终点）；offset: 法向偏移。
+   返回处理过的文字表，失败返回 nil。"
+  "ename 列表或 nil"
+  "(@text:ai-align-line ents (car (entsel)) 3.0)"
+  (setq lst (@text:valid-ents ents))
+  (setq p1 (vl-catch-all-apply 'vlax-curve-getStartPoint (list line)))
+  (setq p2 (vl-catch-all-apply 'vlax-curve-getEndPoint (list line)))
+  (if (or (null lst) (vl-catch-all-error-p p1) (vl-catch-all-error-p p2)
+          (null p1) (null p2))
+      (progn (princ "@text:ai-align-line: 参数无效") nil)
+      (progn
+        (setq ang (angle p1 p2)
+              len (distance p1 p2)
+              n (length lst)
+              i 0)
+        (foreach e lst
+          (setq pt (polar p1 ang (* len (/ (+ i 0.5) n))))
+          (setq pt (polar pt (+ ang (/ pi 2.0)) (if (numberp offset) offset 0.0)))
+          (entity:putdxf e 50 ang)
+          (@text:set-pt e pt)
+          (setq i (1+ i)))
+        lst)))
+
+(@:add-menus
+ '(("文本5"
+    ("字对齐线" "(at-text:align-line)"))))
+
+(defun at-text:align-line (/ ss ln off)
+  "字对齐线（交互）：选文字和一条线，按顺序沿线均分并旋转。"
+  "nil"
+  "(@text:align-line)"
+  (if (setq ss (ssget '((0 . "TEXT,MTEXT,ATTRIB"))))
+      (progn
+        (setq ln (car (entsel "\n对齐基线: ")))
+        (if ln
+            (progn
+              (setq off (getdist "\n法向偏移 <0>: "))
+              (@text:ai-align-line (@text:infos-to-ents (@text:get-text-ents ss))
+                                   ln (if off off 0.0)))))
+      (princ "\n未选择文字"))
+  (princ))

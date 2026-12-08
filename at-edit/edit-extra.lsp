@@ -876,43 +876,35 @@
         (setq res (vl-remove nil res))
         (if res (reverse res) nil))))
 
-(defun at-edit:ai-distort-line (ent amount / pts p1 p2 mid nrm g)
-  "直线变形（简化）：把直线换成三点多段线，中点在法向偏移 amount。
-   返回新多段线，失败返回 nil。"
+(defun at-edit:ai-distort-line (ent amount / pts p1 p2 mid nrm g n closed i np res)
+  "直线变形：直线换成三点多段线；多段线把所有中间顶点沿首末端法向平移 amount。
+   闭合多段线不支持（返回 nil）。返回新图元，失败返回 nil。"
   "ename 或 nil"
   "(at-edit:ai-distort-line (car (entsel)) 10)"
   (setq pts (at-edit:pts-of ent))
-  (if (or (null pts) (/= 2 (length pts)) (null amount))
-      (progn (princ "at-edit:ai-distort-line: 需要直线和偏移量") nil)
-      (progn
-        (setq p1 (car pts) p2 (cadr pts)
-              mid (at-edit:mid p1 p2)
-              nrm (angle p1 p2))
-        (setq g (polar mid (+ nrm (/ pi 2.0)) amount))
-        (setq n (at-edit:mk-pl (list p1 g p2) nil nil))
-        (if n
-            (progn (entdel ent) n)
-            nil))))
-
-;; ============ 双线/边界 ============
-
-(defun at-edit:ai-doubleline-divide (l1 l2 cnt layer / p1 p2 p3 p4 i a b res)
-  "双线等分：在两条线之间插入 cnt-1 条等分线，返回线表。"
-  "ename 列表或 nil"
-  "(at-edit:ai-doubleline-divide (car (entsel)) (car (entsel)) 4 nil)"
-  (setq p1 (at-edit:pts-of l1) p2 (at-edit:pts-of l2))
-  (if (or (null p1) (null p2) (/= 2 (length p1)) (/= 2 (length p2))
-          (null cnt) (< cnt 2))
-      (progn (princ "at-edit:ai-doubleline-divide: 需要两条线和 cnt>=2") nil)
-      (progn
-        (setq i 1 res nil)
-        (while (< i cnt)
-          (setq a (at-edit:lerp (car p1) (car p2) (/ (float i) cnt))
-                b (at-edit:lerp (cadr p1) (cadr p2) (/ (float i) cnt)))
-          (setq res (cons (at-edit:mk-line a b layer) res))
-          (setq i (1+ i)))
-        (setq res (vl-remove nil res))
-        (if res (reverse res) nil))))
+  (if (or (null pts) (< (length pts) 2) (null amount))
+      (progn (princ "at-edit:ai-distort-line: 需要线/多段线和偏移量") nil)
+      (if (and (> (length pts) 2)
+               (= 1 (logand 1 (cdr (assoc 70 (entget ent))))))
+          (progn (princ "at-edit:ai-distort-line: 闭合多段线不支持") nil)
+          (progn
+            (setq p1 (car pts) p2 (car (reverse pts))
+                  nrm (angle p1 p2))
+            (cond
+              ((= 2 (length pts))
+               (setq mid (at-edit:mid p1 p2)
+                     g (polar mid (+ nrm (/ pi 2.0)) amount))
+               (setq res (at-edit:mk-pl (list p1 g p2) nil nil)))
+              (t
+               (setq np nil i 1 closed nil)
+               (while (< i (1- (length pts)))
+                 (setq np (cons (polar (nth i pts) (+ nrm (/ pi 2.0)) amount) np))
+                 (setq i (1+ i)))
+               (setq res (at-edit:mk-pl (append (list p1) (reverse np) (list p2))
+                                        nil nil))))
+            (if res
+                (progn (entdel ent) res)
+                nil)))))
 
 (defun at-edit:lerp (p1 p2 tt)
   "两点线性插值。"
@@ -1268,32 +1260,60 @@
 
 ;; ============ 双线修剪/倒尖角/多线 ============
 
-(defun at-edit:ai-double-line-trim (b1 b2 ents layer / p1 p2 ia ib segs en pts res)
-  "双线修剪（简化）：把选中直线夹在两条边界线之间的部分剪掉，返回新线段表。"
+(defun at-edit:ents-inters (e1 e2 / o1 o2 r out coords)
+  "用 vla-IntersectWith 求两图元交点（不含延长线），返回点表。"
+  "点表 / nil"
+  "(at-edit:ents-inters (car (entsel)) (car (entsel)))"
+  (setq o1 (vlax-ename->vla-object e1)
+        o2 (vlax-ename->vla-object e2)
+        r (vl-catch-all-apply 'vla-IntersectWith (list o1 o2 0)))
+  (if (or (vl-catch-all-error-p r) (null r))
+      nil
+      (progn
+        (setq coords (vl-catch-all-apply 'vlax-safearray->list
+                                         (list (vlax-variant-value r))))
+        (if (or (vl-catch-all-error-p coords) (null coords))
+            nil
+            (progn
+              (setq out nil)
+              (while coords
+                (setq out (cons (list (car coords) (cadr coords)
+                                      (if (numberp (caddr coords)) (caddr coords) 0.0))
+                                out)
+                      coords (cdddr coords)))
+              (reverse out))))))
+
+(defun at-edit:ai-double-line-trim (b1 b2 ents layer / p1 p2 ia ib segs en pts
+                                      i1 i2 res d1 d2)
+  "双线修剪：把选中直线夹在两条边界线/弧之间的部分剪掉，保留两端。
+   边界可为 LINE/CIRCLE/ARC/LWPOLYLINE（vla-IntersectWith 求交）。
+   返回新线段表，失败返回 nil。"
   "ename 列表或 nil"
   "(at-edit:ai-double-line-trim (car (entsel)) (car (entsel)) (pickset:to-list (ssget)) nil)"
-  (setq p1 (at-edit:pts-of b1) p2 (at-edit:pts-of b2))
-  (if (or (null p1) (null p2) (/= 2 (length p1)) (/= 2 (length p2)) (null ents))
+  (if (or (null b1) (null b2) (null ents))
       (progn (princ "at-edit:ai-double-line-trim: 参数无效") nil)
       (progn
         (command "_.UNDO" "Begin")
         (setq res nil)
         (foreach en ents
-          (setq pts (at-edit:pts-of en))
-          (if (and pts (= 2 (length pts))
-                   (not (member en (list b1 b2))))
+          (if (not (member en (list b1 b2)))
               (progn
-                (setq ia (inters (car pts) (cadr pts) (car p1) (cadr p1) nil)
-                      ib (inters (car pts) (cadr pts) (car p2) (cadr p2) nil))
-                (if (and ia ib
-                         (at-edit:on-seg-p ia (car pts) (cadr pts))
-                         (at-edit:on-seg-p ib (car pts) (cadr pts)))
+                (setq pts (at-edit:pts-of en))
+                (if (and pts (= 2 (length pts)))
                     (progn
-                      (entdel en)
-                      (setq segs (list (list (car pts) ia) (list ib (cadr pts))))
-                      (foreach s segs
-                        (setq e (at-edit:mk-line (car s) (cadr s) layer))
-                        (if e (setq res (cons e res)))))))))
+                      (setq p1 (car pts) p2 (cadr pts)
+                            i1 (at-edit:ents-inters en b1)
+                            i2 (at-edit:ents-inters en b2))
+                      (if (and i1 i2)
+                          (progn
+                            (setq ia (car i1) ib (car i2))
+                            (if (> (distance p1 ia) (distance p1 ib))
+                                (setq ib (car i1) ia (car i2)))
+                            (entdel en)
+                            (if (setq segs (at-edit:mk-line p1 ia layer))
+                                (setq res (cons segs res)))
+                            (if (setq segs (at-edit:mk-line ib p2 layer))
+                                (setq res (cons segs res))))))))))
         (command "_.UNDO" "End")
         (if res (reverse res) nil))))
 
@@ -1725,3 +1745,42 @@
   (princ))
 
 (princ)
+
+;; ============ 双向偏移（补充） ============
+
+(defun at-edit:ai-offset-both (curve dist layer / obj a b res e)
+  "双向偏移：把曲线同时向两侧偏移 dist（VLA Offset，无交互）。
+   curve: 曲线 ename；dist: 距离(>0)；layer: 新线图层（nil=原图层）。
+   返回 (负侧表 正侧表) 合并的 ename 表，失败返回 nil。"
+  "ename 列表或 nil"
+  "(at-edit:ai-offset-both (car (entsel)) 10 nil)"
+  (if (or (null curve) (null dist) (not (numberp dist)) (<= dist 0))
+      (progn (princ "at-edit:ai-offset-both: 参数无效") nil)
+      (progn
+        (setq obj (vlax-ename->vla-object curve)
+              res nil)
+        (foreach d (list (float dist) (- (float dist)))
+          (setq a (vl-catch-all-apply 'vla-offset (list obj d)))
+          (if (not (vl-catch-all-error-p a))
+              (progn
+                (setq b (vl-catch-all-apply 'vlax-safearray->list
+                                            (list (vlax-variant-value a))))
+                (if (not (vl-catch-all-error-p b))
+                    (foreach e b
+                      (if layer (vl-catch-all-apply 'vla-put-layer (list e layer)))
+                      (setq res (cons (vlax-vla-object->ename e) res)))))))
+        (if res (reverse res) nil))))
+
+(@:add-menus
+ '(("编辑扩展2"
+    ("双向偏移" "(at-edit:offset-both)"))))
+
+(defun at-edit:offset-both (/ e d)
+  "双向偏移（交互）：选曲线，输入距离，两侧各偏移一条。"
+  "nil"
+  "(@edit:offset-both)"
+  (if (setq e (car (entsel "\n选择曲线: ")))
+      (progn
+        (setq d (getdist "\n偏移距离 <10>: "))
+        (at-edit:ai-offset-both e (if d d 10.0) nil)))
+  (princ))

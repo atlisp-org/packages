@@ -261,7 +261,7 @@
       (subst (cons code val) (assoc code dat) dat)
       (append dat (list (cons code val)))))
 
-(defun @layout:make-vp (layout pt-corner w h mx my scale / ps vp dat)
+(defun @layout:make-vp (layout pt-corner w h mx my scale / ps vp dat ob)
   "在布局中创建视口。
 pt-corner 为图纸空间左下角，w/h 为图纸空间宽/高，
 mx/my 为模型目标中心，scale 为 customscale（1/N 即 1/N）。"
@@ -284,20 +284,14 @@ mx/my 为模型目标中心，scale 为 customscale（1/N 即 1/N）。"
                              (float h)))
   (if vp
       (progn
-        (setq vp (o2e vp))
-        ;; 设置模型目标点（DXF 12）
-        (setq dat (@layout:set-dxf (entget vp) 12
-                                   (list (float mx) (float my) 0.0)))
-        (entmod dat)
-        ;; 设置比例
-        (vla-put-customscale (e2o vp) scale)
-        ;; 同步 DXF 15（模型空间中心，保持数据一致）
-        (setq dat (@layout:set-dxf
-                   (entget vp) 15
-                   (list (float (+ mx (/ w (* 2.0 scale))))
-                         (float (+ my (/ h (* 2.0 scale))))
-                         0.0)))
-        (entmod dat)
+        (setq vp (o2e vp)
+              ob (e2o vp))
+        ;; 用 VLA 设比例与模型中心（直接改 12/15 会被 CAD 重算）
+        (vl-catch-all-apply 'vla-put-customscale (list ob scale))
+        (vl-catch-all-apply 'vla-put-target
+                            (list ob (vlax-3d-point (list (float mx)
+                                                          (float my) 0.0))))
+        (setq dat (entget vp))
         ;; 清除激活位（DXF 70 bit 32），避免新视口带框
         (setq dat (entget vp))
         (setq dat (@layout:set-dxf

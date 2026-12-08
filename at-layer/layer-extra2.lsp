@@ -187,3 +187,67 @@
   (princ))
 
 (princ)
+
+;; ============ 全部图层状态批量设置 ============
+
+(defun @layer:ai-set-all (on freeze lock / res name obj cur changed)
+  "批量设置全部图层状态（AI 入口，无交互）。
+   on: 1=打开 / 0=关闭 / nil=不改；
+   freeze: 1=冻结 / 0=解冻 / nil=不改（当前层跳过冻结）；
+   lock: 1=锁定 / 0=解锁 / nil=不改。
+   返回被修改的图层名表，失败返回 nil。"
+  "字符串表或 nil"
+  "(@layer:ai-set-all 1 0 0)"
+  (setq cur (strcase (getvar "clayer"))
+        res nil)
+  (vlax-for obj (std:layers)
+    (setq name (vla-get-name obj)
+          changed nil)
+    (cond
+      ((= on 1) (if (@layer:set-layer-on obj t) (setq changed t)))
+      ((= on 0) (if (@layer:set-layer-on obj nil) (setq changed t))))
+    (cond
+      ((= freeze 1)
+       (if (/= (strcase name) cur)
+           (if (not (vl-catch-all-error-p
+                     (vl-catch-all-apply 'vla-put-freeze (list obj :vlax-true))))
+               (setq changed t))))
+      ((= freeze 0)
+       (if (not (vl-catch-all-error-p
+                 (vl-catch-all-apply 'vla-put-freeze (list obj :vlax-false))))
+           (setq changed t))))
+    (cond
+      ((= lock 1)
+       (if (not (vl-catch-all-error-p
+                 (vl-catch-all-apply 'vla-put-lock (list obj :vlax-true))))
+           (setq changed t)))
+      ((= lock 0)
+       (if (not (vl-catch-all-error-p
+                 (vl-catch-all-apply 'vla-put-lock (list obj :vlax-false))))
+           (setq changed t))))
+    (if changed (setq res (cons name res))))
+  (princ (strcat "\n已修改 " (itoa (length res)) " 个图层状态"))
+  (if res (reverse res) nil))
+
+(defun @layer:all-state (on freeze lock label / r)
+  (setq r (@layer:ai-set-all on freeze lock))
+  (princ (strcat "\n" label ": " (itoa (if r (length r) 0)) " 个图层"))
+  (princ))
+
+(defun @layer:all-on () "全部图层打开" "nil" "(@layer:all-on)" (@layer:all-state 1 nil nil "全部打开"))
+(defun @layer:all-off () "全部图层关闭" "nil" "(@layer:all-off)" (@layer:all-state 0 nil nil "全部关闭"))
+(defun @layer:all-freeze () "全部图层冻结（当前层跳过）" "nil" "(@layer:all-freeze)" (@layer:all-state nil 1 nil "全部冻结"))
+(defun @layer:all-thaw () "全部图层解冻" "nil" "(@layer:all-thaw)" (@layer:all-state nil 0 nil "全部解冻"))
+(defun @layer:all-lock () "全部图层锁定" "nil" "(@layer:all-lock)" (@layer:all-state nil nil 1 "全部锁定"))
+(defun @layer:all-unlock () "全部图层解锁" "nil" "(@layer:all-unlock)" (@layer:all-state nil nil 0 "全部解锁"))
+(defun @layer:all-reset () "全部打开/解冻/解锁" "nil" "(@layer:all-reset)" (@layer:all-state 1 0 0 "全部复位"))
+
+(@:add-menus
+ '(("图层扩展3"
+    ("全部打开" "(@layer:all-on)")
+    ("全部关闭" "(@layer:all-off)")
+    ("全部冻结" "(@layer:all-freeze)")
+    ("全部解冻" "(@layer:all-thaw)")
+    ("全部锁定" "(@layer:all-lock)")
+    ("全部解锁" "(@layer:all-unlock)")
+    ("全部复位" "(@layer:all-reset)"))))

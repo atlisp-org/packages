@@ -4,6 +4,7 @@
 *.bak
 *.csv
 !at-material/catalog-sample.csv
+!docs/jianren-toolbox-6.6-items.csv
 *.cui
 *.cuix
 *.mnu

@@ -23,6 +23,7 @@
 (@:define-config '@evac:cache-grid T "E4 是否缓存同一布局的网格")
 (@:define-config '@evac:cell-capacity 2 "E4 单元最大人数（>1 允许结伴）")
 (@:define-config '@evac:pre-move-spread 0.0 "预动作时间离散范围 s（0=同时启动）")
+(@:define-config '@evac:record-history nil "E4 是否记录逐时位置（动画用）")
 (@:define-config '@evac:smoke-vis-low 10.0 "烟雾能见度低阈值 m")
 (@:define-config '@evac:smoke-vis-critical 5.0 "烟雾能见度危险阈值 m")
 (@:define-config '@evac:smoke-vis-block 2.0 "能见度低于此值视为不可用 m")
@@ -44,6 +45,7 @@
     ("疏散动画" "(at-evac:animate-last)")
     ("绘制烟雾" "(at-evac:draw-smoke-last)")
     ("烟雾耦合演示" "(at-evac:smoke-demo)")
+    ("动态烟雾演示" "(at-evac:smoke-demo-animate)")
     ("清空网格缓存" "(at-evac:grid-clear-cache)")
     ("参数/假设说明" "(at-evac:help)"))))
 
@@ -165,7 +167,8 @@
                                mode edgecap dt max-time boundary obstacles
                                grid-size grid-max-cells density-limit
                                density-factor grid-dt cell-capacity
-                               pre-spread smoke smoke-zones smoke-source)
+                               pre-spread smoke smoke-zones smoke-source
+                               record-history)
   "校验并补默认参数；无效返回 nil 并 princ 原因。"
   "alist 或 nil"
   "(at-evac:validate-input params)"
@@ -207,6 +210,8 @@
         smoke (at-evac:param params "smoke" nil)
         smoke-zones (at-evac:param params "smoke-zones" nil)
         smoke-source (at-evac:param params "smoke-source" nil)
+        record-history (at-evac:param params "record-history"
+                                      (@:get-config '@evac:record-history))
         network (at-evac:ent-list (at-evac:param params "network" nil))
         exits (at-evac:normalize-exits (at-evac:param params "exits" nil) cap)
         sources (at-evac:normalize-sources (at-evac:param params "sources" nil)
@@ -276,7 +281,8 @@
            (cons "pre-move-spread" pre-spread)
            (cons "smoke" smoke)
            (cons "smoke-zones" smoke-zones)
-           (cons "smoke-source" smoke-source)))))
+           (cons "smoke-source" smoke-source)
+           (cons "record-history" record-history)))))
 
 ;;; ---------------------------------------------------------------
 ;;; 挂接
@@ -608,14 +614,15 @@ attach-tol / exit-capacity / density / max-agents / queue-threshold。"
   "命令行打印参数/假设/限制。"
   "nil"
   "(at-evac:help)"
-  (princ "\nat-evac: 方案级疏散自检（网络 + 出口排队），非认证模型。")
+  (princ "\nat-evac: 方案级疏散自检（网络/网格 + 出口排队 + 简化烟雾），非认证模型。")
   (princ "\n参数：network / exits / sources / speed / pre-move / units / tol /")
   (princ "\n      attach-tol / exit-capacity / density / max-agents / queue-threshold")
   (princ "\n出口：(点) 或 ((\"name\" . \"E1\") (\"point\" . pt) (\"capacity\" . 1.3))")
   (princ "\n人员源：(点+人数) 或 ((\"room\" . ename) (\"count\" . 30) [(\"density\" . 0.5)])")
   (princ "\n入口：at-evac:ai-simulate / at-evac:simulate / at-evac:simulate-csv")
-  (princ "\n限制：单层平面；不建模烟雾/行为/楼梯/电梯；人数与参数需按项目标定。")
+  (princ "\n限制：单层平面；不建模 CFD/双向耦合/火灾增长/行为/楼梯/电梯；参数需标定。")
   (princ "\ngrid 模式：boundary/obstacles/grid-size；同布局重复运行会复用网格缓存。")
+  (princ "\n烟雾：smoke-zones / smoke / smoke-source；动画：smoke-demo-animate。")
   (princ))
 
 (defun at-evac:simulate (/ ss exits sources p cap cnt done

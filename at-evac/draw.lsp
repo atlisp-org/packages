@@ -55,14 +55,30 @@
 
 (defun at-evac:agent-position (result agent tt
                                / pre speed units start startd dist arrival
-                               path exit-time)
+                               path exit-time hit)
   "人员在时间 t 的位置；已疏散返回 nil。"
   "点或 nil"
   "(at-evac:agent-position result agent 10.0)"
   (if (and (assoc "grid" result)
            (numberp (cdr (assoc "cell" agent))))
-      (at-evac:grid-cell-xy (cdr (assoc "grid" result))
-                            (cdr (assoc "cell" agent)))
+      (if (and (numberp (cdr (assoc "exit-time" agent)))
+               (numberp tt)
+               (>= tt (cdr (assoc "exit-time" agent))))
+          nil
+        (if (cdr (assoc "hist" agent))
+            (progn
+              (setq hit nil)
+              (foreach pair (cdr (assoc "hist" agent))
+                (if (and (null hit) (numberp (car pair))
+                         (numberp tt) (<= (car pair) tt))
+                    (setq hit pair)))
+              (if hit
+                  (at-evac:grid-cell-xy (cdr (assoc "grid" result))
+                                        (cdr hit))
+                (at-evac:grid-cell-xy (cdr (assoc "grid" result))
+                                      (cdr (assoc "cell" agent)))))
+          (at-evac:grid-cell-xy (cdr (assoc "grid" result))
+                                (cdr (assoc "cell" agent)))))
   (progn
   (setq pre (cdr (assoc "pre-move" result))
         speed (cdr (assoc "speed" result))
@@ -180,7 +196,8 @@
       (reverse enames))))
 
 (defun at-evac:draw-smoke (result tt opts / grid smoke slice vrows crows
-                           trows nx ny step iy ix vis co temp n i enames c)
+                           trows nx ny step iy ix vis co temp n i enames c
+                           limit)
   "绘制时间 tt 的烟雾网格采样点（颜色按严重度）；返回 ename 表。"
   "ename 表或 nil"
   "(at-evac:draw-smoke result 30.0 nil)"
@@ -211,9 +228,11 @@
                   (setq n (1+ n)))
               (setq ix (1+ ix)))
             (setq iy (1+ iy)))
-          (setq step (if (> n (@:get-config '@evac:draw-limit))
-                         (fix (+ (/ (float n) (@:get-config '@evac:draw-limit))
-                                 0.999))
+          (setq limit (if (and opts (numberp (cdr (assoc "limit" opts))))
+                          (cdr (assoc "limit" opts))
+                        (@:get-config '@evac:draw-limit)))
+          (setq step (if (> n limit)
+                         (fix (+ (/ (float n) limit) 0.999))
                        1))
           (setq enames nil iy 0 i 0)
           (while (< iy ny)
@@ -252,8 +271,8 @@
     (progn (princ "\nat-evac: 请先运行仿真。") nil)))
 
 (defun at-evac:animate-result (result opts
-                               / tnow end step delay enames gr frames stop)
-  "对已有结果做动画；ESC/右键停止。"
+                               / tnow end step delay enames frames)
+  "对已有结果做动画；Ctrl+C 可中断。"
   "帧数或 nil"
   "(at-evac:animate-result result nil)"
   (if (null result)
@@ -264,16 +283,12 @@
                      (cdr (assoc "step" opts)) 1.0)
             delay (if (and opts (numberp (cdr (assoc "delay" opts))))
                       (cdr (assoc "delay" opts)) 0.05)
-            tnow 0.0 frames 0 stop nil)
-      (while (and (not stop) (<= tnow (+ end step)))
+            tnow 0.0 frames 0)
+      (while (<= tnow (+ end step))
         (setq enames (at-evac:draw-agents result tnow opts))
         (setq frames (1+ frames))
         (sleep delay)
         (at-evac:erase enames)
-        (setq gr (grread T 0 0))
-        (if (and (listp gr) (= (car gr) 2)
-                 (member (cadr gr) '(25 27)))
-            (setq stop T))
         (setq tnow (+ tnow step)))
       (princ (strcat "\nat-evac: 动画结束，共 " (itoa frames) " 帧。"))
       frames)))
@@ -314,6 +329,43 @@
   (setq dxf (list (cons 0 "TEXT") (cons 8 layer) (cons 10 pt)
                   (cons 40 h) (cons 1 (if str str ""))))
   (entmakex (vl-remove nil dxf)))
+
+(defun at-evac:animate-smoke (result opts / tnow end step delay frames
+                              se ae o)
+  "烟雾+人员逐时动画；Ctrl+C 可中断。opts 支持 step（默认 5s）、delay（0.1s）、limit（60）。"
+  "帧数或 nil"
+  "(at-evac:animate-smoke result nil)"
+  (if (null result)
+      nil
+    (progn
+      (setq end (cdr (assoc "evac-time" result))
+            step (if (and opts (numberp (cdr (assoc "step" opts))))
+                     (cdr (assoc "step" opts)) 5.0)
+            delay (if (and opts (numberp (cdr (assoc "delay" opts))))
+                      (cdr (assoc "delay" opts)) 0.1)
+            o (if (and opts (numberp (cdr (assoc "limit" opts))))
+                  opts (append opts (list (cons "limit" 60))))
+            tnow 0.0 frames 0)
+      (while (<= tnow (+ end step))
+        (setq se (at-evac:draw-smoke result tnow o)
+              ae (at-evac:draw-agents result tnow o)
+              frames (1+ frames))
+        (sleep delay)
+        (at-evac:erase (append se ae))
+        (setq tnow (+ tnow step)))
+      (princ (strcat "\nat-evac: 烟雾动画结束，共 " (itoa frames) " 帧。"))
+      frames)))
+
+(defun at-evac:animate-smoke-last (/ res)
+  "交互：动画最近一次烟雾/疏散结果（5s/帧，烟雾上限 60 点）。"
+  "帧数或 nil"
+  "(at-evac:animate-smoke-last)"
+  (setq res at-evac:*last*)
+  (if res
+      (at-evac:animate-smoke res (list (cons "step" 5.0)
+                                       (cons "delay" 0.1)
+                                       (cons "limit" 60)))
+    (progn (princ "\nat-evac: 请先运行仿真。") nil)))
 
 (defun at-evac:draw-report (result pt h / layer rows i enames line y)
   "把汇总表画成文字（每行一个 TEXT），返回 ename 表。"

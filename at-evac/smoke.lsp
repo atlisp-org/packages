@@ -194,12 +194,13 @@ source 键：point/t0/duration/slice/speed(m/s)/max-radius/visibility/co/temp/fa
         (setq tt (+ tt slice)))
       slices)))
 
-(defun at-evac:smoke-demo (/ boundary exits sources params res
-                           se ae re)
-  "原型演示：创建 40m×20m 房间、火源、20 人、出口，运行烟雾耦合并绘制。
-返回 (result/smoke/agents/report) 或 nil。"
+(defun at-evac:smoke-demo-core (animate / boundary exits sources params res
+                                se ae re frames)
+  "原型演示：创建 40m×20m 房间、火源、20 人、出口。
+animate 非 nil 时播放烟雾+人员逐时动画；否则绘制静态快照。
+返回 (result/smoke/agents/report/frames) 或 nil。"
   "alist 或 nil"
-  "(at-evac:smoke-demo)"
+  "(at-evac:smoke-demo-core nil)"
   (setq boundary (entity:make-lwpolyline
                   '((0 0) (40000 0) (40000 20000) (0 20000)) nil 0 1 nil)
         exits (list (list (cons "name" "E1")
@@ -216,6 +217,7 @@ source 键：point/t0/duration/slice/speed(m/s)/max-radius/visibility/co/temp/fa
                      (cons "grid-dt" 1.0)
                      (cons "max-time" 300.0)
                      (cons "pre-move" 0.0)
+                     (cons "record-history" (if animate T))
                      (cons "smoke-source"
                            (list (cons "point" '(10000.0 2000.0 0.0))
                                  (cons "t0" 0.0)
@@ -231,11 +233,31 @@ source 键：point/t0/duration/slice/speed(m/s)/max-radius/visibility/co/temp/fa
   (if (null res)
       (progn (princ "\nat-evac: 烟雾演示仿真失败。") nil)
     (progn
-      (setq se (at-evac:draw-smoke res 30.0 nil)
-            ae (at-evac:draw-agents res 30.0 nil)
-            re (at-evac:draw-report res '(0 -2000 0) 500.0))
+      (if animate
+          (setq frames (at-evac:animate-smoke
+                        res (list (cons "step" 5.0)
+                                  (cons "delay" 0.1)
+                                  (cons "limit" 60)))
+                se nil ae nil)
+        (setq se (at-evac:draw-smoke res 30.0 nil)
+              ae (at-evac:draw-agents res 30.0 nil)))
+      (setq re (at-evac:draw-report res '(0 -2000 0) 500.0))
       (at-evac:print-result res)
       (list (cons "result" res)
             (cons "smoke" se)
             (cons "agents" ae)
-            (cons "report" re)))))
+            (cons "report" re)
+            (cons "frames" frames)))))
+
+
+(defun at-evac:smoke-demo ()
+  "静态烟雾演示（无动画）。"
+  "alist 或 nil"
+  "(at-evac:smoke-demo)"
+  (at-evac:smoke-demo-core nil))
+
+(defun at-evac:smoke-demo-animate ()
+  "动态烟雾演示（逐时动画）。"
+  "alist 或 nil"
+  "(at-evac:smoke-demo-animate)"
+  (at-evac:smoke-demo-core T))

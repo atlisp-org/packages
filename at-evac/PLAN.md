@@ -20,7 +20,7 @@
   - `draw.lsp`：`agent-position` 时间采样、`draw-agents` 圆点、`draw-report` 汇总文字、
     `animate`/`animate-result`/`draw-last`/`animate-last`；人员上限 200，按出口着色。
   - CAD 实测：3 人、t=0/10s 各 3 个标记，位置 (0,0)/(12000,0)；汇总 9 个 TEXT。
-  - 动画为交互功能（`grread`/`sleep`），未在 MCP 自动测试。
+  - 动画为 `sleep` 快照，不使用 `grread`（避免 MCP 卡死）；已 MCP 实测 20 帧。
 - ✅ **E3 边容量/时间步（首版）**：
   - `step.lsp`：边令牌容量、时间步推进、节点/出口排队、未完成统计；
     `mode="step"` + `edge-capacity>0` 启用。
@@ -55,7 +55,7 @@
   几何修改或 `at-evac:grid-clear-cache` 后重建。
 - ✅ **E4 网格/CA（首版）**：可步行栅格、障碍物、密度降速、CA 移动。
   支持单元最多 `cell-capacity` 人、密度降速、预动作离散。
-  ⬜ 后续：随机冲突、障碍物半格精度、逐时历史动画。
+  ⬜ 后续：随机冲突、障碍物半格精度；逐时历史动画已支持。
 - ✅ **E5 消防联动**：`fire.lsp` — 消防检查 `corridors` + 出口/人员源 →
   网络模式仿真/CSV；CAD 实测 2 人 → 93.34s（默认预动作 60s）。
   ⬜ 尚未自动调用 at-validate；由调用方显式组合。
@@ -68,6 +68,8 @@
   `draw-smoke` 烟雾网格绘制、`smoke-demo` 一键演示。
   CAD 实测：40×20m、火源 (10,2)m、20 人 → 20/20 疏散、93.0s、
   20 人暴露、min-visibility 2.70、max-CO 242；烟雾 197 点、人员 20、报告 14 行。
+- ✅ **动态烟雾演示**：`smoke-demo-animate` → `animate-smoke`（20 帧，5s/帧，
+  烟雾上限 60 点/帧）；MCP 下完成 20 帧、20/20 疏散、93.0s，无卡死。
 
 ### 已知限制
 

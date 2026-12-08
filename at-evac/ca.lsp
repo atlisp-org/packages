@@ -112,7 +112,7 @@
 
 (defun at-evac:run-ca (agents grid exits units speed pre dt max-time
                         threshold density-limit density-factor cell-cap spread
-                        smoke zones
+                        smoke zones record
                         / exit-next done-count exit-free exit-maxq
                         tnow done total m a st idx occ r qcount maxq evac
                         times avg per-exit bottlenecks unfinished cellm
@@ -120,7 +120,7 @@
                         incap smblocked cell)
   "网格 CA 仿真；返回与 run-queues 兼容结果（mode=grid）。"
   "alist"
-  "(at-evac:run-ca agents grid exits 1000.0 1.2 60.0 0.5 3600 5 2 0.6 2 0.0 nil nil)"
+  "(at-evac:run-ca agents grid exits 1000.0 1.2 60.0 0.5 3600 5 2 0.6 2 0.0 nil nil nil)"
   (if (or (null grid) (null exits)
           (not (numberp dt)) (<= dt 0.0))
       (progn (princ "\nat-evac: 网格仿真参数无效。") nil)
@@ -158,6 +158,7 @@
                       a (at-evac:agent-put a "co-dose" 0.0)
                       a (at-evac:agent-put a "exposed" nil)
                       a (at-evac:agent-put a "smoke-blocked" nil)
+                      a (at-evac:agent-put a "hist" nil)
                       a (at-evac:agent-put
                          a "state"
                          (if (at-evac:grid-exit-of grid cellm) "exit" "move")))
@@ -236,6 +237,16 @@
                     (t a)))
                 )
                agents))
+        (if record
+            (setq agents
+                  (mapcar
+                   (function
+                    (lambda (a)
+                      (at-evac:agent-put
+                       a "hist"
+                       (cons (cons tnow (cdr (assoc "cell" a)))
+                             (cdr (assoc "hist" a))))))
+                   agents)))
         ;; 出口排队统计：先统计本步各出口排队人数，再取最大值
         (setq exit-count nil idx 0)
         (while (< idx m)
@@ -385,7 +396,8 @@
                      (cdr (assoc "cell-capacity" norm))
                      (cdr (assoc "pre-move-spread" norm))
                      smoke
-                     (cdr (assoc "smoke-zones" norm))))
+                     (cdr (assoc "smoke-zones" norm))
+                     (cdr (assoc "record-history" norm))))
           (if (null res)
               (progn (princ "\nat-evac: 网格仿真失败。") nil)
             (progn

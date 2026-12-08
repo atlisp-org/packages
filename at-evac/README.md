@@ -1,10 +1,11 @@
 # @疏散仿真
 
-方案级疏散自检：在 CAD 平面图上用走廊网络 + 出口 + 人员源，估算总疏散时间、
-出口负载与排队瓶颈。
+方案级疏散自检：在 CAD 平面图上用走廊网络/网格 + 出口 + 人员源，估算总疏散时间、
+出口负载与排队瓶颈，并可叠加简化烟雾耦合原型。
 
 > **定位**：方案比较/自检辅助，不是消防性能化设计或疏散仿真认证模型。
-> 不建模烟雾、火灾增长、人员行为差异、楼梯/电梯、跨层疏散；不输出审查结论。
+> 不建模 CFD/双向耦合、火灾增长、人员行为差异、楼梯/电梯、跨层疏散；
+> 不输出审查结论。
 
 ## 依赖
 
@@ -118,7 +119,10 @@
 | `at-evac:smoke-source-slices` | `grid source` | 火源 → 径向烟雾时间片 |
 | `at-evac:draw-smoke` | `result t opts` | 绘制烟雾网格采样 |
 | `at-evac:draw-smoke-last` | — | 绘制最近结果烟雾 |
-| `at-evac:smoke-demo` | — | 原型演示：40×20m、火源、20 人、出口 |
+| `at-evac:animate-smoke` | `result opts` | 烟雾+人员逐时动画（5s/帧，烟雾上限 60 点） |
+| `at-evac:animate-smoke-last` | — | 最近结果动态演示 |
+| `at-evac:smoke-demo` | — | 静态原型演示：40×20m、火源、20 人、出口 |
+| `at-evac:smoke-demo-animate` | — | 动态原型演示（20 帧，烟雾+人员） |
 | `at-evac:draw-report` | `result pt h` | 汇总表文字落图 |
 | `at-evac:animate` | `params opts` | 运行并动画（交互） |
 | `at-evac:animate-result` | `result opts` | 对已有结果动画 |
@@ -164,6 +168,7 @@
 | `@evac:cache-grid` | T | E4 复用同布局网格 |
 | `@evac:cell-capacity` | 2 | E4 单元最大人数 |
 | `@evac:pre-move-spread` | 0.0 | 预动作离散范围 s |
+| `@evac:record-history` | nil | E4 记录逐时位置（动画用） |
 | `@evac:smoke-vis-low` | 10.0 | 低能见度阈值 m |
 | `@evac:smoke-vis-critical` | 5.0 | 危险能见度 m |
 | `@evac:smoke-vis-block` | 2.0 | 不可用能见度 m |
@@ -201,6 +206,7 @@
 - 烟雾耦合：出口区 temp=80 → 0 疏散/1 未完成/1 暴露/1 烟封锁；
   全走廊能见度 3m → 17.0s 增至 55.0s、min-visibility 3.0；
   全走廊 CO 1000ppm → 1 人失能、max-co 1000。
+- 动态演示 `smoke-demo-animate`：20 帧（5s/帧，烟雾上限 60 点/帧），20/20 疏散、93.0s。
 - 原型演示 `at-evac:smoke-demo`：40×20m、火源 (10,2)m、20 人、出口 (40,10)m；
   **20/20 疏散、93.0s、20 人暴露、min-visibility 2.70、max-CO 242**；
   绘制烟雾 197 点、人员 20 个、汇总 14 行。

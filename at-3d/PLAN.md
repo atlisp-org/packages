@@ -68,3 +68,5 @@
 ## 完善（2026-12-08）
 
 - 三角网由质心扇形升级为 Bowyer-Watson Delaunay，退化（共线）时自动退回扇形；6 点/4 点用例已实测。
+
+- 轴测支持圆/弧：投影改为等轴测 X'=(x-y)cos(a)、Y'=(x+y)sin(a)，CIRCLE/ARC 采样为折线；LINE+PL+CIRCLE+ARC 四类实测各生成 1 个图元。

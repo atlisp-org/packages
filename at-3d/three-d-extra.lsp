@@ -87,13 +87,15 @@
   (if (eq 'ename (type r)) r nil))
 
 (defun @3d:project (pt ang scale / x y z)
-  "简化斜投影：x'=x*cos(a)*scale, y'=y*sin(a)*scale, z 保持。"
+  "等轴测投影：X'=(x-y)*cos(a)*scale，Y'=(x+y)*sin(a)*scale，z 保持。"
   "(x y z) 点"
   "(@3d:project '(10 10 0) 0.5236 1.0)"
   (setq x (float (car pt))
         y (float (cadr pt))
         z (if (numberp (caddr pt)) (float (caddr pt)) 0.0))
-  (list (* x (cos ang) scale) (* y (sin ang) scale) z))
+  (list (* (- x y) (cos ang) scale)
+        (* (+ x y) (sin ang) scale)
+        z))
 
 (defun @3d:pt-z (pt z)
   "内部：把点统一为 (x y z)，z 用参数覆盖。"
@@ -123,10 +125,11 @@
 
 ;; ============ 1. 轴测图 ============
 
-(defun @3d:ai-axonometric (ents ang scale / lst e dat typ p1 p2 pts lay col res new)
-  "AI 调用入口：把选中的二维图元复制并做简化轴测投影。
-  x'=x*cos(a)*scale, y'=y*sin(a)*scale，z 保持；只用 LINE / LWPOLYLINE，
-  多段线凸度(圆弧段)不作投影，按折线输出，其他类型跳过。
+(defun @3d:ai-axonometric (ents ang scale / lst e dat typ p1 p2 pts lay col res new i a a2 a3 n)
+  "AI 调用入口：把选中的二维图元复制并做等轴测投影。
+  X'=(x-y)*cos(a)*scale，Y'=(x+y)*sin(a)*scale，z 保持；
+  支持 LINE / LWPOLYLINE / CIRCLE / ARC（圆与弧按 36/24 段折线采样），
+  多段线凸度(圆弧段)不作投影，按折线输出。
   ents: ename 表或选择集；ang: 轴测角(度，缺省 30)；scale: 缩放(缺省 1.0)。
   成功返回新图元 ename 表，失败返回 nil。
   示例: (@3d:ai-axonometric (ssget) 30.0 1.0)"
@@ -160,20 +163,49 @@
                                           (list (@3d:project (cdr x) ang scale))))))
                   (setq new (@3d:lwpl pts (cdr (assoc 70 dat)) lay col))
                   (if new (setq res (cons new res))))
+                 ((= typ "CIRCLE")
+                  (setq pts nil i 0)
+                  (while (<= i 36)
+                    (setq a (* 2.0 pi (/ (float i) 36.0)))
+                    (setq pts (append pts
+                                      (list (@3d:project
+                                             (list (+ (car (cdr (assoc 10 dat))) (* (cdr (assoc 40 dat)) (cos a)))
+                                                   (+ (cadr (cdr (assoc 10 dat))) (* (cdr (assoc 40 dat)) (sin a)))
+                                                   0.0)
+                                             ang scale))))
+                    (setq i (1+ i)))
+                  (setq new (@3d:lwpl pts 1 lay col))
+                  (if new (setq res (cons new res))))
+                 ((= typ "ARC")
+                  (setq pts nil i 0
+                        a (cdr (assoc 50 dat))
+                        a2 (cdr (assoc 51 dat))
+                        n (max 8 (fix (* 24.0 (abs (/ (- a2 a) (* 2.0 pi)))))))
+                  (while (<= i n)
+                    (setq a3 (+ a (* (- a2 a) (/ (float i) n))))
+                    (setq pts (append pts
+                                      (list (@3d:project
+                                             (list (+ (car (cdr (assoc 10 dat))) (* (cdr (assoc 40 dat)) (cos a3)))
+                                                   (+ (cadr (cdr (assoc 10 dat))) (* (cdr (assoc 40 dat)) (sin a3)))
+                                                   0.0)
+                                             ang scale))))
+                    (setq i (1+ i)))
+                  (setq new (@3d:lwpl pts 0 lay col))
+                  (if new (setq res (cons new res))))
                  (t nil)))))
         (if res
             (progn
               (princ (strcat "\n轴测投影生成 " (itoa (length res)) " 个图元"))
               (reverse res))
             (progn
-              (princ "\n@3d:ai-axonometric: 没有可投影的 LINE / LWPOLYLINE")
+              (princ "\n@3d:ai-axonometric: 没有可投影的 LINE/LWPOLYLINE/CIRCLE/ARC")
               nil)))))
 
 (defun @3d:axonometric (/ ss ang scale res)
   "轴测图（交互）：选择二维图元，输入轴测角与缩放后生成简化斜投影。"
   "新图元表 / nil"
   "(@3d:axonometric)"
-  (setq ss (ssget '((0 . "LINE,LWPOLYLINE"))))
+  (setq ss (ssget '((0 . "LINE,LWPOLYLINE,CIRCLE,ARC"))))
   (if (null ss)
       (progn (princ "\n未选择图元。") nil)
       (progn
@@ -259,7 +291,7 @@
   "轴测深度（交互）：选择线，输入厚度与方向角后偏移复制并连接端点。"
   "新图元表 / nil"
   "(@3d:axon-depth)"
-  (setq ss (ssget '((0 . "LINE,LWPOLYLINE"))))
+  (setq ss (ssget '((0 . "LINE,LWPOLYLINE,CIRCLE,ARC"))))
   (if (null ss)
       (progn (princ "\n未选择图元。") nil)
       (progn

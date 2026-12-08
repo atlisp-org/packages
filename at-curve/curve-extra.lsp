@@ -18,7 +18,7 @@
       nil
       (list s p)))
 
-(defun at-curve:ai-connect-nearest (e1 e2 layer / a b best d p q res)
+(defun at-curve:ai-connect-nearest (e1 e2 layer / a b best d p q pp qq res)
   "最近连线：连接两条曲线最近的两个端点。返回线表。"
   "ename 列表或 nil"
   "(at-curve:ai-connect-nearest (car (entsel)) (car (entsel)) nil)"
@@ -28,17 +28,17 @@
       (progn
         (setq best 1.0e99
               p (car a) q (car b))
-        (foreach s a
-          (foreach t b
-            (setq d (distance s t))
-            (if (< d best) (setq best d p s q t))))
+        (foreach pp a
+          (foreach qq b
+            (setq d (distance pp qq))
+            (if (< d best) (setq best d p pp q qq))))
         (setq res (entmakex (list '(0 . "LINE") (cons 10 p) (cons 11 q))))
         (if res
             (progn (if layer (entity:putdxf res 8 layer))
                    (list res))
             nil))))
 
-(defun at-curve:ai-pl-chamfer (pl idx d layer / pts prev cur nxt p1 p2
+(defun at-curve:ai-pl-chamfer (pl idx d layer / pts prev cur nxt p1 p2 n
                                closed newpts i e)
   "PL倒角：把多段线内部顶点 idx 处换成距离 d 的斜切（两切点直线连接）。
    返回新多段线。"

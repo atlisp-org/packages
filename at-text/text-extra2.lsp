@@ -1049,17 +1049,24 @@
 
 ;; ============ 多行背景（补充） ============
 
-(defun @text:ai-mtext-background (ents color / res e)
-  "多行背景：给 MTEXT 加背景填充（组码 90=1，45=1.0，63=颜色）。
-   返回修改表。"
+(defun @text:ai-mtext-background (ents color / res e d pre d2)
+  "多行背景：给 MTEXT 加背景填充（DXF 90=1、45=1.0、63=颜色）。
+   组码必须插在组码 1 之前，直接 append 会被 CAD 忽略。返回修改表。"
   "ename 列表或 nil"
   "(@text:ai-mtext-background (ssget '((0 . \"MTEXT\"))) 2)"
   (setq res nil)
   (foreach e (@text:valid-ents ents)
     (if (= "MTEXT" (entity:getdxf e 0))
         (progn
-          (entity:putdxf e 90 1)
-          (entity:putdxf e 45 1.0)
-          (entity:putdxf e 63 (if (numberp color) color 2))
-          (setq res (cons e res)))))
+          (setq d (vl-remove-if '(lambda (x) (member (car x) '(90 45 63)))
+                                (entget e))
+                pre nil)
+          (while (and d (/= 1 (car (car d))))
+            (setq pre (cons (car d) pre) d (cdr d)))
+          (setq d2 (append (reverse pre)
+                           (list (cons 90 1) (cons 45 1.0)
+                                 (cons 63 (if (numberp color) color 2)))
+                           d))
+          (if (entmod d2)
+              (progn (entupd e) (setq res (cons e res)))))))
   (if res (reverse res) nil))

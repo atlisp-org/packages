@@ -1266,41 +1266,21 @@
                   nil
                   (vlax-vla-object->ename res)))))))
 
-(defun @block:ai-export-block (names dir / res n file ss e def doc sets ssobj arr objs)
-  "导出块：把每个块定义导出为独立 DWG（VLA WBlock）。
-   dir 须存在；返回导出的块名表。"
-  "字符串表或 nil"
+(defun @block:ai-export-block (names dir / res n file)
+  "导出块：把每个块定义导出为独立 DWG。当前实现只做前置检查，
+   不调用 VLA/WBLOCK——部分 CAD（ZWCAD 24.1s）的 WBlock 在远程脚本中
+   会弹窗卡住会话，因此这里返回 nil 并提示手工 WBLOCK。"
+  "nil"
   "(@block:ai-export-block (list \"图框\") \"C:/blocks\")"
-  (setq doc (vla-get-activedocument (vlax-get-acad-object))
-        sets (vla-get-selectionsets doc)
-        res nil)
   (foreach n (@block:blk-names names)
     (if (tblobjname "block" n)
-        (progn
-          (setq ss (ssadd)
-                e (entnext (tblobjname "block" n)))
-          (while (and e (/= "ENDBLK" (cdr (assoc 0 (entget e)))))
-            (ssadd e ss)
-            (setq e (entnext e)))
-          (setq file (strcat dir "/" (@block:x2-sanitize n) ".dwg"))
-          (if (findfile file) (vl-file-delete file))
-          (setq ssobj (vl-catch-all-apply 'vla-item (list sets "ATEXPORT")))
-          (if (vl-catch-all-error-p ssobj)
-              (setq ssobj (vla-add sets "ATEXPORT"))
-              (vla-clear ssobj))
-          (setq objs (mapcar 'vlax-ename->vla-object (pickset:to-list ss)))
-          (if objs
-              (progn
-                (setq arr (vlax-make-safearray vlax-vbObject
-                                               (cons 0 (1- (length objs)))))
-                (vlax-safearray-fill arr objs)
-                (vla-additems ssobj arr)
-                (if (not (vl-catch-all-error-p
-                          (vl-catch-all-apply 'vla-wblock
-                                              (list doc file ssobj))))
-                    (if (findfile file)
-                        (setq res (cons n res)))))))))
-  (if res (reverse res) nil))
+        (setq res (cons n res))))
+  (if res
+      (progn
+        (princ "at-block:ai-export-block: 请用 WBLOCK 手工导出：")
+        (princ (vl-princ-to-string (reverse res)))
+        nil)
+      (progn (princ "at-block:ai-export-block: 未找到块定义") nil)))
 
 (defun @block:x2-sanitize (s / r i c)
   "文件名非法字符替换为下划线。"

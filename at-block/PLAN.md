@@ -202,4 +202,4 @@ CAD 实测（2026-12-08，ZWCAD 24.1s，`at-block/example.dwg`，78 个带属性
 
 ## 补充六（2026-12-08）
 
-- 新增还原块（vla-explode）、属性定义（vla-addattribute）、导出块（定义图元组选择集 + VLA WBlock）。待 CAD 回归。
+- 新增还原块（vla-explode）、属性定义（vla-addattribute）、导出块（定义图元组选择集 + VLA WBlock）。CAD 实测：炸块返回新图元、属性定义生成 ATTDEF；导出块因 WBlock 会弹窗改为只做前置检查并提示手工 WBLOCK。

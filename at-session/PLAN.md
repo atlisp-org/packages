@@ -23,4 +23,4 @@
 
 ## 补充六（2026-12-08）
 
-- 新增提文件名（vl-filename-base DWGNAME）。
+- 新增提文件名（vl-filename-base DWGNAME）。CAD 实测返回 Drawing2。

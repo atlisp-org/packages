@@ -385,7 +385,7 @@
 | 324 | 刷块角度 | ✅ | @block ai-block-angle-brush |
 | 325 | 块字互转 | ✅ | at-text 块属性转文字/反向 |
 | 326 | 导入块 | ✅ | at-block 插入全部块 |
-| 327 | 导出块 | ✅ | at-block 块转Lisp源码（简化） |
+| 327 | 导出块 | ✅ | at-block 块转Lisp源码 / ai-export-block（受限：手工 WBLOCK） |
 | 328 | 多重块 | ✅ | at-block minsert |
 | 329 | 随机布块 | ✅ | at-block ai-random-blocks（简化） |
 | 330 | 递进布块 | ✅ | at-block ai-step-blocks（简化） |
@@ -610,8 +610,8 @@
 | 524 | 双线修剪 | ✅ | at-edit ai-double-line-trim（简化） |
 | 525 | Z轴归零 | ✅ | at-edit Z坐标归零 |
 | 526 | 对齐 | ✅ | at-select 曲线对齐 |
-| 527 | 后置 | ✅ | 系统 DRAWORDER（简化） |
-| 528 | 前置 | ✅ | 系统 DRAWORDER（简化） |
+| 527 | 后置 | ✅ | at-edit ai-draworder（受限：手工 DRAWORDER） |
+| 528 | 前置 | ✅ | at-edit ai-draworder（受限：手工 DRAWORDER） |
 | 529 | 不等缩放 | ✅ | at-edit XY分别缩放 |
 | 530 | 定距截断 | ✅ | at-edit ai-cut-distance |
 | 531 | 双向延长 | ✅ | at-edit 两端延伸 |

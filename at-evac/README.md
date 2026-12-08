@@ -38,6 +38,22 @@
 | `draw.lsp` | 人员标记、按时间快照、动画、汇总文字（E2） |
 | `test.lsp` | 纯逻辑自测 `at-evac:test-run` |
 
+## C# 瞬态叠加层（可选，AutoCAD 2021-2024）
+
+动画优先使用 AutoCAD-CS 风格的 `DrawableOverrule + TransientManager` 叠加层：
+每帧只更新瞬态图形，不创建/删除数据库实体，也不逐帧 `REGEN`。其它平台或
+DLL 未加载时自动回退到实体+`REGEN`。
+
+```bash
+cd packages/at-evac
+./build-overlay.sh
+# 产物：net/2021-2024/at-evac-AutoCAD.dll
+```
+
+AutoLISP 侧通过 `at-evac:overlay-available-p` 检测并 `NETLOAD`；可用
+`(at-evac:overlay-end)` 清理残留叠加层。当前矩阵仅覆盖 AutoCAD 2021-2024
+（net48），2025+ / ZWCAD / GStarCAD / BricsCAD 走回退路径。
+
 ## 模型
 
 - 网络：LINE / LWPOLYLINE / ARC；节点取端点/顶点，距离 ≤ `tol` 合并；
@@ -210,7 +226,8 @@
   全走廊能见度 3m → 17.0s 增至 55.0s、min-visibility 3.0；
   全走廊 CO 1000ppm → 1 人失能、max-co 1000。
 - 动态演示 `smoke-demo-animate`：20 帧（5s/帧、0.5s 间隔，约 22s），
-  20/20 疏散、93.0s；烟雾上限 40 点/帧；每帧强制 `REGEN`，人员标记半径 300。
+  20/20 疏散、93.0s；烟雾上限 40 点/帧；人员标记半径 300。
+  AutoCAD 24.x 实测走 C# 瞬态叠加层（`overlay`），不再逐帧 `REGEN`。
 - 原型演示 `at-evac:smoke-demo`：40×20m、火源 (10,2)m、20 人、出口 (40,10)m；
   **20/20 疏散、93.0s、20 人暴露、min-visibility 2.70、max-CO 242**；
   绘制烟雾 197 点、人员 20 个、汇总 14 行。

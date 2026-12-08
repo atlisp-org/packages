@@ -270,9 +270,182 @@
         (at-evac:draw-smoke res (if tt tt 0.0) nil))
     (progn (princ "\nat-evac: 请先运行仿真。") nil)))
 
+(defun at-evac:overlay-dll (/ base)
+  "返回 at-evac C# 叠加层 DLL；未安装/非 2021-2024 返回 nil。"
+  "路径或 nil"
+  "(at-evac:overlay-dll)"
+  (if (null @::package-path)
+      nil
+    (progn
+      (setq base (vl-catch-all-apply
+                  (function (lambda ()
+                              (@::package-path "at-evac"))) nil))
+      (if (vl-catch-all-error-p base)
+          nil
+        (progn
+          (setq base (findfile (strcat base
+                                      "net/2021-2024/at-evac-AutoCAD.dll")))
+          (if (null base)
+              (setq base (findfile
+                          "W:/atlisp/packages/at-evac/net/2021-2024/at-evac-AutoCAD.dll")))
+          base)))))
+
+(defun at-evac:overlay-available-p (/ dll r)
+  "检测/加载 C# 瞬态叠加层；失败返回 nil。"
+  "T 或 nil"
+  "(at-evac:overlay-available-p)"
+  (if (member (type at-evac-overlay-frame) '(SUBR USUBR EXRXSUBR))
+      T
+    (if at-evac:*overlay-tried*
+        nil
+      (progn
+        (setq at-evac:*overlay-tried* T
+              dll (at-evac:overlay-dll))
+        (if (null dll)
+            nil
+          (progn
+            (setq r (vl-catch-all-apply
+                     (function (lambda () (command-s "_.NETLOAD" dll))) nil))
+            (and (not (vl-catch-all-error-p r))
+                 (member (type at-evac-overlay-frame) '(SUBR USUBR EXRXSUBR)))))))))
+
+(defun at-evac:overlay-begin ()
+  "开始 C# 瞬态叠加层；不可用时返回 nil（调用方回退到实体+REGEN）。"
+  "T 或 nil"
+  "(at-evac:overlay-begin)"
+  (if (at-evac:overlay-available-p)
+      (not (vl-catch-all-error-p
+            (vl-catch-all-apply 'at-evac-overlay-begin nil)))
+    nil))
+
+(defun at-evac:overlay-end ()
+  "结束 C# 瞬态叠加层。"
+  "nil"
+  "(at-evac:overlay-end)"
+  (if (member (type at-evac-overlay-end) '(SUBR USUBR EXRXSUBR))
+      (vl-catch-all-apply 'at-evac-overlay-end nil)
+    nil)
+  nil)
+
+(defun at-evac:smoke-circles (result tt opts / grid smoke slice vrows crows
+                              trows nx ny cs limit step iy ix n i vis co temp
+                              c p circles)
+  "返回时间 tt 的烟雾圆点表：(x y r color) ...。"
+  "点表"
+  "(at-evac:smoke-circles result 30.0 nil)"
+  (if (or (null result) (null (assoc "grid" result))
+          (null (assoc "smoke" result)))
+      nil
+    (progn
+      (setq grid (cdr (assoc "grid" result))
+            smoke (cdr (assoc "smoke" result))
+            slice (at-evac:smoke-slice smoke tt))
+      (if (null slice)
+          nil
+        (progn
+          (setq vrows (cdr (assoc "visibility" slice))
+                crows (cdr (assoc "co" slice))
+                trows (cdr (assoc "temp" slice))
+                nx (cdr (assoc "nx" grid))
+                ny (cdr (assoc "ny" grid))
+                cs (cdr (assoc "cs" grid))
+                n 0 iy 0)
+          (while (< iy ny)
+            (setq ix 0)
+            (while (< ix nx)
+              (setq vis (if vrows (nth ix (nth iy vrows)) 999.0)
+                    co (if crows (nth ix (nth iy crows)) 0.0)
+                    temp (if trows (nth ix (nth iy trows)) 20.0))
+              (if (or (< vis 999.0) (> co 0.0) (> temp 20.0))
+                  (setq n (1+ n)))
+              (setq ix (1+ ix)))
+            (setq iy (1+ iy)))
+          (setq limit (if (and opts (numberp (cdr (assoc "limit" opts))))
+                          (cdr (assoc "limit" opts))
+                        (@:get-config '@evac:draw-limit)))
+          (setq step (if (> n limit) (fix (+ (/ (float n) limit) 0.999)) 1))
+          (setq circles nil iy 0 i 0)
+          (while (< iy ny)
+            (setq ix 0)
+            (while (< ix nx)
+              (setq vis (if vrows (nth ix (nth iy vrows)) 999.0)
+                    co (if crows (nth ix (nth iy crows)) 0.0)
+                    temp (if trows (nth ix (nth iy trows)) 20.0))
+              (if (and (or (< vis 999.0) (> co 0.0) (> temp 20.0))
+                       (= 0 (rem i step)))
+                  (progn
+                    (setq c (cond ((or (< vis 2.0) (> temp 60.0)
+                                       (> co 500.0)) 1)
+                                  ((< vis 5.0) 2)
+                                  ((< vis 10.0) 3)
+                                  (t 4)))
+                    (setq p (at-evac:grid-cell-xy grid (+ (* iy nx) ix))
+                          circles
+                          (cons (list (car p) (cadr p) (* 0.15 cs) c)
+                                circles))))
+              (setq ix (1+ ix) i (1+ i)))
+            (setq iy (1+ iy)))
+          (reverse circles))))))
+
+(defun at-evac:agent-circles (result tt opts / r color-by n step i circles p
+                              color)
+  "返回时间 tt 的人员圆点表：(x y r color) ...。"
+  "点表"
+  "(at-evac:agent-circles result 30.0 nil)"
+  (if (null result)
+      nil
+    (progn
+      (setq r (if (and opts (numberp (cdr (assoc "radius" opts))))
+                  (cdr (assoc "radius" opts))
+                (@:get-config '@evac:draw-radius))
+            color-by (if (and opts (cdr (assoc "color" opts)))
+                         (cdr (assoc "color" opts))
+                       (@:get-config '@evac:draw-color))
+            n (length (cdr (assoc "agents" result)))
+            step (if (and (> n (@:get-config '@evac:draw-limit)))
+                     (fix (+ (/ (float n) (@:get-config '@evac:draw-limit))
+                             0.999))
+                   1)
+            i 0 circles nil)
+      (foreach a (cdr (assoc "agents" result))
+        (if (= (rem i step) 0)
+            (progn
+              (setq p (at-evac:agent-position
+                       result a
+                       (if tt tt (cdr (assoc "pre-move" result)))))
+              (if p
+                  (progn
+                    (setq color (if (numberp color-by)
+                                    color-by
+                                  (nth (rem (cdr (assoc "exit" a)) 7)
+                                       '(1 2 3 4 5 6 7))))
+                    (setq circles (cons (list (car p) (cadr p) r color)
+                                        circles))))))
+        (setq i (1+ i)))
+      (reverse circles))))
+
+(defun at-evac:overlay-flat (circles / flat)
+  "把 (x y r color) 圆点表展平后推给 C#；无点也清空上一帧。"
+  "T 或 nil"
+  "(at-evac:overlay-flat circles)"
+  (setq flat (if circles (apply 'append circles) nil))
+  (if flat
+      (not (vl-catch-all-error-p
+            (vl-catch-all-apply 'at-evac-overlay-frame flat)))
+    (not (vl-catch-all-error-p
+          (vl-catch-all-apply 'at-evac-overlay-frame nil)))))
+
+(defun at-evac:overlay-push (result tt opts / circles)
+  "把 smoke+agents 当前帧推给 C# 叠加层，不创建数据库实体。"
+  "T 或 nil"
+  "(at-evac:overlay-push result 30.0 nil)"
+  (setq circles (append (at-evac:smoke-circles result tt opts)
+                        (at-evac:agent-circles result tt opts)))
+  (at-evac:overlay-flat circles))
+
 (defun at-evac:animate-result (result opts
-                               / tnow end step delay enames frames)
-  "对已有结果做动画；Ctrl+C 可中断。"
+                               / tnow end step delay enames frames ov)
+  "对已有结果做动画；优先 C# 瞬态叠加层，失败回退实体+REGEN。Ctrl+C 可中断。"
   "帧数或 nil"
   "(at-evac:animate-result result nil)"
   (if (null result)
@@ -283,14 +456,20 @@
                      (cdr (assoc "step" opts)) 1.0)
             delay (if (and opts (numberp (cdr (assoc "delay" opts))))
                       (cdr (assoc "delay" opts)) 0.05)
-            tnow 0.0 frames 0)
+            tnow 0.0 frames 0 ov (at-evac:overlay-begin))
+      (setq at-evac:*last-anim-mode* (if ov "overlay" "regen"))
       (while (<= tnow (+ end step))
-        (setq enames (at-evac:draw-agents result tnow opts))
+        (if ov
+            (at-evac:overlay-flat
+             (at-evac:agent-circles result tnow opts))
+          (progn
+            (setq enames (at-evac:draw-agents result tnow opts))
+            (command "_.REGEN")))
         (setq frames (1+ frames))
-        (command "_.REGEN")
         (sleep delay)
-        (at-evac:erase enames)
+        (if (not ov) (at-evac:erase enames))
         (setq tnow (+ tnow step)))
+      (if ov (at-evac:overlay-end))
       (princ (strcat "\nat-evac: 动画结束，共 " (itoa frames) " 帧。"))
       frames)))
 
@@ -332,8 +511,8 @@
   (entmakex (vl-remove nil dxf)))
 
 (defun at-evac:animate-smoke (result opts / tnow end step delay frames
-                              se ae o)
-  "烟雾+人员逐时动画，每帧强制 REGEN 刷新；Ctrl+C 可中断。\nopts 支持 step（默认 5s）、delay（0.5s）、limit（40）。"
+                              se ae o ov)
+  "烟雾+人员逐时动画；优先 C# 瞬态叠加层，失败回退实体+REGEN。\nCtrl+C 可中断；opts 支持 step/delay/limit/radius。"
   "帧数或 nil"
   "(at-evac:animate-smoke result nil)"
   (if (null result)
@@ -346,15 +525,21 @@
                       (cdr (assoc "delay" opts)) 0.5)
             o (if (and opts (numberp (cdr (assoc "limit" opts))))
                   opts (append opts (list (cons "limit" 40))))
-            tnow 0.0 frames 0)
+            tnow 0.0 frames 0
+            ov (at-evac:overlay-begin))
+      (setq at-evac:*last-anim-mode* (if ov "overlay" "regen"))
       (while (<= tnow (+ end step))
-        (setq se (at-evac:draw-smoke result tnow o)
-              ae (at-evac:draw-agents result tnow o)
-              frames (1+ frames))
-        (command "_.REGEN")
+        (if ov
+            (at-evac:overlay-push result tnow o)
+          (progn
+            (setq se (at-evac:draw-smoke result tnow o)
+                  ae (at-evac:draw-agents result tnow o))
+            (command "_.REGEN")))
+        (setq frames (1+ frames))
         (sleep delay)
-        (at-evac:erase (append se ae))
+        (if (not ov) (at-evac:erase (append se ae)))
         (setq tnow (+ tnow step)))
+      (if ov (at-evac:overlay-end))
       (princ (strcat "\nat-evac: 烟雾动画结束，共 " (itoa frames) " 帧。"))
       frames)))
 

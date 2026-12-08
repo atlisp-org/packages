@@ -69,8 +69,10 @@
   CAD 实测：40×20m、火源 (10,2)m、20 人 → 20/20 疏散、93.0s、
   20 人暴露、min-visibility 2.70、max-CO 242；烟雾 197 点、人员 20、报告 14 行。
 - ✅ **动态烟雾演示**：`smoke-demo-animate` → `animate-smoke`（20 帧，5s/帧、
-  0.5s 间隔、约 22s，烟雾上限 40 点/帧）；每帧 `REGEN` 刷新，人员半径 300；
-  MCP 下 20/20 疏散、93.0s，无卡死。
+  0.5s 间隔、约 22s，烟雾上限 40 点/帧）；人员半径 300；MCP 下 20/20 疏散、93.0s。
+- ✅ **AutoCAD-CS 风格瞬态叠加层**：`EvacOverlay.cs`（DrawableOverrule +
+  TransientManager，AutoCAD 2021-2024/net48）；每帧只更新瞬态圆点，不建/删实体，
+  不再逐帧 `REGEN`。DLL 缺失或其它平台自动回退；.53/.51 实测 `overlay` 模式。
 
 ### 已知限制
 

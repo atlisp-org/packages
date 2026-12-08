@@ -49,10 +49,13 @@
     ("绘制烟雾" "(at-evac:draw-smoke-last)")
     ("烟雾耦合演示" "(at-evac:smoke-demo)")
     ("动态烟雾演示" "(at-evac:smoke-demo-animate)")
+    ("清除叠加层" "(at-evac:overlay-end)")
     ("清空网格缓存" "(at-evac:grid-clear-cache)")
     ("参数/假设说明" "(at-evac:help)"))))
 
 (setq at-evac:*last* nil)
+(setq at-evac:*overlay-tried* nil)
+(setq at-evac:*last-anim-mode* nil)
 
 ;;; ---------------------------------------------------------------
 ;;; 参数与输入
@@ -626,6 +629,7 @@ attach-tol / exit-capacity / density / max-agents / queue-threshold。"
   (princ "\n限制：单层平面；不建模 CFD/双向耦合/火灾增长/行为/楼梯/电梯；参数需标定。")
   (princ "\ngrid 模式：boundary/obstacles/grid-size；同布局重复运行会复用网格缓存。")
   (princ "\n烟雾：smoke-zones / smoke / smoke-source；动画：smoke-demo-animate。")
+  (princ "\nAutoCAD 2021-2024 可加载 C# 瞬态叠加层；其它平台自动回退实体+REGEN。")
   (princ))
 
 (defun at-evac:simulate (/ ss exits sources p cap cnt done

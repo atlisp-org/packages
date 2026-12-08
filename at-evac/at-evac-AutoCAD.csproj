@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    at-evac 的 AutoCAD 视口叠加层（借鉴 AutoCAD-CS 的 DrawableOverrule + TransientManager）。
+    仅 AutoCAD 2021-2024 / net48 首版；其它平台由 LISP 的 REGEN 回退。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>AtEvac</RootNamespace>
+    <AssemblyName>at-evac-AutoCAD</AssemblyName>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Deterministic>false</Deterministic>
+    <AutoCadNetVersion Condition="'$(AutoCadNetVersion)' == ''">24.3.0</AutoCadNetVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>net\2021-2024\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="AutoCAD.NET" Version="$(AutoCadNetVersion)" ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

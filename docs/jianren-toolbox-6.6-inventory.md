@@ -234,8 +234,8 @@
 | 188 | 导出多边 | ✅ | at-stat ai-export-poly |
 | 189 | 查询起点 | ✅ | at-edit ai-start-point |
 | 190 | 编号面积 | ✅ | at-stat ai-number-areas |
-| 191 | 导出四边 | ✅ | quadrilateral $四边形标注（简化） |
-| 192 | 导入四边 | ✅ | quadrilateral（简化） |
+| 191 | 导出四边 | ✅ | quadrilateral ai-export |
+| 192 | 导入四边 | ✅ | quadrilateral ai-import |
 | 193 | 导出三角 | ✅ | at-stat ai-export-tri |
 | 194 | 导入三角 | ✅ | at-stat ai-import-tri |
 | 195 | 生成轴线 | ✅ | at-arch 直线轴网 |

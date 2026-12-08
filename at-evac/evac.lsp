@@ -38,7 +38,7 @@
 (@:define-config '@evac:queue-threshold 5 "瓶颈队列阈值（人）")
 (@:define-config '@evac:draw-limit 200 "动画人数上限（E2）")
 (@:define-config '@evac:anim-step 5.0 "动态演示仿真时间步 s/帧（越小帧越多）")
-(@:define-config '@evac:anim-delay 0.5 "动态演示帧间隔 s（越大越慢）")
+(@:define-config '@evac:anim-delay 1.0 "动态演示帧间隔 s（越大越慢）")
 (@:define-config '@evac:anim-limit 40 "动态演示烟雾采样上限")
 
 (@:add-menus
@@ -49,6 +49,9 @@
     ("绘制烟雾" "(at-evac:draw-smoke-last)")
     ("烟雾耦合演示" "(at-evac:smoke-demo)")
     ("动态烟雾演示" "(at-evac:smoke-demo-animate)")
+    ("暂停动画" "(at-evac:overlay-pause)")
+    ("继续动画" "(at-evac:overlay-resume)")
+    ("停止动画" "(at-evac:overlay-stop)")
     ("清除叠加层" "(at-evac:overlay-end)")
     ("清空网格缓存" "(at-evac:grid-clear-cache)")
     ("参数/假设说明" "(at-evac:help)"))))
@@ -628,7 +631,8 @@ attach-tol / exit-capacity / density / max-agents / queue-threshold。"
   (princ "\n入口：at-evac:ai-simulate / at-evac:simulate / at-evac:simulate-csv")
   (princ "\n限制：单层平面；不建模 CFD/双向耦合/火灾增长/行为/楼梯/电梯；参数需标定。")
   (princ "\ngrid 模式：boundary/obstacles/grid-size；同布局重复运行会复用网格缓存。")
-  (princ "\n烟雾：smoke-zones / smoke / smoke-source；动画：smoke-demo-animate。")
+  (princ "\n烟雾：smoke-zones / smoke / smoke-source；动画：smoke-demo-animate（定时器异步）。")
+  (princ "\n动画控制：overlay-pause/resume/stop/end；状态：overlay-status。")
   (princ "\nAutoCAD 2021-2024 可加载 C# 瞬态叠加层；其它平台自动回退实体+REGEN。")
   (princ))
 

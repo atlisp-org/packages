@@ -234,7 +234,7 @@ animate 非 nil 时播放烟雾+人员逐时动画；否则绘制静态快照。
       (progn (princ "\nat-evac: 烟雾演示仿真失败。") nil)
     (progn
       (if animate
-          (setq frames (at-evac:animate-smoke
+          (setq frames (at-evac:animate-smoke-async
                         res (list (cons "step" (@:get-config '@evac:anim-step))
                                   (cons "delay" (@:get-config '@evac:anim-delay))
                                   (cons "limit" (@:get-config '@evac:anim-limit))

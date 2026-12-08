@@ -435,6 +435,87 @@
     (not (vl-catch-all-error-p
           (vl-catch-all-apply 'at-evac-overlay-frame nil)))))
 
+(defun at-evac:overlay-status (/ r)
+  "返回 C# 叠加层状态：running/paused/done/active/inactive。"
+  "字符串"
+  "(at-evac:overlay-status)"
+  (if (member (type at-evac-overlay-status) '(SUBR USUBR EXRXSUBR))
+      (progn
+        (setq r (vl-catch-all-apply 'at-evac-overlay-status nil))
+        (if (listp r) (car r) r))
+    "inactive"))
+
+(defun at-evac:overlay-pause ()
+  "暂停 C# 定时器动画。"
+  "nil"
+  "(at-evac:overlay-pause)"
+  (if (member (type at-evac-overlay-pause) '(SUBR USUBR EXRXSUBR))
+      (vl-catch-all-apply 'at-evac-overlay-pause nil))
+  nil)
+
+(defun at-evac:overlay-resume ()
+  "继续 C# 定时器动画。"
+  "nil"
+  "(at-evac:overlay-resume)"
+  (if (member (type at-evac-overlay-resume) '(SUBR USUBR EXRXSUBR))
+      (vl-catch-all-apply 'at-evac-overlay-resume nil))
+  nil)
+
+(defun at-evac:overlay-stop ()
+  "停止 C# 定时器，保留当前叠加层。"
+  "nil"
+  "(at-evac:overlay-stop)"
+  (if (member (type at-evac-overlay-stop) '(SUBR USUBR EXRXSUBR))
+      (vl-catch-all-apply 'at-evac-overlay-stop nil))
+  nil)
+
+(defun at-evac:overlay-start (result opts / tnow end step delay o circles flat
+                              spec row interval frames r)
+  "把整段动画帧一次性交给 C# 定时器；返回帧数或 nil。"
+  "整数或 nil"
+  "(at-evac:overlay-start result opts)"
+  (if (or (null result) (not (at-evac:overlay-available-p)))
+      nil
+    (progn
+      (setq end (cdr (assoc "evac-time" result))
+            step (if (and opts (numberp (cdr (assoc "step" opts))))
+                     (cdr (assoc "step" opts)) 5.0)
+            delay (if (and opts (numberp (cdr (assoc "delay" opts))))
+                      (cdr (assoc "delay" opts)) 1.0)
+            o (if (and opts (numberp (cdr (assoc "limit" opts))))
+                  opts (append opts (list (cons "limit" 40))))
+            interval (* 1000.0 delay)
+            spec (strcat (vl-princ-to-string interval) ";")
+            tnow 0.0 frames 0)
+      (while (<= tnow (+ end step))
+        (setq circles (append (at-evac:smoke-circles result tnow o)
+                              (at-evac:agent-circles result tnow o)))
+        (setq flat (if circles (apply 'append circles) nil)
+              row "")
+        (foreach v flat (setq row (strcat row (vl-princ-to-string v) " ")))
+        (setq spec (strcat spec row ";")
+              frames (1+ frames)
+              tnow (+ tnow step)))
+      (setq r (vl-catch-all-apply 'at-evac-overlay-start (list interval spec)))
+      (if (and (not (vl-catch-all-error-p r))
+               (or (and (listp r) (stringp (car r))
+                        (= (car r) "ok"))
+                   (and (stringp r) (= r "ok"))))
+          (progn
+            (setq at-evac:*last-anim-mode* "overlay-timer")
+            frames)
+        nil))))
+
+(defun at-evac:animate-smoke-async (result opts / n)
+  "启动 C# 定时器动画；叠加层不可用时回退到同步动画。"
+  "帧数或 nil"
+  "(at-evac:animate-smoke-async result opts)"
+  (if (null result)
+      nil
+    (progn
+      (setq n (at-evac:overlay-start result opts))
+      (if n n (at-evac:animate-smoke result opts)))))
+
 (defun at-evac:overlay-push (result tt opts / circles)
   "把 smoke+agents 当前帧推给 C# 叠加层，不创建数据库实体。"
   "T 或 nil"
@@ -522,7 +603,7 @@
             step (if (and opts (numberp (cdr (assoc "step" opts))))
                      (cdr (assoc "step" opts)) 5.0)
             delay (if (and opts (numberp (cdr (assoc "delay" opts))))
-                      (cdr (assoc "delay" opts)) 0.5)
+                      (cdr (assoc "delay" opts)) 1.0)
             o (if (and opts (numberp (cdr (assoc "limit" opts))))
                   opts (append opts (list (cons "limit" 40))))
             tnow 0.0 frames 0

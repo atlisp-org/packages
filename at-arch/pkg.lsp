@@ -2,7 +2,7 @@
         (:FULL-NAME . "@建筑")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.1.6")
+        (:VERSION . "0.1.7")
         (:LOCALE . "chs")
         (:CATEGORY . "建筑工程")
         (:REQUIRED . "base")

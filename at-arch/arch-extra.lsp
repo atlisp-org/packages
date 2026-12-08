@@ -593,3 +593,114 @@
         (@arch:ai-datum p (if s s 400.0) (if (= (if txt txt "") "") "A" txt)))))
 
 (princ)
+
+;; ==================== 楼梯线 / 开洞线 ====================
+
+(defun @arch:rot-pt (p base ang / dx dy)
+  "内部：点 p 绕 base 旋转 ang。"
+  "点表"
+  "(@arch:rot-pt '(10 0) '(0 0) 1.5708)"
+  (setq dx (- (car p) (car base)) dy (- (cadr p) (cadr base)))
+  (list (+ (car base) (- (* dx (cos ang)) (* dy (sin ang))))
+        (+ (cadr base) (+ (* dx (sin ang)) (* dy (cos ang))))
+        0.0))
+
+(defun @arch:ai-stairs (pt w run steps ang layer / lay x0 y0 ents i e xm ym
+                        ax ay hx hy n)
+  "楼梯平面：pt 起步角点，w 梯段宽，run 梯段长，steps 踏步数，ang 旋转角。
+   画梯段边框、踏步线、上行方向箭头和「上」字。返回图元表，失败 nil。"
+  "ename 列表或 nil"
+  "(@arch:ai-stairs '(0 0) 1200 3000 10 0 nil)"
+  (cond
+    ((null pt) (princ "at-arch: 楼梯线 - 缺少起点") nil)
+    ((or (not (numberp w)) (<= w 0) (not (numberp run)) (<= run 0)
+         (not (numberp steps)) (< steps 1))
+     (princ "at-arch: 楼梯线 - 宽/长/踏步数无效") nil)
+    (t
+     (setq lay (@arch:extra-layer layer)
+           ang (if (numberp ang) ang 0.0)
+           x0 (car pt) y0 (cadr pt)
+           ents nil)
+     ;; 梯段外框
+     (setq ents (list (at-arch:pline
+                       (list (@arch:rot-pt (list x0 y0) pt ang)
+                             (@arch:rot-pt (list (+ x0 run) y0) pt ang)
+                             (@arch:rot-pt (list (+ x0 run) (+ y0 w)) pt ang)
+                             (@arch:rot-pt (list x0 (+ y0 w)) pt ang))
+                       1 lay)))
+     ;; 踏步线
+     (setq i 1)
+     (while (< i steps)
+       (setq e (at-arch:line
+                (@arch:rot-pt (list (+ x0 (* run (/ (float i) steps))) y0) pt ang)
+                (@arch:rot-pt (list (+ x0 (* run (/ (float i) steps))) (+ y0 w)) pt ang)
+                lay nil))
+       (if e (setq ents (cons e ents)))
+       (setq i (1+ i)))
+     ;; 上行箭头（中心线 + 箭头）
+     (setq xm (+ x0 (* run 0.15))
+           ym (+ y0 (/ w 2.0))
+           ax (+ x0 (* run 0.85))
+           ay ym
+           hx (* run 0.08)
+           hy (* w 0.15))
+     (setq e (at-arch:line (@arch:rot-pt (list xm ym) pt ang) (@arch:rot-pt (list ax ay) pt ang) lay nil))
+     (if e (setq ents (cons e ents)))
+     (setq e (at-arch:line (@arch:rot-pt (list ax ay) pt ang)
+                         (@arch:rot-pt (list (- ax hx) (+ ay hy)) pt ang) lay nil))
+     (if e (setq ents (cons e ents)))
+     (setq e (at-arch:line (@arch:rot-pt (list ax ay) pt ang)
+                         (@arch:rot-pt (list (- ax hx) (- ay hy)) pt ang) lay nil))
+     (if e (setq ents (cons e ents)))
+     ;; 上字
+     (setq n (at-arch:ts 150))
+     (setq e (at-arch:text "上" (@arch:rot-pt (list (+ x0 (* run 0.06)) ym) pt ang)
+                         n ang "M" lay))
+     (if e (setq ents (cons e ents)))
+     (vl-remove nil (reverse ents)))))
+
+(defun @arch:ai-opening (pt1 pt2 layer / lay x1 y1 x2 y2 ents e)
+  "开洞线：矩形 + 对角线（X），表示洞口。pt1/pt2 为对角点。
+   返回图元表，失败 nil。"
+  "ename 列表或 nil"
+  "(@arch:ai-opening '(0 0) '(1200 600) nil)"
+  (if (or (null pt1) (null pt2))
+      (progn (princ "at-arch: 开洞线 - 缺少角点") nil)
+      (progn
+        (setq lay (@arch:extra-layer layer)
+              x1 (min (car pt1) (car pt2)) y1 (min (cadr pt1) (cadr pt2))
+              x2 (max (car pt1) (car pt2)) y2 (max (cadr pt1) (cadr pt2)))
+        (if (or (<= (- x2 x1) 0) (<= (- y2 y1) 0))
+            (progn (princ "at-arch: 开洞线 - 矩形无效") nil)
+            (progn
+              (setq ents (list (@arch:extra-rect (list x1 y1) (list x2 y2) lay)))
+              (setq e (at-arch:line (list x1 y1) (list x2 y2) lay nil))
+              (if e (setq ents (cons e ents)))
+              (setq e (at-arch:line (list x1 y2) (list x2 y1) lay nil))
+              (if e (setq ents (cons e ents)))
+              (vl-remove nil (reverse ents)))))))
+
+(@:add-menus
+ '(("建筑3"
+    ("楼梯线" "(@arch:stairs)")
+    ("开洞线" "(@arch:opening)"))))
+
+(defun @arch:stairs (/ p w run n a)
+  (setq p (getpoint "\n楼梯起步角点: "))
+  (if p
+      (progn
+        (setq w (getdist p "\n梯段宽 <1200>: "))
+        (setq run (getdist p "\n梯段长 <3000>: "))
+        (setq n (getint "\n踏步数 <10>: "))
+        (setq a (getangle p "\n旋转角 <0>: "))
+        (@arch:ai-stairs p (if w w 1200.0) (if run run 3000.0)
+                         (if n n 10) (if a a 0.0) nil)))
+  (princ))
+
+(defun @arch:opening (/ p1 p2)
+  (setq p1 (getpoint "\n洞口第一角点: "))
+  (if p1
+      (progn
+        (setq p2 (getcorner p1 "\n洞口对角点: "))
+        (if p2 (@arch:ai-opening p1 p2 nil))))
+  (princ))

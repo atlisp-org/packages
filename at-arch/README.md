@@ -309,3 +309,15 @@ AI 调用入口：
 ```
 
 交互入口为 `@arch:rect-midline` … `@arch:datum`，从菜单「建筑2」调用。
+
+## AI 调用：楼梯 / 开洞（2026-12-08）
+
+| 函数 | 参数 | 说明 |
+|------|------|------|
+| `@arch:ai-stairs` | `pt w run steps ang layer` | 梯段框 + 踏步线 + 上行箭头 + 「上」字 |
+| `@arch:ai-opening` | `pt1 pt2 layer` | 矩形 + 对角线（X）开洞标记 |
+
+```lisp
+(@arch:ai-stairs '(0 0) 1200 3000 10 0 nil)
+(@arch:ai-opening '(0 0) '(1200 600) nil)
+```

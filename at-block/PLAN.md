@@ -203,3 +203,8 @@ CAD 实测（2026-12-08，ZWCAD 24.1s，`at-block/example.dwg`，78 个带属性
 ## 补充六（2026-12-08）
 
 - 新增还原块（vla-explode）、属性定义（vla-addattribute）、导出块（定义图元组选择集 + VLA WBlock）。CAD 实测：炸块返回新图元、属性定义生成 ATTDEF；导出块因 WBlock 会弹窗改为只做前置检查并提示手工 WBLOCK。
+
+## 补充七（2026-12-08）
+
+- 新增 `@block:ai-attrib-increment`（按块顺序写 1,2,3…）、`@block:ai-attrib-set-value`（按标记批量改值）、`@block:ai-number-along-path`（沿曲线按间距插块并写序号），菜单「块工具5」。CAD 实测：递增 1/2/3、改值 JS-01、沿路径 10/11/12。
+- 注意 `ai-attdef-add` 必须在块定义已关闭（ENDBLK 之后）时调用，否则属性不会写入块定义。

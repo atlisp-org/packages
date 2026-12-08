@@ -1293,3 +1293,128 @@
     (setq r (strcat r (if (vl-string-search c "\\/:*?\"<>|") "_" c)))
     (setq i (1+ i)))
   r)
+
+;; ============ 属性递增 / 批量改属性值 / 沿路径编号（补充） ============
+
+(defun @block:ai-attrib-set-value (blks tag value / atts res a tg sv)
+  "批量改属性值：把匹配 tag 的属性值设为 value（tag 为 nil/空串则全部）。
+   返回被修改的属性表，失败 nil。"
+  "ename 列表或 nil"
+  "(@block:ai-attrib-set-value (ssget '((0 . \\"INSERT\\"))) \\"图号\\" \\"JS-01\\")"
+  (setq atts (@block:x2-attribs-of blks))
+  (setq sv (if (eq 'str (type value)) value (vl-princ-to-string value)))
+  (if (null atts)
+      (progn (princ "\\n@block:ai-attrib-set-value: 没有属性") nil)
+      (progn
+        (foreach a atts
+          (setq tg (entity:getdxf a 2))
+          (if (and (eq 'str (type tg))
+                   (or (null tag) (= "" tag)
+                       (= (strcase tg) (strcase tag))))
+              (if (@block:x2-set a 1 sv)
+                  (setq res (cons a res)))))
+        (if res (reverse res) nil))))
+
+(defun @block:ai-attrib-increment (blks tag start step / atts res a tg n)
+  "属性递增：按块顺序把匹配 tag 的属性值写成 start、start+step…
+   返回被修改的属性表，失败 nil。"
+  "ename 列表或 nil"
+  "(@block:ai-attrib-increment (ssget '((0 . \\"INSERT\\"))) \\"NO\\" 1 1)"
+  (if (or (null tag) (= "" tag))
+      (progn (princ "\\n@block:ai-attrib-increment: 标记为空") nil)
+      (progn
+        (setq atts (@block:x2-attribs-of blks)
+              n (if (numberp start) start 1.0)
+              step (if (and (numberp step) (/= step 0)) step 1.0)
+              res nil)
+        (foreach a atts
+          (setq tg (entity:getdxf a 2))
+          (if (and (eq 'str (type tg)) (= (strcase tg) (strcase tag)))
+              (progn
+                (if (@block:x2-set a 1 (itoa (fix n)))
+                    (setq res (cons a res)))
+                (setq n (+ n step)))))
+        (if res (reverse res) nil))))
+
+(defun @block:ai-number-along-path (curve name spacing start tag layer
+                                    / doc space obj end len d p ins e atts a n res)
+  "沿路径编号：沿曲线每 spacing 插入一个块，可选把 tag 属性写成序号。
+   curve 曲线，name 块名，spacing 间距，start 起始号，tag 属性标记，layer 图层。
+   返回插入的块参照表，失败 nil。"
+  "ename 列表或 nil"
+  "(@block:ai-number-along-path (car (entsel)) \\"编号块\\" 1000 1 \\"NO\\" nil)"
+  (cond
+    ((or (null curve) (null name) (not (tblsearch "block" name)))
+     (princ "\\n@block:ai-number-along-path: 曲线或块名无效") nil)
+    ((or (not (numberp spacing)) (<= spacing 0))
+     (princ "\\n@block:ai-number-along-path: 间距需大于 0") nil)
+    (t
+     (setq doc (vla-get-activedocument (vlax-get-acad-object))
+           space (vla-get-block (vla-get-activelayout doc))
+           obj (vlax-ename->vla-object curve)
+           end (vl-catch-all-apply 'vlax-curve-getEndParam (list obj)))
+     (if (vl-catch-all-error-p end)
+         (progn (princ "\\n@block:ai-number-along-path: 不是曲线") nil)
+         (progn
+           (setq len (vlax-curve-getDistAtParam obj end)
+                 d 0.0
+                 n (if (numberp start) start 1.0)
+                 res nil)
+           (while (<= d (+ len 0.0001))
+             (setq p (vlax-curve-getPointAtDist obj d))
+             (setq ins (vl-catch-all-apply
+                        'vla-InsertBlock
+                        (list space (vlax-3d-point p) name
+                              1.0 1.0 1.0 0.0)))
+             (if (not (vl-catch-all-error-p ins))
+                 (progn
+                   (setq e (vlax-vla-object->ename ins))
+                   (if layer (entity:putdxf e 8 layer))
+                   (if (and tag (/= "" tag))
+                       (progn
+                         (setq atts (vl-catch-all-apply
+                                     'vlax-invoke (list ins 'GetAttributes)))
+                         (if (not (vl-catch-all-error-p atts))
+                             (foreach a atts
+                               (if (= (strcase (vla-get-TagString a))
+                                      (strcase tag))
+                                   (vla-put-TextString a (itoa (fix n))))))))
+                   (setq res (cons e res))
+                   (setq n (+ n 1.0))))
+             (setq d (+ d spacing)))
+           (if res (reverse res) nil))))))
+
+(@:add-menus
+ '(("块工具5"
+    ("属性递增" "(@block:attrib-increment)")
+    ("改属性值" "(@block:attrib-set)")
+    ("沿路径编号" "(@block:number-path)"))))
+
+(defun @block:attrib-increment (/ ss tag st step)
+  (if (setq ss (ssget '((0 . "INSERT") (66 . 1))))
+      (progn
+        (setq tag (getstring t "\\n属性标记: "))
+        (setq st (getint "\\n起始号 <1>: "))
+        (setq step (getint "\\n步长 <1>: "))
+        (@block:ai-attrib-increment (pickset:to-list ss) tag
+                                    (if st st 1) (if step step 1))))
+  (princ))
+
+(defun @block:attrib-set (/ ss tag val)
+  (if (setq ss (ssget '((0 . "INSERT") (66 . 1))))
+      (progn
+        (setq tag (getstring t "\\n属性标记(空=全部): "))
+        (setq val (getstring t "\\n新值: "))
+        (@block:ai-attrib-set-value (pickset:to-list ss) tag val)))
+  (princ))
+
+(defun @block:number-path (/ e name sp st tag)
+  (setq e (car (entsel "\\n路径曲线: ")))
+  (if e
+      (progn
+        (setq name (getstring t "\\n块名: "))
+        (setq sp (getdist "\\n间距: "))
+        (setq st (getint "\\n起始号 <1>: "))
+        (setq tag (getstring t "\\n属性标记(空=不写): "))
+        (@block:ai-number-along-path e name sp (if st st 1) tag nil)))
+  (princ))

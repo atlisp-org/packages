@@ -449,3 +449,17 @@ TEXT/ATTDEF 由所有参照共享，改一次全部参照生效。
 未 CAD 实测说明：本文件仅为静态校验（`atlisp-lint` 0 error、`validate-all.sh at-block`
 PASSED），`vla-delete` 块定义内图元、`vla-CopyObjects` 入块记录、外部参照 `IsXRef`
 属性在 ZWCAD/GStarCAD 的兼容性以实测为准。
+
+## AI 调用：属性递增 / 改值 / 沿路径插块（2026-12-08）
+
+| 函数 | 参数 | 说明 |
+|------|------|------|
+| `@block:ai-attrib-increment` | `blks tag start step` | 按块顺序把匹配标记写成 start、start+step… |
+| `@block:ai-attrib-set-value` | `blks tag value` | 按标记批量改属性值（tag 空=全部） |
+| `@block:ai-number-along-path` | `curve name spacing start tag layer` | 沿曲线每 spacing 插入块并写序号 |
+
+```lisp
+(@block:ai-attrib-increment (ssget '((0 . "INSERT"))) "NO" 1 1)
+(@block:ai-attrib-set-value (ssget '((0 . "INSERT"))) "图号" "JS-01")
+(@block:ai-number-along-path (car (entsel)) "编号块" 1000 1 "NO" nil)
+```

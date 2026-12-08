@@ -26,15 +26,15 @@
 |---|---|---|---|
 | 1 | 通信天线 | ✅ | at-structure ai-antenna（简化） |
 | 2 | 内偏矩形 | ✅ | at-edit ai-inset-rect |
-| 3 | 矩形中线 | ✅ | at-arch ai-rect-midline（简化） |
+| 3 | 矩形中线 | ✅ | at-arch ai-rect-midline |
 | 4 | 连接节点 | ✅ | at-curve 连线端点 |
 | 5 | 电池连线 | ✅ | at-elec ai-battery-line（简化） |
 | 6 | 大板加腋 | ✅ | at-structure ai-haunch（简化） |
 | 7 | 画线归整 | ✅ | at-edit 一键转正 |
 | 8 | 链轮 | ✅ | at-cnc ai-sprocket（简化） |
 | 9 | 齿轮 | ✅ | at-cnc 齿轮 |
-| 10 | 矩形分区 | ✅ | at-arch ai-rect-split（简化） |
-| 11 | 矩形分格 | ✅ | at-arch ai-rect-grid（简化） |
+| 10 | 矩形分区 | ✅ | at-arch ai-rect-split |
+| 11 | 矩形分格 | ✅ | at-arch ai-rect-grid |
 | 12 | 顶点画圆 | ✅ | at-edit ai-vertex-circles |
 | 13 | 路径连接 | ✅ | at-curve 排线相连 |
 | 14 | 路径连线 | ✅ | at-curve 排线相连 |
@@ -49,7 +49,7 @@
 | 23 | 轴测深度 | ✅ | at-3d ai-axon-depth（简化） |
 | 24 | 直线连线 | ✅ | at-curve 连线端点 |
 | 25 | 十字线 | ✅ | at-edit ai-cross |
-| 26 | 三角网 | ✅ | at-3d ai-triangulate（简化） |
+| 26 | 三角网 | ✅ | @3d triangulate（Delaunay） |
 | 27 | 开门线 | ✅ | at-arch 墙上开门（简化） |
 | 28 | 肘板 | ✅ | at-structure ai-gusset（简化） |
 | 29 | 正三角形 | ✅ | at-edit ai-triangle |
@@ -140,13 +140,13 @@
 | 104 | 大小写 | ✅ | at-text 全能文字编辑 |
 | 105 | 标序号 | ✅ | at-number 全能编号 |
 | 106 | 复制文字 | ✅ | at-edit 复制增强 |
-| 107 | 提取文字 | ✅ | at-stat 文字筛选导出（简化） |
+| 107 | 提取文字 | ✅ | at-stat ai-text-export |
 | 108 | 查重叠字 | ✅ | at-text 文字避让 |
 | 109 | 编号连线 | ✅ | at-curve 按序号连点 |
 | 110 | 干支编号 | ✅ | at-number ai-ganzhi |
 | 111 | 直线编号 | ✅ | at-number ai-number-along-line |
 | 112 | 交点编号 | ✅ | at-curve 交点编号 |
-| 113 | 路径编号 | ✅ | at-block 沿路径编号（简化） |
+| 113 | 路径编号 | ✅ | at-block ai-number-by-route / ai-number-along-path |
 | 114 | 顶点编号 | ✅ | at-number ai-number-vertices |
 | 115 | 批量编号 | ✅ | at-number 全能编号 |
 | 116 | 修复坐标 | ✅ | at-dim 修复Z坐标 |
@@ -167,16 +167,16 @@
 | 126 | 直线归整 | ✅ | at-edit 一键转正 |
 | 127 | 直线变形 | ✅ | at-edit ai-distort-line（简化） |
 | 128 | 直线变弧 | ✅ | at-edit 线弧转换 |
-| 129 | 圆内清理 | ✅ | at-edit ai-circle-clean（简化） |
+| 129 | 圆内清理 | ✅ | at-edit ai-circle-clean |
 | 130 | 沿线打断 | ✅ | at-edit ai-break-along |
-| 131 | 双框内剪 | ✅ | at-edit ai-frame-trim（简化） |
+| 131 | 双框内剪 | ✅ | at-edit ai-frame-trim |
 | 132 | 双线等分 | ✅ | at-edit ai-doubleline-divide |
 | 133 | 偏移刷子 | ✅ | at-edit 多选多重偏移 |
 | 134 | 批量尖角 | ✅ | at-edit ai-sharp-corners |
 | 135 | 连接断线 | ✅ | at-curve 双线互连 |
 | 136 | 横竖修剪 | ✅ | at-edit 全能修剪 |
 | 137 | 共线合并 | ✅ | at-edit 合并/连接 |
-| 138 | 边界分格 | ✅ | at-edit ai-boundary-grid（简化） |
+| 138 | 边界分格 | ✅ | at-edit ai-boundary-grid |
 | 139 | 外向圆角 | ✅ | at-edit 局部倒圆角 |
 | 140 | 反向圆角 | ✅ | at-edit ai-fillet-reverse |
 | 141 | 按矩缩放 | ✅ | at-edit 全能缩放 |
@@ -198,7 +198,7 @@
 | 157 | 矩形转圆 | ✅ | at-edit ai-rect-to-circle |
 | 158 | 直线转圆 | ✅ | at-edit ai-line-to-circle |
 | 159 | 圆转弧 | ✅ | at-edit ai-circle-to-arc |
-| 160 | 弧转圆 | ✅ | at-edit 线弧转换（简化） |
+| 160 | 弧转圆 | ✅ | at-edit ai-arc-to-circle |
 
 ## 五、系统、布局、统计与导出（#161–#210）
 
@@ -211,7 +211,7 @@
 | 165 | 空间切换 | ✅ | @layout ai-space |
 | 166 | 旋转视图 | ✅ | at-edit ai-view-twist（简化） |
 | 167 | 绘图角度 | ✅ | at-edit ai-draw-angle |
-| 168 | 快速查询 | ✅ | at-stat 实体信息（简化） |
+| 168 | 快速查询 | ✅ | at-stat ai-entity-info |
 | 169 | 当前目录 | ✅ | at-session ai-open-dir |
 | 170 | 清理核查 | ✅ | at-purge 一键清理 |
 | 171 | 合并图纸 | ✅ | at-layout 布局合并 |
@@ -240,7 +240,7 @@
 | 194 | 导入三角 | ✅ | at-stat ai-import-tri |
 | 195 | 生成轴线 | ✅ | at-arch 直线轴网 |
 | 196 | 生成中线 | ✅ | at-curve 两线中线 |
-| 197 | 生成内框 | ✅ | at-arch ai-inner-frame（简化） |
+| 197 | 生成内框 | ✅ | at-arch ai-inner-frame |
 | 198 | 包围矩形 | ✅ | at-block ai-bbox |
 | 199 | 外接矩形 | ✅ | at-edit 智能外轮廓 |
 | 200 | 外接圆 | ✅ | at-edit ai-circumcircle |
@@ -374,11 +374,11 @@
 | 313 | 提取属性 | ✅ | at-stat 块属性统计表 |
 | 314 | 查找属性 | ✅ | at-block ai-find-attrib |
 | 315 | 属性增减 | ✅ | at-block ai-attrib-addsub |
-| 316 | 属性递增 | ✅ | at-block 属性编号（简化） |
+| 316 | 属性递增 | ✅ | at-block ai-attrib-increment |
 | 317 | 属性编号 | ✅ | at-block 沿路径编号 |
 | 318 | 改属性色 | ✅ | at-block ai-attrib-color |
 | 319 | 改属性层 | ✅ | at-block ai-attrib-layer |
-| 320 | 改属性值 | ✅ | at-text 刷块属性（简化） |
+| 320 | 改属性值 | ✅ | at-block ai-attrib-set-value |
 | 321 | 查重叠块 | ✅ | @block ai-overlap-blocks |
 | 322 | 按块复制 | ✅ | at-edit ai-copy-by-block |
 | 323 | 块对齐线 | ✅ | @block ai-blocks-align-line |
@@ -424,7 +424,7 @@
 |---|---|---|---|
 | 359 | 实心填充 | ✅ | at-hatch 涂黑填充 |
 | 360 | 详图符号 | ✅ | @layout ai-detail-symbol |
-| 361 | 索引符号 | ✅ | at-arch ai-index-symbol（简化） |
+| 361 | 索引符号 | ✅ | at-arch ai-index-symbol |
 | 362 | 中心线 | ✅ | at-edit ai-centerline |
 | 363 | 中垂线 | ✅ | at-edit ai-perp-bisector |
 | 364 | 指北针 | ✅ | at-arch 指北针 |
@@ -434,12 +434,12 @@
 | 368 | 星形 | ✅ | at-edit ai-star |
 | 369 | 剖面符号 | ✅ | at-arch 剖面符号 |
 | 370 | 中心矩形 | ✅ | at-edit ai-centered-rect |
-| 371 | 地面标识 | ✅ | at-arch ai-ground-mark（简化） |
+| 371 | 地面标识 | ✅ | at-arch ai-ground-mark |
 | 372 | 修订框 | ✅ | @dim ai-revcloud |
 | 373 | 文字线 | ✅ | at-text ai-text-line |
 | 374 | 同心圆 | ✅ | at-edit ai-concentric |
 | 375 | 提示框 | ✅ | at-edit ai-callout |
-| 376 | 图章 | ✅ | at-arch ai-stamp（简化） |
+| 376 | 图章 | ✅ | at-arch ai-stamp |
 | 377 | 图框 | ✅ | at-pm / at-library 图框 |
 | 378 | 铁路 | ✅ | at-landscape ai-railway（简化） |
 | 379 | 两点画弧 | ✅ | at-edit 两点圆弧 |
@@ -447,17 +447,17 @@
 | 381 | 焊缝符号 | ✅ | at-structure 绘焊缝 |
 | 382 | 示坡线 | ✅ | at-landscape ai-slope-ticks（简化） |
 | 383 | 实心圆 | ✅ | at-edit ai-solid-circle |
-| 384 | 楼梯线 | ✅ | at-arch 楼梯线（简化） |
+| 384 | 楼梯线 | ✅ | at-arch ai-stairs |
 | 385 | 宽度线 | ✅ | at-edit ai-width-line |
 | 386 | 软管 | ✅ | at-interior 软管 |
 | 387 | 树木 | ✅ | at-landscape 变线为树 |
-| 388 | 坡度 | ✅ | at-dim 标坡度（简化） |
+| 388 | 坡度 | ✅ | at-dim ai-slope-text |
 | 389 | 三点矩形 | ✅ | at-edit 三点矩形 |
 | 390 | 两点矩形 | ✅ | at-edit 两点矩形 |
 | 391 | 两点画圆 | ✅ | at-edit ai-two-point-circle |
-| 392 | 开洞线 | ✅ | at-arch 一键孔洞（简化） |
+| 392 | 开洞线 | ✅ | at-arch ai-opening |
 | 393 | 剖管符 | ✅ | psk ai-pipe-section（简化） |
-| 394 | 基准符 | ✅ | at-arch ai-datum（简化） |
+| 394 | 基准符 | ✅ | at-arch ai-datum |
 | 395 | 单线管 | ✅ | at-interior 双线管（简化） |
 | 396 | 箭头 | ✅ | at-arch 箭头 |
 | 397 | 小草 | ✅ | at-landscape 画立面草 |
@@ -476,7 +476,7 @@
 
 | # | 菜单项 | 现状 | 承接 / 建议 |
 |---|---|---|---|
-| 408 | 表格 | ✅ | at-text 表格（简化） |
+| 408 | 表格 | ✅ | at-text ai-table |
 | 409 | 按字全选 | ✅ | at-select 快速选择（按字） |
 | 410 | 按块全选 | ✅ | at-select 快速选择（按块） |
 | 411 | 按色全选 | ✅ | at-select 按多色选择 |
@@ -538,7 +538,7 @@
 
 | # | 菜单项 | 现状 | 承接 / 建议 |
 |---|---|---|---|
-| 460 | 导出表格 | ✅ | at-stat 文字筛选导出（简化） |
+| 460 | 导出表格 | ✅ | at-stat ai-text2excel |
 | 461 | 导入文字 | ✅ | @text ai-text-export |
 | 462 | 导出文字 | ✅ | @text ai-text-import |
 | 463 | 炸碎文字 | ✅ | at-text 文字转图元 |
@@ -576,7 +576,7 @@
 | 495 | 连接文字 | ✅ | at-text 连接文字 |
 | 496 | 批量递增 | ✅ | at-text 递增编号 |
 | 497 | 递增修改 | ✅ | at-text 递增编号 |
-| 498 | 递增复制 | ✅ | at-text 递增编号 + at-edit 定距复制（简化） |
+| 498 | 递增复制 | ✅ | at-text ai-copy-modify |
 | 499 | 常用词 | ✅ | at-text 词库 |
 | 500 | 改特性 | ✅ | at-text 文字刷 |
 | 501 | 改对正 | ✅ | at-text ai-justify |
@@ -584,7 +584,7 @@
 | 503 | 改字宽 | ✅ | at-text 批量改字宽 |
 | 504 | 改字高 | ✅ | at-text 批量改字高 |
 | 505 | 复制并改 | ✅ | @text ai-copy-modify |
-| 506 | 连续修改 | ✅ | at-text 全能文字编辑（简化） |
+| 506 | 连续修改 | ✅ | at-text ai-cht |
 | 507 | 批量修改 | ✅ | at-text 文字批量更改 |
 | 508 | 超级修改 | ✅ | at-text 全能文字编辑 |
 
@@ -607,7 +607,7 @@
 | 521 | 快捷颜色 | ✅ | at-color / at-math 图元颜色 |
 | 522 | 边界删除 | ✅ | boundary 删除边界 |
 | 523 | 批量偏移 | ✅ | at-edit 多选多重偏移 |
-| 524 | 双线修剪 | ✅ | at-edit ai-double-line-trim（简化） |
+| 524 | 双线修剪 | ✅ | at-edit ai-double-line-trim |
 | 525 | Z轴归零 | ✅ | at-edit Z坐标归零 |
 | 526 | 对齐 | ✅ | at-select 曲线对齐 |
 | 527 | 后置 | ✅ | at-edit ai-draworder（AcDbSortentsTable） |

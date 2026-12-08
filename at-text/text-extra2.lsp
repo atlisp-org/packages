@@ -1070,3 +1070,106 @@
           (if (entmod d2)
               (progn (entupd e) (setq res (cons e res)))))))
   (if res (reverse res) nil))
+
+;; ============ 表格（补充） ============
+
+(defun @text:col-w (col-w j)
+  "内部：取第 j 列列宽（数值或数值表）。"
+  "实数"
+  "(@text:col-w 30 0)"
+  (if (listp col-w) (nth j col-w) col-w))
+
+(defun @text:row-h (row-h i)
+  "内部：取第 i 行行高（数值或数值表）。"
+  "实数"
+  "(@text:row-h 10 0)"
+  (if (listp row-h) (nth i row-h) row-h))
+
+(defun @text:ai-table (pt rows cols row-h col-w texts layer / lay x y ents i j
+                       ew eh cx cy e wsum hsum)
+  "表格：pt 为左上角，画 rows×cols 网格并按 texts 填单元格文字。
+   row-h/col-w 可为数值或数值表；texts 为二维表（每行一个列表）。
+   返回图元表，失败 nil。"
+  "ename 列表或 nil"
+  "(@text:ai-table '(0 0) 3 4 10 40 '((\"项目\" \"数量\" \"单价\" \"金额\")) nil)"
+  (if (or (null pt)
+          (not (numberp rows)) (< rows 1)
+          (not (numberp cols)) (< cols 1))
+      (progn (princ "@text:ai-table: 参数无效") nil)
+      (progn
+        (setq lay (if (and (stringp layer) (/= layer "")) layer (getvar "clayer"))
+              x (car pt) y (cadr pt)
+              ents nil)
+        (setq j 0 wsum 0.0)
+        (while (< j cols)
+          (setq ew (@text:col-w col-w j))
+          (if (or (not (numberp ew)) (<= ew 0)) (setq ew 40.0))
+          (setq wsum (+ wsum ew) j (1+ j)))
+        (setq i 0 hsum 0.0)
+        (while (< i rows)
+          (setq eh (@text:row-h row-h i))
+          (if (or (not (numberp eh)) (<= eh 0)) (setq eh 10.0))
+          (setq hsum (+ hsum eh) i (1+ i)))
+        (setq i 0 cy 0.0)
+        (while (<= i rows)
+          (setq e (entmakex (list '(0 . "LINE")
+                                  (cons 10 (list x (- y cy) 0.0))
+                                  (cons 11 (list (+ x wsum) (- y cy) 0.0))
+                                  (cons 8 lay))))
+          (if e (setq ents (cons e ents)))
+          (setq eh (@text:row-h row-h i))
+          (if (or (not (numberp eh)) (<= eh 0)) (setq eh 10.0))
+          (setq cy (+ cy eh) i (1+ i)))
+        (setq j 0 cx 0.0)
+        (while (<= j cols)
+          (setq e (entmakex (list '(0 . "LINE")
+                                  (cons 10 (list (+ x cx) y 0.0))
+                                  (cons 11 (list (+ x cx) (- y hsum) 0.0))
+                                  (cons 8 lay))))
+          (if e (setq ents (cons e ents)))
+          (setq ew (@text:col-w col-w j))
+          (if (or (not (numberp ew)) (<= ew 0)) (setq ew 40.0))
+          (setq cx (+ cx ew) j (1+ j)))
+        (setq i 0 cy 0.0)
+        (foreach row texts
+          (if (< i rows)
+              (progn
+                (setq eh (@text:row-h row-h i))
+                (if (or (not (numberp eh)) (<= eh 0)) (setq eh 10.0))
+                (setq j 0 cx 0.0)
+                (foreach cell row
+                  (if (< j cols)
+                      (progn
+                        (setq ew (@text:col-w col-w j))
+                        (if (or (not (numberp ew)) (<= ew 0)) (setq ew 40.0))
+                        (if (and cell (/= cell ""))
+                            (progn
+                              (setq e (entity:make-text
+                                       (if (eq 'str (type cell))
+                                           cell
+                                           (vl-princ-to-string cell))
+                                       (list (+ x cx (/ ew 2.0))
+                                             (- y cy (/ eh 2.0)) 0.0)
+                                       (* eh 0.45) 0.0 0.8 0 "M"))
+                              (if e
+                                  (progn (entity:putdxf e 8 lay)
+                                         (setq ents (cons e ents))))))
+                        (setq cx (+ cx ew) j (1+ j)))))
+                (setq cy (+ cy eh) i (1+ i)))))
+        (vl-remove nil (reverse ents)))))
+
+(@:add-menus
+ '(("文本7"
+    ("表格" "(@text:table)"))))
+
+(defun @text:table (/ p rows cols rh cw)
+  (setq p (getpoint "\n表格左上角: "))
+  (if p
+      (progn
+        (setq rows (getint "\n行数 <3>: "))
+        (setq cols (getint "\n列数 <4>: "))
+        (setq rh (getdist "\n行高 <10>: "))
+        (setq cw (getdist "\n列宽 <40>: "))
+        (@text:ai-table p (if rows rows 3) (if cols cols 4)
+                        (if rh rh 10.0) (if cw cw 40.0) nil nil)))
+  (princ))

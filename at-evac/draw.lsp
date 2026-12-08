@@ -332,7 +332,7 @@
 
 (defun at-evac:animate-smoke (result opts / tnow end step delay frames
                               se ae o)
-  "烟雾+人员逐时动画；Ctrl+C 可中断。opts 支持 step（默认 5s）、delay（0.1s）、limit（60）。"
+  "烟雾+人员逐时动画；Ctrl+C 可中断。opts 支持 step（默认 5s）、delay（0.5s）、limit（40）。"
   "帧数或 nil"
   "(at-evac:animate-smoke result nil)"
   (if (null result)
@@ -342,9 +342,9 @@
             step (if (and opts (numberp (cdr (assoc "step" opts))))
                      (cdr (assoc "step" opts)) 5.0)
             delay (if (and opts (numberp (cdr (assoc "delay" opts))))
-                      (cdr (assoc "delay" opts)) 0.1)
+                      (cdr (assoc "delay" opts)) 0.5)
             o (if (and opts (numberp (cdr (assoc "limit" opts))))
-                  opts (append opts (list (cons "limit" 60))))
+                  opts (append opts (list (cons "limit" 40))))
             tnow 0.0 frames 0)
       (while (<= tnow (+ end step))
         (setq se (at-evac:draw-smoke result tnow o)
@@ -357,14 +357,15 @@
       frames)))
 
 (defun at-evac:animate-smoke-last (/ res)
-  "交互：动画最近一次烟雾/疏散结果（5s/帧，烟雾上限 60 点）。"
+  "交互：动画最近一次烟雾/疏散结果（默认 5s/帧，烟雾上限 40 点）。"
   "帧数或 nil"
   "(at-evac:animate-smoke-last)"
   (setq res at-evac:*last*)
   (if res
-      (at-evac:animate-smoke res (list (cons "step" 5.0)
-                                       (cons "delay" 0.1)
-                                       (cons "limit" 60)))
+      (at-evac:animate-smoke
+       res (list (cons "step" (@:get-config '@evac:anim-step))
+                 (cons "delay" (@:get-config '@evac:anim-delay))
+                 (cons "limit" (@:get-config '@evac:anim-limit))))
     (progn (princ "\nat-evac: 请先运行仿真。") nil)))
 
 (defun at-evac:draw-report (result pt h / layer rows i enames line y)

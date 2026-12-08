@@ -68,8 +68,8 @@
   `draw-smoke` 烟雾网格绘制、`smoke-demo` 一键演示。
   CAD 实测：40×20m、火源 (10,2)m、20 人 → 20/20 疏散、93.0s、
   20 人暴露、min-visibility 2.70、max-CO 242；烟雾 197 点、人员 20、报告 14 行。
-- ✅ **动态烟雾演示**：`smoke-demo-animate` → `animate-smoke`（20 帧，5s/帧，
-  烟雾上限 60 点/帧）；MCP 下完成 20 帧、20/20 疏散、93.0s，无卡死。
+- ✅ **动态烟雾演示**：`smoke-demo-animate` → `animate-smoke`（20 帧，5s/帧、
+  0.5s 间隔、约 22s，烟雾上限 40 点/帧）；MCP 下 20/20 疏散、93.0s，无卡死。
 
 ### 已知限制
 

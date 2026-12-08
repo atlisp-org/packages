@@ -37,6 +37,9 @@
 (@:define-config '@evac:max-agents 1000 "最大仿真人数")
 (@:define-config '@evac:queue-threshold 5 "瓶颈队列阈值（人）")
 (@:define-config '@evac:draw-limit 200 "动画人数上限（E2）")
+(@:define-config '@evac:anim-step 5.0 "动态演示仿真时间步 s/帧（越小帧越多）")
+(@:define-config '@evac:anim-delay 0.5 "动态演示帧间隔 s（越大越慢）")
+(@:define-config '@evac:anim-limit 40 "动态演示烟雾采样上限")
 
 (@:add-menus
  '(("疏散仿真"

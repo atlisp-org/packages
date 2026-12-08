@@ -503,3 +503,13 @@ CSV 以 CAD 系统代码页（中文 CAD 为 GBK）写出。
 - 文字宽度按 `strlen` 估字数（中文 CAD 为 GBK，可能偏宽），因此 factor 可调。
 - 标注文字颜色/字高按需求写 62 组码 / 改标注样式 DIMTXT，属于“整样式”级别影响。
 - 引线起点从文字定位点向目标方向偏移 0.5 字高，避免压字。
+
+## AI 调用：标注打断（2026-12-08）
+
+| 函数 | 参数 | 说明 |
+|------|------|------|
+| `at-dim:ai-dim-break` | `dims obstacles` | DIMBREAK Auto 模式，在标注线与障碍物交点处打断 |
+
+```lisp
+(at-dim:ai-dim-break (ssget '((0 . "DIMENSION"))) (ssget))
+```

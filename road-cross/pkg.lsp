@@ -2,7 +2,7 @@
         (:FULL-NAME . "十字路口生成器")
         (:AUTHOR . "lee50310")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.0.4")
+        (:VERSION . "0.0.5")
         (:LOCALE . "CHS")
         (:CATEGORY . "规划")
         (:REQUIRED . "base")

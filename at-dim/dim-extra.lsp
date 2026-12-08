@@ -1383,3 +1383,44 @@
             (progn
               (if layer (vl-catch-all-apply 'vla-put-layer (list dim layer)))
               (list (vlax-vla-object->ename dim)))))))
+
+;; ============ 标注打断（补充） ============
+
+(defun at-dim:ai-dim-break (dims obstacles / dl ol res d o r)
+  "标注打断：用 DIMBREAK 在标注线与障碍物交点处打断（Auto 模式）。
+   dims 标注表，obstacles 障碍物表。返回处理的标注表，失败 nil。"
+  "ename 列表或 nil"
+  "(at-dim:ai-dim-break (ssget '((0 . \"DIMENSION\"))) (ssget))"
+  (setq dl (at-dim:to-ent-list dims)
+        ol (at-dim:to-ent-list obstacles))
+  (if (or (null dl) (null ol))
+      (progn (princ "at-dim:ai-dim-break: 需要标注和障碍物") nil)
+      (progn
+        (command "_.UNDO" "Begin")
+        (setq res nil)
+        (foreach d dl
+          (setq r nil)
+          (foreach o ol
+            (if (not (vl-catch-all-error-p
+                      (vl-catch-all-apply
+                       'command-s
+                       (list "_.DIMBREAK" d "_A" o ""))))
+                (setq r T)))
+          (if r (setq res (cons d res))))
+        (command "_.UNDO" "End")
+        (if res (reverse res) nil))))
+
+(@:add-menus
+ '(("标注6"
+    ("标注打断" "(at-dim:dim-break)"))))
+
+(defun at-dim:dim-break (/ s1 s2 r)
+  (if (setq s1 (ssget '((0 . "DIMENSION"))))
+      (progn
+        (setq s2 (ssget "\n选择障碍物: "))
+        (if s2
+            (progn
+              (setq r (at-dim:ai-dim-break (pickset:to-list s1)
+                                           (pickset:to-list s2)))
+              (princ (strcat "\n已打断 " (itoa (if r (length r) 0)) " 个标注"))))))
+  (princ))

@@ -1171,12 +1171,27 @@
   (setq old (getvar "SNAPANG"))
   (if (and (numberp ang) (setvar "SNAPANG" ang)) old nil))
 
-(defun at-edit:ai-view-twist (ang / r)
-  "旋转视图：设置 VIEWTWIST（弧度），返回设定值；不支持时返回 nil。"
+(defun at-edit:ai-view-twist (ang / deg r1 r2 r3 r)
+  "旋转视图：用 UCS Z + PLAN 设置视图 twist（弧度），随后恢复 WCS。
+   VIEWTWIST 是只读变量，直接 setvar 会被 CAD 拒绝。
+   返回当前 VIEWTWIST（弧度），失败 nil。"
   "实数或 nil"
   "(at-edit:ai-view-twist 0.7854)"
-  (setq r (vl-catch-all-apply 'setvar (list "VIEWTWIST" ang)))
-  (if (vl-catch-all-error-p r) nil ang))
+  (if (not (numberp ang))
+      (progn (princ "at-edit:ai-view-twist: 角度无效") nil)
+      (progn
+        ;; UCS 逆时针为正，PLAN 后 VIEWTWIST 符号相反
+        (setq deg (- (* ang (/ 180.0 pi))))
+        (setq r1 (vl-catch-all-apply 'command-s (list "_.UCS" "_Z" deg)))
+        (setq r2 (vl-catch-all-apply 'command-s (list "_.PLAN" "_C")))
+        (setq r3 (vl-catch-all-apply 'command-s (list "_.UCS" "_W")))
+        (if (or (vl-catch-all-error-p r1)
+                (vl-catch-all-error-p r2)
+                (vl-catch-all-error-p r3))
+            nil
+            (progn
+              (setq r (vl-catch-all-apply 'getvar (list "VIEWTWIST")))
+              (if (vl-catch-all-error-p r) nil r))))))
 
 (defun at-edit:ai-start-point (curve / p)
   "查询起点：返回曲线起点。"

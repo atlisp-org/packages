@@ -463,3 +463,15 @@ PASSED），`vla-delete` 块定义内图元、`vla-CopyObjects` 入块记录、�
 (@block:ai-attrib-set-value (ssget '((0 . "INSERT"))) "图号" "JS-01")
 (@block:ai-number-along-path (car (entsel)) "编号块" 1000 1 "NO" nil)
 ```
+
+## AI 调用：导出块 / 重定义块（2026-12-08）
+
+| 函数 | 参数 | 说明 |
+|------|------|------|
+| `@block:ai-export-block` | `names dir` | 临时插入块参照 + VLA WBlock 导出 DWG（不弹窗） |
+| `@block:ai-redefine` | `name ents clear` | 用图元重定义块（clear=T 清空旧定义），块参照自动更新 |
+
+```lisp
+(@block:ai-export-block (list "图框") "C:/blocks")
+(@block:ai-redefine "图框" (pickset:to-list (ssget)) T)
+```

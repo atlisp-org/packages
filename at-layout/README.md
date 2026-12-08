@@ -207,3 +207,13 @@ INSERT 插入点，不动图框内几何。
 - `@layout:ai-vports-grid-ex rows cols gap size mx my scale`：批量视口可指定模型中心与比例；
   旧 `ai-vports-grid` 等价于 mx/my=0、scale=1。
 - 底层 `@layout:make-vp` 用 VLA `CustomScale` + `Target` 设置视图（ZWCAD 24.1s 无 `ViewCenter` 属性）。
+
+## AI 调用：视口旋转（2026-12-08）
+
+| 函数 | 参数 | 说明 |
+|------|------|------|
+| `@layout:ai-vport-twist` | `vport ang` | 设置视口 TwistAngle（度），返回归一化角度 |
+
+```lisp
+(@layout:ai-vport-twist (car (@layout:vports)) 30)
+```

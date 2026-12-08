@@ -161,3 +161,7 @@ model 视图参数）；拆分子视口重算 `view height` 而非仅平移中�
 ## 补充五（2026-12-08）
 
 - 新增空间切换（MSPACE/PSPACE，返回 CVPORT）与详图符号（圆+直径线+上下文字）；CAD 实测 2/2 通过。
+
+## 补充（2026-12-08）
+
+- 视口旋转 `@layout:ai-vport-twist` 经 CAD 实测：30° → TwistAngle 0.523599，状态提升为完整实现。

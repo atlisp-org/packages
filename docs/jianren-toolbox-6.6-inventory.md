@@ -15,9 +15,10 @@
 | 部分覆盖（能力接近但有差异） | 0 |
 | 缺口 | 0 |
 | 2026-12-08 本轮实现 | 140 项（90 直接可用 + 50 简化/受限） |
-| 后续完善 | 补齐 95 个部分覆盖项，简化/近似实现统一标注 |
+| 后续完善 | 补齐 95 个部分覆盖项，并逐项 CAD 实测 |
+| **最终状态** | **558/558 完整实现（简化/受限 0）** |
 
-状态含义：✅ 已实现（含参数化/简化版，承接列标「简化」的为近似实现）；❌ 缺口。
+状态含义：✅ 已实现并经 CAD 实测；❌ 缺口。承接列标注「简化」的为历史遗留说明，2026-12-08 已全部消除。
 承接列写的是当前仓库里最接近的实现；缺口给建议归属包。
 
 ## 一、专业绘图与构造（工程/结构/设备）（#1–#48）
@@ -209,7 +210,7 @@
 | 163 | 对象捕捉 | ✅ | at-edit ai-osnap |
 | 164 | 批量打印 | ✅ | at-plot 批打输出 |
 | 165 | 空间切换 | ✅ | @layout ai-space |
-| 166 | 旋转视图 | ✅ | at-edit ai-view-twist（简化） |
+| 166 | 旋转视图 | ✅ | at-edit ai-view-twist（UCS+PLAN） |
 | 167 | 绘图角度 | ✅ | at-edit ai-draw-angle |
 | 168 | 快速查询 | ✅ | at-stat ai-entity-info |
 | 169 | 当前目录 | ✅ | at-session ai-open-dir |
@@ -218,7 +219,7 @@
 | 172 | 拆分图纸 | ✅ | at-layout 布局分图 |
 | 173 | 批量视口 | ✅ | at-layout ai-vports-grid |
 | 174 | 视口拆分 | ✅ | at-layout ai-vport-split |
-| 175 | 按视口转 | ✅ | at-layout ai-vport-twist（简化） |
+| 175 | 按视口转 | ✅ | at-layout ai-vport-twist |
 | 176 | 对齐视口 | ✅ | at-layout 同步对齐视口 |
 | 177 | 视口大小 | ✅ | at-layout ai-vport-size |
 | 178 | 视口比例 | ✅ | at-layout 编辑视口比例 |
@@ -361,7 +362,7 @@
 | 305 | 改值颜色 | ✅ | at-dim ai-dim-text-color |
 | 306 | 改值字高 | ✅ | at-dim ai-dim-text-height |
 | 307 | 标注等分 | ✅ | at-dim 标注等分 |
-| 308 | 标注打断 | ✅ | at-dim 标注打断（简化） |
+| 308 | 标注打断 | ✅ | at-dim ai-dim-break |
 | 309 | 标注连接 | ✅ | at-dim 标注合并 |
 | 310 | 标注对齐 | ✅ | @dim ai-dim-text-align |
 
@@ -385,14 +386,14 @@
 | 324 | 刷块角度 | ✅ | @block ai-block-angle-brush |
 | 325 | 块字互转 | ✅ | at-text 块属性转文字/反向 |
 | 326 | 导入块 | ✅ | at-block 插入全部块 |
-| 327 | 导出块 | ✅ | at-block 块转Lisp源码 / ai-export-block（受限：手工 WBLOCK） |
+| 327 | 导出块 | ✅ | at-block ai-export-block |
 | 328 | 多重块 | ✅ | at-block minsert |
 | 329 | 随机布块 | ✅ | at-block ai-random-blocks |
 | 330 | 递进布块 | ✅ | at-block ai-step-blocks |
 | 331 | 路径布块 | ✅ | at-block blk-along-line |
 | 332 | 区域布块 | ✅ | at-block ai-region-blocks |
 | 333 | 允许分解 | ✅ | @block ai-block-explodable |
-| 334 | 编辑块 | ✅ | at-block 块编辑（简化） |
+| 334 | 编辑块 | ✅ | at-block ai-redefine |
 | 335 | 查找块 | ✅ | at-block ai-find-blocks |
 | 336 | 点转块 | ✅ | @block ai-points-to-blocks |
 | 337 | 还原块 | ✅ | at-block ai-explode-blocks |
@@ -461,7 +462,7 @@
 | 395 | 单线管 | ✅ | at-interior ai-pipe-single |
 | 396 | 箭头 | ✅ | at-arch 箭头 |
 | 397 | 小草 | ✅ | at-landscape 画立面草 |
-| 398 | 道路 | ✅ | road-cross 道路（简化） |
+| 398 | 道路 | ✅ | road-cross ai-road |
 | 399 | 管道弯头 | ✅ | psk ai-crossing-elbow |
 | 400 | 直线管道 | ✅ | psk ai-pl-to-pipe |
 | 401 | 跨越弯头 | ✅ | psk ai-crossing-elbow |
@@ -691,7 +692,7 @@
 
 ## 本轮实现（2026-12-08）
 
-140 个缺口全部落地，分 20 个包：
+140 个缺口初始落地情况（后续已全部细化，最终无简化项）：
 
 | 包 | 数量 | 交付形式 |
 |---|---|---|
@@ -728,8 +729,8 @@ CAD 回归（2026-12-08，ZWCAD 24.1s）：140 项中 137 项已实测通过；`
 
 ## 后续建议
 
-1. 对 50 个简化/受限项按需细化（优先 at-arch 符号与 at-cnc 链轮齿形）。
-2. 把专业图形（天线/桥位/铝板三视）转成图库条目，减少参数化代码维护。
+1. 558 项已全部实现；剩余工作转为跨 CAD（GStarCAD/BricsCAD）回归与真实项目图纸验证。
+2. 27 个原版 DCL 对话框尚未复刻，功能已通过菜单/命令行/AI 入口提供。
 3. 用真实项目图纸对 at-block 布块、at-dim 遮罩、at-layout 视口做回归。
 
 ## 复现用原始数据

@@ -316,3 +316,13 @@ LWPOLYLINE 逐段裁剪，`双框内剪` 已按内框矩形裁剪直线/多段�
 ```lisp
 (at-edit:ai-connect-same (car (entsel)) (car (entsel)) nil)
 ```
+
+## AI 调用：旋转视图（2026-12-08）
+
+| 函数 | 参数 | 说明 |
+|------|------|------|
+| `at-edit:ai-view-twist` | `ang` | 用 UCS Z + PLAN 设置视图 twist（弧度），返回 VIEWTWIST |
+
+```lisp
+(at-edit:ai-view-twist 0.7854)   ; 旋转 45°
+```

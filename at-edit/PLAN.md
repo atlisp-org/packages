@@ -195,3 +195,7 @@ INSERT/ELLIPSE/SPLINE，其余类型跳过并计入 `skipped`。
 ## 补充九（2026-12-08）
 
 - 新增 `at-edit:ai-connect-same`（两条折线对应顶点一一连线），菜单「编辑扩展5」；CAD 实测 3 顶点折线生成 3 条连线。
+
+## 补充十（2026-12-08）
+
+- 旋转视图改为 `UCS Z + PLAN C + UCS W`（VIEWTWIST 只读、直接 setvar 会被拒绝）；CAD 实测 0.5 → VIEWTWIST 0.5，重置 0。

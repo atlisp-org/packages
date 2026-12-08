@@ -1266,21 +1266,40 @@
                   nil
                   (vlax-vla-object->ename res)))))))
 
-(defun @block:ai-export-block (names dir / res n file)
-  "导出块：把每个块定义导出为独立 DWG。当前实现只做前置检查，
-   不调用 VLA/WBLOCK——部分 CAD（ZWCAD 24.1s）的 WBlock 在远程脚本中
-   会弹窗卡住会话，因此这里返回 nil 并提示手工 WBLOCK。"
-  "nil"
+(defun @block:ai-export-block (names dir / res n file doc space ins sets sset arr err)
+  "导出块：临时插入块参照后用 VLA WBlock 导出为独立 DWG（不弹窗）。
+   names 块名表，dir 输出目录（需存在）。返回成功导出的块名表，失败 nil。"
+  "字符串表或 nil"
   "(@block:ai-export-block (list \"图框\") \"C:/blocks\")"
+  (setq doc (vla-get-activedocument (vlax-get-acad-object))
+        space (vla-get-block (vla-get-activelayout doc))
+        sets (vla-get-selectionsets doc)
+        res nil)
   (foreach n (@block:blk-names names)
-    (if (tblobjname "block" n)
-        (setq res (cons n res))))
-  (if res
-      (progn
-        (princ "at-block:ai-export-block: 请用 WBLOCK 手工导出：")
-        (princ (vl-princ-to-string (reverse res)))
-        nil)
-      (progn (princ "at-block:ai-export-block: 未找到块定义") nil)))
+    (if (tblsearch "block" n)
+        (progn
+          (setq file (strcat dir "/" (@block:x2-sanitize n) ".dwg"))
+          (if (findfile file) (vl-file-delete file))
+          (setq ins (vl-catch-all-apply
+                     'vla-InsertBlock
+                     (list space (vlax-3d-point '(0.0 0.0 0.0))
+                           n 1.0 1.0 1.0 0.0)))
+          (if (not (vl-catch-all-error-p ins))
+              (progn
+                (setq sset (vl-catch-all-apply 'vla-item (list sets "ATEXPORT")))
+                (if (vl-catch-all-error-p sset)
+                    (setq sset (vla-add sets "ATEXPORT"))
+                    (vla-clear sset))
+                (setq arr (vlax-make-safearray vlax-vbObject (cons 0 0)))
+                (vlax-safearray-put-element arr 0 ins)
+                (vla-additems sset arr)
+                (setq err (vl-catch-all-apply
+                           'vla-wblock (list doc file sset)))
+                (entdel (vlax-vla-object->ename ins))
+                (if (and (not (vl-catch-all-error-p err))
+                         (findfile file))
+                    (setq res (cons n res)))))))
+  (if res (reverse res) nil)))
 
 (defun @block:x2-sanitize (s / r i c)
   "文件名非法字符替换为下划线。"
@@ -1417,4 +1436,79 @@
         (setq st (getint "\\n起始号 <1>: "))
         (setq tag (getstring t "\\n属性标记(空=不写): "))
         (@block:ai-number-along-path e name sp (if st st 1) tag nil)))
+  (princ))
+
+;; ============ 编辑块（重定义块） ============
+
+(defun @block:ai-redefine (name ents clear / doc blks blk obj old e nx arr cp res)
+  "编辑块：用选择集重定义块（默认清空旧定义），保持块名与所有参照不变。
+   name 块名，ents 图元表，clear 为 nil 时保留旧定义（追加）。
+   源图元坐标按块坐标系处理（块基点通常为 0,0）。
+   返回块名，失败 nil。"
+  "字符串或 nil"
+  "(@block:ai-redefine \\"图框\\" (pickset:to-list (ssget)) T)"
+  (setq doc (vla-get-activedocument (vlax-get-acad-object))
+        blks (vla-get-blocks doc))
+  (if (or (null name) (not (tblsearch "block" name))
+          (null ents) (not (listp ents)))
+      (progn (princ "@block:ai-redefine: 块名或图元无效") nil)
+      (progn
+        (setq blk (vl-catch-all-apply 'vla-item (list blks name)))
+        (if (vl-catch-all-error-p blk)
+            nil
+            (progn
+              ;; 记录旧定义图元
+              (setq old nil)
+              (if clear
+                  (progn
+                    (setq e (entnext (tblobjname "block" name)))
+                    (while (and e (/= "ENDBLK" (cdr (assoc 0 (entget e)))))
+                      (setq old (cons e old))
+                      (setq e (entnext e)))))
+              ;; 复制新图元到块定义
+              (setq obj (mapcar 'vlax-ename->vla-object ents))
+              (setq arr (vlax-make-safearray
+                         vlax-vbObject (cons 0 (1- (length obj)))))
+              (vlax-safearray-fill arr obj)
+              (setq cp (vl-catch-all-apply
+                        'vla-CopyObjects (list doc arr blk)))
+              (if (vl-catch-all-error-p cp)
+                  (progn (princ "@block:ai-redefine: 复制失败") nil)
+                  (progn
+                    ;; 删除旧定义图元
+                    (foreach e old
+                      (vl-catch-all-apply 'vla-delete
+                                          (list (vlax-ename->vla-object e))))
+                    (vl-catch-all-apply 'entupd (list (tblobjname "block" name)))
+                    (setq res name)
+                    res)))))))
+
+(@:add-menus
+ '(("块工具6"
+    ("导出块DWG" "(@block:export-dwg)")
+    ("重定义块" "(@block:redefine)"))))
+
+(defun @block:export-dwg (/ ss dir r)
+  "导出块（交互）：选择块参照，输入输出目录后导出 DWG。"
+  (setq ss (ssget '((0 . "INSERT"))))
+  (if ss
+      (progn
+        (setq dir (getstring t "\n输出目录(回车=图纸目录): "))
+        (if (= dir "") (setq dir (getvar "DWGPREFIX")))
+        (setq r (@block:ai-export-block (pickset:to-list ss) dir))
+        (princ (strcat "\n已导出 " (itoa (if r (length r) 0)) " 个块到 " dir))))
+  (princ))
+
+(defun @block:redefine (/ name ss r)
+  "重定义块（交互）：输入块名，选择新图元，替换块定义。"
+  (setq name (getstring t "\n要重定义的块名: "))
+  (if (/= name "")
+      (progn
+        (setq ss (ssget "\n选择新的块内容: "))
+        (if ss
+            (progn
+              (setq r (@block:ai-redefine name (pickset:to-list ss) T))
+              (if r
+                  (princ (strcat "\n块 " r " 已重定义"))
+                  (princ "\n重定义失败"))))))
   (princ))

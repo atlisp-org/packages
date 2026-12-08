@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
@@ -29,10 +30,42 @@ namespace AtRuntime
         }
     }
 
+    internal sealed class LineSpec
+    {
+        internal Point3d Start;
+        internal Point3d End;
+        internal short Color;
+
+        internal LineSpec(double x1, double y1, double x2, double y2, short color)
+        {
+            Start = new Point3d(x1, y1, 0.0);
+            End = new Point3d(x2, y2, 0.0);
+            Color = color;
+        }
+    }
+
+    internal sealed class TextSpec
+    {
+        internal Point3d Position;
+        internal double Height;
+        internal short Color;
+        internal string Value;
+
+        internal TextSpec(double x, double y, double height, short color, string value)
+        {
+            Position = new Point3d(x, y, 0.0);
+            Height = Math.Max(height, 0.001);
+            Color = color;
+            Value = value ?? "";
+        }
+    }
+
     internal sealed class Painter : DrawableOverrule
     {
         private readonly Polyline anchor;
         internal readonly List<CircleSpec> Circles = new List<CircleSpec>();
+        internal readonly List<LineSpec> Lines = new List<LineSpec>();
+        internal readonly List<TextSpec> Texts = new List<TextSpec>();
 
         internal Painter(Polyline anchor)
         {
@@ -57,6 +90,23 @@ namespace AtRuntime
                 wd.SubEntityTraits.Color = c.Color;
                 wd.SubEntityTraits.LineWeight = LineWeight.LineWeight025;
                 wd.Geometry.Circle(c.Center, c.Radius, Vector3d.ZAxis);
+            }
+            foreach (LineSpec l in Lines)
+            {
+                wd.SubEntityTraits.Color = l.Color;
+                wd.SubEntityTraits.LineWeight = LineWeight.LineWeight025;
+                using (Point3dCollection pts = new Point3dCollection())
+                {
+                    pts.Add(l.Start);
+                    pts.Add(l.End);
+                    wd.Geometry.Polyline(pts, Vector3d.ZAxis, IntPtr.Zero);
+                }
+            }
+            foreach (TextSpec t in Texts)
+            {
+                wd.SubEntityTraits.Color = t.Color;
+                wd.Geometry.Text(t.Position, Vector3d.XAxis, Vector3d.YAxis,
+                                 t.Height, 1.0, 0.0, t.Value);
             }
             return true;
         }
@@ -285,6 +335,71 @@ namespace AtRuntime
             }
         }
 
+        [LispFunction("at-runtime-bg-download")]
+        public static ResultBuffer BgDownload(ResultBuffer args)
+        {
+            try
+            {
+                List<TypedValue> items = new List<TypedValue>();
+                foreach (TypedValue tv in args) items.Add(tv);
+                if (items.Count < 2) return Text("need-url-file");
+                string url = items[0].Value as string;
+                string path = items[1].Value as string;
+                if (string.IsNullOrEmpty(url) || string.IsNullOrEmpty(path))
+                    return Text("bad-url-file");
+                StopBg();
+                int generation = ++bgGeneration;
+                bgCompleted = false;
+                bgResult = null;
+                bgError = null;
+                bgStatus = "running";
+                bgPump = new WinTimer();
+                bgPump.Interval = 50;
+                bgPump.Tick += BgPumpTick;
+                bgPump.Start();
+                Task.Run(async () =>
+                {
+                    string result = null;
+                    string error = null;
+                    string temp = path + ".part";
+                    try
+                    {
+                        using (HttpResponseMessage response =
+                               await BgHttp.GetAsync(url).ConfigureAwait(false))
+                        {
+                            response.EnsureSuccessStatusCode();
+                            using (Stream input = await response.Content
+                                   .ReadAsStreamAsync().ConfigureAwait(false))
+                            using (FileStream output = new FileStream(
+                                temp, FileMode.Create, FileAccess.Write,
+                                FileShare.None, 81920, true))
+                            {
+                                await input.CopyToAsync(output).ConfigureAwait(false);
+                            }
+                        }
+                        if (File.Exists(path)) File.Delete(path);
+                        File.Move(temp, path);
+                        result = path;
+                    }
+                    catch (System.Exception ex)
+                    {
+                        error = ex.Message;
+                        try { if (File.Exists(temp)) File.Delete(temp); } catch { }
+                    }
+                    if (generation != bgGeneration) return;
+                    bgResult = result;
+                    bgError = error;
+                    bgCompleted = true;
+                });
+                return Text("ok");
+            }
+            catch (System.Exception ex)
+            {
+                StopBg();
+                return Text("error: " + ex.Message);
+            }
+        }
+
         [LispFunction("at-runtime-bg-result")]
         public static ResultBuffer BgResult(ResultBuffer args)
         {
@@ -303,6 +418,54 @@ namespace AtRuntime
             StopBg();
             bgStatus = "cancelled";
             return Text("ok");
+        }
+
+        [LispFunction("at-runtime-overlay-lines")]
+        public static ResultBuffer Lines(ResultBuffer args)
+        {
+            try
+            {
+                if (!EnsureStarted()) return Text("not-started");
+                List<double> values = ReadNumbers(args);
+                painter.Lines.Clear();
+                for (int i = 0; i + 4 < values.Count; i += 5)
+                {
+                    painter.Lines.Add(new LineSpec(
+                        values[i], values[i + 1], values[i + 2], values[i + 3],
+                        (short)Math.Round(values[i + 4])));
+                }
+                UpdateTransient();
+                return Text("ok");
+            }
+            catch (System.Exception ex)
+            {
+                return Text("error: " + ex.Message);
+            }
+        }
+
+        [LispFunction("at-runtime-overlay-text")]
+        public static ResultBuffer TextItem(ResultBuffer args)
+        {
+            try
+            {
+                if (!EnsureStarted()) return Text("not-started");
+                List<TypedValue> items = new List<TypedValue>();
+                foreach (TypedValue tv in args) items.Add(tv);
+                if (items.Count < 5) return Text("need-x-y-h-color-text");
+                string value = items[4].Value as string;
+                if (value == null) return Text("bad-text");
+                painter.Texts.Clear();
+                painter.Texts.Add(new TextSpec(
+                    ToDouble(items[0].Value), ToDouble(items[1].Value),
+                    ToDouble(items[2].Value),
+                    (short)Math.Round(ToDouble(items[3].Value)), value));
+                UpdateTransient();
+                return Text("ok");
+            }
+            catch (System.Exception ex)
+            {
+                return Text("error: " + ex.Message);
+            }
         }
 
         [LispFunction("at-runtime-overlay-end")]
@@ -329,6 +492,8 @@ namespace AtRuntime
                 if (painter != null)
                 {
                     painter.Circles.Clear();
+                    painter.Lines.Clear();
+                    painter.Texts.Clear();
                     painter.Dispose();
                     painter = null;
                 }
@@ -403,6 +568,13 @@ namespace AtRuntime
             added = TransientManager.CurrentTransientManager.AddTransient(
                 anchor, TransientDrawingMode.DirectShortTerm, 129, Viewports);
             return added;
+        }
+
+        private static void UpdateTransient()
+        {
+            if (painter == null || anchor == null || !added) return;
+            TransientManager.CurrentTransientManager.UpdateTransient(anchor, Viewports);
+            UpdateScreen();
         }
 
         private static void ApplyFrame(List<CircleSpec> circles)

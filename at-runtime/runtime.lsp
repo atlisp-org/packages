@@ -156,6 +156,24 @@
     (setq spec (strcat spec row ";")))
   (@runtime:overlay-start interval spec))
 
+(defun @runtime:overlay-lines (lines / flat r)
+  "设置叠加层线段；lines 为 ((x1 y1 x2 y2 color) ...)。"
+  "T 或 nil"
+  "(@runtime:overlay-lines '((0 0 100 0 1)))"
+  (setq flat (if lines (apply 'append lines) nil))
+  (setq r (if flat
+              (vl-catch-all-apply 'at-runtime-overlay-lines (list flat))
+            (vl-catch-all-apply 'at-runtime-overlay-lines nil)))
+  (@runtime:overlay-ok-p r))
+
+(defun @runtime:overlay-text (x y height color text / r)
+  "设置叠加层单行文字（替换已有文字）。"
+  "T 或 nil"
+  "(@runtime:overlay-text 0 0 300 1 \"进度 50%\")"
+  (setq r (vl-catch-all-apply
+           'at-runtime-overlay-text (list x y height color text)))
+  (@runtime:overlay-ok-p r))
+
 (defun @runtime:tick-start (ms callback / r)
   "启动通用 UI 定时器，周期调用 LISP callback（无参）。"
   "T 或 nil"
@@ -208,6 +226,17 @@
       (setq r (vl-catch-all-apply 'at-runtime-bg-get (list url)))
       (@runtime:overlay-ok-p r))))
 
+(defun @runtime:bg-download (url path callback / r)
+  "后台下载 url 到 path；完成后 callback(path) 或 callback(错误文本)。"
+  "T 或 nil"
+  "(@runtime:bg-download url path 'my-callback)"
+  (if (not (@runtime:overlay-available-p))
+      nil
+    (progn
+      (setq @runtime:*bg-callback* callback)
+      (setq r (vl-catch-all-apply 'at-runtime-bg-download (list url path)))
+      (@runtime:overlay-ok-p r))))
+
 (defun @runtime:bg-status (/ r)
   "返回 idle/running/done/error/cancelled。"
   "字符串"
@@ -247,9 +276,11 @@
   (princ "\nat-runtime: 通用 .NET 叠加层/定时器（AutoCAD 2021-2024）。")
   (princ "\n  (@runtime:overlay-begin) / (@runtime:overlay-frame circles)")
   (princ "\n  (@runtime:overlay-start interval spec) / (@runtime:overlay-start-circles ...)")
+  (princ "\n  (@runtime:overlay-lines lines) / (@runtime:overlay-text x y h color text)")
   (princ "\n  (@runtime:overlay-pause/resume/stop/end/status)")
   (princ "\n  (@runtime:tick-start ms 'callback) / (@runtime:tick-stop/status)")
-  (princ "\n  (@runtime:bg-get url 'callback) / (@runtime:bg-status/cancel)")
+  (princ "\n  (@runtime:bg-get url 'callback) / (@runtime:bg-download url path 'callback)")
+  (princ "\n  (@runtime:bg-status/cancel)")
   (princ))
 
 (@:add-menu "@运行时" "清除叠加层" "(@runtime:overlay-end)")

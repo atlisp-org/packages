@@ -2,7 +2,7 @@
         (:FULL-NAME . "@运行时")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.2.0")
+        (:VERSION . "0.3.0")
         (:LOCALE . "CHS")
         (:CATEGORY . "Common")
         (:REQUIRED . "base")

@@ -38,7 +38,7 @@
   best)
 
 (defun at-evac:ca-move (a grid occ exits tnow speed dt cellm
-                        density-limit density-factor
+                        density-limit density-factor cell-cap
                         / cell cnt budget acc cand target blocked)
   "移动一个网格人员；返回 (agent occ blocked)。"
   "列表"
@@ -63,7 +63,7 @@
           (progn
             (setq target (at-evac:grid-exit-of grid cand))
             (if (and (null target)
-                     (> (at-evac:ca-occ-count occ cand) 0))
+                     (>= (at-evac:ca-occ-count occ cand) cell-cap))
                 (setq acc 0.0 blocked T)
               (progn
                 (setq occ (at-evac:ca-occ-add occ cell -1))
@@ -84,13 +84,14 @@
       (list a occ blocked))))
 
 (defun at-evac:run-ca (agents grid exits units speed pre dt max-time
-                        threshold density-limit density-factor
+                        threshold density-limit density-factor cell-cap spread
                         / exit-next done-count exit-free exit-maxq
                         tnow done total m a st idx occ r qcount maxq evac
-                        times avg per-exit bottlenecks unfinished cellm)
+                        times avg per-exit bottlenecks unfinished cellm
+                        exit-count)
   "网格 CA 仿真；返回与 run-queues 兼容结果（mode=grid）。"
   "alist"
-  "(at-evac:run-ca agents grid exits 1000.0 1.2 60.0 0.5 3600 5 2 0.6)"
+  "(at-evac:run-ca agents grid exits 1000.0 1.2 60.0 0.5 3600 5 2 0.6 2 0.0)"
   (if (or (null grid) (null exits)
           (not (numberp dt)) (<= dt 0.0))
       (progn (princ "\nat-evac: 网格仿真参数无效。") nil)
@@ -117,7 +118,10 @@
                 (if (null idx)
                     (setq idx (at-evac:grid-closest-exit grid cellm)))
                 (setq a (at-evac:agent-put a "acc" 0.0)
-                      a (at-evac:agent-put a "release" pre)
+                      a (at-evac:agent-put
+                         a "release"
+                         (+ pre (* spread (/ (rem (cdr (assoc "id" a)) 100)
+                                             100.0))))
                       a (at-evac:agent-put a "arrival" pre)
                       a (at-evac:agent-put a "exit-time" nil)
                       a (at-evac:agent-put a "exit" idx)
@@ -169,22 +173,30 @@
                          (setq r (at-evac:ca-move
                                   a grid occ exits tnow speed dt
                                   (/ (cdr (assoc "cs" grid)) units)
-                                  density-limit density-factor)
+                                  density-limit density-factor cell-cap)
                                a (car r) occ (cadr r))
                          (if (caddr r) (setq qcount (1+ qcount)))
                          a)))
                     (t a)))
                 )
                agents))
-        ;; 出口排队统计
+        ;; 出口排队统计：先统计本步各出口排队人数，再取最大值
+        (setq exit-count nil idx 0)
+        (while (< idx m)
+          (setq exit-count (append exit-count (list 0)) idx (1+ idx)))
         (foreach a agents
           (if (= (cdr (assoc "state" a)) "exit")
               (progn
                 (setq idx (cdr (assoc "exit" a)))
                 (if (and (numberp idx) (< idx m))
-                    (setq exit-maxq
-                          (at-evac:list-set exit-maxq idx
-                                            (1+ (nth idx exit-maxq))))))))
+                    (setq exit-count
+                          (at-evac:list-set exit-count idx
+                                            (1+ (nth idx exit-count))))))))
+        (setq idx 0)
+        (foreach x exit-count
+          (if (> x (nth idx exit-maxq))
+              (setq exit-maxq (at-evac:list-set exit-maxq idx x)))
+          (setq idx (1+ idx)))
         (if (> qcount maxq) (setq maxq qcount))
         (setq tnow (+ tnow dt)))
       ;; 结果
@@ -300,7 +312,9 @@
                      (cdr (assoc "max-time" norm))
                      (cdr (assoc "queue-threshold" norm))
                      (cdr (assoc "density-limit" norm))
-                     (cdr (assoc "density-factor" norm))))
+                     (cdr (assoc "density-factor" norm))
+                     (cdr (assoc "cell-capacity" norm))
+                     (cdr (assoc "pre-move-spread" norm))))
           (if (null res)
               (progn (princ "\nat-evac: 网格仿真失败。") nil)
             (progn
@@ -318,6 +332,8 @@
                                   (at-evac:fmt (cdr (assoc "pre-move" norm))) " s")
                           (strcat "网格时间步 "
                                   (at-evac:fmt (cdr (assoc "grid-dt" norm))) " s")
+                          (strcat "单元人数上限 "
+                                  (at-evac:fmt (cdr (assoc "cell-capacity" norm))))
                           "单元冲突按顺序等待；方案级自检，非认证模型"))
               (setq rows
                     (list (list "指标" "数值" "说明")

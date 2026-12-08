@@ -31,6 +31,7 @@
 | `step.lsp` | 时间步 + 边容量/拥堵模拟（E3） |
 | `grid.lsp` | 栅格化、障碍物、距离场（E4） |
 | `ca.lsp` | 元胞自动机人员移动/冲突/密度（E4） |
+| `fire.lsp` | 消防检查参数 → 疏散仿真（E5） |
 | `evac.lsp` | 参数校验、公共 API、CSV、交互入口 |
 | `draw.lsp` | 人员标记、按时间快照、动画、汇总文字（E2） |
 | `test.lsp` | 纯逻辑自测 `at-evac:test-run` |
@@ -47,7 +48,8 @@
 - 模式：
   - `event`（默认）：出口排队，解析计算；
   - `step`：时间步 + 边容量（`edge-capacity`>0），可模拟走廊瓶颈；
-  - `grid`：网格/元胞自动机，支持任意闭合边界、障碍物、绕行与单元冲突。
+  - `grid`：网格/元胞自动机，支持任意闭合边界、障碍物、绕行与单元冲突；
+  单元最多 `cell-capacity` 人，支持密度降速与预动作离散。
 
 ## 输入格式
 
@@ -99,6 +101,9 @@
 | `at-evac:csv-save` | `rows file` | 二维表写 CSV |
 | `at-evac:draw-agents` | `result t opts` | 画时间 t 的人员标记 |
 | `at-evac:draw-grid` | `result opts` | 网格距离场采样点 |
+| `at-evac:from-fire` | `fire-params exits sources` | 消防参数 → 网络模式 params |
+| `at-evac:fire-simulate` | `fire-params exits sources` | 消防参数 → 仿真 |
+| `at-evac:fire-simulate-csv` | `fire-params exits sources file` | 消防参数 → CSV |
 | `at-evac:draw-report` | `result pt h` | 汇总表文字落图 |
 | `at-evac:animate` | `params opts` | 运行并动画（交互） |
 | `at-evac:animate-result` | `result opts` | 对已有结果动画 |
@@ -142,6 +147,8 @@
 | `@evac:density-factor` | 0.6 | E4 密度降速系数 |
 | `@evac:grid-dt` | 1.0 | E4 时间步长 s |
 | `@evac:cache-grid` | T | E4 复用同布局网格 |
+| `@evac:cell-capacity` | 2 | E4 单元最大人数 |
+| `@evac:pre-move-spread` | 0.0 | 预动作离散范围 s |
 | `@evac:node-tol` | 50.0 | 节点合并容差（图形单位） |
 | `@evac:attach-tol` | 5000.0 | 出口/人员源挂接容差（图形单位） |
 | `@evac:speed` | 1.2 | 步行速度 m/s |
@@ -164,8 +171,10 @@
 - E3：10 人、10m、边容量 1 人/s → 18.10s、最大队列 9；
   边容量 100 → 9.40s；`max-time=5` → unfinished 10。
 - E4：20m×10m 边界、500mm 网格（40×20）、1 人 → 16.50s；
-  10 人 → 25.00s、最大队列 10；完整隔墙 → unreachable 5；
-  带缺口隔墙路径绕行且不穿障碍；网格距离场采样 200 点。
+  10 人 → 25.00s、最大队列 10（单元上限 2 时 26.00s/队列 8）；
+  完整隔墙 → unreachable 5；带缺口隔墙路径绕行且不穿障碍；
+  网格距离场采样 200 点。
+- E5：消防 corridors + 出口/人员源 → 事件模式仿真（2 人 → 93.34s，默认预动作 60s）。
 E4 为简化 CA：一格一人、确定性冲突、统一边容量参数；仍非认证模型。
 性能优化：网格距离场预计算 + 每单元 `next` 下一跳 + 同布局网格缓存 + grid-dt；
 200×100 网格/100 人：首次约 11s，重复运行约 1s（含缓存）。

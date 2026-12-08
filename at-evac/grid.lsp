@@ -303,10 +303,10 @@
   (setq hb nil ho nil ep nil)
   (foreach e (at-evac:ent-list boundaries)
     (setq x (cdr (assoc 5 (entget e))))
-    (if x (setq hb (cons x hb))))
+    (if x (setq hb (cons (list x (at-evac:poly-points e)) hb))))
   (foreach e (at-evac:ent-list obstacles)
     (setq x (cdr (assoc 5 (entget e))))
-    (if x (setq ho (cons x ho))))
+    (if x (setq ho (cons (list x (at-evac:poly-points e)) ho))))
   (foreach e exits
     (setq ep (cons (cdr (assoc "point" e)) ep)))
   (strcat (vl-princ-to-string (reverse hb)) "|"

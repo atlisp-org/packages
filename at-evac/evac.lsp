@@ -21,6 +21,8 @@
 (@:define-config '@evac:density-factor 0.6 "E4 密度降速系数")
 (@:define-config '@evac:grid-dt 1.0 "E4 时间步长 s（默认比 E3 粗，兼顾性能）")
 (@:define-config '@evac:cache-grid T "E4 是否缓存同一布局的网格")
+(@:define-config '@evac:cell-capacity 2 "E4 单元最大人数（>1 允许结伴）")
+(@:define-config '@evac:pre-move-spread 0.0 "预动作时间离散范围 s（0=同时启动）")
 (@:define-config '@evac:exit-capacity 1.3 "单个出口通行能力 人/s（示例）")
 (@:define-config '@evac:density 0.5 "房间人数密度 人/m²（示例）")
 (@:define-config '@evac:max-agents 1000 "最大仿真人数")
@@ -152,7 +154,8 @@
                                network exits sources tol attach maxa th
                                mode edgecap dt max-time boundary obstacles
                                grid-size grid-max-cells density-limit
-                               density-factor grid-dt)
+                               density-factor grid-dt cell-capacity
+                               pre-spread)
   "校验并补默认参数；无效返回 nil 并 princ 原因。"
   "alist 或 nil"
   "(at-evac:validate-input params)"
@@ -185,6 +188,12 @@
                         (@:get-config '@evac:density-factor))
         grid-dt (at-evac:num-param params "grid-dt"
                                    (@:get-config '@evac:grid-dt))
+        cell-capacity (at-evac:num-param
+                       params "cell-capacity"
+                       (@:get-config '@evac:cell-capacity))
+        pre-spread (at-evac:num-param
+                    params "pre-move-spread"
+                    (@:get-config '@evac:pre-move-spread))
         network (at-evac:ent-list (at-evac:param params "network" nil))
         exits (at-evac:normalize-exits (at-evac:param params "exits" nil) cap)
         sources (at-evac:normalize-sources (at-evac:param params "sources" nil)
@@ -220,6 +229,10 @@
      (princ "\nat-evac: 网格单元上限无效。") nil)
     ((or (not (numberp grid-dt)) (<= grid-dt 0.0))
      (princ "\nat-evac: 网格时间步无效。") nil)
+    ((or (not (numberp cell-capacity)) (< cell-capacity 1.0))
+     (princ "\nat-evac: 单元人数上限无效。") nil)
+    ((or (not (numberp pre-spread)) (< pre-spread 0.0))
+     (princ "\nat-evac: 预动作离散范围无效。") nil)
     (t
      (list (cons "network" network)
            (cons "exits" exits)
@@ -243,7 +256,9 @@
            (cons "grid-max-cells" grid-max-cells)
            (cons "density-limit" density-limit)
            (cons "density-factor" density-factor)
-           (cons "grid-dt" grid-dt)))))
+           (cons "grid-dt" grid-dt)
+           (cons "cell-capacity" cell-capacity)
+           (cons "pre-move-spread" pre-spread)))))
 
 ;;; ---------------------------------------------------------------
 ;;; 挂接
@@ -377,7 +392,12 @@ attach-tol / exit-capacity / density / max-agents / queue-threshold。"
                                                           (cdr (assoc "point" src)))
                                                     (cons "start-dist" (/ d units))
                                                     (cons "arrival"
-                                                          (+ pre (/ len speed)))))))
+                                                          (+ pre
+                                                             (if (> (cdr (assoc "pre-move-spread" norm)) 0.0)
+                                                                 (* (cdr (assoc "pre-move-spread" norm))
+                                                                    (/ (rem id 100) 100.0))
+                                                               0.0)
+                                                             (/ len speed)))))))
                           (setq id (1+ id) i (1+ i)))))
                     (setq src-index (1+ src-index)))
                   (if (and (= mode "step") (> edgecap 0.0))
@@ -409,6 +429,13 @@ attach-tol / exit-capacity / density / max-agents / queue-threshold。"
                   (if room-est
                       (setq assumptions
                             (append assumptions (list "部分房间人数按密度估算"))))
+                  (if (> (cdr (assoc "pre-move-spread" norm)) 0.0)
+                      (setq assumptions
+                            (append assumptions
+                                    (list (strcat "预动作离散 0~"
+                                                  (at-evac:fmt
+                                                   (cdr (assoc "pre-move-spread" norm)))
+                                                  " s")))))
                   (setq rows
                         (list (list "指标" "数值" "说明")
                               (list "总人数" (itoa total) "")
@@ -450,6 +477,8 @@ attach-tol / exit-capacity / density / max-agents / queue-threshold。"
                                           (cons "pre-move" pre)
                                           (cons "mode" mode)
                                           (cons "edge-capacity" edgecap)
+                                          (cons "pre-move-spread"
+                                                (cdr (assoc "pre-move-spread" norm)))
                                           (cons "unfinished" unfinished))))
                         (setq at-evac:*last* res)
                         res))))))))))))

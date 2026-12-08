@@ -1,4 +1,6 @@
 (@::def-pkg '((:NAME . "base")
+        (:TIER . "core")
+        (:LOCALE . "CHS")
         (:FULL-NAME . "@lisp support env")
         (:VERSION . "1.5.61")
         (:AUTHOR . "VitalGG")

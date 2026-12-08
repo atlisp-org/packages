@@ -21,7 +21,11 @@
   常用旗标：`--src <目录>`、`--project`（跨文件分析）、`--staged`（仅暂存区）、`--sbcl`（SBCL 语法校验）、`--cache`、`--fix`（自动修尾空格/BOM/括号）、`--format-check`。错误级规则命中时退出码为 1。配置在 `atlisp-lint.json` / `.atlisp-lint.json`，内联忽略用 `; atlisp-lint: disable=规则名`。
 - 整仓 / 单包批量校验：
   - 根仓库：`make lint`（检查 lib/src + packages）、`make packages-check`（检查每包 pkg.lsp）、`make lint-fix`
-  - 本目录：`./validate-all.sh [包名]`（lint 包内全部 .lsp，有错误则退出码 1）
+  - 本目录：`./validate-all.sh [包名]`（逐包 lint + `--project` 跨文件分析 + 全仓审计）
+  - `make audit`：清单/重复定义/命名空间/编码/元数据审计（`scripts/audit_packages.py`）
+  - `make catalog`：生成 `docs/catalog.json`、`docs/packages.md`、`docs/plan-status.md`
+  - `python3 scripts/check_compile.py`：用 atlispcc 对每包 FILES 做 dry-run 编译校验
+  - CI：`.github/workflows/packages.yml` 跑 audit + catalog diff + project lint
 - CAD 实测（新功能/逻辑改动必做）：CAD 命令行 `@I <包名>` 安装，或执行 `(@:package-install "包名")` 后再调用包函数（也可走 atlisp-mcp 的 init_atlisp → at_command 流程）。`base/test.lsp` 里有 `push-var`/`pop-var` 保存恢复系统变量的测试写法可参考。
 
 ## 命名约定（2026-10 起）

@@ -1,4 +1,5 @@
 (@::def-pkg '((:NAME . "at-evac")
+        (:TIER . "core")
         (:FULL-NAME . "@疏散仿真")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")

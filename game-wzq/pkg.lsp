@@ -1,4 +1,6 @@
 (@::def-pkg '((:NAME . "game-wzq")
+        (:TIER . "lab")
+        (:REQUIRED . "base")
         (:FULL-NAME . "五子棋")
         (:AUTHOR . "HuangBang")
         (:EMAIL . "vitalgg@gmail.com")

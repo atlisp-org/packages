@@ -1,4 +1,8 @@
 (@::def-pkg '((:NAME . "fonts")
+        (:TIER . "vendor")
+        (:REQUIRED . "base")
+        (:LOCALE . "CHS") 
+        (:OPENSOURCE . 0)
         (:FULL-NAME . "@lisp字体库")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")

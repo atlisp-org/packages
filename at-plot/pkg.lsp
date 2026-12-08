@@ -1,4 +1,5 @@
 (@::def-pkg '((:NAME . "at-plot")
+        (:TIER . "core")
         (:FULL-NAME . "@打印输出-测试版")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")

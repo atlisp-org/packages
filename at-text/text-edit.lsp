@@ -257,7 +257,7 @@
           (foreach row rows
             (setq xw 0.0)
             (foreach info row
-              (@text:move-ent (cdr (assoc 'ent info))
+              (@text:move-ent-to (cdr (assoc 'ent info))
                                   (list (+ x0 xw)
                                         (- y0 (* i row-gap))
                                         0.0))

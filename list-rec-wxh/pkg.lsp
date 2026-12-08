@@ -1,4 +1,6 @@
 (@:def-pkg '((:NAME . "list-rec-wxh")
+        (:TIER . "vendor")
+        (:REQUIRED . "base")
         (:FULL-NAME . "统计矩形宽高")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")

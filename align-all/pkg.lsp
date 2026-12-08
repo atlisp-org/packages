@@ -1,4 +1,5 @@
 (@:def-pkg '((:NAME . "align-all")
+        (:TIER . "vendor")
         (:FULL-NAME . "对齐图素")
         (:AUTHOR . "print1985")
         (:EMAIL . "vitalgg@gmail.com")

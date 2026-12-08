@@ -1,5 +1,6 @@
 (@:def-pkg 
 '((:name . "quadrilateral")
+        (:TIER . "vendor")
   (:full-name . "四边形标注")
   (:author . "VitalGG")
   (:email . "vitalgg@gmail.com")

@@ -1,4 +1,5 @@
 (@::def-pkg '((:NAME . "at-structure")
+        (:TIER . "core")
         (:FULL-NAME . "@lisp结构工具")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")

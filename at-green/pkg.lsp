@@ -1,4 +1,5 @@
 (@::def-pkg '((:NAME . "at-green")
+        (:TIER . "core")
         (:FULL-NAME . "@绿色建筑")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")

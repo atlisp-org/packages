@@ -1,8 +1,14 @@
 {
   "locale": "zh",
   "source": {
-    "globs": ["**/*.lsp"],
-    "exclude": ["**/node_modules/**", "**/vendor/**", "**/.git/**"]
+    "globs": [
+      "**/*.lsp"
+    ],
+    "exclude": [
+      "**/node_modules/**",
+      "**/vendor/**",
+      "**/.git/**"
+    ]
   },
   "checks": {
     "parens": "error",
@@ -49,7 +55,7 @@
     "identical_branches": "warn",
     "while_constant": "warn",
     "cond_duplicate": "warn",
-    "duplicate_defun": "warn",
+    "duplicate_defun": "error",
     "dangling_defun": "warn",
     "missing_export": "warn",
     "unused_package_dep": "warn",
@@ -86,7 +92,7 @@
     "redundant_list": "warn",
     "entget_in_loop": "warn",
     "promise_handler": "off",
-    "module_cycle": "warn",
+    "module_cycle": "error",
     "arg_count_project": "warn",
     "redundant_entmake": "warn",
     "missing_princ": "warn",
@@ -101,7 +107,9 @@
     "max_nesting": 30
   },
   "cl_syntax": {
-    "keywords": ["&key"]
+    "keywords": [
+      "&key"
+    ]
   },
   "dangerous_calls": {
     "quit": "error",
@@ -113,7 +121,9 @@
   "module_registration": {
     "severity": "off",
     "patterns": [],
-    "dirs": ["modules"]
+    "dirs": [
+      "modules"
+    ]
   },
   "namespace_header": {
     "severity": "off",
@@ -122,11 +132,20 @@
     "search_lines": 15
   },
   "bare_function_names": {
-    "allowlist": ["T", "nil"],
+    "allowlist": [
+      "T",
+      "nil"
+    ],
     "namespace_pattern": "^[a-z]+:"
   },
   "sbcl": {
-    "walk_exclude": [".vscode", "vendor", ".git"],
-    "defmacro_allow_files": ["compat-cl"]
+    "walk_exclude": [
+      ".vscode",
+      "vendor",
+      ".git"
+    ],
+    "defmacro_allow_files": [
+      "compat-cl"
+    ]
   }
 }

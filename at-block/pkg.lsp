@@ -1,4 +1,5 @@
 (@::def-pkg '((:NAME . "at-block")
+        (:TIER . "core")
         (:FULL-NAME . "@lisp Block")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")

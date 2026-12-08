@@ -1,5 +1,6 @@
 (@:def-pkg 
 '((:name . "align-array")
+        (:TIER . "vendor")
   (:full-name . "对齐排列")
   (:author . "start4444")
   (:email . "vitalgg@gmail.com")

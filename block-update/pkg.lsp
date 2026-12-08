@@ -1,5 +1,6 @@
 (@:def-pkg 
 '((:name . "block-update")
+        (:TIER . "vendor")
   (:full-name . "块更新")
   (:author . "VitalGG")
   (:email . "vitalgg@gmail.com")

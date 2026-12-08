@@ -1,0 +1,1689 @@
+{
+  "packages": [
+    {
+      "name": "acmecad2021",
+      "tier": "lab",
+      "version": "0.0.1",
+      "category": "APP",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 2,
+      "defuns": 1,
+      "ai_entries": 0,
+      "menus": 1,
+      "namespaces": [
+        "acmecad2021"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "agan-cal",
+      "tier": "vendor",
+      "version": "0.0.5",
+      "category": "其它",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 3,
+      "defuns": 35,
+      "ai_entries": 0,
+      "menus": 1,
+      "namespaces": [
+        "GL",
+        "MJ",
+        "agan-cal"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "agan-vport-syn",
+      "tier": "vendor",
+      "version": "0.0.6",
+      "category": "布局",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 2,
+      "defuns": 1,
+      "ai_entries": 0,
+      "menus": 1,
+      "namespaces": [
+        "agan-vport-syn"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "aigc",
+      "tier": "lab",
+      "version": "0.1.6",
+      "category": "Common",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 2,
+      "defuns": 4,
+      "ai_entries": 0,
+      "menus": 1,
+      "namespaces": [
+        "aigc"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "al-plate",
+      "tier": "vendor",
+      "version": "0.0.5",
+      "category": "机械",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 4,
+      "defuns": 14,
+      "ai_entries": 1,
+      "menus": 0,
+      "namespaces": [
+        "al-plate"
+      ],
+      "has_plan": true,
+      "has_test": true,
+      "dcl": 0
+    },
+    {
+      "name": "align-all",
+      "tier": "vendor",
+      "version": "0.0.6",
+      "category": "通用",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 2,
+      "defuns": 1,
+      "ai_entries": 0,
+      "menus": 1,
+      "namespaces": [
+        "align-all"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "align-array",
+      "tier": "vendor",
+      "version": "0.0.4",
+      "category": "排版",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 2,
+      "defuns": 36,
+      "ai_entries": 0,
+      "menus": 1,
+      "namespaces": [
+        "align-array"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "alt-run",
+      "tier": "vendor",
+      "version": "0.0.3",
+      "category": "APP",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 2,
+      "defuns": 1,
+      "ai_entries": 0,
+      "menus": 1,
+      "namespaces": [
+        "alt-run"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-3d",
+      "tier": "core",
+      "version": "0.0.8",
+      "category": "Common",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 3,
+      "defuns": 26,
+      "ai_entries": 3,
+      "menus": 4,
+      "namespaces": [
+        "@3d",
+        "at-3d"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-arch",
+      "tier": "core",
+      "version": "0.1.7",
+      "category": "建筑工程",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 16,
+      "defuns": 244,
+      "ai_entries": 57,
+      "menus": 6,
+      "namespaces": [
+        "@arch",
+        "at-arch"
+      ],
+      "has_plan": true,
+      "has_test": true,
+      "dcl": 0
+    },
+    {
+      "name": "at-bim",
+      "tier": "core",
+      "version": "0.4.5",
+      "category": "建筑工程",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 23,
+      "defuns": 372,
+      "ai_entries": 56,
+      "menus": 37,
+      "namespaces": [
+        "at-bim"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-block",
+      "tier": "core",
+      "version": "1.1.20",
+      "category": "图块相关",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 25,
+      "defuns": 349,
+      "ai_entries": 59,
+      "menus": 14,
+      "namespaces": [
+        "@block",
+        "at-block"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-cnc",
+      "tier": "core",
+      "version": "0.2.2",
+      "category": "机械",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 7,
+      "defuns": 33,
+      "ai_entries": 3,
+      "menus": 2,
+      "namespaces": [
+        "@cnc",
+        "at-cnc"
+      ],
+      "has_plan": true,
+      "has_test": true,
+      "dcl": 0
+    },
+    {
+      "name": "at-color",
+      "tier": "core",
+      "version": "0.1.3",
+      "category": "Color",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 4,
+      "defuns": 53,
+      "ai_entries": 3,
+      "menus": 6,
+      "namespaces": [
+        "@color",
+        "GL",
+        "at-color"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-curve",
+      "tier": "core",
+      "version": "0.1.39",
+      "category": "Common",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 17,
+      "defuns": 47,
+      "ai_entries": 4,
+      "menus": 2,
+      "namespaces": [
+        "@curve",
+        "at-curve"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-dim",
+      "tier": "core",
+      "version": "0.0.37",
+      "category": "标注",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 23,
+      "defuns": 278,
+      "ai_entries": 69,
+      "menus": 30,
+      "namespaces": [
+        "@dim",
+        "at-dim"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-documents",
+      "tier": "core",
+      "version": "0.6.42",
+      "category": "DevelopTools",
+      "required": "dev-tools",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 2,
+      "defuns": 6,
+      "ai_entries": 0,
+      "menus": 0,
+      "namespaces": [
+        "@doc",
+        "at-documents"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-edit",
+      "tier": "core",
+      "version": "0.2.10",
+      "category": "通用",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 15,
+      "defuns": 623,
+      "ai_entries": 208,
+      "menus": 27,
+      "namespaces": [
+        "at-edit"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-elec",
+      "tier": "core",
+      "version": "0.1.2",
+      "category": "电气",
+      "required": "at-pm",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 4,
+      "defuns": 29,
+      "ai_entries": 6,
+      "menus": 2,
+      "namespaces": [
+        "@elec"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-evac",
+      "tier": "core",
+      "version": "0.1.1",
+      "category": "建筑工程",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 11,
+      "defuns": 122,
+      "ai_entries": 2,
+      "menus": 1,
+      "namespaces": [
+        "at-evac"
+      ],
+      "has_plan": true,
+      "has_test": true,
+      "dcl": 0
+    },
+    {
+      "name": "at-green",
+      "tier": "core",
+      "version": "0.0.1",
+      "category": "建筑工程",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 2,
+      "defuns": 22,
+      "ai_entries": 2,
+      "menus": 1,
+      "namespaces": [
+        "at-green"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-hatch",
+      "tier": "core",
+      "version": "0.1.8",
+      "category": "通用",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 11,
+      "defuns": 181,
+      "ai_entries": 24,
+      "menus": 5,
+      "namespaces": [
+        "at-hatch"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-hvac",
+      "tier": "core",
+      "version": "0.0.34",
+      "category": "暖通",
+      "required": "at-pm",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 6,
+      "defuns": 28,
+      "ai_entries": 5,
+      "menus": 1,
+      "namespaces": [
+        "@hvac",
+        "hvac"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-interior",
+      "tier": "core",
+      "version": "0.1.5",
+      "category": "建筑工程",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 9,
+      "defuns": 136,
+      "ai_entries": 28,
+      "menus": 4,
+      "namespaces": [
+        "@interior",
+        "at-interior"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-lab",
+      "tier": "core",
+      "version": "0.0.37",
+      "category": "Experiment",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 20,
+      "defuns": 23,
+      "ai_entries": 0,
+      "menus": 7,
+      "namespaces": [
+        "@lab",
+        "at-lab"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-landscape",
+      "tier": "core",
+      "version": "0.1.4",
+      "category": "园林",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 7,
+      "defuns": 95,
+      "ai_entries": 17,
+      "menus": 5,
+      "namespaces": [
+        "@land",
+        "at-landscape"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-layer",
+      "tier": "core",
+      "version": "1.2.23",
+      "category": "通用",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 10,
+      "defuns": 187,
+      "ai_entries": 59,
+      "menus": 8,
+      "namespaces": [
+        "@layer"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-layout",
+      "tier": "core",
+      "version": "1.0.14",
+      "category": "布局",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 16,
+      "defuns": 147,
+      "ai_entries": 33,
+      "menus": 3,
+      "namespaces": [
+        "@layout",
+        "at-layout"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-library",
+      "tier": "core",
+      "version": "0.1.6",
+      "category": "图块相关",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 9,
+      "defuns": 77,
+      "ai_entries": 5,
+      "menus": 14,
+      "namespaces": [
+        "at-library"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-linetype",
+      "tier": "core",
+      "version": "0.1.11",
+      "category": "Common",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 8,
+      "defuns": 75,
+      "ai_entries": 13,
+      "menus": 3,
+      "namespaces": [
+        "at-linetype"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-material",
+      "tier": "core",
+      "version": "0.0.1",
+      "category": "建筑工程",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 2,
+      "defuns": 27,
+      "ai_entries": 2,
+      "menus": 1,
+      "namespaces": [
+        "at-material"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-math",
+      "tier": "core",
+      "version": "1.0.61",
+      "category": "通用",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 15,
+      "defuns": 78,
+      "ai_entries": 8,
+      "menus": 30,
+      "namespaces": [
+        "@",
+        "@m",
+        "@math",
+        "@stat",
+        "at-math"
+      ],
+      "has_plan": true,
+      "has_test": true,
+      "dcl": 0
+    },
+    {
+      "name": "at-nlp",
+      "tier": "core",
+      "version": "0.0.19",
+      "category": "Common",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 4,
+      "defuns": 8,
+      "ai_entries": 0,
+      "menus": 1,
+      "namespaces": [
+        "@nlp",
+        "at-nlp"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-number",
+      "tier": "core",
+      "version": "0.0.8",
+      "category": "Common",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 6,
+      "defuns": 56,
+      "ai_entries": 11,
+      "menus": 6,
+      "namespaces": [
+        "at-number"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-planning",
+      "tier": "core",
+      "version": "0.1.3",
+      "category": "建筑工程",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 4,
+      "defuns": 24,
+      "ai_entries": 3,
+      "menus": 1,
+      "namespaces": [
+        "@planning",
+        "at-planning"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-plot",
+      "tier": "core",
+      "version": "0.0.18",
+      "category": "打印输出",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 9,
+      "defuns": 59,
+      "ai_entries": 5,
+      "menus": 13,
+      "namespaces": [
+        "@",
+        "@plot"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-pm",
+      "tier": "core",
+      "version": "1.5.30",
+      "category": "图档管理",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 22,
+      "defuns": 105,
+      "ai_entries": 10,
+      "menus": 7,
+      "namespaces": [
+        "@",
+        "@pm",
+        "string"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-proxy",
+      "tier": "core",
+      "version": "0.1.1",
+      "category": "通用",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 4,
+      "defuns": 49,
+      "ai_entries": 2,
+      "menus": 4,
+      "namespaces": [
+        "at-proxy"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-purge",
+      "tier": "core",
+      "version": "0.0.8",
+      "category": "文件",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 4,
+      "defuns": 64,
+      "ai_entries": 4,
+      "menus": 6,
+      "namespaces": [
+        "@",
+        "@purge",
+        "at-purge"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-runtime",
+      "tier": "core",
+      "version": "0.4.1",
+      "category": "Common",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 3,
+      "defuns": 38,
+      "ai_entries": 1,
+      "menus": 2,
+      "namespaces": [
+        "@",
+        "@runtime"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-scale",
+      "tier": "core",
+      "version": "0.1.1",
+      "category": "通用",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 3,
+      "defuns": 28,
+      "ai_entries": 9,
+      "menus": 1,
+      "namespaces": [
+        "at-scale"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-select",
+      "tier": "core",
+      "version": "0.1.16",
+      "category": "Common",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 13,
+      "defuns": 124,
+      "ai_entries": 22,
+      "menus": 7,
+      "namespaces": [
+        "@select",
+        "at-select"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-session",
+      "tier": "core",
+      "version": "0.1.12",
+      "category": "Efficiency",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 8,
+      "defuns": 75,
+      "ai_entries": 15,
+      "menus": 7,
+      "namespaces": [
+        "@session",
+        "at-session"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-sidebar",
+      "tier": "core",
+      "version": "0.1.25",
+      "category": "Common",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 2,
+      "defuns": 11,
+      "ai_entries": 0,
+      "menus": 2,
+      "namespaces": [
+        "at-sidebar"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-stat",
+      "tier": "core",
+      "version": "0.0.11",
+      "category": "Common",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 11,
+      "defuns": 146,
+      "ai_entries": 27,
+      "menus": 8,
+      "namespaces": [
+        "at-stat"
+      ],
+      "has_plan": true,
+      "has_test": true,
+      "dcl": 0
+    },
+    {
+      "name": "at-structure",
+      "tier": "core",
+      "version": "0.0.28",
+      "category": "结构",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 28,
+      "defuns": 232,
+      "ai_entries": 44,
+      "menus": 29,
+      "namespaces": [
+        "@",
+        "@structure",
+        "MJ",
+        "QYD",
+        "at-structure",
+        "concrete",
+        "list-rec-wxh",
+        "seismic"
+      ],
+      "has_plan": true,
+      "has_test": true,
+      "dcl": 1
+    },
+    {
+      "name": "at-text",
+      "tier": "core",
+      "version": "1.2.6",
+      "category": "文本",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 35,
+      "defuns": 376,
+      "ai_entries": 71,
+      "menus": 15,
+      "namespaces": [
+        "@",
+        "@text",
+        "at-text"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-validate",
+      "tier": "core",
+      "version": "0.3.1",
+      "category": "开发工具",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "1",
+      "files": 7,
+      "defuns": 64,
+      "ai_entries": 7,
+      "menus": 5,
+      "namespaces": [
+        "@validate",
+        "at-validate"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-wsad",
+      "tier": "core",
+      "version": "0.0.3",
+      "category": "给排水",
+      "required": "at-pm",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 2,
+      "defuns": 5,
+      "ai_entries": 0,
+      "menus": 1,
+      "namespaces": [
+        "@wsad"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-xdata",
+      "tier": "core",
+      "version": "0.0.6",
+      "category": "Common",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 3,
+      "defuns": 7,
+      "ai_entries": 5,
+      "menus": 1,
+      "namespaces": [
+        "at-xdata"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "autohotkey",
+      "tier": "vendor",
+      "version": "0.0.3",
+      "category": "APP",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 2,
+      "defuns": 1,
+      "ai_entries": 0,
+      "menus": 1,
+      "namespaces": [
+        "autohotkey"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "base",
+      "tier": "core",
+      "version": "1.5.61",
+      "category": "Lib",
+      "required": "",
+      "locale": "CHS",
+      "opensource": "1",
+      "files": 31,
+      "defuns": 142,
+      "ai_entries": 9,
+      "menus": 0,
+      "namespaces": [
+        "@",
+        "ELL",
+        "Mat",
+        "block",
+        "dcl",
+        "file",
+        "geometry",
+        "m"
+      ],
+      "has_plan": true,
+      "has_test": true,
+      "dcl": 1
+    },
+    {
+      "name": "block-update",
+      "tier": "vendor",
+      "version": "0.0.2",
+      "category": "定向开发",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 2,
+      "defuns": 4,
+      "ai_entries": 0,
+      "menus": 2,
+      "namespaces": [
+        "block-update"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "block-view",
+      "tier": "vendor",
+      "version": "0.0.8",
+      "category": "图块相关",
+      "required": "opendcl",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 4,
+      "defuns": 313,
+      "ai_entries": 0,
+      "menus": 1,
+      "namespaces": [
+        "BlockView",
+        "Blockview",
+        "DwgView",
+        "Opendcl"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "boundary",
+      "tier": "vendor",
+      "version": "0.0.5",
+      "category": "Common",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 2,
+      "defuns": 5,
+      "ai_entries": 0,
+      "menus": 5,
+      "namespaces": [
+        "boundary"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "cmd-ext",
+      "tier": "vendor",
+      "version": "0.0.4",
+      "category": "Common",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 2,
+      "defuns": 0,
+      "ai_entries": 0,
+      "menus": 1,
+      "namespaces": [],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "composing",
+      "tier": "vendor",
+      "version": "0.0.7",
+      "category": "排版",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 4,
+      "defuns": 16,
+      "ai_entries": 2,
+      "menus": 7,
+      "namespaces": [
+        "composing"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "dev-tools",
+      "tier": "core",
+      "version": "1.3.98",
+      "category": "DevelopTools",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 23,
+      "defuns": 112,
+      "ai_entries": 0,
+      "menus": 0,
+      "namespaces": [
+        "@",
+        "@dev",
+        "dev-tools"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "dim-leader",
+      "tier": "core",
+      "version": "0.0.1",
+      "category": "标注",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 4,
+      "defuns": 75,
+      "ai_entries": 0,
+      "menus": 2,
+      "namespaces": [
+        "dim-leader"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "doslib",
+      "tier": "vendor",
+      "version": "0.0.7",
+      "category": "Lib",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 2,
+      "defuns": 1,
+      "ai_entries": 0,
+      "menus": 0,
+      "namespaces": [
+        "doslib"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "everything",
+      "tier": "vendor",
+      "version": "0.0.8",
+      "category": "APP",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 2,
+      "defuns": 1,
+      "ai_entries": 0,
+      "menus": 1,
+      "namespaces": [
+        "everything"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "flange",
+      "tier": "vendor",
+      "version": "0.0.9",
+      "category": "管道",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 2,
+      "defuns": 2,
+      "ai_entries": 0,
+      "menus": 1,
+      "namespaces": [
+        "flange"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "fonts",
+      "tier": "vendor",
+      "version": "1.0.31",
+      "category": "文本",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 6,
+      "defuns": 35,
+      "ai_entries": 5,
+      "menus": 5,
+      "namespaces": [
+        "fonts"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "game-wzq",
+      "tier": "lab",
+      "version": "0.0.7",
+      "category": "Game",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 2,
+      "defuns": 1,
+      "ai_entries": 0,
+      "menus": 1,
+      "namespaces": [
+        "game-wzq"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "helloworld",
+      "tier": "lab",
+      "version": "1.0.3",
+      "category": "DevelopTools",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "1",
+      "files": 2,
+      "defuns": 1,
+      "ai_entries": 0,
+      "menus": 2,
+      "namespaces": [],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "landscape-plants",
+      "tier": "vendor",
+      "version": "0.0.4",
+      "category": "园林",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 2,
+      "defuns": 1,
+      "ai_entries": 0,
+      "menus": 1,
+      "namespaces": [
+        "landscape-plants"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "list-rec-wxh",
+      "tier": "vendor",
+      "version": "0.0.12",
+      "category": "定向开发",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 2,
+      "defuns": 5,
+      "ai_entries": 0,
+      "menus": 2,
+      "namespaces": [
+        "@",
+        "list-rec-wxh"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "lpsidemenu",
+      "tier": "vendor",
+      "version": "0.0.13",
+      "category": "Common",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 2,
+      "defuns": 4,
+      "ai_entries": 0,
+      "menus": 3,
+      "namespaces": [
+        "lpsidemenu"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "mark-order",
+      "tier": "vendor",
+      "version": "0.0.5",
+      "category": "定向开发",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 2,
+      "defuns": 4,
+      "ai_entries": 0,
+      "menus": 1,
+      "namespaces": [
+        "mark-order"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "networkx",
+      "tier": "lab",
+      "version": "0.0.1",
+      "category": "Common",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 4,
+      "defuns": 3,
+      "ai_entries": 0,
+      "menus": 1,
+      "namespaces": [
+        "networkx"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "ocr",
+      "tier": "lab",
+      "version": "0.0.1",
+      "category": "Common",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 2,
+      "defuns": 1,
+      "ai_entries": 0,
+      "menus": 1,
+      "namespaces": [
+        "ocr"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "ole",
+      "tier": "vendor",
+      "version": "0.2.0",
+      "category": "Common",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 3,
+      "defuns": 20,
+      "ai_entries": 2,
+      "menus": 7,
+      "namespaces": [
+        "ole"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "opendcl",
+      "tier": "vendor",
+      "version": "1.0.18",
+      "category": "Lib",
+      "required": "",
+      "locale": "CHS",
+      "opensource": "1",
+      "files": 3,
+      "defuns": 1,
+      "ai_entries": 0,
+      "menus": 0,
+      "namespaces": [
+        "@"
+      ],
+      "has_plan": true,
+      "has_test": true,
+      "dcl": 0
+    },
+    {
+      "name": "pdftk",
+      "tier": "vendor",
+      "version": "0.2.11",
+      "category": "图档管理",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 2,
+      "defuns": 37,
+      "ai_entries": 1,
+      "menus": 0,
+      "namespaces": [
+        "pdftk"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "prefabricated-building",
+      "tier": "vendor",
+      "version": "0.1.1",
+      "category": "专用",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 8,
+      "defuns": 33,
+      "ai_entries": 1,
+      "menus": 2,
+      "namespaces": [
+        "prefabricated-building"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "psk-tools",
+      "tier": "vendor",
+      "version": "0.3.6",
+      "category": "暖通",
+      "required": "",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 32,
+      "defuns": 509,
+      "ai_entries": 3,
+      "menus": 2,
+      "namespaces": [
+        "psk"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 3
+    },
+    {
+      "name": "qrencode",
+      "tier": "lab",
+      "version": "0.1.0",
+      "category": "图档管理",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 3,
+      "defuns": 13,
+      "ai_entries": 2,
+      "menus": 0,
+      "namespaces": [
+        "qrencode"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "quadrilateral",
+      "tier": "vendor",
+      "version": "0.0.10",
+      "category": "定向开发",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 4,
+      "defuns": 8,
+      "ai_entries": 2,
+      "menus": 3,
+      "namespaces": [
+        "quadrilateral"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "road-cross",
+      "tier": "vendor",
+      "version": "0.0.5",
+      "category": "规划",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 4,
+      "defuns": 58,
+      "ai_entries": 2,
+      "menus": 14,
+      "namespaces": [
+        "LM",
+        "road-cross"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "route-of-hole2shape",
+      "tier": "vendor",
+      "version": "0.0.19",
+      "category": "定向开发",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 2,
+      "defuns": 12,
+      "ai_entries": 0,
+      "menus": 1,
+      "namespaces": [
+        "ROUTE-OF-HOLE2SHAPE",
+        "route-of-hole2shape"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "saw-blade",
+      "tier": "vendor",
+      "version": "0.0.5",
+      "category": "机械",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 2,
+      "defuns": 7,
+      "ai_entries": 0,
+      "menus": 1,
+      "namespaces": [
+        "saw-blade"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "sidebar",
+      "tier": "vendor",
+      "version": "0.0.15",
+      "category": "Common",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 2,
+      "defuns": 2,
+      "ai_entries": 0,
+      "menus": 0,
+      "namespaces": [
+        "sidebar"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "structure-tools",
+      "tier": "vendor",
+      "version": "1.0.2",
+      "category": "结构",
+      "required": "",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 3,
+      "defuns": 2,
+      "ai_entries": 0,
+      "menus": 10,
+      "namespaces": [
+        "stru"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "svg2dxf",
+      "tier": "lab",
+      "version": "0.0.1",
+      "category": "通用",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 2,
+      "defuns": 2,
+      "ai_entries": 0,
+      "menus": 1,
+      "namespaces": [
+        "svg2dxf"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "xgjmtxcx",
+      "tier": "vendor",
+      "version": "0.0.3",
+      "category": "结构",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 2,
+      "defuns": 1,
+      "ai_entries": 0,
+      "menus": 1,
+      "namespaces": [
+        "xgjmtxcx"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "youyun-plot",
+      "tier": "lab",
+      "version": "3.4.6",
+      "category": "打印",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 2,
+      "defuns": 1,
+      "ai_entries": 0,
+      "menus": 1,
+      "namespaces": [
+        "youyun-plot"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    }
+  ]
+}

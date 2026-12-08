@@ -948,11 +948,11 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
 ;; 6. 多段线批处理
 ;; ------------------------------------------------------------
 
-(defun at-edit:pl-reverse (ent / data pts bulges w1s w2s gw closed
+(defun at-edit:pl-reverse-ent (ent / data pts bulges w1s w2s gw closed
                              newpts newb)
   "反转多段线方向（保持形状）"
   "图元名或 nil"
-  "(at-edit:pl-reverse (car (entsel)))"
+  "(at-edit:pl-reverse-ent (car (entsel)))"
   (setq ent (at-edit:pl-to-lw ent)
         data (at-edit:pline-data ent))
   (if (null data)
@@ -1119,7 +1119,7 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
              (setq res (append res (list e))))))
         ((= op "REVERSE")
          (foreach e ents2
-           (if (at-edit:pl-reverse e)
+           (if (at-edit:pl-reverse-ent e)
              (setq res (append res (list e))))))
         ((= op "CLEAN")
          (setq tol (if arg arg 0.001))

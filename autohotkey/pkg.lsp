@@ -1,4 +1,5 @@
 (@::def-pkg '((:NAME . "autohotkey")
+        (:TIER . "vendor")
         (:FULL-NAME . "AutoHotKey")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")

@@ -16,9 +16,6 @@
   (princ)
   )
 (defun svg2dxf:svg2dxf()
-  (@::help "开发中...,该功能需要调用python和相关工具")
-  )
-(defun svg2dxf:svg2dxf()
   (@::help "开发中...,该功能需要安装 rust 和vtracer.")
   )
 

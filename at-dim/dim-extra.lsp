@@ -1077,11 +1077,11 @@
   "(at-dim:ms)"
   (vla-get-modelspace (vla-get-activedocument (vlax-get-acad-object))))
 
-(defun at-dim:ai-dim-radius (circles offset layer / ms res e d c r cp dim)
+(defun at-dim:ai-dim-radius-multi (circles offset layer / ms res e d c r cp dim)
   "标注半径：给圆/圆弧加 DIMRADIUS。offset 为文字引出长度（nil=r/2）。
    返回标注表。"
   "ename 列表或 nil"
-  "(at-dim:ai-dim-radius (ssget '((0 . \"CIRCLE\"))) 20 nil)"
+  "(at-dim:ai-dim-radius-multi (ssget '((0 . \"CIRCLE\"))) 20 nil)"
   (setq ms (at-dim:ms)
         res nil)
   (foreach e (at-dim:to-ent-list circles)
@@ -1252,16 +1252,16 @@
         (setq res (list (at-dim:extra-mktext txt mid height 0.0 layer)))
         (if (car res) res nil))))
 
-(defun at-dim:ai-revcloud (pt1 pt2 size layer / x1 y1 x2 y2 pts n i len b)
+(defun at-dim:ai-revcloud-rect (pt1 pt2 size layer / x1 y1 x2 y2 pts n i len b)
   "修订框：按两点矩形生成云线（闭合多段线，圆弧凸度模拟云线）。
    size 为云线弧段长度（nil=短边/8）。返回多段线表。"
   "ename 列表或 nil"
-  "(at-dim:ai-revcloud '(0 0 0) '(100 50 0) 15 nil)"
+  "(at-dim:ai-revcloud-rect '(0 0 0) '(100 50 0) 15 nil)"
   (setq x1 (min (car pt1) (car pt2)) y1 (min (cadr pt1) (cadr pt2))
         x2 (max (car pt1) (car pt2)) y2 (max (cadr pt1) (cadr pt2))
         b 0.6)
   (if (or (<= (- x2 x1) 0.0) (<= (- y2 y1) 0.0))
-      (progn (princ "at-dim:ai-revcloud: 矩形无效") nil)
+      (progn (princ "at-dim:ai-revcloud-rect: 矩形无效") nil)
       (progn
         (setq size (if (and (numberp size) (> size 0)) size
                        (/ (min (- x2 x1) (- y2 y1)) 8.0))

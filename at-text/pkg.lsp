@@ -1,4 +1,7 @@
 (@::def-pkg '((:NAME . "at-text")
+        (:TIER . "core")
+        (:LOCALE . "CHS") 
+        (:OPENSOURCE . 0)
         (:FULL-NAME . "@lisp文本")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")

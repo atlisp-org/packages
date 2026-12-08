@@ -1267,12 +1267,6 @@
                                         (angle c t1) (angle c t2) layer))
               (if res (list res) nil))))))
 
-(defun at-edit:tan (x)
-  "正切（本运行时无全局 tan）。"
-  "实数"
-  "(at-edit:tan 0.7854)"
-  (/ (sin x) (cos x)))
-
 ;; ============ 双线修剪/倒尖角/多线 ============
 
 (defun at-edit:ents-inters (e1 e2 / o1 o2 r out coords)
@@ -2360,8 +2354,8 @@
                           (mapcar '(lambda (p) (cons 11 (list (car p) (cadr p) 0.0))) pts)))
         (entmakex dxf))))
 
-(defun at-edit:ai-draworder (ents mode / lst objs doc blk dict sort arr meth)
-  "前后置：mode=\"front\" 置顶 / \"back\" 置底（AcDbSortentsTable，不发命令）。
+(defun at-edit:ai-draworder (ents mode / lst)
+  "前后置：mode=\"front\" 置顶 / \"back\" 置底（lib compat:move-entities）。
    返回处理数量，失败返回 nil。"
   "整数或 nil"
   "(at-edit:ai-draworder (ssget) \"front\")"
@@ -2371,39 +2365,9 @@
   (if (null lst)
       (progn (princ "at-edit:ai-draworder: 没有图元") nil)
       (progn
-        (setq objs (mapcar 'vlax-ename->vla-object lst)
-              doc (vla-get-activedocument (vlax-get-acad-object))
-              blk (vl-catch-all-apply
-                   'vla-objectidtoobject
-                   (list doc (vla-get-ownerid (car objs)))))
-        (if (vl-catch-all-error-p blk)
-            nil
-            (progn
-              (setq dict (vl-catch-all-apply 'vla-getextensiondictionary (list blk)))
-              (if (vl-catch-all-error-p dict)
-                  nil
-                  (progn
-                    (setq sort (vl-catch-all-apply
-                                'vla-getobject (list dict "ACAD_SORTENTS")))
-                    (if (vl-catch-all-error-p sort)
-                        (setq sort (vl-catch-all-apply
-                                    'vla-addobject
-                                    (list dict "ACAD_SORTENTS"
-                                          "AcDbSortentsTable"))))
-                    (if (vl-catch-all-error-p sort)
-                        nil
-                        (progn
-                          (setq arr (vlax-make-safearray
-                                     vlax-vbObject
-                                     (cons 0 (1- (length objs)))))
-                          (vlax-safearray-fill arr objs)
-                          (setq meth (if (= "BACK" (strcase mode))
-                                         'vla-MoveToBottom
-                                         'vla-MoveToTop))
-                          (if (vl-catch-all-error-p
-                               (vl-catch-all-apply meth (list sort arr)))
-                              nil
-                              (length objs)))))))))))
+        (if (null compat:move-entities) (require 'compat:*))
+        (compat:move-entities lst mode))))
+
 
 ;; ============ 相同连线（对应顶点连线，补充） ============
 

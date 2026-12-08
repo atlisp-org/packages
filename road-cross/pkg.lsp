@@ -1,4 +1,5 @@
 (@:def-pkg '((:NAME . "road-cross")
+        (:TIER . "vendor")
         (:FULL-NAME . "十字路口生成器")
         (:AUTHOR . "lee50310")
         (:EMAIL . "vitalgg@gmail.com")

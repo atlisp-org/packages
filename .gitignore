@@ -53,3 +53,4 @@ dist/
 __pycache__/
 obj/
 /*/net/
+/tmp-*/

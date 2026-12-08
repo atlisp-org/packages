@@ -1,4 +1,6 @@
 (@::def-pkg '((:NAME . "at-color")
+        (:TIER . "core")
+        (:REQUIRED . "base")
         (:FULL-NAME . "@lisp Color")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")

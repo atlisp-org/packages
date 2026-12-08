@@ -4300,7 +4300,7 @@
                                     (list   0.0           0.0     1.0)
                                 )
                             )
-                            (setq vec (mapcar '- cen (mxv mat cen)))
+                            (setq vec (mapcar '- cen (@text:mxv mat cen)))
                             (setq lst
                                 (list
                                     (list (- (car cen) fx1) (- (cadr cen) fx2) (caddr cen))
@@ -4324,7 +4324,7 @@
                                             (function
                                                 (lambda ( a b )
                                                     (list
-                                                        (cons 10 (mapcar '+ (mxv mat a) vec))
+                                                        (cons 10 (mapcar '+ (@text:mxv mat a) vec))
                                                         (cons 42 b)
                                                     )
                                                 )
@@ -4444,7 +4444,7 @@
                 )
             )
         )
-        (   (lambda ( m ) (mapcar '(lambda ( p ) (mapcar '+ (mxv m p) b)) l))
+        (   (lambda ( m ) (mapcar '(lambda ( p ) (mapcar '+ (@text:mxv m p) b)) l))
             (list
                 (list (cos r) (sin (- r)) 0.0)
                 (list (sin r) (cos r)     0.0)
@@ -4458,7 +4458,7 @@
 
 ;; Matrix x Vector - Vladimir Nesterovsky
 
-(defun mxv ( m v )
+(defun @text:mxv ( m v )
     (mapcar (function (lambda ( r ) (apply '+ (mapcar '* r v)))) m)
 )
 

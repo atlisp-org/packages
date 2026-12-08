@@ -1,4 +1,5 @@
 (@::def-pkg '((:NAME . "at-purge")
+        (:TIER . "core")
         (:FULL-NAME . "图面清理")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")

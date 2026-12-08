@@ -216,7 +216,7 @@
       t)
     nil))
 
-(defun @text:move-ent (e pt / dx)
+(defun @text:move-ent-to (e pt / dx)
   "移动文字图元到 pt（修改插入点 group 10）。
   返回成功 t，失败 nil。"
   "t 或 nil"

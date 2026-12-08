@@ -1,4 +1,7 @@
 (@::def-pkg '((:NAME . "at-math")
+        (:TIER . "core")
+        (:LOCALE . "CHS") 
+        (:OPENSOURCE . 0)
         (:FULL-NAME . "@lisp数学工具")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")

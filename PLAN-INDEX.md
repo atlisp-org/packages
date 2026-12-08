@@ -2,6 +2,7 @@
 
 > 每包一份 `<pkg>/PLAN.md`。状态：⬜ 未开始 / 🔄 进行中 / ✅ 完成
 > 优先级标记：P0 必做 / P1 重要 / P2 可选。工时为 PLAN 内汇总的粗估。
+> 自动生成的分层/PLAN 状态见 [`docs/packages.md`](docs/packages.md) 与 [`docs/plan-status.md`](docs/plan-status.md)。
 >
 > **2026-11-30**：AutoCAD-CS 技术落地（应用包 perf/支持包、私有交付哈希、
 > at-sidebar 版本矩阵、文字避让、纯逻辑自测）见

@@ -1,4 +1,5 @@
 (@::def-pkg '((:NAME . "at-layout")
+        (:TIER . "core")
         (:FULL-NAME . "@lisp布局")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")

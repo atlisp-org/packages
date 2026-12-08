@@ -602,27 +602,3 @@ layers 为图层名列表；nil = 还原所有带 MINILAYOUT-GRAY 标记的图�
 
 (princ)
 
-(defun @layout:split-str (str seps / res cur i n c)
-  "按分隔符集合拆分字符串（seps 中任一字符都算分隔符），忽略空段"
-  "字符串列表"
-  "(@layout:split-str \"a,b;c\" \",;\")"
-  (setq res '() cur "" i 1 n (strlen str))
-  (while (<= i n)
-    (setq c (substr str i 1))
-    (if (vl-string-search c seps)
-        (progn
-          (if (/= cur "") (setq res (append res (list cur))))
-          (setq cur ""))
-        (setq cur (strcat cur c)))
-    (setq i (1+ i)))
-  (if (/= cur "") (setq res (append res (list cur))))
-  res)
-
-(defun @layout:uniq (lst / res x)
-  "列表去重（保持首次出现顺序）"
-  "新列表"
-  "(@layout:uniq '(1 2 1 3))"
-  (setq res '())
-  (foreach x lst
-    (if (not (member x res)) (setq res (append res (list x)))))
-  res)

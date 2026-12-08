@@ -1,4 +1,5 @@
 (@::def-pkg '((:NAME . "at-dim")
+        (:TIER . "core")
         (:FULL-NAME . "@lisp标注")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")

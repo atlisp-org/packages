@@ -31,60 +31,13 @@
 
 ;; ============ 参数化道路（AI 入口，补充） ============
 
-(defun road-cross:offset (pts d / n i prev cur nxt n1 n2 bx by bl dot res p)
-  "内部：折线按距离 d 偏移（斜接），返回偏移后的点表。"
+(defun road-cross:offset (pts d / )
+  "内部：折线偏移，优先用 lib 的 geometry:offset-polyline。"
   "点表 / nil"
   "(road-cross:offset '((0 0) (100 0) (100 100)) 10)"
-  (setq n (length pts))
-  (if (< n 2)
-      nil
-      (progn
-        (setq res nil i 0)
-        (while (< i n)
-          (setq cur (nth i pts))
-          (cond
-            ((= i 0)
-             (setq nxt (nth 1 pts)
-                   n1 (list (/ (- (cadr cur) (cadr nxt))
-                              (max 1e-9 (distance cur nxt)))
-                            (/ (- (car nxt) (car cur))
-                              (max 1e-9 (distance cur nxt)))))
-             (setq p (list (+ (car cur) (* d (car n1)))
-                           (+ (cadr cur) (* d (cadr n1))))))
-            ((= i (1- n))
-             (setq prev (nth (1- i) pts)
-                   n1 (list (/ (- (cadr prev) (cadr cur))
-                              (max 1e-9 (distance prev cur)))
-                            (/ (- (car cur) (car prev))
-                              (max 1e-9 (distance prev cur)))))
-             (setq p (list (+ (car cur) (* d (car n1)))
-                           (+ (cadr cur) (* d (cadr n1))))))
-            (t
-             (setq prev (nth (1- i) pts) nxt (nth (1+ i) pts))
-             (setq n1 (list (/ (- (cadr prev) (cadr cur))
-                              (max 1e-9 (distance prev cur)))
-                            (/ (- (car cur) (car prev))
-                              (max 1e-9 (distance prev cur))))
-                   n2 (list (/ (- (cadr cur) (cadr nxt))
-                              (max 1e-9 (distance cur nxt)))
-                            (/ (- (car nxt) (car cur))
-                              (max 1e-9 (distance cur nxt)))))
-             (setq bx (+ (car n1) (car n2))
-                   by (+ (cadr n1) (cadr n2))
-                   bl (sqrt (+ (* bx bx) (* by by))))
-             (if (< bl 1e-6)
-                 (setq p (list (+ (car cur) (* d (car n1)))
-                               (+ (cadr cur) (* d (cadr n1)))))
-                 (progn
-                   (setq bx (/ bx bl) by (/ by bl))
-                   (setq dot (+ (* bx (car n1)) (* by (cadr n1))))
-                   (if (< (abs dot) 1e-6)
-                       (setq dot 1.0))
-                   (setq p (list (+ (car cur) (* (/ d dot) bx))
-                                 (+ (cadr cur) (* (/ d dot) by))))))))
-          (setq res (cons p res))
-          (setq i (1+ i)))
-        (reverse res))))
+  (if (null geometry:offset-polyline) (require 'geometry:*))
+  (geometry:offset-polyline pts d nil))
+
 
 (defun road-cross:make-pl (pts layer / dxf p)
   "内部：建 LWPOLYLINE。"

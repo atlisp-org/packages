@@ -618,46 +618,13 @@
 ;; 8. 按图层调整绘图顺序
 ;; ============================================================
 
-(defun @layer:x2-sort-list (lst order / objs doc blk dict sort arr meth r)
-  "内部：用 AcDbSortentsTable 批量把实体移到最前/最后（ZWCAD 无 MoveToFront）。"
+(defun @layer:x2-sort-list (lst order / )
+  "内部：批量前后置，优先用 lib 的 compat:move-entities。"
   "T / nil"
   "(@layer:x2-sort-list (pickset:to-list (ssget)) \"front\")"
-  (if (null lst)
-      nil
-      (progn
-        (setq objs (mapcar 'vlax-ename->vla-object lst)
-              doc (vla-get-activedocument (vlax-get-acad-object)))
-        (setq blk (vl-catch-all-apply
-                   'vla-objectidtoobject
-                   (list doc (vla-get-ownerid (car objs)))))
-        (if (vl-catch-all-error-p blk)
-            nil
-            (progn
-              (setq dict (vl-catch-all-apply
-                          'vla-getextensiondictionary (list blk)))
-              (if (vl-catch-all-error-p dict)
-                  nil
-                  (progn
-                    (setq sort (vl-catch-all-apply
-                                'vla-getobject (list dict "ACAD_SORTENTS")))
-                    (if (vl-catch-all-error-p sort)
-                        (setq sort (vl-catch-all-apply
-                                    'vla-addobject
-                                    (list dict "ACAD_SORTENTS"
-                                          "AcDbSortentsTable"))))
-                    (if (vl-catch-all-error-p sort)
-                        nil
-                        (progn
-                          (setq arr (vlax-make-safearray
-                                     vlax-vbObject
-                                     (cons 0 (1- (length objs)))))
-                          (vlax-safearray-fill arr objs)
-                          (setq meth (if (= order "front")
-                                         'vla-MoveToTop
-                                         'vla-MoveToBottom))
-                          (setq r (vl-catch-all-apply
-                                   meth (list sort arr)))
-                          (not (vl-catch-all-error-p r)))))))))))
+  (if (null compat:move-entities) (require 'compat:*))
+  (if (compat:move-entities lst order) T nil))
+
 
 (defun @layer:ai-ldorder (layers order / res lay ss en r fail)
   "AI 入口：按图层把实体移到绘图顺序最前/最后"

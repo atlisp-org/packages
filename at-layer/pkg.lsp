@@ -1,4 +1,7 @@
 (@::def-pkg '((:NAME . "at-layer")
+        (:TIER . "core")
+        (:LOCALE . "CHS") 
+        (:OPENSOURCE . 0)
         (:FULL-NAME . "@lisp图层")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")

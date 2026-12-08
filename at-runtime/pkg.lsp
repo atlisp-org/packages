@@ -1,4 +1,5 @@
 (@::def-pkg '((:NAME . "at-runtime")
+        (:TIER . "core")
         (:FULL-NAME . "@运行时")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")

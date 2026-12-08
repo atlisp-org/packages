@@ -1,6 +1,9 @@
 
 (@:def-pkg
     '((:name . "helloworld")
+        (:TIER . "lab")
+        (:REQUIRED . "base")
+        (:LOCALE . "CHS")
       (:full-name . "开发示例")
       (:author . "VitalGG")
       (:email . "vitalgg@gmail.com")

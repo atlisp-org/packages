@@ -1,4 +1,5 @@
 (@:def-pkg '((:NAME . "doslib")
+        (:TIER . "vendor")
         (:FULL-NAME . "DosLib")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")

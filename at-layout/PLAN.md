@@ -109,3 +109,30 @@
 | I4/I5 文档化限制与文案 | P3 | 0.2h | — |
 
 > P0 无；P1 为视口开关分离系列（iMini 高频命令）、vplayer 作用域改进、重复入口收敛。
+
+## 2026-12 视口内反冻（vp-extra.lsp，已完成）
+
+来源：贱人工具箱 6.6 菜单「视口内反冻」。
+
+- `@layout:ai-vplayer-invert`：把视口保存的图层状态整体取反
+  （on↔off / freeze↔thaw，可按 what 只反开关或只反冻结），再保存+应用。
+- 交互 `@layout:vplayer-invert`：选视口，问反开关/冻结/全部。
+- `atlisp-lint` 0 error。
+
+实测中修掉的既有 bug（ZWCAD 24.1s）：
+
+1. `@layout:ename-p` 用 `(listp x)` + `(car x)` 判断 ename——ZWCAD 的 ename
+   不能 car，导致 `@layout:vp-p` 恒假，vp-scale/vport-lock/vplayer 等一整套
+   AI 函数都返回 nil。改为 `(= 'ename (type x))`。
+2. `@layout:vp-list` / `layout-ents` / `ss-to-list` / `vp-grey-layers` 以及
+   `plot.lsp` 的布图循环里 `(ssname ss (1- (sslength ss)))` 恒取最后一个图元
+   （`@layout:vports` 会返回重复句柄），改为索引递增。
+3. `@layout:ai-vplayer` 用 `(= 2 (length x))` 校验点对，ZWCAD 对点对调用 length
+   报“列表错误: …”，改为兼容点对/两元素表。
+4. 图层多时保存串超过 XDATA `1000` 的 255 字符上限：改为 200 字符分段写入、
+   读取拼接；ZWCAD 的 VIEWPORT 不接受新增 xdata，增加
+   `*layout:vplayer-store*`（按句柄）会话内兜底，查询优先读内存。
+
+CAD 实测（2026-12-08，ZWCAD 24.1s，77 个图层 + 布局1 视口）：
+`ai-vplayer-invert "on"` 第一次把 A/B/C 由全开变全关并返回 77 对；
+`ai-vplayer-query` 读回 77 对（A/B/C = OFF）；再取反一次恢复全开。

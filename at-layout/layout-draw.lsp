@@ -157,7 +157,7 @@
     (setq i (1+ i)))
   res)
 
-(defun @layout:layout-ents (layout / ss lst)
+(defun @layout:layout-ents (layout / ss lst i)
   "返回指定布局图纸空间内所有实体 ename 列表（不含视口）"
   "ename 列表"
   "示例: (@layout:layout-ents \"布局1\")"
@@ -169,12 +169,14 @@
         lst nil)
   (if ss
       (progn
+        (setq i 0)
         (repeat (sslength ss)
-          (setq lst (cons (ssname ss (1- (sslength ss))) lst)))
+          (setq lst (cons (ssname ss i) lst)
+                i (1+ i)))
         lst)
       nil))
 
-(defun @layout:vp-list (layout / ss lst)
+(defun @layout:vp-list (layout / ss lst i)
   "返回指定布局内所有视口 ename 列表（图纸空间从左到右、从上到下）"
   "ename 列表"
   "示例: (@layout:vp-list (getvar \"ctab\"))"
@@ -184,8 +186,10 @@
         lst nil)
   (if ss
       (progn
+        (setq i 0)
         (repeat (sslength ss)
-          (setq lst (cons (ssname ss (1- (sslength ss))) lst)))
+          (setq lst (cons (ssname ss i) lst)
+                i (1+ i)))
         (vl-sort lst
                  (function
                   (lambda (a b / ra rb)
@@ -333,11 +337,11 @@ mx/my 为模型目标中心，scale 为 customscale（1/N 即 1/N）。"
   en)
 
 (defun @layout:ename-p (x)
-  "判断 x 是否为合法 ename"
+  "判断 x 是否为合法 ename。
+   ZWCAD 的 ename 是不透明对象，不能 car/cdr，只能按 type 判断。"
   "t / nil"
   "示例: (@layout:ename-p (car (entsel)))"
-  (and (listp x)
-       (= 'intg (type (car x)))))
+  (if (= 'ename (type x)) t nil))
 
 (defun @layout:entlist (v)
   "把选择集/ename 列表/单个 ename 归一化为 ename 列表"
@@ -347,18 +351,21 @@ mx/my 为模型目标中心，scale 为 customscale（1/N 即 1/N）。"
    ((null v) nil)
    ((p:picksetp v) (pickset:to-list v))
    ((@layout:ename-p v) (list v))
+   ((= 'vla-object (type v)) (list (vlax-vla-object->ename v)))
    ((listp v) v)
    (t nil)))
 
-(defun @layout:ss-to-list (ss / lst)
+(defun @layout:ss-to-list (ss / lst i)
   "选择集转 ename 列表"
   "ename 列表"
   "示例: (@layout:ss-to-list (ssget))"
   (setq lst nil)
   (if ss
       (progn
+        (setq i 0)
         (repeat (sslength ss)
-          (setq lst (cons (ssname ss (1- (sslength ss))) lst)))
+          (setq lst (cons (ssname ss i) lst)
+                i (1+ i)))
         lst)
       nil))
 

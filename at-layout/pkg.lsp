@@ -2,7 +2,7 @@
         (:FULL-NAME . "@lisp布局")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "1.0.12")
+        (:VERSION . "1.0.13")
         (:LOCALE . "CHS")
         (:CATEGORY . "布局")
         (:REQUIRED . "base")
@@ -21,5 +21,6 @@
             "layout-draw"
             "layout"
             "vport"
+            "vp-extra"
             "detail"
             "plot")))

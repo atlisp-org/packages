@@ -39,7 +39,7 @@
 
 ## 版本
 
-- 1.0.12
+- 1.0.13
 
 ## 许可证
 
@@ -150,3 +150,28 @@
 | `vport.lsp` | 视口工具：比例/同步对齐/外框/锁定/图层状态/变灰还原 |
 | `plot.lsp` | 布图工具：图纸空间1:1/做块布图/炸开/局部重生成 |
 | `detail.lsp` | 模型空间局部放大（详图）：复制/放大/平移 + 边界/XCLIP + 比例标注 |
+
+## 视口图层状态反转（vp-extra.lsp，2026-12-08）
+
+| 命令 | AI 入口 | 说明 |
+|---|---|---|
+| 视口内反冻 | `@layout:ai-vplayer-invert vport [what]` | `what`=on/freeze/nil，整体取反后保存+应用 |
+
+```lisp
+(@layout:ai-vplayer-invert (car (@layout:vports)) nil)   ;; 开关+冻结全部取反
+(@layout:ai-vplayer-invert vp "on")                      ;; 只反开关
+```
+
+配套修复（2026-12-08，ZWCAD 24.1s 实测）：
+
+- `@layout:ename-p` 原来用 `(listp x)` + `(car x)` 判断 ename，ZWCAD 的 ename 是
+  不透明对象，直接 car 会报错；改为按 `(type x)` = `'ename` 判断，视口相关
+  AI 函数（vp-scale/vport-lock/vplayer 等）随之可用。
+- `@layout:vp-list` / `layout-ents` / `ss-to-list` / `vp-grey-layers` /
+  `plot.lsp` 的 `(ssname ss (1- (sslength ss)))` 在循环里恒取最后一个图元，
+  已改为索引递增。
+- `@layout:ai-vplayer` 用 `(= 2 (length x))` 校验点对，ZWCAD 对点对调用
+  `length` 会报“列表错误”；改为兼容点对与两元素表两种写法。
+- 图层多时编码串会超过 XDATA 组码 1000 的 255 字符上限：改为按 200 字符分段写入，
+  读取时拼接；另外 ZWCAD 的 VIEWPORT 不接受新增 xdata，故同时用
+  `*layout:vplayer-store*`（按句柄）做会话内兜底，查询优先读内存表。

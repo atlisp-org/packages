@@ -8,7 +8,7 @@
 |------|----|
 | 标识名 | `at-dim` |
 | 显示名 | @lisp标注 |
-| 版本 | 0.0.29 |
+| 版本 | 0.0.34 |
 | 分类 | 标注 |
 | 语言 | CHS |
 | 作者 | VitalGG |
@@ -413,3 +413,22 @@ Esc 分支：`ESC_RET=NIL`、`ESC_PREVIEW=NIL`、`ESC_ROUGH=NIL`，系统变量�
 (at-dim:ai-dim-parallel l1 l2 200 nil)
 (at-dim:ai-dim-angle l1 l2 500 nil)
 ```
+
+## 坐标导出/导入/标注（coord-io.lsp，2026-12-08）
+
+| 命令 | AI 入口 | 说明 |
+|---|---|---|
+| 坐标导出 | `at-dim:ai-coord-export ents file` | 导出组码 10 坐标，表头 `点号,X,Y,Z,说明` |
+| 坐标导入 | `at-dim:ai-coord-import file height layer` | 每行生成 POINT + 说明文字 |
+| 坐标标注AI | `at-dim:ai-coord-label pt dx dy height layer` | 点旁标 `X=…` / `Y=…`（无交互） |
+| — | `at-dim:ai-coord-list ents` | 查看 `(序号 ename x y z 说明)` |
+
+```lisp
+(at-dim:ai-coord-export (ssget) "w:/tmp/coords.csv")
+(at-dim:ai-coord-import "w:/tmp/coords.csv" 1.0 "坐标")
+(at-dim:ai-coord-label '(100.0 200.0 0.0) 5.0 5.0 2.5 "坐标")
+```
+
+精度/前缀/XY 互换沿用 `@dim:units`、`@dim:prefix`、`@dim:switch-xy`；
+`at-dim:coord-fmt` 会临时把 DIMZIN 置 0，保证末尾 0 不被吃掉。
+CSV 以 CAD 系统代码页（中文 CAD 为 GBK）写出。

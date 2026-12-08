@@ -94,8 +94,9 @@ sedit 前后缀/替换/大小写/删字符、剪贴板、文字遮罩、重叠�
 - ✅（2026-12-08）块内字高/字宽/加减（`at-block/block-text.lsp`）
 - ✅（2026-12-08）按标注/填充/文样选（`at-select/select-extra.lsp`）
 - 行列统计表、双列合并/运算（`at-table` 不存在，可考虑并入 `at-math`）
-- 视口内冻结/解冻/反冻、视口比例锁定（`at-layout` 已有 vplayer/vport-lock，缺“反冻”）
-- 坐标导入导出、标高/里程桩号（`at-dim` 有交互坐标标注，缺 ai 入口与 CSV 导入导出）
+- ✅（2026-12-08）视口内反冻（`at-layout/vp-extra.lsp`；比例/锁定/正冻已有）
+- ✅（2026-12-08）坐标导出/导入、坐标标注 AI 入口（`at-dim/coord-io.lsp`）
+- 标高/里程桩号（`at-dim` 尚未提供 ai 入口）
 - 图符号族（指北针/折断线/粗糙度/箭头）→ 图库 + `at-symbol`
 
 ### P2 — 低频或已有第三方替代
@@ -173,6 +174,18 @@ sedit 前后缀/替换/大小写/删字符、剪贴板、文字遮罩、重叠�
 `@select:by-hatch-pattern` / `C:SEL-DIM` / `C:SEL-STYLE`；
 菜单「块内文字」「@lisp选择3」。
 
+### 5.6 第三批（P1 布局与坐标）
+
+| 文件 | 函数 | 说明 |
+|---|---|---|
+| `at-layout/vp-extra.lsp` | `@layout:ai-vplayer-invert` | 视口图层状态整体取反后保存+应用 |
+| `at-dim/coord-io.lsp` | `at-dim:ai-coord-list` / `ai-coord-export` | 坐标列表 / 导出 CSV |
+| | `at-dim:ai-coord-import` | CSV 建 POINT + 说明文字 |
+| | `at-dim:ai-coord-label` | 无交互坐标标注（X=/Y= 两行） |
+
+同时修掉 at-layout 既有问题：ename 判定方式、选择集遍历恒取最后一个、
+点对 length 报错、XDATA 1000 组 255 字符上限、VIEWPORT 不接受新增 xdata。
+
 ## 6. 约定与验证
 
 - 方言限制：无 `let`/`let*`、无全局 `tan`、`and`/`or` 只返回 T/nil、
@@ -213,6 +226,23 @@ sedit 前后缀/替换/大小写/删字符、剪贴板、文字遮罩、重叠�
 `entmake` ATTRIB/SEQEND 也失败，`INSERT`/`-INSERT` 在 ATTREQ=1 时也不建属性，
 因此该批测试改用已有图纸里的真实属性块。
 
+第三批（2026-12-08 同日）：
+
+| 包 | 已验证入口 |
+|---|---|
+| at-layout | `ai-vplayer-invert`（77 图层全取反/查询/再取反还原） |
+| at-dim | `ai-coord-list` / `ai-coord-export` / `ai-coord-import` / `ai-coord-label` |
+
+第三批暴露并修复的既有问题：
+
+1. `@layout:ename-p` 用 `(listp x)`/`(car x)` 判断 ename，ZWCAD 直接报错，
+   视口类 AI 函数全部失效 → 改为 `(= 'ename (type x))`。
+2. 多处 `(ssname ss (1- (sslength ss)))` 在循环里恒取最后一个图元
+   （`@layout:vports` 返回重复句柄）→ 索引递增。
+3. `@layout:ai-vplayer` 用 `length` 校验点对，ZWCAD 对点对报“列表错误”。
+4. XDATA 组码 1000 上限 255 字符，图层多时保存失败 → 分段存 + 读取拼接；
+   ZWCAD 的 VIEWPORT 不接受新增 xdata → 增加内存表兜底。
+
 实测暴露并已修复的问题（明细见各包 PLAN.md）：
 
 1. `polar` 参数顺序（`(polar pt angle dist)`）、`ai-split` 多反转一次。
@@ -224,9 +254,7 @@ sedit 前后缀/替换/大小写/删字符、剪贴板、文字遮罩、重叠�
 
 ## 7. 后续批次建议
 
-1. **P1 布局**：视口内图层反冻（`@layout:ai-vplayer` 已有正向设置，缺反转）、
-   真实 VPFROZEN 与批量视口。
-2. **P1 坐标标注**：`at-dim` 坐标标注补 ai 入口、坐标导出/导入 CSV、标高/里程桩号。
-3. **P1 双列运算**：文字两列数字合并/加减乘除（放 `at-math` 或 `at-text`）。
-4. **P2 图符号**：把重复图形生成类需求转成图库条目 + 插入命令，
+1. **P1 标高/里程桩号**：`at-dim` 补 `ai-*` 入口（标高符号、里程桩号、标注统计）。
+2. **P1 双列运算**：文字两列数字合并/加减乘除（放 `at-math` 或 `at-text`）。
+3. **P2 图符号**：把重复图形生成类需求转成图库条目 + 插入命令，
    不为每个符号单独写几何算法。

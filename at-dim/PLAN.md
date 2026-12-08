@@ -158,3 +158,20 @@
 - 新增 `dim-more.lsp`：逐点标注 / 平行线间距 / 角度标注 / 尺寸界线（DIMSE1/2 设置）。
 - 角度标注用 `_.DIMANGULAR` 显式点序列；无法出标注时返回 nil，不弹模态框。
 - CAD 实测（2026-11-30）：逐点 3 点出 2 个标注（1000/800）；平行线间距 500；角度用 VLA `AddDimAngular`，90°=1.57079633、45°=0.78539816；DIMSE1/2 设置 PASS。
+
+## 2026-12 贱人工具箱坐标类补缺（coord-io.lsp，已完成）
+
+来源：贱人工具箱 6.6 菜单「坐标导出/坐标导入/坐标标注」。
+
+- `at-dim:ai-coord-list` / `ai-coord-export`：取组码 10 坐标，导出
+  `点号,X,Y,Z,说明` CSV（说明取文字内容/块名/类型名）。
+- `at-dim:ai-coord-import`：按 CSV 建 POINT + 说明文字，表头可缺。
+- `at-dim:ai-coord-label`：无交互坐标标注（两条 TEXT，前缀/精度/XY 互换读配置）。
+- 交互命令 `@dim:coord-export` / `@dim:coord-import` / `@dim:coord-label`，
+  菜单「标注」新增 3 项；`atlisp-lint` 0 error。
+
+CAD 实测（2026-12-08，ZWCAD 24.1s）：3 个图元导出得到
+`1,10.000,20.000,0.000,P1` 等 3 行；导入回同一 CSV 生成 3 个 POINT + 3 个文字
+（文字偏移 +2h/+h 正确）；`ai-coord-label` 在 (100,200) 输出
+`X=200.000` / `Y=100.000`（默认 `@dim:switch-xy`=1 时 XY 互换）。
+`at-dim:coord-fmt` 临时置 DIMZIN=0 保留末尾 0，调用后恢复原值。

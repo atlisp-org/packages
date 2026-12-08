@@ -8,7 +8,7 @@
 |------|-----|
 | 包名 | `at-arch` |
 | 全名 | @建筑 |
-| 版本 | 0.1.5 |
+| 版本 | 0.1.6 |
 | 作者 | VitalGG |
 | 邮箱 | vitalgg@gmail.com |
 | 分类 | 建筑工程 |
@@ -280,3 +280,32 @@ AI 调用入口：
 (at-arch:energy-limits-file "d:/limits-demo.lsp")   ; => 1
 (at-arch:energy-limits-import)                       ; 交互选择文件
 ```
+
+## 建筑辅助（arch-extra.lsp，简化版，未 CAD 实测）
+
+菜单组「建筑2」，13 个参数化入口；全部走形参、成功返回图元表、失败返回 nil
+（只 `princ` 提示），几何为简化轮廓，未做 CAD 实测。
+
+| 函数 | 参数 | 说明 |
+|---|---|---|
+| `@arch:ai-rect-midline` | `pt1 pt2 axis` | 两点矩形的一条中线（axis=x 水平 / y 竖直） |
+| `@arch:ai-rect-split` | `pt1 pt2 n dir` | 矩形沿 dir 等分 n 格 + 分隔线 |
+| `@arch:ai-rect-grid` | `pt1 pt2 nx ny` | 矩形 nx×ny 分格 |
+| `@arch:ai-foundation-pit` | `pt w h depth slope` | 矩形基坑：坑底/坑口矩形 + 四角坡线 + 深度文字 |
+| `@arch:ai-timber-frame` | `pt1 pt2 spacing` | 矩形外框 + 竖/横龙骨线 |
+| `@arch:ai-panel-3view` | `pt w h t` | 铝板正/俯/侧三视图 + 视图名 + 尺寸文字 |
+| `@arch:ai-elevation-frame` | `pt w h rows cols` | 立面矩形 + 行列分格 |
+| `@arch:ai-bridge` | `pt span width pier` | 桥面双线 + 两端桥台 + 中间桥墩 |
+| `@arch:ai-inner-frame` | `pt1 pt2 offset` | 矩形向内偏移的内框 |
+| `@arch:ai-index-symbol` | `pt r text` | 圆 + 直径线 + 上/下文字（text 可为 (上 下)） |
+| `@arch:ai-ground-mark` | `pt w text` | 地面基线 + 45° 斜线组 + 文字 |
+| `@arch:ai-stamp` | `pt w h lines` | 图章矩形 + 多行文字 |
+| `@arch:ai-datum` | `pt size text` | 倒三角基准符 + 编号文字 |
+
+```lisp
+(@arch:ai-rect-grid '(0 0) '(6000 3000) 4 3)
+(@arch:ai-foundation-pit '(0 0) 3000 2000 1500 0.5)
+(@arch:ai-index-symbol '(0 0) 500 '("A" "03"))
+```
+
+交互入口为 `@arch:rect-midline` … `@arch:datum`，从菜单「建筑2」调用。

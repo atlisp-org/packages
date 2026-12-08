@@ -121,3 +121,21 @@ CAD 曲线生成 G 代码，用于 CNC 数控机床加工 CAM。
 
 支持 I/C/L/H/BOX/PIPE/ROUND 等型号与 `H400x200x8x13`、`L100x10` 规格。
 at-structure 未安装时返回 nil 并提示，不静默失败。
+
+## 链轮（cnc-extra.lsp，简化版，未 CAD 实测）
+
+菜单组「CNC2」，1 个参数化入口；走形参、成功返回图元表、失败返回 nil
+（只 `princ` 提示），几何为简化轮廓，未做 CAD 实测。
+
+| 函数 | 参数 | 说明 |
+|---|---|---|
+| `@cnc:ai-sprocket` | `center pitch-d teeth roller-d` | 分度圆 / 齿顶圆 / 齿根圆 + n 个梯形齿（分度圆尽量用 DASHED 线型） |
+
+- 分度圆半径 `R = p / (2*sin(pi/n))`，齿顶圆 `Ra = R + 0.5p`，齿根圆 `Rf = R - 0.6*d`（≤0 时取 0.7R）。
+- 齿形简化为梯形（4 点闭合多段线），未做实际齿廓共轭修形。
+
+```lisp
+(@cnc:ai-sprocket '(0 0) 12.7 19 7.92)
+```
+
+交互入口 `@cnc:sprocket`，从菜单「CNC2」调用。

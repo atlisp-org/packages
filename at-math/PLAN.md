@@ -42,3 +42,12 @@
 - 支持 TEXT/MTEXT/TCH_TEXT；阈值 `0,10,100,1000`，颜色循环、半径可配、图例可插入。
 - 旧 `@math:mark-in-ss` / `mark-in-w` / `mark-in-lwpl` 行为不变。
 - 待 CAD 实测：5 个数值分 4 档、颜色 1/3/5/7、圆心为文字包围盒中心、TCH_TEXT 参与。
+
+## 面积换算：平方转亩（math-extra.lsp，2026-12-08，未 CAD 实测）
+
+- `at-math:ai-sqm-to-mu (value)`：平方米→亩（1 亩 = 2000/3 m² ≈ 666.6667 m²），返回实数。
+- `at-math:ai-text-sqm-to-mu (ents digits)`：把选中纯数字文字改成亩值，返回 `(ename . 亩值)`。
+  支持 TEXT/MTEXT/ATTRIB/TCH_TEXT；写回后回读校验，未真正写入的不计入结果。
+- 交互命令 `at-math:sqm-to-mu`，菜单「数学2 → 平方转亩」（`@:add-menu` 追加到已有组）。
+- 已知限制：只识别纯数字内容（`string:numberp`），带单位后缀的“123.4 m²”不处理；
+  TCH_TEXT 的 entmod 是否生效需实测。

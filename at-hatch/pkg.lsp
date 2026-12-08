@@ -2,7 +2,7 @@
         (:FULL-NAME . "@lisp填充")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.1.7")
+        (:VERSION . "0.1.8")
         (:LOCALE . "chs")
         (:CATEGORY . "通用")
         (:REQUIRED . "base")
@@ -18,6 +18,7 @@
             "preset"
             "inherit"
             "assoc"
+            "hatch-extra"
             "marble1.pat"
             "stone2.pat"
             "woodfloor1.pat"

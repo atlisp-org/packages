@@ -8,7 +8,7 @@
 |------|----|
 | 标识名 | `at-dim` |
 | 显示名 | @lisp标注 |
-| 版本 | 0.0.35 |
+| 版本 | 0.0.36 |
 | 分类 | 标注 |
 | 语言 | CHS |
 | 作者 | VitalGG |
@@ -281,6 +281,7 @@ Agent / MCP 可直接调用下列**无交互**入口（全部走形参，失败�
 | `dim-tools-ext.lsp` | 719 | 标注增强命令：14 个交互入口 `at-dim:xxx` + 14 个 AI 入口 `at-dim:ai-xxx` |
 | `roughness.lsp` | 480 | 表面粗糙度：GB/T 131 三种模式、动态预览旋转/缩放、RA 属性块、AI 插入与改值入口 |
 | `batch-dim.lsp` | 481 | 批量标注：直线段自动判向/线性/对齐、弧半径与圆直径、端点去重、锁定层与弧段跳过统计 |
+| `dim-extra.lsp` | 839 | 标注附加：选字注释/多点注释/设定原点/标注外形/用字标线/下料标注 + 值改EQ/固定值/缩放值/解除关联/值加填充/值加外框/改值颜色/改值字高 |
 
 ## 使用示例
 
@@ -448,3 +449,57 @@ CSV 以 CAD 系统代码页（中文 CAD 为 GBK）写出。
 
 桩号沿线方向书写（切线角），文字在曲线法向 3.2 倍字高处，短线长 2 倍字高；
 曲线类型支持 LINE/LWPOLYLINE/ARC/SPLINE 等 `vlax-curve-*` 可测的图元。
+
+## 标注附加工具（dim-extra.lsp，2026-12-08）
+
+来自贱人工具箱 6.6 的 14 个缺口。AI 入口全部无交互、参数化、失败返回 nil，
+提示只用 `princ`。菜单在面板「标注2」组。
+
+| 命令 | AI 入口 | 说明 |
+|---|---|---|
+| 选字注释 | `at-dim:ai-text-leader texts target-pt height layer` | 每个文字画引线到 target-pt，返回引线表 |
+| 多点注释 | `at-dim:ai-multi-note pts height layer prefix` | 每点旁写 `prefix+序号`，返回文字表 |
+| 设定原点 | `at-dim:ai-set-origin pt` | `_.UCS _O` 把原点设到 pt，返回 pt |
+| 标注外形 | `at-dim:ai-dim-outline curve offset layer` | 包围盒外扩画矩形并标宽/高，返回图元表 |
+| 用字标线 | `at-dim:ai-line-length-text lines height layer prefix` | 线中点写 `prefix+长度`，返回文字表 |
+| 下料标注 | `at-dim:ai-cut-dim curves height layer prefix` | 曲线中点写 `prefix L=长度`，返回文字表 |
+| 值改EQ | `at-dim:ai-dim-eq dims` | 写 1 组码 `EQ`，返回修改表 |
+| 固定值 | `at-dim:ai-dim-fix dims value` | 写 1 组码（数字去尾 0），返回修改表 |
+| 缩放值 | `at-dim:ai-dim-scale dims factor digits` | 测量值×factor 写 1 组码（digits 缺省 2） |
+| 解除关联 | `at-dim:ai-dim-dissociate dims` | `_.DIMDISASSOCIATE` 选择集整体执行，返回存活表 |
+| 值加填充 | `at-dim:ai-dim-mask dims factor layer` | 文字位置画 WIPEOUT，宽≈字数×字高×factor，高≈1.6×字高 |
+| 值加外框 | `at-dim:ai-dim-frame dims factor layer` | 同一位置画 LWPOLYLINE 矩形，返回框表 |
+| 改值颜色 | `at-dim:ai-dim-text-color dims color` | 写 62 组码，返回修改表 |
+| 改值字高 | `at-dim:ai-dim-text-height dims height` | 对每个标注样式设 DIMTXT，返回样式名表 |
+
+```lisp
+;; 选字注释
+(at-dim:ai-text-leader (ssget '((0 . "TEXT,MTEXT"))) '(500.0 0.0 0.0) 2.5 "引线")
+;; 多点注释
+(at-dim:ai-multi-note '((0.0 0.0) (100.0 0.0) (200.0 50.0)) 2.5 "注释" "P")
+;; 设定原点
+(at-dim:ai-set-origin '(1000.0 2000.0 0.0))
+;; 标注外形
+(at-dim:ai-dim-outline (car (entsel)) 10.0 "0")
+;; 用字标线 / 下料标注
+(at-dim:ai-line-length-text (ssget '((0 . "LINE"))) 2.5 "尺寸" "L=")
+(at-dim:ai-cut-dim (ssget) 2.5 "下料" "C1 ")
+;; 标注文字值操作
+(at-dim:ai-dim-eq (ssget '((0 . "DIMENSION"))))
+(at-dim:ai-dim-fix (ssget '((0 . "DIMENSION"))) 1000)
+(at-dim:ai-dim-scale (ssget '((0 . "DIMENSION"))) 2.0 1)
+(at-dim:ai-dim-mask (ssget '((0 . "DIMENSION"))) 1.0 "0")
+(at-dim:ai-dim-frame (ssget '((0 . "DIMENSION"))) 1.2 "0")
+(at-dim:ai-dim-text-color (ssget '((0 . "DIMENSION"))) 1)
+(at-dim:ai-dim-text-height (ssget '((0 . "DIMENSION"))) 3.0)
+```
+
+要点：
+
+- 文字位置优先 `vla-get-TextPosition`（封装在 `at-dim:dim-text-pt`），失败退回 11/10 组码；
+  字高读标注样式 140 组码（DIMTXT），缺失用 2.5。
+- 遮罩用 `entmakex` 建 WIPEOUT（10=插入点、11=U 向量、12=V 向量），失败退回
+  `_.WIPEOUT` 命令；随后用 `_.DRAWORDER` 把遮罩送到底、标注提到最前，保证文字可见。
+- 文字宽度按 `strlen` 估字数（中文 CAD 为 GBK，可能偏宽），因此 factor 可调。
+- 标注文字颜色/字高按需求写 62 组码 / 改标注样式 DIMTXT，属于“整样式”级别影响。
+- 引线起点从文字定位点向目标方向偏移 0.5 字高，避免压字。

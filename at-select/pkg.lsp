@@ -2,7 +2,7 @@
         (:FULL-NAME . "@lisp选择工具")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.1.14")
+        (:VERSION . "0.1.15")
         (:LOCALE . "chs")
         (:CATEGORY . "Common")
         (:REQUIRED . "base")
@@ -20,4 +20,5 @@
             "region-sel"
             "select-filter"
             "select-extra"
+            "select-extra2"
             "menus")))

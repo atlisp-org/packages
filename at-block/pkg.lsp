@@ -2,7 +2,7 @@
         (:FULL-NAME . "@lisp Block")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "1.1.17")
+        (:VERSION . "1.1.18")
         (:LOCALE . "CHS")
         (:CATEGORY . "图块相关")
         (:REQUIRED . "base")
@@ -32,4 +32,5 @@
             "xref-tools"
             "group"
             "annotate"
-            "block-text")))
+            "block-text"
+            "block-extra2")))

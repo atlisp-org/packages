@@ -64,3 +64,17 @@ DLL 未构建、非 AutoCAD 2021-2024 或 `NETLOAD` 失败时，`overlay-availab
   `@runtime:stats` 输出帧数/最大帧间隔/tick/后台活动数。
 - 叠加层扩展：折线/矩形/文字/进度条
 - 2025-2027 / ZWCAD / GStarCAD 版本矩阵
+
+## 系统参数（runtime-extra.lsp，2026-12-08，未 CAD 实测）
+
+| 命令 | AI 入口 | 说明 |
+|---|---|---|
+| 系统参数 | `@runtime:ai-sysvars names [values]` | values=nil 读当前值，否则按位置设置并返回旧值 |
+
+```lisp
+(@runtime:ai-sysvars '("osmode" "cmdecho"))   ;; => (("osmode" . 4133) ...)
+(@runtime:ai-sysvars '("cmdecho") '(0))       ;; => (("cmdecho" . 1))
+```
+
+菜单「系统」→「系统参数」（`@runtime:sysvars`，交互输入变量名/新值）。
+未知变量或设置失败返回 nil / 跳过该项。**未 CAD 实测**（仅静态 lint）。

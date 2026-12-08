@@ -52,6 +52,7 @@
 |------|------|
 | `pkg.lsp` | 包清单定义 |
 | `at-3d.lsp` | 主程序源码 |
+| `three-d-extra.lsp` | 三维补强：轴测图 / 轴测深度 / 三角网（菜单「三维2」） |
 
 ## 作者
 
@@ -59,3 +60,22 @@
 - 版本: 0.0.4
 - 分类: Common
 - 网站: http://atlisp.cn
+
+## 三维补强（three-d-extra.lsp，2026-12-08）
+
+参数化**简化版**，**未 CAD 实测**：
+
+| 菜单 | 交互命令 | AI 入口 | 说明 |
+|---|---|---|---|
+| 三维2 → 轴测图 | `(@3d:axonometric)` | `@3d:ai-axonometric ents ang scale` | 简化斜投影 `x'=x·cos(a)·scale`、`y'=y·sin(a)·scale`，z 保持；只处理 LINE / LWPOLYLINE |
+| 三维2 → 轴测深度 | `(@3d:axon-depth)` | `@3d:ai-axon-depth ents depth ang` | 按 `(0,depth)`（ang=nil）或轴测方向偏移复制一条，并连接端点形成厚度 |
+| 三维2 → 三角网 | `(@3d:triangulate)` | `@3d:ai-triangulate pts z` | 质心扇形三角化（≤200 点）生成 3DFACE，所有顶点 z 取参数（nil=0） |
+
+```lisp
+(@3d:ai-axonometric (ssget) 30.0 1.0)          ;; 轴测角 30°，缩放 1
+(@3d:ai-axon-depth (ssget) 20.0 nil)           ;; 厚度 20，竖直方向
+(@3d:ai-triangulate '((0 0) (10 0) (10 10) (0 10)) 0.0)
+```
+
+限制：轴测不投影圆弧凸度（多段线按折线输出）；三角网不是 Delaunay，
+按点表顺序以质心扇形连线；失败均返回 nil，只用 `princ` 提示。

@@ -28,3 +28,9 @@
 - ⬜ 2027/net10 实际构建；ZWCAD/GStarCAD 独立工程或回退
 - ⬜ FrameDiagnostics：帧耗时、定时器抖动、丢帧、support bundle
 - ⬜ 文档关闭/多文档/模态窗口的自动清理
+
+## 系统参数读写（runtime-extra.lsp，2026-12-08）
+
+- ✅ `@runtime:ai-sysvars`：批量读/写系统变量，返回点对表。
+- ✅ `@runtime:sysvars` 交互入口 + 菜单「系统」→「系统参数」。
+- `atlisp-lint` 0 error；**未 CAD 实测**。

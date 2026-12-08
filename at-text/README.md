@@ -364,3 +364,37 @@ AI 无交互入口：
 (@text:ai-pad-decimal (pickset:to-list (ssget)) 2)
 (@text:ai-transpose (pickset:to-list (ssget)) 3 4)
 ```
+
+## 文字补充：日期/随机布字/线/竖排/沿弧/加圆/对正（text-extra2.lsp，2026-12-08）
+
+菜单「文本4」9 项，全部提供无交互 AI 入口（全参数、失败返回 nil），**未 CAD 实测**。
+
+| 菜单 | AI 入口 | 参数 | 说明 |
+|---|---|---|---|
+| 日期时间 | `@text:ai-insert-datetime` | `pt height layer fmt` | 插当前日期时间；fmt 支持 `%Y %m %d %H %M %S`，nil 用 `%Y-%m-%d %H:%M` |
+| 随机布字 | `@text:ai-random-place` | `ents pts layer` | 把文字随机移到闭合多边形内（射线法判定） |
+| 文字线 | `@text:ai-text-line` | `ents offset layer` | 文字下方等宽线（随文字角度） |
+| 文字竖排 | `@text:ai-vertical` | `ents gap` | 单行文字逐字拆成竖排并删原文字；MTEXT 只旋转 90° |
+| 沿弧对齐 | `@text:ai-align-arc` | `ents curve offset` | 按原顺序沿曲线均分，角度取切线方向（保持可读） |
+| 文字加圆 | `@text:ai-text-circle` | `ents factor layer` | 每个文字画外接圆，半径=半对角线×factor |
+| 图名线 | `@text:ai-title-line` | `ents ext layer` | 文字下方双线，第二条再下 ext×0.4 |
+| 下划线 | `@text:ai-underline` | `ents offset layer` | 文字下方单线 |
+| 改对正 | `@text:ai-justify` | `ents just` | just=LT/LM/LB/MT/MM/MB/RT/RM/RB，重测文字框平移对齐点保持位置 |
+
+```lisp
+(@text:ai-insert-datetime '(0 0 0) 300 nil "%Y年%m月%d日")
+(@text:ai-random-place ents '((0 0) (100 0) (100 50) (0 50)) nil)
+(@text:ai-text-line ents 5.0 nil)
+(@text:ai-vertical ents nil)
+(@text:ai-align-arc ents (car (entsel)) 0.0)
+(@text:ai-text-circle ents 1.2 nil)
+(@text:ai-title-line ents 10.0 nil)
+(@text:ai-underline ents 2.0 nil)
+(@text:ai-justify ents "MB")
+```
+
+实现要点：`@text:box-local` 用 `textbox`（TEXT/ATTRIB，相对基准点、随角度旋转）或
+`entity:getbox`（MTEXT）取包围盒；`@text:local-pt` / `@text:set-pt` 负责在文字自身
+坐标系与世界坐标之间换算基准点；随机数用线性同余法（不依赖外部库）。MTEXT 的
+textbox 不可靠，改对正对 MTEXT 跳过。未 CAD 实测：拟合旋转文字的 `textbox` 基准点、
+TCH_TEXT（不进 `@text:ents-to-infos`）不参与。

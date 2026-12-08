@@ -2,7 +2,7 @@
         (:FULL-NAME . "@lisp景观")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.1.3")
+        (:VERSION . "0.1.4")
         (:LOCALE . "chs")
         (:CATEGORY . "园林")
         (:REQUIRED . "base")
@@ -15,4 +15,5 @@
             "path"
             "survey"
             "shrub-names.txt"
-            "tree-names.txt")))
+            "tree-names.txt"
+            "landscape-extra")))

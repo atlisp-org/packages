@@ -182,3 +182,19 @@
 
 标注类型：`linear`/`aligned`/`angular`/`diameter`/`radius`/`angular3pt`/`ordinate`；
 填充模式：`cp`（交叉，边界上图元也算）/`wp`（窗口，只要完全在内）。
+
+## 按直径/动态块/匿名块选择（select-extra2.lsp，2026-12-08，未 CAD 实测）
+
+| 命令 | AI 入口 | 说明 |
+|---|---|---|
+| 直径选圆 | `at-select:ai-by-diameter sel [lo] [hi]` | 按 CIRCLE 半径×2 的直径范围选 |
+| 动态块选择 | `at-select:ai-dynamic-blocks sel` | 选 `vla-get-IsDynamicBlock` 为真的 INSERT |
+| 匿名块选择 | `at-select:ai-anonymous-blocks sel` | 块名以 `*U`/`*D`/`*E` 开头的 INSERT |
+
+```lisp
+(at-select:ai-by-diameter nil 10.0 50.0)
+(at-select:ai-dynamic-blocks nil)
+(at-select:ai-anonymous-blocks (pickset:to-list (ssget)))
+```
+
+> `sel` 传 nil 表示全图。以上入口**未 CAD 实测**（仅静态 lint）。

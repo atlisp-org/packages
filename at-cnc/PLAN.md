@@ -66,3 +66,10 @@
 
 - 新增 `profile-section.lsp`：`at-cnc:ai-profile-section` / `profile-section` / `C:XSEC`。
 - 数据与绘制复用 at-structure（`ai-steel-profile-draw` / `ai-steel-profile-text`），不在 at-cnc 重复型号库。
+
+## 链轮简化版（2026-12-08，⬜ 未 CAD 实测）
+
+- 新增 `cnc-extra.lsp`，菜单组「CNC2」，`@cnc:ai-sprocket` + 交互入口 `sprocket`。
+- 按节距 p / 齿数 n 计算分度圆 `R = p/(2*sin(pi/n))`，画齿顶圆/齿根圆与简化梯形齿。
+- 为**简化版**：几何轮廓正确、参数齐全、失败返回 nil 且只 `princ` 提示；**未 CAD 实测**。
+- 状态：`atlisp-lint` 0 error。

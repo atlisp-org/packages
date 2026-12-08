@@ -12,6 +12,7 @@
 | 数学2 → 分级标数 | `(@math:mark-ranges)` | 按数值区间分色圆框 + 可选图例 |
 | 数学2 → 提物理量 | `(@math:unit-number)` | 提取带单位的物理量数值 |
 | 数学2 → 代数运算 | `(@m:cal-text-post)` | 对文本中的数字进行代数运算 |
+| 数学2 → 平方转亩 | `(at-math:sqm-to-mu)` | 选中纯数字文字，按 1 亩 = 2000/3 m² 换算为亩值 |
 | 数学 → 全能计算 | `(at-math:cale-txt)` | 选中数字/算式文字，求和、求积或逐项求值 |
 
 ## 主要功能模块
@@ -98,7 +99,26 @@
 | `unit-number.lsp` | 单位换算 |
 | `cal.lsp` | 计算器 |
 | `cale-txt.lsp` | 全能文字计算 |
+| `math-extra.lsp` | 面积换算（平方米 ↔ 亩） |
 | `menu.lsp` | 菜单定义 |
+
+## 面积换算：平方转亩（math-extra.lsp，2026-12-08）
+
+1 亩 = 2000/3 m² ≈ 666.6667 m²。
+
+| 函数 | 参数 | 说明 |
+|---|---|---|
+| `at-math:ai-sqm-to-mu` | `value` | 平方米→亩，返回实数；非数字返回 nil |
+| `at-math:ai-text-sqm-to-mu` | `ents digits` | 把选中纯数字文字改成亩值，返回 `(ename . 亩值)` 列表 |
+| `at-math:sqm-to-mu`（交互） | — | 菜单「数学2 → 平方转亩」，选文字后输入小数位 |
+
+```lisp
+(at-math:ai-sqm-to-mu 1333.3333)                  ;; => 2.0
+(at-math:ai-text-sqm-to-mu (pickset:to-list (ssget)) 2)
+```
+
+支持 TEXT/MTEXT/ATTRIB/TCH_TEXT；写回后回读校验，未真正写入的不计入结果。
+**未 CAD 实测。**
 
 ## 自测（纯函数，不绘图）
 

@@ -134,3 +134,25 @@ digit→`13`、chinese→`中`；`ai-reverse` `abc中南`→`南中cba`；
    `用于比较的参数类型不正确: PT PT`；`@text:ai-transpose`、
    `text-edit.lsp` 的两处排序都受此影响，已一并修复（改 `(cdr (assoc 'pt x))` +
    `equal` 容差判别同一行）。
+
+## 2026-12 文字补充第二轮（text-extra2.lsp，未 CAD 实测）
+
+新增 9 个无交互 AI 入口 + 9 个菜单项（菜单「文本4」），全部全参数、失败返回 nil：
+
+| AI 入口 | 能力 |
+|---|---|
+| `@text:ai-insert-datetime` | 当前日期时间，fmt 支持 %Y %m %d %H %M %S（CDATE 解析，不用外部库） |
+| `@text:ai-random-place` | 把文字随机移到闭合多边形内（射线法；线性同余随机数） |
+| `@text:ai-text-line` | 文字下方等宽线（随文字角度） |
+| `@text:ai-vertical` | 单行文字逐字竖排并删原文字；MTEXT 只旋转 90° |
+| `@text:ai-align-arc` | 按原顺序沿曲线均分，角度取切线（保持可读） |
+| `@text:ai-text-circle` | 每个文字画外接圆（半对角线×factor） |
+| `@text:ai-title-line` | 文字下方双线，第二条再下 ext×0.4 |
+| `@text:ai-underline` | 文字下方单线 |
+| `@text:ai-justify` | 改 72/73 组码并用 textbox 重测平移对齐点，保持显示位置 |
+
+设计：新增 `@text:box-local`（textbox 相对基准点、随角度旋转；MTEXT 退回
+`entity:getbox`）、`@text:local-pt` / `@text:set-pt`（自身坐标↔世界坐标、同改 10/11）。
+未实测点：旋转文字下 `textbox` 基准点取 11 的假设、MTEXT 包围盒在 ZWCAD 的返回值、
+TCH_TEXT 不参与（`@text:ents-to-infos` 只认 TEXT/MTEXT/ATTRIB）。
+待办：AI 入口加 UNDO 分组（当前未用 `command`，避免 `*error*` 告警）。

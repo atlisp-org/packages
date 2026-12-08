@@ -1,0 +1,839 @@
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; at-dim/dim-extra.lsp — 标注附加工具（贱人工具箱缺口）
+;; 选字注释 / 多点注释 / 设定原点 / 标注外形 / 用字标线 / 下料标注
+;; 值改EQ / 固定值 / 缩放值 / 解除关联 / 值加填充 / 值加外框 / 改值颜色 / 改值字高
+;; AI 入口统一 at-dim:ai-*，无交互、失败返回 nil，只用 princ 提示。
+;; Author: VitalGG
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+(vl-load-com)
+(if (null entity:make-text) (require 'entity:*))
+(if (null entity:make-line) (require 'entity:*))
+(if (null entity:putdxf) (require 'entity:*))
+(if (null entity:getbox) (require 'entity:*))
+(if (null pickset:to-list) (require 'pickset:*))
+(if (null pickset:from-list) (require 'pickset:*))
+(if (null p:enamep) (require 'p:*))
+(if (null string:numberp) (require 'string:*))
+
+(@:add-menus
+  '(("标注2"
+     ("选字注释" "(at-dim:text-leader)")
+     ("多点注释" "(at-dim:multi-note)")
+     ("设定原点" "(at-dim:set-origin)")
+     ("标注外形" "(at-dim:dim-outline)")
+     ("用字标线" "(at-dim:line-length-text)")
+     ("下料标注" "(at-dim:cut-dim)")
+     ("值改EQ" "(at-dim:dim-eq)")
+     ("固定值" "(at-dim:dim-fix)")
+     ("缩放值" "(at-dim:dim-scale)")
+     ("解除关联" "(at-dim:dim-dissociate)")
+     ("值加填充" "(at-dim:dim-mask)")
+     ("值加外框" "(at-dim:dim-frame)")
+     ("改值颜色" "(at-dim:dim-text-color)")
+     ("改值字高" "(at-dim:dim-text-height)"))))
+
+;;; ---------------------------------------------------------------
+;;; 公共辅助
+;;; ---------------------------------------------------------------
+
+(defun at-dim:extra-mktext (str pt h ang layer / tn)
+  "建单行文字并设置图层，返回 ename（失败 nil）。"
+  "ename 或 nil"
+  "(at-dim:extra-mktext \"12.5\" '(0.0 0.0 0.0) 2.5 0.0 \"0\")"
+  (setq tn (entity:make-text str (at-dim:pt3 pt) h ang 0.8 0.0 "MB"))
+  (if (and tn layer) (entity:putdxf tn 8 layer))
+  tn)
+
+(defun at-dim:extra-rect (p1 p2 layer / x1 y1 x2 y2 r)
+  "以两点为对角画闭合矩形（LWPOLYLINE），返回 ename（失败 nil）。"
+  "ename 或 nil"
+  "(at-dim:extra-rect '(0.0 0.0) '(10.0 5.0) \"0\")"
+  (setq x1 (min (car p1) (car p2))
+        y1 (min (cadr p1) (cadr p2))
+        x2 (max (car p1) (car p2))
+        y2 (max (cadr p1) (cadr p2)))
+  (if layer (at-dim:ensure-layer layer))
+  (setq r (entmakex (list '(0 . "LWPOLYLINE")
+                          '(100 . "AcDbEntity")
+                          (cons 8 (if layer layer (getvar "CLAYER")))
+                          '(100 . "AcDbPolyline")
+                          '(90 . 4)
+                          '(70 . 1)
+                          (cons 10 (list x1 y1))
+                          (cons 10 (list x2 y1))
+                          (cons 10 (list x2 y2))
+                          (cons 10 (list x1 y2)))))
+  r)
+
+(defun at-dim:extra-wipeout (plist layer / p1 p2 p3 p4 res)
+  "按 4 个角点建 WIPEOUT（entmake 失败时退回 _.WIPEOUT 命令），返回 ename。"
+  "ename 或 nil"
+  "(at-dim:extra-wipeout '((0 0) (10 0) (10 5) (0 5)) \"0\")"
+  (setq p1 (at-dim:pt3 (car plist))
+        p2 (at-dim:pt3 (cadr plist))
+        p3 (at-dim:pt3 (caddr plist))
+        p4 (at-dim:pt3 (cadddr plist)))
+  (if layer (at-dim:ensure-layer layer))
+  (setq res (entmakex (list '(0 . "WIPEOUT")
+                            '(100 . "AcDbEntity")
+                            (cons 8 (if layer layer (getvar "CLAYER")))
+                            '(100 . "AcDbWipeout")
+                            '(90 . 0)
+                            (cons 10 p1)
+                            (cons 11 (mapcar '- p2 p1))
+                            (cons 12 (mapcar '- p4 p1))
+                            '(70 . 1)
+                            '(280 . 1)
+                            '(281 . 50))))
+  (if (null res)
+      (progn
+        (vl-cmdf "_.WIPEOUT" p1 p2 p3 p4 "")
+        (setq res (entlast))
+        (if (and res (/= "WIPEOUT" (at-dim:dxf res 0))) (setq res nil))
+        (if (and res layer) (entity:putdxf res 8 layer))))
+  res)
+
+(defun at-dim:extra-text-pt (en / d t0 p)
+  "取文字/多行文字的定位点（TEXT 对齐时取 11 组码），失败返回 nil。"
+  "三维点 或 nil"
+  "(at-dim:extra-text-pt (car (entsel)))"
+  (setq d (entget en))
+  (if d
+      (progn
+        (setq t0 (cdr (assoc 0 d)))
+        (cond
+          ((= t0 "MTEXT") (cdr (assoc 10 d)))
+          ((= t0 "TEXT")
+           (if (/= 0 (at-dim:dxf0 en 72))
+               (setq p (cdr (assoc 11 d)))
+               (setq p (cdr (assoc 10 d))))
+           p)
+          (t (cdr (assoc 10 d)))))))
+
+(defun at-dim:extra-style (dim / st)
+  "取标注使用的标注样式名（3 组码，缺省为当前样式）。"
+  "字符串"
+  "(at-dim:extra-style (car (entsel)))"
+  (setq st (at-dim:dxf dim 3))
+  (if (or (null st) (= st "")) (setq st (getvar "DIMSTYLE")))
+  st)
+
+(defun at-dim:extra-dimtxt (dim / st d h)
+  "读标注样式的 DIMTXT（140 组码），失败返回 2.5。"
+  "实数"
+  "(at-dim:extra-dimtxt (car (entsel)))"
+  (setq st (at-dim:extra-style dim)
+        d (if st (tblsearch "DIMSTYLE" st)))
+  (setq h (if d (cdr (assoc 140 d))))
+  (if (and (numberp h) (> h 0)) h 2.5))
+
+(defun at-dim:extra-measure (dim / o m)
+  "取标注测量值（ActiveX Measurement，失败退回 at-dim:dim-measure）。"
+  "数值 或 nil"
+  "(at-dim:extra-measure (car (entsel)))"
+  (setq o (vl-catch-all-apply 'vlax-ename->vla-object (list dim)))
+  (if (vl-catch-all-error-p o)
+      (at-dim:dim-measure dim)
+      (progn
+        (setq m (vl-catch-all-apply 'vla-get-Measurement (list o)))
+        (if (or (vl-catch-all-error-p m) (null m))
+            (at-dim:dim-measure dim)
+            m))))
+
+(defun at-dim:extra-dim-text (dim / s m)
+  "取标注显示文字：1 组码覆盖值，为空时用测量值（2 位小数）。"
+  "字符串"
+  "(at-dim:extra-dim-text (car (entsel)))"
+  (setq s (at-dim:dim-text dim))
+  (if (= s "")
+      (progn
+        (setq m (at-dim:extra-measure dim))
+        (if m (at-dim:coord-fmt m 2) ""))
+      s))
+
+(defun at-dim:extra-dim-p (en)
+  "判断图元是否为 DIMENSION。"
+  "t 或 nil"
+  "(at-dim:extra-dim-p (car (entsel)))"
+  (and en (= "DIMENSION" (at-dim:dxf en 0))))
+
+(defun at-dim:extra-upright (a / r)
+  "把文字角度归一到 (-pi/2, pi/2]，保证文字正向可读（弧度）。"
+  "实数"
+  "(at-dim:extra-upright 4.0) => 0.858"
+  (setq r (rem a pi))
+  (if (> r (/ pi 2)) (setq r (- r pi)))
+  r)
+
+;;; ---------------------------------------------------------------
+;;; 1 选字注释
+;;; ---------------------------------------------------------------
+
+(defun at-dim:ai-text-leader (texts target-pt height layer / lst h res en p a s ln)
+  "给每个选中的文字画引线到 target-pt（AI 入口，无交互）。
+   texts: 文字 ename 列表/选择集；target-pt: 引线终点；
+   height: 字高（用于让引线离开文字，nil=2.5）；layer: 引线图层（nil=当前层）。
+   引线为 LINE，从文字定位点朝 target-pt 偏移 0.5 字高处起画。
+   返回引线 ename 表，失败返回 nil。"
+  "ename 列表 或 nil"
+  "(at-dim:ai-text-leader (ssget '((0 . \"TEXT,MTEXT\"))) '(100.0 0.0 0.0) 2.5 \"引线\")"
+  (setq lst (at-dim:to-ent-list texts)
+        h (if (and (numberp height) (> height 0)) height 2.5))
+  (cond
+    ((null lst) (princ "at-dim:ai-text-leader: 没有选中文字") nil)
+    ((or (null target-pt) (not (listp target-pt)))
+     (princ "at-dim:ai-text-leader: target-pt 无效") nil)
+    (t
+     (setq res nil)
+     (foreach en lst
+       (setq p (at-dim:extra-text-pt en))
+       (if (and p (not (equal (at-dim:pt2d p) (at-dim:pt2d target-pt) 0.000001)))
+           (progn
+             (setq a (angle p target-pt)
+                   s (polar p a (* 0.5 h))
+                   ln (at-dim:make-line s (at-dim:pt3 target-pt) layer))
+             (if ln (setq res (cons ln res))))))
+     (if res (reverse res)))))
+
+;;; ---------------------------------------------------------------
+;;; 2 多点注释
+;;; ---------------------------------------------------------------
+
+(defun at-dim:ai-multi-note (pts height layer prefix / h pf i pt tn res)
+  "在每个点旁写编号文字 prefix+序号（AI 入口，无交互）。
+   pts: 点表；height: 字高（nil=2.5）；layer: 图层（nil=当前层）；
+   prefix: 编号前缀（nil/空串时用 \"P\"）。序号从 1 递增。
+   返回文字 ename 表，失败返回 nil。"
+  "ename 列表 或 nil"
+  "(at-dim:ai-multi-note '((0.0 0.0) (10.0 0.0)) 2.5 \"注释\" \"P\")"
+  (cond
+    ((or (null pts) (not (listp pts)))
+     (princ "at-dim:ai-multi-note: pts 无效") nil)
+    (t
+     (setq h (if (and (numberp height) (> height 0)) height 2.5)
+           pf (if (and (eq 'str (type prefix)) (/= prefix "")) prefix "P")
+           i 0
+           res nil)
+     (foreach pt pts
+       (setq i (1+ i))
+       (if (and (listp pt) (numberp (car pt)) (numberp (cadr pt)))
+           (progn
+             (setq tn (at-dim:extra-mktext (strcat pf (itoa i))
+                                           (polar (at-dim:pt3 pt) (/ pi 4)
+                                                  (* 1.5 h))
+                                           h 0.0 layer))
+             (if tn (setq res (cons tn res))))))
+     (if res (reverse res)))))
+
+;;; ---------------------------------------------------------------
+;;; 3 设定原点
+;;; ---------------------------------------------------------------
+
+(defun at-dim:ai-set-origin (pt / p)
+  "把 UCS 原点设到 pt（AI 入口，无交互）。
+   等价于 command UCS Origin。返回 pt，参数无效返回 nil。"
+  "三维点 或 nil"
+  "(at-dim:ai-set-origin '(100.0 200.0 0.0))"
+  (cond
+    ((or (null pt) (not (listp pt)) (not (numberp (car pt))) (not (numberp (cadr pt))))
+     (princ "at-dim:ai-set-origin: pt 无效") nil)
+    (t
+     (setq p (at-dim:pt3 pt))
+     (command "_.UCS" "_O" "_non" p)
+     (princ "\nUCS 原点已重新设定")
+     p)))
+
+;;; ---------------------------------------------------------------
+;;; 4 标注外形
+;;; ---------------------------------------------------------------
+
+(defun at-dim:ai-dim-outline (curve offset layer / bb b1 b2 off x1 y1 x2 y2
+                              rect dw dh res)
+  "取曲线包围盒，向外偏移 offset 画矩形并标宽/高（AI 入口，无交互）。
+   curve: 曲线 ename；offset: 外扩距离（nil/0 = 10 倍字高）；
+   layer: 矩形图层（nil=当前层）。
+   返回 (矩形 宽度标注 高度标注)，失败返回 nil。"
+  "ename 列表 或 nil"
+  "(at-dim:ai-dim-outline (car (entsel)) 5.0 \"0\")"
+  (setq bb (if (and curve (p:enamep curve)) (entity:getbox curve 0.0)))
+  (cond
+    ((null bb) (princ "at-dim:ai-dim-outline: 无法取得包围盒") nil)
+    (t
+     (setq off (if (and (numberp offset) (> offset 0))
+                   offset
+                   (* 10.0 (at-dim:txt-h)))
+           b1 (car bb)
+           b2 (cadr bb)
+           x1 (- (car b1) off)
+           y1 (- (cadr b1) off)
+           x2 (+ (car b2) off)
+           y2 (+ (cadr b2) off))
+     (setq rect (at-dim:extra-rect (list x1 y1) (list x2 y2) layer)
+           res (if rect (list rect)))
+     (setq dw (at-dim:make-rotated-dim
+               (list x1 y2 0.0) (list x2 y2 0.0)
+               (list (/ (+ x1 x2) 2.0) (+ y2 (* 0.5 off)) 0.0) 0))
+     (if dw (setq res (append res (list dw))))
+     (setq dh (at-dim:make-rotated-dim
+               (list x1 y1 0.0) (list x1 y2 0.0)
+               (list (- x1 (* 0.5 off)) (/ (+ y1 y2) 2.0) 0.0) (/ pi 2)))
+     (if dh (setq res (append res (list dh))))
+     res)))
+
+;;; ---------------------------------------------------------------
+;;; 5 用字标线
+;;; ---------------------------------------------------------------
+
+(defun at-dim:ai-line-length-text (lines height layer prefix / lst h pf res en
+                                   d p1 p2 len mid a na txt tn)
+  "在每条线的中点写「prefix+长度」（AI 入口，无交互）。
+   lines: LINE ename 列表/选择集；height: 字高（nil=2.5）；
+   layer: 文字图层（nil=当前层）；prefix: 前缀（nil=空）。
+   文字沿线的方向书写（自动翻转保持可读），返回文字 ename 表。"
+  "ename 列表 或 nil"
+  "(at-dim:ai-line-length-text (ssget '((0 . \"LINE\"))) 2.5 \"尺寸\" \"L=\")"
+  (setq lst (at-dim:to-ent-list lines)
+        h (if (and (numberp height) (> height 0)) height 2.5)
+        pf (if (eq 'str (type prefix)) prefix ""))
+  (cond
+    ((null lst) (princ "at-dim:ai-line-length-text: 没有选中直线") nil)
+    (t
+     (setq res nil)
+     (foreach en lst
+       (setq d (entget en))
+       (if (and d (= "LINE" (cdr (assoc 0 d))))
+           (progn
+             (setq p1 (cdr (assoc 10 d))
+                   p2 (cdr (assoc 11 d))
+                   len (distance p1 p2)
+                   mid (list (/ (+ (car p1) (car p2)) 2.0)
+                             (/ (+ (cadr p1) (cadr p2)) 2.0) 0.0)
+                   a (at-dim:extra-upright (angle p1 p2))
+                   na (+ a (/ pi 2)))
+             (setq txt (strcat pf (at-dim:fmt-num len))
+                   tn (at-dim:extra-mktext txt (polar mid na (* 0.6 h))
+                                           h a layer))
+             (if tn (setq res (cons tn res))))))
+     (if res (reverse res)))))
+
+;;; ---------------------------------------------------------------
+;;; 6 下料标注
+;;; ---------------------------------------------------------------
+
+(defun at-dim:ai-cut-dim (curves height layer prefix / lst h pf res en len
+                          mid a na txt tn)
+  "在曲线中点写「prefix L=长度」（AI 入口，无交互）。
+   curves: 曲线 ename 列表/选择集（LINE/ARC/CIRCLE/LWPOLYLINE/SPLINE 等）；
+   height: 字高（nil=2.5）；layer: 文字图层（nil=当前层）；
+   prefix: 前缀（nil=空，如 \"C1 \"）。
+   长度按曲线总长，返回文字 ename 表，失败返回 nil。"
+  "ename 列表 或 nil"
+  "(at-dim:ai-cut-dim (ssget) 2.5 \"下料\" \"\")"
+  (setq lst (at-dim:to-ent-list curves)
+        h (if (and (numberp height) (> height 0)) height 2.5)
+        pf (if (eq 'str (type prefix)) prefix ""))
+  (cond
+    ((null lst) (princ "at-dim:ai-cut-dim: 没有选中曲线") nil)
+    (t
+     (setq res nil)
+     (foreach en lst
+       (setq len (at-dim:curve-length en))
+       (if len
+           (progn
+             (setq mid (vl-catch-all-apply
+                        'vlax-curve-getPointAtDist (list en (/ len 2.0))))
+             (if (listp mid)
+                 (progn
+                   (setq a (at-dim:extra-upright
+                            (at-dim:curve-dir en (/ len 2.0) len))
+                         na (+ a (/ pi 2))
+                         txt (strcat pf "L=" (at-dim:fmt-num len)))
+                   (setq tn (at-dim:extra-mktext
+                             txt (polar mid na (* 0.6 h)) h a layer))
+                   (if tn (setq res (cons tn res))))))))
+     (if res (reverse res)))))
+
+;;; ---------------------------------------------------------------
+;;; 7 值改EQ
+;;; ---------------------------------------------------------------
+
+(defun at-dim:ai-dim-eq (dims / lst res en)
+  "把标注文字覆盖值改成 \"EQ\"（AI 入口，无交互）。
+   dims: 标注 ename 列表/选择集。返回修改成功的 ename 表。"
+  "ename 列表 或 nil"
+  "(at-dim:ai-dim-eq (ssget '((0 . \"DIMENSION\"))))"
+  (setq lst (at-dim:to-ent-list dims)
+        res nil)
+  (foreach en lst
+    (if (at-dim:extra-dim-p en)
+        (if (at-dim:set-dxf en 1 "EQ")
+            (setq res (cons en res)))))
+  (if (null res) (princ "at-dim:ai-dim-eq: 没有可修改的标注"))
+  (if res (reverse res)))
+
+;;; ---------------------------------------------------------------
+;;; 8 固定值
+;;; ---------------------------------------------------------------
+
+(defun at-dim:ai-dim-fix (dims value / lst txt res en)
+  "把标注文字覆盖值改成 value（AI 入口，无交互）。
+   dims: 标注 ename 列表/选择集；value: 字符串或数字（数字去尾 0）。
+   返回修改成功的 ename 表，参数无效返回 nil。"
+  "ename 列表 或 nil"
+  "(at-dim:ai-dim-fix (ssget '((0 . \"DIMENSION\"))) 1000)"
+  (cond
+    ((eq 'str (type value)) (setq txt value))
+    ((numberp value) (setq txt (at-dim:fmt-num value)))
+    (t (setq txt nil)))
+  (cond
+    ((or (null txt) (= txt ""))
+     (princ "at-dim:ai-dim-fix: value 无效") nil)
+    (t
+     (setq lst (at-dim:to-ent-list dims)
+           res nil)
+     (foreach en lst
+       (if (at-dim:extra-dim-p en)
+           (if (at-dim:set-dxf en 1 txt)
+               (setq res (cons en res)))))
+     (if (null res) (princ "at-dim:ai-dim-fix: 没有可修改的标注"))
+     (if res (reverse res)))))
+
+;;; ---------------------------------------------------------------
+;;; 9 缩放值
+;;; ---------------------------------------------------------------
+
+(defun at-dim:ai-dim-scale (dims factor digits / lst dg res en m)
+  "按 factor 缩放标注测量值并写入文字覆盖值（AI 入口，无交互）。
+   dims: 标注 ename 列表/选择集；factor: 缩放系数；
+   digits: 小数位（nil=2）。返回修改成功的 ename 表。"
+  "ename 列表 或 nil"
+  "(at-dim:ai-dim-scale (ssget '((0 . \"DIMENSION\"))) 2.0 1)"
+  (cond
+    ((or (null dims) (not (numberp factor)) (= factor 0.0))
+     (princ "at-dim:ai-dim-scale: factor 无效") nil)
+    (t
+     (setq lst (at-dim:to-ent-list dims)
+           dg (if (and (numberp digits) (>= digits 0)) (fix digits) 2)
+           res nil)
+     (foreach en lst
+       (if (at-dim:extra-dim-p en)
+           (progn
+             (setq m (at-dim:extra-measure en))
+             (if (and m (numberp m))
+                 (if (at-dim:set-dxf en 1
+                                    (at-dim:coord-fmt (* m factor) dg))
+                     (setq res (cons en res)))))))
+     (if (null res) (princ "at-dim:ai-dim-scale: 没有可修改的标注"))
+     (if res (reverse res)))))
+
+;;; ---------------------------------------------------------------
+;;; 10 解除关联
+;;; ---------------------------------------------------------------
+
+(defun at-dim:ai-dim-dissociate (dims / lst res en)
+  "用 _.DIMDISASSOCIATE 解除标注关联（AI 入口，无交互）。
+   dims: 标注 ename 列表/选择集。
+   注意：该命令按选择集整体执行，返回仍存活的标注表（无法逐条判定成败）。"
+  "ename 列表 或 nil"
+  "(at-dim:ai-dim-dissociate (ssget '((0 . \"DIMENSION\"))))"
+  (setq lst (vl-remove-if-not 'at-dim:extra-dim-p (at-dim:to-ent-list dims)))
+  (cond
+    ((null lst) (princ "at-dim:ai-dim-dissociate: 没有选中标注") nil)
+    (t
+     (command "_.DIMDISASSOCIATE" (pickset:from-list lst) "")
+     (setq res nil)
+     (foreach en lst
+       (if (entget en) (setq res (cons en res))))
+     (if res (reverse res)))))
+
+;;; ---------------------------------------------------------------
+;;; 11 值加填充
+;;; ---------------------------------------------------------------
+
+(defun at-dim:ai-dim-mask (dims factor layer / lst f res en tp h txt n w hh
+                           x1 y1 x2 y2 wo ss)
+  "在标注文字位置画 WIPEOUT 遮罩（AI 入口，无交互）。
+   dims: 标注 ename 列表/选择集；factor: 宽度系数（nil=1.0）；
+   layer: WIPEOUT 图层（nil=当前层）。
+   宽度≈字数×字高×factor，高度≈1.6×字高，中心取文字位置
+   （vla-get-TextPosition，失败退回 11/10 组码），字高读标注样式 DIMTXT。
+   返回 WIPEOUT ename 表，失败返回 nil。"
+  "ename 列表 或 nil"
+  "(at-dim:ai-dim-mask (ssget '((0 . \"DIMENSION\"))) 1.0 \"0\")"
+  (setq lst (vl-remove-if-not 'at-dim:extra-dim-p (at-dim:to-ent-list dims))
+        f (if (and (numberp factor) (> factor 0)) factor 1.0)
+        res nil)
+  (if lst
+      (progn
+        (command "_.UNDO" "Begin")
+        (foreach en lst
+          (setq tp (at-dim:dim-text-pt en))
+          (if (null tp) (setq tp (at-dim:dxf en 11)))
+          (if (null tp) (setq tp (at-dim:dxf en 10)))
+          (if tp
+              (progn
+                (setq h (at-dim:extra-dimtxt en)
+                      txt (at-dim:extra-dim-text en)
+                      n (max 2 (strlen txt))
+                      w (* n h f)
+                      hh (* 1.6 h)
+                      x1 (- (car tp) (/ w 2.0))
+                      y1 (- (cadr tp) (/ hh 2.0))
+                      x2 (+ (car tp) (/ w 2.0))
+                      y2 (+ (cadr tp) (/ hh 2.0))
+                      wo (at-dim:extra-wipeout
+                          (list (list x1 y1) (list x2 y1)
+                                (list x2 y2) (list x1 y2))
+                          layer))
+                (if wo (setq res (cons wo res))))))
+        (command "_.UNDO" "End")
+        (if res
+            (progn
+              (setq ss (pickset:from-list res))
+              (command "_.DRAWORDER" ss "" "_B")
+              (command "_.DRAWORDER" (pickset:from-list lst) "" "_F")))
+        (princ (strcat "\n已添加 " (itoa (length res)) " 个文字遮罩"))
+        (if res (reverse res)))
+      (princ "at-dim:ai-dim-mask: 没有选中标注")))
+
+;;; ---------------------------------------------------------------
+;;; 12 值加外框
+;;; ---------------------------------------------------------------
+
+(defun at-dim:ai-dim-frame (dims factor layer / lst f res en tp h txt n w hh
+                            x1 y1 x2 y2 fr)
+  "在标注文字位置画矩形外框（AI 入口，无交互）。
+   dims: 标注 ename 列表/选择集；factor: 宽度系数（nil=1.2）；
+   layer: 外框图层（nil=当前层）。
+   宽度≈字数×字高×factor，高度≈1.6×字高，中心取文字位置。
+   返回外框（LWPOLYLINE）ename 表，失败返回 nil。"
+  "ename 列表 或 nil"
+  "(at-dim:ai-dim-frame (ssget '((0 . \"DIMENSION\"))) 1.2 \"0\")"
+  (setq lst (vl-remove-if-not 'at-dim:extra-dim-p (at-dim:to-ent-list dims))
+        f (if (and (numberp factor) (> factor 0)) factor 1.2)
+        res nil)
+  (if lst
+      (progn
+        (command "_.UNDO" "Begin")
+        (foreach en lst
+          (setq tp (at-dim:dim-text-pt en))
+          (if (null tp) (setq tp (at-dim:dxf en 11)))
+          (if (null tp) (setq tp (at-dim:dxf en 10)))
+          (if tp
+              (progn
+                (setq h (at-dim:extra-dimtxt en)
+                      txt (at-dim:extra-dim-text en)
+                      n (max 2 (strlen txt))
+                      w (* n h f)
+                      hh (* 1.6 h)
+                      x1 (- (car tp) (/ w 2.0))
+                      y1 (- (cadr tp) (/ hh 2.0))
+                      x2 (+ (car tp) (/ w 2.0))
+                      y2 (+ (cadr tp) (/ hh 2.0))
+                      fr (at-dim:extra-rect (list x1 y1) (list x2 y2) layer))
+                (if fr (setq res (cons fr res))))))
+        (command "_.UNDO" "End")
+        (princ (strcat "\n已添加 " (itoa (length res)) " 个文字外框"))
+        (if res (reverse res)))
+      (princ "at-dim:ai-dim-frame: 没有选中标注")))
+
+;;; ---------------------------------------------------------------
+;;; 13 改值颜色
+;;; ---------------------------------------------------------------
+
+(defun at-dim:ai-dim-text-color (dims color / lst c res en)
+  "把标注文字覆盖值的颜色设为 color（写 62 组码，AI 入口，无交互）。
+   dims: 标注 ename 列表/选择集；color: 颜色号（1~255，0=ByBlock，256=ByLayer）。
+   返回修改成功的 ename 表，失败返回 nil。"
+  "ename 列表 或 nil"
+  "(at-dim:ai-dim-text-color (ssget '((0 . \"DIMENSION\"))) 1)"
+  (cond
+    ((or (null dims) (not (numberp color)))
+     (princ "at-dim:ai-dim-text-color: color 无效") nil)
+    (t
+     (setq lst (at-dim:to-ent-list dims)
+           c (fix color)
+           res nil)
+     (foreach en lst
+       (if (at-dim:extra-dim-p en)
+           (if (at-dim:set-dxf en 62 c)
+               (setq res (cons en res)))))
+     (if (null res) (princ "at-dim:ai-dim-text-color: 没有可修改的标注"))
+     (if res (reverse res)))))
+
+;;; ---------------------------------------------------------------
+;;; 14 改值字高
+;;; ---------------------------------------------------------------
+
+(defun at-dim:extra-set-dimtxt (style height / doc ds obj ok d rec)
+  "把标注样式 style 的 DIMTXT 设为 height（优先 ActiveX，退回 entmod），成功返回 t。"
+  "t 或 nil"
+  "(at-dim:extra-set-dimtxt \"Standard\" 3.0)"
+  (setq ok nil)
+  (setq doc (vl-catch-all-apply 'vla-get-activedocument
+                                (list (vlax-get-acad-object))))
+  (if (not (vl-catch-all-error-p doc))
+      (progn
+        (setq ds (vl-catch-all-apply 'vla-get-DimStyles (list doc)))
+        (if (not (vl-catch-all-error-p ds))
+            (progn
+              (setq obj (vl-catch-all-apply 'vla-item (list ds style)))
+              (if (not (vl-catch-all-error-p obj))
+                  (if (not (vl-catch-all-error-p
+                            (vl-catch-all-apply 'vla-put-TextHeight
+                                                (list obj height))))
+                      (setq ok t)))))))
+  (if (null ok)
+      (progn
+        (setq rec (tblobjname "DIMSTYLE" style))
+        (if rec
+            (progn
+              (setq d (entget rec))
+              (if (assoc 140 d)
+                  (entmod (subst (cons 140 height) (assoc 140 d) d))
+                  (entmod (append d (list (cons 140 height)))))
+              (setq ok t)))))
+  ok)
+
+(defun at-dim:ai-dim-text-height (dims height / lst h res en st)
+  "对标注使用的每个标注样式设置 DIMTXT（AI 入口，无交互）。
+   dims: 标注 ename 列表/选择集；height: 文字高度。
+   优先 vla-put-TextHeight，失败退回 DIMSTYLE 表 140 组码。
+   返回修改的标注样式名表，失败返回 nil。"
+  "字符串列表 或 nil"
+  "(at-dim:ai-dim-text-height (ssget '((0 . \"DIMENSION\"))) 3.0)"
+  (cond
+    ((or (null dims) (not (numberp height)) (<= height 0))
+     (princ "at-dim:ai-dim-text-height: 参数无效") nil)
+    (t
+     (setq lst (vl-remove-if-not 'at-dim:extra-dim-p (at-dim:to-ent-list dims))
+           h height
+           res nil)
+     (foreach en lst
+       (setq st (at-dim:extra-style en))
+       (if (and st (not (member st res)))
+           (if (at-dim:extra-set-dimtxt st h)
+               (setq res (cons st res)))))
+     (if res (reverse res)))))
+
+;;; ---------------------------------------------------------------
+;;; 交互命令
+;;; ---------------------------------------------------------------
+
+(defun at-dim:text-leader (/ ss tp h lay res)
+  "选字注释：选择文字并指定终点，给每个文字画引线。
+   返回 nil。"
+  "nil"
+  "(at-dim:text-leader)"
+  (if (setq ss (ssget '((0 . "TEXT,MTEXT"))))
+      (progn
+        (setq tp (getpoint "\n引线终点: "))
+        (if tp
+            (progn
+              (setq h (getreal "\n字高 <2.5>: ")
+                    lay (getstring t "\n引线图层 (回车=当前层): "))
+              (setq res (at-dim:ai-text-leader ss tp h
+                                               (if (= lay "") nil lay)))
+              (if res (princ (strcat "\n已画 " (itoa (length res)) " 条引线。"))))
+            (princ "\n未取到终点，命令取消。")))
+      (princ "\n未选择文字，命令取消。"))
+  (princ))
+
+(defun at-dim:multi-note (/ p h lay pfx pts res)
+  "多点注释：连续点取位置，每个点旁写编号文字。
+   返回 nil。"
+  "nil"
+  "(at-dim:multi-note)"
+  (setq h (getreal "\n字高 <2.5>: ")
+        lay (getstring t "\n图层 (回车=当前层): ")
+        pfx (getstring t "\n编号前缀 <P>: "))
+  (if (= pfx "") (setq pfx "P"))
+  (setq pts nil)
+  (while (setq p (getpoint "\n注释位置 (回车结束): "))
+    (setq pts (append pts (list p))))
+  (if pts
+      (progn
+        (setq res (at-dim:ai-multi-note pts h (if (= lay "") nil lay) pfx))
+        (if res (princ (strcat "\n已注 " (itoa (length res)) " 个点。"))))
+      (princ "\n未取到点，命令取消。"))
+  (princ))
+
+(defun at-dim:set-origin (/ pt res)
+  "设定原点：点取位置后把 UCS 原点设到该点。
+   返回 nil。"
+  "nil"
+  "(at-dim:set-origin)"
+  (setq pt (getpoint "\n新的 UCS 原点: "))
+  (if pt
+      (progn
+        (setq res (at-dim:ai-set-origin pt))
+        (if res (princ "\nUCS 原点已设定。")))
+      (princ "\n未取到点，命令取消。"))
+  (princ))
+
+(defun at-dim:dim-outline (/ e off lay res)
+  "标注外形：选择曲线，输入外扩距离，画矩形并标宽/高。
+   返回 nil。"
+  "nil"
+  "(at-dim:dim-outline)"
+  (setq e (car (entsel "\n选择曲线: ")))
+  (if (and e (p:enamep e))
+      (progn
+        (setq off (getreal "\n外扩距离 <10 倍字高>: ")
+              lay (getstring t "\n矩形图层 (回车=当前层): "))
+        (setq res (at-dim:ai-dim-outline e off (if (= lay "") nil lay)))
+        (if res (princ "\n外形已标注。") (princ "\n标注失败。")))
+      (princ "\n未选中曲线，命令取消。"))
+  (princ))
+
+(defun at-dim:line-length-text (/ ss h lay pfx res)
+  "用字标线：选择直线，在每线中点写「前缀+长度」。
+   返回 nil。"
+  "nil"
+  "(at-dim:line-length-text)"
+  (if (setq ss (ssget '((0 . "LINE"))))
+      (progn
+        (setq h (getreal "\n字高 <2.5>: ")
+              lay (getstring t "\n图层 (回车=当前层): ")
+              pfx (getstring t "\n前缀: "))
+        (setq res (at-dim:ai-line-length-text
+                   ss h (if (= lay "") nil lay) pfx))
+        (if res (princ (strcat "\n已标 " (itoa (length res)) " 条线。")))
+        (princ))
+      (princ "\n未选择直线，命令取消。"))
+  (princ))
+
+(defun at-dim:cut-dim (/ ss h lay pfx res)
+  "下料标注：选择曲线，在曲线中点写「前缀 L=长度」。
+   返回 nil。"
+  "nil"
+  "(at-dim:cut-dim)"
+  (if (setq ss (ssget '((0 . "LINE,LWPOLYLINE,POLYLINE,ARC,CIRCLE,ELLIPSE,SPLINE"))))
+      (progn
+        (setq h (getreal "\n字高 <2.5>: ")
+              lay (getstring t "\n图层 (回车=当前层): ")
+              pfx (getstring t "\n前缀: "))
+        (setq res (at-dim:ai-cut-dim ss h (if (= lay "") nil lay) pfx))
+        (if res (princ (strcat "\n已标 " (itoa (length res)) " 条曲线。")))
+        (princ))
+      (princ "\n未选择曲线，命令取消。"))
+  (princ))
+
+(defun at-dim:dim-eq (/ ss res)
+  "值改EQ：选择标注，把文字覆盖值改为 EQ。
+   返回 nil。"
+  "nil"
+  "(at-dim:dim-eq)"
+  (if (setq ss (ssget '((0 . "DIMENSION"))))
+      (progn
+        (setq res (at-dim:ai-dim-eq ss))
+        (if res (princ (strcat "\n已改 " (itoa (length res)) " 个标注。")))
+        (princ))
+      (princ "\n未选择标注，命令取消。"))
+  (princ))
+
+(defun at-dim:dim-fix (/ ss val res)
+  "固定值：选择标注，输入数值或字符串作为文字覆盖值。
+   返回 nil。"
+  "nil"
+  "(at-dim:dim-fix)"
+  (if (setq ss (ssget '((0 . "DIMENSION"))))
+      (progn
+        (setq val (getstring t "\n固定文字值: "))
+        (setq res (at-dim:ai-dim-fix ss val))
+        (if res (princ (strcat "\n已改 " (itoa (length res)) " 个标注。")))
+        (princ))
+      (princ "\n未选择标注，命令取消。"))
+  (princ))
+
+(defun at-dim:dim-scale (/ ss f dg res)
+  "缩放值：选择标注，按系数缩放测量值并写入文字。
+   返回 nil。"
+  "nil"
+  "(at-dim:dim-scale)"
+  (if (setq ss (ssget '((0 . "DIMENSION"))))
+      (progn
+        (setq f (getreal "\n缩放系数 <1.0>: "))
+        (if (or (null f) (= f 0.0)) (setq f 1.0))
+        (setq dg (getint "\n小数位 <2>: "))
+        (setq res (at-dim:ai-dim-scale ss f dg))
+        (if res (princ (strcat "\n已改 " (itoa (length res)) " 个标注。")))
+        (princ))
+      (princ "\n未选择标注，命令取消。"))
+  (princ))
+
+(defun at-dim:dim-dissociate (/ ss res)
+  "解除关联：选择标注并执行 _.DIMDISASSOCIATE。
+   返回 nil。"
+  "nil"
+  "(at-dim:dim-dissociate)"
+  (if (setq ss (ssget '((0 . "DIMENSION"))))
+      (progn
+        (setq res (at-dim:ai-dim-dissociate ss))
+        (if res (princ (strcat "\n已处理 " (itoa (length res)) " 个标注。")))
+        (princ))
+      (princ "\n未选择标注，命令取消。"))
+  (princ))
+
+(defun at-dim:dim-mask (/ ss f lay res)
+  "值加填充：选择标注，在文字位置加 WIPEOUT 遮罩。
+   返回 nil。"
+  "nil"
+  "(at-dim:dim-mask)"
+  (if (setq ss (ssget '((0 . "DIMENSION"))))
+      (progn
+        (setq f (getreal "\n宽度系数 <1.0>: ")
+              lay (getstring t "\nWIPEOUT 图层 (回车=当前层): "))
+        (setq res (at-dim:ai-dim-mask ss f (if (= lay "") nil lay)))
+        (if res (princ (strcat "\n已加 " (itoa (length res)) " 个遮罩。")))
+        (princ))
+      (princ "\n未选择标注，命令取消。"))
+  (princ))
+
+(defun at-dim:dim-frame (/ ss f lay res)
+  "值加外框：选择标注，在文字位置加矩形外框。
+   返回 nil。"
+  "nil"
+  "(at-dim:dim-frame)"
+  (if (setq ss (ssget '((0 . "DIMENSION"))))
+      (progn
+        (setq f (getreal "\n宽度系数 <1.2>: ")
+              lay (getstring t "\n外框图层 (回车=当前层): "))
+        (setq res (at-dim:ai-dim-frame ss f (if (= lay "") nil lay)))
+        (if res (princ (strcat "\n已加 " (itoa (length res)) " 个外框。")))
+        (princ))
+      (princ "\n未选择标注，命令取消。"))
+  (princ))
+
+(defun at-dim:dim-text-color (/ ss c res)
+  "改值颜色：选择标注，输入颜色号，写 62 组码。
+   返回 nil。"
+  "nil"
+  "(at-dim:dim-text-color)"
+  (if (setq ss (ssget '((0 . "DIMENSION"))))
+      (progn
+        (setq c (getint "\n颜色号 <1>: "))
+        (if (null c) (setq c 1))
+        (setq res (at-dim:ai-dim-text-color ss c))
+        (if res (princ (strcat "\n已改 " (itoa (length res)) " 个标注。")))
+        (princ))
+      (princ "\n未选择标注，命令取消。"))
+  (princ))
+
+(defun at-dim:dim-text-height (/ ss h res)
+  "改值字高：选择标注，输入高度，设置其标注样式的 DIMTXT。
+   返回 nil。"
+  "nil"
+  "(at-dim:dim-text-height)"
+  (if (setq ss (ssget '((0 . "DIMENSION"))))
+      (progn
+        (setq h (getreal "\n文字高度 <2.5>: "))
+        (if (or (null h) (<= h 0)) (setq h 2.5))
+        (setq res (at-dim:ai-dim-text-height ss h))
+        (if res (princ (strcat "\n已改 " (itoa (length res)) " 个标注样式。")))
+        (princ))
+      (princ "\n未选择标注，命令取消。"))
+  (princ))
+
+(princ)

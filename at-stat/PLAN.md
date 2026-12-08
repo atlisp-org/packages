@@ -101,3 +101,14 @@
 - 新增 `at-stat:excel-column-widths` / `excel2table-data3`；`excel2table-data` 保留兼容签名。
 - Excel 分支读 `ColumnWidth` 后换算列宽；CSV 回退旧算法；手输列宽优先。
 - CAD 实测（2026-11-30）：CSV 分支、手输列宽、`data` 仍 2 元素均 PASS；Excel COM 的 `ColumnWidth` 返回 variant，已加 `at-stat:excel-number` 解 variant；该机 Excel COM 退出会阻塞 CAD，xlsx 入口标“环境不支持”，代码路径待有稳定 Excel 的环境补测。
+
+## 三角网数据交换（stat-extra.lsp，2026-12-08）
+
+已落地的参数化简化版（菜单「统计2」，**未 CAD 实测**）：
+
+- **导出三角（P1）**：`at-stat:ai-export-tri` — 点表+面表写两段 CSV，返回文件路径。
+- **导入三角（P1）**：`at-stat:ai-import-tri` — 读同格式 CSV 返回 `(点表 . 面表)`；
+  交互入口 `at-stat:import-tri` 顺带重建 3DFACE。
+
+后续（P2）：精度/单位参数化、支持 PLY/OBJ 互转、导入时按面法线着色、
+与 at-3d 的 `@3d:ai-triangulate` 打通（点云→三角网→CSV 一条链）。

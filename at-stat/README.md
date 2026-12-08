@@ -153,3 +153,32 @@
   手输 `col-widths` 完全覆盖；CSV 无列宽信息，仍走旧“文字长度”算法。
 - 配置 `@stat:excel-use-colwidth`（默认 T），置 nil 可回到旧算法。
 - 旧 `at-stat:excel2table-data` 仍返回 `(matrix merges)`，不影响现有调用。
+
+## 三角网数据交换（stat-extra.lsp，2026-12-08）
+
+参数化**简化版**，**未 CAD 实测**；菜单「统计2」。
+
+CSV 两段格式（面索引从 1 开始）：
+
+```
+点号,X,Y,Z
+1,0.000,0.000,0.000
+2,10.000,0.000,0.000
+...
+面,i1,i2,i3
+1,1,2,3
+...
+```
+
+| 菜单 | 交互命令 | AI 入口 | 说明 |
+|---|---|---|---|
+| 统计2 → 三角网导出CSV | `(at-stat:export-tri)` | `at-stat:ai-export-tri pts faces file` | 点表 + 面索引表写 CSV，返回文件路径 |
+| 统计2 → 三角网导入CSV | `(at-stat:import-tri)` | `at-stat:ai-import-tri file` | 读同格式 CSV，返回 `(点表 . 面表)`；交互版重建 3DFACE |
+
+```lisp
+(at-stat:ai-export-tri '((0 0 0) (10 0 0) (0 10 0)) '((1 2 3)) "d:/tri.csv")
+(at-stat:ai-import-tri "d:/tri.csv")   ;; => (((0.0 0.0 0.0) ...) . ((1 2 3)))
+```
+
+限制：坐标为文本原样（3 位小数）导出，不做单位/精度换算；导入要求两段表都存在，
+缺任一段返回 nil；交互导出从选中的 3DFACE 去重提取点表（容差 1e-6）。

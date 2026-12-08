@@ -78,3 +78,12 @@
 | R1-R3 + I6-I10 | P2 | 4h | — |
 
 合计 ≈29h
+
+## 电气辅助简化版（2026-12-08，⬜ 未 CAD 实测）
+
+- 新增 `elec-extra.lsp`，菜单组「电气2」，`@elec:ai-battery-line` / `@elec:ai-power-line`
+  + 交互入口 `battery-line` / `power-line`。
+- 电池连线：折线 + 每节点长短线电池符号（尺寸按出图比例缩放）；电力线：折线 + 每节点
+  电杆短竖线 + 横担。
+- 均为**简化版**：几何轮廓正确、参数齐全、失败返回 nil 且只 `princ` 提示；**未 CAD 实测**。
+- 状态：`atlisp-lint` 0 error。

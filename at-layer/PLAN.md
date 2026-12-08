@@ -104,3 +104,11 @@ CSV 两行）——打印开关改 `plot-p`、`ai-off-nonplot` 只关不可打�
 `ai-import-csv` 建出 CSV1（色 5/线宽 25/开）与 CSV2（色 2/线宽 13/关+锁）。
 CSV 首次导入返回 nil 是 Windows 端 SMB 目录缓存未刷新（`findfile` 看不到新文件），
 等缓存过期后同一命令正常，不是代码问题。
+
+## 图层扩展2（layer-extra2.lsp，2026-12-08）
+
+- `@layer:ai-off-in-block`：关块内层，块定义实体 + 嵌套块 + 属性组码 8 汇总，
+  当前层跳过，返回关闭表。
+- `@layer:ai-off-prefix`：按前缀关闭图层（当前层自动跳过）。
+- `@layer:ai-match-layer`：自动换层（当前层 = 第一个选中实体的图层）。
+- 菜单「图层扩展2」3 项；`atlisp-lint` 0 error；**未 CAD 实测**。

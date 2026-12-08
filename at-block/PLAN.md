@@ -160,3 +160,28 @@ CAD 实测（2026-12-08，ZWCAD 24.1s，`at-block/example.dwg`，78 个带属性
 单独 `entmake` ATTRIB/SEQEND 也失败，`-INSERT`/`INSERT` 命令即使 ATTREQ=1 也不建
 属性（块记录 70 的“有属性”位也设不进去）。因此造带属性的测试块只能借现成
 图纸（example.dwg），或用 CAD 交互建块。
+
+## 2026-12-08 块工具2（block-extra2.lsp，已实现，待 CAD 实测）
+
+补齐 16 个块批处理/布块/属性/块定义编辑入口，均带 `@block:ai-*` 无交互版本与交互命令：
+
+| 类别 | 函数 | 状态 |
+|---|---|---|
+| 基点圆 | `@block:ai-base-circle` / `@block:base-circle` | ✅ 已实现 |
+| 参照显隐 | `@block:ai-xref-visible` / `@block:xref-visible` | ✅ 已实现 |
+| 属性清空/查找/颜色/图层 | `ai-attrib-clear` / `ai-find-attrib` / `ai-attrib-color` / `ai-attrib-layer` | ✅ 已实现 |
+| 随机/递进/区域布块 | `ai-random-blocks` / `ai-step-blocks` / `ai-region-blocks` | ✅ 已实现 |
+| 查找/连线 | `ai-find-blocks` / `ai-blocks-connect` / `ai-block-connect-one` | ✅ 已实现 |
+| 块定义增删 | `ai-def-delete` / `ai-def-add` | ✅ 已实现 |
+| 块颜色/图层 | `ai-block-color` / `ai-block-layer` | ✅ 已实现 |
+
+### 已知限制 / 实测重点
+- P0 `ai-def-add`：依赖 `entmakex` 复制源图元（去掉宿主组码）+ `vla-CopyObjects`
+  收进块记录，需在 ZWCAD/GStarCAD 验证块定义内坐标与图层是否正确。
+- P0 `ai-region-blocks`：未用 `(ssget "_WP" (list pt))`（单点窗口退化为点选，无法判内），
+  改为射线法 `@block:x2-in-poly`；凹多边形/自交边界结果需实测。
+- P1 `ai-xref-visible`：`vla-get-isxref` 在各 CAD 的返回（`:vlax-true` / `-1` / `1`）
+  已兼容，另用块记录组码 1（xref 路径）兜底；嵌套 xref 的可见性随父参照，未处理。
+- P1 `ai-def-delete`：块定义内图元用 `vla-delete` 删除，需验证动态块/匿名块。
+- P2 `ai-step-blocks` 的 `scale-step` 采用加法递增（`1+k*step`），若需等比递增再扩展。
+- 本次只做静态校验（atlisp-lint 0 error），尚未在 CAD 中实测。

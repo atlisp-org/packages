@@ -116,3 +116,11 @@
 ## SLdesign P1：动态填充比例（✅ 2026-11-30）
 
 - 新增 `ai-ext.lsp`：批量改填充比例，改后 Evaluate，返回修改数。
+
+## 填充按边界分层（hatch-extra.lsp，2026-12-08）
+
+- 新增 `at-hatch:ai-hatch-to-boundary-layer` / `at-hatch:hatch-to-layer`：
+  填充 → 边界实体图层。
+- 点内判定支持闭合 LWPOLYLINE/POLYLINE/CIRCLE；兜底 `ssget "_CP"`。
+- 菜单「填充工具2」1 项；`atlisp-lint` 0 error；**未 CAD 实测**。
+- 后续：支持 REGION / 样条闭合边界，凸度弧段的多边形近似。

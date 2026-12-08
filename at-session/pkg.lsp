@@ -2,7 +2,7 @@
         (:FULL-NAME . "@lisp会话管理")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.1.11")
+        (:VERSION . "0.1.12")
         (:LOCALE . "zh")
         (:CATEGORY . "Efficiency tools")
         (:REQUIRED . "base")
@@ -14,4 +14,5 @@
                  "rename-dwgs"
                  "file-io"
                  "batch"
-                 "seal")))
+                 "seal"
+                 "session-extra")))

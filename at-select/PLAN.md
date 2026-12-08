@@ -125,3 +125,11 @@ CAD 实测（2026-12-08，ZWCAD 24.1s，`at-block/example.dwg` + 临时填充）
 `STANDARD`、测量值范围过滤正确；填充 cp 模式返回边界内 CIRCLE/TEXT 和边界
 LWPOLYLINE，wp 模式只返回完全在内的 CIRCLE/TEXT；图案名大小写不敏感，
 不存在的图案返回 nil。
+
+## 第三批选择补缺（select-extra2.lsp，2026-12-08）
+
+- `at-select:ai-by-diameter`：按圆直径（半径×2）范围选择。
+- `at-select:ai-dynamic-blocks`：按 `vla-get-IsDynamicBlock` 选动态块，
+  属性不可用（老 CAD/ZWCAD）时跳过而不报错。
+- `at-select:ai-anonymous-blocks`：块名 `*U`/`*D`/`*E` 前缀判断匿名块。
+- 菜单「@lisp选择4」3 项；`atlisp-lint` 0 error；**未 CAD 实测**。

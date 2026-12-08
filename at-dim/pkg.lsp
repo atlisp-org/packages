@@ -2,7 +2,7 @@
         (:FULL-NAME . "@lisp标注")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.0.35")
+        (:VERSION . "0.0.36")
         (:LOCALE . "CHS")
         (:CATEGORY . "标注")
         (:REQUIRED . "base")
@@ -29,4 +29,5 @@
             "batch-dim"
             "revcloud"
             "dim-split"
-            "tolerance")))
+            "tolerance"
+            "dim-extra")))

@@ -190,3 +190,30 @@ CAD 实测（2026-12-08，ZWCAD 24.1s）：3 个图元导出得到
 CAD 实测（2026-12-08，ZWCAD 24.1s）：折线 (0,0)-(100,0)-(150,50) 间距 20
 得到 9 个桩号 K0+000…K0+160，直线段角度 0、斜段 0.785/0.393；半径 50 的半圆
 间距 30 得到 6 个桩号，切线角从 1.571 递增到 4.571；标高符号生成 3 线 + 1 文字。
+
+## 2026-12 贱人工具箱标注类缺口（dim-extra.lsp，已实现，未 CAD 实测）
+
+来源：贱人工具箱 6.6 菜单「选字注释/多点注释/设定原点/标注外形/用字标线/
+下料标注/值改EQ/固定值/缩放值/解除关联/值加填充/值加外框/改值颜色/改值字高」。
+
+- 新增 `dim-extra.lsp`：14 个 `at-dim:ai-*` 无交互入口 + 14 个交互命令，
+  菜单组「标注2」。全部走形参、失败返回 nil、只用 princ 提示。
+- 复用包内既有工具：`at-dim:to-ent-list`（batch-dim）、`at-dim:make-line` /
+  `at-dim:curve-length` / `at-dim:curve-dir`（station）、`at-dim:dim-measure` /
+  `at-dim:set-dxf` / `at-dim:dim-text-pt` / `at-dim:make-rotated-dim` /
+  `at-dim:ensure-layer` / `at-dim:txt-h`（dim-core）、`at-dim:coord-fmt`（coord-io）。
+- 新增内部辅助：`at-dim:extra-mktext`、`at-dim:extra-rect`、`at-dim:extra-wipeout`
+  （entmake 优先，失败退回 `_.WIPEOUT` 命令）、`at-dim:extra-text-pt`、
+  `at-dim:extra-style`、`at-dim:extra-dimtxt`、`at-dim:extra-measure`、
+  `at-dim:extra-dim-text`、`at-dim:extra-set-dimtxt`（vla-put-TextHeight，
+  失败退回 DIMSTYLE 表 140 组码）。
+- `atlisp-lint` 0 error（26 warning 均为 command/entmake 风格类提示）。
+
+待 CAD 实测（ZWCAD 24.1s / AutoCAD 2022）：
+
+1. WIPEOUT entmake 是否被各 CAD 接受（不接受时命令回退是否生效），
+   `_.DRAWORDER` 对选择集传参是否正常；
+2. `_.DIMDISASSOCIATE` 传选择集后是否全部解除（该命令无逐条返回值）；
+3. DIMSTYLE 表记录 `entget`+`entmod` 改 140 组码在 ZWCAD 是否生效（vla 路径通常可用）；
+4. 标注 62 组码改的是尺寸线颜色还是文字颜色（需求按文字理解，需实测确认视觉结果）；
+5. `_.UCS _O` 在 MCP/脚本调用下是否需要 `"_non"`（已加 `_non`）。

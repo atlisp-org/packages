@@ -2,7 +2,7 @@
         (:FULL-NAME . "@CNC测试版")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.2.1")
+        (:VERSION . "0.2.2")
         (:LOCALE . "chs")
         (:CATEGORY . "机械")
         (:REQUIRED . "base")
@@ -11,4 +11,5 @@
         (:URL . "http://atlisp.cn")
         (:FILES "at-cnc"
             "gear"
-            "profile-section")))
+            "profile-section"
+            "cnc-extra")))

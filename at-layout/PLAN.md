@@ -136,3 +136,18 @@
 CAD 实测（2026-12-08，ZWCAD 24.1s，77 个图层 + 布局1 视口）：
 `ai-vplayer-invert "on"` 第一次把 A/B/C 由全开变全关并返回 77 对；
 `ai-vplayer-query` 读回 77 对（A/B/C = OFF）；再取反一次恢复全开。
+
+## 布局补强（layout-extra2.lsp，2026-12-08）
+
+已落地的参数化简化版（菜单「布局2」，**未 CAD 实测**）：
+
+- **批量视口网格（P1）**：`@layout:ai-vports-grid` — 行×列建视口，VLA AddPViewport。
+- **视口拆分（P1）**：`@layout:ai-vport-split` — n=2/4，沿用父视口比例。
+- **视口旋转（P1）**：`@layout:ai-vport-twist` — TwistAngle，角度归一。
+- **视口尺寸（P1）**：`@layout:ai-vport-size` — 组码 40/41 + VLA 宽高。
+- **关闭视口（P1）**：`@layout:ai-vport-close` — 保留主视口 id=1。
+- **对齐图纸（P1）**：`@layout:ai-align-drawing` — 按插入点平移 INSERT。
+
+后续（P2）：网格视口按图幅自动排布并套用打印比例（复用 `@layout:make-vp` 的
+model 视图参数）；拆分子视口重算 `view height` 而非仅平移中心；
+对齐图纸支持按图框外框（包围盒）对齐；ZWCAD 下 `vla-put-Width/Height` 实测。

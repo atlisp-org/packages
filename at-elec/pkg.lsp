@@ -2,7 +2,7 @@
         (:FULL-NAME . "@lisp建筑电气")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.1.1")
+        (:VERSION . "0.1.2")
         (:LOCALE . "chs")
         (:CATEGORY . "电气")
         (:REQUIRED . "at-pm")
@@ -12,4 +12,5 @@
         (:FILES "at-elec"
             "ai"
             "readme-elec.dwg"
-            "example-elec.dwg")))
+            "example-elec.dwg"
+            "elec-extra")))

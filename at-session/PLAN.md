@@ -9,3 +9,10 @@
 - ✅ PLT(HPGL) 导入 `ai-plt-to-dwg`（PU/PD/PA）。
 - ✅ 图纸保护/解除 `ai-seal-drawing` / `ai-unseal-drawing`（SOLID 遮罩 + 全图层锁）。
 - ⬜ 批量图纸目录/图纸集属性编辑（依赖 SheetSet COM，暂缓）。
+
+## 文件工具2（session-extra.lsp，2026-12-08）
+
+- ✅ `at-session:ai-open-dir`：打开图纸目录（非 Windows 跳过 startapp）。
+- ✅ `at-session:ai-make-folder`：建目录，已存在视为成功。
+- ✅ `at-session:ai-export-by-layer`：按图层批量 `-WBLOCK` 导出 DWG。
+- 菜单「文件工具2」3 项；`atlisp-lint` 0 error；**未 CAD 实测**。

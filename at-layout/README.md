@@ -175,3 +175,29 @@
 - 图层多时编码串会超过 XDATA 组码 1000 的 255 字符上限：改为按 200 字符分段写入，
   读取时拼接；另外 ZWCAD 的 VIEWPORT 不接受新增 xdata，故同时用
   `*layout:vplayer-store*`（按句柄）做会话内兜底，查询优先读内存表。
+
+## 布局补强（layout-extra2.lsp，2026-12-08）
+
+参数化**简化版**，**未 CAD 实测**；菜单「布局2」。
+
+| 菜单 | 交互命令 | AI 入口 | 说明 |
+|---|---|---|---|
+| 布局2 → 批量视口网格 | `(@layout:vports-grid)` | `@layout:ai-vports-grid rows cols gap size` | 当前布局按行×列建视口（VLA AddPViewport，VPORTS 命令不能指定位置/尺寸） |
+| 布局2 → 视口拆分 | `(@layout:vport-split)` | `@layout:ai-vport-split vport n` | 视口按 n=2（左右）/4（田字）拆成子视口，沿用父比例 |
+| 布局2 → 视口旋转 | `(@layout:vport-twist)` | `@layout:ai-vport-twist vport angle` | 设置 TwistAngle（度，归一到 0~360），返回角度 |
+| 布局2 → 视口尺寸 | `(@layout:vport-size)` | `@layout:ai-vport-size vports w h` | 改组码 40/41 + VLA 宽高，返回修改表 |
+| 布局2 → 关闭视口 | `(@layout:vport-close)` | `@layout:ai-vport-close vports` | 删除视口（保留图纸空间主视口 id=1），返回删除数 |
+| 布局2 → 对齐图纸 | `(@layout:align-drawing)` | `@layout:ai-align-drawing ref pt` | 按插入点平移图框/块参照（ref=块名或 ename，nil=当前布局全部 INSERT） |
+
+```lisp
+(@layout:ai-vports-grid 2 3 20 '(200 150))
+(@layout:ai-vport-split (cadr (@layout:vports)) 4)
+(@layout:ai-vport-twist (car (@layout:vports)) 30)
+(@layout:ai-vport-size (@layout:vports) 200 150)
+(@layout:ai-vport-close (cdr (@layout:vports)))
+(@layout:ai-align-drawing "A3" '(0 0 0))
+```
+
+限制（未 CAD 实测）：网格视口模型视图均对准原点 1:1；拆分子视口只按图纸偏移×比例
+平移模型中心，不重算视图范围；图纸空间主视口(id=1)不能拆分或删除；对齐图纸只改
+INSERT 插入点，不动图框内几何。

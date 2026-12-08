@@ -2,7 +2,7 @@
         (:FULL-NAME . "@建筑")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.1.5")
+        (:VERSION . "0.1.6")
         (:LOCALE . "chs")
         (:CATEGORY . "建筑工程")
         (:REQUIRED . "base")
@@ -26,4 +26,5 @@
             "车位-无障碍.dwg"
             "机械车位.dwg"
             "绿建专篇.dwg"
-            "防水设计-专篇.dwg")))
+            "防水设计-专篇.dwg"
+            "arch-extra")))

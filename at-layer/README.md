@@ -313,3 +313,20 @@ AI 入口（无交互）：`@layer:ai-freeze` `@layer:ai-thaw` `@layer:ai-layer-
 (@layer:ai-set-props '("墙") '(("color" . 1) ("lineweight" . 35)))
 (@layer:ai-import-csv "C:/layers.csv")
 ```
+
+## 图层扩展2（layer-extra2.lsp，2026-12-08，未 CAD 实测）
+
+| 命令 | AI 入口 | 说明 |
+|---|---|---|
+| 关块内层 | `@layer:ai-off-in-block blks` | 统计数据定义实体、嵌套块和属性（组码 8）用到的图层并关闭，当前层跳过 |
+| 前缀关闭 | `@layer:ai-off-prefix prefix` | 关闭所有以 prefix 开头的图层（不区分大小写，当前层跳过） |
+| 自动换层 | `@layer:ai-match-layer ents` | 把当前层设为第一个选中实体的图层 |
+
+```lisp
+(@layer:ai-off-in-block (pickset:to-list (ssget '((0 . "INSERT")))))
+(@layer:ai-off-prefix "标注")
+(@layer:ai-match-layer (pickset:to-list (ssget)))
+```
+
+> 说明：`blks`/`ents` 传 nil 时取当前隐含选择集（`ssget "_I"`），
+> agent 调用请显式传 ename/选择集。以上入口**未 CAD 实测**（仅静态 lint）。

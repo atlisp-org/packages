@@ -88,7 +88,7 @@
 ## 作者
 
 - **VitalGG** - vitalgg@gmail.com
-- 版本: 0.0.27
+- 版本: 0.0.28
 - 分类: 结构
 - 网站: http://atlisp.cn
 
@@ -272,3 +272,25 @@
   超限项「高度 55 m > A 级限值 50 m」、结论含 `amax=0.08`、`Tg=0.35s`、
   「存在超限项，需按规定进行专项论证」；框剪 7 度 110/20 → 「未发现高度/高宽比超限」；
   `overlimit-csv` 一步写 CSV 223 字节。
+
+## 结构辅助（structure-extra.lsp，简化版，未 CAD 实测）
+
+菜单组「结构2」，6 个参数化入口；全部走形参、成功返回图元表、失败返回 nil
+（只 `princ` 提示），几何为简化轮廓，未做 CAD 实测。
+
+| 函数 | 参数 | 说明 |
+|---|---|---|
+| `@structure:ai-antenna` | `pt h base-w` | 格构式天线塔立面：两斜边 + 水平横杆（按高/底宽分段） |
+| `@structure:ai-haunch` | `pt1 pt2 depth` | 梁端三角形加腋线（水平长 2×腋高） |
+| `@structure:ai-gusset` | `pt a b` | 直角三角形肘板（两边沿 X/Y） |
+| `@structure:ai-notch` | `pt w h` | 矩形牙口 U 形线（向上开口） |
+| `@structure:ai-edge-plate` | `pt1 pt2 thk` | 沿中线双线边板 + 两端封口 |
+| `@structure:ai-hole-array` | `pt1 pt2 spacing diameter` | 沿两点方向按间距布圆孔 |
+
+```lisp
+(@structure:ai-antenna '(0 0) 30000 3000)
+(@structure:ai-edge-plate '(0 0) '(6000 0) 200)
+(@structure:ai-hole-array '(0 0) '(1000 0) 100 20)
+```
+
+交互入口为 `@structure:antenna` … `@structure:hole-array`，从菜单「结构2」调用。

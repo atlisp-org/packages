@@ -198,3 +198,13 @@
 ```
 
 > `sel` 传 nil 表示全图。以上入口**未 CAD 实测**（仅静态 lint）。
+
+## AI 调用：边界选择（2026-12-08）
+
+| 函数 | 参数 | 说明 |
+|------|------|------|
+| `at-select:ai-in-boundary` | `curve mode layer` | 选择完全落在闭合曲线内的图元；几何判断，不受视图影响 |
+
+```lisp
+(at-select:ai-in-boundary (car (entsel)) "wp" nil)
+```

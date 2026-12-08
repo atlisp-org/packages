@@ -208,3 +208,7 @@ CAD 实测（2026-12-08，ZWCAD 24.1s，`at-block/example.dwg`，78 个带属性
 
 - 新增 `@block:ai-attrib-increment`（按块顺序写 1,2,3…）、`@block:ai-attrib-set-value`（按标记批量改值）、`@block:ai-number-along-path`（沿曲线按间距插块并写序号），菜单「块工具5」。CAD 实测：递增 1/2/3、改值 JS-01、沿路径 10/11/12。
 - 注意 `ai-attdef-add` 必须在块定义已关闭（ENDBLK 之后）时调用，否则属性不会写入块定义。
+
+## 补充八（2026-12-08）
+
+- 随机/递进/区域布块 CAD 实测：随机 5、递进 6、矩形区域 3（区域按内缩半间距规则，故 3m×2m/800 只有 1 行）；状态提升为完整实现。

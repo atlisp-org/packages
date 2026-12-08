@@ -24,54 +24,54 @@
 
 | # | 菜单项 | 现状 | 承接 / 建议 |
 |---|---|---|---|
-| 1 | 通信天线 | ✅ | at-structure ai-antenna（简化） |
+| 1 | 通信天线 | ✅ | at-structure ai-antenna |
 | 2 | 内偏矩形 | ✅ | at-edit ai-inset-rect |
 | 3 | 矩形中线 | ✅ | at-arch ai-rect-midline |
 | 4 | 连接节点 | ✅ | at-curve 连线端点 |
-| 5 | 电池连线 | ✅ | at-elec ai-battery-line（简化） |
-| 6 | 大板加腋 | ✅ | at-structure ai-haunch（简化） |
+| 5 | 电池连线 | ✅ | at-elec ai-battery-line |
+| 6 | 大板加腋 | ✅ | at-structure ai-haunch |
 | 7 | 画线归整 | ✅ | at-edit 一键转正 |
-| 8 | 链轮 | ✅ | at-cnc ai-sprocket（简化） |
+| 8 | 链轮 | ✅ | at-cnc ai-sprocket |
 | 9 | 齿轮 | ✅ | at-cnc 齿轮 |
 | 10 | 矩形分区 | ✅ | at-arch ai-rect-split |
 | 11 | 矩形分格 | ✅ | at-arch ai-rect-grid |
 | 12 | 顶点画圆 | ✅ | at-edit ai-vertex-circles |
 | 13 | 路径连接 | ✅ | at-curve 排线相连 |
 | 14 | 路径连线 | ✅ | at-curve 排线相连 |
-| 15 | 基础分坑 | ✅ | at-arch ai-foundation-pit（简化） |
-| 16 | 轴测图 | ✅ | at-3d ai-axonometric（简化） |
+| 15 | 基础分坑 | ✅ | at-arch ai-foundation-pit |
+| 16 | 轴测图 | ✅ | at-3d ai-axonometric |
 | 17 | 引出线 | ✅ | @dim ai-leader-note |
-| 18 | 描图 | ✅ | at-edit ai-trace-copy（简化） |
+| 18 | 描图 | ✅ | at-edit ai-trace-copy |
 | 19 | 弧分段线 | ✅ | at-edit ai-arc-segments |
 | 20 | 加中心线 | ✅ | at-edit ai-centerline |
 | 21 | 日期时间 | ✅ | at-text ai-insert-datetime |
 | 22 | 最近连线 | ✅ | at-curve ai-connect-nearest |
-| 23 | 轴测深度 | ✅ | at-3d ai-axon-depth（简化） |
+| 23 | 轴测深度 | ✅ | at-3d ai-axon-depth |
 | 24 | 直线连线 | ✅ | at-curve 连线端点 |
 | 25 | 十字线 | ✅ | at-edit ai-cross |
 | 26 | 三角网 | ✅ | @3d triangulate（Delaunay） |
-| 27 | 开门线 | ✅ | at-arch 墙上开门（简化） |
-| 28 | 肘板 | ✅ | at-structure ai-gusset（简化） |
+| 27 | 开门线 | ✅ | at-arch ai-hole-door |
+| 28 | 肘板 | ✅ | at-structure ai-gusset |
 | 29 | 正三角形 | ✅ | at-edit ai-triangle |
 | 30 | 双层矩形 | ✅ | at-edit ai-double-rect |
-| 31 | 木结构框 | ✅ | at-arch ai-timber-frame（简化） |
-| 32 | 铝板三视 | ✅ | at-arch ai-panel-3view（简化） |
+| 31 | 木结构框 | ✅ | at-arch ai-timber-frame |
+| 32 | 铝板三视 | ✅ | at-arch ai-panel-3view |
 | 33 | 两圆切线 | ✅ | at-edit tangent-lines |
-| 34 | 立面框架 | ✅ | at-arch ai-elevation-frame（简化） |
+| 34 | 立面框架 | ✅ | at-arch ai-elevation-frame |
 | 35 | 角度线 | ✅ | at-edit ai-angle-line |
-| 36 | 河道线 | ✅ | at-landscape ai-river（简化） |
-| 37 | 电力线 | ✅ | at-elec ai-power-line（简化） |
+| 36 | 河道线 | ✅ | at-landscape ai-river |
+| 37 | 电力线 | ✅ | at-elec ai-power-line |
 | 38 | 自断线 | ✅ | at-edit ai-self-break |
 | 39 | 矩对角线 | ✅ | at-edit ai-rect-diagonals |
 | 40 | 交叉路口 | ✅ | road-cross 绘制道路 |
 | 41 | 河道里程 | ✅ | at-landscape 路线里程标注 |
 | 42 | 多点连线 | ✅ | at-edit ai-link-points |
 | 43 | 动态垂线 | ✅ | at-edit 曲线垂线 |
-| 44 | PL转管道 | ✅ | psk ai-pl-to-pipe（简化） |
-| 45 | 牙口 | ✅ | at-structure ai-notch（简化） |
-| 46 | 桥位 | ✅ | at-arch ai-bridge（简化） |
+| 44 | PL转管道 | ✅ | psk ai-pl-to-pipe |
+| 45 | 牙口 | ✅ | at-structure ai-notch |
+| 46 | 桥位 | ✅ | at-arch ai-bridge |
 | 47 | 楼梯 | ✅ | at-arch 普通楼梯平面 |
-| 48 | 边板 | ✅ | at-structure ai-edge-plate（简化） |
+| 48 | 边板 | ✅ | at-structure ai-edge-plate |
 
 ## 二、选择、编组与块内文字（#49–#72）
 
@@ -86,7 +86,7 @@
 | 55 | 按字高选 | ✅ | at-select ai-by-text-height |
 | 56 | 范围标注 | ✅ | @dim ai-dim-range |
 | 57 | 范围数字 | ✅ | at-math ai-range-numbers |
-| 58 | 边界选择 | ✅ | at-select 链式/范围选（简化） |
+| 58 | 边界选择 | ✅ | at-select ai-in-boundary |
 | 59 | 沿线选择 | ✅ | at-select 链式选择 |
 | 60 | 选纯字母 | ✅ | at-select ai-by-content alpha |
 | 61 | 选纯数字 | ✅ | at-select ai-by-content digit |
@@ -96,7 +96,7 @@
 | 65 | 分解多组 | ✅ | at-block ai-group-delete |
 | 66 | 分解组 | ✅ | at-block ai-group-delete |
 | 67 | 建立组 | ✅ | at-block ai-group-make |
-| 68 | 导出字体 | ✅ | fonts 字体库清单（简化） |
+| 68 | 导出字体 | ✅ | fonts ai-font-list |
 | 69 | 块内加减 | ✅ | at-block ai-attrib-addsub |
 | 70 | 块内字宽 | ✅ | at-block ai-attrib-width |
 | 71 | 块内字高 | ✅ | at-block ai-attrib-height |
@@ -153,7 +153,7 @@
 | 117 | 底图变灰 | ✅ | at-layout 视口选层变灰 |
 | 118 | 对象转换 | ✅ | at-edit ai-object-convert |
 | 119 | 常用填充 | ✅ | at-hatch 快捷填充 |
-| 120 | 常用颜色 | ✅ | at-color 转索引色（简化） |
+| 120 | 常用颜色 | ✅ | at-color ai-color-mode |
 
 ## 四、修改与转换（几何）（#121–#160）
 
@@ -165,7 +165,7 @@
 | 124 | 批量修剪 | ✅ | at-edit 全能修剪 |
 | 125 | 填充分层 | ✅ | at-hatch ai-hatch-to-boundary-layer |
 | 126 | 直线归整 | ✅ | at-edit 一键转正 |
-| 127 | 直线变形 | ✅ | at-edit ai-distort-line（简化） |
+| 127 | 直线变形 | ✅ | at-edit ai-distort-line |
 | 128 | 直线变弧 | ✅ | at-edit 线弧转换 |
 | 129 | 圆内清理 | ✅ | at-edit ai-circle-clean |
 | 130 | 沿线打断 | ✅ | at-edit ai-break-along |
@@ -289,7 +289,7 @@
 | 238 | 改层线型 | ✅ | at-layer 图层特性表 |
 | 239 | 改层颜色 | ✅ | at-layer 图层特性表 |
 | 240 | 改层名字 | ✅ | at-layer ai-rename |
-| 241 | 自动换层 | ✅ | at-layer ai-match-layer（简化） |
+| 241 | 自动换层 | ✅ | at-layer ai-match-layer |
 | 242 | 快捷图层 | ✅ | at-layer 快捷图层（简化） |
 | 243 | 一键显示 | ✅ | at-layer 图层全开 |
 | 244 | 一键关闭 | ✅ | at-layer 全部关闭 |
@@ -387,10 +387,10 @@
 | 326 | 导入块 | ✅ | at-block 插入全部块 |
 | 327 | 导出块 | ✅ | at-block 块转Lisp源码 / ai-export-block（受限：手工 WBLOCK） |
 | 328 | 多重块 | ✅ | at-block minsert |
-| 329 | 随机布块 | ✅ | at-block ai-random-blocks（简化） |
-| 330 | 递进布块 | ✅ | at-block ai-step-blocks（简化） |
+| 329 | 随机布块 | ✅ | at-block ai-random-blocks |
+| 330 | 递进布块 | ✅ | at-block ai-step-blocks |
 | 331 | 路径布块 | ✅ | at-block blk-along-line |
-| 332 | 区域布块 | ✅ | at-block ai-region-blocks（简化） |
+| 332 | 区域布块 | ✅ | at-block ai-region-blocks |
 | 333 | 允许分解 | ✅ | @block ai-block-explodable |
 | 334 | 编辑块 | ✅ | at-block 块编辑（简化） |
 | 335 | 查找块 | ✅ | at-block ai-find-blocks |
@@ -430,7 +430,7 @@
 | 364 | 指北针 | ✅ | at-arch 指北针 |
 | 365 | 折断线 | ✅ | at-arch 折断线 |
 | 366 | 中线 | ✅ | at-edit ai-midline |
-| 367 | 岩棉 | ✅ | at-interior ai-rock-wool（简化） |
+| 367 | 岩棉 | ✅ | at-interior ai-rock-wool |
 | 368 | 星形 | ✅ | at-edit ai-star |
 | 369 | 剖面符号 | ✅ | at-arch 剖面符号 |
 | 370 | 中心矩形 | ✅ | at-edit ai-centered-rect |
@@ -441,11 +441,11 @@
 | 375 | 提示框 | ✅ | at-edit ai-callout |
 | 376 | 图章 | ✅ | at-arch ai-stamp |
 | 377 | 图框 | ✅ | at-pm / at-library 图框 |
-| 378 | 铁路 | ✅ | at-landscape ai-railway（简化） |
+| 378 | 铁路 | ✅ | at-landscape ai-railway |
 | 379 | 两点画弧 | ✅ | at-edit 两点圆弧 |
 | 380 | 弧切角线 | ✅ | at-edit ai-arc-corner |
 | 381 | 焊缝符号 | ✅ | at-structure 绘焊缝 |
-| 382 | 示坡线 | ✅ | at-landscape ai-slope-ticks（简化） |
+| 382 | 示坡线 | ✅ | at-landscape ai-slope-ticks |
 | 383 | 实心圆 | ✅ | at-edit ai-solid-circle |
 | 384 | 楼梯线 | ✅ | at-arch ai-stairs |
 | 385 | 宽度线 | ✅ | at-edit ai-width-line |
@@ -456,21 +456,21 @@
 | 390 | 两点矩形 | ✅ | at-edit 两点矩形 |
 | 391 | 两点画圆 | ✅ | at-edit ai-two-point-circle |
 | 392 | 开洞线 | ✅ | at-arch ai-opening |
-| 393 | 剖管符 | ✅ | psk ai-pipe-section（简化） |
+| 393 | 剖管符 | ✅ | psk ai-pipe-section |
 | 394 | 基准符 | ✅ | at-arch ai-datum |
 | 395 | 单线管 | ✅ | at-interior 双线管（简化） |
 | 396 | 箭头 | ✅ | at-arch 箭头 |
 | 397 | 小草 | ✅ | at-landscape 画立面草 |
 | 398 | 道路 | ✅ | road-cross 道路（简化） |
-| 399 | 管道弯头 | ✅ | psk-tools 管道弯头（简化） |
-| 400 | 直线管道 | ✅ | psk-tools 液体管道（简化） |
-| 401 | 跨越弯头 | ✅ | psk ai-crossing-elbow（简化） |
+| 399 | 管道弯头 | ✅ | psk ai-crossing-elbow |
+| 400 | 直线管道 | ✅ | psk ai-pl-to-pipe |
+| 401 | 跨越弯头 | ✅ | psk ai-crossing-elbow |
 | 402 | 花样线 | ✅ | at-edit ai-pattern-line |
-| 403 | 焊缝线 | ✅ | at-structure 焊缝线（简化） |
+| 403 | 焊缝线 | ✅ | at-structure ai-weld |
 | 404 | 带圆线 | ✅ | at-edit ai-line-with-circles |
 | 405 | 粗糙度 | ✅ | at-dim 表面粗糙度 |
 | 406 | 垂线 | ✅ | at-edit ai-perp-from |
-| 407 | 布孔 | ✅ | at-structure ai-hole-array（简化） |
+| 407 | 布孔 | ✅ | at-structure ai-hole-array |
 
 ## 十、选择过滤与快速选择（#408–#434）
 
@@ -520,7 +520,7 @@
 | 444 | 属性定义 | ✅ | at-block ai-attdef-add |
 | 445 | 多段线 | ✅ | 基本绘图（多段线） |
 | 446 | 椭圆 | ✅ | 基本绘图（椭圆） |
-| 447 | 多线 | ✅ | at-edit ai-mline（简化） |
+| 447 | 多线 | ✅ | at-edit ai-mline |
 | 448 | 引线 | ✅ | @dim ai-leader-note |
 | 449 | 多行文字 | ✅ | at-text 多行文字 |
 | 450 | 单行文字 | ✅ | at-text 单行文字 |

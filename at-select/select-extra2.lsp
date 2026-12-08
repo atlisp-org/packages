@@ -209,3 +209,83 @@
         (@select:show-result r "反向选择"))
       (princ "\n先选择要排除的图元"))
   (princ))
+
+;; ============ 边界选择（补充） ============
+
+(defun at-select:curve-points (e / end n i res)
+  "内部：把曲线采样成点表（闭合曲线含终点）。"
+  "点表 / nil"
+  "(at-select:curve-points (car (entsel)))"
+  (setq end (vl-catch-all-apply 'vlax-curve-getEndParam (list e)))
+  (if (vl-catch-all-error-p end)
+      nil
+      (progn
+        (setq n 48 i 0 res nil)
+        (while (<= i n)
+          (setq res (cons (vlax-curve-getPointAtParam
+                           e (* end (/ (float i) n)))
+                          res))
+          (setq i (1+ i)))
+        (reverse res))))
+
+(defun at-select:pt-in-poly (p poly / x y n i j xi yi xj yj inside)
+  "内部：点是否在多边形内（射线法）。"
+  "T / nil"
+  "(at-select:pt-in-poly '(1 1) '((0 0) (2 0) (2 2) (0 2)))"
+  (setq x (car p) y (cadr p) n (length poly) i 0 j (1- n))
+  (while (< i n)
+    (setq xi (car (nth i poly)) yi (cadr (nth i poly))
+          xj (car (nth j poly)) yj (cadr (nth j poly)))
+    (if (and (/= (> yi y) (> yj y))
+             (< x (+ xi (* (/ (- xj xi) (- yj yi)) (- y yj)))))
+        (setq inside (not inside)))
+    (setq j i i (1+ i)))
+  inside)
+
+(defun at-select:box-in-poly (bb poly / p1 p2)
+  "内部：实体包围盒四角是否都在多边形内。"
+  "T / nil"
+  "(at-select:box-in-poly '((0 0 0) (1 1 0)) '((0 0) (2 0) (2 2) (0 2)))"
+  (setq p1 (car bb) p2 (cadr bb))
+  (and (at-select:pt-in-poly (list (car p1) (cadr p1)) poly)
+       (at-select:pt-in-poly (list (car p2) (cadr p1)) poly)
+       (at-select:pt-in-poly (list (car p2) (cadr p2)) poly)
+       (at-select:pt-in-poly (list (car p1) (cadr p2)) poly)))
+
+(defun at-select:ai-in-boundary (curve mode layer / pts ss filter res e bb)
+  "边界选择：选择完全落在闭合曲线内的图元（几何判断，不受视图影响）。
+   curve 闭合曲线，mode 保留参数（\"wp\"/\"cp\"），layer 可选图层过滤。
+   返回 ename 表，失败 nil。"
+  "ename 列表或 nil"
+  "(at-select:ai-in-boundary (car (entsel)) \"wp\" nil)"
+  (setq pts (at-select:curve-points curve))
+  (if (or (null pts) (< (length pts) 3))
+      (progn (princ "at-select:ai-in-boundary: 曲线点不足") nil)
+      (progn
+        (setq pts (mapcar '(lambda (p) (list (car p) (cadr p))) pts)
+              filter (if (and (eq 'str (type layer)) (/= layer ""))
+                         (list (cons 8 layer))
+                         nil)
+              res nil)
+        (setq ss (ssget "_X" filter))
+        (if ss
+            (foreach e (pickset:to-list ss)
+              (if (/= e curve)
+                  (progn
+                    (setq bb (vl-catch-all-apply 'entity:getbox (list e 0)))
+                    (if (and (not (vl-catch-all-error-p bb)) bb
+                             (at-select:box-in-poly bb pts))
+                        (setq res (cons e res)))))))
+        (if res (reverse res) nil))))
+
+(@:add-menus
+ '(("@lisp选择5"
+    ("边界选择" "(at-select:in-boundary)"))))
+
+(defun at-select:in-boundary (/ e res)
+  (setq e (car (entsel "\\n边界曲线: ")))
+  (if e
+      (progn
+        (setq res (at-select:ai-in-boundary e "wp" nil))
+        (princ (strcat "\\n边界内选中 " (itoa (if res (length res) 0)) " 个图元"))))
+  (princ))

@@ -187,3 +187,7 @@ INSERT/ELLIPSE/SPLINE，其余类型跳过并计入 `skipped`。
 ## 补充六（2026-12-08）
 
 - 新增快捷圆角（内侧过渡弧）、样条曲线（拟合点 SPLINE）、前后置（ai-draworder）。ZWCAD 24.1s 的 DRAWORDER 在脚本中会等待输入并卡死，ai-draworder 已改用 AcDbSortentsTable（见下）；CAD 实测：快捷圆角生成 ARC 半径 15、样条生成 SPLINE，均通过；ai-draworder 改为 AcDbSortentsTable 的 MoveToTop/MoveToBottom（不发 DRAWORDER 命令），实测 front/back 返回 1~2；直接发 DRAWORDER 会卡死会话，已不再使用。
+
+## 补充八（2026-12-08）
+
+- 描图复制、直线变形（三点多段线）、多线（平行双线）CAD 实测通过，状态提升为完整实现；旋转视图仍受 CAD 无 VIEWTWIST 限制。

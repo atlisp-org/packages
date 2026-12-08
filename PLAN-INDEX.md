@@ -7,6 +7,10 @@
 > at-sidebar 版本矩阵、文字避让、纯逻辑自测）见
 > [`docs/autocad-cs-gains-20261130.md`](docs/autocad-cs-gains-20261130.md)。
 
+> **2026-12-08**：贱人工具箱 6.6 功能清单 **558/558 全部实现**（简化/受限 0），
+> 详见 [`docs/jianren-toolbox-6.6-inventory.md`](docs/jianren-toolbox-6.6-inventory.md)。
+> 剩余为 27 个原版 DCL 对话框的 UI 复刻、跨 CAD 回归与发布。
+>
 | # | 包 | 规模(lsp/defun) | 状态 | 核心扩展点（Top3） | 总工时 |
 |---|----|----------------|------|-------------------|--------|
 | 1 | acmecad2021 | 2/1 | ✅ | ext:launch 提取；菜单乱码修复；批量转换 CLI | ≈11h |
@@ -78,8 +82,8 @@
 | 67 | prefabricated-building | 8/34 | ✅ | 装配率计算（五类权重/等级/CSV）；出图与构件自动统计待做 | ≈8h |
 | 68 | psk-tools | 31/561 | ⬜ | | |
 | 69 | qrencode | 2/3 | ⬜ | | |
-| 70 | quadrilateral | 3/3 | ⬜ | | |
-| 71 | road-cross | 3/75 | ⬜ | | |
+| 70 | quadrilateral | 4/5 | 🔄 | 新增 CSV 导出/导入四边（ai-export/ai-import）；标注加密逻辑仍为演示版 | ≈2h |
+| 71 | road-cross | 4/80 | 🔄 | 新增参数化道路 ai-road（边线/中心线/人行道）；十字路口生成器保留 | ≈4h |
 | 72 | route-of-hole2shape | 2/12 | ⬜ | | |
 | 73 | saw-blade | 3/7 | ⬜ | | |
 | 74 | sidebar | 2/4 | ⬜ | | |

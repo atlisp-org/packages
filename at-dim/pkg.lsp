@@ -2,7 +2,7 @@
         (:FULL-NAME . "@lisp标注")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.0.34")
+        (:VERSION . "0.0.35")
         (:LOCALE . "CHS")
         (:CATEGORY . "标注")
         (:REQUIRED . "base")
@@ -13,6 +13,7 @@
         (:FILES "at-dim"
             "coord"
             "coord-io"
+            "station"
             "cutting-symbol"
             "dimarc"
             "area"

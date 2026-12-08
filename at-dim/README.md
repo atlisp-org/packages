@@ -8,7 +8,7 @@
 |------|----|
 | 标识名 | `at-dim` |
 | 显示名 | @lisp标注 |
-| 版本 | 0.0.34 |
+| 版本 | 0.0.35 |
 | 分类 | 标注 |
 | 语言 | CHS |
 | 作者 | VitalGG |
@@ -432,3 +432,19 @@ Esc 分支：`ESC_RET=NIL`、`ESC_PREVIEW=NIL`、`ESC_ROUGH=NIL`，系统变量�
 精度/前缀/XY 互换沿用 `@dim:units`、`@dim:prefix`、`@dim:switch-xy`；
 `at-dim:coord-fmt` 会临时把 DIMZIN 置 0，保证末尾 0 不被吃掉。
 CSV 以 CAD 系统代码页（中文 CAD 为 GBK）写出。
+
+## 标高与里程桩号（station.lsp，2026-12-08）
+
+| 命令 | AI 入口 | 说明 |
+|---|---|---|
+| 标高符号 | `at-dim:ai-elevation pt value height layer` | 倒三角 + 顶横线 + 文字 |
+| 里程桩号 | `at-dim:ai-station curve interval height layer start` | 沿曲线等距标 K{km}+{m}，带垂直短线 |
+
+```lisp
+(at-dim:ai-elevation '(200.0 0.0 0.0) "-1.250" 2.5 "0")
+(at-dim:ai-station (car (entsel)) 20.0 2.0 "0" 0.0)
+(at-dim:station-str 1234.5)   ;; => "K1+235"
+```
+
+桩号沿线方向书写（切线角），文字在曲线法向 3.2 倍字高处，短线长 2 倍字高；
+曲线类型支持 LINE/LWPOLYLINE/ARC/SPLINE 等 `vlax-curve-*` 可测的图元。

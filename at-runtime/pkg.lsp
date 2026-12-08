@@ -2,14 +2,15 @@
         (:FULL-NAME . "@运行时")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.3.0")
+        (:VERSION . "0.4.0")
         (:LOCALE . "CHS")
         (:CATEGORY . "Common")
         (:REQUIRED . "base")
         (:OPENSOURCE . 0)
-        (:DESCRIPTION . "通用 .NET 运行时：视口叠加层/定时器/后台 HTTP（AutoCAD-CS 风格）。")
+        (:DESCRIPTION . "通用 .NET 运行时：视口叠加层/定时器/后台 HTTP/任务队列（AutoCAD-CS 风格）。")
         (:URL . "http://atlisp.cn")
         (:FILES "runtime"
             "AtRuntime.cs"
             "at-runtime-AutoCAD.csproj"
-            "build-overlay.sh")))
+            "build-overlay.sh"
+            "build-matrix.sh")))

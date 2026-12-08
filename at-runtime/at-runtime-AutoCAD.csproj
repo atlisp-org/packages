@@ -1,7 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
     @runtime 的 AutoCAD 视口叠加层/定时器（AutoCAD-CS 风格）。
-    首版仅 AutoCAD 2021-2024 / net48；其它平台由 LISP 回退。
+    2021-2024: net48 / AutoCAD.NET 24.3.0
+    2025-2026: net8.0-windows / AutoCAD.NET 25.0.0
+    2027: net10.0-windows / AutoCAD.NET 26.0.0（需要 .NET 10 SDK）
   -->
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework>
@@ -11,17 +13,35 @@
     <AssemblyName>at-runtime-AutoCAD</AssemblyName>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <Deterministic>false</Deterministic>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <AutoCadNetVersion Condition="'$(AutoCadNetVersion)' == ''">24.3.0</AutoCadNetVersion>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' and '$(TargetFramework)' == 'net48'">
     <DebugType>pdbonly</DebugType>
     <Optimize>true</Optimize>
     <OutputPath>net\2021-2024\</OutputPath>
-    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
-  <ItemGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' and '$(TargetFramework)' == 'net8.0-windows'">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>net\2025-2026\</OutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' and '$(TargetFramework)' == 'net10.0-windows'">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>net\2027\</OutputPath>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
     <Reference Include="System.Net.Http" />
-    <PackageReference Include="AutoCAD.NET" Version="$(AutoCadNetVersion)" ExcludeAssets="runtime" />
+    <PackageReference Include="AutoCAD.NET" Version="24.3.0" ExcludeAssets="runtime" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-windows'">
+    <PackageReference Include="AutoCAD.NET" Version="25.0.0" ExcludeAssets="runtime" />
+    <PackageReference Include="AutoCAD.NET.Core" Version="25.0.0" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-windows'">
+    <PackageReference Include="AutoCAD.NET" Version="26.0.0" ExcludeAssets="runtime" />
+    <PackageReference Include="AutoCAD.NET.Core" Version="26.0.0" />
   </ItemGroup>
 </Project>

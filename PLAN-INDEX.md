@@ -173,7 +173,7 @@ DIMENSION 的 11/70 组码需 `vla-put-TextPosition`。
 
 | 包 | 规模 | 状态 | 说明 |
 |---|------|------|------|
-| at-runtime | 1/27 | 🔄 | 通用 .NET 运行时：叠加层（圆/线/文字）、@TICK、@BG(HTTP GET/下载)；at-evac 已迁移 |
+| at-runtime | 1/33 | 🔄 | 通用 .NET 运行时：叠加层（圆/线/文字/进度）、@TICK、@BG(4 类任务)、诊断、net48/net8 矩阵 |
 
 ## 新增包（2026-12-04，代理图形处理）
 

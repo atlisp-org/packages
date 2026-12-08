@@ -7,7 +7,7 @@
 
 (setq @runtime:*overlay-tried* nil)
 (setq @runtime:*tick-callback* nil)
-(setq @runtime:*bg-callback* nil)
+(setq @runtime:*bg-callbacks* nil)
 
 (defun c:atruntimetick ()
   "at-runtime 定时器内部命令：转调 LISP 回调。"
@@ -15,14 +15,30 @@
       (apply @runtime:*tick-callback* nil))
   (princ))
 
-(defun c:atruntimebgdone ()
-  "at-runtime 后台任务完成命令：读取结果并转调回调。"
-  (if @runtime:*bg-callback*
-      (apply @runtime:*bg-callback* (list (@runtime:bg-result))))
-  (setq @runtime:*bg-callback* nil)
+(defun c:atruntimebgdone (/ id pair cb)
+  "at-runtime 后台任务完成命令：按 job id 转调对应回调。"
+  (setq id (at-runtime-bg-last-id))
+  (setq id (if (listp id) (car id) id))
+  (setq pair (assoc id @runtime:*bg-callbacks*))
+  (if pair
+      (progn
+        (setq cb (cdr pair)
+              @runtime:*bg-callbacks*
+              (vl-remove pair @runtime:*bg-callbacks*))
+        (apply cb (list (@runtime:bg-result)))))
   (princ))
 
-(defun @runtime:overlay-dll (/ base)
+(defun @runtime:acad-family (/ major)
+  "按 ACADVER 返回 net 目录：2021-2024 / 2025-2026 / 2027。"
+  "字符串或 nil"
+  "(@runtime:acad-family)"
+  (setq major (atoi (getvar "ACADVER")))
+  (cond ((= major 24) "2021-2024")
+        ((= major 25) "2025-2026")
+        ((= major 26) "2027")
+        (t nil)))
+
+(defun @runtime:overlay-dll (/ base fam)
   "返回 at-runtime .NET DLL 路径；未安装返回 nil。"
   "路径或 nil"
   "(@runtime:overlay-dll)"
@@ -35,9 +51,17 @@
       (if (vl-catch-all-error-p base)
           nil
         (progn
-          (setq base (findfile
-                      (strcat base
-                              "net/2021-2024/at-runtime-AutoCAD.dll")))
+          (setq fam (@runtime:acad-family))
+          (if fam
+              (setq base (findfile
+                          (strcat base "net/" fam
+                                  "/at-runtime-AutoCAD.dll"))))
+          (if (and (null base) fam)
+              (setq base
+                    (findfile
+                     (strcat
+                      "W:/atlisp/packages/at-runtime/net/" fam
+                      "/at-runtime-AutoCAD.dll"))))
           (if (null base)
               (setq base
                     (findfile
@@ -174,6 +198,33 @@
            'at-runtime-overlay-text (list x y height color text)))
   (@runtime:overlay-ok-p r))
 
+(defun @runtime:stats (/ r)
+  "返回叠加层/定时器/后台任务诊断字符串。"
+  "字符串"
+  "(@runtime:stats)"
+  (if (member (type at-runtime-overlay-stats) '(SUBR USUBR EXRXSUBR))
+      (progn
+        (setq r (vl-catch-all-apply 'at-runtime-overlay-stats nil))
+        (if (listp r) (car r) r))
+    "inactive"))
+
+(defun @runtime:overlay-progress (x y w h pct color / x2 y2 mid fill lines)
+  "绘制进度条轮廓 + 进度线；pct 0..1。"
+  "T 或 nil"
+  "(@runtime:overlay-progress 0 0 1000 200 0.5 1)"
+  (setq pct (if (numberp pct) (max 0.0 (min 1.0 pct)) 0.0)
+        x2 (+ x w)
+        y2 (+ y h)
+        mid (+ y (/ h 2.0))
+        fill (+ x (* w pct)))
+  (setq lines
+        (list (list x y x2 y color)
+              (list x2 y x2 y2 color)
+              (list x2 y2 x y2 color)
+              (list x y2 x y color)
+              (list x mid fill mid color)))
+  (@runtime:overlay-lines lines))
+
 (defun @runtime:tick-start (ms callback / r)
   "启动通用 UI 定时器，周期调用 LISP callback（无参）。"
   "T 或 nil"
@@ -215,30 +266,70 @@
         (if (listp r) (car r) r))
     ""))
 
+(defun @runtime:bg-track (r callback / id)
+  "登记 job id → callback；返回 id 或 nil。"
+  "字符串或 nil"
+  "(@runtime:bg-track r callback)"
+  (setq id (if (listp r) (car r) r))
+  (if (and id (stringp id) (null (vl-string-search "error" id)))
+      (progn
+        (setq @runtime:*bg-callbacks*
+              (cons (cons id callback) @runtime:*bg-callbacks*))
+        id)
+    nil))
+
 (defun @runtime:bg-get (url callback / r)
-  "后台 HTTP GET；完成后调用 callback(result)。"
-  "T 或 nil"
+  "后台 HTTP GET；返回 job id，完成后 callback(result)。"
+  "job id 或 nil"
   "(@runtime:bg-get \"http://127.0.0.1:8110/health\" 'my-callback)"
   (if (not (@runtime:overlay-available-p))
       nil
     (progn
-      (setq @runtime:*bg-callback* callback)
       (setq r (vl-catch-all-apply 'at-runtime-bg-get (list url)))
-      (@runtime:overlay-ok-p r))))
+      (if (vl-catch-all-error-p r)
+          nil
+        (@runtime:bg-track r callback)))))
 
 (defun @runtime:bg-download (url path callback / r)
-  "后台下载 url 到 path；完成后 callback(path) 或 callback(错误文本)。"
-  "T 或 nil"
+  "后台下载 url 到 path；返回 job id。"
+  "job id 或 nil"
   "(@runtime:bg-download url path 'my-callback)"
   (if (not (@runtime:overlay-available-p))
       nil
     (progn
-      (setq @runtime:*bg-callback* callback)
-      (setq r (vl-catch-all-apply 'at-runtime-bg-download (list url path)))
-      (@runtime:overlay-ok-p r))))
+      (setq r (vl-catch-all-apply
+               'at-runtime-bg-download (list url path)))
+      (if (vl-catch-all-error-p r)
+          nil
+        (@runtime:bg-track r callback)))))
+
+(defun @runtime:bg-read (path callback / r)
+  "后台读取 UTF-8 文件；返回 job id。"
+  "job id 或 nil"
+  "(@runtime:bg-read path 'my-callback)"
+  (if (not (@runtime:overlay-available-p))
+      nil
+    (progn
+      (setq r (vl-catch-all-apply 'at-runtime-bg-read (list path)))
+      (if (vl-catch-all-error-p r)
+          nil
+        (@runtime:bg-track r callback)))))
+
+(defun @runtime:bg-post (url body callback / r)
+  "后台 HTTP POST（application/json）；返回 job id。"
+  "job id 或 nil"
+  "(@runtime:bg-post url \"{}\" 'my-callback)"
+  (if (not (@runtime:overlay-available-p))
+      nil
+    (progn
+      (setq r (vl-catch-all-apply
+               'at-runtime-bg-post (list url body)))
+      (if (vl-catch-all-error-p r)
+          nil
+        (@runtime:bg-track r callback)))))
 
 (defun @runtime:bg-status (/ r)
-  "返回 idle/running/done/error/cancelled。"
+  "返回 running/idle/done/error/cancelled。"
   "字符串"
   "(@runtime:bg-status)"
   (if (member (type at-runtime-bg-status) '(SUBR USUBR EXRXSUBR))
@@ -248,12 +339,12 @@
     "idle"))
 
 (defun @runtime:bg-cancel ()
-  "取消当前后台请求（结果回调不再触发）。"
+  "取消全部后台请求（不再触发回调）。"
   "nil"
   "(@runtime:bg-cancel)"
   (if (member (type at-runtime-bg-cancel) '(SUBR USUBR EXRXSUBR))
       (vl-catch-all-apply 'at-runtime-bg-cancel nil))
-  (setq @runtime:*bg-callback* nil)
+  (setq @runtime:*bg-callbacks* nil)
   nil)
 
 ;; kernel scheduler 契约（见 kernel/src/sub-system/scheduler.lsp）
@@ -277,6 +368,8 @@
   (princ "\n  (@runtime:overlay-begin) / (@runtime:overlay-frame circles)")
   (princ "\n  (@runtime:overlay-start interval spec) / (@runtime:overlay-start-circles ...)")
   (princ "\n  (@runtime:overlay-lines lines) / (@runtime:overlay-text x y h color text)")
+  (princ "\n  (@runtime:overlay-progress x y w h pct color)")
+  (princ "\n  (@runtime:stats)")
   (princ "\n  (@runtime:overlay-pause/resume/stop/end/status)")
   (princ "\n  (@runtime:tick-start ms 'callback) / (@runtime:tick-stop/status)")
   (princ "\n  (@runtime:bg-get url 'callback) / (@runtime:bg-download url path 'callback)")

@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Net.Http;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Autodesk.AutoCAD.ApplicationServices;
@@ -119,6 +121,11 @@ namespace AtRuntime
         private static bool added;
         private static bool registered;
         private static bool savedOverruling;
+        private static Document overlayDoc;
+        private static bool docHooked;
+        private static long overlayFrames;
+        private static long lastFrameMs = -1;
+        private static long maxFrameGapMs;
         private static readonly IntegerCollection Viewports = new IntegerCollection();
 
         private static List<List<CircleSpec>> frames;
@@ -130,10 +137,13 @@ namespace AtRuntime
         private static bool tickInTick;
         private static long tickTicks;
         private static readonly HttpClient BgHttp = new HttpClient();
+        private static readonly ConcurrentQueue<BgDone> BgDoneQueue = new ConcurrentQueue<BgDone>();
         private static WinTimer bgPump;
-        private static volatile bool bgCompleted;
-        private static string bgResult;
-        private static string bgError;
+        private static int bgActive;
+        private static int bgNextId;
+        private static int bgLastId;
+        private static string bgLastResult;
+        private static string bgLastError;
         private static string bgStatus = "idle";
         private static int bgGeneration;
         private static bool paused;
@@ -294,21 +304,10 @@ namespace AtRuntime
         {
             try
             {
-                List<TypedValue> items = new List<TypedValue>();
-                foreach (TypedValue tv in args) items.Add(tv);
-                if (items.Count < 1) return Text("need-url");
-                string url = items[0].Value as string;
+                string url = FirstText(args, 0);
                 if (string.IsNullOrEmpty(url)) return Text("bad-url");
-                StopBg();
-                int generation = ++bgGeneration;
-                bgCompleted = false;
-                bgResult = null;
-                bgError = null;
-                bgStatus = "running";
-                bgPump = new WinTimer();
-                bgPump.Interval = 50;
-                bgPump.Tick += BgPumpTick;
-                bgPump.Start();
+                int id = BgBegin();
+                int generation = bgGeneration;
                 Task.Run(async () =>
                 {
                     string result = null;
@@ -321,18 +320,11 @@ namespace AtRuntime
                     {
                         error = ex.Message;
                     }
-                    if (generation != bgGeneration) return;
-                    bgResult = result;
-                    bgError = error;
-                    bgCompleted = true;
+                    BgFinish(id, result, error, generation);
                 });
-                return Text("ok");
+                return Text(id.ToString(CultureInfo.InvariantCulture));
             }
-            catch (System.Exception ex)
-            {
-                StopBg();
-                return Text("error: " + ex.Message);
-            }
+            catch (System.Exception ex) { return Text("error: " + ex.Message); }
         }
 
         [LispFunction("at-runtime-bg-download")]
@@ -340,23 +332,12 @@ namespace AtRuntime
         {
             try
             {
-                List<TypedValue> items = new List<TypedValue>();
-                foreach (TypedValue tv in args) items.Add(tv);
-                if (items.Count < 2) return Text("need-url-file");
-                string url = items[0].Value as string;
-                string path = items[1].Value as string;
+                string url = FirstText(args, 0);
+                string path = FirstText(args, 1);
                 if (string.IsNullOrEmpty(url) || string.IsNullOrEmpty(path))
                     return Text("bad-url-file");
-                StopBg();
-                int generation = ++bgGeneration;
-                bgCompleted = false;
-                bgResult = null;
-                bgError = null;
-                bgStatus = "running";
-                bgPump = new WinTimer();
-                bgPump.Interval = 50;
-                bgPump.Tick += BgPumpTick;
-                bgPump.Start();
+                int id = BgBegin();
+                int generation = bgGeneration;
                 Task.Run(async () =>
                 {
                     string result = null;
@@ -386,38 +367,160 @@ namespace AtRuntime
                         error = ex.Message;
                         try { if (File.Exists(temp)) File.Delete(temp); } catch { }
                     }
-                    if (generation != bgGeneration) return;
-                    bgResult = result;
-                    bgError = error;
-                    bgCompleted = true;
+                    BgFinish(id, result, error, generation);
                 });
-                return Text("ok");
+                return Text(id.ToString(CultureInfo.InvariantCulture));
             }
-            catch (System.Exception ex)
+            catch (System.Exception ex) { return Text("error: " + ex.Message); }
+        }
+
+        [LispFunction("at-runtime-bg-read")]
+        public static ResultBuffer BgRead(ResultBuffer args)
+        {
+            try
             {
-                StopBg();
-                return Text("error: " + ex.Message);
+                string path = FirstText(args, 0);
+                if (string.IsNullOrEmpty(path)) return Text("bad-path");
+                int id = BgBegin();
+                int generation = bgGeneration;
+                Task.Run(() =>
+                {
+                    string result = null;
+                    string error = null;
+                    try { result = File.ReadAllText(path, Encoding.UTF8); }
+                    catch (System.Exception ex) { error = ex.Message; }
+                    BgFinish(id, result, error, generation);
+                });
+                return Text(id.ToString(CultureInfo.InvariantCulture));
             }
+            catch (System.Exception ex) { return Text("error: " + ex.Message); }
+        }
+
+        [LispFunction("at-runtime-bg-post")]
+        public static ResultBuffer BgPost(ResultBuffer args)
+        {
+            try
+            {
+                string url = FirstText(args, 0);
+                string body = FirstText(args, 1);
+                if (string.IsNullOrEmpty(url)) return Text("bad-url");
+                int id = BgBegin();
+                int generation = bgGeneration;
+                Task.Run(async () =>
+                {
+                    string result = null;
+                    string error = null;
+                    try
+                    {
+                        using (StringContent content = new StringContent(
+                            body ?? "", Encoding.UTF8, "application/json"))
+                        using (HttpResponseMessage response =
+                               await BgHttp.PostAsync(url, content).ConfigureAwait(false))
+                        {
+                            response.EnsureSuccessStatusCode();
+                            result = await response.Content
+                                .ReadAsStringAsync().ConfigureAwait(false);
+                        }
+                    }
+                    catch (System.Exception ex) { error = ex.Message; }
+                    BgFinish(id, result, error, generation);
+                });
+                return Text(id.ToString(CultureInfo.InvariantCulture));
+            }
+            catch (System.Exception ex) { return Text("error: " + ex.Message); }
         }
 
         [LispFunction("at-runtime-bg-result")]
         public static ResultBuffer BgResult(ResultBuffer args)
         {
-            return Text(bgError != null ? bgError : (bgResult ?? ""));
+            return Text(bgLastError != null ? bgLastError : (bgLastResult ?? ""));
+        }
+
+        [LispFunction("at-runtime-bg-last-id")]
+        public static ResultBuffer BgLastId(ResultBuffer args)
+        {
+            return Text(bgLastId.ToString(CultureInfo.InvariantCulture));
         }
 
         [LispFunction("at-runtime-bg-status")]
         public static ResultBuffer BgStatus(ResultBuffer args)
         {
-            return Text(bgStatus);
+            return Text(bgActive > 0 ? "running" : bgStatus);
         }
 
         [LispFunction("at-runtime-bg-cancel")]
         public static ResultBuffer BgCancel(ResultBuffer args)
         {
+            Interlocked.Increment(ref bgGeneration);
+            BgDone done;
+            while (BgDoneQueue.TryDequeue(out done)) { }
             StopBg();
             bgStatus = "cancelled";
             return Text("ok");
+        }
+
+        private static int BgBegin()
+        {
+            int id = Interlocked.Increment(ref bgNextId);
+            Interlocked.Increment(ref bgActive);
+            bgStatus = "running";
+            EnsureBgPump();
+            return id;
+        }
+
+        private static void BgFinish(int id, string result, string error, int generation)
+        {
+            if (generation == Volatile.Read(ref bgGeneration))
+                BgDoneQueue.Enqueue(new BgDone { Id = id, Result = result, Error = error });
+            Interlocked.Decrement(ref bgActive);
+        }
+
+        private static void EnsureBgPump()
+        {
+            if (bgPump != null) return;
+            bgPump = new WinTimer();
+            bgPump.Interval = 50;
+            bgPump.Tick += BgPumpTick;
+            bgPump.Start();
+        }
+
+        private static void BgPumpTick(object sender, EventArgs args)
+        {
+            BgDone done;
+            if (!BgDoneQueue.TryDequeue(out done))
+            {
+                if (Volatile.Read(ref bgActive) == 0) StopBg();
+                return;
+            }
+            bgLastId = done.Id;
+            bgLastResult = done.Result;
+            bgLastError = done.Error;
+            bgStatus = done.Error == null ? "done" : "error";
+            try
+            {
+                AcadApp.Invoke(new ResultBuffer(
+                    new TypedValue((int)LispDataType.Text, "C:ATRUNTIMEBGDONE")));
+            }
+            catch (System.Exception ex) { bgLastError = ex.Message; bgStatus = "error"; }
+            if (Volatile.Read(ref bgActive) == 0 && BgDoneQueue.IsEmpty) StopBg();
+        }
+
+        private static string FirstText(ResultBuffer args, int index)
+        {
+            int i = 0;
+            foreach (TypedValue tv in args)
+            {
+                if (i == index) return tv.Value as string;
+                i++;
+            }
+            return null;
+        }
+
+        private sealed class BgDone
+        {
+            internal int Id;
+            internal string Result;
+            internal string Error;
         }
 
         [LispFunction("at-runtime-overlay-lines")]
@@ -454,11 +557,17 @@ namespace AtRuntime
                 if (items.Count < 5) return Text("need-x-y-h-color-text");
                 string value = items[4].Value as string;
                 if (value == null) return Text("bad-text");
+                double x = ToDouble(items[0].Value);
+                double y = ToDouble(items[1].Value);
+                double height = ToDouble(items[2].Value);
+                short color = (short)Math.Round(ToDouble(items[3].Value));
                 painter.Texts.Clear();
-                painter.Texts.Add(new TextSpec(
-                    ToDouble(items[0].Value), ToDouble(items[1].Value),
-                    ToDouble(items[2].Value),
-                    (short)Math.Round(ToDouble(items[3].Value)), value));
+                string[] lines = value.Replace("\r", "").Split('\n');
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    painter.Texts.Add(new TextSpec(
+                        x, y - i * height * 1.25, height, color, lines[i]));
+                }
                 UpdateTransient();
                 return Text("ok");
             }
@@ -468,41 +577,23 @@ namespace AtRuntime
             }
         }
 
+        [LispFunction("at-runtime-overlay-stats")]
+        public static ResultBuffer Stats(ResultBuffer args)
+        {
+            return Text("frames=" + overlayFrames +
+                        ";max-gap=" + maxFrameGapMs +
+                        ";ticks=" + tickTicks +
+                        ";bg-active=" + Volatile.Read(ref bgActive) +
+                        ";status=" + StatusText());
+        }
+
         [LispFunction("at-runtime-overlay-end")]
         public static ResultBuffer End(ResultBuffer args)
         {
             try
             {
                 StopTimer();
-                frames = null;
-                frameIndex = 0;
-                paused = false;
-                finished = false;
-
-                if (added)
-                {
-                    TransientManager.CurrentTransientManager.EraseTransient(anchor, Viewports);
-                    added = false;
-                }
-                if (registered)
-                {
-                    Overrule.RemoveOverrule(RXObject.GetClass(typeof(Polyline)), painter);
-                    registered = false;
-                }
-                if (painter != null)
-                {
-                    painter.Circles.Clear();
-                    painter.Lines.Clear();
-                    painter.Texts.Clear();
-                    painter.Dispose();
-                    painter = null;
-                }
-                if (anchor != null)
-                {
-                    anchor.Dispose();
-                    anchor = null;
-                }
-                if (!savedOverruling) Overrule.Overruling = false;
+                CloseOverlay();
                 UpdateScreen();
                 return Text("ok");
             }
@@ -526,6 +617,14 @@ namespace AtRuntime
             {
                 if (frames == null || paused || finished)
                     return;
+                if (overlayDoc != null &&
+                    AcadApp.DocumentManager.MdiActiveDocument != overlayDoc)
+                {
+                    StopTimer();
+                    CloseOverlay();
+                    finished = true;
+                    return;
+                }
                 if (frameIndex + 1 >= frames.Count)
                 {
                     StopTimer();
@@ -567,6 +666,13 @@ namespace AtRuntime
             Overrule.Overruling = true;
             added = TransientManager.CurrentTransientManager.AddTransient(
                 anchor, TransientDrawingMode.DirectShortTerm, 129, Viewports);
+            overlayDoc = AcadApp.DocumentManager.MdiActiveDocument;
+            if (!docHooked)
+            {
+                AcadApp.DocumentManager.DocumentToBeDestroyed += OnDocumentToBeDestroyed;
+                AcadApp.DocumentManager.DocumentActivated += OnDocumentActivated;
+                docHooked = true;
+            }
             return added;
         }
 
@@ -580,8 +686,22 @@ namespace AtRuntime
         private static void ApplyFrame(List<CircleSpec> circles)
         {
             if (painter == null || anchor == null || !added) return;
+            if (overlayDoc != null &&
+                AcadApp.DocumentManager.MdiActiveDocument != overlayDoc)
+            {
+                CloseOverlay();
+                return;
+            }
             painter.Circles.Clear();
             painter.Circles.AddRange(circles);
+            overlayFrames++;
+            long now = Environment.TickCount;
+            if (lastFrameMs >= 0)
+            {
+                long gap = now - lastFrameMs;
+                if (gap > maxFrameGapMs) maxFrameGapMs = gap;
+            }
+            lastFrameMs = now;
             TransientManager.CurrentTransientManager.UpdateTransient(anchor, Viewports);
             UpdateScreen();
         }
@@ -700,23 +820,6 @@ namespace AtRuntime
             tickCallback = null;
         }
 
-        private static void BgPumpTick(object sender, EventArgs args)
-        {
-            if (!bgCompleted) return;
-            StopBg();
-            bgStatus = bgError == null ? "done" : "error";
-            try
-            {
-                AcadApp.Invoke(new ResultBuffer(
-                    new TypedValue((int)LispDataType.Text, "C:ATRUNTIMEBGDONE")));
-            }
-            catch (System.Exception ex)
-            {
-                bgError = ex.Message;
-                bgStatus = "error";
-            }
-        }
-
         private static void StopBg()
         {
             if (bgPump == null) return;
@@ -724,6 +827,66 @@ namespace AtRuntime
             bgPump.Tick -= BgPumpTick;
             bgPump.Dispose();
             bgPump = null;
+        }
+
+        private static void CloseOverlay()
+        {
+            frames = null;
+            frameIndex = 0;
+            paused = false;
+            finished = false;
+            if (added && anchor != null)
+            {
+                TransientManager.CurrentTransientManager.EraseTransient(anchor, Viewports);
+                added = false;
+            }
+            if (registered && painter != null)
+            {
+                Overrule.RemoveOverrule(RXObject.GetClass(typeof(Polyline)), painter);
+                registered = false;
+            }
+            if (painter != null)
+            {
+                painter.Circles.Clear();
+                painter.Lines.Clear();
+                painter.Texts.Clear();
+                painter.Dispose();
+                painter = null;
+            }
+            if (anchor != null)
+            {
+                anchor.Dispose();
+                anchor = null;
+            }
+            if (!savedOverruling) Overrule.Overruling = false;
+            overlayDoc = null;
+            if (docHooked)
+            {
+                AcadApp.DocumentManager.DocumentToBeDestroyed -= OnDocumentToBeDestroyed;
+                AcadApp.DocumentManager.DocumentActivated -= OnDocumentActivated;
+                docHooked = false;
+            }
+        }
+
+        private static void OnDocumentToBeDestroyed(object sender,
+                                                    DocumentCollectionEventArgs e)
+        {
+            if (overlayDoc != null && e.Document == overlayDoc)
+            {
+                StopTimer();
+                CloseOverlay();
+                StopTick();
+            }
+        }
+
+        private static void OnDocumentActivated(object sender,
+                                                DocumentCollectionEventArgs e)
+        {
+            if (overlayDoc != null && e.Document != overlayDoc && added)
+            {
+                StopTimer();
+                CloseOverlay();
+            }
         }
 
         private static void StopTimer()
@@ -737,6 +900,12 @@ namespace AtRuntime
 
         private static string StatusText()
         {
+            if (overlayDoc != null &&
+                AcadApp.DocumentManager.MdiActiveDocument != overlayDoc)
+            {
+                CloseOverlay();
+                return "inactive";
+            }
             if (timer != null && timer.Enabled) return "running";
             if (paused) return "paused";
             if (finished) return "done";

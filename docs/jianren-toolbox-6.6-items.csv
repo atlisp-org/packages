@@ -525,8 +525,8 @@
 524,双线修剪,✅,at-edit ai-double-line-trim（简化）
 525,Z轴归零,✅,at-edit Z坐标归零
 526,对齐,✅,at-select 曲线对齐
-527,后置,✅,at-edit ai-draworder（受限：手工 DRAWORDER）
-528,前置,✅,at-edit ai-draworder（受限：手工 DRAWORDER）
+527,后置,✅,at-edit ai-draworder（AcDbSortentsTable）
+528,前置,✅,at-edit ai-draworder（AcDbSortentsTable）
 529,不等缩放,✅,at-edit XY分别缩放
 530,定距截断,✅,at-edit ai-cut-distance
 531,双向延长,✅,at-edit 两端延伸

@@ -2345,19 +2345,47 @@
                           (mapcar '(lambda (p) (cons 11 (list (car p) (cadr p) 0.0))) pts)))
         (entmakex dxf))))
 
-(defun at-edit:ai-draworder (ents mode / ss m)
-  "前后置：尝试调用 DRAWORDER；ZWCAD 上该命令无法脚本化时会直接返回 nil。
-   mode=\"front\" 置顶 / \"back\" 置底。返回处理数或 nil。"
+(defun at-edit:ai-draworder (ents mode / lst objs doc blk dict sort arr meth)
+  "前后置：mode=\"front\" 置顶 / \"back\" 置底（AcDbSortentsTable，不发命令）。
+   返回处理数量，失败返回 nil。"
   "整数或 nil"
   "(at-edit:ai-draworder (ssget) \"front\")"
-  (setq ss (pickset:from-list (at-edit:pt-list (if (eq 'pickset (type ents))
-                                                   (pickset:to-list ents)
-                                                   ents))))
-  (if (null ss)
+  (setq lst (at-edit:pt-list (if (eq 'pickset (type ents))
+                                 (pickset:to-list ents)
+                                 ents)))
+  (if (null lst)
       (progn (princ "at-edit:ai-draworder: 没有图元") nil)
-      ;; 已知 ZWCAD 24.1s 的 DRAWORDER 在脚本中会等待额外输入，
-      ;; 这里不发起命令，避免远程会话卡死；返回 nil 由调用方手工处理。
       (progn
-        (princ "at-edit:ai-draworder: 该 CAD 不支持脚本化 DRAWORDER，请手工调整")
-        nil)))
-
+        (setq objs (mapcar 'vlax-ename->vla-object lst)
+              doc (vla-get-activedocument (vlax-get-acad-object))
+              blk (vl-catch-all-apply
+                   'vla-objectidtoobject
+                   (list doc (vla-get-ownerid (car objs)))))
+        (if (vl-catch-all-error-p blk)
+            nil
+            (progn
+              (setq dict (vl-catch-all-apply 'vla-getextensiondictionary (list blk)))
+              (if (vl-catch-all-error-p dict)
+                  nil
+                  (progn
+                    (setq sort (vl-catch-all-apply
+                                'vla-getobject (list dict "ACAD_SORTENTS")))
+                    (if (vl-catch-all-error-p sort)
+                        (setq sort (vl-catch-all-apply
+                                    'vla-addobject
+                                    (list dict "ACAD_SORTENTS"
+                                          "AcDbSortentsTable"))))
+                    (if (vl-catch-all-error-p sort)
+                        nil
+                        (progn
+                          (setq arr (vlax-make-safearray
+                                     vlax-vbObject
+                                     (cons 0 (1- (length objs)))))
+                          (vlax-safearray-fill arr objs)
+                          (setq meth (if (= "BACK" (strcase mode))
+                                         'vla-MoveToBottom
+                                         'vla-MoveToTop))
+                          (if (vl-catch-all-error-p
+                               (vl-catch-all-apply meth (list sort arr)))
+                              nil
+                              (length objs)))))))))))

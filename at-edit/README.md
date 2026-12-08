@@ -306,3 +306,13 @@ LWPOLYLINE / POLYLINE / INSERT / ELLIPSE / SPLINE；其余类型（HATCH、DIMEN
 LWPOLYLINE 逐段裁剪，`双框内剪` 已按内框矩形裁剪直线/多段线（框外保留）。
 其余简化项参数与几何
 已在 docstring 写明；`多线` 生成双线替代 MLINE。
+
+## AI 调用：相同连线（2026-12-08）
+
+| 函数 | 参数 | 说明 |
+|------|------|------|
+| `at-edit:ai-connect-same` | `e1 e2 layer` | 两条折线对应顶点一一连线（点数不同取较小值） |
+
+```lisp
+(at-edit:ai-connect-same (car (entsel)) (car (entsel)) nil)
+```

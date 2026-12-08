@@ -2389,3 +2389,41 @@
                                (vl-catch-all-apply meth (list sort arr)))
                               nil
                               (length objs)))))))))))
+
+;; ============ 相同连线（对应顶点连线，补充） ============
+
+(defun at-edit:ai-connect-same (e1 e2 layer / p1 p2 n i a b res ln)
+  "相同连线：把两条折线按顶点一一连线（点数不同时取较小值）。
+   返回连线表，失败 nil。"
+  "ename 列表或 nil"
+  "(at-edit:ai-connect-same (car (entsel)) (car (entsel)) nil)"
+  (setq p1 (at-edit:pts-of e1) p2 (at-edit:pts-of e2))
+  (if (or (null p1) (null p2) (< (length p1) 1) (< (length p2) 1))
+      (progn (princ "at-edit:ai-connect-same: 需要两条折线") nil)
+      (progn
+        (setq n (min (length p1) (length p2))
+              i 0
+              res nil)
+        (while (< i n)
+          (setq a (nth i p1) b (nth i p2))
+          (if (> (distance a b) 0.000001)
+              (progn
+                (setq ln (at-edit:mk-line a b layer))
+                (if ln (setq res (cons ln res)))))
+          (setq i (1+ i)))
+        (if res (reverse res) nil))))
+
+(@:add-menus
+ '(("编辑扩展5"
+    ("相同连线" "(at-edit:connect-same)"))))
+
+(defun at-edit:connect-same (/ e1 e2 r)
+  (setq e1 (car (entsel "\n第一条折线: ")))
+  (if e1
+      (progn
+        (setq e2 (car (entsel "\n第二条折线: ")))
+        (if e2
+            (progn
+              (setq r (at-edit:ai-connect-same e1 e2 nil))
+              (princ (strcat "\n已连接 " (itoa (if r (length r) 0)) " 条"))))))
+  (princ))

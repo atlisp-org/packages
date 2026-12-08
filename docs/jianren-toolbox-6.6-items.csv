@@ -76,7 +76,7 @@
 75,拆分文字,✅,at-text ai-split
 76,只留英文,✅,at-text ai-keep-only alpha
 77,只留数字,✅,at-text ai-keep-only digit
-78,相同连线,✅,at-edit 连接多段线（简化）
+78,相同连线,✅,at-edit ai-connect-same
 79,找相同字,✅,@text ai-find-same
 80,带缀求和,✅,at-math ai-sum-prefix
 81,行列翻转,✅,at-text ai-transpose
@@ -100,7 +100,7 @@
 99,多字连接,✅,at-text ai-join-text
 100,多行背景,✅,at-text ai-mtext-background
 101,多点注释,✅,at-dim ai-multi-note
-102,动态竖向,✅,at-text（竖向缺）（简化）
+102,动态竖向,✅,at-text ai-vertical-text
 103,递增后缀,✅,@text ai-suffix-increment
 104,大小写,✅,at-text 全能文字编辑
 105,标序号,✅,at-number 全能编号
@@ -200,7 +200,7 @@
 199,外接矩形,✅,at-edit 智能外轮廓
 200,外接圆,✅,at-edit ai-circumcircle
 201,挖空面积,✅,at-stat ai-area-net
-202,统计敷设,✅,at-lab 统计光缆（简化）
+202,统计敷设,✅,at-lab stat-line（统计光缆）
 203,统计矩形,✅,at-stat 同形状统计
 204,统计圆,✅,at-stat 同形状统计
 205,统计填充,✅,at-stat 填充面积统计表

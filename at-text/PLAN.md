@@ -181,3 +181,7 @@ TCH_TEXT 不参与（`@text:ents-to-infos` 只认 TEXT/MTEXT/ATTRIB）。
 
 - 新增 `@text:ai-table`（rows×cols 网格 + 二维表填字，行高/列宽支持数值或表），菜单「文本7」。CAD 实测 2×2 返回 6 条线、1×2 带字返回 7 个图元。
 - `@text:ai-copy-modify`（递增复制）实测 1→6，`@text:ai-cht`（连续修改）实测 AA→BB；状态提升为完整实现。
+
+## 补充八（2026-12-08）
+
+- 新增 `@text:ai-vertical-text`（字符串逐字竖排，字头朝上），菜单「文本8」；CAD 实测「竖向文字」4 字，y 依次 -42250/-42875/-43500/-44125。

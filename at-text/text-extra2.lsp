@@ -1173,3 +1173,48 @@
         (@text:ai-table p (if rows rows 3) (if cols cols 4)
                         (if rh rh 10.0) (if cw cw 40.0) nil nil)))
   (princ))
+
+;; ============ 动态竖向（AI 竖排文字，补充） ============
+
+(defun @text:ai-vertical-text (pt str h layer / lay x y i ch e res gap)
+  "动态竖向：把字符串逐字竖排（字头朝上），返回文字表。
+   pt 首字中心，str 字符串，h 字高（缺省 3.5），layer 图层。
+   示例: (@text:ai-vertical-text '(0 0) \"竖向文字\" 5 nil)"
+  "ename 列表或 nil"
+  "(@text:ai-vertical-text '(0 0) \\"竖向文字\\" 5 nil)"
+  (if (or (null pt) (null str) (not (eq 'str (type str))) (= str ""))
+      (progn (princ "@text:ai-vertical-text: 参数无效") nil)
+      (progn
+        (setq lay (if (and (eq 'str (type layer)) (/= layer ""))
+                      layer
+                      (getvar "clayer"))
+              h (if (and (numberp h) (> h 0)) h 3.5)
+              gap (* h 1.25)
+              x (car pt) y (cadr pt)
+              i 0 res nil)
+        (while (< i (strlen str))
+          (setq ch (substr str (1+ i) 1))
+          (if (/= ch " ")
+              (progn
+                (setq e (entity:make-text
+                         ch (list x (- y (* gap i)) 0.0)
+                         h 0.0 0.8 0 "M"))
+                (if e
+                    (progn (entity:putdxf e 8 lay)
+                           (setq res (cons e res))))))
+          (setq i (1+ i)))
+        (if res (reverse res) nil))))
+
+(@:add-menus
+ '(("文本8"
+    ("竖排文字" "(@text:vertical-text)"))))
+
+(defun @text:vertical-text (/ p s h r)
+  (setq p (getpoint "\n首字位置: "))
+  (if p
+      (progn
+        (setq s (getstring t "\n文字: "))
+        (setq h (getdist "\n字高 <3.5>: "))
+        (setq r (@text:ai-vertical-text p s (if h h 3.5) nil))
+        (princ (strcat "\n已生成 " (itoa (if r (length r) 0)) " 个字"))))
+  (princ))

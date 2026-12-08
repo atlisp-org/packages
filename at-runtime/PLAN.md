@@ -34,3 +34,7 @@
 - ✅ `@runtime:ai-sysvars`：批量读/写系统变量，返回点对表。
 - ✅ `@runtime:sysvars` 交互入口 + 菜单「系统」→「系统参数」。
 - `atlisp-lint` 0 error；**未 CAD 实测**。
+
+## CAD 实测（2026-12-08）
+
+- 系统参数读/写通过（OSMODE 读取与设置并返回旧值）。

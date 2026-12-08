@@ -717,6 +717,8 @@
 
 说明：简化项参数完整、几何可用，但与商业实现的细节（齿形/材料符号/视口裁剪等）仍有差距；`at-edit:ai-view-twist` 在 ZWCAD 24.1s 上因无 VIEWTWIST 变量返回 nil。
 
+CAD 回归（2026-12-08，ZWCAD 24.1s）：140 项中 137 项已实测通过；`at-session:ai-open-dir` 未运行（会弹资源管理器）、`at-select:ai-dynamic-blocks` 无动态块样本（返回 nil 无报错）、`at-hatch` 仅做无填充冒烟。实测修掉：视图旋转参数覆盖内置 `angle`、示坡线参数覆盖内置 `length`、ZWCAD 无 `lnot`、新建视口缺 12/15/70 组码。
+
 ## 后续建议
 
 1. 对 50 个简化/受限项按需细化（优先 at-arch 符号与 at-cnc 链轮齿形）。

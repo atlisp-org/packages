@@ -134,7 +134,7 @@
 
 ;; ============ 3. 示坡线 ============
 
-(defun @land:ai-slope-ticks (curve length gap side / len l g sd pos p u n p2 res s)
+(defun @land:ai-slope-ticks (curve tick-len gap side / len l g sd pos p u n p2 res s)
   "AI 调用入口：沿曲线按 gap 等距绘制垂直曲线的示坡短线（简化版）。
   curve: 曲线图元 ename；length: 短线长度（缺省曲线长的 2%）；
   gap: 间距（缺省曲线长的 5%）；side: 1=左侧 / -1=右侧（缺省 1）。
@@ -149,8 +149,8 @@
         (if (or (null len) (<= len 0.0))
             (progn (princ "\n@land:ai-slope-ticks: 曲线长度无效") nil)
             (progn
-              (setq l (if (and (numberp length) (> length 0.0))
-                          (float length)
+              (setq l (if (and (numberp tick-len) (> tick-len 0.0))
+                          (float tick-len)
                           (* 0.02 len))
                     g (if (and (numberp gap) (> gap 0.0))
                           (float gap)

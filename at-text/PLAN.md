@@ -156,3 +156,7 @@ digit→`13`、chinese→`中`；`ai-reverse` `abc中南`→`南中cba`；
 未实测点：旋转文字下 `textbox` 基准点取 11 的假设、MTEXT 包围盒在 ZWCAD 的返回值、
 TCH_TEXT 不参与（`@text:ents-to-infos` 只认 TEXT/MTEXT/ATTRIB）。
 待办：AI 入口加 UNDO 分组（当前未用 `command`，避免 `*error*` 告警）。
+
+## CAD 实测（2026-12-08）
+
+- 9/9 通过：日期时间、随机布字、文字线、竖排、字对齐弧、加圆、图名线、下划线、改对正（MM 生效，参数须用 LT/LM/LB/MT/MM/MB/RT/RM/RB）。

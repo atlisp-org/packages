@@ -112,3 +112,7 @@ CSV 首次导入返回 nil 是 Windows 端 SMB 目录缓存未刷新（`findfile
 - `@layer:ai-off-prefix`：按前缀关闭图层（当前层自动跳过）。
 - `@layer:ai-match-layer`：自动换层（当前层 = 第一个选中实体的图层）。
 - 菜单「图层扩展2」3 项；`atlisp-lint` 0 error；**未 CAD 实测**。
+
+## CAD 实测（2026-12-08）
+
+- 3/3 通过：关块内层、前缀关闭（颜色变 -7）、当前层匹配。

@@ -222,7 +222,7 @@ vp-list 为视口 ename 列表（或选择集）。
                                      (assoc 70 dat)
                                      dat))
                     (setq dat (subst (cons 70 (logand (cdr (assoc 70 dat))
-                                                      (lnot 16)))
+                                                      (@layout:bit-not 16)))
                                      (assoc 70 dat)
                                      dat)))
                 (entmod dat)

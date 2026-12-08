@@ -133,3 +133,7 @@ LWPOLYLINE，wp 模式只返回完全在内的 CIRCLE/TEXT；图案名大小写�
   属性不可用（老 CAD/ZWCAD）时跳过而不报错。
 - `at-select:ai-anonymous-blocks`：块名 `*U`/`*D`/`*E` 前缀判断匿名块。
 - 菜单「@lisp选择4」3 项；`atlisp-lint` 0 error；**未 CAD 实测**。
+
+## CAD 实测（2026-12-08）
+
+- 按直径、匿名块通过；动态块因无动态块样本返回 nil（无报错）。

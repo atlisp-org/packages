@@ -185,3 +185,7 @@ CAD 实测（2026-12-08，ZWCAD 24.1s，`at-block/example.dwg`，78 个带属性
 - P1 `ai-def-delete`：块定义内图元用 `vla-delete` 删除，需验证动态块/匿名块。
 - P2 `ai-step-blocks` 的 `scale-step` 采用加法递增（`1+k*step`），若需等比递增再扩展。
 - 本次只做静态校验（atlisp-lint 0 error），尚未在 CAD 中实测。
+
+## CAD 实测（2026-12-08）
+
+- 16/16 全部通过（example.dwg，78 个带属性块参照）：属性清空/查找/色层、块色/层、基点圆、查找块、块间连线、块内增删、随机/递进/区域布块。

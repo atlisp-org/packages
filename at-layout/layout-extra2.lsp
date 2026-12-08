@@ -167,19 +167,19 @@
 
 ;; ============ 3. 视口旋转 ============
 
-(defun @layout:ai-vport-twist (vport angle / a rad r)
+(defun @layout:ai-vport-twist (vport ang / a rad r)
   "AI 调用入口：设置视口 twist（视图旋转角，度）。
-  vport: 视口 ename；angle: 旋转角(度，可负，内部归一到 0~360）。
+  vport: 视口 ename；ang: 旋转角(度，可负，内部归一到 0~360）。
   成功返回归一化后的角度（实数），失败返回 nil。
   示例: (@layout:ai-vport-twist (car (@layout:vports)) 30)"
   "归一化角度(度) / nil"
   "示例: (@layout:ai-vport-twist (car (@layout:vports)) -15)"
   (if (not (@layout:vp-p vport))
       (progn (princ "\n@layout:ai-vport-twist: 参数不是视口") nil)
-      (if (not (numberp angle))
+      (if (not (numberp ang))
           (progn (princ "\n@layout:ai-vport-twist: 角度无效") nil)
           (progn
-            (setq a (- (float angle) (* 360.0 (fix (/ (float angle) 360.0)))))
+            (setq a (- (float ang) (* 360.0 (fix (/ (float ang) 360.0)))))
             (if (< a 0.0) (setq a (+ a 360.0)))
             (setq rad (* pi (/ a 180.0)))
             (setq r (vl-catch-all-apply

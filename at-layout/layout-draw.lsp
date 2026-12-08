@@ -247,6 +247,20 @@
         (+ (car vw) hw)
         (+ (cadr vw) hh)))
 
+(defun @layout:bit-not (x)
+  "按位取反（ZWCAD 没有 lnot，用 -x-1 等价实现）。"
+  "整数"
+  "(@layout:bit-not 32) => -33"
+  (- -1 x))
+
+(defun @layout:set-dxf (dat code val)
+  "设置 DXF 组码（存在则替换，不存在则追加）。"
+  "修改后的 DXF 表"
+  "(@layout:set-dxf (entget e) 70 0)"
+  (if (assoc code dat)
+      (subst (cons code val) (assoc code dat) dat)
+      (append dat (list (cons code val)))))
+
 (defun @layout:make-vp (layout pt-corner w h mx my scale / ps vp dat)
   "在布局中创建视口。
 pt-corner 为图纸空间左下角，w/h 为图纸空间宽/高，
@@ -272,27 +286,24 @@ mx/my 为模型目标中心，scale 为 customscale（1/N 即 1/N）。"
       (progn
         (setq vp (o2e vp))
         ;; 设置模型目标点（DXF 12）
-        (setq dat (entget vp))
-        (setq dat (subst (cons 12 (list (float mx) (float my) 0.0))
-                         (assoc 12 dat)
-                         dat))
+        (setq dat (@layout:set-dxf (entget vp) 12
+                                   (list (float mx) (float my) 0.0)))
         (entmod dat)
         ;; 设置比例
         (vla-put-customscale (e2o vp) scale)
         ;; 同步 DXF 15（模型空间中心，保持数据一致）
-        (setq dat (entget vp))
-        (setq dat (subst (cons 15 (list (float (+ mx (/ w (* 2.0 scale))))
-                                         (float (+ my (/ h (* 2.0 scale))))
-                                         0.0))
-                         (assoc 15 dat)
-                         dat))
+        (setq dat (@layout:set-dxf
+                   (entget vp) 15
+                   (list (float (+ mx (/ w (* 2.0 scale))))
+                         (float (+ my (/ h (* 2.0 scale))))
+                         0.0)))
         (entmod dat)
         ;; 清除激活位（DXF 70 bit 32），避免新视口带框
         (setq dat (entget vp))
-        (setq dat (subst (cons 70 (logand (cdr (assoc 70 dat))
-                                          (lnot 32)))
-                         (assoc 70 dat)
-                         dat))
+        (setq dat (@layout:set-dxf
+                   dat 70
+                   (logand (if (assoc 70 dat) (cdr (assoc 70 dat)) 0)
+                           (@layout:bit-not 32))))
         (entmod dat)
         vp)
       (progn

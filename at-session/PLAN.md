@@ -16,3 +16,7 @@
 - ✅ `at-session:ai-make-folder`：建目录，已存在视为成功。
 - ✅ `at-session:ai-export-by-layer`：按图层批量 `-WBLOCK` 导出 DWG。
 - 菜单「文件工具2」3 项；`atlisp-lint` 0 error；**未 CAD 实测**。
+
+## CAD 实测（2026-12-08）
+
+- 建夹、分层导出通过（VLA WBlock 生成 EXP.dwg）；open-dir 会弹资源管理器窗口，未在远程机运行。

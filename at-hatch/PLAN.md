@@ -124,3 +124,7 @@
 - 点内判定支持闭合 LWPOLYLINE/POLYLINE/CIRCLE；兜底 `ssget "_CP"`。
 - 菜单「填充工具2」1 项；`atlisp-lint` 0 error；**未 CAD 实测**。
 - 后续：支持 REGION / 样条闭合边界，凸度弧段的多边形近似。
+
+## CAD 实测（2026-12-08）
+
+- 冒烟通过（无填充时返回 nil 不报错）。未用真实填充复测，避免再次触发 MCP 填充命令卡死。

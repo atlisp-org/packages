@@ -97,3 +97,7 @@
 - 新增 `interior-extra.lsp`，菜单组「室内2」，`@interior:ai-rock-wool` + 交互入口 `rock-wool`。
 - 岩棉保温示意：矩形框 + 内部锯齿线（可传图案名额外填充），默认图层 `mi-insu`。
 - 为**简化版**：几何轮廓正确、参数齐全、失败返回 nil 且只 `princ` 提示；**未 CAD 实测**。
+
+## CAD 实测（2026-12-08）
+
+- 岩棉通过（需先加载 at-interior.lsp 取 mi-* 辅助）。

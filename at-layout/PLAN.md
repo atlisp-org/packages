@@ -151,3 +151,7 @@ CAD 实测（2026-12-08，ZWCAD 24.1s，77 个图层 + 布局1 视口）：
 后续（P2）：网格视口按图幅自动排布并套用打印比例（复用 `@layout:make-vp` 的
 model 视图参数）；拆分子视口重算 `view height` 而非仅平移中心；
 对齐图纸支持按图框外框（包围盒）对齐；ZWCAD 下 `vla-put-Width/Height` 实测。
+
+## CAD 实测（2026-12-08）
+
+- 6/6 通过：批量视口 4 个、拆分 2 个、尺寸、旋转、关闭、对齐图纸。实测修掉两处 ZWCAD 兼容问题：① 无 `lnot`，新增 @layout:bit-not；② 新建视口可能缺 12/15/70 组码，@layout:make-vp 改用 @layout:set-dxf 容错。

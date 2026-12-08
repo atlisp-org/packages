@@ -1182,3 +1182,122 @@
         (/ (+ (cadr p1) (cadr p2)) 2.0)
         (/ (+ (if (numberp (caddr p1)) (caddr p1) 0.0)
               (if (numberp (caddr p2)) (caddr p2) 0.0)) 2.0)))
+
+;;; ---------------------------------------------------------------
+;;; 17 微调标注 / 指定标样 / 拉线标注 / 偏距高程 / 修订框
+;;; ---------------------------------------------------------------
+
+(defun at-dim:ai-dim-nudge (dims dx dy / lst res en tp)
+  "微调标注：把标注文字位置平移 dx/dy。返回修改表。"
+  "ename 列表或 nil"
+  "(at-dim:ai-dim-nudge (ssget '((0 . \"DIMENSION\"))) 5 0)"
+  (setq lst (vl-remove-if-not 'at-dim:extra-dim-p (at-dim:to-ent-list dims))
+        res nil)
+  (foreach en lst
+    (setq tp (at-dim:dim-text-pt en))
+    (if tp
+        (progn
+          (setq tp (list (+ (car tp) dx) (+ (cadr tp) dy) (caddr tp)))
+          (if (not (vl-catch-all-error-p
+                    (vl-catch-all-apply 'vla-put-TextPosition
+                                        (list (e2o en) (vlax-3d-point tp)))))
+              (setq res (cons en res))))))
+  (if res (reverse res) nil))
+
+(defun at-dim:ai-dim-set-style (dims style / lst res en)
+  "指定标样：把标注改为指定标注样式（不存在则不建，直接失败）。"
+  "ename 列表或 nil"
+  "(at-dim:ai-dim-set-style (ssget '((0 . \"DIMENSION\"))) \"ISO-25\")"
+  (if (or (null style) (not (tblsearch "dimstyle" style)))
+      (progn (princ "at-dim:ai-dim-set-style: 标注样式不存在") nil)
+      (progn
+        (setq lst (vl-remove-if-not 'at-dim:extra-dim-p (at-dim:to-ent-list dims))
+              res nil)
+        (foreach en lst
+          (if (at-dim:set-dxf en 3 style)
+              (setq res (cons en res))))
+        (if res (reverse res) nil))))
+
+(defun at-dim:ai-leader-note (pt1 pt2 text height layer / res l tx mid)
+  "拉线标注：从 pt1 拉线到 pt2，并在 pt2 旁写文字。返回图元表。"
+  "ename 列表或 nil"
+  "(at-dim:ai-leader-note '(0 0 0) '(100 50 0) \"说明\" 2.5 nil)"
+  (if (or (null pt1) (null pt2) (null text))
+      (progn (princ "at-dim:ai-leader-note: 参数无效") nil)
+      (progn
+        (setq res nil
+              l (entmakex (list '(0 . "LINE") (cons 10 pt1) (cons 11 pt2))))
+        (if l
+            (progn (if layer (entity:putdxf l 8 layer))
+                   (setq res (cons l res))))
+        (setq mid (list (+ (car pt2) (* 0.02 (distance pt1 pt2)))
+                        (+ (cadr pt2) (* 0.02 (distance pt1 pt2)))
+                        0.0))
+        (setq tx (at-dim:extra-mktext text mid height 0.0 layer))
+        (if tx (setq res (cons tx res)))
+        (if res (reverse res) nil))))
+
+(defun at-dim:ai-offset-level (pt1 pt2 height layer / dx dy mid txt res)
+  "偏距高程：在两点中点写「偏距=dx 高差=dy」。返回文字表。"
+  "ename 列表或 nil"
+  "(at-dim:ai-offset-level '(0 0 0) '(100 30 0) 2.5 nil)"
+  (if (or (null pt1) (null pt2))
+      (progn (princ "at-dim:ai-offset-level: 参数无效") nil)
+      (progn
+        (setq dx (- (car pt2) (car pt1))
+              dy (- (cadr pt2) (cadr pt1))
+              mid (at-dim:mid2 pt1 pt2)
+              txt (strcat "偏距=" (rtos (abs dx) 2 2)
+                          "  高差=" (rtos dy 2 2)))
+        (setq res (list (at-dim:extra-mktext txt mid height 0.0 layer)))
+        (if (car res) res nil))))
+
+(defun at-dim:ai-revcloud (pt1 pt2 size layer / x1 y1 x2 y2 pts n i len b)
+  "修订框：按两点矩形生成云线（闭合多段线，圆弧凸度模拟云线）。
+   size 为云线弧段长度（nil=短边/8）。返回多段线表。"
+  "ename 列表或 nil"
+  "(at-dim:ai-revcloud '(0 0 0) '(100 50 0) 15 nil)"
+  (setq x1 (min (car pt1) (car pt2)) y1 (min (cadr pt1) (cadr pt2))
+        x2 (max (car pt1) (car pt2)) y2 (max (cadr pt1) (cadr pt2))
+        b 0.6)
+  (if (or (<= (- x2 x1) 0.0) (<= (- y2 y1) 0.0))
+      (progn (princ "at-dim:ai-revcloud: 矩形无效") nil)
+      (progn
+        (setq size (if (and (numberp size) (> size 0)) size
+                       (/ (min (- x2 x1) (- y2 y1)) 8.0))
+              pts nil)
+        ;; 四条边按 size 分段，逐点入表
+        (setq len (- x2 x1) n (max 1 (fix (/ len size))) i 0)
+        (while (< i n)
+          (setq pts (append pts (list (list (+ x1 (* len (/ (float i) n))) y1))))
+          (setq i (1+ i)))
+        (setq len (- y2 y1) n (max 1 (fix (/ len size))) i 0)
+        (while (< i n)
+          (setq pts (append pts (list (list x2 (+ y1 (* len (/ (float i) n)))))))
+          (setq i (1+ i)))
+        (setq len (- x2 x1) n (max 1 (fix (/ len size))) i 0)
+        (while (< i n)
+          (setq pts (append pts (list (list (- x2 (* len (/ (float i) n))) y2))))
+          (setq i (1+ i)))
+        (setq len (- y2 y1) n (max 1 (fix (/ len size))) i 0)
+        (while (< i n)
+          (setq pts (append pts (list (list x1 (- y2 (* len (/ (float i) n)))))))
+          (setq i (1+ i)))
+        (setq res (at-dim:extra-revpoly pts b layer))
+        (if res (list res) nil))))
+
+(defun at-dim:extra-revpoly (pts b layer / dxf i)
+  "按点表建闭合多段线，每段设凸度 b（云线用）。"
+  "ename 或 nil"
+  "(at-dim:extra-revpoly pts 0.6 nil)"
+  (setq dxf (list '(0 . "LWPOLYLINE") '(100 . "AcDbEntity")
+                  (cons 8 (if layer layer (getvar "clayer")))
+                  '(100 . "AcDbPolyline")
+                  (cons 90 (length pts)) '(70 . 1))
+        i 0)
+  (while (< i (length pts))
+    (setq dxf (append dxf (list (list 10 (car (nth i pts))
+                                       (cadr (nth i pts)))
+                                (cons 42 b))))
+    (setq i (1+ i)))
+  (entmakex dxf))

@@ -1953,3 +1953,87 @@
       (progn (setq obj (car (entsel "\n要复制的对象: ")))
              (if obj (at-edit:ai-copy-at-vertices pl obj nil))))
   (princ))
+
+;; ============ 圆角反向 / 多块旋转（补充） ============
+
+(defun at-edit:unit-vec (a b)
+  "a 到 b 的单位向量 (dx dy)。"
+  "list"
+  "(at-edit:unit-vec '(0 0) '(10 0))"
+  (list (/ (- (car b) (car a)) (max 0.000001 (distance a b)))
+        (/ (- (cadr b) (cadr a)) (max 0.000001 (distance a b)))))
+
+(defun at-edit:ang-delta (a1 a2)
+  "从 a1 到 a2 的逆时针角差 (0~2pi)。"
+  "实数"
+  "(at-edit:ang-delta 0.0 1.0)"
+  (setq a2 (- a2 a1))
+  (while (< a2 0.0) (setq a2 (+ a2 (* 2.0 pi))))
+  a2)
+
+(defun at-edit:ai-fillet-reverse (l1 l2 r layer / p1 p2 p3 p4 c a1 a2 half tt d
+                                  ux uy ln b cen p q m1 m2 dlt am res)
+  "圆角反向：在两线交点的外侧画过渡圆弧（与普通圆角相反）。
+   返回圆弧表，失败返回 nil。"
+  "ename 列表或 nil"
+  "(at-edit:ai-fillet-reverse (car (entsel)) (car (entsel)) 10 nil)"
+  (setq p1 (at-edit:pts-of l1) p2 (at-edit:pts-of l2))
+  (if (or (null p1) (null p2) (/= 2 (length p1)) (/= 2 (length p2))
+          (null r) (<= r 0))
+      (progn (princ "at-edit:ai-fillet-reverse: 需要两条线和半径") nil)
+      (progn
+        (setq c (inters (car p1) (cadr p1) (car p2) (cadr p2) nil))
+        (if (null c)
+            (progn (princ "at-edit:ai-fillet-reverse: 两线不相交") nil)
+            (progn
+              (setq p3 (if (> (distance (car p1) c) (distance (cadr p1) c))
+                           (car p1) (cadr p1)))
+              (setq p4 (if (> (distance (car p2) c) (distance (cadr p2) c))
+                           (car p2) (cadr p2)))
+              (setq a1 (angle c p3) a2 (angle c p4))
+              (setq half (/ (abs (at-edit:norm-ang (- a2 a1))) 2.0))
+              (if (< half 0.001)
+                  (progn (princ "at-edit:ai-fillet-reverse: 两线接近共线") nil)
+                  (progn
+                    (setq tt (/ r (at-edit:tan half))
+                          d (/ r (sin half)))
+                    (setq ux (+ (cos a1) (cos a2))
+                          uy (+ (sin a1) (sin a2))
+                          ln (sqrt (+ (* ux ux) (* uy uy))))
+                    (if (< ln 0.0001)
+                        (progn (princ "at-edit:ai-fillet-reverse: 角度退化") nil)
+                        (progn
+                          (setq b (list (- (/ ux ln)) (- (/ uy ln)) 0.0)
+                                cen (list (+ (car c) (* d (car b)))
+                                          (+ (cadr c) (* d (cadr b))) 0.0)
+                                p (polar c (+ a1 pi) tt)
+                                q (polar c (+ a2 pi) tt)
+                                m1 (angle cen p)
+                                m2 (angle cen q))
+                          ;; 取弧中点落在外角一侧的走向
+                          (setq dlt (at-edit:ang-delta m1 m2)
+                                am (polar cen (+ m1 (/ dlt 2.0)) r))
+                          (if (< (+ (* (- (car am) (car cen)) (car b))
+                                    (* (- (cadr am) (cadr cen)) (cadr b)))
+                                 0.0)
+                              (setq res (at-edit:mk-arc cen r m1 (+ m1 dlt) layer))
+                              (setq res (at-edit:mk-arc
+                                         cen r m2 (+ m2 (at-edit:ang-delta m2 m1)) layer)))
+                          (if res (list res) nil))))))))))
+
+(defun at-edit:ai-rotate-blocks (blks base ang / res e)
+  "多块旋转：把一组块参照绕 base 旋转 ang（弧度）。返回修改表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-rotate-blocks (ssget '((0 . \"INSERT\"))) '(0 0 0) 0.7854)"
+  (if (or (null blks) (null base) (null ang) (not (numberp ang)))
+      (progn (princ "at-edit:ai-rotate-blocks: 参数无效") nil)
+      (progn
+        (setq res nil)
+        (foreach e (pickset:to-list (if (eq 'pickset (type blks))
+                                        blks
+                                        (pickset:from-list blks)))
+          (if (not (vl-catch-all-error-p
+                    (vl-catch-all-apply 'vla-rotate
+                                        (list (e2o e) (vlax-3d-point base) ang))))
+              (setq res (cons e res))))
+        (if res (reverse res) nil))))

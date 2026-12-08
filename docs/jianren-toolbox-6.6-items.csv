@@ -71,8 +71,8 @@
 70,块内字宽,✅,at-block ai-attrib-width
 71,块内字高,✅,at-block ai-attrib-height
 72,基点加圆,✅,at-block ai-base-circle
-73,双列统计,◐,at-math 多列运算
-74,双列合并,◐,at-math 多列运算
+73,双列统计,✅,at-math ai-two-col-stat
+74,双列合并,✅,at-math ai-two-col merge
 75,拆分文字,✅,at-text ai-split
 76,只留英文,✅,at-text ai-keep-only alpha
 77,只留数字,✅,at-text ai-keep-only digit
@@ -138,13 +138,13 @@
 137,共线合并,✅,at-edit 合并/连接
 138,边界分格,◐,at-edit ai-boundary-grid（简化）
 139,外向圆角,✅,at-edit 局部倒圆角
-140,反向圆角,◐,at-edit 局部倒圆角
+140,反向圆角,✅,at-edit ai-fillet-reverse
 141,按矩缩放,✅,at-edit 全能缩放
 142,参照缩放,✅,at-edit 全能缩放
 143,去冗余点,✅,at-curve 优化多段线
 144,单段移动,✅,at-edit 移动增强
 145,端点移动,✅,at-edit 移动增强
-146,圆角反向,◐,at-edit 局部倒圆角
+146,圆角反向,✅,at-edit ai-fillet-reverse
 147,顶点抽稀,✅,at-edit 删除顶点
 148,顶点连线,✅,at-edit 连线成多段线
 149,挤出顶点,✅,at-edit ai-extrude-vertex
@@ -265,7 +265,7 @@
 264,标高标注,✅,at-dim ai-elevation
 265,设定原点,✅,at-dim ai-set-origin
 266,里程桩号,✅,at-dim ai-station
-267,偏距高程,◐,at-dim ai-elevation
+267,偏距高程,✅,@dim ai-offset-level
 268,标高程,✅,at-dim 标高
 269,标斜率,✅,at-dim 选线标斜率
 270,标坡度,✅,@dim ai-slope-text
@@ -273,7 +273,7 @@
 272,用字标线,✅,at-dim ai-line-length-text
 273,标注间距,✅,at-dim 平行线间距
 274,下料标注,✅,at-dim ai-cut-dim
-275,拉线标注,◐,at-dim 引线/逐点标注
+275,拉线标注,✅,@dim ai-leader-note
 276,分段弧长,✅,at-dim 标等分弧长
 277,标注Z值,◐,at-dim 标注Z值
 278,值改EQ,✅,at-dim ai-dim-eq
@@ -289,7 +289,7 @@
 288,统计值,✅,at-dim 标注求和
 289,值求和,✅,at-dim 标注求和
 290,增减值,✅,@dim ai-dim-addsub
-291,指定标样,◐,at-dim 标注设置
+291,指定标样,✅,@dim ai-dim-set-style
 292,查找标注,✅,at-select ai-by-dim
 293,查假尺寸,✅,at-dim 查假尺寸
 294,标注公差,✅,at-dim 尺寸公差
@@ -300,7 +300,7 @@
 299,固定值,✅,at-dim ai-dim-fix
 300,缩放值,✅,at-dim ai-dim-scale
 301,解除关联,✅,at-dim ai-dim-dissociate
-302,微调标注,◐,at-dim 尺寸偏差
+302,微调标注,✅,@dim ai-dim-nudge
 303,值加填充,◐,at-dim ai-dim-mask（简化）
 304,值加外框,◐,at-dim ai-dim-frame（简化）
 305,改值颜色,✅,at-dim ai-dim-text-color
@@ -352,7 +352,7 @@
 351,块内删除,✅,at-block ai-def-delete
 352,块内添加,✅,at-block ai-def-add
 353,多块缩放,✅,at-block ai-multi-scale
-354,多块旋转,◐,at-edit 批量中心旋转
+354,多块旋转,✅,at-edit ai-rotate-blocks
 355,改块颜色,✅,at-block ai-block-color
 356,改块图层,✅,at-block ai-block-layer
 357,改块基点,✅,at-block blk-set-base
@@ -370,7 +370,7 @@
 369,剖面符号,✅,at-arch 剖面符号
 370,中心矩形,✅,at-edit ai-centered-rect
 371,地面标识,◐,at-arch ai-ground-mark（简化）
-372,修订框,◐,at-dim 修订云线
+372,修订框,✅,@dim ai-revcloud
 373,文字线,✅,at-text ai-text-line
 374,同心圆,✅,at-edit ai-concentric
 375,提示框,✅,at-edit ai-callout
@@ -477,8 +477,8 @@
 476,字对齐弧,✅,at-text ai-align-arc
 477,字对齐线,✅,@text ai-align-line
 478,快速写字,✅,at-text 词库输入
-479,双列运算,◐,at-math 多列运算
-480,加减乘除,✅,at-math 批量运算
+479,双列运算,✅,at-math ai-two-col
+480,加减乘除,✅,at-math ai-two-col
 481,数字求和,✅,at-math 求和
 482,文字加框,✅,at-text 文字加外框
 483,文字加圆,✅,at-text ai-text-circle

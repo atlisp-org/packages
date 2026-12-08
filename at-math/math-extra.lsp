@@ -131,3 +131,116 @@
             (princ "\n没有可换算的纯数字文字。")))
       (princ "\n未选择文字，命令取消。"))
   (princ))
+
+;; ============ 双列运算 / 双列统计（补充） ============
+
+(defun at-math:num-of (e / s)
+  "取文字数值。"
+  "实数或 nil"
+  "(at-math:num-of (car (entsel)))"
+  (setq s (entity:getdxf e 1))
+  (if (and (eq 'str (type s)) (string:numberp s)) (atof s) nil))
+
+(defun at-math:fmt-num (v digits)
+  "格式化数值。"
+  "字符串"
+  "(at-math:fmt-num 3.5 2)"
+  (if (and (numberp digits) (>= digits 0))
+      (rtos v 2 digits)
+      (if (= v (fix v)) (itoa (fix v)) (rtos v 2 2))))
+
+(defun at-math:ai-two-col (col1 col2 op digits out / l1 l2 i n a b v res s o)
+  "双列运算：两列数字逐行运算（add/sub/mul/div/merge）。
+   col1/col2: 两列文字 ename 表；op: 运算；digits: 小数位；
+   out: 结果写入的文字表（可 nil，nil 时只返回结果）。
+   返回结果表（数字或字符串），失败返回 nil。"
+  "list 或 nil"
+  "(at-math:ai-two-col col1 col2 \"add\" 2 out-ents)"
+  (setq l1 (if (eq 'pickset (type col1)) (pickset:to-list col1) col1)
+        l2 (if (eq 'pickset (type col2)) (pickset:to-list col2) col2)
+        op (strcase (if (eq 'str (type op)) op "ADD")))
+  (if (or (null l1) (null l2))
+      (progn (princ "at-math:ai-two-col: 两列不能为空") nil)
+      (progn
+        (setq n (min (length l1) (length l2))
+              i 0
+              res nil)
+        (while (< i n)
+          (setq a (at-math:num-of (nth i l1))
+                b (at-math:num-of (nth i l2)))
+          (setq v (cond
+                    ((or (null a) (null b)) nil)
+                    ((= op "ADD") (+ a b))
+                    ((= op "SUB") (- a b))
+                    ((= op "MUL") (* a b))
+                    ((= op "DIV") (if (equal b 0.0 0.000001) nil (/ a b)))
+                    ((= op "MERGE")
+                     (strcat (if (eq 'str (type (entity:getdxf (nth i l1) 1)))
+                                 (entity:getdxf (nth i l1) 1) "")
+                             (if (eq 'str (type (entity:getdxf (nth i l2) 1)))
+                                 (entity:getdxf (nth i l2) 1) "")))
+                    (t nil)))
+          (if v
+              (progn
+                (setq s (if (= op "MERGE") v (at-math:fmt-num v digits)))
+                (if (and out (< i (length out)))
+                    (progn
+                      (setq o (nth i out))
+                      (if (entity:getdxf o 0)
+                          (progn
+                            (entity:putdxf o 1 s)
+                            (setq res (cons s res))))
+                      )
+                    (setq res (cons (if (= op "MERGE") v (atof s)) res)))))
+          (setq i (1+ i)))
+        (if res (reverse res) nil))))
+
+(defun at-math:ai-two-col-stat (col1 col2 / l1 l2 i n a b s1 s2 sd cnt)
+  "双列统计：返回 (第一列和 第二列和 差的和 行数)。"
+  "list 或 nil"
+  "(at-math:ai-two-col-stat col1 col2)"
+  (setq l1 (if (eq 'pickset (type col1)) (pickset:to-list col1) col1)
+        l2 (if (eq 'pickset (type col2)) (pickset:to-list col2) col2))
+  (if (or (null l1) (null l2))
+      (progn (princ "at-math:ai-two-col-stat: 两列不能为空") nil)
+      (progn
+        (setq n (min (length l1) (length l2))
+              i 0 s1 0.0 s2 0.0 sd 0.0 cnt 0)
+        (while (< i n)
+          (setq a (at-math:num-of (nth i l1))
+                b (at-math:num-of (nth i l2)))
+          (if (and a b)
+              (setq s1 (+ s1 a) s2 (+ s2 b) sd (+ sd (- a b)) cnt (1+ cnt)))
+          (setq i (1+ i)))
+        (list s1 s2 sd cnt))))
+
+(@:add-menus
+ '(("数学3"
+    ("双列运算" "(at-math:two-col)")
+    ("双列统计" "(at-math:two-col-stat)"))))
+
+(defun at-math:two-col (/ s1 s2 op dg out)
+  (if (and (setq s1 (ssget '((0 . "TEXT"))))
+           (progn (princ "\n选择第二列: ") (setq s2 (ssget '((0 . "TEXT"))))))
+      (progn
+        (initget "Add Sub Mul Div Merge")
+        (setq op (getkword "\n运算 [加(A)/减(S)/乘(M)/除(D)/合并(G)] <加>: "))
+        (setq dg (getint "\n小数位 <2>: "))
+        (princ "\n选择结果文字（回车只输出）: ")
+        (setq out (ssget '((0 . "TEXT"))))
+        (at-math:ai-two-col (pickset:to-list s1) (pickset:to-list s2)
+                            (if op op "Add") (if dg dg 2)
+                            (if out (pickset:to-list out) nil))))
+  (princ))
+
+(defun at-math:two-col-stat (/ s1 s2 r)
+  (if (and (setq s1 (ssget '((0 . "TEXT"))))
+           (progn (princ "\n选择第二列: ") (setq s2 (ssget '((0 . "TEXT"))))))
+      (progn
+        (setq r (at-math:ai-two-col-stat (pickset:to-list s1) (pickset:to-list s2)))
+        (if r
+            (princ (strcat "\n第一列和 " (rtos (car r) 2 2)
+                           "，第二列和 " (rtos (cadr r) 2 2)
+                           "，差和 " (rtos (caddr r) 2 2)
+                           "，行数 " (itoa (cadddr r)))))))
+  (princ))

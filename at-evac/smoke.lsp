@@ -125,3 +125,117 @@
           (numberp (cdr (assoc "t0" (car zones))))
           (numberp (cdr (assoc "t1" (car zones))))))
     (t T)))
+
+(defun at-evac:smoke-source-slices (grid source
+                                    / nx ny cs units fire t0 dur slice speed
+                                    maxr vis co temp falloff tt rad slices
+                                    iy ix cx cy d ratio rv rc rt
+                                    vrows crows trows vrow crow trow)
+  "从火源生成简化径向烟雾时间片（非 CFD）。
+source 键：point/t0/duration/slice/speed(m/s)/max-radius/visibility/co/temp/falloff。"
+  "时间片表或 nil"
+  "(at-evac:smoke-source-slices grid source)"
+  (setq fire (cdr (assoc "point" source))
+        t0 (if (numberp (cdr (assoc "t0" source))) (cdr (assoc "t0" source)) 0.0)
+        dur (if (numberp (cdr (assoc "duration" source)))
+                (cdr (assoc "duration" source)) 120.0)
+        slice (if (and (numberp (cdr (assoc "slice" source)))
+                       (> (cdr (assoc "slice" source)) 0.0))
+                  (cdr (assoc "slice" source)) 10.0)
+        speed (if (numberp (cdr (assoc "speed" source)))
+                  (cdr (assoc "speed" source)) 1.0)
+        maxr (if (numberp (cdr (assoc "max-radius" source)))
+                 (cdr (assoc "max-radius" source)) 100000.0)
+        vis (if (numberp (cdr (assoc "visibility" source)))
+                (cdr (assoc "visibility" source)) 3.0)
+        co (if (numberp (cdr (assoc "co" source))) (cdr (assoc "co" source)) 800.0)
+        temp (if (numberp (cdr (assoc "temp" source)))
+                 (cdr (assoc "temp" source)) 60.0)
+        falloff (cdr (assoc "falloff" source))
+        nx (cdr (assoc "nx" grid))
+        ny (cdr (assoc "ny" grid))
+        cs (cdr (assoc "cs" grid))
+        units (if (numberp (cdr (assoc "units" grid)))
+                  (cdr (assoc "units" grid)) 1000.0))
+  (if (or (null fire) (not (numberp nx)) (not (numberp ny)))
+      (progn (princ "\nat-evac: 火源或网格无效。") nil)
+    (progn
+      (setq tt t0 slices nil)
+      (while (<= tt (+ t0 dur))
+        (setq rad (min maxr (* speed (- tt t0) units))
+              vrows nil crows nil trows nil iy 0)
+        (while (< iy ny)
+          (setq ix 0 vrow nil crow nil trow nil)
+          (while (< ix nx)
+            (setq cx (+ (cdr (assoc "x0" grid)) (* (+ ix 0.5) cs))
+                  cy (+ (cdr (assoc "y0" grid)) (* (+ iy 0.5) cs))
+                  d (at-evac:pt-dist fire (list cx cy))
+                  ratio (if (> rad 0.0) (/ d rad) 1.0))
+            (if (<= d rad)
+                (progn
+                  (if falloff
+                      (setq rv (max 0.5 (* vis (+ 0.25 (* 0.75 ratio))))
+                            rc (* co (- 1.0 (* 0.5 ratio)))
+                            rt (* temp (- 1.0 (* 0.5 ratio))))
+                    (setq rv vis rc co rt temp)))
+              (setq rv 999.0 rc 0.0 rt 20.0))
+            (setq vrow (cons rv vrow) crow (cons rc crow) trow (cons rt trow))
+            (setq ix (1+ ix)))
+          (setq vrows (cons (reverse vrow) vrows)
+                crows (cons (reverse crow) crows)
+                trows (cons (reverse trow) trows))
+          (setq iy (1+ iy)))
+        (setq slices
+              (append slices
+                      (list (list (cons "time" tt)
+                                  (cons "visibility" (reverse vrows))
+                                  (cons "co" (reverse crows))
+                                  (cons "temp" (reverse trows))))))
+        (setq tt (+ tt slice)))
+      slices)))
+
+(defun at-evac:smoke-demo (/ boundary exits sources params res
+                           se ae re)
+  "原型演示：创建 40m×20m 房间、火源、20 人、出口，运行烟雾耦合并绘制。
+返回 (result/smoke/agents/report) 或 nil。"
+  "alist 或 nil"
+  "(at-evac:smoke-demo)"
+  (setq boundary (entity:make-lwpolyline
+                  '((0 0) (40000 0) (40000 20000) (0 20000)) nil 0 1 nil)
+        exits (list (list (cons "name" "E1")
+                          (cons "point" '(40000.0 10000.0 0.0))
+                          (cons "capacity" 1000.0)))
+        sources (list (list (cons "point" '(2000.0 10000.0 0.0))
+                            (cons "count" 20)))
+        params (list (cons "boundary" (list boundary))
+                     (cons "exits" exits)
+                     (cons "sources" sources)
+                     (cons "mode" "grid")
+                     (cons "grid-size" 500.0)
+                     (cons "cell-capacity" 2)
+                     (cons "grid-dt" 1.0)
+                     (cons "max-time" 300.0)
+                     (cons "pre-move" 0.0)
+                     (cons "smoke-source"
+                           (list (cons "point" '(10000.0 2000.0 0.0))
+                                 (cons "t0" 0.0)
+                                 (cons "duration" 120.0)
+                                 (cons "slice" 10.0)
+                                 (cons "speed" 1.0)
+                                 (cons "max-radius" 20000.0)
+                                 (cons "visibility" 5.0)
+                                 (cons "co" 300.0)
+                                 (cons "temp" 40.0)
+                                 (cons "falloff" T)))))
+  (setq res (at-evac:ai-simulate params))
+  (if (null res)
+      (progn (princ "\nat-evac: 烟雾演示仿真失败。") nil)
+    (progn
+      (setq se (at-evac:draw-smoke res 30.0 nil)
+            ae (at-evac:draw-agents res 30.0 nil)
+            re (at-evac:draw-report res '(0 -2000 0) 500.0))
+      (at-evac:print-result res)
+      (list (cons "result" res)
+            (cons "smoke" se)
+            (cons "agents" ae)
+            (cons "report" re)))))

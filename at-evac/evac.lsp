@@ -42,6 +42,8 @@
     ("疏散仿真" "(at-evac:simulate)")
     ("绘制人员" "(at-evac:draw-last)")
     ("疏散动画" "(at-evac:animate-last)")
+    ("绘制烟雾" "(at-evac:draw-smoke-last)")
+    ("烟雾耦合演示" "(at-evac:smoke-demo)")
     ("清空网格缓存" "(at-evac:grid-clear-cache)")
     ("参数/假设说明" "(at-evac:help)"))))
 
@@ -163,7 +165,7 @@
                                mode edgecap dt max-time boundary obstacles
                                grid-size grid-max-cells density-limit
                                density-factor grid-dt cell-capacity
-                               pre-spread smoke smoke-zones)
+                               pre-spread smoke smoke-zones smoke-source)
   "校验并补默认参数；无效返回 nil 并 princ 原因。"
   "alist 或 nil"
   "(at-evac:validate-input params)"
@@ -204,6 +206,7 @@
                     (@:get-config '@evac:pre-move-spread))
         smoke (at-evac:param params "smoke" nil)
         smoke-zones (at-evac:param params "smoke-zones" nil)
+        smoke-source (at-evac:param params "smoke-source" nil)
         network (at-evac:ent-list (at-evac:param params "network" nil))
         exits (at-evac:normalize-exits (at-evac:param params "exits" nil) cap)
         sources (at-evac:normalize-sources (at-evac:param params "sources" nil)
@@ -272,7 +275,8 @@
            (cons "cell-capacity" cell-capacity)
            (cons "pre-move-spread" pre-spread)
            (cons "smoke" smoke)
-           (cons "smoke-zones" smoke-zones)))))
+           (cons "smoke-zones" smoke-zones)
+           (cons "smoke-source" smoke-source)))))
 
 ;;; ---------------------------------------------------------------
 ;;; 挂接

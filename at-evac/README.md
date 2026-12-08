@@ -54,6 +54,8 @@
 - 烟雾耦合（单向，烟 → 人）：
   - `smoke-zones`：时间区间 + 矩形区域 + 能见度/CO/温度；
   - `smoke`：时间片 + 二维行表（visibility/co/temp）；
+  - `smoke-source`：火源 + 径向扩散原型（slice/speed/max-radius/falloff），
+    自动生成时间片；
   - 影响速度、出口可用性、CO 累计剂量/失能；不做 CFD/双向耦合。
 
 ## 输入格式
@@ -113,6 +115,10 @@
 | `at-evac:smoke-cell` | `grid smoke zones t idx` | 网格单元烟雾值 |
 | `at-evac:smoke-blocked-p` | `sm` | 是否因烟不可用 |
 | `at-evac:smoke-speed-factor` | `sm` | 速度折减系数 |
+| `at-evac:smoke-source-slices` | `grid source` | 火源 → 径向烟雾时间片 |
+| `at-evac:draw-smoke` | `result t opts` | 绘制烟雾网格采样 |
+| `at-evac:draw-smoke-last` | — | 绘制最近结果烟雾 |
+| `at-evac:smoke-demo` | — | 原型演示：40×20m、火源、20 人、出口 |
 | `at-evac:draw-report` | `result pt h` | 汇总表文字落图 |
 | `at-evac:animate` | `params opts` | 运行并动画（交互） |
 | `at-evac:animate-result` | `result opts` | 对已有结果动画 |
@@ -195,6 +201,9 @@
 - 烟雾耦合：出口区 temp=80 → 0 疏散/1 未完成/1 暴露/1 烟封锁；
   全走廊能见度 3m → 17.0s 增至 55.0s、min-visibility 3.0；
   全走廊 CO 1000ppm → 1 人失能、max-co 1000。
+- 原型演示 `at-evac:smoke-demo`：40×20m、火源 (10,2)m、20 人、出口 (40,10)m；
+  **20/20 疏散、93.0s、20 人暴露、min-visibility 2.70、max-CO 242**；
+  绘制烟雾 197 点、人员 20 个、汇总 14 行。
 E4 为简化 CA：一格一人、确定性冲突、统一边容量参数；仍非认证模型。
 性能优化：网格距离场预计算 + 每单元 `next` 下一跳 + 同布局网格缓存 + grid-dt；
 200×100 网格/100 人：首次约 11s，重复运行约 1s（含缓存）。

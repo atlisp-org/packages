@@ -334,7 +334,7 @@
 (defun at-evac:ai-simulate-grid (norm
                                  / grid exits sources total unrea agents
                                  id src-index src pair res rows
-                                 assumptions unfinished)
+                                 assumptions unfinished smoke smoke-source)
   "E4 网格仿真入口（由 ai-simulate 调用）；返回结果 alist 或 nil。"
   "alist 或 nil"
   "(at-evac:ai-simulate-grid norm)"
@@ -349,6 +349,10 @@
   (if (null grid)
       nil
     (progn
+      (setq smoke (cdr (assoc "smoke" norm))
+            smoke-source (cdr (assoc "smoke-source" norm)))
+      (if (and (null smoke) smoke-source)
+          (setq smoke (at-evac:smoke-source-slices grid smoke-source)))
       (setq sources (cdr (assoc "sources" norm))
             total 0 unrea 0 agents nil id 0 src-index 0)
       (foreach src sources
@@ -380,7 +384,7 @@
                      (cdr (assoc "density-factor" norm))
                      (cdr (assoc "cell-capacity" norm))
                      (cdr (assoc "pre-move-spread" norm))
-                     (cdr (assoc "smoke" norm))
+                     smoke
                      (cdr (assoc "smoke-zones" norm))))
           (if (null res)
               (progn (princ "\nat-evac: 网格仿真失败。") nil)
@@ -401,9 +405,10 @@
                                   (at-evac:fmt (cdr (assoc "grid-dt" norm))) " s")
                           (strcat "单元人数上限 "
                                   (at-evac:fmt (cdr (assoc "cell-capacity" norm))))
-                          (if (or (cdr (assoc "smoke" norm))
-                                  (cdr (assoc "smoke-zones" norm)))
-                              "已启用烟雾耦合（单向，烟→人）"
+                          (if (or smoke (cdr (assoc "smoke-zones" norm)))
+                              (if smoke-source
+                                  "烟雾由火源径向模型生成（非 CFD）"
+                                "已启用烟雾耦合（单向，烟→人）")
                             "未启用烟雾耦合")
                           "单元冲突按顺序等待；方案级自检，非认证模型"))
               (setq rows
@@ -461,6 +466,7 @@
                                       (cons "speed" (cdr (assoc "speed" norm)))
                                       (cons "pre-move" (cdr (assoc "pre-move" norm)))
                                       (cons "mode" "grid")
-                                      (cons "unfinished" unfinished))))
+                                      (cons "unfinished" unfinished)
+                                      (cons "smoke" smoke))))
               (setq at-evac:*last* res)
               res)))))))

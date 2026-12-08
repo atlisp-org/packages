@@ -179,6 +179,78 @@
         (setq iy (1+ iy)))
       (reverse enames))))
 
+(defun at-evac:draw-smoke (result tt opts / grid smoke slice vrows crows
+                           trows nx ny step iy ix vis co temp n i enames c)
+  "绘制时间 tt 的烟雾网格采样点（颜色按严重度）；返回 ename 表。"
+  "ename 表或 nil"
+  "(at-evac:draw-smoke result 30.0 nil)"
+  (if (or (null result) (null (assoc "grid" result))
+          (null (assoc "smoke" result)))
+      (progn (princ "\nat-evac: 无烟雾/网格结果。") nil)
+    (progn
+      (setq grid (cdr (assoc "grid" result))
+            smoke (cdr (assoc "smoke" result))
+            slice (at-evac:smoke-slice smoke tt))
+      (if (null slice)
+          nil
+        (progn
+          (setq vrows (cdr (assoc "visibility" slice))
+                crows (cdr (assoc "co" slice))
+                trows (cdr (assoc "temp" slice))
+                nx (cdr (assoc "nx" grid))
+                ny (cdr (assoc "ny" grid))
+                n 0 iy 0)
+          ;; 统计有效烟雾单元，决定采样步长
+          (while (< iy ny)
+            (setq ix 0)
+            (while (< ix nx)
+              (setq vis (if vrows (nth ix (nth iy vrows)) 999.0)
+                    co (if crows (nth ix (nth iy crows)) 0.0)
+                    temp (if trows (nth ix (nth iy trows)) 20.0))
+              (if (or (< vis 999.0) (> co 0.0) (> temp 20.0))
+                  (setq n (1+ n)))
+              (setq ix (1+ ix)))
+            (setq iy (1+ iy)))
+          (setq step (if (> n (@:get-config '@evac:draw-limit))
+                         (fix (+ (/ (float n) (@:get-config '@evac:draw-limit))
+                                 0.999))
+                       1))
+          (setq enames nil iy 0 i 0)
+          (while (< iy ny)
+            (setq ix 0)
+            (while (< ix nx)
+              (setq vis (if vrows (nth ix (nth iy vrows)) 999.0)
+                    co (if crows (nth ix (nth iy crows)) 0.0)
+                    temp (if trows (nth ix (nth iy trows)) 20.0))
+              (if (and (or (< vis 999.0) (> co 0.0) (> temp 20.0))
+                       (= 0 (rem i step)))
+                  (progn
+                    (setq c (cond ((or (< vis 2.0) (> temp 60.0)
+                                       (> co 500.0)) 1)
+                                  ((< vis 5.0) 2)
+                                  ((< vis 10.0) 3)
+                                  (t 4)))
+                    (setq enames
+                          (cons (at-evac:make-circle
+                                 (at-evac:grid-cell-xy grid (+ (* iy nx) ix))
+                                 (* 0.15 (cdr (assoc "cs" grid)))
+                                 (@:get-config '@evac:draw-layer) c)
+                                enames))))
+              (setq ix (1+ ix) i (1+ i)))
+            (setq iy (1+ iy)))
+          (reverse enames))))))
+
+(defun at-evac:draw-smoke-last (/ res tt)
+  "交互：绘制最近一次结果在指定时间的烟雾。"
+  "ename 表或 nil"
+  "(at-evac:draw-smoke-last)"
+  (setq res at-evac:*last*)
+  (if res
+      (progn
+        (setq tt (getreal "\n烟雾时间(s) <0>："))
+        (at-evac:draw-smoke res (if tt tt 0.0) nil))
+    (progn (princ "\nat-evac: 请先运行仿真。") nil)))
+
 (defun at-evac:animate-result (result opts
                                / tnow end step delay enames gr frames stop)
   "对已有结果做动画；ESC/右键停止。"

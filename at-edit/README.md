@@ -278,3 +278,29 @@ LWPOLYLINE / POLYLINE / INSERT / ELLIPSE / SPLINE；其余类型（HATCH、DIMEN
 |---|---|---|
 | `at-edit:ai-smart-line` | `p1 ang len curved layer` | 按角度/长度画直线或曲线段 |
 | `at-edit:smart-line` / `C:SMARTLINE` | — | 交互输入起点/角度/长度/类型 |
+
+## 贱人工具箱几何补缺（edit-extra.lsp，2026-12-08）
+
+菜单「编辑扩展」44 项；每个能力都有 `at-edit:ai-*` 无交互入口。
+
+| 类别 | AI 入口 |
+|---|---|
+| 矩形/形状 | `ai-inset-rect` `ai-double-rect` `ai-rect-diagonals` `ai-triangle` `ai-star` `ai-centered-rect` `ai-two-point-circle` |
+| 线/圆转换 | `ai-line-to-rect` `ai-line-to-circle` `ai-rect-to-circle` `ai-circle-to-polygon` `ai-circle-to-arc` `ai-arc-to-circle` `ai-arc-to-sector` `ai-pl-to-spline` |
+| 中心/切线 | `ai-centerline` `ai-midline` `ai-cross` `ai-tangents` `ai-circumcircle` `ai-concentric` |
+| 多段线 | `ai-pl-reverse` `ai-extrude-vertex` `ai-distort-line` `ai-vertex-circles` |
+| 双线/边界 | `ai-width-line` `ai-doubleline-divide` `ai-double-line-trim` `ai-boundary-grid` `ai-sharp-corners` `ai-chamfer-corner` `ai-frame-trim` `ai-circle-clean` |
+| 符号/花样 | `ai-angle-line` `ai-arc-corner` `ai-pattern-line` `ai-line-with-circles` `ai-callout` `ai-solid-circle` `ai-mline` |
+| 复制 | `ai-trace-copy` `ai-direction-copy` `ai-angle-copy` `ai-inter-copy` `ai-self-break` |
+| 系统/视图 | `ai-osnap` `ai-draw-angle` `ai-view-twist` `ai-start-point` |
+
+```lisp
+(at-edit:ai-inset-rect (car (entsel)) 5.0 nil)
+(at-edit:ai-circle-to-polygon (car (entsel)) 6 nil)
+(at-edit:ai-pl-reverse (car (entsel)))
+(at-edit:ai-direction-copy (car (entsel)) '(10 0) 5 nil)
+(at-edit:ai-callout '(0 0) 60 20 "说明" nil)
+```
+
+说明：`圆内清理/双框内剪/双线修剪/直线变形/描图/花样线` 为简化版，参数与几何
+已在 docstring 写明；`多线` 生成双线替代 MLINE。

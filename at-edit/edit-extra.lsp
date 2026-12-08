@@ -1,0 +1,1613 @@
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; at-edit/edit-extra.lsp — 贱人工具箱 6.6 编辑类缺口（几何构造/转换/复制）
+;; 每项一个 at-edit:ai-* 无交互入口，全部走形参；交互命令只做参数采集。
+;; 复杂/多解的功能按“简化版”实现，docstring 中注明。
+;; Author: VitalGG
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+(if (null entity:make-text) (require 'entity:*))
+(if (null entity:putdxf) (require 'entity:*))
+(if (null entity:getbox) (require 'entity:*))
+(if (null pickset:to-list) (require 'pickset:*))
+(if (null p:enamep) (require 'p:*))
+(vl-load-com)
+
+;; ============ 几何辅助 ============
+
+(defun at-edit:mk-line (p1 p2 layer / n)
+  "建直线并设图层，返回 ename。"
+  "ename 或 nil"
+  "(at-edit:mk-line '(0 0) '(1 0) nil)"
+  (setq n (entmakex (list '(0 . "LINE") (cons 10 p1) (cons 11 p2))))
+  (if n
+      (progn (if layer (entity:putdxf n 8 layer)) n)
+      nil))
+
+(defun at-edit:mk-circle (c r layer / n)
+  "建圆并设图层，返回 ename。"
+  "ename 或 nil"
+  "(at-edit:mk-circle '(0 0) 10 nil)"
+  (setq n (entmakex (list '(0 . "CIRCLE") (cons 10 c) (cons 40 r))))
+  (if n
+      (progn (if layer (entity:putdxf n 8 layer)) n)
+      nil))
+
+(defun at-edit:mk-arc (c r a1 a2 layer / n)
+  "建圆弧并设图层，返回 ename。"
+  "ename 或 nil"
+  "(at-edit:mk-arc '(0 0) 10 0 1.57 nil)"
+  (setq n (entmakex (list '(0 . "ARC") (cons 10 c) (cons 40 r)
+                          (cons 50 a1) (cons 51 a2))))
+  (if n
+      (progn (if layer (entity:putdxf n 8 layer)) n)
+      nil))
+
+(defun at-edit:mk-pl (pts closed layer / n)
+  "由点表建 LWPOLYLINE，返回 ename。"
+  "ename 或 nil"
+  "(at-edit:mk-pl '((0 0) (10 0) (10 10)) t nil)"
+  (setq n (entmakex
+           (append (list '(0 . "LWPOLYLINE")
+                         '(100 . "AcDbEntity")
+                         (cons 8 (if layer layer (getvar "clayer")))
+                         '(100 . "AcDbPolyline")
+                         (cons 90 (length pts))
+                         (cons 70 (if closed 1 0)))
+                   (mapcar '(lambda (p) (list 10 (car p) (cadr p))) pts))))
+  n)
+
+(defun at-edit:pts-of (ent / d typ res)
+  "取 LINE/LWPOLYLINE 的顶点表；其他返回 nil。"
+  "点表或 nil"
+  "(at-edit:pts-of (car (entsel)))"
+  (setq d (entget ent))
+  (if (null d)
+      nil
+      (progn
+        (setq typ (cdr (assoc 0 d)))
+        (cond
+          ((= typ "LINE")
+           (list (cdr (assoc 10 d)) (cdr (assoc 11 d))))
+          ((= typ "LWPOLYLINE")
+           (setq res nil)
+           (foreach x d
+             (if (= 10 (car x)) (setq res (cons (cdr x) res))))
+           (reverse res))
+          (t nil)))))
+
+(defun at-edit:bb-of (ent / b)
+  "取图元包围盒，返回 (minx miny maxx maxy)。"
+  "四元素表或 nil"
+  "(at-edit:bb-of (car (entsel)))"
+  (setq b (vl-catch-all-apply 'entity:getbox (list ent 0)))
+  (if (or (vl-catch-all-error-p b) (null b))
+      nil
+      (list (car (car b)) (cadr (car b))
+            (car (cadr b)) (cadr (cadr b)))))
+
+(defun at-edit:circle-of (ent / d)
+  "取圆的 (圆心 半径)；非圆返回 nil。"
+  "list 或 nil"
+  "(at-edit:circle-of (car (entsel)))"
+  (setq d (entget ent))
+  (if (and d (= "CIRCLE" (cdr (assoc 0 d))))
+      (list (cdr (assoc 10 d)) (cdr (assoc 40 d)))
+      nil))
+
+(defun at-edit:mid (p1 p2)
+  "两点中点。"
+  "点表"
+  "(at-edit:mid '(0 0) '(10 0))"
+  (list (/ (+ (car p1) (car p2)) 2.0)
+        (/ (+ (cadr p1) (cadr p2)) 2.0)
+        (if (numberp (caddr p1)) (caddr p1) 0.0)))
+
+(defun at-edit:pline-vertex-at (ent idx / pts)
+  "取多段线第 idx 个顶点（0 起）。"
+  "点表或 nil"
+  "(at-edit:pline-vertex-at (car (entsel)) 0)"
+  (setq pts (at-edit:pts-of ent))
+  (if (and pts (< idx (length pts))) (nth idx pts) nil))
+
+(defun at-edit:tangent-lines (c1 r1 c2 r2 layer / d ux uy phi n nx ny p1 p2 res s co si)
+  "两圆外公切线（最多 2 条），返回线表。"
+  "line 表或 nil"
+  "(at-edit:tangent-lines '(0 0) 5 '(20 0) 3 nil)"
+  (setq d (distance c1 c2))
+  (if (<= d (abs (- r1 r2)))
+      nil
+      (progn
+        (setq ux (/ (- (car c2) (car c1)) d)
+              uy (/ (- (cadr c2) (cadr c1)) d)
+              co (/ (- r1 r2) d)
+              co (if (> co 1.0) 1.0 co)
+              co (if (< co -1.0) -1.0 co)
+              phi (atan (sqrt (max 0.0 (- 1.0 (* co co)))) co)
+              res nil)
+        (foreach s (list 1.0 -1.0)
+          (setq si (sin (* s phi))
+                nx (- (* co ux) (* si uy))
+                ny (+ (* si ux) (* co uy))
+                p1 (list (+ (car c1) (* r1 nx)) (+ (cadr c1) (* r1 ny)) 0.0)
+                p2 (list (+ (car c2) (* r2 nx)) (+ (cadr c2) (* r2 ny)) 0.0))
+          (setq res (cons (at-edit:mk-line p1 p2 layer) res)))
+        (vl-remove nil res))))
+
+(defun at-edit:inter-pts (p1 p2 p3 p4)
+  "两线段交点（不含延长线），无返回 nil。"
+  "点表或 nil"
+  "(at-edit:inter-pts '(0 0) '(10 0) '(5 -5) '(5 5))"
+  (inters p1 p2 p3 p4))
+
+;; ============ 矩形与基本形状 ============
+
+(defun at-edit:ai-inset-rect (ent dist layer / b pts res x1 y1 x2 y2)
+  "内偏矩形（简化：按包围盒向内偏移，返回新的闭合多段线）。
+   ent: 任意有包围盒的图元；dist: 向内距离。
+   返回新多段线表，失败返回 nil。"
+  "ename 列表或 nil"
+  "(at-edit:ai-inset-rect (car (entsel)) 5.0 nil)"
+  (setq b (at-edit:bb-of ent))
+  (if (or (null b) (null dist) (<= dist 0))
+      (progn (princ "at-edit:ai-inset-rect: 参数无效") nil)
+      (progn
+        (setq x1 (+ (car b) dist) y1 (+ (cadr b) dist)
+              x2 (- (caddr b) dist) y2 (- (cadddr b) dist))
+        (if (or (>= x1 x2) (>= y1 y2))
+            (progn (princ "at-edit:ai-inset-rect: 偏移过大") nil)
+            (progn
+              (setq res (at-edit:mk-pl (list (list x1 y1) (list x2 y1)
+                                             (list x2 y2) (list x1 y2))
+                                       t layer))
+              (if res (list res) nil))))))
+
+(defun at-edit:ai-double-rect (pt1 pt2 gap layer / x1 y1 x2 y2 a b res)
+  "双层矩形：外框按两点，内框向内缩 gap。
+   返回 (外框 内框) 表，失败返回 nil。"
+  "ename 列表或 nil"
+  "(at-edit:ai-double-rect '(0 0) '(100 60) 5 nil)"
+  (setq x1 (min (car pt1) (car pt2)) y1 (min (cadr pt1) (cadr pt2))
+        x2 (max (car pt1) (car pt2)) y2 (max (cadr pt1) (cadr pt2))
+        gap (if (and (numberp gap) (> gap 0)) gap 5.0))
+  (if (or (<= (- x2 x1) (* 2 gap)) (<= (- y2 y1) (* 2 gap)))
+      (progn (princ "at-edit:ai-double-rect: gap 过大") nil)
+      (progn
+        (setq a (at-edit:mk-pl (list (list x1 y1) (list x2 y1)
+                                     (list x2 y2) (list x1 y2)) t layer)
+              b (at-edit:mk-pl (list (list (+ x1 gap) (+ y1 gap))
+                                     (list (- x2 gap) (+ y1 gap))
+                                     (list (- x2 gap) (- y2 gap))
+                                     (list (+ x1 gap) (- y2 gap))) t layer))
+        (setq res (vl-remove nil (list a b)))
+        (if res res nil))))
+
+(defun at-edit:ai-rect-diagonals (ent layer / b x1 y1 x2 y2 res)
+  "矩对角线：按包围盒画两条对角线，返回线表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-rect-diagonals (car (entsel)) nil)"
+  (setq b (at-edit:bb-of ent))
+  (if (null b)
+      (princ "at-edit:ai-rect-diagonals: 无包围盒") nil)
+  (if b
+      (progn
+        (setq x1 (car b) y1 (cadr b) x2 (caddr b) y2 (cadddr b))
+        (setq res (vl-remove nil
+                            (list (at-edit:mk-line (list x1 y1) (list x2 y2) layer)
+                                  (at-edit:mk-line (list x2 y1) (list x1 y2) layer))))
+        (if res res nil))))
+
+(defun at-edit:ai-triangle (pt side layer / h p2 p3 res)
+  "正三角形：pt 为底边左端点，side 为边长，返回闭合多段线表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-triangle '(0 0) 50 nil)"
+  (if (or (null pt) (null side) (<= side 0))
+      (princ "at-edit:ai-triangle: 参数无效") nil)
+  (if (and pt side (> side 0))
+      (progn
+        (setq h (* side (sqrt 3.0) 0.5)
+              p2 (list (+ (car pt) side) (cadr pt) 0.0)
+              p3 (list (+ (car pt) (/ side 2.0)) (+ (cadr pt) h) 0.0))
+        (setq res (at-edit:mk-pl (list pt p2 p3) t layer))
+        (if res (list res) nil))))
+
+(defun at-edit:ai-star (pt r1 r2 n layer / pts i a res)
+  "星形：pt 圆心，r1 外半径，r2 内半径，n 角数，返回闭合多段线表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-star '(0 0) 50 20 5 nil)"
+  (if (or (null pt) (null r1) (null r2) (null n) (< n 3))
+      (princ "at-edit:ai-star: 参数无效") nil)
+  (if (and pt r1 r2 n (>= n 3))
+      (progn
+        (setq pts nil
+              i 0)
+        (while (< i (* 2 n))
+          (setq a (- (* (/ pi n) i) (/ pi 2.0)))
+          (setq pts (cons (list (+ (car pt) (* (if (= 0 (rem i 2)) r1 r2) (cos a)))
+                                (+ (cadr pt) (* (if (= 0 (rem i 2)) r1 r2) (sin a)))
+                                0.0)
+                          pts))
+          (setq i (1+ i)))
+        (setq res (at-edit:mk-pl (reverse pts) t layer))
+        (if res (list res) nil))))
+
+(defun at-edit:ai-centered-rect (pt w h layer / x y res)
+  "中心矩形：pt 为矩形中心，w/h 为宽高，返回闭合多段线表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-centered-rect '(0 0) 100 60 nil)"
+  (if (or (null pt) (null w) (null h) (<= w 0) (<= h 0))
+      (princ "at-edit:ai-centered-rect: 参数无效") nil)
+  (if (and pt w h (> w 0) (> h 0))
+      (progn
+        (setq x (/ w 2.0) y (/ h 2.0))
+        (setq res (at-edit:mk-pl
+                   (list (list (- (car pt) x) (- (cadr pt) y))
+                         (list (+ (car pt) x) (- (cadr pt) y))
+                         (list (+ (car pt) x) (+ (cadr pt) y))
+                         (list (- (car pt) x) (+ (cadr pt) y))) t layer))
+        (if res (list res) nil))))
+
+(defun at-edit:ai-cross (pt size ang layer / p res)
+  "十字线：pt 中心，size 半长，ang 角度，返回两条线表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-cross '(0 0) 10 0 nil)"
+  (if (or (null pt) (null size) (<= size 0))
+      (princ "at-edit:ai-cross: 参数无效") nil)
+  (if (and pt size (> size 0))
+      (progn
+        (setq ang (if (numberp ang) ang 0.0))
+        (setq p (polar pt ang size))
+        (setq res (list (at-edit:mk-line (polar pt (+ ang pi) size) p layer)
+                        (at-edit:mk-line (polar pt (+ ang (/ pi 2.0)) size)
+                                         (polar pt (+ ang (* 1.5 pi)) size)
+                                         layer)))
+        (setq res (vl-remove nil res))
+        (if res res nil))))
+
+(defun at-edit:ai-angle-line (pt len ang layer / res)
+  "角度线：从 pt 按角度 ang 画长度 len 的线，返回线表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-angle-line '(0 0) 100 0.7854 nil)"
+  (if (or (null pt) (null len) (null ang))
+      (princ "at-edit:ai-angle-line: 参数无效") nil)
+  (if (and pt len ang)
+      (progn
+        (setq res (at-edit:mk-line pt (polar pt ang len) layer))
+        (if res (list res) nil))))
+
+(defun at-edit:ai-concentric (pt r1 r2 n layer / dr i res)
+  "同心圆：pt 圆心，r1~r2 之间等距画 n 个圆，返回圆表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-concentric '(0 0) 10 50 5 nil)"
+  (if (or (null pt) (null r1) (null r2) (null n) (< n 1))
+      (princ "at-edit:ai-concentric: 参数无效") nil)
+  (if (and pt r1 r2 n (>= n 1))
+      (progn
+        (setq dr (/ (- (max r1 r2) (min r1 r2)) (max 1 (1- n)))
+              i 0)
+        (while (< i n)
+          (setq res (cons (at-edit:mk-circle pt (+ (min r1 r2) (* dr i)) layer) res))
+          (setq i (1+ i)))
+        (setq res (vl-remove nil res))
+        (if res (reverse res) nil))))
+
+(defun at-edit:ai-circumcircle (p1 p2 p3 layer / ax ay bx by cx cy d a2 b2 c2 ux uy c)
+  "三点外接圆（求三角形外心），返回圆表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-circumcircle '(0 0) '(10 0) '(0 10) nil)"
+  (setq ax (car p1) ay (cadr p1)
+        bx (car p2) by (cadr p2)
+        cx (car p3) cy (cadr p3)
+        d (* 2.0 (+ (* ax (- by cy)) (* bx (- cy ay)) (* cx (- ay by)))))
+  (if (equal d 0.0 0.000001)
+      (progn (princ "at-edit:ai-circumcircle: 三点共线") nil)
+      (progn
+        (setq a2 (+ (* ax ax) (* ay ay))
+              b2 (+ (* bx bx) (* by by))
+              c2 (+ (* cx cx) (* cy cy))
+              ux (/ (+ (* a2 (- by cy)) (* b2 (- cy ay)) (* c2 (- ay by))) d)
+              uy (/ (+ (* a2 (- cx bx)) (* b2 (- ax cx)) (* c2 (- bx ax))) d)
+              c (list ux uy 0.0))
+        (list (at-edit:mk-circle c (distance c p1) layer)))))
+
+;; ============ 线/圆转换 ============
+
+(defun at-edit:ai-line-to-rect (ent layer / pts b res)
+  "直线转矩：以直线两端为对角线画矩形，返回闭合多段线表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-line-to-rect (car (entsel)) nil)"
+  (setq pts (at-edit:pts-of ent))
+  (if (or (null pts) (/= 2 (length pts)))
+      (princ "at-edit:ai-line-to-rect: 需要直线") nil)
+  (if (and pts (= 2 (length pts)))
+      (progn
+        (setq b (list (min (car (car pts)) (car (cadr pts)))
+                      (min (cadr (car pts)) (cadr (cadr pts)))
+                      (max (car (car pts)) (car (cadr pts)))
+                      (max (cadr (car pts)) (cadr (cadr pts)))))
+        (setq res (at-edit:mk-pl
+                   (list (list (car b) (cadr b)) (list (caddr b) (cadr b))
+                         (list (caddr b) (cadddr b)) (list (car b) (cadddr b)))
+                   t layer))
+        (if res (list res) nil))))
+
+(defun at-edit:ai-line-to-circle (ent layer / pts c)
+  "直线转圆：以直线为直径画圆，返回圆表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-line-to-circle (car (entsel)) nil)"
+  (setq pts (at-edit:pts-of ent))
+  (if (or (null pts) (/= 2 (length pts)) (equal (car pts) (cadr pts) 0.000001))
+      (progn (princ "at-edit:ai-line-to-circle: 需要非零长度直线") nil)
+      (progn
+        (setq c (at-edit:mid (car pts) (cadr pts)))
+        (list (at-edit:mk-circle c (/ (distance (car pts) (cadr pts)) 2.0) layer)))))
+
+(defun at-edit:ai-rect-to-circle (ent layer / b c r)
+  "矩形转圆：以外接圆（半径=半对角线）画圆，返回圆表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-rect-to-circle (car (entsel)) nil)"
+  (setq b (at-edit:bb-of ent))
+  (if (null b)
+      (progn (princ "at-edit:ai-rect-to-circle: 无包围盒") nil)
+      (progn
+        (setq c (list (/ (+ (car b) (caddr b)) 2.0)
+                      (/ (+ (cadr b) (cadddr b)) 2.0) 0.0)
+              r (/ (sqrt (+ (expt (- (caddr b) (car b)) 2)
+                            (expt (- (cadddr b) (cadr b)) 2))) 2.0))
+        (list (at-edit:mk-circle c r layer)))))
+
+(defun at-edit:ai-circle-to-polygon (ent n layer / cr c r i a res)
+  "圆转多边：按圆内接正 n 边形画闭合多段线，返回多段线表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-circle-to-polygon (car (entsel)) 6 nil)"
+  (setq cr (at-edit:circle-of ent))
+  (if (or (null cr) (null n) (< n 3))
+      (princ "at-edit:ai-circle-to-polygon: 需要圆且 n>=3") nil)
+  (if (and cr n (>= n 3))
+      (progn
+        (setq c (car cr) r (cadr cr) i 0)
+        (while (< i n)
+          (setq a (+ (/ pi 2.0) (/ (* 2.0 pi i) n)))
+          (setq res (cons (list (+ (car c) (* r (cos a)))
+                                (+ (cadr c) (* r (sin a))) 0.0) res))
+          (setq i (1+ i)))
+        (list (at-edit:mk-pl (reverse res) t layer)))))
+
+(defun at-edit:ai-circle-to-arc (ent a1 a2 layer / cr res d)
+  "圆转弧：用同样圆心/半径建圆弧并删除圆（DXF 类型不能原地改）。
+   返回新 ARC ename，失败返回 nil。"
+  "ename 或 nil"
+  "(at-edit:ai-circle-to-arc (car (entsel)) 0 1.5708 nil)"
+  (setq cr (at-edit:circle-of ent))
+  (if (or (null cr) (null a1) (null a2))
+      (progn (princ "at-edit:ai-circle-to-arc: 需要圆和起止角") nil)
+      (progn
+        (setq d (entget ent))
+        (setq res (at-edit:mk-arc (car cr) (cadr cr) a1 a2
+                                  (if layer layer (cdr (assoc 8 d)))))
+        (if res
+            (progn
+              (if (assoc 62 d) (entity:putdxf res 62 (cdr (assoc 62 d))))
+              (entdel ent)
+              res)
+            nil))))
+
+(defun at-edit:ai-arc-to-circle (ent layer / d res)
+  "弧转圆：用同样圆心/半径建整圆并删除圆弧（DXF 类型不能原地改）。
+   返回新 CIRCLE ename，失败返回 nil。"
+  "ename 或 nil"
+  "(at-edit:ai-arc-to-circle (car (entsel)) nil)"
+  (setq d (entget ent))
+  (if (or (null d) (/= "ARC" (cdr (assoc 0 d))))
+      (progn (princ "at-edit:ai-arc-to-circle: 需要圆弧") nil)
+      (progn
+        (setq res (at-edit:mk-circle (cdr (assoc 10 d)) (cdr (assoc 40 d))
+                                     (if layer layer (cdr (assoc 8 d)))))
+        (if res
+            (progn
+              (if (assoc 62 d) (entity:putdxf res 62 (cdr (assoc 62 d))))
+              (entdel ent)
+              res)
+            nil))))
+
+(defun at-edit:ai-arc-to-sector (ent width layer / d c r a1 a2 p1 p2 p3 p4 res)
+  "弧转扇环：把圆弧扩成带宽度的扇环（内外弧 + 两条径向线），返回图元表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-arc-to-sector (car (entsel)) 5.0 nil)"
+  (setq d (entget ent))
+  (if (or (null d) (/= "ARC" (cdr (assoc 0 d)))
+          (null width) (<= width 0))
+      (princ "at-edit:ai-arc-to-sector: 需要圆弧且带宽>0") nil)
+  (if (and d (= "ARC" (cdr (assoc 0 d))) width (> width 0))
+      (progn
+        (setq c (cdr (assoc 10 d)) r (cdr (assoc 40 d))
+              a1 (cdr (assoc 50 d)) a2 (cdr (assoc 51 d)))
+        (setq p1 (polar c a1 r) p2 (polar c a2 r)
+              p3 (polar c a2 (+ r width)) p4 (polar c a1 (+ r width)))
+        (setq res (vl-remove nil
+                              (list (at-edit:mk-arc c r a1 a2 layer)
+                                    (at-edit:mk-arc c (+ r width) a1 a2 layer)
+                                    (at-edit:mk-line p1 p4 layer)
+                                    (at-edit:mk-line p2 p3 layer))))
+        (if res res nil))))
+
+(defun at-edit:ai-circle-clean (circle ents gap layer / cr c r res en pts p1 p2 b segs)
+  "圆内清理（简化）：删除完全在圆内的图元；穿过圆的直线保留圆外两段。
+   circle: 圆 ename；ents: 要清理的图元表；gap: 保留间隙（可 nil）。
+   返回处理过的图元数。"
+  "整数"
+  "(at-edit:ai-circle-clean (car (entsel)) (pickset:to-list (ssget)) 0 nil)"
+  (setq cr (at-edit:circle-of circle))
+  (if (null cr)
+      (princ "at-edit:ai-circle-clean: 第一个参数不是圆") nil)
+  (if cr
+      (progn
+        (setq c (car cr) r (cadr cr) res 0)
+        (command "_.UNDO" "Begin")
+        (foreach en ents
+          (setq pts (at-edit:pts-of en))
+          (if (and pts (= 2 (length pts)))
+              (progn
+                (setq p1 (car pts) p2 (cadr pts))
+                (setq segs (at-edit:clip-line-circle p1 p2 c r))
+                (if (/= (length segs) 1)
+                    (progn
+                      (entdel en)
+                      (foreach s segs
+                        (at-edit:mk-line (car s) (cadr s) layer))
+                      (setq res (1+ res)))))
+              (progn
+                (setq b (at-edit:bb-of en))
+                (if (and b
+                         (<= (distance (list (car b) (cadr b)) c) r)
+                         (<= (distance (list (caddr b) (cadddr b)) c) r))
+                    (progn (entdel en) (setq res (1+ res)))))))
+        (command "_.UNDO" "End")
+        res)))
+
+(defun at-edit:clip-line-circle (p1 p2 c r / d u dx dy a b disc t1 t2 pa pb res)
+  "把线段按圆裁剪，返回圆外线段表（每段 (起点 终点)）。"
+  "线段表"
+  "(at-edit:clip-line-circle '(0 0) '(10 0) '(5 0) 2)"
+  (setq dx (- (car p2) (car p1)) dy (- (cadr p2) (cadr p1)))
+  (setq a (+ (* dx dx) (* dy dy)))
+  (setq b (* 2.0 (+ (* dx (- (car p1) (car c))) (* dy (- (cadr p1) (cadr c))))))
+  (setq d (+ (* (- (car p1) (car c)) (- (car p1) (car c)))
+             (* (- (cadr p1) (cadr c)) (- (cadr p1) (cadr c)))
+             (- (* r r))))
+  (setq disc (- (* b b) (* 4.0 a d)))
+  (cond
+    ((or (<= a 0.0) (< disc 0.0))
+     (list (list p1 p2)))
+    (t
+     (setq t1 (/ (- (- b) (sqrt disc)) (* 2.0 a))
+           t2 (/ (+ (- b) (sqrt disc)) (* 2.0 a)))
+     (setq res nil)
+     (if (> t1 0.0)
+         (setq res (cons (list p1 (list (+ (car p1) (* t1 dx))
+                                        (+ (cadr p1) (* t1 dy)) 0.0)) res)))
+     (if (< t2 1.0)
+         (setq res (cons (list (list (+ (car p1) (* t2 dx))
+                                     (+ (cadr p1) (* t2 dy)) 0.0) p2) res)))
+     (reverse res))))
+
+;; ============ 多段线编辑 ============
+
+(defun at-edit:ai-vertex-circles (ent r layer / pts res)
+  "顶点画圆：在多段线每个顶点画圆，返回圆表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-vertex-circles (car (entsel)) 2 nil)"
+  (setq pts (at-edit:pts-of ent))
+  (if (or (null pts) (null r) (<= r 0))
+      (princ "at-edit:ai-vertex-circles: 参数无效") nil)
+  (if (and pts r)
+      (progn
+        (foreach p pts
+          (setq res (cons (at-edit:mk-circle p r layer) res)))
+        (setq res (vl-remove nil res))
+        (if res (reverse res) nil))))
+
+(defun at-edit:ai-pl-reverse (ent / obj n i pts bulges newpts newbul closed arr flat p)
+  "PL反向：颠倒多段线顶点顺序（凸度取负并按段重排），返回原 ename。"
+  "ename 或 nil"
+  "(at-edit:ai-pl-reverse (car (entsel)))"
+  (setq pts (at-edit:pts-of ent))
+  (setq n (length pts))
+  (if (or (null pts) (< n 2))
+      (progn (princ "at-edit:ai-pl-reverse: 需要至少 2 个顶点的多段线") nil)
+      (progn
+        (setq obj (vlax-ename->vla-object ent))
+        (setq i 0 bulges nil)
+        (while (< i n)
+          (setq bulges (cons (vl-catch-all-apply 'vla-getbulge (list obj i)) bulges))
+          (setq i (1+ i)))
+        (setq bulges (reverse bulges))
+        (setq newpts (reverse pts))
+        (setq newbul nil i 0)
+        (while (< i (1- n))
+          (setq newbul (cons (- (nth (- n 2 i) bulges)) newbul))
+          (setq i (1+ i)))
+        (setq newbul (reverse newbul))
+        (setq closed (= 1 (logand 1 (cdr (assoc 70 (entget ent))))))
+        (if closed
+            (setq newbul (append newbul (list (- (nth (1- n) bulges)))))
+            (setq newbul (append newbul (list 0.0))))
+        (setq flat nil)
+        (foreach p newpts
+          (setq flat (append flat (list (float (car p)) (float (cadr p))))))
+        (setq arr (vlax-make-safearray vlax-vbDouble (cons 0 (1- (* 2 n)))))
+        (vlax-safearray-fill arr flat)
+        (vla-put-coordinates obj arr)
+        (setq i 0)
+        (while (< i n)
+          (vla-setbulge obj i (nth i newbul))
+          (setq i (1+ i)))
+        (entupd ent)
+        ent)))
+
+(defun at-edit:ai-extrude-vertex (ent idx dist layer / pts p prev next ang np res)
+  "挤出顶点（简化）：把第 idx 个顶点沿角平分线外移 dist，返回新多段线。
+   points: ent 多段线；idx 0 起；dist 外移距离。"
+  "ename 或 nil"
+  "(at-edit:ai-extrude-vertex (car (entsel)) 0 10 nil)"
+  (setq pts (at-edit:pts-of ent))
+  (if (or (null pts) (null idx) (< idx 0) (>= idx (length pts)))
+      (princ "at-edit:ai-extrude-vertex: 顶点号无效") nil)
+  (if (and pts idx (>= idx 0) (< idx (length pts)))
+      (progn
+        (setq p (nth idx pts)
+              prev (if (> idx 0) (nth (1- idx) pts) nil)
+              next (if (< (1+ idx) (length pts)) (nth (1+ idx) pts) nil))
+        (cond
+          ((and prev next)
+           (setq ang (/ (+ (angle p prev) (angle p next)) 2.0)))
+          (prev (setq ang (angle p prev)))
+          (next (setq ang (angle p next)))
+          (t (setq ang 0.0)))
+        (setq np (polar p ang dist))
+        (setq pts (append (if (> idx 0) (at-edit:head pts idx) nil)
+                          (list np)
+                          (if (< (1+ idx) (length pts))
+                              (at-edit:tail pts idx) nil)))
+        (setq res (at-edit:mk-pl pts (= 1 (cdr (assoc 70 (entget ent)))) layer))
+        res)))
+
+(defun at-edit:head (lst n / res i)
+  "取表前 n 个元素。"
+  "list"
+  "(at-edit:head '(1 2 3 4) 2)"
+  (setq res nil i 0)
+  (foreach x lst
+    (if (< i n) (setq res (cons x res)))
+    (setq i (1+ i)))
+  (reverse res))
+
+(defun at-edit:tail (lst n / res i)
+  "取表第 n 个之后的元素。"
+  "list"
+  "(at-edit:tail '(1 2 3 4) 1)"
+  (setq res nil i 0)
+  (foreach x lst
+    (if (> i n) (setq res (cons x res)))
+    (setq i (1+ i)))
+  (reverse res))
+
+;; ============ 复制类 ============
+
+(defun at-edit:ai-direction-copy (ent vec n layer / res i e)
+  "方向复制：把图元沿 vec 方向复制 n 份，返回新图元表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-direction-copy (car (entsel)) '(10 0) 5 nil)"
+  (if (or (null ent) (null vec) (null n) (< n 1))
+      (princ "at-edit:ai-direction-copy: 参数无效") nil)
+  (if (and ent vec n (>= n 1))
+      (progn
+        (command "_.UNDO" "Begin")
+        (setq i 1 res nil)
+        (while (<= i n)
+          (setq e (at-edit:copy-ent ent (list (* (car vec) i)
+                                               (* (cadr vec) i) 0.0) layer))
+          (if e (setq res (cons e res)))
+          (setq i (1+ i)))
+        (command "_.UNDO" "End")
+        (if res (reverse res) nil))))
+
+(defun at-edit:ai-angle-copy (ent pt ang n layer / res i e)
+  "角度复制：把图元绕 pt 每次旋转 ang，共复制 n 份，返回新图元表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-angle-copy (car (entsel)) '(0 0) 0.7854 4 nil)"
+  (if (or (null ent) (null pt) (null ang) (null n) (< n 1))
+      (princ "at-edit:ai-angle-copy: 参数无效") nil)
+  (if (and ent pt ang n (>= n 1))
+      (progn
+        (command "_.UNDO" "Begin")
+        (setq i 1 res nil)
+        (while (<= i n)
+          (setq e (at-edit:rotate-copy ent pt (* ang i) layer))
+          (if e (setq res (cons e res)))
+          (setq i (1+ i)))
+        (command "_.UNDO" "End")
+        (if res (reverse res) nil))))
+
+(defun at-edit:copy-ent (ent off layer / e)
+  "复制图元并平移 off，返回新 ename。"
+  "ename 或 nil"
+  "(at-edit:copy-ent (car (entsel)) '(10 0) nil)"
+  (setq e (vl-catch-all-apply 'vlax-invoke
+                              (list (vlax-ename->vla-object ent) 'Copy)))
+  (if (vl-catch-all-error-p e)
+      nil
+      (progn
+        (vl-catch-all-apply 'vlax-invoke
+                            (list e 'Move (vlax-3d-point '(0 0 0))
+                                  (vlax-3d-point off)))
+        (if layer (vl-catch-all-apply 'vla-put-layer (list e layer)))
+        (vlax-vla-object->ename e))))
+
+(defun at-edit:rotate-copy (ent pt ang layer / e)
+  "复制图元并绕 pt 旋转 ang，返回新 ename。"
+  "ename 或 nil"
+  "(at-edit:rotate-copy (car (entsel)) '(0 0) 1.57 nil)"
+  (setq e (vl-catch-all-apply 'vlax-invoke
+                              (list (vlax-ename->vla-object ent) 'Copy)))
+  (if (vl-catch-all-error-p e)
+      nil
+      (progn
+        (vl-catch-all-apply 'vlax-invoke
+                            (list e 'Rotate (vlax-3d-point pt) ang))
+        (if layer (vl-catch-all-apply 'vla-put-layer (list e layer)))
+        (vlax-vla-object->ename e))))
+
+(defun at-edit:ai-inter-copy (ents target n layer / res ip i j e p1 p2)
+  "交点复制：在选中直线的交点处复制 target，返回复制表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-inter-copy (pickset:to-list (ssget)) (car (entsel)) nil nil)"
+  (if (or (null ents) (null target))
+      (princ "at-edit:ai-inter-copy: 参数无效") nil)
+  (if (and ents target)
+      (progn
+        (setq res nil i 0)
+        (command "_.UNDO" "Begin")
+        (while (< i (length ents))
+          (setq j (1+ i))
+          (while (< j (length ents))
+            (setq p1 (at-edit:pts-of (nth i ents))
+                  p2 (at-edit:pts-of (nth j ents)))
+            (if (and p1 p2 (= 2 (length p1)) (= 2 (length p2)))
+                (progn
+                  (setq ip (at-edit:inter-pts (car p1) (cadr p1)
+                                              (car p2) (cadr p2)))
+                  (if ip
+                      (progn
+                        (setq e (at-edit:move-copy target
+                                                   (list (- (car ip)
+                                                            (car (at-edit:ent-pt target)))
+                                                         (- (cadr ip)
+                                                            (cadr (at-edit:ent-pt target)))
+                                                         0.0)
+                                                   layer))
+                        (if e (setq res (cons e res)))))))
+            (setq j (1+ j)))
+          (setq i (1+ i)))
+        (command "_.UNDO" "End")
+        (if res (reverse res) nil))))
+
+(defun at-edit:ent-pt (ent / d p)
+  "取图元代表点（组码 10）。"
+  "点表"
+  "(at-edit:ent-pt (car (entsel)))"
+  (setq d (entget ent))
+  (if d
+      (progn
+        (setq p (cdr (assoc 10 d)))
+        (if p p '(0.0 0.0 0.0)))
+      '(0.0 0.0 0.0)))
+
+(defun at-edit:move-copy (ent off layer / e)
+  "复制并平移（绝对偏移）。"
+  "ename 或 nil"
+  "(at-edit:move-copy (car (entsel)) '(10 0) nil)"
+  (at-edit:copy-ent ent off layer))
+
+;; ============ 描图/中心线/断线 ============
+
+(defun at-edit:ai-trace-copy (ents dx dy layer / res e)
+  "描图（简化）：把选中的图元整体偏移复制一遍，返回新图元表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-trace-copy (pickset:to-list (ssget)) 20 0 nil)"
+  (if (null ents)
+      (progn (princ "at-edit:ai-trace-copy: ents 为空") nil)
+      (progn
+        (command "_.UNDO" "Begin")
+        (foreach e ents
+          (setq e (at-edit:copy-ent e (list dx dy 0.0) layer))
+          (if e (setq res (cons e res))))
+        (command "_.UNDO" "End")
+        (if res (reverse res) nil))))
+
+(defun at-edit:ai-centerline (ents ext layer / res e cr c r b cx cy len)
+  "加中心线：圆画十字中心线，其他图元按包围盒中心画十字；ext 为外伸长度。
+   返回线表，失败返回 nil。"
+  "ename 列表或 nil"
+  "(at-edit:ai-centerline (pickset:to-list (ssget)) 5 nil)"
+  (setq ext (if (and (numberp ext) (> ext 0)) ext 2.0))
+  (foreach e ents
+    (setq cr (at-edit:circle-of e))
+    (cond
+      (cr
+       (setq c (car cr) r (cadr cr))
+       (setq res (cons (at-edit:mk-line
+                        (list (- (car c) r ext) (cadr c) 0.0)
+                        (list (+ (car c) r ext) (cadr c) 0.0) layer) res))
+       (setq res (cons (at-edit:mk-line
+                        (list (car c) (- (cadr c) r ext) 0.0)
+                        (list (car c) (+ (cadr c) r ext) 0.0) layer) res)))
+      (t
+       (setq b (at-edit:bb-of e))
+       (if b
+           (progn
+             (setq cx (/ (+ (car b) (caddr b)) 2.0)
+                   cy (/ (+ (cadr b) (cadddr b)) 2.0)
+                   len (/ (max (- (caddr b) (car b))
+                               (- (cadddr b) (cadr b))) 2.0))
+             (setq res (cons (at-edit:mk-line
+                              (list (- cx len ext) cy 0.0)
+                              (list (+ cx len ext) cy 0.0) layer) res))
+             (setq res (cons (at-edit:mk-line
+                              (list cx (- cy len ext) 0.0)
+                              (list cx (+ cy len ext) 0.0) layer) res))))))
+  (setq res (vl-remove nil res))
+  (if res res nil)))
+
+(defun at-edit:ai-self-break (ents gap / res i j p1 p2 p3 p4 ip cuts en pts c1 c2)
+  "自断线（简化）：选中直线两两求交，在交点处留 gap 间隙断开。
+   返回新线段表，失败返回 nil。"
+  "ename 列表或 nil"
+  "(at-edit:ai-self-break (pickset:to-list (ssget)) 2.0)"
+  (if (or (null ents) (null gap) (< gap 0))
+      (progn (princ "at-edit:ai-self-break: 参数无效") nil)
+      (progn
+        (command "_.UNDO" "Begin")
+        (setq i 0 res nil)
+        (while (< i (length ents))
+          (setq pts (at-edit:pts-of (nth i ents)))
+          (if (and pts (= 2 (length pts)))
+              (progn
+                (setq p1 (car pts) p2 (cadr pts) cuts nil)
+                (setq j 0)
+                (while (< j (length ents))
+                  (if (/= i j)
+                      (progn
+                        (setq p3 (at-edit:pts-of (nth j ents)))
+                        (if (and p3 (= 2 (length p3)))
+                            (progn
+                              (setq ip (at-edit:inter-pts p1 p2 (car p3) (cadr p3)))
+                              (if ip
+                                  (setq cuts (cons (distance p1 ip) cuts)))))))
+                  (setq j (1+ j)))
+                (if cuts
+                    (progn
+                      (setq cuts (vl-sort cuts '<))
+                      (setq c1 0.0)
+                      (foreach c2 cuts
+                        (if (> (- c2 c1) gap)
+                            (progn
+                              (setq res (cons (at-edit:mk-line
+                                               (polar p1 (angle p1 p2) c1)
+                                               (polar p1 (angle p1 p2) (- c2 gap))
+                                               nil) res))
+                              (setq c1 (+ c2 gap))))
+                        )
+                      (setq res (cons (at-edit:mk-line
+                                       (polar p1 (angle p1 p2) c1) p2 nil) res))
+                      (entdel (nth i ents)))
+                    (setq res (cons (nth i ents) res)))))
+          (setq i (1+ i)))
+        (command "_.UNDO" "End")
+        (setq res (vl-remove nil res))
+        (if res (reverse res) nil))))
+
+(defun at-edit:ai-distort-line (ent amount / pts p1 p2 mid nrm g)
+  "直线变形（简化）：把直线换成三点多段线，中点在法向偏移 amount。
+   返回新多段线，失败返回 nil。"
+  "ename 或 nil"
+  "(at-edit:ai-distort-line (car (entsel)) 10)"
+  (setq pts (at-edit:pts-of ent))
+  (if (or (null pts) (/= 2 (length pts)) (null amount))
+      (progn (princ "at-edit:ai-distort-line: 需要直线和偏移量") nil)
+      (progn
+        (setq p1 (car pts) p2 (cadr pts)
+              mid (at-edit:mid p1 p2)
+              nrm (angle p1 p2))
+        (setq g (polar mid (+ nrm (/ pi 2.0)) amount))
+        (setq n (at-edit:mk-pl (list p1 g p2) nil nil))
+        (if n
+            (progn (entdel ent) n)
+            nil))))
+
+;; ============ 双线/边界 ============
+
+(defun at-edit:ai-doubleline-divide (l1 l2 cnt layer / p1 p2 p3 p4 i a b res)
+  "双线等分：在两条线之间插入 cnt-1 条等分线，返回线表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-doubleline-divide (car (entsel)) (car (entsel)) 4 nil)"
+  (setq p1 (at-edit:pts-of l1) p2 (at-edit:pts-of l2))
+  (if (or (null p1) (null p2) (/= 2 (length p1)) (/= 2 (length p2))
+          (null cnt) (< cnt 2))
+      (progn (princ "at-edit:ai-doubleline-divide: 需要两条线和 cnt>=2") nil)
+      (progn
+        (setq i 1 res nil)
+        (while (< i cnt)
+          (setq a (at-edit:lerp (car p1) (car p2) (/ (float i) cnt))
+                b (at-edit:lerp (cadr p1) (cadr p2) (/ (float i) cnt)))
+          (setq res (cons (at-edit:mk-line a b layer) res))
+          (setq i (1+ i)))
+        (setq res (vl-remove nil res))
+        (if res (reverse res) nil))))
+
+(defun at-edit:lerp (p1 p2 tt)
+  "两点线性插值。"
+  "点表"
+  "(at-edit:lerp '(0 0) '(10 0) 0.5)"
+  (list (+ (car p1) (* (- (car p2) (car p1)) tt))
+        (+ (cadr p1) (* (- (cadr p2) (cadr p1)) tt))
+        0.0))
+
+(defun at-edit:ai-frame-trim (ents inner / res e b bb n)
+  "双框内剪（简化）：删除完全落在内框包围盒内的图元。
+   ents: 待处理图元；inner: 内框图元（用其包围盒）。
+   返回删除数量。"
+  "整数"
+  "(at-edit:ai-frame-trim (pickset:to-list (ssget)) (car (entsel)))"
+  (setq b (at-edit:bb-of inner))
+  (if (null b)
+      (progn (princ "at-edit:ai-frame-trim: 内框无包围盒") nil)
+      (progn
+        (setq n 0)
+        (command "_.UNDO" "Begin")
+        (foreach e ents
+          (setq bb (at-edit:bb-of e))
+          (if (and bb
+                   (>= (car bb) (car b)) (>= (cadr bb) (cadr b))
+                   (<= (caddr bb) (caddr b)) (<= (cadddr bb) (cadddr b)))
+              (progn (entdel e) (setq n (1+ n)))))
+        (command "_.UNDO" "End")
+        n)))
+
+(defun at-edit:ai-boundary-grid (pl spacing layer / b x y res)
+  "边界分格（简化）：在闭合多段线包围盒内按 spacing 画网格线。
+   返回线表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-boundary-grid (car (entsel)) 50 nil)"
+  (setq b (at-edit:bb-of pl))
+  (if (or (null b) (null spacing) (<= spacing 0))
+      (progn (princ "at-edit:ai-boundary-grid: 参数无效") nil)
+      (progn
+        (setq x (+ (car b) spacing))
+        (while (< x (caddr b))
+          (setq res (cons (at-edit:mk-line
+                           (list x (cadr b) 0.0) (list x (cadddr b) 0.0) layer) res))
+          (setq x (+ x spacing)))
+        (setq y (+ (cadr b) spacing))
+        (while (< y (cadddr b))
+          (setq res (cons (at-edit:mk-line
+                           (list (car b) y 0.0) (list (caddr b) y 0.0) layer) res))
+          (setq y (+ y spacing)))
+        (setq res (vl-remove nil res))
+        (if res (reverse res) nil))))
+
+(defun at-edit:ai-sharp-corners (ents tol layer / res i j p1 p2 p3 p4 ip d1 d2 e1 e2)
+  "批量尖角：两线端点相近时把端点延伸到交点（倒尖角=尖角连接）。
+   tol: 端点容差；返回修改的线表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-sharp-corners (pickset:to-list (ssget)) 1.0 nil)"
+  (setq tol (if (and (numberp tol) (> tol 0)) tol 1.0))
+  (setq i 0 res nil)
+  (while (< i (length ents))
+    (setq p1 (at-edit:pts-of (nth i ents)))
+    (if p1
+        (progn
+          (setq j (1+ i))
+          (while (< j (length ents))
+            (setq p2 (at-edit:pts-of (nth j ents)))
+            (if (and p2 (= 2 (length p1)) (= 2 (length p2)))
+                (progn
+                  (setq ip (inters (car p1) (cadr p1) (car p2) (cadr p2) nil))
+                  (if ip
+                      (progn
+                        (setq d1 (min (distance (car p1) ip) (distance (cadr p1) ip))
+                              d2 (min (distance (car p2) ip) (distance (cadr p2) ip)))
+                        (if (and (<= d1 tol) (<= d2 tol))
+                            (progn
+                              (if (< (distance (car p1) ip) (distance (cadr p1) ip))
+                                  (entity:putdxf (nth i ents) 10 ip)
+                                  (entity:putdxf (nth i ents) 11 ip))
+                              (if (< (distance (car p2) ip) (distance (cadr p2) ip))
+                                  (entity:putdxf (nth j ents) 10 ip)
+                                  (entity:putdxf (nth j ents) 11 ip))
+                              (setq res (cons (nth i ents) res))
+                              (setq res (cons (nth j ents) res))))))))
+            (setq j (1+ j)))))
+    (setq i (1+ i)))
+  (if res (reverse res) nil))
+
+;; ============ 曲线转换 ============
+
+(defun at-edit:ai-pl-to-spline (ent layer / pts dxf)
+  "PL转SPL：用多段线顶点生成拟合样条，返回 SPLINE ename；失败返回 nil。"
+  "ename 或 nil"
+  "(at-edit:ai-pl-to-spline (car (entsel)) nil)"
+  (setq pts (at-edit:pts-of ent))
+  (if (or (null pts) (< (length pts) 4))
+      (progn (princ "at-edit:ai-pl-to-spline: 至少 4 个顶点") nil)
+      (progn
+        (setq dxf (append (list '(0 . "SPLINE") '(100 . "AcDbEntity")
+                                (cons 8 (if layer layer (getvar "clayer")))
+                                '(100 . "AcDbSpline")
+                                '(210 0.0 0.0 1.0)
+                                '(70 . 8) '(71 . 3)
+                                (cons 74 (length pts)))
+                          (mapcar '(lambda (p) (cons 11 (list (car p) (cadr p) 0.0))) pts)))
+        (entmakex dxf))))
+
+(defun at-edit:ai-solid-circle (c r layer / e)
+  "实心圆：用 DONUT 内径 0 画实心圆，返回 ename。"
+  "ename 或 nil"
+  "(at-edit:ai-solid-circle '(0 0) 10 nil)"
+  (if (or (null c) (null r) (<= r 0))
+      (progn (princ "at-edit:ai-solid-circle: 参数无效") nil)
+      (progn
+        (command "_.DONUT" 0.0 r c "")
+        (setq e (entlast))
+        (if (and e (= "LWPOLYLINE" (cdr (assoc 0 (entget e)))))
+            (progn (if layer (entity:putdxf e 8 layer)) e)
+            nil))))
+
+(defun at-edit:ai-two-point-circle (p1 p2 layer / c)
+  "两点画圆：以两点为直径画圆，返回圆表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-two-point-circle '(0 0) '(10 0) nil)"
+  (if (or (null p1) (null p2) (equal p1 p2 0.000001))
+      (progn (princ "at-edit:ai-two-point-circle: 两点重合") nil)
+      (progn
+        (setq c (at-edit:mid p1 p2))
+        (list (at-edit:mk-circle c (/ (distance p1 p2) 2.0) layer)))))
+
+;; ============ 线型/符号 ============
+
+(defun at-edit:ai-width-line (pts width layer / res i p q nrm a b l r)
+  "宽度线（简化）：沿折线两侧各偏移 width/2 画双线，端头封口。
+   返回 (左线 右线 端封口1 端封口2) 表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-width-line (at-edit:pts-of (car (entsel))) 10 nil)"
+  (if (or (null pts) (< (length pts) 2) (null width) (<= width 0))
+      (progn (princ "at-edit:ai-width-line: 参数无效") nil)
+      (progn
+        (setq l nil r nil i 0)
+        (while (< i (length pts))
+          (setq p (nth i pts)
+                a (if (> i 0) (angle (nth (1- i) pts) p) nil)
+                b (if (< (1+ i) (length pts)) (angle p (nth (1+ i) pts)) nil))
+          (cond
+            ((and a b) (setq nrm (/ (+ a b) 2.0)))
+            (a (setq nrm a))
+            (b (setq nrm b))
+            (t (setq nrm 0.0)))
+          (setq q (+ nrm (/ pi 2.0)))
+          (setq l (cons (polar p q (/ width 2.0)) l)
+                r (cons (polar p (- q pi) (/ width 2.0)) r))
+          (setq i (1+ i)))
+        (setq l (reverse l) r (reverse r))
+        (setq res (vl-remove nil
+                             (list (at-edit:mk-pl l nil layer)
+                                   (at-edit:mk-pl r nil layer)
+                                   (at-edit:mk-line (car l) (car r) layer)
+                                   (at-edit:mk-line (car (reverse l)) (car (reverse r)) layer))))
+        res)))
+
+(defun at-edit:ai-pattern-line (p1 p2 amp periods layer / len i n a p res)
+  "花样线（简化）：沿两点画正弦波折线，amp 振幅，periods 波数。
+   返回多段线表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-pattern-line '(0 0) '(100 0) 10 3 nil)"
+  (if (or (null p1) (null p2) (null amp) (null periods) (<= periods 0))
+      (progn (princ "at-edit:ai-pattern-line: 参数无效") nil)
+      (progn
+        (setq len (distance p1 p2)
+              n 60 i 0 res nil
+              a (angle p1 p2))
+        (while (<= i n)
+          (setq p (polar p1 a (* len (/ (float i) n))))
+          (setq p (polar p (+ a (/ pi 2.0))
+                         (* amp (sin (* 2.0 pi periods (/ (float i) n))))))
+          (setq res (cons p res))
+          (setq i (1+ i)))
+        (setq res (at-edit:mk-pl (reverse res) nil layer))
+        (if res (list res) nil))))
+
+(defun at-edit:ai-line-with-circles (p1 p2 r step layer / len a i p res n e)
+  "带圆线：两点连线，并按 step 间距在线上画半径 r 的圆。返回图元表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-line-with-circles '(0 0) '(100 0) 3 20 nil)"
+  (if (or (null p1) (null p2) (null r) (null step) (<= step 0))
+      (progn (princ "at-edit:ai-line-with-circles: 参数无效") nil)
+      (progn
+        (setq len (distance p1 p2)
+              a (angle p1 p2)
+              i 0 res nil)
+        (setq res (cons (at-edit:mk-line p1 p2 layer) res))
+        (while (<= i len)
+          (setq p (polar p1 a i))
+          (setq res (cons (at-edit:mk-circle p r layer) res))
+          (setq i (+ i step)))
+        (setq res (vl-remove nil res))
+        (if res (reverse res) nil))))
+
+(defun at-edit:ai-solid-star (c r1 r2 n layer / res)
+  "实心星（简化）：星形多段线 + 内部填充 SOLID 不生成，仅返回星形多段线。
+   与 at-edit:ai-star 相同，便于菜单对照。"
+  "ename 列表或 nil"
+  "(at-edit:ai-solid-star '(0 0) 50 20 5 nil)"
+  (at-edit:ai-star c r1 r2 n layer))
+
+;; ============ 视图/系统 ============
+
+(defun at-edit:ai-osnap (mode / old)
+  "对象捕捉：设置 OSMODE（mode 为位码），返回原值。"
+  "整数或 nil"
+  "(at-edit:ai-osnap 39)"
+  (setq old (getvar "OSMODE"))
+  (if (and (numberp mode) (setvar "OSMODE" mode)) old nil))
+
+(defun at-edit:ai-draw-angle (ang / old)
+  "绘图角度：设置 SNAPANG（弧度），返回原值。"
+  "实数或 nil"
+  "(at-edit:ai-draw-angle 0.7854)"
+  (setq old (getvar "SNAPANG"))
+  (if (and (numberp ang) (setvar "SNAPANG" ang)) old nil))
+
+(defun at-edit:ai-view-twist (ang / r)
+  "旋转视图：设置 VIEWTWIST（弧度），返回设定值；不支持时返回 nil。"
+  "实数或 nil"
+  "(at-edit:ai-view-twist 0.7854)"
+  (setq r (vl-catch-all-apply 'setvar (list "VIEWTWIST" ang)))
+  (if (vl-catch-all-error-p r) nil ang))
+
+(defun at-edit:ai-start-point (curve / p)
+  "查询起点：返回曲线起点。"
+  "点表或 nil"
+  "(at-edit:ai-start-point (car (entsel)))"
+  (setq p (vl-catch-all-apply 'vlax-curve-getStartPoint (list curve)))
+  (if (or (vl-catch-all-error-p p) (null p)) nil p))
+
+;; ============ 中线/提示框/弧切角 ============
+
+(defun at-edit:ai-midline (l1 l2 layer / p1 p2 p3 p4)
+  "中线：连接两条线的中点，返回线表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-midline (car (entsel)) (car (entsel)) nil)"
+  (setq p1 (at-edit:pts-of l1) p2 (at-edit:pts-of l2))
+  (if (or (null p1) (null p2) (/= 2 (length p1)) (/= 2 (length p2)))
+      (progn (princ "at-edit:ai-midline: 需要两条线") nil)
+      (progn
+        (setq p3 (at-edit:mid (car p1) (cadr p1))
+              p4 (at-edit:mid (car p2) (cadr p2)))
+        (setq p1 (at-edit:mk-line p3 p4 layer))
+        (if p1 (list p1) nil))))
+
+(defun at-edit:ai-callout (pt w h text layer / b1 b2 res t1 t2 t3 t4)
+  "提示框：在 pt 上方画矩形 + 引线 + 文字，返回图元表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-callout '(0 0) 60 20 \"说明\" nil)"
+  (if (or (null pt) (null text))
+      (progn (princ "at-edit:ai-callout: 参数无效") nil)
+      (progn
+        (setq w (if (and (numberp w) (> w 0)) w 60.0)
+              h (if (and (numberp h) (> h 0)) h 20.0))
+        (setq t1 (list (+ (car pt) 5.0) (+ (cadr pt) 5.0) 0.0)
+              t2 (list (+ (car pt) 5.0) (+ (cadr pt) 5.0 h) 0.0)
+              t3 (list (+ (car pt) 5.0 w) (+ (cadr pt) 5.0 h) 0.0)
+              t4 (list (+ (car pt) 5.0 w) (+ (cadr pt) 5.0) 0.0))
+        (setq res (vl-remove nil
+                             (list (at-edit:mk-line pt t1 layer)
+                                   (at-edit:mk-line t1 t2 layer)
+                                   (at-edit:mk-line t2 t3 layer)
+                                   (at-edit:mk-line t3 t4 layer)
+                                   (at-edit:mk-line t4 t1 layer))))
+        (setq b1 (at-edit:mk-line pt (list (car pt) (+ (cadr pt) 0.0) 0.0) layer))
+        (setq b2 (entmakex (list '(0 . "TEXT")
+                                 (cons 10 (list (+ (car pt) 8.0)
+                                                (+ (cadr pt) 8.0) 0.0))
+                                 (cons 1 text)
+                                 (cons 40 (* 0.5 h)))))
+        (if b2
+            (progn (if layer (entity:putdxf b2 8 layer))
+                   (setq res (cons b2 res))))
+        (if res (reverse res) nil))))
+
+(defun at-edit:ai-arc-corner (p1 p2 p3 r layer / a1 a2 half d t1 t2 c ang res)
+  "弧切角线：在 p1-p2-p3 转角处画半径 r 的相切圆弧，返回弧表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-arc-corner '(0 0) '(50 0) '(50 50) 10 nil)"
+  (if (or (null p1) (null p2) (null p3) (null r) (<= r 0))
+      (progn (princ "at-edit:ai-arc-corner: 参数无效") nil)
+      (progn
+        (setq a1 (angle p2 p1)
+              a2 (angle p2 p3)
+              half (abs (/ (- a2 a1) 2.0)))
+        (if (or (< half 0.0001) (> half 1.5707))
+            (progn (princ "at-edit:ai-arc-corner: 三点接近共线") nil)
+            (progn
+              (setq d (/ r (at-edit:tan half))
+                    t1 (polar p2 a1 d)
+                    t2 (polar p2 a2 d)
+                    ang (/ (+ a1 a2) 2.0)
+                    c (polar p2 ang (/ r (sin half))))
+              (setq res (at-edit:mk-arc c r
+                                        (angle c t1) (angle c t2) layer))
+              (if res (list res) nil))))))
+
+(defun at-edit:tan (x)
+  "正切（本运行时无全局 tan）。"
+  "实数"
+  "(at-edit:tan 0.7854)"
+  (/ (sin x) (cos x)))
+
+;; ============ 双线修剪/倒尖角/多线 ============
+
+(defun at-edit:ai-double-line-trim (b1 b2 ents layer / p1 p2 ia ib segs en pts res)
+  "双线修剪（简化）：把选中直线夹在两条边界线之间的部分剪掉，返回新线段表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-double-line-trim (car (entsel)) (car (entsel)) (pickset:to-list (ssget)) nil)"
+  (setq p1 (at-edit:pts-of b1) p2 (at-edit:pts-of b2))
+  (if (or (null p1) (null p2) (/= 2 (length p1)) (/= 2 (length p2)) (null ents))
+      (progn (princ "at-edit:ai-double-line-trim: 参数无效") nil)
+      (progn
+        (command "_.UNDO" "Begin")
+        (setq res nil)
+        (foreach en ents
+          (setq pts (at-edit:pts-of en))
+          (if (and pts (= 2 (length pts))
+                   (not (member en (list b1 b2))))
+              (progn
+                (setq ia (inters (car pts) (cadr pts) (car p1) (cadr p1) nil)
+                      ib (inters (car pts) (cadr pts) (car p2) (cadr p2) nil))
+                (if (and ia ib
+                         (at-edit:on-seg-p ia (car pts) (cadr pts))
+                         (at-edit:on-seg-p ib (car pts) (cadr pts)))
+                    (progn
+                      (entdel en)
+                      (setq segs (list (list (car pts) ia) (list ib (cadr pts))))
+                      (foreach s segs
+                        (setq e (at-edit:mk-line (car s) (cadr s) layer))
+                        (if e (setq res (cons e res)))))))))
+        (command "_.UNDO" "End")
+        (if res (reverse res) nil))))
+
+(defun at-edit:on-seg-p (p a b / d)
+  "判断点是否在线段 a-b 上。"
+  "T 或 nil"
+  "(at-edit:on-seg-p '(5 0) '(0 0) '(10 0))"
+  (setq d (+ (distance p a) (distance p b)))
+  (if (equal d (distance a b) 0.01) t nil))
+
+(defun at-edit:ai-chamfer-corner (l1 l2 d layer / p1 p2 p3 p4 ip a1 a2 t1 t2 res e)
+  "倒尖角（简化）：两条线端点接近时，在角点两侧 d 处连线形成倒角。
+   返回倒角线表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-chamfer-corner (car (entsel)) (car (entsel)) 5 nil)"
+  (setq p1 (at-edit:pts-of l1) p2 (at-edit:pts-of l2))
+  (if (or (null p1) (null p2) (/= 2 (length p1)) (/= 2 (length p2))
+          (null d) (<= d 0))
+      (progn (princ "at-edit:ai-chamfer-corner: 参数无效") nil)
+      (progn
+        (setq ip (inters (car p1) (cadr p1) (car p2) (cadr p2) nil))
+        (if (null ip)
+            (progn (princ "at-edit:ai-chamfer-corner: 两线不相交") nil)
+            (progn
+              (setq a1 (if (< (distance (car p1) ip) (distance (cadr p1) ip))
+                           (angle ip (car p1)) (angle ip (cadr p1)))
+                    a2 (if (< (distance (car p2) ip) (distance (cadr p2) ip))
+                           (angle ip (car p2)) (angle ip (cadr p2))))
+              (setq t1 (polar ip a1 d) t2 (polar ip a2 d))
+              (setq e (at-edit:mk-line t1 t2 layer))
+              (if e (list e) nil))))))
+
+(defun at-edit:ai-mline (pts width layer / res)
+  "多线（MLINE 替代）：按点表生成两条平行线，返回线表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-mline '((0 0) (100 0) (100 50)) 20 nil)"
+  (at-edit:ai-width-line pts width layer))
+
+;; ============ 交互命令与菜单 ============
+
+(@:add-menus
+ '(("编辑扩展"
+    ("内偏矩形" "(at-edit:inset-rect)")
+    ("双层矩形" "(at-edit:double-rect)")
+    ("矩对角线" "(at-edit:rect-diagonals)")
+    ("正三角形" "(at-edit:triangle)")
+    ("星形" "(at-edit:star)")
+    ("中心矩形" "(at-edit:centered-rect)")
+    ("十字线" "(at-edit:cross)")
+    ("两圆切线" "(at-edit:tangents)")
+    ("同心圆" "(at-edit:concentric)")
+    ("外接圆" "(at-edit:circumcircle)")
+    ("两点画圆" "(at-edit:two-point-circle)")
+    ("实心圆" "(at-edit:solid-circle)")
+    ("顶点画圆" "(at-edit:vertex-circles)")
+    ("圆转多边" "(at-edit:circle-to-polygon)")
+    ("直线转圆" "(at-edit:line-to-circle)")
+    ("矩形转圆" "(at-edit:rect-to-circle)")
+    ("圆转弧" "(at-edit:circle-to-arc)")
+    ("弧转圆" "(at-edit:arc-to-circle)")
+    ("弧转扇环" "(at-edit:arc-to-sector)")
+    ("PL反向" "(at-edit:pl-reverse)")
+    ("PL转SPL" "(at-edit:pl-to-spline)")
+    ("挤出顶点" "(at-edit:extrude-vertex)")
+    ("直线变形" "(at-edit:distort-line)")
+    ("中心线" "(at-edit:centerline)")
+    ("中线" "(at-edit:midline)")
+    ("双线等分" "(at-edit:doubleline-divide)")
+    ("边界分格" "(at-edit:boundary-grid)")
+    ("批量尖角" "(at-edit:sharp-corners)")
+    ("倒尖角" "(at-edit:chamfer-corner)")
+    ("双线修剪" "(at-edit:double-line-trim)")
+    ("双框内剪" "(at-edit:frame-trim)")
+    ("圆内清理" "(at-edit:circle-clean)")
+    ("角度线" "(at-edit:angle-line)")
+    ("弧切角线" "(at-edit:arc-corner)")
+    ("宽度线" "(at-edit:width-line)")
+    ("花样线" "(at-edit:pattern-line)")
+    ("带圆线" "(at-edit:line-with-circles)")
+    ("提示框" "(at-edit:callout)")
+    ("描图" "(at-edit:trace-copy)")
+    ("方向复制" "(at-edit:direction-copy)")
+    ("角度复制" "(at-edit:angle-copy)")
+    ("交点复制" "(at-edit:inter-copy)")
+    ("对象捕捉" "(at-edit:osnap)")
+    ("绘图角度" "(at-edit:draw-angle)")
+    ("旋转视图" "(at-edit:view-twist)")
+    ("查询起点" "(at-edit:start-point)")
+    ("多线" "(at-edit:mline)"))))
+
+(defun at-edit:ui-num (msg default / v)
+  "读实数，默认值。"
+  "实数"
+  "(at-edit:ui-num \"距离\" 5.0)"
+  (setq v (getreal (strcat "\n" msg " <" (rtos default 2 2) ">: ")))
+  (if v v default))
+
+(defun at-edit:inset-rect (/ e d)
+  (setq e (car (entsel "\n选择矩形/图元: ")))
+  (if e
+      (progn (setq d (at-edit:ui-num "向内偏移" 5.0))
+             (at-edit:ai-inset-rect e d nil)))
+  (princ))
+
+(defun at-edit:double-rect (/ p1 p2 g)
+  (setq p1 (getpoint "\n第一角点: "))
+  (setq p2 (getpoint p1 "\n对角点: "))
+  (if (and p1 p2)
+      (progn (setq g (at-edit:ui-num "间距" 5.0))
+             (at-edit:ai-double-rect p1 p2 g nil)))
+  (princ))
+
+(defun at-edit:rect-diagonals (/ e)
+  (if (setq e (car (entsel "\n选择矩形: ")))
+      (at-edit:ai-rect-diagonals e nil))
+  (princ))
+
+(defun at-edit:triangle (/ p s)
+  (setq p (getpoint "\n底边左端点: "))
+  (if p
+      (progn (setq s (at-edit:ui-num "边长" 50.0))
+             (at-edit:ai-triangle p s nil)))
+  (princ))
+
+(defun at-edit:star (/ p r1 r2 n)
+  (setq p (getpoint "\n星形中心: "))
+  (if p
+      (progn (setq r1 (at-edit:ui-num "外半径" 50.0)
+                   r2 (at-edit:ui-num "内半径" 20.0)
+                   n (getint "\n角数 <5>: "))
+             (if (null n) (setq n 5))
+             (at-edit:ai-star p r1 r2 n nil)))
+  (princ))
+
+(defun at-edit:centered-rect (/ p w h)
+  (setq p (getpoint "\n矩形中心: "))
+  (if p
+      (progn (setq w (at-edit:ui-num "宽" 100.0)
+                   h (at-edit:ui-num "高" 60.0))
+             (at-edit:ai-centered-rect p w h nil)))
+  (princ))
+
+(defun at-edit:cross (/ p s a)
+  (setq p (getpoint "\n中心点: "))
+  (if p
+      (progn (setq s (at-edit:ui-num "半长" 10.0)
+                   a (at-edit:ui-num "角度" 0.0))
+             (at-edit:ai-cross p s a nil)))
+  (princ))
+
+(defun at-edit:tangents (/ e1 e2 c1 c2)
+  (setq e1 (car (entsel "\n第一个圆: "))
+        e2 (car (entsel "\n第二个圆: ")))
+  (setq c1 (at-edit:circle-of e1) c2 (at-edit:circle-of e2))
+  (if (and c1 c2)
+      (at-edit:tangent-lines (car c1) (cadr c1) (car c2) (cadr c2) nil))
+  (princ))
+
+(defun at-edit:concentric (/ p r1 r2 n)
+  (setq p (getpoint "\n圆心: "))
+  (if p
+      (progn (setq r1 (at-edit:ui-num "内半径" 10.0)
+                   r2 (at-edit:ui-num "外半径" 50.0)
+                   n (getint "\n圆数 <5>: "))
+             (if (null n) (setq n 5))
+             (at-edit:ai-concentric p r1 r2 n nil)))
+  (princ))
+
+(defun at-edit:circumcircle (/ p1 p2 p3)
+  (setq p1 (getpoint "\n点1: "))
+  (setq p2 (getpoint "\n点2: "))
+  (setq p3 (getpoint "\n点3: "))
+  (if (and p1 p2 p3)
+      (at-edit:ai-circumcircle p1 p2 p3 nil))
+  (princ))
+
+(defun at-edit:two-point-circle (/ p1 p2)
+  (setq p1 (getpoint "\n直径点1: "))
+  (setq p2 (getpoint p1 "\n直径点2: "))
+  (if (and p1 p2)
+      (at-edit:ai-two-point-circle p1 p2 nil))
+  (princ))
+
+(defun at-edit:solid-circle (/ p r)
+  (setq p (getpoint "\n圆心: "))
+  (if p
+      (progn (setq r (at-edit:ui-num "半径" 10.0))
+             (at-edit:ai-solid-circle p r nil)))
+  (princ))
+
+(defun at-edit:vertex-circles (/ e r)
+  (if (setq e (car (entsel "\n选择多段线: ")))
+      (progn (setq r (at-edit:ui-num "圆半径" 2.0))
+             (at-edit:ai-vertex-circles e r nil)))
+  (princ))
+
+(defun at-edit:circle-to-polygon (/ e n)
+  (if (setq e (car (entsel "\n选择圆: ")))
+      (progn (setq n (getint "\n边数 <6>: "))
+             (if (null n) (setq n 6))
+             (at-edit:ai-circle-to-polygon e n nil)))
+  (princ))
+
+(defun at-edit:line-to-circle (/ e)
+  (if (setq e (car (entsel "\n选择直线: ")))
+      (at-edit:ai-line-to-circle e nil))
+  (princ))
+
+(defun at-edit:rect-to-circle (/ e)
+  (if (setq e (car (entsel "\n选择矩形: ")))
+      (at-edit:ai-rect-to-circle e nil))
+  (princ))
+
+(defun at-edit:circle-to-arc (/ e a1 a2)
+  (if (setq e (car (entsel "\n选择圆: ")))
+      (progn (setq a1 (at-edit:ui-num "起始角(弧度)" 0.0)
+                   a2 (at-edit:ui-num "终止角(弧度)" pi))
+             (at-edit:ai-circle-to-arc e a1 a2 nil)))
+  (princ))
+
+(defun at-edit:arc-to-circle (/ e)
+  (if (setq e (car (entsel "\n选择圆弧: ")))
+      (at-edit:ai-arc-to-circle e nil))
+  (princ))
+
+(defun at-edit:arc-to-sector (/ e w)
+  (if (setq e (car (entsel "\n选择圆弧: ")))
+      (progn (setq w (at-edit:ui-num "带宽" 5.0))
+             (at-edit:ai-arc-to-sector e w nil)))
+  (princ))
+
+(defun at-edit:pl-reverse (/ e)
+  (if (setq e (car (entsel "\n选择多段线: ")))
+      (at-edit:ai-pl-reverse e))
+  (princ))
+
+(defun at-edit:pl-to-spline (/ e)
+  (if (setq e (car (entsel "\n选择多段线(>=4点): ")))
+      (at-edit:ai-pl-to-spline e nil))
+  (princ))
+
+(defun at-edit:extrude-vertex (/ e i d)
+  (if (setq e (car (entsel "\n选择多段线: ")))
+      (progn (setq i (getint "\n顶点号(0起): "))
+             (setq d (at-edit:ui-num "外移距离" 10.0))
+             (if i (at-edit:ai-extrude-vertex e i d nil))))
+  (princ))
+
+(defun at-edit:distort-line (/ e a)
+  (if (setq e (car (entsel "\n选择直线: ")))
+      (progn (setq a (at-edit:ui-num "中点偏移" 10.0))
+             (at-edit:ai-distort-line e a)))
+  (princ))
+
+(defun at-edit:centerline (/ ss ext)
+  (if (setq ss (ssget))
+      (progn (setq ext (at-edit:ui-num "外伸" 2.0))
+             (at-edit:ai-centerline (pickset:to-list ss) ext nil)))
+  (princ))
+
+(defun at-edit:midline (/ e1 e2)
+  (setq e1 (car (entsel "\n第一条线: "))
+        e2 (car (entsel "\n第二条线: ")))
+  (if (and e1 e2) (at-edit:ai-midline e1 e2 nil))
+  (princ))
+
+(defun at-edit:doubleline-divide (/ e1 e2 n)
+  (setq e1 (car (entsel "\n第一条线: "))
+        e2 (car (entsel "\n第二条线: ")))
+  (if (and e1 e2)
+      (progn (setq n (getint "\n等分数 <4>: "))
+             (if (null n) (setq n 4))
+             (at-edit:ai-doubleline-divide e1 e2 n nil)))
+  (princ))
+
+(defun at-edit:boundary-grid (/ e s)
+  (if (setq e (car (entsel "\n选择闭合边界: ")))
+      (progn (setq s (at-edit:ui-num "网格间距" 50.0))
+             (at-edit:ai-boundary-grid e s nil)))
+  (princ))
+
+(defun at-edit:sharp-corners (/ ss tol)
+  (if (setq ss (ssget))
+      (progn (setq tol (at-edit:ui-num "端点容差" 1.0))
+             (at-edit:ai-sharp-corners (pickset:to-list ss) tol nil)))
+  (princ))
+
+(defun at-edit:chamfer-corner (/ e1 e2 d)
+  (setq e1 (car (entsel "\n第一条线: "))
+        e2 (car (entsel "\n第二条线: ")))
+  (if (and e1 e2)
+      (progn (setq d (at-edit:ui-num "倒角距离" 5.0))
+             (at-edit:ai-chamfer-corner e1 e2 d nil)))
+  (princ))
+
+(defun at-edit:double-line-trim (/ e1 e2 ss)
+  (setq e1 (car (entsel "\n边界线1: "))
+        e2 (car (entsel "\n边界线2: ")))
+  (if (and e1 e2 (setq ss (ssget)))
+      (at-edit:ai-double-line-trim e1 e2 (pickset:to-list ss) nil))
+  (princ))
+
+(defun at-edit:frame-trim (/ inner ss)
+  (setq inner (car (entsel "\n内框: ")))
+  (if (and inner (setq ss (ssget)))
+      (at-edit:ai-frame-trim (pickset:to-list ss) inner))
+  (princ))
+
+(defun at-edit:circle-clean (/ c ss)
+  (setq c (car (entsel "\n选择圆: ")))
+  (if (and c (setq ss (ssget)))
+      (at-edit:ai-circle-clean c (pickset:to-list ss) 0 nil))
+  (princ))
+
+(defun at-edit:angle-line (/ p l a)
+  (setq p (getpoint "\n起点: "))
+  (if p
+      (progn (setq l (at-edit:ui-num "长度" 100.0)
+                   a (at-edit:ui-num "角度(弧度)" 0.0))
+             (at-edit:ai-angle-line p l a nil)))
+  (princ))
+
+(defun at-edit:arc-corner (/ p1 p2 p3 r)
+  (setq p1 (getpoint "\n点1: "))
+  (setq p2 (getpoint "\n角点: "))
+  (setq p3 (getpoint "\n点3: "))
+  (if (and p1 p2 p3)
+      (progn (setq r (at-edit:ui-num "圆弧半径" 10.0))
+             (at-edit:ai-arc-corner p1 p2 p3 r nil)))
+  (princ))
+
+(defun at-edit:width-line (/ e w)
+  (if (setq e (car (entsel "\n选择多段线/线: ")))
+      (progn (setq w (at-edit:ui-num "宽度" 10.0))
+             (at-edit:ai-width-line (at-edit:pts-of e) w nil)))
+  (princ))
+
+(defun at-edit:pattern-line (/ p1 p2 amp n)
+  (setq p1 (getpoint "\n起点: "))
+  (setq p2 (getpoint p1 "\n终点: "))
+  (if (and p1 p2)
+      (progn (setq amp (at-edit:ui-num "振幅" 10.0)
+                   n (getint "\n波数 <3>: "))
+             (if (null n) (setq n 3))
+             (at-edit:ai-pattern-line p1 p2 amp n nil)))
+  (princ))
+
+(defun at-edit:line-with-circles (/ p1 p2 r s)
+  (setq p1 (getpoint "\n起点: "))
+  (setq p2 (getpoint p1 "\n终点: "))
+  (if (and p1 p2)
+      (progn (setq r (at-edit:ui-num "圆半径" 3.0)
+                   s (at-edit:ui-num "间距" 20.0))
+             (at-edit:ai-line-with-circles p1 p2 r s nil)))
+  (princ))
+
+(defun at-edit:callout (/ p w h s)
+  (setq p (getpoint "\n引线起点: "))
+  (if p
+      (progn (setq w (at-edit:ui-num "框宽" 60.0)
+                   h (at-edit:ui-num "框高" 20.0)
+                   s (getstring t "\n文字: "))
+             (at-edit:ai-callout p w h s nil)))
+  (princ))
+
+(defun at-edit:trace-copy (/ ss dx dy)
+  (if (setq ss (ssget))
+      (progn (setq dx (at-edit:ui-num "X 偏移" 10.0)
+                   dy (at-edit:ui-num "Y 偏移" 0.0))
+             (at-edit:ai-trace-copy (pickset:to-list ss) dx dy nil)))
+  (princ))
+
+(defun at-edit:direction-copy (/ e vx vy n)
+  (if (setq e (car (entsel "\n选择对象: ")))
+      (progn (setq vx (at-edit:ui-num "X 步距" 10.0)
+                   vy (at-edit:ui-num "Y 步距" 0.0)
+                   n (getint "\n份数 <5>: "))
+             (if (null n) (setq n 5))
+             (at-edit:ai-direction-copy e (list vx vy) n nil)))
+  (princ))
+
+(defun at-edit:angle-copy (/ e p a n)
+  (if (setq e (car (entsel "\n选择对象: ")))
+      (progn (setq p (getpoint "\n旋转基点: "))
+             (if p
+                 (progn (setq a (at-edit:ui-num "角度(弧度)" (/ pi 4.0))
+                              n (getint "\n份数 <4>: "))
+                        (if (null n) (setq n 4))
+                        (at-edit:ai-angle-copy e p a n nil)))))
+  (princ))
+
+(defun at-edit:inter-copy (/ ss target)
+  (if (setq ss (ssget '((0 . "LINE"))))
+      (progn (setq target (car (entsel "\n要复制的对象: ")))
+             (if target
+                 (at-edit:ai-inter-copy (pickset:to-list ss) target nil nil))))
+  (princ))
+
+(defun at-edit:osnap (/ v)
+  (setq v (getint "\nOSMODE 位码 <39>: "))
+  (if (null v) (setq v 39))
+  (at-edit:ai-osnap v)
+  (princ))
+
+(defun at-edit:draw-angle (/ a)
+  (setq a (at-edit:ui-num "角度(弧度)" 0.0))
+  (at-edit:ai-draw-angle a)
+  (princ))
+
+(defun at-edit:view-twist (/ a)
+  (setq a (at-edit:ui-num "旋转角(弧度)" 0.0))
+  (at-edit:ai-view-twist a)
+  (princ))
+
+(defun at-edit:start-point (/ e p)
+  (if (setq e (car (entsel "\n选择曲线: ")))
+      (progn (setq p (at-edit:ai-start-point e))
+             (if p (princ (strcat "\n起点: " (rtos (car p) 2 3) ","
+                                  (rtos (cadr p) 2 3))))))
+  (princ))
+
+(defun at-edit:mline (/ p1 p2 p3 w)
+  (setq p1 (getpoint "\n起点: "))
+  (setq p2 (getpoint p1 "\n下一点: "))
+  (setq p3 (getpoint p2 "\n再下一点(回车结束): "))
+  (if p1
+      (progn (setq w (at-edit:ui-num "总宽" 20.0))
+             (at-edit:ai-mline (vl-remove nil (list p1 p2 p3)) w nil)))
+  (princ))
+
+(princ)

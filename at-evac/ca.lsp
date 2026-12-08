@@ -262,7 +262,7 @@
   "alist 或 nil"
   "(at-evac:ai-simulate-grid norm)"
   (setq exits (cdr (assoc "exits" norm)))
-  (setq grid (at-evac:build-grid
+  (setq grid (at-evac:build-grid-cached
               (cdr (assoc "boundary" norm))
               (cdr (assoc "obstacles" norm))
               exits
@@ -296,7 +296,7 @@
                      (cdr (assoc "units" norm))
                      (cdr (assoc "speed" norm))
                      (cdr (assoc "pre-move" norm))
-                     (cdr (assoc "step-dt" norm))
+                     (cdr (assoc "grid-dt" norm))
                      (cdr (assoc "max-time" norm))
                      (cdr (assoc "queue-threshold" norm))
                      (cdr (assoc "density-limit" norm))
@@ -316,6 +316,8 @@
                                   " m/s")
                           (strcat "预动作 "
                                   (at-evac:fmt (cdr (assoc "pre-move" norm))) " s")
+                          (strcat "网格时间步 "
+                                  (at-evac:fmt (cdr (assoc "grid-dt" norm))) " s")
                           "单元冲突按顺序等待；方案级自检，非认证模型"))
               (setq rows
                     (list (list "指标" "数值" "说明")

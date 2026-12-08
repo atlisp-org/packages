@@ -19,6 +19,8 @@
 (@:define-config '@evac:grid-max-cells 40000 "E4 最大网格单元数")
 (@:define-config '@evac:density-limit 2 "E4 单元人数阈值（超过降速）")
 (@:define-config '@evac:density-factor 0.6 "E4 密度降速系数")
+(@:define-config '@evac:grid-dt 1.0 "E4 时间步长 s（默认比 E3 粗，兼顾性能）")
+(@:define-config '@evac:cache-grid T "E4 是否缓存同一布局的网格")
 (@:define-config '@evac:exit-capacity 1.3 "单个出口通行能力 人/s（示例）")
 (@:define-config '@evac:density 0.5 "房间人数密度 人/m²（示例）")
 (@:define-config '@evac:max-agents 1000 "最大仿真人数")
@@ -30,6 +32,7 @@
     ("疏散仿真" "(at-evac:simulate)")
     ("绘制人员" "(at-evac:draw-last)")
     ("疏散动画" "(at-evac:animate-last)")
+    ("清空网格缓存" "(at-evac:grid-clear-cache)")
     ("参数/假设说明" "(at-evac:help)"))))
 
 (setq at-evac:*last* nil)
@@ -149,7 +152,7 @@
                                network exits sources tol attach maxa th
                                mode edgecap dt max-time boundary obstacles
                                grid-size grid-max-cells density-limit
-                               density-factor)
+                               density-factor grid-dt)
   "校验并补默认参数；无效返回 nil 并 princ 原因。"
   "alist 或 nil"
   "(at-evac:validate-input params)"
@@ -180,6 +183,8 @@
         density-factor (at-evac:num-param
                         params "density-factor"
                         (@:get-config '@evac:density-factor))
+        grid-dt (at-evac:num-param params "grid-dt"
+                                   (@:get-config '@evac:grid-dt))
         network (at-evac:ent-list (at-evac:param params "network" nil))
         exits (at-evac:normalize-exits (at-evac:param params "exits" nil) cap)
         sources (at-evac:normalize-sources (at-evac:param params "sources" nil)
@@ -213,6 +218,8 @@
      (princ "\nat-evac: 网格尺寸无效。") nil)
     ((or (not (numberp grid-max-cells)) (<= grid-max-cells 0.0))
      (princ "\nat-evac: 网格单元上限无效。") nil)
+    ((or (not (numberp grid-dt)) (<= grid-dt 0.0))
+     (princ "\nat-evac: 网格时间步无效。") nil)
     (t
      (list (cons "network" network)
            (cons "exits" exits)
@@ -235,7 +242,8 @@
            (cons "grid-size" grid-size)
            (cons "grid-max-cells" grid-max-cells)
            (cons "density-limit" density-limit)
-           (cons "density-factor" density-factor)))))
+           (cons "density-factor" density-factor)
+           (cons "grid-dt" grid-dt)))))
 
 ;;; ---------------------------------------------------------------
 ;;; 挂接
@@ -560,6 +568,7 @@ attach-tol / exit-capacity / density / max-agents / queue-threshold。"
   (princ "\n人员源：(点+人数) 或 ((\"room\" . ename) (\"count\" . 30) [(\"density\" . 0.5)])")
   (princ "\n入口：at-evac:ai-simulate / at-evac:simulate / at-evac:simulate-csv")
   (princ "\n限制：单层平面；不建模烟雾/行为/楼梯/电梯；人数与参数需按项目标定。")
+  (princ "\ngrid 模式：boundary/obstacles/grid-size；同布局重复运行会复用网格缓存。")
   (princ))
 
 (defun at-evac:simulate (/ ss exits sources p cap cnt done

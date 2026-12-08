@@ -5,6 +5,8 @@
 ;;; ============================================================
 (vl-load-com)
 
+(setq at-evac:*grid-cache* nil)
+
 (defun at-evac:poly-points (e / ed typ pts pair)
   "取闭合边界/障碍物的顶点（LWPOLYLINE/LINE）。"
   "点表或 nil"
@@ -108,44 +110,104 @@
         (if (numberp d) (+ d cost) nil))
     nil))
 
-(defun at-evac:grid-distance (grid / nx ny iy ix d old cand offsets off)
-  "chamfer 距离场：从出口 0 开始，前向/后向两遍扫描。"
+(defun at-evac:row-get (row ix)
+  "取行内单元，越界 nil。"
+  "值或 nil"
+  "(at-evac:row-get '(1 2 3) 1)"
+  (if (and row (>= ix 0) (< ix (length row))) (nth ix row) nil))
+
+(defun at-evac:grid-distance (grid / nx ny distrows iy ix row prev next
+                              dv cand)
+  "chamfer 距离场（行内更新，减少外层复制）。"
   "alist"
   "(at-evac:grid-distance grid)"
-  (setq nx (cdr (assoc "nx" grid)) ny (cdr (assoc "ny" grid)))
-  (setq offsets '((-1 0 10) (0 -1 10) (-1 -1 14) (1 -1 14)))
+  (setq nx (cdr (assoc "nx" grid)) ny (cdr (assoc "ny" grid))
+        distrows (cdr (assoc "dist" grid)))
+  ;; 前向
   (setq iy 0)
   (while (< iy ny)
-    (setq ix 0)
+    (setq row (nth iy distrows)
+          prev (if (> iy 0) (nth (1- iy) distrows) nil)
+          ix 0)
     (while (< ix nx)
-      (setq d (at-evac:grid-get grid "dist" iy ix))
-      (if (and (numberp d) (> d 0.0))
+      (setq dv (nth ix row))
+      (if (and (numberp dv) (> dv 0.0))
           (progn
-            (setq old d)
-            (foreach off offsets
-              (setq cand (at-evac:grid-neighbor-dist
-                          grid iy ix (cadr off) (car off) (caddr off)))
-              (if (and cand (< cand d)) (setq d cand)))
-            (if (< d old) (setq grid (at-evac:grid-set grid "dist" iy ix d)))))
+            (setq cand (at-evac:row-get prev ix))
+            (if (and (numberp cand) (< (+ cand 10.0) dv))
+                (setq dv (+ cand 10.0)))
+            (setq cand (at-evac:row-get row (1- ix)))
+            (if (and (numberp cand) (< (+ cand 10.0) dv))
+                (setq dv (+ cand 10.0)))
+            (setq cand (at-evac:row-get prev (1- ix)))
+            (if (and (numberp cand) (< (+ cand 14.0) dv))
+                (setq dv (+ cand 14.0)))
+            (setq cand (at-evac:row-get prev (1+ ix)))
+            (if (and (numberp cand) (< (+ cand 14.0) dv))
+                (setq dv (+ cand 14.0)))
+            (setq row (at-evac:list-set row ix dv))))
       (setq ix (1+ ix)))
+    (setq distrows (at-evac:list-set distrows iy row))
     (setq iy (1+ iy)))
-  (setq offsets '((1 0 10) (0 1 10) (1 1 14) (-1 1 14)))
+  ;; 后向
   (setq iy (1- ny))
   (while (>= iy 0)
-    (setq ix (1- nx))
+    (setq row (nth iy distrows)
+          next (if (< (1+ iy) ny) (nth (1+ iy) distrows) nil)
+          ix (1- nx))
     (while (>= ix 0)
-      (setq d (at-evac:grid-get grid "dist" iy ix))
-      (if (and (numberp d) (> d 0.0))
+      (setq dv (nth ix row))
+      (if (and (numberp dv) (> dv 0.0))
           (progn
-            (setq old d)
-            (foreach off offsets
-              (setq cand (at-evac:grid-neighbor-dist
-                          grid iy ix (cadr off) (car off) (caddr off)))
-              (if (and cand (< cand d)) (setq d cand)))
-            (if (< d old) (setq grid (at-evac:grid-set grid "dist" iy ix d)))))
+            (setq cand (at-evac:row-get next ix))
+            (if (and (numberp cand) (< (+ cand 10.0) dv))
+                (setq dv (+ cand 10.0)))
+            (setq cand (at-evac:row-get row (1+ ix)))
+            (if (and (numberp cand) (< (+ cand 10.0) dv))
+                (setq dv (+ cand 10.0)))
+            (setq cand (at-evac:row-get next (1+ ix)))
+            (if (and (numberp cand) (< (+ cand 14.0) dv))
+                (setq dv (+ cand 14.0)))
+            (setq cand (at-evac:row-get next (1- ix)))
+            (if (and (numberp cand) (< (+ cand 14.0) dv))
+                (setq dv (+ cand 14.0)))
+            (setq row (at-evac:list-set row ix dv))))
       (setq ix (1- ix)))
+    (setq distrows (at-evac:list-set distrows iy row))
     (setq iy (1- iy)))
-  grid)
+  (at-evac:assoc-put grid "dist" distrows))
+
+(defun at-evac:grid-next-of (grid idx / nx iy ix hit rows)
+  "取预计算的下一跳单元（无则 nil）。"
+  "整数或 nil"
+  "(at-evac:grid-next-of grid 0)"
+  (setq rows (cdr (assoc "next" grid)))
+  (if (null rows)
+      nil
+    (progn
+      (setq nx (cdr (assoc "nx" grid))
+            ix (rem idx nx)
+            iy (fix (/ idx nx)))
+      (setq hit (nth ix (nth iy rows)))
+      hit)))
+
+(defun at-evac:grid-build-next (grid / nx ny iy ix rows row cand)
+  "为每个可步走单元预计算下一跳，写入 next。"
+  "alist"
+  "(at-evac:grid-build-next grid)"
+  (setq nx (cdr (assoc "nx" grid)) ny (cdr (assoc "ny" grid))
+        iy 0 rows nil)
+  (while (< iy ny)
+    (setq ix 0 row nil)
+    (while (< ix nx)
+      (if (= 1 (at-evac:grid-get grid "walk" iy ix))
+          (setq cand (at-evac:best-neighbor grid (+ (* iy nx) ix)))
+        (setq cand nil))
+      (setq row (cons cand row))
+      (setq ix (1+ ix)))
+    (setq rows (cons (reverse row) rows))
+    (setq iy (1+ iy)))
+  (at-evac:assoc-put grid "next" (reverse rows)))
 
 (defun at-evac:grid-nearest-cell (grid pt / nx ny iy ix best bestd d cx cy)
   "离点最近的可步走单元索引；无可用单元返回 nil。"
@@ -205,6 +267,9 @@
   "选择距离更小的邻居；对角线要求两侧正交单元可走。"
   "整数或 nil"
   "(at-evac:best-neighbor grid 0)"
+  (if (assoc "next" grid)
+      (at-evac:grid-next-of grid idx)
+  (progn
   (setq d (at-evac:grid-dist grid idx) best nil bestd nil)
   (setq offs '((0 -1) (0 1) (-1 0) (1 0)
                (-1 -1) (1 -1) (-1 1) (1 1)))
@@ -229,7 +294,56 @@
                       (< (at-evac:grid-dist grid cand) bestd))
                   (setq best cand
                         bestd (at-evac:grid-dist grid cand)))))))
-  best)
+  best)))
+
+(defun at-evac:grid-key (boundaries obstacles exits cs / hb ho ep h x)
+  "网格缓存键：边界/障碍物句柄 + 出口点 + 单元尺寸。"
+  "字符串"
+  "(at-evac:grid-key boundaries obstacles exits 500.0)"
+  (setq hb nil ho nil ep nil)
+  (foreach e (at-evac:ent-list boundaries)
+    (setq x (cdr (assoc 5 (entget e))))
+    (if x (setq hb (cons x hb))))
+  (foreach e (at-evac:ent-list obstacles)
+    (setq x (cdr (assoc 5 (entget e))))
+    (if x (setq ho (cons x ho))))
+  (foreach e exits
+    (setq ep (cons (cdr (assoc "point" e)) ep)))
+  (strcat (vl-princ-to-string (reverse hb)) "|"
+          (vl-princ-to-string (reverse ho)) "|"
+          (vl-princ-to-string (reverse ep)) "|"
+          (rtos cs 2 3)))
+
+(defun at-evac:build-grid-cached (boundaries obstacles exits cs units maxcells
+                                  / key hit grid)
+  "带缓存的建图；同一布局重复仿真时跳过栅格化/距离场。"
+  "alist 或 nil"
+  "(at-evac:build-grid-cached boundaries obstacles exits 500.0 1000.0 40000)"
+  (if (not (@:get-config '@evac:cache-grid))
+      (at-evac:build-grid boundaries obstacles exits cs units maxcells)
+    (progn
+      (setq key (at-evac:grid-key boundaries obstacles exits cs))
+      (setq hit (assoc key at-evac:*grid-cache*))
+      (if hit
+          (progn (princ "\nat-evac: 复用网格缓存。") (cdr hit))
+        (progn
+          (setq grid (at-evac:build-grid boundaries obstacles exits
+                                         cs units maxcells))
+          (if grid
+              (progn
+                (setq at-evac:*grid-cache*
+                      (cons (cons key grid) at-evac:*grid-cache*))
+                (while (> (length at-evac:*grid-cache*) 3)
+                  (setq at-evac:*grid-cache*
+                        (reverse (cdr (reverse at-evac:*grid-cache*)))))))
+          grid)))))
+
+(defun at-evac:grid-clear-cache ()
+  "清空网格缓存（图形修改后调用）。"
+  "nil"
+  "(at-evac:grid-clear-cache)"
+  (setq at-evac:*grid-cache* nil)
+  (princ "\nat-evac: 网格缓存已清空。"))
 
 (defun at-evac:build-grid (boundaries obstacles exits cs units maxcells
                            / bpolys opolys pts p xmin xmax ymin ymax nx ny
@@ -306,4 +420,5 @@ boundaries/obstacles 为闭合 LWPOLYLINE/LINE ename 表；cs 为单元尺寸（
             (setq distrows (cons (reverse row) distrows))
             (setq iy (1+ iy)))
           (setq grid (append grid (list (cons "dist" (reverse distrows)))))
-          (at-evac:grid-distance grid))))))
+          (setq grid (at-evac:grid-distance grid))
+          (at-evac:grid-build-next grid))))))

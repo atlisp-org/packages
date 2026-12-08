@@ -126,11 +126,34 @@
 
 ;; ============ 按图层导出 ============
 
-(defun at-session:ai-export-by-layer (dir layers / lst res lay ss file oldfd)
+(defun @session:wblock (doc file ss / sets ssobj objs arr ok)
+  "用 VLA WBlock 把选择集写成 DWG（避免 -WBLOCK 在部分 CAD 上等输入）。"
+  "T 或 nil"
+  "(@session:wblock (vla-get-activedocument (vlax-get-acad-object)) \"C:/a.dwg\" (ssget))"
+  (setq sets (vl-catch-all-apply 'vla-get-selectionsets (list doc)))
+  (if (vl-catch-all-error-p sets)
+      nil
+      (progn
+        (setq ssobj (vl-catch-all-apply 'vla-item (list sets "ATEXPORT")))
+        (if (vl-catch-all-error-p ssobj)
+            (setq ssobj (vla-add sets "ATEXPORT"))
+            (vla-clear ssobj))
+        (setq objs (mapcar 'vlax-ename->vla-object (pickset:to-list ss)))
+        (if (null objs)
+            nil
+            (progn
+              (setq arr (vlax-make-safearray vlax-vbObject
+                                             (cons 0 (1- (length objs)))))
+              (vlax-safearray-fill arr objs)
+              (vla-additems ssobj arr)
+              (setq ok (vl-catch-all-apply 'vla-wblock (list doc file ssobj)))
+              (if (vl-catch-all-error-p ok) nil t))))))
+
+(defun at-session:ai-export-by-layer (dir layers / lst res lay ss file oldfd doc)
   "按图层导出 DWG（AI 入口，无交互）。
    dir: 输出目录（须已存在）；layers: nil(全部图层)/层名/层名表。
    每个图层用 (ssget \"_X\" (list (cons 8 lay))) 组选择集，再用
-   (command \"_.-WBLOCK\" 文件 ss) 导出为 dir/<层名>.dwg；
+   VLA WBlock 导出为 dir/<层名>.dwg（不弹命令提示）；
    文件名中的非法字符用 @session:sanitize 替换为下划线；空图层跳过。
    返回导出的图层名表，失败返回 nil。
    示例: (at-session:ai-export-by-layer \"C:/tmp/out\" nil)"
@@ -149,8 +172,7 @@
      (if (null lst)
          (progn (princ " at-session:ai-export-by-layer: 没有可导出的图层") nil)
          (progn
-           (setq res nil oldfd (getvar "FILEDIA"))
-           (setvar "FILEDIA" 0)
+           (setq res nil doc (vla-get-activedocument (vlax-get-acad-object)))
            (foreach lay lst
              (if (and (eq 'str (type lay)) (/= lay "")
                       (setq ss (ssget "_X" (list (cons 8 lay)))))
@@ -158,9 +180,8 @@
                    (setq file (@session:join-path
                                dir (strcat (@session:sanitize lay) ".dwg")))
                    (if (findfile file) (vl-file-delete file))
-                   (command "_.-WBLOCK" file ss)
+                   (@session:wblock doc file ss)
                    (if (findfile file) (setq res (cons lay res))))))
-           (setvar "FILEDIA" oldfd)
            (princ (strcat " 已导出 " (itoa (length res)) " 个图层"))
            (if res (reverse res) nil))))))
 

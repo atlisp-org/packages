@@ -38,11 +38,12 @@
   best)
 
 (defun at-evac:ca-move (a grid occ exits tnow speed dt cellm
-                        density-limit density-factor cell-cap
-                        / cell cnt budget acc cand target blocked)
-  "移动一个网格人员；返回 (agent occ blocked)。"
+                        density-limit density-factor cell-cap smoke zones
+                        / cell cnt budget acc cand target blocked
+                        sm vis co temp dose tsm)
+  "移动一个网格人员；返回 (agent occ blocked smoke)。"
   "列表"
-  "(at-evac:ca-move a grid occ exits 10.0 1.2 0.5 0.5 2 0.6)"
+  "(at-evac:ca-move a grid occ exits 10.0 1.2 0.5 0.5 2 0.6 2 nil nil)"
   (setq cell (cdr (assoc "cell" a)))
   (if (at-evac:grid-exit-of grid cell)
       (progn
@@ -50,48 +51,76 @@
               a (at-evac:agent-put a "arrival" tnow)
               a (at-evac:agent-put a "exit"
                                    (at-evac:grid-exit-of grid cell)))
-        (list a occ nil))
+        (list a occ nil nil))
     (progn
-      (setq cnt (at-evac:ca-occ-count occ cell)
-            budget (/ (* speed dt) cellm))
-      (if (> cnt density-limit) (setq budget (* budget density-factor)))
-      (setq acc (+ (cdr (assoc "acc" a)) budget) blocked nil)
-      (while (>= acc 1.0)
-        (setq cand (at-evac:best-neighbor grid cell))
-        (if (null cand)
-            (setq acc 0.0 blocked T)
-          (progn
-            (setq target (at-evac:grid-exit-of grid cand))
-            (if (and (null target)
-                     (>= (at-evac:ca-occ-count occ cand) cell-cap))
+      (setq sm (at-evac:smoke-cell grid smoke zones tnow cell)
+            vis (cdr (assoc "visibility" sm))
+            co (cdr (assoc "co" sm))
+            temp (cdr (assoc "temp" sm))
+            dose (+ (cdr (assoc "co-dose" a)) (* co dt)))
+      (if (and (cdr (assoc "active" sm))
+               (> dose (@:get-config '@evac:smoke-dose-limit)))
+          (setq a (at-evac:agent-put a "state" "incap")))
+      (if (and (cdr (assoc "active" sm))
+               (or (> temp (@:get-config '@evac:smoke-temp-limit))
+                   (> co (@:get-config '@evac:smoke-co-limit))
+                   (< vis (@:get-config '@evac:smoke-vis-block))))
+          (setq a (at-evac:agent-put a "state" "incap")))
+      (setq a (at-evac:agent-put a "co-dose" dose))
+      (if (cdr (assoc "active" sm))
+          (setq a (at-evac:agent-put a "exposed" T)))
+      (if (= (cdr (assoc "state" a)) "incap")
+          (list a occ nil sm)
+        (progn
+          (setq cnt (at-evac:ca-occ-count occ cell)
+                budget (/ (* speed dt) cellm)
+                budget (* budget (at-evac:smoke-speed-factor sm)))
+          (if (> cnt density-limit) (setq budget (* budget density-factor)))
+          (setq acc (+ (cdr (assoc "acc" a)) budget) blocked nil)
+          (while (>= acc 1.0)
+            (setq cand (at-evac:best-neighbor grid cell))
+            (if (null cand)
                 (setq acc 0.0 blocked T)
               (progn
-                (setq occ (at-evac:ca-occ-add occ cell -1))
-                (if (null target)
-                    (setq occ (at-evac:ca-occ-add occ cand 1)))
-                (setq cell cand
-                      a (at-evac:agent-put a "cell" cell)
-                      acc (- acc 1.0))
-                (if target
-                    (setq a (at-evac:agent-put a "state" "exit")
-                          a (at-evac:agent-put a "arrival" tnow)
-                          a (at-evac:agent-put a "exit" target)
-                          a (at-evac:agent-put
-                             a "exit-name"
-                             (cdr (assoc "name" (nth target exits))))
-                          acc 0.0)))))))
-      (setq a (at-evac:agent-put a "acc" acc))
-      (list a occ blocked))))
+                (setq target (at-evac:grid-exit-of grid cand)
+                      tsm (at-evac:smoke-cell grid smoke zones tnow cand))
+                (if (or (at-evac:smoke-blocked-p tsm)
+                        (and (null target)
+                             (>= (at-evac:ca-occ-count occ cand) cell-cap)))
+                    (progn
+                      (if (at-evac:smoke-blocked-p tsm)
+                          (setq a (at-evac:agent-put a "smoke-blocked" T)
+                                a (at-evac:agent-put a "exposed" T)))
+                      (setq acc 0.0 blocked T))
+                  (progn
+                    (setq occ (at-evac:ca-occ-add occ cell -1))
+                    (if (null target)
+                        (setq occ (at-evac:ca-occ-add occ cand 1)))
+                    (setq cell cand
+                          a (at-evac:agent-put a "cell" cell)
+                          acc (- acc 1.0))
+                    (if target
+                        (setq a (at-evac:agent-put a "state" "exit")
+                              a (at-evac:agent-put a "arrival" tnow)
+                              a (at-evac:agent-put a "exit" target)
+                              a (at-evac:agent-put
+                                 a "exit-name"
+                                 (cdr (assoc "name" (nth target exits))))
+                              acc 0.0)))))))
+          (setq a (at-evac:agent-put a "acc" acc))
+          (list a occ blocked sm))))))
 
 (defun at-evac:run-ca (agents grid exits units speed pre dt max-time
                         threshold density-limit density-factor cell-cap spread
+                        smoke zones
                         / exit-next done-count exit-free exit-maxq
                         tnow done total m a st idx occ r qcount maxq evac
                         times avg per-exit bottlenecks unfinished cellm
-                        exit-count)
+                        exit-count sm maxco minvis exposed
+                        incap smblocked cell)
   "网格 CA 仿真；返回与 run-queues 兼容结果（mode=grid）。"
   "alist"
-  "(at-evac:run-ca agents grid exits 1000.0 1.2 60.0 0.5 3600 5 2 0.6 2 0.0)"
+  "(at-evac:run-ca agents grid exits 1000.0 1.2 60.0 0.5 3600 5 2 0.6 2 0.0 nil nil)"
   (if (or (null grid) (null exits)
           (not (numberp dt)) (<= dt 0.0))
       (progn (princ "\nat-evac: 网格仿真参数无效。") nil)
@@ -99,6 +128,7 @@
       (setq m (length exits)
             exit-next nil done-count nil exit-free nil exit-maxq nil
             tnow 0.0 done 0 total (length agents) maxq 0
+            maxco 0.0 minvis 999.0 exposed 0 incap 0 smblocked 0
             cellm (/ (cdr (assoc "cs" grid)) units))
       (setq idx 0)
       (while (< idx m)
@@ -125,6 +155,9 @@
                       a (at-evac:agent-put a "arrival" pre)
                       a (at-evac:agent-put a "exit-time" nil)
                       a (at-evac:agent-put a "exit" idx)
+                      a (at-evac:agent-put a "co-dose" 0.0)
+                      a (at-evac:agent-put a "exposed" nil)
+                      a (at-evac:agent-put a "smoke-blocked" nil)
                       a (at-evac:agent-put
                          a "state"
                          (if (at-evac:grid-exit-of grid cellm) "exit" "move")))
@@ -142,29 +175,41 @@
                   (cond
                     ((= st "done") a)
                     ((= st "exit")
-                     (setq idx (cdr (assoc "exit" a)))
-                     (if (and (numberp idx) (< idx m)
-                              (>= tnow (nth idx exit-next)))
+                     (setq idx (cdr (assoc "exit" a))
+                           cell (cdr (assoc "cell" a))
+                           sm (at-evac:smoke-cell grid smoke zones tnow cell))
+                     (if (cdr (assoc "active" sm))
                          (progn
-                           (setq a (at-evac:agent-put a "start" tnow)
-                                 a (at-evac:agent-put
-                                    a "exit-time"
-                                    (+ tnow (/ 1.0 (cdr (assoc "capacity"
-                                                               (nth idx exits))))))
-                                 a (at-evac:agent-put
-                                    a "wait" (- tnow (cdr (assoc "arrival" a))))
-                                 a (at-evac:agent-put a "state" "done"))
-                           (setq done (1+ done)
-                                 exit-next (at-evac:list-set
-                                            exit-next idx
-                                            (cdr (assoc "exit-time" a)))
-                                 done-count (at-evac:list-set
-                                             done-count idx
-                                             (1+ (nth idx done-count)))
-                                 exit-free (at-evac:list-set
-                                            exit-free idx
-                                            (max (nth idx exit-free)
-                                                 (cdr (assoc "exit-time" a)))))))
+                           (setq a (at-evac:agent-put a "exposed" T))
+                           (if (< (cdr (assoc "visibility" sm)) minvis)
+                               (setq minvis (cdr (assoc "visibility" sm))))
+                           (if (> (cdr (assoc "co" sm)) maxco)
+                               (setq maxco (cdr (assoc "co" sm))))))
+                     (if (at-evac:smoke-blocked-p sm)
+                         (setq a (at-evac:agent-put a "smoke-blocked" T))
+                       (if (and (numberp idx) (< idx m)
+                                (>= tnow (nth idx exit-next)))
+                           (progn
+                             (setq a (at-evac:agent-put a "start" tnow)
+                                   a (at-evac:agent-put
+                                      a "exit-time"
+                                      (+ tnow (/ 1.0 (cdr (assoc "capacity"
+                                                                 (nth idx exits))))))
+                                   a (at-evac:agent-put
+                                      a "wait" (- tnow (cdr (assoc "arrival" a))))
+                                   a (at-evac:agent-put a "state" "done"))
+                             (setq done (1+ done)
+                                   exit-next (at-evac:list-set
+                                              exit-next idx
+                                              (cdr (assoc "exit-time" a)))
+                                   done-count (at-evac:list-set
+                                               done-count idx
+                                               (1+ (nth idx done-count)))
+                                   exit-free (at-evac:list-set
+                                              exit-free idx
+                                              (max (nth idx exit-free)
+                                                   (cdr (assoc "exit-time" a))))))
+                           nil))
                      a)
                     ((= st "move")
                      (if (< tnow (cdr (assoc "release" a)))
@@ -173,8 +218,19 @@
                          (setq r (at-evac:ca-move
                                   a grid occ exits tnow speed dt
                                   (/ (cdr (assoc "cs" grid)) units)
-                                  density-limit density-factor cell-cap)
-                               a (car r) occ (cadr r))
+                                  density-limit density-factor cell-cap
+                                  smoke zones)
+                               a (car r) occ (cadr r)
+                               sm (cadddr r))
+                         (if (and sm (cdr (assoc "active" sm)))
+                             (progn
+                               (if (< (cdr (assoc "visibility" sm)) minvis)
+                                   (setq minvis (cdr (assoc "visibility" sm))))
+                               (if (> (cdr (assoc "co" sm)) maxco)
+                                   (setq maxco (cdr (assoc "co" sm))))))
+                         (if (= (cdr (assoc "state" a)) "incap")
+                             (setq occ (at-evac:ca-occ-add
+                                        occ (cdr (assoc "cell" a)) -1)))
                          (if (caddr r) (setq qcount (1+ qcount)))
                          a)))
                     (t a)))
@@ -223,12 +279,21 @@
             (setq times (cons (cdr (assoc "exit-time" a)) times))))
       (setq avg (if times (/ (apply '+ times) (float (length times))) 0.0)
             unfinished (- total done))
+      (foreach a agents
+        (if (cdr (assoc "exposed" a)) (setq exposed (1+ exposed)))
+        (if (= (cdr (assoc "state" a)) "incap") (setq incap (1+ incap)))
+        (if (cdr (assoc "smoke-blocked" a)) (setq smblocked (1+ smblocked))))
       (list (cons "evacuated" done)
             (cons "unfinished" unfinished)
             (cons "evac-time" evac)
             (cons "avg-time" avg)
             (cons "median-time" (at-evac:median times))
             (cons "max-queue" maxq)
+            (cons "smoke-exposed" exposed)
+            (cons "incapacitated" incap)
+            (cons "smoke-blocked" smblocked)
+            (cons "max-co" maxco)
+            (cons "min-visibility" minvis)
             (cons "per-exit" per-exit)
             (cons "bottlenecks" bottlenecks)
             (cons "agents" agents)
@@ -314,7 +379,9 @@
                      (cdr (assoc "density-limit" norm))
                      (cdr (assoc "density-factor" norm))
                      (cdr (assoc "cell-capacity" norm))
-                     (cdr (assoc "pre-move-spread" norm))))
+                     (cdr (assoc "pre-move-spread" norm))
+                     (cdr (assoc "smoke" norm))
+                     (cdr (assoc "smoke-zones" norm))))
           (if (null res)
               (progn (princ "\nat-evac: 网格仿真失败。") nil)
             (progn
@@ -334,6 +401,10 @@
                                   (at-evac:fmt (cdr (assoc "grid-dt" norm))) " s")
                           (strcat "单元人数上限 "
                                   (at-evac:fmt (cdr (assoc "cell-capacity" norm))))
+                          (if (or (cdr (assoc "smoke" norm))
+                                  (cdr (assoc "smoke-zones" norm)))
+                              "已启用烟雾耦合（单向，烟→人）"
+                            "未启用烟雾耦合")
                           "单元冲突按顺序等待；方案级自检，非认证模型"))
               (setq rows
                     (list (list "指标" "数值" "说明")
@@ -352,6 +423,24 @@
                   (setq rows (append rows
                                      (list (list "未完成" (itoa unfinished)
                                                  "达到最大仿真时间")))))
+              (if (> (cdr (assoc "smoke-exposed" res)) 0)
+                  (setq rows
+                        (append rows
+                                (list (list "烟雾暴露"
+                                            (itoa (cdr (assoc "smoke-exposed" res)))
+                                            "进入烟雾单元")
+                                      (list "失能"
+                                            (itoa (cdr (assoc "incapacitated" res)))
+                                            "CO/温度/剂量")
+                                      (list "烟封锁等待"
+                                            (itoa (cdr (assoc "smoke-blocked" res)))
+                                            "出口被烟封锁")
+                                      (list "最低能见度(m)"
+                                            (at-evac:fmt
+                                             (cdr (assoc "min-visibility" res))) "")
+                                      (list "最高CO(ppm)"
+                                            (at-evac:fmt
+                                             (cdr (assoc "max-co" res))) "")))))
               (foreach src (cdr (assoc "per-exit" res))
                 (setq rows (append rows
                                    (list (list (strcat "出口 " (car src))

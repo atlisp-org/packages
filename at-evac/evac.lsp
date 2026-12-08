@@ -23,6 +23,14 @@
 (@:define-config '@evac:cache-grid T "E4 是否缓存同一布局的网格")
 (@:define-config '@evac:cell-capacity 2 "E4 单元最大人数（>1 允许结伴）")
 (@:define-config '@evac:pre-move-spread 0.0 "预动作时间离散范围 s（0=同时启动）")
+(@:define-config '@evac:smoke-vis-low 10.0 "烟雾能见度低阈值 m")
+(@:define-config '@evac:smoke-vis-critical 5.0 "烟雾能见度危险阈值 m")
+(@:define-config '@evac:smoke-vis-block 2.0 "能见度低于此值视为不可用 m")
+(@:define-config '@evac:smoke-co-limit 500.0 "CO 上限 ppm")
+(@:define-config '@evac:smoke-temp-limit 60.0 "烟气温度上限 °C")
+(@:define-config '@evac:smoke-dose-limit 30000.0 "CO 累计剂量上限 ppm·s")
+(@:define-config '@evac:smoke-speed-low 0.6 "低能见度速度系数")
+(@:define-config '@evac:smoke-speed-critical 0.3 "危险能见度速度系数")
 (@:define-config '@evac:exit-capacity 1.3 "单个出口通行能力 人/s（示例）")
 (@:define-config '@evac:density 0.5 "房间人数密度 人/m²（示例）")
 (@:define-config '@evac:max-agents 1000 "最大仿真人数")
@@ -155,7 +163,7 @@
                                mode edgecap dt max-time boundary obstacles
                                grid-size grid-max-cells density-limit
                                density-factor grid-dt cell-capacity
-                               pre-spread)
+                               pre-spread smoke smoke-zones)
   "校验并补默认参数；无效返回 nil 并 princ 原因。"
   "alist 或 nil"
   "(at-evac:validate-input params)"
@@ -194,6 +202,8 @@
         pre-spread (at-evac:num-param
                     params "pre-move-spread"
                     (@:get-config '@evac:pre-move-spread))
+        smoke (at-evac:param params "smoke" nil)
+        smoke-zones (at-evac:param params "smoke-zones" nil)
         network (at-evac:ent-list (at-evac:param params "network" nil))
         exits (at-evac:normalize-exits (at-evac:param params "exits" nil) cap)
         sources (at-evac:normalize-sources (at-evac:param params "sources" nil)
@@ -233,6 +243,8 @@
      (princ "\nat-evac: 单元人数上限无效。") nil)
     ((or (not (numberp pre-spread)) (< pre-spread 0.0))
      (princ "\nat-evac: 预动作离散范围无效。") nil)
+    ((not (at-evac:smoke-valid-p smoke smoke-zones))
+     (princ "\nat-evac: 烟雾数据格式无效。") nil)
     (t
      (list (cons "network" network)
            (cons "exits" exits)
@@ -258,7 +270,9 @@
            (cons "density-factor" density-factor)
            (cons "grid-dt" grid-dt)
            (cons "cell-capacity" cell-capacity)
-           (cons "pre-move-spread" pre-spread)))))
+           (cons "pre-move-spread" pre-spread)
+           (cons "smoke" smoke)
+           (cons "smoke-zones" smoke-zones)))))
 
 ;;; ---------------------------------------------------------------
 ;;; 挂接

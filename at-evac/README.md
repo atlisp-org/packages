@@ -32,6 +32,7 @@
 | `grid.lsp` | 栅格化、障碍物、距离场（E4） |
 | `ca.lsp` | 元胞自动机人员移动/冲突/密度（E4） |
 | `fire.lsp` | 消防检查参数 → 疏散仿真（E5） |
+| `smoke.lsp` | 简化烟雾耦合：time zones / 时间片烟场（单向） |
 | `evac.lsp` | 参数校验、公共 API、CSV、交互入口 |
 | `draw.lsp` | 人员标记、按时间快照、动画、汇总文字（E2） |
 | `test.lsp` | 纯逻辑自测 `at-evac:test-run` |
@@ -50,6 +51,10 @@
   - `step`：时间步 + 边容量（`edge-capacity`>0），可模拟走廊瓶颈；
   - `grid`：网格/元胞自动机，支持任意闭合边界、障碍物、绕行与单元冲突；
   单元最多 `cell-capacity` 人，支持密度降速与预动作离散。
+- 烟雾耦合（单向，烟 → 人）：
+  - `smoke-zones`：时间区间 + 矩形区域 + 能见度/CO/温度；
+  - `smoke`：时间片 + 二维行表（visibility/co/temp）；
+  - 影响速度、出口可用性、CO 累计剂量/失能；不做 CFD/双向耦合。
 
 ## 输入格式
 
@@ -104,6 +109,10 @@
 | `at-evac:from-fire` | `fire-params exits sources` | 消防参数 → 网络模式 params |
 | `at-evac:fire-simulate` | `fire-params exits sources` | 消防参数 → 仿真 |
 | `at-evac:fire-simulate-csv` | `fire-params exits sources file` | 消防参数 → CSV |
+| `at-evac:smoke-at-point` | `zones pt t` | 矩形烟区取值 |
+| `at-evac:smoke-cell` | `grid smoke zones t idx` | 网格单元烟雾值 |
+| `at-evac:smoke-blocked-p` | `sm` | 是否因烟不可用 |
+| `at-evac:smoke-speed-factor` | `sm` | 速度折减系数 |
 | `at-evac:draw-report` | `result pt h` | 汇总表文字落图 |
 | `at-evac:animate` | `params opts` | 运行并动画（交互） |
 | `at-evac:animate-result` | `result opts` | 对已有结果动画 |
@@ -149,6 +158,14 @@
 | `@evac:cache-grid` | T | E4 复用同布局网格 |
 | `@evac:cell-capacity` | 2 | E4 单元最大人数 |
 | `@evac:pre-move-spread` | 0.0 | 预动作离散范围 s |
+| `@evac:smoke-vis-low` | 10.0 | 低能见度阈值 m |
+| `@evac:smoke-vis-critical` | 5.0 | 危险能见度 m |
+| `@evac:smoke-vis-block` | 2.0 | 不可用能见度 m |
+| `@evac:smoke-co-limit` | 500 | CO 上限 ppm |
+| `@evac:smoke-temp-limit` | 60 | 烟气温度上限 °C |
+| `@evac:smoke-dose-limit` | 30000 | CO 累计剂量 ppm·s |
+| `@evac:smoke-speed-low` | 0.6 | 低能见度速度系数 |
+| `@evac:smoke-speed-critical` | 0.3 | 危险能见度速度系数 |
 | `@evac:node-tol` | 50.0 | 节点合并容差（图形单位） |
 | `@evac:attach-tol` | 5000.0 | 出口/人员源挂接容差（图形单位） |
 | `@evac:speed` | 1.2 | 步行速度 m/s |
@@ -175,6 +192,9 @@
   完整隔墙 → unreachable 5；带缺口隔墙路径绕行且不穿障碍；
   网格距离场采样 200 点。
 - E5：消防 corridors + 出口/人员源 → 事件模式仿真（2 人 → 93.34s，默认预动作 60s）。
+- 烟雾耦合：出口区 temp=80 → 0 疏散/1 未完成/1 暴露/1 烟封锁；
+  全走廊能见度 3m → 17.0s 增至 55.0s、min-visibility 3.0；
+  全走廊 CO 1000ppm → 1 人失能、max-co 1000。
 E4 为简化 CA：一格一人、确定性冲突、统一边容量参数；仍非认证模型。
 性能优化：网格距离场预计算 + 每单元 `next` 下一跳 + 同布局网格缓存 + grid-dt；
 200×100 网格/100 人：首次约 11s，重复运行约 1s（含缓存）。

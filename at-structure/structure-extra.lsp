@@ -297,3 +297,59 @@
       (@structure:ai-hole-array p1 p2 (if sp sp 100.0) (if dia dia 20.0))))
 
 (princ)
+
+;; ============ 焊缝符号（补充） ============
+
+(defun @structure:ai-weld (pt size text layer / s h w res l1 tri)
+  "焊缝符号：基准线 + 三角形焊缝符号 + 文字。pt 左端，size 符号大小，
+   text 标注文字（可 nil）。返回图元表。"
+  "ename 列表或 nil"
+  "(@structure:ai-weld '(0 0 0) 5.0 \"6\" nil)"
+  (if (or (null pt) (null size) (<= size 0))
+      (progn (princ "@structure:ai-weld: 参数无效") nil)
+      (progn
+        (setq s (float size)
+              h (* s 1.0)
+              w (* s 6.0)
+              res nil)
+        (setq l1 (entmakex (list '(0 . "LINE") (cons 10 pt)
+                                 (cons 11 (list (+ (car pt) w) (cadr pt) (caddr pt))))))
+        (if l1
+            (progn (if layer (entity:putdxf l1 8 layer))
+                   (setq res (cons l1 res))))
+        ;; 三角形（朝下，位于基准线左上方）
+        (foreach seg (list (list (list (+ (car pt) s) (+ (cadr pt) s))
+                                 (list (+ (car pt) (* 2.0 s)) (+ (cadr pt) s)))
+                           (list (list (+ (car pt) (* 2.0 s)) (+ (cadr pt) s))
+                                 (list (+ (car pt) (* 1.5 s)) (cadr pt)))
+                           (list (list (+ (car pt) (* 1.5 s)) (cadr pt))
+                                 (list (+ (car pt) s) (+ (cadr pt) s))))
+          (setq tri (entmakex (list '(0 . "LINE")
+                                    (cons 10 (list (car (car seg)) (cadr (car seg)) 0.0))
+                                    (cons 11 (list (car (cadr seg)) (cadr (cadr seg)) 0.0)))))
+          (if tri
+              (progn (if layer (entity:putdxf tri 8 layer))
+                     (setq res (cons tri res)))))
+        (if (and (eq 'str (type text)) (/= text ""))
+            (setq tri (entity:make-text text
+                                        (list (+ (car pt) (* 3.0 s))
+                                              (+ (cadr pt) (* 0.4 s)) 0.0)
+                                        s 0.0 0.8 0.0 "LB"))
+            (setq tri nil))
+        (if tri
+            (progn (if layer (entity:putdxf tri 8 layer))
+                   (setq res (cons tri res))))
+        (if res (reverse res) nil))))
+
+(@:add-menus
+ '(("结构3"
+    ("焊缝符号" "(@structure:weld)"))))
+
+(defun @structure:weld (/ p s t)
+  (setq p (getpoint "\n焊缝起点: "))
+  (if p
+      (progn
+        (setq s (getdist "\n符号大小 <5>: "))
+        (setq t (getstring t "\n焊缝文字: "))
+        (@structure:ai-weld p (if s s 5.0) (if (= t "") nil t) nil)))
+  (princ))

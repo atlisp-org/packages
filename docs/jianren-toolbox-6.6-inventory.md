@@ -11,8 +11,8 @@
 | 菜单项 | 558 |
 | 对话框（DCL） | 27 |
 | 反编译可枚举函数 | 2350 |
-| 已有（同名或近义，能直接完成） | 404 |
-| 部分覆盖（能力接近但有差异） | 154 |
+| 已有（同名或近义，能直接完成） | 413 |
+| 部分覆盖（能力接近但有差异） | 145 |
 | 缺口 | 0 |
 | 2026-12-08 本轮实现 | 140 项（90 直接可用 + 50 简化/受限） |
 
@@ -230,7 +230,7 @@
 | 185 | 提文件名 | ◐ | at-session 时间戳另存 |
 | 186 | 建文件夹 | ✅ | at-session ai-make-folder |
 | 187 | 对齐图纸 | ◐ | at-layout ai-align-drawing（简化） |
-| 188 | 导出多边 | ◐ | at-stat 多段线点坐标 |
+| 188 | 导出多边 | ✅ | at-stat ai-export-poly |
 | 189 | 查询起点 | ✅ | at-edit ai-start-point |
 | 190 | 编号面积 | ◐ | at-stat 面积标注 |
 | 191 | 导出四边 | ◐ | quadrilateral $四边形标注 |
@@ -322,7 +322,7 @@
 | 267 | 偏距高程 | ◐ | at-dim ai-elevation |
 | 268 | 标高程 | ✅ | at-dim 标高 |
 | 269 | 标斜率 | ✅ | at-dim 选线标斜率 |
-| 270 | 标坡度 | ◐ | at-dim 标坡度 |
+| 270 | 标坡度 | ✅ | @dim ai-slope-text |
 | 271 | 标注外形 | ✅ | at-dim ai-dim-outline |
 | 272 | 用字标线 | ✅ | at-dim ai-line-length-text |
 | 273 | 标注间距 | ✅ | at-dim 平行线间距 |
@@ -336,9 +336,9 @@
 | 281 | 标四边形 | ✅ | quadrilateral $四边形标注 |
 | 282 | 标注矩形 | ◐ | at-stat 面积标注 |
 | 283 | 标多段线 | ◐ | at-dim 标多段线 |
-| 284 | 标注半径 | ◐ | at-dim 批量标注 |
-| 285 | 标注直径 | ◐ | at-dim 批量标注 |
-| 286 | 标注弧长 | ◐ | at-dim 标注弧长 |
+| 284 | 标注半径 | ✅ | @dim ai-dim-radius |
+| 285 | 标注直径 | ✅ | @dim ai-dim-diameter |
+| 286 | 标注弧长 | ✅ | @dim ai-dim-arc |
 | 287 | 标注直线 | ✅ | at-dim 批量/逐点标注 |
 | 288 | 统计值 | ✅ | at-dim 标注求和 |
 | 289 | 值求和 | ✅ | at-dim 标注求和 |
@@ -523,7 +523,7 @@
 | 448 | 引线 | ◐ | at-dim 引线 |
 | 449 | 多行文字 | ✅ | at-text 多行文字 |
 | 450 | 单行文字 | ✅ | at-text 单行文字 |
-| 451 | 面域 | ◐ | at-edit 面域转多段线 |
+| 451 | 面域 | ✅ | at-edit ai-region |
 | 452 | 填充 | ✅ | at-hatch 填充 |
 | 453 | 标注 | ✅ | at-dim 标注 |
 | 454 | 圆弧 | ✅ | at-edit 两点圆弧 |
@@ -598,7 +598,7 @@
 | 513 | 继承填充 | ✅ | at-hatch 继承填充 |
 | 514 | PL反向 | ✅ | at-edit ai-pl-reverse |
 | 515 | PL倒角 | ◐ | at-curve 45°斜接 |
-| 516 | PL圆角 | ◐ | at-edit 局部倒圆角 |
+| 516 | PL圆角 | ✅ | at-edit ai-fillet-pl |
 | 517 | 删顶点 | ✅ | at-edit 删除顶点 |
 | 518 | 加顶点 | ✅ | at-edit 增加顶点 |
 | 519 | 快捷宽度 | ✅ | at-edit 宽度批量修改 |
@@ -632,10 +632,10 @@
 | 547 | 打断 | ✅ | at-edit 全能修剪 |
 | 548 | 连接 | ✅ | at-edit 连接多段线 |
 | 549 | 超级修剪 | ✅ | at-edit 全能修剪 |
-| 550 | 超级延伸 | ◐ | at-edit 两端延伸 |
+| 550 | 超级延伸 | ✅ | at-edit ai-extend-to |
 | 551 | 局部放大 | ✅ | at-edit/at-layout 局部放大 |
 | 552 | 交点复制 | ✅ | at-edit ai-inter-copy |
-| 553 | 顶点复制 | ◐ | at-edit 等分插点 |
+| 553 | 顶点复制 | ✅ | at-edit ai-copy-at-vertices |
 | 554 | 角度复制 | ✅ | at-edit ai-angle-copy |
 | 555 | 连续复制 | ✅ | at-edit 定距复制 |
 | 556 | 方向复制 | ✅ | at-edit ai-direction-copy |

@@ -1784,3 +1784,172 @@
         (setq d (getdist "\n偏移距离 <10>: "))
         (at-edit:ai-offset-both e (if d d 10.0) nil)))
   (princ))
+
+;; ============ 多段线圆角 / 面域 / 延伸到点 / 顶点复制（补充） ============
+
+(defun at-edit:norm-ang (a)
+  "角度归一到 (-pi, pi]。"
+  "实数"
+  "(at-edit:norm-ang 4.0)"
+  (while (> a pi) (setq a (- a (* 2.0 pi))))
+  (while (< a (- pi)) (setq a (+ a (* 2.0 pi))))
+  a)
+
+(defun at-edit:mk-pl-bulge (pts bidx b closed layer / dxf i)
+  "按点表建 LWPOLYLINE，并给第 bidx 段设凸度 b。"
+  "ename 或 nil"
+  "(at-edit:mk-pl-bulge pts 0 0.414 nil nil)"
+  (setq dxf (list '(0 . "LWPOLYLINE") '(100 . "AcDbEntity")
+                  (cons 8 (if layer layer (getvar "clayer")))
+                  '(100 . "AcDbPolyline")
+                  (cons 90 (length pts))
+                  (cons 70 (if closed 1 0)))
+        i 0)
+  (while (< i (length pts))
+    (setq dxf (append dxf (list (list 10 (car (nth i pts))
+                                       (cadr (nth i pts))))))
+    (if (= i bidx) (setq dxf (append dxf (list (cons 42 b)))))
+    (setq i (1+ i)))
+  (entmakex dxf))
+
+(defun at-edit:ai-fillet-pl (pl idx r layer / pts n prev cur nxt d1 d2 delta tt
+                              p1 p2 b closed newpts i e)
+  "多段线圆角：在内部顶点 idx 处按半径 r 生成圆弧过渡。
+   pl: LWPOLYLINE；idx: 顶点序号(0 起，不能是端点)；r: 半径。
+   重建为新多段线（保留图层，闭合标志保留，其他凸度丢失）。
+   返回新多段线，失败返回 nil。"
+  "ename 或 nil"
+  "(at-edit:ai-fillet-pl (car (entsel)) 1 10.0 nil)"
+  (setq pts (at-edit:pts-of pl))
+  (setq n (if pts (length pts) 0))
+  (if (or (null pts) (< n 3) (null idx) (<= idx 0) (>= idx (1- n))
+          (null r) (<= r 0))
+      (progn (princ "at-edit:ai-fillet-pl: 参数无效（idx 需为内部顶点）") nil)
+      (progn
+        (setq prev (nth (1- idx) pts)
+              cur (nth idx pts)
+              nxt (1+ idx))
+        (setq nxt (nth nxt pts)
+              d1 (angle cur prev)
+              d2 (angle cur nxt)
+              delta (at-edit:norm-ang (- d2 d1))
+              tt (* r (at-edit:tan (/ (abs delta) 2.0))))
+        (if (or (< (abs delta) 0.0001)
+                (> tt (distance cur prev))
+                (> tt (distance cur nxt)))
+            (progn (princ "at-edit:ai-fillet-pl: 半径过大或三点共线") nil)
+            (progn
+              (setq p1 (polar cur d1 tt)
+                    p2 (polar cur d2 tt)
+                    b (* (if (> delta 0.0) -1.0 1.0)
+                         (at-edit:tan (/ (abs delta) 4.0)))
+                    closed (= 1 (logand 1 (cdr (assoc 70 (entget pl)))))
+                    newpts nil
+                    i 0)
+              (while (< i idx)
+                (setq newpts (append newpts (list (nth i pts))))
+                (setq i (1+ i)))
+              (setq newpts (append newpts (list p1 p2)))
+              (setq i (1+ idx))
+              (while (< i n)
+                (setq newpts (append newpts (list (nth i pts))))
+                (setq i (1+ i)))
+              (setq e (at-edit:mk-pl-bulge newpts idx b closed layer))
+              (if e
+                  (progn (entdel pl) e)
+                  nil))))))
+
+(defun at-edit:ai-region (curves layer / ss before after res e)
+  "面域：把闭合曲线转成面域（REGION）。返回新建面域表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-region (pickset:to-list (ssget)) nil)"
+  (setq ss (pickset:from-list (at-edit:pt-list curves)))
+  (if (null ss)
+      (progn (princ "at-edit:ai-region: 没有可转换的图元") nil)
+      (progn
+        (setq before (pickset:to-list (ssget "_X" '((0 . "REGION")))))
+        (command "_.REGION" ss "")
+        (setq after (pickset:to-list (ssget "_X" '((0 . "REGION")))))
+        (setq res nil)
+        (foreach e after
+          (if (not (member e before))
+              (progn
+                (if layer (entity:putdxf e 8 layer))
+                (setq res (cons e res)))))
+        (if res (reverse res) nil))))
+
+(defun at-edit:pt-list (ents / res e)
+  "过滤出 ename 表。"
+  "ename 列表"
+  "(at-edit:pt-list (pickset:to-list (ssget)))"
+  (setq res nil)
+  (foreach e ents
+    (if (eq 'ename (type e)) (setq res (cons e res))))
+  (reverse res))
+
+(defun at-edit:ai-extend-to (line pt / d p1 p2 ok)
+  "延伸到点：把直线最近端点移到 pt，返回 ename。"
+  "ename 或 nil"
+  "(at-edit:ai-extend-to (car (entsel)) '(100 0 0))"
+  (setq d (entget line))
+  (if (or (null d) (/= "LINE" (cdr (assoc 0 d))) (null pt))
+      (progn (princ "at-edit:ai-extend-to: 需要直线和点") nil)
+      (progn
+        (setq p1 (cdr (assoc 10 d)) p2 (cdr (assoc 11 d)))
+        (if (<= (distance p1 pt) (distance p2 pt))
+            (setq ok (entity:putdxf line 10 pt))
+            (setq ok (entity:putdxf line 11 pt)))
+        (if ok line nil))))
+
+(defun at-edit:ai-copy-at-vertices (pl obj layer / pts res e i)
+  "顶点复制：在多段线每个顶点处复制 obj（按顶点偏移）。返回复制表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-copy-at-vertices (car (entsel)) (car (entsel)) nil)"
+  (setq pts (at-edit:pts-of pl))
+  (if (or (null pts) (null obj))
+      (progn (princ "at-edit:ai-copy-at-vertices: 参数无效") nil)
+      (progn
+        (setq res nil i 0)
+        (foreach p pts
+          (setq e (at-edit:copy-ent obj (list (- (car p) (car (at-edit:ent-pt obj)))
+                                              (- (cadr p) (cadr (at-edit:ent-pt obj)))
+                                              0.0)
+                                    layer))
+          (if e (setq res (cons e res)))
+          (setq i (1+ i)))
+        (if res (reverse res) nil))))
+
+(@:add-menus
+ '(("编辑扩展3"
+    ("多段线圆角" "(at-edit:fillet-pl)")
+    ("面域" "(at-edit:region)")
+    ("延伸到点" "(at-edit:extend-to)")
+    ("顶点复制" "(at-edit:copy-at-vertices)"))))
+
+(defun at-edit:fillet-pl (/ e i r)
+  (if (setq e (car (entsel "\n多段线: ")))
+      (progn
+        (setq i (getint "\n顶点序号(0起，内部点): "))
+        (setq r (getdist "\n圆角半径 <10>: "))
+        (if (numberp i)
+            (at-edit:ai-fillet-pl e i (if r r 10.0) nil))))
+  (princ))
+
+(defun at-edit:region (/ ss)
+  (if (setq ss (ssget))
+      (at-edit:ai-region (pickset:to-list ss) nil))
+  (princ))
+
+(defun at-edit:extend-to (/ e p)
+  (setq e (car (entsel "\n选择直线: ")))
+  (if e
+      (progn (setq p (getpoint "\n延伸到的点: "))
+             (if p (at-edit:ai-extend-to e p))))
+  (princ))
+
+(defun at-edit:copy-at-vertices (/ pl obj)
+  (setq pl (car (entsel "\n多段线: ")))
+  (if pl
+      (progn (setq obj (car (entsel "\n要复制的对象: ")))
+             (if obj (at-edit:ai-copy-at-vertices pl obj nil))))
+  (princ))

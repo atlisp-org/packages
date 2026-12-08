@@ -221,3 +221,49 @@
               (reverse res))))))
 
 (princ)
+
+;; ============ 导出多段线顶点（补充） ============
+
+(defun at-stat:ai-export-poly (pl file / d pts f i p)
+  "导出多边：把多段线/直线顶点导出 CSV（序号,X,Y,Z）。
+   返回导出点数，失败返回 nil。"
+  "整数或 nil"
+  "(at-stat:ai-export-poly (car (entsel)) \"C:/poly.csv\")"
+  (setq d (entget pl))
+  (if (or (null d) (null file))
+      (progn (princ "at-stat:ai-export-poly: 参数无效") nil)
+      (progn
+        (setq pts nil)
+        (cond
+          ((= "LINE" (cdr (assoc 0 d)))
+           (setq pts (list (cdr (assoc 10 d)) (cdr (assoc 11 d)))))
+          (t
+           (foreach x d
+             (if (= 10 (car x)) (setq pts (cons (cdr x) pts))))
+           (setq pts (reverse pts))))
+        (if (or (null pts) (null (setq f (open file "w"))))
+            (progn (princ "at-stat:ai-export-poly: 无顶点或无法写入") nil)
+            (progn
+              (write-line "序号,X,Y,Z" f)
+              (setq i 0)
+              (foreach p pts
+                (setq i (1+ i))
+                (write-line (strcat (itoa i) ","
+                                    (at-stat:fmt (car p) 3) ","
+                                    (at-stat:fmt (cadr p) 3) ","
+                                    (at-stat:fmt (if (numberp (caddr p)) (caddr p) 0.0) 3))
+                            f))
+              (close f)
+              i)))))
+
+(@:add-menus
+ '(("统计3"
+    ("导出多边" "(at-stat:export-poly)"))))
+
+(defun at-stat:export-poly (/ e f n)
+  (if (setq e (car (entsel "\n选择多段线/直线: ")))
+      (progn
+        (setq f (getstring t "\nCSV 路径: "))
+        (setq n (at-stat:ai-export-poly e f))
+        (if n (princ (strcat "\n已导出 " (itoa n) " 个顶点")))))
+  (princ))

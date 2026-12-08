@@ -1066,3 +1066,119 @@
 (defun @dim:report (r label)
   (princ (strcat "\n" label "处理 " (itoa (if r (length r) 0)) " 个标注"))
   (princ))
+
+;;; ---------------------------------------------------------------
+;;; 16 半径/直径/弧长标注（VLA，无命令提示） + 坡度文字
+;;; ---------------------------------------------------------------
+
+(defun at-dim:ms ()
+  "当前文档模型空间对象。"
+  "VLA 对象"
+  "(at-dim:ms)"
+  (vla-get-modelspace (vla-get-activedocument (vlax-get-acad-object))))
+
+(defun at-dim:ai-dim-radius (circles offset layer / ms res e d c r cp dim)
+  "标注半径：给圆/圆弧加 DIMRADIUS。offset 为文字引出长度（nil=r/2）。
+   返回标注表。"
+  "ename 列表或 nil"
+  "(at-dim:ai-dim-radius (ssget '((0 . \"CIRCLE\"))) 20 nil)"
+  (setq ms (at-dim:ms)
+        res nil)
+  (foreach e (at-dim:to-ent-list circles)
+    (setq d (entget e))
+    (if (and d (member (cdr (assoc 0 d)) '("CIRCLE" "ARC")))
+        (progn
+          (setq c (cdr (assoc 10 d)) r (cdr (assoc 40 d))
+                cp (list (+ (car c) r) (+ (cadr c) (* 0.35 r)) (caddr c)))
+          (setq dim (vl-catch-all-apply
+                     'vla-AddDimRadial
+                     (list ms (vlax-3d-point c) (vlax-3d-point cp)
+                           (if (numberp offset) offset (/ r 2.0)))))
+          (if (not (vl-catch-all-error-p dim))
+              (progn
+                (if layer (vl-catch-all-apply 'vla-put-layer (list dim layer)))
+                (setq res (cons (vlax-vla-object->ename dim) res)))))))
+  (if res (reverse res) nil))
+
+(defun at-dim:ai-dim-diameter (circles offset layer / ms res e d c r cp dim)
+  "标注直径：给圆加 DIMDIAMETRIC。返回标注表。"
+  "ename 列表或 nil"
+  "(at-dim:ai-dim-diameter (ssget '((0 . \"CIRCLE\"))) 20 nil)"
+  (setq ms (at-dim:ms)
+        res nil)
+  (foreach e (at-dim:to-ent-list circles)
+    (setq d (entget e))
+    (if (and d (= "CIRCLE" (cdr (assoc 0 d))))
+        (progn
+          (setq c (cdr (assoc 10 d)) r (cdr (assoc 40 d)))
+          (setq cp (list (+ (car c) r) (+ (cadr c) (* 0.35 r)) (caddr c)))
+          (setq dim (vl-catch-all-apply
+                     'vla-AddDimDiametric
+                     (list ms (vlax-3d-point c) (vlax-3d-point cp)
+                           (if (numberp offset) offset (/ r 2.0)))))
+          (if (not (vl-catch-all-error-p dim))
+              (progn
+                (if layer (vl-catch-all-apply 'vla-put-layer (list dim layer)))
+                (setq res (cons (vlax-vla-object->ename dim) res)))))))
+  (if res (reverse res) nil))
+
+(defun at-dim:ai-dim-arc (arcs offset layer / ms res e d c r a1 a2 sp ep mid loc dim)
+  "标注弧长：给圆弧加 DIMARC。offset 为弧长标注偏移（nil=r*0.3）。
+   返回标注表。"
+  "ename 列表或 nil"
+  "(at-dim:ai-dim-arc (ssget '((0 . \"ARC\"))) 10 nil)"
+  (setq ms (at-dim:ms)
+        res nil)
+  (foreach e (at-dim:to-ent-list arcs)
+    (setq d (entget e))
+    (if (and d (= "ARC" (cdr (assoc 0 d))))
+        (progn
+          (setq c (cdr (assoc 10 d)) r (cdr (assoc 40 d))
+                a1 (cdr (assoc 50 d)) a2 (cdr (assoc 51 d)))
+          (setq sp (polar c a1 r) ep (polar c a2 r)
+                mid (+ a1 (/ (- (if (< a2 a1) (+ a2 (* 2.0 pi)) a2) a1) 2.0))
+                loc (polar c mid (+ r (if (numberp offset) offset (* 0.3 r)))))
+          (setq dim (vl-catch-all-apply
+                     'vla-AddDimArc
+                     (list ms (vlax-3d-point c) (vlax-3d-point sp)
+                           (vlax-3d-point ep) (vlax-3d-point loc))))
+          (if (not (vl-catch-all-error-p dim))
+              (progn
+                (if layer (vl-catch-all-apply 'vla-put-layer (list dim layer)))
+                (setq res (cons (vlax-vla-object->ename dim) res)))))))
+  (if res (reverse res) nil))
+
+(defun at-dim:ai-slope-text (lines height layer / res e d p1 p2 ang run dx dy txt m)
+  "标坡度：在每条线中点写 i=百分比%（文字随线角度）。返回文字表。"
+  "ename 列表或 nil"
+  "(at-dim:ai-slope-text (ssget '((0 . \"LINE\"))) 2.5 nil)"
+  (setq res nil)
+  (foreach e (at-dim:to-ent-list lines)
+    (setq d (entget e))
+    (if (and d (= "LINE" (cdr (assoc 0 d))))
+        (progn
+          (setq p1 (cdr (assoc 10 d)) p2 (cdr (assoc 11 d)))
+          (setq dx (- (car p2) (car p1))
+                dy (- (cadr p2) (cadr p1))
+                ang (angle p1 p2))
+          (if (> (abs dx) 0.000001)
+              (progn
+                (setq txt (strcat "i=" (rtos (* 100.0 (/ (abs dy) (abs dx))) 2 1) "%")
+                      m (at-dim:mid2 p1 p2))
+                (setq e (entity:make-text txt
+                                          (polar m (+ ang (/ pi 2.0)) (* 1.2 height))
+                                          height ang 0.8 0.0 "LB"))
+                (if e
+                    (progn
+                      (if layer (entity:putdxf e 8 layer))
+                      (setq res (cons e res)))))))))
+  (if res (reverse res) nil))
+
+(defun at-dim:mid2 (p1 p2)
+  "两点中点（3D）。"
+  "点表"
+  "(at-dim:mid2 '(0 0 0) '(10 0 0))"
+  (list (/ (+ (car p1) (car p2)) 2.0)
+        (/ (+ (cadr p1) (cadr p2)) 2.0)
+        (/ (+ (if (numberp (caddr p1)) (caddr p1) 0.0)
+              (if (numberp (caddr p2)) (caddr p2) 0.0)) 2.0)))

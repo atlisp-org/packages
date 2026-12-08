@@ -1226,3 +1226,90 @@
                    (list obj (if on :vlax-true :vlax-false)))))
             (setq res (cons n res)))))
   (if res (reverse res) nil))
+
+;; ============ 编辑块（炸开）/ 属性定义 / 导出块（补充） ============
+
+(defun @block:ai-explode-blocks (blks / res e arr i en)
+  "还原块：炸开块参照（vla-explode），返回新生成图元表。"
+  "ename 列表或 nil"
+  "(@block:ai-explode-blocks (ssget '((0 . \"INSERT\"))))"
+  (setq res nil)
+  (foreach e (@block:blk-refs blks)
+    (setq arr (vl-catch-all-apply 'vla-explode (list (e2o e))))
+    (if (not (vl-catch-all-error-p arr))
+        (progn
+          (setq arr (vl-catch-all-apply 'vlax-safearray->list
+                                        (list (vlax-variant-value arr))))
+          (if (not (vl-catch-all-error-p arr))
+              (foreach en arr
+                (setq res (cons (vlax-vla-object->ename en) res)))))))
+  (if res (reverse res) nil))
+
+(defun @block:ai-attdef-add (name tag prompt pt height / blks obj res)
+  "属性定义：给块定义添加一个 ATTDEF（普通模式）。返回 ATTDEF ename。"
+  "ename 或 nil"
+  "(@block:ai-attdef-add \"图框\" \"图号\" \"图号\" '(0 0 0) 3.0)"
+  (if (or (null name) (null tag) (not (tblsearch "block" name)))
+      (progn (princ "@block:ai-attdef-add: 块名/标记无效") nil)
+      (progn
+        (setq blks (vla-get-blocks (vla-get-activedocument (vlax-get-acad-object))))
+        (setq obj (vl-catch-all-apply 'vla-item (list blks name)))
+        (if (vl-catch-all-error-p obj)
+            nil
+            (progn
+              (setq res (vl-catch-all-apply
+                         'vla-addattribute
+                         (list obj (float (if (numberp height) height 2.5))
+                               0 (if (eq 'str (type prompt)) prompt tag)
+                               (vlax-3d-point pt) tag "")))
+              (if (vl-catch-all-error-p res)
+                  nil
+                  (vlax-vla-object->ename res)))))))
+
+(defun @block:ai-export-block (names dir / res n file ss e def doc sets ssobj arr objs)
+  "导出块：把每个块定义导出为独立 DWG（VLA WBlock）。
+   dir 须存在；返回导出的块名表。"
+  "字符串表或 nil"
+  "(@block:ai-export-block (list \"图框\") \"C:/blocks\")"
+  (setq doc (vla-get-activedocument (vlax-get-acad-object))
+        sets (vla-get-selectionsets doc)
+        res nil)
+  (foreach n (@block:blk-names names)
+    (if (tblobjname "block" n)
+        (progn
+          (setq ss (ssadd)
+                e (entnext (tblobjname "block" n)))
+          (while (and e (/= "ENDBLK" (cdr (assoc 0 (entget e)))))
+            (ssadd e ss)
+            (setq e (entnext e)))
+          (setq file (strcat dir "/" (@block:x2-sanitize n) ".dwg"))
+          (if (findfile file) (vl-file-delete file))
+          (setq ssobj (vl-catch-all-apply 'vla-item (list sets "ATEXPORT")))
+          (if (vl-catch-all-error-p ssobj)
+              (setq ssobj (vla-add sets "ATEXPORT"))
+              (vla-clear ssobj))
+          (setq objs (mapcar 'vlax-ename->vla-object (pickset:to-list ss)))
+          (if objs
+              (progn
+                (setq arr (vlax-make-safearray vlax-vbObject
+                                               (cons 0 (1- (length objs)))))
+                (vlax-safearray-fill arr objs)
+                (vla-additems ssobj arr)
+                (if (not (vl-catch-all-error-p
+                          (vl-catch-all-apply 'vla-wblock
+                                              (list doc file ssobj))))
+                    (if (findfile file)
+                        (setq res (cons n res)))))))))
+  (if res (reverse res) nil))
+
+(defun @block:x2-sanitize (s / r i c)
+  "文件名非法字符替换为下划线。"
+  "字符串"
+  "(@block:x2-sanitize \"门/窗\")"
+  (setq r "")
+  (setq i 1)
+  (while (<= i (strlen s))
+    (setq c (substr s i 1))
+    (setq r (strcat r (if (vl-string-search c "\\/:*?\"<>|") "_" c)))
+    (setq i (1+ i)))
+  r)

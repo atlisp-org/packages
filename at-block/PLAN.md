@@ -199,3 +199,7 @@ CAD 实测（2026-12-08，ZWCAD 24.1s，`at-block/example.dwg`，78 个带属性
 ## 补充五（2026-12-08）
 
 - 新增查重叠块（包围盒相交对）、允许分解（VLA Explodable）；选块插入复用 points-to-blocks。CAD 实测 2/2 通过（Explodable 属性可用）。
+
+## 补充六（2026-12-08）
+
+- 新增还原块（vla-explode）、属性定义（vla-addattribute）、导出块（定义图元组选择集 + VLA WBlock）。待 CAD 回归。

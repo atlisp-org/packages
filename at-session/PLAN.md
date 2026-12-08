@@ -20,3 +20,7 @@
 ## CAD 实测（2026-12-08）
 
 - 建夹、分层导出通过（VLA WBlock 生成 EXP.dwg）；open-dir 会弹资源管理器窗口，未在远程机运行。
+
+## 补充六（2026-12-08）
+
+- 新增提文件名（vl-filename-base DWGNAME）。

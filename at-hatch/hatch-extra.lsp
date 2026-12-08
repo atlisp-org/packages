@@ -231,3 +231,24 @@
   (princ))
 
 (princ)
+
+;; ============ 检查填充（补充） ============
+
+(defun at-hatch:ai-check (hatches / res e d n assoc)
+  "检查填充：返回问题表 ((填充 . 问题) ...)。
+   问题：\"无边界\"（91=0）、\"未关联\"（71=0）。
+   无问题时返回 nil。"
+  "list 或 nil"
+  "(at-hatch:ai-check (ssget '((0 . \"HATCH\"))))"
+  (setq res nil)
+  (foreach e (if (eq 'pickset (type hatches)) (pickset:to-list hatches) hatches)
+    (setq d (entget e))
+    (if (and d (= "HATCH" (cdr (assoc 0 d))))
+        (progn
+          (setq n (cdr (assoc 91 d))
+                assoc (cdr (assoc 71 d)))
+          (if (or (null n) (<= n 0))
+              (setq res (cons (cons e "无边界") res))
+              (if (or (null assoc) (= assoc 0))
+                  (setq res (cons (cons e "未关联") res)))))))
+  (if res (reverse res) nil))

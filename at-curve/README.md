@@ -148,3 +148,15 @@
 - **当前版本**：0.1.37
 - **许可证**：免费
 - **开源**：否
+
+## 最近连线 / PL倒角（curve-extra.lsp，2026-12-08）
+
+| AI 入口 | 参数 | 说明 |
+|---|---|---|
+| `at-curve:ai-connect-nearest` | `e1 e2 layer` | 连接两条曲线最近的两个端点 |
+| `at-curve:ai-pl-chamfer` | `pl idx d layer` | 多段线内部顶点换成距离 d 的斜切 |
+
+```lisp
+(at-curve:ai-connect-nearest (car (entsel)) (car (entsel)) nil)
+(at-curve:ai-pl-chamfer (car (entsel)) 1 20.0 nil)
+```

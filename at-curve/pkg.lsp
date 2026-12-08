@@ -2,7 +2,7 @@
         (:FULL-NAME . "@lisp curve")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.1.38")
+        (:VERSION . "0.1.39")
         (:LOCALE . "chs")
         (:CATEGORY . "Common")
         (:REQUIRED . "base")
@@ -20,6 +20,7 @@
             "link-obj"
             "unclosed"
             "sp2pl"
+            "curve-extra"
             "join-by-number"
             "lw-to-3d"
             "stat"

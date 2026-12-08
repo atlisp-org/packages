@@ -198,3 +198,14 @@
   (princ))
 
 (princ)
+
+;; ============ 提文件名（补充） ============
+
+(defun at-session:ai-file-name (/ n)
+  "提文件名：返回当前图纸文件名（不含扩展名）。"
+  "字符串"
+  "(at-session:ai-file-name)"
+  (setq n (getvar "DWGNAME"))
+  (if (or (null n) (= n ""))
+      nil
+      (vl-filename-base n)))

@@ -350,3 +350,36 @@
               (if layer (vl-catch-all-apply 'vla-put-layer (list dim layer)))
               (setq res (cons (vlax-vla-object->ename dim) res))))
         (if res (reverse res) nil))))
+
+;; ============ 挖空面积（补充） ============
+
+(defun at-stat:ai-area-net (curves / outer a inners res e bb ob)
+  "挖空面积：第一个曲线为外轮廓，其余完全在其包围盒内的曲线面积扣除。
+   返回净面积实数，失败返回 nil。"
+  "实数或 nil"
+  "(at-stat:ai-area-net (list outer inner1 inner2))"
+  (setq curves (if (eq 'pickset (type curves)) (pickset:to-list curves) curves))
+  (if (or (null curves) (< (length curves) 1))
+      (progn (princ "at-stat:ai-area-net: 参数无效") nil)
+      (progn
+        (setq outer (car curves)
+              a (vl-catch-all-apply
+                 'vla-get-area
+                 (list (vl-catch-all-apply 'vlax-ename->vla-object (list outer)))))
+        (if (or (vl-catch-all-error-p a) (null a))
+            nil
+            (progn
+              (setq bb (at-stat:ent-box outer) res a)
+              (foreach e (cdr curves)
+                (setq ob (at-stat:ent-box e))
+                (if (and ob bb
+                         (>= (car ob) (car bb)) (>= (cadr ob) (cadr bb))
+                         (<= (caddr ob) (caddr bb)) (<= (cadddr ob) (cadddr bb)))
+                    (progn
+                      (setq a (vl-catch-all-apply
+                               'vla-get-area
+                               (list (vl-catch-all-apply
+                                      'vlax-ename->vla-object (list e)))))
+                      (if (and a (not (vl-catch-all-error-p a)) (> a 0))
+                          (setq res (- res a))))))
+              res)))))

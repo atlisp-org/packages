@@ -183,3 +183,7 @@ INSERT/ELLIPSE/SPLINE，其余类型跳过并计入 `skipped`。
 ## 补充五（2026-12-08）
 
 - 新增弧分段线、多点连线、沿线打断、直线转PL、按块复制、刷块、中垂线、垂线、正方形、半圆、短线、定距截断、改圆直径、对象转换；复制旋转/多重复制复用 angle-copy/direction-copy；旋转块复用 ai-rotate-blocks。CAD 实测 14/14 通过。
+
+## 补充六（2026-12-08）
+
+- 新增快捷圆角（内侧过渡弧）、样条曲线（拟合点 SPLINE）、前后置（ai-draworder）。ZWCAD 24.1s 的 DRAWORDER 在脚本中会等待输入并卡死，ai-draworder 已改为直接返回 nil 并提示手工处理；快捷圆角/样条待 CAD 回归。

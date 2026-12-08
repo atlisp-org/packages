@@ -274,9 +274,104 @@
 
 ;; ============ 3. 三角网 ============
 
-(defun @3d:ai-triangulate (pts z / n zc cen i p1 p2 res f)
-  "AI 调用入口：点表按质心扇形三角化生成 3DFACE（简化版，非严格 Delaunay）。
+(defun @3d:circum (a b c / ax ay bx by cx cy d ux uy r2)
+  "三点外接圆，返回 (cx cy r2)；共线返回 nil。"
+  "(cx cy r2) / nil"
+  "(@3d:circum '(0 0) '(10 0) '(0 10))"
+  (setq ax (car a) ay (cadr a)
+        bx (car b) by (cadr b)
+        cx (car c) cy (cadr c)
+        d (* 2.0 (+ (* ax (- by cy)) (* bx (- cy ay)) (* cx (- ay by)))))
+  (if (equal d 0.0 0.0000001)
+      nil
+      (progn
+        (setq ux (/ (+ (* (+ (* ax ax) (* ay ay)) (- by cy))
+                       (* (+ (* bx bx) (* by by)) (- cy ay))
+                       (* (+ (* cx cx) (* cy cy)) (- ay by)))
+                    d))
+        (setq uy (/ (+ (* (+ (* ax ax) (* ay ay)) (- cx bx))
+                       (* (+ (* bx bx) (* by by)) (- ax cx))
+                       (* (+ (* cx cx) (* cy cy)) (- bx ax)))
+                    d))
+        (setq r2 (+ (* (- ax ux) (- ax ux)) (* (- ay uy) (- ay uy))))
+        (list ux uy r2))))
+
+(defun @3d:in-circ-p (p tri2 pts2 / a b c cc)
+  "点 p 是否在三角形 tri2（索引表）的外接圆内。"
+  "T / nil"
+  "(@3d:in-circ-p '(0 0) '(0 1 2) pts)"
+  (setq a (nth (car tri2) pts2)
+        b (nth (cadr tri2) pts2)
+        c (nth (caddr tri2) pts2)
+        cc (@3d:circum a b c))
+  (if (null cc)
+      nil
+      (if (< (+ (* (- (car p) (car cc)) (- (car p) (car cc)))
+                (* (- (cadr p) (cadr cc)) (- (cadr p) (cadr cc))))
+             (- (caddr cc) 0.0000001))
+          t
+          nil)))
+
+(defun @3d:edge-in (e edges / hit)
+  "判断有向边 e 是否已出现在 edges 中。"
+  "T / nil"
+  "(@3d:edge-in '(1 2) '((1 2)))"
+  (setq hit nil)
+  (foreach x edges
+    (if (and (= (car x) (car e)) (= (cadr x) (cadr e))) (setq hit t)))
+  hit)
+
+(defun @3d:delaunay (pts2 / n bb minx miny maxx maxy cx cy d sup i tris bad edges
+                          tri e p res)
+  "Bowyer-Watson Delaunay 三角化，返回 1 基索引三角形表（不含超级三角形）。"
+  "list / nil"
+  "(@3d:delaunay '((0 0) (10 0) (0 10)))"
+  (setq n (length pts2))
+  (setq minx (apply 'min (mapcar 'car pts2))
+        maxx (apply 'max (mapcar 'car pts2))
+        miny (apply 'min (mapcar 'cadr pts2))
+        maxy (apply 'max (mapcar 'cadr pts2))
+        cx (/ (+ minx maxx) 2.0)
+        cy (/ (+ miny maxy) 2.0)
+        d (max 1.0 (- maxx minx) (- maxy miny)))
+  (setq sup (list (list (- cx (* 20.0 d)) (- cy d))
+                  (list cx (+ cy (* 20.0 d)))
+                  (list (+ cx (* 20.0 d)) (- cy d))))
+  (setq pts2 (append pts2 sup)
+        n (+ n 3)
+        tris (list (list (- n 3) (- n 2) (- n 1))))
+  (setq i 0)
+  (while (< i (- n 3))
+    (setq p (nth i pts2)
+          bad nil)
+    (foreach tri tris
+      (if (@3d:in-circ-p p tri pts2)
+          (setq bad (cons tri bad))))
+    (if bad
+        (progn
+          (setq edges nil)
+          (foreach tri bad
+            (foreach e (list (list (car tri) (cadr tri))
+                             (list (cadr tri) (caddr tri))
+                             (list (caddr tri) (car tri)))
+              (if (@3d:edge-in (list (cadr e) (car e)) edges)
+                  (setq edges (vl-remove (list (cadr e) (car e)) edges))
+                  (setq edges (cons e edges)))))
+          (foreach tri bad
+            (setq tris (vl-remove tri tris)))
+          (foreach e edges
+            (setq tris (cons (list (car e) (cadr e) i) tris)))))
+    (setq i (1+ i)))
+  (setq res nil)
+  (foreach tri tris
+    (if (and (< (car tri) (- n 3)) (< (cadr tri) (- n 3)) (< (caddr tri) (- n 3)))
+        (setq res (cons (list (1+ (car tri)) (1+ (cadr tri)) (1+ (caddr tri))) res))))
+  (if res (reverse res) nil))
+
+(defun @3d:ai-triangulate (pts z / n zc cen i p1 p2 res f pts2 faces)
+  "AI 调用入口：点表做 Delaunay 三角化（Bowyer-Watson）生成 3DFACE。
   pts: 点表 ((x y) 或 (x y z) ...)，最多 200 点；z: 所有顶点的 Z（nil=0）。
+  共线/退化时退回质心扇形三角化。
   成功返回 3DFACE ename 表，失败（点不足 3 个或超过 200）返回 nil。
   示例: (@3d:ai-triangulate '((0 0) (10 0) (10 10) (0 10)) 0.0)"
   "3DFACE ename 表 / nil"
@@ -288,20 +383,29 @@
           (progn
             (setq zc (if (numberp z) (float z) 0.0)
                   n (length pts)
-                  cen (@3d:centroid pts zc)
-                  i 0
+                  pts2 (mapcar '(lambda (q) (list (float (car q)) (float (cadr q)))) pts)
+                  faces (@3d:delaunay pts2)
                   res nil)
-            (while (< i n)
-              (setq p1 (@3d:pt-z (nth i pts) zc)
-                    p2 (@3d:pt-z (nth (rem (1+ i) n) pts) zc)
-                    f (@3d:face cen p1 p2 nil))
-              (if f (setq res (cons f res)))
-              (setq i (1+ i)))
-            (if res
+            (if faces
                 (progn
-                  (princ (strcat "\n三角网生成 " (itoa (length res)) " 个 3DFACE"))
-                  (reverse res))
-                (progn (princ "\n@3d:ai-triangulate: 生成失败") nil))))))
+                  (foreach f faces
+                    (setq p1 (@3d:pt-z (nth (1- (car f)) pts) zc)
+                          p2 (@3d:pt-z (nth (1- (cadr f)) pts) zc)
+                          cen (@3d:pt-z (nth (1- (caddr f)) pts) zc)
+                          f (@3d:face p1 p2 cen nil))
+                    (if f (setq res (cons f res))))
+                  (princ (strcat "\n三角网(Delaunay)生成 " (itoa (length res)) " 个 3DFACE")))
+                ;; 退化：质心扇形
+                (progn
+                  (setq cen (@3d:centroid pts zc) i 0)
+                  (while (< i n)
+                    (setq p1 (@3d:pt-z (nth i pts) zc)
+                          p2 (@3d:pt-z (nth (rem (1+ i) n) pts) zc)
+                          f (@3d:face cen p1 p2 nil))
+                    (if f (setq res (cons f res)))
+                    (setq i (1+ i)))
+                  (princ (strcat "\n三角网(扇形退化)生成 " (itoa (length res)) " 个 3DFACE"))))
+            (if res (reverse res) nil)))))
 
 (defun @3d:triangulate (/ ss i p pts z res)
   "三角网（交互）：选择点对象，输入统一 Z 后按质心扇形三角化。"

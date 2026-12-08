@@ -468,7 +468,7 @@ CSV 以 CAD 系统代码页（中文 CAD 为 GBK）写出。
 | 缩放值 | `at-dim:ai-dim-scale dims factor digits` | 测量值×factor 写 1 组码（digits 缺省 2） |
 | 解除关联 | `at-dim:ai-dim-dissociate dims` | `_.DIMDISASSOCIATE` 选择集整体执行，返回存活表 |
 | 值加填充 | `at-dim:ai-dim-mask dims factor layer` | 文字位置画 WIPEOUT，宽≈字数×字高×factor，高≈1.6×字高 |
-| 值加外框 | `at-dim:ai-dim-frame dims factor layer` | 同一位置画 LWPOLYLINE 矩形，返回框表 |
+| 值加外框 | `at-dim:ai-dim-frame dims factor layer` | 同一位置画 LWPOLYLINE 矩形（宽高按 textbox 实测），返回框表 |
 | 改值颜色 | `at-dim:ai-dim-text-color dims color` | 写 62 组码，返回修改表 |
 | 改值字高 | `at-dim:ai-dim-text-height dims height` | 对每个标注样式设 DIMTXT，返回样式名表 |
 

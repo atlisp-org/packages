@@ -873,24 +873,93 @@
         (command "_.UNDO" "End")
         n)))
 
-(defun at-edit:ai-boundary-grid (pl spacing layer / b x y res)
-  "边界分格（简化）：在闭合多段线包围盒内按 spacing 画网格线。
-   返回线表。"
+(defun at-edit:poly-edges (pl / pts res i)
+  "取闭合多段线的边表 ((p1 p2) ...)。"
+  "边表 / nil"
+  "(at-edit:poly-edges (car (entsel)))"
+  (setq pts (at-edit:pts-of pl))
+  (if (or (null pts) (< (length pts) 3))
+      nil
+      (progn
+        (setq res nil i 0)
+        (while (< i (length pts))
+          (setq res (cons (list (nth i pts)
+                                (nth (rem (1+ i) (length pts)) pts))
+                          res))
+          (setq i (1+ i)))
+        (reverse res))))
+
+(defun at-edit:pip (p edges / x y cnt x1 y1 x2 y2)
+  "射线法判断点是否在多边形内（edges 为边表）。"
+  "T / nil"
+  "(at-edit:pip '(5 5) edges)"
+  (setq x (car p) y (cadr p) cnt 0)
+  (foreach e edges
+    (setq x1 (car (car e)) y1 (cadr (car e))
+          x2 (car (cadr e)) y2 (cadr (cadr e)))
+    (if (and (/= (> y1 y) (> y2 y))
+             (< x (+ x1 (* (/ (- y y1) (- y2 y1)) (- x2 x1)))))
+        (setq cnt (1+ cnt))))
+  (if (= 1 (rem cnt 2)) t nil))
+
+(defun at-edit:clip-grid (p1 p2 edges layer / pts e ip lst a b mid res)
+  "把线段 p1-p2 按多边形边裁剪，只保留落在多边形内的段。"
+  "线表 / nil"
+  "(at-edit:clip-grid '(0 -10) '(0 110) edges nil)"
+  (setq pts (list p1 p2))
+  (foreach e edges
+    (setq ip (inters p1 p2 (car e) (cadr e) t))
+    (if ip (setq pts (cons ip pts))))
+  ;; 去重并按离 p1 的距离排序
+  (setq lst nil)
+  (foreach a pts
+    (if (not (member a lst)) (setq lst (cons a lst))))
+  (setq lst (vl-sort lst
+                     '(lambda (a b)
+                        (< (distance p1 a) (distance p1 b)))))
+  (setq res nil)
+  (while (> (length lst) 1)
+    (setq a (car lst) b (cadr lst))
+    (if (> (distance a b) 0.001)
+        (progn
+          (setq mid (at-edit:mid a b))
+          (if (at-edit:pip mid edges)
+              (setq res (cons (at-edit:mk-line a b layer) res)))))
+    (setq lst (cdr lst)))
+  (if res (reverse res) nil))
+
+(defun at-edit:ai-boundary-grid (pl spacing layer / b edges x y res segs)
+  "边界分格：在闭合多段线内按 spacing 画网格线（超出边界的部分裁掉）。
+   非多段线时退回包围盒网格。返回线表。"
   "ename 列表或 nil"
   "(at-edit:ai-boundary-grid (car (entsel)) 50 nil)"
   (setq b (at-edit:bb-of pl))
   (if (or (null b) (null spacing) (<= spacing 0))
       (progn (princ "at-edit:ai-boundary-grid: 参数无效") nil)
       (progn
-        (setq x (+ (car b) spacing))
+        (setq edges (at-edit:poly-edges pl))
+        (setq res nil
+              x (+ (car b) spacing))
         (while (< x (caddr b))
-          (setq res (cons (at-edit:mk-line
-                           (list x (cadr b) 0.0) (list x (cadddr b) 0.0) layer) res))
+          (setq segs (if edges
+                         (at-edit:clip-grid (list x (cadr b) 0.0)
+                                            (list x (cadddr b) 0.0)
+                                            edges layer)
+                         (list (at-edit:mk-line
+                                (list x (cadr b) 0.0)
+                                (list x (cadddr b) 0.0) layer))))
+          (foreach s segs (if s (setq res (cons s res))))
           (setq x (+ x spacing)))
         (setq y (+ (cadr b) spacing))
         (while (< y (cadddr b))
-          (setq res (cons (at-edit:mk-line
-                           (list (car b) y 0.0) (list (caddr b) y 0.0) layer) res))
+          (setq segs (if edges
+                         (at-edit:clip-grid (list (car b) y 0.0)
+                                            (list (caddr b) y 0.0)
+                                            edges layer)
+                         (list (at-edit:mk-line
+                                (list (car b) y 0.0)
+                                (list (caddr b) y 0.0) layer))))
+          (foreach s segs (if s (setq res (cons s res))))
           (setq y (+ y spacing)))
         (setq res (vl-remove nil res))
         (if res (reverse res) nil))))

@@ -69,7 +69,7 @@
 |---|---|---|---|
 | 三维2 → 轴测图 | `(@3d:axonometric)` | `@3d:ai-axonometric ents ang scale` | 简化斜投影 `x'=x·cos(a)·scale`、`y'=y·sin(a)·scale`，z 保持；只处理 LINE / LWPOLYLINE |
 | 三维2 → 轴测深度 | `(@3d:axon-depth)` | `@3d:ai-axon-depth ents depth ang` | 按 `(0,depth)`（ang=nil）或轴测方向偏移复制一条，并连接端点形成厚度 |
-| 三维2 → 三角网 | `(@3d:triangulate)` | `@3d:ai-triangulate pts z` | 质心扇形三角化（≤200 点）生成 3DFACE，所有顶点 z 取参数（nil=0） |
+| 三维2 → 三角网 | `(@3d:triangulate)` | `@3d:ai-triangulate pts z` | Delaunay（Bowyer-Watson）三角化（≤200 点）生成 3DFACE，退化时退回质心扇形；所有顶点 z 取参数（nil=0） |
 
 ```lisp
 (@3d:ai-axonometric (ssget) 30.0 1.0)          ;; 轴测角 30°，缩放 1
@@ -77,5 +77,5 @@
 (@3d:ai-triangulate '((0 0) (10 0) (10 10) (0 10)) 0.0)
 ```
 
-限制：轴测不投影圆弧凸度（多段线按折线输出）；三角网不是 Delaunay，
-按点表顺序以质心扇形连线；失败均返回 nil，只用 `princ` 提示。
+限制：轴测不投影圆弧凸度（多段线按折线输出）；三角网为 Delaunay，
+共线等退化情况退回质心扇形；失败均返回 nil，只用 `princ` 提示。

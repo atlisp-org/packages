@@ -451,12 +451,35 @@
 ;;; 11 值加填充
 ;;; ---------------------------------------------------------------
 
-(defun at-dim:ai-dim-mask (dims factor layer / lst f res en tp h txt n w hh
+(defun at-dim:text-box-size (en / txt h st tmp bb)
+  "按标注文字内容/字高/样式实测文字包围盒，返回 (宽 高)；失败用估算。"
+  "list"
+  "(at-dim:text-box-size (car (entsel)))"
+  (setq txt (at-dim:extra-dim-text en)
+        h (at-dim:extra-dimtxt en)
+        st (at-dim:dxf en 3))
+  (setq tmp (entmakex (list '(0 . "TEXT") '(10 0.0 0.0 0.0)
+                            (cons 1 (if (eq 'str (type txt)) txt ""))
+                            (cons 40 h)
+                            (if (eq 'str (type st)) (cons 7 st) '(7 . "Standard")))))
+  (if tmp
+      (progn
+        (setq bb (vl-catch-all-apply 'textbox (list (entget tmp))))
+        (entdel tmp)
+        (if (and bb (not (vl-catch-all-error-p bb)) (listp bb))
+            (list (- (car (cadr bb)) (car (car bb)))
+                  (- (cadr (cadr bb)) (cadr (car bb))))
+            (list (* (max 2 (strlen (if (eq 'str (type txt)) txt ""))) h)
+                  (* 1.4 h))))
+      (list (* (max 2 (strlen (if (eq 'str (type txt)) txt ""))) h) (* 1.4 h))))
+
+(defun at-dim:ai-dim-mask (dims factor layer / lst f res en tp h txt n w hh sz
                            x1 y1 x2 y2 wo ss)
   "在标注文字位置画 WIPEOUT 遮罩（AI 入口，无交互）。
    dims: 标注 ename 列表/选择集；factor: 宽度系数（nil=1.0）；
    layer: WIPEOUT 图层（nil=当前层）。
-   宽度≈字数×字高×factor，高度≈1.6×字高，中心取文字位置
+   宽高按 textbox 实测（临时 TEXT 复刻样式/字高，失败退回字数×字高估算），
+   宽度再乘 factor、高度另加 25% 余量，中心取文字位置
    （vla-get-TextPosition，失败退回 11/10 组码），字高读标注样式 DIMTXT。
    返回 WIPEOUT ename 表，失败返回 nil。"
   "ename 列表 或 nil"
@@ -475,9 +498,10 @@
               (progn
                 (setq h (at-dim:extra-dimtxt en)
                       txt (at-dim:extra-dim-text en)
+                      sz (at-dim:text-box-size en)
                       n (max 2 (strlen txt))
-                      w (* n h f)
-                      hh (* 1.6 h)
+                      w (* (car sz) f)
+                      hh (* (cadr sz) 1.25)
                       x1 (- (car tp) (/ w 2.0))
                       y1 (- (cadr tp) (/ hh 2.0))
                       x2 (+ (car tp) (/ w 2.0))
@@ -501,12 +525,13 @@
 ;;; 12 值加外框
 ;;; ---------------------------------------------------------------
 
-(defun at-dim:ai-dim-frame (dims factor layer / lst f res en tp h txt n w hh
+(defun at-dim:ai-dim-frame (dims factor layer / lst f res en tp h txt n w hh sz
                             x1 y1 x2 y2 fr)
   "在标注文字位置画矩形外框（AI 入口，无交互）。
    dims: 标注 ename 列表/选择集；factor: 宽度系数（nil=1.2）；
    layer: 外框图层（nil=当前层）。
-   宽度≈字数×字高×factor，高度≈1.6×字高，中心取文字位置。
+   宽高按 textbox 实测（临时 TEXT 复刻样式/字高，失败退回字数×字高估算），
+   宽度再乘 factor、高度另加 25% 余量，中心取文字位置。
    返回外框（LWPOLYLINE）ename 表，失败返回 nil。"
   "ename 列表 或 nil"
   "(at-dim:ai-dim-frame (ssget '((0 . \"DIMENSION\"))) 1.2 \"0\")"
@@ -524,9 +549,10 @@
               (progn
                 (setq h (at-dim:extra-dimtxt en)
                       txt (at-dim:extra-dim-text en)
+                      sz (at-dim:text-box-size en)
                       n (max 2 (strlen txt))
-                      w (* n h f)
-                      hh (* 1.6 h)
+                      w (* (car sz) f)
+                      hh (* (cadr sz) 1.25)
                       x1 (- (car tp) (/ w 2.0))
                       y1 (- (cadr tp) (/ hh 2.0))
                       x2 (+ (car tp) (/ w 2.0))

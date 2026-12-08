@@ -59,11 +59,12 @@
 
 (defun @cnc:ai-sprocket (center pitch-d teeth roller-d
                          / n p R Ra Rf lay ents i phi hp pitch root add tooth)
-  "简化版：链轮（分度圆/齿顶圆/齿根圆 + n 个梯形齿），返回图元表，失败 nil。
+  "链轮（分度圆/齿顶圆/齿根圆 + 齿形 + 滚子座），返回图元表，失败 nil。
   center: 中心点；pitch-d: 链条节距 p（>0）；teeth: 齿数 n（>=3）；
   roller-d: 滚子直径（>0）。
   分度圆半径 R = p / (2*sin(pi/n))；齿顶圆 Ra = R + 0.5p；
-  齿根圆 Rf = R - 0.6*roller-d（<=0 时取 0.7R）；齿形简化为梯形。
+  齿根圆 Rf = R - 0.6*roller-d（<=0 时取 0.7R）；齿形为「齿根-斜齿面-齿顶平台」
+  六点轮廓，齿中心位于两滚子之间，并在每个分度圆节点画滚子座圆（直径=roller-d）。
   示例: (@cnc:ai-sprocket '(0 0) 12.7 19 7.92)"
   "ename 列表或 nil"
   "(@cnc:ai-sprocket '(0 0) 12.7 19 7.92)"
@@ -92,15 +93,25 @@
          (entity:putdxf pitch 6 "DASHED"))
      (setq ents (list root add pitch)
            i 0
-           hp (/ pi n))
+           hp (/ pi n)
+           rs (* 0.5 roller-d))
      (while (< i n)
        (setq phi (* 2.0 pi (/ (float i) (float n))))
+       ;; 滚子座圆（分度圆上的滚子位置）
+       (setq seat (@cnc:extra-circle
+                   (@cnc:extra-pt center R phi) rs lay))
+       (if seat (setq ents (cons seat ents)))
+       ;; 齿中心在两滚子之间：齿根 -> 斜齿面 -> 齿顶平台 -> 斜齿面 -> 齿根
        (setq tooth (@cnc:extra-pline
-                    (list (@cnc:extra-pt center Rf (- phi (* hp 0.75)))
-                          (@cnc:extra-pt center Ra (- phi (* hp 0.30)))
-                          (@cnc:extra-pt center Ra (+ phi (* hp 0.30)))
-                          (@cnc:extra-pt center Rf (+ phi (* hp 0.75))))
-                    1 lay))
+                    (list (@cnc:extra-pt center Rf (+ phi (* hp 0.20)))
+                          (@cnc:extra-pt center (+ R (* 0.15 p))
+                                         (+ phi (* hp 0.45)))
+                          (@cnc:extra-pt center Ra (+ phi (* hp 0.78)))
+                          (@cnc:extra-pt center Ra (+ phi (* hp 1.22)))
+                          (@cnc:extra-pt center (+ R (* 0.15 p))
+                                         (+ phi (* hp 1.55)))
+                          (@cnc:extra-pt center Rf (+ phi (* hp 1.80))))
+                    0 lay))
        (if tooth (setq ents (cons tooth ents)))
        (setq i (1+ i)))
      (vl-remove nil (reverse ents)))))

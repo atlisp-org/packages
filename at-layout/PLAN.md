@@ -157,3 +157,7 @@ model 视图参数）；拆分子视口重算 `view height` 而非仅平移中�
 - 6/6 通过：批量视口 4 个、拆分 2 个、尺寸、旋转、关闭、对齐图纸。实测修掉两处 ZWCAD 兼容问题：① 无 `lnot`，新增 @layout:bit-not；② 新建视口可能缺 12/15/70 组码，@layout:make-vp 改用 @layout:set-dxf 容错。
 
 - 新增 `@layout:ai-vports-grid-ex`（rows/cols/gap/size/mx/my/scale）；`@layout:make-vp` 改用 VLA CustomScale+Target 设置模型中心与比例（ZWCAD 无 ViewCenter 属性、直接改 12/17 组码会被重算）。实测 300×200 视口 target=(1000,500)、比例 0.02。
+
+## 补充五（2026-12-08）
+
+- 新增空间切换（MSPACE/PSPACE，返回 CVPORT）与详图符号（圆+直径线+上下文字）；CAD 实测 2/2 通过。

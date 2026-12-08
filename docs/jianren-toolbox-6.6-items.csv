@@ -15,9 +15,9 @@
 14,路径连线,✅,at-curve 排线相连
 15,基础分坑,◐,at-arch ai-foundation-pit（简化）
 16,轴测图,◐,at-3d ai-axonometric（简化）
-17,引出线,◐,at-dim 引线标注
+17,引出线,✅,@dim ai-leader-note
 18,描图,◐,at-edit ai-trace-copy（简化）
-19,弧分段线,◐,at-edit 等分画线
+19,弧分段线,✅,at-edit ai-arc-segments
 20,加中心线,✅,at-edit ai-centerline
 21,日期时间,✅,at-text ai-insert-datetime
 22,最近连线,◐,at-curve 连线端点
@@ -40,7 +40,7 @@
 39,矩对角线,✅,at-edit ai-rect-diagonals
 40,交叉路口,✅,road-cross 绘制道路
 41,河道里程,✅,at-landscape 路线里程标注
-42,多点连线,◐,at-edit 连线成多段线
+42,多点连线,✅,at-edit ai-link-points
 43,动态垂线,✅,at-edit 曲线垂线
 44,PL转管道,◐,psk ai-pl-to-pipe（简化）
 45,牙口,◐,at-structure ai-notch（简化）
@@ -54,8 +54,8 @@
 53,按填充选,✅,at-select ai-by-hatch
 54,按字宽选,✅,at-select ai-by-text-width
 55,按字高选,✅,at-select ai-by-text-height
-56,范围标注,◐,at-dim 批量标注
-57,范围数字,◐,at-math 范围选数
+56,范围标注,✅,@dim ai-dim-range
+57,范围数字,✅,at-math ai-range-numbers
 58,边界选择,◐,at-select 链式/范围选
 59,沿线选择,✅,at-select 链式选择
 60,选纯字母,✅,at-select ai-by-content alpha
@@ -77,8 +77,8 @@
 76,只留英文,✅,at-text ai-keep-only alpha
 77,只留数字,✅,at-text ai-keep-only digit
 78,相同连线,◐,at-edit 连接多段线
-79,找相同字,◐,at-text 查找 / at-math 数据筛选
-80,带缀求和,◐,at-math 求和
+79,找相同字,✅,@text ai-find-same
+80,带缀求和,✅,at-math ai-sum-prefix
 81,行列翻转,✅,at-text ai-transpose
 82,统计表格,✅,at-stat 文字统计表
 83,组合凑数,✅,at-number ai-subset-sum
@@ -101,7 +101,7 @@
 100,多行背景,◐,at-text 文字遮罩
 101,多点注释,✅,at-dim ai-multi-note
 102,动态竖向,◐,at-text（竖向缺）
-103,递增后缀,◐,at-text 前后缀 + at-number 编号
+103,递增后缀,✅,@text ai-suffix-increment
 104,大小写,✅,at-text 全能文字编辑
 105,标序号,✅,at-number 全能编号
 106,复制文字,✅,at-edit 复制增强
@@ -116,7 +116,7 @@
 115,批量编号,✅,at-number 全能编号
 116,修复坐标,✅,at-dim 修复Z坐标
 117,底图变灰,✅,at-layout 视口选层变灰
-118,对象转换,◐,at-edit 线弧/圆环转换
+118,对象转换,✅,at-edit ai-object-convert
 119,常用填充,✅,at-hatch 快捷填充
 120,常用颜色,◐,at-color 转索引色
 121,临时隐藏,✅,at-layer 隐藏实体
@@ -128,7 +128,7 @@
 127,直线变形,◐,at-edit ai-distort-line（简化）
 128,直线变弧,✅,at-edit 线弧转换
 129,圆内清理,◐,at-edit ai-circle-clean（简化）
-130,沿线打断,◐,at-edit 连续点打断
+130,沿线打断,✅,at-edit ai-break-along
 131,双框内剪,◐,at-edit ai-frame-trim（简化）
 132,双线等分,✅,at-edit ai-doubleline-divide
 133,偏移刷子,✅,at-edit 多选多重偏移
@@ -151,7 +151,7 @@
 150,PL闭合,✅,at-edit PL 闭合
 151,SPLתPL,✅,at-curve 样条转多段
 152,PLתSPL,✅,at-edit ai-pl-to-spline
-153,直线转PL,◐,at-edit 连线成多段线
+153,直线转PL,✅,at-edit ai-line-to-pl
 154,圆转多边,✅,at-edit ai-circle-to-polygon
 155,直线转矩,✅,at-edit ai-line-to-rect
 156,弧转扇环,✅,at-edit ai-arc-to-sector
@@ -163,7 +163,7 @@
 162,系统参数,✅,at-runtime ai-sysvars
 163,对象捕捉,✅,at-edit ai-osnap
 164,批量打印,✅,at-plot 批打输出
-165,空间切换,◐,at-layout 模型/图纸切换
+165,空间切换,✅,@layout ai-space
 166,旋转视图,◐,at-edit ai-view-twist（简化）
 167,绘图角度,✅,at-edit ai-draw-angle
 168,快速查询,◐,at-stat 实体信息
@@ -188,7 +188,7 @@
 187,对齐图纸,◐,at-layout ai-align-drawing（简化）
 188,导出多边,✅,at-stat ai-export-poly
 189,查询起点,✅,at-edit ai-start-point
-190,编号面积,◐,at-stat 面积标注
+190,编号面积,✅,at-stat ai-number-areas
 191,导出四边,◐,quadrilateral $四边形标注
 192,导入四边,◐,quadrilateral
 193,导出三角,✅,at-stat ai-export-tri
@@ -234,7 +234,7 @@
 233,复制层名,✅,at-layer ai-copy-name
 234,前缀关闭,✅,at-layer ai-off-prefix
 235,批量建层,✅,at-layer 由TXT建层
-236,快速建层,◐,at-layer 由TXT建层
+236,快速建层,✅,@layer ai-make-layers
 237,改层线宽,✅,at-layer 图层特性表
 238,改层线型,✅,at-layer 图层特性表
 239,改层颜色,✅,at-layer 图层特性表
@@ -243,11 +243,11 @@
 242,快捷图层,◐,at-layer 快捷图层
 243,一键显示,✅,at-layer 图层全开
 244,一键关闭,✅,at-layer 全部关闭
-245,刷层,◐,at-layer 选图进层
+245,刷层,✅,@layer ai-brush-layer
 246,解锁,✅,at-layer 解锁层
-247,改当前名,◐,at-layer 图层改名
+247,改当前名,✅,@layer ai-rename
 248,只显当前,✅,at-layer ai-isolate-current
-249,置入当前,◐,at-layer 选图进层
+249,置入当前,✅,@layer ai-ent-to-current
 250,指定当前,✅,at-layer 设为当前层
 251,三个全部,✅,@layer ai-set-all
 252,解锁全部,✅,at-layer 解锁全部
@@ -275,13 +275,13 @@
 274,下料标注,✅,at-dim ai-cut-dim
 275,拉线标注,✅,@dim ai-leader-note
 276,分段弧长,✅,at-dim 标等分弧长
-277,标注Z值,◐,at-dim 标注Z值
+277,标注Z值,✅,@dim ai-dim-z
 278,值改EQ,✅,at-dim ai-dim-eq
 279,翻转值,✅,@dim ai-dim-flip
 280,值居中,✅,@dim ai-dim-center
 281,标四边形,✅,quadrilateral $四边形标注
-282,标注矩形,◐,at-stat 面积标注
-283,标多段线,◐,at-dim 标多段线
+282,标注矩形,✅,at-stat ai-dim-rect
+283,标多段线,✅,@dim ai-dim-polyline
 284,标注半径,✅,@dim ai-dim-radius
 285,标注直径,✅,@dim ai-dim-diameter
 286,标注弧长,✅,@dim ai-dim-arc
@@ -319,8 +319,8 @@
 318,改属性色,✅,at-block ai-attrib-color
 319,改属性层,✅,at-block ai-attrib-layer
 320,改属性值,◐,at-text 刷块属性
-321,查重叠块,◐,at-block 重叠检测
-322,按块复制,◐,at-edit 复制增强
+321,查重叠块,✅,@block ai-overlap-blocks
+322,按块复制,✅,at-edit ai-copy-by-block
 323,块对齐线,✅,@block ai-blocks-align-line
 324,刷块角度,✅,@block ai-block-angle-brush
 325,块字互转,✅,at-text 块属性转文字/反向
@@ -331,7 +331,7 @@
 330,递进布块,◐,at-block ai-step-blocks（简化）
 331,路径布块,✅,at-block blk-along-line
 332,区域布块,◐,at-block ai-region-blocks（简化）
-333,允许分解,◐,at-block 允许分解
+333,允许分解,✅,@block ai-block-explodable
 334,编辑块,◐,at-block 块编辑
 335,查找块,✅,at-block ai-find-blocks
 336,点转块,✅,@block ai-points-to-blocks
@@ -341,12 +341,12 @@
 340,统计单块,✅,at-stat 块统计表
 341,多块连线,✅,at-block ai-blocks-connect
 342,单块连线,✅,at-block ai-block-connect-one
-343,选块插入,◐,at-block 插入全部块
+343,选块插入,✅,@block ai-points-to-blocks
 344,裁剪块,✅,at-block clip-to-blk
 345,翻转块,✅,at-block 翻转块
-346,旋转块,◐,at-block 旋转块
+346,旋转块,✅,at-edit ai-rotate-blocks
 347,替换块,✅,at-block blk-replace
-348,刷块,◐,at-edit 相同刷
+348,刷块,✅,at-edit ai-block-brush
 349,常用块,✅,at-library 常用块/本地图库
 350,快速建块,✅,at-edit 快速作块
 351,块内删除,✅,at-block ai-def-delete
@@ -358,10 +358,10 @@
 357,改块基点,✅,at-block blk-set-base
 358,改块名,✅,at-block blk-rename
 359,实心填充,✅,at-hatch 涂黑填充
-360,详图符号,◐,at-layout 详图
+360,详图符号,✅,@layout ai-detail-symbol
 361,索引符号,◐,at-arch ai-index-symbol（简化）
 362,中心线,✅,at-edit ai-centerline
-363,中垂线,◐,at-edit 曲线垂线
+363,中垂线,✅,at-edit ai-perp-bisector
 364,指北针,✅,at-arch 指北针
 365,折断线,✅,at-arch 折断线
 366,中线,✅,at-edit ai-midline
@@ -404,7 +404,7 @@
 403,焊缝线,◐,at-structure 焊缝线
 404,带圆线,✅,at-edit ai-line-with-circles
 405,粗糙度,✅,at-dim 表面粗糙度
-406,垂线,◐,at-edit 曲线垂线
+406,垂线,✅,at-edit ai-perp-from
 407,布孔,◐,at-structure ai-hole-array（简化）
 408,表格,◐,at-text 表格
 409,按字全选,✅,at-select 快速选择（按字）
@@ -433,10 +433,10 @@
 432,快速选择,✅,at-select 快速选择
 433,动态块,✅,at-select ai-dynamic-blocks
 434,匿名块,✅,at-select ai-anonymous-blocks
-435,正方形,◐,at-edit 两点/斜矩形
+435,正方形,✅,at-edit ai-square
 436,矩形,✅,at-edit 两点矩形
-437,半圆,◐,at-edit 两点圆弧
-438,短线,◐,at-edit 短线
+437,半圆,✅,at-edit ai-semicircle
+438,短线,✅,at-edit ai-short-line
 439,三维PL,✅,at-curve lw转3D
 440,二维PL,✅,基本绘图（二维PL）
 441,样条曲线,◐,基本绘图（样条）
@@ -446,7 +446,7 @@
 445,多段线,✅,基本绘图（多段线）
 446,椭圆,✅,基本绘图（椭圆）
 447,多线,◐,at-edit ai-mline（简化）
-448,引线,◐,at-dim 引线
+448,引线,✅,@dim ai-leader-note
 449,多行文字,✅,at-text 多行文字
 450,单行文字,✅,at-text 单行文字
 451,面域,✅,at-edit ai-region
@@ -467,7 +467,7 @@
 466,翻转文字,✅,@text ai-text-mirror
 467,统计文字,✅,at-stat 文字统计表
 468,查找文字,✅,at-text 多字符串查找替换
-469,文字排序,◐,at-text 重排版
+469,文字排序,✅,@text ai-text-sort
 470,文字排版,✅,at-text 文字重排版
 471,打断插字,✅,at-text 文字打断
 472,删除字符,✅,at-text 全能文字编辑
@@ -489,7 +489,7 @@
 488,编号,✅,at-number 全能编号
 489,指定文样,✅,at-text 批量换文字样式
 490,表格居中,✅,at-text 表格对齐
-491,调整行距,◐,at-text 重排版（行距）
+491,调整行距,✅,@text ai-mtext-spacing
 492,上下对齐,✅,at-text 匹配 Y
 493,左右对齐,✅,at-text 匹配 X
 494,打断文字,✅,at-text 文字打断
@@ -528,11 +528,11 @@
 527,后置,◐,系统 DRAWORDER
 528,前置,◐,系统 DRAWORDER
 529,不等缩放,✅,at-edit XY分别缩放
-530,定距截断,◐,at-edit 定距移/截断
+530,定距截断,✅,at-edit ai-cut-distance
 531,双向延长,✅,at-edit 两端延伸
 532,交点打断,✅,at-edit 交点断开
 533,按弧阵列,✅,at-edit 参数化阵列
-534,改圆直径,◐,at-edit 改圆直径
+534,改圆直径,✅,at-edit ai-set-diameter
 535,直线合并,✅,at-edit 连接/合并
 536,刷宽度,✅,at-edit 宽度批量修改
 537,改宽度,✅,at-edit 宽度批量修改
@@ -555,5 +555,5 @@
 554,角度复制,✅,at-edit ai-angle-copy
 555,连续复制,✅,at-edit 定距复制
 556,方向复制,✅,at-edit ai-direction-copy
-557,复制旋转,◐,at-edit 批量中心旋转
-558,多重复制,◐,at-edit 复制增强
+557,复制旋转,✅,at-edit ai-angle-copy
+558,多重复制,✅,at-edit ai-direction-copy

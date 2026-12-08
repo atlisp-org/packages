@@ -251,3 +251,53 @@
     ("全部锁定" "(@layer:all-lock)")
     ("全部解锁" "(@layer:all-unlock)")
     ("全部复位" "(@layer:all-reset)"))))
+
+;; ============ 快速建层 / 刷层 / 置入当前（补充） ============
+
+(defun @layer:ai-make-layers (names color ltype / res n)
+  "快速建层：批量创建缺失图层。返回新建层名表。"
+  "字符串表或 nil"
+  "(@layer:ai-make-layers (list \"A\" \"B\") 7 \"Continuous\")"
+  (if (null names)
+      (progn (princ "@layer:ai-make-layers: 名称表为空") nil)
+      (progn
+        (setq res nil)
+        (foreach n (if (eq 'str (type names)) (list names) names)
+          (if (and (eq 'str (type n)) (/= n "")
+                   (null (tblsearch "layer" n)))
+              (progn
+                (layer:make n (if (numberp color) color 7)
+                            (if (and (eq 'str (type ltype)) (/= ltype ""))
+                                ltype "Continuous")
+                            0)
+                (if (tblsearch "layer" n) (setq res (cons n res))))))
+        (if res (reverse res) nil))))
+
+(defun @layer:ai-brush-layer (src ents / lay res e)
+  "刷层：把源图元的图层刷给目标图元。返回修改表。"
+  "ename 列表或 nil"
+  "(@layer:ai-brush-layer (car (entsel)) (ssget))"
+  (setq lay (entity:getdxf src 8))
+  (if (null lay)
+      (progn (princ "@layer:ai-brush-layer: 源对象无图层") nil)
+      (progn
+        (setq res nil)
+        (foreach e (pickset:to-list (if (eq 'pickset (type ents))
+                                        ents
+                                        (pickset:from-list ents)))
+          (if (entity:putdxf e 8 lay)
+              (setq res (cons e res))))
+        (if res (reverse res) nil))))
+
+(defun @layer:ai-ent-to-current (ents / cur res e)
+  "置入当前：把图元移到当前图层。返回修改表。"
+  "ename 列表或 nil"
+  "(@layer:ai-ent-to-current (ssget))"
+  (setq cur (getvar "clayer")
+        res nil)
+  (foreach e (pickset:to-list (if (eq 'pickset (type ents))
+                                  ents
+                                  (pickset:from-list ents)))
+    (if (entity:putdxf e 8 cur)
+        (setq res (cons e res))))
+  (if res (reverse res) nil))

@@ -965,3 +965,84 @@
                               (if st st 1.0)
                               (if (= sfx "") "-copy" sfx) nil)))
   (princ))
+
+;; ============ 文字排序 / 行距 / 递增后缀 / 找相同字（补充） ============
+
+(defun @text:ai-text-sort (ents axis gap / lst infos i p0 e pt)
+  "文字排序：按 X（axis=\"x\"）或 Y 排序后沿该方向以 gap 间距重排。
+   返回重排后的文字表。"
+  "ename 列表或 nil"
+  "(@text:ai-text-sort ents \"x\" 10.0)"
+  (setq infos (@text:ents-to-infos (@text:valid-ents ents)))
+  (if (or (null infos) (null gap) (<= gap 0))
+      (progn (princ "@text:ai-text-sort: 参数无效") nil)
+      (progn
+        (setq axis (strcase (if (eq 'str (type axis)) axis "X")))
+        (setq infos
+              (vl-sort infos
+                       (function
+                        (lambda (a b)
+                          (if (= axis "X")
+                              (< (car (cdr (assoc 'pt a))) (car (cdr (assoc 'pt b))))
+                              (> (cadr (cdr (assoc 'pt a))) (cadr (cdr (assoc 'pt b)))))))))
+        (setq p0 (cdr (assoc 'pt (car infos)))
+              i 0)
+        (foreach info infos
+          (if (= axis "X")
+              (setq pt (list (+ (car p0) (* i gap)) (cadr p0) 0.0))
+              (setq pt (list (car p0) (- (cadr p0) (* i gap)) 0.0)))
+          (@text:set-pt (cdr (assoc 'ent info)) pt)
+          (setq i (1+ i)))
+        (@text:infos-to-ents infos))))
+
+(defun @text:ai-mtext-spacing (ents factor / res e)
+  "调整行距：设置 MTEXT 的行距系数（组码 44）。返回修改表。"
+  "ename 列表或 nil"
+  "(@text:ai-mtext-spacing (ssget '((0 . \"MTEXT\"))) 1.5)"
+  (if (or (null ents) (null factor) (<= factor 0))
+      (progn (princ "@text:ai-mtext-spacing: 参数无效") nil)
+      (progn
+        (setq res nil)
+        (foreach e (@text:valid-ents ents)
+          (if (= "MTEXT" (entity:getdxf e 0))
+              (if (entity:putdxf e 44 factor)
+                  (setq res (cons e res)))))
+        (if res (reverse res) nil))))
+
+(defun @text:ai-suffix-increment (ents start digits / lst i e c n s res)
+  "递增后缀：按顺序给文字内容追加递增编号（起点 start，补零 digits）。
+   返回修改表。"
+  "ename 列表或 nil"
+  "(@text:ai-suffix-increment ents 1 0)"
+  (setq lst (@text:valid-ents ents)
+        start (if (numberp start) (fix start) 1)
+        res nil
+        i 0)
+  (foreach e lst
+    (setq c (entity:getdxf e 1))
+    (if (eq 'str (type c))
+        (progn
+          (setq n (+ start i)
+                s (itoa n))
+          (while (and (numberp digits) (> digits 0) (< (strlen s) digits))
+            (setq s (strcat "0" s)))
+          (if (entity:putdxf e 1 (strcat c s))
+              (setq res (cons e res)))))
+    (setq i (1+ i)))
+  (if res (reverse res) nil))
+
+(defun @text:ai-find-same (ents / lst target res e c)
+  "找相同字：返回内容与第一个文字相同的文字表。"
+  "ename 列表或 nil"
+  "(@text:ai-find-same (ssget '((0 . \"TEXT\"))))"
+  (setq lst (@text:valid-ents ents))
+  (if (null lst)
+      (progn (princ "@text:ai-find-same: 无文字") nil)
+      (progn
+        (setq target (entity:getdxf (car lst) 1)
+              res nil)
+        (foreach e lst
+          (setq c (entity:getdxf e 1))
+          (if (and (eq 'str (type c)) (= c target))
+              (setq res (cons e res))))
+        (if res (reverse res) nil))))

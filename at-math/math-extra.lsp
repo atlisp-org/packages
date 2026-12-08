@@ -244,3 +244,33 @@
                            "，差和 " (rtos (caddr r) 2 2)
                            "，行数 " (itoa (cadddr r)))))))
   (princ))
+
+;; ============ 范围数字 / 带缀求和（补充） ============
+
+(defun at-math:ai-range-numbers (ents lo hi / res e v)
+  "范围数字：返回数值落在 [lo,hi] 内的文字表。"
+  "ename 列表或 nil"
+  "(at-math:ai-range-numbers (ssget '((0 . \"TEXT\"))) 10 100)"
+  (setq res nil)
+  (foreach e (if (eq 'pickset (type ents)) (pickset:to-list ents) ents)
+    (setq v (at-math:num-of e))
+    (if (and v
+             (or (null lo) (>= v lo))
+             (or (null hi) (<= v hi)))
+        (setq res (cons e res))))
+  (if res (reverse res) nil))
+
+(defun at-math:ai-sum-prefix (ents prefix / s e txt)
+  "带缀求和：只对内容以 prefix 开头的文字取数字求和。返回实数。"
+  "实数"
+  "(at-math:ai-sum-prefix (ssget '((0 . \"TEXT\"))) \"L=\")"
+  (setq s 0.0)
+  (foreach e (if (eq 'pickset (type ents)) (pickset:to-list ents) ents)
+    (setq txt (entity:getdxf e 1))
+    (if (and (eq 'str (type txt)) (eq 'str (type prefix))
+             (= 0 (vl-string-search prefix txt)))
+        (progn
+          (setq txt (substr txt (1+ (strlen prefix))))
+          (if (string:numberp (vl-string-trim " \t" txt))
+              (setq s (+ s (atof txt)))))))
+  s)

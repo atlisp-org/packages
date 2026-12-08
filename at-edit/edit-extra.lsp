@@ -2037,3 +2037,245 @@
                                         (list (e2o e) (vlax-3d-point base) ang))))
               (setq res (cons e res))))
         (if res (reverse res) nil))))
+
+;; ============ 批量补齐：弧分段/连线/打断/转换/复制（补充） ============
+
+(defun at-edit:ai-arc-segments (arc n layer / d c r a1 a2 i pts res p1 p2)
+  "弧分段线：把圆弧按 n 等分，用弦线段连接。返回线表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-arc-segments (car (entsel)) 6 nil)"
+  (setq d (entget arc))
+  (if (or (null d) (/= "ARC" (cdr (assoc 0 d))) (null n) (< n 1))
+      (progn (princ "at-edit:ai-arc-segments: 需要圆弧和段数") nil)
+      (progn
+        (setq c (cdr (assoc 10 d)) r (cdr (assoc 40 d))
+              a1 (cdr (assoc 50 d)) a2 (cdr (assoc 51 d))
+              i 0 res nil)
+        (while (< i n)
+          (setq p1 (polar c (+ a1 (* (- a2 a1) (/ (float i) n))) r)
+                p2 (polar c (+ a1 (* (- a2 a1) (/ (float (1+ i)) n))) r))
+          (setq res (cons (at-edit:mk-line p1 p2 layer) res))
+          (setq i (1+ i)))
+        (if res (reverse res) nil))))
+
+(defun at-edit:ai-link-points (pts closed layer / res)
+  "多点连线：按点表建多段线。返回多段线表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-link-points (list '(0 0) '(10 0) '(10 10)) nil nil)"
+  (if (or (null pts) (< (length pts) 2))
+      (progn (princ "at-edit:ai-link-points: 点不足") nil)
+      (progn
+        (setq res (at-edit:mk-pl pts closed layer))
+        (if res (list res) nil))))
+
+(defun at-edit:ai-break-along (line step gap layer / pts p1 p2 len dst res e)
+  "沿线打断：把直线按 step 分段、每段之间留 gap 间隙。返回新线段表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-break-along (car (entsel)) 100 10 nil)"
+  (setq pts (at-edit:pts-of line))
+  (if (or (null pts) (/= 2 (length pts)) (null step) (<= step 0))
+      (progn (princ "at-edit:ai-break-along: 需要直线和间距") nil)
+      (progn
+        (setq p1 (car pts) p2 (cadr pts)
+              len (distance p1 p2)
+              dst 0.0 res nil)
+        (while (< dst len)
+          (setq e (at-edit:mk-line
+                   (polar p1 (angle p1 p2) dst)
+                   (polar p1 (angle p1 p2) (min len (+ dst step)))
+                   (if layer layer (entity:getdxf line 8))))
+          (if e (setq res (cons e res)))
+          (setq dst (+ dst step (if (numberp gap) gap 0.0))))
+        (if res
+            (progn (entdel line) (reverse res))
+            nil))))
+
+(defun at-edit:ai-line-to-pl (line layer / pts res)
+  "直线转PL：把直线转换成两点 LWPOLYLINE。返回新多段线。"
+  "ename 或 nil"
+  "(at-edit:ai-line-to-pl (car (entsel)) nil)"
+  (setq pts (at-edit:pts-of line))
+  (if (or (null pts) (/= 2 (length pts)))
+      (progn (princ "at-edit:ai-line-to-pl: 需要直线") nil)
+      (progn
+        (setq res (at-edit:mk-pl pts nil
+                                 (if layer layer (entity:getdxf line 8))))
+        (if res (progn (entdel line) res) nil))))
+
+(defun at-edit:ai-copy-by-block (refs template layer / res e p)
+  "按块复制：把模板对象复制到每个块参照的插入点。返回复制表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-copy-by-block (ssget '((0 . \"INSERT\"))) (car (entsel)) nil)"
+  (if (or (null refs) (null template))
+      (progn (princ "at-edit:ai-copy-by-block: 参数无效") nil)
+      (progn
+        (setq res nil)
+        (foreach e (pickset:to-list (if (eq 'pickset (type refs))
+                                        refs
+                                        (pickset:from-list refs)))
+          (setq p (entity:getdxf e 10))
+          (if p
+              (setq res (cons (at-edit:copy-ent
+                               template
+                               (list (- (car p) (car (at-edit:ent-pt template)))
+                                     (- (cadr p) (cadr (at-edit:ent-pt template)))
+                                     0.0)
+                               layer)
+                              res))))
+        (setq res (vl-remove nil res))
+        (if res (reverse res) nil))))
+
+(defun at-edit:ai-block-brush (src refs / lay col ang res e)
+  "刷块：把源图元的图层/颜色/角度刷给块参照。返回修改表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-block-brush (car (entsel)) (ssget '((0 . \"INSERT\"))))"
+  (setq lay (entity:getdxf src 8)
+        col (entity:getdxf src 62)
+        ang (entity:getdxf src 50))
+  (setq res nil)
+  (foreach e (pickset:to-list (if (eq 'pickset (type refs))
+                                  refs
+                                  (pickset:from-list refs)))
+    (if (not (vl-catch-all-error-p
+              (vl-catch-all-apply
+               'entity:putdxf
+               (list e 8 lay))))
+        (progn
+          (if col (entity:putdxf e 62 col))
+          (if ang (entity:putdxf e 50 ang))
+          (setq res (cons e res)))))
+  (if res (reverse res) nil))
+
+(defun at-edit:ai-perp-bisector (p1 p2 len / mid ang)
+  "中垂线：两点连线的垂直平分线（总长 len）。返回线表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-perp-bisector '(0 0) '(10 0) 20)"
+  (if (or (null p1) (null p2) (null len))
+      (progn (princ "at-edit:ai-perp-bisector: 参数无效") nil)
+      (progn
+        (setq mid (at-edit:mid p1 p2)
+              ang (+ (angle p1 p2) (/ pi 2.0)))
+        (list (at-edit:mk-line (polar mid ang (/ len 2.0))
+                               (polar mid (+ ang pi) (/ len 2.0)) nil)))))
+
+(defun at-edit:ai-perp-from (line pt len / p1 p2 foot ang)
+  "垂线：从某点到直线的垂线（长度 len，nil=到垂足）。返回线表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-perp-from (car (entsel)) '(50 50) nil)"
+  (setq p1 (at-edit:pts-of line))
+  (if (or (null p1) (/= 2 (length p1)) (null pt))
+      (progn (princ "at-edit:ai-perp-from: 参数无效") nil)
+      (progn
+        (setq foot (at-edit:foot p1 pt)
+              ang (angle foot pt))
+        (if (and (numberp len) (> len 0))
+            (setq pt (polar foot ang len)))
+        (list (at-edit:mk-line foot pt nil)))))
+
+(defun at-edit:foot (seg p / a b dx dy tt)
+  "点 p 到线段 a-b 的垂足。"
+  "点表"
+  "(at-edit:foot '((0 0) (10 0)) '(5 5))"
+  (setq a (car seg) b (cadr seg)
+        dx (- (car b) (car a)) dy (- (cadr b) (cadr a)))
+  (if (and (= dx 0.0) (= dy 0.0))
+      a
+      (progn
+        (setq tt (/ (+ (* (- (car p) (car a)) dx) (* (- (cadr p) (cadr a)) dy))
+                    (+ (* dx dx) (* dy dy))))
+        (list (+ (car a) (* tt dx)) (+ (cadr a) (* tt dy)) 0.0))))
+
+(defun at-edit:ai-square (pt side ang layer / p2 p3 p4 res)
+  "正方形：pt 左下角，side 边长，ang 旋转角。返回闭合多段线表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-square '(0 0) 100 0 nil)"
+  (if (or (null pt) (null side) (<= side 0))
+      (progn (princ "at-edit:ai-square: 参数无效") nil)
+      (progn
+        (setq ang (if (numberp ang) ang 0.0)
+              p2 (polar pt ang side)
+              p3 (polar p2 (+ ang (/ pi 2.0)) side)
+              p4 (polar pt (+ ang (/ pi 2.0)) side))
+        (setq res (at-edit:mk-pl (list pt p2 p3 p4) t layer))
+        (if res (list res) nil))))
+
+(defun at-edit:ai-semicircle (p1 p2 layer / c r ang)
+  "半圆：以 p1-p2 为直径画半圆（ARC）。返回弧表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-semicircle '(0 0) '(100 0) nil)"
+  (if (or (null p1) (null p2) (equal p1 p2 0.000001))
+      (progn (princ "at-edit:ai-semicircle: 参数无效") nil)
+      (progn
+        (setq c (at-edit:mid p1 p2)
+              r (/ (distance p1 p2) 2.0)
+              ang (angle p1 p2))
+        (list (at-edit:mk-arc c r ang (+ ang pi) layer)))))
+
+(defun at-edit:ai-short-line (pt len ang layer / res)
+  "短线：从 pt 按角度 ang 画长度 len 的线。返回线表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-short-line '(0 0) 20 0 nil)"
+  (if (or (null pt) (null len))
+      (progn (princ "at-edit:ai-short-line: 参数无效") nil)
+      (progn
+        (setq res (at-edit:mk-line pt (polar pt (if (numberp ang) ang 0.0) len) layer))
+        (if res (list res) nil))))
+
+(defun at-edit:ai-cut-distance (line dist / pts p1 p2 e)
+  "定距截断：只保留直线从起点开始的 dist 长度。返回新线。"
+  "ename 或 nil"
+  "(at-edit:ai-cut-distance (car (entsel)) 100)"
+  (setq pts (at-edit:pts-of line))
+  (if (or (null pts) (/= 2 (length pts)) (null dist) (<= dist 0))
+      (progn (princ "at-edit:ai-cut-distance: 参数无效") nil)
+      (progn
+        (setq p1 (car pts) p2 (cadr pts))
+        (if (>= dist (distance p1 p2))
+            (progn (princ "at-edit:ai-cut-distance: 距离超过线长") nil)
+            (progn
+              (setq e (at-edit:mk-line p1 (polar p1 (angle p1 p2) dist)
+                                       (entity:getdxf line 8)))
+              (if e (progn (entdel line) e) nil))))))
+
+(defun at-edit:ai-set-diameter (circles diam / res e r)
+  "改圆直径：把圆/弧的直径改成 diam。返回修改表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-set-diameter (ssget '((0 . \"CIRCLE\"))) 100)"
+  (if (or (null circles) (null diam) (<= diam 0))
+      (progn (princ "at-edit:ai-set-diameter: 参数无效") nil)
+      (progn
+        (setq res nil r (/ diam 2.0))
+        (foreach e (pickset:to-list (if (eq 'pickset (type circles))
+                                        circles
+                                        (pickset:from-list circles)))
+          (if (member (entity:getdxf e 0) '("CIRCLE" "ARC"))
+              (if (entity:putdxf e 40 r)
+                  (setq res (cons e res)))))
+        (if res (reverse res) nil))))
+
+(defun at-edit:ai-object-convert (ents mode layer / res e pts i)
+  "对象转换：LINE→PL（\"pl\"）或 PL→LINE（\"line\"，逐段拆线）。
+   返回新图元表。"
+  "ename 列表或 nil"
+  "(at-edit:ai-object-convert (ssget) \"pl\" nil)"
+  (setq mode (strcase (if (eq 'str (type mode)) mode "PL"))
+        res nil)
+  (foreach e (pickset:to-list (if (eq 'pickset (type ents))
+                                  ents
+                                  (pickset:from-list ents)))
+    (setq pts (at-edit:pts-of e))
+    (cond
+      ((and (= mode "PL") pts (= 2 (length pts)))
+       (setq res (cons (at-edit:mk-pl pts nil
+                                      (if layer layer (entity:getdxf e 8))) res))
+       (entdel e))
+      ((and (= mode "LINE") pts (> (length pts) 2))
+       (setq i 0)
+       (while (< i (1- (length pts)))
+         (setq res (cons (at-edit:mk-line (nth i pts) (nth (1+ i) pts)
+                                          (if layer layer (entity:getdxf e 8)))
+                         res))
+         (setq i (1+ i)))
+       (entdel e))))
+  (setq res (vl-remove nil res))
+  (if res (reverse res) nil))

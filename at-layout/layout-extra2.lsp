@@ -380,3 +380,40 @@
         res)))
 
 (princ)
+
+;; ============ 空间切换 / 详图符号（补充） ============
+
+(defun @layout:ai-space (mode / )
+  "空间切换：mode=\"model\" 进模型空间（MSPACE），\"paper\" 回图纸空间（PSPACE）。
+   返回当前 CVPORT。"
+  "整数或 nil"
+  "(@layout:ai-space \"model\")"
+  (setq mode (strcase (if (eq 'str (type mode)) mode "PAPER")))
+  (if (= mode "MODEL")
+      (command "_.MSPACE")
+      (command "_.PSPACE"))
+  (getvar "CVPORT"))
+
+(defun @layout:ai-detail-symbol (pt r text layer / res c tx)
+  "详图符号：圆 + 水平直径 + 上下文字（上 text，下图号）。返回图元表。"
+  "ename 列表或 nil"
+  "(@layout:ai-detail-symbol '(0 0) 500 '(\"A\" \"03\") nil)"
+  (if (or (null pt) (null r) (<= r 0))
+      (progn (princ "@layout:ai-detail-symbol: 参数无效") nil)
+      (progn
+        (setq res nil)
+        (setq c (entmakex (list '(0 . "CIRCLE") (cons 10 pt) (cons 40 r))))
+        (if c (progn (if layer (entity:putdxf c 8 layer)) (setq res (cons c res))))
+        (setq tx (entmakex (list '(0 . "LINE")
+                                (cons 10 (list (- (car pt) r) (cadr pt) 0.0))
+                                (cons 11 (list (+ (car pt) r) (cadr pt) 0.0)))))
+        (if tx (progn (if layer (entity:putdxf tx 8 layer)) (setq res (cons tx res))))
+        (setq tx (entity:make-text (if (and (listp text) (car text)) (car text) "A")
+                                  (list (- (car pt) (* 0.3 r)) (+ (cadr pt) (* 0.25 r)) 0.0)
+                                  (* 0.4 r) 0.0 0.8 0.0 "LB"))
+        (if tx (progn (if layer (entity:putdxf tx 8 layer)) (setq res (cons tx res))))
+        (setq tx (entity:make-text (if (and (listp text) (cadr text)) (cadr text) "")
+                                  (list (- (car pt) (* 0.3 r)) (- (cadr pt) (* 0.15 r)) 0.0)
+                                  (* 0.35 r) 0.0 0.8 0.0 "LB"))
+        (if tx (progn (if layer (entity:putdxf tx 8 layer)) (setq res (cons tx res))))
+        (if res (reverse res) nil))))

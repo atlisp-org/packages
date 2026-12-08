@@ -267,3 +267,86 @@
         (setq n (at-stat:ai-export-poly e f))
         (if n (princ (strcat "\n已导出 " (itoa n) " 个顶点")))))
   (princ))
+
+;; ============ 编号面积 / 标注矩形（补充） ============
+
+(defun at-stat:ai-number-areas (ents start digits layer / res e a i txt p bb)
+  "编号面积：给闭合曲线编号并写「序号:面积」。返回文字表。"
+  "ename 列表或 nil"
+  "(at-stat:ai-number-areas (ssget) 1 0 nil)"
+  (setq start (if (numberp start) (fix start) 1)
+        res nil
+        i 0)
+  (foreach e (if (eq 'pickset (type ents)) (pickset:to-list ents) ents)
+    (setq a (vl-catch-all-apply
+             'vla-get-area
+             (list (vl-catch-all-apply 'vlax-ename->vla-object (list e)))))
+    (if (and a (not (vl-catch-all-error-p a)) (> a 0))
+        (progn
+          (setq bb (at-stat:ent-box e))
+          (if bb
+              (progn
+                (setq p (list (/ (+ (car bb) (caddr bb)) 2.0)
+                              (/ (+ (cadr bb) (cadddr bb)) 2.0) 0.0))
+                (setq txt (strcat (itoa (+ start i)) ":" (at-stat:fmt a 2)))
+                (setq e (at-stat:mk-text txt p 2.5 layer))
+                (if e (setq res (cons e res)))
+                (setq i (1+ i)))))))
+  (if res (reverse res) nil))
+
+(defun at-stat:ent-box (e / b)
+  "取图元包围盒 (x1 y1 x2 y2)。"
+  "list 或 nil"
+  "(at-stat:ent-box (car (entsel)))"
+  (setq b (vl-catch-all-apply 'entity:getbox (list e 0)))
+  (if (or (vl-catch-all-error-p b) (null b))
+      nil
+      (list (car (car b)) (cadr (car b)) (car (cadr b)) (cadr (cadr b)))))
+
+(defun at-stat:mk-text (txt p h layer / e)
+  "建文字。"
+  "ename 或 nil"
+  "(at-stat:mk-text \"x\" '(0 0) 2.5 nil)"
+  (setq e (if (null entity:make-text)
+              (progn (require 'entity:*) (entity:make-text txt p h 0.0 0.8 0.0 "LB"))
+              (entity:make-text txt p h 0.0 0.8 0.0 "LB")))
+  (if e
+      (progn (if layer (entity:putdxf e 8 layer)) e)
+      nil))
+
+(defun at-stat:ai-dim-rect (rect offset layer / bb ms p1 p2 p3 p4 tp dim res)
+  "标注矩形：按包围盒加宽/高两个对齐标注。返回标注表。"
+  "ename 列表或 nil"
+  "(at-stat:ai-dim-rect (car (entsel)) 200 nil)"
+  (setq bb (at-stat:ent-box rect))
+  (if (null bb)
+      (progn (princ "at-stat:ai-dim-rect: 无包围盒") nil)
+      (progn
+        (setq ms (vla-get-modelspace (vla-get-activedocument (vlax-get-acad-object)))
+              offset (if (and (numberp offset) (/= offset 0)) offset 200.0)
+              res nil
+              p1 (list (car bb) (cadr bb) 0.0)
+              p2 (list (caddr bb) (cadr bb) 0.0)
+              p3 (list (car bb) (cadr bb) 0.0)
+              p4 (list (car bb) (cadddr bb) 0.0)
+              tp (list (/ (+ (car bb) (caddr bb)) 2.0)
+                       (- (cadr bb) offset) 0.0))
+        (setq dim (vl-catch-all-apply
+                   'vla-AddDimAligned
+                   (list ms (vlax-3d-point p1) (vlax-3d-point p2)
+                         (vlax-3d-point tp))))
+        (if (not (vl-catch-all-error-p dim))
+            (progn
+              (if layer (vl-catch-all-apply 'vla-put-layer (list dim layer)))
+              (setq res (cons (vlax-vla-object->ename dim) res))))
+        (setq tp (list (- (car bb) offset)
+                       (/ (+ (cadr bb) (cadddr bb)) 2.0) 0.0))
+        (setq dim (vl-catch-all-apply
+                   'vla-AddDimAligned
+                   (list ms (vlax-3d-point p3) (vlax-3d-point p4)
+                         (vlax-3d-point tp))))
+        (if (not (vl-catch-all-error-p dim))
+            (progn
+              (if layer (vl-catch-all-apply 'vla-put-layer (list dim layer)))
+              (setq res (cons (vlax-vla-object->ename dim) res))))
+        (if res (reverse res) nil))))

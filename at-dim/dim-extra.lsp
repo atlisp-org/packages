@@ -1301,3 +1301,85 @@
                                 (cons 42 b))))
     (setq i (1+ i)))
   (entmakex dxf))
+
+;;; ---------------------------------------------------------------
+;;; 18 标注Z值 / 标多段线 / 范围标注
+;;; ---------------------------------------------------------------
+
+(defun at-dim:ai-dim-z (pts height layer / res p txt e)
+  "标注Z值：在每个点旁写 Z=… 文字。返回文字表。"
+  "ename 列表或 nil"
+  "(at-dim:ai-dim-z (list '(0 0 12.5)) 2.5 nil)"
+  (setq res nil
+        height (if (and (numberp height) (> height 0)) height 2.5))
+  (foreach p pts
+    (setq txt (strcat "Z=" (rtos (if (numberp (caddr p)) (caddr p) 0.0) 2 3)))
+    (setq e (at-dim:extra-mktext txt
+                                 (list (+ (car p) (* 2.0 height))
+                                       (+ (cadr p) height) 0.0)
+                                 height 0.0 layer))
+    (if e (setq res (cons e res))))
+  (if res (reverse res) nil))
+
+(defun at-dim:ai-dim-polyline (pl offset layer / ms pts i p1 p2 nrm tp dim res)
+  "标多段线：给多段线每一段加对齐标注（VLA AddDimAligned）。
+   offset 为标注文字偏移距离（nil=20）。返回标注表。"
+  "ename 列表或 nil"
+  "(at-dim:ai-dim-polyline (car (entsel)) 20 nil)"
+  (setq pts (at-dim:to-ent-list pl))
+  (setq pts (if pts (at-dim:pl-pts (car pts)) nil))
+  (if (or (null pts) (< (length pts) 2))
+      (progn (princ "at-dim:ai-dim-polyline: 需要多段线") nil)
+      (progn
+        (setq ms (at-dim:ms)
+              offset (if (and (numberp offset) (/= offset 0)) offset 20.0)
+              i 0 res nil)
+        (while (< i (1- (length pts)))
+          (setq p1 (nth i pts) p2 (nth (1+ i) pts)
+                nrm (+ (angle p1 p2) (/ pi 2.0))
+                tp (polar (at-dim:mid2 p1 p2) nrm offset))
+          (setq dim (vl-catch-all-apply
+                     'vla-AddDimAligned
+                     (list ms (vlax-3d-point p1) (vlax-3d-point p2)
+                           (vlax-3d-point tp))))
+          (if (not (vl-catch-all-error-p dim))
+              (progn
+                (if layer (vl-catch-all-apply 'vla-put-layer (list dim layer)))
+                (setq res (cons (vlax-vla-object->ename dim) res))))
+          (setq i (1+ i)))
+        (if res (reverse res) nil))))
+
+(defun at-dim:pl-pts (ent / d res)
+  "取多段线/直线顶点表。"
+  "点表或 nil"
+  "(at-dim:pl-pts (car (entsel)))"
+  (setq d (entget ent))
+  (if (null d)
+      nil
+      (if (= "LINE" (cdr (assoc 0 d)))
+          (list (cdr (assoc 10 d)) (cdr (assoc 11 d)))
+          (progn
+            (foreach x d
+              (if (= 10 (car x)) (setq res (cons (cdr x) res))))
+            (reverse res)))))
+
+(defun at-dim:ai-dim-range (pt1 pt2 offset layer / ms nrm tp dim)
+  "范围标注：给两点加对齐标注（文字偏移 offset）。返回标注表。"
+  "ename 列表或 nil"
+  "(at-dim:ai-dim-range '(0 0) '(100 0) 20 nil)"
+  (if (or (null pt1) (null pt2))
+      (progn (princ "at-dim:ai-dim-range: 参数无效") nil)
+      (progn
+        (setq ms (at-dim:ms)
+              nrm (+ (angle pt1 pt2) (/ pi 2.0))
+              tp (polar (at-dim:mid2 pt1 pt2) nrm
+                        (if (and (numberp offset) (/= offset 0)) offset 20.0)))
+        (setq dim (vl-catch-all-apply
+                   'vla-AddDimAligned
+                   (list ms (vlax-3d-point pt1) (vlax-3d-point pt2)
+                         (vlax-3d-point tp))))
+        (if (vl-catch-all-error-p dim)
+            nil
+            (progn
+              (if layer (vl-catch-all-apply 'vla-put-layer (list dim layer)))
+              (list (vlax-vla-object->ename dim)))))))

@@ -1183,3 +1183,46 @@
           (setq pts (cons (cdr (assoc 10 (entget (ssname ss i)))) pts) i (1+ i)))
         (@block:ai-points-to-blocks name (reverse pts) nil)))
   (princ))
+
+;; ============ 查重叠块 / 允许分解（补充） ============
+
+(defun @block:ai-overlap-blocks (blks / refs res i j b1 b2 e1 e2)
+  "查重叠块：返回包围盒相交的块参照对表 ((e1 e2) ...)。"
+  "list 或 nil"
+  "(@block:ai-overlap-blocks (ssget '((0 . \"INSERT\"))))"
+  (setq refs (@block:blk-refs blks)
+        res nil
+        i 0)
+  (while (< i (length refs))
+    (setq e1 (nth i refs)
+          b1 (vl-catch-all-apply 'entity:getbox (list e1 0))
+          j (1+ i))
+    (while (< j (length refs))
+      (setq e2 (nth j refs)
+            b2 (vl-catch-all-apply 'entity:getbox (list e2 0)))
+      (if (and b1 b2 (not (vl-catch-all-error-p b1)) (not (vl-catch-all-error-p b2))
+               (<= (car (car b1)) (car (cadr b2)))
+               (>= (car (cadr b1)) (car (car b2)))
+               (<= (cadr (car b1)) (cadr (cadr b2)))
+               (>= (cadr (cadr b1)) (cadr (car b2))))
+          (setq res (cons (list e1 e2) res)))
+      (setq j (1+ j)))
+    (setq i (1+ i)))
+  (if res (reverse res) nil))
+
+(defun @block:ai-block-explodable (names on / res n blks obj)
+  "允许分解：设置块定义是否允许分解（VLA Explodable）。
+   返回成功设置的块名表。"
+  "字符串表或 nil"
+  "(@block:ai-block-explodable (list \"图框\") t)"
+  (setq blks (vla-get-blocks (vla-get-activedocument (vlax-get-acad-object)))
+        res nil)
+  (foreach n (@block:blk-names names)
+    (setq obj (vl-catch-all-apply 'vla-item (list blks n)))
+    (if (not (vl-catch-all-error-p obj))
+        (if (not (vl-catch-all-error-p
+                  (vl-catch-all-apply
+                   'vla-put-explodable
+                   (list obj (if on :vlax-true :vlax-false)))))
+            (setq res (cons n res)))))
+  (if res (reverse res) nil))

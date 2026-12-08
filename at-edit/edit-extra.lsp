@@ -430,37 +430,107 @@
                                     (at-edit:mk-line p2 p3 layer))))
         (if res res nil))))
 
-(defun at-edit:ai-circle-clean (circle ents gap layer / cr c r res en pts p1 p2 b segs)
-  "圆内清理（简化）：删除完全在圆内的图元；穿过圆的直线保留圆外两段。
-   circle: 圆 ename；ents: 要清理的图元表；gap: 保留间隙（可 nil）。
+(defun at-edit:seg-pt (p1 p2 tt)
+  "线段参数点（tt=0..1）。"
+  "点表"
+  "(at-edit:seg-pt '(0 0) '(10 0) 0.5)"
+  (list (+ (car p1) (* (- (car p2) (car p1)) tt))
+        (+ (cadr p1) (* (- (cadr p2) (cadr p1)) tt))
+        0.0))
+
+(defun at-edit:rect-inside-p (p r)
+  "点是否在矩形 (x1 y1 x2 y2) 内。"
+  "T / nil"
+  "(at-edit:rect-inside-p '(5 5) '(0 0 10 10))"
+  (if (and (>= (car p) (car r)) (>= (cadr p) (cadr r))
+           (<= (car p) (caddr r)) (<= (cadr p) (cadddr r)))
+      t nil))
+
+(defun at-edit:clip-line-rect (p1 p2 r / ts e ip tt lst a b mid res)
+  "把线段按矩形裁剪，返回矩形外的线段表。"
+  "线段表"
+  "(at-edit:clip-line-rect '(0 0) '(10 0) '(-1 -1 5 1))"
+  (setq ts (list 0.0 1.0))
+  (foreach e (list (list (list (car r) (cadr r) 0.0) (list (caddr r) (cadr r) 0.0))
+                   (list (list (caddr r) (cadr r) 0.0) (list (caddr r) (cadddr r) 0.0))
+                   (list (list (caddr r) (cadddr r) 0.0) (list (car r) (cadddr r) 0.0))
+                   (list (list (car r) (cadddr r) 0.0) (list (car r) (cadr r) 0.0)))
+    (setq ip (inters p1 p2 (car e) (cadr e) t))
+    (if ip
+        (progn
+          (setq tt (/ (distance p1 ip) (max 0.000001 (distance p1 p2))))
+          (if (and (> tt 0.0001) (< tt 0.9999)) (setq ts (cons tt ts))))))
+  (setq ts (vl-sort ts '<)
+        res nil)
+  (while (> (length ts) 1)
+    (setq a (car ts) b (cadr ts))
+    (setq mid (at-edit:seg-pt p1 p2 (/ (+ a b) 2.0)))
+    (if (not (at-edit:rect-inside-p mid r))
+        (setq res (cons (list (at-edit:seg-pt p1 p2 a)
+                              (at-edit:seg-pt p1 p2 b)) res)))
+    (setq ts (cdr ts)))
+  (reverse res))
+
+(defun at-edit:seg-clipped-p (orig segs)
+  "裁剪结果是否改变了原线段（null 或不再是原线段即视为已裁剪）。"
+  "T / nil"
+  "(at-edit:seg-clipped-p '((0 0) (10 0)) (list (list '(0 0) '(10 0))))"
+  (if (or (null segs)
+          (not (and (= 1 (length segs))
+                    (equal (car (car segs)) (car orig) 0.001)
+                    (equal (cadr (car segs)) (cadr orig) 0.001))))
+      t nil))
+
+(defun at-edit:ai-circle-clean (circle ents gap layer / cr c r res en pts p1 p2 segs sub i n changed lay)
+  "圆内清理：删除完全在圆内的图元；穿过圆的直线/多段线保留圆外部分。
+   circle: 圆 ename；ents: 要清理的图元表；gap: 保留间隙（暂未使用，保留参数）；
+   layer: 新线段图层（nil=原图元图层）。
+   直线按圆裁剪；LWPOLYLINE 逐段裁剪后以 LINE 重建（丢失宽度/凸度）。
    返回处理过的图元数。"
   "整数"
   "(at-edit:ai-circle-clean (car (entsel)) (pickset:to-list (ssget)) 0 nil)"
   (setq cr (at-edit:circle-of circle))
   (if (null cr)
-      (princ "at-edit:ai-circle-clean: 第一个参数不是圆") nil)
-  (if cr
+      (progn (princ "at-edit:ai-circle-clean: 第一个参数不是圆") nil)
       (progn
         (setq c (car cr) r (cadr cr) res 0)
         (command "_.UNDO" "Begin")
         (foreach en ents
           (setq pts (at-edit:pts-of en))
-          (if (and pts (= 2 (length pts)))
-              (progn
-                (setq p1 (car pts) p2 (cadr pts))
-                (setq segs (at-edit:clip-line-circle p1 p2 c r))
-                (if (/= (length segs) 1)
-                    (progn
-                      (entdel en)
-                      (foreach s segs
-                        (at-edit:mk-line (car s) (cadr s) layer))
-                      (setq res (1+ res)))))
-              (progn
-                (setq b (at-edit:bb-of en))
-                (if (and b
-                         (<= (distance (list (car b) (cadr b)) c) r)
-                         (<= (distance (list (caddr b) (cadddr b)) c) r))
-                    (progn (entdel en) (setq res (1+ res)))))))
+          (cond
+            ((and pts (= 2 (length pts)))
+             (setq p1 (car pts) p2 (cadr pts)
+                   segs (at-edit:clip-line-circle p1 p2 c r))
+             (if (at-edit:seg-clipped-p (list p1 p2) segs)
+                 (progn
+                   (setq lay (if layer layer (entity:getdxf en 8)))
+                   (entdel en)
+                   (foreach s segs
+                     (at-edit:mk-line (car s) (cadr s) lay))
+                   (setq res (1+ res)))))
+            ((and pts (member (cdr (assoc 0 (entget en))) '("LWPOLYLINE" "POLYLINE")))
+             (setq i 0 segs nil changed nil n (length pts))
+             (while (< i n)
+               (setq p1 (nth i pts)
+                     p2 (nth (rem (1+ i) n) pts)
+                     sub (at-edit:clip-line-circle p1 p2 c r))
+               (if (at-edit:seg-clipped-p (list p1 p2) sub)
+                   (setq changed t))
+               (setq segs (append segs sub))
+               (setq i (1+ i)))
+             (if changed
+                 (progn
+                   (setq lay (if layer layer (entity:getdxf en 8)))
+                   (entdel en)
+                   (foreach s segs
+                     (at-edit:mk-line (car s) (cadr s) lay))
+                   (setq res (1+ res)))))
+            (t
+             (setq p1 (at-edit:bb-of en))
+             (if (and p1
+                      (<= (distance (list (car p1) (cadr p1)) c) r)
+                      (<= (distance (list (caddr p1) (cadddr p1)) c) r))
+                 (progn (entdel en) (setq res (1+ res)))))))
         (command "_.UNDO" "End")
         res)))
 
@@ -852,10 +922,11 @@
         (+ (cadr p1) (* (- (cadr p2) (cadr p1)) tt))
         0.0))
 
-(defun at-edit:ai-frame-trim (ents inner / res e b bb n)
-  "双框内剪（简化）：删除完全落在内框包围盒内的图元。
-   ents: 待处理图元；inner: 内框图元（用其包围盒）。
-   返回删除数量。"
+(defun at-edit:ai-frame-trim (ents inner / res e b bb n pts p1 p2 segs sub changed i lay)
+  "双框内剪：删除内框内的图元部分。
+   ents: 待处理图元；inner: 内框图元（用其包围盒作为矩形）。
+   完全在内的图元删除；穿过内框的直线/多段线保留框外部分。
+   返回处理过的图元数。"
   "整数"
   "(at-edit:ai-frame-trim (pickset:to-list (ssget)) (car (entsel)))"
   (setq b (at-edit:bb-of inner))
@@ -865,68 +936,42 @@
         (setq n 0)
         (command "_.UNDO" "Begin")
         (foreach e ents
-          (setq bb (at-edit:bb-of e))
-          (if (and bb
-                   (>= (car bb) (car b)) (>= (cadr bb) (cadr b))
-                   (<= (caddr bb) (caddr b)) (<= (cadddr bb) (cadddr b)))
-              (progn (entdel e) (setq n (1+ n)))))
+          (setq pts (at-edit:pts-of e))
+          (cond
+            ((and pts (= 2 (length pts)))
+             (setq segs (at-edit:clip-line-rect (car pts) (cadr pts) b))
+             (if (at-edit:seg-clipped-p (list (car pts) (cadr pts)) segs)
+                 (progn
+                   (setq lay (entity:getdxf e 8))
+                   (entdel e)
+                   (foreach s segs
+                     (at-edit:mk-line (car s) (cadr s) lay))
+                   (setq n (1+ n)))))
+            ((and pts (member (cdr (assoc 0 (entget e))) '("LWPOLYLINE" "POLYLINE")))
+             (setq i 0 segs nil changed nil n (length pts))
+             (while (< i n)
+               (setq p1 (nth i pts)
+                     p2 (nth (rem (1+ i) n) pts)
+                     sub (at-edit:clip-line-rect p1 p2 b))
+               (if (at-edit:seg-clipped-p (list p1 p2) sub)
+                   (setq changed t))
+               (setq segs (append segs sub))
+               (setq i (1+ i)))
+             (if changed
+                 (progn
+                   (setq lay (entity:getdxf e 8))
+                   (entdel e)
+                   (foreach s segs
+                     (at-edit:mk-line (car s) (cadr s) lay))
+                   (setq n (1+ n)))))
+            (t
+             (setq bb (at-edit:bb-of e))
+             (if (and bb
+                      (>= (car bb) (car b)) (>= (cadr bb) (cadr b))
+                      (<= (caddr bb) (caddr b)) (<= (cadddr bb) (cadddr b)))
+                 (progn (entdel e) (setq n (1+ n)))))))
         (command "_.UNDO" "End")
         n)))
-
-(defun at-edit:poly-edges (pl / pts res i)
-  "取闭合多段线的边表 ((p1 p2) ...)。"
-  "边表 / nil"
-  "(at-edit:poly-edges (car (entsel)))"
-  (setq pts (at-edit:pts-of pl))
-  (if (or (null pts) (< (length pts) 3))
-      nil
-      (progn
-        (setq res nil i 0)
-        (while (< i (length pts))
-          (setq res (cons (list (nth i pts)
-                                (nth (rem (1+ i) (length pts)) pts))
-                          res))
-          (setq i (1+ i)))
-        (reverse res))))
-
-(defun at-edit:pip (p edges / x y cnt x1 y1 x2 y2)
-  "射线法判断点是否在多边形内（edges 为边表）。"
-  "T / nil"
-  "(at-edit:pip '(5 5) edges)"
-  (setq x (car p) y (cadr p) cnt 0)
-  (foreach e edges
-    (setq x1 (car (car e)) y1 (cadr (car e))
-          x2 (car (cadr e)) y2 (cadr (cadr e)))
-    (if (and (/= (> y1 y) (> y2 y))
-             (< x (+ x1 (* (/ (- y y1) (- y2 y1)) (- x2 x1)))))
-        (setq cnt (1+ cnt))))
-  (if (= 1 (rem cnt 2)) t nil))
-
-(defun at-edit:clip-grid (p1 p2 edges layer / pts e ip lst a b mid res)
-  "把线段 p1-p2 按多边形边裁剪，只保留落在多边形内的段。"
-  "线表 / nil"
-  "(at-edit:clip-grid '(0 -10) '(0 110) edges nil)"
-  (setq pts (list p1 p2))
-  (foreach e edges
-    (setq ip (inters p1 p2 (car e) (cadr e) t))
-    (if ip (setq pts (cons ip pts))))
-  ;; 去重并按离 p1 的距离排序
-  (setq lst nil)
-  (foreach a pts
-    (if (not (member a lst)) (setq lst (cons a lst))))
-  (setq lst (vl-sort lst
-                     '(lambda (a b)
-                        (< (distance p1 a) (distance p1 b)))))
-  (setq res nil)
-  (while (> (length lst) 1)
-    (setq a (car lst) b (cadr lst))
-    (if (> (distance a b) 0.001)
-        (progn
-          (setq mid (at-edit:mid a b))
-          (if (at-edit:pip mid edges)
-              (setq res (cons (at-edit:mk-line a b layer) res)))))
-    (setq lst (cdr lst)))
-  (if res (reverse res) nil))
 
 (defun at-edit:ai-boundary-grid (pl spacing layer / b edges x y res segs)
   "边界分格：在闭合多段线内按 spacing 画网格线（超出边界的部分裁掉）。

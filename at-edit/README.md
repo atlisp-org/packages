@@ -302,5 +302,7 @@ LWPOLYLINE / POLYLINE / INSERT / ELLIPSE / SPLINE；其余类型（HATCH、DIMEN
 (at-edit:ai-callout '(0 0) 60 20 "说明" nil)
 ```
 
-说明：`圆内清理/双框内剪/双线修剪/直线变形/描图/花样线` 为简化版，参数与几何
+说明：`双线修剪/直线变形/描图/花样线` 仍为简化版；`圆内清理` 已支持直线与
+LWPOLYLINE 逐段裁剪，`双框内剪` 已按内框矩形裁剪直线/多段线（框外保留）。
+其余简化项参数与几何
 已在 docstring 写明；`多线` 生成双线替代 MLINE。

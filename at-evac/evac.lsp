@@ -57,7 +57,6 @@
     ("参数/假设说明" "(at-evac:help)"))))
 
 (setq at-evac:*last* nil)
-(setq at-evac:*overlay-tried* nil)
 (setq at-evac:*last-anim-mode* nil)
 
 ;;; ---------------------------------------------------------------

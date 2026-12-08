@@ -270,61 +270,53 @@
         (at-evac:draw-smoke res (if tt tt 0.0) nil))
     (progn (princ "\nat-evac: 请先运行仿真。") nil)))
 
-(defun at-evac:overlay-dll (/ base)
-  "返回 at-evac C# 叠加层 DLL；未安装/非 2021-2024 返回 nil。"
-  "路径或 nil"
-  "(at-evac:overlay-dll)"
+(defun at-evac:overlay-load-runtime (/ base r)
+  "尝试加载 at-runtime 包源码（供未预加载时使用）。"
+  "T 或 nil"
+  "(at-evac:overlay-load-runtime)"
   (if (null @::package-path)
       nil
     (progn
       (setq base (vl-catch-all-apply
                   (function (lambda ()
-                              (@::package-path "at-evac"))) nil))
+                              (@::package-path "at-runtime"))) nil))
       (if (vl-catch-all-error-p base)
           nil
         (progn
-          (setq base (findfile (strcat base
-                                      "net/2021-2024/at-evac-AutoCAD.dll")))
+          (setq base (findfile (strcat base "runtime.lsp")))
           (if (null base)
               (setq base (findfile
-                          "W:/atlisp/packages/at-evac/net/2021-2024/at-evac-AutoCAD.dll")))
-          base)))))
+                          "W:/atlisp/packages/at-runtime/runtime.lsp")))
+          (if base
+              (setq r (vl-catch-all-apply 'load (list base)))
+            nil)
+          (and (not (vl-catch-all-error-p r))
+               (member (type @runtime:overlay-available-p)
+                       '(SUBR USUBR EXRXSUBR))))))))
 
-(defun at-evac:overlay-available-p (/ dll r)
-  "检测/加载 C# 瞬态叠加层；失败返回 nil。"
+(defun at-evac:overlay-available-p ()
+  "委托 @runtime 检测/加载通用叠加层；at-runtime 未安装时返回 nil。"
   "T 或 nil"
   "(at-evac:overlay-available-p)"
-  (if (member (type at-evac-overlay-frame) '(SUBR USUBR EXRXSUBR))
-      T
-    (if at-evac:*overlay-tried*
-        nil
-      (progn
-        (setq at-evac:*overlay-tried* T
-              dll (at-evac:overlay-dll))
-        (if (null dll)
-            nil
-          (progn
-            (setq r (vl-catch-all-apply
-                     (function (lambda () (command-s "_.NETLOAD" dll))) nil))
-            (and (not (vl-catch-all-error-p r))
-                 (member (type at-evac-overlay-frame) '(SUBR USUBR EXRXSUBR)))))))))
+  (if (null @runtime:overlay-available-p)
+      (at-evac:overlay-load-runtime))
+  (if (null @runtime:overlay-available-p)
+      nil
+    (@runtime:overlay-available-p)))
 
 (defun at-evac:overlay-begin ()
-  "开始 C# 瞬态叠加层；不可用时返回 nil（调用方回退到实体+REGEN）。"
+  "开始通用叠加层；不可用时返回 nil（调用方回退到实体+REGEN）。"
   "T 或 nil"
   "(at-evac:overlay-begin)"
-  (if (at-evac:overlay-available-p)
-      (not (vl-catch-all-error-p
-            (vl-catch-all-apply 'at-evac-overlay-begin nil)))
-    nil))
+  (if (null @runtime:overlay-begin)
+      nil
+    (@runtime:overlay-begin)))
 
 (defun at-evac:overlay-end ()
-  "结束 C# 瞬态叠加层。"
+  "结束通用叠加层。"
   "nil"
   "(at-evac:overlay-end)"
-  (if (member (type at-evac-overlay-end) '(SUBR USUBR EXRXSUBR))
-      (vl-catch-all-apply 'at-evac-overlay-end nil)
-    nil)
+  (if (null @runtime:overlay-end) nil (@runtime:overlay-end))
   nil)
 
 (defun at-evac:smoke-circles (result tt opts / grid smoke slice vrows crows
@@ -424,49 +416,39 @@
         (setq i (1+ i)))
       (reverse circles))))
 
-(defun at-evac:overlay-flat (circles / flat)
-  "把 (x y r color) 圆点表展平后推给 C#；无点也清空上一帧。"
+(defun at-evac:overlay-flat (circles)
+  "把 (x y r color) 圆点表推给通用叠加层；无点也清空上一帧。"
   "T 或 nil"
   "(at-evac:overlay-flat circles)"
-  (setq flat (if circles (apply 'append circles) nil))
-  (if flat
-      (not (vl-catch-all-error-p
-            (vl-catch-all-apply 'at-evac-overlay-frame flat)))
-    (not (vl-catch-all-error-p
-          (vl-catch-all-apply 'at-evac-overlay-frame nil)))))
+  (if (null @runtime:overlay-frame)
+      nil
+    (@runtime:overlay-frame circles)))
 
-(defun at-evac:overlay-status (/ r)
-  "返回 C# 叠加层状态：running/paused/done/active/inactive。"
+(defun at-evac:overlay-status ()
+  "返回通用叠加层状态：running/paused/done/active/inactive。"
   "字符串"
   "(at-evac:overlay-status)"
-  (if (member (type at-evac-overlay-status) '(SUBR USUBR EXRXSUBR))
-      (progn
-        (setq r (vl-catch-all-apply 'at-evac-overlay-status nil))
-        (if (listp r) (car r) r))
-    "inactive"))
+  (if (null @runtime:overlay-status) "inactive" (@runtime:overlay-status)))
 
 (defun at-evac:overlay-pause ()
-  "暂停 C# 定时器动画。"
+  "暂停通用定时器动画。"
   "nil"
   "(at-evac:overlay-pause)"
-  (if (member (type at-evac-overlay-pause) '(SUBR USUBR EXRXSUBR))
-      (vl-catch-all-apply 'at-evac-overlay-pause nil))
+  (if (null @runtime:overlay-pause) nil (@runtime:overlay-pause))
   nil)
 
 (defun at-evac:overlay-resume ()
-  "继续 C# 定时器动画。"
+  "继续通用定时器动画。"
   "nil"
   "(at-evac:overlay-resume)"
-  (if (member (type at-evac-overlay-resume) '(SUBR USUBR EXRXSUBR))
-      (vl-catch-all-apply 'at-evac-overlay-resume nil))
+  (if (null @runtime:overlay-resume) nil (@runtime:overlay-resume))
   nil)
 
 (defun at-evac:overlay-stop ()
-  "停止 C# 定时器，保留当前叠加层。"
+  "停止通用定时器，保留当前叠加层。"
   "nil"
   "(at-evac:overlay-stop)"
-  (if (member (type at-evac-overlay-stop) '(SUBR USUBR EXRXSUBR))
-      (vl-catch-all-apply 'at-evac-overlay-stop nil))
+  (if (null @runtime:overlay-stop) nil (@runtime:overlay-stop))
   nil)
 
 (defun at-evac:overlay-start (result opts / tnow end step delay o circles flat
@@ -496,11 +478,10 @@
         (setq spec (strcat spec row ";")
               frames (1+ frames)
               tnow (+ tnow step)))
-      (setq r (vl-catch-all-apply 'at-evac-overlay-start (list interval spec)))
-      (if (and (not (vl-catch-all-error-p r))
-               (or (and (listp r) (stringp (car r))
-                        (= (car r) "ok"))
-                   (and (stringp r) (= r "ok"))))
+      (setq r (if (null @runtime:overlay-start)
+                  nil
+                (@runtime:overlay-start interval spec)))
+      (if r
           (progn
             (setq at-evac:*last-anim-mode* "overlay-timer")
             frames)

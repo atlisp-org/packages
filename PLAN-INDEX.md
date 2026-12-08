@@ -26,7 +26,7 @@
 | 15 | at-dim | 11/21 | ✅ | true-value 置空非复原(P1)；cutting-symbol 三处拼写bug(P1)；尺寸链/批量对齐 | ≈32h |
 | 16 | at-documents | 2/17 | ✅ | 22个.libdoc全部缺失(P0)；文档覆盖 lib/src(58 ns)；(exit)修复(P0) | ≈22h |
 | 17 | at-elec | 2/8 | ✅ | @::*prefix* 未定义双崩(P0)；dyndraw 用法错误；配电箱回路统计 | ≈29h |
-| 18 | at-evac | 11/106 | ✅ | E1 网络、E2 可视化、E3 边容量、E4 网格/CA、E5 消防联动、烟雾耦合+动态原型 | ≈66h |
+| 18 | at-evac | 11/122 | ✅ | E1~E5、网格/CA、烟雾耦合、@runtime 定时器叠加层动画 | ≈70h |
 | 19 | at-green | 2/22 | ✅ | 绿建评分（控制/评分/加分、控制项归零）；指标外置；绿色建材申报表 | ≈10h |
 | 20 | at-hvac | 5/14 | ⬜ | | |
 | 21 | at-lab | 20/39 | ⬜ | | |
@@ -168,6 +168,12 @@ DIMENSION 的 11/70 组码需 `vla-put-TextPosition`。
 > ⚠ 状态口径：本索引历史 ✅ 表示“PLAN 已产出”，**不代表 PLAN 内缺陷已修**。
 > 2026-11-27 抽查 `at-3d`、`at-color`、`at-curve`、`at-block`、`at-documents`、`align-array`
 > 仍有 PLAN 中 P0 原样存在，以 `docs/feature-plan-20261127.md` §1.2 的代码证据为准。
+
+## 新增系统包（2026-12-08，运行时）
+
+| 包 | 规模 | 状态 | 说明 |
+|---|------|------|------|
+| at-runtime | 1/13 | 🔄 | 通用 .NET 视口叠加层/定时器（AutoCAD-CS 风格：DrawableOverrule + TransientManager + WinForms Timer）；at-evac 已迁移；@TICK/@BG 待做 |
 
 ## 新增包（2026-12-04，代理图形处理）
 

@@ -10,6 +10,7 @@
 ## 依赖
 
 - `base` 包
+- 可选：`at-runtime`（AutoCAD 2021-2024 的 .NET 定时器/叠加层）
 
 ## 安装
 
@@ -38,22 +39,22 @@
 | `draw.lsp` | 人员标记、按时间快照、动画、汇总文字（E2） |
 | `test.lsp` | 纯逻辑自测 `at-evac:test-run` |
 
-## C# 瞬态叠加层（可选，AutoCAD 2021-2024）
+## 通用 .NET 叠加层（可选，需 at-runtime）
 
-动画优先使用 AutoCAD-CS 风格的 `DrawableOverrule + TransientManager` 叠加层，
-并由 C# `WinForms Timer` 驱动：LISP 一次性传入全部帧，定时器在 UI 线程逐帧
-更新瞬态图形，不创建/删除数据库实体，也不逐帧 `REGEN`。`smoke-demo-animate`
-会立即返回，不会阻塞命令队列；其它平台或 DLL 未加载时自动回退到同步实体+`REGEN`。
+动画优先使用 `at-runtime` 的通用 `DrawableOverrule + TransientManager + Timer`
+（AutoCAD-CS 风格）：LISP 一次性传入全部帧，C# 定时器逐帧更新瞬态图形，
+`smoke-demo-animate` 立即返回，不阻塞命令队列，也不逐帧 `REGEN`。其它平台、
+DLL 未加载或 at-runtime 未安装时，自动回退到同步实体+`REGEN`。
 
 ```bash
-cd packages/at-evac
+cd packages/at-runtime
 ./build-overlay.sh
-# 产物：net/2021-2024/at-evac-AutoCAD.dll
+# 产物：net/2021-2024/at-runtime-AutoCAD.dll
 ```
 
-AutoLISP 侧通过 `at-evac:overlay-available-p` 检测并 `NETLOAD`；可用
-`(at-evac:overlay-end)` 清理残留叠加层。当前矩阵仅覆盖 AutoCAD 2021-2024
-（net48），2025+ / ZWCAD / GStarCAD / BricsCAD 走回退路径。
+`at-evac:overlay-*` 是兼容薄壳，实际委托 `@runtime:overlay-*`；也可直接用
+`(@runtime:overlay-status)`、`(@runtime:overlay-end)`。当前矩阵仅覆盖
+AutoCAD 2021-2024（net48），2025+ / ZWCAD / GStarCAD / BricsCAD 走回退路径。
 
 ## 模型
 

@@ -2,7 +2,7 @@
         (:FULL-NAME . "@疏散仿真")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.1.0")
+        (:VERSION . "0.1.1")
         (:LOCALE . "CHS")
         (:CATEGORY . "建筑工程")
         (:REQUIRED . "base")
@@ -18,7 +18,4 @@
             "evac"
             "fire"
             "draw"
-            "test"
-            "EvacOverlay.cs"
-            "at-evac-AutoCAD.csproj"
-            "build-overlay.sh")))
+            "test")))

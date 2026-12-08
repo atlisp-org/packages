@@ -70,11 +70,11 @@
   20 人暴露、min-visibility 2.70、max-CO 242；烟雾 197 点、人员 20、报告 14 行。
 - ✅ **动态烟雾演示**：`smoke-demo-animate` → `animate-smoke-async`（20 帧，5s/帧、
   1.0s 间隔、约 20s，烟雾上限 40 点/帧）；人员半径 300；MCP 下 20/20 疏散、93.0s。
-- ✅ **AutoCAD-CS 风格瞬态叠加层 + 定时器**：`EvacOverlay.cs`（DrawableOverrule +
-  TransientManager + WinForms Timer，AutoCAD 2021-2024/net48）；LISP 一次性传入
-  全部帧，C# 定时更新瞬态圆点，调用立即返回，不建/删实体、不逐帧 `REGEN`。
-  DLL 缺失或其它平台自动回退；.53 全场景实测 2.3s 返回/约 20s 播完，
-  .51 缩减场景实测 0.8s 返回/17 帧完成。
+- ✅ **通用瞬态叠加层 + 定时器（at-runtime）**：`@runtime:overlay-*`
+  （DrawableOverrule + TransientManager + WinForms Timer，AutoCAD 2021-2024/net48）；
+  LISP 一次性传入全部帧，C# 定时更新瞬态圆点，调用立即返回，不建/删实体、
+  不逐帧 `REGEN`。DLL 缺失或其它平台自动回退；.53 全场景实测 2.3s 返回/
+  约 20s 播完，.51 缩减场景实测 0.8s 返回/17 帧完成。
 
 ### 已知限制
 

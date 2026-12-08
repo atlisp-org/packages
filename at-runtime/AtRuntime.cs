@@ -10,7 +10,7 @@ using AcadApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 using Polyline = Autodesk.AutoCAD.DatabaseServices.Polyline;
 using WinTimer = System.Windows.Forms.Timer;
 
-namespace AtEvac
+namespace AtRuntime
 {
     internal sealed class CircleSpec
     {
@@ -75,7 +75,7 @@ namespace AtEvac
         private static bool finished;
         private static bool inTick;
 
-        [LispFunction("at-evac-overlay-begin")]
+        [LispFunction("at-runtime-overlay-begin")]
         public static ResultBuffer Begin(ResultBuffer args)
         {
             try
@@ -88,7 +88,7 @@ namespace AtEvac
             }
         }
 
-        [LispFunction("at-evac-overlay-frame")]
+        [LispFunction("at-runtime-overlay-frame")]
         public static ResultBuffer Frame(ResultBuffer args)
         {
             try
@@ -104,7 +104,7 @@ namespace AtEvac
             }
         }
 
-        [LispFunction("at-evac-overlay-start")]
+        [LispFunction("at-runtime-overlay-start")]
         public static ResultBuffer Start(ResultBuffer args)
         {
             try
@@ -147,7 +147,7 @@ namespace AtEvac
             }
         }
 
-        [LispFunction("at-evac-overlay-pause")]
+        [LispFunction("at-runtime-overlay-pause")]
         public static ResultBuffer Pause(ResultBuffer args)
         {
             if (timer != null && timer.Enabled)
@@ -158,7 +158,7 @@ namespace AtEvac
             return Text(paused ? "paused" : StatusText());
         }
 
-        [LispFunction("at-evac-overlay-resume")]
+        [LispFunction("at-runtime-overlay-resume")]
         public static ResultBuffer Resume(ResultBuffer args)
         {
             if (timer != null && paused)
@@ -169,7 +169,7 @@ namespace AtEvac
             return Text(StatusText());
         }
 
-        [LispFunction("at-evac-overlay-stop")]
+        [LispFunction("at-runtime-overlay-stop")]
         public static ResultBuffer Stop(ResultBuffer args)
         {
             StopTimer();
@@ -179,7 +179,7 @@ namespace AtEvac
             return Text("stopped");
         }
 
-        [LispFunction("at-evac-overlay-end")]
+        [LispFunction("at-runtime-overlay-end")]
         public static ResultBuffer End(ResultBuffer args)
         {
             try
@@ -221,7 +221,7 @@ namespace AtEvac
             }
         }
 
-        [LispFunction("at-evac-overlay-status")]
+        [LispFunction("at-runtime-overlay-status")]
         public static ResultBuffer Status(ResultBuffer args)
         {
             return Text(StatusText());

@@ -76,7 +76,7 @@
 ## 作者
 
 - **VitalGG** - vitalgg@gmail.com
-- 版本: 0.0.6
+- 版本: 0.0.8
 - 分类: Common
 - 网站: http://atlisp.cn
 
@@ -95,3 +95,22 @@
 ```
 
 命令 `SS-NUMSTR`。
+
+## 数字扩展（number-extra.lsp，2026-12-08）
+
+| 命令 | AI 入口 | 说明 |
+|---|---|---|
+| 中文数字 | `at-number:ai-chinese val kind` | 数字↔中文小写/大写，`kind` 可为 `lower`/`upper`/`number` |
+| 干支纪年 | `at-number:ai-ganzhi year offset` | 年份转六十甲子，如 2024→甲辰 |
+| 组合凑数 | `at-number:ai-subset-sum nums target tol` | 从一组数中找和为目标的子集 |
+| 随机增减 | `at-number:ai-random-delta base delta count integer` | 生成基准值±偏差的随机序列 |
+| 文字转中文 | `at-number:ai-text-chinese ents kind` | 把选中数字文字改成中文 |
+| 随机改字 | `at-number:ai-randomize-text ents base delta integer` | 把选中数字文字改为随机值 |
+
+```lisp
+(at-number:ai-chinese 105 "lower")        ;; => "一百零五"
+(at-number:ai-chinese "壹佰零伍" "number") ;; => 105
+(at-number:ai-ganzhi 2024 nil)            ;; => "甲辰"
+(at-number:ai-subset-sum '(1 2 3 4) 5 nil) ;; => (1 4)
+(at-number:ai-random-delta 100 5 3 t)
+```

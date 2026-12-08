@@ -11,7 +11,7 @@
 |---|---|
 | 包名 | `at-layer` |
 | 全名 | @lisp图层 |
-| 版本 | 1.2.18 |
+| 版本 | 1.2.21 |
 | 作者 | VitalGG |
 | 邮箱 | vitalgg@gmail.com |
 | 分类 | 通用 |
@@ -292,3 +292,24 @@ AI 入口（无交互）：`@layer:ai-freeze` `@layer:ai-thaw` `@layer:ai-layer-
 | `@layer:props-table` / `C:LAYTIB` | — | 交互输入过滤/插入点/字高 |
 
 列：图层 / 颜色 / 线型 / 线宽 / 状态（开关冻锁）/ 实体数。复用 `tblnext` 数据，不依赖外部表格。
+
+## 图层扩展（layer-extra.lsp，2026-12-08）
+
+| 命令 | AI 入口 | 说明 |
+|---|---|---|
+| 打印开关 | `@layer:ai-plot-toggle layers state` | 设置图层是否可打印 |
+| 关闭非打印 | `@layer:ai-off-nonplot` | 关闭全部不可打印图层 |
+| 反向状态 | `@layer:ai-invert what` | 反向 `on`/`freeze`/`lock` 状态 |
+| 只显当前 | `@layer:ai-isolate-current` | 只显示当前层，可 `@layer:ai-un-isolate` 恢复 |
+| 复制层名 | `@layer:ai-copy-name layers` | 图层名写入剪贴板（换行分隔） |
+| 图层改名 | `@layer:ai-rename old new` | 单层改名 |
+| 层名前后缀 | `@layer:ai-prefix-suffix prefix suffix layers` | 批量加前后缀，目标已存在则跳过 |
+| 批量改特性 | `@layer:ai-set-props layers props` | 字符串键 alist：color/linetype/lineweight/plot/on/freeze/lock |
+| 导入图层 | `@layer:ai-import-csv file` | 读取 `@layer:extract` 同格式 CSV 建层/更新 |
+
+```lisp
+(@layer:ai-plot-toggle nil t)                      ;; 全部可打印
+(@layer:ai-invert "lock")                          ;; 锁定状态取反
+(@layer:ai-set-props '("墙") '(("color" . 1) ("lineweight" . 35)))
+(@layer:ai-import-csv "C:/layers.csv")
+```

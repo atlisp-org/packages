@@ -106,3 +106,31 @@ CAD 实测（AutoCAD 24.1s）：`QQ甲QQ乙` + `QQA` 经四组映射后得到
 - 新增 `edit-ext.lsp`：`ai-swap-text` / `ai-attr-refresh` / `ai-text-input` 与三个命令。
 - 属性刷新用 `_.ATTSYNC _N <块名>`；语义是同步属性定义、保留已填值，不重置默认值。CAD 实测返回块名表且不抛错。
 - DCL 输入面板只做文字+字高，确定后点取插入点。
+
+## 2026-12 贱人工具箱文字类补缺（text-content.lsp，已完成）
+
+来源：贱人工具箱 6.6 菜单「拆分文字/只留数字/首尾颠倒/小数补零/行列翻转」。
+
+- `@text:ai-split` / `@text:split-text`：按字符或分隔符拆分文字，保留样式/图层/角度。
+- `@text:ai-keep-only` / `@text:keep-only`：按 digit/alpha/alnum/chinese/space/punct/custom 过滤字符。
+- `@text:ai-reverse` / `@text:reverse`：`string:reverse` 中文安全反转。
+- `@text:ai-pad-decimal` / `@text:pad-decimal`：纯数字文字统一小数位（含四舍五入）。
+- `@text:ai-transpose` / `@text:transpose`：按 rows×cols 网格把内容行列翻转。
+
+菜单「文本3」5 项；`atlisp-lint` 0 error。
+
+CAD 实测（2026-12-08，ZWCAD 24.1s）：5 个 AI 入口全部通过——
+`ai-split` 拆 `AB-123-45` 为 3 段且按原宽度排开、删原文字；`ai-keep-only`
+digit→`13`、chinese→`中`；`ai-reverse` `abc中南`→`南中cba`；
+`ai-pad-decimal` `3.5/2/-1.257`→`3.50/2.00/-1.26`；`ai-transpose` 2×2 网格
+`A B / C D`→`A C / B D`。
+
+实测修掉的 3 个 bug：
+1. `@text:ai-split` 的 `polar` 参数顺序写反（`(polar pt (* i step) ang)`），
+   导致拆出的文字全部叠在原点；正确为 `(polar pt ang distance)`。
+2. `@text:ai-split` 结尾多了一次 `(reverse res)`，返回顺序与位置顺序相反。
+3. `@text:sort-by-position` 用 `(car (assoc 'pt x))` / `(cadr (assoc 'pt x))`
+   取值，实际拿到符号 `PT` 和 x（而非 y），比较时直接报
+   `用于比较的参数类型不正确: PT PT`；`@text:ai-transpose`、
+   `text-edit.lsp` 的两处排序都受此影响，已一并修复（改 `(cdr (assoc 'pt x))` +
+   `equal` 容差判别同一行）。

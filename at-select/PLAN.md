@@ -82,3 +82,28 @@ CAD 实测（AutoCAD 24.1s）：A/B 两图层矩形范围内，`W` 只选中完�
 
 - 新增 `count.lsp`：`at-select:ai-selection-count` / `C:SELCOUNT` / 计数开关。
 - 状态栏用 `MODEMACRO`；实时性通过命令反应器在命令结束时刷新（CAD 无选择变化事件）。
+
+## 2026-12 贱人工具箱选择类补缺（select-filter.lsp，已完成）
+
+来源：贱人工具箱 6.6 菜单「按字宽选/按字高选/选纯字母/选纯数字/面积选线/长度选线」。
+
+- `at-select:ai-by-content`：按内容类别（digit/alpha/alnum/chinese/mixed）或 `re:` 正则选文字。
+- `at-select:ai-by-text-height` / `ai-by-text-width`：按字高/显示宽度范围选。
+- `at-select:ai-by-area` / `ai-by-length`：按面积/长度范围选曲线。
+- 交互命令：`C:SEL-CONTENT`、`C:SEL-THEIGHT`、`C:SEL-TWIDTH`、`C:SEL-AREA`、`C:SEL-LENGTH`。
+
+菜单「@lisp选择2」5 项；`atlisp-lint` 0 error。
+
+CAD 实测（2026-12-08，ZWCAD 24.1s）：`ai-by-content` digit/alpha/chinese/alnum/
+mixed 各命中 1 个，`re:^A` 命中 2 个；`ai-by-text-width`（≥10→`ABC`）、
+`ai-by-text-height`（≥3）、`ai-by-area`（R10 圆 >100）、`ai-by-length`
+（500 长线 >100）均正确。
+
+实测修掉的 2 个 bug：
+1. `at-select:ai-by-length` 用 `vlax-curve-isCurve` 判断曲线。ZWCAD 24.1s 没有这个
+   函数，而且 `vl-catch-all-apply` 兜不住，直接抛 `函数错误: VLAX-CURVE-ISCURVE`。
+   改为按 DXF 类型判断（`@select:curve-p`：LINE/ARC/CIRCLE/ELLIPSE/SPLINE/
+   LWPOLYLINE/POLYLINE/HELIX）。
+2. `@select:content-match-p` 把 `(strcase cls)`（大写）和小写的类别名比较，
+   永远不相等，所有按内容选择都返回 nil；同时 `re:` 前缀判断也写成了
+   `(= "re:" (strcase ...))`。两处都改成大写常量比较。

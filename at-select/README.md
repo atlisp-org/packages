@@ -130,7 +130,7 @@
 - **VitalGG** - vitalgg@gmail.com
 
 ## 版本
-- 0.1.11
+- 0.1.13
 
 ## 网站
 - http://atlisp.cn
@@ -145,4 +145,21 @@
 
 ```lisp
 (at-select:ai-selection-count (ssget))  ;; => 整数
+```
+
+## 按内容/尺寸选择（select-filter.lsp，2026-12-08）
+
+| 命令 | AI 入口 | 说明 |
+|---|---|---|
+| 按内容选 | `at-select:ai-by-content sel cls` | `digit`/`alpha`/`alnum`/`chinese`/`mixed` 或 `re:正则` |
+| 按字高选 | `at-select:ai-by-text-height sel lo hi` | 按 TEXT/MTEXT 字高范围 |
+| 按字宽选 | `at-select:ai-by-text-width sel lo hi` | 按文字显示宽度范围 |
+| 按面积选 | `at-select:ai-by-area sel lo hi` | 按闭合曲线面积范围 |
+| 按长度选 | `at-select:ai-by-length sel lo hi` | 按曲线长度范围 |
+
+```lisp
+(at-select:ai-by-content nil "digit")          ;; 全图纯数字文字
+(at-select:ai-by-content nil "re:^A[0-9]+$")   ;; 正则
+(at-select:ai-by-text-height nil 3.0 5.0)
+(at-select:ai-by-length nil 50.0 100.0)
 ```

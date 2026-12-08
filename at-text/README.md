@@ -346,3 +346,21 @@ AI 无交互入口：
 | `@text:text-input` / `C:TXIN` | — | DCL 输入文字与字高 |
 
 配置：`@text:input-layer`（空=当前层）、`@text:input-height`（默认 2.5）。
+
+## 内容批处理（text-content.lsp，2026-12-08）
+
+| 命令 | AI 入口 | 说明 |
+|---|---|---|
+| 拆分文字 | `@text:ai-split ents delim gap` | 按字符或分隔符拆成多个单行文字 |
+| 只留字符 | `@text:ai-keep-only ents mode custom` | 只保留数字/字母/汉字/空格/标点/自定义字符 |
+| 文字反转 | `@text:ai-reverse ents` | 内容首尾颠倒（中文安全） |
+| 小数补零 | `@text:ai-pad-decimal ents n` | 纯数字文字统一到 n 位小数 |
+| 行列翻转 | `@text:ai-transpose ents rows cols` | 按网格把文字内容行列转置 |
+
+```lisp
+(@text:ai-split (pickset:to-list (ssget)) nil nil)   ;; 按字符拆
+(@text:ai-keep-only (pickset:to-list (ssget)) "digit" nil)
+(@text:ai-reverse (pickset:to-list (ssget)))
+(@text:ai-pad-decimal (pickset:to-list (ssget)) 2)
+(@text:ai-transpose (pickset:to-list (ssget)) 3 4)
+```

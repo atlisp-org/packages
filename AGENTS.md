@@ -73,6 +73,19 @@ iMini 复现工作产生的 `mini-*` 包已全部并入 `at-*` 包（`docs/imini
   Tech）：`(vla-put-fontfile obj X)` 实际把 X 写进组码 3（大字体槽位），
   主/大字体写反。设置 SHX 主/大字体请用 `entmod` 直写组码 4/3（见
   `fonts:set-fonts`），符合 DXF 标准且跨 CAD 正确。
+- **ZWCAD 没有 `vlax-curve-isCurve`，且 `vl-catch-all-apply` 兜不住**
+  （2026-12-08 实测）：调用直接抛 `函数错误: VLAX-CURVE-ISCURVE`，进程中断。
+  判断图元是不是可测长曲线请按 DXF 类型（LINE/ARC/CIRCLE/ELLIPSE/SPLINE/
+  LWPOLYLINE/POLYLINE/HELIX），参考 `at-select` 的 `@select:curve-p`。
+- **`strcase` 的返回值是大写，和全小写字面量比较永远为假**：
+  `(= "re:" (strcase (substr s 1 3)))` 恒为 nil。前缀/模式比较统一写成大写
+  常量（`"RE:"`），或两侧都 `strcase`。
+- **CAD 对已 `load` 过的同名 .lsp 会走文件缓存**（2026-12-08 实测 ZWCAD +
+  SMB 共享盘）：改完源码后再次 `(load "同一路径")` 可能仍加载旧内容
+  （`vl-file-size` 却是新值）。远程实测改动请复制成新文件名（如
+  `xxx-t1.lsp`）再 load，测完删掉；正式使用走包安装流程不受影响。
+- **Windows 端 SMB 目录缓存**会让新写入的文件短时间内 `findfile`/`vl-directory-files`
+  看不到（常见几十秒），不是代码问题，等缓存过期或让 CAD 自己写一遍即可。
 
 静态自查脚本（本机 `/tmp/opencode/check-lisp-pitfalls.py`，可复制进仓库复用）能扫出
 上述问题。

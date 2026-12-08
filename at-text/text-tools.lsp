@@ -236,15 +236,21 @@
        (apply 'min (mapcar 'car box)))
     0.0))
 
-(defun @text:sort-by-position (infos)
+(defun @text:sort-by-position (infos / pa pb ya xa yb xb)
   "按位置排序 text-info 列表（y 降序、x 升序，即从上到下、从左到右）。
   返回新列表。"
   "list"
   (vl-sort infos
            (function (lambda (a b)
-                       (if (/= (cadr (assoc 'pt a)) (cadr (assoc 'pt b)))
-                           (> (cadr (assoc 'pt a)) (cadr (assoc 'pt b)))
-                           (< (car (assoc 'pt a)) (car (assoc 'pt b))))))))
+                       (setq pa (cdr (assoc 'pt a))
+                             pb (cdr (assoc 'pt b))
+                             ya (cadr pa)
+                             xa (car pa)
+                             yb (cadr pb)
+                             xb (car pb))
+                       (if (equal ya yb 0.000001)
+                           (< xa xb)
+                           (> ya yb))))))
 
 (defun @text:make-mtext (str pt style height width / ent)
   "创建 MTEXT（行距 1.0，左上对齐，附着于 (0,0,1)）。

@@ -59,6 +59,11 @@
   "人员在时间 t 的位置；已疏散返回 nil。"
   "点或 nil"
   "(at-evac:agent-position result agent 10.0)"
+  (if (and (assoc "grid" result)
+           (numberp (cdr (assoc "cell" agent))))
+      (at-evac:grid-cell-xy (cdr (assoc "grid" result))
+                            (cdr (assoc "cell" agent)))
+  (progn
   (setq pre (cdr (assoc "pre-move" result))
         speed (cdr (assoc "speed" result))
         units (cdr (assoc "units" result))
@@ -84,7 +89,7 @@
        (at-evac:path-position (cdr (assoc "graph" result))
                               path
                               (- dist (if (numberp startd) startd 0.0))
-                              units)))))
+                              units)))))))
 
 (defun at-evac:make-circle (pt r layer color / dxf)
   "画人员圆点。"
@@ -133,6 +138,45 @@
                     (setq enames (cons (at-evac:make-circle en r layer color)
                                        enames))))))
         (setq i (1+ i)))
+      (reverse enames))))
+
+(defun at-evac:draw-grid (result opts / grid walk nx ny step total n iy ix
+                          enames d)
+  "绘制网格距离场采样点（颜色按距离分档）；返回 ename 表。"
+  "ename 表或 nil"
+  "(at-evac:draw-grid result nil)"
+  (if (or (null result) (null (assoc "grid" result)))
+      (progn (princ "\nat-evac: 无网格结果。") nil)
+    (progn
+      (setq grid (cdr (assoc "grid" result))
+            walk (cdr (assoc "walk" grid))
+            nx (cdr (assoc "nx" grid))
+            ny (cdr (assoc "ny" grid))
+            iy 0 total 0)
+      (foreach row walk
+        (foreach x row (if (= 1 x) (setq total (1+ total)))))
+      (setq step (if (> total (@:get-config '@evac:draw-limit))
+                     (fix (+ (/ (float total) (@:get-config '@evac:draw-limit))
+                             0.999))
+                   1)
+            enames nil iy 0)
+      (while (< iy ny)
+        (setq ix 0)
+        (while (< ix nx)
+          (if (and (= 1 (at-evac:grid-get grid "walk" iy ix))
+                   (= 0 (rem (+ (* iy nx) ix) step)))
+              (progn
+                (setq d (at-evac:grid-get grid "dist" iy ix)
+                      d (if (numberp d) (min 6 (fix (/ d 60.0))) 6))
+                (setq enames
+                      (cons (at-evac:make-circle
+                             (at-evac:grid-cell-xy grid (+ (* iy nx) ix))
+                             (* 0.12 (cdr (assoc "cs" grid)))
+                             (@:get-config '@evac:draw-layer)
+                             (1+ d))
+                            enames))))
+          (setq ix (1+ ix)))
+        (setq iy (1+ iy)))
       (reverse enames))))
 
 (defun at-evac:animate-result (result opts

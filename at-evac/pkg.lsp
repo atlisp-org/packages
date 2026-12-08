@@ -2,7 +2,7 @@
         (:FULL-NAME . "@疏散仿真")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.0.2")
+        (:VERSION . "0.0.3")
         (:LOCALE . "CHS")
         (:CATEGORY . "建筑工程")
         (:REQUIRED . "base")
@@ -12,6 +12,8 @@
         (:FILES "graph"
             "sim"
             "step"
+            "grid"
+            "ca"
             "evac"
             "draw"
             "test")))

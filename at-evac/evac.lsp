@@ -15,6 +15,10 @@
 (@:define-config '@evac:edge-capacity 0.0 "边通行能力 人/s；0=不限（仅 step 模式）")
 (@:define-config '@evac:step-dt 0.5 "时间步长 s（step 模式）")
 (@:define-config '@evac:max-time 3600.0 "最大仿真时间 s")
+(@:define-config '@evac:grid-size 500.0 "E4 网格单元尺寸（图形单位）")
+(@:define-config '@evac:grid-max-cells 40000 "E4 最大网格单元数")
+(@:define-config '@evac:density-limit 2 "E4 单元人数阈值（超过降速）")
+(@:define-config '@evac:density-factor 0.6 "E4 密度降速系数")
 (@:define-config '@evac:exit-capacity 1.3 "单个出口通行能力 人/s（示例）")
 (@:define-config '@evac:density 0.5 "房间人数密度 人/m²（示例）")
 (@:define-config '@evac:max-agents 1000 "最大仿真人数")
@@ -143,7 +147,9 @@
 
 (defun at-evac:validate-input (params / units density speed pre cap
                                network exits sources tol attach maxa th
-                               mode edgecap dt max-time)
+                               mode edgecap dt max-time boundary obstacles
+                               grid-size grid-max-cells density-limit
+                               density-factor)
   "校验并补默认参数；无效返回 nil 并 princ 原因。"
   "alist 或 nil"
   "(at-evac:validate-input params)"
@@ -161,12 +167,28 @@
                                    (@:get-config '@evac:edge-capacity))
         dt (at-evac:num-param params "step-dt" (@:get-config '@evac:step-dt))
         max-time (at-evac:num-param params "max-time" (@:get-config '@evac:max-time))
+        boundary (at-evac:ent-list (at-evac:param params "boundary" nil))
+        obstacles (at-evac:ent-list (at-evac:param params "obstacles" nil))
+        grid-size (at-evac:num-param params "grid-size"
+                                     (@:get-config '@evac:grid-size))
+        grid-max-cells (at-evac:num-param
+                        params "grid-max-cells"
+                        (@:get-config '@evac:grid-max-cells))
+        density-limit (at-evac:num-param
+                       params "density-limit"
+                       (@:get-config '@evac:density-limit))
+        density-factor (at-evac:num-param
+                        params "density-factor"
+                        (@:get-config '@evac:density-factor))
         network (at-evac:ent-list (at-evac:param params "network" nil))
         exits (at-evac:normalize-exits (at-evac:param params "exits" nil) cap)
         sources (at-evac:normalize-sources (at-evac:param params "sources" nil)
                                            density units))
   (cond
-    ((null network) (princ "\nat-evac: 未提供网络。") nil)
+    ((and (= mode "grid") (null boundary))
+     (princ "\nat-evac: grid 模式未提供边界 boundary。") nil)
+    ((and (/= mode "grid") (null network))
+     (princ "\nat-evac: 未提供网络。") nil)
     ((null exits) (princ "\nat-evac: 未提供有效出口。") nil)
     ((null sources) (princ "\nat-evac: 未提供有效人员源。") nil)
     ((or (not (numberp units)) (<= units 0.0))
@@ -179,14 +201,18 @@
      (princ "\nat-evac: 出口能力无效。") nil)
     ((or (not (numberp maxa)) (<= maxa 0.0))
      (princ "\nat-evac: 最大人数无效。") nil)
-    ((not (member mode '("event" "step")))
-     (princ "\nat-evac: mode 须为 event 或 step。") nil)
+    ((not (member mode '("event" "step" "grid")))
+     (princ "\nat-evac: mode 须为 event/step/grid。") nil)
     ((or (not (numberp edgecap)) (< edgecap 0.0))
      (princ "\nat-evac: 边容量无效。") nil)
     ((or (not (numberp dt)) (<= dt 0.0))
      (princ "\nat-evac: 时间步长无效。") nil)
     ((or (not (numberp max-time)) (<= max-time 0.0))
      (princ "\nat-evac: 最大仿真时间无效。") nil)
+    ((or (not (numberp grid-size)) (<= grid-size 0.0))
+     (princ "\nat-evac: 网格尺寸无效。") nil)
+    ((or (not (numberp grid-max-cells)) (<= grid-max-cells 0.0))
+     (princ "\nat-evac: 网格单元上限无效。") nil)
     (t
      (list (cons "network" network)
            (cons "exits" exits)
@@ -203,7 +229,13 @@
            (cons "mode" mode)
            (cons "edge-capacity" edgecap)
            (cons "step-dt" dt)
-           (cons "max-time" max-time)))))
+           (cons "max-time" max-time)
+           (cons "boundary" boundary)
+           (cons "obstacles" obstacles)
+           (cons "grid-size" grid-size)
+           (cons "grid-max-cells" grid-max-cells)
+           (cons "density-limit" density-limit)
+           (cons "density-factor" density-factor)))))
 
 ;;; ---------------------------------------------------------------
 ;;; 挂接
@@ -264,7 +296,9 @@ attach-tol / exit-capacity / density / max-agents / queue-threshold。"
   (setq norm (at-evac:validate-input params))
   (if (null norm)
       nil
-    (progn
+    (if (= (cdr (assoc "mode" norm)) "grid")
+        (at-evac:ai-simulate-grid norm)
+      (progn
       (setq graph (at-evac:build-graph (cdr (assoc "network" norm))
                                        (cdr (assoc "tol" norm))))
       (if (null graph)
@@ -410,7 +444,7 @@ attach-tol / exit-capacity / density / max-agents / queue-threshold。"
                                           (cons "edge-capacity" edgecap)
                                           (cons "unfinished" unfinished))))
                         (setq at-evac:*last* res)
-                        res)))))))))))
+                        res))))))))))))
 
 ;;; ---------------------------------------------------------------
 ;;; 报告/CSV

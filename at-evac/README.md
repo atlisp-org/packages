@@ -29,6 +29,8 @@
 | `graph.lsp` | LINE/LWPOLYLINE/ARC 建图、节点容差合并、多源 Dijkstra |
 | `sim.lsp` | 事件驱动出口排队、时间/队列指标（E1） |
 | `step.lsp` | 时间步 + 边容量/拥堵模拟（E3） |
+| `grid.lsp` | 栅格化、障碍物、距离场（E4） |
+| `ca.lsp` | 元胞自动机人员移动/冲突/密度（E4） |
 | `evac.lsp` | 参数校验、公共 API、CSV、交互入口 |
 | `draw.lsp` | 人员标记、按时间快照、动画、汇总文字（E2） |
 | `test.lsp` | 纯逻辑自测 `at-evac:test-run` |
@@ -44,7 +46,8 @@
   出口按能力顺序服务，记录开始服务/完成/等待/清空时间。
 - 模式：
   - `event`（默认）：出口排队，解析计算；
-  - `step`：时间步 + 边容量（`edge-capacity`>0），可模拟走廊瓶颈。
+  - `step`：时间步 + 边容量（`edge-capacity`>0），可模拟走廊瓶颈；
+  - `grid`：网格/元胞自动机，支持任意闭合边界、障碍物、绕行与单元冲突。
 
 ## 输入格式
 
@@ -63,6 +66,15 @@
        (cons "pre-move" 60.0)
        (cons "units" 1000.0)
        (cons "mode" "event")))
+
+;; grid 模式示例（boundary/obstacles 为闭合多段线 ename）
+(setq gparams
+      (list (cons "boundary" (list boundary))
+            (cons "obstacles" (list wall))
+            (cons "exits" exits)
+            (cons "sources" sources)
+            (cons "mode" "grid")
+            (cons "grid-size" 500.0)))
 ```
 
 人员源也可以使用房间：
@@ -86,6 +98,7 @@
 | `at-evac:print-result` | `result` | 命令行打印 |
 | `at-evac:csv-save` | `rows file` | 二维表写 CSV |
 | `at-evac:draw-agents` | `result t opts` | 画时间 t 的人员标记 |
+| `at-evac:draw-grid` | `result opts` | 网格距离场采样点 |
 | `at-evac:draw-report` | `result pt h` | 汇总表文字落图 |
 | `at-evac:animate` | `params opts` | 运行并动画（交互） |
 | `at-evac:animate-result` | `result opts` | 对已有结果动画 |
@@ -123,6 +136,10 @@
 | `@evac:edge-capacity` | 0.0 | 边通行能力 人/s（step） |
 | `@evac:step-dt` | 0.5 | 时间步长 s（step） |
 | `@evac:max-time` | 3600 | 最大仿真时间 s |
+| `@evac:grid-size` | 500.0 | E4 网格单元尺寸（图形单位） |
+| `@evac:grid-max-cells` | 40000 | E4 最大网格单元数 |
+| `@evac:density-limit` | 2 | E4 单元人数阈值 |
+| `@evac:density-factor` | 0.6 | E4 密度降速系数 |
 | `@evac:node-tol` | 50.0 | 节点合并容差（图形单位） |
 | `@evac:attach-tol` | 5000.0 | 出口/人员源挂接容差（图形单位） |
 | `@evac:speed` | 1.2 | 步行速度 m/s |
@@ -144,4 +161,7 @@
 - E2：时间 0/10s 人员标记 3 个；汇总文字 9 行；动画代码已实现（交互，未自动测试）。
 - E3：10 人、10m、边容量 1 人/s → 18.10s、最大队列 9；
   边容量 100 → 9.40s；`max-time=5` → unfinished 10。
-E4 网格/CA 待评估；E3 为简化令牌模型，不含反向流/密度。
+- E4：20m×10m 边界、500mm 网格（40×20）、1 人 → 16.50s；
+  10 人 → 25.00s、最大队列 10；完整隔墙 → unreachable 5；
+  带缺口隔墙路径绕行且不穿障碍；网格距离场采样 200 点。
+E4 为简化 CA：一格一人、确定性冲突、统一边容量参数；仍非认证模型。

@@ -6,7 +6,7 @@
 |------|-----|
 | 包名 | `at-block` |
 | 全名 | @lisp Block |
-| 版本 | 1.1.14 |
+| 版本 | 1.1.17 |
 | 作者 | VitalGG |
 | 邮箱 | vitalgg@gmail.com |
 | 分类 | 图块相关 |
@@ -325,3 +325,27 @@ SPLINE 等常见图元，嵌套块会按依赖顺序一并生成；不支持的�
 | `@block:name-leader` / `C:BLKLEAD` | — | 交互块名引线 |
 
 配置：`@block:bbox-layer`（BBOX）、`@block:name-leader-layer`（BLOCK-NAME）、文字高度/引线长度。
+
+## 块内文字（block-text.lsp，2026-12-08）
+
+区分两类对象：属性（ATTRIB）属于每个块参照，可按参照单独改；块定义里的
+TEXT/ATTDEF 由所有参照共享，改一次全部参照生效。
+
+| 命令 | AI 入口 | 说明 |
+|---|---|---|
+| 属性字高 | `@block:ai-attrib-height blks height` | 设置块参照内属性字高 |
+| 属性字宽 | `@block:ai-attrib-width blks factor` | 设置属性宽度因子 |
+| 属性加减 | `@block:ai-attrib-addsub blks delta [digits]` | 数字属性值统一加/减，非数字跳过 |
+| 块内字高 | `@block:ai-deftext-height names height` | 改块定义内文字字高（全部参照） |
+| 块内字宽 | `@block:ai-deftext-width names factor` | 改块定义内 TEXT/ATTDEF 宽度因子 |
+| 块内加减 | `@block:ai-deftext-addsub names delta [digits]` | 改块定义内数字文字（全部参照） |
+| — | `@block:ai-attrib-list blks` | 查看属性：`(ename 标记 值 字高 字宽)` |
+
+```lisp
+(@block:ai-attrib-height (ssget '((0 . "INSERT"))) 2.5)
+(@block:ai-attrib-addsub (ssget '((0 . "INSERT"))) 1 nil)
+(@block:ai-deftext-height (list "图框") 3.0)
+(@block:ai-attrib-list (ssget '((0 . "INSERT"))))
+```
+
+块名会展开为图中全部同名参照；`digits` 为 nil 时沿用原值的小数位数。

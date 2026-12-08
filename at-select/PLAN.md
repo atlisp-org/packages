@@ -107,3 +107,21 @@ mixed 各命中 1 个，`re:^A` 命中 2 个；`ai-by-text-width`（≥10→`ABC
 2. `@select:content-match-p` 把 `(strcase cls)`（大写）和小写的类别名比较，
    永远不相等，所有按内容选择都返回 nil；同时 `re:` 前缀判断也写成了
    `(= "re:" (strcase ...))`。两处都改成大写常量比较。
+
+## 2026-12 贱人工具箱选择类补缺（第二批 select-extra.lsp，已完成）
+
+来源：贱人工具箱 6.6 菜单「按填充选/按标注选/按文样选/按填充图案选」。
+
+- `at-select:ai-by-hatch`：解析填充边界环（外部环 + 孔洞），用 `ssget "cp"/"wp"`
+  选边界内图元，孔洞内图元差掉，填充本身排除；`filter` 可传 ssget 过滤表。
+- `at-select:ai-by-dim`：按标注类型（组码 70 低 3 位）、标注样式（组码 3）、
+  测量值范围（组码 42）选 DIMENSION。
+- `at-select:ai-by-style`：按文字样式（组码 7）选 TEXT/MTEXT/ATTRIB。
+- `at-select:ai-by-hatch-pattern`：按填充图案名（组码 2，不区分大小写）/比例（41）选填充。
+- 菜单「@lisp选择3」4 项；`atlisp-lint` 0 error。
+
+CAD 实测（2026-12-08，ZWCAD 24.1s，`at-block/example.dwg` + 临时填充）：
+4 个 DIMENSION 全部命中、`aligned` 0 个、样式 `Standard` 命中大小写混用的
+`STANDARD`、测量值范围过滤正确；填充 cp 模式返回边界内 CIRCLE/TEXT 和边界
+LWPOLYLINE，wp 模式只返回完全在内的 CIRCLE/TEXT；图案名大小写不敏感，
+不存在的图案返回 nil。

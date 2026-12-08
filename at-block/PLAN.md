@@ -139,3 +139,24 @@
 
 - 新增 `annotate.lsp`：`@block:ai-bbox` / `ai-name-leader` / `bbox` / `name-leader`。
 - 包围框按每个图元外框生成；块名取有效块名（`block:get-effectivename`）。
+
+## 2026-12 贱人工具箱块类补缺（block-text.lsp，已完成）
+
+来源：贱人工具箱 6.6 菜单「块内加减/字高/字宽」。
+
+- `@block:ai-attrib-height` / `ai-attrib-width` / `ai-attrib-addsub`：按块参照改属性
+  字高、宽度因子、数字值（属性是每个参照自己的图元，可单独改）。
+- `@block:ai-deftext-height` / `ai-deftext-width` / `ai-deftext-addsub`：改块定义内
+  TEXT/ATTDEF（全部参照共享，改一次全部生效；ATTDEF 只改默认值，不动已插入属性）。
+- `@block:ai-attrib-list`：查看属性 `(ename 标记 值 字高 字宽)`。
+- 菜单「块内文字」6 项；`atlisp-lint` 0 error。
+
+CAD 实测（2026-12-08，ZWCAD 24.1s，`at-block/example.dwg`，78 个带属性块参照）：
+属性字高 350→400、宽度因子→0.7、值 `10`+5→`15` 均正确；块定义 ATTDEF
+字高 350→300、宽度→0.8 生效且已有属性值不受影响；定义内无 TEXT 时
+`ai-deftext-addsub` 返回 nil，不报错。
+
+测试限制记录：ZWCAD 24.1s 的 `entmake` 不接受 66=1 的 INSERT（会剥掉 66），
+单独 `entmake` ATTRIB/SEQEND 也失败，`-INSERT`/`INSERT` 命令即使 ATTREQ=1 也不建
+属性（块记录 70 的“有属性”位也设不进去）。因此造带属性的测试块只能借现成
+图纸（example.dwg），或用 CAD 交互建块。

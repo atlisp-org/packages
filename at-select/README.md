@@ -130,7 +130,7 @@
 - **VitalGG** - vitalgg@gmail.com
 
 ## 版本
-- 0.1.13
+- 0.1.14
 
 ## 网站
 - http://atlisp.cn
@@ -163,3 +163,22 @@
 (at-select:ai-by-text-height nil 3.0 5.0)
 (at-select:ai-by-length nil 50.0 100.0)
 ```
+
+## 按填充/标注/文样选择（select-extra.lsp，2026-12-08）
+
+| 命令 | AI 入口 | 说明 |
+|---|---|---|
+| 填充内选择 | `at-select:ai-by-hatch hatches [mode] [filter]` | 选填充边界内图元；孔洞内排除 |
+| 按标注选 | `at-select:ai-by-dim sel [type] [style] [lo] [hi]` | 按标注类型/样式/测量值范围 |
+| 按文样选 | `at-select:ai-by-style sel style [types]` | 按文字样式名选 TEXT/MTEXT/ATTRIB |
+| 按填充图案选 | `at-select:ai-by-hatch-pattern [pattern] [lo] [hi]` | 按图案名/比例选填充 |
+
+```lisp
+(at-select:ai-by-hatch (ssget '((0 . "HATCH"))) "cp" '((0 . "INSERT")))
+(at-select:ai-by-dim nil "aligned" nil 100.0 nil)
+(at-select:ai-by-style nil "Standard" "TEXT,MTEXT")
+(at-select:ai-by-hatch-pattern "ANSI31" nil nil)
+```
+
+标注类型：`linear`/`aligned`/`angular`/`diameter`/`radius`/`angular3pt`/`ordinate`；
+填充模式：`cp`（交叉，边界上图元也算）/`wp`（窗口，只要完全在内）。

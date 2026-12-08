@@ -91,11 +91,11 @@ sedit 前后缀/替换/大小写/删字符、剪贴板、文字遮罩、重叠�
 
 ### P1 — 中等价值，已有部分基础
 
-- 块内字高/字宽/加减、块字互转（`at-block`）
-- 按标注/填充/标样选（`at-select`）
-- 行列统计表、双列合并/运算（`at-table`）
-- 视口内冻结/解冻/反冻、视口比例锁定（`at-layout`）
-- 坐标导入导出、标高/里程桩号（`at-dim`/`at-coord`）
+- ✅（2026-12-08）块内字高/字宽/加减（`at-block/block-text.lsp`）
+- ✅（2026-12-08）按标注/填充/文样选（`at-select/select-extra.lsp`）
+- 行列统计表、双列合并/运算（`at-table` 不存在，可考虑并入 `at-math`）
+- 视口内冻结/解冻/反冻、视口比例锁定（`at-layout` 已有 vplayer/vport-lock，缺“反冻”）
+- 坐标导入导出、标高/里程桩号（`at-dim` 有交互坐标标注，缺 ai 入口与 CSV 导入导出）
 - 图符号族（指北针/折断线/粗糙度/箭头）→ 图库 + `at-symbol`
 
 ### P2 — 低频或已有第三方替代
@@ -157,6 +157,22 @@ sedit 前后缀/替换/大小写/删字符、剪贴板、文字遮罩、重叠�
 | `at-select:ai-by-length` | 按曲线长度范围选 |
 | `c:sel-content` 等 | 对应交互命令 |
 
+### 5.5 第二批（P1 块与选择）
+
+| 文件 | 函数 | 说明 |
+|---|---|---|
+| `at-block/block-text.lsp` | `@block:ai-attrib-height` / `ai-attrib-width` / `ai-attrib-addsub` | 按参照改属性字高/宽度因子/数值 |
+| | `@block:ai-deftext-height` / `ai-deftext-width` / `ai-deftext-addsub` | 改块定义内文字（全部参照生效） |
+| | `@block:ai-attrib-list` | 列出属性（ename 标记 值 字高 字宽） |
+| `at-select/select-extra.lsp` | `at-select:ai-by-hatch` | 填充边界内选图元（孔洞排除） |
+| | `at-select:ai-by-dim` | 按标注类型/样式/测量值选 |
+| | `at-select:ai-by-style` | 按文字样式选 |
+| | `at-select:ai-by-hatch-pattern` | 按填充图案名/比例选 |
+
+交互命令：`@block:attrib-height` 等 6 个、`@select:by-hatch` /
+`@select:by-hatch-pattern` / `C:SEL-DIM` / `C:SEL-STYLE`；
+菜单「块内文字」「@lisp选择3」。
+
 ## 6. 约定与验证
 
 - 方言限制：无 `let`/`let*`、无全局 `tan`、`and`/`or` 只返回 T/nil、
@@ -186,6 +202,17 @@ sedit 前后缀/替换/大小写/删字符、剪贴板、文字遮罩、重叠�
 | at-layer | `ai-plot-toggle` / `ai-off-nonplot` / `ai-invert` / `ai-isolate-current` / `ai-copy-name` / `ai-rename` / `ai-prefix-suffix` / `ai-set-props` / `ai-import-csv` |
 | at-select | `ai-by-content` / `ai-by-text-height` / `ai-by-text-width` / `ai-by-area` / `ai-by-length` |
 
+第二批（2026-12-08 同日，ZWCAD 24.1s，用 `at-block/example.dwg` + 临时填充/圆/文字）：
+
+| 包 | 已验证入口 |
+|---|---|
+| at-block | `ai-attrib-height` / `ai-attrib-width` / `ai-attrib-addsub` / `ai-deftext-height` / `ai-deftext-width` / `ai-deftext-addsub` / `ai-attrib-list` |
+| at-select | `ai-by-hatch`（cp/wp/过滤表）/ `ai-by-dim`（类型/样式/测量值）/ `ai-by-style` / `ai-by-hatch-pattern` |
+
+关于带属性测试块：ZWCAD 24.1s 的 `entmake` 会剥掉 INSERT 的组码 66，单独
+`entmake` ATTRIB/SEQEND 也失败，`INSERT`/`-INSERT` 在 ATTREQ=1 时也不建属性，
+因此该批测试改用已有图纸里的真实属性块。
+
 实测暴露并已修复的问题（明细见各包 PLAN.md）：
 
 1. `polar` 参数顺序（`(polar pt angle dist)`）、`ai-split` 多反转一次。
@@ -197,8 +224,9 @@ sedit 前后缀/替换/大小写/删字符、剪贴板、文字遮罩、重叠�
 
 ## 7. 后续批次建议
 
-1. **P1 块与选择**：块内字高/字宽/加减、按填充/标注选择、双列运算。
-2. **P1 布局**：视口内冻结/反冻、视口比例与锁定、批量视口。
-3. **P1 坐标标注**：坐标导入导出、标高/里程桩号、标注值统计。
+1. **P1 布局**：视口内图层反冻（`@layout:ai-vplayer` 已有正向设置，缺反转）、
+   真实 VPFROZEN 与批量视口。
+2. **P1 坐标标注**：`at-dim` 坐标标注补 ai 入口、坐标导出/导入 CSV、标高/里程桩号。
+3. **P1 双列运算**：文字两列数字合并/加减乘除（放 `at-math` 或 `at-text`）。
 4. **P2 图符号**：把重复图形生成类需求转成图库条目 + 插入命令，
    不为每个符号单独写几何算法。

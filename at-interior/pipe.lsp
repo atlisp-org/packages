@@ -746,3 +746,46 @@ opts: alist，可含 centerline/offset-mode/elbow-radius/cap-style/layer。
    )
    (princ)
 )
+
+;; ============ 单线管（补充） ============
+
+(defun at-interior:ai-pipe-single (pts width layer / lay e dxf p)
+  "单线管：按点表画带宽度的单线管道（LWPOLYLINE 全局宽度）。
+   pts 点表（>=2），width 管径（可选），layer 图层（可选）。
+   返回 ename，失败 nil。"
+  "ename 或 nil"
+  "(at-interior:ai-pipe-single '((0 0) (3000 0) (3000 2000)) 100 nil)"
+  (if (or (null pts) (< (length pts) 2))
+      (progn (princ "at-interior:ai-pipe-single: 点不足") nil)
+      (progn
+        (setq lay (if (and (eq 'str (type layer)) (/= layer ""))
+                      layer
+                      (if (null at-interior:ensure-layer)
+                          (getvar "clayer")
+                          (at-interior:ensure-layer "PIPE" 4))))
+        (setq dxf (list '(0 . "LWPOLYLINE")
+                        '(100 . "AcDbEntity")
+                        (cons 8 lay)
+                        '(100 . "AcDbPolyline")
+                        (cons 90 (length pts))
+                        '(70 . 0)))
+        (if (and (numberp width) (> width 0))
+            (setq dxf (append dxf (list (cons 43 width)))))
+        (foreach p pts
+          (setq dxf (append dxf (list (cons 10 (list (car p) (cadr p)))))))
+        (setq e (entmakex dxf))
+        e)))
+
+(@:add-menus
+ '(("管道单线"
+    ("单线管" "(at-interior:pipe-single)"))))
+
+(defun at-interior:pipe-single (/ pts w res)
+  (setq pts (list (getpoint "\n起点: ")))
+  (while (setq res (getpoint (car pts) "\n下一点(回车结束): "))
+    (setq pts (cons res pts)))
+  (if (>= (length pts) 2)
+      (progn
+        (setq w (getdist "\n管径 <100>: "))
+        (at-interior:ai-pipe-single (reverse pts) (if w w 100.0) nil)))
+  (princ))

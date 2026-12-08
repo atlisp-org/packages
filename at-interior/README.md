@@ -144,3 +144,13 @@ CAD 命令行：`@I at-interior`，或
 ```
 
 交互入口 `@interior:rock-wool`，从菜单「室内2」调用。
+
+## AI 调用：单线管（2026-12-08）
+
+| 函数 | 参数 | 说明 |
+|------|------|------|
+| `at-interior:ai-pipe-single` | `pts width layer` | 按点表画带全局宽度的单线管 |
+
+```lisp
+(at-interior:ai-pipe-single '((0 0) (3000 0) (3000 2000)) 100 nil)
+```

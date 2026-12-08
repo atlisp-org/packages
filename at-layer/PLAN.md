@@ -128,3 +128,8 @@ CSV 首次导入返回 nil 是 Windows 端 SMB 目录缓存未刷新（`findfile
 ## 补充八（2026-12-08）
 
 - 自动换层 `@layer:ai-match-layer` 实测返回 QA，状态提升为完整实现。
+
+## 补充九（2026-12-08）
+
+- 图层顺序 `@layer:ai-ldorder` 改用 AcDbSortentsTable 的 MoveToTop/MoveToBottom（ZWCAD 无 vla-MoveToFront/MoveToBack），CAD 实测 QA/QB 前置、QA 后置均返回图层名。
+- 新增 `@layer:ai-set-current`（按名称设为当前层，不存在则创建），菜单「图层快捷」；实测返回 NEWLAY。

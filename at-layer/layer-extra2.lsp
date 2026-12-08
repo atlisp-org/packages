@@ -301,3 +301,28 @@
     (if (entity:putdxf e 8 cur)
         (setq res (cons e res))))
   (if res (reverse res) nil))
+
+;; ============ 快捷图层（补充） ============
+
+(defun @layer:ai-set-current (name / lay)
+  "快捷图层：按名称设为当前层，不存在则创建。返回图层名，失败 nil。"
+  "字符串或 nil"
+  "(@layer:ai-set-current \\"WALL\\")"
+  (if (or (null name) (not (eq 'str (type name))) (= name ""))
+      (progn (princ "@layer:ai-set-current: 图层名无效") nil)
+      (progn
+        (if (null (tblsearch "layer" name))
+            (layer:make name 7 "Continuous" 0))
+        (if (tblsearch "layer" name)
+            (progn (setvar "clayer" name) name)
+            nil))))
+
+(@:add-menus
+ '(("图层快捷"
+    ("设为当前层" "(@layer:set-current)"))))
+
+(defun @layer:set-current (/ n r)
+  (setq n (getstring t "\\n图层名: "))
+  (setq r (@layer:ai-set-current n))
+  (if r (princ (strcat "\\n当前层: " r)))
+  (princ))

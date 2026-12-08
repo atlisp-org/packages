@@ -223,7 +223,7 @@
 222,打印开关,✅,at-layer ai-plot-toggle
 223,禁止打印,✅,at-layer ai-off-nonplot
 224,选字建层,✅,at-layer 文字建层
-225,图层归正,✅,at-layer 图层调整顺序（简化）
+225,图层归正,✅,at-layer ai-ldorder
 226,改为随层,✅,at-layer 特性随层
 227,层前后缀,✅,at-layer ai-prefix-suffix
 228,分层导出,✅,at-session ai-export-by-layer
@@ -240,7 +240,7 @@
 239,改层颜色,✅,at-layer 图层特性表
 240,改层名字,✅,at-layer ai-rename
 241,自动换层,✅,at-layer ai-match-layer
-242,快捷图层,✅,at-layer 快捷图层（简化）
+242,快捷图层,✅,at-layer ai-set-current
 243,一键显示,✅,at-layer 图层全开
 244,一键关闭,✅,at-layer 全部关闭
 245,刷层,✅,@layer ai-brush-layer
@@ -393,7 +393,7 @@
 392,开洞线,✅,at-arch ai-opening
 393,剖管符,✅,psk ai-pipe-section
 394,基准符,✅,at-arch ai-datum
-395,单线管,✅,at-interior 双线管（简化）
+395,单线管,✅,at-interior ai-pipe-single
 396,箭头,✅,at-arch 箭头
 397,小草,✅,at-landscape 画立面草
 398,道路,✅,road-cross 道路（简化）
@@ -541,7 +541,7 @@
 540,双向偏移,✅,at-edit ai-offset-both
 541,定距延长,✅,at-edit 定距移/两端延伸
 542,定距打断,✅,at-edit 连续点打断
-543,动态比例,✅,at-scale 比例面板（简化）
+543,动态比例,✅,at-scale ai-set/ai-apply
 544,线型比例,✅,at-scale 按比例应用到线型
 545,等分,✅,at-edit 等分画线
 546,延长,✅,at-edit 两端延伸

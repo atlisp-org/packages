@@ -896,3 +896,173 @@
   (princ))
 
 (princ)
+
+;;; ---------------------------------------------------------------
+;;; 15 值翻转 / 值居中 / 增减值 / 还原值 / 文字对齐
+;;; ---------------------------------------------------------------
+
+(defun at-dim:dim-line-pts (en / d)
+  "取标注尺寸线两端点 (13/14 组码)。"
+  "点表或 nil"
+  "(at-dim:dim-line-pts (car (entsel)))"
+  (setq d (entget en))
+  (if (and d (assoc 13 d) (assoc 14 d))
+      (list (cdr (assoc 13 d)) (cdr (assoc 14 d)))
+      nil))
+
+(defun at-dim:foot-on-line (p a b / dx dy tt)
+  "点 p 在直线 a-b 上的垂足。"
+  "点表"
+  "(at-dim:foot-on-line '(5 5) '(0 0) '(10 0))"
+  (setq dx (- (car b) (car a))
+        dy (- (cadr b) (cadr a)))
+  (if (and (= dx 0.0) (= dy 0.0))
+      a
+      (progn
+        (setq tt (/ (+ (* (- (car p) (car a)) dx)
+                       (* (- (cadr p) (cadr a)) dy))
+                    (+ (* dx dx) (* dy dy))))
+        (list (+ (car a) (* tt dx)) (+ (cadr a) (* tt dy)) 0.0))))
+
+(defun at-dim:ai-dim-flip (dims / lst res en tp lp foot new)
+  "翻转标注值：把文字位置镜像到尺寸线另一侧。返回修改表。"
+  "ename 列表或 nil"
+  "(at-dim:ai-dim-flip (ssget '((0 . \"DIMENSION\"))))"
+  (setq lst (vl-remove-if-not 'at-dim:extra-dim-p (at-dim:to-ent-list dims))
+        res nil)
+  (foreach en lst
+    (setq tp (at-dim:dim-text-pt en)
+          lp (at-dim:dim-line-pts en))
+    (if (and tp lp)
+        (progn
+          (setq foot (at-dim:foot-on-line tp (car lp) (cadr lp)))
+          (setq new (list (- (* 2.0 (car foot)) (car tp))
+                          (- (* 2.0 (cadr foot)) (cadr tp))
+                          0.0))
+          (if (not (vl-catch-all-error-p
+                    (vl-catch-all-apply 'vla-put-TextPosition
+                                        (list (e2o en) (vlax-3d-point new)))))
+              (setq res (cons en res))))))
+  (if res (reverse res) nil))
+
+(defun at-dim:ai-dim-center (dims / lst res en lp mid)
+  "值居中：把标注文字移到尺寸线中点。返回修改表。"
+  "ename 列表或 nil"
+  "(at-dim:ai-dim-center (ssget '((0 . \"DIMENSION\"))))"
+  (setq lst (vl-remove-if-not 'at-dim:extra-dim-p (at-dim:to-ent-list dims))
+        res nil)
+  (foreach en lst
+    (setq lp (at-dim:dim-line-pts en))
+    (if lp
+        (progn
+          (setq mid (list (/ (+ (car (car lp)) (car (cadr lp))) 2.0)
+                          (/ (+ (cadr (car lp)) (cadr (cadr lp))) 2.0)
+                          0.0))
+          (if (not (vl-catch-all-error-p
+                    (vl-catch-all-apply 'vla-put-TextPosition
+                                        (list (e2o en) (vlax-3d-point mid)))))
+              (setq res (cons en res))))))
+  (if res (reverse res) nil))
+
+(defun at-dim:ai-dim-addsub (dims delta digits / lst dg res en m v txt)
+  "增减值：标注测量值加 delta 并写入文字覆盖值。返回修改表。"
+  "ename 列表或 nil"
+  "(at-dim:ai-dim-addsub (ssget '((0 . \"DIMENSION\"))) 5.0 1)"
+  (if (or (null delta) (not (numberp delta)))
+      (progn (princ "at-dim:ai-dim-addsub: delta 无效") nil)
+      (progn
+        (setq lst (vl-remove-if-not 'at-dim:extra-dim-p (at-dim:to-ent-list dims))
+              dg (if (and (numberp digits) (>= digits 0)) (fix digits) 2)
+              res nil)
+        (foreach en lst
+          (setq m (vl-catch-all-apply 'vla-get-Measurement (list (e2o en))))
+          (if (or (vl-catch-all-error-p m) (null m))
+              (setq m (at-dim:dxf en 42)))
+          (if (numberp m)
+              (progn
+                (setq v (+ m delta)
+                      txt (rtos v 2 dg))
+                (if (at-dim:set-dxf en 1 txt)
+                    (setq res (cons en res))))))
+        (if res (reverse res) nil))))
+
+(defun at-dim:ai-dim-restore (dims / lst res en)
+  "还原值：清除文字覆盖，恢复按测量值显示（写 \"<>\"）。返回修改表。"
+  "ename 列表或 nil"
+  "(at-dim:ai-dim-restore (ssget '((0 . \"DIMENSION\"))))"
+  (setq lst (vl-remove-if-not 'at-dim:extra-dim-p (at-dim:to-ent-list dims))
+        res nil)
+  (foreach en lst
+    (if (at-dim:set-dxf en 1 "<>")
+        (setq res (cons en res))))
+  (if res (reverse res) nil))
+
+(defun at-dim:ai-dim-text-align (dims axis / lst res en tp ref)
+  "标注文字对齐：把所有标注文字位置对齐到第一个标注的 X 或 Y。
+   axis: \"x\" 对齐 X（同一竖线）/ \"y\" 对齐 Y（同一水平线）。"
+  "ename 列表或 nil"
+  "(at-dim:ai-dim-text-align (ssget '((0 . \"DIMENSION\"))) \"y\")"
+  (setq lst (vl-remove-if-not 'at-dim:extra-dim-p (at-dim:to-ent-list dims))
+        axis (strcase (if (eq 'str (type axis)) axis "Y"))
+        res nil)
+  (if lst
+      (progn
+        (setq ref (at-dim:dim-text-pt (car lst)))
+        (foreach en lst
+          (setq tp (at-dim:dim-text-pt en))
+          (if (and ref tp)
+              (progn
+                (if (= axis "X")
+                    (setq tp (list (car ref) (cadr tp) 0.0))
+                    (setq tp (list (car tp) (cadr ref) 0.0)))
+                (if (not (vl-catch-all-error-p
+                          (vl-catch-all-apply 'vla-put-TextPosition
+                                              (list (e2o en) (vlax-3d-point tp)))))
+                    (setq res (cons en res))))))
+        (if res (reverse res) nil))
+      nil))
+
+(@:add-menus
+ '(("标注3"
+    ("翻转值" "(at-dim:dim-flip)")
+    ("值居中" "(at-dim:dim-center)")
+    ("增减值" "(at-dim:dim-addsub)")
+    ("还原值" "(at-dim:dim-restore)")
+    ("值对齐" "(at-dim:dim-text-align)"))))
+
+(defun at-dim:dim-flip (/ ss)
+  (if (setq ss (ssget '((0 . "DIMENSION"))))
+      (@dim:report (@dim:ai-dim-flip (pickset:to-list ss)) "翻转"))
+  (princ))
+
+(defun at-dim:dim-center (/ ss)
+  (if (setq ss (ssget '((0 . "DIMENSION"))))
+      (@dim:report (@dim:ai-dim-center (pickset:to-list ss)) "居中"))
+  (princ))
+
+(defun at-dim:dim-addsub (/ ss d dg)
+  (if (setq ss (ssget '((0 . "DIMENSION"))))
+      (progn
+        (setq d (getreal "\n增减值: "))
+        (setq dg (getint "\n小数位 <2>: "))
+        (@dim:report (@dim:ai-dim-addsub (pickset:to-list ss) (if d d 0.0) (if dg dg 2))
+                     "增减")))
+  (princ))
+
+(defun at-dim:dim-restore (/ ss)
+  (if (setq ss (ssget '((0 . "DIMENSION"))))
+      (@dim:report (@dim:ai-dim-restore (pickset:to-list ss)) "还原"))
+  (princ))
+
+(defun at-dim:dim-text-align (/ ss a)
+  (if (setq ss (ssget '((0 . "DIMENSION"))))
+      (progn
+        (initget "X Y")
+        (setq a (getkword "\n对齐 [X/Y] <Y>: "))
+        (@dim:report (@dim:ai-dim-text-align (pickset:to-list ss) (if a a "Y"))
+                     "对齐")))
+  (princ))
+
+(defun @dim:report (r label)
+  (princ (strcat "\n" label "处理 " (itoa (if r (length r) 0)) " 个标注"))
+  (princ))

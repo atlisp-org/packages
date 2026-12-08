@@ -416,3 +416,120 @@
   (princ))
 
 (princ)
+
+;; ============ 沿线编号 / 顶点编号（补充） ============
+
+(defun at-number:pad-num (n digits / s)
+  "整数补零到指定位数。"
+  "字符串"
+  "(at-number:pad-num 7 3) => \"007\""
+  (setq s (itoa (fix n)))
+  (while (< (strlen s) digits)
+    (setq s (strcat "0" s)))
+  s)
+
+(defun at-number:ai-number-along-line (line start step digits prefix layer
+                                       / len dst p ang res e txt)
+  "沿线编号：沿曲线按 step 放置连续编号文字。
+   line: 曲线 ename；start: 起始编号；step: 间距；digits: 补零位数（nil=不补）；
+   prefix: 前缀；layer: 图层。返回文字表。"
+  "ename 列表或 nil"
+  "(at-number:ai-number-along-line (car (entsel)) 1 100 0 \"K\" nil)"
+  (setq len (vl-catch-all-apply
+             'vlax-curve-getDistAtParam
+             (list line (vl-catch-all-apply 'vlax-curve-getEndParam (list line)))))
+  (if (or (null len) (vl-catch-all-error-p len) (null step) (<= step 0))
+      (progn (princ "at-number:ai-number-along-line: 参数无效") nil)
+      (progn
+        (setq start (if (numberp start) (fix start) 1)
+              dst 0.0
+              res nil)
+        (while (<= dst len)
+          (setq p (vl-catch-all-apply 'vlax-curve-getPointAtDist (list line dst)))
+          (if (listp p)
+              (progn
+                (setq ang (vl-catch-all-apply 'vlax-curve-getFirstDeriv
+                                              (list line (vl-catch-all-apply
+                                                          'vlax-curve-getParamAtDist
+                                                          (list line dst)))))
+                (setq ang (if (and ang (not (vl-catch-all-error-p ang)))
+                              (angle '(0.0 0.0 0.0) ang) 0.0))
+                (setq txt (strcat (if (eq 'str (type prefix)) prefix "")
+                                  (if (and (numberp digits) (> digits 0))
+                                      (at-number:pad-num start digits)
+                                      (itoa start))))
+                (setq e (entity:make-text txt
+                                          (polar p (+ ang (/ pi 2.0)) 150.0)
+                                          2.5 ang 0.8 0.0 "LB"))
+                (if e
+                    (progn
+                      (if layer (entity:putdxf e 8 layer))
+                      (setq res (cons e res))))
+                (setq start (1+ start))))
+          (setq dst (+ dst step)))
+        (if res (reverse res) nil))))
+
+(defun at-number:pl-pts (ent / d res)
+  "取多段线/直线顶点表。"
+  "点表或 nil"
+  "(at-number:pl-pts (car (entsel)))"
+  (setq d (entget ent))
+  (if (null d)
+      nil
+      (if (= "LINE" (cdr (assoc 0 d)))
+          (list (cdr (assoc 10 d)) (cdr (assoc 11 d)))
+          (progn
+            (foreach x d
+              (if (= 10 (car x)) (setq res (cons (cdr x) res))))
+            (reverse res)))))
+
+(defun at-number:ai-number-vertices (pl start step digits prefix layer
+                                     / pts i res e txt)
+  "顶点编号：在多段线每个顶点写连续编号。返回文字表。"
+  "ename 列表或 nil"
+  "(at-number:ai-number-vertices (car (entsel)) 1 1 0 \"N\" nil)"
+  (setq pts (at-number:pl-pts pl))
+  (if (or (null pts) (< (length pts) 2))
+      (progn (princ "at-number:ai-number-vertices: 需要多段线") nil)
+      (progn
+        (setq start (if (numberp start) (fix start) 1)
+              i 0 res nil)
+        (foreach p pts
+          (setq txt (strcat (if (eq 'str (type prefix)) prefix "")
+                            (if (and (numberp digits) (> digits 0))
+                                (at-number:pad-num (+ start i) digits)
+                                (itoa (+ start i)))))
+          (setq e (entity:make-text txt (list (+ (car p) 5.0) (+ (cadr p) 5.0) 0.0)
+                                    2.5 0.0 0.8 0.0 "LB"))
+          (if e
+              (progn
+                (if layer (entity:putdxf e 8 layer))
+                (setq res (cons e res))))
+          (setq i (1+ i)))
+        (if res (reverse res) nil))))
+
+(@:add-menus
+ '(("编号工具2"
+    ("沿线编号" "(at-number:number-along-line)")
+    ("顶点编号" "(at-number:number-vertices)"))))
+
+(defun at-number:number-along-line (/ e s st dg pfx)
+  (if (setq e (car (entsel "\n编号基线: ")))
+      (progn
+        (setq s (getint "\n起始编号 <1>: "))
+        (setq st (getdist "\n间距 <100>: "))
+        (setq dg (getint "\n补零位数 <0>: "))
+        (setq pfx (getstring t "\n前缀: "))
+        (at-number:ai-number-along-line e (if s s 1) (if st st 100.0)
+                                        (if dg dg 0) (if (= pfx "") nil pfx) nil)))
+  (princ))
+
+(defun at-number:number-vertices (/ e s dg pfx)
+  (if (setq e (car (entsel "\n多段线: ")))
+      (progn
+        (setq s (getint "\n起始编号 <1>: "))
+        (setq dg (getint "\n补零位数 <0>: "))
+        (setq pfx (getstring t "\n前缀: "))
+        (at-number:ai-number-vertices e (if s s 1) 1 (if dg dg 0)
+                                      (if (= pfx "") nil pfx) nil)))
+  (princ))

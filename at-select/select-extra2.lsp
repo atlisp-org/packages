@@ -181,3 +181,31 @@
   (setq sel (at-select:ai-by-multi nil kind (string:to-list vals ",")))
   (@select:show-result sel (strcat kind " 匹配")))
 (princ)
+
+;; ============ 反向选择（补充） ============
+
+(defun at-select:ai-invert (sel / lst res en)
+  "反向选择：返回图中不在给定选择里的图元。
+   sel: 选择集/ename 列表（nil 时返回 nil，避免与全图相同）。"
+  "ename 列表或 nil"
+  "(at-select:ai-invert (pickset:to-list (ssget)))"
+  (setq lst (@select:sel-ents sel))
+  (if (null lst)
+      (progn (princ "at-select:ai-invert: 请传入当前选择") nil)
+      (progn
+        (foreach en (pickset:to-list (ssget "_X"))
+          (if (not (member en lst)) (setq res (cons en res))))
+        (if res (reverse res) nil))))
+
+(@:add-menus
+ '(("@lisp选择5"
+    ("反向选择" "(at-select:invert)"))))
+
+(defun at-select:invert (/ ss lst r)
+  (if (setq ss (ssget))
+      (progn
+        (setq lst (pickset:to-list ss)
+              r (at-select:ai-invert lst))
+        (@select:show-result r "反向选择"))
+      (princ "\n先选择要排除的图元"))
+  (princ))

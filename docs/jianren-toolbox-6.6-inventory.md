@@ -11,8 +11,8 @@
 | 菜单项 | 558 |
 | 对话框（DCL） | 27 |
 | 反编译可枚举函数 | 2350 |
-| 已有（同名或近义，能直接完成） | 389 |
-| 部分覆盖（能力接近但有差异） | 169 |
+| 已有（同名或近义，能直接完成） | 404 |
+| 部分覆盖（能力接近但有差异） | 154 |
 | 缺口 | 0 |
 | 2026-12-08 本轮实现 | 140 项（90 直接可用 + 50 简化/受限） |
 
@@ -143,10 +143,10 @@
 | 108 | 查重叠字 | ✅ | at-text 文字避让 |
 | 109 | 编号连线 | ✅ | at-curve 按序号连点 |
 | 110 | 干支编号 | ✅ | at-number ai-ganzhi |
-| 111 | 直线编号 | ◐ | at-number 编号排序 |
+| 111 | 直线编号 | ✅ | at-number ai-number-along-line |
 | 112 | 交点编号 | ✅ | at-curve 交点编号 |
 | 113 | 路径编号 | ◐ | at-block 沿路径编号 |
-| 114 | 顶点编号 | ◐ | at-number 编号 |
+| 114 | 顶点编号 | ✅ | at-number ai-number-vertices |
 | 115 | 批量编号 | ✅ | at-number 全能编号 |
 | 116 | 修复坐标 | ✅ | at-dim 修复Z坐标 |
 | 117 | 底图变灰 | ✅ | at-layout 视口选层变灰 |
@@ -331,8 +331,8 @@
 | 276 | 分段弧长 | ✅ | at-dim 标等分弧长 |
 | 277 | 标注Z值 | ◐ | at-dim 标注Z值 |
 | 278 | 值改EQ | ✅ | at-dim ai-dim-eq |
-| 279 | 翻转值 | ◐ | at-dim 尺寸原值 |
-| 280 | 值居中 | ◐ | at-dim 值居中 |
+| 279 | 翻转值 | ✅ | @dim ai-dim-flip |
+| 280 | 值居中 | ✅ | @dim ai-dim-center |
 | 281 | 标四边形 | ✅ | quadrilateral $四边形标注 |
 | 282 | 标注矩形 | ◐ | at-stat 面积标注 |
 | 283 | 标多段线 | ◐ | at-dim 标多段线 |
@@ -342,7 +342,7 @@
 | 287 | 标注直线 | ✅ | at-dim 批量/逐点标注 |
 | 288 | 统计值 | ✅ | at-dim 标注求和 |
 | 289 | 值求和 | ✅ | at-dim 标注求和 |
-| 290 | 增减值 | ◐ | at-dim 尺寸偏差 |
+| 290 | 增减值 | ✅ | @dim ai-dim-addsub |
 | 291 | 指定标样 | ◐ | at-dim 标注设置 |
 | 292 | 查找标注 | ✅ | at-select ai-by-dim |
 | 293 | 查假尺寸 | ✅ | at-dim 查假尺寸 |
@@ -350,7 +350,7 @@
 | 295 | 引线标注 | ✅ | at-dim 多重引线 |
 | 296 | 对齐标注 | ✅ | at-dim 对齐转线性 |
 | 297 | 线性标注 | ✅ | at-dim 批量标注 |
-| 298 | 还原值 | ◐ | at-dim 尺寸原值 |
+| 298 | 还原值 | ✅ | @dim ai-dim-restore |
 | 299 | 固定值 | ✅ | at-dim ai-dim-fix |
 | 300 | 缩放值 | ✅ | at-dim ai-dim-scale |
 | 301 | 解除关联 | ✅ | at-dim ai-dim-dissociate |
@@ -362,7 +362,7 @@
 | 307 | 标注等分 | ✅ | at-dim 标注等分 |
 | 308 | 标注打断 | ◐ | at-dim 标注打断 |
 | 309 | 标注连接 | ✅ | at-dim 标注合并 |
-| 310 | 标注对齐 | ◐ | at-dim 标注对齐 |
+| 310 | 标注对齐 | ✅ | @dim ai-dim-text-align |
 
 ## 八、块与属性（#311–#358）
 
@@ -380,8 +380,8 @@
 | 320 | 改属性值 | ◐ | at-text 刷块属性 |
 | 321 | 查重叠块 | ◐ | at-block 重叠检测 |
 | 322 | 按块复制 | ◐ | at-edit 复制增强 |
-| 323 | 块对齐线 | ◐ | at-block rotate-blk-by-line |
-| 324 | 刷块角度 | ◐ | at-edit 相同刷 |
+| 323 | 块对齐线 | ✅ | @block ai-blocks-align-line |
+| 324 | 刷块角度 | ✅ | @block ai-block-angle-brush |
 | 325 | 块字互转 | ✅ | at-text 块属性转文字/反向 |
 | 326 | 导入块 | ✅ | at-block 插入全部块 |
 | 327 | 导出块 | ◐ | at-block 块转Lisp源码 |
@@ -393,7 +393,7 @@
 | 333 | 允许分解 | ◐ | at-block 允许分解 |
 | 334 | 编辑块 | ◐ | at-block 块编辑 |
 | 335 | 查找块 | ✅ | at-block ai-find-blocks |
-| 336 | 点转块 | ◐ | at-block 点转块 |
+| 336 | 点转块 | ✅ | @block ai-points-to-blocks |
 | 337 | 还原块 | ◐ | at-block 还原块 |
 | 338 | 标块名 | ✅ | at-block ai-name-leader |
 | 339 | 统计多块 | ✅ | at-stat 块统计表 |
@@ -498,7 +498,7 @@
 | 428 | 类过滤 | ✅ | at-select 过滤 |
 | 429 | 外部参照 | ✅ | at-block xref 工具 |
 | 430 | 存储选择 | ✅ | at-select ss1–ss5 存储选择 |
-| 431 | 反向选择 | ◐ | at-select 反向选择 |
+| 431 | 反向选择 | ✅ | at-select ai-invert |
 | 432 | 快速选择 | ✅ | at-select 快速选择 |
 | 433 | 动态块 | ✅ | at-select ai-dynamic-blocks |
 | 434 | 匿名块 | ✅ | at-select ai-anonymous-blocks |
@@ -538,12 +538,12 @@
 | # | 菜单项 | 现状 | 承接 / 建议 |
 |---|---|---|---|
 | 460 | 导出表格 | ◐ | at-stat 文字筛选导出 |
-| 461 | 导入文字 | ◐ | at-text 输出文字到粘贴板 |
-| 462 | 导出文字 | ◐ | at-text 文字转图元 |
+| 461 | 导入文字 | ✅ | @text ai-text-export |
+| 462 | 导出文字 | ✅ | @text ai-text-import |
 | 463 | 炸碎文字 | ✅ | at-text 文字转图元 |
 | 464 | 统一字体 | ✅ | fonts 字体统一 |
 | 465 | 文字竖向 | ✅ | at-text ai-vertical |
-| 466 | 翻转文字 | ◐ | at-text 文字反转（内容） |
+| 466 | 翻转文字 | ✅ | @text ai-text-mirror |
 | 467 | 统计文字 | ✅ | at-stat 文字统计表 |
 | 468 | 查找文字 | ✅ | at-text 多字符串查找替换 |
 | 469 | 文字排序 | ◐ | at-text 重排版 |
@@ -582,7 +582,7 @@
 | 502 | 改角度 | ✅ | at-text 批量改字角度 |
 | 503 | 改字宽 | ✅ | at-text 批量改字宽 |
 | 504 | 改字高 | ✅ | at-text 批量改字高 |
-| 505 | 复制并改 | ◐ | at-edit 复制增强 |
+| 505 | 复制并改 | ✅ | @text ai-copy-modify |
 | 506 | 连续修改 | ◐ | at-text 全能文字编辑 |
 | 507 | 批量修改 | ✅ | at-text 文字批量更改 |
 | 508 | 超级修改 | ✅ | at-text 全能文字编辑 |

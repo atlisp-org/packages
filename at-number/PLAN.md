@@ -63,3 +63,7 @@ CAD 实测（2026-12-08，ZWCAD 24.1s）：`ai-chinese` 105→`一百零五`/`�
    本包改为自带 Park-Miller LCG `at-number:rand`（全局 `*at-number:seed*` 逐次递进，
    初值混入 `CPUTICKS`），不再依赖 `m:rand`。`lib/src/m/rand.lsp` 同样问题，
    如需修复应在 lib 仓库单独提交。
+
+## 补充二（2026-12-08）
+
+- 新增沿线编号（等距 + 补零 + 前缀 + 文字切线角）与顶点编号；菜单「编号工具2」；CAD 实测 2/2 通过（300 长线间距 100 → 4 个编号）。

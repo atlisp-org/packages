@@ -1088,3 +1088,98 @@
 (defun c:blk-layer () (@block:block-layer) (princ))
 
 (princ)
+
+;; ============ 块对齐线 / 刷角度 / 点转块（补充） ============
+
+(defun @block:x2-foot (p a b / dx dy tt)
+  "点 p 到直线 a-b 的垂足。"
+  "点表"
+  "(@block:x2-foot '(5 5) '(0 0) '(10 0))"
+  (setq dx (- (car b) (car a))
+        dy (- (cadr b) (cadr a)))
+  (if (and (= dx 0.0) (= dy 0.0))
+      a
+      (progn
+        (setq tt (/ (+ (* (- (car p) (car a)) dx)
+                       (* (- (cadr p) (cadr a)) dy))
+                    (+ (* dx dx) (* dy dy))))
+        (list (+ (car a) (* tt dx)) (+ (cadr a) (* tt dy)) 0.0))))
+
+(defun @block:ai-blocks-align-line (blks line / refs p1 p2 res e ins foot)
+  "块对齐线：把块参照插入点移到一条线的最近点上。返回移动表。"
+  "ename 列表或 nil"
+  "(@block:ai-blocks-align-line (ssget '((0 . \"INSERT\"))) (car (entsel)))"
+  (setq p1 (vl-catch-all-apply 'vlax-curve-getStartPoint (list line))
+        p2 (vl-catch-all-apply 'vlax-curve-getEndPoint (list line)))
+  (if (or (null p1) (null p2) (vl-catch-all-error-p p1) (vl-catch-all-error-p p2))
+      (progn (princ "@block:ai-blocks-align-line: 基线无效") nil)
+      (progn
+        (setq refs (@block:blk-refs blks) res nil)
+        (foreach e refs
+          (setq ins (entity:getdxf e 10))
+          (if ins
+              (progn
+                (setq foot (@block:x2-foot ins p1 p2))
+                (if (not (vl-catch-all-error-p
+                          (vl-catch-all-apply 'vla-move
+                                              (list (e2o e)
+                                                    (vlax-3d-point '(0.0 0.0 0.0))
+                                                    (vlax-3d-point (list (- (car foot) (car ins))
+                                                                         (- (cadr foot) (cadr ins))
+                                                                         0.0))))))
+                    (setq res (cons e res))))))
+        (if res (reverse res) nil))))
+
+(defun @block:ai-block-angle-brush (src refs / ang res e)
+  "刷块角度：把源块的旋转角刷给目标块。返回修改表。"
+  "ename 列表或 nil"
+  "(@block:ai-block-angle-brush (car (entsel)) (ssget '((0 . \"INSERT\"))))"
+  (setq ang (entity:getdxf src 50))
+  (if (null ang)
+      (progn (princ "@block:ai-block-angle-brush: 源块无效") nil)
+      (progn
+        (foreach e (@block:blk-refs refs)
+          (if (entity:putdxf e 50 ang)
+              (setq res (cons e res))))
+        (if res (reverse res) nil))))
+
+(defun @block:ai-points-to-blocks (name pts layer / lay res p e)
+  "点转块：在每个点位置插入块。返回 INSERT 表。"
+  "ename 列表或 nil"
+  "(@block:ai-points-to-blocks \"树\" (list '(0 0) '(100 0)) nil)"
+  (if (or (null name) (not (tblsearch "block" name)) (null pts))
+      (progn (princ "@block:ai-points-to-blocks: 块名/点表无效") nil)
+      (progn
+        (setq lay (@block:x2-layer layer))
+        (foreach p pts
+          (setq e (@block:x2-insert name p 0.0 1.0 lay))
+          (if e (setq res (cons e res))))
+        (if res (reverse res) nil))))
+
+(@:add-menus
+ '(("块工具3"
+    ("块对齐线" "(at-block:blocks-align-line)")
+    ("刷块角度" "(at-block:angle-brush)")
+    ("点转块" "(at-block:points-to-blocks)"))))
+
+(defun at-block:blocks-align-line (/ ss ln)
+  (if (setq ss (ssget '((0 . "INSERT"))))
+      (progn (setq ln (car (entsel "\n对齐基线: ")))
+             (if ln (@block:ai-blocks-align-line (pickset:to-list ss) ln))))
+  (princ))
+
+(defun at-block:angle-brush (/ src ss)
+  (setq src (car (entsel "\n源块: ")))
+  (if (and src (setq ss (ssget '((0 . "INSERT")))))
+      (@block:ai-block-angle-brush src (pickset:to-list ss)))
+  (princ))
+
+(defun at-block:points-to-blocks (/ name ss pts i)
+  (setq name (getstring t "\n块名: "))
+  (if (and (/= name "") (setq ss (ssget '((0 . "POINT")))))
+      (progn
+        (setq pts nil i 0)
+        (repeat (sslength ss)
+          (setq pts (cons (cdr (assoc 10 (entget (ssname ss i)))) pts) i (1+ i)))
+        (@block:ai-points-to-blocks name (reverse pts) nil)))
+  (princ))

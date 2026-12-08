@@ -807,3 +807,161 @@
                                    ln (if off off 0.0)))))
       (princ "\n未选择文字"))
   (princ))
+
+;; ============ 文字镜像 / 导入导出 / 复制并改（补充） ============
+
+(defun @text:ai-text-mirror (ents / lst d flag res e)
+  "文字镜像：翻转 TEXT/ATTRIB 的组码 71 镜像位（再执行一次恢复）。
+   返回修改过的 ename 表，失败返回 nil。"
+  "ename 列表或 nil"
+  "(@text:ai-text-mirror (pickset:to-list (ssget '((0 . \"TEXT\")))))"
+  (setq lst (@text:valid-ents ents)
+        res nil)
+  (foreach e lst
+    (setq d (entget e))
+    (if (member (cdr (assoc 0 d)) '("TEXT" "ATTRIB"))
+        (progn
+          (setq flag (cdr (assoc 71 d)))
+          (if (null flag) (setq flag 0))
+          (if (entity:putdxf e 71 (boole 6 flag 2))
+              (setq res (cons e res))))))
+  (if res (reverse res) nil))
+
+(defun @text:csv-esc (s / q)
+  "CSV 字段转义。"
+  "字符串"
+  "(@text:csv-esc \"a,b\")"
+  (setq q (if (eq 'str (type s)) s ""))
+  (if (or (vl-string-search "," q) (vl-string-search "\"" q))
+      (strcat "\"" (vl-string-subst "\"\"" "\"" q) "\"")
+      q))
+
+(defun @text:ai-text-export (ents file / lst f i d e)
+  "导出文字：把选中文字导出 CSV（序号,内容,图层,字高）。返回导出行数。"
+  "整数或 nil"
+  "(@text:ai-text-export (pickset:to-list (ssget)) \"C:/texts.csv\")"
+  (setq lst (@text:valid-ents ents))
+  (if (or (null lst) (null file))
+      (progn (princ "@text:ai-text-export: 参数无效") nil)
+      (if (null (setq f (open file "w")))
+          (progn (princ "@text:ai-text-export: 无法写入") nil)
+          (progn
+            (write-line "序号,内容,图层,字高" f)
+            (setq i 0)
+            (foreach e lst
+              (setq d (entget e))
+              (if d
+                  (progn
+                    (setq i (1+ i))
+                    (write-line (strcat (itoa i) ","
+                                        (@text:csv-esc (cdr (assoc 1 d))) ","
+                                        (if (eq 'str (type (cdr (assoc 8 d))))
+                                            (cdr (assoc 8 d)) "")
+                                        ","
+                                        (rtos (if (numberp (cdr (assoc 40 d)))
+                                                  (cdr (assoc 40 d)) 0.0) 2 2))
+                                f))))
+            (close f)
+            i))))
+
+(defun @text:ai-text-import (file height layer / f line cells i e n)
+  "导入文字：按 CSV（序号,内容,图层,字高；表头可缺）在 0,0 起按列生成文字。
+   返回新建文字表，失败返回 nil。"
+  "ename 列表或 nil"
+  "(@text:ai-text-import \"C:/texts.csv\" 3.5 \"0\")"
+  (if (or (null file) (not (findfile file)))
+      (progn (princ "@text:ai-text-import: 文件不存在") nil)
+      (if (null (setq f (open file "r")))
+          (progn (princ "@text:ai-text-import: 无法打开") nil)
+          (progn
+            (setq height (if (and (numberp height) (> height 0)) height 3.5)
+                  i 0
+                  res nil)
+            (command "_.UNDO" "Begin")
+            (while (setq line (read-line f))
+              (setq line (vl-string-trim " \t\r" line))
+              (if (/= line "")
+                  (progn
+                    (setq cells (string:to-list line ","))
+                    (if (and cells (not (member "内容" cells)))
+                        (progn
+                          (setq i (1+ i))
+                          (setq e (entity:make-text
+                                   (nth 1 cells)
+                                   (list (* i (* 10.0 height)) 0.0 0.0)
+                                   height 0.0 0.8 0.0 "LB"))
+                          (if e
+                              (progn
+                                (if layer (entity:putdxf e 8 layer))
+                                (setq res (cons e res)))))))))
+            (close f)
+            (command "_.UNDO" "End")
+            (if res (reverse res) nil)))))
+
+(defun @text:ai-copy-modify (ents dx dy step suffix layer / lst res e n d c v)
+  "复制并改：复制文字，数字内容加 step，非数字追加 suffix。
+   ents: 文字表；dx/dy: 复制偏移；step: 数字增量（nil=1）；suffix: 非数字后缀。
+   返回复制出的新文字表。"
+  "ename 列表或 nil"
+  "(@text:ai-copy-modify ents 100 0 1 \"-copy\")"
+  (setq lst (@text:valid-ents ents)
+        res nil)
+  (command "_.UNDO" "Begin")
+  (foreach e lst
+    (setq d (vla-copy (e2o e)))
+    (vla-move d (vlax-3d-point '(0.0 0.0 0.0))
+              (vlax-3d-point (list (float dx) (float dy) 0.0)))
+    (setq n (vlax-vla-object->ename d))
+    (if layer (entity:putdxf n 8 layer))
+    (setq c (cdr (assoc 1 (entget n))))
+    (if (and (eq 'str (type c)) (string:numberp c))
+        (progn
+          (setq v (+ (atof c) (if (numberp step) step 1.0)))
+          (if (= v (fix v))
+              (@text:set-content n (itoa (fix v)))
+              (@text:set-content n (rtos v 2 2))))
+        (if (and (eq 'str (type suffix)) (/= suffix ""))
+            (@text:set-content n (strcat c suffix))))
+    (setq res (cons n res)))
+  (command "_.UNDO" "End")
+  (if res (reverse res) nil))
+
+(@:add-menus
+ '(("文本6"
+    ("文字镜像" "(at-text:text-mirror)")
+    ("导出文字" "(at-text:text-export)")
+    ("导入文字" "(at-text:text-import)")
+    ("复制并改" "(at-text:copy-modify)"))))
+
+(defun at-text:text-mirror (/ ss)
+  (if (setq ss (ssget '((0 . "TEXT,ATTRIB"))))
+      (@text:ai-text-mirror (pickset:to-list ss)))
+  (princ))
+
+(defun at-text:text-export (/ ss f)
+  (if (setq ss (ssget '((0 . "TEXT,MTEXT,ATTRIB"))))
+      (progn
+        (setq f (getstring t "\nCSV 路径: "))
+        (setq n (@text:ai-text-export (pickset:to-list ss) f))
+        (if n (princ (strcat "\n已导出 " (itoa n) " 条文字")))))
+  (princ))
+
+(defun at-text:text-import (/ f h)
+  (setq f (getstring t "\nCSV 路径: "))
+  (setq h (getreal "\n字高 <3.5>: "))
+  (setq r (@text:ai-text-import f (if h h 3.5) nil))
+  (princ (strcat "\n已导入 " (itoa (if r (length r) 0)) " 条文字"))
+  (princ))
+
+(defun at-text:copy-modify (/ ss dx dy st sfx)
+  (if (setq ss (ssget '((0 . "TEXT,ATTRIB"))))
+      (progn
+        (setq dx (getdist "\nX 偏移 <20>: "))
+        (setq dy (getdist "\nY 偏移 <0>: "))
+        (setq st (getreal "\n数字增量 <1>: "))
+        (setq sfx (getstring t "\n非数字后缀 <-copy>: "))
+        (@text:ai-copy-modify (pickset:to-list ss)
+                              (if dx dx 20.0) (if dy dy 0.0)
+                              (if st st 1.0)
+                              (if (= sfx "") "-copy" sfx) nil)))
+  (princ))

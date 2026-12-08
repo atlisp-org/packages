@@ -119,10 +119,10 @@
 | `at-evac:smoke-source-slices` | `grid source` | 火源 → 径向烟雾时间片 |
 | `at-evac:draw-smoke` | `result t opts` | 绘制烟雾网格采样 |
 | `at-evac:draw-smoke-last` | — | 绘制最近结果烟雾 |
-| `at-evac:animate-smoke` | `result opts` | 烟雾+人员逐时动画（默认 5s/帧，烟雾上限 40 点） |
+| `at-evac:animate-smoke` | `result opts` | 烟雾+人员逐时动画（默认 5s/帧，每帧 REGEN） |
 | `at-evac:animate-smoke-last` | — | 最近结果动态演示 |
 | `at-evac:smoke-demo` | — | 静态原型演示：40×20m、火源、20 人、出口 |
-| `at-evac:smoke-demo-animate` | — | 动态原型演示（20 帧，约 22s） |
+| `at-evac:smoke-demo-animate` | — | 动态原型演示（20 帧，约 22s，人员半径 300） |
 | `at-evac:draw-report` | `result pt h` | 汇总表文字落图 |
 | `at-evac:animate` | `params opts` | 运行并动画（交互） |
 | `at-evac:animate-result` | `result opts` | 对已有结果动画 |
@@ -210,7 +210,7 @@
   全走廊能见度 3m → 17.0s 增至 55.0s、min-visibility 3.0；
   全走廊 CO 1000ppm → 1 人失能、max-co 1000。
 - 动态演示 `smoke-demo-animate`：20 帧（5s/帧、0.5s 间隔，约 22s），
-  20/20 疏散、93.0s；烟雾上限 40 点/帧。
+  20/20 疏散、93.0s；烟雾上限 40 点/帧；每帧强制 `REGEN`，人员标记半径 300。
 - 原型演示 `at-evac:smoke-demo`：40×20m、火源 (10,2)m、20 人、出口 (40,10)m；
   **20/20 疏散、93.0s、20 人暴露、min-visibility 2.70、max-CO 242**；
   绘制烟雾 197 点、人员 20 个、汇总 14 行。

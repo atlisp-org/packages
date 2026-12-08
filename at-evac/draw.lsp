@@ -287,6 +287,7 @@
       (while (<= tnow (+ end step))
         (setq enames (at-evac:draw-agents result tnow opts))
         (setq frames (1+ frames))
+        (command "_.REGEN")
         (sleep delay)
         (at-evac:erase enames)
         (setq tnow (+ tnow step)))
@@ -332,7 +333,7 @@
 
 (defun at-evac:animate-smoke (result opts / tnow end step delay frames
                               se ae o)
-  "烟雾+人员逐时动画；Ctrl+C 可中断。opts 支持 step（默认 5s）、delay（0.5s）、limit（40）。"
+  "烟雾+人员逐时动画，每帧强制 REGEN 刷新；Ctrl+C 可中断。\nopts 支持 step（默认 5s）、delay（0.5s）、limit（40）。"
   "帧数或 nil"
   "(at-evac:animate-smoke result nil)"
   (if (null result)
@@ -350,6 +351,7 @@
         (setq se (at-evac:draw-smoke result tnow o)
               ae (at-evac:draw-agents result tnow o)
               frames (1+ frames))
+        (command "_.REGEN")
         (sleep delay)
         (at-evac:erase (append se ae))
         (setq tnow (+ tnow step)))
@@ -365,7 +367,8 @@
       (at-evac:animate-smoke
        res (list (cons "step" (@:get-config '@evac:anim-step))
                  (cons "delay" (@:get-config '@evac:anim-delay))
-                 (cons "limit" (@:get-config '@evac:anim-limit))))
+                 (cons "limit" (@:get-config '@evac:anim-limit))
+                 (cons "radius" 300.0)))
     (progn (princ "\nat-evac: 请先运行仿真。") nil)))
 
 (defun at-evac:draw-report (result pt h / layer rows i enames line y)

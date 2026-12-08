@@ -237,10 +237,11 @@ animate 非 nil 时播放烟雾+人员逐时动画；否则绘制静态快照。
           (setq frames (at-evac:animate-smoke
                         res (list (cons "step" (@:get-config '@evac:anim-step))
                                   (cons "delay" (@:get-config '@evac:anim-delay))
-                                  (cons "limit" (@:get-config '@evac:anim-limit))))
+                                  (cons "limit" (@:get-config '@evac:anim-limit))
+                                  (cons "radius" 300.0)))
                 se nil ae nil)
         (setq se (at-evac:draw-smoke res 30.0 nil)
-              ae (at-evac:draw-agents res 30.0 nil)))
+              ae (at-evac:draw-agents res 30.0 (list (cons "radius" 300.0)))))
       (setq re (at-evac:draw-report res '(0 -2000 0) 500.0))
       (at-evac:print-result res)
       (list (cons "result" res)

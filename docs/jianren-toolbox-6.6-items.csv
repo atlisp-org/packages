@@ -20,7 +20,7 @@
 19,弧分段线,✅,at-edit ai-arc-segments
 20,加中心线,✅,at-edit ai-centerline
 21,日期时间,✅,at-text ai-insert-datetime
-22,最近连线,✅,at-curve 连线端点（简化）
+22,最近连线,✅,at-curve ai-connect-nearest
 23,轴测深度,✅,at-3d ai-axon-depth（简化）
 24,直线连线,✅,at-curve 连线端点
 25,十字线,✅,at-edit ai-cross
@@ -98,7 +98,7 @@
 97,批量换字,✅,at-text 文字批量更改
 98,改随机数,✅,at-number ai-randomize-text
 99,多字连接,✅,at-text ai-join-text
-100,多行背景,✅,at-text 文字遮罩（简化）
+100,多行背景,✅,at-text ai-mtext-background
 101,多点注释,✅,at-dim ai-multi-note
 102,动态竖向,✅,at-text（竖向缺）（简化）
 103,递增后缀,✅,@text ai-suffix-increment
@@ -171,8 +171,8 @@
 170,清理核查,✅,at-purge 一键清理
 171,合并图纸,✅,at-layout 布局合并
 172,拆分图纸,✅,at-layout 布局分图
-173,批量视口,✅,at-layout ai-vports-grid（简化）
-174,视口拆分,✅,at-layout ai-vport-split（简化）
+173,批量视口,✅,at-layout ai-vports-grid
+174,视口拆分,✅,at-layout ai-vport-split
 175,按视口转,✅,at-layout ai-vport-twist（简化）
 176,对齐视口,✅,at-layout 同步对齐视口
 177,视口大小,✅,at-layout ai-vport-size
@@ -183,9 +183,9 @@
 182,删除布局,✅,at-layout 布局增减
 183,生成布局,✅,at-layout ai-tab-add
 184,改布局名,✅,at-layout 布局改名
-185,提文件名,✅,at-session 时间戳另存（简化）
+185,提文件名,✅,at-session ai-file-name
 186,建文件夹,✅,at-session ai-make-folder
-187,对齐图纸,✅,at-layout ai-align-drawing（简化）
+187,对齐图纸,✅,at-layout ai-align-drawing
 188,导出多边,✅,at-stat ai-export-poly
 189,查询起点,✅,at-edit ai-start-point
 190,编号面积,✅,at-stat ai-number-areas
@@ -199,7 +199,7 @@
 198,包围矩形,✅,at-block ai-bbox
 199,外接矩形,✅,at-edit 智能外轮廓
 200,外接圆,✅,at-edit ai-circumcircle
-201,挖空面积,✅,at-stat 面积统计（简化）
+201,挖空面积,✅,at-stat ai-area-net
 202,统计敷设,✅,at-lab 统计光缆（简化）
 203,统计矩形,✅,at-stat 同形状统计
 204,统计圆,✅,at-stat 同形状统计
@@ -301,8 +301,8 @@
 300,缩放值,✅,at-dim ai-dim-scale
 301,解除关联,✅,at-dim ai-dim-dissociate
 302,微调标注,✅,@dim ai-dim-nudge
-303,值加填充,✅,at-dim ai-dim-mask（简化）
-304,值加外框,✅,at-dim ai-dim-frame（简化）
+303,值加填充,✅,at-dim ai-dim-mask
+304,值加外框,✅,at-dim ai-dim-frame
 305,改值颜色,✅,at-dim ai-dim-text-color
 306,改值字高,✅,at-dim ai-dim-text-height
 307,标注等分,✅,at-dim 标注等分
@@ -335,7 +335,7 @@
 334,编辑块,✅,at-block 块编辑（简化）
 335,查找块,✅,at-block ai-find-blocks
 336,点转块,✅,@block ai-points-to-blocks
-337,还原块,✅,at-block 还原块（简化）
+337,还原块,✅,at-block ai-explode-blocks
 338,标块名,✅,at-block ai-name-leader
 339,统计多块,✅,at-stat 块统计表
 340,统计单块,✅,at-stat 块统计表
@@ -439,10 +439,10 @@
 438,短线,✅,at-edit ai-short-line
 439,三维PL,✅,at-curve lw转3D
 440,二维PL,✅,基本绘图（二维PL）
-441,样条曲线,✅,基本绘图（样条）（简化）
+441,样条曲线,✅,at-edit ai-spline
 442,多重引线,✅,at-dim 多重引线
 443,区域覆盖,✅,at-edit 由边界生成遮罩
-444,属性定义,✅,at-block 属性定义（简化）
+444,属性定义,✅,at-block ai-attdef-add
 445,多段线,✅,基本绘图（多段线）
 446,椭圆,✅,基本绘图（椭圆）
 447,多线,✅,at-edit ai-mline（简化）
@@ -507,18 +507,18 @@
 506,连续修改,✅,at-text 全能文字编辑（简化）
 507,批量修改,✅,at-text 文字批量更改
 508,超级修改,✅,at-text 全能文字编辑
-509,检查填充,✅,at-hatch 修复填充显示（简化）
+509,检查填充,✅,at-hatch ai-check
 510,建填充框,✅,at-hatch 由填充生成边界
 511,填充独立,✅,at-hatch 批量分离填充
 512,填充比例,✅,at-hatch 动态填充比例
 513,继承填充,✅,at-hatch 继承填充
 514,PL反向,✅,at-edit ai-pl-reverse
-515,PL倒角,✅,at-curve 45°斜接（简化）
+515,PL倒角,✅,at-curve ai-pl-chamfer
 516,PL圆角,✅,at-edit ai-fillet-pl
 517,删顶点,✅,at-edit 删除顶点
 518,加顶点,✅,at-edit 增加顶点
 519,快捷宽度,✅,at-edit 宽度批量修改
-520,快捷圆角,✅,at-edit 局部倒圆角（简化）
+520,快捷圆角,✅,at-edit ai-quick-fillet
 521,快捷颜色,✅,at-color / at-math 图元颜色
 522,边界删除,✅,boundary 删除边界
 523,批量偏移,✅,at-edit 多选多重偏移

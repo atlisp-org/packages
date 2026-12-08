@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
@@ -71,6 +74,18 @@ namespace AtRuntime
         private static List<List<CircleSpec>> frames;
         private static int frameIndex;
         private static WinTimer timer;
+        private static WinTimer tickTimer;
+        private static string tickCallback;
+        private static string tickError;
+        private static bool tickInTick;
+        private static long tickTicks;
+        private static readonly HttpClient BgHttp = new HttpClient();
+        private static WinTimer bgPump;
+        private static volatile bool bgCompleted;
+        private static string bgResult;
+        private static string bgError;
+        private static string bgStatus = "idle";
+        private static int bgGeneration;
         private static bool paused;
         private static bool finished;
         private static bool inTick;
@@ -177,6 +192,117 @@ namespace AtRuntime
             paused = false;
             finished = false;
             return Text("stopped");
+        }
+
+        [LispFunction("at-runtime-tick-start")]
+        public static ResultBuffer TickStart(ResultBuffer args)
+        {
+            try
+            {
+                List<TypedValue> items = new List<TypedValue>();
+                foreach (TypedValue tv in args) items.Add(tv);
+                if (items.Count < 2) return Text("need-interval-callback");
+                string callback = items[1].Value as string;
+                if (string.IsNullOrEmpty(callback))
+                    return Text("bad-callback");
+                int interval = (int)Math.Max(20.0,
+                    Math.Round(ToDouble(items[0].Value)));
+                StopTick();
+                tickCallback = callback;
+                tickError = null;
+                tickTicks = 0;
+                tickTimer = new WinTimer();
+                tickTimer.Interval = interval;
+                tickTimer.Tick += TickHandler;
+                tickTimer.Start();
+                return Text("ok");
+            }
+            catch (System.Exception ex)
+            {
+                StopTick();
+                return Text("error: " + ex.Message);
+            }
+        }
+
+        [LispFunction("at-runtime-tick-stop")]
+        public static ResultBuffer TickStop(ResultBuffer args)
+        {
+            StopTick();
+            return Text("ok");
+        }
+
+        [LispFunction("at-runtime-tick-status")]
+        public static ResultBuffer TickStatus(ResultBuffer args)
+        {
+            if (tickError != null) return Text("error: " + tickError);
+            return Text((tickTimer != null && tickTimer.Enabled ? "running" : "stopped") +
+                        ":ticks=" + tickTicks);
+        }
+
+        [LispFunction("at-runtime-bg-get")]
+        public static ResultBuffer BgGet(ResultBuffer args)
+        {
+            try
+            {
+                List<TypedValue> items = new List<TypedValue>();
+                foreach (TypedValue tv in args) items.Add(tv);
+                if (items.Count < 1) return Text("need-url");
+                string url = items[0].Value as string;
+                if (string.IsNullOrEmpty(url)) return Text("bad-url");
+                StopBg();
+                int generation = ++bgGeneration;
+                bgCompleted = false;
+                bgResult = null;
+                bgError = null;
+                bgStatus = "running";
+                bgPump = new WinTimer();
+                bgPump.Interval = 50;
+                bgPump.Tick += BgPumpTick;
+                bgPump.Start();
+                Task.Run(async () =>
+                {
+                    string result = null;
+                    string error = null;
+                    try
+                    {
+                        result = await BgHttp.GetStringAsync(url).ConfigureAwait(false);
+                    }
+                    catch (System.Exception ex)
+                    {
+                        error = ex.Message;
+                    }
+                    if (generation != bgGeneration) return;
+                    bgResult = result;
+                    bgError = error;
+                    bgCompleted = true;
+                });
+                return Text("ok");
+            }
+            catch (System.Exception ex)
+            {
+                StopBg();
+                return Text("error: " + ex.Message);
+            }
+        }
+
+        [LispFunction("at-runtime-bg-result")]
+        public static ResultBuffer BgResult(ResultBuffer args)
+        {
+            return Text(bgError != null ? bgError : (bgResult ?? ""));
+        }
+
+        [LispFunction("at-runtime-bg-status")]
+        public static ResultBuffer BgStatus(ResultBuffer args)
+        {
+            return Text(bgStatus);
+        }
+
+        [LispFunction("at-runtime-bg-cancel")]
+        public static ResultBuffer BgCancel(ResultBuffer args)
+        {
+            StopBg();
+            bgStatus = "cancelled";
+            return Text("ok");
         }
 
         [LispFunction("at-runtime-overlay-end")]
@@ -370,6 +496,62 @@ namespace AtRuntime
             }
             if (current.Count > 0) result.Add(current);
             return result;
+        }
+
+        private static void TickHandler(object sender, EventArgs args)
+        {
+            if (tickInTick || tickCallback == null) return;
+            tickInTick = true;
+            tickTicks++;
+            try
+            {
+                AcadApp.Invoke(new ResultBuffer(
+                    new TypedValue((int)LispDataType.Text, tickCallback)));
+            }
+            catch (System.Exception ex)
+            {
+                tickError = ex.Message;
+            }
+            finally
+            {
+                tickInTick = false;
+            }
+        }
+
+        private static void StopTick()
+        {
+            if (tickTimer == null) return;
+            tickTimer.Stop();
+            tickTimer.Tick -= TickHandler;
+            tickTimer.Dispose();
+            tickTimer = null;
+            tickCallback = null;
+        }
+
+        private static void BgPumpTick(object sender, EventArgs args)
+        {
+            if (!bgCompleted) return;
+            StopBg();
+            bgStatus = bgError == null ? "done" : "error";
+            try
+            {
+                AcadApp.Invoke(new ResultBuffer(
+                    new TypedValue((int)LispDataType.Text, "C:ATRUNTIMEBGDONE")));
+            }
+            catch (System.Exception ex)
+            {
+                bgError = ex.Message;
+                bgStatus = "error";
+            }
+        }
+
+        private static void StopBg()
+        {
+            if (bgPump == null) return;
+            bgPump.Stop();
+            bgPump.Tick -= BgPumpTick;
+            bgPump.Dispose();
+            bgPump = null;
         }
 
         private static void StopTimer()

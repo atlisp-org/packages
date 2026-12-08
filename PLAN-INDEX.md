@@ -173,7 +173,7 @@ DIMENSION 的 11/70 组码需 `vla-put-TextPosition`。
 
 | 包 | 规模 | 状态 | 说明 |
 |---|------|------|------|
-| at-runtime | 1/13 | 🔄 | 通用 .NET 视口叠加层/定时器（AutoCAD-CS 风格：DrawableOverrule + TransientManager + WinForms Timer）；at-evac 已迁移；@TICK/@BG 待做 |
+| at-runtime | 1/24 | 🔄 | 通用 .NET 叠加层/定时器（DrawableOverrule + TransientManager + WinForms Timer）；@TICK、@BG(HTTP GET) 已落地；at-evac 已迁移 |
 
 ## 新增包（2026-12-04，代理图形处理）
 

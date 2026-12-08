@@ -6,6 +6,21 @@
 (vl-load-com)
 
 (setq @runtime:*overlay-tried* nil)
+(setq @runtime:*tick-callback* nil)
+(setq @runtime:*bg-callback* nil)
+
+(defun c:atruntimetick ()
+  "at-runtime 定时器内部命令：转调 LISP 回调。"
+  (if @runtime:*tick-callback*
+      (apply @runtime:*tick-callback* nil))
+  (princ))
+
+(defun c:atruntimebgdone ()
+  "at-runtime 后台任务完成命令：读取结果并转调回调。"
+  (if @runtime:*bg-callback*
+      (apply @runtime:*bg-callback* (list (@runtime:bg-result))))
+  (setq @runtime:*bg-callback* nil)
+  (princ))
 
 (defun @runtime:overlay-dll (/ base)
   "返回 at-runtime .NET DLL 路径；未安装返回 nil。"
@@ -141,6 +156,90 @@
     (setq spec (strcat spec row ";")))
   (@runtime:overlay-start interval spec))
 
+(defun @runtime:tick-start (ms callback / r)
+  "启动通用 UI 定时器，周期调用 LISP callback（无参）。"
+  "T 或 nil"
+  "(@runtime:tick-start 500 'my-tick)"
+  (if (not (@runtime:overlay-available-p))
+      nil
+    (progn
+      (setq @runtime:*tick-callback* callback)
+      (setq r (vl-catch-all-apply
+               'at-runtime-tick-start (list ms "C:ATRUNTIMETICK")))
+      (@runtime:overlay-ok-p r))))
+
+(defun @runtime:tick-stop ()
+  "停止通用 UI 定时器。"
+  "nil"
+  "(@runtime:tick-stop)"
+  (if (member (type at-runtime-tick-stop) '(SUBR USUBR EXRXSUBR))
+      (vl-catch-all-apply 'at-runtime-tick-stop nil))
+  (setq @runtime:*tick-callback* nil)
+  nil)
+
+(defun @runtime:tick-status (/ r)
+  "返回 running/stopped。"
+  "字符串"
+  "(@runtime:tick-status)"
+  (if (member (type at-runtime-tick-status) '(SUBR USUBR EXRXSUBR))
+      (progn
+        (setq r (vl-catch-all-apply 'at-runtime-tick-status nil))
+        (if (listp r) (car r) r))
+    "stopped"))
+
+(defun @runtime:bg-result (/ r)
+  "读取最近后台任务结果（错误时返回错误文本）。"
+  "字符串"
+  "(@runtime:bg-result)"
+  (if (member (type at-runtime-bg-result) '(SUBR USUBR EXRXSUBR))
+      (progn
+        (setq r (vl-catch-all-apply 'at-runtime-bg-result nil))
+        (if (listp r) (car r) r))
+    ""))
+
+(defun @runtime:bg-get (url callback / r)
+  "后台 HTTP GET；完成后调用 callback(result)。"
+  "T 或 nil"
+  "(@runtime:bg-get \"http://127.0.0.1:8110/health\" 'my-callback)"
+  (if (not (@runtime:overlay-available-p))
+      nil
+    (progn
+      (setq @runtime:*bg-callback* callback)
+      (setq r (vl-catch-all-apply 'at-runtime-bg-get (list url)))
+      (@runtime:overlay-ok-p r))))
+
+(defun @runtime:bg-status (/ r)
+  "返回 idle/running/done/error/cancelled。"
+  "字符串"
+  "(@runtime:bg-status)"
+  (if (member (type at-runtime-bg-status) '(SUBR USUBR EXRXSUBR))
+      (progn
+        (setq r (vl-catch-all-apply 'at-runtime-bg-status nil))
+        (if (listp r) (car r) r))
+    "idle"))
+
+(defun @runtime:bg-cancel ()
+  "取消当前后台请求（结果回调不再触发）。"
+  "nil"
+  "(@runtime:bg-cancel)"
+  (if (member (type at-runtime-bg-cancel) '(SUBR USUBR EXRXSUBR))
+      (vl-catch-all-apply 'at-runtime-bg-cancel nil))
+  (setq @runtime:*bg-callback* nil)
+  nil)
+
+;; kernel scheduler 契约（见 kernel/src/sub-system/scheduler.lsp）
+(defun @::runtime-timer-start (ms callback)
+  "kernel @TICK 契约：启动运行时定时器。"
+  "T 或 nil"
+  "(@::runtime-timer-start 500 '@::scheduler-tick)"
+  (@runtime:tick-start ms callback))
+
+(defun @::runtime-timer-stop ()
+  "kernel @TICK 契约：停止运行时定时器。"
+  "nil"
+  "(@::runtime-timer-stop)"
+  (@runtime:tick-stop))
+
 (defun @runtime:help ()
   "打印 @runtime 叠加层用法。"
   "nil"
@@ -149,6 +248,8 @@
   (princ "\n  (@runtime:overlay-begin) / (@runtime:overlay-frame circles)")
   (princ "\n  (@runtime:overlay-start interval spec) / (@runtime:overlay-start-circles ...)")
   (princ "\n  (@runtime:overlay-pause/resume/stop/end/status)")
+  (princ "\n  (@runtime:tick-start ms 'callback) / (@runtime:tick-stop/status)")
+  (princ "\n  (@runtime:bg-get url 'callback) / (@runtime:bg-status/cancel)")
   (princ))
 
 (@:add-menu "@运行时" "清除叠加层" "(@runtime:overlay-end)")

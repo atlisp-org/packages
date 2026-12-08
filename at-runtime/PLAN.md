@@ -15,8 +15,11 @@
 
 ## 待办
 
-- ⬜ `@TICK`：通用定时器，接入 kernel scheduler 的 runtime-tick 档
-- ⬜ `@BG`：单后台线程 + 最新请求合并 + `background-done` 事件
+- ✅ `@TICK`：通用 UI 定时器；`@::runtime-timer-start/stop` 契约；
+  `Application.Invoke` 内部命令转调 LISP 回调（实测 200ms×2s=10 次）
+- ✅ `@BG`：首个后台 HTTP GET；单任务/生成号丢弃旧结果；UI 泵回传；
+  实测本地 `/health` 回调成功
+- ⬜ `@BG` 扩展：下载/文件解析/AI 请求；multi-job 队列
 - ⬜ 叠加层形状：折线/矩形/文字/进度条/toast
 - ⬜ 2025-2027 / net8/net10 矩阵；ZWCAD/GStarCAD 回退或独立工程
 - ⬜ FrameDiagnostics：帧耗时、定时器抖动、丢帧、support bundle

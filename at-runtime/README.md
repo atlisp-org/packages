@@ -33,6 +33,10 @@ AutoCAD 已加载旧 DLL 时无法原地替换，需重启 CAD 后再 `NETLOAD`�
 | `@runtime:overlay-pause/resume/stop` | 暂停/继续/停止（stop 保留画面） |
 | `@runtime:overlay-end` | 停止并清除 |
 | `@runtime:overlay-status` | running/paused/done/active/inactive |
+| `@runtime:tick-start` | 启动通用 UI 定时器 `(ms callback)` |
+| `@runtime:tick-stop/status` | 停止/查询定时器 |
+| `@runtime:bg-get` | 后台 HTTP GET，完成后回调 `(url callback)` |
+| `@runtime:bg-status/cancel` | 后台任务状态/取消 |
 
 `spec` 格式：`"interval;x y r c;x y r c;..."`；空帧用连续两个 `;`。
 
@@ -43,7 +47,9 @@ DLL 未构建、非 AutoCAD 2021-2024 或 `NETLOAD` 失败时，`overlay-availab
 
 ## 后续
 
-- `@TICK`：通用定时器（供 scheduler 使用）
-- `@BG`：单后台线程 + 最新请求合并 + `background-done`
+- `@TICK`：已实现，kernel 契约 `@::runtime-timer-start/stop`；回调经内部命令
+  `C:ATRUNTIMETICK` 转调，支持符号回调。
+- `@BG`：已实现首个 HTTP GET 后台任务（UI 泵回传结果，回调命令
+  `C:ATRUNTIMEBGDONE`）；后续可扩展下载/文件解析/AI 请求。
 - 叠加层扩展：折线/矩形/文字/进度条
 - 2025-2027 / ZWCAD / GStarCAD 版本矩阵

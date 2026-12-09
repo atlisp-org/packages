@@ -500,7 +500,7 @@ packages/at-evac/
 - CAD 实测：出口区 temp=80 → 0 疏散/1 未完成/1 暴露/1 烟封锁；
   全走廊能见度 3m → 17.0s 增至 55.0s；CO 1000ppm → 1 人失能。
 - 原型：`smoke-source`（火源径向扩散时间片）、`draw-smoke`、`smoke-demo`；
-  `smoke-demo-animate` 动态演示（20 帧、5s/帧、0.5s 间隔、约 22s、烟雾上限 40 点/帧、每帧 REGEN）；
+  `smoke-demo-animate` 动态演示（20 帧、5s/帧、1.0s 间隔、约 20s、烟雾上限 40 点/帧）；
   CAD 实测 40×20m、火源 (10,2)m、20 人 → 20/20 疏散、93.0s、20 暴露、
   min-vis 2.70、max-CO 242；烟雾 197 点、人员 20、报告 14 行。
 - 边界：单向、不计算烟气流场、不做动态绕烟重路由；不是认证模型。
@@ -531,6 +531,9 @@ packages/at-evac/
   `animate` / `animate-result` / `draw-last` / `animate-last`；人员上限 200，按出口着色。
   CAD 实测：3 人 t=0/10s 各 3 个标记，位置 (0,0)/(12000,0)；汇总 9 个 TEXT。
   动画改为 `sleep` 快照 + 每帧 `REGEN`（不使用 `grread`），MCP 实测 20 帧、约 22s、无卡死。
+  AutoCAD 2021-2024 增加 C# 瞬态叠加层（DrawableOverrule + TransientManager）
+  + WinForms Timer：LISP 一次性传入全部帧，C# 定时更新，调用立即返回；
+  不可用时自动回退到同步实体+`REGEN`。
 - `step.lsp`：边令牌容量 + 时间步推进 + 节点/出口排队 + 未完成统计；
   `mode="step"`、`edge-capacity>0` 启用。
   CAD 实测：10 人/10m/边容量 1 人·s⁻¹/dt=0.1 → 18.10s，最大队列 9；

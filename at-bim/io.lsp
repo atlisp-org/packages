@@ -61,6 +61,9 @@
         p (cdr (assoc "PARAMS" data)))
   (setq area (/ (at-bim:poly-area (cdr (assoc "OUTLINE" data))) 1000000.0))
   (cond
+    ;; 空间只有占位矩形，体积按面积×净高
+    ((and (equal cls "SPACE") (cdr (assoc "H" p)))
+     (setq vol (* area (/ (cdr (assoc "H" p)) 1000.0))))
     ;; 管线只注册了最后一段圆柱，体积按 πr²×总长
     ((equal cls "PIPE")
      (setq d (cdr (assoc "D" p)))
@@ -87,20 +90,43 @@
   (if (and vol dens) (setq r (cons (cons "Weight" (* vol dens)) r)))
   r)
 
-(defun at-bim:pset-of (data)
-  "构件属性集：内置 ElementId/Type/Level + 用户 PSet。"
+(defun at-bim:pset-of (data / cls p r pset area h name)
+  "构件属性集：内置 ElementId/Type/Level + 用户 PSet；SPACE 追加房间名/面积/净高。
+写入前先剔除用户 PSet 里同名的键，避免 IfcPropertySet 出现重复属性名（EXPRESS 规则）。"
   "alist"
   "示例: (at-bim:pset-of (at-bim:get-data (car (entsel))))"
-  (append (list (cons "ElementId" (cdr (assoc "ID" data)))
-                (cons "ElementType" (cdr (assoc "TYPE" data)))
-                (cons "Level" (cdr (assoc "LEVEL" data))))
-          (cdr (assoc "PSET" data))))
+  (setq cls (cdr (assoc "CLASS" data))
+        p (cdr (assoc "PARAMS" data)))
+  (setq pset (vl-remove-if
+              (function (lambda (x)
+                          (member (car x) '("ElementId" "ElementType" "Level"
+                                            "RoomName" "RoomArea" "RoomHeight"))))
+              (cdr (assoc "PSET" data))))
+  (setq r (append (list (cons "ElementId" (cdr (assoc "ID" data)))
+                        (cons "ElementType" (cdr (assoc "TYPE" data)))
+                        (cons "Level" (cdr (assoc "LEVEL" data))))
+                  pset))
+  (if (equal cls "SPACE")
+      (progn
+        (setq area (cdr (assoc "AREA" p))
+              h (cdr (assoc "H" p))
+              name (cdr (assoc "NAME" p)))
+        (if (and area (> area 0.0))
+            (setq r (cons (cons "RoomArea" (/ area 1000000.0)) r)))
+        (if (and h (> h 0.0))
+            (setq r (cons (cons "RoomHeight" (/ h 1000.0)) r)))
+        (if (and name (/= name ""))
+            (setq r (cons (cons "RoomName" name) r)))))
+  r)
 
-(defun at-bim:export-wall-openings (wall-ifc level data / params op box oid n)
-  "把墙 LData 里的洞口导出为 IfcOpeningElement + IfcDoor/IfcWindow。"
+(defun at-bim:export-wall-openings (wall-ifc level data
+                                   / params op box oid n pset fill owner)
+  "把墙 LData 里的洞口导出为 IfcOpeningElement + IfcDoor/IfcWindow。
+洞口的 PSet（门窗编号、防火等级等）同时挂到洞口和门窗实体。"
   "洞口数"
   (setq params (cdr (assoc "PARAMS" data)))
-  (setq n 0)
+  (setq n 0
+        owner (at-bim:ctx-get "OWNER"))
   (foreach op (cdr (assoc "OPENINGS" data))
     (setq box (at-bim:opening-box params (cdr (assoc "PT" op))
                                   (cdr (assoc "W" op)) (cdr (assoc "H" op))
@@ -112,11 +138,19 @@
                                         (cdr (assoc "H" op)) wall-ifc))
           (if oid
               (progn
-                (at-bim:ifc-fill level (cdr (assoc "ID" op))
-                                 (if (equal (cdr (assoc "KIND" op)) "WINDOW")
-                                     "WINDOW" "DOOR")
-                                 (car box) (cadr box) (cdr (assoc "H" op))
-                                 (cdr (assoc "W" op)) oid)
+                (setq pset (cdr (assoc "PSET" op)))
+                (if (and pset (> (length pset) 0))
+                    (at-bim:ifc-relpset owner oid
+                                        (at-bim:ifc-pset owner "Pset_AtBim" pset)))
+                (setq fill (at-bim:ifc-fill level (cdr (assoc "ID" op))
+                                            (if (equal (cdr (assoc "KIND" op)) "WINDOW")
+                                                "WINDOW" "DOOR")
+                                            (car box) (cadr box) (cdr (assoc "H" op))
+                                            (cdr (assoc "W" op)) oid
+                                            (cdr (assoc "TypeMark" pset))))
+                (if (and fill pset (> (length pset) 0))
+                    (at-bim:ifc-relpset owner fill
+                                        (at-bim:ifc-pset owner "Pset_AtBim" pset)))
                 (setq n (1+ n)))))))
   n)
 
@@ -168,10 +202,11 @@
             (at-bim:ifc-relpset owner el
                                 (at-bim:ifc-pset owner "Pset_AtBim"
                                                  (cdr (assoc "PSET" opts)))))
+        (at-bim:ifc-apply-qto owner el opts)
         el)))
 
 (defun at-bim:ai-export-ifc (path / levels name data cls level out inner z h id
-                             en-ifc rep refs n opens mat owner params lines t0)
+                             en-ifc rep refs n opens mat owner params lines t0 wlayers)
   "AI 入口：把图中全部 BIM 构件导出为 IFC4，返回校验报告字符串；失败返回 FAIL。
 路径为 nil 时写到当前 DWG 同目录 <图名>.ifc。"
   "string"
@@ -183,6 +218,8 @@
   (setq levels (at-bim:ifc-levels))
   (setq name (at-bim:proj-get "NAME"))
   (if (null name) (setq name (vl-filename-base (getvar "DWGNAME"))))
+  ;; DXF 导入时把测量原点存进项目；导出交给 IfcSite placement 恢复大地坐标
+  (setq *at-bim:ifc-origin* (at-bim:proj-get "ORIGIN"))
   (if (null (at-bim:ifc-begin path name levels))
       "FAIL: 无法创建 IFC 文件"
       (progn
@@ -198,6 +235,7 @@
           (setq params (cdr (assoc "PARAMS" data)))
           (setq h (cdr (assoc "H" params)))
           (setq z (cdr (assoc "Z" params)))
+          (setq *at-bim:export-last* id)
           (if (and out z h (not (equal cls "DOOR")) (not (equal cls "WINDOW")))
               (progn
                 (cond
@@ -210,27 +248,35 @@
                                  (cdr (assoc "STEPS" params))
                                  (cdr (assoc "RISE" params))
                                  z (list (cons "PSET" (append (at-bim:pset-of data)
-                                                               (at-bim:qto-of data e)))))))
+                                                               (at-bim:qto-of data e)))
+                                       (cons "QTO" (at-bim:qto-of data e))))))
                   ((equal cls "PIPE")
                    (setq en-ifc (at-bim:ifc-pipe-entity
                                  level id (cdr (assoc "PTS" params))
                                  (cdr (assoc "D" params))
                                  (list (cons "PSET" (append (at-bim:pset-of data)
-                                                             (at-bim:qto-of data e)))))))
+                                                             (at-bim:qto-of data e)))
+                                       (cons "QTO" (at-bim:qto-of data e))))))
                   (T
                    (setq en-ifc (at-bim:ifc-element
                                  cls level id out z h
                                  (list (cons "INNER" inner)
                                        (cons "PSET" (append (at-bim:pset-of data)
-                                                          (at-bim:qto-of data e))))))))
+                                                          (at-bim:qto-of data e)))
+                                       (cons "QTO" (at-bim:qto-of data e)))))))
                 (if (and en-ifc (equal cls "WALL"))
                     (setq opens (+ opens (at-bim:export-wall-openings en-ifc level data))))
                 (setq mat (cdr (assoc "MATERIAL" data)))
                 (if (and en-ifc mat)
                     (progn
-                      (setq owner (at-bim:ctx-get "OWNER"))
-                      (at-bim:ifc-relmaterial owner (list en-ifc)
-                                              (at-bim:ifc-material mat))))
+                      (setq owner (at-bim:ctx-get "OWNER")
+                            wlayers (at-bim:proj-get "WALL-LAYERS"))
+                      (at-bim:ifc-relmaterial
+                       owner (list en-ifc)
+                       (if (equal cls "WALL")
+                           (at-bim:ifc-material-layerset-custom
+                            mat (cdr (assoc "TH" params)) wlayers)
+                           (at-bim:ifc-material mat)))))
                 (setq n (1+ n)))))
         (at-bim:ifc-end)
         (@:perf-record "at-bim:ifc-write" (- (@:perf-now) t0))
@@ -340,10 +386,15 @@
       ;; 设备是 INSERT，按包围盒面积 × 高度估体积
       ((equal cls "EQUIPMENT")
        (setq vol (* (at-bim:poly-area (cdr (assoc "OUTLINE" data)))
-                    (cdr (assoc "H" pp))))))
+                    (cdr (assoc "H" pp)))))
+      ;; 空间只有占位矩形，体积/面积按参数（mm² × mm）
+      ((and (equal cls "SPACE") (cdr (assoc "AREA" pp)) (cdr (assoc "H" pp)))
+       (setq vol (* (cdr (assoc "AREA" pp)) (cdr (assoc "H" pp))))))
     (setq area (at-bim:poly-area (cdr (assoc "OUTLINE" data))))
     (if (cdr (assoc "INNER" data))
         (setq area (- area (at-bim:poly-area (cdr (assoc "INNER" data))))))
+    (if (and (equal cls "SPACE") (cdr (assoc "AREA" pp)))
+        (setq area (cdr (assoc "AREA" pp))))
     (setq hit (assoc cls agg))
     (if hit
         (setq agg (cons (list cls (1+ (cadr hit))
@@ -396,7 +447,8 @@
   "构件在平面图中的颜色。"
   "整数"
   "示例: (at-bim:plan-color \"WALL\")"
-  (cond ((equal cls "WALL") 7)
+  (cond ((equal cls "FLOOR") 8)
+        ((equal cls "WALL") 7)
         ((equal cls "COLUMN") 2)
         ((equal cls "BEAM") 3)
         ((equal cls "SLAB") 8)

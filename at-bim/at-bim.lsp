@@ -11,17 +11,18 @@
 (defvar '*at-bim:proj-key* "ATBIM-PROJ" "项目数据在图形扩展字典中的键")
 (defvar '*at-bim:cap* nil "方法能力探测结果缓存，见 at-bim:probe")
 (defvar '*at-bim:bool-map* nil "布尔操作码映射，见 at-bim:probe-boolean")
+(defvar '*at-bim:export-last* nil "最近一次导出处理的构件 ID；出错时用于定位")
 
 (defvar '*at-bim:class-codes*
   '(("WALL" . 1) ("COLUMN" . 2) ("BEAM" . 3) ("SLAB" . 4)
     ("DOOR" . 5) ("WINDOW" . 6) ("STAIR" . 7) ("OPENING" . 8)
-    ("PIPE" . 9) ("EQUIPMENT" . 10))
+    ("PIPE" . 9) ("EQUIPMENT" . 10) ("SPACE" . 11) ("FLOOR" . 12))
   "构件类型码，写入 XData 1070 组，用于 ssget 后按类型筛选")
 
 (defvar '*at-bim:class-prefix*
   '(("WALL" . "W") ("COLUMN" . "C") ("BEAM" . "B") ("SLAB" . "S")
     ("DOOR" . "D") ("WINDOW" . "N") ("STAIR" . "T") ("OPENING" . "O")
-    ("PIPE" . "P") ("EQUIPMENT" . "E"))
+    ("PIPE" . "P") ("EQUIPMENT" . "E") ("SPACE" . "SP") ("FLOOR" . "F"))
   "构件编号前缀")
 
 ;;; ---------------------------------------------------------------- 环境管理

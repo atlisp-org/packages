@@ -34,7 +34,7 @@
 
 (defun at-bim:ai-wall (pts th h z opts
                        / cp p2 closed outline inner en id level typ pset justify
-                       sa po pi ei data)
+                       sa po pi ei data mat)
   "AI 入口：由中心线生成 BIM 墙实体，返回 ename；参数不合法返回 nil。
 pts: 中心线点表（2D/3D 均可，mm）；th: 墙厚；h: 墙高；z: 底标高。
 opts（可为 nil）：(\"LEVEL\" . \"L1\") (\"TYPE\" . \"WALL-200\")
@@ -105,6 +105,8 @@ opts（可为 nil）：(\"LEVEL\" . \"L1\") (\"TYPE\" . \"WALL-200\")
                                      (cons "OUTLINE" outline)
                                      (cons "PSET" pset)))
                     (if inner (setq data (cons (cons "INNER" inner) data)))
+                    (setq mat (at-bim:opt opts "MATERIAL" nil))
+                    (if mat (setq data (cons (cons "MATERIAL" mat) data)))
                     (at-bim:set-data en data)
                     (princ (strcat "\n墙 " id " 已生成（"
                                    (itoa (length p2)) " 点，厚 "

@@ -10,6 +10,11 @@
 (defvar '*at-bim:ifc-ctx* nil
   "当前导出的上下文：FP/OWNER/CTX/SUBCTX/PROJECT/SITE/BUILDING/STOREYS/MATERIALS")
 
+(defvar '*at-bim:ifc-origin* nil
+  "导出原点 (x y) mm。DXF 导入时构件已平移到局部坐标，
+导出时把测量原点写进 IfcSite placement，保持与大地坐标的对应关系。
+手工建模且没有原点时保持 nil（场地在 0,0）。")
+
 ;;; ---------------------------------------------------------------- 上下文存取
 
 (defun at-bim:ctx-get (key / p)
@@ -314,7 +319,9 @@ IFC 的 IfcColourRgb 按线性颜色空间解释；这里存的是调色板 sRGB
 这样 Revit / Navisworks / 3d-viewer 显示的才是设计色。"
   "list"
   "示例: (at-bim:ifc-rgb \"WALL\")"
-  (cond ((equal cls "WALL") '(0.386 0.468 0.584))
+  (cond ((equal cls "SPACE") '(0.620 0.700 0.740))
+        ((equal cls "FLOOR") '(0.740 0.700 0.560))
+        ((equal cls "WALL") '(0.386 0.468 0.584))
         ((equal cls "COLUMN") '(0.745 0.371 0.098))
         ((equal cls "BEAM") '(0.212 0.434 0.141))
         ((equal cls "SLAB") '(0.672 0.624 0.423))
@@ -359,6 +366,83 @@ IFC 的 IfcColourRgb 按线性颜色空间解释；这里存的是调色板 sRGB
         (at-bim:ctx-set "MATERIALS" (cons (cons name id) (at-bim:ctx-get "MATERIALS")))
         id)))
 
+(defun at-bim:ifc-material-layerset (name th
+                                         / key p mat layer ls usage)
+  "墙体材质层：IfcMaterialLayerSet + IfcMaterialLayerSetUsage（按名称+厚度缓存）。"
+  "实体 ID"
+  "示例: (at-bim:ifc-material-layerset "C30" 200.0)"
+  (setq key (strcat name "|" (if th (rtos th 2 1) "0")))
+  (setq p (assoc key (at-bim:ctx-get "LAYERSETS")))
+  (if p
+      (cdr p)
+      (progn
+        (setq mat (at-bim:ifc-material name))
+        (setq layer (at-bim:ifc-w "IFCMATERIALLAYER"
+                                  (list (at-bim:ifc-r mat)
+                                        (at-bim:ifc-length (if th th 200.0))
+                                        "$" "$" "$" "$" "$")))
+        (setq ls (at-bim:ifc-w "IFCMATERIALLAYERSET"
+                               (list (at-bim:ifc-l (list (at-bim:ifc-r layer)))
+                                     (at-bim:ifc-s name) "$")))
+        (setq usage (at-bim:ifc-w "IFCMATERIALLAYERSETUSAGE"
+                                  (list (at-bim:ifc-r ls)
+                                        (at-bim:ifc-en "AXIS2")
+                                        (at-bim:ifc-en "POSITIVE")
+                                        (at-bim:ifc-real 0.0) "$")))
+        (at-bim:ctx-set "LAYERSETS"
+                        (cons (cons key usage) (at-bim:ctx-get "LAYERSETS")))
+        usage)))
+
+(defun at-bim:ifc-material-layerset-custom (name th layers
+                                              / key p mat layer ls usage ids lp)
+  "墙体材料层：layers 为 ((材质 . 厚度mm) ...)，nil 时退回单层 name/th。"
+  "实体 ID"
+  "示例: (at-bim:ifc-material-layerset-custom \"C30\" 250 '((\"C30\" . 200) (\"XPS\" . 50)))"
+  (if (null layers)
+      (at-bim:ifc-material-layerset name th)
+      (progn
+        (setq key (strcat "L:" (vl-princ-to-string layers)))
+        (setq p (assoc key (at-bim:ctx-get "LAYERSETS")))
+        (if p
+            (cdr p)
+            (progn
+              (setq ids nil)
+              (foreach lp layers
+                (setq layer (at-bim:ifc-w "IFCMATERIALLAYER"
+                                          (list (at-bim:ifc-r
+                                                 (at-bim:ifc-material (car lp)))
+                                                (at-bim:ifc-length (cdr lp))
+                                                "$" "$" "$" "$" "$")))
+                (setq ids (append ids (list layer))))
+              (setq ls (at-bim:ifc-w "IFCMATERIALLAYERSET"
+                                     (list (at-bim:ifc-l (mapcar 'at-bim:ifc-r ids))
+                                           (at-bim:ifc-s (if name name "WALL")) "$")))
+              (setq usage (at-bim:ifc-w "IFCMATERIALLAYERSETUSAGE"
+                                        (list (at-bim:ifc-r ls)
+                                              (at-bim:ifc-en "AXIS2")
+                                              (at-bim:ifc-en "POSITIVE")
+                                              (at-bim:ifc-real 0.0) "$")))
+              (at-bim:ctx-set "LAYERSETS"
+                              (cons (cons key usage) (at-bim:ctx-get "LAYERSETS")))
+              usage)))))
+
+(defun at-bim:ai-set-wall-layers-spec (spec / parts out p kv)
+  "解析 \"C30:200,XPS:50\" 并设置墙体材料层。"
+  "list"
+  "示例: (at-bim:ai-set-wall-layers-spec \"C30:200,XPS:50\")"
+  (setq out nil)
+  (foreach p (at-bim:dxf-split spec ",")
+    (setq kv (at-bim:dxf-split p ":"))
+    (if (and (car kv) (cadr kv) (> (atof (cadr kv)) 0.0))
+        (setq out (cons (cons (car kv) (atof (cadr kv))) out))))
+  (at-bim:ai-set-wall-layers (reverse out)))
+
+(defun at-bim:ai-set-wall-layers (layers)
+  "设置项目墙体材料层：((材质 . 厚度mm) ...)；nil 恢复单层默认。"
+  "值"
+  "示例: (at-bim:ai-set-wall-layers '((\"C30\" . 200) (\"XPS\" . 50)))"
+  (at-bim:proj-set "WALL-LAYERS" layers))
+
 (defun at-bim:ifc-propvalue (v / tp)
   "把 Lisp 值格式化成 IFC 单值（Label / Real / Boolean / Integer）。"
   "IFC 值串"
@@ -394,6 +478,65 @@ IFC 的 IfcColourRgb 按线性颜色空间解释；这里存的是调色板 sRGB
                       "$" "$" (at-bim:ifc-l (list (at-bim:ifc-r element)))
                       (at-bim:ifc-r pset))))
 
+(defun at-bim:ifc-quantity (name val / q)
+  "把一个 Qto 项写成 IfcQuantity* 实体；未知项返回 nil。"
+  "实体 ID 或 nil"
+  "示例: (at-bim:ifc-quantity \"Volume\" 1.25)"
+  (cond
+    ((equal name "Length")
+     (setq q (at-bim:ifc-w "IFCQUANTITYLENGTH"
+                           (list (at-bim:ifc-s "Length") "$" "$"
+                                 (at-bim:ifc-real (/ (float val) 1000.0)) "$"))))
+    ((equal name "Area")
+     (setq q (at-bim:ifc-w "IFCQUANTITYAREA"
+                           (list (at-bim:ifc-s "Area") "$" "$"
+                                 (at-bim:ifc-real val) "$"))))
+    ((equal name "Volume")
+     (setq q (at-bim:ifc-w "IFCQUANTITYVOLUME"
+                           (list (at-bim:ifc-s "Volume") "$" "$"
+                                 (at-bim:ifc-real val) "$"))))
+    ((equal name "Weight")
+     (setq q (at-bim:ifc-w "IFCQUANTITYWEIGHT"
+                           (list (at-bim:ifc-s "Weight") "$" "$"
+                                 (at-bim:ifc-real val) "$"))))
+    (T nil))
+  q)
+
+(defun at-bim:ifc-qto (owner name qto / ids q)
+  "建立 IFCELEMENTQUANTITY，qto 为 ((Area . v) (Volume . v) ...)。"
+  "实体 ID 或 nil"
+  "示例: (at-bim:ifc-qto owner \"Qto_AtBimBaseQuantities\" qto)"
+  (setq ids nil)
+  (foreach p qto
+    (setq q (at-bim:ifc-quantity (car p) (cdr p)))
+    (if q (setq ids (append ids (list q)))))
+  (if (null ids)
+      nil
+      (at-bim:ifc-w "IFCELEMENTQUANTITY"
+                    (list (at-bim:ifc-s (at-bim:ifc-guid)) (at-bim:ifc-r owner)
+                          (at-bim:ifc-s name) "$" "$"
+                          (at-bim:ifc-l (mapcar 'at-bim:ifc-r ids))))))
+
+(defun at-bim:ifc-relqto (owner element qto)
+  "IFCRELDEFINESBYPROPERTIES：element 挂 IfcElementQuantity。"
+  "实体 ID"
+  "示例: (at-bim:ifc-relqto owner el qto-id)"
+  (at-bim:ifc-w "IFCRELDEFINESBYPROPERTIES"
+                (list (at-bim:ifc-s (at-bim:ifc-guid)) (at-bim:ifc-r owner)
+                      "$" "$" (at-bim:ifc-l (list (at-bim:ifc-r element)))
+                      (at-bim:ifc-r qto))))
+
+(defun at-bim:ifc-apply-qto (owner element opts / qto q)
+  "若 opts 带 QTO，则给 element 挂 IfcElementQuantity；返回 element。"
+  "实体 ID"
+  "示例: (at-bim:ifc-apply-qto owner el opts)"
+  (setq qto (cdr (assoc "QTO" opts)))
+  (if qto
+      (progn
+        (setq q (at-bim:ifc-qto owner "Qto_AtBimBaseQuantities" qto))
+        (if q (at-bim:ifc-relqto owner element q))))
+  element)
+
 (defun at-bim:ifc-relmaterial (owner elements mat)
   "IFCRELASSOCIATESMATERIAL。"
   "实体 ID"
@@ -416,6 +559,22 @@ IFC 的 IfcColourRgb 按线性颜色空间解释；这里存的是调色板 sRGB
       (at-bim:ctx-set "CONTAINED"
                       (cons (cons storey-id (cons element-id (cdr p))) rest))
       (at-bim:ctx-set "CONTAINED"
+                      (cons (cons storey-id (list element-id)) rest)))
+  element-id)
+
+(defun at-bim:ifc-space-add (storey-id element-id / p rest)
+  "把 IfcSpace 记到楼层的“空间聚合”表。
+IfcSpace 是空间结构元素，不能走 IfcRelContainedInSpatialStructure（WR31），
+结束导出时用 IfcRelAggregates 从楼层聚合。"
+  "element-id"
+  "示例: (at-bim:ifc-space-add storey-id space-id)"
+  (setq p (assoc storey-id (at-bim:ctx-get "SPACES")))
+  (setq rest (vl-remove-if (function (lambda (x) (equal (car x) storey-id)))
+                           (at-bim:ctx-get "SPACES")))
+  (if p
+      (at-bim:ctx-set "SPACES"
+                      (cons (cons storey-id (cons element-id (cdr p))) rest))
+      (at-bim:ctx-set "SPACES"
                       (cons (cons storey-id (list element-id)) rest)))
   element-id)
 
@@ -479,6 +638,12 @@ opts: ((\"MATERIAL\" . \"C30\") (\"PSET\" . ((\"k\" . v)...)) (\"WIDTH\" . 1000.
                                         (at-bim:ifc-s name) "$" "$" (at-bim:ifc-r plc)
                                         (at-bim:ifc-r shape) "$"
                                         (at-bim:ifc-en "FLOOR")))))
+          ((= class "FLOOR")
+           (setq el (at-bim:ifc-w "IFCSLAB"
+                                  (list (at-bim:ifc-s (at-bim:ifc-guid)) (at-bim:ifc-r owner)
+                                        (at-bim:ifc-s name) "$" "$" (at-bim:ifc-r plc)
+                                        (at-bim:ifc-r shape) "$"
+                                        (at-bim:ifc-en "FLOOR")))))
           ((= class "STAIR")
            (setq el (at-bim:ifc-w "IFCSTAIR"
                                   (list (at-bim:ifc-s (at-bim:ifc-guid)) (at-bim:ifc-r owner)
@@ -504,18 +669,70 @@ opts: ((\"MATERIAL\" . \"C30\") (\"PSET\" . ((\"k\" . v)...)) (\"WIDTH\" . 1000.
                                         (at-bim:ifc-r shape) "$"
                                         (at-bim:ifc-length h) (at-bim:ifc-length w)
                                         (at-bim:ifc-en "WINDOW") "$" "$"))))
+          ((= class "SPACE")
+           (setq el (at-bim:ifc-w "IFCSPACE"
+                                  (list (at-bim:ifc-s (at-bim:ifc-guid)) (at-bim:ifc-r owner)
+                                        (at-bim:ifc-s name) "$" "$" (at-bim:ifc-r plc)
+                                        (at-bim:ifc-r shape) "$"
+                                        (at-bim:ifc-en "ELEMENT")
+                                        (at-bim:ifc-en "INTERNAL") "$"))))
           (T
            (setq el (at-bim:ifc-w "IFCOPENINGELEMENT"
                                   (list (at-bim:ifc-s (at-bim:ifc-guid)) (at-bim:ifc-r owner)
                                         (at-bim:ifc-s name) "$" "$" (at-bim:ifc-r plc)
                                         (at-bim:ifc-r shape) "$"
                                         (at-bim:ifc-en "OPENING"))))))
-        (at-bim:ifc-contained-add (car sp) el)
+        (if (equal class "SPACE")
+            (at-bim:ifc-space-add (car sp) el)
+            (at-bim:ifc-contained-add (car sp) el))
         (setq mat (cdr (assoc "MATERIAL" opts)))
         (if mat (at-bim:ifc-relmaterial owner (list el) (at-bim:ifc-material mat)))
         (setq pset (cdr (assoc "PSET" opts)))
         (if pset (at-bim:ifc-relpset owner el (at-bim:ifc-pset owner "Pset_AtBim" pset)))
+        (at-bim:ifc-apply-qto owner el opts)
         el)))
+
+(defun at-bim:ifc-door-window-type (owner kind tname / key types hit el nm)
+  "取/建 IfcDoorType / IfcWindowType，按 kind+tname 缓存。"
+  "实体 ID"
+  "示例: (at-bim:ifc-door-window-type owner \"DOOR\" \"M0921\")"
+  (setq nm (if (and tname (/= tname "")) tname
+               (if (= kind "DOOR") "DOOR" "WINDOW")))
+  (setq key (strcat kind "|" nm)
+        types (at-bim:ctx-get "TYPES")
+        hit (assoc key types))
+  (if hit
+      (cdr hit)
+      (progn
+        (setq el (if (= kind "DOOR")
+                     (at-bim:ifc-w "IFCDOORTYPE"
+                                   (list (at-bim:ifc-s (at-bim:ifc-guid))
+                                         (at-bim:ifc-r owner) (at-bim:ifc-s nm)
+                                         "$" "$" "$" "$" "$" "$"
+                                         (at-bim:ifc-en "DOOR")
+                                         (at-bim:ifc-en "NOTDEFINED")
+                                         ".F." "$"))
+                     (at-bim:ifc-w "IFCWINDOWTYPE"
+                                   (list (at-bim:ifc-s (at-bim:ifc-guid))
+                                         (at-bim:ifc-r owner) (at-bim:ifc-s nm)
+                                         "$" "$" "$" "$" "$" "$"
+                                         (at-bim:ifc-en "WINDOW")
+                                         (at-bim:ifc-en "SINGLE_PANEL")
+                                         ".F." "$"))))
+        (at-bim:ctx-set "TYPES" (cons (cons key el) types))
+        el)))
+
+(defun at-bim:ifc-type-attach (owner el kind tname / tp)
+  "给门窗挂 IfcRelDefinesByType。"
+  "实体 ID"
+  "示例: (at-bim:ifc-type-attach owner door \"DOOR\" \"M0921\")"
+  (setq tp (at-bim:ifc-door-window-type owner kind tname))
+  (if tp
+      (at-bim:ifc-w "IFCRELDEFINESBYTYPE"
+                    (list (at-bim:ifc-s (at-bim:ifc-guid)) (at-bim:ifc-r owner)
+                          "$" "$" (at-bim:ifc-l (list (at-bim:ifc-r el)))
+                          (at-bim:ifc-r tp))))
+  el)
 
 (defun at-bim:ifc-opening (storey-key name pts z h host-id / el)
   "建洞口（IfcOpeningElement）并挂到 host（IfcRelVoidsElement）。"
@@ -529,11 +746,12 @@ opts: ((\"MATERIAL\" . \"C30\") (\"PSET\" . ((\"k\" . v)...)) (\"WIDTH\" . 1000.
                           "$" "$" (at-bim:ifc-r host-id) (at-bim:ifc-r el))))
   el)
 
-(defun at-bim:ifc-fill (storey-key name kind pts z h w opening-id
+(defun at-bim:ifc-fill (storey-key name kind pts z h w opening-id type-name
                         / sp plc prof solid shape el owner)
-  "为洞口建 IfcDoor/IfcWindow 并挂 IfcRelFillsElement。"
+  "为洞口建 IfcDoor/IfcWindow 并挂 IfcRelFillsElement；
+type-name 非空时按 TypeMark 生成 IfcDoorType/IfcWindowType。"
   "实体 ID"
-  "示例: (at-bim:ifc-fill \"F1\" \"D-01\" \"DOOR\" pts 0.0 2100.0 1000.0 op-id)"
+  "示例: (at-bim:ifc-fill \"F1\" \"D-01\" \"DOOR\" pts 0.0 2100.0 1000.0 op-id \"M0921\")"
   (setq sp (at-bim:ifc-storey-info storey-key))
   (if (null sp)
       nil
@@ -555,6 +773,7 @@ opts: ((\"MATERIAL\" . \"C30\") (\"PSET\" . ((\"k\" . v)...)) (\"WIDTH\" . 1000.
                       (list (at-bim:ifc-s (at-bim:ifc-guid)) (at-bim:ifc-r owner)
                             "$" "$" (at-bim:ifc-r opening-id) (at-bim:ifc-r el)))
         (at-bim:ifc-contained-add (car sp) el)
+        (at-bim:ifc-type-attach owner el kind type-name)
         el)))
 
 (defun at-bim:ifc-pipe-entity (storey-key name pts dia opts
@@ -592,6 +811,7 @@ opts: ((\"MATERIAL\" . \"C30\") (\"PSET\" . ((\"k\" . v)...)) (\"WIDTH\" . 1000.
             (at-bim:ifc-relpset owner el
                                 (at-bim:ifc-pset owner "Pset_AtBim"
                                                  (cdr (assoc "PSET" opts)))))
+        (at-bim:ifc-apply-qto owner el opts)
         el)))
 
 ;;; ---------------------------------------------------------------- 导出生命周期
@@ -618,7 +838,12 @@ levels: ((\"F1\" \"一层\" 0.0) (\"F2\" \"二层\" 3600.0) ...)"
         (at-bim:ctx-set "SUBCTX" (cadr g))
         (at-bim:ctx-set "PROJECT"
                         (at-bim:ifc-project owner units (car g) project-name))
-        (setq site-plc (at-bim:ifc-plc nil 0.0 0.0 0.0))
+        ;; DXF 导入的模型已经平移到局部坐标，测量原点记在 *at-bim:ifc-origin*；
+        ;; 把原点写进 IfcSite placement，模型在 IFC 里仍对得上大地坐标。
+        (if *at-bim:ifc-origin*
+            (setq site-plc (at-bim:ifc-plc nil (car *at-bim:ifc-origin*)
+                                          (cadr *at-bim:ifc-origin*) 0.0))
+            (setq site-plc (at-bim:ifc-plc nil 0.0 0.0 0.0)))
         (setq site (at-bim:ifc-site owner site-plc "场地"))
         (at-bim:ctx-set "SITE" site)
         (setq bld-plc (at-bim:ifc-plc site-plc 0.0 0.0 0.0))
@@ -636,8 +861,8 @@ levels: ((\"F1\" \"一层\" 0.0) (\"F2\" \"二层\" 3600.0) ...)"
         (at-bim:ifc-relaggregates owner bld (mapcar 'cadr storeys))
         T)))
 
-(defun at-bim:ifc-end (/ container storey-id ids)
-  "结束导出：写各楼层的空间归属关系、文件尾并关闭，返回文件路径。"
+(defun at-bim:ifc-end (/ container storey-id ids spaces)
+  "结束导出：写各楼层的空间归属/聚合关系、文件尾并关闭，返回文件路径。"
   "文件路径"
   "示例: (at-bim:ifc-end)"
   (setq container (at-bim:ctx-get "CONTAINED"))
@@ -646,6 +871,13 @@ levels: ((\"F1\" \"一层\" 0.0) (\"F2\" \"二层\" 3600.0) ...)"
           ids (cdr c))
     (if ids
         (at-bim:ifc-relcontained (at-bim:ctx-get "OWNER") ids storey-id)))
+  ;; IfcSpace 不能用 ContainedInSpatialStructure（WR31），改由楼层聚合
+  (setq spaces (at-bim:ctx-get "SPACES"))
+  (foreach c spaces
+    (setq storey-id (car c)
+          ids (cdr c))
+    (if ids
+        (at-bim:ifc-relaggregates (at-bim:ctx-get "OWNER") storey-id ids)))
   (at-bim:ifc-close (at-bim:ctx-get "FP"))
   (at-bim:ctx-get "PATH"))
 
@@ -778,6 +1010,7 @@ at-bim 导出器的实体 ID 连续（1..N），悬空检查退化为 id 范围�
   "示例: (at-bim:ai-ifc-demo nil)"
   (if (null path)
       (setq path (strcat (getvar "TEMPPREFIX") "atbim-demo.ifc")))
+  (setq *at-bim:ifc-origin* nil)
   (setq levels (list (list "F1" "一层" 0.0) (list "F2" "二层" 3600.0)))
   (setq walls (list
                (cons "W-S" (list (list 0.0 -100.0) (list 6000.0 -100.0)

@@ -164,7 +164,7 @@
   (setq v (assoc key alist))
   (if v (cdr v) default))
 
-(defun at-bim:import-one (el / cls p lv ps typ opts pts c1 c2 out)
+(defun at-bim:import-one (el / cls p lv ps typ opts pts c1 c2 out o2)
   "按 JSON 元素重建一个构件，返回 ename 或 nil。"
   "ename 或 nil"
   "示例: (at-bim:import-one el)"
@@ -199,6 +199,14 @@
      (setq out (at-bim:ai-slab (at-bim:pget p "PTS" nil)
                                (at-bim:pget p "TH" 120.0)
                                (at-bim:pget p "Z" 0.0) opts)))
+    ((equal cls "FLOOR")
+     (setq o2 (list (cons "PSET" ps) (cons "TYPE" typ)))
+     (if (at-bim:pget p "TOP" nil)
+         (setq o2 (cons (cons "TOP" (at-bim:pget p "TOP" nil)) o2)))
+     (if (at-bim:pget p "Z" nil)
+         (setq o2 (cons (cons "BOTTOM" (at-bim:pget p "Z" nil)) o2)))
+     (setq out (at-bim:ai-floor-pts (at-bim:pget p "PTS" nil) lv
+                                    (at-bim:pget p "TH" 100.0) o2)))
     ((equal cls "STAIR")
      (setq out (at-bim:ai-stair (at-bim:pget p "P1" nil) (at-bim:pget p "P2" nil)
                                 (at-bim:pget p "WIDTH" 1200.0)
@@ -208,7 +216,7 @@
     (T nil))
   out)
 
-(defun at-bim:ai-import-json (path / s obj lv els made n e w)
+(defun at-bim:ai-import-json (path / s obj lv els made n e w id)
   "AI 入口：从 JSON 重建模型（楼层先建，再建构件与洞口），返回汇总字符串。
 重复导入会叠加构件（不自动清空）。"
   "string"
@@ -220,10 +228,13 @@
       (progn
         (at-bim:proj-init)
         (foreach lv (at-bim:pget obj "levels" nil)
-          (at-bim:level-add (at-bim:pget lv "ID" "L1")
+          (setq id (at-bim:pget lv "ID" "L1"))
+          (at-bim:level-add id
                             (at-bim:pget lv "NAME" "一层")
                             (at-bim:pget lv "ELEV" 0.0)
-                            (at-bim:pget lv "HEIGHT" 3000.0)))
+                            (at-bim:pget lv "HEIGHT" 3000.0))
+          (if (at-bim:pget lv "ALIGN" nil)
+              (at-bim:level-align-set id (at-bim:pget lv "ALIGN" nil))))
         (setq made 0
               n 0)
         (foreach el (at-bim:pget obj "elements" nil)

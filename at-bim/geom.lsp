@@ -155,13 +155,28 @@ justify: \"CENTER\"（默认，中心线居中）/ \"LEFT\" / \"RIGHT\"。"
       (layer:make name color nil nil))
   name)
 
+(defun at-bim:clean-pts (pts / out prev p)
+  "去掉相邻重复点（1mm 容差），返回二维点表；用于 region 前清理退化轮廓。"
+  "二维点表"
+  "示例: (at-bim:clean-pts '((0 0) (0 0) (1000 0) (1000 1000)))"
+  (setq out nil
+        prev nil)
+  (foreach p pts
+    (setq p (at-bim:pt-2d p))
+    (if (or (null prev) (> (distance p prev) 1.0))
+        (setq out (cons p out)
+              prev p)))
+  (reverse out))
+
 (defun at-bim:make-solid (pts z h layer / env pl rg solid ms typ)
   "由二维轮廓 + 标高 z 竖向拉伸 h 生成 3DSOLID，返回 ename；失败 nil。
-过程中会保存/恢复 DELOBJ、OSMODE。"
+过程中会保存/恢复 DELOBJ、OSMODE；region 前清理重复点与退化轮廓。"
   "ename 或 nil"
   "示例: (at-bim:make-solid '((0 0) (1000 0) (1000 1000)) 0.0 3000.0 \"BIM-WALL\")"
-  (if (or (null pts) (< (length pts) 3) (null h) (<= h 0.0))
-      (progn (princ "\nat-bim:make-solid: 轮廓点不足或高度不合法。") nil)
+  (if (and pts (>= (length pts) 3)) (setq pts (at-bim:clean-pts pts)))
+  (if (or (null pts) (< (length pts) 3) (null h) (<= h 0.0)
+          (<= (at-bim:poly-area pts) 1.0))
+      (progn (princ "\nat-bim:make-solid: 轮廓点不足/面积过小/高度不合法。") nil)
       (progn
         (setq env (at-bim:env-save))
         (setvar "DELOBJ" 0)

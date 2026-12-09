@@ -12,14 +12,20 @@
 
 ;;; ---------------------------------------------------------------- 初始化
 
-(defun at-bim:ifc-init ()
-  "开始一次导出前重置 IFC 状态（实体 ID 归零、GUID 种子初始化）。"
+(defun at-bim:ifc-init (/ ms)
+  "开始一次导出前重置 IFC 状态（实体 ID 归零、GUID 种子初始化）。
+种子先取绝对值再取模 1000003：`fix` 在 32 位整数溢出时会返回负数，
+不处理会让 `substr` 收到负下标（实测报“参数值错误: 正 -40”）。"
   "nil"
   "示例: (at-bim:ifc-init)"
   (setq *at-bim:ifc-id* 0)
+  (setq ms (getvar "MILLISECS"))
+  (if (null ms) (setq ms 0))
   (setq *at-bim:ifc-entropy*
-        (fix (+ (* 86400000.0 (- (getvar "CDATE") (fix (getvar "CDATE"))))
-                (getvar "MILLISECS"))))
+        (rem (abs (fix (+ (* 86400000.0 (- (getvar "CDATE")
+                                           (fix (getvar "CDATE"))))
+                          ms)))
+             1000003))
   (princ))
 
 (defun at-bim:ifc-next-id ()
@@ -34,7 +40,8 @@
   "22 字符字符串"
   "示例: (at-bim:ifc-guid)"
   (setq chars "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$")
-  (if (null *at-bim:ifc-entropy*) (at-bim:ifc-init))
+  (if (or (null *at-bim:ifc-entropy*) (< *at-bim:ifc-entropy* 0))
+      (at-bim:ifc-init))
   (setq seed *at-bim:ifc-entropy*)
   (setq guid ""
         i 0)
@@ -45,6 +52,7 @@
                        (* i 7919)
                        *at-bim:ifc-id*)
                     1000003))
+    (if (< seed 0) (setq seed (- seed)))
     (setq guid (strcat guid (substr chars (1+ (rem seed 64)) 1))))
   (setq *at-bim:ifc-entropy* (1+ seed))
   ;; IFC GlobalId 是 128 位 base64（22 字符 = 132 位），首位只能编码 2 位，

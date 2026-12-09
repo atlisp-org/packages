@@ -12,7 +12,7 @@
   (if c c 0))
 
 (defun at-bim:register-element (en cls level params outline inner opts
-                                / id data typ pset)
+                                / id data typ pset mat)
   "给实体写入构件身份：XData 索引 + LData 参数，返回构件 ID。"
   "构件 ID"
   "示例: (at-bim:register-element en \"COLUMN\" \"L1\" params outline nil opts)"
@@ -31,6 +31,8 @@
                    (cons "OUTLINE" outline)
                    (cons "PSET" pset)))
   (if inner (setq data (cons (cons "INNER" inner) data)))
+  (setq mat (at-bim:opt opts "MATERIAL" nil))
+  (if mat (setq data (cons (cons "MATERIAL" mat) data)))
   (at-bim:set-data en data)
   id)
 
@@ -204,6 +206,228 @@ rise: 单级高（nil 时按 opts 的 \"TOTAL\" 均分，默认 150）。"
                              (rtos (* rise steps) 2 0) "）。"))
               en)))))
 
+(defun at-bim:ai-space (pt area perim h z name opts
+                        / disc w d outline en level pset)
+  "AI 入口：创建房间空间（IfcSpace 用的占位轮廓），返回 ename；失败 nil。
+pt: 房间中心点；area: 面积 mm²；perim: 周长 mm（area/perim 任一为 0 时按正方形近似）；
+h: 空间净高 mm；z: 地面标高 mm；name: 房间名（建议 ASCII）。
+opts 可带 (\"LEVEL\" . \"L1\") / (\"PSET\" . ((\"k\" . v)...))。
+注：DXF 中的天正 TCH_SPACE 只有中心/面积/周长，没有房间多边形，
+这里按面积+周长反算一个轴对齐矩形作为占位轮廓，用于 IFC 面积统计与空间归属。"
+  "ename 或 nil"
+  "示例: (at-bim:ai-space '(3000 2000) 12000000.0 14000.0 3000.0 0.0 \"ROOM-01\" nil)"
+  (if (or (null pt) (null h) (<= h 0.0) (null z))
+      (progn (princ "\nat-bim:ai-space: 参数不合法（需要 pt/h/z）。") nil)
+      (progn
+        (if (null area) (setq area 0.0))
+        (if (null perim) (setq perim 0.0))
+        (setq disc (- (* perim perim) (* 16.0 area)))
+        (if (and (> area 0.0) (> perim 0.0) (>= disc 0.0))
+            (setq w (/ (+ perim (sqrt disc)) 4.0)
+                  d (/ (- perim (sqrt disc)) 4.0))
+            (progn
+              (setq w (if (> area 0.0) (sqrt area) 1000.0))
+              (setq d w)))
+        (if (or (null w) (<= w 0.0)) (setq w 1000.0))
+        (if (or (null d) (<= d 0.0)) (setq d w))
+        (setq outline (at-bim:rect-pts pt w d))
+        (setq en (at-bim:make-pline outline (float z)))
+        (if (null en)
+            nil
+            (progn
+              (at-bim:ensure-layer "BIM-SPACE" 8)
+              (entmod (append (entget en) (list (cons 8 "BIM-SPACE"))))
+              (setq level (at-bim:opt opts "LEVEL" (at-bim:default-level)))
+              (setq pset (at-bim:opt opts "PSET" nil))
+              (at-bim:register-element
+               en "SPACE" level
+               (list (cons "PT" pt) (cons "W" (float w)) (cons "D" (float d))
+                     (cons "AREA" (float area)) (cons "PERIM" (float perim))
+                     (cons "H" (float h)) (cons "Z" (float z))
+                     (cons "NAME" (if name name "")))
+               outline nil
+               (list (cons "TYPE" "SPACE") (cons "PSET" pset)
+                     (cons "MATERIAL" (at-bim:opt opts "MATERIAL" nil))))
+              (princ (strcat "\n空间 " (if name name "") " 已生成"
+                             (if area (strcat "（面积 " (rtos (/ area 1000000.0) 2 2)
+                                              " m²）") "") "。"))
+              en)))))
+
+(defun at-bim:ai-space-pts (pts h z name opts
+                            / en level pset area perim cx cy w d i p xmin ymin xmax ymax)
+  "AI 入口：按给定闭合边界创建 SPACE（IfcSpace），返回 ename；失败 nil。
+与 ai-space 的区别：使用真实房间多边形，而不是面积/周长反算矩形。"
+  "ename 或 nil"
+  "示例: (at-bim:ai-space-pts '((0 0) (6000 0) (6000 4000) (0 4000)) 2900.0 0.0 \"ROOM1\" nil)"
+  (if (or (null pts) (< (length pts) 3) (null h) (<= h 0.0) (null z))
+      (progn (princ "\nat-bim:ai-space-pts: 参数不合法。") nil)
+      (progn
+        (setq en (at-bim:make-pline pts (float z)))
+        (if (null en)
+            nil
+            (progn
+              (at-bim:ensure-layer "BIM-SPACE" 8)
+              (entmod (append (entget en) (list (cons 8 "BIM-SPACE"))))
+              (setq level (at-bim:opt opts "LEVEL" (at-bim:default-level)))
+              (setq pset (at-bim:opt opts "PSET" nil))
+              (setq area (abs (at-bim:poly-area pts)))
+              (setq perim (at-bim:path-len (append pts (list (car pts)))))
+              (setq i 0)
+              (foreach p pts
+                (if (= i 0)
+                    (setq xmin (car p) xmax (car p) ymin (cadr p) ymax (cadr p))
+                    (setq xmin (min xmin (car p)) xmax (max xmax (car p))
+                          ymin (min ymin (cadr p)) ymax (max ymax (cadr p))))
+                (setq i (1+ i)))
+              (setq cx (/ (+ xmin xmax) 2.0)
+                    cy (/ (+ ymin ymax) 2.0)
+                    w (- xmax xmin)
+                    d (- ymax ymin))
+              (at-bim:register-element
+               en "SPACE" level
+               (list (cons "PT" (list cx cy)) (cons "W" (float w)) (cons "D" (float d))
+                     (cons "AREA" (float area)) (cons "PERIM" (float perim))
+                     (cons "H" (float h)) (cons "Z" (float z))
+                     (cons "NAME" (if name name "")))
+               pts nil
+               (list (cons "TYPE" "SPACE") (cons "PSET" pset)
+                     (cons "MATERIAL" (at-bim:opt opts "MATERIAL" nil))))
+              (princ (strcat "\n空间 " (if name name "") " 已生成（"
+                             (rtos (/ area 1000000.0) 2 2) " m²）。"))
+              en)))))
+
+(defun at-bim:level-elems (level / e d out)
+  "返回某楼层的全部构件 ename；level 为 nil 时返回全部。"
+  "ename 列表"
+  "示例: (at-bim:level-elems \"L1\")"
+  (setq out nil)
+  (foreach e (at-bim:elems nil)
+    (setq d (at-bim:get-data e))
+    (if (or (null level) (equal (cdr (assoc "LEVEL" d)) level))
+        (setq out (cons e out))))
+  (reverse out))
+
+(defun at-bim:level-bbox (level / first xmin ymin xmax ymax e d cls pts p)
+  "某楼层墙/柱/房间的平面包围盒 (xmin ymin xmax ymax)；不含已有楼板/地面。"
+  "list 或 nil"
+  "示例: (at-bim:level-bbox \"L1\")"
+  (setq first T)
+  (foreach e (at-bim:level-elems level)
+    (setq d (at-bim:get-data e)
+          cls (cdr (assoc "CLASS" d))
+          pts (cdr (assoc "OUTLINE" d)))
+    (if (and pts (not (member cls '("FLOOR" "SLAB"))))
+        (foreach p pts
+          (if first
+              (setq xmin (car p) xmax (car p) ymin (cadr p) ymax (cadr p) first nil)
+              (setq xmin (min xmin (car p)) xmax (max xmax (car p))
+                    ymin (min ymin (cadr p)) ymax (max ymax (cadr p)))))))
+  (if first nil (list xmin ymin xmax ymax)))
+
+(defun at-bim:floor-z (level th opts / top bottom)
+  "楼地面底/顶标高：返回 (z top)；opts 可给 TOP/BOTTOM。"
+  "list"
+  "示例: (at-bim:floor-z \"L1\" 100.0 nil)"
+  (setq top (at-bim:opt opts "TOP" (at-bim:level-elev level)))
+  (if (null top) (setq top 0.0))
+  (setq bottom (at-bim:opt opts "BOTTOM" nil))
+  (if bottom
+      (list (float bottom) (+ (float bottom) (float th)))
+      (list (- (float top) (float th)) (float top))))
+
+(defun at-bim:ai-floor-pts (pts level th opts
+                            / en z top ps m)
+  "AI 入口：按给定闭合边界生成楼地面（FLOOR），返回 ename；失败 nil。
+pts: 边界点表（mm）；level: 楼层；th: 厚度（默认 100）；opts 可带 TOP/BOTTOM/PSET。"
+  "ename 或 nil"
+  "示例: (at-bim:ai-floor-pts '((0 0) (10000 0) (10000 8000) (0 8000)) \"L1\" 100.0 nil)"
+  (setq level (if level level (at-bim:default-level)))
+  (if (or (null pts) (< (length pts) 3))
+      (progn (princ "\nat-bim:ai-floor-pts: 边界点不足。") nil)
+      (progn
+        (if (or (null th) (<= th 0.0)) (setq th 100.0))
+        (setq z (car (at-bim:floor-z level th opts))
+              top (cadr (at-bim:floor-z level th opts)))
+        (setq en (at-bim:make-solid pts z th "BIM-FLOOR"))
+        (if (null en)
+            nil
+            (progn
+              (setq ps (list (cons "Category" "楼地面")
+                             (cons "FloorTop" top)
+                             (cons "Thickness" (float th))))
+              (setq ps (append ps (at-bim:opt opts "PSET" nil)))
+              (at-bim:register-element
+               en "FLOOR" level
+               (list (cons "PTS" pts) (cons "TH" (float th))
+                     (cons "H" (float th)) (cons "Z" z)
+                     (cons "TOP" top))
+               pts nil
+               (list (cons "TYPE" "FLOOR") (cons "PSET" ps)
+                     (cons "MATERIAL" (at-bim:opt opts "MATERIAL" "C30"))))
+              (princ (strcat "\n楼地面已生成（" level "，厚 "
+                             (rtos th 2 0) "，顶标高 " (rtos top 2 0) "）。"))
+              en)))))
+
+(defun at-bim:ai-floor (level th opts / bb pts x0 y0 x1 y1 m)
+  "AI 入口：按本层墙/柱/房间的包围盒自动生成一块楼地面，返回 ename；失败 nil。
+level: 楼层；th: 厚度（默认 100）；opts 可带 TOP/BOTTOM/MARGIN/PSET。"
+  "ename 或 nil"
+  "示例: (at-bim:ai-floor \"L1\" 100.0 nil)"
+  (setq level (if level level (at-bim:default-level)))
+  (setq bb (at-bim:level-bbox level))
+  (if (null bb)
+      (progn (princ (strcat "\nat-bim:ai-floor: 楼层 " level " 没有可用轮廓。")) nil)
+      (progn
+        (setq m (at-bim:opt opts "MARGIN" 0.0))
+        (setq x0 (- (car bb) m) y0 (- (cadr bb) m)
+              x1 (+ (caddr bb) m) y1 (+ (cadddr bb) m))
+        (setq pts (list (list x0 y0) (list x1 y0) (list x1 y1) (list x0 y1)))
+        (at-bim:ai-floor-pts pts level th opts))))
+
+(defun at-bim:ai-floor-rooms (level th opts
+                              / e d p pts z top made ps name area en)
+  "AI 入口：按本层每个 SPACE 的房间轮廓生成楼地面，返回生成数量。
+没有房间时退回 at-bim:ai-floor 生成一块整层地面。"
+  "整数"
+  "示例: (at-bim:ai-floor-rooms \"L1\" 80.0 nil)"
+  (setq level (if level level (at-bim:default-level)))
+  (if (or (null th) (<= th 0.0)) (setq th 80.0))
+  (setq made 0)
+  (foreach e (at-bim:elems 11)
+    (setq d (at-bim:get-data e))
+    (if (equal (cdr (assoc "LEVEL" d)) level)
+        (progn
+          (setq p (cdr (assoc "PARAMS" d))
+                pts (cdr (assoc "OUTLINE" d))
+                name (cdr (assoc "NAME" p))
+                area (cdr (assoc "AREA" p)))
+          (if pts
+              (progn
+                (setq z (car (at-bim:floor-z level th opts))
+                      top (cadr (at-bim:floor-z level th opts)))
+                (setq ps (list (cons "Category" "楼地面")
+                               (cons "Thickness" (float th))
+                               (cons "FloorTop" top)))
+                (if (and name (/= name "")) (setq ps (cons (cons "RoomName" name) ps)))
+                (if (and area (> area 0.0))
+                    (setq ps (cons (cons "RoomArea" (/ area 1000000.0)) ps)))
+                (setq en (at-bim:make-solid pts z th "BIM-FLOOR"))
+                (if en
+                    (progn
+                      (at-bim:register-element
+                       en "FLOOR" level
+                       (list (cons "PTS" pts) (cons "TH" (float th))
+                             (cons "H" (float th)) (cons "Z" z) (cons "TOP" top))
+                       pts nil
+                       (list (cons "TYPE" "FLOOR") (cons "PSET" ps)
+                     (cons "MATERIAL" (at-bim:opt opts "MATERIAL" "C30"))))
+                      (setq made (1+ made)))))))))
+  (if (= made 0)
+      (progn
+        (setq en (at-bim:ai-floor level th opts))
+        (if en 1 0))
+      made))
+
 (princ)
 
 ;;; ---------------------------------------------------------------- 交互入口
@@ -212,8 +436,10 @@ rise: 单级高（nil 时按 opts 的 \"TOTAL\" 均分，默认 150）。"
 (@:add-menu "BIM" "画梁" "(at-bim:beam-ui)")
 (@:add-menu "BIM" "画板" "(at-bim:slab-ui)")
 (@:add-menu "BIM" "画楼梯" "(at-bim:stair-ui)")
+(@:add-menu "BIM" "楼地面(自动)" "(at-bim:floor-ui)")
+(@:add-menu "BIM" "按房间楼地面" "(at-bim:floor-rooms-ui)")
 
-(defun at-bim:level-z ()
+(defun at-bim:level-z (/ z)
   "当前默认楼层的标高（没有则 0）。"
   "实数"
   "示例: (at-bim:level-z)"
@@ -301,6 +527,35 @@ rise: 单级高（nil 时按 opts 的 \"TOTAL\" 均分，默认 150）。"
               (if (null rise) (setq rise 150.0))
               (setq z (at-bim:level-z))
               (at-bim:ai-stair p1 p2 w steps rise z nil)))))
+  (princ))
+
+
+(defun at-bim:floor-ui (/ level th)
+  "交互：选择楼层，按墙/柱/房间包围盒生成整层楼地面。"
+  "nil"
+  "示例: (at-bim:floor-ui)"
+  (@:help '("按本层墙/柱/房间包围盒生成楼地面"))
+  (at-bim:proj-init)
+  (princ (strcat "\n楼层：" (at-bim:ai-level-list)))
+  (setq level (getstring "\n楼层 ID <L1>:"))
+  (if (= level "") (setq level (at-bim:default-level)))
+  (setq th (getdist "\n楼地面厚度<100>:"))
+  (if (null th) (setq th 100.0))
+  (at-bim:guard 'at-bim:ai-floor (list level th nil))
+  (princ))
+
+(defun at-bim:floor-rooms-ui (/ level th)
+  "交互：选择楼层，按每个房间轮廓生成楼地面。"
+  "nil"
+  "示例: (at-bim:floor-rooms-ui)"
+  (@:help '("按本层每个房间轮廓生成楼地面"))
+  (at-bim:proj-init)
+  (princ (strcat "\n楼层：" (at-bim:ai-level-list)))
+  (setq level (getstring "\n楼层 ID <L1>:"))
+  (if (= level "") (setq level (at-bim:default-level)))
+  (setq th (getdist "\n楼地面厚度<80>:"))
+  (if (null th) (setq th 80.0))
+  (at-bim:guard 'at-bim:ai-floor-rooms (list level th nil))
   (princ))
 
 (princ)

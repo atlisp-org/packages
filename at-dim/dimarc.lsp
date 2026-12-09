@@ -26,7 +26,7 @@
 	(- (entity:getdxf arc 51)
 	   (entity:getdxf arc 50)))
   (if (< ang-all 0)
-      (setq ang-all (+ pi ang-all)))
+      (setq ang-all (+ (* 2 pi) ang-all)))
   (setq ang-per (/ ang-all n))
   (setq i 0)
   (repeat n

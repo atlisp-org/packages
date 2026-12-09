@@ -109,3 +109,59 @@
 | I4/I5 文档化限制与文案 | P3 | 0.2h | — |
 
 > P0 无；P1 为视口开关分离系列（iMini 高频命令）、vplayer 作用域改进、重复入口收敛。
+
+## 2026-12 视口内反冻（vp-extra.lsp，已完成）
+
+来源：贱人工具箱 6.6 菜单「视口内反冻」。
+
+- `@layout:ai-vplayer-invert`：把视口保存的图层状态整体取反
+  （on↔off / freeze↔thaw，可按 what 只反开关或只反冻结），再保存+应用。
+- 交互 `@layout:vplayer-invert`：选视口，问反开关/冻结/全部。
+- `atlisp-lint` 0 error。
+
+实测中修掉的既有 bug（ZWCAD 24.1s）：
+
+1. `@layout:ename-p` 用 `(listp x)` + `(car x)` 判断 ename——ZWCAD 的 ename
+   不能 car，导致 `@layout:vp-p` 恒假，vp-scale/vport-lock/vplayer 等一整套
+   AI 函数都返回 nil。改为 `(= 'ename (type x))`。
+2. `@layout:vp-list` / `layout-ents` / `ss-to-list` / `vp-grey-layers` 以及
+   `plot.lsp` 的布图循环里 `(ssname ss (1- (sslength ss)))` 恒取最后一个图元
+   （`@layout:vports` 会返回重复句柄），改为索引递增。
+3. `@layout:ai-vplayer` 用 `(= 2 (length x))` 校验点对，ZWCAD 对点对调用 length
+   报“列表错误: …”，改为兼容点对/两元素表。
+4. 图层多时保存串超过 XDATA `1000` 的 255 字符上限：改为 200 字符分段写入、
+   读取拼接；ZWCAD 的 VIEWPORT 不接受新增 xdata，增加
+   `*layout:vplayer-store*`（按句柄）会话内兜底，查询优先读内存。
+
+CAD 实测（2026-12-08，ZWCAD 24.1s，77 个图层 + 布局1 视口）：
+`ai-vplayer-invert "on"` 第一次把 A/B/C 由全开变全关并返回 77 对；
+`ai-vplayer-query` 读回 77 对（A/B/C = OFF）；再取反一次恢复全开。
+
+## 布局补强（layout-extra2.lsp，2026-12-08）
+
+已落地的参数化简化版（菜单「布局2」，**未 CAD 实测**）：
+
+- **批量视口网格（P1）**：`@layout:ai-vports-grid` — 行×列建视口，VLA AddPViewport。
+- **视口拆分（P1）**：`@layout:ai-vport-split` — n=2/4，沿用父视口比例。
+- **视口旋转（P1）**：`@layout:ai-vport-twist` — TwistAngle，角度归一。
+- **视口尺寸（P1）**：`@layout:ai-vport-size` — 组码 40/41 + VLA 宽高。
+- **关闭视口（P1）**：`@layout:ai-vport-close` — 保留主视口 id=1。
+- **对齐图纸（P1）**：`@layout:ai-align-drawing` — 按插入点平移 INSERT。
+
+后续（P2）：网格视口按图幅自动排布并套用打印比例（复用 `@layout:make-vp` 的
+model 视图参数）；拆分子视口重算 `view height` 而非仅平移中心；
+对齐图纸支持按图框外框（包围盒）对齐；ZWCAD 下 `vla-put-Width/Height` 实测。
+
+## CAD 实测（2026-12-08）
+
+- 6/6 通过：批量视口 4 个、拆分 2 个、尺寸、旋转、关闭、对齐图纸。实测修掉两处 ZWCAD 兼容问题：① 无 `lnot`，新增 @layout:bit-not；② 新建视口可能缺 12/15/70 组码，@layout:make-vp 改用 @layout:set-dxf 容错。
+
+- 新增 `@layout:ai-vports-grid-ex`（rows/cols/gap/size/mx/my/scale）；`@layout:make-vp` 改用 VLA CustomScale+Target 设置模型中心与比例（ZWCAD 无 ViewCenter 属性、直接改 12/17 组码会被重算）。实测 300×200 视口 target=(1000,500)、比例 0.02。
+
+## 补充五（2026-12-08）
+
+- 新增空间切换（MSPACE/PSPACE，返回 CVPORT）与详图符号（圆+直径线+上下文字）；CAD 实测 2/2 通过。
+
+## 补充（2026-12-08）
+
+- 视口旋转 `@layout:ai-vport-twist` 经 CAD 实测：30° → TwistAngle 0.523599，状态提升为完整实现。

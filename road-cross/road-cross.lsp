@@ -28,3 +28,78 @@
 (@:define-hotkey "sld" "(road-cross:sld)" )
 (@:define-hotkey "std" "(road-cross:std)" )
 (@:define-hotkey "prd" "(road-cross:prd)" )
+
+;; ============ 参数化道路（AI 入口，补充） ============
+
+(defun road-cross:offset (pts d / )
+  "内部：折线偏移，优先用 lib 的 geometry:offset-polyline。"
+  "点表 / nil"
+  "(road-cross:offset '((0 0) (100 0) (100 100)) 10)"
+  (if (null geometry:offset-polyline) (require 'geometry:*))
+  (geometry:offset-polyline pts d nil))
+
+
+(defun road-cross:make-pl (pts layer / dxf p)
+  "内部：建 LWPOLYLINE。"
+  "ename / nil"
+  "(road-cross:make-pl '((0 0) (100 0)) \"ROAD\")"
+  (setq dxf (list '(0 . "LWPOLYLINE")
+                  '(100 . "AcDbEntity")
+                  (cons 8 layer)
+                  '(100 . "AcDbPolyline")
+                  (cons 90 (length pts))
+                  '(70 . 0)))
+  (foreach p pts
+    (setq dxf (append dxf (list (cons 10 (list (car p) (cadr p)))))))
+  (entmakex dxf))
+
+(defun road-cross:ai-road (pts width sidewalk layer
+                           / lay w sw res cl lb rb ls rs)
+  "参数化道路：按中心线生成两侧边线、中心线和可选人行道线。
+   pts 中心线点表（>=2），width 路宽，sidewalk 人行道宽（nil/0 不画），
+   layer 图层（nil 用 ROAD）。
+   返回 (左边线 右边线 中心线 左人行道 右人行道) 中成功生成的表，失败 nil。"
+  "ename 列表或 nil"
+  "(road-cross:ai-road '((0 0) (5000 0) (5000 4000)) 4000 800 nil)"
+  (if (or (null pts) (< (length pts) 2)
+          (not (numberp width)) (<= width 0))
+      (progn (princ "road-cross:ai-road: 参数无效") nil)
+      (progn
+        (setq lay (if (and (eq 'str (type layer)) (/= layer "")) layer "ROAD"))
+        (if (not (tblsearch "layer" lay))
+            (progn
+              (if (null layer:make) (require 'layer:*))
+              (layer:make lay 7 "Continuous" 0)))
+        (setq w (/ width 2.0)
+              sw (if (and (numberp sidewalk) (> sidewalk 0)) sidewalk 0.0)
+              res nil)
+        (setq cl (road-cross:make-pl pts lay))
+        (if cl (setq res (cons cl res)))
+        (setq lb (road-cross:make-pl (road-cross:offset pts w) lay))
+        (if lb (setq res (cons lb res)))
+        (setq rb (road-cross:make-pl (road-cross:offset pts (- w)) lay))
+        (if rb (setq res (cons rb res)))
+        (if (> sw 0)
+            (progn
+              (setq ls (road-cross:make-pl (road-cross:offset pts (+ w sw)) lay))
+              (if ls (setq res (cons ls res)))
+              (setq rs (road-cross:make-pl (road-cross:offset pts (- (+ w sw))) lay))
+              (if rs (setq res (cons rs res)))))
+        (if res (reverse res) nil))))
+
+(@:add-menu "十字路口" "直线道路" "(road-cross:road)")
+
+(defun road-cross:road (/ pts w sw p res)
+  (setq pts (list (getpoint "\n道路起点: ")))
+  (while (setq p (getpoint (car pts) "\n下一点(回车结束): "))
+    (setq pts (cons p pts)))
+  (if (>= (length pts) 2)
+      (progn
+        (setq w (getdist "\n路宽 <4000>: "))
+        (setq sw (getdist "\n人行道宽 <800>: "))
+        (setq res (road-cross:ai-road (reverse pts)
+                                      (if w w 4000.0)
+                                      (if sw sw 800.0) nil))
+        (princ (strcat "\n道路已生成，图元 "
+                       (itoa (if res (length res) 0)) " 个"))))
+  (princ))

@@ -8,7 +8,7 @@
 |------|----|
 | 标识名 | `at-dim` |
 | 显示名 | @lisp标注 |
-| 版本 | 0.0.29 |
+| 版本 | 0.0.36 |
 | 分类 | 标注 |
 | 语言 | CHS |
 | 作者 | VitalGG |
@@ -78,6 +78,7 @@ Agent / MCP 可直接调用下列**无交互**入口（全部走形参，失败�
 | `at-dim:ai-dim-room` | `pt area-only` | MTEXT ename | 点所在闭合多段线的周长/面积，`area-only` 只标面积 |
 | `at-dim:ai-mleader-align` | `mleaders p1 p2` | 成功个数 | 多重引线文字对齐到基线 |
 | `at-dim:ai-leader2mleader` | `leaders` | 多重引线 ename 列表 | 转换并删除原引线 |
+| `at-dim:ai-revcloud` | `ent arc-len [layer] [color]` | 云线 ename | 沿闭合多段线/圆生成修订云线 |
 | `at-dim:ai-bzmc` | `ents` | TEXT ename 列表 | 块名/图案名标注 |
 | `at-dim:ai-index-name` | `str pt box` | `(文字 ename)` | 图名文字，`box` 非 nil 加矩形框否则下划线 |
 | `at-dim:ai-batch-dim` | `ents offset mode` | DIMENSION ename 列表 | 批量标注直线/多段线直段；`mode` 为 `auto`/`linear`/`aligned`，`offset` 为 nil 时用 6 倍字高 |
@@ -275,10 +276,12 @@ Agent / MCP 可直接调用下列**无交互**入口（全部走形参，失败�
 | `sum-dim.lsp` | 14 | 标注求和：选择标注计算值之和 |
 | `deviation.lsp` | 19 | 尺寸偏差与原值：增减偏差或恢复实际测量值 |
 | `merge-dim.lsp` | 71 | 标注合并（未注册菜单）：合并连续标注，内部辅助用 |
+| `revcloud.lsp` | 165 | 云线批注：沿闭合多段线/圆生成修订云线 |
 | `dim-core.lsp` | 529 | 标注增强核心：菜单注册 + 公共工具（dxf 读写、标注数据读取、建标注、几何运算、多段线取点、文字处理、撤销标记） |
 | `dim-tools-ext.lsp` | 719 | 标注增强命令：14 个交互入口 `at-dim:xxx` + 14 个 AI 入口 `at-dim:ai-xxx` |
 | `roughness.lsp` | 480 | 表面粗糙度：GB/T 131 三种模式、动态预览旋转/缩放、RA 属性块、AI 插入与改值入口 |
 | `batch-dim.lsp` | 481 | 批量标注：直线段自动判向/线性/对齐、弧半径与圆直径、端点去重、锁定层与弧段跳过统计 |
+| `dim-extra.lsp` | 839 | 标注附加：选字注释/多点注释/设定原点/标注外形/用字标线/下料标注 + 值改EQ/固定值/缩放值/解除关联/值加填充/值加外框/改值颜色/改值字高 |
 
 ## 使用示例
 
@@ -356,3 +359,157 @@ Esc 分支：`ESC_RET=NIL`、`ESC_PREVIEW=NIL`、`ESC_ROUGH=NIL`，系统变量�
 ## 许可证
 
 请查看源码获取许可信息。
+
+
+## AI 调用：标注等分与尺寸公差（dim-split / tolerance）
+
+| 函数 | 参数 | 说明 |
+|---|---|---|
+| `at-dim:ai-dim-divide` | `dim n keep` | 把一段标注等分成 n 段尺寸链（keep 非 nil 保留原标注） |
+| `at-dim:ai-dim-chain` | `p1 p2 n offset` | 两点之间直接生成 n 段等分尺寸链 |
+| `at-dim:ai-tolerance` | `size code` | 查上下偏差（H/h/js 5~12 级，≤500mm） |
+| `at-dim:ai-tolerance-text` | `size code` | 返回 `H7(+0.021/0)` 形式文字 |
+| `at-dim:ai-tolerance-apply` | `dim code size` | 把公差写到尺寸标注上（`<>H7(...)`） |
+| `at-dim:ai-tolerance-insert` | `pt code size h layer` | 写独立公差文字 |
+
+```lisp
+(at-dim:ai-dim-divide (car (entsel)) 4 nil)
+(at-dim:ai-dim-chain '(0 0) '(4000 0) 4 500)
+(at-dim:ai-tolerance-text 30 "H7")      ;; => "H7(+0.021/0)"
+(at-dim:ai-tolerance-apply (car (entsel)) "H7" 30)
+```
+
+命令 `DIMDF`（标注等分）、`TOL`（公差查询）。
+
+## AI 调用：对齐标注转线性（dim-convert）
+
+| 函数 | 参数 | 说明 |
+|---|---|---|
+| `at-dim:ai-dim-aligned->rotated` | `dims mode ang` | 批量转换；`mode` = `"auto"/"horizontal"/"vertical"`，`ang` 为弧度且优先；返回 `(转换数 跳过数 重建数)` |
+| `at-dim:dim-aligned->rotated` | — | 交互入口：选标注 → 选方向 |
+| `at-dim:dim-aligned-p` | `en` | 判断是否对齐标注（70 低 3 位 = 1） |
+| `at-dim:dim-convert-angle` | `en mode ang` | 计算目标角度 |
+
+```lisp
+;; 两个对齐标注转成水平线性标注
+(at-dim:ai-dim-aligned->rotated
+  (pickset:to-list (ssget '((0 . "DIMENSION")))) "horizontal" nil)
+```
+
+保留图层、标注样式、颜色、线宽、文字覆盖（组码 1）与文字位置；原位 `entmod` 失败时按原 DXF 重建。
+命令 `DIM2ROT`。
+
+## 逐点/平行线/角度标注（dim-more.lsp，2026-11-30）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-dim:ai-dim-points` | `pts offset layer` | 逐点连续标注，返回标注表 |
+| `at-dim:ai-dim-parallel` | `l1 l2 offset layer` | 两条平行线间距标注 |
+| `at-dim:ai-dim-angle` | `l1 l2 offset layer` | 两线夹角标注（DIMANGULAR） |
+| `at-dim:ai-dim-ext` | `mode` | 设置 DIMSE1/DIMSE2（BOTH/NONE/1/2，影响后续新建标注） |
+| `C:DIMM` | — | 交互入口：逐点/平行线/角度/尺寸界线 |
+
+```lisp
+(at-dim:ai-dim-points '((0 0) (1000 0) (1000 800)) 300 nil)
+(at-dim:ai-dim-parallel l1 l2 200 nil)
+(at-dim:ai-dim-angle l1 l2 500 nil)
+```
+
+## 坐标导出/导入/标注（coord-io.lsp，2026-12-08）
+
+| 命令 | AI 入口 | 说明 |
+|---|---|---|
+| 坐标导出 | `at-dim:ai-coord-export ents file` | 导出组码 10 坐标，表头 `点号,X,Y,Z,说明` |
+| 坐标导入 | `at-dim:ai-coord-import file height layer` | 每行生成 POINT + 说明文字 |
+| 坐标标注AI | `at-dim:ai-coord-label pt dx dy height layer` | 点旁标 `X=…` / `Y=…`（无交互） |
+| — | `at-dim:ai-coord-list ents` | 查看 `(序号 ename x y z 说明)` |
+
+```lisp
+(at-dim:ai-coord-export (ssget) "w:/tmp/coords.csv")
+(at-dim:ai-coord-import "w:/tmp/coords.csv" 1.0 "坐标")
+(at-dim:ai-coord-label '(100.0 200.0 0.0) 5.0 5.0 2.5 "坐标")
+```
+
+精度/前缀/XY 互换沿用 `@dim:units`、`@dim:prefix`、`@dim:switch-xy`；
+`at-dim:coord-fmt` 会临时把 DIMZIN 置 0，保证末尾 0 不被吃掉。
+CSV 以 CAD 系统代码页（中文 CAD 为 GBK）写出。
+
+## 标高与里程桩号（station.lsp，2026-12-08）
+
+| 命令 | AI 入口 | 说明 |
+|---|---|---|
+| 标高符号 | `at-dim:ai-elevation pt value height layer` | 倒三角 + 顶横线 + 文字 |
+| 里程桩号 | `at-dim:ai-station curve interval height layer start` | 沿曲线等距标 K{km}+{m}，带垂直短线 |
+
+```lisp
+(at-dim:ai-elevation '(200.0 0.0 0.0) "-1.250" 2.5 "0")
+(at-dim:ai-station (car (entsel)) 20.0 2.0 "0" 0.0)
+(at-dim:station-str 1234.5)   ;; => "K1+235"
+```
+
+桩号沿线方向书写（切线角），文字在曲线法向 3.2 倍字高处，短线长 2 倍字高；
+曲线类型支持 LINE/LWPOLYLINE/ARC/SPLINE 等 `vlax-curve-*` 可测的图元。
+
+## 标注附加工具（dim-extra.lsp，2026-12-08）
+
+来自贱人工具箱 6.6 的 14 个缺口。AI 入口全部无交互、参数化、失败返回 nil，
+提示只用 `princ`。菜单在面板「标注2」组。
+
+| 命令 | AI 入口 | 说明 |
+|---|---|---|
+| 选字注释 | `at-dim:ai-text-leader texts target-pt height layer` | 每个文字画引线到 target-pt，返回引线表 |
+| 多点注释 | `at-dim:ai-multi-note pts height layer prefix` | 每点旁写 `prefix+序号`，返回文字表 |
+| 设定原点 | `at-dim:ai-set-origin pt` | `_.UCS _O` 把原点设到 pt，返回 pt |
+| 标注外形 | `at-dim:ai-dim-outline curve offset layer` | 包围盒外扩画矩形并标宽/高，返回图元表 |
+| 用字标线 | `at-dim:ai-line-length-text lines height layer prefix` | 线中点写 `prefix+长度`，返回文字表 |
+| 下料标注 | `at-dim:ai-cut-dim curves height layer prefix` | 曲线中点写 `prefix L=长度`，返回文字表 |
+| 值改EQ | `at-dim:ai-dim-eq dims` | 写 1 组码 `EQ`，返回修改表 |
+| 固定值 | `at-dim:ai-dim-fix dims value` | 写 1 组码（数字去尾 0），返回修改表 |
+| 缩放值 | `at-dim:ai-dim-scale dims factor digits` | 测量值×factor 写 1 组码（digits 缺省 2） |
+| 解除关联 | `at-dim:ai-dim-dissociate dims` | `_.DIMDISASSOCIATE` 选择集整体执行，返回存活表 |
+| 值加填充 | `at-dim:ai-dim-mask dims factor layer` | 文字位置画 WIPEOUT，宽≈字数×字高×factor，高≈1.6×字高 |
+| 值加外框 | `at-dim:ai-dim-frame dims factor layer` | 同一位置画 LWPOLYLINE 矩形（宽高按 textbox 实测），返回框表 |
+| 改值颜色 | `at-dim:ai-dim-text-color dims color` | 写 62 组码，返回修改表 |
+| 改值字高 | `at-dim:ai-dim-text-height dims height` | 对每个标注样式设 DIMTXT，返回样式名表 |
+
+```lisp
+;; 选字注释
+(at-dim:ai-text-leader (ssget '((0 . "TEXT,MTEXT"))) '(500.0 0.0 0.0) 2.5 "引线")
+;; 多点注释
+(at-dim:ai-multi-note '((0.0 0.0) (100.0 0.0) (200.0 50.0)) 2.5 "注释" "P")
+;; 设定原点
+(at-dim:ai-set-origin '(1000.0 2000.0 0.0))
+;; 标注外形
+(at-dim:ai-dim-outline (car (entsel)) 10.0 "0")
+;; 用字标线 / 下料标注
+(at-dim:ai-line-length-text (ssget '((0 . "LINE"))) 2.5 "尺寸" "L=")
+(at-dim:ai-cut-dim (ssget) 2.5 "下料" "C1 ")
+;; 标注文字值操作
+(at-dim:ai-dim-eq (ssget '((0 . "DIMENSION"))))
+(at-dim:ai-dim-fix (ssget '((0 . "DIMENSION"))) 1000)
+(at-dim:ai-dim-scale (ssget '((0 . "DIMENSION"))) 2.0 1)
+(at-dim:ai-dim-mask (ssget '((0 . "DIMENSION"))) 1.0 "0")
+(at-dim:ai-dim-frame (ssget '((0 . "DIMENSION"))) 1.2 "0")
+(at-dim:ai-dim-text-color (ssget '((0 . "DIMENSION"))) 1)
+(at-dim:ai-dim-text-height (ssget '((0 . "DIMENSION"))) 3.0)
+```
+
+要点：
+
+- 文字位置优先 `vla-get-TextPosition`（封装在 `at-dim:dim-text-pt`），失败退回 11/10 组码；
+  字高读标注样式 140 组码（DIMTXT），缺失用 2.5。
+- 遮罩用 `entmakex` 建 WIPEOUT（10=插入点、11=U 向量、12=V 向量），失败退回
+  `_.WIPEOUT` 命令；随后用 `_.DRAWORDER` 把遮罩送到底、标注提到最前，保证文字可见。
+- 文字宽度按 `strlen` 估字数（中文 CAD 为 GBK，可能偏宽），因此 factor 可调。
+- 标注文字颜色/字高按需求写 62 组码 / 改标注样式 DIMTXT，属于“整样式”级别影响。
+- 引线起点从文字定位点向目标方向偏移 0.5 字高，避免压字。
+
+## AI 调用：标注打断（2026-12-08）
+
+| 函数 | 参数 | 说明 |
+|------|------|------|
+| `at-dim:ai-dim-break` | `dims obstacles` | DIMBREAK Auto 模式，在标注线与障碍物交点处打断 |
+
+```lisp
+(at-dim:ai-dim-break (ssget '((0 . "DIMENSION"))) (ssget))
+```

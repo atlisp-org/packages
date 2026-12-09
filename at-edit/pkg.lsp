@@ -1,9 +1,10 @@
 (@::def-pkg '((:NAME . "at-edit")
+        (:TIER . "core")
         (:FULL-NAME . "@lisp全能编辑")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.2.2")
-        (:LOCALE . "chs")
+        (:VERSION . "0.2.10")
+        (:LOCALE . "CHS")
         (:CATEGORY . "通用")
         (:REQUIRED . "base")
         (:OPENSOURCE . 0)
@@ -11,9 +12,14 @@
         (:URL . "http://atlisp.cn")
         (:FILES "at-edit"
             "transform"
+            "four-param"
+            "edit-ext"
+            "array-ext"
+            "smart-line"
             "rect"
             "draft"
             "scale-xy"
             "pline"
             "extend-both"
-            "zoom-detail")))
+            "zoom-detail"
+            "edit-extra")))

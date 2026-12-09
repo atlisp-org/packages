@@ -44,3 +44,22 @@
 - **版本**: 0.3.5
 - **分类**: 暖通
 - **开源**: 否
+
+## 管道图形补强（psk-extra.lsp，2026-12-08）
+
+参数化**简化版**，**未 CAD 实测**；命名空间 `psk:`，菜单「管道2」。
+
+| 菜单 | 交互命令 | AI 入口 | 说明 |
+|---|---|---|---|
+| 管道2 → PL转管道 | `(psk:pl-to-pipe)` | `psk:ai-pl-to-pipe pl width layer` | 多段线两侧偏移 width/2 + 两端封口，返回 4 个图元 |
+| 管道2 → 剖管符号 | `(psk:pipe-section)` | `psk:ai-pipe-section pt width` | 两个同心圆 + 4 条斜向剖面线（内圆半径取外圆 85%） |
+| 管道2 → 跨越弯头 | `(psk:crossing-elbow)` | `psk:ai-crossing-elbow pt1 pt2 r` | 90° 弯头：两段中心线 + 圆弧倒角（拐角取 (pt2.x, pt1.y)） |
+
+```lisp
+(psk:ai-pl-to-pipe (car (entsel)) 200 "PIPE")
+(psk:ai-pipe-section '(0 0 0) 200)
+(psk:ai-crossing-elbow '(0 0) '(500 300) 80)
+```
+
+限制：PL转管道按折线平移（转角斜接限 5 倍），AI 入口保留原多段线（交互命令转换后删除）；
+剖管符壁厚固定为外径的 7.5%，剖面线只做示意；跨越弯头只画中心线与圆弧，不生成双线管壁。

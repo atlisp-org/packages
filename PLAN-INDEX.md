@@ -2,7 +2,16 @@
 
 > 每包一份 `<pkg>/PLAN.md`。状态：⬜ 未开始 / 🔄 进行中 / ✅ 完成
 > 优先级标记：P0 必做 / P1 重要 / P2 可选。工时为 PLAN 内汇总的粗估。
+> 自动生成的分层/PLAN 状态见 [`docs/packages.md`](docs/packages.md) 与 [`docs/plan-status.md`](docs/plan-status.md)。
+>
+> **2026-11-30**：AutoCAD-CS 技术落地（应用包 perf/支持包、私有交付哈希、
+> at-sidebar 版本矩阵、文字避让、纯逻辑自测）见
+> [`docs/autocad-cs-gains-20261130.md`](docs/autocad-cs-gains-20261130.md)。
 
+> **2026-12-08**：贱人工具箱 6.6 功能清单 **558/558 全部实现**（简化/受限 0），
+> 详见 [`docs/jianren-toolbox-6.6-inventory.md`](docs/jianren-toolbox-6.6-inventory.md)。
+> 剩余为 27 个原版 DCL 对话框的 UI 复刻、跨 CAD 回归与发布。
+>
 | # | 包 | 规模(lsp/defun) | 状态 | 核心扩展点（Top3） | 总工时 |
 |---|----|----------------|------|-------------------|--------|
 | 1 | acmecad2021 | 2/1 | ✅ | ext:launch 提取；菜单乱码修复；批量转换 CLI | ≈11h |
@@ -22,65 +31,68 @@
 | 15 | at-dim | 11/21 | ✅ | true-value 置空非复原(P1)；cutting-symbol 三处拼写bug(P1)；尺寸链/批量对齐 | ≈32h |
 | 16 | at-documents | 2/17 | ✅ | 22个.libdoc全部缺失(P0)；文档覆盖 lib/src(58 ns)；(exit)修复(P0) | ≈22h |
 | 17 | at-elec | 2/8 | ✅ | @::*prefix* 未定义双崩(P0)；dyndraw 用法错误；配电箱回路统计 | ≈29h |
-| 18 | at-hvac | 5/14 | ⬜ | | |
-| 19 | at-lab | 20/39 | ⬜ | | |
-| 20 | at-layer | 2/8 | ⬜ | | |
-| 21 | at-layout | 9/19 | ⬜ | | |
-| 22 | at-linetype | 3/6 | ⬜ | | |
-| 23 | at-math | 12/74 | ⬜ | | |
-| 24 | at-nlp | 4/9 | ⬜ | | |
-| 25 | at-number | 3/3 | ⬜ | | |
-| 26 | at-planning | 3/14 | ⬜ | | |
-| 27 | at-plot | 7/23 | ✅ | 文件夹多图纸批打队列（顺序执行/逐图失败隔离）；参数化 PDF 打印 | ≈6h |
-| 28 | at-pm ⚠子模块 | 19/93 | ⬜ | | |
-| 29 | at-purge | 3/61 | ✅ | 不同属性合并重线 mini_line_union2(P2)；空选忽略属性合并(P2)；打断并删除短线 mini_break_erase(P2) | ≈11h |
-| 30 | at-select | 7/58 | ✅ | fastsel 沿线触碰/范围选项(P2)；链式支持 DIMENSION/SOLID/3DFACE(P2)；过滤引擎扩展(P2) | ≈10h |
-| 31 | at-session | 3/14 | ⬜ | | |
-| 32 | at-sidebar | 3/9 | ⬜ | | |
-| 33 | at-stat | 3/3 | ⬜ | | |
-| 34 | at-structure | 11/51 | ⬜ | | |
-| 35 | at-text | 20/141 | ⬜ | | |
-| 36 | at-validate | 2/24 | ⬜ | | |
-| 37 | at-wsad | 3/5 | ⬜ | | |
-| 38 | at-xdata | 3/6 | ⬜ | | |
-| 39 | autohotkey | 2/1 | ⬜ | | |
-| 40 | base | 29/159 | ⬜ | | |
-| 41 | block-update | 2/4 | ⬜ | | |
-| 42 | block-view | 4/338 | ⬜ | | |
-| 43 | boundary | 3/6 | ⬜ | | |
-| 44 | cmd-ext | 3/0 | ⬜ | | |
-| 45 | composing | 4/7 | ⬜ | | |
-| 46 | dev-tools ⚠子模块 | 23/158 | ⬜ | | |
-| 47 | dim-leader | 3/75 | 🔄 | 写图安全(*error*/回滚/图层)；text-box 按 TBOX2 重算 72/73；布局 5/7/8 接 obstacles；选择范围+试运行 | ≈43h |
-| 48 | doslib | 2/2 | ⬜ | | |
-| 49 | everything | 3/1 | ⬜ | | |
-| 50 | flange | 3/2 | ⬜ | | |
-| 51 | fonts | 4/27 | ✅ | iMini style_any/hz/khz + font_list 复现 | ≈5h |
-| 52 | game-wzq | 2/1 | ⬜ | | |
-| 53 | gis-tools (无pkg.lsp) | 0/py | ⬜ | | |
-| 54 | helloworld | 2/1 | ⬜ | | |
-| 55 | landscape-plants | 2/1 | ⬜ | | |
-| 56 | list-rec-wxh | 2/5 | ⬜ | | |
-| 57 | lpsidemenu | 3/4 | ⬜ | | |
-| 58 | mark-order | 3/4 | ⬜ | | |
-| 59 | networkx | 5/3 | ⬜ | | |
-| 60 | ocr | 3/1 | ⬜ | | |
-| 61 | ole | 2/20 | ✅ | iMini image2ole + oleimage_crop 复现 | ≈4h |
-| 62 | opendcl | 3/2 | ⬜ | | |
-| 63 | pdftk | 3/16 | ✅ | 页面旋转/按页提取/有序合并；盖章同步等待、跳过已盖章、失败汇总；下载改用 @:: API | ≈9h |
-| 64 | prefabricated-building | 7/17 | ⬜ | | |
-| 65 | psk-tools | 31/561 | ⬜ | | |
-| 66 | qrencode | 2/3 | ⬜ | | |
-| 67 | quadrilateral | 3/3 | ⬜ | | |
-| 68 | road-cross | 3/75 | ⬜ | | |
-| 69 | route-of-hole2shape | 2/12 | ⬜ | | |
-| 70 | saw-blade | 3/7 | ⬜ | | |
-| 71 | sidebar | 2/4 | ⬜ | | |
-| 72 | structure-tools | 3/2 | ⬜ | | |
-| 73 | svg2dxf | 3/3 | ⬜ | | |
-| 74 | xgjmtxcx | 3/1 | ⬜ | | |
-| 75 | youyun-plot | 2/1 | ⬜ | | |
-| 76 | at-bim | 20/242 | 🔄 | 先行版：guard/标准层复制/性能基线已完成；IFC 1000 构件 5.9s；多 CAD 矩阵与 stable 待做 | ≈320h |
+| 18 | at-evac | 11/122 | ✅ | E1~E5、网格/CA、烟雾耦合、@runtime 定时器叠加层动画 | ≈70h |
+| 19 | at-green | 2/22 | ✅ | 绿建评分（控制/评分/加分、控制项归零）；指标外置；绿色建材申报表 | ≈10h |
+| 20 | at-hvac | 5/14 | ⬜ | | |
+| 21 | at-lab | 20/39 | ⬜ | | |
+| 22 | at-layer | 2/8 | ⬜ | | |
+| 23 | at-layout | 9/19 | ⬜ | | |
+| 24 | at-linetype | 3/6 | ⬜ | | |
+| 25 | at-material | 2/31 | ✅ | 材料设备目录 CSV 导入；允许/限制/禁止/未登记检查；材料表汇总 | ≈6h |
+| 26 | at-math | 12/74 | ⬜ | | |
+| 27 | at-nlp | 4/9 | ⬜ | | |
+| 28 | at-number | 3/3 | ⬜ | | |
+| 29 | at-planning | 3/14 | ⬜ | | |
+| 30 | at-plot | 7/23 | ✅ | 文件夹多图纸批打队列（顺序执行/逐图失败隔离）；参数化 PDF 打印 | ≈6h |
+| 31 | at-pm ⚠子模块 | 19/93 | ⬜ | | |
+| 32 | at-purge | 3/61 | ✅ | 不同属性合并重线 mini_line_union2(P2)；空选忽略属性合并(P2)；打断并删除短线 mini_break_erase(P2) | ≈11h |
+| 33 | at-select | 7/58 | ✅ | fastsel 沿线触碰/范围选项(P2)；链式支持 DIMENSION/SOLID/3DFACE(P2)；过滤引擎扩展(P2) | ≈10h |
+| 34 | at-session | 3/14 | ⬜ | | |
+| 35 | at-sidebar | 3/9 | ⬜ | | |
+| 36 | at-stat | 3/3 | ⬜ | | |
+| 37 | at-structure | 11/51 | ⬜ | | |
+| 38 | at-text | 20/141 | ⬜ | | |
+| 39 | at-validate | 8/75 | ✅ | 规则引擎 + 图签规则；消防规则集；意见书出图（表格/图框/PDF） | ≈30h |
+| 40 | at-wsad | 3/5 | ⬜ | | |
+| 41 | at-xdata | 3/6 | ⬜ | | |
+| 42 | autohotkey | 2/1 | ⬜ | | |
+| 43 | base | 29/159 | ⬜ | | |
+| 44 | block-update | 2/4 | ⬜ | | |
+| 45 | block-view | 4/338 | ⬜ | | |
+| 46 | boundary | 3/6 | ⬜ | | |
+| 47 | cmd-ext | 3/0 | ⬜ | | |
+| 48 | composing | 4/7 | ⬜ | | |
+| 49 | dev-tools ⚠子模块 | 23/158 | ⬜ | | |
+| 50 | dim-leader | 3/75 | 🔄 | 写图安全(*error*/回滚/图层)；text-box 按 TBOX2 重算 72/73；布局 5/7/8 接 obstacles；选择范围+试运行 | ≈43h |
+| 51 | doslib | 2/2 | ⬜ | | |
+| 52 | everything | 3/1 | ⬜ | | |
+| 53 | flange | 3/2 | ⬜ | | |
+| 54 | fonts | 4/27 | ✅ | iMini style_any/hz/khz + font_list 复现 | ≈5h |
+| 55 | game-wzq | 2/1 | ⬜ | | |
+| 56 | gis-tools (无pkg.lsp) | 0/py | ⬜ | | |
+| 57 | helloworld | 2/1 | ⬜ | | |
+| 58 | landscape-plants | 2/1 | ⬜ | | |
+| 59 | list-rec-wxh | 2/5 | ⬜ | | |
+| 60 | lpsidemenu | 3/4 | ⬜ | | |
+| 61 | mark-order | 3/4 | ⬜ | | |
+| 62 | networkx | 5/3 | ⬜ | | |
+| 63 | ocr | 3/1 | ⬜ | | |
+| 64 | ole | 2/20 | ✅ | iMini image2ole + oleimage_crop 复现 | ≈4h |
+| 65 | opendcl | 3/2 | ⬜ | | |
+| 66 | pdftk | 3/16 | ✅ | 页面旋转/按页提取/有序合并；盖章同步等待、跳过已盖章、失败汇总；下载改用 @:: API | ≈9h |
+| 67 | prefabricated-building | 8/34 | ✅ | 装配率计算（五类权重/等级/CSV）；出图与构件自动统计待做 | ≈8h |
+| 68 | psk-tools | 31/561 | ⬜ | | |
+| 69 | qrencode | 2/3 | ⬜ | | |
+| 70 | quadrilateral | 4/5 | 🔄 | 新增 CSV 导出/导入四边（ai-export/ai-import）；标注加密逻辑仍为演示版 | ≈2h |
+| 71 | road-cross | 4/80 | 🔄 | 新增参数化道路 ai-road（边线/中心线/人行道）；十字路口生成器保留 | ≈4h |
+| 72 | route-of-hole2shape | 2/12 | ⬜ | | |
+| 73 | saw-blade | 3/7 | ⬜ | | |
+| 74 | sidebar | 2/4 | ⬜ | | |
+| 75 | structure-tools | 3/2 | ⬜ | | |
+| 76 | svg2dxf | 3/3 | ⬜ | | |
+| 77 | xgjmtxcx | 3/1 | ⬜ | | |
+| 78 | youyun-plot | 2/1 | ⬜ | | |
+| 79 | at-bim | 20/242 | 🔄 | 先行版：guard/标准层复制/性能基线已完成；IFC 1000 构件 5.9s；多 CAD 矩阵与 stable 待做 | ≈320h |
 
 ## 跨包主题（B10 收尾时统一复核）
 - [x] 论坛批次 2026-11-16：pdftk 旋转/提取/有序合并 + 盖章健壮化；at-edit 框选裁剪 + 等分插点；
@@ -126,6 +138,14 @@
 | at-select / at-purge / at-color | 合并 | +3 lsp / 10 命令 | ✅ | 快速选择/获得选择集/链式/触碰选择，一键清理/清理短线/词典/合并重线，全能变色/按层变色 |
 | at-pm / at-plot / ole / fonts / composing / at-math / at-number | 合并 | 🔄 | 🔄 | 图框合并、截图拆图、图片转 OLE、字形设置、矩形嵌套、文字计算、全能编号（子代理进行中） |
 
+## 公众号插件合集功能对照（2026-11）
+
+> 对照表：`docs/wechat-cad-plugins-album-20261117.md`（「cad插件免费分享01」213 篇 → 包/状态/说明）。
+> 本轮新增：at-number 带圈数字；at-edit 斜矩形/三点矩形/XY 分别缩放；at-dim 修订云线；
+> at-structure 重力式挡土墙；at-cnc 渐开线齿轮；at-session 时间戳另存/批量重命名；at-text 表格对齐。
+> 待实现：页码、图层特性清单、选择计数、包围框、块名引线、一键转正、复制到当前图层、
+> 文字互换、属性文字刷新、DCL 文字输入、型材截面。
+
 ### 方言坑（已写入 AGENTS.md「方言限制」）
 `let`/`let*` 不存在、无全局 `tan`、局部表不能绑 `t`/`nil`/`type`、`entity:make-lwpline` 不存在、
 `(last '(1 2 3))` 返回 3、`entmakex` 不能含 nil、`and`/`or` 只返回 T/nil、`member` 不适用于字符串、
@@ -135,3 +155,94 @@ DIMENSION 的 11/70 组码需 `vla-put-TextPosition`。
 - `check-lisp-pitfalls.py`：扫方言坑
 - `fix-let.py`：`let` → `setq` 并自动补局部变量表
 - `lisp-balance.py`：定位括号不平衡的具体函数
+
+## 新增包（2026-11-17，SLdesign 复现）
+
+| 包 | 规模 | 状态 | 说明 |
+|---|------|------|------|
+| at-scale | 1/17 | 🔄 | 绘图比例系统（SLdesign `HTBL`）：设置/换算/应用到标注线型填充文字、专业画法；待补比例面板与视口联动 |
+
+完整功能对照见 `docs/sldesign-reproduce-plan.md`。
+
+## 新功能开发计划（2026-11-27）
+
+> 完整计划：`docs/feature-plan-20261127.md`（现状体检 + B0~B6 批次 + 验收标准 + 排期）。
+> 一句话：先收口 53 个未提交路径、修 7 项已核实 P0，再按「4 个 S 级论坛需求 → 4 个 M 级论坛需求 →
+> 公众号 12 项 → SLdesign 剩余项」推进，约 234h。
+>
+> ⚠ 状态口径：本索引历史 ✅ 表示“PLAN 已产出”，**不代表 PLAN 内缺陷已修**。
+> 2026-11-27 抽查 `at-3d`、`at-color`、`at-curve`、`at-block`、`at-documents`、`align-array`
+> 仍有 PLAN 中 P0 原样存在，以 `docs/feature-plan-20261127.md` §1.2 的代码证据为准。
+
+## 新增系统包（2026-12-08，运行时）
+
+| 包 | 规模 | 状态 | 说明 |
+|---|------|------|------|
+| at-runtime | 1/33 | 🔄 | 通用 .NET 运行时：叠加层（圆/线/文字/进度）、@TICK、@BG(4 类任务)、诊断、net48/net8 矩阵 |
+
+## 新增包（2026-12-04，代理图形处理）
+
+| 包 | 规模 | 状态 | 说明 |
+|---|------|------|------|
+| at-proxy | 3/31 | 🔄 | 代理实体(ACAD_PROXY_ENTITY)处理：按类别(90/91/94)统计代理、把天正(TCH)代理的 310/311 组码解成可编辑 TEXT，无需导出 DXF。实测 `test.dxf` 205 条代理中 194 条可还原，文字/坐标与离线 Python 脚本逐条一致；字高不在代理数据里，用默认值或对照表补齐 |
+
+## 住建局职责映射（2026-12-07）
+
+> 完整计划：`docs/feature-plan-20261207-zhujianju.md`（13 条职责 → 能力矩阵 → R0~R5 批次 + DoD + 校核记录）。
+> 一句话：5 条有部分基础（节能/推广/装配式/抗震/图审），4 条空白（材料设备目录/绿建评价/超限审查/消防审查），
+> 4 条无 CAD 落点（政策、课题、资质审批、行政流程）不做；总量 ≈154h。
+>
+> 已落地并 CAD 实测：`at-arch/energy.lsp`（窗墙比/体形系数 + 限值文件导入，职责 2）、
+> `at-validate/rules.lsp`（规则引擎 + 图签规则，职责 7/12/13）、
+> `at-structure/overlimit.lsp`（超限判定 + 抗震设防审查表 CSV，职责 9~11）、
+> `at-material`（目录检查 + 材料表，职责 6/7）、`at-green`（绿建评分/申报表，职责 8）、
+> `prefabricated-building/rate.lsp`（装配率，职责 5）、`at-validate/fire.lsp`（消防规则）
+> 与 `at-validate/report.lsp`（意见书出图，职责 12/13）。
+> 实测环境：ZWCAD 24.1s（LMS Tech）+ atlisp-mcp；算例与真实返回值见计划 §8。
+> ⚠ 三处限值表均为参考示例，转 stable 前必须按现行标准校核（校核记录见计划 §9）。
+
+| 包 | 新增 | 状态 | 职责 |
+|---|---|---|---|
+| at-arch | `energy.lsp` | ✅ 代码 + CAD 实测；限值待校核；登记表/专篇已通 | 建筑节能 |
+| at-validate | `rules.lsp` / `report.lsp` / `fire.lsp` | ✅ 代码 + CAD 实测（图签/消防/意见书 PDF） | 施工图审查 / 消防 / 图签 |
+| at-structure | `overlimit.lsp` | ✅ 代码 + CAD 实测；限值待校核；审查表 CSV 已通，出图待做 | 抗震设防 / 超限高层 |
+| at-material | `material.lsp` + `catalog-sample.csv` | ✅ 代码 + CAD 实测；目录示例待替换 | 材料设备使用管理 |
+| at-green | `green.lsp` | ✅ 代码 + CAD 实测；指标/阈值示例待校核 | 绿建评价 / 绿色建材标识 |
+| prefabricated-building | `rate.lsp` | ✅ 代码 + CAD 实测；权重/阈值示例待校核 | 装配率 / 建筑产业现代化 |
+
+待办计划：`plans/pending/*.plan`（住建局条目已全部完成首版；P1 完善 + 疏散仿真 + 9 份论坛需求），批准用
+`bash automation/plan-manager.sh approve <id>`。
+
+## 下一阶段（2026-12-08 起）
+
+完整计划：[`docs/feature-plan-20261208-phase2.md`](docs/feature-plan-20261208-phase2.md)。
+疏散仿真专项：[`docs/feature-plan-20261208-evacuation.md`](docs/feature-plan-20261208-evacuation.md)。
+
+| 阶段 | 时间 | 重点 | 估算 |
+|---|---|---|---|
+| P0 质量收口 | 12-08 ~ 12-10 | 全量 lint/验证基线、版本/文档一致、CAD 回归清单、计划卫生 | ≈8h |
+| P1 住建局完善 | 12-11 ~ 12-19 | 多页意见书、最短疏散路径、装配率图面统计、绿建出表/材料联动、at-pm 联调 | ≈37h |
+| P2 疏散仿真 | 12-22 ~ 01-02 | `at-evac`：E1 网络、E2 可视化、E3 边容量、E4 网格/CA 均首版 ✅ | ≈50h |
+| P3 论坛需求 | 01-05 ~ 01-23 | 9 份待审批论坛计划（先 S 后 M） | ≈54h |
+| P4 稳定发布 | 01-26 ~ 02-06 | 数值校核签署、双 CAD 回归、stable 发布 | ≈20h |
+
+新增 P1 待审批计划：
+
+| ID | 任务 | 包 | 优先级 |
+|---|---|---|---|
+| `1796639754711877920` | P1-1 多页意见书 | at-validate | high |
+| `1796639754711877921` | P1-2 消防最短疏散路径 | at-validate | high |
+| `1796639754711877922` | P1-3 装配率图面自动统计 | prefabricated-building | medium |
+| `1796639754711877923` | P1-4 绿建评分表出图 + 材料申报联动 | at-green / at-material | medium |
+| `1796640056599757748` | P1-5 数值校核流程 | docs / 各包 README | high |
+| `1796640056599757749` | P1-6 at-pm/at-plot 联调 | at-validate | medium |
+
+新增疏散仿真待审批计划：
+
+| ID | 任务 | 包 | 状态 |
+|---|---|---|---|
+| `1796640040623881522` | E1 网络+排队核心 | at-evac（新建） | ✅ 已完成并 CAD 实测 |
+| `1796640040623881523` | E2 可视化与报告 | at-evac | ✅ 已完成（PDF 可选未做） |
+
+疏散仿真定位：方案级疏散自检（总疏散时间/出口负载/瓶颈/不可达），不是认证模型；
+首版只做单层平面网络 + 出口排队，E3 网格/CA 为可选后续。

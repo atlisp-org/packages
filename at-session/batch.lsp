@@ -6,6 +6,16 @@
 
 (vl-load-com)
 
+;; ---- perf 兼容层：老 base 无 perf 时安静降级 ----
+(if (not (member (type @:perf-now) '(SUBR USUBR)))
+  (defun @:perf-now (/ ms)
+    (setq ms (getvar "MILLISECS"))
+    (if (numberp ms) ms (* 86400000.0 (getvar "date")))))
+(if (not (member (type @:perf-record) '(SUBR USUBR)))
+  (defun @:perf-record (name ms) ms))
+;; ---------------------------------------------------------------------------
+
+
 (@:add-menus
   '(("批处理"
      ("批量清理图纸" "(at-session:purge-dwgs)")
@@ -17,7 +27,7 @@
 ;;; 批量 PURGE
 ;;; ---------------------------------------------------------------
 
-(defun at-session:ai-purge-dwgs (dir dry / files file doc app n res)
+(defun at-session:ai-purge-dwgs (dir dry / files file doc app n res t0)
   "AI 入口：批量清理目录内 DWG（打开→PURGEALL→保存→关闭），返回处理文件名表。
   dir: 目录；dry: 非 nil 时只列出文件不处理。
   注意：会真实打开并保存每个 DWG，建议先 dry 看清单。
@@ -35,6 +45,7 @@
     (t
      (setq app (vlax-get-acad-object) n 0)
      (foreach file files
+       (setq t0 (@:perf-now))
        (setq doc (vl-catch-all-apply
                   'vla-open
                   (list (vla-get-documents app) (strcat dir "/" file) :vlax-false)))
@@ -44,6 +55,7 @@
              (vl-catch-all-apply 'vla-purgeall (list doc))
              (vl-catch-all-apply 'vla-save (list doc))
              (vl-catch-all-apply 'vla-close (list doc :vlax-false))
+             (@:perf-record "at-session:purge-dwg" (- (@:perf-now) t0))
              (setq n (1+ n))
              (setq res (cons file res)))
            (princ (strcat "\n打开失败：" file))))

@@ -31,3 +31,39 @@
 
 ## 4. 归属与复用
 - 排序（x/y/snake）为通用原子能力，若被 ≥2 包复用可提取到 `lib/src/<ns>/<fn>.lsp`（当前仅 at-number 使用，暂留包内）。
+
+## SLdesign 字节码复核新增 ✅ 2026-11-17
+
+- 新增文件：`num-start.lsp`
+- 能力：编号起始串 1/001/a/A/一/壹 及自定义前缀（`ss-numstr+`）
+- 已在 `.55`（AutoCAD 2022 + 天正 T20）实测，lint / validate 通过。
+
+## 2026-12 贱人工具箱数字类补缺（number-extra.lsp，已完成）
+
+来源：贱人工具箱 6.6 菜单「中文数字/干支编号/组合凑数/随机增减」。
+
+- `at-number:ai-chinese`：数字↔中文，支持负数与万亿；`lower`/`upper`/`number`。
+- `at-number:ai-ganzhi`：年份→六十甲子。
+- `at-number:ai-subset-sum`：子集求和凑数（上限 24 个数）。
+- `at-number:ai-random-delta` / `ai-randomize-text`：随机序列与选中数字文字随机改写。
+- `at-number:ai-text-chinese`：选中数字文字批量转中文。
+
+菜单「编号工具1」5 项；`atlisp-lint` 0 error。
+
+CAD 实测（2026-12-08，ZWCAD 24.1s）：`ai-chinese` 105→`一百零五`/`壹佰零伍`、
+`一百零五`→105；`ai-ganzhi` 2024→`甲辰`；`ai-subset-sum` 1,2,3,4 凑 5→`(1 4)`；
+`ai-randomize-text` 把 `100` 随机改成 95~105；`ai-text-chinese` 把 `105`/`2024`
+改成 `壹佰零伍`/`贰仟零贰拾肆` 且跳过非数字文字。
+
+实测修掉的 2 个 bug：
+1. 动态作用域下局部变量 `rem` 覆盖了内置函数 `rem`，`cn-lower-n` 在 CAD 里报
+   `参数类型错误: 15`；改名为 `restn`（`first` 同理改名 `isfirst`）。
+2. `m:rand` 把状态 `$xn` 声明成局部变量，每次都用 `(getvar "DATE")` 重新播种，
+   同一秒内连续调用返回相同值（实测 `(8.61413 8.61413 8.61413)`）。
+   本包改为自带 Park-Miller LCG `at-number:rand`（全局 `*at-number:seed*` 逐次递进，
+   初值混入 `CPUTICKS`），不再依赖 `m:rand`。`lib/src/m/rand.lsp` 同样问题，
+   如需修复应在 lib 仓库单独提交。
+
+## 补充二（2026-12-08）
+
+- 新增沿线编号（等距 + 补零 + 前缀 + 文字切线角）与顶点编号；菜单「编号工具2」；CAD 实测 2/2 通过（300 长线间距 100 → 4 个编号）。

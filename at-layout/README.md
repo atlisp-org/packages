@@ -39,7 +39,7 @@
 
 ## 版本
 
-- 1.0.12
+- 1.0.13
 
 ## 许可证
 
@@ -150,3 +150,70 @@
 | `vport.lsp` | 视口工具：比例/同步对齐/外框/锁定/图层状态/变灰还原 |
 | `plot.lsp` | 布图工具：图纸空间1:1/做块布图/炸开/局部重生成 |
 | `detail.lsp` | 模型空间局部放大（详图）：复制/放大/平移 + 边界/XCLIP + 比例标注 |
+
+## 视口图层状态反转（vp-extra.lsp，2026-12-08）
+
+| 命令 | AI 入口 | 说明 |
+|---|---|---|
+| 视口内反冻 | `@layout:ai-vplayer-invert vport [what]` | `what`=on/freeze/nil，整体取反后保存+应用 |
+
+```lisp
+(@layout:ai-vplayer-invert (car (@layout:vports)) nil)   ;; 开关+冻结全部取反
+(@layout:ai-vplayer-invert vp "on")                      ;; 只反开关
+```
+
+配套修复（2026-12-08，ZWCAD 24.1s 实测）：
+
+- `@layout:ename-p` 原来用 `(listp x)` + `(car x)` 判断 ename，ZWCAD 的 ename 是
+  不透明对象，直接 car 会报错；改为按 `(type x)` = `'ename` 判断，视口相关
+  AI 函数（vp-scale/vport-lock/vplayer 等）随之可用。
+- `@layout:vp-list` / `layout-ents` / `ss-to-list` / `vp-grey-layers` /
+  `plot.lsp` 的 `(ssname ss (1- (sslength ss)))` 在循环里恒取最后一个图元，
+  已改为索引递增。
+- `@layout:ai-vplayer` 用 `(= 2 (length x))` 校验点对，ZWCAD 对点对调用
+  `length` 会报“列表错误”；改为兼容点对与两元素表两种写法。
+- 图层多时编码串会超过 XDATA 组码 1000 的 255 字符上限：改为按 200 字符分段写入，
+  读取时拼接；另外 ZWCAD 的 VIEWPORT 不接受新增 xdata，故同时用
+  `*layout:vplayer-store*`（按句柄）做会话内兜底，查询优先读内存表。
+
+## 布局补强（layout-extra2.lsp，2026-12-08）
+
+参数化**简化版**，**未 CAD 实测**；菜单「布局2」。
+
+| 菜单 | 交互命令 | AI 入口 | 说明 |
+|---|---|---|---|
+| 布局2 → 批量视口网格 | `(@layout:vports-grid)` | `@layout:ai-vports-grid rows cols gap size` | 当前布局按行×列建视口（VLA AddPViewport，VPORTS 命令不能指定位置/尺寸） |
+| 布局2 → 视口拆分 | `(@layout:vport-split)` | `@layout:ai-vport-split vport n` | 视口按 n=2（左右）/4（田字）拆成子视口，沿用父比例 |
+| 布局2 → 视口旋转 | `(@layout:vport-twist)` | `@layout:ai-vport-twist vport angle` | 设置 TwistAngle（度，归一到 0~360），返回角度 |
+| 布局2 → 视口尺寸 | `(@layout:vport-size)` | `@layout:ai-vport-size vports w h` | 改组码 40/41 + VLA 宽高，返回修改表 |
+| 布局2 → 关闭视口 | `(@layout:vport-close)` | `@layout:ai-vport-close vports` | 删除视口（保留图纸空间主视口 id=1），返回删除数 |
+| 布局2 → 对齐图纸 | `(@layout:align-drawing)` | `@layout:ai-align-drawing ref pt` | 按插入点平移图框/块参照（ref=块名或 ename，nil=当前布局全部 INSERT） |
+
+```lisp
+(@layout:ai-vports-grid 2 3 20 '(200 150))
+(@layout:ai-vport-split (cadr (@layout:vports)) 4)
+(@layout:ai-vport-twist (car (@layout:vports)) 30)
+(@layout:ai-vport-size (@layout:vports) 200 150)
+(@layout:ai-vport-close (cdr (@layout:vports)))
+(@layout:ai-align-drawing "A3" '(0 0 0))
+```
+
+限制（未 CAD 实测）：网格视口模型视图均对准原点 1:1；拆分子视口只按图纸偏移×比例
+平移模型中心，不重算视图范围；图纸空间主视口(id=1)不能拆分或删除；对齐图纸只改
+INSERT 插入点，不动图框内几何。
+
+## 视口网格参数（2026-12-08）
+
+- `@layout:ai-vports-grid-ex rows cols gap size mx my scale`：批量视口可指定模型中心与比例；
+  旧 `ai-vports-grid` 等价于 mx/my=0、scale=1。
+- 底层 `@layout:make-vp` 用 VLA `CustomScale` + `Target` 设置视图（ZWCAD 24.1s 无 `ViewCenter` 属性）。
+
+## AI 调用：视口旋转（2026-12-08）
+
+| 函数 | 参数 | 说明 |
+|------|------|------|
+| `@layout:ai-vport-twist` | `vport ang` | 设置视口 TwistAngle（度），返回归一化角度 |
+
+```lisp
+(@layout:ai-vport-twist (car (@layout:vports)) 30)
+```

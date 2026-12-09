@@ -117,3 +117,85 @@ INSERT/ELLIPSE/SPLINE，其余类型跳过并计入 `skipped`。
 - ✅ 闭合线满铺 `ai-pline-solid` / PLSOLID（SOLID 关联填充）。
 - ✅ 多段线局部变虚 `ai-pline-partial-ltype` / PLVDASH（两点打断+中线型）。
 - ✅ 多段线挖路 `ai-pline-excavate`（布尔相减封装）。
+
+## 论坛需求：四参数坐标转换（✅ 2026-11-28）
+
+- lib 新增 `geometry:four-param-solve/apply/inverse/matrix/residual`（`lib/src/geometry/four-param.lsp`）。
+- at-edit 新增 `four-param.lsp`：`at-edit:ai-four-param`、`at-edit:four-param`、`C:4PARAM`。
+- 支持 POINT/SELECT/ALL；跳过锁定/冻结图层、VIEWPORT、外参块；块参照整体变换一次。
+- 待 CAD 实测：两点解算、回代误差、逆变换回到原点、锁定图层跳过数。
+
+## 公众号需求：一键转正 + 复制到当前图层（✅ 2026-11-28）
+
+- 新增 `edit-ext.lsp`：`ai-upright` / `upright` / `ai-copy-to-clayer` / `copy-to-clayer`。
+- 文字类只改 50 组码不移动位置；其余图元绕包围盒中心或给定基点旋转。
+
+## 论坛需求：多段线局部倒圆角（✅ 2026-11-30）
+
+- 新增 `pl-pick-vertex` / `pl-fillet-verts` / `ai-fillet-vertex` / `fillet-vertex`。
+- 实现方式复用 `pl-corner` 的切点/凸度计算和 `pl-put-verts` 回写；只对选中顶点生成切点。
+- 变宽多段线直接提示并跳过，避免回写丢 40/41 宽度。
+- CAD 实测（2026-11-30）：100×100 单角 r=10 长度 395.707963；闭合多段线倒角后角点被两个切点替换，凸度落在收尾段（最后顶点），其余段为 0；对角两角长度 391.415927；短边 r=50 跳过且顶点数不变；旧 `pl-fillet` 不再报 DXF nil；一次 U 恢复。
+
+## SLdesign P0：编辑族扩展（✅ 2026-11-30）
+
+- 新增 `array-ext.lsp`：参数化阵列 / 镜像移动 / 相同刷 / 粘贴成块 / 比例圆。
+- 粘贴成块复用 `ai-quick-block`；比例圆复用 `@::draw-scale`。
+- CAD 实测（2026-11-30）：3×4 阵列 11 个新图元；镜像移动端点 (500,0)-(400,0)；相同刷图层/颜色/线型一致；比例圆 5×100=500；粘贴成块保留原图元、同名块可复用。
+- `ai-paste-block` 独立实现，不复用 `ai-quick-block`（后者会把 nil del-src 归一成 T，导致源图元被删）。
+
+## SLdesign P1：智能绘线（✅ 2026-11-30）
+
+- 新增 `smart-line.lsp`：角度+长度绘线，curved 时用 2 点 LWPOLYLINE + 90° 凸度画弧。
+
+## 2026-12 贱人工具箱几何补缺（edit-extra.lsp，已完成）
+
+覆盖清单中归到 at-edit 的 48 项缺口：内偏矩形、顶点画圆、描图、加中心线、
+十字线、正三角形、双层矩形、两圆切线、角度线、自断线、矩对角线、直线变形、
+圆内清理、双框内剪、双线等分、批量尖角、边界分格、挤出顶点、PL转SPL、
+圆转多边、直线转矩、弧转扇环、矩形转圆、直线转圆、圆转弧、弧转圆、
+对象捕捉、旋转视图、绘图角度、查询起点、外接圆、中心线、中线、星形、
+中心矩形、同心圆、提示框、弧切角线、实心圆、宽度线、两点画圆、花样线、
+带圆线、PL反向、双线修剪、倒尖角、交点复制、角度复制、方向复制（+ 多线）。
+
+- 菜单「编辑扩展」44 项；`atlisp-lint` 0 error。
+- 简化实现已在 docstring 标注：圆内清理（只处理直线与完全在内的图元）、
+  双框内剪（按包围盒）、双线修剪（两边界线之间的段）、直线变形（三点弧线）、
+  描图（偏移复制）、边界分格（按包围盒）、多线（双线替代）。
+- 待 CAD 实测（集中回归）。
+
+## 完善（2026-12-08）
+
+- 边界分格改为按闭合多段线边界裁剪（射线法判内外 + 线段与边界求交），L 形边界实测 8 段全部落在多边形内。
+
+## 补充（2026-12-08）
+
+- 新增 `at-edit:ai-offset-both`（VLA 双向偏移）与菜单项「双向偏移」；实测直线两侧各偏移 1 条。
+
+## 补充三（2026-12-08）
+
+- 新增多段线圆角（按顶点半径重建带凸度多段线）、面域（REGION 前后差集取新对象）、延伸到点、顶点复制；菜单「编辑扩展3」；CAD 实测 4/4 通过（面域生成 1 个 REGION）。
+
+## 补充四（2026-12-08）
+
+- 新增圆角反向（外角过渡弧，实测圆心 (-20,2180) 正确）与多块旋转（vla-rotate 绕基点）；CAD 实测 2/2 通过。
+
+## 补充五（2026-12-08）
+
+- 新增弧分段线、多点连线、沿线打断、直线转PL、按块复制、刷块、中垂线、垂线、正方形、半圆、短线、定距截断、改圆直径、对象转换；复制旋转/多重复制复用 angle-copy/direction-copy；旋转块复用 ai-rotate-blocks。CAD 实测 14/14 通过。
+
+## 补充六（2026-12-08）
+
+- 新增快捷圆角（内侧过渡弧）、样条曲线（拟合点 SPLINE）、前后置（ai-draworder）。ZWCAD 24.1s 的 DRAWORDER 在脚本中会等待输入并卡死，ai-draworder 已改用 AcDbSortentsTable（见下）；CAD 实测：快捷圆角生成 ARC 半径 15、样条生成 SPLINE，均通过；ai-draworder 改为 AcDbSortentsTable 的 MoveToTop/MoveToBottom（不发 DRAWORDER 命令），实测 front/back 返回 1~2；直接发 DRAWORDER 会卡死会话，已不再使用。
+
+## 补充八（2026-12-08）
+
+- 描图复制、直线变形（三点多段线）、多线（平行双线）CAD 实测通过，状态提升为完整实现；旋转视图仍受 CAD 无 VIEWTWIST 限制。
+
+## 补充九（2026-12-08）
+
+- 新增 `at-edit:ai-connect-same`（两条折线对应顶点一一连线），菜单「编辑扩展5」；CAD 实测 3 顶点折线生成 3 条连线。
+
+## 补充十（2026-12-08）
+
+- 旋转视图改为 `UCS Z + PLAN C + UCS W`（VIEWTWIST 只读、直接 setvar 会被拒绝）；CAD 实测 0.5 → VIEWTWIST 0.5，重置 0。

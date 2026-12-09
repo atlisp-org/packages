@@ -33,6 +33,7 @@
 | `at-structure:ai-steel-area-text ent` | 解析单行文字中 `;` 分隔的多组钢筋，返回 `((文字 . 面积) ...)` |
 | `at-structure:ai-stat-beam-size sel` | 统计梁截面尺寸，返回去重排序列表；`sel` 为 nil 时扫描梁图层文字 |
 | `at-structure:ai-retaining-wall pt b h m bt wt wh [layer]` | 生成重力式挡土墙断面，返回多段线 ename |
+| `at-structure:ai-overlimit type liedu height width` | 超限高层判定（高度 + 高宽比），返回 alist，参数无效 nil |
 
 ```lisp
 (at-structure:ai-steel-area "%%1328@100")
@@ -81,12 +82,13 @@
 | `beam.lsp` | 梁相关 |
 | `column.lsp` | 柱相关 |
 | `retaining-wall.lsp` | 重力式挡土墙断面参数化绘制 |
+| `overlimit.lsp` | 超限高层判定 + 抗震设防审查表（住建局 R3.1/R3.2） |
 | `hotkey.lsp` | 快捷键 |
 
 ## 作者
 
 - **VitalGG** - vitalgg@gmail.com
-- 版本: 0.0.21
+- 版本: 0.0.28
 - 分类: 结构
 - 网站: http://atlisp.cn
 
@@ -202,3 +204,93 @@
    ("GZ-1" "柱" "HN400x200" 7000 4 "Q355B" ""))
  '(0 0) nil)
 ```
+
+## 紧固件参数化图库（fastener.lsp，2026-11-28）
+
+数据：GB/T 5782 六角头螺栓、GB/T 6170 六角螺母、GB/T 97.1 平垫圈，规格 M6~M24。
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-structure:ai-fastener` | `kind spec pt view layer` | `kind`=BOLT/NUT/WASHER；`view`=TOP/SIDE/BOTH；返回 ename 表 |
+| `at-structure:ai-fastener-text` | `kind spec pt h layer` | 写规格文字，返回 ename |
+| `at-structure:fastener` / `C:FASTENER` | — | 交互入口 |
+
+```lisp
+(at-structure:ai-fastener "BOLT" "M12x50" '(0 0) "BOTH" nil)
+(at-structure:ai-fastener "NUT" "M12" '(2000 0) "BOTH" nil)
+(at-structure:ai-fastener "WASHER" "M12" '(4000 0) "BOTH" nil)
+(at-structure:ai-fastener-text "BOLT" "M12x50" '(0 -100) 2.5 nil)
+```
+
+- 主视图：六角（对边 s / 对角 e）；螺栓画 d 与 0.85d 圆，螺母画 0.85d 孔，垫圈画 d2/d1。
+- 侧视图：螺栓头 s×k + 杆 d×L + 螺纹段 b（`2d+6 / 2d+12 / 2d+25`）；螺母 s×m；垫圈 d2×h。
+- 未知规格返回 nil 且不产生图元；一次 UNDO 可回退。
+
+## 锚栓与形心标注（anchor.lsp，2026-11-30）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-structure:ai-anchor` | `spec pt layer` | 锚栓侧视图（M8~M24，M12x100），返回图元表 |
+| `at-structure:ai-centroid` | `ents layer` | 闭合多段线/圆/面域形心十字 + C |
+| `C:ANCHOR` / `C:CENTROID` | — | 交互入口 |
+
+## 超限高层判定（overlimit.lsp，2026-12-07）
+
+依据 `docs/feature-plan-20261207-zhujianju.md` §4 R3.1；仅判定高度与高宽比，扭转/刚度比需计算模型。
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-structure:ai-overlimit` | `type liedu height width` | 返回判定 alist（限值/是否超限/违规说明），无交互 |
+| `at-structure:overlimit` | — | 交互：选结构体系/烈度，输入高度与宽度 |
+| `at-structure:overlimit-check` | `type liedu height width` | 判定核心函数 |
+| `at-structure:overlimit-height-limit` / `-ratio-limit` | `type liedu` | 查表取限值 |
+| `at-structure:overlimit-limits-show` | — | 打印限值表 |
+| `at-structure:ai-seismic-sheet` | `params` | 生成抗震设防审查表（二维表），参数为字符串键 alist |
+| `at-structure:seismic-sheet` | — | 交互：填参数 → 打印审查表 → 可选导出 CSV |
+| `at-structure:seismic-sheet-rows` | `params` | 审查表核心：8 列（烈度/场地/分组/体系/高度/宽度/超限项/结论） |
+| `at-structure:seismic-sheet-save` | `rows file` | 审查表写 CSV |
+| `at-structure:overlimit-csv` | `type liedu height width site group file` | 判定 + 审查表 CSV 一步完成 |
+
+```lisp
+(at-structure:ai-overlimit "框架结构" 7 55.0 15.0)
+(at-structure:ai-overlimit "框架-剪力墙结构" 7 110.0 20.0)
+(at-structure:ai-seismic-sheet
+ '(("type" . "框架结构") ("liedu" . 7) ("height" . 55.0)
+   ("width" . 15.0) ("site" . 2) ("group" . 1)))
+```
+
+`params` 键：`type` 结构体系、`liedu` 设防烈度、`height` 高度(m)、`width` 平面宽度(m)、
+`site` 场地类别（0=I0…4=IV，默认 2）、`group` 设计分组（1~3，默认 1）。
+审查表复用 `seismic:amax` / `seismic:period-of-ground-motion`；场地/分组越界自动回退默认。
+
+- 烈度键：6 / 7 / 7.5（与 7 同档）/ 8 / 8.5（8 度 0.30g）/ 9。
+- 限值表 `at-structure:height-limits` / `at-structure:ratio-limits` 可整表 `setq` 覆盖。
+- 数值为参考示例，须按现行标准与地方超限细则校核后再用于正式审查。
+- 状态：2026-12-07 CAD 实测通过（框架 7 度 55/15 → 限高 50 超限；框剪 7 度 110/20 → 双项满足；
+  8.5 度 → 35；全角「框架－剪力墙」归一 → 120；7.5 度按 7 度档）。
+- 审查表实测：框架 7 度 55/15、场地 II、第一组 → 表头 + 1 行 × 8 列；
+  超限项「高度 55 m > A 级限值 50 m」、结论含 `amax=0.08`、`Tg=0.35s`、
+  「存在超限项，需按规定进行专项论证」；框剪 7 度 110/20 → 「未发现高度/高宽比超限」；
+  `overlimit-csv` 一步写 CSV 223 字节。
+
+## 结构辅助（structure-extra.lsp，简化版，未 CAD 实测）
+
+菜单组「结构2」，6 个参数化入口；全部走形参、成功返回图元表、失败返回 nil
+（只 `princ` 提示），几何为简化轮廓，未做 CAD 实测。
+
+| 函数 | 参数 | 说明 |
+|---|---|---|
+| `@structure:ai-antenna` | `pt h base-w` | 格构式天线塔立面：两斜边 + 水平横杆（按高/底宽分段） |
+| `@structure:ai-haunch` | `pt1 pt2 depth` | 梁端三角形加腋线（水平长 2×腋高） |
+| `@structure:ai-gusset` | `pt a b` | 直角三角形肘板（两边沿 X/Y） |
+| `@structure:ai-notch` | `pt w h` | 矩形牙口 U 形线（向上开口） |
+| `@structure:ai-edge-plate` | `pt1 pt2 thk` | 沿中线双线边板 + 两端封口 |
+| `@structure:ai-hole-array` | `pt1 pt2 spacing diameter` | 沿两点方向按间距布圆孔 |
+
+```lisp
+(@structure:ai-antenna '(0 0) 30000 3000)
+(@structure:ai-edge-plate '(0 0) '(6000 0) 200)
+(@structure:ai-hole-array '(0 0) '(1000 0) 100 20)
+```
+
+交互入口为 `@structure:antenna` … `@structure:hole-array`，从菜单「结构2」调用。

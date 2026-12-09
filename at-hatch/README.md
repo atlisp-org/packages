@@ -23,7 +23,8 @@ CAD 命令行：`@I at-hatch`，或
 | 命令（菜单） | 交互入口 | 说明 |
 |---|---|---|
 | 预设填充 H | `at-hatch:preset-hatch` | 选闭合边界 → 选 29 种常用预设 → 生成填充后实时切图层/颜色/角度/比例/图案/原点，Enter 保留、Esc 取消 |
-| 快捷填充 | `at-hatch:quick-hatch` | 选边界（实体或区域内部点）→ 图案/比例/角度 → 生成填充 |
+| 快捷填充 | `at-hatch:quick-hatch` | 选边界（实体或区域内部点）→ 图案/比例/角度 → 生成填充；默认关联 |
+| 快捷关联填充 | `at-hatch:quick-hatch-assoc-ui` | 点内部点 → 保留边界并创建关联填充 |
 | 超级填充 | `at-hatch:superhatch` | 多个封闭区域各生成一个填充，区域内孔洞自动作内边界 |
 | 选现有图案填充 | `at-hatch:hatch-select` | 选已有填充，重新指定图案/比例/角度（回车保持原值） |
 | 填充移动对齐 | `at-hatch:hatch-move` | 选填充后平移 / 旋转 / 缩放（基点在提示中指定） |
@@ -162,8 +163,35 @@ CAD 命令行：`@I at-hatch`，或
 |---|---|---|
 | `at-hatch:ai-hatch-reassoc` | `hatch boundary` | 单个填充重建为关联填充（保留图案/比例/角度/颜色/图层） |
 | `at-hatch:ai-hatch-assoc` | `ents` | 批量配对（填充, 边界, 填充, 边界 …） |
+| `at-hatch:ai-hatch-assoc-create` | `boundary pattern scale ang layer color` | 由真实边界直接创建关联填充（非标准图案/非闭合边界自动退回非关联） |
+| `at-hatch:quick-hatch-assoc` | `pt pattern scale ang layer color` | 点内部点 → 保留边界 → 关联填充 |
 | `填充关联边界(随夹点拉伸)` | — | 交互入口 |
 
 ```lisp
 (at-hatch:ai-hatch-reassoc (car (entsel)) (car (entsel)))
 ```
+
+## 动态填充比例（ai-ext.lsp，2026-11-30）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-hatch:ai-hatch-scale` | `ents scale` | 批量设 41 组码填充比例并 `vla-Evaluate` |
+| `at-hatch:hatch-scale` / `C:HSCALE` | — | 交互入口 |
+
+## 填充按边界分层（hatch-extra.lsp，2026-12-08，未 CAD 实测）
+
+| 命令 | AI 入口 | 说明 |
+|---|---|---|
+| 填充分层 | `at-hatch:ai-hatch-to-boundary-layer hatches` | 把填充移到其边界实体所在图层 |
+
+```lisp
+(at-hatch:ai-hatch-to-boundary-layer
+  (pickset:to-list (ssget '((0 . "HATCH")))))   ;; => ((填充 . 图层) ...)
+```
+
+实现：复用 `at-hatch:hatch-loops`（91/92/75 组码解析）取边界环，算填充内部一点，
+在闭合多段线/圆中找包含该点且包围盒面积最小的边界实体（射线法点内判定）；
+兜底用边界环做交叉窗口 `ssget "_CP"` 探测；找不到边界保持原图层。
+
+> 限制：闭合 `LWPOLYLINE` 的凸度弧按直边处理；边界由多条线/样条组合、
+> 或为 REGION 时不参与点内判定，只走兜底探测。**未 CAD 实测**。

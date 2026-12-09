@@ -22,6 +22,7 @@ CAD 命令行：`@I at-edit` 或 `(@:package-install "at-edit")`。
 | `at-edit:exmove` | 移动增强（支持块内实体） |
 | `at-edit:excopy` | 复制增强（支持块内实体、多次复制） |
 | `at-edit:exmirror` | 镜像增强（保留原件可选） |
+| `at-edit:four-param` / `C:4PARAM` | 四参数坐标转换（转点/选中集/全图） |
 | `at-edit:exerase` | 删除增强（支持块内实体） |
 | `at-edit:mstretch` | 多窗口拉伸 |
 | `at-edit:rotate-center` | 批量中心旋转（绕各自形心） |
@@ -69,6 +70,7 @@ CAD 命令行：`@I at-edit` 或 `(@:package-install "at-edit")`。
 | `at-edit:ai-exmove` | ents p1 p2 | 按向量 p1→p2 移动 |
 | `at-edit:ai-excopy` | ents p1 p2 [n] | 复制，n 缺省 1 |
 | `at-edit:ai-exmirror` | ents mp1 mp2 [copy] | 镜像，copy 缺省 T 保留原件 |
+| `at-edit:ai-four-param` | ents src dst [mode] | 四参数转换；mode=`POINT`/`SELECT`/`ALL`，返回点或 `(处理数 跳过数)` |
 | `at-edit:ai-exerase` | ents | 删除（含块内实体） |
 | `at-edit:ai-mstretch` | ents windows disp | windows 为 `((p1 p2) ...)` 窗口对角点 |
 | `at-edit:ai-rotate-center` | ents ang | 绕各实体形心旋转，角度制 |
@@ -211,4 +213,116 @@ LWPOLYLINE / POLYLINE / INSERT / ELLIPSE / SPLINE；其余类型（HATCH、DIMEN
 (at-edit:ai-pline-solid (list pl) nil nil)
 (at-edit:ai-pline-partial-ltype pl '(50 0) '(200 0) "DASHED")
 (at-edit:ai-pline-excavate outer (ssget))
+```
+
+## 四参数坐标转换（four-param.lsp，2026-11-28）
+
+由两对（或更多）公共点解算 `dst = T + m·R(θ)·src`，支持转点、选中集、全图。
+
+```lisp
+;; 解算参数（m θ dx dy）
+(setq params (geometry:four-param-solve
+               '((0 0) (100 0)) '((1000 2000) (1000 2100))))
+;; 只转一个点
+(geometry:four-param-apply params '(10 0))      ;; => (1000 2010.0 0.0)
+;; 转选中集（跳过锁定图层/VIEWPORT/外参块）
+(at-edit:ai-four-param (pickset:to-list (ssget)) src dst "SELECT")
+;; 全图
+(at-edit:ai-four-param nil src dst "ALL")
+```
+
+- 逆变换：`geometry:four-param-inverse`；残差：`geometry:four-param-residual`。
+- 4×4 矩阵：`geometry:four-param-matrix`（与 `matrix:translation` 布局一致）。
+- 限制：标注/文字只做 `TransformBy`，不保证标注测量值自动重算；块参照整体变换一次，不展开块内图元。
+
+## 一键转正 / 复制到当前图层（edit-ext.lsp，2026-11-28）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-edit:ai-upright` | `ents mode base` | 旋到最近水平/垂直；文字只改旋转角 |
+| `at-edit:upright` / `C:UPRIGHT` | — | 交互选择图元与方向 |
+| `at-edit:ai-copy-to-clayer` | `ents layer` | 复制图元到指定层，返回新图元表 |
+| `at-edit:copy-to-clayer` / `C:COPY2CLAYER` | — | 复制到当前图层 |
+
+`mode`=`auto`（最近 0/90/180/270）/`horizontal`/`vertical`。
+
+## 多段线局部倒圆角（pline.lsp，2026-11-30）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-edit:ai-fillet-vertex` | `ent rad pts tol` | 只对 pts 命中的顶点倒圆角，返回图元 |
+| `at-edit:fillet-vertex` / `C:FILLETVERT` | — | 选多段线 → 点转角（回车结束）→ 半径 |
+| `at-edit:pl-pick-vertex` | `ent pt tol` | 点选位置解析到最近顶点索引（0 起） |
+| `at-edit:pl-fillet-verts` | `ent rad idxs` | 只对 idxs 指定顶点倒圆角 |
+
+- 只处理相邻两段均为直段（bulge=0）的转角；带弧段/变宽段的顶点自动跳过。
+- 圆角放不下（短边）时该顶点跳过，其它选中顶点仍处理；一次 U 可回退。
+- 旧 `at-edit:pl-fillet`（全段倒角）行为不变。
+
+## 参数化阵列 / 镜像移动 / 相同刷 / 粘贴成块 / 比例圆（array-ext.lsp，2026-11-30）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-edit:ai-array-param` | `ents rows cols dx dy` | 行列阵列复制，不含原图元 |
+| `at-edit:ai-mirror-move` | `ents mp1 mp2 base to` | 镜像并平移定位 |
+| `at-edit:ai-match-props` | `src ents props` | 特性刷；props 可含 height/rotation/width |
+| `at-edit:ai-paste-block` | `ents pt name` | 图元转块并插入（保留原图元） |
+| `at-edit:ai-scaled-circle` | `pt r layer` | 半径按 `@::draw-scale` 放大 |
+| `C:ARRAYPARAM` / `C:MIRRORMOVE` / `C:MATCHPROPS` / `C:PASTEBLOCK` / `C:SCALEDCIRCLE` | — | 交互入口 |
+
+比例圆用于“打印半径 → 图面半径”；比例取不到时按 1。
+
+## 智能绘线（smart-line.lsp，2026-11-30）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-edit:ai-smart-line` | `p1 ang len curved layer` | 按角度/长度画直线或曲线段 |
+| `at-edit:smart-line` / `C:SMARTLINE` | — | 交互输入起点/角度/长度/类型 |
+
+## 贱人工具箱几何补缺（edit-extra.lsp，2026-12-08）
+
+菜单「编辑扩展」44 项；每个能力都有 `at-edit:ai-*` 无交互入口。
+
+| 类别 | AI 入口 |
+|---|---|
+| 矩形/形状 | `ai-inset-rect` `ai-double-rect` `ai-rect-diagonals` `ai-triangle` `ai-star` `ai-centered-rect` `ai-two-point-circle` |
+| 线/圆转换 | `ai-line-to-rect` `ai-line-to-circle` `ai-rect-to-circle` `ai-circle-to-polygon` `ai-circle-to-arc` `ai-arc-to-circle` `ai-arc-to-sector` `ai-pl-to-spline` |
+| 中心/切线 | `ai-centerline` `ai-midline` `ai-cross` `ai-tangents` `ai-circumcircle` `ai-concentric` |
+| 多段线 | `ai-pl-reverse` `ai-extrude-vertex` `ai-distort-line` `ai-vertex-circles` |
+| 双线/边界 | `ai-width-line` `ai-doubleline-divide` `ai-double-line-trim` `ai-boundary-grid` `ai-sharp-corners` `ai-chamfer-corner` `ai-frame-trim` `ai-circle-clean` |
+| 符号/花样 | `ai-angle-line` `ai-arc-corner` `ai-pattern-line` `ai-line-with-circles` `ai-callout` `ai-solid-circle` `ai-mline` |
+| 复制 | `ai-trace-copy` `ai-direction-copy` `ai-angle-copy` `ai-inter-copy` `ai-self-break` |
+| 系统/视图 | `ai-osnap` `ai-draw-angle` `ai-view-twist` `ai-start-point` |
+
+```lisp
+(at-edit:ai-inset-rect (car (entsel)) 5.0 nil)
+(at-edit:ai-circle-to-polygon (car (entsel)) 6 nil)
+(at-edit:ai-pl-reverse (car (entsel)))
+(at-edit:ai-direction-copy (car (entsel)) '(10 0) 5 nil)
+(at-edit:ai-callout '(0 0) 60 20 "说明" nil)
+```
+
+说明：`双线修剪/直线变形/描图/花样线` 仍为简化版；`圆内清理` 已支持直线与
+LWPOLYLINE 逐段裁剪，`双框内剪` 已按内框矩形裁剪直线/多段线（框外保留）。
+其余简化项参数与几何
+已在 docstring 写明；`多线` 生成双线替代 MLINE。
+
+## AI 调用：相同连线（2026-12-08）
+
+| 函数 | 参数 | 说明 |
+|------|------|------|
+| `at-edit:ai-connect-same` | `e1 e2 layer` | 两条折线对应顶点一一连线（点数不同取较小值） |
+
+```lisp
+(at-edit:ai-connect-same (car (entsel)) (car (entsel)) nil)
+```
+
+## AI 调用：旋转视图（2026-12-08）
+
+| 函数 | 参数 | 说明 |
+|------|------|------|
+| `at-edit:ai-view-twist` | `ang` | 用 UCS Z + PLAN 设置视图 twist（弧度），返回 VIEWTWIST |
+
+```lisp
+(at-edit:ai-view-twist 0.7854)   ; 旋转 45°
 ```

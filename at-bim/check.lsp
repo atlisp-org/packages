@@ -34,7 +34,7 @@
     (setq data (at-bim:get-data e))
     (setq typ (cdr (assoc 0 (entget e))))
     (cond
-      ((not (member typ '("3DSOLID" "INSERT")))
+      ((not (member typ '("3DSOLID" "INSERT" "LWPOLYLINE")))
        (setq bad (1+ bad))
        (setq msgs (strcat msgs " | 非实体:" typ)))
       ((null data)
@@ -43,7 +43,7 @@
       ((null (cdr (assoc "OUTLINE" data)))
        (setq bad (1+ bad))
        (setq msgs (strcat msgs " | 无轮廓:" (cdr (assoc "ID" data)))))
-      ((equal typ "INSERT")
+      ((member typ '("INSERT" "LWPOLYLINE"))
        nil)
       (T
        (setq vol (vl-catch-all-apply 'vla-get-Volume
@@ -55,19 +55,22 @@
   (strcat "构件=" (itoa n) " 异常=" (itoa bad)
           (if (= bad 0) "（全部正常）" msgs)))
 
-(defun at-bim:ai-clash (level / items b n i j res r)
+(defun at-bim:ai-clash (level / items b d n i j res r)
   "AI 入口：同层构件包围盒碰撞粗检，返回报告字符串（最多列 10 对）。"
   "string"
   "示例: (at-bim:ai-clash \"L1\")"
   (setq items nil)
   (foreach e (at-bim:elems nil)
-    (setq b (at-bim:elem-bbox (at-bim:get-data e)))
-    (if (and b (or (null level)
-                   (equal (cdr (assoc "LEVEL" (at-bim:get-data e))) level)))
-        (setq items (cons (append b (list e
-                                          (cdr (assoc "ID" (at-bim:get-data e)))
-                                          (cdr (assoc "CLASS" (at-bim:get-data e)))))
-                          items))))
+    (setq d (at-bim:get-data e))
+    (if (not (equal (cdr (assoc "CLASS" d)) "SPACE"))
+        (progn
+          (setq b (at-bim:elem-bbox d))
+          (if (and b (or (null level)
+                         (equal (cdr (assoc "LEVEL" d)) level)))
+              (setq items (cons (append b (list e
+                                                (cdr (assoc "ID" d))
+                                                (cdr (assoc "CLASS" d))))
+                                items))))))
   (setq items (vl-sort items (function (lambda (a b) (< (car a) (car b))))))
   (setq n (length items)
         i 0

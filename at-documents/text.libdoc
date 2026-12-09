@@ -1,0 +1,4 @@
+("text:gettextwidth" "" "(text:gettextwidth str edata)" "1 str  : 字符串\n2 edata  : 未明确定义\n" "" "")
+("text:stringexplode" "" "(text:stringexplode str_given)" "1 str_given  : 字符串\n" "" "")
+("text:mtext->text2" "去除多行文本中的格式化字符串，本函数为测试版，不保证结果正确。" "(text:mtext->text2 str-m)" "1 str-m  : 字符串\n" "结果字符串" "")
+("text:mtext->text" "去除多行文本中的格式化字符串，本函数为测试版，不保证结果正确。" "(text:mtext->text str-m)" "1 str-m  : 字符串\n" "结果字符串" "")

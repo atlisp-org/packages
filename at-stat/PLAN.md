@@ -87,3 +87,44 @@
 | P2 | 面积分摊多方案 | 支持按面积比、按户数比、自定义系数分摊 |
 | P2 | 苗木统计规格分组 | 按块属性（规格/胸径）分组统计，现仅按块名计数 |
 | P2 | 字段联动 | 统计表用 FIELD 关联源对象，改图后自动更新 |
+
+## 三领设计（SLdesign）复现 ✅ 2026-11-17
+
+来源：`/media/data/Public/raw/SLdesign/`（分析见 `docs/sldesign-reproduce-plan.md`）。
+
+- 新增文件：`inspect.lsp`
+- 新增能力：DXF 组码显示、实体信息、点距/线距查询
+- 全部提供无交互 AI 入口与 `C:` 命令，菜单已注册，`atlisp-lint` 0 error。
+
+## 论坛需求：Excel 列宽自动换算（✅ 2026-11-30）
+
+- 新增 `at-stat:excel-column-widths` / `excel2table-data3`；`excel2table-data` 保留兼容签名。
+- Excel 分支读 `ColumnWidth` 后换算列宽；CSV 回退旧算法；手输列宽优先。
+- CAD 实测（2026-11-30）：CSV 分支、手输列宽、`data` 仍 2 元素均 PASS；Excel COM 的 `ColumnWidth` 返回 variant，已加 `at-stat:excel-number` 解 variant；该机 Excel COM 退出会阻塞 CAD，xlsx 入口标“环境不支持”，代码路径待有稳定 Excel 的环境补测。
+
+## 三角网数据交换（stat-extra.lsp，2026-12-08）
+
+已落地的参数化简化版（菜单「统计2」，**未 CAD 实测**）：
+
+- **导出三角（P1）**：`at-stat:ai-export-tri` — 点表+面表写两段 CSV，返回文件路径。
+- **导入三角（P1）**：`at-stat:ai-import-tri` — 读同格式 CSV 返回 `(点表 . 面表)`；
+  交互入口 `at-stat:import-tri` 顺带重建 3DFACE。
+
+后续（P2）：精度/单位参数化、支持 PLY/OBJ 互转、导入时按面法线着色、
+与 at-3d 的 `@3d:ai-triangulate` 打通（点云→三角网→CSV 一条链）。
+
+## CAD 实测（2026-12-08）
+
+- 2/2 通过：三角网 CSV 导出/导入往返（导入依赖 excel-import.lsp 的 csv-read，包加载顺序已满足）。
+
+## 补充三（2026-12-08）
+
+- 新增导出多边（多段线/直线顶点 CSV）；菜单「统计3」；CAD 实测 3 顶点导出成功。
+
+## 补充五（2026-12-08）
+
+- 新增编号面积（序号:面积）与标注矩形（宽/高 AddDimAligned）；CAD 实测 2/2 通过。
+
+## 补充六（2026-12-08）
+
+- 新增挖空面积（外轮廓面积减内部闭合曲线）。CAD 实测：100×100 外框减 20×20 内框，净面积返回 9600。

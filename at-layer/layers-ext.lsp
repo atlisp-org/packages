@@ -618,6 +618,14 @@
 ;; 8. 按图层调整绘图顺序
 ;; ============================================================
 
+(defun @layer:x2-sort-list (lst order / )
+  "内部：批量前后置，优先用 lib 的 compat:move-entities。"
+  "T / nil"
+  "(@layer:x2-sort-list (pickset:to-list (ssget)) \"front\")"
+  (if (null compat:move-entities) (require 'compat:*))
+  (if (compat:move-entities lst order) T nil))
+
+
 (defun @layer:ai-ldorder (layers order / res lay ss en r fail)
   "AI 入口：按图层把实体移到绘图顺序最前/最后"
   "已处理的图层名列表，失败返回 nil"
@@ -636,22 +644,10 @@
   (foreach lay (if layers layers (layer:list))
     (if (setq ss (ssget "_X" (list (cons 8 lay))))
         (progn
-          (setq fail 0)
-          (while (sslength ss)
-            (setq en (ssname ss 0))
-            (setq r (vl-catch-all
-                     (if (= order "front")
-                         (vla-MoveToFront
-                          (vlax-ename->vla-object en))
-                         (vla-MoveToBack
-                          (vlax-ename->vla-object en)))))
-            (if (vl-catch-all-error-p r)
-                (setq fail (1+ fail)))
-            (ssdel en ss))
-          (if (> fail 0)
-              (princ (strcat "图层 " lay " 有 " (itoa fail)
-                             " 个实体跳过")))
-          (setq res (cons lay res)))))
+          (setq r (@layer:x2-sort-list (pickset:to-list ss) order))
+          (if r
+              (setq res (cons lay res))
+              (princ (strcat "图层 " lay " 跳过"))))))
   (princ (strcat "处理 " (itoa (length res)) " 个图层"))
   (reverse res))
 

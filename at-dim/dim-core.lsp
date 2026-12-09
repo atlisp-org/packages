@@ -1,7 +1,12 @@
 ;; dim-core.lsp — 标注增强核心：菜单注册与公共几何/标注工具
 ;; 由原 mini-dim 包并入 at-dim 包，命令入口见 dim-tools-ext.lsp
 (vl-load-com)
-(require '(entity:* point:* curve:* pickset:* string:* layer:*))
+(if (null entity:make-line) (require 'entity:*))
+(if (null point:mid) (require 'point:*))
+(if (null curve:join) (require 'curve:*))
+(if (null pickset:to-list) (require 'pickset:*))
+(if (null string:substr) (require 'string:*))
+(if (null layer:make) (require 'layer:*))
 
 (@:add-menus
   '("标注增强"

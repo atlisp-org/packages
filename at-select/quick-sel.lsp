@@ -69,25 +69,57 @@
                 (if code
                     (progn
                       (setq acc (cons (cons code val) acc)
-                            last-type (= code 0))
+                            last-type (or (= code 0) (= code 62))
+                      )
                       )
                     (setq last-type nil)))
               (if last-type
                   (setq acc (mapcar
                              '(lambda (x)
-                                (if (= (car x) 0)
-                                    (cons 0 (strcat (cdr x) "," (vl-string-trim " \t" tok)))
+                                (if (member (car x) '(0 62))
+                                    (cons (car x) (strcat (cdr x) "," (vl-string-trim " \t" tok)))
                                     x))
                              acc)))))
         (if acc (reverse acc) nil))
       nil))
 
+;; 颜色值解析：支持 "1,3,5" 与 "1/3/5"
+
+(defun @select:color-values (str / lst res n)
+  "把颜色号字符串（逗号或斜杠分隔）解析为整数表。"
+  "整数表，空/非法返回 nil"
+  "(@select:color-values \"1,3,5\") => (1 3 5)"
+  (if (and str (/= "" (setq str (vl-string-trim " \t" str))))
+      (progn
+        (setq lst (at-select:split-str (vl-string-translate "/" "," str) ","))
+        (foreach tok lst
+          (setq n (atoi tok))
+          (if (and (> n 0) (<= n 255))
+              (setq res (cons n res))))
+        (if res (reverse res)))))
+
+;; 单图元颜色匹配（随层解析到图层色）
+
+(defun @select:color-match-p (ent colors bylayerp / d c)
+  "判断图元颜色是否命中：bylayerp 时只匹配随层图元；否则按实际颜色（随层解析）匹配 colors。"
+  "T 或 nil"
+  "(@select:color-match-p en '(1 3) nil)"
+  (setq d (entget ent))
+  (cond
+    (bylayerp
+     (null (assoc 62 d)))
+    ((null colors) nil)
+    (t
+     (setq c (entity:get-color ent))
+     (if (not (numberp c)) (setq c 7))
+     (member (abs c) colors))))
+
 ;; 单图元是否满足全部过滤条件（AND）
 
-(defun @select:filter-match (ent conds / d code val)
-  "判断图元是否满足全部过滤条件（AND，通配符匹配）"
+(defun @select:filter-match (ent conds / d code val byp colors)
+  "判断图元是否满足全部过滤条件（AND，通配符匹配；颜色支持多值与随层）"
   "T 或 nil"
-  "(@select:filter-match en '((8 . \"墙\") (62 . \"1\")))"
+  "(@select:filter-match en '((8 . \"墙\") (62 . \"1,3\")))"
   (vl-every
    '(lambda (x)
       (progn
@@ -96,9 +128,9 @@
               d (entget ent))
         (cond
           ((= code 62)
-           (wcmatch
-            (itoa (if (cdr (assoc 62 d)) (cdr (assoc 62 d)) 0))
-            (if (wcmatch (strcase val) "BYLAYER,随层") "-1" val)))
+           (setq byp (wcmatch (strcase val) "*BYLAYER*,*随层*")
+                 colors (if byp nil (@select:color-values val)))
+           (@select:color-match-p ent colors byp))
           (t
            (wcmatch (if (cdr (assoc code d)) (cdr (assoc code d)) "") val)))))
    conds))
@@ -459,3 +491,69 @@
   (foreach x lst
     (if (not (member x res)) (setq res (append res (list x)))))
   res)
+
+;;--------------------------=={ 多色选择 }==---------------------------------;;
+
+(defun at-select:ai-quick-colors (colors sel / cs lst res en)
+  "AI 入口：按一个或多个颜色号选择图元（随层色按图层色解析）。
+colors：整数表或 \"1,3,5\" 字符串；sel：nil=全图，选择集或 ename 列表。
+返回 ename 列表，失败 nil。"
+  "ename 列表或 nil"
+  "(at-select:ai-quick-colors \"1,3,5\" nil)"
+  (setq cs (if (listp colors) colors (@select:color-values colors)))
+  (if (null cs)
+      nil
+      (progn
+        (cond
+          ((null sel) (setq lst (pickset:to-list (ssget "_X"))))
+          ((p:picksetp sel) (setq lst (pickset:to-list sel)))
+          ((listp sel) (setq lst sel))
+          (t (setq lst nil)))
+        (foreach en lst
+          (if (@select:color-match-p en cs nil)
+              (setq res (cons en res))))
+        (if res (reverse res)))))
+
+(defun c:quick-colors (/ *error* undo-open colors ss res op base)
+  "按多色选择：输入颜色号 → 选择范围 → 拷贝/移动/删除/仅选择。"
+  "无返回值（交互命令）"
+  "(c:quick-colors)"
+  (defun *error* (msg)
+    (if undo-open (command "_.UNDO" "End"))
+    (if (and msg (not (wcmatch (strcase msg) "*CANCEL*,*QUIT*,*取消*")))
+        (princ (strcat "\n" msg)))
+    (princ))
+  (setq undo-open nil)
+  (setq colors (getstring t "\n颜色号（如 1,3,5）: "))
+  (if (null (@select:color-values colors))
+      (princ "\n颜色号无效。")
+      (progn
+        (prompt "\n选择范围 <全图>: ")
+        (setq ss (ssget))
+        (setq res (at-select:ai-quick-colors colors ss))
+        (if (null res)
+            (princ "\n没有匹配的图元。")
+            (progn
+              (sssetfirst nil (pickset:from-list res))
+              (princ (strcat "\n已选择 " (itoa (length res)) " 个图元。"))
+              (initget "Copy Move Delete None")
+              (setq op (getkword
+                         "\n操作 [拷贝(C)/移动(M)/删除(D)/仅选择(N)] <仅选择>: "))
+              (cond
+                ((= op "Delete")
+                 (command "_.UNDO" "Begin")
+                 (setq undo-open T)
+                 (command "_.erase" (pickset:from-list res) "")
+                 (command "_.UNDO" "End")
+                 (setq undo-open nil))
+                ((or (= op "Copy") (= op "Move"))
+                 (setq base (getpoint "\n基点: "))
+                 (if base
+                     (progn
+                       (command "_.UNDO" "Begin")
+                       (setq undo-open T)
+                       (command (if (= op "Copy") "_.copy" "_.move")
+                                (pickset:from-list res) "" base pause)
+                       (command "_.UNDO" "End")
+                       (setq undo-open nil)))))))))
+  (princ))

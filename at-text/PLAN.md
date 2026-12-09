@@ -92,3 +92,96 @@ CAD 实测（AutoCAD 24.1s）：`QQ甲QQ乙` + `QQA` 经四组映射后得到
 - ✅ 图元转文字（`explode.lsp`）：`@text:ai-geometry-to-text`（写 L= / A=）。
 - ⚠ 文字转图元：本环境 TEXT 的 ActiveX 无 Explode 方法（报“未知名称: Explode”），
   已实现尽力而为并提示；批量文字变线需 ET 的 TXTEXP 或自绘字形，暂不实现。
+
+## 论坛需求：词库与词典替换打通（✅ 2026-11-28）
+
+- 重写 `word-lab.lsp`：去掉加载期全局变量/硬编码图层，改为 `@text:` 命名空间 + 4 个配置项；`C:CK` 保留。
+- 新增 `word-replace.lsp`：`@text:word-map-load` / `ai-word-replace` / `word-replace` / `C:WORD-REPLACE`。
+- `text-tools.lsp` 增加 `@text:tch-text-p` / `tch-get-content` / `tch-set-content`，`entity-content` / `set-content` 支持 TCH_TEXT。
+- `misc-ext.lsp` 的多组替换过滤器加入 `TCH_TEXT`。
+- 待 CAD 实测：单词插入/多行插入、词典预演/执行、TCH_TEXT 替换回读、普通 TEXT 不受影响。
+
+## 公众号需求：文字互换/属性刷新/DCL 输入（✅ 2026-11-28）
+
+- 新增 `edit-ext.lsp`：`ai-swap-text` / `ai-attr-refresh` / `ai-text-input` 与三个命令。
+- 属性刷新用 `_.ATTSYNC _N <块名>`；语义是同步属性定义、保留已填值，不重置默认值。CAD 实测返回块名表且不抛错。
+- DCL 输入面板只做文字+字高，确定后点取插入点。
+
+## 2026-12 贱人工具箱文字类补缺（text-content.lsp，已完成）
+
+来源：贱人工具箱 6.6 菜单「拆分文字/只留数字/首尾颠倒/小数补零/行列翻转」。
+
+- `@text:ai-split` / `@text:split-text`：按字符或分隔符拆分文字，保留样式/图层/角度。
+- `@text:ai-keep-only` / `@text:keep-only`：按 digit/alpha/alnum/chinese/space/punct/custom 过滤字符。
+- `@text:ai-reverse` / `@text:reverse`：`string:reverse` 中文安全反转。
+- `@text:ai-pad-decimal` / `@text:pad-decimal`：纯数字文字统一小数位（含四舍五入）。
+- `@text:ai-transpose` / `@text:transpose`：按 rows×cols 网格把内容行列翻转。
+
+菜单「文本3」5 项；`atlisp-lint` 0 error。
+
+CAD 实测（2026-12-08，ZWCAD 24.1s）：5 个 AI 入口全部通过——
+`ai-split` 拆 `AB-123-45` 为 3 段且按原宽度排开、删原文字；`ai-keep-only`
+digit→`13`、chinese→`中`；`ai-reverse` `abc中南`→`南中cba`；
+`ai-pad-decimal` `3.5/2/-1.257`→`3.50/2.00/-1.26`；`ai-transpose` 2×2 网格
+`A B / C D`→`A C / B D`。
+
+实测修掉的 3 个 bug：
+1. `@text:ai-split` 的 `polar` 参数顺序写反（`(polar pt (* i step) ang)`），
+   导致拆出的文字全部叠在原点；正确为 `(polar pt ang distance)`。
+2. `@text:ai-split` 结尾多了一次 `(reverse res)`，返回顺序与位置顺序相反。
+3. `@text:sort-by-position` 用 `(car (assoc 'pt x))` / `(cadr (assoc 'pt x))`
+   取值，实际拿到符号 `PT` 和 x（而非 y），比较时直接报
+   `用于比较的参数类型不正确: PT PT`；`@text:ai-transpose`、
+   `text-edit.lsp` 的两处排序都受此影响，已一并修复（改 `(cdr (assoc 'pt x))` +
+   `equal` 容差判别同一行）。
+
+## 2026-12 文字补充第二轮（text-extra2.lsp，未 CAD 实测）
+
+新增 9 个无交互 AI 入口 + 9 个菜单项（菜单「文本4」），全部全参数、失败返回 nil：
+
+| AI 入口 | 能力 |
+|---|---|
+| `@text:ai-insert-datetime` | 当前日期时间，fmt 支持 %Y %m %d %H %M %S（CDATE 解析，不用外部库） |
+| `@text:ai-random-place` | 把文字随机移到闭合多边形内（射线法；线性同余随机数） |
+| `@text:ai-text-line` | 文字下方等宽线（随文字角度） |
+| `@text:ai-vertical` | 单行文字逐字竖排并删原文字；MTEXT 只旋转 90° |
+| `@text:ai-align-arc` | 按原顺序沿曲线均分，角度取切线（保持可读） |
+| `@text:ai-text-circle` | 每个文字画外接圆（半对角线×factor） |
+| `@text:ai-title-line` | 文字下方双线，第二条再下 ext×0.4 |
+| `@text:ai-underline` | 文字下方单线 |
+| `@text:ai-justify` | 改 72/73 组码并用 textbox 重测平移对齐点，保持显示位置 |
+
+设计：新增 `@text:box-local`（textbox 相对基准点、随角度旋转；MTEXT 退回
+`entity:getbox`）、`@text:local-pt` / `@text:set-pt`（自身坐标↔世界坐标、同改 10/11）。
+未实测点：旋转文字下 `textbox` 基准点取 11 的假设、MTEXT 包围盒在 ZWCAD 的返回值、
+TCH_TEXT 不参与（`@text:ents-to-infos` 只认 TEXT/MTEXT/ATTRIB）。
+待办：AI 入口加 UNDO 分组（当前未用 `command`，避免 `*error*` 告警）。
+
+## CAD 实测（2026-12-08）
+
+- 9/9 通过：日期时间、随机布字、文字线、竖排、字对齐弧、加圆、图名线、下划线、改对正（MM 生效，参数须用 LT/LM/LB/MT/MM/MB/RT/RM/RB）。
+
+## 补充（2026-12-08）
+
+- 新增 `@text:ai-align-line`（文字沿基线均分并旋转）与菜单项「字对齐线」；实测 3 个文字位置 16.67/50/83.33、角度跟随基线。
+
+## 补充二（2026-12-08）
+
+- 新增文字镜像（组码 71 异或 2）、文字导出/导入 CSV、复制并改（复制后数字 +step/非数字加后缀）；菜单「文本6」；CAD 实测 4/4 通过。
+
+## 补充五（2026-12-08）
+
+- 新增文字排序（沿轴重排）、MTEXT 行距（组码 44）、递增后缀、找相同字；CAD 实测 4/4 通过。
+
+## 补充六（2026-12-08）
+
+- 新增多行背景（MTEXT 组码 90/45/63）。CAD 实测：组码 90/45/63 必须插在组码 1 之前才生效（附在末尾会被忽略），已验证 90=1、63=3、45=1.0。
+
+## 补充七（2026-12-08）
+
+- 新增 `@text:ai-table`（rows×cols 网格 + 二维表填字，行高/列宽支持数值或表），菜单「文本7」。CAD 实测 2×2 返回 6 条线、1×2 带字返回 7 个图元。
+- `@text:ai-copy-modify`（递增复制）实测 1→6，`@text:ai-cht`（连续修改）实测 AA→BB；状态提升为完整实现。
+
+## 补充八（2026-12-08）
+
+- 新增 `@text:ai-vertical-text`（字符串逐字竖排，字头朝上），菜单「文本8」；CAD 实测「竖向文字」4 字，y 依次 -42250/-42875/-43500/-44125。

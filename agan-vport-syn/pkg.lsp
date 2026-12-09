@@ -1,4 +1,5 @@
 (@:def-pkg '((:NAME . "agan-vport-syn")
+        (:TIER . "vendor")
         (:FULL-NAME . "阿甘对图器")
         (:AUTHOR . "阿甘")
         (:EMAIL . "vitalgg@gmail.com")

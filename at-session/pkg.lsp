@@ -1,9 +1,10 @@
 (@:def-pkg '((:NAME . "at-session")
+        (:TIER . "core")
         (:FULL-NAME . "@lisp会话管理")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.1.10")
-        (:LOCALE . "zh")
+        (:VERSION . "0.1.12")
+        (:LOCALE . "CHS")
         (:CATEGORY . "Efficiency tools")
         (:REQUIRED . "base")
         (:OPENSOURCE . 0)
@@ -14,4 +15,5 @@
                  "rename-dwgs"
                  "file-io"
                  "batch"
-                 "seal")))
+                 "seal"
+                 "session-extra")))

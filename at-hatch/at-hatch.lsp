@@ -10,6 +10,7 @@
  '("填充工具"
    ("预设填充 H" "(at-hatch:preset-hatch)")
    ("快捷填充" "(at-hatch:quick-hatch)")
+   ("快捷关联填充" "(at-hatch:quick-hatch-assoc-ui)")
    ("超级填充" "(at-hatch:superhatch)")
    ("选现有图案填充" "(at-hatch:hatch-select)")
    ("填充移动对齐" "(at-hatch:hatch-move)")
@@ -21,7 +22,13 @@
    ("填充图案提取输出" "(at-hatch:hatch-out)")
    ("自定义填充" "(at-hatch:custom-pattern)")
    ("修复填充显示" "(at-hatch:fix-pattern)")
+   ("动态填充比例" "(at-hatch:hatch-scale)")
    ))
+
+(@:define-config '@hatch:quick-assoc 1
+  "快捷填充是否创建关联填充：1 关联（随夹点拉伸），0 非关联。")
+(@:define-config '@hatch:retain-boundary 1
+  "点内部生成填充时是否保留边界：1 保留并关联，0 删除边界并退回非关联。")
 
 ;; ---------------------------------------------------------------------------
 ;; 基础工具
@@ -31,7 +38,8 @@
   "正切函数（本方言无全局 tan，自备）"
   "实数"
   "(at-hatch:tan 0.7853982) => 1.0"
-  (/ (sin x) (cos x)))
+  (if (null math:tan) (require 'math:*))
+  (if math:tan (math:tan x) (/ (sin x) (cos x))))
 
 (defun at-hatch:d2r (a)
   "角度转弧度"

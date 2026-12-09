@@ -1,4 +1,6 @@
 (@:def-pkg '((:NAME . "opendcl")
+        (:TIER . "vendor")
+        (:LOCALE . "CHS")
         (:FULL-NAME . "OpenDCL运行时库")
         (:VERSION . "1.0.18")
         (:AUTHOR . "VitalGG")

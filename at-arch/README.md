@@ -8,7 +8,7 @@
 |------|-----|
 | 包名 | `at-arch` |
 | 全名 | @建筑 |
-| 版本 | 0.1.1 |
+| 版本 | 0.1.6 |
 | 作者 | VitalGG |
 | 邮箱 | vitalgg@gmail.com |
 | 分类 | 建筑工程 |
@@ -133,6 +133,7 @@ AI 调用入口：
 | `win.lsp` | 门窗（iMini 复现） |
 | `stair.lsp` | 楼梯/电梯（iMini 复现） |
 | `symbol.lsp` | 标高/坐标/折断线/剖面符号/指北针（iMini 复现） |
+| `energy.lsp` | 节能检查：窗墙比/体形系数/地区限值导入（住建局 R1.1） |
 
 ## 安装
 
@@ -200,4 +201,123 @@ AI 调用入口：
 
 ;; ±0.000 标高符号
 (at-arch:ai-elev '(0 0) "±0.000")
+```
+
+## 建筑符号（symbol-extra.lsp，复现 SLdesign）
+
+| 命令 | AI 入口 | 说明 |
+|---|---|---|
+| 指引符号 | `at-arch:ai-leader-symbol pt1 pt2 text h layer` | 箭头 + 引线 + 文字 |
+| 序号球 | `at-arch:ai-balloon pt1 pt2 num radius layer` | 引线 + 圆 + 编号 |
+| 改写序号球 | `at-arch:ai-balloon-set ent val` | 改文字内容 |
+| 剖切符 | `at-arch:ai-section-cut p1 p2 side thick tick layer` | 粗剖切位置线 + 端部短线 + 投射箭头 |
+| 剖面号 | `at-arch:ai-section-mark p1 p2 num radius layer` | 引线 + 圆 + 剖面号 |
+| 对称符 | `at-arch:ai-symmetry p1 p2 gap len layer` | 对称线 + 两端双短线 |
+| 箭头 | `at-arch:ai-arrow pt1 pt2 filled width layer` | 实心/空心箭头 |
+| 圆柱截断线 | `at-arch:ai-cyl-break p1 p2 amp gap layer` | S 形折断线 + 平行第二条 |
+
+```lisp
+(at-arch:ai-balloon '(0 0) '(2000 0) "5" nil nil)
+(at-arch:ai-section-cut '(0 0) '(5000 0) 1 nil nil nil)
+(at-arch:ai-arrow '(0 0) '(1000 0) t nil nil)
+```
+
+## 一键孔洞 / 洞口-孔洞切换（win.lsp，2026-11-30）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-arch:ai-hole` | `ents pt width th shape mode` | `mode`=MARK/CUT/BOTH；`shape`=RECT/CIRCLE |
+| `at-arch:ai-hole-cut` | `ents pt width th shape` | 在双线墙上切洞，返回新墙线 |
+| `at-arch:ai-hole-mark` | `pt width th shape layer hatch-p ang` | 洞口标识：矩形+对角线 / 圆+十字线，可选填充 |
+| `at-arch:ai-hole-toggle` | `ents` | 切换标识可见性（可逆） |
+| `at-arch:hole` / `C:HOLE` | — | 交互入口 |
+
+配置：`@arch:hole-layer`（默认 A-洞口）、`@arch:hole-hatch`（默认 ANSI31）。
+不改 `at-arch:ai-hole-door` / `hole-door` 的墙上开门行为，不依赖 at-bim。
+
+## 节能检查：窗墙比 / 体形系数（energy.lsp，2026-12-07）
+
+依据 `docs/feature-plan-20261207-zhujianju.md` §4 R1.1；限值表为参考示例，转 stable 前须校核。
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-arch:ai-energy-check` | `walls windows height storeys region` | 按图元统计窗墙比/体形系数并判定，返回 alist，无交互 |
+| `at-arch:energy-check` | — | 交互：选外墙/外窗，打印结果并把超限朝向的外窗改色 |
+| `at-arch:ai-shape-check` | `area perimeter height storeys region` | 直接按数值判定体形系数 |
+| `at-arch:energy-limits-show` | — | 打印当前地区限值表 |
+| `at-arch:shape-coefficient` | `perimeter area height` | 体形系数 = 1/H + P/A（单一地上体量） |
+| `at-arch:energy-limits-valid-p` | `data` | 校验单地区限值结构（shape/wwr 数值） |
+| `at-arch:energy-limits-set` | `region data` | 设置/替换某地区限值，返回该地区表或 nil |
+| `at-arch:energy-limits-file` | `file` | 从 `.lsp` 导入 `((地区 . 数据) ...)`，返回导入数 |
+| `at-arch:energy-limits-import` | — | 交互选择限值文件导入并显示合并结果 |
+| `at-arch:ai-energy-form` | `values tmpl-block` | 把计算结果写入登记表图块属性（按标签关键词匹配） |
+| `at-arch:energy-form-values` | `res` | 结果 → 9 个字段（地区/层数/体形系数/四向窗墙比/结论） |
+| `at-arch:ai-energy-brochure` | `res` | 生成节能专篇文本行（不落图） |
+| `at-arch:energy-brochure-write` | `lines pt h` | 文本行写成单行 TEXT，返回 ename 表 |
+| `at-arch:energy-form` / `energy-brochure` | — | 用最近一次检查结果填表 / 落图 |
+
+```lisp
+(at-arch:shape-coefficient 60.0 200.0 3.0)          ; => 0.6333
+(at-arch:ai-shape-check 200.0 60.0 3.0 5 "hebei")   ; => (("shape" . 0.6333) ...)
+(at-arch:ai-energy-check walls win 3.0 6 "hebei")
+```
+
+- 朝向按世界坐标：90°=北；墙段支持 LINE / LWPOLYLINE（顶点折线，忽略 bulge）。
+- 外窗按「到最近外墙段的距离」归属朝向；外窗面积取闭合多段线/圆面积，其它取包围盒。
+- 体形系数只在选中闭合外墙（LWPOLYLINE）时计算；否则跳过并提示。
+- 配置：`@arch:energy-region`（gb55015/hebei/tianjin）、`@arch:energy-mark`（超限外窗颜色，0=不改色）。
+- 限值可整表替换或用 `at-arch:energy-limits-file` 导入；校核清单见
+  `docs/energy-limits-checklist.md`（逐项填条文来源与结论）。
+- 已知限制：异形/圆弧平面朝向可能误判；限值表需按项目适用标准校核。
+- 状态：2026-12-07 CAD 实测通过（20×10 闭合外墙 + 4×6 窗：体形系数 0.633333、
+  东向窗墙比 0.4、2 条违规、超限窗上色 1 个；限值文件导入 demo 地区返回 1）。
+- 登记表/专篇实测：9 个字段全部写入（地区/层数/体形系数/限值/四向窗墙比/结论，
+  missing 空）；专篇 10 行文本，写入 10 个 TEXT。
+- 导入示例：
+
+```lisp
+;; limits-demo.lsp 末表达式返回该表
+(at-arch:energy-limits-file "d:/limits-demo.lsp")   ; => 1
+(at-arch:energy-limits-import)                       ; 交互选择文件
+```
+
+## 建筑辅助（arch-extra.lsp，简化版，未 CAD 实测）
+
+菜单组「建筑2」，13 个参数化入口；全部走形参、成功返回图元表、失败返回 nil
+（只 `princ` 提示），几何为简化轮廓，未做 CAD 实测。
+
+| 函数 | 参数 | 说明 |
+|---|---|---|
+| `@arch:ai-rect-midline` | `pt1 pt2 axis` | 两点矩形的一条中线（axis=x 水平 / y 竖直） |
+| `@arch:ai-rect-split` | `pt1 pt2 n dir` | 矩形沿 dir 等分 n 格 + 分隔线 |
+| `@arch:ai-rect-grid` | `pt1 pt2 nx ny` | 矩形 nx×ny 分格 |
+| `@arch:ai-foundation-pit` | `pt w h depth slope` | 矩形基坑：坑底/坑口矩形 + 四角坡线 + 深度文字 |
+| `@arch:ai-timber-frame` | `pt1 pt2 spacing` | 矩形外框 + 竖/横龙骨线 |
+| `@arch:ai-panel-3view` | `pt w h t` | 铝板正/俯/侧三视图 + 视图名 + 尺寸文字 |
+| `@arch:ai-elevation-frame` | `pt w h rows cols` | 立面矩形 + 行列分格 |
+| `@arch:ai-bridge` | `pt span width pier` | 桥面双线 + 两端桥台 + 中间桥墩 |
+| `@arch:ai-inner-frame` | `pt1 pt2 offset` | 矩形向内偏移的内框 |
+| `@arch:ai-index-symbol` | `pt r text` | 圆 + 直径线 + 上/下文字（text 可为 (上 下)） |
+| `@arch:ai-ground-mark` | `pt w text` | 地面基线 + 45° 斜线组 + 文字 |
+| `@arch:ai-stamp` | `pt w h lines` | 图章矩形 + 多行文字 |
+| `@arch:ai-datum` | `pt size text` | 倒三角基准符 + 编号文字 |
+
+```lisp
+(@arch:ai-rect-grid '(0 0) '(6000 3000) 4 3)
+(@arch:ai-foundation-pit '(0 0) 3000 2000 1500 0.5)
+(@arch:ai-index-symbol '(0 0) 500 '("A" "03"))
+```
+
+交互入口为 `@arch:rect-midline` … `@arch:datum`，从菜单「建筑2」调用。
+
+## AI 调用：楼梯 / 开洞（2026-12-08）
+
+| 函数 | 参数 | 说明 |
+|------|------|------|
+| `@arch:ai-stairs` | `pt w run steps ang layer` | 梯段框 + 踏步线 + 上行箭头 + 「上」字 |
+| `@arch:ai-opening` | `pt1 pt2 layer` | 矩形 + 对角线（X）开洞标记 |
+
+```lisp
+(@arch:ai-stairs '(0 0) 1200 3000 10 0 nil)
+(@arch:ai-opening '(0 0) '(1200 600) nil)
 ```

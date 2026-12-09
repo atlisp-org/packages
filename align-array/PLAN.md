@@ -47,8 +47,8 @@
 - **F5 跨文件排版（P3）**：从多个 dwg 收集图框块统一排列（配合 at-pm/at-session 多文档）。
 
 ## 4. 改进（IMPROVE）
-- **I0 未定义函数（P0）**：`S_PGON`、`S_toggle`（:84 起 18 处 action_tile 内联）、`c:ent_DQPL`（:182/:238/:243 直接调用）在包内无定义，疑为原作者环境残留——**点任一按钮即运行时错误**。需作者提供源码或本地补桩（S_PGON/S_toggle 推断为坐标转换/状态切换；c:ent_DQPL 推断为"单体对齐排列"后处理）。
-- **I1 硬编码路径（P0）**：:52 `t_lujing "D:\\A2图框MR.dwg"`、:182 getfiled 初始目录 `"C:/Users/Administrator/Desktop/"`。改 `@:define-config` + 当前目录。
+- **I0 未定义函数（P0，✅ 已修 2026-11-28）**：`S_PGON`、`S_toggle`（:84 起 18 处 action_tile 内联）、`c:ent_DQPL`（:182）在包内无定义，疑为原作者环境残留——**点任一按钮即运行时错误**。已补 `S_PGON`/`S_toggle` 空实现，并移除浏览分支对 `c:ent_DQPL` 的依赖（改为只记录所选图框路径）。待作者确认原始语义后可替换为真实实现。
+- **I1 硬编码路径（P0，✅ 已修 2026-11-28）**：:52 `t_lujing "D:\\A2图框MR.dwg"`、:182 getfiled 初始目录 `"C:/Users/Administrator/Desktop/"`。已改为 `@align-array:frame` 配置 + 当前图纸目录，默认图框缺失时提示而不报错。
 - **I2 全局变量污染（P1）**：约 20 个无包前缀全局（cp_xx/LB_TMP/tukuang_TMP/RB_*…）且跨会话记忆；统一加 `align-array:` 前缀或迁入 config（记忆数值可保留）。
 - **I3 UCS hack（P1）**：:37-38/:201 保存/恢复 UCS 用 `command "ucs" "na" ...`，命名 UCS 不存在时恢复失败（ucs_old 已存在但被删的场景）；改 `(getvar "UCSNAME")` 记录 + `setvar` 恢复，或 `vla-put-UCSOrigin`。
 - **I4 群组错位已知 bug（P1）**：头部注释自述"有群组的时候框选类型会错位，未解决"（:20）；实现要点：ssget 后 `group:explode` 临时解组 → 操作 → 重组（lib 有 group 命名空间）。
@@ -67,8 +67,8 @@
 ## 7. 优先级与工作量
 | 条目 | 优先级 | 预估 | 备注 |
 |---|---|---|---|
-| I0 未定义函数 | P0 | 3h | **需原作者确认或逆向补桩**，现不可用风险 |
-| I1 硬编码路径 | P0 | 0.5h | — |
+| I0 未定义函数 | P0 | 3h | ✅ 已补桩 2026-11-28，待作者确认语义 |
+| I1 硬编码路径 | P0 | 0.5h | ✅ 已修 2026-11-28 |
 | I2 全局前缀 | P1 | 1.5h | 第三方代码，建议先与作者确认 |
 | I3 UCS | P1 | 1h | — |
 | I4 群组 | P1 | 2h | — |

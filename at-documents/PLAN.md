@@ -29,8 +29,8 @@
 - **F6 使用频率统计（P2）**：记录函数被 Detail/Src 查看次数，输出高频函数表，指导文档质量排序。
 
 ## 4. 改进（IMPROVE）
-- **I1 .libdoc 缺失（P0）**：22 个 `.libdoc` 未入库（:FILES 已声明）→ 在 CAD 内跑 gen-libdoc 生成并提交，或临时从 :FILES 移除（否则 `@I` 安装/打包报错或空库）。
-- **I2 `(exit)` 终止运行时（P0）**：`new_dialog` 失败时 `(exit)`（:170）直接退出 AutoLISP 会话，改 `(princ)`。
+- **I1 .libdoc 缺失（P0，✅ 已修 2026-11-28）**：21 个 `.libdoc` 未入库（:FILES 已声明）。已从 atlisp.cn stable 镜像拉回全部 21 个文件并提交（保持发布时的 GBK 编码，避免 CAD 端中文乱码）；后续更新文档需在 CAD 内跑 `gen-libdoc` 覆盖。
+- **I2 `(exit)` 终止运行时（P0，✅ 已修 2026-11-28）**：`new_dialog` 失败时 `(exit)`（:170）直接退出 AutoLISP 会话；已改为打印提示、卸载对话框并返回 nil。
 - **I3 路径硬编码（P1）**：`packages\base\`/`packages\at-documents\` 反斜杠 + 相对 `@:*prefix*`（:10/:17/:192-206）——要求 CAD 搜索路径直指仓库根；改配置项 + `/` 反斜杠兼容（`vl-filename-as-typed` 或统一 `\\`）。
 - **I4 依赖未声明（P1）**：`fun:src-code`/`dev:gen-doc` 来自 dev-tools，`:REQUIRED "dev-tools"` 已声明 ✓；但 `@doc:gen-openai-pkg` 调 `@:package-update`（at-pm 包）未声明依赖，缺 at-pm 时报错；加守卫或声明。
 - **I5 基础库加载方式（P2）**：`(if (findfile "packages/base/base-whole-dev.lsp") (load ...) (@:down-pkg-file ...))`（:10-13）——`base-whole-dev.lsp` 是编译产物（.gitignore 忽略 `*-whole.lsp`），仓库内不存在，每次首启走下载；且 load 全局污染。建议改 `@:require-pkg` 式声明。
@@ -52,8 +52,8 @@
 ## 7. 优先级与工作量
 | 条目 | 优先级 | 预估 | 备注 |
 |---|---|---|---|
-| I1 libdoc 补齐 | P0 | 2h | 需 CAD 内生成 |
-| I2 exit 修复 | P0 | 0.1h | — |
+| I1 libdoc 补齐 | P0 | 2h | ✅ 已入库 2026-11-28（GBK 数据文件） |
+| I2 exit 修复 | P0 | 0.1h | ✅ 已修 2026-11-28 |
 | F1 lib/src 覆盖 | P1 | 3h | 依赖 dev:gen-doc 适配 |
 | F2 缺失校验 | P1 | 1h | — |
 | I3 路径硬编码 | P1 | 1.5h | — |

@@ -1,0 +1,38 @@
+name: packages-audit
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Package audit (manifest/duplicates/namespace/encoding)
+        run: python3 scripts/audit_packages.py
+      - name: Generated catalog is current
+        run: |
+          python3 scripts/gen_catalog.py
+          git diff --exit-code docs/catalog.json docs/packages.md docs/plan-status.md scripts/package-tiers.json
+      - name: Install atlisp-lint
+        run: npm install -g @atlisp/lint || true
+      - name: Compile manifest dry-run
+        run: |
+          pip install atlispcc || exit 0
+          python3 scripts/check_compile.py
+      - name: Project lint (duplicate defun = error)
+        shell: bash
+        run: |
+          set -e
+          if ! command -v atlisp-lint >/dev/null; then
+            echo "@atlisp/lint not available, skipping project lint"
+            exit 0
+          fi
+          for d in */; do
+            [ -f "$d/pkg.lsp" ] || continue
+            atlisp-lint --src "$d" --project --severity error
+          done

@@ -1,0 +1,6 @@
+("group:make" "将实体集编组,lst 图元列表，name 编组名,(匿名组首字为*)." "(group:make lst name)" "1 lst  : 列表\n2 name  : 未明确定义\n" "" "")
+("group:to-objlist" "编组转图元对象列表, obj-g 为编组对象。" "(group:to-objlist obj-g)" "1 obj-g  : activeX 对象\n" "" "")
+("group:list" "列出图中的编组名" "(group:list )" "None" "" "")
+("group:get-by-name" "获取编组名为 name 的编组对象。" "(group:get-by-name name)" "1 name  : 未明确定义\n" "" "")
+("group:groups-to-objlist" "将编组集转为编组对象列表." "(group:groups-to-objlist )" "None" "" "")
+("group:to-entlist" "编组转图元列表, obj-g 为编组对象。" "(group:to-entlist obj-g)" "1 obj-g  : activeX 对象\n" "" "")

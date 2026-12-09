@@ -6,6 +6,34 @@
 
 (@:add-menu "BIM" "设置材质" "(at-bim:material-ui)")
 
+(defun at-bim:material-by-layer (lay / s)
+  "按源图层名猜材质：STEEL/钢→Q235，WOOD/木→木材，GLASS/玻璃→玻璃，BRICK/砖→砖，默认 C30。"
+  "字符串"
+  "示例: (at-bim:material-by-layer \"S-WALL\")"
+  (setq s (strcase (if lay lay "")))
+  (cond ((or (vl-string-search "STEEL" s) (at-bim:dxf-has-bytes s '(184 214)))
+         "Q235")
+        ((or (vl-string-search "WOOD" s) (at-bim:dxf-has-bytes s '(196 190)))
+         "木材")
+        ((or (vl-string-search "GLASS" s) (at-bim:dxf-has-bytes s '(178 163)))
+         "玻璃")
+        ((or (vl-string-search "BRICK" s) (at-bim:dxf-has-bytes s '(215 169)))
+         "砖")
+        (T "C30")))
+
+(defun at-bim:apply-layer-material (e lay / d m)
+  "给构件按源图层写默认材质；已有 MATERIAL 不覆盖。"
+  "ename"
+  "示例: (at-bim:apply-layer-material wall \"S-WALL\")"
+  (setq d (at-bim:get-data e))
+  (if (and d (null (cdr (assoc "MATERIAL" d))))
+      (progn
+        (setq m (at-bim:material-by-layer lay))
+        (setq d (cons (cons "MATERIAL" m)
+                      (vl-remove-if (function (lambda (p) (equal (car p) "MATERIAL"))) d)))
+        (at-bim:set-data e d)))
+  e)
+
 (defun at-bim:ai-material (sel name / n data)
   "AI 入口：给一批构件设置材质名，返回处理数量。"
   "整数"

@@ -262,9 +262,9 @@
   strlst
 )
 ;;48. [功能] 删除表中相同图元
-(defun MJ:delsame (l)
+(defun QYD:delsame (l)
   (if L
-    (cons (car L) (MJ:delsame (vl-remove (car L) (cdr L))))
+    (cons (car L) (QYD:delsame (vl-remove (car L) (cdr L))))
   )
 )
 ;59a.连结表中字符串
@@ -288,7 +288,7 @@
      (setq in0 (1+ in0)
    ) 
    (setq s_sym_list (QYD:Split s_sym_0 '(","))) ;12.用分隔符列表解释字符串成表
-   (setq s_sym_list (MJ:delsame s_sym_list))     ;;48. [功能] 删除表中相同图元
+   (setq s_sym_list (QYD:delsame s_sym_list))     ;;48. [功能] 删除表中相同图元
     (setq s_sym_1 (QYD:List_str s_sym_list chrm));59a.连结表中字符串
      s_sym_1
      )

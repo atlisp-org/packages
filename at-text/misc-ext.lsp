@@ -289,7 +289,7 @@
       (progn
         (if (not dry-run) (command "_.UNDO" "Begin"))
         (setq counts nil)
-        (if (setq ss (ssget "X" '((0 . "TEXT,MTEXT,ATTRIB"))))
+        (if (setq ss (ssget "X" '((0 . "TEXT,MTEXT,ATTRIB,TCH_TEXT"))))
             (progn
               (setq n (sslength ss) i 0)
               (while (< i n)

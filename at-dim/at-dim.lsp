@@ -16,6 +16,8 @@
 (@:define-config '@dim:prefix "XY" "标注方式，可选 XY,AB,NE")
 (@:define-config '@dim:elevation 1 "标注标高，0不标注标高，1标注标高")
 (@:define-config '@dim:switch-xy 1 "XY坐标互换。0 不交换，1 交换")
+(@:define-config '@dim:revcloud-layer "REVCLOUD" "修订云线图层，打印图层。")
+(@:define-config '@dim:revcloud-color 1 "修订云线颜色(ACI 颜色号)，1 为红色。")
 ;; (@:get-config 'at-dim:first) 
 ;; (@:set-config 'at-dim:first  "New Value")
 ;; Add menu in @lisp panel
@@ -25,8 +27,13 @@
 (@:add-menu "标注" "设置比例" "(at-dim:set-scale)" )
 (@:add-menu "标注" "标等分弧长" "(at-dim:menu-dimarc-div)" )
 (@:add-menu "标注" "剖切符号" "(at-dim:cutting-symbol)")
+(@:add-menu "标注" "修订云线" "(at-dim:revcloud)")
 (@:add-menu "标注" "表面粗糙度" "(at-dim:roughness)")
 (@:add-menu "标注" "批量标注" "(progn (at-dim:batch-dim) (princ))" )
+(@:add-menu "标注" "对齐转线性" "(at-dim:dim-aligned->rotated)")
+(@:add-menu "标注" "逐点标注" "(at-dim:dim-points)")
+(@:add-menu "标注" "平行线间距" "(at-dim:dim-parallel)")
+(@:add-menu "标注" "角度标注" "(at-dim:dim-angle)")
 (@:add-menu "标注" "标注求和" "(@dim:sum-dim)")
 (@:add-menu "标注" "标注面积" "(at-dim:area)")
 (@:add-menu "标注" "尺寸偏差" "(at-dim:make-deviation)")
@@ -60,7 +67,8 @@
   (foreach ent% ss1
 	   (at-dim:dim-slope ent%)))
 
-(defun at-dim:dim-slope (ent1 / pts pt-mid len1 ent-text angle-arrow  angle-text scale1)
+(defun at-dim:dim-slope (ent1 / pts pt-mid len1 ent-text angle-arrow
+                                angle-text scale1 dx dy slope-text)
   ;; (setq ent1 (car (entsel "请选择一个多段线：")))
   (setq scale1 (@:get-config '@dim:scale))
   (setq pts (curve:pline-2dpoints ent1))
@@ -73,12 +81,16 @@
       ((and (>= angle-text  pi) (< angle-text (* 1.5 pi)))
        (setq angle-text (- angle-text pi))))
 
+    ;; 竖直线段分母为 0：分别输出“水平/垂直”，避免除零崩溃
+    (setq dx (- (car (nth i% pts)) (car (nth (1+ i%) pts)))
+          dy (- (cadr (nth i% pts)) (cadr (nth (1+ i%) pts)))
+          slope-text
+          (cond
+            ((equal dy 0.0 1e-9) "水平")
+            ((equal dx 0.0 1e-9) "垂直")
+            (t (strcat "1:" (rtos (abs (/ dx dy)) 2 2)))))
     (setq ent-text
-	  (entity:make-text (strcat "1:" (rtos (abs (/ (- (car (nth i% pts))
-							  (car (nth (1+ i%) pts)))
-						       (- (cadr (nth i% pts))
-							  (cadr (nth (1+ i%) pts)))))
-					       2 2))
+	  (entity:make-text slope-text
 			    (setq pt-mid (polar  (nth i% pts) (angle (nth i% pts) (nth (1+ i%) pts))
 						 (* 0.5 (distance (nth i% pts) (nth (1+ i%) pts)))))
 			    (* scale1 2.5)

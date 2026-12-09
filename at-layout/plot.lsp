@@ -92,7 +92,7 @@ corner1/corner2 为模型空间两角点，dstpt 为图纸空间插入点
             t))))
 
 (defun @layout:ai-ms-scale (layout basept scale / lay ss vps best
-                                bestarea vw s bname blks bdef e pt ins)
+                                bestarea vw s bname blks bdef e pt ins i)
   "AI 调用入口：把布局图纸空间实体打成块并插入模型空间（做块布图）。
 layout 为源布局名（nil=当前布局），
 basept 为模型空间插入点（nil=(0,0,0)），
@@ -131,9 +131,11 @@ scale 为块插入比例（nil=自动，取主视口 1:N 的 N，放大后打印
                            (strcat "ML_MS_" (@layout:sanitize-name lay)))
                     blks (vla-get-blocks *doc*)
                     bdef (vla-add blks bname))
+              (setq i 0)
               (repeat (sslength ss)
-                (setq e (ssname ss (1- (sslength ss))))
-                (@layout:copy-to-block bdef e))
+                (setq e (ssname ss i))
+                (@layout:copy-to-block bdef e)
+                (setq i (1+ i)))
               ;; 插入模型空间
               (if (and (listp basept) (> (length basept) 1))
                   (setq pt (list (float (car basept))

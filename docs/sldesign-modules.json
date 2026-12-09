@@ -1,0 +1,250 @@
+[
+ {
+  "mod": "slsystem",
+  "kb": 729,
+  "raw": 850,
+  "real": 840,
+  "cmd": 262,
+  "dcl": []
+ },
+ {
+  "mod": "slxzy",
+  "kb": 91,
+  "raw": 22,
+  "real": 12,
+  "cmd": 1,
+  "dcl": []
+ },
+ {
+  "mod": "batchplot",
+  "kb": 59,
+  "raw": 52,
+  "real": 52,
+  "cmd": 2,
+  "dcl": []
+ },
+ {
+  "mod": "sl-tkgl",
+  "kb": 54,
+  "raw": 40,
+  "real": 38,
+  "cmd": 4,
+  "dcl": []
+ },
+ {
+  "mod": "slfindd",
+  "kb": 53,
+  "raw": 48,
+  "real": 38,
+  "cmd": 1,
+  "dcl": []
+ },
+ {
+  "mod": "slmb",
+  "kb": 37,
+  "raw": 18,
+  "real": 10,
+  "cmd": 8,
+  "dcl": []
+ },
+ {
+  "mod": "batchplot-ft",
+  "kb": 33,
+  "raw": 36,
+  "real": 28,
+  "cmd": 2,
+  "dcl": []
+ },
+ {
+  "mod": "sl-shikou",
+  "kb": 22,
+  "raw": 34,
+  "real": 24,
+  "cmd": 15,
+  "dcl": []
+ },
+ {
+  "mod": "slmenu-en",
+  "kb": 22,
+  "raw": 12,
+  "real": 4,
+  "cmd": 0,
+  "dcl": []
+ },
+ {
+  "mod": "css",
+  "kb": 21,
+  "raw": 25,
+  "real": 15,
+  "cmd": 1,
+  "dcl": []
+ },
+ {
+  "mod": "slmenu-ft",
+  "kb": 19,
+  "raw": 12,
+  "real": 4,
+  "cmd": 0,
+  "dcl": []
+ },
+ {
+  "mod": "sl-jjm",
+  "kb": 18,
+  "raw": 30,
+  "real": 22,
+  "cmd": 1,
+  "dcl": []
+ },
+ {
+  "mod": "slmenu-bz",
+  "kb": 18,
+  "raw": 12,
+  "real": 4,
+  "cmd": 0,
+  "dcl": []
+ },
+ {
+  "mod": "main",
+  "kb": 14,
+  "raw": 31,
+  "real": 23,
+  "cmd": 3,
+  "dcl": []
+ },
+ {
+  "mod": "slexceltocad",
+  "kb": 14,
+  "raw": 18,
+  "real": 8,
+  "cmd": 1,
+  "dcl": []
+ },
+ {
+  "mod": "slgc-ccao",
+  "kb": 13,
+  "raw": 18,
+  "real": 8,
+  "cmd": 3,
+  "dcl": []
+ },
+ {
+  "mod": "sl-atf",
+  "kb": 12,
+  "raw": 24,
+  "real": 14,
+  "cmd": 1,
+  "dcl": []
+ },
+ {
+  "mod": "wzbr",
+  "kb": 12,
+  "raw": 14,
+  "real": 12,
+  "cmd": 1,
+  "dcl": []
+ },
+ {
+  "mod": "sl-quci",
+  "kb": 11,
+  "raw": 23,
+  "real": 22,
+  "cmd": 0,
+  "dcl": []
+ },
+ {
+  "mod": "txpp",
+  "kb": 11,
+  "raw": 11,
+  "real": 3,
+  "cmd": 1,
+  "dcl": []
+ },
+ {
+  "mod": "hbtc",
+  "kb": 10,
+  "raw": 19,
+  "real": 9,
+  "cmd": 1,
+  "dcl": []
+ },
+ {
+  "mod": "cuoqie",
+  "kb": 3,
+  "raw": 15,
+  "real": 5,
+  "cmd": 1,
+  "dcl": []
+ },
+ {
+  "mod": "ci-ku",
+  "kb": 2,
+  "raw": 13,
+  "real": 3,
+  "cmd": 1,
+  "dcl": []
+ },
+ {
+  "mod": "sl-hatch",
+  "kb": 2,
+  "raw": 13,
+  "real": 3,
+  "cmd": 1,
+  "dcl": []
+ },
+ {
+  "mod": "sltk",
+  "kb": 2,
+  "raw": 13,
+  "real": 3,
+  "cmd": 1,
+  "dcl": []
+ },
+ {
+  "mod": "xcwj",
+  "kb": 2,
+  "raw": 12,
+  "real": 2,
+  "cmd": 1,
+  "dcl": []
+ },
+ {
+  "mod": "sl-info-ft",
+  "kb": 1,
+  "raw": 12,
+  "real": 2,
+  "cmd": 1,
+  "dcl": []
+ },
+ {
+  "mod": "sl-info",
+  "kb": 1,
+  "raw": 12,
+  "real": 2,
+  "cmd": 1,
+  "dcl": []
+ },
+ {
+  "mod": "slcadtoexcel",
+  "kb": 1,
+  "raw": 10,
+  "real": 2,
+  "cmd": 1,
+  "dcl": []
+ },
+ {
+  "mod": "slfd",
+  "kb": 1,
+  "raw": 10,
+  "real": 2,
+  "cmd": 1,
+  "dcl": []
+ },
+ {
+  "mod": "slkjj",
+  "kb": 0,
+  "raw": 1,
+  "real": 1,
+  "cmd": 1,
+  "dcl": []
+ }
+]

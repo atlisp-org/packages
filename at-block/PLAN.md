@@ -68,8 +68,8 @@
 - **F6 编号结果预览（P2）**：编号前 dyndraw 预览编号布局（复用 ui:dyndraw），确认后再写属性。
 
 ## 4. 改进（IMPROVE）
-- **I0 重复定义（P0）**：`at-block/at-arch.lsp:11` 与 `at-block/at-block.lsp:94` 均定义 `@block:set-number`（参数表不同，后者覆盖前者）——文件 at-arch.lsp 疑似误放（内容属 at-arch 包的编号逻辑）；确认归属后删除其一，at-validate 应能捕获此类问题。
-- **I1 备份文件（P0）**：`rotate-blk-by-line.lsp~` 残留，删除并确认 .gitignore 覆盖 `*~`。
+- **I0 重复定义（P0，✅ 已修 2026-11-28）**：`at-block/at-arch.lsp:11` 与 `at-block/at-block.lsp:239` 均定义 `@block:set-number`（参数表不同，后者覆盖前者）——at-arch.lsp 是误放且未进 `:FILES` 的死文件，已删除，保留 at-block.lsp 的实现。
+- **I1 备份文件（P0，✅ 已修 2026-11-28）**：`rotate-blk-by-line.lsp~` 残留，已删除；`.gitignore` 的 `*~` 已覆盖该模式。
 - **I2 硬编码库路径（P1）**：`@block:lib "D:/Design/standard/lib/"` 默认值写死 D 盘；改为相对包路径或首次使用时 getfiled 设定。
 - **I3 sort-order 容错（P1）**：配置 "xY" 任意两两组合，无输入校验；非法值（如 "xx"）静默错序；补 initget 校验。
 - **I4 copy-to-drawings 的 COM 依赖（P1）**：browseforfolder 用 Shell COM（:534），部分环境无；回退 `getfiled` 目录选择。
@@ -88,8 +88,8 @@
 ## 7. 优先级与工作量
 | 条目 | 优先级 | 预估 | 备注 |
 |---|---|---|---|
-| I0 重复定义 | P0 | 0.5h | 需确认 at-arch.lsp 归属 |
-| I1 备份文件 | P0 | 0.1h | — |
+| I0 重复定义 | P0 | 0.5h | ✅ 已修 2026-11-28（删死文件） |
+| I1 备份文件 | P0 | 0.1h | ✅ 已修 2026-11-28 |
 | F1 动态块 | P1 | 4h | 核心痛点 |
 | F2 续号/跳号 | P1 | 2h | — |
 | I2 库路径 | P1 | 0.5h | — |
@@ -127,3 +127,94 @@
 - 加载 `blk-manage.lsp` 时曾导致共享 CAD 实例 stall（未确证是本文件所致），CAD 恢复后需按
   `ai-block-see` → `ai-multi-scale` → `ai-blk-rename` → `ai-blk-insertion` → `ai-blk-along-line`
   顺序冒烟。
+
+
+## SLdesign 字节码复核新增 ✅ 2026-11-17
+
+- 新增文件：`group.lsp`
+- 能力：组管理：建组/改名/删组/列表（SLdesign `slmakgroup` 等）
+- 已在 `.55`（AutoCAD 2022 + 天正 T20）实测，`atlisp-lint` / `atlispcc validate` 均通过。
+
+## 公众号需求：包围框 + 块名引线（✅ 2026-11-28）
+
+- 新增 `annotate.lsp`：`@block:ai-bbox` / `ai-name-leader` / `bbox` / `name-leader`。
+- 包围框按每个图元外框生成；块名取有效块名（`block:get-effectivename`）。
+
+## 2026-12 贱人工具箱块类补缺（block-text.lsp，已完成）
+
+来源：贱人工具箱 6.6 菜单「块内加减/字高/字宽」。
+
+- `@block:ai-attrib-height` / `ai-attrib-width` / `ai-attrib-addsub`：按块参照改属性
+  字高、宽度因子、数字值（属性是每个参照自己的图元，可单独改）。
+- `@block:ai-deftext-height` / `ai-deftext-width` / `ai-deftext-addsub`：改块定义内
+  TEXT/ATTDEF（全部参照共享，改一次全部生效；ATTDEF 只改默认值，不动已插入属性）。
+- `@block:ai-attrib-list`：查看属性 `(ename 标记 值 字高 字宽)`。
+- 菜单「块内文字」6 项；`atlisp-lint` 0 error。
+
+CAD 实测（2026-12-08，ZWCAD 24.1s，`at-block/example.dwg`，78 个带属性块参照）：
+属性字高 350→400、宽度因子→0.7、值 `10`+5→`15` 均正确；块定义 ATTDEF
+字高 350→300、宽度→0.8 生效且已有属性值不受影响；定义内无 TEXT 时
+`ai-deftext-addsub` 返回 nil，不报错。
+
+测试限制记录：ZWCAD 24.1s 的 `entmake` 不接受 66=1 的 INSERT（会剥掉 66），
+单独 `entmake` ATTRIB/SEQEND 也失败，`-INSERT`/`INSERT` 命令即使 ATTREQ=1 也不建
+属性（块记录 70 的“有属性”位也设不进去）。因此造带属性的测试块只能借现成
+图纸（example.dwg），或用 CAD 交互建块。
+
+## 2026-12-08 块工具2（block-extra2.lsp，已实现，待 CAD 实测）
+
+补齐 16 个块批处理/布块/属性/块定义编辑入口，均带 `@block:ai-*` 无交互版本与交互命令：
+
+| 类别 | 函数 | 状态 |
+|---|---|---|
+| 基点圆 | `@block:ai-base-circle` / `@block:base-circle` | ✅ 已实现 |
+| 参照显隐 | `@block:ai-xref-visible` / `@block:xref-visible` | ✅ 已实现 |
+| 属性清空/查找/颜色/图层 | `ai-attrib-clear` / `ai-find-attrib` / `ai-attrib-color` / `ai-attrib-layer` | ✅ 已实现 |
+| 随机/递进/区域布块 | `ai-random-blocks` / `ai-step-blocks` / `ai-region-blocks` | ✅ 已实现 |
+| 查找/连线 | `ai-find-blocks` / `ai-blocks-connect` / `ai-block-connect-one` | ✅ 已实现 |
+| 块定义增删 | `ai-def-delete` / `ai-def-add` | ✅ 已实现 |
+| 块颜色/图层 | `ai-block-color` / `ai-block-layer` | ✅ 已实现 |
+
+### 已知限制 / 实测重点
+- P0 `ai-def-add`：依赖 `entmakex` 复制源图元（去掉宿主组码）+ `vla-CopyObjects`
+  收进块记录，需在 ZWCAD/GStarCAD 验证块定义内坐标与图层是否正确。
+- P0 `ai-region-blocks`：未用 `(ssget "_WP" (list pt))`（单点窗口退化为点选，无法判内），
+  改为射线法 `@block:x2-in-poly`；凹多边形/自交边界结果需实测。
+- P1 `ai-xref-visible`：`vla-get-isxref` 在各 CAD 的返回（`:vlax-true` / `-1` / `1`）
+  已兼容，另用块记录组码 1（xref 路径）兜底；嵌套 xref 的可见性随父参照，未处理。
+- P1 `ai-def-delete`：块定义内图元用 `vla-delete` 删除，需验证动态块/匿名块。
+- P2 `ai-step-blocks` 的 `scale-step` 采用加法递增（`1+k*step`），若需等比递增再扩展。
+- 本次只做静态校验（atlisp-lint 0 error），尚未在 CAD 中实测。
+
+## CAD 实测（2026-12-08）
+
+- 16/16 全部通过（example.dwg，78 个带属性块参照）：属性清空/查找/色层、块色/层、基点圆、查找块、块间连线、块内增删、随机/递进/区域布块。
+
+- 随机布块改为 min-dist×1.4 网格候选 + Fisher-Yates 洗牌，间距优先（候选不足宁可不放）；区域布块加四方邻点判内实现内缩 spacing/2。实测 20×200 请求得 17 块、最小间距 207.3；区域 16 块全部在内。
+
+## 补充二（2026-12-08）
+
+- 新增块对齐线（插入点垂足投影）、刷块角度、点转块；菜单「块工具3」；CAD 实测 3/3 通过（刷角度 0.7854 正确复制）。
+
+## 补充五（2026-12-08）
+
+- 新增查重叠块（包围盒相交对）、允许分解（VLA Explodable）；选块插入复用 points-to-blocks。CAD 实测 2/2 通过（Explodable 属性可用）。
+
+## 补充六（2026-12-08）
+
+- 新增还原块（vla-explode）、属性定义（vla-addattribute）、导出块（定义图元组选择集 + VLA WBlock）。CAD 实测：炸块返回新图元、属性定义生成 ATTDEF；导出块因 WBlock 会弹窗改为只做前置检查并提示手工 WBLOCK。
+
+## 补充七（2026-12-08）
+
+- 新增 `@block:ai-attrib-increment`（按块顺序写 1,2,3…）、`@block:ai-attrib-set-value`（按标记批量改值）、`@block:ai-number-along-path`（沿曲线按间距插块并写序号），菜单「块工具5」。CAD 实测：递增 1/2/3、改值 JS-01、沿路径 10/11/12。
+- 注意 `ai-attdef-add` 必须在块定义已关闭（ENDBLK 之后）时调用，否则属性不会写入块定义。
+
+## 补充八（2026-12-08）
+
+- 随机/递进/区域布块 CAD 实测：随机 5、递进 6、矩形区域 3（区域按内缩半间距规则，故 3m×2m/800 只有 1 行）；状态提升为完整实现。
+
+## 补充九（2026-12-08）
+
+- 导出块恢复为真实实现：临时插入块参照 + AcadSelectionSet + VLA WBlock，避开弹窗；菜单「块工具6 > 导出块DWG」。CAD 实测 EXPB.dwg 12471 字节，临时参照已删除。
+- 新增 `@block:ai-redefine`（CopyObjects 写入块定义 + 删除旧定义），菜单「重定义块」；CAD 实测 RB2 旧 LINE 被替换为 LWPOLYLINE。
+- 注意：重定义要求源图元按块坐标放置；清空旧定义会同时移除旧 ATTDEF，属性块慎用。

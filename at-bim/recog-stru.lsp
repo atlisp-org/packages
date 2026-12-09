@@ -160,7 +160,7 @@
       nil
       (list (car (car b)) (cadr (car b)) (car (cadr b)) (cadr (cadr b)))))
 
-(defun at-bim:line-info (ent / p1 p2 dx dy len)
+(defun at-bim:line-info-stru (ent / p1 p2 dx dy len)
   "直线信息 (起点 终点 角度 长度 单位方向)。"
   "list 或 nil"
   "示例: (at-bim:line-info (car (entsel)))"
@@ -344,7 +344,7 @@ z-def: 梁底标高（nil 时按层顶 - 梁高自动算）。"
     (if (and (equal (cdr (assoc 0 (entget e))) "LINE")
              (at-bim:ent-layer-ok e (at-bim:cfg "BEAM-LAYER")))
         (progn
-          (setq a (at-bim:line-info e))
+          (setq a (at-bim:line-info-stru e))
           (if a (setq infos (append infos (list (cons e a))))))))
   (setq n (length infos)
         i 0
@@ -414,7 +414,7 @@ z-def: 梁底标高（nil 时按层顶 - 梁高自动算）。"
     (if (and (equal (cdr (assoc 0 (entget e))) "LINE")
              (at-bim:ent-layer-ok e (at-bim:cfg "GRID-LAYER")))
         (progn
-          (setq a (at-bim:line-info e))
+          (setq a (at-bim:line-info-stru e))
           (if (and a (> (nth 3 a) 1000.0))
               (progn
                 (setq x (rem (+ (nth 2 a) pi pi) pi))

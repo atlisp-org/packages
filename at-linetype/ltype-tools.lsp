@@ -25,7 +25,8 @@
   参数: x:弧度"
   "数值"
   "(at-linetype:tan 1.0)"
-  (/ (sin x) (cos x)))
+  (if (null math:tan) (require 'math:*))
+  (if math:tan (math:tan x) (/ (sin x) (cos x))))
 
 (defun at-linetype:load-lin (path / cm)
   "加载 .lin 线型文件（-LINETYPE LOAD 方式）。

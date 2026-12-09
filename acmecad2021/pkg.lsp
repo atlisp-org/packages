@@ -1,5 +1,6 @@
 (@:def-pkg 
 '((:name . "acmecad2021")
+        (:TIER . "lab")
   (:full-name . "AcmeCAD2021")
   (:author . "VitalGG")
   (:email . "vitalgg@gmail.com")

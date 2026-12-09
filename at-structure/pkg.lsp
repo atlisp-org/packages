@@ -1,8 +1,9 @@
 (@::def-pkg '((:NAME . "at-structure")
+        (:TIER . "core")
         (:FULL-NAME . "@lisp结构工具")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.0.23")
+        (:VERSION . "0.0.28")
         (:LOCALE . "CHS")
         (:CATEGORY . "结构")
         (:REQUIRED . "base")
@@ -13,6 +14,7 @@
             "ai"
             "concrete"
             "seismic"
+            "overlimit"
             "stat"
             "beam"
             "column"
@@ -21,10 +23,14 @@
             "steel"
             "steel-data"
             "steel-lib"
+            "fastener-data"
+            "fastener"
+            "anchor"
             "rebar-draw"
             "stirrup"
             "slab-rebar"
             "takeoff"
             "portal-frame"
             "steel-panel.dcl"
-            "hotkey")))
+            "hotkey"
+            "structure-extra")))

@@ -104,14 +104,13 @@ pt 为墙中心线附近的世界坐标点；w/h/sill 为洞口宽/高/窗台高
                           (at-bim:pt-add2 center (- hw) dir hd nrm)))
               (list corners z))))))
 
-(defun at-bim:ai-opening (wall pt w h sill kind
-                          / params box corners z en id level data ops op done)
-  "AI 入口：在墙上开洞（门窗），返回洞口 ID；失败 nil。
-wall: 墙 ename；pt: 洞口中心点（世界坐标，靠中心线即可）；
-w/h: 洞口宽/高；sill: 窗台高（门为 0）；kind: \"DOOR\"/\"WINDOW\"。
-洞口参数写入墙的 LData（OPENINGS），实体上做布尔差集。"
+(defun at-bim:ai-opening-ex (wall pt w h sill kind opts
+                             / params box corners z en id level data ops op done pset)
+  "AI 入口（可带属性）：在墙上开洞（门窗），返回洞口 ID；失败 nil。
+opts 可带 (\"PSET\" . ((\"TypeMark\" . \"M1123\") (\"FireRating\" . \"A\"))...)，
+导出 IFC 时同时挂到 IfcOpeningElement 与 IfcDoor/IfcWindow。"
   "洞口 ID 或 nil"
-  "示例: (at-bim:ai-opening wall '(3000.0 0.0) 1000.0 2100.0 0.0 \"DOOR\")"
+  "示例: (at-bim:ai-opening-ex wall '(3000.0 0.0) 1000.0 2100.0 0.0 \"DOOR\" nil)"
   (if (or (null wall) (null pt) (null w) (<= w 0.0) (null h) (<= h 0.0))
       (progn (princ "\nat-bim:ai-opening: 参数不合法。") nil)
       (progn
@@ -141,12 +140,14 @@ w/h: 洞口宽/高；sill: 窗台高（门为 0）；kind: \"DOOR\"/\"WINDOW\"�
                                 (setq id (at-bim:new-id "OPENING" (if level level "L1")))
                                 (setq data (at-bim:get-data wall))
                                 (setq ops (cdr (assoc "OPENINGS" data)))
+                                (setq pset (at-bim:opt opts "PSET" nil))
                                 (setq op (list (cons "ID" id)
                                                (cons "KIND" (if kind kind "DOOR"))
                                                (cons "PT" (list (car pt) (cadr pt)))
                                                (cons "W" (float w))
                                                (cons "H" (float h))
                                                (cons "SILL" (float (if sill sill 0.0)))))
+                                (if pset (setq op (cons (cons "PSET" pset) op)))
                                 (setq data (cons (cons "OPENINGS" (append ops (list op)))
                                                  (vl-remove-if
                                                   (function (lambda (p) (equal (car p) "OPENINGS")))
@@ -155,6 +156,13 @@ w/h: 洞口宽/高；sill: 窗台高（门为 0）；kind: \"DOOR\"/\"WINDOW\"�
                                 (princ (strcat "\n洞口 " id " 已开（"
                                                (rtos w 2 0) "×" (rtos h 2 0) "）。"))
                                 id)))))))))))
+
+(defun at-bim:ai-opening (wall pt w h sill kind)
+  "AI 入口：在墙上开洞（门窗），返回洞口 ID；失败 nil。
+兼容旧签名；需要写 PSet 时用 at-bim:ai-opening-ex。"
+  "洞口 ID 或 nil"
+  "示例: (at-bim:ai-opening wall '(3000.0 0.0) 1000.0 2100.0 0.0 \"DOOR\")"
+  (at-bim:ai-opening-ex wall pt w h sill kind nil))
 
 (defun at-bim:wall-openings (wall / data)
   "返回墙上的洞口参数表（OPENINGS）。"

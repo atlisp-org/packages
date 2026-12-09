@@ -89,3 +89,22 @@ CAD 命令行：`@I at-landscape` 或 `(@:package-install "at-landscape")`。
 - 面积换算默认按图纸单位为毫米（系数 1e-6），按米绘制的图纸请传 `1e0`。
 - 图案填充依赖 `acad.pat` 中存在对应图案名；缺失时只画边界并 `princ` 提示。
 - 本包复现 iMini 景观类命令，未实现项见 `PLAN.md`。
+
+## 景观补强（landscape-extra.lsp，2026-12-08）
+
+参数化**简化版**，**未 CAD 实测**；命名空间 `@land:`。
+
+| 菜单 | 交互命令 | AI 入口 | 说明 |
+|---|---|---|---|
+| 景观2 → 河道线 | `(@land:river)` | `@land:ai-river pts width` | 沿折线两侧各偏移 width/2 画两条边线（转角斜接，斜接比限 5 倍） |
+| 景观2 → 铁路 | `(@land:railway)` | `@land:ai-railway pts gauge sleeper-gap` | 两条平行轨线（轨距缺省 1435）+ 按间距布枕木短线 |
+| 景观2 → 示坡线 | `(@land:slope-ticks)` | `@land:ai-slope-ticks curve length gap side` | 沿曲线按 gap 画垂直短线（长度 length，side=1 左 / -1 右） |
+
+```lisp
+(@land:ai-river '((0 0) (1000 0) (1000 1000)) 20000)
+(@land:ai-railway (car (entsel)) 1435 600)
+(@land:ai-slope-ticks (car (entsel)) 500 1000 -1)
+```
+
+限制：河道只画两条边线（无河底/护岸/填充）；铁路无道床与超高，轨线按中线等距
+平移；示坡线按曲线等距布点，不判坡度方向；所有 AI 入口失败返回 nil，只用 `princ`。

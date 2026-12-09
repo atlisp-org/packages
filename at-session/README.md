@@ -115,3 +115,20 @@
 (at-session:ai-plt-to-dwg "a.plt" 0.0254 nil)
 (at-session:ai-seal-drawing 1000)               ;; 保护（非文件加密）
 ```
+
+## 文件工具2（session-extra.lsp，2026-12-08，未 CAD 实测）
+
+| 命令 | AI 入口 | 说明 |
+|---|---|---|
+| 打开当前目录 | `at-session:ai-open-dir [path]` | `startapp "explorer"`；path=nil 用 `DWGPREFIX`，非 Windows 跳过 |
+| 新建文件夹 | `at-session:ai-make-folder path` | `vl-mkdir`，目录已存在也返回 T |
+| 按图层导出 | `at-session:ai-export-by-layer dir [layers]` | 每层 `-WBLOCK` 导出为 `dir/<层名>.dwg` |
+
+```lisp
+(at-session:ai-open-dir nil)
+(at-session:ai-make-folder "D:/out/layers")
+(at-session:ai-export-by-layer "D:/out/layers" nil)   ;; => 导出图层名表
+```
+
+> 导出文件名用 `@session:sanitize` 替换 `<>:"/\|?*`；空图层跳过；
+> 导出时临时把 `FILEDIA` 置 0。以上入口**未 CAD 实测**（仅静态 lint）。

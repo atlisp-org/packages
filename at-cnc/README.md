@@ -83,6 +83,27 @@ CAD 曲线生成 G 代码，用于 CNC 数控机床加工 CAM。
 |------|------|
 | `pkg.lsp` | 包清单定义 |
 | `at-cnc.lsp` | 主程序源码（G 代码生成、配置、UI） |
+| `gear.lsp` | 渐开线直齿轮参数化绘制 |
+
+## AI 调用
+
+| 函数 | 说明 |
+|------|------|
+| `at-cnc:ai-gear pt m z alpha rot [layer]` | 生成渐开线标准直齿轮，返回多段线 ename；`alpha` 为压力角（弧度） |
+
+```lisp
+;; 模数 2、20 齿、压力角 20°、不旋转
+(at-cnc:ai-gear '(0 0) 2.0 20 (* pi (/ 20.0 180.0)) 0 "gear")
+```
+
+## 自测（纯齿轮几何，不绘图）
+
+```lisp
+(load "at-cnc/test.lsp")
+(at-cnc:test-run)   ; 返回 T 全部通过
+```
+
+覆盖 `inv(20°)`、采样半径首尾、齿廓点半径范围；不需要选择曲线或生成实体。
 
 ## 作者
 
@@ -90,3 +111,32 @@ CAD 曲线生成 G 代码，用于 CNC 数控机床加工 CAM。
 - 版本: 0.1.9
 - 分类: 机械
 - 网站: http://atlisp.cn
+
+## 型材截面参数化生成（profile-section.lsp，2026-11-28）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-cnc:ai-profile-section` | `name pt scale layer` | 复用 at-structure 型材库画截面 + 特性文字 |
+| `at-cnc:profile-section` / `C:XSEC` | — | 交互输入型号/插入点/缩放/图层 |
+
+支持 I/C/L/H/BOX/PIPE/ROUND 等型号与 `H400x200x8x13`、`L100x10` 规格。
+at-structure 未安装时返回 nil 并提示，不静默失败。
+
+## 链轮（cnc-extra.lsp，简化版，未 CAD 实测）
+
+菜单组「CNC2」，1 个参数化入口；走形参、成功返回图元表、失败返回 nil
+（只 `princ` 提示），几何为简化轮廓，未做 CAD 实测。
+
+| 函数 | 参数 | 说明 |
+|---|---|---|
+| `@cnc:ai-sprocket` | `center pitch-d teeth roller-d` | 分度圆 / 齿顶圆 / 齿根圆 + 齿形轮廓（齿根-斜齿面-齿顶平台）+ 滚子座圆（分度圆尽量用 DASHED 线型） |
+
+- 分度圆半径 `R = p / (2*sin(pi/n))`，齿顶圆 `Ra = R + 0.5p`，齿根圆 `Rf = R - 0.6*d`（≤0 时取 0.7R）。
+- 齿形为 6 点轮廓（齿根-斜齿面-齿顶平台），并按滚子直径在分度圆节点画滚子座；
+  未做标准齿廓共轭修形（滚子链 ISO 齿形仍是近似）。
+
+```lisp
+(@cnc:ai-sprocket '(0 0) 12.7 19 7.92)
+```
+
+交互入口 `@cnc:sprocket`，从菜单「CNC2」调用。

@@ -1,7 +1,9 @@
 ;; roughness.lsp — GB/T 131 表面粗糙度符号（基本/去除材料/不去除材料）
 ;; 交互入口 at-dim:roughness，AI 入口 at-dim:ai-roughness / at-dim:ai-roughness-edit
 (vl-load-com)
-(require '(entity:* point:* layer:*))
+(if (null entity:make-line) (require 'entity:*))
+(if (null point:mid) (require 'point:*))
+(if (null layer:make) (require 'layer:*))
 
 ;; 块内 Ra 文字定位点与宽度因子（单位块坐标，块内文字高度为 1）
 (setq at-dim:*roughness-text-pt* '(1.6 2.0 0.0)

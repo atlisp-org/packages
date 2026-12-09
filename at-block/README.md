@@ -6,7 +6,7 @@
 |------|-----|
 | 包名 | `at-block` |
 | 全名 | @lisp Block |
-| 版本 | 1.1.14 |
+| 版本 | 1.1.18 |
 | 作者 | VitalGG |
 | 邮箱 | vitalgg@gmail.com |
 | 分类 | 图块相关 |
@@ -106,6 +106,27 @@
 | 绑定选定 | `@block:XFB` | `XFB` | 绑定选定外部参照文件（支持绑定/插入模式） |
 | 绑定所有 | `@block:BDCZ` | `BDCZ` | 绑定所有外部参照（支持绑定/插入模式） |
 | 命令提示 | `@block:help-xref-hk` | — | 显示外部参照操作命令列表 |
+
+### 块工具2 菜单（block-extra2.lsp）
+
+| 菜单项 | 函数 | 命令 | 说明 |
+|--------|------|------|------|
+| 基点加圆 | `@block:base-circle` | `blk-base-circle` | 每个块插入点画圆 |
+| 参照显示/隐藏 | `@block:xref-visible` | `blk-xref-vis` | 显示或隐藏全部外部参照 |
+| 清空属性值 | `@block:attrib-clear` | `blk-att-clear` | 属性值清空 |
+| 查找属性 | `@block:find-attrib` | `blk-att-find` | 标记 + 值包含查找 |
+| 属性颜色 | `@block:attrib-color` | `blk-att-color` | 属性颜色号 |
+| 属性图层 | `@block:attrib-layer` | `blk-att-layer` | 属性图层 |
+| 随机布块 | `@block:random-blocks` | `blk-random` | 包围盒内随机布块 |
+| 递进布块 | `@block:step-blocks` | `blk-step` | 沿折线等距 + 比例递增 |
+| 区域布块 | `@block:region-blocks` | `blk-region` | 多边形内网格布块 |
+| 查找块 | `@block:find-blocks` | `blk-find` | 块名通配查找 |
+| 多块连线 | `@block:blocks-connect` | `blk-connect` | 按顺序连接插入点 |
+| 同名块连线 | `@block:block-connect-one` | `blk-connect1` | 同名块排序后连线 |
+| 块内删除 | `@block:def-delete` | `blk-defdel` | 删除块定义内指定类型 |
+| 块内添加 | `@block:def-add` | `blk-defadd` | 图形复制进块定义 |
+| 块颜色 | `@block:block-color` | `blk-color` | 块参照颜色号 |
+| 块图层 | `@block:block-layer` | `blk-layer` | 块参照图层 |
 
 ## 主要功能说明
 
@@ -257,6 +278,8 @@ SPLINE 等常见图元，嵌套块会按依赖顺序一并生成；不支持的�
 | `rotate-blk-by-line.lsp` | 按块内直线旋转块 |
 
 | `blk-manage.lsp` | 块管理：重命名/改基点/替换增强/沿路径布块/多块缩放/比例调整/图库统计 |
+| `block-text.lsp` | 块内文字：属性字高/字宽/加减，块定义文字批处理 |
+| `block-extra2.lsp` | 块工具2：基点圆、参照显隐、属性批处理、随机/递进/区域布块、查找、连线、块定义增删 |
 | `xref-tools.lsp` | 翻转与外部参照：批量翻转块/自由翻转实体/参照改相对路径/Xref 转块/批量条件图 |
 
 ## iMini 复现命令（新增）
@@ -296,4 +319,159 @@ SPLINE 等常见图元，嵌套块会按依赖顺序一并生成；不支持的�
 
 ;; 批量翻转（上下方向）
 (@block:ai-block-flipm (pickset:to-list (ssget '((0 . "INSERT")))) "x" "auto")
+```
+
+
+## AI 调用：组管理（group.lsp）
+
+| 函数 | 参数 | 说明 |
+|---|---|---|
+| `@block:ai-group-make` | `ents name` | 建组，重名自动加 `-1/-2` 后缀，返回组名 |
+| `@block:ai-group-rename` | `old new` | 组改名 |
+| `@block:ai-group-delete` | `name` | 删组（图元保留） |
+| `@block:ai-group-list` | — | 返回 `(("组名" . 图元数) ...)` |
+
+```lisp
+(@block:ai-group-make (ssget) "门窗")
+(@block:ai-group-list)
+```
+
+命令 `SLMAKGROUP` / `SL-RENAMGROUP`。
+
+## 一键包围框 / 块名引线（annotate.lsp，2026-11-28）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `@block:ai-bbox` | `ents offset layer` | 每个图元一个包围框，返回矩形表 |
+| `@block:ai-name-leader` | `ents offset layer height` | 块名/类型名 + 引线 |
+| `@block:bbox` / `C:BBOX` | — | 交互包围框 |
+| `@block:name-leader` / `C:BLKLEAD` | — | 交互块名引线 |
+
+配置：`@block:bbox-layer`（BBOX）、`@block:name-leader-layer`（BLOCK-NAME）、文字高度/引线长度。
+
+## 块内文字（block-text.lsp，2026-12-08）
+
+区分两类对象：属性（ATTRIB）属于每个块参照，可按参照单独改；块定义里的
+TEXT/ATTDEF 由所有参照共享，改一次全部参照生效。
+
+| 命令 | AI 入口 | 说明 |
+|---|---|---|
+| 属性字高 | `@block:ai-attrib-height blks height` | 设置块参照内属性字高 |
+| 属性字宽 | `@block:ai-attrib-width blks factor` | 设置属性宽度因子 |
+| 属性加减 | `@block:ai-attrib-addsub blks delta [digits]` | 数字属性值统一加/减，非数字跳过 |
+| 块内字高 | `@block:ai-deftext-height names height` | 改块定义内文字字高（全部参照） |
+| 块内字宽 | `@block:ai-deftext-width names factor` | 改块定义内 TEXT/ATTDEF 宽度因子 |
+| 块内加减 | `@block:ai-deftext-addsub names delta [digits]` | 改块定义内数字文字（全部参照） |
+| — | `@block:ai-attrib-list blks` | 查看属性：`(ename 标记 值 字高 字宽)` |
+
+```lisp
+(@block:ai-attrib-height (ssget '((0 . "INSERT"))) 2.5)
+(@block:ai-attrib-addsub (ssget '((0 . "INSERT"))) 1 nil)
+(@block:ai-deftext-height (list "图框") 3.0)
+(@block:ai-attrib-list (ssget '((0 . "INSERT"))))
+```
+
+块名会展开为图中全部同名参照；`digits` 为 nil 时沿用原值的小数位数。
+
+## 块工具2（block-extra2.lsp，2026-12-08）
+
+16 个 `@block:ai-*` 无交互入口 + 对应交互命令，参数全走形参、失败返回 `nil`、
+提示只用 `princ`（不弹模态框，便于 agent 通过 MCP 调用）。`blks` 参数统一接受
+块参照 ename / ename 表 / 选择集 / 块名（块名展开为图中全部同名参照）。
+
+| 命令 | AI 入口 | 说明 |
+|---|---|---|
+| `blk-base-circle` | `@block:ai-base-circle blks radius layer` | 每个块参照插入点画圆 |
+| `blk-xref-vis` | `@block:ai-xref-visible on` | 显示(non-nil)/隐藏(nil)全部外部参照 |
+| `blk-att-clear` | `@block:ai-attrib-clear blks` | 属性值（组码 1）清成 `""` |
+| `blk-att-find` | `@block:ai-find-attrib tag value [blks]` | 标记相等 + 值包含匹配；blks 为 nil 扫全图 |
+| `blk-att-color` | `@block:ai-attrib-color blks color` | 属性颜色（组码 62，0=随块，256=随层） |
+| `blk-att-layer` | `@block:ai-attrib-layer blks layer` | 属性图层（组码 8，不存在则新建） |
+| `blk-random` | `@block:ai-random-blocks name pts count min-dist layer` | 多边形包围盒内随机插入，每块最多试 200 次 |
+| `blk-step` | `@block:ai-step-blocks name pts step [scale-step] [layer]` | 沿折线等距插入，比例 `1+k*scale-step` 递增 |
+| `blk-region` | `@block:ai-region-blocks name pts spacing layer` | 多边形内按网格插入（射线法判内） |
+| `blk-find` | `@block:ai-find-blocks pattern` | 块名通配（`*` `?`，大小写不敏感）查找 |
+| `blk-connect` | `@block:ai-blocks-connect blks layer` | 按传入顺序连接插入点 |
+| `blk-connect1` | `@block:ai-block-connect-one blks layer` | 同名块按插入点（先 X 后 Y）排序后连线 |
+| `blk-defdel` | `@block:ai-def-delete names types` | 删除块定义内指定类型（如 `("TEXT" "LINE")`），返回删除数 |
+| `blk-defadd` | `@block:ai-def-add names ents [layer]` | 把图元复制进块定义（坐标按块基点相对，原图元保留） |
+| `blk-color` | `@block:ai-block-color blks color` | 块参照颜色（组码 62） |
+| `blk-layer` | `@block:ai-block-layer blks layer` | 块参照图层（组码 8） |
+
+示例：
+
+```lisp
+;; 每个块插入点加 R=50 的圆，圆放 BLK-BASE 层
+(@block:ai-base-circle (ssget '((0 . "INSERT"))) 50 "BLK-BASE")
+
+;; 隐藏全部外部参照
+(@block:ai-xref-visible nil)
+
+;; 清空、查找、改色
+(@block:ai-attrib-clear (ssget '((0 . "INSERT"))))
+(@block:ai-find-attrib "NUMBER" "10" nil)
+(@block:ai-attrib-color (ssget '((0 . "INSERT"))) 1)
+
+;; 在闭合多段线包围盒内随机放 20 棵树，间距尽量 ≥2000
+(@block:ai-random-blocks "树" (mapcar 'cdr (vl-remove-if-not
+  '(lambda (x) (= 10 (car x))) (entget (car (entsel))))) 20 2000 "TREE")
+
+;; 沿路径每 3000 一块，逐块放大 5%
+(@block:ai-step-blocks "路灯" pts 3000 0.05 "LIGHT")
+
+;; 多边形内 600 网格铺地砖
+(@block:ai-region-blocks "地砖" pts 600 "TILE")
+
+;; 查找并连线
+(@block:ai-find-blocks "门*")
+(@block:ai-block-connect-one (ssget '((0 . "INSERT"))) "CONNECT")
+
+;; 块定义内删除文字，再把选中图形复制进去
+(@block:ai-def-delete "图框" '("TEXT" "LINE"))
+(@block:ai-def-add "图框" (ssget) "0")
+```
+
+设计要点：
+
+- **区域判内**：CAD 的 `(ssget "_WP" (list pt))` 单点窗口会退化成“点选”，
+  只能命中边界图元，无法判定点是否在多边形内，因此 `ai-region-blocks` 用射线法
+  `@block:x2-in-poly` 按几何判内（边界点结果不定）。
+- **通配匹配**：`@block:x2-glob` 自己实现 `*`/`?`（`strcase` + 递归），不依赖
+  `wcmatch` 在各 CAD 上不一致的参数形式。
+- **随机数**：`@block:x2-rnd` 用 16 位 LCG，种子取 `(getvar "DATE")`，避免依赖
+  各 CAD 不一定有的随机函数。
+- **块内添加**：先把源图元按 DXF 复制到当前空间（去掉 `-1/5/66/330/360/67/410/102`
+  等宿主组码、按 `-块基点` 平移），再用 `vla-CopyObjects` 收进块记录，最后删除临时
+  图元；`A` 参数为图层时临时图元与最终副本都改到该层。
+- **连线顺序**：`ai-blocks-connect` 用传入 ename 表的顺序；传块名时展开顺序为
+  `ssget "_X"` 的图元顺序，不保证是拾取顺序。
+
+未 CAD 实测说明：本文件仅为静态校验（`atlisp-lint` 0 error、`validate-all.sh at-block`
+PASSED），`vla-delete` 块定义内图元、`vla-CopyObjects` 入块记录、外部参照 `IsXRef`
+属性在 ZWCAD/GStarCAD 的兼容性以实测为准。
+
+## AI 调用：属性递增 / 改值 / 沿路径插块（2026-12-08）
+
+| 函数 | 参数 | 说明 |
+|------|------|------|
+| `@block:ai-attrib-increment` | `blks tag start step` | 按块顺序把匹配标记写成 start、start+step… |
+| `@block:ai-attrib-set-value` | `blks tag value` | 按标记批量改属性值（tag 空=全部） |
+| `@block:ai-number-along-path` | `curve name spacing start tag layer` | 沿曲线每 spacing 插入块并写序号 |
+
+```lisp
+(@block:ai-attrib-increment (ssget '((0 . "INSERT"))) "NO" 1 1)
+(@block:ai-attrib-set-value (ssget '((0 . "INSERT"))) "图号" "JS-01")
+(@block:ai-number-along-path (car (entsel)) "编号块" 1000 1 "NO" nil)
+```
+
+## AI 调用：导出块 / 重定义块（2026-12-08）
+
+| 函数 | 参数 | 说明 |
+|------|------|------|
+| `@block:ai-export-block` | `names dir` | 临时插入块参照 + VLA WBlock 导出 DWG（不弹窗） |
+| `@block:ai-redefine` | `name ents clear` | 用图元重定义块（clear=T 清空旧定义），块参照自动更新 |
+
+```lisp
+(@block:ai-export-block (list "图框") "C:/blocks")
+(@block:ai-redefine "图框" (pickset:to-list (ssget)) T)
 ```

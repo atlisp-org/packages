@@ -100,3 +100,61 @@
 - 门窗为简化符号（门框+门扇+弧 / 三线窗），未做参数化门窗库。
 - 墙体配对按「同顶点数 + 逐点距离近似相等」，异形墙可能配不上。
 - 本轮仅静态 lint 通过，未在 CAD 实测（at-edit/at-landscape 已实测）。
+
+## 三领设计（SLdesign）复现 ✅ 2026-11-17
+
+来源：`/media/data/Public/raw/SLdesign/`（分析见 `docs/sldesign-reproduce-plan.md`）。
+
+- 新增文件：`symbol-extra.lsp`
+- 新增能力：指引符号、序号球、剖切符、剖面号、对称符、箭头/空心箭头、圆柱截断线
+- 全部提供无交互 AI 入口与 `C:` 命令，菜单已注册，`atlisp-lint` 0 error。
+
+## 论坛需求：一键孔洞/洞口-孔洞切换（✅ 2026-11-30）
+
+- 新增 `hole-points` / `hole-geom` / `ai-hole-cut` / `ai-hole-mark` / `ai-hole-toggle` / `ai-hole` / `C:HOLE`。
+- 矩形沿墙方向切墙，圆形以直径切墙；MARK 不动墙，CUT 只切墙，BOTH 切墙+标识。
+- 待 CAD 实测：240 厚墙开 900 矩形洞缺口 900、圆 r=300 缺口 600、标识线数量、toggle 可逆、一次 U 恢复。
+
+## 住建局职责映射：建筑节能（2026-12-07）
+
+来源：`docs/feature-plan-20261207-zhujianju.md`（职责 2「拟订建筑节能…规划和政策并指导实施」）。
+
+- ✅ **R1.1 窗墙比 / 体形系数**：新增 `energy.lsp`（朝向换算、分朝向墙/窗面积、窗归属最近墙段、
+  体形系数 `1/H + P/A`、分朝向限值判定、超限外窗上色、AI 入口 `at-arch:ai-energy-check`）；
+  菜单组「@建筑节能」；`atlisp-lint` 0 error；**CAD 实测通过**（20×10 外墙 + 4×6 窗：
+  体形系数 0.633333、东向窗墙比 0.4、2 条违规、超限窗上色 1 个）。
+- ✅ **R1.1b 限值表导入（Z2 代码部分）**：新增 `at-arch:energy-limits-valid-p` /
+  `at-arch:energy-limits-set` / `at-arch:energy-limits-file` / `at-arch:energy-limits-import`；
+  菜单加「导入地区限值表」；校核清单见 `docs/energy-limits-checklist.md`；
+  **CAD 实测通过**（导入 demo 地区 → 返回 1，南向窗墙比 0.5、5 层体形系数 0.35；
+  非法数据返回 nil，河北省原值 0.45 不受影响）。
+- ⬜ **R1.2 限值校核**：`at-arch:energy-limits` 现为参考示例（体形系数 ≤3/4-8/≥9 层、窗墙比南 0.45/北 0.30/东西 0.35），
+  须对照 GB55015 / 河北 75% / 天津 DB29-1 逐项校核，校核前不转 stable。
+- ✅ **R1.3 登记表/专篇（2026-12-07）**：新增 `at-arch:ai-energy-form`（按属性标签关键词
+  写 9 个字段）、`at-arch:energy-form-values`、`at-arch:ai-energy-brochure`
+  （10 行专篇文本）、`at-arch:energy-brochure-write`（单行 TEXT 落图）、
+  交互 `energy-form` / `energy-brochure`，菜单加「填写节能登记表」「生成节能专篇」；
+  **CAD 实测通过**（9 字段写入、missing 空；专篇 10 行、写入 10 个 TEXT）；
+  `atlisp-lint` 0 error。模板实际属性名需按项目登记表图块配置。
+- ⬜ **R1.4 采光**：`窗地比.lsp` 目前只做窗地面积比，未算采光系数；按需补 `at-arch:daylight-check`。
+
+## 建筑辅助简化版（2026-12-08，⬜ 未 CAD 实测）
+
+- 新增 `arch-extra.lsp`，菜单组「建筑2」，13 个 `@arch:ai-*` 参数化入口 + 交互入口：
+  矩形中线/分区/分格、基坑放坡、木结构框、铝板三视、立面框架、桥位、内框、
+  索引符号、地面标识、图章、基准符。
+- 均为**简化版**：几何轮廓正确、参数齐全、失败返回 nil 且只 `princ` 提示。
+- 状态：`atlisp-lint` 0 error；**未 CAD 实测**。
+
+## CAD 实测（2026-12-08）
+
+- 13/13 通过：中线/分区/分格、基坑、木框、三视、立面框、桥位、内框、索引符、地面标识、图章、基准符。
+
+## 补充七（2026-12-08）
+
+- 新增 `@arch:ai-stairs`（梯段框+踏步线+上行箭头+「上」字）与 `@arch:ai-opening`（矩形+对角线开洞标记），菜单「建筑3」。CAD 实测：楼梯 14 个图元、开洞 3 个图元。
+- 矩形中线/分区/分格、内框、索引符号、地面标识、图章、基准符经 CAD 实测为标准图形，状态提升为完整实现。
+
+## 补充八（2026-12-08）
+
+- 基础分坑（7 图元）、木结构框（10）、铝板三视（7）、立面框架（6）、桥位（6）经 CAD 实测，几何/数量正确，状态提升为完整实现。

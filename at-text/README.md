@@ -147,6 +147,20 @@
 | `translate.lsp` | 文本翻译功能 |
 | `painter.lsp` | 文字刷：格式复制、块内文字递归、天正文字尽力而为 |
 
+## 文字避让（2026-11-30）
+
+`TXT-AVOID` / `@text:ai-text-avoid` 的方向参数新增更聪明的 `"auto"`：
+
+- 用空间网格找重叠文字，不再两两扫描；
+- `auto` 在右/左/上/下 + 四个斜向中选“撞到其他文字最少”的位置
+  （借鉴 AutoCAD-CS 的 PlanDrawing 标签避让）；
+- 纯几何自检（不绘图）：
+
+```lisp
+(load "at-text/avoid.lsp")
+(@text:avoid-selftest)   ; T 通过
+```
+
 ## 作者
 
 - **VitalGG** - vitalgg@gmail.com
@@ -154,7 +168,7 @@
 
 ## 版本
 
-1.1.8
+1.2.3
 
 ## iMini 复现命令（文字增强，2026-10）
 
@@ -299,3 +313,109 @@ AI 无交互入口：
   可用 `TXTEXP` 手工处理）。
 - `@text:ai-geometry-to-text`：反向——在线/闭合线中心写 `L=` 长度或 `A=` 面积，
   命令 `GEOM2TXT`。
+
+## @云词库 + 词典替换（word-lab.lsp / word-replace.lsp，2026-11-28）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `@text:ai-word-insert` | `word pt style height layer` | 插入词条；`style` 为 0/1（单行/多行）或文字样式名 |
+| `@text:word-dialog` / `C:CK` | — | DCL 词库：浏览/插入单行多行/添加/改图中字 |
+| `@text:ai-word-replace` | `pairs ents dry-run` | 词典批量替换，返回 `(计数表 skipped表)` |
+| `@text:word-replace` / `C:WORD-REPLACE` | — | 选词典 → 全图/选区 → 预演 → 执行 |
+| `@text:word-map-load` | `file` | 读词典（`旧=新` 或 `旧<TAB>新`） |
+
+```lisp
+(@text:ai-word-insert "三层" '(0 0) 0 2.5 nil)
+(@text:ai-word-replace '(("甲" . "A") ("乙" . "B")) nil t)  ;; 只预演
+(@text:word-replace)                                        ;; 交互
+```
+
+- 配置：`@text:word-dir`（词库目录）、`@text:word-height`（默认 300）、`@text:word-style`（-宋体）、`@text:word-layer`（空=当前层）。
+- 天正文字：`TCH_TEXT` 已纳入查找/替换；写回依次尝试 entmod 组码 1 → `vla-put-TextString` → `vla-put-Text`，失败计入 skipped。
+- 词典文件编码应与 CAD 端文字编码一致（中文 Windows 通常为 ANSI/GBK）。
+
+## 文字互换 / 属性刷新 / DCL 文字输入（edit-ext.lsp，2026-11-28）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `@text:ai-swap-text` | `e1 e2` | 交换两个文字内容，返回 T/nil |
+| `@text:swap-text` / `C:TSWAP` | — | 点选两个文字互换 |
+| `@text:ai-attr-refresh` | `ents` | 按块名 `ATTSYNC`（同步属性定义，保留已填值），返回块名表 |
+| `@text:attr-refresh` / `C:ATTRREF` | — | 选块刷新属性文字 |
+| `@text:ai-text-input` | `content pt height layer` | 插入单行文字 |
+| `@text:text-input` / `C:TXIN` | — | DCL 输入文字与字高 |
+
+配置：`@text:input-layer`（空=当前层）、`@text:input-height`（默认 2.5）。
+
+## 内容批处理（text-content.lsp，2026-12-08）
+
+| 命令 | AI 入口 | 说明 |
+|---|---|---|
+| 拆分文字 | `@text:ai-split ents delim gap` | 按字符或分隔符拆成多个单行文字 |
+| 只留字符 | `@text:ai-keep-only ents mode custom` | 只保留数字/字母/汉字/空格/标点/自定义字符 |
+| 文字反转 | `@text:ai-reverse ents` | 内容首尾颠倒（中文安全） |
+| 小数补零 | `@text:ai-pad-decimal ents n` | 纯数字文字统一到 n 位小数 |
+| 行列翻转 | `@text:ai-transpose ents rows cols` | 按网格把文字内容行列转置 |
+
+```lisp
+(@text:ai-split (pickset:to-list (ssget)) nil nil)   ;; 按字符拆
+(@text:ai-keep-only (pickset:to-list (ssget)) "digit" nil)
+(@text:ai-reverse (pickset:to-list (ssget)))
+(@text:ai-pad-decimal (pickset:to-list (ssget)) 2)
+(@text:ai-transpose (pickset:to-list (ssget)) 3 4)
+```
+
+## 文字补充：日期/随机布字/线/竖排/沿弧/加圆/对正（text-extra2.lsp，2026-12-08）
+
+菜单「文本4」9 项，全部提供无交互 AI 入口（全参数、失败返回 nil），**未 CAD 实测**。
+
+| 菜单 | AI 入口 | 参数 | 说明 |
+|---|---|---|---|
+| 日期时间 | `@text:ai-insert-datetime` | `pt height layer fmt` | 插当前日期时间；fmt 支持 `%Y %m %d %H %M %S`，nil 用 `%Y-%m-%d %H:%M` |
+| 随机布字 | `@text:ai-random-place` | `ents pts layer` | 把文字随机移到闭合多边形内（射线法判定） |
+| 文字线 | `@text:ai-text-line` | `ents offset layer` | 文字下方等宽线（随文字角度） |
+| 文字竖排 | `@text:ai-vertical` | `ents gap` | 单行文字逐字拆成竖排并删原文字；MTEXT 只旋转 90° |
+| 沿弧对齐 | `@text:ai-align-arc` | `ents curve offset` | 按原顺序沿曲线均分，角度取切线方向（保持可读） |
+| 文字加圆 | `@text:ai-text-circle` | `ents factor layer` | 每个文字画外接圆，半径=半对角线×factor |
+| 图名线 | `@text:ai-title-line` | `ents ext layer` | 文字下方双线，第二条再下 ext×0.4 |
+| 下划线 | `@text:ai-underline` | `ents offset layer` | 文字下方单线 |
+| 改对正 | `@text:ai-justify` | `ents just` | just=LT/LM/LB/MT/MM/MB/RT/RM/RB，重测文字框平移对齐点保持位置 |
+
+```lisp
+(@text:ai-insert-datetime '(0 0 0) 300 nil "%Y年%m月%d日")
+(@text:ai-random-place ents '((0 0) (100 0) (100 50) (0 50)) nil)
+(@text:ai-text-line ents 5.0 nil)
+(@text:ai-vertical ents nil)
+(@text:ai-align-arc ents (car (entsel)) 0.0)
+(@text:ai-text-circle ents 1.2 nil)
+(@text:ai-title-line ents 10.0 nil)
+(@text:ai-underline ents 2.0 nil)
+(@text:ai-justify ents "MB")
+```
+
+实现要点：`@text:box-local` 用 `textbox`（TEXT/ATTRIB，相对基准点、随角度旋转）或
+`entity:getbox`（MTEXT）取包围盒；`@text:local-pt` / `@text:set-pt` 负责在文字自身
+坐标系与世界坐标之间换算基准点；随机数用线性同余法（不依赖外部库）。MTEXT 的
+textbox 不可靠，改对正对 MTEXT 跳过。未 CAD 实测：拟合旋转文字的 `textbox` 基准点、
+TCH_TEXT（不进 `@text:ents-to-infos`）不参与。
+
+## AI 调用：表格（2026-12-08）
+
+| 函数 | 参数 | 说明 |
+|------|------|------|
+| `@text:ai-table` | `pt rows cols row-h col-w texts layer` | 左上角起画网格并按二维表填字；行高/列宽可为数值或表 |
+
+```lisp
+(@text:ai-table '(0 0) 3 4 300 1200
+  '(("项目" "数量" "单价" "金额") ("钢筋" "10" "4000" "40000")) nil)
+```
+
+## AI 调用：竖排文字（2026-12-08）
+
+| 函数 | 参数 | 说明 |
+|------|------|------|
+| `@text:ai-vertical-text` | `pt str h layer` | 字符串逐字竖排（字头朝上），返回文字表 |
+
+```lisp
+(@text:ai-vertical-text '(0 0) "竖向文字" 5 nil)
+```

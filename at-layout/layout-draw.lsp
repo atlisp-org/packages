@@ -157,7 +157,7 @@
     (setq i (1+ i)))
   res)
 
-(defun @layout:layout-ents (layout / ss lst)
+(defun @layout:layout-ents (layout / ss lst i)
   "返回指定布局图纸空间内所有实体 ename 列表（不含视口）"
   "ename 列表"
   "示例: (@layout:layout-ents \"布局1\")"
@@ -169,12 +169,14 @@
         lst nil)
   (if ss
       (progn
+        (setq i 0)
         (repeat (sslength ss)
-          (setq lst (cons (ssname ss (1- (sslength ss))) lst)))
+          (setq lst (cons (ssname ss i) lst)
+                i (1+ i)))
         lst)
       nil))
 
-(defun @layout:vp-list (layout / ss lst)
+(defun @layout:vp-list (layout / ss lst i)
   "返回指定布局内所有视口 ename 列表（图纸空间从左到右、从上到下）"
   "ename 列表"
   "示例: (@layout:vp-list (getvar \"ctab\"))"
@@ -184,8 +186,10 @@
         lst nil)
   (if ss
       (progn
+        (setq i 0)
         (repeat (sslength ss)
-          (setq lst (cons (ssname ss (1- (sslength ss))) lst)))
+          (setq lst (cons (ssname ss i) lst)
+                i (1+ i)))
         (vl-sort lst
                  (function
                   (lambda (a b / ra rb)
@@ -243,7 +247,21 @@
         (+ (car vw) hw)
         (+ (cadr vw) hh)))
 
-(defun @layout:make-vp (layout pt-corner w h mx my scale / ps vp dat)
+(defun @layout:bit-not (x)
+  "按位取反（ZWCAD 没有 lnot，用 -x-1 等价实现）。"
+  "整数"
+  "(@layout:bit-not 32) => -33"
+  (- -1 x))
+
+(defun @layout:set-dxf (dat code val)
+  "设置 DXF 组码（存在则替换，不存在则追加）。"
+  "修改后的 DXF 表"
+  "(@layout:set-dxf (entget e) 70 0)"
+  (if (assoc code dat)
+      (subst (cons code val) (assoc code dat) dat)
+      (append dat (list (cons code val)))))
+
+(defun @layout:make-vp (layout pt-corner w h mx my scale / ps vp dat ob)
   "在布局中创建视口。
 pt-corner 为图纸空间左下角，w/h 为图纸空间宽/高，
 mx/my 为模型目标中心，scale 为 customscale（1/N 即 1/N）。"
@@ -266,29 +284,20 @@ mx/my 为模型目标中心，scale 为 customscale（1/N 即 1/N）。"
                              (float h)))
   (if vp
       (progn
-        (setq vp (o2e vp))
-        ;; 设置模型目标点（DXF 12）
+        (setq vp (o2e vp)
+              ob (e2o vp))
+        ;; 用 VLA 设比例与模型中心（直接改 12/15 会被 CAD 重算）
+        (vl-catch-all-apply 'vla-put-customscale (list ob scale))
+        (vl-catch-all-apply 'vla-put-target
+                            (list ob (vlax-3d-point (list (float mx)
+                                                          (float my) 0.0))))
         (setq dat (entget vp))
-        (setq dat (subst (cons 12 (list (float mx) (float my) 0.0))
-                         (assoc 12 dat)
-                         dat))
-        (entmod dat)
-        ;; 设置比例
-        (vla-put-customscale (e2o vp) scale)
-        ;; 同步 DXF 15（模型空间中心，保持数据一致）
-        (setq dat (entget vp))
-        (setq dat (subst (cons 15 (list (float (+ mx (/ w (* 2.0 scale))))
-                                         (float (+ my (/ h (* 2.0 scale))))
-                                         0.0))
-                         (assoc 15 dat)
-                         dat))
-        (entmod dat)
         ;; 清除激活位（DXF 70 bit 32），避免新视口带框
         (setq dat (entget vp))
-        (setq dat (subst (cons 70 (logand (cdr (assoc 70 dat))
-                                          (lnot 32)))
-                         (assoc 70 dat)
-                         dat))
+        (setq dat (@layout:set-dxf
+                   dat 70
+                   (logand (if (assoc 70 dat) (cdr (assoc 70 dat)) 0)
+                           (@layout:bit-not 32))))
         (entmod dat)
         vp)
       (progn
@@ -333,11 +342,11 @@ mx/my 为模型目标中心，scale 为 customscale（1/N 即 1/N）。"
   en)
 
 (defun @layout:ename-p (x)
-  "判断 x 是否为合法 ename"
+  "判断 x 是否为合法 ename。
+   ZWCAD 的 ename 是不透明对象，不能 car/cdr，只能按 type 判断。"
   "t / nil"
   "示例: (@layout:ename-p (car (entsel)))"
-  (and (listp x)
-       (= 'intg (type (car x)))))
+  (if (= 'ename (type x)) t nil))
 
 (defun @layout:entlist (v)
   "把选择集/ename 列表/单个 ename 归一化为 ename 列表"
@@ -347,18 +356,21 @@ mx/my 为模型目标中心，scale 为 customscale（1/N 即 1/N）。"
    ((null v) nil)
    ((p:picksetp v) (pickset:to-list v))
    ((@layout:ename-p v) (list v))
+   ((= 'vla-object (type v)) (list (vlax-vla-object->ename v)))
    ((listp v) v)
    (t nil)))
 
-(defun @layout:ss-to-list (ss / lst)
+(defun @layout:ss-to-list (ss / lst i)
   "选择集转 ename 列表"
   "ename 列表"
   "示例: (@layout:ss-to-list (ssget))"
   (setq lst nil)
   (if ss
       (progn
+        (setq i 0)
         (repeat (sslength ss)
-          (setq lst (cons (ssname ss (1- (sslength ss))) lst)))
+          (setq lst (cons (ssname ss i) lst)
+                i (1+ i)))
         lst)
       nil))
 

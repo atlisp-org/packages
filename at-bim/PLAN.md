@@ -56,6 +56,9 @@
 | M3 属性交付 | ✅ 7/7 | PSet 模板/批量编辑、明细表、JSON 往返、IFC、校验 |
 | M4 视图校验协同 | ✅ 7/7 | 显隐、范围框、碰撞、钢筋、管线/设备、MCP 工具、材质 |
 | M5 打磨发布 | 🔄 | ZWCAD 24.1s 双机复测通过；guard / 标准层复制 / 性能基线已补；先行版待上传；AutoCAD/GStarCAD/BricsCAD 待测 |
+| M6 天正 DXF 导入 | ✅ v0.4.1 | TCH_* 解析、自动楼层、测量原点、墙/柱/洞/房间导入、IfcSpace、T3 补南北墙 |
+| M7 楼地面 / 楼层对齐 | ✅ v0.4.2 | `FLOOR`（IfcSlab）；逐层 `ALIGN` 设置/自动/apply；DXF `ALIGNS`/`ALIGN-MODE` |
+| M8 当前/外部 DWG → IFC | ✅ v0.5.7 | `DXFOUT` + TCH/T3 自动识别 + 楼地面 + IFC；现有模型直接导出 |
 
 > 闭环已通：**识别/画构件 + 开洞 → 楼层 → 明细表/CSV/JSON → IFC4 → 立/剖面**，
 > 并可通过 9 个 `bim_*` MCP 工具由 AI 直接调用
@@ -299,7 +302,7 @@ at-bim 的 M2/M3/M4 直接站在它上面，不重复造轮子。
 | M3-3 | 明细表 | `at-bim:ai-schedule` / `ai-schedule-csv` | 按类型汇总数量/体积/面积 + 洞口数，出 CSV | 10 | ✅ |
 | M3-4 | JSON 导出/导入 | `at-bim:ai-export-json` / `ai-import-json` | 纯 ASCII JSON（`\uXXXX`）；自带解析器支持导入，往返实测一致 | 8 | ✅ |
 | M3-5 | IFC 核心移植 + 泛化 | `at-bim/ifc-write.lsp` + `ifc-core.lsp` | 单位/上下文/OwnerHistory/项目-场地-建筑-多楼层/placement/任意轮廓/构件/洞口/材料/PSet/关系 | 14 | ✅ |
-| M3-6 | IFC 构件映射 + PSet | `at-bim:ai-export-ifc` | 遍历图中构件（LData）→ IFC；墙环用 `IfcArbitraryProfileDefWithVoids`，楼梯用真实踏步轮廓，门窗生成 Fill | 8 | ✅ |
+| M3-6 | IFC 构件映射 + PSet | `at-bim:ai-export-ifc` | 遍历图中构件（LData）→ IFC；墙环用 `IfcArbitraryProfileDefWithVoids`，楼梯用真实踏步轮廓，门窗生成 Fill；按类型写 `IfcStyledItem` 颜色；工程量写标准 `IfcElementQuantity`；门窗写 `IfcDoorType`/`IfcWindowType`；墙写 `IfcMaterialLayerSet` | 8 | ✅ |
 | M3-7 | IFC 回读校验 | `at-bim:ifc-validate` / `ifc-refs` | 内置头/尾/实体数/纯 ASCII + 引用完整性；外部 IfcOpenShell 已用于验收 | 6 | ✅ 内置 |
 
 ### M4 视图 / 校验 / 协同（P1–P2，≈48h）
@@ -324,6 +327,81 @@ at-bim 的 M2/M3/M4 直接站在它上面，不重复造轮子。
 - ✅ README 5 分钟上手 / 版本 0.3.0
 - 🔄 先行版上传（files 池；stable 等非 ZWCAD 矩阵）
 - ⬜ AutoCAD 2024 / GStarCAD 2025 / BricsCAD V24 实测
+
+### M6 天正 DXF 分析与导入（P1，≈16h）
+
+针对真实施工图 `arch.dxf`（广诚商务广场商业综合楼，7 层）立项。详细分析见
+[ARCH-DXF-ANALYSIS.md](ARCH-DXF-ANALYSIS.md)，IFC 专项见 [IFC-PLAN.md](IFC-PLAN.md)。
+
+| # | 功能 | 入口 | 状态 |
+|---|---|---|---|
+| M6-1 | DXF 扫描（只读 ENTITIES，读到 ENDSEC 即停） | `at-bim:dxf-scan` | ✅ |
+| M6-2 | TCH_WALL/COLUMN/OPENING/SPACE/ELEVATION 解析 | `at-bim:dxf-*` | ✅ |
+| M6-3 | 自动楼层：Y 带 + 标高链 | `at-bim:dxf-levels` | ✅ |
+| M6-4 | 测量原点平移 + IFC Site placement | 项目 `ORIGIN` / `*at-bim:ifc-origin*` | ✅ |
+| M6-5 | 导入墙/柱/洞口/房间 | `at-bim:ai-import-dxf` | ✅ |
+| M6-6 | 房间空间 `IfcSpace` | `at-bim:ai-space` | ✅ |
+| M6-7 | 洞口 PSet（编号/宽高/防火） | `at-bim:ai-opening-ex` | ✅ |
+| M6-8 | 竖向墙恢复（T3 双线识别 / 洞口推断） | `at-bim:ai-import-dxf-t3` | ✅ T3 双线；`arch_t3.dxf` 补 1,269 面南北墙，合并 2,420 面墙 |
+
+`arch.dxf` 实测：7 层（B1 -3.9 → RF 18.3），1,151 段水平墙、370 柱、
+758 洞（480 可挂水平墙）、344 房间；测量原点约 `(5138533, -612032)`。
+TCH 主体 1,865 个构件 + T3 补 1,269 面南北墙 → 最终 **2,420 面墙**，
+IFC **117,489 实体 / 6.4 MB**，IfcOpenShell schema + EXPRESS 双 **0 error**、
+0 悬空；查看器尺寸 95.17 × 26.10 × 47.61 m。
+**已知缺口**：该 DXF 的 `TCH_WALL` 只导出水平墙段，923 个零长度节点，
+竖向墙缺失；278 个洞口暂无法挂墙。导入报告显式给出 `nodes` / `matched` /
+`skipped-walls`，不静默造假。
+
+### M7 楼地面与楼层对齐（P1，≈6h）
+
+| # | 功能 | 入口 | 状态 |
+|---|---|---|---|
+| M7-1 | `FLOOR` 构件类（IFC `IfcSlab` + `.FLOOR.`） | `at-bim:ai-floor-pts` | ✅ |
+| M7-2 | 按本层墙/柱/房间包围盒自动生成 | `at-bim:ai-floor` | ✅ |
+| M7-3 | 按房间轮廓逐间生成 + 房间属性 | `at-bim:ai-floor-rooms` | ✅ |
+| M7-4 | 楼层对齐点读写 | `level-align-get` / `level-align-set` | ✅ |
+| M7-5 | 自动对齐点（柱/墙/房间/全部） | `ai-level-align-auto` | ✅ |
+| M7-6 | 按对齐点平移现有模型（同步 LData/洞口） | `ai-level-align-apply` | ✅ |
+| M7-7 | DXF/T3 导入支持 `ALIGNS` / `ALIGN-MODE` | `ai-import-dxf` / `ai-import-dxf-t3` | ✅ 默认仍用旧原点，显式开启才逐层对齐 |
+
+设计取舍：
+
+- 楼地面默认 **顶 = 楼层标高**，向下取厚度；`SLAB` 是结构板，`FLOOR` 是建筑楼地面，
+  两者在 IFC 都写 `IfcSlab`，但颜色/PSet/统计独立。
+- 对齐点 `ALIGN` 是模型局部坐标；导入时每层已减本层对齐点，初始为 `(0 0)`。
+  自动模式只作辅助，柱网/外轮廓逐层不同时会有偏差，精确对齐用人工拾取同一
+  物理点（轴线交点/角点）后 `ai-level-align-apply`。
+- 导入默认 `ALIGN-MODE=NONE`，保持原有“全局测量原点 + 层带 Y 下限”行为，
+  避免历史模型和 T3 补墙发生整体漂移。
+
+### M8 当前 DWG → IFC（P1，≈4h）
+
+| # | 功能 | 入口 | 状态 |
+|---|---|---|---|
+| M8-1 | 当前 DWG 导出临时 DXF | `at-bim:dxf-export-current` | ✅ `DXFOUT`，保存/恢复 FILEDIA 等 |
+| M8-1b | 外部 DWG 转 DXF | `at-bim:dxf-export-dwg` / `at-bim:find-accoreconsole` | ✅ `AccoreConsole` + WScript 同步等待 |
+| M8-2 | 自动识别 TCH / T3 | `at-bim:ai-dwg-to-ifc` | ✅ `AUTO`/`TCH`/`T3`/`BOTH` |
+| M8-3 | TCH + T3 竖向墙合并 | `MODE=BOTH` | ✅ TCH 主体 + T3 `MODE=VERTICAL` |
+| M8-4 | 导入后逐层楼地面 | `FLOORS` / `FLOOR-MODE` | ✅ `AUTO`/`ROOMS` |
+| M8-5 | 已有 BIM 模型直接导出 | `mode=existing` | ✅ 不重复导入 |
+| M8-6 | 菜单与交互 | `dwg-to-ifc-ui` / `export-ifc-ui` / `dwg-file-to-ifc-ui` | ✅ |
+| M8-7 | T3 通用柱 | `COLUMN/柱/KZ` 图层闭合多段线/圆 → `3D 柱` | ✅ 默认开启，`COLUMNS=nil` 关闭 |
+| M8-8 | T3 门窗块开洞 | `DOOR/WINDOW/门/窗` 图层块 → 最近墙洞口 | ✅ 块名解析宽高，`OPENINGS=nil` 关闭 |
+| M8-9 | 导入默认材质 | `MATERIAL=C30`（墙/柱/楼地面） | ✅ `MATERIAL=nil` 关闭 |
+| M8-10 | 墙线缺口推断洞口 | `INFER-OPENINGS=T` | ✅ 共线墙缺口≤3000mm 合并并切洞 |
+| M8-11 | 弧墙近似 | `ARC` / LWPOLYLINE bulge → 折线墙 | ✅ 约 10° 采样，双线弧墙识成多段墙 |
+| M8-12 | 多层墙体材料 | `ai-set-wall-layers` | ✅ `IfcMaterialLayerSet` 多层（C30+XPS） |
+| M8-13 | 批量 DXF/DWG → IFC | `ai-batch-to-ifc` | ✅ 每文件清空 BIM，保留源图元 |
+| M8-14 | 目录批量 | `ai-batch-dir-to-ifc` / UI | ✅ 扫描目录内 DXF/DWG |
+| M8-15 | 图层材质映射 | `material-by-layer` | ✅ STEEL/WOOD/GLASS/BRICK→材质，默认 C30 |
+| M8-16 | 房间边界 → IfcSpace | `ROOM/房间` 图层闭合多段线 | ✅ 真实多边形 `ai-space-pts` |
+| M8-17 | 墙体材料层 UI | `wall-layers-ui` | ✅ `C30:200,XPS:50` 解析并写入 |
+
+边界：外部 DWG 通过 AutoCAD `AccoreConsole.exe` 同步导出 DXF（Windows/AutoCAD）；
+普通 T3/普通 WALL 图层图纸可直接用。天正 `TCH_*` 是自定义对象，外部 DWG 建议先在
+天正里打开再转，AccoreConsole 不保证保留 TCH 自定义对象。没有 `TCH_WALL` 也没有
+WALL 图层双线时明确返回 FAIL，不静默生成空模型。
 
 ## 5. 关键技术方案
 
@@ -418,6 +496,15 @@ IFC 子集（IFC4 Coordination View）：
 4. **任意轮廓**：tg306 只有 `IfcRectangleProfileDef`；墙是双线偏移出的多边形、
    异形柱是闭合多段线，必须补 `IfcArbitraryClosedProfileDef` + `IfcPolyline`
 
+M6 增补（2026-12-07）：
+
+- **IfcSpace**：`SPACE` 构件写 `IFCSPACE(guid,owner,name,$,$,plc,shape,$,.ELEMENT.,.INTERNAL.,$)`，
+  PSet 带 `RoomName/RoomArea/RoomHeight`；面积由 DXF `TCH_SPACE` 的 41 组（m²）给出；
+- **测量原点**：项目 `ORIGIN=(x y)` mm 在 `IfcSite` 的 placement 上恢复，
+  构件几何用局部坐标，避免 IFC 里出现 5,000,000+ 的绝对坐标；
+- **门窗属性**：洞口 `PSET` 同时挂到 `IfcOpeningElement` 和 `IfcDoor/IfcWindow`，
+  含 `TypeMark`（M1123/C2424）、`Width`、`Height`、`FireRating`。
+
 验收：`ifcopenshell.validate` 0 error；`ifcopenshell.geom` 能读出每个构件；
 BlenderBIM / Navisworks 能打开并看到楼层与属性；同一模型二次导出 GUID 不变。
 
@@ -433,6 +520,22 @@ BlenderBIM / Navisworks 能打开并看到楼层与属性；同一模型二次�
 | 洞口关系 | 墙 S 体积 3.6 → 3.18 m³，`IfcRelVoidsElement` 生效 |
 | 楼层与归属 | `一层 0.0 / 二层 3.6`，构件 `ContainedInStructure` 正确 |
 | PSet | `Pset_AtBim`：`IsExternal=True`、`FireRating='2h'` |
+
+**与 3d-viewer 联动**：`../3d-viewer/` 已加 IFC 支持（web-ifc WASM），并按 IFC 类型上色；
+at-bim 写出的是 `IfcStyledItem`（线性 RGB），两边调色板一致。
+
+| 类型 | sRGB | IFC 线性 |
+|---|---|---|
+| 墙 | `#a7b6c9` | 0.386 / 0.468 / 0.584 |
+| 柱 | `#e0a458` | 0.745 / 0.371 / 0.098 |
+| 梁 | `#7fb069` | 0.212 / 0.434 / 0.141 |
+| 板 | `#d6cfae` | 0.672 / 0.624 / 0.423 |
+| 楼梯 | `#b58db6` | 0.462 / 0.266 / 0.468 |
+| 门 / 窗 | `#9c6b3f` / `#6fb3d2` | … |
+| 管线 / 设备 | `#4f9da6` / `#c9a227` | … |
+
+> IFC 的 `IfcColourRgb` 是**线性**颜色空间，直接写 sRGB 值会偏亮；导出时把调色板
+> sRGB → 线性，Revit / Navisworks / 3d-viewer 显示的才是设计色。
 
 **实测结果 B**（`at-bim:ai-export-ifc`，真实绘制模型：2 层、8 个构件、1 个门洞）：
 

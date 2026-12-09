@@ -112,7 +112,11 @@ ents: LINE 的 ename 列表或选择集；h: 墙高；z: 底标高；opts 同 ai
                 (setq a (at-bim:pair-wall (cdr (nth i infos)) (cdr (nth b infos))
                                           h z opts))
                 (if a
-                    (setq made (append made (list a))))
+                    (progn
+                      (if (null (assoc "MATERIAL" opts))
+                          (at-bim:apply-layer-material
+                           a (cdr (assoc 8 (entget (car (nth i infos)))))))
+                      (setq made (append made (list a)))))
                 (setq used (append used (list (car (nth i infos))
                                               (car (nth b infos))))))
               (setq used (append used (list (car (nth i infos))))))

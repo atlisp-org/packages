@@ -1,4 +1,5 @@
 (@:def-pkg '((:NAME . "sidebar")
+        (:TIER . "vendor")
         (:FULL-NAME . "侧边栏")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")

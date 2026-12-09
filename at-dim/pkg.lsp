@@ -1,8 +1,9 @@
 (@::def-pkg '((:NAME . "at-dim")
+        (:TIER . "core")
         (:FULL-NAME . "@lisp标注")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.0.29")
+        (:VERSION . "0.0.37")
         (:LOCALE . "CHS")
         (:CATEGORY . "标注")
         (:REQUIRED . "base")
@@ -12,6 +13,8 @@
         (:URL . "http://atlisp.cn")
         (:FILES "at-dim"
             "coord"
+            "coord-io"
+            "station"
             "cutting-symbol"
             "dimarc"
             "area"
@@ -20,6 +23,12 @@
             "centerline"
             "dim-tools"
             "dim-core"
+            "dim-convert"
             "dim-tools-ext"
+            "dim-more"
             "roughness"
-            "batch-dim")))
+            "batch-dim"
+            "revcloud"
+            "dim-split"
+            "tolerance"
+            "dim-extra")))

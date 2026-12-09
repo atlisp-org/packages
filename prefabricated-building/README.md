@@ -11,6 +11,7 @@
 | `gen-detail` | 详图生成模块 |
 | `beam` | 梁构件模块 |
 | `slab` | 板构件模块 |
+| `rate` | 装配率计算（住建局 R5 / Z10） |
 | `menus` | 菜单定义 |
 
 ## 依赖
@@ -31,6 +32,35 @@
 ## 信息
 
 - **作者**: VitalGG (vitalgg@gmail.com)
-- **版本**: 0.1.0
+- **版本**: 0.1.1
 - **分类**: 专用
 - **开源**: 否
+
+## 装配率计算（rate.lsp，2026-12-07）
+
+依据 `docs/feature-plan-20261207-zhujianju.md` §4 R5（需求 Z10，职责 5）。
+
+口径：`装配率 = Σ(类别预制比例 × 类别权重) × 100%`。
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `prefabricated-building:ai-rate` | `items params` | AI 入口：计算装配率，返回 parts/total/level/threshold/missing/rows |
+| `prefabricated-building:rate` | — | 交互：输入五类比例 → 打印 → 可选 CSV |
+| `prefabricated-building:rate-csv` | `items file` | 计算并直接写 CSV |
+| `prefabricated-building:rate-save` | `rows file` | 二维表写 CSV |
+| `prefabricated-building:rate-show` | — | 显示权重与等级阈值 |
+| `prefabricated-building:rate-load` | `file kind` | 加载权重/等级文件 |
+
+```lisp
+(prefabricated-building:ai-rate
+ '(("vertical" . 0.3) ("horizontal" . 0.5) ("envelope" . 0.8)
+   ("partition" . 0.6) ("finish" . 0.9)) nil)
+;; => total 55.5，level「未达 A 级」
+```
+
+- 比例可输 0~1，或 0~100 的百分数（>1 自动除以 100）；负数记 0，超过 1 截断。
+- 默认权重：竖向 0.30 / 水平 0.30 / 围护 0.15 / 内隔墙 0.10 / 装修 0.15。
+- 默认等级阈值：A 级 ≥60、AA 级 ≥75、AAA 级 ≥90（示例）。
+- 权重/等级可用 `@prefab:rate-weights-file`、`@prefab:rate-levels-file` 指向 `.lsp`
+  文件整表替换（末表达式返回 alist）。
+- ⚠ 权重与阈值均为示例，须按项目适用评价标准校核；本工具不出具评价结论。

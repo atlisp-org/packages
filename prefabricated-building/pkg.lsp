@@ -1,9 +1,10 @@
 (@::def-pkg '((:NAME . "prefabricated-building")
+        (:TIER . "vendor")
         (:FULL-NAME . "装配式建筑")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.1.0")
-        (:LOCALE . "chs")
+        (:VERSION . "0.1.1")
+        (:LOCALE . "CHS")
         (:CATEGORY . "专用")
         (:REQUIRED . "base")
         (:OPENSOURCE . 0)
@@ -14,4 +15,5 @@
             "gen-detail"
             "beam"
             "slab"
+            "rate"
             "menus")))

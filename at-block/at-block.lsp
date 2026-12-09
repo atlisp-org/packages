@@ -49,6 +49,8 @@
    '((_"分堆建块") (@block:block-cluster))
    '((_"设置分堆间隙") (@block:set-clustergap))
    '((_"按线转块") (@block:rotate-blk-by-line))
+   '((_"一键包围框") (@block:bbox))
+   '((_"块名引线") (@block:name-leader))
    ))
 ;; (@:add-menu "块操作" "连续插块" "(@block:menu-inserts)")
 (defun @block:config (/ res) 

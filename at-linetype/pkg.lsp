@@ -1,9 +1,10 @@
 (@::def-pkg '((:NAME . "at-linetype")
+        (:TIER . "core")
         (:FULL-NAME . "@lisp linetype")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.1.10")
-        (:LOCALE . "chs")
+        (:VERSION . "0.1.11")
+        (:LOCALE . "CHS")
         (:CATEGORY . "Common")
         (:REQUIRED . "base")
         (:OPENSOURCE . 0)
@@ -17,4 +18,6 @@
             "ltype-tools"
             "ltype-ext"
             "shape-ext"
-            "tree-ext")))
+            "tree-ext"
+            "line-edit"
+            "ai-ext")))

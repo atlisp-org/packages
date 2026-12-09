@@ -7,6 +7,11 @@
 ;; (@:set-config 'align-array:first  "新设的值") ;; 设置配置顶的值
 ;; 向系统中添加菜单 
 (@:add-menu "创意绘图" "对齐排列" "(align-array:align-array)" )
+(@:define-config '@align-array:frame "A2图框MR.dwg"
+  "默认图框文件名（相对当前图纸目录，A2 594x420）。")
+;; 原插件依赖但未随包提供的两个占位函数：保留 action_tile 调用不报错。
+(defun S_PGON () "占位函数：原插件未提供实现，调用返回 nil。" nil)
+(defun S_toggle () "占位函数：原插件未提供实现，调用返回 nil。" nil)
 ;;==========================================================================代码说明
 ;;单体对齐、等距排列插件/补充图框类别选择/ST-2020.03。
 ;;双向对齐不做排列，水平：以左下角x值由左到右排列，垂直：以左下角y值由下到上排列。
@@ -49,7 +54,7 @@
   (if (not LB_TMP) (setq LB_TMP 1))
   
   (if (not tukuang_TMP) (setq tukuang_TMP 1) ) 	
-  (if (not t_lujing) (setq t_lujing "D:\\A2图框MR.dwg"))
+  (if (not t_lujing) (setq t_lujing (strcat (getvar "dwgprefix") (@:get-config '@align-array:frame))))
   
   (if cp_dx1 (setq cp_xx 1 cp_dx cp_dx1 cp_dx1 nil) );判断手动点距离是否有
   (if tk_BLfile  (setq t_lujing tk_BLfile))
@@ -179,8 +184,12 @@
     ((= dd 15) (S_DQcx 2 3))
     
     ((= dd 16) (S_RECT2)) ;;排列点选间距
-    ((= dd 17) (setq tk_BLfile (getfiled "选择图框文件" "C:/Users/Administrator/Desktop/" "dwg" 16)) (c:ent_DQPL))
-    ((= dd 18) (cond  ((= tukuang_TMP 1) (chatukuang "D:\\A2图框MR.dwg"))
+    ((= dd 17) (setq tk_BLfile (getfiled "选择图框文件" (getvar "dwgprefix") "dwg" 16))
+                (if tk_BLfile (setq t_lujing tk_BLfile) (princ "\n未选择图框文件。")))
+    ((= dd 18) (cond  ((= tukuang_TMP 1)
+		       (if (findfile t_lujing)
+			   (chatukuang t_lujing)
+			   (princ (strcat "\n默认图框不存在: " t_lujing "，请用浏览选择。"))))
 		      ((= tukuang_TMP 2) (chatukuang_tuzhong))
 		      ((= tukuang_TMP 3) (chatukuang t_lujing))))
     

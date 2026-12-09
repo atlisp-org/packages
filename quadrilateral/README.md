@@ -37,3 +37,17 @@
 - **版本**: 0.0.9
 - **分类**: 定向开发
 - **开源**: 否
+
+## AI 调用：导出 / 导入四边（2026-12-08）
+
+| 函数 | 参数 | 说明 |
+|------|------|------|
+| `quadrilateral:ai-export` | `pls file` | 把 4 顶点四边形导出为 CSV（ID,X1,Y1,…,X4,Y4） |
+| `quadrilateral:ai-import` | `file layer` | 读取 CSV，创建闭合四边形多段线 |
+
+```lisp
+(quadrilateral:ai-export (ssget '((0 . "LWPOLYLINE"))) "C:/tmp/quad.csv")
+(quadrilateral:ai-import "C:/tmp/quad.csv" nil)
+```
+
+CAD 实测：2 个四边形导出为 126 字节 CSV，导入后回读顶点坐标一致。

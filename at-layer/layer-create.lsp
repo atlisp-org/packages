@@ -57,16 +57,6 @@
         (close fp)
         (reverse res))))
 
-(defun @layer:ent-list (ents / res)
-  "内部：ename / 选择集 / ename 列表统一成 ename 列表。"
-  "ename 列表"
-  "(@layer:ent-list (ssget))"
-  (cond
-   ((= 'ename (type ents)) (setq res (list ents)))
-   ((= 'pickset (type ents)) (setq res (pickset:to-entlist ents)))
-   ((listp ents) (setq res ents)))
-  res)
-
 (defun @layer:ai-layer-from-text (ents prefix / res e ty txt name)
   "AI 调用入口：以 TEXT/MTEXT 的文字内容创建图层。
   返回创建的图层名列表，失败返回 nil。"

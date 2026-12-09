@@ -1,8 +1,11 @@
 (@::def-pkg '((:NAME . "at-text")
+        (:TIER . "core")
+        (:LOCALE . "CHS") 
+        (:OPENSOURCE . 0)
         (:FULL-NAME . "@lisp文本")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "1.1.9")
+        (:VERSION . "1.2.6")
         (:DESCRIPTION . "@lisp常用文本操作工具。功能有文字对齐、加前后缀、多个单选文本的排版等。")
         (:CATEGORY . "文本")
         (:URL . "http://atlisp.cn")
@@ -28,13 +31,18 @@
             "numinc"
             "text-tools"
             "text-edit"
+            "text-content"
             "chars"
             "avoid"
             "font-ext"
             "att-ext"
             "misc-ext"
+            "word-lab"
+            "word-replace"
+            "edit-ext"
             "painter"
             "match"
             "explode"
+            "text-extra2"
             "floor.txt"
             "room.txt")))

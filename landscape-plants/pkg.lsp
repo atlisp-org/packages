@@ -1,4 +1,5 @@
 (@:def-pkg '((:NAME . "landscape-plants")
+        (:TIER . "vendor")
         (:FULL-NAME . "园林植物设计")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")

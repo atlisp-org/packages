@@ -1,9 +1,10 @@
 (@:def-pkg '((:NAME . "at-stat")
+        (:TIER . "core")
         (:FULL-NAME . "统计表格")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.0.9")
-        (:LOCALE . "chs")
+        (:VERSION . "0.0.11")
+        (:LOCALE . "CHS")
         (:CATEGORY . "Common")
         (:REQUIRED . "base")
         (:OPENSOURCE . 0)
@@ -14,5 +15,7 @@
             "count"
             "area"
             "misc"
+            "inspect"
             "hatch-area"
-            "excel-import")))
+            "excel-import"
+            "stat-extra")))

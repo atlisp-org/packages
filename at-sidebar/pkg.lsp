@@ -1,9 +1,10 @@
 (@::def-pkg '((:NAME . "at-sidebar")
+        (:TIER . "core")
         (:FULL-NAME . "@侧边栏")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.1.24")
-        (:LOCALE . "chs")
+        (:VERSION . "0.1.25")
+        (:LOCALE . "CHS")
         (:CATEGORY . "Common")
         (:REQUIRED . "base")
         (:OPENSOURCE . 0)
@@ -21,4 +22,6 @@
             "palette.cs"
             "atlispwv.cs"
             "compile.bat"
+            "build-matrix.ps1"
+            "build-matrix.sh"
             "install-dotnet.bat")))

@@ -8,34 +8,91 @@
 ;; 向系统中添加菜单 
 (@:add-menu "@侧边栏" "加载侧边栏" "(at-sidebar:load)" )
 (@:add-menu "@侧边栏" "编译侧边栏" "(at-sidebar:compile)" )
-(defun at-sidebar:load ()
-  (setq netdll
-	(strcat (@::package-path  "at-sidebar")
-		"net/at-sidebar-"
-		(cond
-		 (is-zwcad
-		  "ZWCAD")
-		 (is-gstarcad
-		  "GstarCAD")
-		 (t
-		 "AutoCAD"))
-		".dll"))
-  (if (findfile netdll)
-      (progn
-	;; (vla-Load (vla-GetInterfaceObject *ACAD* (findfile new-netdll)))
-	;;比较源和目标文件确定是否编译。
-	(if (< (@::mktime1900(vl-file-systime netdll))
-	       (@::mktime1900(vl-file-systime (strcat (@::package-path  "at-sidebar") "at-sidebar.slnx"))))
-	    (at-sidebar:compile))
-	;; 复制最新文件
-	(vl-file-copy netdll
-		      (setq new-netdll (strcat netdll "."(@::timestamp)".dll")))
-	(command-s "netload" (findfile new-netdll))
-	(command "@Palette"))
-    (progn
-      (@::@log "INFO" "编译 at-sidebar, 请在编译成功后重新加载.")
-      (at-sidebar:compile)
-      )))
+
+;; ---------------------------------------------------------------------------
+;; 版本矩阵（借鉴 AutoCAD-CS 的 HostCompatibility）
+;; AutoCAD 2021-2024 / 2025-2026 / 2027 的 .NET 运行时与 AutoCAD.NET API 不同，
+;; 不能用一个 DLL 通吃。net/ 下按系列放子目录，加载器按 ACADVER 选择；找不到
+;; 新布局时回退旧的 net/at-sidebar-AutoCAD.dll，保证老安装不被破坏。
+;; ---------------------------------------------------------------------------
+;; ---- @lisp base 兼容层：老 base（无 perf/state）时安静降级 ----
+(if (not (member (type @:perf-record) '(SUBR USUBR)))
+  (defun @:perf-record (name ms) ms))
+(if (not (member (type @:perf-now) '(SUBR USUBR)))
+  (defun @:perf-now (/ ms)
+    (setq ms (getvar "MILLISECS"))
+    (if (numberp ms) ms (* 86400000.0 (getvar "date")))))
+(if (not (member (type @:state-save) '(SUBR USUBR)))
+  (defun @:state-save (names) nil))
+(if (not (member (type @:state-restore) '(SUBR USUBR)))
+  (defun @:state-restore (saved) t))
+(if (not (member (type @:view-save) '(SUBR USUBR)))
+  (defun @:view-save () nil))
+(if (not (member (type @:view-restore) '(SUBR USUBR)))
+  (defun @:view-restore (saved) t))
+;; ---------------------------------------------------------------------------
+
+(defun at-sidebar:acad-family (/ v parts major minor)
+  "按 ACADVER 返回 AutoCAD 系列目录名：2021-2024 / 2025-2026 / 2027；不支持返回 nil。"
+  (setq v (getvar "ACADVER"))
+  (setq parts (string:to-list v "."))
+  (setq major (atoi (car parts))
+        minor (atoi (if (cadr parts) (cadr parts) "0")))
+  (cond
+    ((and (= major 24) (<= minor 3)) "2021-2024")
+    ((and (= major 25) (<= minor 1)) "2025-2026")
+    ((= major 26) "2027")
+    (t nil)))
+
+(defun at-sidebar:net-dll (/ base plat fam legacy)
+  "返回应 NETLOAD 的 DLL 路径；不支持的版本返回 nil 并给出提示。"
+  (setq base (strcat (@::package-path "at-sidebar") "net/"))
+  (cond
+    (is-zwcad
+     (setq plat "ZWCAD" legacy (strcat base "at-sidebar-ZWCAD.dll")))
+    (is-gstarcad
+     (setq plat "GstarCAD" legacy (strcat base "at-sidebar-GstarCAD.dll")))
+    (t
+     (setq plat "AutoCAD"
+           fam   (at-sidebar:acad-family)
+           legacy (strcat base "at-sidebar-AutoCAD.dll"))))
+  (cond
+    ;; 新布局：net/<系列>/at-sidebar-AutoCAD.dll
+    ((and fam (findfile (strcat base fam "/at-sidebar-AutoCAD.dll"))))
+    ;; 旧布局只对 2021-2024 / ZWCAD / GStarCAD 兼容；2025+ 不能用 net48 旧 DLL
+    ((and (or (null fam) (equal fam "2021-2024")) (findfile legacy)))
+    (t nil)))
+
+(defun at-sidebar:load (/ netdll new-netdll fam t0)
+  (setq fam (if is-zwcad "ZWCAD"
+              (if is-gstarcad "GstarCAD" (at-sidebar:acad-family))))
+  (setq netdll (at-sidebar:net-dll))
+  (cond
+    ((null netdll)
+     (cond
+       ;; 2021-2024 / ZWCAD / GStarCAD 仍可走旧的 compile.bat（默认 net48）
+       ((or (null fam) (member fam '("ZWCAD" "GstarCAD" "2021-2024")))
+        (@::@log "INFO" "at-sidebar: no DLL found, compiling.")
+        (at-sidebar:compile))
+       (t
+        (princ (strcat "\nat-sidebar: " fam " 模块未安装。\n"
+                       "at-sidebar: 请运行 build-matrix.ps1 -Family " fam
+                       " 后重新加载。\n")))))
+    (t
+     ;; 只有加载旧布局（net/ 根目录）时才按源码时间触发编译；
+     ;; net/<系列>/ 是 build-matrix.ps1 产物，不能被默认 dotnet build 覆盖。
+     (if (and (not (and fam (vl-string-search (strcat "/" fam "/") netdll)))
+              (< (@::mktime1900 (vl-file-systime netdll))
+                 (@::mktime1900 (vl-file-systime (strcat (@::package-path "at-sidebar") "at-sidebar.slnx")))))
+         (at-sidebar:compile))
+     ;; NETLOAD 会锁定 DLL；复制带时间戳的副本再加载（旧行为）
+     (setq new-netdll (strcat netdll "." (@::timestamp) ".dll"))
+     (vl-file-copy netdll new-netdll)
+     (princ (strcat "\nat-sidebar: loading " fam " -> " new-netdll))
+     (setq t0 (@:perf-now))
+     (command-s "netload" (findfile new-netdll))
+     (@:perf-record "at-sidebar:netload" (- (@:perf-now) t0))
+     (command "@Palette"))))
 (defun at-sidebar:compile ()
   (setq netdll
 	(strcat (@::package-path  "at-sidebar")

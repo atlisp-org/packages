@@ -1,0 +1,5 @@
+("point:in-box" "判断 pt1 是否在矩形内" "(point:in-box pt1 pt-box1 pt-box2)" "1 pt1  : 单个2D/3D坐标点\n2 pt-box1  : 单个2D/3D坐标点\n3 pt-box2  : 单个2D/3D坐标点\n" "T or nil" "")
+("point:2d->3d" "将一维或二维点转换为3维点，若为一个数值，则将数值转为3维点" "(point:2d->3d pt-2d)" "1 pt-2d  : 单个2D/3D坐标点\n" "三维坐标点" "")
+("point:mid" "求两点 pt1 pt2 的中点" "(point:mid pt1 pt2)" "1 pt1  : 单个2D/3D坐标点\n2 pt2  : 单个2D/3D坐标点\n" "中点坐标" "")
+("point:3d->2d" "由三维点坐标返回二维点坐标" "(point:3d->2d pt-3d)" "1 pt-3d  : 单个2D/3D坐标点\n" "二维坐标点" "")
+("point:rec-2pt->4pt" "根据矩形2点计算矩形4点" "(point:rec-2pt->4pt pt1 pt2)" "1 pt1  : 单个2D/3D坐标点\n2 pt2  : 单个2D/3D坐标点\n" "矩形的四点坐标" "")

@@ -5,7 +5,7 @@
 复现 iMini 装修类命令（22 个，每个均有交互入口与无交互 `ai-*` 入口）。
 
 - 包名：`at-interior`（菜单组「装修工具」，分类：建筑工程，依赖 `base`）
-- 版本：0.1.0
+- 版本：0.1.4
 - 单位：mm；侧向约定 `side=0` 左侧（p1→p2 逆时针 90°），`side=1` 右侧
 
 ## 安装
@@ -115,4 +115,42 @@ CAD 命令行：`@I at-interior`，或
 (at-interior:ai-drawer-sec '(0 0) '(600 0) 800 3 500)
 (at-interior:ai-ceiling-step '(0 3000) '(6000 3000) 300 600 150)
 (at-interior:ai-wall-pad '(0 6000) '(3000 6000) 200 400 600 18)
+```
+
+## 双线管动态绘制（pipe.lsp，2026-12-01）
+
+由 `~/gd.lsp` 重构并入，命名空间 `at-interior:`，参数改为 `@interior:pipe-*` 配置。
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-interior:ai-pipe-double` | `pts width opts` | 无交互双线管；opts 可含 centerline/offset-mode/elbow-radius/cap-style/layer |
+| `at-interior:pipe-double` / `C:GD` | — | 动态拾取：S 宽 / D 弯头 / F 封头 / Q 方式 / A 中心线 / E 角度吸附 |
+| `at-interior:pipe-reset` | — | 参数恢复默认 |
+| `C:GDCAP` | — | 单独画封头 |
+
+配置：`@interior:pipe-width`（100）、`pipe-centerline`（1）、`pipe-offset-mode`（0）、`pipe-elbow-radius`（0）、`pipe-cap-style`（0）、`pipe-angle-lock`（1）。
+
+## 室内辅助（interior-extra.lsp，简化版，未 CAD 实测）
+
+菜单组「室内2」，1 个参数化入口；走形参、成功返回图元表、失败返回 nil
+（只 `princ` 提示），几何为简化轮廓，未做 CAD 实测。
+
+| 函数 | 参数 | 说明 |
+|---|---|---|
+| `@interior:ai-rock-wool` | `pt1 pt2 hatch` | 矩形框 + 内部岩棉锯齿线；hatch 为行距（缺省 300），字符串时按图案名额外填充；默认图层 `mi-insu` |
+
+```lisp
+(@interior:ai-rock-wool '(0 0) '(2400 600) 300)
+```
+
+交互入口 `@interior:rock-wool`，从菜单「室内2」调用。
+
+## AI 调用：单线管（2026-12-08）
+
+| 函数 | 参数 | 说明 |
+|------|------|------|
+| `at-interior:ai-pipe-single` | `pts width layer` | 按点表画带全局宽度的单线管 |
+
+```lisp
+(at-interior:ai-pipe-single '((0 0) (3000 0) (3000 2000)) 100 nil)
 ```

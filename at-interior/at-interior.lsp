@@ -39,6 +39,7 @@
       ("焊缝" "(at-interior:weld)")
       ("软管" "(at-interior:flex)")
       ("管线" "(at-interior:tube)")
+      ("双线管(动态)" "(at-interior:pipe-double)")
       ("背板开孔" "(at-interior:back-holes)")
 )))
 

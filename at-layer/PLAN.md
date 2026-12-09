@@ -76,3 +76,60 @@ CAD 实测：TXT 含 `WALL`、`A/B`、`COLUMN` → `X-WALL`、`X-A_B`、`X-COLUM
 - ✅ 图层连击：`layer-tools.lsp`（SLLAYOFF/ON/FRZ/THW/LCK/ULK/ISO/LCKISO/CUR + 全部三连），
   含 A/Z/S/Q/U 选项与状态快照撤销；AI 入口 `@layer:ai-freeze/thaw/layer-current/lock-others/off-all/on-all/free-all`。
 - 已知限制：屏幕菜单层名列表（iMini 的 MAILAYERxx 机制）未复现，改为直接点实体/选层名输入。
+
+## 公众号需求：图层特性清单（✅ 2026-11-28）
+
+- 新增 `props-table.lsp`：`@layer:ai-props-table` / `@layer:props-table` / `C:LAYTB`。
+- 已有 `@layer:ai-extract` 负责 CSV；本功能负责落图成表。
+
+## 2026-12 贱人工具箱图层类补缺（layer-extra.lsp，已完成）
+
+来源：贱人工具箱 6.6 菜单「打印开关/禁止打印/反向关闭/只显当前/复制层名/层前后缀/改层名字/导入图层」。
+
+- `@layer:ai-plot-toggle` / `@layer:ai-off-nonplot`：图层打印开关、关闭非打印层。
+- `@layer:ai-invert`：开关/冻结/锁定状态反向。
+- `@layer:ai-isolate-current`：只显当前层（记入 `*layer-iso*`，可用 `@layer:ai-un-isolate` 恢复）。
+- `@layer:ai-copy-name`：层名复制到剪贴板。
+- `@layer:ai-rename` / `@layer:ai-prefix-suffix`：单层改名、批量加前后缀。
+- `@layer:ai-set-props`：字符串键 alist 批量改 color/linetype/lineweight/plot/on/freeze/lock。
+- `@layer:ai-import-csv`：导入与 `@layer:extract` 同格式的 CSV。
+
+菜单「图层扩展」8 项；`atlisp-lint` 0 error。
+
+CAD 实测（2026-12-08，ZWCAD 24.1s）：9 个入口全部通过（临时层 L1/L2/L3 +
+CSV 两行）——打印开关改 `plot-p`、`ai-off-nonplot` 只关不可打印层、
+`ai-invert` 开关取反并二次取反复原、`ai-isolate-current` 只留当前层并写入
+`*layer-iso*`、`ai-copy-name` 返回 `L1\nL2`、`ai-rename`/`ai-prefix-suffix`
+改 `L1→L1X`、`L2→P-L2`、`ai-set-props` 颜色改 3、
+`ai-import-csv` 建出 CSV1（色 5/线宽 25/开）与 CSV2（色 2/线宽 13/关+锁）。
+CSV 首次导入返回 nil 是 Windows 端 SMB 目录缓存未刷新（`findfile` 看不到新文件），
+等缓存过期后同一命令正常，不是代码问题。
+
+## 图层扩展2（layer-extra2.lsp，2026-12-08）
+
+- `@layer:ai-off-in-block`：关块内层，块定义实体 + 嵌套块 + 属性组码 8 汇总，
+  当前层跳过，返回关闭表。
+- `@layer:ai-off-prefix`：按前缀关闭图层（当前层自动跳过）。
+- `@layer:ai-match-layer`：自动换层（当前层 = 第一个选中实体的图层）。
+- 菜单「图层扩展2」3 项；`atlisp-lint` 0 error；**未 CAD 实测**。
+
+## CAD 实测（2026-12-08）
+
+- 3/3 通过：关块内层、前缀关闭（颜色变 -7）、当前层匹配。
+
+## 补充（2026-12-08）
+
+- 新增 `@layer:ai-set-all` 与全部打开/关闭/冻结/解冻/锁定/解锁/复位命令（菜单「图层扩展3」）；实测 77 个图层批量修改成功。
+
+## 补充五（2026-12-08）
+
+- 新增快速建层、刷层、置入当前；改当前名复用 ai-rename；CAD 实测 3/3 通过。
+
+## 补充八（2026-12-08）
+
+- 自动换层 `@layer:ai-match-layer` 实测返回 QA，状态提升为完整实现。
+
+## 补充九（2026-12-08）
+
+- 图层顺序 `@layer:ai-ldorder` 改用 AcDbSortentsTable 的 MoveToTop/MoveToBottom（ZWCAD 无 vla-MoveToFront/MoveToBack），CAD 实测 QA/QB 前置、QA 后置均返回图层名。
+- 新增 `@layer:ai-set-current`（按名称设为当前层，不存在则创建），菜单「图层快捷」；实测返回 NEWLAY。

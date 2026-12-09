@@ -1,3 +1,20 @@
+;; ---- @lisp base 兼容层：老 base（无 perf/state）时安静降级 ----
+(if (not (member (type @:perf-record) '(SUBR USUBR)))
+  (defun @:perf-record (name ms) ms))
+(if (not (member (type @:perf-now) '(SUBR USUBR)))
+  (defun @:perf-now (/ ms)
+    (setq ms (getvar "MILLISECS"))
+    (if (numberp ms) ms (* 86400000.0 (getvar "date")))))
+(if (not (member (type @:state-save) '(SUBR USUBR)))
+  (defun @:state-save (names) nil))
+(if (not (member (type @:state-restore) '(SUBR USUBR)))
+  (defun @:state-restore (saved) t))
+(if (not (member (type @:view-save) '(SUBR USUBR)))
+  (defun @:view-save () nil))
+(if (not (member (type @:view-restore) '(SUBR USUBR)))
+  (defun @:view-restore (saved) t))
+;; ---------------------------------------------------------------------------
+
 (defun at-dim:cutting-symbol (/ *error* code data cscale
 				cutn loopit  
 				l0
@@ -17,8 +34,11 @@
 			     cutdetail-l1
 			     cutdetail-l2
 			     )))
+    (@:state-restore at-dim:*cut-state*)
     (princ msg)
     )
+  (setq at-dim:*cut-state*
+        (@:state-save '("CELTYPE" "ORTHOMODE" "OSMODE" "CMDECHO")))
   (setq cutmode 1 ;;符号模式
 	loopit t)
   (setvar "CELTYPE" "BYLAYER")
@@ -127,8 +147,8 @@
 	     (if (wcmatch s "[A-Z]")
 		 (progn
 		   (setq cutn  s)
-		   (entity:putdxf curttext1 1 cutn)
-		   (entity:putdxf curttext2 1 cutn)
+		   (entity:putdxf cuttext1 1 cutn)
+		   (entity:putdxf cuttext2 1 cutn)
 		   ;; (entity:putdxf curttext3 1 tex)
 		   )
 	       )
@@ -322,14 +342,14 @@
 			   (list cutline2 cuttext2))
 		   ;;绘制向视(改line1 text1)
 		   (curve:put-points
-		    curline1
+		    cutline1
 		    (list pt0
 			  (polar pt0 pi (* cscale 8))
 			  (polar pt0 pi (* cscale 10))
 			  (polar pt0 pi (* cscale 12))
 			  ))
-		   (entity:putdxf cuttext11 1 (strcat cutn  "向"))
-		   (entity:putdxf cuttext11 11
+		   (entity:putdxf cuttext1 1 (strcat cutn  "向"))
+		   (entity:putdxf cuttext1 11
 				  (polar
 				   (point:mid
 				    pt0
@@ -354,7 +374,7 @@
 					     (polar pt0(m:fix-angle (- r (* 0.5 pi))) (* cscale 4)))
 				       
 				       )
-		     (entity:putdxf cuttext11 1 (strcat cutn ))
+		     (entity:putdxf cuttext1 1 (strcat cutn ))
 		     (mapcar '(lambda(x)
 				(if (e2o  x)
 				    (vla-put-visible
@@ -378,7 +398,7 @@
    '(lambda (x)
       (if (and x
 	       (e2o x)
-	       (= :vlax-false(vla-get-visible (e2o x))))
+	       (= :vlax-false (vla-get-visible (e2o x))))
 	  (entdel x)))
    (list l0
 	 cutline1 cuttext1
@@ -387,5 +407,6 @@
 	 cutdetail-l1
 	 cutdetail-l2
 	 ))
+  (@:state-restore at-dim:*cut-state*)
   (princ)
   )

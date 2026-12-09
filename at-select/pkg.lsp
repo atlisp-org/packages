@@ -1,9 +1,10 @@
 (@::def-pkg '((:NAME . "at-select")
+        (:TIER . "core")
         (:FULL-NAME . "@lisp选择工具")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.1.10")
-        (:LOCALE . "chs")
+        (:VERSION . "0.1.16")
+        (:LOCALE . "CHS")
         (:CATEGORY . "Common")
         (:REQUIRED . "base")
         (:OPENSOURCE . 0)
@@ -16,5 +17,9 @@
             "object-align"
             "chain-sel"
             "quick-sel"
+            "count"
             "region-sel"
+            "select-filter"
+            "select-extra"
+            "select-extra2"
             "menus")))

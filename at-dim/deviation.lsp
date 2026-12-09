@@ -6,14 +6,12 @@
      (entity:putdxf
       x
       1
-      (itoa (fix (+ anzhuangfeng (entity:getdxf x 42))))))
+      (rtos (+ anzhuangfeng (entity:getdxf x 42))
+	    2 (@:get-config '@dim:units))))
    (pickset:to-list (ssget '((0 . "DIMENSION"))))))
 (defun at-dim:true-value ()
   (@::prompt "显示为尺寸的实际值。")
   (mapcar
    '(lambda(x)
-     (entity:putdxf
-      x
-      1
-      ""))
+     (entity:deldxf x 1))
    (pickset:to-list (ssget '((0 . "DIMENSION"))))))

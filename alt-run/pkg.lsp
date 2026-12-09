@@ -1,4 +1,5 @@
 (@::def-pkg '((:NAME . "alt-run")
+        (:TIER . "vendor")
         (:FULL-NAME . "ALTRun")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")

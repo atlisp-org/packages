@@ -1,9 +1,10 @@
 (@::def-pkg '((:NAME . "at-hatch")
+        (:TIER . "core")
         (:FULL-NAME . "@lisp填充")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.1.5")
-        (:LOCALE . "chs")
+        (:VERSION . "0.1.8")
+        (:LOCALE . "CHS")
         (:CATEGORY . "通用")
         (:REQUIRED . "base")
         (:OPENSOURCE . 0)
@@ -11,12 +12,14 @@
         (:URL . "http://atlisp.cn")
         (:FILES "at-hatch"
             "create"
+            "ai-ext"
             "edit"
             "pattern"
             "preview"
             "preset"
             "inherit"
             "assoc"
+            "hatch-extra"
             "marble1.pat"
             "stone2.pat"
             "woodfloor1.pat"

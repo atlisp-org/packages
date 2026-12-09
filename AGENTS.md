@@ -21,7 +21,11 @@
   常用旗标：`--src <目录>`、`--project`（跨文件分析）、`--staged`（仅暂存区）、`--sbcl`（SBCL 语法校验）、`--cache`、`--fix`（自动修尾空格/BOM/括号）、`--format-check`。错误级规则命中时退出码为 1。配置在 `atlisp-lint.json` / `.atlisp-lint.json`，内联忽略用 `; atlisp-lint: disable=规则名`。
 - 整仓 / 单包批量校验：
   - 根仓库：`make lint`（检查 lib/src + packages）、`make packages-check`（检查每包 pkg.lsp）、`make lint-fix`
-  - 本目录：`./validate-all.sh [包名]`（lint 包内全部 .lsp，有错误则退出码 1）
+  - 本目录：`./validate-all.sh [包名]`（逐包 lint + `--project` 跨文件分析 + 全仓审计）
+  - `make audit`：清单/重复定义/命名空间/编码/元数据审计（`scripts/audit_packages.py`）
+  - `make catalog`：生成 `docs/catalog.json`、`docs/packages.md`、`docs/plan-status.md`
+  - `python3 scripts/check_compile.py`：用 atlispcc 对每包 FILES 做 dry-run 编译校验
+  - CI：`.github/workflows/packages.yml` 跑 audit + catalog diff + project lint
 - CAD 实测（新功能/逻辑改动必做）：CAD 命令行 `@I <包名>` 安装，或执行 `(@:package-install "包名")` 后再调用包函数（也可走 atlisp-mcp 的 init_atlisp → at_command 流程）。`base/test.lsp` 里有 `push-var`/`pop-var` 保存恢复系统变量的测试写法可参考。
 
 ## 命名约定（2026-10 起）
@@ -40,7 +44,10 @@ iMini 复现工作产生的 `mini-*` 包已全部并入 `at-*` 包（`docs/imini
 - **没有全局 `tan`** —— 需自备 `(defun ns:tan (x) (/ (sin x) (cos x)))`。
 - 局部变量表**不能**绑定保护符号 `t` / `nil`（`(defun f (/ t) ...)` 直接报
   “要绑定的对象不正确: T”），也不要绑定内置函数名 `type`（动态作用域会让
-  `entity:getdxf`、`(type x)` 等全部失效）。
+  `entity:getdxf`、`(type x)` 等全部失效）。**形参名同样不能用 `type`**：
+  2026-12-07 实测 `(defun f (type) ... (stringp type))` 报参数类型错误，
+  并且会让当前 CAD 会话的 `(type ...)` / `stringp` 接连失败，需新建文档 + 重载内核才恢复。
+  结构体系之类的参数用 `stype`。
 - `entity:make-lwpline` 不存在，用 `entity:make-lwpolyline`。
 - `(last '(1 2 3))` 在本运行时返回 `3` 而非 `(3)`，取末元素请用
   `(car (reverse lst))`。
@@ -50,6 +57,10 @@ iMini 复现工作产生的 `mini-*` 包已全部并入 `at-*` 包（`docs/imini
   需要取值的写法必须用 `if` 或 `(cond (测试 值) (t 默认))`，例如
   `(setq x (and a b))` 拿到的是 `T` 而不是 `b` 的值。
 - `member` 只用于表；判断字符是否在字符串里用 `vl-string-search`。
+- **关键字 `:key` 不是自求值符号**（2026-12-07 在 ZWCAD 24.1s 实测）：`(type :b)` 返回 nil，
+  `(cons :a 1)` 得到 `(nil . 1)`，`(= :a :b)` 为 T。alist 的键一律用**字符串**
+  （`(cons "type" x)` / `(assoc "type" r)`）；若必须用符号键，读取和查找两侧都要 `'` 引用，
+  不能把未引用的 `:key` 当常量传参。
 - DIMENSION 的 11（文字位置）/ 70 组码用 `entmod` 常静默失效，改文字位置用
   `vla-put-TextPosition`；旋转标注（70=32）的 50 组码必须写在
   `AcDbAlignedDimension` 段内。
@@ -66,6 +77,19 @@ iMini 复现工作产生的 `mini-*` 包已全部并入 `at-*` 包（`docs/imini
   Tech）：`(vla-put-fontfile obj X)` 实际把 X 写进组码 3（大字体槽位），
   主/大字体写反。设置 SHX 主/大字体请用 `entmod` 直写组码 4/3（见
   `fonts:set-fonts`），符合 DXF 标准且跨 CAD 正确。
+- **ZWCAD 没有 `vlax-curve-isCurve`，且 `vl-catch-all-apply` 兜不住**
+  （2026-12-08 实测）：调用直接抛 `函数错误: VLAX-CURVE-ISCURVE`，进程中断。
+  判断图元是不是可测长曲线请按 DXF 类型（LINE/ARC/CIRCLE/ELLIPSE/SPLINE/
+  LWPOLYLINE/POLYLINE/HELIX），参考 `at-select` 的 `@select:curve-p`。
+- **`strcase` 的返回值是大写，和全小写字面量比较永远为假**：
+  `(= "re:" (strcase (substr s 1 3)))` 恒为 nil。前缀/模式比较统一写成大写
+  常量（`"RE:"`），或两侧都 `strcase`。
+- **CAD 对已 `load` 过的同名 .lsp 会走文件缓存**（2026-12-08 实测 ZWCAD +
+  SMB 共享盘）：改完源码后再次 `(load "同一路径")` 可能仍加载旧内容
+  （`vl-file-size` 却是新值）。远程实测改动请复制成新文件名（如
+  `xxx-t1.lsp`）再 load，测完删掉；正式使用走包安装流程不受影响。
+- **Windows 端 SMB 目录缓存**会让新写入的文件短时间内 `findfile`/`vl-directory-files`
+  看不到（常见几十秒），不是代码问题，等缓存过期或让 CAD 自己写一遍即可。
 
 静态自查脚本（本机 `/tmp/opencode/check-lisp-pitfalls.py`，可复制进仓库复用）能扫出
 上述问题。
@@ -130,6 +154,20 @@ iMini 复现工作产生的 `mini-*` 包已全部并入 `at-*` 包（`docs/imini
 - 新需求是否应作为应用包，判定规则见 `../docs/@lisp/库与包归属规则.md`。
 - 满足以下任一条件归本包体系：完整交互流（选择→处理→确认→回滚）、带资源/外部依赖、注册命令菜单等全局状态、单一场景的领域逻辑。
 - 拿不准默认归包；通用原子函数被 ≥2 个包复用时，提取到 `lib/src/<ns>/<fn>.lsp`。
+
+## 性能指标 / 状态 / 自测（2026-11-30）
+
+- `base/perf.lsp` 提供 `@:perf-measure` / `@:perf-record` / `@:support-bundle`：
+  内核有 `@::perf-*` 时记录到 `~/@lisp/log/perf.json`，老内核自动降级（只执行，不报错）。
+  长流程（批打、导出、排版、碰撞、IFC）在阶段边界加一行即可，指标名用字符串，
+  例如 `"at-plot:plot"`。
+- `base/state.lsp` 提供 `@:state-save/restore`、`@:view-save/restore`、`@:with-state`：
+  交互/拖动/临时视图结束（含 `*error*`）时恢复 GRIDMODE/UCS/OSNAP/视图。
+- 纯逻辑自测：`at-math/test.lsp`（`(@math:test-run)`）、`at-cnc/test.lsp`
+  （`(at-cnc:test-run)`）、`at-text` 的 `(@text:avoid-selftest)`；
+  `nesting/test.lsp`、`road-boundary/test.lsp` 继续保留。
+- 交付：`private-packages/scripts/release-package.js` 生成
+  `manifest.json + SHA256SUMS.txt`（见 private-packages/scripts/README.md）。
 
 ## 参考
 - 父仓库 `../AGENTS.md` 含全局规范（函数库命名 `lib/src/<ns>/<fn>.lsp` → `ns:fn`、各子项目构建命令、VSCode 扩展构建等）；其中与 packages 仓库实际 git 结构冲突的部分（包级独立仓库、push-pkg.sh）以上文"提交与发布"为准。

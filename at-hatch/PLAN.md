@@ -104,3 +104,31 @@
 - ✅ 关联填充 `assoc.lsp`：`ai-hatch-reassoc` / `ai-hatch-assoc`（拉伸边界时填充跟随）。
 - 说明：本环境 Hatch 的 Associative 属性不可读（ActiveX 无该属性），
   验证以“创建时 associative=true + 绑定边界”为准。
+
+## 论坛需求：快捷填充创建即关联（✅ 2026-11-28）
+
+- 新增 `at-hatch:ai-hatch-assoc-create`：真实闭合边界 → `vla-AddHatch(assoc=true)` + `AppendOuterLoop/AppendInnerLoop` + `Evaluate`。
+- 新增 `at-hatch:quick-hatch-assoc` / `quick-hatch-assoc-ui`：点内部点 → `bpoly` 真实边界 → 保留边界 → 关联填充。
+- 新增配置 `@hatch:quick-assoc`（默认 1）与 `@hatch:retain-boundary`（默认 1）；`quick-hatch` 已接关联分支。
+- 非标准图案、非闭合边界、ActiveX 失败均退回原非关联路径并 `princ` 说明，不静默降级。
+- 待 CAD 实测：71/97/330 组码、移动边界后填充跟随、孔洞 97=2、面积 8400。
+
+## SLdesign P1：动态填充比例（✅ 2026-11-30）
+
+- 新增 `ai-ext.lsp`：批量改填充比例，改后 Evaluate，返回修改数。
+
+## 填充按边界分层（hatch-extra.lsp，2026-12-08）
+
+- 新增 `at-hatch:ai-hatch-to-boundary-layer` / `at-hatch:hatch-to-layer`：
+  填充 → 边界实体图层。
+- 点内判定支持闭合 LWPOLYLINE/POLYLINE/CIRCLE；兜底 `ssget "_CP"`。
+- 菜单「填充工具2」1 项；`atlisp-lint` 0 error；**未 CAD 实测**。
+- 后续：支持 REGION / 样条闭合边界，凸度弧段的多边形近似。
+
+## CAD 实测（2026-12-08）
+
+- 冒烟通过（无填充时返回 nil 不报错）。未用真实填充复测，避免再次触发 MCP 填充命令卡死。
+
+## 补充六（2026-12-08）
+
+- 新增检查填充（无边界 91=0 / 未关联 71=0）。CAD 实测：健康填充返回 nil，把 71 改成 0 后返回「未关联」。

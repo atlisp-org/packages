@@ -3,6 +3,8 @@
 *.dll
 *.bak
 *.csv
+!at-material/catalog-sample.csv
+!docs/jianren-toolbox-6.6-items.csv
 *.cui
 *.cuix
 *.mnu
@@ -23,6 +25,7 @@
 *.dwl
 *.dwl2
 *.libdoc
+!at-documents/*.libdoc
 *.cdc
 #*.*#
 .#*
@@ -50,3 +53,4 @@ dist/
 __pycache__/
 obj/
 /*/net/
+/tmp-*/

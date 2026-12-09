@@ -1,9 +1,10 @@
 (@::def-pkg '((:NAME . "at-landscape")
+        (:TIER . "core")
         (:FULL-NAME . "@lisp景观")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.1.3")
-        (:LOCALE . "chs")
+        (:VERSION . "0.1.4")
+        (:LOCALE . "CHS")
         (:CATEGORY . "园林")
         (:REQUIRED . "base")
         (:OPENSOURCE . 0)
@@ -15,4 +16,5 @@
             "path"
             "survey"
             "shrub-names.txt"
-            "tree-names.txt")))
+            "tree-names.txt"
+            "landscape-extra")))

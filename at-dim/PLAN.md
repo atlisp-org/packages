@@ -39,14 +39,14 @@
 - **F7 标注样式库（P2）**：dimstyle 模板保存/应用（现 set-env 只建"坡度标注"一种，硬编码组码）。
 
 ## 4. 改进（IMPROVE）
-- **I1 true-value 逻辑错误（P1）**：`(entity:putdxf x 1 "")` 写空覆盖文本，显示为空而不是原值（deviation.lsp:15-18）；应删 1 组（`entity:deldxf`）。
-- **I2 make-deviation 截断（P1）**：`(itoa (fix (+ ... (dxf 42))))`（deviation.lsp:8）截断小数（123.45→123），且覆盖后无 regen 提示；改 rtos + `@dim:units` 精度。
-- **I3 斜率除零（P1）**：dim-slope 对竖直线段 `(- (cadr ...) (cadr ...))=0` 除零崩溃（at-dim.lsp:73-76）；竖线应标"无穷/90°"。
-- **I4 等分弧角度回绕错误（P1）**：menu-dimarc-div 中 `(+ pi ang-all)`（dimarc.lsp:36-37）应为 `(+ (* 2 pi) ang-all)`，跨 0° 弧的等分位置全错。
-- **I5 area 单位硬编码（P1）**：固定 `* 1e-6`（mm→m²）忽略 `@dim:draw-units`/`@dim:text-units` 配置（area.lsp:10）；文字样式 "MM" 硬编码。
+- **I1 true-value 逻辑错误（P1，✅ 已修 2026-11-28）**：`(entity:putdxf x 1 "")` 写空覆盖文本，显示为空而不是原值（deviation.lsp:15-18）；已改为 `entity:deldxf` 删除 1 组。
+- **I2 make-deviation 截断（P1，✅ 已修 2026-11-28）**：`(itoa (fix (+ ... (dxf 42))))`（deviation.lsp:8）截断小数（123.45→123），且覆盖后无 regen 提示；已改 `rtos` + `@dim:units` 精度。
+- **I3 斜率除零（P1，✅ 已修 2026-11-28）**：dim-slope 对竖直线段 `(- (cadr ...) (cadr ...))=0` 除零崩溃（at-dim.lsp:73-76）；已分别输出“水平/垂直”。
+- **I4 等分弧角度回绕错误（P1，✅ 已修 2026-11-28）**：menu-dimarc-div 中 `(+ pi ang-all)`（dimarc.lsp:36-37）应为 `(+ (* 2 pi) ang-all)`，跨 0° 弧的等分位置全错。
+- **I5 area 单位硬编码（P1，✅ 已修 2026-11-28）**：固定 `* 1e-6`（mm→m²）忽略 `@dim:draw-units`/`@dim:text-units` 配置（area.lsp:10）；已按 `@dim:draw-units` / `@dim:text-units` 换算；文字样式仍待统一。
 - **I6 merge-dim 未打包且多 bug（P1）**：未入 `:FILES`/菜单；`getxx` 接收 entget 列表而非 ename（merge-dim.lsp:47 调用处）、`getmxy` 内 `SA` 未定义（:23）、`Lsort` i=2 永远走 x 排序（:29-32）——修好并入包或整删。
-- **I7 cutting-symbol 拼写 bug（P1）**：`curttext1`（:130-131）、`curline1`（:325）、`cuttext11`（:331-332/:357）三处拼错 → 对应分支运行时报未定义符号；结尾清理 `:vlax-false(...)`（:381）缺空格被解析为单一符号必报错。
-- **I8 cutting-symbol 全局状态（P2）**：`setvar "CELTYPE" "BYLAYER"` 不还原；DASHED 线型加载用 `*linefile*` 全局；文字样式 "MM" 硬编码。
+- **I7 cutting-symbol 拼写 bug（P1，✅ 已修 2026-11-28）**：`curttext1`（:130-131）、`curline1`（:325）、`cuttext11`（:331-332/:357）三处拼错 → 对应分支运行时报未定义符号；结尾清理 `:vlax-false(...)`（:381）缺空格被解析为单一符号必报错。
+- **I8 cutting-symbol 全局状态（P2）**：`setvar "CELTYPE" "BYLAYER"` 不还原；DASHED 线型加载用 `*linefile*` 全局；已按 `@dim:draw-units` / `@dim:text-units` 换算；文字样式仍待统一。
 - **I9 坐标标注 UX（P2）**：menu-zbbz 的 `(ssget pt-b)`（coord.lsp:37）以坐标点为窗角二次选择求相对方位，流程意外；应改为自动按象限或可选方位。
 - **I10 set-scale 精度（P2）**：getint 限制比例只能整数（at-dim.lsp:95），配置默认 100.0 为浮点；改 getreal。
 - **I11 多引线缩放（P2）**：`(vla-put-ScaleFactor ... (* 10 scale))`（coord.lsp:148）×10 系数可疑（scale=100 → 1000）；需实测核对。
@@ -69,13 +69,13 @@
 ## 7. 优先级与工作量
 | 条目 | 优先级 | 预估 | 备注 |
 |---|---|---|---|
-| I1 true-value | P1 | 0.3h | — |
-| I2 偏差截断 | P1 | 0.5h | — |
-| I3 斜率除零 | P1 | 0.5h | — |
-| I4 弧等分回绕 | P1 | 0.5h | — |
-| I5 area 单位 | P1 | 0.5h | — |
-| I6 merge-dim | P1 | 2h | 修或删二选一 |
-| I7 cutting 拼写 | P1 | 1h | — |
+| I1 true-value | P1 | 0.3h | ✅ 已修 |
+| I2 偏差截断 | P1 | 0.5h | ✅ 已修 |
+| I3 斜率除零 | P1 | 0.5h | ✅ 已修 |
+| I4 弧等分回绕 | P1 | 0.5h | ✅ 已修 |
+| I5 area 单位 | P1 | 0.5h | ✅ 已修 |
+| I6 merge-dim | P1 | 2h | 待定（需 CAD 实测，本轮未动） |
+| I7 cutting 拼写 | P1 | 1h | ✅ 已修 |
 | R1 文本模板 | P1 | 1.5h | — |
 | F1 尺寸链 | P1 | 3h | — |
 | F2 批量对齐 | P1 | 3h | — |
@@ -139,3 +139,111 @@
 - **MULTILEADER 无 `TextLocation` 属性**：文字位置改 10 组码 + `entmod` + `entupd`。
 - `at-dim:dim-dir`：仅当实体含 `AcDbRotatedDimension` 时才用 50，否则用 13→14 方向
   （aligned 标注也带 50=0，误用会把竖直标注算成 0）。
+
+
+## SLdesign 字节码复核新增 ✅ 2026-11-17
+
+- 新增文件：`dim-split.lsp / tolerance.lsp`
+- 能力：标注等分（`dimdf`）、尺寸公差查询与标注（`slgc-ccao`）
+- 已在 `.55`（AutoCAD 2022 + 天正 T20）实测，`atlisp-lint` / `atlispcc validate` 均通过。
+
+## 论坛需求：对齐标注转线性（✅ 2026-11-28）
+
+- 新增 `dim-convert.lsp`：`at-dim:ai-dim-aligned->rotated` / `dim-aligned->rotated` / `C:DIM2ROT`。
+- 只处理 70 低 3 位 = 1 的对齐标注；按自动/水平/垂直重算 50；原位 entmod 失败时重建。
+- 待 CAD 实测：`make-aligned` → 转换后 `dim-dir`/`vla-get-Measurement`、文字覆盖与图层样式保留。
+
+## SLdesign P0：标注族扩展（✅ 2026-11-30）
+
+- 新增 `dim-more.lsp`：逐点标注 / 平行线间距 / 角度标注 / 尺寸界线（DIMSE1/2 设置）。
+- 角度标注用 `_.DIMANGULAR` 显式点序列；无法出标注时返回 nil，不弹模态框。
+- CAD 实测（2026-11-30）：逐点 3 点出 2 个标注（1000/800）；平行线间距 500；角度用 VLA `AddDimAngular`，90°=1.57079633、45°=0.78539816；DIMSE1/2 设置 PASS。
+
+## 2026-12 贱人工具箱坐标类补缺（coord-io.lsp，已完成）
+
+来源：贱人工具箱 6.6 菜单「坐标导出/坐标导入/坐标标注」。
+
+- `at-dim:ai-coord-list` / `ai-coord-export`：取组码 10 坐标，导出
+  `点号,X,Y,Z,说明` CSV（说明取文字内容/块名/类型名）。
+- `at-dim:ai-coord-import`：按 CSV 建 POINT + 说明文字，表头可缺。
+- `at-dim:ai-coord-label`：无交互坐标标注（两条 TEXT，前缀/精度/XY 互换读配置）。
+- 交互命令 `@dim:coord-export` / `@dim:coord-import` / `@dim:coord-label`，
+  菜单「标注」新增 3 项；`atlisp-lint` 0 error。
+
+CAD 实测（2026-12-08，ZWCAD 24.1s）：3 个图元导出得到
+`1,10.000,20.000,0.000,P1` 等 3 行；导入回同一 CSV 生成 3 个 POINT + 3 个文字
+（文字偏移 +2h/+h 正确）；`ai-coord-label` 在 (100,200) 输出
+`X=200.000` / `Y=100.000`（默认 `@dim:switch-xy`=1 时 XY 互换）。
+`at-dim:coord-fmt` 临时置 DIMZIN=0 保留末尾 0，调用后恢复原值。
+
+## 2026-12 标高与里程桩号（station.lsp，已完成）
+
+来源：贱人工具箱 6.6 菜单「标高/里程桩号」。
+
+- `at-dim:ai-elevation`：画倒三角标高符号（3 条线 + 文字），值为字符串或数字。
+- `at-dim:ai-station`：沿曲线按间距标注 `K{km}+{m}`，每个桩号带垂直短线，
+  文字沿切线方向；`start` 可设起始里程。
+- `at-dim:station-str`：里程格式化（`1234.5` → `K1+235`）。
+- 交互命令 `@dim:elevation` / `@dim:station`，菜单「标注」新增 2 项；
+  `atlisp-lint` 0 error。
+
+CAD 实测（2026-12-08，ZWCAD 24.1s）：折线 (0,0)-(100,0)-(150,50) 间距 20
+得到 9 个桩号 K0+000…K0+160，直线段角度 0、斜段 0.785/0.393；半径 50 的半圆
+间距 30 得到 6 个桩号，切线角从 1.571 递增到 4.571；标高符号生成 3 线 + 1 文字。
+
+## 2026-12 贱人工具箱标注类缺口（dim-extra.lsp，已实现，未 CAD 实测）
+
+来源：贱人工具箱 6.6 菜单「选字注释/多点注释/设定原点/标注外形/用字标线/
+下料标注/值改EQ/固定值/缩放值/解除关联/值加填充/值加外框/改值颜色/改值字高」。
+
+- 新增 `dim-extra.lsp`：14 个 `at-dim:ai-*` 无交互入口 + 14 个交互命令，
+  菜单组「标注2」。全部走形参、失败返回 nil、只用 princ 提示。
+- 复用包内既有工具：`at-dim:to-ent-list`（batch-dim）、`at-dim:make-line` /
+  `at-dim:curve-length` / `at-dim:curve-dir`（station）、`at-dim:dim-measure` /
+  `at-dim:set-dxf` / `at-dim:dim-text-pt` / `at-dim:make-rotated-dim` /
+  `at-dim:ensure-layer` / `at-dim:txt-h`（dim-core）、`at-dim:coord-fmt`（coord-io）。
+- 新增内部辅助：`at-dim:extra-mktext`、`at-dim:extra-rect`、`at-dim:extra-wipeout`
+  （entmake 优先，失败退回 `_.WIPEOUT` 命令）、`at-dim:extra-text-pt`、
+  `at-dim:extra-style`、`at-dim:extra-dimtxt`、`at-dim:extra-measure`、
+  `at-dim:extra-dim-text`、`at-dim:extra-set-dimtxt`（vla-put-TextHeight，
+  失败退回 DIMSTYLE 表 140 组码）。
+- `atlisp-lint` 0 error（26 warning 均为 command/entmake 风格类提示）。
+
+待 CAD 实测（ZWCAD 24.1s / AutoCAD 2022）：
+
+1. WIPEOUT entmake 是否被各 CAD 接受（不接受时命令回退是否生效），
+   `_.DRAWORDER` 对选择集传参是否正常；
+2. `_.DIMDISASSOCIATE` 传选择集后是否全部解除（该命令无逐条返回值）；
+3. DIMSTYLE 表记录 `entget`+`entmod` 改 140 组码在 ZWCAD 是否生效（vla 路径通常可用）；
+4. 标注 62 组码改的是尺寸线颜色还是文字颜色（需求按文字理解，需实测确认视觉结果）；
+5. `_.UCS _O` 在 MCP/脚本调用下是否需要 `"_non"`（已加 `_non`）。
+
+## CAD 实测（2026-12-08）
+
+- 14/14 全部通过（ZWCAD 24.1s）：值 EQ/固定/缩放、颜色、字高、遮罩、外框、解除关联、设定原点、多点注释、引线、外形、下料、用字标线。
+
+## 完善（2026-12-08）
+
+- 遮罩/外框尺寸改为临时 TEXT + textbox 实测（复刻标注文字/样式/字高），宽高比估算更准；实测 200 宽标注得到 15.0×4.375 遮罩。
+
+- 遮罩/外框跟随标注文字旋转角：外框按旋转矩形生成，遮罩按旋转后包围盒放大；实测 30° 旋转标注外框四角正确旋转。
+
+## 补充二（2026-12-08）
+
+- 新增翻转值/值居中/增减值/还原值/值对齐 5 个 ai 入口（菜单「标注3」）：翻转按 13/14 尺寸线镜像文字、居中到尺寸线中点、增减写组码 1、还原写 "<>"、值对齐按首标注 X/Y；CAD 实测 5/5 通过。
+
+## 补充三（2026-12-08）
+
+- 新增半径/直径/弧长标注（VLA AddDimRadial/AddDimDiametric/AddDimArc，不触发命令提示）与标坡度文字；CAD 实测 4/4 通过（三种标注对象生成、坡度文字随线旋转）。
+
+## 补充四（2026-12-08）
+
+- 新增微调标注（文字平移）、指定标样（组码 3）、拉线标注（线+文字）、偏距高程（偏距/高差文字）、修订框（云线多段线）；菜单「标注4」；CAD 实测 5/5 通过（指定标样 ISO-25 生效、云线生成）。
+
+## 补充五（2026-12-08）
+
+- 新增标注Z值、标多段线（逐段 AddDimAligned）、范围标注；引出线/引线复用 leader-note。CAD 实测 3/3 通过。
+
+## 补充十（2026-12-08）
+
+- 新增 `at-dim:ai-dim-break`（DIMBREAK Auto 模式，逐个障碍物执行 command-s），菜单「标注6」。CAD 实测 2 个标注均写入扩展字典（打断数据）。

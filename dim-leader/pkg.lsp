@@ -1,4 +1,5 @@
 (@::def-pkg '((:NAME . "dim-leader")
+        (:TIER . "core")
         (:FULL-NAME . "圆心引线标注")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")

@@ -68,3 +68,80 @@ CAD 实测（AutoCAD 24.1s）：A/B 两图层矩形范围内，`W` 只选中完�
 | I1/I2 性能 | P2 | 2h | 大图才明显 |
 
 合计 ≈10h
+
+## 论坛需求：多色选择与批量操作（✅ 2026-11-28）
+
+- 新增 `@select:color-values` / `@select:color-match-p`：颜色号支持 `1,3,5` 与 `1/3/5`，随层色用 `entity:get-color` 解析。
+- `@select:parse-filter` 的 `颜色=` 现在与 `类型=` 一样支持多值续接，不再截断 `颜色=1,3`。
+- 新增 `at-select:ai-quick-colors`（无交互）与 `C:QUICK-COLORS`（拷贝/移动/删除/仅选择）。
+- 待 CAD 实测：红/绿/蓝三线过滤计数、ByLayer 命中、批量删除一次 U 恢复。
+
+对应 PLAN F3「过滤引擎扩展」，多值颜色部分完成；按线型/线宽等组码扩展仍待做。
+
+## 公众号需求：选择计数（✅ 2026-11-28）
+
+- 新增 `count.lsp`：`at-select:ai-selection-count` / `C:SELCOUNT` / 计数开关。
+- 状态栏用 `MODEMACRO`；实时性通过命令反应器在命令结束时刷新（CAD 无选择变化事件）。
+
+## 2026-12 贱人工具箱选择类补缺（select-filter.lsp，已完成）
+
+来源：贱人工具箱 6.6 菜单「按字宽选/按字高选/选纯字母/选纯数字/面积选线/长度选线」。
+
+- `at-select:ai-by-content`：按内容类别（digit/alpha/alnum/chinese/mixed）或 `re:` 正则选文字。
+- `at-select:ai-by-text-height` / `ai-by-text-width`：按字高/显示宽度范围选。
+- `at-select:ai-by-area` / `ai-by-length`：按面积/长度范围选曲线。
+- 交互命令：`C:SEL-CONTENT`、`C:SEL-THEIGHT`、`C:SEL-TWIDTH`、`C:SEL-AREA`、`C:SEL-LENGTH`。
+
+菜单「@lisp选择2」5 项；`atlisp-lint` 0 error。
+
+CAD 实测（2026-12-08，ZWCAD 24.1s）：`ai-by-content` digit/alpha/chinese/alnum/
+mixed 各命中 1 个，`re:^A` 命中 2 个；`ai-by-text-width`（≥10→`ABC`）、
+`ai-by-text-height`（≥3）、`ai-by-area`（R10 圆 >100）、`ai-by-length`
+（500 长线 >100）均正确。
+
+实测修掉的 2 个 bug：
+1. `at-select:ai-by-length` 用 `vlax-curve-isCurve` 判断曲线。ZWCAD 24.1s 没有这个
+   函数，而且 `vl-catch-all-apply` 兜不住，直接抛 `函数错误: VLAX-CURVE-ISCURVE`。
+   改为按 DXF 类型判断（`@select:curve-p`：LINE/ARC/CIRCLE/ELLIPSE/SPLINE/
+   LWPOLYLINE/POLYLINE/HELIX）。
+2. `@select:content-match-p` 把 `(strcase cls)`（大写）和小写的类别名比较，
+   永远不相等，所有按内容选择都返回 nil；同时 `re:` 前缀判断也写成了
+   `(= "re:" (strcase ...))`。两处都改成大写常量比较。
+
+## 2026-12 贱人工具箱选择类补缺（第二批 select-extra.lsp，已完成）
+
+来源：贱人工具箱 6.6 菜单「按填充选/按标注选/按文样选/按填充图案选」。
+
+- `at-select:ai-by-hatch`：解析填充边界环（外部环 + 孔洞），用 `ssget "cp"/"wp"`
+  选边界内图元，孔洞内图元差掉，填充本身排除；`filter` 可传 ssget 过滤表。
+- `at-select:ai-by-dim`：按标注类型（组码 70 低 3 位）、标注样式（组码 3）、
+  测量值范围（组码 42）选 DIMENSION。
+- `at-select:ai-by-style`：按文字样式（组码 7）选 TEXT/MTEXT/ATTRIB。
+- `at-select:ai-by-hatch-pattern`：按填充图案名（组码 2，不区分大小写）/比例（41）选填充。
+- 菜单「@lisp选择3」4 项；`atlisp-lint` 0 error。
+
+CAD 实测（2026-12-08，ZWCAD 24.1s，`at-block/example.dwg` + 临时填充）：
+4 个 DIMENSION 全部命中、`aligned` 0 个、样式 `Standard` 命中大小写混用的
+`STANDARD`、测量值范围过滤正确；填充 cp 模式返回边界内 CIRCLE/TEXT 和边界
+LWPOLYLINE，wp 模式只返回完全在内的 CIRCLE/TEXT；图案名大小写不敏感，
+不存在的图案返回 nil。
+
+## 第三批选择补缺（select-extra2.lsp，2026-12-08）
+
+- `at-select:ai-by-diameter`：按圆直径（半径×2）范围选择。
+- `at-select:ai-dynamic-blocks`：按 `vla-get-IsDynamicBlock` 选动态块，
+  属性不可用（老 CAD/ZWCAD）时跳过而不报错。
+- `at-select:ai-anonymous-blocks`：块名 `*U`/`*D`/`*E` 前缀判断匿名块。
+- 菜单「@lisp选择4」3 项；`atlisp-lint` 0 error；**未 CAD 实测**。
+
+## CAD 实测（2026-12-08）
+
+- 按直径、匿名块通过；动态块因无动态块样本返回 nil（无报错）。
+
+## 补充（2026-12-08）
+
+- 新增 `at-select:ai-by-multi`（type/layer/color/block 多值选择）与 `c:sel-multi`，覆盖「按多字选/按多块选/按多色选/按多层选/按多类选」中的块/色/层/类；按多字（内容组合）仍缺。实测 layer 6 个、color 1 个、block 1 个。
+
+## 补充二（2026-12-08）
+
+- 新增反向选择 ai-invert（排除给定选择，返回其余图元）与菜单项；CAD 实测通过。

@@ -1,7 +1,8 @@
 ;; batch-dim.lsp — 批量尺寸标注：框选直线/多段线/圆弧/圆，一次出尺寸
 ;; 依赖 dim-core.lsp 的公共工具（at-dim:dxf / make-seg-dim / undo-begin 等）
 (vl-load-com)
-(require '(entity:* pickset:*))
+(if (null entity:make-line) (require 'entity:*))
+(if (null pickset:to-list) (require 'pickset:*))
 
 ;;; ---------------------------------------------------------------
 ;;; 数值与去重

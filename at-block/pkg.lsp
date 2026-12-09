@@ -1,8 +1,9 @@
 (@::def-pkg '((:NAME . "at-block")
+        (:TIER . "core")
         (:FULL-NAME . "@lisp Block")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "1.1.14")
+        (:VERSION . "1.1.20")
         (:LOCALE . "CHS")
         (:CATEGORY . "图块相关")
         (:REQUIRED . "base")
@@ -29,4 +30,8 @@
             "auto-block-break"
             "copy-to-drawings"
             "blk-manage"
-            "xref-tools")))
+            "xref-tools"
+            "group"
+            "annotate"
+            "block-text"
+            "block-extra2")))

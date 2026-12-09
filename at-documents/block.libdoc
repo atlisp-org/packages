@@ -1,0 +1,8 @@
+("block:set-attributes" "设置块属性值" "(block:set-attributes blk lst)" "1 blk  : 块图元/对象\n2 lst  : 列表\n" "" "")
+("block:get-dynamic-properties" "获取动态块的动态特性(自定义)列表：属性名，当前值，只读性，是否显示，允许值" "(block:get-dynamic-properties blk)" "1 blk  : 块图元/对象\n" "" "")
+("block:get-effectivename" "取得块真实名称，支持 MAC" "(block:get-effectivename blk)" "1 blk  : 块图元/对象\n" "" "")
+("block:set-dynprop" "设置动态块特性值" "(block:set-dynprop blk prp val)" "1 blk  : 块图元/对象\n2 prp  : 块特性\n3 val  : 值\n" "" "")
+("block:ssget" "选择满足指定属性标记及对应值的块\n参数: blknames 块名，或块名列表\n参数: lst-attr 属性名与值的点对表" "(block:ssget blknames lst-attr)" "1 blknames  : 块名称\n2 lst-attr  : 列表\n" "满足条件的选择集" "(block:ssget '(\"块1\" \"块2\") '((\"属性1\" . \"值1\")(\"属性2\" . \"值2\")))")
+("block:insert" "插入块参照，\nblkname 块名，\npath 块文件路径， \npt 插入点, \nang 旋转角度，\nscale 比例。" "(block:insert blkname path pt ang scale)" "1 blkname  : 块名称\n2 path  : 文件路径\n3 pt  : 单个2D/3D坐标点\n4 ang  : 角度值\n5 scale  : 比例值\n" "块实体" "(block:insert \"aa\" \"C:/design/aa.dwg\" (getpoint) 0 1)")
+("block:get-dynamic-prop-cons-name-value" "获取动态块的动态特性(自定义)列表：特性名与当前值的点对表" "(block:get-dynamic-prop-cons-name-value blk)" "1 blk  : 块图元/对象\n" "" "")
+("block:get-attributes" "获取块属性,返回属性名和值的点对列表。" "(block:get-attributes blk)" "1 blk  : 块图元/对象\n" "" "")

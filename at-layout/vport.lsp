@@ -222,7 +222,7 @@ vp-list 为视口 ename 列表（或选择集）。
                                      (assoc 70 dat)
                                      dat))
                     (setq dat (subst (cons 70 (logand (cdr (assoc 70 dat))
-                                                      (lnot 16)))
+                                                      (@layout:bit-not 16)))
                                      (assoc 70 dat)
                                      dat)))
                 (entmod dat)
@@ -259,6 +259,60 @@ vp-list 为视口 ename 列表（或选择集）。
     (setq res (strcat res (car p) "=" (cdr p) "|")))
   res)
 
+(defun @layout:vplayer-chunks (str / res cur rest i p)
+  "把编码串按 | 切成每段不超过 200 字符的片段。
+   XDATA 组码 1000 单值上限 255 字符，图层多时必须分段存。"
+  "字符串列表"
+  "示例: (@layout:vplayer-chunks \"A=off|B=on|\")"
+  (setq res nil cur "" rest str)
+  (while (setq i (vl-string-search "|" rest))
+    (setq p (substr rest 1 (1+ i))
+          rest (substr rest (+ i 2)))
+    (if (> (strlen (strcat cur p)) 200)
+        (progn
+          (if (/= cur "") (setq res (cons cur res)))
+          (setq cur p))
+        (setq cur (strcat cur p))))
+  (setq cur (strcat cur rest))
+  (if (/= cur "") (setq res (cons cur res)))
+  (reverse res))
+
+;; 视口状态内存兜底：ZWCAD 24.1s 的 VIEWPORT 不接受新增 xdata，
+;; 这里按句柄存一份，同一次会话内 query/apply 仍可用。
+(setq *layout:vplayer-store* nil)
+
+(defun @layout:vplayer-key (vport / k)
+  "取视口句柄作为状态存储键，失败返回 nil。"
+  "字符串或 nil"
+  "(@layout:vplayer-key (car (@layout:vports)))"
+  (setq k (vl-catch-all-apply 'vla-get-handle (list (e2o vport))))
+  (if (or (vl-catch-all-error-p k) (null k)) nil (vl-princ-to-string k)))
+
+(defun @layout:vplayer-store-put (vport str / k)
+  "把编码串记到内存表（按句柄覆盖）。"
+  "T 或 nil"
+  "(@layout:vplayer-store-put vp \"A=on|\")"
+  (setq k (@layout:vplayer-key vport))
+  (if (null k)
+      nil
+      (progn
+        (setq *layout:vplayer-store*
+              (cons (cons k str)
+                    (vl-remove-if '(lambda (p) (= (car p) k))
+                                  *layout:vplayer-store*)))
+        t)))
+
+(defun @layout:vplayer-store-get (vport / k rec)
+  "从内存表取编码串（按句柄）。"
+  "字符串或 nil"
+  "(@layout:vplayer-store-get vp)"
+  (setq k (@layout:vplayer-key vport))
+  (if (null k)
+      nil
+      (progn
+        (setq rec (assoc k *layout:vplayer-store*))
+        (if rec (cdr rec) nil))))
+
 (defun @layout:vplayer-parse (str / res x)
   "把 图层=状态|图层=状态| 形式字符串解析为 (图层名 . 状态) 对列表"
   "对列表"
@@ -291,11 +345,12 @@ vp-list 为视口 ename 列表（或选择集）。
           (layer:freeze (list name) nil)))
         t)))
 
-(defun @layout:ai-vplayer (vport layers-state / lst pairs x ok)
+(defun @layout:ai-vplayer (vport layers-state / lst pairs x nm st ok)
   "AI 调用入口：设置视口的图层状态并保存到视口 xdata(APPID MINILAYOUT)，
 同时立即应用到图层表。
 vport 为视口 ename，layers-state 为 (图层名 . 状态) 对列表，
-状态取 on/off/freeze/thaw。
+也接受 (\"图层\" \"状态\") 的两元素表（ZWCAD 下 length 不能用于点对，
+这里两种形状都兼容），状态取 on/off/freeze/thaw。
 成功返回已应用 (图层名 . 状态) 对列表，失败返回 nil。
 示例: (@layout:ai-vplayer (car (@layout:vports)) '((\"A\" . \"off\")))"
   "已应用 (图层名 . 状态) 对列表 / nil"
@@ -308,22 +363,26 @@ vport 为视口 ename，layers-state 为 (图层名 . 状态) 对列表，
             (setq lst (list layers-state)))
         (setq pairs nil)
         (foreach x lst
-          (if (and (listp x) (= 2 (length x))
-                   (stringp (car x))
-                   (member (strcase (cadr x))
-                           '("ON" "OFF" "FREEZE" "THAW")))
-              (setq pairs (cons (cons (car x)
-                                      (strcase (cadr x)))
-                                pairs))))
+          (setq nm (if (listp x) (car x) nil)
+                st (cond ((and (listp x) (listp (cdr x))) (cadr x))
+                         ((and (listp x) (eq 'str (type (cdr x)))) (cdr x))
+                         (t nil)))
+          (if (and (eq 'str (type nm)) (eq 'str (type st))
+                   (member (strcase st) '("ON" "OFF" "FREEZE" "THAW")))
+              (setq pairs (cons (cons nm (strcase st)) pairs))))
         (if (null pairs)
             (progn
               (princ "\n错误: 图层状态列表无效(格式 (\"图层\" . \"off/on/freeze/thaw\"))")
               nil)
             (progn
               (setq pairs (reverse pairs))
-              ;; 先删旧状态再写入
-              (xdata:remove-appid vport "MINILAYOUT")
-              (xdata:put vport "MINILAYOUT" (@layout:vplayer-encode pairs))
+              ;; 内存表始终保存；xdata 再尽力保存一份（AutoCAD 可用）
+              (@layout:vplayer-store-put vport (@layout:vplayer-encode pairs))
+              (vl-catch-all-apply 'xdata:remove-appid (list vport "MINILAYOUT"))
+              (vl-catch-all-apply 'xdata:put
+                                  (list vport "MINILAYOUT"
+                                        (@layout:vplayer-chunks
+                                         (@layout:vplayer-encode pairs))))
               (setq ok nil)
               (foreach p pairs
                 (if (@layout:layer-apply-state (car p) (cdr p))
@@ -332,20 +391,28 @@ vport 为视口 ename，layers-state 为 (图层名 . 状态) 对列表，
                              " 个图层状态(作用于图层表)"))
               (reverse ok))))))
 
-(defun @layout:ai-vplayer-query (vport / xdata rec str)
+(defun @layout:ai-vplayer-query (vport / xdata rec str x)
   "AI 调用入口：读取视口上已保存的图层状态"
   "(图层名 . 状态) 对列表 / nil"
   "示例: (@layout:ai-vplayer-query (car (@layout:vports)))"
   (if (not (@layout:vp-p vport))
       (progn (princ "\n错误: 参数不是视口") nil)
       (progn
-        (setq xdata (cdr (assoc -3 (entget vport '("*"))))
-              rec (assoc "MINILAYOUT" xdata))
-        (if rec
+        (setq str (@layout:vplayer-store-get vport))
+        (if str
+            (@layout:vplayer-parse str)
             (progn
-              (setq str (cdr (assoc 1000 (cdr rec))))
-              (if str (@layout:vplayer-parse str) nil))
-            nil))))
+              (setq xdata (cdr (assoc -3 (entget vport '("*"))))
+                    rec (assoc "MINILAYOUT" xdata))
+              (if rec
+                  (progn
+                    ;; 图层多时编码串被分成多个 1000 组，这里拼接还原
+                    (setq str "")
+                    (foreach x (cdr rec)
+                      (if (= 1000 (car x))
+                          (setq str (strcat str (cdr x)))))
+                    (if (/= str "") (@layout:vplayer-parse str) nil))
+                  nil))))))
 
 (defun @layout:ai-vplayer-apply (vport / pairs ok)
   "AI 调用入口：把视口上已保存的图层状态应用到图层表"
@@ -389,7 +456,7 @@ vport 为视口 ename，layers-state 为 (图层名 . 状态) 对列表，
 
 ;; ===================== 6. 视口选层变灰 vport-grey =====================
 
-(defun @layout:vp-grey-layers (vport / vw x1 y1 x2 y2 ss e layers)
+(defun @layout:vp-grey-layers (vport / vw x1 y1 x2 y2 ss e layers i)
   "收集视口模型视图范围内实体的图层名列表"
   "图层名列表"
   "示例: (@layout:vp-grey-layers (car (@layout:vports)))"
@@ -407,9 +474,11 @@ vport 为视口 ename，layers-state 为 (图层名 . 状态) 对列表，
         (setq layers nil)
         (if ss
             (progn
+              (setq i 0)
               (repeat (sslength ss)
-                (setq e (ssname ss (1- (sslength ss))))
-                (setq layers (cons (cdr (assoc 8 (entget e))) layers)))
+                (setq e (ssname ss i))
+                (setq layers (cons (cdr (assoc 8 (entget e))) layers))
+                (setq i (1+ i)))
               (@layout:uniq layers))
             nil))))
 
@@ -533,27 +602,3 @@ layers 为图层名列表；nil = 还原所有带 MINILAYOUT-GRAY 标记的图�
 
 (princ)
 
-(defun @layout:split-str (str seps / res cur i n c)
-  "按分隔符集合拆分字符串（seps 中任一字符都算分隔符），忽略空段"
-  "字符串列表"
-  "(@layout:split-str \"a,b;c\" \",;\")"
-  (setq res '() cur "" i 1 n (strlen str))
-  (while (<= i n)
-    (setq c (substr str i 1))
-    (if (vl-string-search c seps)
-        (progn
-          (if (/= cur "") (setq res (append res (list cur))))
-          (setq cur ""))
-        (setq cur (strcat cur c)))
-    (setq i (1+ i)))
-  (if (/= cur "") (setq res (append res (list cur))))
-  res)
-
-(defun @layout:uniq (lst / res x)
-  "列表去重（保持首次出现顺序）"
-  "新列表"
-  "(@layout:uniq '(1 2 1 3))"
-  (setq res '())
-  (foreach x lst
-    (if (not (member x res)) (setq res (append res (list x)))))
-  res)

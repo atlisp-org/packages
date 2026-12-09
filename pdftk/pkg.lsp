@@ -1,4 +1,5 @@
 (@::def-pkg '((:NAME . "pdftk")
+        (:TIER . "vendor")
         (:FULL-NAME . "PDF处理工具")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")

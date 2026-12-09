@@ -37,6 +37,7 @@
 | 函数 | 说明 | 示例 |
 |------|------|------|
 | `at-number:ai-number` | 给一组对象按顺序批量编号（点/文字/块插入点），无交互、不弹窗，返回文字 ename 列表 | `(at-number:ai-number (ssget) "M" 1 1 "snake" nil)`<br>`(at-number:ai-number ents "" 1 1 "x" '(600.0 0.0 0.0))` |
+| `at-number:ai-circled` | 在指定点插入序号 1~50 的带圈数字（①②③……），返回文字 ename | `(at-number:ai-circled '(0 0) 1 3.5 "number")` |
 
 ## 使用说明
 
@@ -70,10 +71,46 @@
 | `pkg.lsp` | 包清单定义 |
 | `at-number.lsp` | 主程序源码 |
 | `xuhao.lsp` | 全能编号 |
+| `circled.lsp` | 带圈数字连续插入 |
 
 ## 作者
 
 - **VitalGG** - vitalgg@gmail.com
-- 版本: 0.0.6
+- 版本: 0.0.8
 - 分类: Common
 - 网站: http://atlisp.cn
+
+
+## AI 调用：编号起始串（num-start.lsp）
+
+| 函数 | 参数 | 说明 |
+|---|---|---|
+| `at-number:token-format` | `token n` | 按起始串样式格式化：`1` / `001` / `a` / `A` / `一` / `壹` / 自定义前缀 |
+| `at-number:ai-number-seq` | `ents token step order pos prefix suffix` | 批量编号（排序 x/y/snake） |
+
+```lisp
+(at-number:token-format "001" 5)   ;; => "005"
+(at-number:token-format "一" 15)   ;; => "十五"
+(at-number:ai-number-seq (ssget) "A" 1 "x" nil "M-" "")
+```
+
+命令 `SS-NUMSTR`。
+
+## 数字扩展（number-extra.lsp，2026-12-08）
+
+| 命令 | AI 入口 | 说明 |
+|---|---|---|
+| 中文数字 | `at-number:ai-chinese val kind` | 数字↔中文小写/大写，`kind` 可为 `lower`/`upper`/`number` |
+| 干支纪年 | `at-number:ai-ganzhi year offset` | 年份转六十甲子，如 2024→甲辰 |
+| 组合凑数 | `at-number:ai-subset-sum nums target tol` | 从一组数中找和为目标的子集 |
+| 随机增减 | `at-number:ai-random-delta base delta count integer` | 生成基准值±偏差的随机序列 |
+| 文字转中文 | `at-number:ai-text-chinese ents kind` | 把选中数字文字改成中文 |
+| 随机改字 | `at-number:ai-randomize-text ents base delta integer` | 把选中数字文字改为随机值 |
+
+```lisp
+(at-number:ai-chinese 105 "lower")        ;; => "一百零五"
+(at-number:ai-chinese "壹佰零伍" "number") ;; => 105
+(at-number:ai-ganzhi 2024 nil)            ;; => "甲辰"
+(at-number:ai-subset-sum '(1 2 3 4) 5 nil) ;; => (1 4)
+(at-number:ai-random-delta 100 5 3 t)
+```

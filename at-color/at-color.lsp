@@ -5,32 +5,34 @@
 (defun at-color:one-color (/ color obj-color ents)
   (@::prompt '("将图纸变为单一颜色" "所有图块定义均变色" "所选图元变色，如果没有选择图元，则整个dwg均变色"))
   (setq color (acad_colordlg 252 t))
-  (defun chcolor (ent)
-    (cond
-      ((wcmatch (entity:getdxf ent 0) "TCH_*")
-       (vla-put-truecolor (e2o ent) obj-color))
-      (t (entity:putdxf ent 62 color))))
+  (if (null color)
+      (progn (princ "\n已取消。") nil)
+      (progn
+	(defun chcolor (ent)
+	  (cond
+	    ((wcmatch (entity:getdxf ent 0) "TCH_*")
+	     (vla-put-truecolor (e2o ent) obj-color))
+	    (t (entity:putdxf ent 62 color))))
 
-  (if (null color) (exit))
-  (setq obj-color (vlax-create-object
-                    (strcat "AutoCAD.AcCmColor." (substr (getvar "ACADVER") 1 2))))
-  (vla-put-colorIndex obj-color color)
-  ;; 图元
-  (setq ents (ssget))
-  (if (null ents) (setq ents (ssget "x")))
-  ;; 所选图元变 252 色
-  (mapcar 'chcolor (pickset:to-list ents))
-  ;; 块内图元变 252色
-  (setq ents (mapcar
-               'block:ent-list
-               (vl-remove-if
-                 '(lambda (x) (wcmatch x "*_Space*"))
-                 (mapcar 'vla-get-name (block:list-blk-objs)))))
-  (foreach lst-ent ents
-    (foreach ent lst-ent
-      (chcolor ent)))
-  (vla-regen *DOC* :vlax-true)
-  (princ))
+	(setq obj-color (vlax-create-object
+			  (strcat "AutoCAD.AcCmColor." (substr (getvar "ACADVER") 1 2))))
+	(vla-put-colorIndex obj-color color)
+	;; 图元
+	(setq ents (ssget))
+	(if (null ents) (setq ents (ssget "x")))
+	;; 所选图元变 252 色
+	(mapcar 'chcolor (pickset:to-list ents))
+	;; 块内图元变 252色
+	(setq ents (mapcar
+		     'block:ent-list
+		     (vl-remove-if
+		       '(lambda (x) (wcmatch x "*_Space*"))
+		       (mapcar 'vla-get-name (block:list-blk-objs)))))
+	(foreach lst-ent ents
+	  (foreach ent lst-ent
+	    (chcolor ent)))
+	(vla-regen *DOC* :vlax-true)
+	(princ))))
 (defun at-color:del-rgb ()
   (@::prompt "框选要去除真彩色的图元,用索引色替换。")
   (prompt "请框选要去除真彩色的图元:")
@@ -130,10 +132,9 @@
     ((= re 7) (GL:gs7))
     ((= re 8) (GL:gs8))
     ((= re 9) (GL:gs9))
-    ((= re 10) (GL:gs10))
-    ((= re 11) (GL:gs11))
-    ((= re 12) (GL:gsqt))
-    ((= re 13) (GL:gssc))
+    ((= re 10) (GL:gsqt))
+    ((= re 11) (GL:gssc))
+    ((= re 12) (GL:gbyblock))
     ((= re 51) (GL:gcs1))
     ((= re 52) (GL:gcs2))
     ((= re 53) (GL:gcs3))
@@ -143,10 +144,7 @@
     ((= re 57) (GL:gcs7))
     ((= re 58) (GL:gcs8))
     ((= re 59) (GL:gcs9))
-    ((= re 60) (GL:gcs10))
-    ((= re 61) (GL:gcs11))
-    ((= re 62) (GL:gcsqt))
-    ((= re 63) (c:shf)))
+    ((= re 60) (GL:gcsqt)))
   (unload_dialog dclid)
   (close fn)
   (vl-file-delete fname)
@@ -177,6 +175,17 @@
     (princ (strcat (itoa (sslength ss)) "个对象的颜色改为随层"))
     (command "change" ss "" "P" "C" "bylayer" "")) ;while
 )
+
+;;改颜色随块子程序
+(defun GL:gbyblock (/ ss i)
+  (princ "颜色改为随块")
+  (while (setq ss (ssget ":s"))
+    (setq i 0)
+    (repeat (sslength ss)
+      (entity:putdxf (ssname ss i) 62 0)
+      (setq i (1+ i)))
+    (princ (strcat (itoa (sslength ss)) "个对象的颜色改为随块")))
+  (princ))
 
 ;;改对象颜色子程序
 (defun GL:gdxys (dxys / en i obj ss)

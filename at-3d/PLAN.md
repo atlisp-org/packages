@@ -23,7 +23,7 @@
 - **F5 剖面标注（P2）**：每个切面自动标序号 + 位置（配合 at-dim）。
 
 ## 4. 改进（IMPROVE）
-- **I1 `(in-package :cl)`（P0）**：at-3d.lsp:10 直接切入 `:cl` 包——后续所有符号解析到 CL 包，与 defpackage :at-3d 冲突且危险；删除该行。
+- **I1 `(in-package :cl)`（P0，✅ 已修 2026-11-28）**：at-3d.lsp:10 直接切入 `:cl` 包——后续所有符号解析到 CL 包，与 defpackage :at-3d 冲突且危险；已删除该行，并把 `::slice-by-route` 导出改为 `:slice-by-route`。
 - **I2 defpackage 导出错误（P1）**：`(:export :slice-by-pts ::slice-by-route)` 双冒号=不可访问导出；菜单靠字符串调用不受影响，但规范应改为 `:slice-by-route`。
 - **I3 slice 交互 hack（P1）**：`(while (> (getvar "cmdactive") 0) (command ""))` 用回车应答 slice 的后续提示（输出面选择等），行为依赖提示顺序，CAD 版本/语言不同可能错位；改 `command-s` 显式应答。
 - **I4 无错误处理（P1）**：未选点/未选曲面时 `pickset:to-list` 返回 nil 后 `entity:getdxf` 报错；补空检查与 `*error*`（pop-var 恢复）。
@@ -40,7 +40,7 @@
 ## 7. 优先级与工作量
 | 条目 | 优先级 | 预估 | 备注 |
 |---|---|---|---|
-| I1 in-package | P0 | 0.1h | 现隐患 |
+| I1 in-package | P0 | 0.1h | ✅ 已修 2026-11-28 |
 | F1 实体剖切 | P1 | 1h | — |
 | I3 command-s | P1 | 1.5h | 需验证各版本提示序 |
 | R1 统一切片 | P1 | 1.5h | — |
@@ -49,3 +49,28 @@
 | I2/I4/I5 | P1/P2 | 1h | — |
 | F4/F5 | P2 | 各 1.5h | — |
 | R2 | P2 | 0.5h | — |
+
+## 8. 三维补强（three-d-extra.lsp，2026-12-08）
+
+已落地（菜单「三维2」，均为参数化简化版，**未 CAD 实测**）：
+
+- **F6 轴测图（P1）**：`@3d:ai-axonometric`，简化斜投影，仅 LINE/LWPOLYLINE，凸度丢失。
+- **F7 轴测深度（P1）**：`@3d:ai-axon-depth`，偏移复制 + 两端连线，不生成侧面封口。
+- **F8 三角网（P1）**：`@3d:ai-triangulate`，质心扇形三角化（≤200 点），非 Delaunay。
+
+后续（P2）：真实 Delaunay（逐点插入）、正等测/斜二测可选、圆弧凸度投影、
+深度方向按图元法线、三角网接曲面（SURFACE）与网格密度控制。
+
+## CAD 实测（2026-12-08）
+
+- 3/3 通过：轴测、轴测深度、三角网（质心扇形）。
+
+## 完善（2026-12-08）
+
+- 三角网由质心扇形升级为 Bowyer-Watson Delaunay，退化（共线）时自动退回扇形；6 点/4 点用例已实测。
+
+- 轴测支持圆/弧：投影改为等轴测 X'=(x-y)cos(a)、Y'=(x+y)sin(a)，CIRCLE/ARC 采样为折线；LINE+PL+CIRCLE+ARC 四类实测各生成 1 个图元。
+
+## 补充（2026-12-08）
+
+- 轴测图 2 个投影图元、轴测深度 3 个图元 CAD 实测通过，状态提升为完整实现。

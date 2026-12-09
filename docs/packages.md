@@ -21,7 +21,7 @@
 | at-curve | core | 0.1.39 | 17 | 47 | 4 | 2 | @curve, at-curve | ✓ | — |
 | at-dim | core | 0.0.37 | 23 | 278 | 69 | 30 | @dim, at-dim | ✓ | — |
 | at-documents | core | 0.6.42 | 2 | 6 | 0 | 0 | @doc, at-documents | ✓ | — |
-| at-edit | core | 0.2.10 | 15 | 623 | 208 | 27 | at-edit | ✓ | — |
+| at-edit | core | 0.2.10 | 14 | 465 | 135 | 23 | at-edit | ✓ | — |
 | at-elec | core | 0.1.2 | 4 | 29 | 6 | 2 | @elec | ✓ | — |
 | at-evac | core | 0.1.1 | 11 | 122 | 2 | 1 | at-evac | ✓ | ✓ |
 | at-green | core | 0.0.1 | 2 | 22 | 2 | 1 | at-green | ✓ | — |
@@ -30,7 +30,7 @@
 | at-interior | core | 0.1.5 | 9 | 136 | 28 | 4 | @interior, at-interior | ✓ | — |
 | at-lab | core | 0.0.37 | 20 | 23 | 0 | 7 | @lab, at-lab | ✓ | — |
 | at-landscape | core | 0.1.4 | 7 | 95 | 17 | 5 | @land, at-landscape | ✓ | — |
-| at-layer | core | 1.2.23 | 10 | 187 | 59 | 8 | @layer | ✓ | — |
+| at-layer | core | 1.2.23 | 9 | 145 | 44 | 8 | @layer | ✓ | — |
 | at-layout | core | 1.0.14 | 16 | 147 | 33 | 3 | @layout, at-layout | ✓ | — |
 | at-library | core | 0.1.6 | 9 | 77 | 5 | 14 | at-library | ✓ | — |
 | at-linetype | core | 0.1.11 | 8 | 75 | 13 | 3 | at-linetype | ✓ | — |
@@ -82,7 +82,7 @@
 | psk-tools | vendor | 0.3.6 | 32 | 509 | 3 | 2 | psk | ✓ | — |
 | qrencode | lab | 0.1.0 | 3 | 13 | 2 | 0 | qrencode | ✓ | — |
 | quadrilateral | vendor | 0.0.10 | 4 | 8 | 2 | 3 | quadrilateral | ✓ | — |
-| road-cross | vendor | 0.0.5 | 4 | 58 | 2 | 14 | LM, road-cross | ✓ | — |
+| road-cross | vendor | 0.0.5 | 3 | 53 | 1 | 7 | LM, road-cross | ✓ | — |
 | route-of-hole2shape | vendor | 0.0.19 | 2 | 12 | 0 | 1 | ROUTE-OF-HOLE2SHAPE, route-of-hole2shape | ✓ | — |
 | saw-blade | vendor | 0.0.5 | 2 | 7 | 0 | 1 | saw-blade | ✓ | — |
 | sidebar | vendor | 0.0.15 | 2 | 2 | 0 | 0 | sidebar | ✓ | — |

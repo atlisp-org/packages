@@ -342,10 +342,10 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 15,
-      "defuns": 623,
-      "ai_entries": 208,
-      "menus": 27,
+      "files": 14,
+      "defuns": 465,
+      "ai_entries": 135,
+      "menus": 23,
       "namespaces": [
         "at-edit"
       ],
@@ -517,9 +517,9 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 10,
-      "defuns": 187,
-      "ai_entries": 59,
+      "files": 9,
+      "defuns": 145,
+      "ai_entries": 44,
       "menus": 8,
       "namespaces": [
         "@layer"
@@ -1539,10 +1539,10 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 4,
-      "defuns": 58,
-      "ai_entries": 2,
-      "menus": 14,
+      "files": 3,
+      "defuns": 53,
+      "ai_entries": 1,
+      "menus": 7,
       "namespaces": [
         "LM",
         "road-cross"

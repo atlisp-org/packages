@@ -2,16 +2,18 @@
 
 > @lisp 字体库：CAD 常用字体集合 + 文字样式管理。含天正、PKPM、探索者等字体，
 > 自动配置 ACAD 环境变量，修复缺失字体。
-> v1.0.31，文本类，独立字体包（无依赖）。
+> v1.0.33，文本类，独立字体包（无依赖）。
 
 ## 1. 概览
 
-- 版本 1.0.32 / 分类 文本 / 无依赖
-- 规模：5 个 .lsp（`fonts.lsp` 主程序 + `fix-font.lsp` 修复 + `style.lsp`/`font-list.lsp` +
-  `unify.lsp` 字体统一 + `rebar.lsp` 钢筋符号转换）
+- 版本 1.0.33 / 分类 文本 / 无依赖
+- 规模：7 个 .lsp（`fonts.lsp` 主程序 + `fix-font.lsp` 修复 + `style.lsp`/`font-list.lsp` +
+  `unify.lsp` 字体统一 + `rebar.lsp` 钢筋符号转换 + `bigfont.lsp` 大字体检测/修复）
 - 本轮 iMini 复现新增：`style_any`（字形快速设置）、`style_hz`/`style_khz`（HZ/KHZ 系列）、
   `font_list`（字体库清单）；缺失字库替换（`fix_fonts`/`use_myfonts`）已归 `at-text`，本包不重复
 - 2026-12 raw/fonttools 脚本分析新增：钢筋符号转换（`rebar.lsp`，见「已实现」#6 与第 5 节）
+- 2026-12-10 新增：大字体检测/修复（`bigfont.lsp`，见「已实现」#7/#8）；同时修正 `set-fonts`
+  组码方向（3=主/4=大），连带修复 make-style/apply-series/ai-style-hz 等的字体写反问题
 
 ## 2. 已实现
 
@@ -23,9 +25,13 @@
 | 4 | 字体库清单 | `fonts:font-list` | `fonts:ai-font-list` | 列出支持路径 SHX 文件 + 当前图文字样式 |
 | 5 | 字体统一 | `fonts:unify` | `fonts:ai-unify` | 目标字体可控、仅缺失/全部、dry-run 预览、一次 U 回退（2026-11-16） |
 | 6 | 钢筋符号转换 | `fonts:rebar-conv` | `fonts:ai-rebar-conv` | TSSD 代码 %%130~133 ↔ Unicode 竖线字符（U+2330~2333）双向转换，含 MTEXT `\U+` 转义、dry-run、预览确认、U 回退（2026-12-10，源自 raw/fonttools） |
+| 7 | 大字体检测 | `fonts:bigfont-check` | `fonts:ai-bigfont-check` | 检测主字体为 SHX（如 Standard 用 txt）但未设大字体→中文缺字；返回问题清单，区分确定/疑似（2026-12-10） |
+| 8 | 大字体修复 | `fonts:fix-bigfont` | `fonts:ai-fix-bigfont` | 为确定缺大字体的样式设置大字体（默认 hztxt.shx），保留原主字体（2026-12-10） |
 
 新增底层函数：`fonts:make-style`、`fonts:set-fonts`、`fonts:apply-series`、`fonts:series-hz`、
-`fonts:series-khz`、`fonts:collect-shx`、`fonts:collect-styles`、`fonts:style-line`、`fonts:support-paths`。
+`fonts:series-khz`、`fonts:collect-shx`、`fonts:collect-styles`、`fonts:style-line`、
+`fonts:support-paths`、`fonts:font-type`、`fonts:bigfont-issue`、`fonts:collect-bigfont-issues`、
+`fonts:ttf-names`、`fonts:fonts-dir`、`fonts:issue-label`。
 
 ## 3. 未实现（backlog）
 
@@ -40,10 +46,12 @@
 ## 4. 已知限制
 
 - `fonts:make-style` 对 TTF 用 `vla-setfont`（charset 134/pitch 2，GB2312）；对 SHX 主/大字体
-  改用 `fonts:set-fonts`（`entmod` 直写组码 4/3）。**原因**：实测 ZWCAD 24.1s LMS Tech 的
-  VLA `FontFile`/`BigFontFile` 属性与 DXF 组码映射互换（`vla-put-fontfile` 把主字体写进了
-  组码 3 大字体槽位，主/大字体写反）；`entmod` 直写组码符合 DXF 标准（4=主、3=大），
-  AutoCAD 与各国产 CAD 均正确。设置 `FontFile` 前仍未校验字体文件是否存在于支持路径。
+  改用 `fonts:set-fonts`（`entmod` 直写组码 3/4）。**2026-12-10 修正**：DXF 标准（AutoCAD
+  官方 DXF 参考，2006~2026 各版本一致）为 组码 3=主字体、4=大字体；此前 v1.0.32 及更早的
+  注释「4=主、3=大」有误，`set-fonts` 把 main→4、big→3 写反（主字体被写进大字体槽），已
+  修正为 main→3、big→4。实测 AutoCAD 2022 的 VLA `FontFile`/`BigFontFile` 与组码映射正确
+  （FontFile↔3、BigFontFile↔4），不存在「VLA 互换 bug」——此前描述为误诊。设置字体前仍未
+  校验字体文件是否存在于支持路径。
 - `oblique` 参数统一按「度」输入，内部 `(* pi (/ oblique 180.0))` 转弧度。
 - 本方言 `and`/`or` 只返回 `T`/`nil`；`(strcat nil ...)` 会报错，字体为空时已用空串兜底
   （`fonts:style-line`、`fonts:collect-styles` 的组码 3/4 可能为 nil）。

@@ -24,6 +24,13 @@ CAD 常用字体集合。包含天正、PKPM、探索者等字体。自动配置
 | `fonts:rebar-conv-ents` | `ents direction scope dry-run` | 对实体列表批量转换（只重写组码 1） |
 | `fonts:rebar-conv` | 无 | 钢筋符号转换（交互：预览→确认→U 回退） |
 | `fonts:ai-rebar-conv` | `direction scope dry-run` | 钢筋符号转换 AI 入口，返回变更清单 |
+| `fonts:font-type` | `name` | 判断字体类型（`shx`/`ttf`/`unknown`） |
+| `fonts:bigfont-issue` | `style-tuple` | 检测单样式是否缺大字体，返回问题类型或 nil |
+| `fonts:collect-bigfont-issues` | 无 | 扫描全部样式，返回缺大字体清单 |
+| `fonts:bigfont-check` | 无 | 检测并显示缺少大字体的样式（交互） |
+| `fonts:fix-bigfont` | 无 | 为缺少大字体的样式设置大字体（交互，默认 hztxt.shx） |
+| `fonts:ai-bigfont-check` | 无 | 检测缺大字体的 AI 入口，返回清单 |
+| `fonts:ai-fix-bigfont` | `big-font` | 为缺大字体样式设大字体的 AI 入口 |
 
 ## 包含字体文件
 
@@ -65,6 +72,8 @@ CAD 常用字体集合。包含天正、PKPM、探索者等字体。自动配置
 | `fonts:ai-font-list` | `out-file` | 列出 SHX 字体与当前图样式；无 `out-file` 返回 `(shx列表 样式表)`，有则写文件并返回路径。`(fonts:ai-font-list nil)` |
 | `fonts:ai-unify` | `target mode dry-run` | 统一样式字体。`target` 为 TTF 名或 `"主.shx,大.shx"`；`mode` 为 `"missing"`/`"all"`；`dry-run` 为 T 只预览。`(fonts:ai-unify "仿宋" "missing" T)` |
 | `fonts:ai-rebar-conv` | `direction scope dry-run` | 转换全文钢筋符号：TSSD 代码 `%%130~%%133` ↔ Unicode 竖线字符（U+2330~2333）。`direction` 为 `"utf"`（代码→Unicode，统一字体到 TTF 后用）或 `"shx"`（Unicode→代码，改用 TSSD 字体用，含 MTEXT `\U+2330` 转义）；`scope` 为 `"rebar"`（仅 %%130~133）或 `"all"`（含 %%c/%%d/%%p）；`dry-run` 为 T 只预览。`(fonts:ai-rebar-conv "utf" "rebar" T)` |
+| `fonts:ai-bigfont-check` | 无 | 检测主字体为 SHX 但未设大字体的样式（中文会缺字，典型如 Standard 用 txt）。返回 `((样式名 主字体 大字体 问题类型) ...)`，问题类型 `"shx-no-bigfont"`（确定）/`"unknown-no-bigfont"`（需确认）。`(fonts:ai-bigfont-check)` |
+| `fonts:ai-fix-bigfont` | `big-font` | 为确定缺大字体的样式设置大字体（仅处理 `shx-no-bigfont`）。`(fonts:ai-fix-bigfont "hztxt.shx")` |
 
 ## 源文件
 
@@ -72,10 +81,11 @@ CAD 常用字体集合。包含天正、PKPM、探索者等字体。自动配置
 |------|------|
 | `fonts.lsp` | 主程序源码 |
 | `fix-font.lsp` | 字体修复工具 |
-| `style.lsp` | 文字样式管理（style-any/hz/khz） |
+| `style.lsp` | 文字样式管理（style-any/hz/khz；set-fonts 按 DXF 标准 组码3=主/4=大） |
 | `font-list.lsp` | 字体库清单 |
 | `unify.lsp` | 字体统一（可预览/可回退） |
 | `rebar.lsp` | 钢筋符号转换（TSSD 代码 ↔ Unicode） |
+| `bigfont.lsp` | 大字体检测与修复（主字体 SHX 未设大字体时中文缺字） |
 | `*.shx` | 字体文件 |
 | `pkg.lsp` | 包清单 |
 
@@ -83,6 +93,6 @@ CAD 常用字体集合。包含天正、PKPM、探索者等字体。自动配置
 
 - **作者**: VitalGG
 - **邮箱**: vitalgg@gmail.com
-- **版本**: 1.0.32
+- **版本**: 1.0.33
 - **分类**: 文本
 - **网站**: http://atlisp.cn

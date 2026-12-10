@@ -6,20 +6,21 @@
 (@:add-menu "@lisp字体库" "HZ字体系列" "(fonts:style-hz)")
 (@:add-menu "@lisp字体库" "KHZ字体系列" "(fonts:style-khz)")
 
-;;; 直接重写文字样式的组码 4(主字体)/3(大字体)。
-;;; 实测发现（ZWCAD 24.1s LMS Tech）：VLA 的 FontFile/BigFontFile 属性与
-;;; DXF 组码映射互换——(vla-put-fontfile obj X) 实际把 X 写入组码 3（大字体
-;;; 槽位），导致主/大字体写反。entmod 直写组码符合 DXF 标准（4=主字体、
-;;; 3=大字体），在 AutoCAD 与各国产 CAD 上均正确。
+;;; 直接重写文字样式的组码 3(主字体)/4(大字体)。
+;;; DXF 标准（AutoCAD 官方 DXF 参考，2006~2026 各版本一致）：STYLE 表
+;;; 组码 3 = 主字体(primary font)、组码 4 = 大字体(bigfont，空=无)。
+;;; 实测（AutoCAD 2022）：VLA 的 FontFile/BigFontFile 与组码映射正确
+;;; （FontFile↔3、BigFontFile↔4），不存在互换问题。entmod 直写组码 3/4
+;;; 在 AutoCAD 与各国产 CAD 上均正确。
 (defun fonts:set-fonts (obj main big / en dxf)
-  "直接重写文字样式的主字体(组码4)/大字体(组码3)，绕开 VLA 字体属性互换问题。"
+  "直接重写文字样式的主字体(组码3)/大字体(组码4)。big 为 nil 时仅设主字体。"
   "entmod 返回的新 dxf 列表；失败 nil"
   "示例: (fonts:set-fonts obj \"tssdeng.shx\" \"hztxt.shx\")"
   (setq en (vlax-vla-object->ename obj)
         dxf (entget en))
   (if big
-      (entmod (append dxf (list (cons 4 main) (cons 3 big))))
-    (entmod (append dxf (list (cons 4 main))))))
+      (entmod (append dxf (list (cons 3 main) (cons 4 big))))
+    (entmod (append dxf (list (cons 3 main))))))
 
 (defun fonts:make-style (name shx ttf height width oblique / doc textstyles obj main big)
   "创建或修改文字样式。ttf 优先；shx 支持 \"主.shx,大.shx\" 组合。

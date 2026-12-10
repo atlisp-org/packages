@@ -2,18 +2,21 @@
 
 > @lisp 字体库：CAD 常用字体集合 + 文字样式管理。含天正、PKPM、探索者等字体，
 > 自动配置 ACAD 环境变量，修复缺失字体。
-> v1.0.33，文本类，独立字体包（无依赖）。
+> v1.0.34，文本类，独立字体包（无依赖）。
 
 ## 1. 概览
 
-- 版本 1.0.33 / 分类 文本 / 无依赖
-- 规模：7 个 .lsp（`fonts.lsp` 主程序 + `fix-font.lsp` 修复 + `style.lsp`/`font-list.lsp` +
-  `unify.lsp` 字体统一 + `rebar.lsp` 钢筋符号转换 + `bigfont.lsp` 大字体检测/修复）
+- 版本 1.0.34 / 分类 文本 / 无依赖
+- 规模：8 个 .lsp（`fonts.lsp` 主程序 + `fix-font.lsp` 修复 + `style.lsp`/`font-list.lsp` +
+  `unify.lsp` 字体统一 + `rebar.lsp` 钢筋符号转换 + `bigfont.lsp` 大字体检测/修复 +
+  `diagnose.lsp` 字体体检/一键修复）
 - 本轮 iMini 复现新增：`style_any`（字形快速设置）、`style_hz`/`style_khz`（HZ/KHZ 系列）、
   `font_list`（字体库清单）；缺失字库替换（`fix_fonts`/`use_myfonts`）已归 `at-text`，本包不重复
 - 2026-12 raw/fonttools 脚本分析新增：钢筋符号转换（`rebar.lsp`，见「已实现」#6 与第 5 节）
 - 2026-12-10 新增：大字体检测/修复（`bigfont.lsp`，见「已实现」#7/#8）；同时修正 `set-fonts`
   组码方向（3=主/4=大），连带修复 make-style/apply-series/ai-style-hz 等的字体写反问题
+- 2026-12-10 新增：字体体检 + 一键修复（`diagnose.lsp`，见「已实现」#9/#10），统一覆盖
+  缺文件/缺大字体/空主字体，解决「打开别人图纸中文变 ?」的高频场景
 
 ## 2. 已实现
 
@@ -27,11 +30,14 @@
 | 6 | 钢筋符号转换 | `fonts:rebar-conv` | `fonts:ai-rebar-conv` | TSSD 代码 %%130~133 ↔ Unicode 竖线字符（U+2330~2333）双向转换，含 MTEXT `\U+` 转义、dry-run、预览确认、U 回退（2026-12-10，源自 raw/fonttools） |
 | 7 | 大字体检测 | `fonts:bigfont-check` | `fonts:ai-bigfont-check` | 检测主字体为 SHX（如 Standard 用 txt）但未设大字体→中文缺字；返回问题清单，区分确定/疑似（2026-12-10） |
 | 8 | 大字体修复 | `fonts:fix-bigfont` | `fonts:ai-fix-bigfont` | 为确定缺大字体的样式设置大字体（默认 hztxt.shx），保留原主字体（2026-12-10） |
+| 9 | 字体体检 | `fonts:diagnose-ui` | `fonts:ai-diagnose` | 一次性诊断全图：缺字体文件 / 缺大字体 / 空主字体 / 类型待确认，按类别返回（2026-12-10） |
+| 10 | 一键修复 | `fonts:auto-fix` | `fonts:ai-auto-fix` | 按体检结果自动修复：缺文件回退默认 SHX、缺大字体补 hztxt、SHX 主字体自动补大字体；unverified 不动（2026-12-10） |
 
 新增底层函数：`fonts:make-style`、`fonts:set-fonts`、`fonts:apply-series`、`fonts:series-hz`、
 `fonts:series-khz`、`fonts:collect-shx`、`fonts:collect-styles`、`fonts:style-line`、
 `fonts:support-paths`、`fonts:font-type`、`fonts:bigfont-issue`、`fonts:collect-bigfont-issues`、
-`fonts:ttf-names`、`fonts:fonts-dir`、`fonts:issue-label`。
+`fonts:ttf-names`、`fonts:fonts-dir`、`fonts:issue-label`、`fonts:font-exists-p`、
+`fonts:style-problems`、`fonts:diagnose`、`fonts:diagnose-label`。
 
 ## 3. 未实现（backlog）
 

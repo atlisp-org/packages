@@ -6,10 +6,12 @@
 
 ## 1. 概览
 
-- 版本 1.0.30 / 分类 文本 / 无依赖
-- 规模：4 个 .lsp（`fonts.lsp` 主程序 + `fix-font.lsp` 修复 + `style.lsp`/`font-list.lsp` 新增）
+- 版本 1.0.32 / 分类 文本 / 无依赖
+- 规模：5 个 .lsp（`fonts.lsp` 主程序 + `fix-font.lsp` 修复 + `style.lsp`/`font-list.lsp` +
+  `unify.lsp` 字体统一 + `rebar.lsp` 钢筋符号转换）
 - 本轮 iMini 复现新增：`style_any`（字形快速设置）、`style_hz`/`style_khz`（HZ/KHZ 系列）、
   `font_list`（字体库清单）；缺失字库替换（`fix_fonts`/`use_myfonts`）已归 `at-text`，本包不重复
+- 2026-12 raw/fonttools 脚本分析新增：钢筋符号转换（`rebar.lsp`，见「已实现」#6 与第 5 节）
 
 ## 2. 已实现
 
@@ -20,6 +22,7 @@
 | 3 | KHZ 字形设置 | `fonts:style-khz` | `fonts:ai-style-khz` | 批量设置 kht/kdb/khtz 样式（主字体+大字体） |
 | 4 | 字体库清单 | `fonts:font-list` | `fonts:ai-font-list` | 列出支持路径 SHX 文件 + 当前图文字样式 |
 | 5 | 字体统一 | `fonts:unify` | `fonts:ai-unify` | 目标字体可控、仅缺失/全部、dry-run 预览、一次 U 回退（2026-11-16） |
+| 6 | 钢筋符号转换 | `fonts:rebar-conv` | `fonts:ai-rebar-conv` | TSSD 代码 %%130~133 ↔ Unicode 竖线字符（U+2330~2333）双向转换，含 MTEXT `\U+` 转义、dry-run、预览确认、U 回退（2026-12-10，源自 raw/fonttools） |
 
 新增底层函数：`fonts:make-style`、`fonts:set-fonts`、`fonts:apply-series`、`fonts:series-hz`、
 `fonts:series-khz`、`fonts:collect-shx`、`fonts:collect-styles`、`fonts:style-line`、`fonts:support-paths`。
@@ -46,3 +49,25 @@
   （`fonts:style-line`、`fonts:collect-styles` 的组码 3/4 可能为 nil）。
 - 本包原无菜单组；本轮新增「@lisp字体库」菜单组（`style.lsp`/`font-list.lsp` 内联
   `@:add-menu`：字形快速设置/HZ字体系列/KHZ字体系列/字体库清单）。
+- `fonts:rebar-conv` 只处理顶层实体（ssget 选择集），块定义内文字（INSERT 内部的
+  TEXT/ATTDEF）不转换；需要时参照 `at-text` 的 painter 走块定义入口。
+- `rebar-table` 采用 raw 脚本的映射（%%130~133 ↔ U+2330~2333 竖线字符）。注意
+  `at-text/chars.lsp` 的字符表把 %%130~133 标注为 Ⅰ~Ⅳ 级钢筋（不同字体族在同一代码
+  位画不同字形）；若目标字体映射不同，重定义 `fonts:rebar-table` 即可。
+
+## 5. raw/fonttools 脚本分析（2026-12-10）
+
+对 `/media/data/Public/raw/fonttools/` 下 12 个 GBK 编码脚本逐一分析，结论：
+
+| 脚本 | 功能 | 处理 |
+|---|---|---|
+| wt探索者字体换 / xmwt改tssd的钢筋符号 | TSSD 钢筋代码 ↔ Unicode 转换 | ✅ 已吸收为 `rebar.lsp`（修复原脚本 bug，见下） |
+| 文字连接wzlj / Text_change交换 / tta、ttb合并分离 / WZ刷字内容 / 相同刷xts / 修改文字GT / WZJZh表字居中 / WR文字线倾斜 / CTB复制文字齐线 | 文字编辑类工具 | 已由 `at-text` 覆盖（join-in-line / transpose / split / painter / sedit / text-on-line / table-align），不重复实现 |
+| 梁配筋分向（X、Y）显示 | 结构配筋平面布置 | 归结构领域（at-structure 类），与字体无关 |
+
+原脚本 bug / 未照抄项：
+- `CAI-STRING-SBUST` 的「空串 pattern」行（如 `(CAI-STRING-SBUST "%%130" "" V1)`）是
+  死代码或死循环风险，未收录；
+- `F/f → %%132`、`%%145 删除` 属破坏性替换（会改普通字母），未收录；
+- 未处理 MTEXT `\U+2330` 转义形式与 3 位 hex 补零（本包 `fonts:rebar-escape` 已补）；
+- `wcmatch` 单参形式跨 CAD 不一致（ZWCAD 只认两参），本包统一用 `vl-string-search`。

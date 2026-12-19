@@ -1,0 +1,101 @@
+;; at-wrap/test.lsp — 纯逻辑自测（不依赖 CAD 图元/交互，不加入包 :FILES）
+;; 用法（CAD 中，先安装/加载 at-wrap 包）:
+;;   (load "at-wrap/test.lsp")
+;;   (at-wrap:test-run)
+;; 返回值：T 全部通过 / nil 有失败。
+
+(setq at-wrap:*test-pass* 0
+      at-wrap:*test-fail* 0
+      at-wrap:*test-fails* nil)
+
+(defun at-wrap:test-check (name cond)
+  "内部：记录一条断言结果。"
+  "T 或 nil"
+  "(at-wrap:test-check \"示例\" T)"
+  (if cond
+      (progn (setq at-wrap:*test-pass* (1+ at-wrap:*test-pass*)) T)
+    (progn
+      (setq at-wrap:*test-fail* (1+ at-wrap:*test-fail*)
+            at-wrap:*test-fails* (cons name at-wrap:*test-fails*))
+      (princ (strcat "\n  [FAIL] " name))
+      nil)))
+
+(defun at-wrap:test-near (name got exp tol)
+  "内部：数值近似断言。"
+  "T 或 nil"
+  "(at-wrap:test-near \"长度\" 12.5 12.5 1e-9)"
+  (at-wrap:test-check name
+                      (and (numberp got)
+                           (<= (abs (- got exp)) tol))))
+
+(defun at-wrap:test-run (/ res pts left right)
+  "运行 at-wrap 纯逻辑自测，返回 T 表示全部通过。"
+  "T 或 nil"
+  "(at-wrap:test-run)"
+  (setq at-wrap:*test-pass* 0
+        at-wrap:*test-fail* 0
+        at-wrap:*test-fails* nil)
+  (princ "\n=== at-wrap 纯逻辑自测 ===")
+
+  ;; 点/插值/选项
+  (at-wrap:test-check "pt3 2d" (equal '(1.0 2.0 0.0) (at-wrap:pt3 '(1 2))))
+  (at-wrap:test-check "pt3 3d" (equal '(1.0 2.0 3.0) (at-wrap:pt3 '(1 2 3))))
+  (at-wrap:test-check "lerp"
+                      (equal '(5.0 0.0 0.0)
+                             (at-wrap:lerp '(0 0 0) '(10 0 0) 0.5)))
+  (at-wrap:test-check "opt 字符串键"
+                      (equal "left"
+                             (at-wrap:opt '(("side" . "left"))
+                                          "side" "both")))
+  (at-wrap:test-check "opt 大小写键"
+                      (equal 80.0
+                             (at-wrap:opt '(("INTERVAL" . 80.0))
+                                          "interval" nil)))
+  (at-wrap:test-check "opt 缺省"
+                      (equal "both" (at-wrap:opt nil "side" "both")))
+
+  ;; 距离采样
+  (at-wrap:test-check "sample-distances"
+                      (equal '(0.0 5.0 10.0)
+                             (at-wrap:sample-distances 0.0 10.0 5.0)))
+  (at-wrap:test-check "sample-distances 非法"
+                      (null (at-wrap:sample-distances 10.0 5.0 1.0)))
+
+  ;; 折线长度/行走
+  (at-wrap:test-near "poly-length 开放"
+                     (at-wrap:poly-length '((0 0) (10 0) (10 10)) nil)
+                     20.0 1e-9)
+  (at-wrap:test-near "poly-length 闭合"
+                     (at-wrap:poly-length '((0 0) (10 0) (10 10)) T)
+                     34.142135 1e-4)
+  (at-wrap:test-check "walk-poly 中点"
+                      (equal '(50.0 0.0 0.0)
+                             (at-wrap:walk-poly '((0 0) (100 0)) 50.0 nil)))
+
+  ;; 偏移
+  (setq res (at-wrap:offset-points '((0 0) (100 0)) 20.0 "both")
+        left (car res)
+        right (cadr res))
+  (at-wrap:test-check "offset both 左边界"
+                      (equal '(0.0 10.0 0.0) (car left)))
+  (at-wrap:test-check "offset both 右边界"
+                      (equal '(0.0 -10.0 0.0) (car right)))
+  (setq res (at-wrap:offset-points '((0 0) (100 0)) 20.0 "left"))
+  (at-wrap:test-check "offset left 返回点表"
+                      (and (listp res) (equal '(0.0 10.0 0.0) (car res))))
+  (at-wrap:test-check "offset 非法宽度"
+                      (null (at-wrap:offset-points '((0 0) (100 0)) 0 nil)))
+
+  ;; 闭合斜接（内部函数）
+  (setq pts (at-wrap:offset-one-side
+             '((0 0 0) (100 0 0) (100 100 0) (0 100 0)) 10.0 T))
+  (at-wrap:test-check "offset-one-side 闭合顶点数"
+                      (= 4 (length pts)))
+
+  (princ (strcat "\n=== 自测完成: 通过 "
+                 (itoa at-wrap:*test-pass*)
+                 " / 失败 " (itoa at-wrap:*test-fail*)
+                 " ==="))
+  (if (= 0 at-wrap:*test-fail*) T nil))
+
+(princ)

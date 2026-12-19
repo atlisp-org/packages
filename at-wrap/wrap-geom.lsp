@@ -1,0 +1,561 @@
+;;; ============================================================
+;;; at-wrap/wrap-geom.lsp — 曲线采样、截取、偏移（纯几何）
+;;; 支持 LINE / LWPOLYLINE / POLYLINE / ARC / CIRCLE / SPLINE
+;;; 说明：不调用 vlax-curve-isCurve（ZWCAD 不可用），按 DXF 类型判断。
+;;; 入口：at-wrap:curve-points / curve-length / sub-curve-points /
+;;;       offset-points / opt
+;;; ============================================================
+(vl-load-com)
+(if (null entity:getdxf) (require 'entity:*))
+
+(defun at-wrap:trim (s)
+  "内部：去掉字符串首尾空白；非字符串返回空串。"
+  "字符串"
+  "(at-wrap:trim \"  A \") => \"A\""
+  (if (stringp s) (vl-string-trim " \t\r\n" s) ""))
+
+(defun at-wrap:to-ename (ent / res)
+  "内部：ename / VLA 对象统一转为 ename；无法转换返回 nil。"
+  "ename 或 nil"
+  "(at-wrap:to-ename (entlast))"
+  (cond
+    ((null ent) nil)
+    ((= (type ent) 'ENAME) ent)
+    ((= (type ent) 'VLA-OBJECT)
+     (setq res (vl-catch-all-apply 'vlax-vla-object->ename (list ent)))
+     (if (vl-catch-all-error-p res) nil res))
+    (t nil)))
+
+(defun at-wrap:pt3 (p)
+  "内部：二维/三维点规范化为三维点 (x y z)；无效返回 nil。"
+  "三维点或 nil"
+  "(at-wrap:pt3 '(1 2)) => '(1.0 2.0 0.0)"
+  (if (listp p)
+      (cond
+        ((>= (length p) 3)
+         (list (float (car p)) (float (cadr p)) (float (caddr p))))
+        ((= (length p) 2)
+         (list (float (car p)) (float (cadr p)) 0.0))
+        ((= (length p) 1) (list (float (car p)) 0.0 0.0))
+        (t nil))
+    nil))
+
+(defun at-wrap:lerp (p q f / p3 q3)
+  "内部：两点按比例 f 线性插值，返回三维点。"
+  "三维点或 nil"
+  "(at-wrap:lerp '(0 0 0) '(10 0 0) 0.5) => '(5.0 0.0 0.0)"
+  (setq p3 (at-wrap:pt3 p)
+        q3 (at-wrap:pt3 q))
+  (if (and p3 q3)
+      (list (+ (car p3) (* (- (car q3) (car p3)) f))
+            (+ (cadr p3) (* (- (cadr q3) (cadr p3)) f))
+            (+ (caddr p3) (* (- (caddr q3) (caddr p3)) f)))
+    nil))
+
+(defun at-wrap:dxftype (ent / e ed)
+  "内部：取图元 DXF 类型名（大写）；无效图元返回 nil。"
+  "字符串或 nil"
+  "(at-wrap:dxftype (entlast)) => \"LINE\""
+  (setq e (at-wrap:to-ename ent))
+  (if e
+      (progn
+        (setq ed (entget e))
+        (if ed (strcase (cdr (assoc 0 ed))) nil))
+    nil))
+
+(defun at-wrap:curve-p (ent / typ)
+  "判断图元是否为受支持的曲线（按 DXF 类型判断，不用 vlax-curve-isCurve）。"
+  "T 或 nil"
+  "(at-wrap:curve-p (car (entsel)))"
+  (setq typ (at-wrap:dxftype ent))
+  (if (and typ
+           (member typ '("LINE" "LWPOLYLINE" "POLYLINE"
+                         "ARC" "CIRCLE" "SPLINE")))
+      T
+    nil))
+
+(defun at-wrap:closed-p (ent / e typ ed flag)
+  "判断曲线是否为闭合曲线（CIRCLE 或闭合的多段线）。"
+  "T 或 nil"
+  "(at-wrap:closed-p (car (entsel)))"
+  (setq e (at-wrap:to-ename ent)
+        typ (at-wrap:dxftype ent))
+  (cond
+    ((null e) nil)
+    ((= typ "CIRCLE") T)
+    ((or (= typ "LWPOLYLINE") (= typ "POLYLINE"))
+     (setq ed (entget e)
+           flag (cdr (assoc 70 ed)))
+     (if (and (numberp flag) (= 1 (logand 1 flag))) T nil))
+    (t nil)))
+
+(defun at-wrap:poly-vertices (e typ / ed out sub vd)
+  "内部：取多段线/样条的控制点或顶点表（三维点表）。"
+  "点表或 nil"
+  "(at-wrap:poly-vertices (entlast) \"LWPOLYLINE\")"
+  (cond
+    ((null e) nil)
+    ((= typ "LWPOLYLINE")
+     (setq ed (entget e)
+           out nil)
+     (foreach x ed
+       (if (= 10 (car x))
+           (setq out (cons (at-wrap:pt3 (cdr x)) out))))
+     (if out (reverse out) nil))
+    ((= typ "POLYLINE")
+     (setq sub (entnext e)
+           out nil)
+     (while (and sub
+                 (setq vd (entget sub))
+                 (= "VERTEX" (strcase (cdr (assoc 0 vd)))))
+       (setq out (cons (at-wrap:pt3 (cdr (assoc 10 vd))) out)
+             sub (entnext sub)))
+     (if out (reverse out) nil))
+    ((= typ "SPLINE")
+     (setq ed (entget e)
+           out nil)
+     (foreach x ed
+       (if (= 10 (car x))
+           (setq out (cons (at-wrap:pt3 (cdr x)) out))))
+     (if out (reverse out) nil))
+    (t nil)))
+
+(defun at-wrap:poly-length (pts closed / n i acc p q seg)
+  "内部：折线点表按直线段累计长度；closed 非 nil 时加闭合段。"
+  "实数"
+  "(at-wrap:poly-length '((0 0) (10 0) (10 10)) nil) => 20.0"
+  (setq n (length pts))
+  (if (< n 2)
+      0.0
+    (progn
+      (setq i 0 acc 0.0)
+      (while (< i n)
+        (setq p (nth i pts)
+              q (if (= i (1- n))
+                    (if closed (nth 0 pts) nil)
+                  (nth (1+ i) pts)))
+        (if q (setq seg (distance p q) acc (+ acc seg)))
+        (setq i (1+ i)))
+      acc)))
+
+(defun at-wrap:walk-poly (pts d closed / n i acc p q seg res)
+  "内部：沿折线点表按距离 d 取点（直线段近似，有端点在端点）。"
+  "三维点或 nil"
+  "(at-wrap:walk-poly '((0 0) (100 0)) 50 nil) => '(50.0 0.0 0.0)"
+  (setq n (length pts))
+  (cond
+    ((< n 1) nil)
+    ((< n 2) (at-wrap:pt3 (car pts)))
+    (t
+     (setq d (max 0.0 d)
+           i 0
+           acc 0.0
+           res nil)
+     (while (and (< i n) (null res))
+       (setq p (nth i pts))
+       (cond
+         ((and (= i (1- n)) (not closed))
+          (setq res (at-wrap:pt3 p)))
+         (t
+          (setq q (if (= i (1- n)) (nth 0 pts) (nth (1+ i) pts))
+                seg (distance p q))
+          (if (>= (+ acc seg) d)
+              (setq res (if (> seg 1e-12)
+                            (at-wrap:lerp p q (/ (max 0.0 (- d acc)) seg))
+                          (at-wrap:pt3 p)))
+            (setq acc (+ acc seg)))))
+       (setq i (1+ i)))
+     (if res res (at-wrap:pt3 (car (reverse pts)))))))
+
+(defun at-wrap:fallback-length (e typ / ed cen r a1 a2 sweep pts)
+  "内部：按 DXF 数据计算曲线长度（vlax 不可用时的兜底）。"
+  "实数或 nil"
+  "(at-wrap:fallback-length (entlast) \"LINE\")"
+  (setq ed (entget e))
+  (if (null ed)
+      nil
+    (cond
+      ((= typ "LINE")
+       (distance (cdr (assoc 10 ed)) (cdr (assoc 11 ed))))
+      ((= typ "ARC")
+       (setq cen (cdr (assoc 10 ed))
+             r (cdr (assoc 40 ed))
+             a1 (cdr (assoc 50 ed))
+             a2 (cdr (assoc 51 ed)))
+       (if (and cen (numberp r) (numberp a1) (numberp a2))
+           (progn
+             (setq sweep (- a2 a1))
+             (if (<= sweep 0.0) (setq sweep (+ sweep (* 2.0 pi))))
+             (* r sweep))
+         nil))
+      ((= typ "CIRCLE")
+       (setq r (cdr (assoc 40 ed)))
+       (if (numberp r) (* 2.0 pi r) nil))
+      ((member typ '("LWPOLYLINE" "POLYLINE" "SPLINE"))
+       (setq pts (at-wrap:poly-vertices e typ))
+       (if (and pts (>= (length pts) 2))
+           (at-wrap:poly-length
+            pts
+            (and (member typ '("LWPOLYLINE" "POLYLINE"))
+                 (at-wrap:closed-p e)))
+         nil))
+      (t nil))))
+
+(defun at-wrap:curve-length (ent / e typ len ep)
+  "取曲线长度。
+  ent: 曲线图元 ename / VLA 对象，支持 LINE/LWPOLYLINE/POLYLINE/
+       ARC/CIRCLE/SPLINE；非曲线或无效返回 nil。
+  说明: LINE 用两端距离；圆/弧直接按半径与角度计算；多段线/样条优先
+        用 vlax-curve，失败时退回顶点折线长度（ZWCAD 兼容）。
+  返回: 实数或 nil。
+  示例: (at-wrap:curve-length (car (entsel)))"
+  "实数或 nil"
+  "(at-wrap:curve-length (car (entsel))) => 100.0"
+  (setq e (at-wrap:to-ename ent))
+  (if (or (null e) (not (at-wrap:curve-p e)))
+      nil
+    (progn
+      (setq typ (at-wrap:dxftype e))
+      (cond
+        ((member typ '("LINE" "ARC" "CIRCLE"))
+         (at-wrap:fallback-length e typ))
+        (t
+         (setq ep (vl-catch-all-apply 'vlax-curve-getEndParam (list e)))
+         (if (vl-catch-all-error-p ep)
+             (at-wrap:fallback-length e typ)
+           (progn
+             (setq len (vl-catch-all-apply 'vlax-curve-getDistAtParam
+                                           (list e ep)))
+             (if (and len (not (vl-catch-all-error-p len))
+                      (numberp len) (>= len 0.0))
+                 len
+               (at-wrap:fallback-length e typ)))))))))
+
+(defun at-wrap:fallback-point (e typ d len / ed cen r a1 ang pts)
+  "内部：按 DXF 数据取曲线上距起点 d 处的点（vlax 不可用时的兜底）。"
+  "三维点或 nil"
+  "(at-wrap:fallback-point (entlast) \"LINE\" 50.0 100.0)"
+  (setq ed (entget e))
+  (if (null ed)
+      nil
+    (cond
+      ((= typ "LINE")
+       (if (> len 0.0)
+           (at-wrap:lerp (cdr (assoc 10 ed)) (cdr (assoc 11 ed)) (/ d len))
+         (at-wrap:pt3 (cdr (assoc 10 ed)))))
+      ((or (= typ "ARC") (= typ "CIRCLE"))
+       (setq cen (cdr (assoc 10 ed))
+             r (cdr (assoc 40 ed))
+             a1 (if (= typ "ARC") (cdr (assoc 50 ed)) 0.0))
+       (if (and cen (numberp r) (> r 0.0))
+           (progn
+             (setq ang (+ a1 (/ d r)))
+             (list (+ (car cen) (* r (cos ang)))
+                   (+ (cadr cen) (* r (sin ang)))
+                   (caddr cen)))
+         nil))
+      ((member typ '("LWPOLYLINE" "POLYLINE" "SPLINE"))
+       (setq pts (at-wrap:poly-vertices e typ))
+       (if pts
+           (at-wrap:walk-poly pts d (and (not (= typ "SPLINE"))
+                                         (at-wrap:closed-p e)))
+         nil))
+      (t nil))))
+
+(defun at-wrap:point-at-dist (ent d typ len / e res)
+  "取曲线上距起点距离为 d 的点（三维点）。
+  说明: 优先 vlax-curve-getPointAtDist；失败时按 DXF 类型兜底。
+  ent: 曲线 ename；d: 距离；typ/len 可 nil（内部自动补）。
+  返回: 三维点或 nil。
+  示例: (at-wrap:point-at-dist (car (entsel)) 50.0 nil nil)"
+  "三维点或 nil"
+  "(at-wrap:point-at-dist (car (entsel)) 50.0 nil nil)"
+  (setq e (at-wrap:to-ename ent))
+  (if (null e)
+      nil
+    (progn
+      (if (null typ) (setq typ (at-wrap:dxftype e)))
+      (if (null len) (setq len (at-wrap:curve-length e)))
+      (if (or (null len) (<= len 0.0))
+          nil
+        (progn
+          (if (< d 0.0) (setq d 0.0))
+          (if (> d len) (setq d len))
+          (setq res (vl-catch-all-apply 'vlax-curve-getPointAtDist
+                                        (list e d)))
+          (if (and res (not (vl-catch-all-error-p res))
+                   (listp res) (numberp (car res)))
+              (at-wrap:pt3 res)
+            (at-wrap:fallback-point e typ d len)))))))
+
+(defun at-wrap:sample-distances (d0 d1 step / span res d)
+  "内部：在 [d0,d1] 内按步长生成距离表（含两端，最多 2001 个）。"
+  "实数表或 nil"
+  "(at-wrap:sample-distances 0.0 10.0 5.0) => (0.0 5.0 10.0)"
+  (if (or (null d0) (null d1) (not (numberp d0))
+          (not (numberp d1)) (>= d0 d1))
+      nil
+    (progn
+      (setq span (- d1 d0))
+      (if (or (null step) (not (numberp step)) (<= step 0.0))
+          (setq step (/ span 64.0)))
+      (if (< step (/ span 2000.0))
+          (setq step (/ span 2000.0)))
+      (setq res nil
+            d d0)
+      (while (< d d1)
+        (setq res (cons d res)
+              d (+ d step)))
+      (setq res (cons d1 res))
+      (reverse res))))
+
+(defun at-wrap:drop-closed-end (pts / rev)
+  "内部：闭合采样点表若首尾重合则去掉末尾重复点。"
+  "点表"
+  "(at-wrap:drop-closed-end '((0 0) (1 0) (1 1) (0 0)))"
+  (if (and pts (>= (length pts) 2)
+           (equal (car pts) (car (reverse pts)) 1e-6))
+      (progn
+        (setq rev (reverse pts))
+        (reverse (cdr rev)))
+    pts))
+
+(defun at-wrap:curve-points (ent step / e len typ dists pts)
+  "按步长把曲线采样成点表（三维点）。
+  ent: 曲线 ename / VLA，支持 LINE/LWPOLYLINE/POLYLINE/ARC/CIRCLE/SPLINE。
+  step: 采样步长（绘图单位）；nil 或 <=0 时按曲线长度取 32 等分。
+  说明: 闭合曲线（CIRCLE/闭合多段线）不重复末尾起点；弧/样条优先
+        vlax-curve-getPointAtDist，失败时按类型兜底。
+  返回: 三维点表；非曲线/无法采样返回 nil。
+  示例: (at-wrap:curve-points (car (entsel)) 100.0)"
+  "三维点表或 nil"
+  "(at-wrap:curve-points (car (entsel)) 100.0)"
+  (setq e (at-wrap:to-ename ent))
+  (if (or (null e) (not (at-wrap:curve-p e)))
+      nil
+    (progn
+      (setq len (at-wrap:curve-length e))
+      (if (or (null len) (<= len 0.0))
+          nil
+        (progn
+          (setq typ (at-wrap:dxftype e))
+          (if (or (null step) (not (numberp step)) (<= step 0.0))
+              (setq step (/ len 32.0)))
+          (setq dists (at-wrap:sample-distances 0.0 len step)
+                pts nil)
+          (foreach d dists
+            (setq pts (cons (at-wrap:point-at-dist e d typ len) pts)))
+          (setq pts (vl-remove nil (reverse pts)))
+          (if (at-wrap:closed-p e)
+              (setq pts (at-wrap:drop-closed-end pts)))
+          (if (>= (length pts) 2) pts nil))))))
+
+(defun at-wrap:sub-curve-points (ent start-dist end-dist step
+                                 / e len typ s1 e1 pts dists)
+  "截取曲线上距离区间 [start-dist, end-dist] 的点表（三维点）。
+  ent: 曲线 ename / VLA；start-dist: 起始距离（nil=0）；
+  end-dist: 结束距离（nil=曲线全长）；step: 采样步长（nil=区间 64 等分）。
+  返回: 三维点表（含两端）；区间无效/非曲线返回 nil。
+  示例: (at-wrap:sub-curve-points (car (entsel)) 100.0 400.0 50.0)"
+  "三维点表或 nil"
+  "(at-wrap:sub-curve-points (car (entsel)) 100.0 400.0 50.0)"
+  (setq e (at-wrap:to-ename ent))
+  (if (or (null e) (not (at-wrap:curve-p e)))
+      nil
+    (progn
+      (setq len (at-wrap:curve-length e))
+      (if (or (null len) (<= len 0.0))
+          nil
+        (progn
+          (setq s1 (if (numberp start-dist)
+                       (max 0.0 (min (float start-dist) len))
+                     0.0)
+                e1 (if (numberp end-dist)
+                       (max 0.0 (min (float end-dist) len))
+                     len))
+          (if (>= s1 e1)
+              nil
+            (progn
+              (setq typ (at-wrap:dxftype e))
+              (if (or (null step) (not (numberp step)) (<= step 0.0))
+                  (setq step (/ (- e1 s1) 64.0)))
+              (setq dists (at-wrap:sample-distances s1 e1 step)
+                    pts nil)
+              (foreach d dists
+                (setq pts (cons (at-wrap:point-at-dist e d typ len) pts)))
+              (setq pts (vl-remove nil (reverse pts)))
+              (if (>= (length pts) 2) pts nil))))))))
+
+(defun at-wrap:tangent-at (ent d len typ
+                           / e eps d0 d1 p0 p1 dx dy dl)
+  "取曲线上距离 d 处的单位切向量（x y 0）。
+  ent: 曲线；d: 距离；len/typ 可 nil 自动获取。
+  返回: 单位向量表 (ux uy 0.0)；失败返回 (1.0 0.0 0.0)。
+  示例: (at-wrap:tangent-at (car (entsel)) 50.0 nil nil)"
+  "三维向量表"
+  "(at-wrap:tangent-at (car (entsel)) 50.0 nil nil)"
+  (setq e (at-wrap:to-ename ent))
+  (if (null e)
+      '(1.0 0.0 0.0)
+    (progn
+      (if (null typ) (setq typ (at-wrap:dxftype e)))
+      (if (or (null len) (not (numberp len))) (setq len (at-wrap:curve-length e)))
+      (if (or (null len) (<= len 0.0))
+          '(1.0 0.0 0.0)
+        (progn
+          (setq eps (max 1e-4 (min (* len 1e-4) 1e-2)))
+          (if (>= eps (/ len 2.0)) (setq eps (/ len 4.0)))
+          (setq d0 (max 0.0 (- d eps))
+                d1 (min len (+ d eps)))
+          (setq p0 (at-wrap:point-at-dist e d0 typ len)
+                p1 (at-wrap:point-at-dist e d1 typ len))
+          (if (and p0 p1)
+              (progn
+                (setq dx (- (car p1) (car p0))
+                      dy (- (cadr p1) (cadr p0))
+                      dl (sqrt (+ (* dx dx) (* dy dy))))
+                (if (> dl 1e-12)
+                    (list (/ dx dl) (/ dy dl) 0.0)
+                  '(1.0 0.0 0.0)))
+            '(1.0 0.0 0.0)))))))
+
+(defun at-wrap:side-point (ent d len typ off
+                           / e p tx)
+  "取曲线上距离 d 处沿左法线偏移 off 的点（off>0 左，off<0 右）。
+  ent: 曲线；d: 距离；len/typ 可 nil；off: 法向偏移距离。
+  返回: 三维点；失败返回 nil。
+  示例: (at-wrap:side-point (car (entsel)) 50.0 nil nil 20.0)"
+  "三维点或 nil"
+  "(at-wrap:side-point (car (entsel)) 50.0 nil nil 20.0)"
+  (setq e (at-wrap:to-ename ent))
+  (if (null e)
+      nil
+    (progn
+      (if (null typ) (setq typ (at-wrap:dxftype e)))
+      (if (or (null len) (not (numberp len)))
+          (setq len (at-wrap:curve-length e)))
+      (setq p (at-wrap:point-at-dist e d typ len))
+      (if (null p)
+          nil
+        (progn
+          (setq tx (at-wrap:tangent-at e d len typ))
+          (list (+ (car p) (* off (- (cadr tx))))
+                (+ (cadr p) (* off (car tx)))
+                (caddr p)))))))
+
+(defun at-wrap:seg-left-normal (p q / dx dy dl)
+  "内部：线段 p→q 的单位左法线（三维向量）。"
+  "三维向量表"
+  "(at-wrap:seg-left-normal '(0 0 0) '(10 0 0)) => '(0.0 1.0 0.0)"
+  (setq dx (- (car q) (car p))
+        dy (- (cadr q) (cadr p))
+        dl (sqrt (+ (* dx dx) (* dy dy))))
+  (if (> dl 1e-12)
+      (list (/ (- dy) dl) (/ dx dl) 0.0)
+    '(0.0 0.0 0.0)))
+
+(defun at-wrap:move-pt (p n d)
+  "内部：点 p 沿法线 n 平移距离 d，返回三维点。"
+  "三维点"
+  "(at-wrap:move-pt '(0 0 0) '(0 1 0) 5.0) => '(0.0 5.0 0.0)"
+  (list (+ (car p) (* (car n) d))
+        (+ (cadr p) (* (cadr n) d))
+        (+ (caddr p) (* (caddr n) d))))
+
+(defun at-wrap:offset-one-side (pts dist closed
+                                / n i p prv nxt n1 n2 mx my ml
+                                  bx by den factor off res)
+  "内部：折线点表沿左法线偏移 dist（负值为右），带斜接限制（miter=4）。"
+  "点表或 nil"
+  "(at-wrap:offset-one-side '((0 0) (100 0)) 10.0 nil)"
+  (setq n (length pts))
+  (if (< n 1)
+      nil
+    (progn
+      (setq i 0
+            res nil)
+      (while (< i n)
+        (setq p (at-wrap:pt3 (nth i pts)))
+        (cond
+          ((= n 1) (setq off p))
+          ((and (not closed) (= i 0))
+           (setq nxt (at-wrap:pt3 (nth 1 pts))
+                 n1 (at-wrap:seg-left-normal p nxt)
+                 off (at-wrap:move-pt p n1 dist)))
+          ((and (not closed) (= i (1- n)))
+           (setq prv (at-wrap:pt3 (nth (1- i) pts))
+                 n1 (at-wrap:seg-left-normal prv p)
+                 off (at-wrap:move-pt p n1 dist)))
+          (t
+           (setq prv (at-wrap:pt3
+                      (if (= i 0) (nth (1- n) pts) (nth (1- i) pts)))
+                 nxt (at-wrap:pt3
+                      (if (= i (1- n)) (nth 0 pts) (nth (1+ i) pts)))
+                 n1 (at-wrap:seg-left-normal prv p)
+                 n2 (at-wrap:seg-left-normal p nxt))
+           (setq mx (+ (car n1) (car n2))
+                 my (+ (cadr n1) (cadr n2))
+                 ml (sqrt (+ (* mx mx) (* my my))))
+           (if (< ml 1e-9)
+               (setq off (at-wrap:move-pt p n1 dist))
+             (progn
+               (setq bx (/ mx ml)
+                     by (/ my ml)
+                     den (+ (* bx (car n1)) (* by (cadr n1))))
+               ;; 斜接限制：miter length <= 4 * dist
+               (if (< den 0.25) (setq den 0.25))
+               (setq factor (/ dist den))
+               (setq off (list (+ (car p) (* bx factor))
+                               (+ (cadr p) (* by factor))
+                               (caddr p)))))))
+        (setq res (cons off res)
+              i (1+ i)))
+      (reverse res))))
+
+(defun at-wrap:offset-points (pts width side
+                              / half sd left right)
+  "沿折线点表偏移生成包覆带边界点。
+  pts: 三维/二维点表（>=2 点）；width: 包覆带总宽度（两侧各偏移 width/2）；
+  side: 字符串 \"left\"/\"right\"/\"both\"（nil 视为 both）。
+  说明: 折线顶点用平分线斜接，斜接长度限制为 4 倍偏移距离（miter limit）。
+        本函数对开放折线两端用相邻段法线；闭合曲线内部由 ai-strip
+        直接调用闭合斜接实现。
+  返回: side 为 \"left\"/\"right\" 时返回点表；
+        \"both\" 时返回 (左侧点表 右侧点表)；参数无效返回 nil。
+  示例: (at-wrap:offset-points '((0 0) (100 0)) 20 \"both\")"
+  "点表或 (左侧点表 右侧点表) 或 nil"
+  "(at-wrap:offset-points '((0 0) (100 0)) 20 \"both\")"
+  (if (or (null pts) (not (listp pts)) (< (length pts) 2)
+          (null width) (not (numberp width)) (<= width 0.0))
+      nil
+    (progn
+      (setq half (/ (float width) 2.0)
+            sd (strcase (at-wrap:trim (if (stringp side) side "both")))
+            left (at-wrap:offset-one-side pts half nil)
+            right (at-wrap:offset-one-side pts (- half) nil))
+      (cond
+        ((= sd "LEFT") left)
+        ((= sd "RIGHT") right)
+        (t (list left right))))))
+
+(defun at-wrap:opt (opts key default / pair)
+  "从字符串键 alist 中读取选项（键名大小写不敏感）。
+  opts: alist，如 '((\"layer\" . \"WRAP\") (\"interval\" . 50.0))；
+  key: 字符串键名；default: 不存在或值为 nil 时的默认值。
+  返回: 选项值或 default。
+  示例: (at-wrap:opt '((\"side\" . \"left\")) \"side\" \"both\") => \"left\""
+  "任意值"
+  "(at-wrap:opt '((\"side\" . \"left\")) \"side\" \"both\")"
+  (if (and (listp opts) (stringp key))
+      (progn
+        (setq pair nil)
+        (foreach it opts
+          (if (and (null pair) (consp it) (stringp (car it))
+                   (= (strcase (car it)) (strcase key)))
+              (setq pair it)))
+        (if pair
+            (if (null (cdr pair)) default (cdr pair))
+          default))
+    default))
+
+(princ)

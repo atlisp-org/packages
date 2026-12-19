@@ -1,0 +1,577 @@
+;;; ============================================================
+;;; at-wrap/wrap.lsp — 包覆带绘制（边界/封口/纹理）与菜单/AI 入口
+;;; 材料类型 kind: pvc / cloth / corrugated / closed-corrugated /
+;;;                sponge / tube
+;;; AI 入口：at-wrap:ai-strip / ai-draw（无交互，失败返回 nil 并 princ）
+;;; 交互入口：at-wrap:cmd-draw / cmd-stats（菜单「线束包覆」）
+;;; ============================================================
+(vl-load-com)
+(if (null entity:getdxf) (require 'entity:*))
+(if (null layer:make) (require 'layer:*))
+
+(@:define-config '@wrap:width 100.0
+                 "默认包覆带宽度（绘图单位），两侧各偏移宽度的一半。")
+(@:define-config '@wrap:layer ""
+                 "包覆图层覆盖；空字符串=按材料类型使用默认图层(WRAP-*)。")
+(@:define-config '@wrap:linetype ""
+                 "包覆线型覆盖；空字符串=按材料类型默认线型。")
+(@:define-config '@wrap:interval 0.0
+                 "纹理/波节间距；0 或负数=自动（取包覆带宽度）。")
+
+(@:add-menus
+ '(("线束包覆"
+    ("PVC花缠" "(at-wrap:cmd-draw \"pvc\")")
+    ("绒布花缠" "(at-wrap:cmd-draw \"cloth\")")
+    ("波纹管" "(at-wrap:cmd-draw \"corrugated\")")
+    ("闭口波纹管" "(at-wrap:cmd-draw \"closed-corrugated\")")
+    ("海绵/袖套" "(at-wrap:cmd-draw \"sponge\")")
+    ("通用管" "(at-wrap:cmd-draw \"tube\")")
+    ("包覆材料统计" "(at-wrap:cmd-stats)"))))
+
+;;; ---------------------------------------------------------------
+;;; 配置 / 材料类型默认值
+;;; ---------------------------------------------------------------
+
+(defun at-wrap:cfg (key default / v)
+  "内部：安全读取配置；配置缺失或失败时返回 default。"
+  "配置值或默认值"
+  "(at-wrap:cfg '@wrap:width 100.0)"
+  (setq v (vl-catch-all-apply '@::get-config (list key)))
+  (if (or (vl-catch-all-error-p v) (null v)) default v))
+
+(defun at-wrap:normalize-kind (kind / k)
+  "内部：规范材料类型名为小写标准名；未知返回 nil。
+  支持 pvc / cloth / corrugated / closed-corrugated / sponge / tube。"
+  "小写字符串或 nil"
+  "(at-wrap:normalize-kind \"PVC\") => \"pvc\""
+  (setq k (strcase (at-wrap:trim (if (stringp kind) kind ""))))
+  (cond
+    ((= k "PVC") "pvc")
+    ((= k "CLOTH") "cloth")
+    ((= k "CORRUGATED") "corrugated")
+    ((= k "CLOSED-CORRUGATED") "closed-corrugated")
+    ((= k "SPONGE") "sponge")
+    ((= k "TUBE") "tube")
+    (t nil)))
+
+(defun at-wrap:kind-defaults (kind / k)
+  "内部：返回材料类型的默认选项 alist（字符串键：layer/color/linetype/style）。"
+  "选项 alist 或 nil"
+  "(at-wrap:kind-defaults \"pvc\")"
+  (setq k (strcase (at-wrap:trim (if (stringp kind) kind ""))))
+  (cond
+    ((= k "PVC")
+     '(("layer" . "WRAP-PVC") ("color" . 1)
+       ("linetype" . "Continuous") ("style" . "wrap")))
+    ((= k "CLOTH")
+     '(("layer" . "WRAP-CLOTH") ("color" . 6)
+       ("linetype" . "Continuous") ("style" . "wrap")))
+    ((= k "CORRUGATED")
+     '(("layer" . "WRAP-CORR") ("color" . 4)
+       ("linetype" . "DASHED") ("style" . "wrap")))
+    ((= k "CLOSED-CORRUGATED")
+     '(("layer" . "WRAP-CORR-CLOSED") ("color" . 4)
+       ("linetype" . "Continuous") ("style" . "tube")))
+    ((= k "SPONGE")
+     '(("layer" . "WRAP-SPONGE") ("color" . 3)
+       ("linetype" . "Continuous") ("style" . "wrap")))
+    ((= k "TUBE")
+     '(("layer" . "WRAP-TUBE") ("color" . 7)
+       ("linetype" . "Continuous") ("style" . "tube")))
+    (t nil)))
+
+(defun at-wrap:resolve-width (width opts / w)
+  "内部：解析包覆带宽度（参数 > opts \"width\" > 配置 @wrap:width > 100）。"
+  "正实数"
+  "(at-wrap:resolve-width nil '((\"width\" . 200.0))) => 200.0"
+  (setq w (if (and (numberp width) (> width 0.0))
+              (float width)
+            (at-wrap:opt opts "width" nil)))
+  (if (not (and (numberp w) (> w 0.0)))
+      (setq w (at-wrap:cfg '@wrap:width 100.0)))
+  (if (and (numberp w) (> w 0.0)) (float w) 100.0))
+
+(defun at-wrap:resolve-interval (opts width / iv)
+  "内部：解析纹理/波节间距（opts \"interval\" > 配置 @wrap:interval > 带宽）。"
+  "正实数"
+  "(at-wrap:resolve-interval '((\"interval\" . 50.0)) 100.0) => 50.0"
+  (setq iv (at-wrap:opt opts "interval" nil))
+  (if (not (and (numberp iv) (> iv 0.0)))
+      (setq iv (at-wrap:cfg '@wrap:interval 0.0)))
+  (if (not (and (numberp iv) (> iv 0.0)))
+      (setq iv (max 1e-6 (float width))))
+  (float iv))
+
+;;; ---------------------------------------------------------------
+;;; 图元创建 / xdata 标记
+;;; ---------------------------------------------------------------
+
+(defun at-wrap:ensure-layer (name color / res)
+  "内部：图层不存在时创建；成功返回图层名，失败/空名返回 nil。"
+  "字符串或 nil"
+  "(at-wrap:ensure-layer \"WRAP-PVC\" 1)"
+  (if (and (stringp name) (/= (at-wrap:trim name) ""))
+      (progn
+        (if (null (tblsearch "layer" name))
+            (progn
+              (if (null layer:make) (require 'layer:*))
+              (if layer:make
+                  (setq res (vl-catch-all-apply
+                             'layer:make
+                             (list name (if (numberp color) color 7)
+                                   "Continuous" nil))))))
+        (if (tblsearch "layer" name) name nil))
+    nil))
+
+(defun at-wrap:common (opts / layer color lt)
+  "内部：从选项解析并准备通用图元属性，返回 (图层 颜色 线型)。"
+  "(列表)"
+  "(at-wrap:common '((\"layer\" . \"WRAP-PVC\")))"
+  (setq layer (at-wrap:opt opts "layer" (at-wrap:cfg '@wrap:layer ""))
+        color (at-wrap:opt opts "color" nil)
+        lt (at-wrap:opt opts "linetype" (at-wrap:cfg '@wrap:linetype "")))
+  (if (stringp layer)
+      (setq layer (at-wrap:trim layer)))
+  (if (and (stringp layer) (= layer "")) (setq layer nil))
+  (if (stringp lt)
+      (setq lt (at-wrap:trim lt)))
+  (if (and (stringp lt) (= lt "")) (setq lt nil))
+  (if (not (numberp color)) (setq color nil))
+  (if layer
+      (setq layer (at-wrap:ensure-layer layer color)))
+  (if (and (stringp lt) (not (tblsearch "ltype" lt)))
+      (setq lt nil))
+  (list layer color lt))
+
+(defun at-wrap:make-line (p1 p2 layer color lt / dxf res)
+  "内部：entmakex 创建直线，成功返回 ename，失败 nil。"
+  "ename 或 nil"
+  "(at-wrap:make-line '(0 0 0) '(10 0 0) nil nil nil)"
+  (setq dxf (append
+             (list '(0 . "LINE") '(100 . "AcDbEntity"))
+             (if (and (stringp layer) (tblsearch "layer" layer))
+                 (list (cons 8 layer)))
+             (if (numberp color) (list (cons 62 color)))
+             (if (and (stringp lt) (tblsearch "ltype" lt))
+                 (list (cons 6 lt)))
+             (list '(100 . "AcDbLine")
+                   (cons 10 (at-wrap:pt3 p1))
+                   (cons 11 (at-wrap:pt3 p2)))))
+  (setq res (vl-catch-all-apply 'entmakex (list (vl-remove nil dxf))))
+  (if (and res (not (vl-catch-all-error-p res))) res nil))
+
+(defun at-wrap:make-lwpoly (pts layer color lt closed
+                            / dxf res)
+  "内部：entmakex 创建 LWPOLYLINE，成功返回 ename，失败 nil。"
+  "ename 或 nil"
+  "(at-wrap:make-lwpoly '((0 0 0) (10 0 0)) nil nil nil nil)"
+  (if (or (null pts) (< (length pts) 2))
+      nil
+    (progn
+      (setq dxf (append
+                 (list '(0 . "LWPOLYLINE") '(100 . "AcDbEntity"))
+                 (if (and (stringp layer) (tblsearch "layer" layer))
+                     (list (cons 8 layer)))
+                 (if (numberp color) (list (cons 62 color)))
+                 (if (and (stringp lt) (tblsearch "ltype" lt))
+                     (list (cons 6 lt)))
+                 (list '(100 . "AcDbPolyline")
+                       (cons 90 (length pts))
+                       (cons 70 (if closed 1 0)))
+                 (mapcar '(lambda (p)
+                            (list 10 (car p) (cadr p)))
+                         pts)))
+      (setq res (vl-catch-all-apply 'entmakex (list (vl-remove nil dxf))))
+      (if (and res (not (vl-catch-all-error-p res))) res nil))))
+
+(defun at-wrap:ensure-app (/ res)
+  "内部：确保 xdata 应用名 AT-WRAP 已注册。"
+  "T 或 nil"
+  "(at-wrap:ensure-app)"
+  (if (tblsearch "appid" "AT-WRAP")
+      T
+    (progn
+      (setq res (vl-catch-all-apply
+                 'entmake (list (list '(0 . "REGAPP")
+                                      '(2 . "AT-WRAP")))))
+      (if (vl-catch-all-error-p res) nil T))))
+
+(defun at-wrap:tag-kind (ent kind / ed xd res)
+  "内部：给图元写入 AT-WRAP xdata 材料类型（失败忽略，返回 ent）。"
+  "ename"
+  "(at-wrap:tag-kind ent \"pvc\")"
+  (if (and ent (stringp kind) (/= kind ""))
+      (progn
+        (if (at-wrap:ensure-app)
+            (progn
+              (setq ed (entget ent))
+              (if ed
+                  (progn
+                    (setq xd (list -3 (list "AT-WRAP"
+                                            (cons 1000 kind))))
+                    (setq res (vl-catch-all-apply
+                               'entmod (list (append ed (list xd)))))
+                    (if (vl-catch-all-error-p res) nil T))
+                nil)))
+        ent)
+    ent))
+
+(defun at-wrap:tag-all (ents kind / res)
+  "内部：给一组图元写入材料类型标记，返回 ename 表。"
+  "ename 表或 nil"
+  "(at-wrap:tag-all ents \"pvc\")"
+  (setq res nil)
+  (foreach e ents
+    (if e (setq res (cons (at-wrap:tag-kind e kind) res))))
+  (if res (reverse res) nil))
+
+;;; ---------------------------------------------------------------
+;;; 绘制范围 / 纹理 / 包覆带
+;;; ---------------------------------------------------------------
+
+(defun at-wrap:range (ent opts / e len s en sub)
+  "内部：解析绘制范围，返回 (ename 总长 起始距离 结束距离 闭合标志) 或 nil。
+   显式指定 start/end 时按开放子段处理（闭合标志 nil）。"
+  "列表或 nil"
+  "(at-wrap:range (car (entsel)) nil)"
+  (setq e (at-wrap:to-ename ent))
+  (if (or (null e) (not (at-wrap:curve-p e)))
+      nil
+    (progn
+      (setq len (at-wrap:curve-length e))
+      (if (or (null len) (<= len 0.0))
+          nil
+        (progn
+          (setq s (at-wrap:opt opts "start" nil)
+                en (at-wrap:opt opts "end" nil)
+                sub (if (or (numberp s) (numberp en)) T nil))
+          (if sub
+              (setq s (if (numberp s)
+                          (max 0.0 (min (float s) len))
+                        0.0)
+                    en (if (numberp en)
+                           (max 0.0 (min (float en) len))
+                         len))
+            (setq s 0.0 en len))
+          (if (>= en s)
+              nil
+            (list e len s en (if sub nil (at-wrap:closed-p e)))))))))
+
+(defun at-wrap:texture-lines (ent opts width mode
+                              / rg e len s en loop side interval
+                                slant d d2 cnt half typ offA offB
+                                layer color lt res loc p1 p2)
+  "内部：沿带内生成纹理线；mode 为 \"cross\"/\"zigzag\"/\"diag\"。"
+  "ename 表或 nil"
+  "(at-wrap:texture-lines ent nil 100.0 \"cross\")"
+  (setq rg (at-wrap:range ent opts))
+  (if (or (null rg) (not (stringp mode)))
+      nil
+    (progn
+      (setq e (nth 0 rg)
+            len (nth 1 rg)
+            s (nth 2 rg)
+            en (nth 3 rg)
+            loop (nth 4 rg)
+            side (strcase (at-wrap:trim
+                           (if (stringp (at-wrap:opt opts "side" nil))
+                               (at-wrap:opt opts "side" "both")
+                             "both")))
+            interval (at-wrap:resolve-interval opts width)
+            half (/ (float width) 2.0)
+            typ (at-wrap:dxftype e)
+            mode (strcase mode))
+      (if (not (member side '("LEFT" "RIGHT")))
+          (setq side "BOTH"))
+      (setq offA (if (= side "BOTH") half 0.0)
+            offB (if (= side "LEFT") half (- half)))
+      (setq loc (at-wrap:common opts)
+            layer (nth 0 loc)
+            color (nth 1 loc)
+            lt (nth 2 loc))
+      (setq slant (if (or (= mode "ZIGZAG") (= mode "DIAG"))
+                      (* interval 0.5)
+                    0.0))
+      (setq d (+ s interval)
+            cnt 0
+            res nil)
+      (while (and (< cnt 2000) (< d en))
+        (setq p1 nil p2 nil)
+        (cond
+          ((= mode "CROSS")
+           (setq p1 (at-wrap:side-point e d len typ offA)
+                 p2 (at-wrap:side-point e d len typ offB)))
+          ((= mode "DIAG")
+           (setq d2 (+ d slant))
+           (if (<= d2 en)
+               (setq p1 (at-wrap:side-point e d len typ offB)
+                     p2 (at-wrap:side-point e d2 len typ offA))))
+          ((= mode "ZIGZAG")
+           (setq d2 (+ d slant))
+           (if (<= d2 en)
+               (if (= 0 (rem cnt 2))
+                   (setq p1 (at-wrap:side-point e d len typ offA)
+                         p2 (at-wrap:side-point e d2 len typ offB))
+                 (setq p1 (at-wrap:side-point e d len typ offB)
+                       p2 (at-wrap:side-point e d2 len typ offA))))))
+        (if (and p1 p2)
+            (progn
+              (setq p1 (at-wrap:make-line p1 p2 layer color lt))
+              (if p1 (setq res (cons p1 res)))))
+        (setq d (+ d interval)
+              cnt (1+ cnt)))
+      (if res (reverse res) nil))))
+
+(defun at-wrap:ai-strip (ent width opts
+                         / e w opts2 rg len s en loop side style
+                           half step pts left right loc layer color
+                           lt res ent-list cap1 cap2)
+  "AI 调用入口：沿曲线绘制包覆带（双线边界 LWPOLYLINE + 两端封口线），无交互。
+  ent: 曲线 ename / VLA（LINE/LWPOLYLINE/POLYLINE/ARC/CIRCLE/SPLINE）；
+  width: 包覆带宽度（nil/<=0 时取 opts \"width\" 或配置 @wrap:width）；
+  opts: 字符串键 alist，可含
+        (\"layer\" . 层) (\"color\" . 整型颜色) (\"linetype\" . 线型)
+        (\"side\" . \"both\"/\"left\"/\"right\")
+        (\"start\" . 起始距离) (\"end\" . 结束距离)
+        (\"style\" . \"wrap\"/\"tube\"/\"spiral\")
+        (\"interval\" . 纹理间距) (\"width\" . 宽度)
+  说明: side=both 时生成左右两条边界多段线与两端封口线；
+        side=left/right 只生成单侧边界；闭合曲线生成闭合边界无误封口；
+        style=tube 额外生成中线；style=spiral 额外生成斜向缠绕线。
+  返回: 新建图元 ename 表（边界+封口+中线等）；失败返回 nil 并 princ。
+  示例: (at-wrap:ai-strip (car (entsel)) 100.0
+            '((\"layer\" . \"WRAP-PVC\") (\"side\" . \"both\")))"
+  "ename 表或 nil"
+  "(at-wrap:ai-strip (car (entsel)) 100.0 '((\"side\" . \"both\")))"
+  (setq opts2 (if (listp opts) opts nil)
+        e (at-wrap:to-ename ent))
+  (cond
+    ((or (null e) (not (at-wrap:curve-p e)))
+     (princ "\nat-wrap:ai-strip: 需要曲线图元(支持 LINE/LWPOLYLINE/POLYLINE/ARC/CIRCLE/SPLINE)")
+     nil)
+    (t
+     (setq w (at-wrap:resolve-width width opts2)
+           rg (at-wrap:range e opts2))
+     (if (or (null rg) (<= w 0.0))
+         (progn
+           (princ "\nat-wrap:ai-strip: 曲线或范围无效")
+           nil)
+       (progn
+         (setq len (nth 1 rg)
+               s (nth 2 rg)
+               en (nth 3 rg)
+               loop (nth 4 rg)
+               side (strcase (at-wrap:trim
+                              (if (stringp (at-wrap:opt opts2 "side" nil))
+                                  (at-wrap:opt opts2 "side" "both")
+                                "both")))
+               style (strcase (at-wrap:trim
+                               (if (stringp (at-wrap:opt opts2 "style" nil))
+                                   (at-wrap:opt opts2 "style" "wrap")
+                                 "wrap")))
+               half (/ w 2.0)
+               step (max 0.01 (/ (- en s) 64.0))
+               pts (if loop
+                       (at-wrap:curve-points e step)
+                     (at-wrap:sub-curve-points e s en step)))
+         (if (or (null pts) (< (length pts) 2))
+             (progn
+               (princ "\nat-wrap:ai-strip: 无法采样曲线")
+               nil)
+           (progn
+             (setq left (at-wrap:offset-one-side pts half loop)
+                   right (at-wrap:offset-one-side pts (- half) loop)
+                   loc (at-wrap:common opts2)
+                   layer (nth 0 loc)
+                   color (nth 1 loc)
+                   lt (nth 2 loc)
+                   res nil)
+             (cond
+               ((= side "LEFT")
+                (setq res (at-wrap:make-lwpoly left layer color lt loop)))
+               ((= side "RIGHT")
+                (setq res (at-wrap:make-lwpoly right layer color lt loop)))
+               (t
+                (setq ent-list nil)
+                (setq cap1 (at-wrap:make-lwpoly left layer color lt loop))
+                (if cap1 (setq ent-list (append ent-list (list cap1))))
+                (setq cap2 (at-wrap:make-lwpoly right layer color lt loop))
+                (if cap2 (setq ent-list (append ent-list (list cap2))))
+                (if (and (not loop)
+                         (>= (length left) 2) (>= (length right) 2))
+                    (progn
+                      (setq cap1 (at-wrap:make-line
+                                  (car left) (car right) layer color lt))
+                      (if cap1 (setq ent-list (append ent-list (list cap1))))
+                      (setq cap2 (at-wrap:make-line
+                                  (car (reverse left))
+                                  (car (reverse right))
+                                  layer color lt))
+                      (if cap2 (setq ent-list (append ent-list (list cap2))))))
+                (setq res ent-list)))
+             ;; res 规范化为 ename 表
+             (if (and res (not (listp res)))
+                 (setq res (list res)))
+             (if (null res)
+                 (progn
+                   (princ "\nat-wrap:ai-strip: 图元创建失败")
+                   nil)
+               (progn
+                 ;; style=tube 加中线
+                 (if (or (= style "TUBE") (= style "CENTER"))
+                     (progn
+                       (setq cap1 (at-wrap:make-lwpoly
+                                   pts layer color lt loop))
+                       (if cap1 (setq res (append res (list cap1))))))
+                 ;; style=spiral 加斜向缠绕线
+                 (if (= style "SPIRAL")
+                     (progn
+                       (setq cap2 (at-wrap:texture-lines
+                                   e opts2 w "diag"))
+                       (if cap2 (setq res (append res cap2)))))
+                 ;; 可选的 kind 标记
+                 (if (and res (stringp (at-wrap:opt opts2 "kind" nil)))
+                     (setq res (at-wrap:tag-all
+                                res (at-wrap:opt opts2 "kind" ""))))
+                 res)))))))))
+
+(defun at-wrap:draw-impl (ent kname eff / w base style tex res)
+  "内部：按材料类型绘制包覆带与纹理，返回新建图元表。"
+  "ename 表或 nil"
+  "(at-wrap:draw-impl ent \"pvc\" nil)"
+  (setq w (at-wrap:resolve-width nil eff))
+  (setq base (at-wrap:ai-strip ent w eff))
+  (if (null base)
+      nil
+    (progn
+      (setq res base)
+      (setq style (at-wrap:opt eff "style" "wrap"))
+      (if (stringp style)
+          (setq style (strcase (at-wrap:trim style)))
+        (setq style "WRAP"))
+      (if (/= style "NONE")
+          (progn
+            (setq tex nil)
+            (cond
+              ((= kname "pvc")
+               (setq tex (at-wrap:texture-lines ent eff w "zigzag")))
+              ((= kname "cloth")
+               (setq tex (at-wrap:texture-lines ent eff w "cross")))
+              ((= kname "corrugated")
+               (setq tex (at-wrap:texture-lines ent eff w "cross")))
+              ((= kname "closed-corrugated")
+               (setq tex (at-wrap:texture-lines ent eff w "cross")))
+              (t (setq tex nil)))
+            (if tex (setq res (append res tex)))))
+      res)))
+
+(defun at-wrap:ai-draw (ent kind opts / k defs eff r)
+  "AI 调用入口：沿曲线绘制包覆材料，无交互、不弹窗；失败返回 nil 并 princ。
+  ent: 曲线 ename / VLA（LINE/LWPOLYLINE/POLYLINE/ARC/CIRCLE/SPLINE）；
+  kind: 材料类型字符串：
+        \"pvc\"（PVC花缠，带内交替斜线纹理）
+        \"cloth\"（绒布花缠，带内横向纹理）
+        \"corrugated\"（波纹管，双线+封口+波节横线）
+        \"closed-corrugated\"（闭口波纹管，双线+封口+中线+波节横线）
+        \"sponge\"（海绵/袖套，双线带）
+        \"tube\"（通用管，双线+封口+中线）
+  opts: 字符串键 alist（可为 nil），键同 at-wrap:ai-strip，另有
+        (\"width\" . 带宽)；未给时用该材料类型默认图层/颜色/线型/样式。
+  说明: 整体置于 UNDO Begin/End 中（vl-catch-all 保护）；创建的图元写入
+        AT-WRAP xdata 材料类型标记，便于物料统计。
+  返回: 新建图元 ename 表（带边界+纹理+封口等）；失败返回 nil。
+  示例: (at-wrap:ai-draw (car (entsel)) \"pvc\" nil)
+        (at-wrap:ai-draw (car (entsel)) \"corrugated\"
+                         '((\"width\" . 120.0) (\"interval\" . 60.0)))"
+  "ename 表或 nil"
+  "(at-wrap:ai-draw (car (entsel)) \"pvc\" nil)"
+  (setq k (at-wrap:normalize-kind kind))
+  (cond
+    ((null k)
+     (princ "\nat-wrap:ai-draw: kind 不支持(pvc/cloth/corrugated/closed-corrugated/sponge/tube)")
+     nil)
+    ((null (at-wrap:to-ename ent))
+     (princ "\nat-wrap:ai-draw: 图元无效")
+     nil)
+    ((not (at-wrap:curve-p ent))
+     (princ "\nat-wrap:ai-draw: 需要曲线图元")
+     nil)
+    (t
+     (setq defs (at-wrap:kind-defaults k)
+           eff (append (if (listp opts) opts nil) defs))
+     (command "_.UNDO" "Begin")
+     (setq r (vl-catch-all-apply
+              'at-wrap:draw-impl (list ent k eff)))
+     (command "_.UNDO" "End")
+     (cond
+       ((vl-catch-all-error-p r)
+        (princ (strcat "\nat-wrap:ai-draw: "
+                       (vl-catch-all-error-message r)))
+        nil)
+       ((null r)
+        (princ "\nat-wrap:ai-draw: 绘制失败")
+        nil)
+       (t
+        (setq r (at-wrap:tag-all r k))
+        (princ (strcat "\nat-wrap:ai-draw: 已生成 "
+                       (itoa (length r)) " 个图元(" k ")。"))
+        r)))))
+
+;;; ---------------------------------------------------------------
+;;; 交互入口
+;;; ---------------------------------------------------------------
+
+(defun at-wrap:cmd-draw (kind / ent w side lay intv opts res)
+  "交互入口：选择曲线 -> 输入宽度/偏移侧/图层/纹理间距 -> 绘制指定材料包覆。
+  kind: 材料类型（同 at-wrap:ai-draw 的 kind）。
+  返回: 新建图元 ename 表或 nil。
+  示例: (at-wrap:cmd-draw \"pvc\")"
+  "ename 表或 nil"
+  "(at-wrap:cmd-draw \"pvc\")"
+  (setq ent (car (entsel
+                  (strcat "\n选择包覆路径曲线("
+                          (if (stringp kind) kind "") "): "))))
+  (if (null ent)
+      (progn (princ "\nat-wrap: 未选择曲线。") nil)
+    (progn
+      (setq w (getdist (strcat "\n包覆带宽度 <"
+                               (rtos (at-wrap:resolve-width nil nil) 2 2)
+                               ">: ")))
+      (setq side (getstring "\n偏移侧 [both/left/right] <both>: "))
+      (setq lay (getstring T "\n图层(回车用材料默认): "))
+      (setq intv (getdist "\n纹理/波节间距(回车自动): "))
+      (setq opts nil)
+      (if w (setq opts (cons (cons "width" w) opts)))
+      (if (and (stringp side) (/= side ""))
+          (setq opts (cons (cons "side" side) opts)))
+      (if (and (stringp lay) (/= lay ""))
+          (setq opts (cons (cons "layer" lay) opts)))
+      (if intv (setq opts (cons (cons "interval" intv) opts)))
+      (setq res (at-wrap:ai-draw ent kind opts))
+      (if res
+          (princ (strcat "\n[包覆] 已生成 " (itoa (length res)) " 个图元。"))
+        (princ "\n[包覆] 绘制失败。"))
+      res)))
+
+(defun at-wrap:cmd-stats (/ ss rows pt res)
+  "交互入口：包覆材料统计：选择对象 -> 打印长度汇总 -> 可选插入物料统计表。
+  返回: 行 alist 表（长度汇总）或现成表格 ename；取消返回 nil。
+  示例: (at-wrap:cmd-stats)"
+  "alist 表 / ename / nil"
+  "(at-wrap:cmd-stats)"
+  (princ "\n选择包覆图元或曲线:")
+  (setq ss (ssget))
+  (if (null ss)
+      (progn (princ "\n未选择对象。") nil)
+    (progn
+      (setq rows (at-wrap:ai-length-summary ss))
+      (setq pt (getpoint "\n物料统计表插入点(回车不插表): "))
+      (if pt
+          (setq res (at-wrap:ai-wrap-bom-table ss pt "layer")))
+      (if res
+          (progn
+            (princ "\n[包覆] 已生成包覆材料统计表。")
+            res)
+        rows))))
+
+(princ)

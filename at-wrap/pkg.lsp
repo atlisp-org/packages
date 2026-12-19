@@ -1,0 +1,15 @@
+(@:def-pkg '((:NAME . "at-wrap")
+        (:TIER . "core")
+        (:FULL-NAME . "@线束包覆")
+        (:AUTHOR . "VitalGG")
+        (:EMAIL . "vitalgg@gmail.com")
+        (:VERSION . "0.1.0")
+        (:LOCALE . "CHS")
+        (:CATEGORY . "电气")
+        (:REQUIRED . "base")
+        (:OPENSOURCE . 0)
+        (:DESCRIPTION . "沿曲线绘制包覆材料（PVC花缠/绒布花缠/波纹管/闭口波纹管/海绵袖套/通用管），并统计包覆长度与物料")
+        (:URL . "http://atlisp.cn")
+        (:FILES "wrap-geom"
+            "wrap-bom"
+            "wrap")))

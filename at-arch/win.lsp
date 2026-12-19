@@ -362,7 +362,7 @@ return: 文字 ename 列表；未选择实体返回 nil。
       nil))
 
 (defun at-arch:ai-win-list (ents / texts res e s bb c ss2 w h code r
-                                       rows i)
+                                       rows i p1 p2)
   "AI 入口：生成门窗表数据（统计门窗编号与尺寸）。
 ents: TEXT 实体 ename 列表或选择集；nil 时自动扫描全图 M*/C* 编号。
 每个编号在 2500 范围内找 DOOR/WINDOW 层门窗实体取其包围盒尺寸；
@@ -395,7 +395,9 @@ return: ((编号 宽 高 数量) ...)；没有门窗编号返回 nil。
                                    2.0)))
                   (setq w nil)
                   (setq h nil)
-                  (if (setq ss2 (ssget "C" c 2500
+                  (setq p1 (list (- (car c) 2500.0) (- (cadr c) 2500.0) 0.0)
+                        p2 (list (+ (car c) 2500.0) (+ (cadr c) 2500.0) 0.0))
+                  (if (setq ss2 (ssget "C" p1 p2
                             (list (cons 0 "LWPOLYLINE LINE CIRCLE")
                                   (cons 8 "DOOR,WINDOW,门*,窗*"))))
                       (progn

@@ -1,0 +1,55 @@
+# at-wrap PLAN
+
+> 线束包覆材料绘制（P1，0.1.0 基础版）。参考 HTDZCX 的 PVC花缠/绒布花缠/波纹管/
+> 闭口波纹管/海绵/袖套功能，抽象为通用“沿曲线包覆带”工具（独立实现）。
+
+## 已完成（0.1.0）
+
+- [x] **曲线几何**（`wrap-geom.lsp`）：
+  - `at-wrap:curve-points (ent step)`：LINE/LWPOLYLINE/POLYLINE/ARC/CIRCLE/SPLINE
+    按步长采样；闭合曲线不重复末点。
+  - `at-wrap:curve-length (ent)`：LINE 距离、圆/弧半径角度、多段线/样条 vlax 优先、
+    失败按顶点兜底（ZWCAD 兼容，不用 `vlax-curve-isCurve`）。
+  - `at-wrap:sub-curve-points (ent start end step)`：按距离区间截取点表。
+  - `at-wrap:offset-points (pts width side)`：折线两侧偏移 width/2，斜接限制 miter=4，
+    side 支持 left/right/both。
+  - `at-wrap:tangent-at` / `side-point`：局部切向与法向偏移点（纹理定位用）。
+- [x] **包覆带绘制**（`wrap.lsp`）：
+  - `at-wrap:ai-strip (ent width opts)`：双线边界 LWPOLYLINE + 两端封口线，
+    opts 支持 layer/color/linetype/side/start/end/style/interval/width；
+    side=left/right 单侧；style=tube 加中线、spiral 加斜向缠绕线。
+  - `at-wrap:ai-draw (ent kind opts)`：kind 支持 pvc/cloth/corrugated/
+    closed-corrugated/sponge/tube，按类型设置默认图层/颜色/线型/样式；
+    pvc 交替斜线、cloth 横线、波纹管横线、闭口波纹管中线+横线、海绵双线、通用管中线；
+    整体 UNDO Begin/End + vl-catch-all 保护；创建图元写入 AT-WRAP xdata 材料标记。
+  - 支持沿直线、多段线、圆弧、圆、样条；start/end 截取包覆段。
+- [x] **统计**（`wrap-bom.lsp`）：
+  - `at-wrap:ai-length-summary (ents)`：按图层/DXF 类型汇总数量与长度（行 alist 表）。
+  - `at-wrap:ai-wrap-bom (ents key-field)`：按图层/类型/线型分组计数（缺省图层）。
+  - `at-wrap:ai-wrap-bom-table (ents pt key-field)`：lazy require at-stat/table 落表，
+    失败返回 nil。
+- [x] **菜单**：`线束包覆`（PVC花缠/绒布花缠/波纹管/闭口波纹管/海绵/袖套/通用管/包覆材料统计），
+  字面量 `@:add-menus`，交互入口 `entsel/getdist/getstring`。
+- [x] README / PLAN / 纯逻辑 `test.lsp`（不加入 `:FILES`）；`atlisp-lint` 0 error。
+
+## 后续扩展
+
+- [ ] P1 交互预览：选曲线后动态显示带宽/纹理（`ui:dyndraw`），确认后生成。
+- [ ] P1 真实闭口波纹管节距波纹：用多段圆弧/蛇形短线表现波纹节，而非直线横线。
+- [ ] P1 材料用量换算：按带宽/厚度/节距换算面积、重量或米数（配置材料密度/单价）。
+- [ ] P1 支持 ELLIPSE / HELIX 曲线（采样与偏移）。
+- [ ] P2 三维曲线：Z 变化路径的包覆带（当前偏移在 XY 平面按切向法线，Z 沿用原曲线点）。
+- [ ] P2 包覆带与既有图元碰撞/重叠检测（同图层重复绘制提示）。
+- [ ] P2 CAD 真机实测：ARC/CIRCLE/SPLINE、闭合多段线的边界/纹理/UNDO 分组验证。
+- [ ] P2 批量包覆：一次选择多条曲线按同一配置生成，并汇总材料表。
+
+## 已知限制
+
+- 偏移采用折线近似（采样步长 = 区间长度/64，最多 2000 点），圆弧/样条为近似折线；
+  大半径圆弧如需精确偏移可增大采样密度（后续可加 `@wrap:sample-count` 配置）。
+- `sponge` 仅双线带，无内部纹理；`corrugated` 默认线型 `DASHED` 在图纸未加载该线型时
+  自动退回随层。
+- `ai-wrap-bom` 统计的是图元实体数量（边界/纹理/封口各算一个），如需只统计包覆段数量，
+  可按图层过滤或后续增加按 xdata 去重统计。
+- 纹理线为实体 LINE，数量随曲线长度/间距增长（已限制单次最多 2000 条）。
+- 表格绘制依赖 `at-stat:make-table` 或 `table:make`，均不可用时返回 nil。

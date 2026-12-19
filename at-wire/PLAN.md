@@ -1,0 +1,82 @@
+# at-wire PLAN
+
+> 线束领域包（P1-1，0.2.0 P0 领域闭环版）。设计参考已分析的线束图纸工具（只借鉴设计，不复制代码/资源）。
+
+## 已完成（0.2.0 — P0 领域闭环）
+
+- [x] **护套参数化建模（wire-housing.lsp）**：
+  - `at-wire:ai-housing-spec (rows holes-per-row)`：排数/每行孔数（整数或混合列表）校验，
+    返回孔位行列坐标/错误原因 alist，总孔数 = 各排孔数之和。
+  - `at-wire:ai-housing-generate (pt rows holes-per-row hole-w hole-h opts)`：
+    矩形外轮廓 + 圆孔/方孔 + 孔位编号/排号/排数孔数标注 + 锁紧标记；
+    opts 支持宽高/边距/间距/图层/颜色/字高/锁紧位置/孔位方向/形状/块名；无 UI 交互。
+  - `at-wire:ai-housing-block`：创建块定义（重名自动编号）并插入；`at-wire:housing` 交互入口。
+  - 配置 `@wire:housing-opts` / `@wire:housing-layer`；菜单新增「生成矩形护套」。
+- [x] **线束 BOM 规则引擎（wire-rules.lsp）**：
+  - 规则表 `at-wire:bom-rules` / `at-wire:ai-bom-rules`（配置 `@wire:bom-rules`）。
+  - 规则类型：`exclude-parent-code`、`exclude-virtual-connector`、`exclude-small-assembly`、
+    `exclude-ids`、`exclude-terminal-seal-accessory`、`add-supplier`、`unit-qty`/`unit-usage`、
+    `set-field`、`rename-field`、`filter`、`group-by`；支持 `field-map`/`<逻辑名>-field`、
+    `types`、`where-*` 过滤。
+  - `at-wire:ai-bom-pipeline (ents rules)` 分组汇总标准 BOM 行
+    （编码/名称/规格/型号/数量/单位/供应商/线长）；`at-wire:ai-bom-pipeline-table (ents rules pt)` 落表。
+  - `at-wire:ai-wire-lengths (ents opts)`：原始长度/左右余量/比例余量/总长/裁线长度/绞后长度
+    及合计（`count/total-length/total-cut/total-twisted/total-base`）。
+  - `at-wire:ai-adapter-match` / `at-wire:ai-autofill-adapters`：按编码/型号匹配连接器目录行，
+    补全块上已有且为空的适配属性（端子/防水栓/附件/卡扣/适配孔径/外径线径/供应商等，支持子项编号属性）。
+  - 菜单新增「BOM 规则统计」「计算电线长度」「匹配补全适配属性」。
+- [x] **线号与短路点分析（wire-number.lsp）**：
+  - `at-wire:ai-wire-number-analysis (ents opts)`：线号左右端配对、重复、缺失、斜杠拆分、
+    短路线号、绞线号、屏蔽线号、items/counts；`at-wire:ai-wire-number-table (ents pt opts)` 落表。
+  - `at-wire:ai-short-point-analysis (ents opts)`：短路点行表（序号/线号/线径/对应端子/剥皮/备注）
+    与问题列表（缺线号/缺端子/缺线径/线径不匹配/序号重复）；`at-wire:ai-short-point-table (ents pt)` 落表。
+  - 菜单新增「线号分析」「短路点分析」。
+- [x] `test.lsp` 增补纯逻辑自测（护套规格、规则引擎、线长、线号分析、短路点问题）；
+  `pkg.lsp` 版本 0.2.0，`:FILES` 加入三个新文件；`atlisp-lint` 0 error（各文件）。
+
+## 已完成（0.1.0）
+
+- [x] **P1-1 基础线束工具包**：
+  - `wire.lsp`：标准块名识别（分支点/短路点/节点长度*/连接器/虚拟连接器/护套/电线*/
+    附件*/管/定位点*/物料/图框），规则可配置 `@wire:block-rules`。
+  - 属性读取 `at-wire:attribs` / `at-wire:attrib`（大小写不敏感 + 常见别名：
+    E1/端点1/起点、E2/端点2/终点、L/长度、位置/位置号、线号/线号1/线号2、线径、
+    颜色、选项、编码、供应商、端子、防水栓、孔位/孔数 等）。
+  - 对象类型 `at-wire:type`、信息 `at-wire:entity-info`、扫描 `at-wire:scan`
+    （选择集/ename/列表/nil 扫全图 INSERT）。
+  - 校验 `at-wire:validate` + `at-wire:ai-validate`（必填字段可配置、重复位置号、
+    重复孔位、电线位置号引用、非法字符/空值、节点长度正数）。
+  - 网络建图 `at-wire:build-graph`（lazy require `networkx`），路径 `at-wire:ai-path`
+    / `at-wire:path`（最短 / 顺序经过必经点），长度汇总 `at-wire:length-summary`
+    / `at-wire:ai-validate-lengths` / `at-wire:length-summary-show`。
+  - `wire-bom.lsp`：`at-wire:rows-from-entities`（标准行 alist）、`at-wire:ai-bom`
+    分组计数、`at-wire:ai-bom-table`（lazy require at-stat/table）、目录 CSV
+    `at-wire:catalog-load` / `at-wire:ai-catalog-match` / `at-wire:ai-autofill`
+    （配置 `@wire:catalog-file`）。
+  - 菜单「线束工具」字面量 `(@:add-menus ...)`；`test.lsp` 纯逻辑自测 `at-wire:test-run`。
+  - `atlisp-lint` 0 error。
+
+## 待办
+
+- [ ] P1 图形交互增强：路径高亮/标注、校验结果定位到图元。
+- [ ] P1 护套真机测试：图元/块 entmake 在 AutoCAD/ZWCAD 真机验证与样式微调（当前无 CAD 实测）。
+- [ ] P1 BOM 规则配置化：从 CSV/字符串描述完整规则（目前配置仅按规则名，复杂选项走 rules 参数）。
+- [ ] P1 属性新增/写入：`ai-autofill` 目前只修改已有属性，缺属性时支持新增 ATTRIB。
+- [ ] P1 线号连通性检查：同一线号跨多个端点/连接器的一致性校验。
+- [ ] P2 支持按图层/块名白名单过滤扫描范围。
+- [ ] P2 物料表模板与 CSV 导出（对齐 at-stat / at-material 格式）。
+- [ ] P2 与 at-wire 相关的 CAD 真机实测（需真实线束图纸样本）。
+
+## 已知限制
+
+- 属性必须在块属性表中已存在，`at-wire:set-attrib` / `ai-autofill` 不新增属性。
+- 块名识别为前缀通配，未命中的块归类为 `"其他"`，不参与校验/建图/物料统计。
+- 建图以 `E1/E2/...` 端点值和连接器 `位置` 为节点，节点标识统一去空白转大写。
+- 多块并行边按 `networkx:graph-build` 简单图语义处理（后写入覆盖前值）。
+- 表格绘制依赖 `at-stat:make-table` 或 `table:make`，不可用时返回 nil。
+- 护套建模新增能力为纯 AutoLISP entmake/entmakex 生成（LWPOLYLINE/CIRCLE/TEXT/INSERT），
+  尚未在 CAD 真机实测；块定义重名自动追加 `_2`/`_3`，不覆盖已有块。
+- 规则引擎只修改行数据（`add-supplier` 等不写回图元属性）；`ai-autofill-adapters` 只修改块上
+  已有且为空的属性（不新增属性标签）。
+- 线号拆分默认按 `/`；线号含 `/` 的业务含义需结合图纸约定，拆分结果同时保留在 `splits` 与配对/统计中。
+- 电线长度公式与比例含义（默认百分比）可按 opts 覆盖；不同 CAD 属性命名差异通过字段标签列表兼容。

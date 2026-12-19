@@ -24,3 +24,13 @@
 ## 补充六（2026-12-08）
 
 - 新增提文件名（vl-filename-base DWGNAME）。CAD 实测返回 Drawing2。
+
+## 查找文件（file-search.lsp，2026-12-19）
+
+- ✅ `at-session:ai-search-files`：复用 `file:search` 多根递归搜索，返回完整路径表。
+- ✅ `at-session:search-roots`：配置 `at-session:search-roots` + 当前 `DWGPREFIX` 去重过滤。
+- ✅ `at-session:search-files-ui`：DCL 对话框按通配符搜索、显示数量、选中打开（4 单位防抖）。
+- ✅ 菜单「文件工具2 → 查找文件」。
+- ✅ `session-extra.lsp` 的 `@session:split` 改为复用 `string:split`。
+- 依赖 lib：`file:search`（`src/file/search.lsp`）、`system:open-file`（`src/system/open-file.lsp`）。
+- `atlisp-lint` 0 error；**未 CAD 实测**。

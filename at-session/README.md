@@ -67,6 +67,8 @@
 | `at-session.lsp` | 主程序源码（会话读写、打开关闭逻辑） |
 | `stamped-save.lsp` | 时间戳另存（原名[YYYYMMDD-HHMM].dwg） |
 | `rename-dwgs.lsp` | DWG 批量重命名（前缀+序号+后缀，支持试运行） |
+| `session-extra.lsp` | 文件工具2（打开目录、新建文件夹、按图层导出） |
+| `file-search.lsp` | 多根目录文件查找对话框与 AI 入口 |
 
 ## 作者
 
@@ -132,3 +134,37 @@
 
 > 导出文件名用 `@session:sanitize` 替换 `<>:"/\|?*`；空图层跳过；
 > 导出时临时把 `FILEDIA` 置 0。以上入口**未 CAD 实测**（仅静态 lint）。
+
+## 查找文件（file-search.lsp，2026-12-19）
+
+借鉴 CZWJ.VLX 的“查找文件”能力，改为配置驱动并复用 `lib` 的 `file:search` / `system:open-file`。
+
+| 命令 | AI 入口 | 说明 |
+|---|---|---|
+| 文件工具2 → 查找文件 | `at-session:ai-search-files pattern roots max-depth max-results` | 多根递归查找文件，返回完整路径表或 nil |
+| — | `at-session:search-roots` | 返回配置根目录 + 当前图纸目录 `DWGPREFIX` |
+
+配置搜索根目录（分号分隔或表）：
+
+```lisp
+(@:set-config 'at-session:search-roots "D:/dwg;D:/lib")
+(at-session:search-roots)
+```
+
+```lisp
+(at-session:ai-search-files "*.dwg" nil 3 100)
+(at-session:search-files-ui)
+```
+
+对话框中可输入通配符（支持 `;` 分隔多个模式），结果显示数量；选中结果按类型打开
+（`.dwg/.dxf` 优先 `acad.exe`，其他用资源管理器）。
+
+## AI 调用
+
+| 函数 | 参数 | 说明 |
+|---|---|---|
+| `at-session:ai-search-files` | `pattern roots max-depth max-results` | 多根递归查找文件，`roots=nil` 用 `at-session:search-roots`，返回完整路径表或 nil |
+
+```lisp
+(at-session:ai-search-files "*.dwg" "D:/a;D:/b" 2 50)
+```

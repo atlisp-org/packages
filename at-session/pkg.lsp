@@ -3,7 +3,7 @@
         (:FULL-NAME . "@lisp会话管理")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.1.12")
+        (:VERSION . "0.1.13")
         (:LOCALE . "CHS")
         (:CATEGORY . "Efficiency tools")
         (:REQUIRED . "base")
@@ -16,4 +16,5 @@
                  "file-io"
                  "batch"
                  "seal"
-                 "session-extra")))
+                 "session-extra"
+                 "file-search")))

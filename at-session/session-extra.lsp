@@ -10,21 +10,9 @@
     ("新建文件夹" "(at-session:make-folder)")
     ("按图层导出" "(at-session:export-by-layer-ui)"))))
 
-;; ============ 字符串/路径工具 ============
+(if (null string:split) (require 'string:*))
 
-(defun @session:split (s sep / res cur i n c)
-  "按单字符分隔符拆分字符串。"
-  "字符串表"
-  "(@session:split \"a,b\" \",\") => (\"a\" \"b\")"
-  (setq res nil cur "" i 1
-        n (if (eq 'str (type s)) (strlen s) 0))
-  (while (<= i n)
-    (setq c (substr s i 1))
-    (if (= c sep)
-        (setq res (cons cur res) cur "")
-        (setq cur (strcat cur c)))
-    (setq i (1+ i)))
-  (reverse (cons cur res)))
+;; ============ 字符串/路径工具 ============
 
 (defun @session:sanitize (s / res i n c bad)
   "把图层名转成合法文件名（<>:\"/\\|?* 替换为下划线）。"
@@ -194,7 +182,7 @@
   (if (= dir "") (setq dir (getvar "DWGPREFIX")))
   (setq lays (getstring t "\n图层名（逗号分隔，回车=全部）: "))
   (at-session:ai-export-by-layer
-   dir (if (= lays "") nil (@session:split lays ",")))
+   dir (if (= lays "") nil (string:split lays ",")))
   (princ))
 
 (princ)

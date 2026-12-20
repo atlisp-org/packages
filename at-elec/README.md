@@ -62,6 +62,7 @@
 | `at-elec.lsp` | 菜单、交互命令 |
 | `ai.lsp` | AI 无交互入口 |
 | `elec-extra.lsp` | 电气辅助（电池连线、电力线，简化版） |
+| `elec-table.lsp` | 回路清单 / 配电箱关联 / BOM 汇总 / 表格落图 / 导入校验 |
 | `readme-elec.dwg` | |
 | `example-elec.dwg` | |
 
@@ -72,8 +73,48 @@
 
 ## 版本
 
-- 0.1.2
+- 0.1.3
 
 ## 许可证
 
 请查看源码获取许可信息
+
+
+## 回路表 / BOM / 配电箱关联（elec-table.lsp，2026-12-19）
+
+菜单「@电气」新增「回路表」「BOM 表」两项。数据行统一为字符串键 alist：
+
+```lisp
+(("回路号" . "") ("设备" . "") ("型号" . "") ("数量" . 0)
+ ("功率" . 0.0) ("计算负荷" . 0.0) ("电缆" . "")
+ ("长度" . 0.0) ("备注" . ""))
+```
+
+`功率 = 属性功率 × 数量`，`计算负荷 = 功率 × @elec:demand-factor`（默认 0.7）。
+
+| 函数 | 参数 | 返回 | 说明 |
+|---|---|---|---|
+| `@elec:ai-circuit-list` | `sel` | 行 alist 列表 | 扫描设备块属性（回路号/回路/回路编号/CIRCUIT、设备/名称/型号、数量、功率/POWER、电缆/电缆型号、长度、备注）、附近回路编号文字（配置前缀-数字或含「回路」）与电缆文字、回路线长度；`sel` nil=全图 |
+| `@elec:ai-panel-circuits` | `panel sel` | alist/nil | 配电箱关联：返回 `(("面板" . 名) ("属性" . alist) ("bbox" . (minpt maxpt)) ("回路" . (号...)) ("回路线" . (ename...)) ("设备" . (行...)))`；`panel` nil 时按 `@elec:panel-blkname` 自动找块；回路线按端点在包围盒内或线段/采样折线与包围盒相交收集 |
+| `@elec:ai-bom-rows` | `sel` | 行 alist 列表/nil | 按 回路号/设备/型号/电缆 汇总 数量/功率/长度，并重算计算负荷 |
+| `@elec:ai-circuit-table` | `sel pt` | 表格 ename/nil | 生成回路表（优先 `at-stat:make-table`，失败退回 `table:make`） |
+| `@elec:ai-bom-table` | `sel pt` | 表格 ename/nil | 生成 BOM 表 |
+| `@elec:circuit-table` / `@elec:bom-table` | — | 表格 ename/nil | 交互入口（菜单「回路表」「BOM 表」） |
+| `@elec:ai-import-rows` | `rows` | alist | 校验行 alist 列表或二维表（首行表头）：缺少必需列（回路号/设备/功率）、重复回路号、功率非数字；返回 `(("ok" . 通过行数) ("errors" . (说明...)) ("rows" . 规范化行表))` |
+| `@elec:ai-clipboard-import` | — | alist/nil | 读剪贴板表格文本（制表符/逗号，首行表头）后调用 `ai-import-rows`（剪贴板库 lazy require） |
+
+配置：`@elec:circuit-text-radius`（回路/电缆文字与图元关联半径，默认 1000.0）。
+
+说明：
+
+- 显式传入选择集时，选中的无标注曲线也会生成行（备注「回路线」）；全图模式只收
+  附近有回路编号文字或电缆文字的曲线，避免把普通图线计入。
+- 导入校验中错误行仍保留在 `rows` 中便于修正；重复回路号报在第 2 条及之后的行。
+
+```lisp
+(@elec:ai-circuit-list nil)
+(@elec:ai-panel-circuits nil nil)
+(@elec:ai-bom-rows nil)
+(@elec:ai-circuit-table nil '(0 0 0))
+(@elec:ai-import-rows '(("回路号" "设备" "功率") ("WL-01" "灯" "abc")))
+```

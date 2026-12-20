@@ -95,3 +95,19 @@
 ## 补充（2026-12-08）
 
 - 电池连线 10 个图元、电力线 7 个图元 CAD 实测通过，状态提升为完整实现。
+
+
+## P1-4 回路表 / BOM / 配电箱关联（elec-table.lsp，✅ 2026-12-19）
+
+- 新增 `elec-table.lsp`（已加入 `:FILES`，版本 0.1.3，菜单「@电气」新增「回路表」「BOM 表」）：
+  - `@elec:ai-circuit-list (sel)`：设备块属性 + 附近回路/电缆文字 + 回路线长度 → 行 alist 表
+    （回路号/设备/型号/数量/功率/计算负荷/电缆/长度/备注）。
+  - `@elec:ai-panel-circuits (panel sel)`：配电箱包围盒（端点在盒内或线段/采样折线与盒相交）
+    收集关联回路线、回路号与盒内设备（panel nil 自动按 `@elec:panel-blkname` 查找）。
+  - `@elec:ai-bom-rows (sel)`：按 回路号/设备/型号/电缆 汇总数量/功率/长度并重算计算负荷。
+  - `@elec:ai-circuit-table` / `@elec:ai-bom-table` / `@elec:circuit-table` / `@elec:bom-table`：
+    落 CAD 表格（at-stat:make-table 优先，退回 table:make）。
+  - `@elec:ai-import-rows (rows)`：行 alist/二维表校验（缺列、重复回路号、功率非数字），
+    返回 `(("ok" . n) ("errors" . (...)) ("rows" . (...)))`；可选 `@elec:ai-clipboard-import`。
+  - 配置 `@elec:circuit-text-radius`（默认 1000.0）。
+- 状态：`atlisp-lint` 0 error；未 CAD 实测。

@@ -22,5 +22,21 @@
 | P1 | 地暖盘管间距/管径配置化 | `floor-heating.lsp` |
 | P2 | 风管/水管水力计算接口 | 新文件 |
 
+## 3b. 已落地：管网连通检查与 BOM 行流水线（hvac-extra.lsp，2026-12-19）
+
+新增 `at-hvac/hvac-extra.lsp`（已加入 `pkg.lsp` `:FILES`，菜单 `@暖通` 增加
+`管网连通检查`）：
+
+- **P2 管网连通检查**：`@hvac:ai-pipe-network-check sel tol` / `@hvac:pipe-network-check`
+  — 针对 LINE/LWPOLYLINE/POLYLINE 端点量化建图；复用 `networkx:graph-build` /
+  `networkx:components`（懒加载，未安装返回 nil 并 princ 提示）；返回
+  `(("count" . 问题数) ("issues" . rows) ("components" . k))`，问题 code 为
+  `DANGLING`/`ISOLATED`/`ZERO`；`tol` 可传 `(容差 图层名)`，或用
+  `@hvac:*pipe-layer*` 过滤图层。
+- **P2 设备/材料 BOM 行**：`@hvac:ai-bom-rows sel`（风机/分集水器/块统计派生，
+  字段 type/name/model/qty/unit/remark）、`@hvac:ai-bom-table sel pt`
+  （at-stat:make-table → table:make → 自绘文字表兜底）、
+  `@hvac:ai-bom-pipeline sel`（优先 `at-stat:group-sum`，否则内部合并累加）。
+
 ## 4. 验证
 - `atlisp-lint` 0 error；CAD 内跑 `@hvac:ai-fengji-stat`/`ai-equip-bom`；ESC/错误后系统变量与图元可回滚。

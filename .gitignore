@@ -55,3 +55,10 @@ __pycache__/
 obj/
 /*/net/
 /tmp-*/
+# at-bim transient analysis/generated artifacts
+at-bim/arch-columns.ifc
+at-bim/*-align-points.json
+at-bim/sprinkler-plans.json
+at-bim/sprinkler-handles-tmp.txt
+at-bim/ANALYSIS-*.md
+at-bim/PROJECT-ANALYSIS-*.md

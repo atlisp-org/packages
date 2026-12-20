@@ -37,6 +37,7 @@
 | 批量地暖盘管(螺旋) | `hvac:floor-heating-auto-snake-ui` | 对图中所有闭合多段线批量绘制螺旋形盘管 |
 | 分集水器平衡分析 | `@hvac:equip-balance` | 分析采暖分集水器各回路长度平衡 |
 | 绘制设备表 | `@hvac:make-equip-bom` | 生成分集水器主要设备表 |
+| 管网连通检查 | `@hvac:pipe-network-check` | 检查暖通/地暖管线（LINE/LWPOLYLINE/POLYLINE）的连通分量、悬空端点与孤立线段 |
 
 ## AI 调用（无交互）
 
@@ -47,6 +48,10 @@
 | `@hvac:ai-fengji-info model` | 按型号返回冷量/热量/功率/风量 |
 | `@hvac:ai-equip-balance sel` | 分集水器平衡分析，返回每个分集水器的回路数/总长/最长/最短/差值/超限 |
 | `@hvac:ai-equip-bom sel` | 分集水器设备 BOM，返回 `((型号 . 数量) ...)` |
+| `@hvac:ai-pipe-network-check sel tol` | 管网连通检查，返回 `(("count" . 问题数) ("issues" . rows) ("components" . k))`；`tol` 可传 `(容差 图层名)` 或设置 `@hvac:*pipe-layer*` |
+| `@hvac:ai-bom-rows sel` | 整理设备/材料标准行表（type/name/model/qty/unit/remark） |
+| `@hvac:ai-bom-table sel pt` | 按行表绘制主要设备材料表（at-stat → table:make → 文字兜底） |
+| `@hvac:ai-bom-pipeline sel` | BOM 流水线：抽取行并汇总（优先 `at-stat:group-sum`，否则内部合并） |
 
 ```lisp
 ;; 全图风机统计
@@ -86,6 +91,19 @@
 | `@hvac:equip-balance` | 分集水器平衡分析：回路数、总长、最长/最短、最大差值；差值 >15m 高亮 |
 | `@hvac:make-equip-bom` | 生成分集水器设备统计表（编号、名称、规格型号、单位、数量、备注） |
 
+### 扩展模块 `hvac-extra.lsp`
+
+| 函数 | 说明 |
+|------|------|
+| `@hvac:ai-pipe-network-check sel tol` | 暖通/地暖管网连通检查（端点量化容差 tol，默认 1.0）；复用 `networkx` 图算法（懒加载，缺失时返回 nil 并提示） |
+| `@hvac:pipe-network-check` | 交互入口：选择管线（回车=全图）后报告连通分量与问题 |
+| `@hvac:ai-bom-rows sel` | 设备/材料行表：风机（`@hvac:ai-fengji-stat`）、分集水器（`@hvac:ai-equip-bom`）、块统计派生 |
+| `@hvac:ai-bom-table sel pt` | 绘制主要设备材料表（优先 `at-stat:make-table`，其次 `table:make`，最后自绘文本表） |
+| `@hvac:ai-bom-pipeline sel` | 行表汇总流水线（优先 `at-stat:group-sum`，否则内部按类型/名称/型号/单位累加） |
+
+问题表每项 `(code pt msg)`，`code` 为 `"DANGLING"`（悬空端点）/`"ISOLATED"`
+（孤立线段）/`"ZERO"`（零长度线段）；无问题时 `issues` 为 nil。
+
 ### 地暖盘管模块 `floor-heating.lsp`
 
 | 函数 | 说明 |
@@ -113,6 +131,7 @@
 | `dim-pipe.lsp` | 地暖管标注（单根 & 批量） |
 | `equip.lsp` | 分集水器平衡分析 & 设备表生成 |
 | `floor-heating.lsp` | 地暖盘管自动绘制（蛇形 & 螺旋形） |
+| `hvac-extra.lsp` | 管网连通检查（`@hvac:ai-pipe-network-check`）与设备/材料 BOM 行流水线 |
 
 ## 资源文件（DWG）
 

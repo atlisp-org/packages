@@ -21,6 +21,10 @@
 | 本地图库选中即预览 | `at-library:local-preview` / `ai-local-preview` / `preview-keep` / `preview-discard` | preview.lsp | ✅ |
 | 本地图库分页浏览 | `at-library:local-browse-paged` / `pick-parse` / `pick-page` | browse-paged.lsp | ✅ 2026-11-16 |
 | 多根配置 | `at-library:local-roots` 配置 + `at-library:local-set-roots` | at-library.lsp / local.lsp | ✅ |
+| 我的图库元数据 | `at-library:meta-load` / `meta-search` / `ai-local-search-filter` | catalog.lsp | ✅ 2026-12-19 |
+| 属性自动填充插入 | `at-library:insert-with-attrs` / `ai-insert-with-attrs` | catalog.lsp | ✅ 2026-12-19 |
+| 三源搜索 | `at-library:ai-search-all`（本地/元数据/在线） | catalog.lsp | ✅ 2026-12-19 |
+| 图元采集入库 | `at-library:ai-collect-meta` / `ai-export-symbol` / `ai-collect-symbol` / `ai-make-sld` / `collect-symbol` / `metadata-edit` | collect.lsp | ✅ 2026-12-19 |
 
 ## 2. CAD 实测（2026-11-01，AutoCAD 24.1s / MCP）
 
@@ -75,6 +79,34 @@ ZWCAD 2026（`.55`，Drawing8）实测：
   未逐键模拟；其保留 / 取消分支已通过 `preview-keep` / `preview-discard` 单独验证。
 - AutoCAD 24.1s 实例在本次会话中无可打开图纸（COM 返回
   `RPC_E_SERVERCALL_RETRYLATER` / `No open document`），该平台实测待补。
+
+## 2.5 P1-2 结构化图库 / 我的库 / 三源搜索（catalog.lsp，2026-12-19）✅
+
+- 新增 `catalog.lsp`（加入 pkg.lsp :FILES，版本 0.1.7）：
+  - 配置 `@library:catalog-file`、`@library:source`。
+  - `meta-load` 读取 CSV/TSV/LSP（load 末表达式）/JSON，字段别名规范化。
+  - `meta-search`（关键字 + w/hole/od/type 适配过滤，编码/名称前缀优先）；
+    `ai-local-search-filter` 在本地检索结果上叠加 meta/score；
+  - `insert-with-attrs` / `ai-insert-with-attrs`（只改已有属性标签，返回 `(ref . changed)`）；
+  - `ai-search-all` 三源合并搜索（本地文件夹/元数据/在线 library:search，失败降级）；
+  - 菜单「@图库」新增：我的图库：元数据搜索、按规格适配筛选。
+- 状态：静态 lint 0 error；未做 CAD 真机测试。
+
+## 2.6 P1 图元采集入库（collect.lsp，2026-12-19）✅
+
+- 新增 `collect.lsp`（加入 pkg.lsp :FILES，版本 0.1.8）：
+  - `at-library:ai-collect-meta name root meta`：写入/更新本地图库元数据 CSV
+    （复用 catalog.lsp 的解析/规范化；`@library:catalog-file` 为 CSV/TXT 时合并已有行，
+    否则写 `root/catalog.csv`；按文件路径/文件名/名称匹配，空字段不覆盖旧值）。
+  - `at-library:ai-export-symbol ents name file`：块参照/块定义优先 `_.-WBLOCK`
+    （不可用时退回临时块参照 + VLA WBlock），任意图元集合用临时选择集 + VLA WBlock；
+    自动补 `.dwg` 与创建目录，失败恢复系统变量并返回 nil。
+  - `at-library:ai-collect-symbol ents name root meta`：导出 + 写元数据，生成
+    `root/<类别?>/<清理后名称>.dwg`，返回 `(("file" . 路径) ("name" . 名) ("meta-file" . 路径))`。
+  - `at-library:ai-make-sld file`（可选）：`MSLIDE` 保存当前视图为幻灯片。
+  - 交互入口 `at-library:collect-symbol`、`at-library:metadata-edit`；
+    菜单「@图库」新增「采集为图库符号」「编辑图库元数据」。
+- 状态：静态 lint 0 error；未做 CAD 真机测试。
 
 ## 3. 未实现（backlog）
 

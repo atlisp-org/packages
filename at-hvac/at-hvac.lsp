@@ -15,6 +15,7 @@
    ("批量地暖盘管(螺旋)"(hvac:floor-heating-auto-snake-ui))
    ("分集水器平衡分析"(@hvac:equip-balance))
    ("绘制设备表"(@hvac:make-equip-bom))
+   ("管网连通检查"(@hvac:pipe-network-check))
    ))
 (setq @hvac:*fengji*
       (list

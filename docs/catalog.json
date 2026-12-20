@@ -197,15 +197,15 @@
     {
       "name": "at-bim",
       "tier": "core",
-      "version": "0.4.5",
+      "version": "0.6.0",
       "category": "建筑工程",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 23,
-      "defuns": 372,
-      "ai_entries": 56,
-      "menus": 37,
+      "files": 24,
+      "defuns": 431,
+      "ai_entries": 69,
+      "menus": 42,
       "namespaces": [
         "at-bim"
       ],
@@ -216,14 +216,14 @@
     {
       "name": "at-block",
       "tier": "core",
-      "version": "1.1.20",
+      "version": "1.1.22",
       "category": "图块相关",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
       "files": 25,
-      "defuns": 349,
-      "ai_entries": 59,
+      "defuns": 350,
+      "ai_entries": 60,
       "menus": 14,
       "namespaces": [
         "@block",
@@ -297,15 +297,15 @@
     {
       "name": "at-dim",
       "tier": "core",
-      "version": "0.0.37",
+      "version": "0.0.39",
       "category": "标注",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 23,
-      "defuns": 278,
-      "ai_entries": 69,
-      "menus": 30,
+      "files": 25,
+      "defuns": 319,
+      "ai_entries": 75,
+      "menus": 33,
       "namespaces": [
         "@dim",
         "at-dim"
@@ -356,14 +356,14 @@
     {
       "name": "at-elec",
       "tier": "core",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "category": "电气",
       "required": "at-pm",
       "locale": "CHS",
       "opensource": "0",
-      "files": 4,
-      "defuns": 29,
-      "ai_entries": 6,
+      "files": 5,
+      "defuns": 71,
+      "ai_entries": 13,
       "menus": 2,
       "namespaces": [
         "@elec"
@@ -375,14 +375,14 @@
     {
       "name": "at-evac",
       "tier": "core",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "category": "建筑工程",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 11,
-      "defuns": 122,
-      "ai_entries": 2,
+      "files": 12,
+      "defuns": 136,
+      "ai_entries": 4,
       "menus": 1,
       "namespaces": [
         "at-evac"
@@ -430,16 +430,35 @@
       "dcl": 0
     },
     {
+      "name": "at-hotel",
+      "tier": "core",
+      "version": "0.7.0",
+      "category": "建筑工程",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 10,
+      "defuns": 187,
+      "ai_entries": 53,
+      "menus": 1,
+      "namespaces": [
+        "at-hotel"
+      ],
+      "has_plan": true,
+      "has_test": true,
+      "dcl": 0
+    },
+    {
       "name": "at-hvac",
       "tier": "core",
-      "version": "0.0.34",
+      "version": "0.0.35",
       "category": "暖通",
       "required": "at-pm",
       "locale": "CHS",
       "opensource": "0",
-      "files": 6,
-      "defuns": 28,
-      "ai_entries": 5,
+      "files": 7,
+      "defuns": 53,
+      "ai_entries": 9,
       "menus": 1,
       "namespaces": [
         "@hvac",
@@ -551,15 +570,15 @@
     {
       "name": "at-library",
       "tier": "core",
-      "version": "0.1.6",
+      "version": "0.1.8",
       "category": "图块相关",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 9,
-      "defuns": 77,
-      "ai_entries": 5,
-      "menus": 14,
+      "files": 11,
+      "defuns": 156,
+      "ai_entries": 12,
+      "menus": 18,
       "namespaces": [
         "at-library"
       ],
@@ -589,14 +608,14 @@
     {
       "name": "at-material",
       "tier": "core",
-      "version": "0.0.1",
+      "version": "0.0.2",
       "category": "建筑工程",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 2,
-      "defuns": 27,
-      "ai_entries": 2,
+      "files": 3,
+      "defuns": 51,
+      "ai_entries": 3,
       "menus": 1,
       "namespaces": [
         "at-material"
@@ -651,14 +670,14 @@
     {
       "name": "at-number",
       "tier": "core",
-      "version": "0.0.8",
+      "version": "0.0.9",
       "category": "Common",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 6,
-      "defuns": 56,
-      "ai_entries": 11,
+      "files": 7,
+      "defuns": 70,
+      "ai_entries": 13,
       "menus": 6,
       "namespaces": [
         "at-number"
@@ -710,14 +729,14 @@
     {
       "name": "at-pm",
       "tier": "core",
-      "version": "1.5.30",
+      "version": "1.5.34",
       "category": "图档管理",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 22,
-      "defuns": 105,
-      "ai_entries": 10,
+      "files": 25,
+      "defuns": 146,
+      "ai_entries": 20,
       "menus": 7,
       "namespaces": [
         "@",
@@ -830,15 +849,15 @@
     {
       "name": "at-session",
       "tier": "core",
-      "version": "0.1.12",
+      "version": "0.1.13",
       "category": "Efficiency",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 8,
-      "defuns": 75,
-      "ai_entries": 15,
-      "menus": 7,
+      "files": 9,
+      "defuns": 82,
+      "ai_entries": 16,
+      "menus": 8,
       "namespaces": [
         "@session",
         "at-session"
@@ -869,15 +888,15 @@
     {
       "name": "at-stat",
       "tier": "core",
-      "version": "0.0.11",
+      "version": "0.0.12",
       "category": "Common",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 11,
-      "defuns": 146,
-      "ai_entries": 27,
-      "menus": 8,
+      "files": 12,
+      "defuns": 193,
+      "ai_entries": 29,
+      "menus": 9,
       "namespaces": [
         "at-stat"
       ],
@@ -935,21 +954,59 @@
     {
       "name": "at-validate",
       "tier": "core",
-      "version": "0.3.1",
+      "version": "0.3.3",
       "category": "开发工具",
       "required": "base",
       "locale": "CHS",
       "opensource": "1",
-      "files": 7,
-      "defuns": 64,
-      "ai_entries": 7,
-      "menus": 5,
+      "files": 9,
+      "defuns": 96,
+      "ai_entries": 17,
+      "menus": 6,
       "namespaces": [
         "@validate",
         "at-validate"
       ],
       "has_plan": true,
       "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-wire",
+      "tier": "core",
+      "version": "0.2.0",
+      "category": "电气",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 7,
+      "defuns": 158,
+      "ai_entries": 20,
+      "menus": 1,
+      "namespaces": [
+        "at-wire"
+      ],
+      "has_plan": true,
+      "has_test": true,
+      "dcl": 0
+    },
+    {
+      "name": "at-wrap",
+      "tier": "core",
+      "version": "0.1.0",
+      "category": "电气",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 5,
+      "defuns": 57,
+      "ai_entries": 5,
+      "menus": 1,
+      "namespaces": [
+        "at-wrap"
+      ],
+      "has_plan": true,
+      "has_test": true,
       "dcl": 0
     },
     {
@@ -1012,24 +1069,24 @@
     {
       "name": "base",
       "tier": "core",
-      "version": "1.5.61",
+      "version": "1.5.62",
       "category": "Lib",
       "required": "",
       "locale": "CHS",
       "opensource": "1",
-      "files": 31,
-      "defuns": 142,
+      "files": 32,
+      "defuns": 154,
       "ai_entries": 9,
       "menus": 0,
       "namespaces": [
         "@",
+        "@task",
         "ELL",
         "Mat",
         "block",
         "dcl",
         "file",
-        "geometry",
-        "m"
+        "geometry"
       ],
       "has_plan": true,
       "has_test": true,
@@ -1231,15 +1288,15 @@
     {
       "name": "fonts",
       "tier": "vendor",
-      "version": "1.0.31",
+      "version": "1.0.35",
       "category": "文本",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 6,
-      "defuns": 35,
-      "ai_entries": 5,
-      "menus": 5,
+      "files": 10,
+      "defuns": 87,
+      "ai_entries": 15,
+      "menus": 12,
       "namespaces": [
         "fonts"
       ],
@@ -1363,20 +1420,20 @@
     {
       "name": "networkx",
       "tier": "lab",
-      "version": "0.0.1",
+      "version": "0.1.0",
       "category": "Common",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 4,
-      "defuns": 3,
+      "files": 6,
+      "defuns": 36,
       "ai_entries": 0,
       "menus": 1,
       "namespaces": [
         "networkx"
       ],
       "has_plan": true,
-      "has_test": false,
+      "has_test": true,
       "dcl": 0
     },
     {
@@ -1477,14 +1534,14 @@
     {
       "name": "psk-tools",
       "tier": "vendor",
-      "version": "0.3.6",
+      "version": "0.3.7",
       "category": "暖通",
       "required": "",
       "locale": "CHS",
       "opensource": "0",
-      "files": 32,
-      "defuns": 509,
-      "ai_entries": 3,
+      "files": 33,
+      "defuns": 529,
+      "ai_entries": 7,
       "menus": 2,
       "namespaces": [
         "psk"

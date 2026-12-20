@@ -3,7 +3,7 @@
         (:FULL-NAME . "@lisp标注")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.0.37")
+        (:VERSION . "0.0.39")
         (:LOCALE . "CHS")
         (:CATEGORY . "标注")
         (:REQUIRED . "base")
@@ -31,4 +31,6 @@
             "revcloud"
             "dim-split"
             "tolerance"
-            "dim-extra")))
+            "dim-extra"
+            "dim-audit"
+            "node-dims")))

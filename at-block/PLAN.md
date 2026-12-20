@@ -51,6 +51,7 @@
 | 其余小文件 | insert-all / minsert2insert / tchpr2insert / block-cluster / set-clustergap / clip-to-blk / copy-by-blk / rotate-blk-by-line / write-file / match-att-style | 全图块插入 / 多重转普通 / 保护转块 / 分堆建块 / 设间隙 / 按块裁剪 / 块间复制 / 按线旋转 / 写块到库 / 属性样式刷 |
 
 ## 2.5 已修复
+- **分堆建块不可用（P0，已修复 2026-12-18）**：lib `pickset:cluster` 内层循环错取 `(car l)`、单元素/空集报错，且 `vl-some` 在 ZWCAD 返回 `T` 而非列表，分堆直接失败；重写为包围盒迭代合并（不依赖 `vl-some`），返回的堆包围盒仅按 `gap/2` 外扩、互不重叠。`@block:block-cluster` 改为仅按原选择集分配图元（不再用窗口把未选中图元一起建块），补齐局部变量，新增无交互入口 `@block:ai-block-cluster`。CAD（AutoCAD 2022）实测 5 个矩形按间隙 100 分为 3 堆、建 3 个块（块内图元 2/2/1），位置保持且原图元已删除。
 - **加载时打印冗余横幅（v1.1.12）**：`auto-block-break.lsp` / `copy-to-drawings.lsp` 文件尾部有顶层 `(princ (strcat ...))` 版权横幅（Lee Mac AutoBlockBreak / Copy2Drawings），`@` 加载全部应用包时在命令行夹带 4 行 `::` 输出。删除横幅，保留 `(vl-load-com)` 与末尾 `(princ)`（抑制加载返回值打印），加载时零输出。
 - **按路线编号漏选/报错（P0，已修复 v1.1.11）**：`@block:numbering-by-route` 用 `curve:get-points`（只返回端点/控制点）作 `ssget "F"` 围栏，带弧段的多段线/圆弧/圆/样条会退化成弦，沿弧的块漏选；圆路线只返回 1 个点直接报错。改为按曲线长度等距采样（`@block:curve-fence-points`，16~2000 点）。排序改为预计算投影距离 + 稳定次序键（原实现每次比较都在比较函数里 `defun` 重算，慢且污染全局）。未找到块时改为 `princ` 提示，不再弹 `alert`/误触发编号配置。编号串统一走 `@block:number-string`（支持前后缀与 `overlay-index`）。新增 AI 入口 `@block:ai-number-by-route` / `@block:find-on-curve`。
 - **多块名编号（v1.1.11）**：`@block:block-name` 支持逗号/分号/空格分隔多个块名（如 `车位,车位-无障碍`）。新增 `@block:name-list` / `@block:block-names` / `@block:block-filter`，`set-number` 与按路线编号共用整套过滤器与编号串生成；多块名在同一次操作中共用一条连续编号（实测 52 块：车位 51 + 车位-无障碍 1，无障碍块按路径位置排到 21）。

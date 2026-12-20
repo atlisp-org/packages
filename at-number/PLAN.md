@@ -67,3 +67,18 @@ CAD 实测（2026-12-08，ZWCAD 24.1s）：`ai-chinese` 105→`一百零五`/`�
 ## 补充二（2026-12-08）
 
 - 新增沿线编号（等距 + 补零 + 前缀 + 文字切线角）与顶点编号；菜单「编号工具2」；CAD 实测 2/2 通过（300 长线间距 100 → 4 个编号）。
+
+## 2026-12-19 多人绘图编号（user-number.lsp，已完成）
+
+- 新增配置：`@number:user-prefix`（""）、`@number:user-start-char`（"A"）、
+  `@number:user-step`（1）、`@number:user-id`（可选，""）。
+- `at-number:ai-user-sequence (n prefix start-char step)`：生成编号序列，支持
+  纯字母 A..Z、AA、AB…；字母+数字 `A1,A2…`；纯数字 `001,002…`；前缀可自定义。
+- `at-number:ai-number-user-attribs (ents tag n prefix start-char step)`：
+  按输入顺序给属性块已有属性写编号（复用 `block:get-attributes` /
+  `block:set-attributes`，与 at-block 路线编号一致）；缺少属性的块跳过不占号；
+  只修改已有属性、不新增；整体 `_.UNDO Begin/End`；返回修改的块 ename 表。
+- `at-number:user-config`：读取 4 项多人编号配置。
+- 支持多人绘图场景：不同用户传不同 prefix/start-char（如 `A-`/`A` 与 `B-`/`A`）。
+- pkg.lsp 版本 0.0.8 → 0.0.9，`:FILES` 追加 `"user-number"`；README 补充章节；
+  `atlisp-lint` 0 error。

@@ -34,11 +34,12 @@
                             *at-bim:ifc-ctx*)))
   val)
 
-(defun at-bim:ifc-w (type args)
-  "在当前文件写一条 IFC 实体（用上下文的 fp）。"
+(defun at-bim:ifc-w (etype args)
+  "在当前文件写一条 IFC 实体（用上下文的 fp）。
+形参不能叫 type：AutoLISP 动态作用域会污染会话的 (type ...)，见 AGENTS 方言限制。"
   "实体 ID"
   "示例: (at-bim:ifc-w \"IFCMATERIAL\" (list \"'C30'\" \"$\" \"$\"))"
-  (at-bim:ifc-e (at-bim:ctx-get "FP") type args))
+  (at-bim:ifc-e (at-bim:ctx-get "FP") etype args))
 
 ;;; ---------------------------------------------------------------- 单位 / 上下文
 
@@ -329,8 +330,28 @@ IFC 的 IfcColourRgb 按线性颜色空间解释；这里存的是调色板 sRGB
         ((equal cls "DOOR") '(0.332 0.147 0.05))
         ((equal cls "WINDOW") '(0.159 0.451 0.644))
         ((equal cls "PIPE") '(0.078 0.337 0.381))
+        ((equal cls "DUCT") '(0.118 0.451 0.518))
+        ((equal cls "CABLE") '(0.702 0.353 0.055))
+        ((equal cls "TRAY") '(0.400 0.400 0.400))
+        ((equal cls "LIGHT") '(0.900 0.800 0.150))
         ((equal cls "EQUIPMENT") '(0.584 0.361 0.02))
+        ((equal cls "SENSOR") '(0.328 0.109 0.783))
         (T '(0.323 0.371 0.445))))
+
+(defun at-bim:sensor-predef (kind)
+  "传感器类型 → IfcSensorTypeEnum。"
+  "字符串"
+  "示例: (at-bim:sensor-predef \"TEMP\") => \"TEMPERATURESENSOR\""
+  (cond ((equal kind "TEMP") "TEMPERATURESENSOR")
+        ((equal kind "HUMIDITY") "HUMIDITYSENSOR")
+        ((equal kind "CO2") "CO2SENSOR")
+        ((equal kind "PM25") "IONCONCENTRATIONSENSOR")
+        ((equal kind "SMOKE") "SMOKESENSOR")
+        ((equal kind "MOTION") "MOVEMENTSENSOR")
+        ((equal kind "WATER") "WATERSENSOR")
+        ((equal kind "LIGHT") "LIGHTSENSOR")
+        ((equal kind "PRESSURE") "PRESSURESENSOR")
+        (T "USERDEFINED")))
 
 (defun at-bim:ifc-style (item cls / rgb col shade style)
   "给 representation item 加按类型着色的 IfcStyledItem（IFC4 样式三元组）。"
@@ -585,7 +606,7 @@ IfcSpace 是空间结构元素，不能走 IfcRelContainedInSpatialStructure（W
   (cdr (assoc storey-key (at-bim:ctx-get "STOREYS"))))
 
 (defun at-bim:ifc-element (class storey-key name pts z h opts
-                           / sp plc prof solid shape el owner mat pset w inner)
+                           / sp plc prof solid shape el owner mat pset w inner stype)
   "建立一个竖向拉伸构件并归属楼层，返回实体 ID。
 class: WALL/WALLSTANDARD/COLUMN/BEAM/SLAB/STAIR/DOOR/WINDOW/OPENING
 pts: 底面轮廓二维点表（绝对坐标 mm）；z: 底标高 mm；h: 拉伸高 mm。
@@ -657,6 +678,38 @@ opts: ((\"MATERIAL\" . \"C30\") (\"PSET\" . ((\"k\" . v)...)) (\"WIDTH\" . 1000.
                                         (at-bim:ifc-r shape) "$"
                                         (at-bim:ifc-length h) (at-bim:ifc-length w)
                                         (at-bim:ifc-en "DOOR") "$" "$"))))
+          ((= class "SENSOR")
+           (setq stype (cdr (assoc "SensorType"
+                                   (cdr (assoc "PSET" opts)))))
+           (setq el (at-bim:ifc-w "IFCSENSOR"
+                                  (list (at-bim:ifc-s (at-bim:ifc-guid)) (at-bim:ifc-r owner)
+                                        (at-bim:ifc-s name) "$" "$" (at-bim:ifc-r plc)
+                                        (at-bim:ifc-r shape) "$"
+                                        (at-bim:ifc-en (at-bim:sensor-predef stype))))))
+          ((= class "DUCT")
+           (setq el (at-bim:ifc-w "IFCDUCTSEGMENT"
+                                  (list (at-bim:ifc-s (at-bim:ifc-guid)) (at-bim:ifc-r owner)
+                                        (at-bim:ifc-s name) "$" "$" (at-bim:ifc-r plc)
+                                        (at-bim:ifc-r shape) "$"
+                                        (at-bim:ifc-en "RIGIDSEGMENT")))))
+          ((= class "CABLE")
+           (setq el (at-bim:ifc-w "IFCCABLESEGMENT"
+                                  (list (at-bim:ifc-s (at-bim:ifc-guid)) (at-bim:ifc-r owner)
+                                        (at-bim:ifc-s name) "$" "$" (at-bim:ifc-r plc)
+                                        (at-bim:ifc-r shape) "$"
+                                        (at-bim:ifc-en "CABLESEGMENT")))))
+          ((= class "TRAY")
+           (setq el (at-bim:ifc-w "IFCCABLECARRIERSEGMENT"
+                                  (list (at-bim:ifc-s (at-bim:ifc-guid)) (at-bim:ifc-r owner)
+                                        (at-bim:ifc-s name) "$" "$" (at-bim:ifc-r plc)
+                                        (at-bim:ifc-r shape) "$"
+                                        (at-bim:ifc-en "CABLETRAY")))))
+          ((= class "LIGHT")
+           (setq el (at-bim:ifc-w "IFCLIGHTFIXTURE"
+                                  (list (at-bim:ifc-s (at-bim:ifc-guid)) (at-bim:ifc-r owner)
+                                        (at-bim:ifc-s name) "$" "$" (at-bim:ifc-r plc)
+                                        (at-bim:ifc-r shape) "$"
+                                        (at-bim:ifc-en "POINTSOURCE")))))
           ((= class "EQUIPMENT")
            (setq el (at-bim:ifc-w "IFCFURNISHINGELEMENT"
                                   (list (at-bim:ifc-s (at-bim:ifc-guid)) (at-bim:ifc-r owner)
@@ -776,11 +829,14 @@ type-name 非空时按 TypeMark 生成 IfcDoorType/IfcWindowType。"
         (at-bim:ifc-type-attach owner el kind type-name)
         el)))
 
-(defun at-bim:ifc-pipe-entity (storey-key name pts dia opts
-                               / sp owner plc solids i s shape el elev)
-  "管线导出：分段 IfcSweptDiskSolid，合成一个 IfcPipeSegment。"
+(defun at-bim:ifc-pipe-entity (storey-key name pts dia opts cls
+                               / sp owner plc solids i s shape el elev
+                                 etype predef)
+  "线性 MEP 导出：分段 IfcSweptDiskSolid，合成一个管线/风管/电缆/桥架实体。
+cls 缺省 \"PIPE\"，支持 PIPE/DUCT/CABLE/TRAY。"
   "实体 ID"
-  "示例: (at-bim:ifc-pipe-entity \"L1\" \"P-01\" pts 100.0 nil)"
+  "示例: (at-bim:ifc-pipe-entity \"L1\" \"P-01\" pts 100.0 nil \"PIPE\")"
+  (if (or (null cls) (= cls "")) (setq cls "PIPE"))
   (setq sp (at-bim:ifc-storey-info storey-key))
   (if (or (null sp) (< (length pts) 2))
       nil
@@ -799,13 +855,21 @@ type-name 非空时按 TypeMark 生成 IfcDoorType/IfcWindowType。"
                    (/ dia 2.0)))
           (setq solids (append solids (list s)))
           (setq i (1+ i)))
-        (foreach s solids (at-bim:ifc-style s "PIPE"))
+        (foreach s solids (at-bim:ifc-style s cls))
         (setq shape (at-bim:ifc-shape-multi solids "AdvancedSweptSolid"))
-        (setq el (at-bim:ifc-w "IFCPIPESEGMENT"
+        (setq etype (cond ((= cls "DUCT") "IFCDUCTSEGMENT")
+                          ((= cls "CABLE") "IFCCABLESEGMENT")
+                          ((= cls "TRAY") "IFCCABLECARRIERSEGMENT")
+                          (T "IFCPIPESEGMENT"))
+              predef (cond ((= cls "DUCT") "RIGIDSEGMENT")
+                           ((= cls "CABLE") "CABLESEGMENT")
+                           ((= cls "TRAY") "CABLETRAY")
+                           (T "RIGIDSEGMENT")))
+        (setq el (at-bim:ifc-w etype
                                (list (at-bim:ifc-s (at-bim:ifc-guid)) (at-bim:ifc-r owner)
                                      (at-bim:ifc-s name) "$" "$" (at-bim:ifc-r plc)
                                      (at-bim:ifc-r shape) "$"
-                                     (at-bim:ifc-en "RIGIDSEGMENT"))))
+                                     (at-bim:ifc-en predef))))
         (at-bim:ifc-contained-add (car sp) el)
         (if (cdr (assoc "PSET" opts))
             (at-bim:ifc-relpset owner el

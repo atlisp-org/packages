@@ -3,8 +3,8 @@
 方案级疏散自检：在 CAD 平面图上用走廊网络/网格 + 出口 + 人员源，估算总疏散时间、
 出口负载与排队瓶颈，并可叠加简化烟雾耦合原型。
 
-> **定位**：方案比较/自检辅助，不是消防性能化设计或疏散仿真认证模型。
-> 不建模 CFD/双向耦合、火灾增长、人员行为差异、楼梯/电梯、跨层疏散；
+> **定位**：方案比较/自检/教学演示辅助，不是消防性能化设计或疏散仿真认证模型。
+> 不建模 CFD/双向耦合、人员行为差异、楼梯/电梯、跨层疏散；
 > 不输出审查结论。
 
 ## 依赖
@@ -37,6 +37,7 @@
 | `smoke.lsp` | 简化烟雾耦合：time zones / 时间片烟场（单向） |
 | `evac.lsp` | 参数校验、公共 API、CSV、交互入口 |
 | `draw.lsp` | 人员标记、按时间快照、动画、汇总文字（E2） |
+| `cae.lsp` | t² 火灾烟气增长、场景对比、HTML/SVG 报告、CAE 演示 |
 | `test.lsp` | 纯逻辑自测 `at-evac:test-run` |
 
 ## 通用 .NET 叠加层（可选，需 at-runtime）
@@ -74,8 +75,11 @@ AutoCAD 2021-2024（net48），2025+ / ZWCAD / GStarCAD / BricsCAD 走回退路�
   - `smoke-zones`：时间区间 + 矩形区域 + 能见度/CO/温度；
   - `smoke`：时间片 + 二维行表（visibility/co/temp）；
   - `smoke-source`：火源 + 径向扩散原型（slice/speed/max-radius/falloff），
-    自动生成时间片；
+    自动生成时间片；`model="t2"` 时使用 `cae.lsp` 的 t² 火灾增长 + 烟气层模型
+    （alpha / peak-hrr / ceiling-height / smoke-rate / exhaust / spread-speed）；
   - 影响速度、出口可用性、CO 累计剂量/失能；不做 CFD/双向耦合。
+- CAE 场景对比：同一平面上运行多个参数方案，汇总总疏散时间、已疏散、失能、
+  烟雾暴露、最低能见度、最高 CO 等指标，导出 CSV 或 HTML/SVG 报告。
 
 ## 输入格式
 
@@ -141,6 +145,12 @@ AutoCAD 2021-2024（net48），2025+ / ZWCAD / GStarCAD / BricsCAD 走回退路�
 | `at-evac:animate-smoke-last` | — | 最近结果动态演示 |
 | `at-evac:smoke-demo` | — | 静态原型演示：40×20m、火源、20 人、出口 |
 | `at-evac:smoke-demo-animate` | — | 定时器动态演示（20 帧，约 20s，立即返回） |
+| `at-evac:ai-compare` | `scenarios` | 多场景 CAE 对比，返回 rows/results |
+| `at-evac:compare-csv` | `scenarios file` | 多场景对比导出 CSV |
+| `at-evac:html-report` | `title scenarios file` | 运行对比并输出 HTML/SVG 报告 |
+| `at-evac:smoke-growth-slices` | `grid source` | t² 火灾 + 烟气层简化烟雾时间片 |
+| `at-evac:ai-cae-demo` | `report-file` | 40×20m 三场景 CAE 演示（无交互） |
+| `at-evac:cae-demo` | — | 交互 CAE 演示：对比、HTML 报告、绘制基线 |
 | `at-evac:overlay-status` | — | running/paused/done/active/inactive |
 | `at-evac:overlay-pause` / `resume` / `stop` | — | 暂停/继续/停止定时器动画 |
 | `at-evac:overlay-end` | — | 停止并清除叠加层 |
@@ -164,6 +174,43 @@ AutoCAD 2021-2024（net48），2025+ / ZWCAD / GStarCAD / BricsCAD 走回退路�
  ("agents" . 每人明细))
 ```
 
+## CAE 演示（t² 火灾 + 三场景对比）
+
+`at-evac:cae-demo` 一键演示酒店中庭/大空间方案对比：
+
+- 边界 40m×20m，两道隔墙留 6m 通道，东侧 E1 出口 / 西侧 E2 出口
+- 12 人（3 个人员源），t² 火灾源位于东侧出口附近
+- 场景：
+  1. **基线·单出口+火灾**：仅 E1，无排烟
+  2. **双出口+火灾**：E1 + E2
+  3. **双出口+排烟**：E1 + E2 + 排烟量 6 m³/s
+- 输出：终端对比表、HTML/SVG 报告（默认写到 DWG 所在目录 `at-evac-cae-demo.html`）、
+  并在图形中绘制基线烟雾/人员和汇总表
+
+纯逻辑入口：
+
+```lisp
+(at-evac:ai-cae-demo "d:/cae-demo.html")
+(at-evac:html-report "方案对比" scenarios "d:/report.html")
+(at-evac:compare-csv scenarios "d:/compare.csv")
+```
+
+自定义 `smoke-source` 使用 t² 模型：
+
+```lisp
+(list (cons "point" '(32000.0 10000.0 0.0))
+      (cons "model" "t2")
+      (cons "t0" 0.0) (cons "duration" 120.0) (cons "slice" 10.0)
+      (cons "alpha" 0.5) (cons "peak-hrr" 5000.0)
+      (cons "ceiling-height" 3.0)
+      (cons "smoke-rate" 0.025)     ; m³/s per kW（演示放大值）
+      (cons "exhaust" 0.0)          ; m³/s 排烟量
+      (cons "spread-speed" 2.0)
+      (cons "max-radius" 20000.0)
+      (cons "visibility" 1.5) (cons "co" 1200.0) (cons "temp" 80.0)
+      (cons "ambient-temp" 20.0) (cons "falloff" T))
+```
+
 ## 假设与限制
 
 - 单层平面；网络必须连通到出口；断开的人员源进入不可达计数。
@@ -171,6 +218,9 @@ AutoCAD 2021-2024（net48），2025+ / ZWCAD / GStarCAD / BricsCAD 走回退路�
 - 房间人数按面积 × 密度时标注「估算」。
 - 首版只有出口排队，不建模走廊内拥堵；结果偏乐观时需人工复核。
 - 不是认证模型；不得用于性能化设计论证或审查结论。
+- t² 火灾/烟气层模型为单区近似，演示用 `smoke-rate`（0.025 m³/s/kW）为放大值，
+  仅用于展示场景差异；真实项目需按火灾荷载、烟羽流/排烟计算标定。
+- 烟雾暴露统计目前只要进入存在烟雾时间片的单元就会计数，能见度 999 表示未受烟影响。
 
 ## 配置
 
@@ -239,6 +289,21 @@ AutoCAD 2021-2024（net48），2025+ / ZWCAD / GStarCAD / BricsCAD 走回退路�
   **20/20 疏散、93.0s、20 人暴露、min-visibility 2.70、max-CO 242**；
   绘制烟雾 197 点、人员 20 个、汇总 14 行。
 E4 为简化 CA：一格一人、确定性冲突、统一边容量参数；仍非认证模型。
+
+### CAE 对比演示（2026-12-17，0.2.0）
+
+- t² 火灾模型：`smoke-growth-slices` 支持 alpha/peak-hrr/ceiling-height/smoke-rate/
+  exhaust/spread-speed/visibility/co/temp/falloff，时间片可直接供 grid CA 使用。
+- 场景对比：`ai-compare` / `compare-csv` / `html-report`；HTML 报告含指标表、SVG 条形图、
+  场景假设。
+- `ai-cae-demo`（40×20m、12 人、三场景）实测结果：
+  - 基线·单出口+火灾：已疏散 10/12，失能 2，总时间 49.77s，最低能见度 4.56m，最高 CO 587.81ppm
+  - 双出口+火灾：已疏散 12/12，失能 0，总时间 25.77s，最低能见度 7.3m，最高 CO 39.65ppm
+  - 双出口+排烟 6m³/s：已疏散 12/12，失能 0，总时间 25.77s，最低能见度 999m，最高 CO 0ppm
+- 纯逻辑自测：T1~T7 通过（新增 t² HRR、烟气层封顶、排烟折减）。
+- 报告文件：`w:/atlisp/packages/at-evac/_cae_demo4.html` → 已读回校验，7 行指标表；
+  已删除临时文件。
+
 性能优化：网格距离场预计算 + 每单元 `next` 下一跳 + 同布局网格缓存 + grid-dt；
 200×100 网格/100 人：首次约 11s，重复运行约 1s（含缓存）。
 对照 C# 数组微基准（同规模距离场/人员循环）：约 1ms/0.1ms，

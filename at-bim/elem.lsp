@@ -559,3 +559,65 @@ level: 楼层；th: 厚度（默认 100）；opts 可带 TOP/BOTTOM/MARGIN/PSET�
   (princ))
 
 (princ)
+
+;;; ---------------------------------------------------------------- M4-5b 传感器（数字孪生锚点）
+
+(@:add-menu "BIM" "放置传感器" "(at-bim:sensor-ui)")
+
+(defun at-bim:sensor-unit (kind)
+  "传感器类型的常用单位（写进 PSet 的 Unit）。"
+  "字符串"
+  "示例: (at-bim:sensor-unit \"TEMP\") => \"℃\""
+  (cond ((equal kind "TEMP") "℃")
+        ((equal kind "HUMIDITY") "%RH")
+        ((equal kind "CO2") "ppm")
+        ((equal kind "PM25") "μg/m3")
+        ((equal kind "SMOKE") "—")
+        ((equal kind "MOTION") "—")
+        ((equal kind "WATER") "—")
+        (T "—")))
+
+(defun at-bim:ai-sensor (pt kind opts / z size pts en level)
+  "AI 入口：在 pt 放一个传感器（小方块），返回 ename；失败 nil。
+kind: TEMP/HUMIDITY/CO2/PM25/SMOKE/MOTION/WATER…
+opts: (\"LEVEL\" . \"L1\") (\"Z\" . 标高) (\"SIZE\" . 200.0)
+传感器写 PSet：SensorType/Unit/AssetID，导出为 IfcSensor，并作为数字孪生映射锚点。"
+  "ename 或 nil"
+  "示例: (at-bim:ai-sensor '(3000 2000 2800) \"TEMP\" '(("LEVEL" . "L1")))"
+  (if (or (null pt) (null kind))
+      (progn (princ "\nat-bim:ai-sensor: 需要 pt 和 kind。") nil)
+      (progn
+        (setq z (at-bim:opt opts "Z" (caddr pt)))
+        (if (null z) (setq z 0.0))
+        (setq size (at-bim:opt opts "SIZE" 200.0))
+        (setq pts (at-bim:rect-pts (list (car pt) (cadr pt)) size size))
+        (setq en (at-bim:make-solid pts (float z) 150.0 "BIM-SENSOR"))
+        (if (null en)
+            nil
+            (progn
+              (setq level (at-bim:opt opts "LEVEL" (at-bim:default-level)))
+              (at-bim:register-element
+               en "SENSOR" level
+               (list (cons "PTS" pts) (cons "Z" (float z)) (cons "H" 150.0)
+                     (cons "KIND" kind))
+               pts nil
+               (cons (cons "PSET" (append (list (cons "SensorType" kind)
+                                                (cons "Unit" (at-bim:sensor-unit kind)))
+                                          (at-bim:opt opts "PSET" nil)))
+                     (vl-remove-if (function (lambda (p) (equal (car p) "PSET"))) opts)))
+              (princ (strcat "\n传感器已放置：" kind "。"))
+              en)))))
+
+(defun at-bim:sensor-ui (/ p kind z)
+  "交互：放置传感器。"
+  "nil"
+  "示例: (at-bim:sensor-ui)"
+  (@:help '("放置传感器：选点，输入类型 TEMP/HUMIDITY/CO2/PM25/SMOKE/MOTION"))
+  (setq p (getpoint "\n传感器位置:"))
+  (if p
+      (progn
+        (setq p (trans p 1 0))
+        (setq kind (getstring "\n类型<[TEMP/HUMIDITY/CO2/PM25/SMOKE/MOTION]TEMP>:"))
+        (if (= kind "") (setq kind "TEMP"))
+        (at-bim:ai-sensor p kind nil)))
+  (princ))

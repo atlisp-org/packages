@@ -128,3 +128,15 @@
 ## 补充六（2026-12-08）
 
 - 新增挖空面积（外轮廓面积减内部闭合曲线）。CAD 实测：100×100 外框减 20×20 内框，净面积返回 9600。
+
+## P0-2 数据整理流水线（pipeline.lsp，2026-12-19）✅
+
+- 新增 `pipeline.lsp`（已加入 pkg.lsp :FILES，版本 0.0.12）：
+  - 行数据统一字符串键 alist；二维表互转（`rows->table` / `table->rows`）；`get-field` / `set-field`。
+  - 字段规范化 `normalize-rows` + 别名映射 `field-map-load`（配置 `@stat:field-map-default`，内置默认别名表）。
+  - 规则过滤 `filter-rows` / 反向 `exclude-rows`（`= != > >= < <= contains startswith empty notempty in`）。
+  - 分组汇总 `group-sum`（count/sum/min/max/first/unique/join）、按键合并 `merge-rows`、流水线 `run-pipeline`（normalize/filter/exclude/group/merge/sort）。
+  - 剪贴板：`clipboard-rows` 解析 TSV，`clipboard2table` / `ai-clipboard2table` 检测表头/空数据/列数不一致后复用 `excel-draw` 绘制。
+  - 行表绘制：`rows-to-cad-table` / `ai-rows2table`（调用 `make-table`）。
+  - 菜单「数据流水线」：剪贴板转表格、示例分组统计。
+- 状态：静态 lint 0 error；未做 CAD 真机交互测试（纯函数逻辑可在 CAD 中直接用 eval 调用验证）。

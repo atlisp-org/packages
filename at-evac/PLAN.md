@@ -98,3 +98,27 @@
 | T8 | 同输入重复运行 | 结果一致 |
 | T9 | 无出口/无源/容量 0 | nil + 原因 |
 | T10 | 人数 > max-agents | 拒绝，不截断 |
+
+## 0.2.0 CAE 增强（2026-12-17）
+
+### 已完成
+
+- ✅ **t² 火灾 + 烟气层模型**：`cae.lsp` 新增 `at-evac:smoke-growth-slices`，
+  基于 t² 火 HRR、产烟体积、排烟量计算烟气层充满度并生成时间片；`smoke-source`
+  支持 `"model" "t2"`，网格 CA 自动使用该模型。
+- ✅ **场景对比**：`at-evac:ai-compare` / `compare-csv`，比较总人数、疏散时间、
+  平均时间、最大队列、烟雾暴露、失能、烟封锁、最低能见度、最高 CO 等。
+- ✅ **HTML/SVG 报告**：`at-evac:write-html-report` / `html-report`，包含指标表、
+  总疏散时间横向条形图、场景假设。
+- ✅ **CAE 对比演示**：`at-evac:ai-cae-demo`（40×20m、隔墙、12 人、3 场景）与
+  `at-evac:cae-demo`（报告+绘制基线烟雾/人员/汇总）；菜单增加「CAE 场景对比演示」。
+- ✅ **纯逻辑自测**：T5 t² 火 HRR、T6 烟气层封顶、T7 排烟折减，共 T1~T7 通过。
+- ✅ **CAD 实测**：三场景结果见 README；`smoke-growth-slices` 与 `ai-cae-demo`
+  在 AutoCAD 24.1s 实测通过。
+
+### 后续
+
+- 烟气层模型按房间/隔间分区（多区网络）与烟羽流公式标定
+- 双向耦合（烟影响路径 → 疏散反馈到烟控/排烟）
+- 楼梯/电梯/跨层疏散
+- HTML 报告增加逐时曲线（剩余人数、CO、能见度）

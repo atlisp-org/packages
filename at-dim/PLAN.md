@@ -247,3 +247,41 @@ CAD 实测（2026-12-08，ZWCAD 24.1s）：折线 (0,0)-(100,0)-(150,50) 间距 
 ## 补充十（2026-12-08）
 
 - 新增 `at-dim:ai-dim-break`（DIMBREAK Auto 模式，逐个障碍物执行 command-s），菜单「标注6」。CAD 实测 2 个标注均写入扩展字典（打断数据）。
+
+
+## P1-3 漏标尺寸检查与块长度标注（dim-audit.lsp，✅ 2026-12-19）
+
+- 新增 `dim-audit.lsp`（已加入 `:FILES`，版本 0.0.38）：
+  - `at-dim:dim-coverage (ents tol)`：扫描 LINE/POLYLINE/LWPOLYLINE 直段，与全图
+    DIMENSION 13/14 比对（端点匹配或整段落在标注区间内），返回
+    `(("missing" . ((p1 p2 length) ...)) ("total" . n) ("covered" . n))`。
+  - `at-dim:ai-missing-dims (ents tol)`：无交互返回 `(("missing" . rows) ("count" . n))`，
+    rows 为 `(序号 起点 终点 长度)` 字符串行。
+  - `at-dim:missing-dims` 交互入口（前 30 条）；容差配置 `@dim:audit-tol`（1e-3）。
+  - `at-dim:ai-dim-missing-fix (ents tol offset)` / `at-dim:missing-dims-fix`：
+    为漏标线段批量补标（复用 straight-scan / make-dim-for-seg），处理锁定层、去重、
+    UNDO Begin/End。
+  - `at-dim:ai-label-block-lengths (ents layer)`（别名 `at-dim:ai-block-length-dims`）：
+    属性块长度文字（标签 `长度/L/LENGTH/节点长度/E1/E2`），在包围盒中心写 TEXT，
+    图层配置 `@dim:label-layer`；交互 `at-dim:label-block-lengths`。
+  - 菜单组「标注检查」加入字面量项：漏标尺寸检查 / 漏标批量补标 / 块长度文字标注。
+- 状态：`atlisp-lint` 0 error；未 CAD 实测。
+
+## P1：节点长度真实尺寸标注/核对（node-dims.lsp，✅ 2026-12-19）
+
+- 新增 `node-dims.lsp`（已加入 `:FILES`，版本 0.0.39）：
+  - `at-dim:ai-node-length-dims (ents opts)`：为带长度属性（`L/长度/LENGTH/节点长度`）的块创建真实
+    `DIMENSION`；有端点坐标属性 `E1X/E1Y/E2X/E2Y`（或 `X1/Y1/X2/Y2`、合并点对 `E1/E2`）时按
+    坐标（结合块插入点/旋转/比例变换）建标注，否则按 `entity:getbox` 包围盒水平/竖直较长边；
+    `opts` 字符串键 `offset/mode/layer/use-attr`；整体 UNDO Begin/End；返回 ename 列表。
+  - `at-dim:ai-node-dim-audit (ents opts)`：核对属性 L 与实际标注（13/14 端点匹配，或标注落在
+    包围盒内且长度一致）或几何跨度，返回 `total/missing/mismatch/ok`；rows 含
+    `ename/handle/attr/measured/expected`；`opts` 支持 `tol`（默认 `@dim:audit-tol`）与
+    `fix`（缺标时自动补标后再核对）。
+  - 交互入口：`at-dim:node-length-dims`（选块/回车全图 → 输入偏移）、`at-dim:node-dim-audit`
+    （选块/回车全图 → 打印统计与明细）。
+  - 菜单「标注检查」用 `@:add-menu` 追加字面量项：节点长度标注 / 节点长度核对。
+  - 复用 `dim-audit.lsp`（`audit-attribs/audit-att-val/audit-attribs/audit-dims/...`）与
+    `batch-dim.lsp`（`make-dim-for-seg/norm-offset/norm-mode/to-ent-list`）及 `dim-core.lsp`
+    （`set-dxf/ensure-layer/undo-begin/undo-end`）。
+- 状态：`atlisp-lint` 0 error；未 CAD 实测。

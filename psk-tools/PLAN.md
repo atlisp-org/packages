@@ -10,6 +10,21 @@
 - **剖管符号（P1）**：`psk:ai-pipe-section` — 两个同心圆 + 4 条斜剖面线。
 - **跨越弯头（P1）**：`psk:ai-crossing-elbow` — 两段中心线 + 90° 圆弧倒角。
 
+## 1b. 已落地：管网连通检查 / 路径分析（psk-graph.lsp，2026-12-19）
+
+菜单「管道2」增加 `管网连通检查`（`psk:network-check`）；复用通用 `networkx` 新图算法
+API（懒加载，缺失时返回 nil 并 princ 提示），容差 `@psk:graph-tol` 缺省 1.0：
+
+- **建图（P2）**：`psk:ai-network-build lines` — 端点量化建节点、线长作权重。
+- **连通分量（P2）**：`psk:ai-network-components lines` — `(("count" . n) ("components" . ...))`。
+- **连通检查（P2）**：`psk:ai-network-check lines` — 悬空端点/孤立线段/零长度线段，
+  返回 `((code pt msg) ...)` 或 nil（本函数不依赖 networkx）。
+- **路径（P2）**：`psk:ai-network-path lines start end waypoints` — 起终点/必经点映射
+  最近节点，返回 `(("path" . nodes) ("length" . len) ("points" . ...))`。
+
+依赖 `networkx` 包提供 `networkx:graph-build` / `networkx:components` /
+`networkx:shortest-path(-len)` / `networkx:paths-with-waypoints` 等新 API。
+
 ## 2. 后续（backlog）
 
 | 优先级 | 项目 | 说明 |

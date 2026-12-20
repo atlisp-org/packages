@@ -66,6 +66,19 @@
         evac (cdr (assoc "evac-time" r)))
   (setq out (append out (list (list "T4 预动作" (<= (abs (- evac 93.3333)) 0.01)
                                  93.3333 evac))))
+  ;; T5：t² 火灾 HRR
+  (setq evac (at-evac:fire-hrr 10.0 0.01 1000.0))
+  (setq out (append out (list (list "T5 t²火 HRR" (<= (abs (- evac 1.0)) 0.001)
+                                 1.0 evac))))
+  ;; T6：烟气层充满度随时间单调增加并封顶
+  (setq evac (at-evac:smoke-layer-fraction 1000.0 0.01 100.0 0.01 0.0 100.0 3.0))
+  (setq out (append out (list (list "T6 烟气层封顶" (<= (abs (- evac 1.0)) 0.001)
+                                 1.0 evac))))
+  ;; T7：排烟降低烟气层充满度
+  (setq r (at-evac:smoke-layer-fraction 100.0 0.01 100.0 0.01 0.0 100.0 3.0)
+        evac (at-evac:smoke-layer-fraction 100.0 0.01 100.0 0.01 5.0 100.0 3.0))
+  (setq out (append out (list (list "T7 排烟折减" (and (> r 0.0) (< evac r))
+                                 1.0 (if (< evac r) 1.0 0.0)))))
   ;; 打印
   (princ "\n=== at-evac 纯逻辑自测 ===")
   (foreach row out

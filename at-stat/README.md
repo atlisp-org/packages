@@ -77,6 +77,8 @@
 | `at-stat:ai-hatch-area` | `(ents factor)` 填充表 / 换算系数（nil=1e-6） | `((图案 面积 数量) ...)` |
 | `at-stat:ai-hatch-area-table` | `(ents pt factor)` 填充表 / 表格插入点 / 换算系数 | 表格 ename |
 | `at-stat:ai-excel2table` | `(file pt sheet col-widths row-height text-height layer)` Excel/CSV 文件 / 插入点(左上角) / 工作表名（nil=第一张）/ 列宽表（nil=自动）/ 行高（nil=2×字高）/ 字高（nil=`@::scale 3.5`）/ 图层（nil=当前） | 表格图元 ename 表（线+文字）；失败 nil |
+| `at-stat:ai-rows2table` | `(rows headers title pt)` 行 alist 表 / 表头 / 标题 / 插入点 | 表格 ename；失败 nil |
+| `at-stat:ai-clipboard2table` | `(pt opts)` 插入点 / 选项 alist（header/text-height/row-height/layer/col-widths） | 表格图元 ename 表；剪贴板无数据失败 nil |
 
 示例：
 
@@ -123,11 +125,12 @@
 | `misc.lsp` | 杂项（标注线段长度/文字输出 Excel/文字计算）+ AI 入口 |
 | `hatch-area.lsp` | 填充面积统计（按图案汇总面积/数量 + 表格）+ AI 入口 |
 | `excel-import.lsp` | Excel→CAD 表格导入（读已用区域/合并单元格 + 绘制表格 + CSV 回退）+ AI 入口 |
+| `pipeline.lsp` | 数据整理流水线（行表规范化/过滤/分组汇总/合并/排序、剪贴板 TSV→表格）+ 菜单/AI 入口 |
 
 ## 作者
 
 - **VitalGG** - vitalgg@gmail.com
-- 版本: 0.0.9
+- 版本: 0.0.12
 - 分类: Common
 - 网站: http://atlisp.cn
 
@@ -153,6 +156,40 @@
   手输 `col-widths` 完全覆盖；CSV 无列宽信息，仍走旧“文字长度”算法。
 - 配置 `@stat:excel-use-colwidth`（默认 T），置 nil 可回到旧算法。
 - 旧 `at-stat:excel2table-data` 仍返回 `(matrix merges)`，不影响现有调用。
+
+## 数据整理流水线（pipeline.lsp，2026-12-19）
+
+菜单 `数据流水线`：`剪贴板转表格`、`示例分组统计`。
+
+行数据统一约定为**字符串键 alist**：`(("名称" . "A") ("数量" . "2"))`。
+函数均为无交互纯函数（剪贴板读取除外），失败返回 nil 并 `princ`。
+
+| 函数 | 说明 |
+|---|---|
+| `at-stat:normalize-rows` | 按 `(("标准字段" "别名1" ...) ...)` 规范化行（键名大小写不敏感，未命中空串，保留未映射字段） |
+| `at-stat:rows->table` / `at-stat:table->rows` | alist 行表 ↔ 二维表（首行表头）互转 |
+| `at-stat:get-field` / `at-stat:set-field` | 行字段读取 / 函数式设置 |
+| `at-stat:filter-rows` / `at-stat:exclude-rows` | 规则过滤 / 反向排除；规则 `((字段 运算符 值) ...)`，运算符 `= != > >= < <= contains startswith empty notempty in` |
+| `at-stat:group-sum` | 分组汇总；规格支持 `count`、`sum:字段`、`min:`、`max:`、`first:`、`unique:字段`、`join:字段:分隔符`；按分组键首次出现顺序 |
+| `at-stat:merge-rows` | 按键合并重复行，`sum-fields` 求和，其余取首行 |
+| `at-stat:run-pipeline` | 阶段流水线 `normalize/filter/exclude/group/merge/sort`（阶段为字符串键 alist，键 `"op"`） |
+| `at-stat:rows-to-cad-table` / `at-stat:ai-rows2table` | 行表 → 二维表 → 调用 `at-stat:make-table` 绘制，返回表格 ename |
+| `at-stat:clipboard-rows` | 读取剪贴板（lazy `clipboard:*`）按换行/Tab 解析成二维表，去空行 |
+| `at-stat:clipboard2table` / `at-stat:ai-clipboard2table` | 剪贴板 → CAD 表格（复用 `at-stat:excel-draw`）；提示表头/空数据/列数不一致；不弹模态框 |
+| `at-stat:field-map-load` | 读取 LISP 字段映射文件或内置默认别名表（配置 `@stat:field-map-default`） |
+
+```lisp
+(setq rows (at-stat:clipboard-rows))
+(setq res (at-stat:run-pipeline
+           (at-stat:normalize-rows rows (at-stat:field-map-load nil))
+           (list (list (cons "op" "filter")
+                       (cons "rules" '(("数量" ">" "0"))))
+                 (list (cons "op" "group")
+                       (cons "key-field" "名称")
+                       (cons "agg-spec" '(("合计" . "sum:数量")))))))
+(at-stat:ai-rows2table res '("名称" "合计") "汇总" '(0 0 0))
+(at-stat:ai-clipboard2table '(0 0) '(("layer" . "TABLE")))
+```
 
 ## 三角网数据交换（stat-extra.lsp，2026-12-08）
 

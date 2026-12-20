@@ -16,13 +16,16 @@
 (defvar '*at-bim:class-codes*
   '(("WALL" . 1) ("COLUMN" . 2) ("BEAM" . 3) ("SLAB" . 4)
     ("DOOR" . 5) ("WINDOW" . 6) ("STAIR" . 7) ("OPENING" . 8)
-    ("PIPE" . 9) ("EQUIPMENT" . 10) ("SPACE" . 11) ("FLOOR" . 12))
+    ("PIPE" . 9) ("EQUIPMENT" . 10) ("SPACE" . 11) ("FLOOR" . 12)
+    ("SENSOR" . 13) ("DUCT" . 14) ("CABLE" . 15) ("TRAY" . 16) ("LIGHT" . 17))
   "构件类型码，写入 XData 1070 组，用于 ssget 后按类型筛选")
 
 (defvar '*at-bim:class-prefix*
   '(("WALL" . "W") ("COLUMN" . "C") ("BEAM" . "B") ("SLAB" . "S")
     ("DOOR" . "D") ("WINDOW" . "N") ("STAIR" . "T") ("OPENING" . "O")
-    ("PIPE" . "P") ("EQUIPMENT" . "E") ("SPACE" . "SP") ("FLOOR" . "F"))
+    ("PIPE" . "P") ("EQUIPMENT" . "E") ("SPACE" . "SP") ("FLOOR" . "F")
+    ("SENSOR" . "SNS") ("DUCT" . "DU") ("CABLE" . "CA") ("TRAY" . "TR")
+    ("LIGHT" . "LT"))
   "构件编号前缀")
 
 ;;; ---------------------------------------------------------------- 环境管理

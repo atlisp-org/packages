@@ -6,7 +6,7 @@
 |------|-----|
 | 包名 | `at-block` |
 | 全名 | @lisp Block |
-| 版本 | 1.1.18 |
+| 版本 | 1.1.22 |
 | 作者 | VitalGG |
 | 邮箱 | vitalgg@gmail.com |
 | 分类 | 图块相关 |
@@ -246,6 +246,7 @@ SPLINE 等常见图元，嵌套块会按依赖顺序一并生成；不支持的�
 |------|------|------|
 | `@block:box-overlap?` | 判断两个包围盒是否有超过容差的正面积重叠（并排相接返回 nil） | `(@block:box-overlap? '((0 0 0) (3000 6000 0)) '((3000 0 0) (6000 6000 0)))` => nil |
 | `@block:overlap-pairs` | 从 块-包围盒 列表找出所有重叠块对，返回 `((blk1 blk2) ...)` | `(@block:overlap-pairs '((e1 ((0 0 0) (3000 6000 0))) (e2 ((2900 0 0) (5900 6000 0)))) 0.1)` => `((e1 e2))` |
+| `@block:ai-block-cluster` | 按间隙将图元分堆并原位建块，返回新建块参照列表；`ss` 可传选择集/图元名/图元名列表/`nil`（当前空间全部） | `(@block:ai-block-cluster (ssget) 1000)` |
 | `@block:ai-number-by-route` | 沿曲线按路径顺序给属性块编号，无交互、返回按顺序的块列表；块名可用 `车位,车位-无障碍` 传多个，统一连续编号 | `(@block:ai-number-by-route (car (entsel)) "车位,车位-无障碍" "NUMBER" 1)` |
 | `@block:find-on-curve` | 沿曲线按路径顺序查找指定块名的块（不写属性） | `(@block:find-on-curve (car (entsel)) "车位")` |
 | `@block:sort-by-snake` | 按行列蛇形排序块（成排的走 S 形，零星车位按列排最后），返回排好的 ename 列表 | `(@block:sort-by-snake blks 1200 5)` |

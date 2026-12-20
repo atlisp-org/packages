@@ -3,9 +3,10 @@
 BIM 三维建模：由二维图生成带语义的墙 / 柱 / 梁 / 板 / 门窗 / 楼梯，支持楼层、
 属性集、工程量与 IFC 导出。
 
-> **状态：M0-M4 完成，M5 先行版 + M6 天正 DXF 导入 + 楼地面/楼层对齐 + DWG 一键转 IFC（v0.5.7）**
+> **状态：M0-M4 完成，M5 先行版 + M6 天正 DXF 导入 + 楼地面/楼层对齐 + DWG 一键转 IFC（v0.6.0）**
 > 完整开发计划见 [PLAN.md](PLAN.md)，IFC 专项计划见 [IFC-PLAN.md](IFC-PLAN.md)，
-> 真实图纸分析见 [ARCH-DXF-ANALYSIS.md](ARCH-DXF-ANALYSIS.md)。
+> 真实图纸分析见 [ARCH-DXF-ANALYSIS.md](ARCH-DXF-ANALYSIS.md)，
+> .51 多专业 DWG 分析见 [ANALYSIS-51-2026-12-11.md](ANALYSIS-51-2026-12-11.md)。
 > 已打通「画构件 / 天正 DXF 导入 → 楼层 → 明细表/JSON → IFC4」闭环，
 > IFC 用 IfcOpenShell 的 schema + EXPRESS 规则双校验 0 error。
 > 已在 ZWCAD 24.1s 双机实测；AutoCAD / GStarCAD / BricsCAD 矩阵待补，故先发先行版。
@@ -20,7 +21,7 @@ BIM 三维建模：由二维图生成带语义的墙 / 柱 / 梁 / 板 / 门窗 
 |------|-----|
 | 包名 | `at-bim` |
 | 全名 | @lisp BIM |
-| 版本 | 0.5.7 |
+| 版本 | 0.6.0 |
 | 作者 | VitalGG |
 | 分类 | 建筑工程 |
 | 依赖 | `base` |
@@ -148,42 +149,56 @@ BIM 三维建模：由二维图生成带语义的墙 / 柱 / 梁 / 板 / 门窗 
 | `at-bim:ai-level-copy from to dz` | 标准层复制：源层构件复制到目标层并抬高 `dz`，重新编号、洞口随墙 |
 | `at-bim:level-copy-ui` | 交互：输入源/目标楼层与标高差 |
 | `at-bim:level-align-get` / `level-align-set` | 读取/设置某层对齐点（局部坐标 `(x y)`） |
-| `at-bim:ai-level-align-auto level mode` | 按 `COLUMNS`/`WALLS`/`SPACES`/`ALL` 的包围盒中心自动设对齐点 |
-| `at-bim:ai-level-align-apply target` | 把各层按各自对齐点平移到 `target`（默认 `(0 0)`），同步更新构件参数/轮廓/洞口 |
+| `at-bim:ai-level-align-auto level mode` | 自动设对齐点：`GRID`（默认，结构栅格投票）/ `COLUMNS` / `WALLS` / `SPACES` / `ALL`（后四种为旧包围盒中心） |
+| `at-bim:ai-level-align-grid level` | 只用结构栅格（柱心/墙轴线/门窗洞口）逐层比对参考层，设置对齐点 |
+| `at-bim:ai-level-align-fix level` | 栅格对齐并立即平移，返回移动构件数（一键修上下层错位） |
+| `at-bim:ai-level-align-apply target level` | 把各层按各自对齐点平移到 `target`（默认 `(0 0)`），`level` 非 nil 时只处理该层；同步更新构件参数/轮廓/洞口 |
 | `at-bim:level-align-ui` / `level-align-auto-ui` | 交互：拾取对齐点 / 自动设对齐点（菜单「BIM → 定义对齐点 / 自动对齐点」） |
 | `at-bim:ai-sync` | 模型自检：非实体 / 无参数 / 无轮廓 / 体积异常 |
 | `at-bim:ai-clash level` | 同层构件包围盒碰撞粗检（扫描线，最多列 10 对） |
 
-### 楼层对齐点（精确对齐）
+### 楼层对齐点（结构栅格）
+
+上下层对不齐的根因：旧逻辑「每层减本层 Y 带下限」假设各层图纸在带内的相对
+位置一致，实际各层外轮廓/内容不同，`arch.dxf` 实测带下限与真实结构栅格相差
+**3.4～11.5 m**。v0.6.0 起导入默认 `ALIGN-MODE=AUTO`：用柱心（权重 3）、
+墙/梁轴线（2，按长度放大）、门窗洞口（1）做一维偏移投票，参考层取柱最多的一层，票数最高
+且吻合率 ≥25% 才采用；某轴吻合不足时该轴退回旧带下限。3 层实测求解约 1.3 s。
 
 `ALIGN` 存在楼层数据的 `("ALIGN" x y)` 中，是**当前模型局部坐标**里的对齐点。
-导入时每层已经把源图坐标减去本层对齐点，`ALIGN` 初始为 `(0 0)`；如果各层仍有
-偏差，可以：
+新导入的模型已按栅格对齐，`ALIGN` 初始为 `(0 0)`；历史模型或手工挪动后可以：
 
-1. `at-bim:level-align-ui` 在每层平面拾取同一个物理点（轴线交点/角点）；
-2. `at-bim:ai-level-align-apply '(0 0)` 一次性把各层对齐点平移到同一目标，
-   实体会一起移动，墙上的 `OPENINGS`、`OUTLINE`/`INNER`、柱/板/房间参数同步更新。
+1. `at-bim:ai-level-align-fix nil` 一键用栅格重新对齐并平移（推荐）；
+2. 或 `at-bim:ai-level-align-grid` 只设置对齐点，再用 `ai-level-align-apply` 应用；
+3. 精确到某个人工基准点时，用 `level-align-ui` 在每层平面拾取同一物理点
+   （轴线交点/角点），再 `ai-level-align-apply '(0 0) nil`，实体会一起移动，
+   墙上的 `OPENINGS`、`OUTLINE`/`INNER`、柱/板/房间参数同步更新。
 
-自动对齐只是辅助：`ai-level-align-auto` 用构件包围盒中心，柱网/外轮廓逐层不同
-时会有偏差，**精确对齐优先用人工拾取点**。
+自动模式是辅助：柱网/外轮廓逐层不同（地下室、屋面）时会按多数结构线投票，
+仍建议导入后目视核对一次。
 
 导入时也可以直接给每层对齐点，坐标系为**源 DXF 世界坐标**：
 
 ```lisp
-;; 默认：沿用旧的“全局测量原点 + 层带 Y 下限”，不改变现有模型
+;; 默认 AUTO：按柱/墙/洞口栅格自动逐层对齐（推荐）
 (at-bim:ai-import-dxf "C:/tmp/arch.dxf" nil)
+
+;; 旧行为：各层减本层 Y 带下限（历史模型补墙时保持坐标一致）
+(at-bim:ai-import-dxf "C:/tmp/arch.dxf" '(("ALIGN-MODE" . "NONE")))
 
 ;; 显式逐层对齐：ALIGNS 可按楼层 ID，也可按 PLAN 顺序给平行表
 (at-bim:ai-import-dxf "C:/tmp/arch.dxf"
   '(("ALIGNS" . (("B1" 5188283.0 -588450.0)
                  ("L1" 5188980.0 -528010.0)))))
 
-;; 或使用自动模式（可选，默认 NONE）
+;; 或使用旧包围盒中心模式（GRID/AUTO 已是默认）
 (at-bim:ai-import-dxf "C:/tmp/arch.dxf" '(("ALIGN-MODE" . "WALLS")))
 ```
 
-T3 导入同样支持 `("ALIGNS" ...)` / `("ALIGN-MODE" ...)`；默认与 `REFERENCE`
-使用同一个测量原点，保证补入的南北墙和 TCH 主体不会整体错位。
+T3 导入同样支持 `("ALIGNS" ...)` / `("ALIGN-MODE" ...)`；默认 AUTO 时 T3 本带
+会先与参考 TCH 带的栅格求偏移，再套用参考带的逐层对齐，补入的南北墙和 TCH
+主体不会整体错位。给历史（NONE 导入）模型补 T3 时显式传 `ALIGN-MODE=NONE`，
+或补完跑一次 `at-bim:ai-level-align-fix nil`。
 
 ## 已实现（M2-5：立面图 / 剖面图）
 
@@ -214,6 +229,25 @@ T3 导入同样支持 `("ALIGNS" ...)` / `("ALIGN-MODE" ...)`；默认与 `REFER
 含 `IfcPipeSegment` / `IfcFurnishingElement` / `IfcMaterial`；梁 132 个钢筋图元、柱 68 个。
 
 > 日照：`lib/src/sun` 只有文档没有实现，暂未做。
+
+## 已实现（M4-5b：传感器 / 数字孪生清单）
+
+| 函数 | 说明 |
+|------|------|
+| `at-bim:ai-sensor pt kind opts` | 在指定点放传感器（小方块），`kind` 取 `TEMP/HUMIDITY/CO2/PM25/SMOKE/MOTION/WATER/LIGHT/PRESSURE` |
+| `at-bim:sensor-ui` | 交互放置（菜单「BIM → 放置传感器」） |
+| `at-bim:ai-export-twin path` | 导出数字孪生清单 JSON（资产台账），供 `3d-viewer` 孪生面板 / `tg306_twin.py` 使用 |
+| `at-bim:ensure-asset-id en data` | 取/生成稳定资产 ID（`ATBIM-<构件ID>`），回写 LData |
+
+- 传感器写 PSet：`SensorType` / `Unit` / `AssetID`，IFC 导出为 `IfcSensor`
+  （`TEMP→TEMPERATURESENSOR`、`CO2→CO2SENSOR`、`SMOKE→SMOKESENSOR`、`PM25→IONCONCENTRATIONSENSOR`…）
+- **所有构件**导出时自动补 `AssetID`（`ATBIM-W-L1-0001` 这种），
+  `3d-viewer` 的「孪生」按钮就是按 `Pset.AssetID` 把遥测/进度映射到构件的
+- 孪生清单格式：`{"format":"at-bim/twin/1","project":…,"assets":[{asset_id,name,class,type,level,storey,elevation,space,props}]}`
+
+实测：墙面+柱+设备+3 个传感器 → IFC 255 实体、0 error；`IfcSensor` 的
+PredefinedType 分别为 TEMPERATURESENSOR/CO2SENSOR/SMOKESENSOR；
+3d-viewer 加载后 `noAsset=0`、传感器按 `#9b5de5` 上色。
 
 ## 已实现（M4-6：MCP 工具）
 
@@ -289,6 +323,8 @@ T3 导入同样支持 `("ALIGNS" ...)` / `("ALIGN-MODE" ...)`；默认与 `REFER
 | `at-bim:ifc-door-window-type` | 按 `TypeMark` 生成 `IfcDoorType` / `IfcWindowType`，并挂 `IfcRelDefinesByType` |
 | `at-bim:ifc-material-layerset` | 墙体 `IfcMaterialLayerSet` + `IfcMaterialLayerSetUsage`（C30 + 墙厚） |
 
+> 三方（at-bim / tg306 / 3d-viewer）统一约定见 `../../3d-viewer/docs/ifc-contract.md`。
+
 导出时按构件类型写入 `IfcStyledItem`（墙/柱/梁/板/楼梯/门/窗/管线/设备各一色），
 可直接在 `../3d-viewer/` 里按类型上色查看。
 工程量同时写两份：`Pset_AtBim` 里的属性（兼容现有查看器）和标准
@@ -348,7 +384,7 @@ Revit/Navisworks 的工程量视图可直接读取。门窗按 `TypeMark`（如 
   ("LEVEL" . "L3")       ; 只导入指定楼层（分层批量）
   ("LEVELS" . (...))     ; 覆盖自动楼层
   ("ORIGIN" . (x y))     ; 覆盖测量原点
-  ("ALIGN-MODE" . "NONE") ; NONE(默认)/COLUMNS/WALLS/ALL，逐层对齐
+  ("ALIGN-MODE" . "AUTO") ; AUTO/GRID(默认，结构栅格投票)/NONE(旧带下限)/COLUMNS/WALLS/ALL
   ("ALIGNS" . ((ID x y) ...)) ; 显式源图对齐点（按 ID 或按 PLAN 顺序）
   ("WALLS" . T) ("COLUMNS" . T) ("OPENINGS" . T) ("SPACES" . T))
 ```
@@ -481,6 +517,405 @@ Revit/Navisworks 的工程量视图可直接读取。门窗按 `TypeMark`（如 
 - 外部 DWG 走 `AccoreConsole.exe`（AutoCAD 安装目录）同步转 DXF；找不到时返回 FAIL。
 - 天正 `TCH_*` 是自定义对象，**外部 DWG 建议先在天正里打开再转**；AccoreConsole 适合 T3/普通 WALL 图层图纸。
 
+## 已实现（楼层上下按 1-建筑.dwg 柱网对齐）
+
+新增 `scripts/align_architecture_storeys.py`：从 `1-建筑.dwg` 导出的 TCH DXF
+（`arch.dxf`）读取 `TCH_COLUMN`，按层匹配 IFC 柱网，直接平移
+`IfcBuildingStorey.ObjectPlacement`，整层墙/柱/门窗/房间一起移动。
+
+```bash
+python3 scripts/align_architecture_storeys.py \
+  --ref arch.dxf \
+  --source-ifc ../3d-viewer/models/arch.ifc \
+  --ifc ../3d-viewer/models/arch.ifc \
+        ../3d-viewer/models/arch-mep.ifc \
+        ../3d-viewer/models/architecture.ifc \
+        ../3d-viewer/models/plumbing.ifc \
+        ../3d-viewer/models/hvac.ifc \
+        ../3d-viewer/models/electrical.ifc
+```
+
+柱网对齐的校正量（历史）：
+
+- B1：0
+- L1/L2：-0.14 m
+- L3/L4/L5：-1.91 m
+- RF：-0.19 m
+
+柱网残差中位数约 3 mm。
+
+## 已实现（M10-11：按 1-建筑.dwg 的 IFC 对齐点对齐）
+
+`1-建筑.dwg` 每层平面里有一个同名块「对齐点」（圆 + 文字 `IFC对齐点`），
+插入点就是该层的 IFC 对齐基准，7 个点对应 B1/L1-L5/RF。用
+`scripts/align_ifc_points.py` 读取这些点，并用柱网匹配把源图坐标换算到
+当前 IFC 世界坐标，再平移各层 `IfcBuildingStorey`：
+
+```bash
+python3 scripts/align_ifc_points.py \
+  --points arch-align-points.json \
+  --ref-dxf arch.dxf \
+  --ref-level L1 \
+  --ifc ../3d-viewer/models/arch.ifc \
+        ../3d-viewer/models/arch-mep.ifc \
+        ../3d-viewer/models/architecture.ifc \
+        ../3d-viewer/models/plumbing.ifc \
+        ../3d-viewer/models/hvac.ifc \
+        ../3d-viewer/models/electrical.ifc
+```
+
+本次点对齐结果（以 L1 点为共同目标）：
+
+- B1：dx `+0.050 m`，dy `-4.961 m`（主轴 1-A 与 L1 重合；南侧保留外凸）
+- L1/L2：0
+- L3/L4/L5：dy `+0.050 m`
+- RF：dy `+6.525 m`
+- 柱网匹配残差：`0.000 m`
+
+对齐点是**源图世界坐标**（mm），不是相对坐标；脚本用源图柱网和 IFC 柱心
+匹配得到实际换算量，不依赖历史导入时的楼层带下限。若后续重新导出
+`1-建筑.dwg` 并移动了对齐点，只需更新 `arch-align-points.json` 后重跑。
+
+## 已实现（M10-12：暖通平面按 4-暖通.dwg 的对齐点更新）
+
+`4-暖通.dwg` 的 23 张暖通平面（B1 通风/采暖，L1-L5 通风/空调/采暖/地热，
+RF 空调）也各有一个「对齐点」块，位置是各平面自己的 1-A 轴交点。
+`hvac-align-points.json` 按「层/系统」保存这些源图坐标；生成器用
+`--hvac-points` 把每张平面自己的点映射到建筑同一个 1-A 世界点。
+
+```bash
+python3 scripts/build_multidiscipline_ifc.py \
+  --arch ../3d-viewer/models/arch.ifc \
+  --struct /tmp/opencode/dwg51/2-结构_t3.dxf \
+  --plumb  /tmp/opencode/dwg51/3-给排水_orig.dxf \
+  --hvac   /tmp/opencode/dwg51/4-暖通_t3.dxf \
+  --elec   /tmp/opencode/dwg51/5-电_t3.dxf \
+  --hvac-points hvac-align-points.json \
+  --align-world 5144.6325973 -611.9572374 \
+  --detail -o ../3d-viewer/models/arch-mep.ifc \
+  --split-dir ../3d-viewer/models
+```
+
+本次更新后 `hvac.ifc` 的 23 个平面点全部映射到同一 1-A 目标；HVAC 不再按
+源平面 bbox 中心/缩放定位。`arch-mep.ifc`、四专业拆分件已同步重建。
+
+## 已实现（M10-13：电气平面按 5-电.dwg 的对齐点更新）
+
+`5-电.dwg` 共 28 个「对齐点」：B1-L5 的自动报警/弱电/照明/动力各 4 个（24 个），
+RF 的自动报警和配电各 1 个（其中「设备层配电平面图」已补入电气模型），
+以及基础接地、屋面避雷 2 个特殊平面。`elec-align-points.json` 按「层/系统」
+保存源图点；生成器用 `--elec-points` 将 26 张楼层平面映射到建筑同一个
+1-A 世界点，采用 1:1 平移。基础接地/屋面避雷不是楼层平面，不写入楼层 IFC。
+
+```bash
+python3 scripts/build_multidiscipline_ifc.py \
+  --arch ../3d-viewer/models/arch.ifc \
+  --struct /tmp/opencode/dwg51/2-结构_t3.dxf \
+  --plumb  /tmp/opencode/dwg51/3-给排水_orig.dxf \
+  --hvac   /tmp/opencode/dwg51/4-暖通_t3.dxf \
+  --elec   /tmp/opencode/dwg51/5-电_t3.dxf \
+  --hvac-points hvac-align-points.json \
+  --elec-points elec-align-points.json \
+  --align-world 5144.6325973 -611.9572374 \
+  --detail -o ../3d-viewer/models/arch-mep.ifc \
+  --split-dir ../3d-viewer/models
+```
+
+## 已实现（M10-14：结构梁按 2-结构.dwg 的对齐点更新）
+
+`2-结构.dwg` 共 19 个「对齐点」：顶板配筋图 6 个（B1-L5）、顶梁配筋图 6 个
+（B1-L5）、框架柱/墙柱平面图 6 个（B1-L5）、基础柱平面 1 个。
+`struct-align-points.json` 按「层/类型」保存；结构 IFC 只补 BEAM，因此取
+`beam` 点的 6 张顶梁配筋图。生成器用 `--struct-points` 按「顶梁配筋图」
+标题窗口裁切梁线，排除了原先混入的左侧板配筋图梁线和右侧柱图，并以
+对齐点做 1:1 平移；结构梁由 850 根（含重复/缩放错误）修正为 636 根。
+
+## 已实现（M10-15：给排水平面按 3-给排水.dwg 的对齐点更新）
+
+`3-给排水.dwg` 找到 12 个「对齐点」，按两列平面（left/right）分布：
+left 列为 B1、L1、L3、L4、L5、RF（L2 平面未找到点，坐标由 L3/L1
+线性插值估算），right 列为 B1-L5；共 12 张楼层平面。
+`plumb-align-points.json` 按「层/列」保存源图点；生成器用 `--plumb-points`
+逐张平面裁切并映射到建筑同一个 1-A 世界点，改为按各层实际平面生成，
+不再使用旧的 B1/TYP 双带和系统示意图。
+
+完整重建命令：
+
+```bash
+python3 scripts/build_multidiscipline_ifc.py \
+  --arch ../3d-viewer/models/arch.ifc \
+  --struct /tmp/opencode/dwg51/2-结构_t3.dxf \
+  --plumb  /tmp/opencode/dwg51/3-给排水_orig.dxf \
+  --hvac   /tmp/opencode/dwg51/4-暖通_t3.dxf \
+  --elec   /tmp/opencode/dwg51/5-电_t3.dxf \
+  --hvac-points hvac-align-points.json \
+  --elec-points elec-align-points.json \
+  --struct-points struct-align-points.json \
+  --plumb-points plumb-align-points.json \
+  --align-world 5144.6325973 -611.9572374 \
+  --detail -o ../3d-viewer/models/arch-mep.ifc \
+  --split-dir ../3d-viewer/models
+```
+
+## 已实现（M10-16/M10-17：详细 IFC 数据与多专业拆分）
+
+详细化（`build_multidiscipline_ifc.py --detail`）：
+
+- 管线按源图最近标注解析 `DN/De/Φ` 管径；风管/桥架解析 `W x H` 并改为矩形拉伸体，
+  不再统一圆管近似；缺标注时按系统/图层默认尺寸。
+- 设备按类别输出 `IfcSanitaryTerminal` / `IfcValve` / `IfcFlowTerminal` /
+  `IfcLightFixture` / `IfcOutlet` / `IfcElectricDistributionBoard` 等语义类。
+- 每个构件写 `AT_BIM` 详细 PSet（尺寸/长度/截面积/体积/材质/类别/来源图层/标注）
+- 消防管道（`IfcPipeSegment`，源图层含消防/喷淋）额外写入红色 `IfcSurfaceStyle`
+  （RGB `1,0,0`）与 `IfcStyledItem`；独立文件和合模型中的消防管道均为红色。
+  及标准 `Pset_*SegmentCommon`、`Qto_*SegmentBaseQuantities`、`IfcMaterial`、
+  `Ifc*SegmentType` 类型对象；结构梁补 `Qto_BeamBaseQuantities`，建筑构件补材质。
+
+拆分文件（每个 MEP 实体只归入一个拆分专业，合模型 `arch-mep.ifc` 仍保留全部）：
+
+| 文件 | 内容 |
+|------|------|
+| `architecture.ifc` | 纯建筑（墙/柱/板/门窗/空间） |
+| `structure.ifc` | 仅结构梁 |
+| `plumbing.ifc` | 生活给排水、热给水、卫生洁具 |
+| `fire-protection.ifc` | 消防水/喷淋/阀门/设备 + 火灾自动报警 |
+| `hvac.ifc` | 空调/采暖/地热 |
+| `ventilation.ifc` | 通风/排烟风管、风口/末端 |
+| `electrical.ifc` | 强电/照明/动力/插座/配电箱 |
+| `monitoring.ifc` | 监控/弱电/安防/通讯 |
+
+当前拆分构件数：architecture 4,666、structure 636、plumbing 320、
+fire-protection 6,491、hvac 6,496、ventilation 4,715、electrical 7,415、
+monitoring 1,771；合模型 27,208 MEP + 636 梁，约 98 MB。
+
+## 已实现（M10-19：3-给排水.dwg 喷淋系统补充）
+
+当前 `3-给排水.dwg` 中喷淋为天正 `TCH_*` 自定义对象，旧的 `3-给排水_orig.dxf`
+没有导出这些对象，因此之前 IFC 缺少喷头/喷淋管。已通过 CAD MCP 从当前 DWG 提取：
+
+- `EQUIP_喷头` 的 `TCH_EQUIPMENT`：1,514 个喷头（右列 B1-L5 各层平面）；
+- `PIPE-喷淋` / `VPIPE-喷淋` 的 `TCH_PIPE`、LINE、LWPOLYLINE：2,394 段喷淋管；
+- 右列各层对齐点复用 `plumb-align-points.json`，1:1 映射到建筑 1-A 轴。
+
+结果保存为 `sprinkler-plans.json`，已补入 `fire-protection.ifc` 与 `arch-mep.ifc`：
+喷头为 `IfcFireSuppressionTerminal`，喷淋管为 `IfcPipeSegment`（System=sprinkler），
+喷头和喷淋管均写红色样式；当前 `fire-protection.ifc` 共 6,491 个 MEP 构件
+（其中 1,514 个喷头、2,566 根消防/喷淋管），合模型 27,208 个 MEP 构件（约 98 MB）。
+脚本：`scripts/add_sprinkler_ifc.py`，生成器新增 `--sprinkler-json`。
+
+## 已实现（M10-20：1 层及以上东南角 45° 斜墙修正）
+
+针对 1 层及以上东南角墙体被识别为直角封口的问题，新增
+`scripts/fix_se_corner_wall.py`：按几何定位 L1-L5 东南角南墙（`x≈5228..5234,
+y≈-612..-607`）及原短斜墙，删除旧直角墙后替换为 350 厚、与原墙同高度的
+45° 斜墙 `W-Lx-SE45`（B1 保持不变）。`arch.ifc`、`architecture.ifc`、
+`arch-mep.ifc` 均已修正；墙数由 2,420 调整为 2,418，建筑构件 4,443 个。
+
+## 已实现（M10-5/M10-6：多专业合并 IFC）
+
+`scripts/build_multidiscipline_ifc.py` 以建筑 IFC 为基准，读取结构/给排水/暖通/电气 DXF，
+按平面标题与楼层行裁切、等比对齐，生成合并 IFC：
+
+```bash
+python3 scripts/build_multidiscipline_ifc.py --detail \
+  --arch ../3d-viewer/models/arch.ifc \
+  --struct /tmp/2-结构_t3.dxf \
+  --plumb /tmp/3-给排水_orig.dxf \
+  --hvac /tmp/4-暖通_t3.dxf \
+  --elec /tmp/5-电_t3.dxf \
+  -o ../3d-viewer/models/arch-mep.ifc
+```
+
+实测结果（2026-12-11，广诚项目）：
+
+- 建筑：2418 墙 / 370 柱 / 344 板 / 344 房间；
+- 结构：636 根 IfcBeam（B1-L5），独立 `structure.ifc`；
+- MEP：27,208 根/件（含详细尺寸/材质/类型/工程量/标准 Pset）；结构 636 根梁；
+- IfcOpenShell schema + EXPRESS 0 error；
+- 3d-viewer 已增加“广诚商务广场（多专业）”模型入口。
+
+按专业拆分为 4 个 IFC：
+
+```text
+architecture.ifc   建筑（纯建筑）
+structure.ifc      结构（仅结构梁）
+plumbing.ifc       给排水（生活给排水）
+fire-protection.ifc 消防（消防水/喷淋/火灾报警）
+hvac.ifc           暖通（空调/采暖/地热）
+ventilation.ifc    通风/排烟
+electrical.ifc     电气（强电/照明/动力）
+monitoring.ifc     监控/弱电/安防/通讯
+```
+
+生成命令：
+
+```bash
+python3 scripts/build_multidiscipline_ifc.py --detail \
+  --split-dir ../3d-viewer/models/split \
+  --arch ../3d-viewer/models/arch.ifc \
+  --struct /tmp/2-结构_t3.dxf --plumb /tmp/3-给排水_orig.dxf \
+  --hvac /tmp/4-暖通_t3.dxf --elec /tmp/5-电_t3.dxf \
+  -o ../3d-viewer/models/arch-mep.ifc
+```
+
+拆分文件沿用同一项目/楼层/坐标基准，可单独打开或叠加。
+详细分析见 [ANALYSIS-51-2026-12-11.md](ANALYSIS-51-2026-12-11.md)。
+
+## 已实现（M10-20：DWG ↔ IFC 信息互通与当前 DWG 语义同步）
+
+- `scripts/enrich_ifc_from_dwg.py`：用当前 `1-建筑.dwg` 的天正 TCH DXF 回填 IFC：
+  - 恢复 344 个 `IfcSpace` 的中文 `RoomName` / `RoomNumber` / `RoomArea` / `RoomHeight`；
+  - 回填 370 柱、1141 TCH 墙、479 门窗/洞口的 `TianzhengHandle`、`DWGLayer`、`DWGFile`、`DWGType`；
+  - 同步恢复中文门窗 `TypeMark`。
+- `scripts/backfill_t3_wall_handles.py`：把 T3 双线墙匹配回 `1-建筑_t3.dwg` 的 LINE 句柄：
+  - 按楼层对齐点变换到 IFC 世界坐标，沿墙边界匹配 `WALL`/`PUB_WALL`/`DOOR_FIRE`/`CURTWALL`；
+  - 1,267 面 T3 墙全部写入 `DWGHandle`/`DWGHandles`（3,670 条源线、3,531 个唯一句柄）。
+- `scripts/backfill_sprinkler_handles.py`：从当前 `3-给排水.dwg` CAD 句柄回填喷淋：
+  - 一号一匹配修复重合/重复命中：1,514/1,514 喷头、2,394/2,394 喷淋管全部回填 `DWGHandle`；
+  - 兼容 `EQUIP_喷淋` 层 `普通设备` 与 `PIPE-喷淋` 层 `LINE`/`LWPOLYLINE` 管线，保留真实 `DWGType`。
+- `scripts/ifc_dwg_bridge.py`：DWG ↔ IFC 双向桥：
+  - `export-map`：导出 IFC 产品 ↔ DWG 文件/handle/图层/类型映射（最终 10 个 IFC 文件、69,749 行、69,617 条已链接、6 个源 DWG）；
+  - `annotate-dxf`：把 `IFC_GLOBALID` / `IFC_CLASS` 等写入源 DXF 的 `AT_BIM_IFC` XDATA；
+  - `sync-ifc`：读取 XDATA 中的 `DWG_NAME` / `DWG_NOTE` / `DWG_STATUS` 回写 IFC PSet `DWG_Sync`。
+- `scripts/build_multidiscipline_ifc.py`：MEP/梁/喷淋 PSet 增加 `DWGFile`、`DWGHandle`、`DWGLayer`、`DWGType`，
+  保留 T3 句柄与喷淋真实来源信息。
+- 联动副本（`~/广诚商务广场商业综合楼项目/IFC_互通/linked/`）：6 个 DXF，共 33,708 个图元写入 XDATA
+  （建筑 TCH 2,337、T3 3,531、结构 636、给排水 4,400、暖通 11,211、电气 11,593）。
+- 发布：`arch.ifc` / `architecture.ifc` / `arch-mep.ifc` / `fire-protection.ifc` 及 `.gz`
+  已同步到 s1/s3 并通过 SHA256 校验。
+- 分析报告：`PROJECT-ANALYSIS-2026-12-17.md`。
+
+## 已实现（M10-21：按墙/柱外轮廓重建楼地面）
+
+旧 `IfcSlab` 由 TCH_SPACE 面积/周长反算成 344 个轴对齐矩形，房间一不规则就互相
+重叠、穿墙并伸到建筑外；B1 车库只覆盖 537/2002 m²，L5「大厅上空」挑空也误生成
+楼地面。新增 `scripts/rebuild_floor_slabs.py` 修复：
+
+- 用本层 `IfcWall` / `IfcColumn` 世界坐标 2D 轮廓，20mm 光栅化 + 横纵方向闭运算
+  补齐外墙门窗/幕墙缺口、填室内房间，提取本层建筑外轮廓（保留退台/凹口/45° 斜角）；
+- 天正 T3 图上已有建筑轮廓时优先采用并通过 IoU 自动识别（广诚 B1 handle `7189`、
+  L1 handle `968B`）；
+- L5 扣除「大厅上空」墙内皮围合洞口 `(5212.41,-600.25)-(5227.96,-577.13)`，
+  生成 `IfcArbitraryProfileDefWithVoids`（1 个洞）；RF 保留 3 个独立机房轮廓；
+- 每层板顶 = 楼层标高、向下 50mm，写 `Pset_AtBim`（`Source` / `Area` / `Thickness` /
+  `ElementType=FLOOR` / `Category=楼地面` / `Level` / `ElementId`），不伪造 DWG 句柄。
+
+广诚项目结果（`arch.ifc` / `architecture.ifc` / `arch-mep.ifc` 各 9 块）：
+
+| 楼层 | 块数 | 面积 m² | 说明 |
+|---|---:|---:|---|
+| B1 | 1 | 2001.56 | 图上轮廓，车库整板 |
+| L1 | 1 | 1576.17 | 图上轮廓；原南侧墙柱外凸小井道未计入 |
+| L2 | 1 | 1580.93 | 墙柱外轮廓 |
+| L3 / L4 | 各 1 | 各 1774.97 | 墙柱外轮廓 |
+| L5 | 1 | 1332.57 | 墙柱外轮廓扣大厅上空洞口 |
+| RF | 3 | 130.52 | 3 个电梯机房/楼梯间 |
+| **合计** | **9** | **10,171.69** | 50mm 厚，体积 508.6 m³ |
+
+三模型产品数变为 `arch.ifc` 4,108、`architecture.ifc` 4,108、`arch-mep.ifc` 31,952；
+IfcOpenShell schema 0 error，`npm run test:ifc` 通过（9 块 IfcSlab / 10,171.7 m²）。
+重新导出映射：**68,075 行 / 67,943 条已链接 / 132 条未链接**（其中 27 条为 3 个模型
+的楼地面，无源句柄）；非楼地面构件 GlobalId/expressID 未变，联动 DXF 无需重写。
+三模型及 `.gz` 已同步 s1/s3 并校验 SHA256（详见
+`PROJECT-ANALYSIS-2026-12-17.md` 第 7 节）。房间 `IfcSpace` 仍为矩形占位，未改。
+
+## 已实现（M10-22：竖向 T3 墙 TCH 洞口/门窗补齐）
+
+当前 `1-建筑.dwg` 主楼 758 个 `TCH_OPENING` 中，旧模型只在水平 TCH 墙上生成了
+479 处门窗/洞口，竖向 T3 墙上的 279 个（50 门 + 229 窗）缺失。新增
+`scripts/attach_tch_openings.py` 补齐：
+
+- 按对齐点转换 758 个 TCH 洞口到 IFC 世界坐标，按已存在的 `TianzhengHandle`
+  排除 479 个，余 279 个全部匹配父墙：`gap` 248（T3 墙片已让开门窗，挂相邻墙片，
+  空隙宽度平均误差 2mm、最大 100mm）、`inside` 10（含 `W-Lx-SE45` 5 处、TCH 墙 1 处）、
+  `nearest` 21（卫生间 600×1800 蹲位门挂最近薄隔墙）；父墙来源 T3 246 / TCH_WALL 28 /
+  SE45Corner 5；
+- 每处生成与既有对象同构的 `IfcOpeningElement` + `IfcDoor`/`IfcWindow`，写
+  `Pset_AtBim`（Width/Height/TianzhengHandle/DWGFile/DWGLayer/DWGType/TypeMark/
+  含 FM 标签写 FireRating/BlockName）及 `IfcRelVoidsElement`/`IfcRelFillsElement`；
+  洞口盒宽=TCH 宽、厚=墙厚+20mm、高=TCH 高，门窗台 0/窗默认 900mm（5 处高窗台 0）；
+- 三模型同步：每模型 758 个 `IfcOpeningElement`、158 个 `IfcDoor`、600 个
+  `IfcWindow`、9 个 `IfcSlab`；产品数 `arch.ifc`/`architecture.ifc` 4,666、
+  `arch-mep.ifc` 32,510；schema + EXPRESS 0 error，`npm run test:ifc` / `npm test` 通过；
+- 映射重导出 **69,749 行 / 69,617 条已链接 / 132 条未链接**（6 源 DWG 唯一 handle
+  33,988；`1-建筑.dwg` 2,617）；联动副本 `1-建筑_ifc-linked.dxf` 重标注 2,616 个实体
+  （缺 `41B6`），6 个联动副本共 33,987 个图元带 XDATA；既有 GlobalId/expressID 未变；
+- 三模型及 `.gz` 已同步 s1/s3 校验 SHA256，详见 `PROJECT-ANALYSIS-2026-12-17.md` 第 8 节。
+
+说明：墙实体几何未做布尔开洞，与旧 479 处做法一致（门窗盒厚墙厚+20mm 覆盖墙面；
+T3 竖墙片本身已按洞口断开）。房间 `IfcSpace` 仍为矩形占位。
+
+## 已实现（M10-23：AI 辅助设计确定性能力与 IFC 质量审查）
+
+新增 `scripts/ifc_quality_audit.py`：确定性只读 IFC 设计质量审查，输出
+P0/P1/P2 规则、证据、可读报告与 JSON：
+
+- `IFC-SCHEMA-01` 可解析（加 `--schema-validate` / `--express-rules` 做全量校验）；
+- `IFC-GUID-01` GlobalId 非空且唯一；
+- `IFC-SPATIAL-01` 构件均有楼层/空间归属；`IFC-STOREY-01` 楼层标高有效且每层非空；
+- `IFC-SLAB-01` 每层楼地面存在，板顶=楼层标高、Pset 面积与几何面积一致；
+- `IFC-SPACE-01` 房间名称/面积完整；`IFC-OPENING-01` 门窗与洞口 voids/fills 成对；
+- `IFC-MAP-01/02` 接 `--map ifc-dwg-map.json` 核对未链接项类别与源句柄覆盖。
+
+```bash
+python3 scripts/ifc_quality_audit.py ../3d-viewer/models/arch.ifc \
+  --map /path/ifc-dwg-map.json --json
+python3 scripts/ifc_quality_audit.py ../3d-viewer/models/arch-mep.ifc \
+  --map /path/ifc-dwg-map.json --json
+```
+
+当前广诚三模型结果：9 条规则全 PASS（产品 4,666 / 32,510、Slab 9 / 10,171.70 m²、
+Space 344、Door 158 / Window 600 / Opening 758；arch-mep 快速模式约 21s）。
+
+同时把 at-bim 的无交互入口接入 AI 辅助设计链路：
+
+- `agent/src/package-capabilities.js` 新增 4 个确定性包能力（cad-designer 命中后直接
+  调 at-bim，不再让模型裸写 LISP/IFC）：
+  - `floor-slab` → `at-bim:ai-floor` / `at-bim:ai-floor-rooms`（解析楼层/厚度/按房间模式）；
+  - `bim-model-check` → `at-bim:ai-sync` + `at-bim:ai-schedule`；
+  - `bim-export-ifc` → `at-bim:ai-export-ifc`（解析输出路径）；
+  - `bim-dwg-to-ifc` → `at-bim:ai-dwg-to-ifc`（当前 DWG/DXF → 自动 TCH/T3 导入 → IFC）；
+  - `bim-level-copy` → `at-bim:ai-level-copy`（复制标准层，解析 from/to/dz；缺 dz 时用 `at-bim:level-elev` 自动求标高差）；
+  - `bim-clash` → `at-bim:ai-clash`（同层构件碰撞/冲突粗检，可按层）；
+  - `bim-align-levels` → `at-bim:ai-level-align-fix`（结构栅格对齐楼层、修复上下层错位）；
+  - `bim-schedule-csv` → `at-bim:ai-schedule-csv`（导出工程量明细 CSV，解析路径/默认同目录）；
+  - `bim-wall-layers` → `at-bim:ai-set-wall-layers-spec`（设置墙体材料层，如 `C30:200,XPS:50`）；
+- `agent/src/intent-classifier.js` 新增 `bim-design` 路由（楼地面/自检/IFC导出/
+  DWG→IFC/楼层复制 → cad-designer）；`检查IFC模型` → `drawing-analyst/ifc-audit`，
+  由 `ifc-audit.js` 直接调用只读 MCP `bim_ifc_audit`（不连 CAD、不调 LLM），
+  输出报告与结构化 findings；
+- `mcp-server` 新增工具 `bim_floor`、`bim_level_copy`、`bim_ifc_audit`、`bim_clash`、`bim_align_levels`、
+  `bim_schedule_csv`、`bim_set_wall_layers`，并把 `BIM` 类工具纳入 standard 档
+  （standard 281→297，full 402→409）；`bim_ifc_audit` 与 `bim_clash` 为只读，前者不需要连接 CAD；
+- 测试：agent `package-capabilities` + `intent-classifier` 121 例通过、路由回归 143/143；
+  mcp-server `bim-handlers`/profile/mcp-tools 等 161+ 例通过；Python 审查在
+  `arch.ifc` / `arch-mep.ifc` 实测全 PASS。
+
+## 已实现（M10：多专业 MEP DXF 导入）
+
+新增 `dxf-mep.lsp`，从给排水/暖通/电气 T3 或 DXF 识别：
+
+| 图层关键字 | 构件类 | IFC |
+|---|---|---|
+| PIPE / VPIPE / VRV-PIPE | `PIPE` | `IfcPipeSegment` |
+| DUCT | `DUCT` | `IfcDuctSegment` |
+| WIRE / CABLE / LWIRE | `CABLE` | `IfcCableSegment` |
+| CABLETRAY / TRAY | `TRAY` | `IfcCableCarrierSegment` |
+| LIGHT / LAMP | `LIGHT` | `IfcLightFixture` |
+| EQUIP / EQ- / ELEMENT | `EQUIPMENT` | `IfcFurnishingElement` |
+
+```lisp
+(at-bim:ai-import-dxf-mep "C:/tmp/3-给排水_t3.dxf"
+  '(("LEVELS" . (("L1" "一层" 0.0 3600.0)))
+    ("OFFSET" . (0.0 0.0))
+    ("Z" . 2300.0)))
+```
+
+- 支持 `LEVELS`、`ORIGIN`、`OFFSET`、`Z`、`LEVEL`、`PIPE-D`/`DUCT-D` 等；
+- 风管当前用圆管近似，设备用包围盒占位；
+- 真实项目多系统图纸需要先按“系统列 × 楼层行”裁切并逐平面平移，
+  分析见 [ANALYSIS-51-2026-12-11.md](ANALYSIS-51-2026-12-11.md)。
+
 ## 已实现（M3-5/M3-6 增补：IFC 空间 / 原点 / 门窗属性）
 
 - `SPACE` 构件 → `IfcSpace`（`CompositionType=.ELEMENT.`、
@@ -500,7 +935,8 @@ Revit/Navisworks 的工程量视图可直接读取。门窗按 `TypeMark`（如 
 | `at-bim:ai-column` / `ai-beam` / `ai-slab` / `ai-stair` | 柱/梁/板/楼梯 |
 | `at-bim:ai-floor` / `ai-floor-pts` / `ai-floor-rooms` | 楼地面：自动/指定边界/按房间 |
 | `at-bim:ai-level-align` / `ai-level-align-list` | 设置/查看楼层对齐点 |
-| `at-bim:ai-level-align-auto` / `ai-level-align-apply` | 自动设对齐点 / 按对齐点平移各层 |
+| `at-bim:ai-level-align-auto` / `ai-level-align-apply` | 自动设对齐点（默认 GRID）/ 按对齐点平移各层 |
+| `at-bim:ai-level-align-grid` / `ai-level-align-fix` | 栅格设对齐点 / 栅格对齐并立即平移（修上下层错位） |
 | `at-bim:ai-wall-from-lines ents h z opts` | 双线识别成墙 |
 | `at-bim:ai-recognize-columns` / `ai-recognize-beams` | 识别柱 / 梁 |
 | `at-bim:ai-recognize-grids` / `ai-recognize-openings` | 识别轴网 / 门窗块 |
@@ -512,6 +948,8 @@ Revit/Navisworks 的工程量视图可直接读取。门窗按 `TypeMark`（如 
 | `at-bim:ai-pipe pts dia opts` | 生成 3D 管线 |
 | `at-bim:ai-equipment blk pt opts` | 放置设备 |
 | `at-bim:ai-material sel name` | 设置材质 |
+| `at-bim:ai-sensor pt kind opts` | 放置传感器（IfcSensor） |
+| `at-bim:ai-export-twin path` | 导出数字孪生资产清单 JSON |
 | `at-bim:ai-elevation dir level origin` | 生成示意立面 |
 | `at-bim:ai-section axis pos level origin` | 生成示意剖面 |
 | `at-bim:ai-export-ifc [path]` | 导出 IFC4 |
@@ -527,6 +965,7 @@ Revit/Navisworks 的工程量视图可直接读取。门窗按 `TypeMark`（如 
 | `at-bim:ai-import-dxf path opts` | 天正 TCH_* DXF → 楼层/墙/柱/洞口/房间 |
 | `at-bim:ai-dxf-t3-report path` | 分析 T3 DXF 的 WALL 双线 |
 | `at-bim:ai-import-dxf-t3 path opts` | T3 DXF 双线 → 3D 墙（补齐南北向） |
+| `at-bim:ai-import-dxf-mep path opts` | 给排水/暖通/电气 MEP → PIPE/DUCT/CABLE/TRAY/设备/灯具 |
 | `at-bim:ai-probe` | 返回当前 CAD 的 3D 能力报告（单行字符串） |
 | `at-bim:ai-ifc-selftest` | 写一个最小 IFC 文件并自检，返回 `file/header/entities/footer/ascii` 报告 |
 | `at-bim:ai-ifc-demo [path]` | 导出两层小楼完整 IFC（墙/板/柱/梁/门洞/PSet/材料），返回校验报告 |
@@ -567,6 +1006,7 @@ IfcOpenShell 0.9 的 schema 与 EXPRESS 规则校验均为 0 error。
 | BIM → 画管线 | `(at-bim:pipe-ui)` | 3D 管线 |
 | BIM → 放置设备 | `(at-bim:equipment-ui)` | 设备图块 |
 | BIM → 设置材质 | `(at-bim:material-ui)` | 材质名 |
+| BIM → 放置传感器 | `(at-bim:sensor-ui)` | 温度/CO2/烟感… |
 | BIM → 墙上开洞(门) | `(at-bim:opening-ui "DOOR")` | 选墙开 1000×2100 门洞 |
 | BIM → 墙上开洞(窗) | `(at-bim:opening-ui "WINDOW")` | 选墙开窗洞（默认 1500×1500、窗台 900） |
 | BIM → 能力探测 | `(at-bim:ai-probe)` | 打印当前 CAD 的 3D 能力 |
@@ -576,6 +1016,7 @@ IfcOpenShell 0.9 的 schema 与 EXPRESS 规则校验均为 0 error。
 | BIM → 定义对齐点 | `(at-bim:level-align-ui)` | 拾取某层对齐点（轴线交点/角点） |
 | BIM → 自动对齐点 | `(at-bim:level-align-auto-ui)` | 按构件包围盒中心自动设对齐点 |
 | BIM → 对齐楼层 | `(at-bim:level-align-apply-ui)` | 把各层按对齐点平移到共同目标点 |
+| BIM → 栅格对齐楼层 | `(at-bim:ai-level-align-fix nil)` | 按柱/墙栅格一键修上下层错位 |
 | BIM → DXF 分析 | `(at-bim:dxf-report-ui)` | 统计天正墙/柱/洞/房间与自动楼层 |
 | BIM → 导入 DXF(天正) | `(at-bim:dxf-import-ui)` | 按自动楼层导入 TCH_* 墙/柱/门窗洞/房间 |
 | BIM → T3 双线分析 | `(at-bim:dxf-t3-report-ui)` | 统计 T3 DXF 的 WALL 双线 |
@@ -636,6 +1077,9 @@ IfcOpenShell 0.9 的 schema 与 EXPRESS 规则校验均为 0 error。
 | `ifc-core.lsp` | IFC4 模型结构：单位 / 上下文 / 多楼层 / placement / 轮廓 / 构件 / 洞口 / 空间 / PSet |
 | `dxf.lsp` | M6 天正 DXF 扫描、TCH_* 解析、自动楼层、墙/柱/洞/房间导入 |
 | `dxf-t3.lsp` | T3 导出 DXF 的 WALL 双线识别（补齐南北向墙） |
+| `dxf-mep.lsp` | MEP DXF 导入：管道/风管/电缆/桥架/设备/灯具 |
+| `scripts/build_multidiscipline_ifc.py` | 建筑+结构+水暖电合并 IFC 生成器 |
+| `scripts/ifc_quality_audit.py` | IFC 设计质量确定性审查（P0/P1/P2 + JSON） |
 | `dwg.lsp` | 当前/外部 DWG → DXFOUT/AccoreConsole → TCH/T3 自动导入 → IFC 一键流程 |
 | `PLAN.md` | 开发计划（里程碑、功能清单、风险、排期） |
 | `IFC-PLAN.md` | IFC 生成专项计划（数据流 / 映射 / 验收 / P0-P2） |
@@ -644,6 +1088,6 @@ IfcOpenShell 0.9 的 schema 与 EXPRESS 规则校验均为 0 error。
 ## 作者
 
 - **VitalGG** - vitalgg@gmail.com
-- 版本: 0.5.7
+- 版本: 0.6.0
 - 分类: 建筑工程
 - 网站: http://atlisp.cn

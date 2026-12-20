@@ -345,7 +345,8 @@
 (defun at-evac:ai-simulate-grid (norm
                                  / grid exits sources total unrea agents
                                  id src-index src pair res rows
-                                 assumptions unfinished smoke smoke-source)
+                                 assumptions unfinished smoke smoke-source
+                                 smoke-model)
   "E4 网格仿真入口（由 ai-simulate 调用）；返回结果 alist 或 nil。"
   "alist 或 nil"
   "(at-evac:ai-simulate-grid norm)"
@@ -361,9 +362,15 @@
       nil
     (progn
       (setq smoke (cdr (assoc "smoke" norm))
-            smoke-source (cdr (assoc "smoke-source" norm)))
+            smoke-source (cdr (assoc "smoke-source" norm))
+            smoke-model "")
       (if (and (null smoke) smoke-source)
-          (setq smoke (at-evac:smoke-source-slices grid smoke-source)))
+          (progn
+            (if (stringp (cdr (assoc "model" smoke-source)))
+                (setq smoke-model (strcase (cdr (assoc "model" smoke-source)))))
+            (if (member smoke-model '("T2" "GROWTH" "FIRE-GROWTH"))
+                (setq smoke (at-evac:smoke-growth-slices grid smoke-source))
+              (setq smoke (at-evac:smoke-source-slices grid smoke-source)))))
       (setq sources (cdr (assoc "sources" norm))
             total 0 unrea 0 agents nil id 0 src-index 0)
       (foreach src sources
@@ -418,9 +425,12 @@
                           (strcat "单元人数上限 "
                                   (at-evac:fmt (cdr (assoc "cell-capacity" norm))))
                           (if (or smoke (cdr (assoc "smoke-zones" norm)))
-                              (if smoke-source
-                                  "烟雾由火源径向模型生成（非 CFD）"
-                                "已启用烟雾耦合（单向，烟→人）")
+                              (cond
+                                ((and smoke-source
+                                      (member smoke-model '("T2" "GROWTH" "FIRE-GROWTH")))
+                                 "烟雾由 t² 火+烟气层模型生成（非 CFD）")
+                                (smoke-source "烟雾由火源径向模型生成（非 CFD）")
+                                (t "已启用烟雾耦合（单向，烟→人）"))
                             "未启用烟雾耦合")
                           "单元冲突按顺序等待；方案级自检，非认证模型"))
               (setq rows

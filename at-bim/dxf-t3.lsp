@@ -67,6 +67,69 @@
     (setq out (append out (list (at-bim:dxf-t3-band-align b segs)))))
   out)
 
+;;; ---------------------------------------------------------------- 栅格自动对齐
+
+(defun at-bim:dxf-t3-features (b segs gcols inserts / fx fy ncol s c i r py p)
+  "提取 T3 楼层带 b 的对齐特征：墙线轴线 2、柱心 3、门窗块插入点 1。
+返回 ((\"X\" . feats) (\"Y\" . feats) (\"COLUMNS\" . n))。"
+  "alist"
+  "示例: (at-bim:dxf-t3-features '(0.0 1000.0) segs gcols inserts)"
+  (setq fx nil fy nil ncol 0)
+  (foreach s segs
+    (if (and (>= (at-bim:dxf-t3-mid-y s) (car b))
+             (<= (at-bim:dxf-t3-mid-y s) (cadr b)))
+        (setq r (at-bim:align-add-seg fx fy (car s) (cadr s) 2.0)
+              fx (car r) fy (cadr r))))
+  (foreach c gcols
+    (setq py (at-bim:dxf-py c))
+    (if (and (>= py (car b)) (<= py (cadr b)))
+        (setq fx (at-bim:align-add-feature fx (at-bim:dxf-px c) 3.0)
+              fy (at-bim:align-add-feature fy py 3.0)
+              ncol (1+ ncol))))
+  (foreach i inserts
+    (setq p (cdr (assoc "PT" i)))
+    (if (and p (>= (cadr p) (car b)) (<= (cadr p) (cadr b)))
+        (setq fx (at-bim:align-add-feature fx (car p) 1.0)
+              fy (at-bim:align-add-feature fy (cadr p) 1.0))))
+  (list (cons "X" fx) (cons "Y" fy) (cons "COLUMNS" ncol)))
+
+(defun at-bim:dxf-t3-grid-aligns (bands segs gcols inserts refwalls refcols refops
+                                  origin
+                                  / rows i b t3 ref refgrids aligns dx dy base align)
+  "T3 栅格对齐：有 REFERENCE 时先按参考层算对齐点，再求 T3 本带到参考带的偏移；
+没有参考时直接对 T3 墙线/柱投票。返回与 BANDS 等长的源图对齐点表。"
+  "点表列表"
+  "示例: (at-bim:dxf-t3-grid-aligns bands segs gcols inserts nil nil nil origin)"
+  (if refwalls
+      (progn
+        (setq refgrids (at-bim:dxf-grid-aligns bands refwalls refcols refops origin)
+              i 0
+              aligns nil)
+        (foreach b bands
+          (setq t3 (at-bim:dxf-t3-features b segs gcols inserts)
+                ref (at-bim:dxf-features b refwalls refcols refops)
+                base (nth i refgrids)
+                dx (at-bim:align-axis (cdr (assoc "X" ref))
+                                      (cdr (assoc "X" t3)) 0.0)
+                dy (at-bim:align-axis (cdr (assoc "Y" ref))
+                                      (cdr (assoc "Y" t3)) 0.0))
+          (setq align (if base
+                          (list (- (car base) (if dx (car dx) 0.0))
+                                (- (cadr base) (if dy (car dy) 0.0)))
+                          (list (car origin) (car b)))
+                aligns (append aligns (list align))
+                i (1+ i)))
+        aligns)
+      (progn
+        (setq rows nil
+              i 0)
+        (foreach b bands
+          (setq rows (append rows
+                             (list (cons i (at-bim:dxf-t3-features b segs gcols inserts))))
+                i (1+ i)))
+        (at-bim:grid-aligns-core bands rows origin))))
+
+
 (defun at-bim:dxf-t3-default-levels (bands / nb i out id)
   "没有标高信息时给一个默认楼层表：L1..Ln，层高 3600。"
   "list"
@@ -321,7 +384,7 @@ pt 是源图坐标；候选点依次尝试插入点、沿墙 ±w/2。"
 
 (defun at-bim:ai-import-dxf-t3 (path opts
                                 / ana segs bands elevs levels origin aligns auto-aligns align-mode
-                                xmin ref refana refcols refwalls only-level
+                                xmin ref refana refcols refwalls refops only-level
                                 mode dx dy lv level-id nband b band-origin p1 p2 en tmplines
                                 made nwall nline nseg maxseg hh z opts2 lvlist
                                 gcols ncol c cy p inserts ins nopen kind mg
@@ -333,7 +396,8 @@ opts:
   (\"LIMIT\" . n)       每个楼层最多保留 n 段墙线（调试用）
   (\"REFERENCE\" . path) 参考 TCH DXF（取楼层带/测量原点；补南北墙时必给）
   (\"MODE\" . \"ALL\")    ALL/VERTICAL/HORIZONTAL
-  (\"ALIGN-MODE\" . \"NONE\") 逐层对齐模式：NONE(默认)/COLUMNS/WALLS/ALL
+  (\"ALIGN-MODE\" . \"AUTO\") 逐层对齐：AUTO/GRID(默认，结构栅格投票)/
+                        NONE(旧带下限)/COLUMNS/WALLS/ALL(旧包围盒中心)
   (\"ALIGNS\" . ((\"L1\" x y) ...)) 显式源图对齐点
 返回一行报告。"
   "string"
@@ -363,6 +427,7 @@ opts:
                               auto-aligns (cdr (assoc "ALIGNS" refana))
                               refcols (cdr (assoc "COLUMNS" refana))
                               refwalls (cdr (assoc "WALLS" refana))
+                              refops (cdr (assoc "OPENINGS" refana))
                               origin (at-bim:opt opts "ORIGIN"
                                                  (cdr (assoc "ORIGIN" refana))))
                         (setq bands (at-bim:dxf-t3-bands segs)
@@ -379,13 +444,22 @@ opts:
                         xmin (at-bim:dxf-t3-xmin segs)
                         origin (at-bim:opt opts "ORIGIN"
                                            (list xmin (car (car bands))))))
-              (setq align-mode (at-bim:opt opts "ALIGN-MODE" "NONE")
+              (setq align-mode (strcase (at-bim:opt opts "ALIGN-MODE" "AUTO"))
                     aligns (at-bim:opt opts "ALIGNS" nil))
-              (if (and (null aligns) (not (equal (strcase align-mode) "NONE")))
+              ;; AUTO/GRID：参考 TCH 与 T3 都按结构栅格对齐（补墙与主体一致）
+              (if (and (null aligns) (not (equal align-mode "NONE")))
                   (setq aligns
-                        (if (and ref refana (cdr (assoc "PLAN" refana)))
-                            (at-bim:dxf-aligns bands refcols refwalls (strcase align-mode))
-                            auto-aligns)))
+                        (cond
+                          ((member align-mode '("AUTO" "GRID"))
+                           (at-bim:dxf-t3-grid-aligns
+                            bands segs gcols inserts
+                            (if (and ref refana (cdr (assoc "PLAN" refana))) refwalls)
+                            refcols refops origin))
+                          ((member align-mode '("COLUMNS" "WALLS" "ALL"))
+                           (if (and ref refana (cdr (assoc "PLAN" refana)))
+                               (at-bim:dxf-aligns bands refcols refwalls align-mode)
+                               auto-aligns))
+                          (T auto-aligns))))
               (if aligns
                   (setq origin (at-bim:opt opts "ORIGIN"
                                            (at-bim:dxf-first-align aligns levels bands origin))))
@@ -516,7 +590,8 @@ opts:
                             " columns=" (itoa ncol)
                             " openings=" (itoa nopen)
                             " spaces=" (itoa nspace)
-                            " mode=" mode))))))))
+                            " mode=" mode
+                            " align=" align-mode))))))))
 
 ;;; ---------------------------------------------------------------- 交互
 

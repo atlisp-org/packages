@@ -3,7 +3,7 @@
         (:FULL-NAME . "@lisp包验证工具")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.3.1")
+        (:VERSION . "0.3.3")
         (:LOCALE . "CHS")
         (:CATEGORY . "开发工具")
         (:REQUIRED . "base")
@@ -13,6 +13,8 @@
         (:FILES "at-validate"
             "check"
             "rules"
+            "relation"
             "report"
             "fire"
+            "guide"
             "rules-sample.lsp")))

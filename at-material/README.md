@@ -32,6 +32,7 @@
 | 文件 | 说明 |
 |---|---|
 | `material.lsp` | 目录导入、块扫描、检查报告、材料表、CSV 导出、菜单 |
+| `catalog-extra.lsp` | 结构化目录增强：字段别名/规范化、匹配评分、适配范围、目录版本、属性自动填充、流水线材料表 |
 | `catalog-sample.csv` | 目录格式示例（8 行虚构数据，使用前替换） |
 
 ## 目录 CSV 格式
@@ -88,9 +89,36 @@ UTF-8，首行表头。必需列：`名称`；可选列：`类别`、`规格`、
 | `@material:bom-file` | `""` | 材料表 CSV 输出路径；空=不写 |
 | `@material:whitelist` | `*图框*,*标题*,*TK-*` | 跳过检查的块名模式，逗号分隔 |
 
+## 结构化目录与适配规则（catalog-extra.lsp，2026-12-19）
+
+在保留旧 CSV 与既有函数的基础上增强，所有入口无交互、不弹框：
+
+- **字段别名/规范化**：`at-material:field row key`（支持规范键/中文列名/别名，大小写不敏感；规格与型号互为回退）；
+  `at-material:catalog-normalize catalog` 规范化行。可选新列：`编码/名称/规格/型号/类别/厂商/供应商/状态/依据/单位/适配最小外径/适配最大外径/适配孔径/适配最小线径/适配最大线径/版本/生效日期/来源`。
+  旧 `catalog-load` 已支持这些可选列，旧返回键（`category/name/spec/vendor/status/basis/unit`）保持不变。
+- **匹配与适配过滤**：`at-material:match-score row text`、`at-material:catalog-find catalog query opts`
+  （opts 如 `(("w" . 3.0) ("hole" . 5.0))`；适配字段缺失不排除）。
+- **目录版本**：`at-material:catalog-version catalog` 返回 `version/effective-date/source/count`（并附中文键）；
+  `at-material:catalog-save catalog file` 可选写回 CSV。
+- **适配与属性**：`at-material:fits-p row opts`；`at-material:auto-fill ent row`
+  只修改块参照**已有**属性标签（同名/别名，不新增属性定义），返回修改个数。
+- **流水线材料表**：`at-material:ai-bom-pipeline ss catalog`，at-stat 已加载时 lazy require 并调用
+  `at-stat:group-sum`，否则用内置汇总；返回 `category/name/spec/vendor/unit/数量` 行 alist 表。
+
+菜单「材料设备」新增：`目录版本`、`自动填写属性`、`流水线材料表`。
+
+```lisp
+(setq cat (at-material:catalog-load "d:/catalog.csv"))
+(setq cat (at-material:catalog-normalize cat))
+(at-material:catalog-find cat "C65" '(("w" . 3.0) ("hole" . 5.0)))
+(at-material:auto-fill (car (entsel)) (car cat))
+(at-material:ai-bom-pipeline (ssget "_X" '((0 . "INSERT"))) cat)
+```
+
 ## 状态
 
 2026-12-07 CAD 实测通过（ZWCAD 24.1s + atlisp-mcp）：示例目录 8 行 + 6 个块
 （含 1 个白名单块）→ 允许 2 / 限制 1 / 禁止 1 / 未登记 1；报告 6 行、材料表 4 行、
 报告 CSV 379 字节；`ai-report` 别名与 `bom (ss catalog)` 非交互入口同样通过。
 目录示例值与厂商信息未经专业校核，使用前必须替换。
+2026-12-19 增强 `catalog-extra.lsp`（结构化目录/适配/规则流水线），静态 lint 0 error。版本 0.0.2。

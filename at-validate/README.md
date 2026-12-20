@@ -23,9 +23,11 @@
 | 文件 | 说明 |
 |------|------|
 | `at-validate.lsp` | 主程序 |
-| `rules.lsp` | 规则驱动图审引擎（6 类 + title-block） |
+| `rules.lsp` | 规则驱动图审引擎（6 类 + title-block + 关系规则分发） |
+| `relation.lsp` | 关系型/属性数据规则引擎（attribute-required/unique/format/ref） |
 | `report.lsp` | 图审意见书出图（表格 + 图框 + PDF） |
 | `fire.lsp` | 消防设计审查规则集（分区面积/疏散距离/消防车道） |
+| `guide.lsp` | 引导式图审：结构化问题项、逐条审查、定位/高亮、复制、汇总表 |
 | `rules-sample.lsp` | 规则文件示例（含图签规则） |
 
 ## 作者
@@ -35,7 +37,7 @@
 
 ## 版本
 
-- 0.3.1
+- 0.3.3
 
 ## 许可证
 
@@ -138,3 +140,105 @@ A3 420×297；PDF 16135 字节）。at-pm 图框分支未在当前环境加载�
 25/45 m 疏散 → 1 条距离超限；车道 3.5/3.8/9 → 宽/高/半径 3 条；4.5/4.2/13 → 0 条；
 CSV 375 字节）。补充实测：半径 12000 mm、bulge 0.4142 的圆弧 → 12.0 m；
 消防意见书 5 列 6 行 → 43 个表格图元 + 10 个图框图元。
+
+
+## 关系型/属性数据规则（relation.lsp，2026-12-19）
+
+与 `check-rules` 兼容的通用关系规则引擎：`check-rules` 遇到
+`attribute-required` / `attribute-unique` / `attribute-format` / `attribute-ref`
+（及别名 `duplicate-value` / `missing-reference`）时调用
+`at-validate:check-relation-rule (r rule-index ents)`，保持原规则序号。
+
+| 函数 | 参数 | 说明 |
+|---|---|---|
+| `at-validate:relation-check` | `rules ss` | 按关系规则检查，返回 `((序号 代码 ename 实测值 期望值) ...)`；`rules` 也可为单条规则；`ss` 为选择集/ename/列表/nil=全图 |
+| `at-validate:ai-relation-check` | `rules ss` | AI 入口：返回报告行二维表（首行表头）；`rules=nil` 时读 `@validate:relation-rules-file` |
+| `at-validate:relation-load` | `file` | 从 `.lsp` 加载关系规则表（末表达式返回规则表） |
+| `at-validate:relation-help` | — | 打印关系规则格式说明 |
+| `at-validate:check-relation-rule` | `r rule-index ents` | 单条规则分发（供 `check-rules` 调用） |
+
+规则类型（字符串键 alist）：
+
+| 类型 | 键 | 违规码 | 说明 |
+|---|---|---|---|
+| `attribute-required` | `patterns` `required` | `ATTR-REQUIRED` | 匹配块必填属性缺失或为空 |
+| `attribute-unique` | `patterns` `tags`/`tag` | `ATTR-DUPLICATE` | 同标签值在匹配块中重复；空值忽略；从第 2 条起报（每条重复报一次） |
+| `attribute-format` | `patterns` `tag` `min` `max` `chars` | `ATTR-FORMAT` | 字符长度上下限（0=不限）与字符集校验 |
+| `attribute-ref` | `source-patterns` `source-tag` `target-patterns` `target-tag` `required` | `REF-MISSING` | 源块属性值须出现在目标块集合；`target-tag` 缺省同 `source-tag`；`required` 非 nil 时空值也报 |
+
+`patterns` 为块名通配表（复用 `at-validate:pat-match`），nil/空=全部 INSERT；
+别名：`duplicate-value` = `attribute-unique`，`missing-reference` = `attribute-ref`。
+
+```lisp
+(setq rel-rules
+      (list '(("type" . "attribute-required")
+              ("patterns" . ("M-*"))
+              ("required" . ("编号" "型号")))
+            '(("type" . "attribute-unique")
+              ("patterns" . ("M-*"))
+              ("tags" . ("编号")))
+            '(("type" . "attribute-format")
+              ("patterns" . ("M-*")) ("tag" . "编号")
+              ("min" . 4) ("max" . 12) ("chars" . "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-")))
+            '(("type" . "attribute-ref")
+              ("source-patterns" . ("M-*")) ("source-tag" . "回路号")
+              ("target-patterns" . ("WL-*")) ("target-tag" . "编号")
+              ("required" . T))))
+(at-validate:relation-check rel-rules (ssget "_X"))
+(at-validate:ai-relation-check rel-rules nil)   ; => 报告行
+```
+
+配置：`@validate:relation-rules-file`（关系规则文件路径，空=不加载）。
+`at-validate:rule-note` 已支持 `ATTR-REQUIRED` / `ATTR-DUPLICATE` / `ATTR-FORMAT` / `REF-MISSING`。
+
+状态：`atlisp-lint` 0 error；未 CAD 实测。
+
+## 引导式图审/修复（guide.lsp，2026-12-19）
+
+把 `at-validate:check-rules` 的违规表转成结构化问题项（字符串键 alist），
+支持逐条审查（命令行键盘输入，不弹模态框）、无交互定位/高亮、复制问题值和汇总表。
+现有 6 类规则与关系规则行为不变。
+
+| 函数 | 参数 | 说明 |
+|---|---|---|
+| `at-validate:ai-review-items` | `rules ss` | AI 入口：执行规则检查，返回问题项 alist 表；`rules=nil` 读配置/默认规则，`ss=nil` 全图；无问题返回 nil |
+| `at-validate:ai-locate` | `item` | 按问题项定位图元（高亮 + 缩放视图），返回包围盒，失败 nil |
+| `at-validate:ai-locate-entity` | `ent` | 按 ename 定位图元（高亮 + 缩放），nil/非图元返回 nil |
+| `at-validate:ai-highlight-entity` / `ai-highlight-item` | `ent` / `item` | 仅高亮（redraw 3 + HIGHLIGHT=1），不缩放 |
+| `at-validate:ai-copy-value` | `item` | 把问题值/期望/句柄/图层/位置写入剪贴板（lazy require `clipboard:*`），成功返回文本 |
+| `at-validate:ai-review-walk` | `rules ss` | 交互逐条审查：N/回车下一条、P 上一条、Z 定位、H 高亮、C 复制、Q 退出；返回问题项列表 |
+| `at-validate:review-walk` | — | 无参包装（`rules=nil ss=nil`） |
+| `at-validate:ai-review-summary` | `items` | 按代码/规则分组统计，返回行 alist 表（`code/rule/count/note`） |
+| `at-validate:ai-review-table` | `items pt` | 输出问题汇总表（优先 `at-stat:make-table`，其次 `table:make`），失败 nil |
+| `at-validate:review-table` / `review-summary-show` | — | 交互：取插入点输出汇总表 / 打印汇总 |
+
+问题项键：`index`（序号）、`rule`（规则号）、`type`（规则类型）、`code`（违规码）、
+`entity`（图元类型）、`ename`、`layer`、`handle`、`value`、`expected`、`note`。
+
+```lisp
+;; AI 调用
+(setq items (at-validate:ai-review-items nil nil))
+(at-validate:ai-locate (car items))
+(at-validate:ai-copy-value (car items))
+(at-validate:ai-review-summary items)
+(at-validate:ai-review-table items '(0 0 0))
+```
+
+## AI 调用（at-validate）
+
+| 函数 | 参数 | 返回 | 说明 |
+|---|---|---|---|
+| `at-validate:ai-check` | `rules` | 报告行二维表 | 规则检查（rules.lsp） |
+| `at-validate:ai-dwg-check` | `rules` | 违规表 | 旧配置规则检查（check.lsp） |
+| `at-validate:ai-relation-check` | `rules ss` | 报告行二维表 | 关系规则检查（relation.lsp） |
+| `at-validate:ai-check-sheet` | `rules pt pdf` | 意见书 alist | 检查并出意见书（report.lsp） |
+| `at-validate:ai-fire-check` | `params` | violations + rows | 消防检查（fire.lsp） |
+| `at-validate:ai-review-items` | `rules ss` | 问题项 alist 表 | 结构化问题项（guide.lsp） |
+| `at-validate:ai-review-summary` | `items` | 分组行 alist 表 | 按代码/规则汇总 |
+| `at-validate:ai-review-table` | `items pt` | 表格 ename | 问题汇总表 |
+| `at-validate:ai-locate` / `ai-locate-entity` | `item` / `ent` | 包围盒 | 无交互定位/高亮 |
+| `at-validate:ai-copy-value` | `item` | 文本 | 复制问题值到剪贴板 |
+
+菜单「图审引导」：逐条审查 / 问题汇总表 / 打印问题汇总。
+
+状态：`atlisp-lint` 0 error；未 CAD 实测。

@@ -24,6 +24,10 @@
 | 本地图库：选中预览 | `(at-library:local-preview)` | 检索 → 选序号 → 临时插入并缩放到包围盒 → Enter 保留 / Esc 取消 |
 | 本地图库：分页浏览 | `(at-library:local-browse-paged)` | 关键字过滤 + 分页 + 范围多选 + 预览 + 批量插入 |
 | 本地图库：设置根目录 | `(at-library:local-set-roots)` | 配置多个根目录（`;` 分隔），写回配置 |
+| 我的图库：元数据搜索 | `(at-library:meta-search-cmd)` | 读取元数据 CSV/LSP/JSON，按关键字搜索打印 |
+| 按规格适配筛选 | `(at-library:meta-filter-cmd)` | 按线径/孔径/类别筛选元数据目录 |
+| 采集为图库符号 | `(at-library:collect-symbol)` | 选图元/块参照 → 输入名称与目录 → 导出 DWG 并写元数据 |
+| 编辑图库元数据 | `(at-library:metadata-edit)` | 选 DWG → 输入 `字段=值;字段=值` 更新 catalog CSV |
 
 ## AI 调用（无交互）
 
@@ -38,6 +42,16 @@
 | `(at-library:ai-local-insert "银杏" '(0 0) "D:/lib" 1.0 0.0)` | 按名称或 dwg 全路径插入，返回块参照 ename |
 | `(at-library:ai-local-preview "门" '(0 0) nil 1.0 0.0)` | 临时插入到 `LIB-PREVIEW` 并缩放到包围盒，返回 `(ename bbox)`，失败 nil |
 | `(at-library:ai-slb-names "D:/lib/old.slb")` | 读取幻灯片库名称列表，不打开图形 |
+| `(at-library:meta-load "D:/lib/meta.csv")` | 读取元数据 CSV/LSP/JSON，返回规范化行 alist 表 |
+| `(at-library:meta-search meta "门" '(("w" . 3.0)))` | 元数据关键字 + 规格/适配筛选，前缀优先排序 |
+| `(at-library:ai-local-search-filter "门" 10 nil opts)` | 本地检索结果叠加元数据过滤，附 `meta`/`score` |
+| `(at-library:insert-with-attrs file pt row)` | 插入本地 dwg 并按元数据填写已有属性标签，返回 `(ename . 修改数)` |
+| `(at-library:ai-insert-with-attrs "双开门" '(0 0) nil nil)` | 按名称/路径插入并自动填属性 |
+| `(at-library:ai-search-all "门" 10 nil '(("source" . "all")))` | 三源（本地/元数据/在线）合并搜索，条目带 `source` 字段 |
+| `(at-library:ai-collect-meta "双开门" "D:/lib" meta)` | 写入/更新本地图库 dwg 元数据 CSV（合并已有行），返回文件路径 |
+| `(at-library:ai-export-symbol ents nil "D:/lib/门/双开门.dwg")` | 选择集/块参照/块定义/图元集合导出为 DWG，返回路径或 nil |
+| `(at-library:ai-collect-symbol ents "双开门" "D:/lib" meta)` | 导出 + 写元数据：生成 `root/<类别?>/<名称>.dwg`，返回 `(("file" . 路径) ("name" . 名) ("meta-file" . 路径))` |
+| `(at-library:ai-make-sld "D:/lib/门/双开门")` | 可选：用 `MSLIDE` 保存当前视图为 `.sld`，失败/不支持返回 nil |
 
 ## 本地文件夹图库
 
@@ -119,6 +133,67 @@
   `VIEWCTR` / `VIEWSIZE`，不动图面其他内容。
 - `ai-local-preview` 不保存视图也不删除图元，方便 Agent 自行决定保留或回滚；
   需要回滚时先调用 `preview-view-save`，再调用 `preview-discard`。
+
+## 我的图库：元数据 / 规格适配 / 三源搜索（catalog.lsp，2026-12-19）
+
+配置：
+
+| 配置 | 默认 | 说明 |
+|---|---|---|
+| `@library:catalog-file` | `""` | 元数据文件（CSV / TSV / LSP / JSON）；空=不启用 |
+| `@library:source` | `"local"` | `ai-search-all` 默认来源：`online` / `local`（本地文件夹+元数据）/ `all` / `meta` |
+
+元数据字段（字符串键，兼容常见别名）：`编码/名称/规格/型号/供应商/适配孔径/最小外径/最大外径/最小线径/最大线径/类别/文件/描述`。
+
+- 元数据行表为字符串键 alist（`meta-load` 会用字段别名规范化并保留未知列）。
+- `meta-search` 支持 opts `(("w" . 3.0) ("hole" . 5.0) ("type" . "连接器") ("limit" . n))`；
+  线径/外径按最小~最大范围判断（缺失范围字段不排除），孔径按数值相等，文字字段按包含。
+- `insert-with-attrs` 只修改块参照**已有**属性标签，不新增属性定义；返回 `(ename . 修改个数)`。
+- `ai-search-all` 返回合并条目列表，每条附 `source`（`local`/`meta`/`online`）；
+  在线图库 `library:search` 延迟 require，网络/加载失败自动降级为本地结果并 `princ` 提示。
+- 菜单「@图库」新增：`我的图库：元数据搜索`、`按规格适配筛选`。
+
+```lisp
+(@:set-config '@library:catalog-file "D:/lib/meta.csv")
+(setq meta (at-library:meta-load nil))
+(setq rows (at-library:meta-search meta "门" '(("w" . 3.0))))
+(setq r (at-library:ai-insert-with-attrs "双开门" '(0 0) nil nil))
+(setq all (at-library:ai-search-all "门" 10 nil '(("source" . "all"))))
+```
+
+## 图元采集入库（collect.lsp，2026-12-19）
+
+把当前图纸里的块参照/图元收进本地图库，并同步写元数据目录：
+
+```lisp
+;; 采集当前选中的块/图元到 D:/lib/门/双开门.dwg，并登记元数据
+(setq r (at-library:ai-collect-symbol
+         (ssget) "双开门" "D:/lib"
+         '(("类别" . "门") ("编码" . "M-001") ("规格" . "M1500")
+           ("供应商" . "某厂") ("最小线径" . "2") ("最大线径" . "6"))))
+;; => (("file" . "D:/lib/门/双开门.dwg")
+;;     ("name" . "双开门")
+;;     ("meta-file" . "D:/lib/catalog.csv"))
+
+;; 只导出图元/块为 DWG（单个块参照优先导出块定义）
+(at-library:ai-export-symbol (ssget) nil "D:/lib/门/双开门.dwg")
+
+;; 只写/更新元数据（已配置 @library:catalog-file 为 CSV 时合并该文件）
+(at-library:ai-collect-meta "双开门" "D:/lib" '(("名称" . "双开门") ("类别" . "门")))
+
+;; 可选：保存当前视图为幻灯片（依赖 CAD 支持 MSLIDE）
+(at-library:ai-make-sld "D:/lib/门/双开门")
+```
+
+说明：
+
+- 元数据文件优先用 `@library:catalog-file`（仅当扩展名为 CSV/TXT 时）；否则写到
+  `<root>/catalog.csv`。已有行按文件路径/文件名/名称匹配合并，空字段不覆盖旧值。
+- `ai-export-symbol`：单个块参照或块定义优先用 `_.-WBLOCK`（`FILEDIA=0`）导出块定义内容；
+  命令失败时退回临时块参照 + VLA `WBlock`；任意图元集合用临时选择集 + VLA `WBlock`。
+  目录不存在自动创建，输出文件统一补 `.dwg` 扩展名。
+- 文件名清理非法字符（`\/:*?"<>|`），`类别` 支持用 `/` 指定多级子目录。
+- 采集/导出失败返回 nil 并 `princ` 原因，不弹模态框，可由 AI Agent 直接调用。
 
 ## 依赖
 

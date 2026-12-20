@@ -1,0 +1,147 @@
+;; networkx/test.lsp — 纯逻辑自测（不依赖 CAD 图元）
+;; 用法（CAD 中，先安装/加载 networkx 包）:
+;;   (load "networkx/test.lsp")
+;;   (networkx:test-run)
+;;
+;; 返回值：T 全部通过 / nil 有失败。
+
+(setq networkx:*test-pass* 0
+      networkx:*test-fail* 0
+      networkx:*test-fails* nil)
+
+(defun networkx:test-check (name cond)
+  "内部：记录一条断言结果。"
+  "T 或 nil"
+  "(networkx:test-check \"示例\" T)"
+  (if cond
+      (progn (setq networkx:*test-pass* (1+ networkx:*test-pass*)) T)
+    (progn
+      (setq networkx:*test-fail* (1+ networkx:*test-fail*)
+            networkx:*test-fails* (cons name networkx:*test-fails*))
+      (princ (strcat "\n  [FAIL] " name))
+      nil)))
+
+(defun networkx:test-near (name got exp tol)
+  "内部：数值近似断言。"
+  "T 或 nil"
+  "(networkx:test-near \"长度\" 2.0 2.0 1e-9)"
+  (networkx:test-check name
+                       (and (numberp got)
+                            (<= (abs (- got exp)) tol))))
+
+(defun networkx:test-run (/ g g2 p res comps errs wg ok)
+  "运行 networkx 纯逻辑自测，返回 T 表示全部通过。"
+  "T 或 nil"
+  "(networkx:test-run)"
+  (setq networkx:*test-pass* 0
+        networkx:*test-fail* 0
+        networkx:*test-fails* nil)
+  (princ "\n=== networkx 纯逻辑自测 ===")
+
+  ;; 图构建 / 节点 / 边
+  (setq g (networkx:graph-build '("A" "B" "C" "D")
+                                '(("A" "B") ("B" "C" 2.5) ("C" "D" 1.5))))
+  (networkx:test-check "graph-build 4 节点" (= 4 (length (networkx:graph-nodes g))))
+  (networkx:test-near "默认权重 1.0" (networkx:edge-weight g "A" "B") 1.0 1e-9)
+  (networkx:test-near "显式权重" (networkx:edge-weight g "B" "C") 2.5 1e-9)
+  (networkx:test-near "无向边反向权重" (networkx:edge-weight g "C" "B") 2.5 1e-9)
+  (networkx:test-check "不存在边返回 nil" (null (networkx:edge-weight g "A" "D")))
+  (setq res (networkx:neighbors g "B"))
+  (networkx:test-check "neighbors B"
+                       (and (= 2 (length res))
+                            (member "A" res)
+                            (member "C" res)))
+  (networkx:test-near "path-length 直接路径"
+                      (networkx:path-length g '("A" "B" "C" "D")) 5.0 1e-9)
+  (networkx:test-check "path-length 缺边返回 nil"
+                       (null (networkx:path-length g '("A" "D"))))
+
+  ;; add-node / add-edge
+  (setq g2 (networkx:graph-empty nil))
+  (setq g2 (networkx:add-node g2 "X"))
+  (networkx:test-check "add-node 后节点数" (= 1 (length (networkx:graph-nodes g2))))
+  (setq g2 (networkx:add-edge g2 "X" "Y" 3.0))
+  (networkx:test-check "add-edge 自动建端点" (= 2 (length (networkx:graph-nodes g2))))
+  (networkx:test-near "add-edge 权重" (networkx:edge-weight g2 "Y" "X") 3.0 1e-9)
+
+  ;; 最短路径
+  (setq res (networkx:shortest-path g "A" "D"))
+  (networkx:test-check "shortest-path A->D" (equal '("A" "B" "C" "D") res))
+  (setq res (networkx:shortest-path-len g "A" "D"))
+  (networkx:test-check "shortest-path-len 有结果" (and res (= 2 (length res))))
+  (networkx:test-near "shortest-path-len 长度" (cadr res) 5.0 1e-9)
+  (networkx:test-check "不可达返回 nil"
+                       (null (networkx:shortest-path g2 "X" "Z")))
+  (networkx:test-check "start=end 返回单点"
+                       (equal '("A") (networkx:shortest-path g "A" "A")))
+
+  ;; 负权
+  (setq wg (networkx:graph-build '("A" "B") '(("A" "B" -1.0))))
+  (princ "\n  （下面一行负权提示属于预期输出）")
+  (networkx:test-check "负权返回 nil" (null (networkx:shortest-path wg "A" "B")))
+
+  ;; 全部简单路径
+  (setq g2 (networkx:graph-build '("A" "B" "C" "D")
+                                 '(("A" "B" 1.0) ("B" "D" 1.0)
+                                   ("A" "C" 1.0) ("C" "D" 1.0))))
+  (networkx:test-check "all-paths 菱形 2 条"
+                       (= 2 (length (networkx:all-paths g2 "A" "D" 50))))
+  (networkx:test-check "all-paths max-paths 限制"
+                       (= 1 (length (networkx:all-paths g2 "A" "D" 1))))
+  (networkx:test-check "all-paths 不可达 nil"
+                       (null (networkx:all-paths g "A" "ZZ" 50)))
+
+  ;; 必经点路径
+  (setq g2 (networkx:graph-build '("A" "B" "C" "D")
+                                 '(("A" "B" 1.0) ("B" "C" 1.0)
+                                   ("A" "C" 10.0))))
+  (networkx:test-check "无必经点最短路 A->B"
+                       (equal '("A" "B") (networkx:shortest-path g2 "A" "B")))
+  (setq res (networkx:paths-with-waypoints g2 "A" "B" '("C") 50))
+  (networkx:test-check "paths-with-waypoints 经过 C"
+                       (and (= 1 (length res))
+                            (equal '("A" "C" "B") (car res))))
+  (setq res (networkx:paths-with-waypoints g2 "A" "C" '("B") 50))
+  (networkx:test-check "paths-with-waypoints A->C 经 B"
+                       (and (= 1 (length res))
+                            (equal '("A" "B" "C") (car res))))
+  (networkx:test-check "paths-with-waypoints 不可达 nil"
+                       (null (networkx:paths-with-waypoints g2 "A" "D" '("C") 50)))
+
+  ;; 连通性 / 连通分量
+  (networkx:test-check "connected-p A C" (networkx:connected-p g "A" "C"))
+  (networkx:test-check "connected-p A 孤立" (null (networkx:connected-p g2 "A" "D")))
+  (setq g2 (networkx:graph-build '("A" "B" "C" "D")
+                                 '(("A" "B") ("C" "D"))))
+  (setq comps (networkx:components g2))
+  (networkx:test-check "components 2 个分量" (= 2 (length comps)))
+  (networkx:test-check "components 每分量 2 点"
+                       (and (= 2 (length (car comps)))
+                            (= 2 (length (cadr comps)))))
+
+  ;; 节点类型：数字 / 符号 / 列表
+  (setq g2 (networkx:graph-build (list 1 2 'sym '(1 2))
+                                 (list (list 1 'sym 2.0)
+                                       (list 'sym '(1 2) 0.5))))
+  (networkx:test-check "数字/符号/列表节点可建图"
+                       (= 4 (length (networkx:graph-nodes g2))))
+  (networkx:test-near "列表节点最短路长度"
+                      (cadr (networkx:shortest-path-len g2 1 '(1 2))) 2.5 1e-9)
+
+  ;; 边校验
+  (networkx:test-check "validate-edges 合法返回 nil"
+                       (null (networkx:validate-edges '(("A" "B" 1.0)))))
+  (setq errs (networkx:validate-edges '(("A" "B") ("A" nil) (1 2 -1.0))))
+  (networkx:test-check "validate-edges 发现问题" (= 2 (length errs)))
+
+  (setq ok (zerop networkx:*test-fail*))
+  (princ (strcat "\n结果: " (itoa networkx:*test-pass*) " 通过 / "
+                 (itoa networkx:*test-fail*) " 失败"))
+  (if (not ok)
+      (progn (princ "\n失败项: ")
+             (foreach x (reverse networkx:*test-fails*)
+               (princ (strcat x " ")))))
+  (princ)
+  ok)
+
+(princ "\n;; networkx tests loaded. Run (networkx:test-run).\n")

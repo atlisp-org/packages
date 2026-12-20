@@ -17,6 +17,8 @@
    ("电缆标注" (@elec:cable-label))
    ("负荷统计" (@elec:load-stat))
    ("设备统计" (@elec:equip-stat))
+   ("回路表" (@elec:circuit-table))
+   ("BOM 表" (@elec:bom-table))
    ("插入设备" (@elec:menu-insert-equip))
    ("---")
    ("电气说明" (@elec:draw-readme))

@@ -3,7 +3,7 @@
         (:FULL-NAME . "统计表格")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.0.11")
+        (:VERSION . "0.0.12")
         (:LOCALE . "CHS")
         (:CATEGORY . "Common")
         (:REQUIRED . "base")
@@ -18,4 +18,5 @@
             "inspect"
             "hatch-area"
             "excel-import"
-            "stat-extra")))
+            "stat-extra"
+            "pipeline")))

@@ -49,6 +49,7 @@
     ("绘制烟雾" "(at-evac:draw-smoke-last)")
     ("烟雾耦合演示" "(at-evac:smoke-demo)")
     ("动态烟雾演示" "(at-evac:smoke-demo-animate)")
+    ("CAE 场景对比演示" "(at-evac:cae-demo)")
     ("暂停动画" "(at-evac:overlay-pause)")
     ("继续动画" "(at-evac:overlay-resume)")
     ("停止动画" "(at-evac:overlay-stop)")

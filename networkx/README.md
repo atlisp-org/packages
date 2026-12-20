@@ -1,6 +1,56 @@
-# networkx - 图/网格/路径分析
+# networkx - 通用图/网络/路径分析
 
-图、网格、路径分析工具（实验性）。
+通用图结构、最短路径、必经点路径与连通分量分析（纯 AutoLISP 逻辑，不依赖 CAD 图元）。
+
+## 图表示
+
+图是一个字符串键 alist：
+
+```lisp
+(("adj" . ((节点 . ((邻接节点 . 权重) ...)) ...))
+ ("nodes" . (节点 ...))
+ ("directed" . nil))
+```
+
+- 节点用 `equal` 比较，可为字符串/数字/符号/列表。
+- 边输入格式 `((a b) ...)` 或 `((a b w) ...)`，默认权重 `1.0`。
+- 无向边双向加入；`networkx:graph-build` 默认建无向图。
+
+## 快速开始
+
+```lisp
+(setq g (networkx:graph-build
+         '("A" "B" "C" "D")
+         '(("A" "B") ("B" "C" 2.5) ("C" "D" 1.5))))
+(networkx:shortest-path g "A" "D")       ; => ("A" "B" "C" "D")
+(networkx:shortest-path-len g "A" "D")   ; => (("A" "B" "C" "D") 5.0)
+(networkx:path-length g '("A" "B"))      ; => 1.0
+(networkx:components g)                  ; => (("A" "B" "C" "D"))
+```
+
+## 函数
+
+| 函数 | 参数 | 返回 | 说明 |
+|------|------|------|------|
+| `networkx:graph-empty` | `directed` | 图 | 创建空图（`directed` 为真建有向图） |
+| `networkx:graph-build` | `nodes edges` | 图 | 按节点/边列表建无向图 |
+| `networkx:graph-adj` | `g` | alist | 取邻接表 |
+| `networkx:graph-nodes` | `g` | list | 取节点列表 |
+| `networkx:graph-directed-p` | `g` | T/nil | 是否有向图 |
+| `networkx:add-node` | `g node` | 图 | 添加节点（已存在原样返回） |
+| `networkx:add-edge` | `g a b weight` | 图 | 添加边（权重缺省 1.0，端点自动建节点） |
+| `networkx:neighbors` | `g node` | list | 邻接节点列表 |
+| `networkx:neighbors-weights` | `g node` | alist | `((邻接 . 权重) ...)` |
+| `networkx:edge-weight` | `g a b` | 实数/nil | 边权重，无边返回 nil |
+| `networkx:path-length` | `g path` | 实数/nil | 路径权重和（缺边返回 nil） |
+| `networkx:shortest-path` | `g start end` | list/nil | Dijkstra 最短路（仅非负权；负权打印提示并返回 nil） |
+| `networkx:shortest-path-len` | `g start end` | `(path len)`/nil | 最短路径及长度 |
+| `networkx:all-paths` | `g start end max-paths` | list/nil | 全部简单路径（DFS+visited，`max-paths` 缺省 50） |
+| `networkx:paths-with-waypoints` | `g start end waypoints max-paths` | list/nil | 按顺序经过必经点的简单路径 |
+| `networkx:connected-p` | `g a b` | T/nil | 两点是否连通 |
+| `networkx:components` | `g` | list | 连通分量列表 |
+| `networkx:validate-edges` | `edges` | list/nil | 校验边列表，返回 `((序号 说明) ...)` |
+| `networkx:hello` | — | nil | 兼容旧版的示例功能 |
 
 ## 菜单命令
 
@@ -12,25 +62,33 @@
 
 | 配置名 | 默认值 | 说明 |
 |--------|--------|------|
-| `networkx:first` | 我是配置项 networkx:first 的值 | 配置项用途说明 |
+| `networkx:first` | 我是配置项 networkx:first 的值 | 配置项用途说明（兼容旧版） |
+
+## 自测
+
+纯逻辑自测（不需要 CAD 图元）：
+
+```lisp
+(load "networkx/test.lsp")
+(networkx:test-run)   ; => T 全部通过
+```
 
 ## 源文件
 
 | 文件 | 说明 |
 |------|------|
-| `networkx.lsp` | 主程序（框架代码） |
+| `networkx.lsp` | 包入口、配置项、兼容函数 `networkx:hello` |
+| `graph.lsp` | 图结构、最短路径、全部路径、必经点路径、连通分量 |
+| `test.lsp` | 纯逻辑自测（不加入包 `:FILES`，按需加载） |
 
 ## 依赖
 
 - `base`
 
-## 配置
-
-无特殊配置。
-
 ## 安装
 
 在 CAD 命令行执行：
+
 ```
 @I networkx
 ```
@@ -38,6 +96,6 @@
 ## 信息
 
 - **作者**: VitalGG (vitalgg@gmail.com)
-- **版本**: 0.0.1
+- **版本**: 0.1.0
 - **分类**: Common
 - **开源**: 否

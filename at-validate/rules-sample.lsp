@@ -27,3 +27,15 @@
    ("required" . ("图号" "工程名称"))
    ("format" . (("图号" 6 40 "0123456789-.ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz")
                 ("工程名称" 2 80 "")))))
+
+;; ---- 关系型规则示例（需加载 relation.lsp；全部不匹配实际块时无违规）----
+;; '(("type" . "attribute-required")
+;;   ("patterns" . ("M-*")) ("required" . ("编号" "型号")))
+;; '(("type" . "attribute-unique")
+;;   ("patterns" . ("M-*")) ("tags" . ("编号")))
+;; '(("type" . "attribute-format")
+;;   ("patterns" . ("M-*")) ("tag" . "编号")
+;;   ("min" . 4) ("max" . 12) ("chars" . "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-"))
+;; '(("type" . "attribute-ref")
+;;   ("source-patterns" . ("M-*")) ("source-tag" . "回路号")
+;;   ("target-patterns" . ("WL-*")) ("target-tag" . "编号"))

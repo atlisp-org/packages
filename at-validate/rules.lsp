@@ -210,6 +210,14 @@
        (if (null found)
            (setq res (cons (list ri "TB-MISSING" nil
                                  (if (car pats) (car pats) "图框") nil) res))))
+      ;; 关系/属性型规则：交 relation.lsp 的通用关系规则引擎
+      ((member rtype '("attribute-required" "attribute-unique" "attribute-format"
+                       "attribute-ref" "duplicate-value" "missing-reference"))
+       (if at-validate:check-relation-rule
+           (foreach v (at-validate:check-relation-rule r ri ents)
+             (setq res (cons v res)))
+         (princ (strcat "\nat-validate: 未加载 relation.lsp，跳过关系规则 "
+                        (itoa ri) "。"))))
       ;; 图元级
       (t
        (foreach e ents
@@ -299,6 +307,10 @@
         ((= code "TB-MISSING") "未找到匹配的图框/标题栏块")
         ((= code "TB-EMPTY") "标题栏属性为空")
         ((= code "TB-FORMAT") "标题栏属性长度或字符不符合规则")
+        ((= code "ATTR-REQUIRED") "块属性必填项为空或缺失")
+        ((= code "ATTR-DUPLICATE") "块属性值在同类块中重复")
+        ((= code "ATTR-FORMAT") "块属性长度或字符不符合规则")
+        ((= code "REF-MISSING") "引用的属性值在目标块中不存在")
         (t "其它")))
 
 (defun at-validate:report-save (rows file / fp)
@@ -409,7 +421,13 @@ rules 为 nil 时读取 @validate:rules-file（空则用内置规则）；
   (princ "\n图审规则：规则表由 alist 组成，键为字符串，文件末表达式返回该表。")
   (princ "\n支持类型：text-height / layer-whitelist / lineweight / required-layers")
   (princ "\n           block-name（mode=allow|deny）/ forbidden-text / title-block")
+  (princ "\n关系规则：attribute-required（patterns required）")
+  (princ "\n           attribute-unique（patterns tags|tag，重复值从第 2 条起报）")
+  (princ "\n           attribute-format（patterns tag min max chars）")
+  (princ "\n           attribute-ref（source-patterns source-tag target-patterns target-tag required）")
+  (princ "\n           别名 duplicate-value / missing-reference；违规码 ATTR-*/REF-MISSING")
   (princ "\n示例：(list '((\"type\" . \"text-height\") (\"min\" . 2.5)))")
+  (princ "\n示例：(list '((\"type\" . \"attribute-required\") (\"patterns\" . (\"M-*\")) (\"required\" . (\"编号\"))))")
   (princ "\n配置：@validate:rules-file 指规则文件，@validate:report-file 指 CSV 输出。")
   (princ))
 

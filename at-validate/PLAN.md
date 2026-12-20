@@ -36,3 +36,38 @@
   格式采用 `(标签 最小长度 最大长度 字符集)`，字符集用 `at-validate:chars-ok` 逐字符检查，
   不依赖正则函数（本方言跨 CAD 差异大）；规则键同样用字符串。
   ⬜ 仍待项目提供图签实际标签名与证书编号格式后再补内置示例值。
+
+
+## P1-3 关系型/属性数据规则（relation.lsp，✅ 2026-12-19）
+
+- 新增 `relation.lsp`（已加入 `:FILES`，版本 0.3.2）：
+  - 4 类关系规则：`attribute-required`（`ATTR-REQUIRED`）、`attribute-unique`（`ATTR-DUPLICATE`，
+    空值忽略、从第 2 条起报）、`attribute-format`（`ATTR-FORMAT`，min/max 长度 + chars 字符集）、
+    `attribute-ref`（`REF-MISSING`，source/target 通配 + 标签，`required` 支持空值也报）；
+    别名 `duplicate-value` / `missing-reference`。
+  - 入口：`at-validate:relation-check (rules ss)`、`at-validate:ai-relation-check (rules ss)`、
+    `at-validate:relation-load (file)`、`at-validate:relation-help`、
+    `at-validate:check-relation-rule (r rule-index ents)`。
+  - 集成：`rules.lsp` 的 `check-rules` 分发新类型到 `check-relation-rule`，保持原规则序号；
+    `default-rules` 与现有 6 类行为不变；`rule-note` / `rules-help` 已补充。
+  - 配置：`@validate:relation-rules-file`；`rules-sample.lsp` 附带注释示例。
+- 状态：`atlisp-lint` 0 error；未 CAD 实测。
+
+## P1：引导式审查/修复（guide.lsp，✅ 2026-12-19）
+
+- 新增 `guide.lsp`（已加入 `:FILES`，版本 0.3.3），保留现有 6 类规则与关系规则行为不变：
+  - 问题项：`at-validate:ai-review-items (rules ss)` 执行 `check-rules`（关系规则自动分发），
+    返回字符串键 alist 表（`index/rule/type/code/entity/ename/layer/handle/value/expected/note`）；
+    `rules=nil` 读配置/默认规则，`ss=nil` 全图；无问题返回 nil。
+  - 定位/高亮：`at-validate:ai-locate (item)` / `ai-locate-entity (ent)`（包围盒 + 高亮 +
+    `vla-ZoomWindow` 失败回退 `_.ZOOM _O`，`vl-catch-all` 保护）；`ai-highlight-entity/item`。
+  - 复制：`at-validate:ai-copy-value (item)` 把值/期望/句柄/图层/位置写剪贴板
+    （lazy require `clipboard:*`，失败返回 nil）。
+  - 逐条审查：`at-validate:ai-review-walk (rules ss)` / `review-walk` — N/回车、P、Z、H、C、Q，
+    不弹模态框，无效输入有提示，返回问题项列表。
+  - 汇总：`at-validate:ai-review-summary (items)` 分组行 alist；`ai-review-table (items pt)`
+    lazy 调 `at-stat:make-table` 或 `table:make`，失败 nil；交互 `review-table` /
+    `review-summary-show`。
+  - 菜单「图审引导」字面量项：逐条审查 / 问题汇总表 / 打印问题汇总。
+  - 未改动 `rules.lsp` / `relation.lsp` / `report.lsp`。
+- 状态：`atlisp-lint` 0 error；未 CAD 实测。

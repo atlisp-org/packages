@@ -19,7 +19,10 @@
  '(("材料设备"
     ("目录检查" "(at-material:check)")
     ("材料表统计" "(at-material:bom)")
-    ("显示目录" "(at-material:catalog-show)"))))
+    ("显示目录" "(at-material:catalog-show)")
+    ("目录版本" "(at-material:catalog-version-show)")
+    ("自动填写属性" "(at-material:auto-fill-interactive)")
+    ("流水线材料表" "(at-material:bom-pipeline-interactive)"))))
 
 ;;; ---------------------------------------------------------------
 ;;; 基础工具
@@ -216,11 +219,12 @@
   "(at-material:cell '(\"a\" \"b\") 1) => \"b\""
   (if (and (numberp n) (nth n cells)) (nth n cells) ""))
 
-(defun at-material:catalog-load (file / fp header idx line cells rows name
-                                 category spec vendor status basis unit
-                                 i h hit)
-  "读取材料设备目录 CSV，返回行 alist（字符串键）或 nil。
-必需列：名称；可选列：类别/规格/厂商/状态/依据/单位。"
+(defun at-material:catalog-load (file / fp header line cells rows h i raw)
+  "读取材料设备目录 CSV，返回规范化行 alist（字符串键）或 nil。
+必需列：名称（支持 名称/物料名称/材料名称 等别名与包含「名称」的列）；
+可选列：类别/规格/型号/厂商/供应商/状态/依据/单位/编码/适配最小外径/
+适配最大外径/适配孔径/适配最小线径/适配最大线径/版本/生效日期/来源。
+兼容旧列名与旧返回键（category/name/spec/vendor/status/basis/unit 等）。"
   "行表或 nil"
   "(at-material:catalog-load \"catalog-sample.csv\")"
   (cond
@@ -233,53 +237,45 @@
      (if (null fp)
          (progn (princ (strcat "\nat-material: 无法读取 " file)) nil)
        (progn
-         (setq header (at-material:csv-split (read-line fp))
-               idx (at-material:catalog-index header)
-               rows nil)
-         ;; 容忍 UTF-8 BOM 或「材料名称」等列名
-         (if (null (assoc "名称" idx))
-             (progn
-               (setq i 0 hit nil)
-               (foreach h header
-                 (if (and (null hit) (vl-string-search "名称" h))
-                     (setq hit (cons "名称" i)))
-                 (setq i (1+ i)))
-               (if hit (setq idx (cons hit idx)))))
-         (if (null (assoc "名称" idx))
+         (setq header (at-material:csv-split (read-line fp)))
+         ;; 去 UTF-8 BOM
+         (if (and header (>= (strlen (car header)) 1)
+                  (= 239 (ascii (substr (car header) 1 1))))
+             (setq header (cons (substr (car header) 4) (cdr header))))
+         ;; 检查名称列（名称/别名/包含「名称」均可）
+         (setq hit nil)
+         (foreach h header
+           (if (and (null hit)
+                    (or (and at-material:canonical-key
+                             (= "name" (at-material:canonical-key h)))
+                        (vl-string-search "名称" h)))
+               (setq hit T)))
+         (if (null hit)
              (progn
                (close fp)
                (princ "\nat-material: 目录缺少「名称」列。")
                nil)
            (progn
+             (setq rows nil)
              (while (setq line (read-line fp))
                (if (/= (at-material:trim line) "")
                    (progn
                      (setq cells (at-material:csv-split line)
-                           name (at-material:trim
-                                 (at-material:cell cells (cdr (assoc "名称" idx))))
-                           category (at-material:trim
-                                     (at-material:cell
-                                      cells (cdr (assoc "类别" idx))))
-                           spec (at-material:trim
-                                 (at-material:cell cells (cdr (assoc "规格" idx))))
-                           vendor (at-material:trim
-                                   (at-material:cell cells (cdr (assoc "厂商" idx))))
-                           status (at-material:trim
-                                   (at-material:cell cells (cdr (assoc "状态" idx))))
-                           basis (at-material:trim
-                                  (at-material:cell cells (cdr (assoc "依据" idx))))
-                           unit (at-material:trim
-                                 (at-material:cell cells (cdr (assoc "单位" idx)))))
-                     (if (/= name "")
-                         (setq rows
-                               (cons (list (cons "category" category)
-                                           (cons "name" name)
-                                           (cons "spec" spec)
-                                           (cons "vendor" vendor)
-                                           (cons "status" (if (= status "") "未标注" status))
-                                           (cons "basis" basis)
-                                           (cons "unit" unit))
-                                     rows))))))
+                           raw nil
+                           i 0)
+                     (foreach h header
+                       (setq raw (cons (cons (at-material:trim h)
+                                             (at-material:cell cells i))
+                                       raw))
+                       (setq i (1+ i)))
+                     (setq raw (reverse raw))
+                     (if at-material:catalog-normalize
+                         (setq raw (car (at-material:catalog-normalize (list raw)))))
+                     (if (and raw
+                              (/= "" (at-material:trim
+                                      (at-material:val-str
+                                       (at-material:field raw "name")))))
+                         (setq rows (cons raw rows))))))
              (close fp)
              (reverse rows))))))))
 

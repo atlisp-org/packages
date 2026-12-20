@@ -11,10 +11,21 @@
   AI 入口 `at-material:ai-check`（别名 `ai-report`）、`at-material:bom (ss catalog)`；
   菜单「材料设备」；**CAD 实测通过**（8 行目录 + 6 块 → 允许 2/限制 1/禁止 1/未登记 1，
   报告 6 行、材料表 4 行、CSV 379 字节）。
-- ⬜ **R4.2 目录版本与来源**：目录增加版本号/生效日期/发布单位列，报告注明目录版本。
+- ✅ **R4.2 目录版本与来源**（2026-12-19，`catalog-extra.lsp`）：目录增加版本号/生效日期/来源列（旧 CSV 兼容），新增 `at-material:catalog-version` / `catalog-save`，菜单「目录版本」。
 - ⬜ **R4.3 与图审规则联动**：禁止/限制项直接转成 `at-validate` 的 `block-name` 规则，
   一次扫描同时出图审意见。
 - ⬜ **R4.4 材料表出图**：材料表二维表 → `at-table` / `at-text` 绘制到图面（需确认依赖包）。
+
+## P1-2 结构化目录 / 适配 / 规则流水线（catalog-extra.lsp，2026-12-19）✅
+
+- 新增 `catalog-extra.lsp`（加入 pkg.lsp :FILES，版本 0.0.2）：
+  - 字段别名与规范化：`field-aliases` / `schema` / `canonical-key` / `field` / `catalog-normalize`。
+  - 多键匹配评分 `match-score` 与 `catalog-find`（适配范围 opts：w/hole/od 等）。
+  - 适配检查 `fits-p`；块属性自动填充 `auto-fill`（只改已有标签，返回修改数）。
+  - 目录版本 `catalog-version`、可选 `catalog-save`；旧 `catalog-load` 支持可选新列（保持旧键兼容）。
+  - 流水线材料表 `ai-bom-pipeline`（lazy require at-stat，未加载时内置汇总）。
+  - 菜单：目录版本、自动填写属性、流水线材料表。
+- 状态：静态 lint 0 error；未做 CAD 真机测试。
 
 ## 已知限制
 

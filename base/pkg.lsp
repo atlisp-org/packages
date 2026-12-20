@@ -2,7 +2,7 @@
         (:TIER . "core")
         (:LOCALE . "CHS")
         (:FULL-NAME . "@lisp support env")
-        (:VERSION . "1.5.61")
+        (:VERSION . "1.5.62")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
         (:DESCRIPTION . "Base package, support @lisp package to run.")
@@ -14,6 +14,7 @@
         (:FILES "base"
             "perf"
             "state"
+            "task"
             "format"
             "condition"
             "foracad"

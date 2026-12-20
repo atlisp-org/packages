@@ -8,7 +8,7 @@
 |------|----|
 | 标识名 | `at-dim` |
 | 显示名 | @lisp标注 |
-| 版本 | 0.0.36 |
+| 版本 | 0.0.39 |
 | 分类 | 标注 |
 | 语言 | CHS |
 | 作者 | VitalGG |
@@ -85,6 +85,8 @@ Agent / MCP 可直接调用下列**无交互**入口（全部走形参，失败�
 | `at-dim:ai-dim-radius` | `ent mode offset` | DIMENSION ename | ARC 默认半径、CIRCLE 默认直径；`mode` 为 `radius`/`diameter` |
 | `at-dim:ai-roughness` | `pt ang scale mode ra` | INSERT ename | 插入粗糙度块；`ang` 弧度、`scale` 为文字高度倍数、`mode` 为 `basic`/`removed`/`prohibited`、`ra` 为字符串或 nil |
 | `at-dim:ai-roughness-edit` | `ins ra` | t/nil | 按 `RA` 标签修改已有粗糙度块的 Ra 值 |
+| `at-dim:ai-node-length-dims` | `ents opts` | DIMENSION ename 列表/nil | 为带长度属性的节点块创建真实尺寸（端点坐标优先，否则包围盒较长边） |
+| `at-dim:ai-node-dim-audit` | `ents opts` | alist | 核对节点长度属性与实际标注/几何跨度，返回 total/missing/mismatch/ok |
 
 ```lisp
 ;; 示例：放置“去除材料”粗糙度符号，并读取块内 RA 属性
@@ -282,6 +284,8 @@ Agent / MCP 可直接调用下列**无交互**入口（全部走形参，失败�
 | `roughness.lsp` | 480 | 表面粗糙度：GB/T 131 三种模式、动态预览旋转/缩放、RA 属性块、AI 插入与改值入口 |
 | `batch-dim.lsp` | 481 | 批量标注：直线段自动判向/线性/对齐、弧半径与圆直径、端点去重、锁定层与弧段跳过统计 |
 | `dim-extra.lsp` | 839 | 标注附加：选字注释/多点注释/设定原点/标注外形/用字标线/下料标注 + 值改EQ/固定值/缩放值/解除关联/值加填充/值加外框/改值颜色/改值字高 |
+| `dim-audit.lsp` | 359 | 漏标尺寸检查与补标、属性块长度文字标注（菜单「标注检查」） |
+| `node-dims.lsp` | 480 | 节点长度真实尺寸标注与核对（长度属性/端点坐标/包围盒跨度；菜单「标注检查」） |
 
 ## 使用示例
 
@@ -513,3 +517,78 @@ CSV 以 CAD 系统代码页（中文 CAD 为 GBK）写出。
 ```lisp
 (at-dim:ai-dim-break (ssget '((0 . "DIMENSION"))) (ssget))
 ```
+
+
+## 漏标尺寸检查与块长度标注（dim-audit.lsp，2026-12-19）
+
+菜单组「标注检查」：漏标尺寸检查 / 漏标批量补标 / 块长度文字标注。
+
+| 函数 | 参数 | 返回 | 说明 |
+|------|------|------|------|
+| `at-dim:dim-coverage` | `ents tol` | alist | 扫描 LINE/POLYLINE/LWPOLYLINE 直段并与全图 DIMENSION 13/14 比对；返回 `(("missing" . ((p1 p2 length) ...)) ("total" . n) ("covered" . n))`；`ents` 可为选择集/列表/nil=全图，`tol` 缺省取 `@dim:audit-tol`（1e-3） |
+| `at-dim:ai-missing-dims` | `ents tol` | alist | 无交互入口，返回 `(("missing" . rows) ("count" . n))`；rows 每项 `(序号 起点 终点 长度)` 均为字符串（起点/终点如 `"(x,y)"`） |
+| `at-dim:missing-dims` | — | alist/nil | 交互：选线段（空选=全图）打印前 30 条漏标 |
+| `at-dim:ai-dim-missing-fix` | `ents tol offset` | ename 列表/nil | 为漏标线段批量补标（复用 `at-dim:straight-scan` / `at-dim:make-dim-for-seg`，auto 模式），跳过锁定层/重复段/弧段，置于 UNDO Begin/End |
+| `at-dim:missing-dims-fix` | — | ename 列表/nil | 交互：选线段并输入偏移后批量补标 |
+| `at-dim:ai-label-block-lengths` | `ents layer` | TEXT ename 列表/nil | 对含长度属性的块在包围盒中心写长度文字；标签依次查 `长度/L/LENGTH/节点长度/E1/E2`（取首个含数值的值）；`layer` nil=配置 `@dim:label-layer`，空串=当前层 |
+| `at-dim:ai-block-length-dims` | `ents` | TEXT ename 列表/nil | `ai-label-block-lengths` 别名（layer=nil） |
+| `at-dim:label-block-lengths` | — | TEXT ename 列表/nil | 交互：选块（空选=全图）后输入图层生成长度文字 |
+
+配置：`@dim:audit-tol`（漏标检查端点匹配容差，默认 `1.0e-3`）、
+`@dim:label-layer`（块长度文字图层，默认空=当前层）。
+
+判定规则：线段端点与某标注 13/14 重合（含正反方向），或线段整段落在标注
+13/14 测量范围内（共线），即视为已覆盖；`at-dim:straight-scan` 跳过锁定图层、
+零长度段和弧段，直线段按 1e-4 精度去重。
+
+```lisp
+;; 检查并批量补标
+(setq cov (at-dim:dim-coverage (ssget '((0 . "LINE"))) nil))
+(setq miss (at-dim:ai-missing-dims nil nil))
+(setq dims (at-dim:ai-dim-missing-fix nil nil 10))
+;; 属性块长度文字
+(at-dim:ai-label-block-lengths (ssget '((0 . "INSERT"))) "标注")
+```
+
+## 节点长度真实尺寸标注/核对（node-dims.lsp，2026-12-19）
+
+菜单组「标注检查」新增：节点长度标注 / 节点长度核对。
+对带长度属性的节点块创建真实 `DIMENSION`（不是文字覆盖），并可与属性值核对。
+
+| 函数 | 参数 | 返回 | 说明 |
+|---|---|---|---|
+| `at-dim:ai-node-length-dims` | `ents opts` | DIMENSION ename 列表/nil | 为带长度属性的块建真实尺寸；`ents` 为选择集/列表/nil=全图 INSERT；整体 UNDO Begin/End |
+| `at-dim:ai-node-dim-audit` | `ents opts` | alist | 核对属性 L 与实际标注（或几何跨度），返回 `(("total" . n) ("missing" . rows) ("mismatch" . rows) ("ok" . n))` |
+| `at-dim:node-length-dims` | — | ename 列表/nil | 交互：选块（回车全图）→ 输入偏移 → 建标注 |
+| `at-dim:node-dim-audit` | — | alist | 交互：选块（回车全图）→ 打印核对统计与前 10 条明细 |
+
+`opts` 为字符串键 alist（均可省略）：
+
+| 键 | 说明 |
+|---|---|
+| `"offset"` | 标注偏移（缺省 6 倍字高） |
+| `"mode"` | `"auto"`（默认）/ `"linear"` / `"aligned"` |
+| `"layer"` | 标注图层（空/nil=当前层） |
+| `"use-attr"` | 非 nil 时用属性 L 覆盖标注文字；默认量测真实几何 |
+| `"tol"`（核对） | 比较容差，缺省 `@dim:audit-tol`（1e-3） |
+| `"fix"`（核对） | 非 nil 时为缺标块自动调用 `ai-node-length-dims` 补标后再核对 |
+
+几何规则：
+
+- 长度属性标签兼容 `L / 长度 / LENGTH / 节点长度`（取首个含数值的值）。
+- 端点坐标属性兼容 `E1X/E1Y + E2X/E2Y`、`X1/Y1 + X2/Y2`，以及合并点对属性 `E1/E2`（`"x,y"`）；
+  属性坐标按块插入点/旋转/比例变换到 WCS。
+- 无端点属性时用 `entity:getbox` 包围盒取水平/竖直较长边作为标注跨度。
+- 核对行（rows）每项含 `ename/handle/attr/measured/expected`（`measured/expected` 为数值）；
+  `missing` 为无匹配标注（`measured` 取几何跨度），`mismatch` 为标注值与属性不一致。
+
+```lisp
+;; 为选中块建真实节点尺寸
+(setq dims (at-dim:ai-node-length-dims
+             (ssget '((0 . "INSERT")))
+             '(("offset" . 10) ("mode" . "auto") ("layer" . "DIM-NODE"))))
+;; 核对（tol 用默认，可选 fix 自动补标）
+(setq rep (at-dim:ai-node-dim-audit (ssget '((0 . "INSERT"))) '(("fix" . T))))
+```
+
+状态：`atlisp-lint` 0 error；未 CAD 实测。

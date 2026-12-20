@@ -19,6 +19,9 @@
 (@:add-menu "BIM" "DXF 分析" "(at-bim:dxf-report-ui)")
 (@:add-menu "BIM" "导入 DXF(天正)" "(at-bim:dxf-import-ui)")
 
+(defvar '*at-bim:dxf-force-layer* nil
+  "内部：为 MEP 图层临时绕过 T3 墙图层过滤器。")
+
 (defvar '*at-bim:dxf-gap* 8000.0
   "按 Y 间距识别楼层带：相邻构件中心差超过此值（mm）视为另一层图纸。")
 
@@ -428,6 +431,31 @@
               a2 (+ a1 th))
         (at-bim:dxf-arc-pts cx cy r a1 a2))))
 
+(defun at-bim:mep-layer-kind (lay / s)
+  "MEP 图层分类：PIPE/DUCT/CABLE/TRAY/EQUIPMENT/LIGHT；不是 MEP 返回 nil。"
+  "字符串或 nil"
+  "示例: (at-bim:mep-layer-kind \"DUCT-新风管\")"
+  (setq s (strcase (if lay lay "")))
+  (cond
+    ((or (vl-string-search "CABLETRAY" s) (vl-string-search "TRAY" s)) "TRAY")
+    ((or (vl-string-search "WIRE" s) (vl-string-search "LWIRE" s)
+         (vl-string-search "CABLE" s)) "CABLE")
+    ((or (vl-string-search "DUCT" s)
+         (at-bim:dxf-has-bytes s '(183 231 185 220))
+         (at-bim:dxf-has-bytes s '(233 163 142 231 174 161))) "DUCT")
+    ((or (vl-string-search "PIPE" s) (vl-string-search "VPIPE" s)
+         (vl-string-search "VRV" s)
+         (at-bim:dxf-has-bytes s '(185 220 181 192))
+         (at-bim:dxf-has-bytes s '(231 174 161 233 129 147))) "PIPE")
+    ((or (vl-string-search "LIGHT" s) (vl-string-search "LAMP" s)
+         (at-bim:dxf-has-bytes s '(181 198 190 223))
+         (at-bim:dxf-has-bytes s '(231 129 175 229 133 183))) "LIGHT")
+    ((or (vl-string-search "EQUIP" s) (vl-string-search "EQ-" s)
+         (vl-string-search "ELEMENT" s) (vl-string-search "DIAN" s)
+         (at-bim:dxf-has-bytes s '(201 232 177 184))
+         (at-bim:dxf-has-bytes s '(232 174 190 229 164 135))) "EQUIPMENT")
+    (T nil)))
+
 (defun at-bim:dxf-t3-seg (e / ty lay p1 p2 x1 y1 x2 y2 xs ys bs pts bul i n s out)
   "把 LINE / LWPOLYLINE / ARC 拆成线段表：((p1 p2 layer) ...)。
 LWPOLYLINE 的 bulge 和 ARC 会按约 10° 采样成折线，供双线墙识别。"
@@ -436,7 +464,7 @@ LWPOLYLINE 的 bulge 和 ARC 会按约 10° 采样成折线，供双线墙识别
   (setq ty (at-bim:dxf-v e 0)
         lay (at-bim:dxf-v e 8)
         out nil)
-  (if (at-bim:dxf-t3-layer-p lay)
+  (if (or *at-bim:dxf-force-layer* (at-bim:dxf-t3-layer-p lay))
       (cond
         ((equal ty "LINE")
          (setq x1 (at-bim:dxf-f e 10) y1 (at-bim:dxf-f e 20)
@@ -779,7 +807,8 @@ LWPOLYLINE 的 bulge 和 ARC 会按约 10° 采样成折线，供双线墙识别
       (list (list xmin ymin) (list xmin xmax ymin ymax))))
 
 (defun at-bim:dxf-analyze (path / scan ents e ty info walls nodes cols ops sps elevs
-                           segs ys bands plan origin bbox aligns gcols inserts grooms)
+                           segs ys bands plan origin bbox aligns gcols inserts grooms
+                           mepsegs mepins lay kind)
   "分析 DXF：返回 TYPES/LAYERS/WALLS/NODES/COLUMNS/GCOLUMNS/OPENINGS/SPACES/
 ELEVS/BANDS/PLAN/LEVELS/ORIGIN/BBOX 的 alist；打不开返回 nil。"
   "alist 或 nil"
@@ -790,7 +819,7 @@ ELEVS/BANDS/PLAN/LEVELS/ORIGIN/BBOX 的 alist；打不开返回 nil。"
       (progn
         (setq ents (cdr (assoc "ENTITIES" scan)))
         (setq walls nil nodes nil cols nil ops nil sps nil elevs nil segs nil
-              gcols nil inserts nil grooms nil)
+              gcols nil inserts nil grooms nil mepsegs nil mepins nil)
         (foreach e ents
           (setq ty (at-bim:dxf-v e 0))
           (cond
@@ -819,7 +848,11 @@ ELEVS/BANDS/PLAN/LEVELS/ORIGIN/BBOX 的 alist；打不开返回 nil。"
              (if info (setq grooms (cons info grooms))))
             ((equal ty "INSERT")
              (setq info (at-bim:dxf-insert e))
-             (if info (setq inserts (cons info inserts))))
+             (if info
+                 (progn
+                   (setq inserts (cons info inserts))
+                   (setq kind (at-bim:mep-layer-kind (cdr (assoc "LAYER" info))))
+                   (if kind (setq mepins (cons (cons kind info) mepins))))))
             ((and (equal ty "CIRCLE")
                   (at-bim:dxf-column-layer-p (at-bim:dxf-v e 8)))
              (setq info (at-bim:dxf-gcircle e))
@@ -829,11 +862,20 @@ ELEVS/BANDS/PLAN/LEVELS/ORIGIN/BBOX 的 alist；打不开返回 nil。"
              (setq info (at-bim:dxf-gcolumn e))
              (if info (setq gcols (cons info gcols))))
             ((or (equal ty "LINE") (equal ty "LWPOLYLINE") (equal ty "ARC"))
-             (setq segs (append segs (at-bim:dxf-t3-seg e))))))
+             (setq lay (at-bim:dxf-v e 8)
+                   kind (at-bim:mep-layer-kind lay))
+             (if (at-bim:dxf-t3-layer-p lay)
+                 (setq segs (append segs (at-bim:dxf-t3-seg e)))
+                 (if kind
+                     (progn
+                       (setq *at-bim:dxf-force-layer* T)
+                       (setq mepsegs (append mepsegs (at-bim:dxf-t3-seg e)))
+                       (setq *at-bim:dxf-force-layer* nil)))))))
         (setq walls (reverse walls) nodes (reverse nodes)
               cols (reverse cols) ops (reverse ops) sps (reverse sps)
               gcols (reverse gcols) inserts (reverse inserts)
-              grooms (reverse grooms))
+              grooms (reverse grooms) mepsegs (reverse mepsegs)
+              mepins (reverse mepins))
         (setq ys nil)
         (foreach w walls
           (setq ys (cons (cdr (assoc "Y1" w)) ys))
@@ -844,6 +886,7 @@ ELEVS/BANDS/PLAN/LEVELS/ORIGIN/BBOX 的 alist；打不开返回 nil。"
         (foreach c gcols (setq ys (cons (at-bim:dxf-py c) ys)))
         (foreach i inserts (setq ys (cons (cadr (assoc "PT" i)) ys)))
         (foreach r grooms (setq ys (cons (cadr (assoc "PT" r)) ys)))
+        (foreach s mepsegs (setq ys (cons (cadr (cadr s)) ys)))
         (setq bands (at-bim:dxf-bands ys))
         (setq plan nil)
         (foreach b bands
@@ -868,6 +911,8 @@ ELEVS/BANDS/PLAN/LEVELS/ORIGIN/BBOX 的 alist；打不开返回 nil。"
               (cons "GCOLUMNS" gcols)
               (cons "INSERTS" inserts)
               (cons "GROOMS" grooms)
+              (cons "MEPLINES" mepsegs)
+              (cons "MEPINSERTS" mepins)
               (cons "OPENINGS" ops)
               (cons "SPACES" sps)
               (cons "ELEVS" elevs)
@@ -952,6 +997,77 @@ mode 为 \"WALLS\" 时只用墙；\"ALL\" 时柱和墙一起取包围盒。
   (foreach b plan
     (setq out (append out (list (at-bim:dxf-band-align b cols walls mode)))))
   out)
+
+;;; ---------------------------------------------------------------- 栅格自动对齐
+;; 旧「层带下限」对齐会因各层图纸外轮廓不同而整体错位；这里用柱心/墙轴线/
+;; 门窗洞口做一维投票求 (参考带 - 本带) 的平移量，只用同一物理结构对齐。
+
+(defun at-bim:dxf-features (b walls cols ops / fx fy ncol w c o r py)
+  "提取楼层带 b 的 DXF 对齐特征（源图世界坐标）。
+柱心权重 3，墙轴线 2，门窗洞口与端点 1；返回 ((\"X\" . feats) (\"Y\" . feats)
+(\"COLUMNS\" . n))。"
+  "alist"
+  "示例: (at-bim:dxf-features '(0.0 1000.0) walls cols ops)"
+  (setq fx nil fy nil ncol 0)
+  (foreach c cols
+    (setq py (at-bim:dxf-py c))
+    (if (and (>= py (car b)) (<= py (cadr b)))
+        (setq fx (at-bim:align-add-feature fx (at-bim:dxf-px c) 3.0)
+              fy (at-bim:align-add-feature fy py 3.0)
+              ncol (1+ ncol))))
+  (foreach w walls
+    (setq py (cdr (assoc "Y1" w)))
+    (if (and (>= py (car b)) (<= py (cadr b)))
+        (setq r (at-bim:align-add-seg fx fy
+                                       (list (cdr (assoc "X1" w)) (cdr (assoc "Y1" w)))
+                                       (list (cdr (assoc "X2" w)) (cdr (assoc "Y2" w)))
+                                       2.0)
+              fx (car r) fy (cadr r))))
+  (foreach o ops
+    (setq py (at-bim:dxf-py o))
+    (if (and (>= py (car b)) (<= py (cadr b)))
+        (setq fx (at-bim:align-add-feature fx (at-bim:dxf-px o) 1.0)
+              fy (at-bim:align-add-feature fy py 1.0))))
+  (list (cons "X" fx) (cons "Y" fy) (cons "COLUMNS" ncol)))
+
+(defun at-bim:grid-aligns-core (plan rows origin / ref refa refband i out b row dx dy)
+  "由 ((带号 . 特征) ...) 计算各带对齐点（源图坐标），参考带取柱最多的一带。
+某轴吻合度不足时退回该带的旧带下限原点，保证不产生新的错位。"
+  "点表列表"
+  "示例: (at-bim:grid-aligns-core plan rows origin)"
+  (setq ref (at-bim:align-pick-ref rows))
+  (if (null ref)
+      nil
+      (progn
+        (setq refa (cdr ref)
+              refband (nth (car ref) plan)
+              i 0
+              out nil)
+        (foreach b plan
+          (setq row (nth i rows)
+                dx (at-bim:align-axis (cdr (assoc "X" refa))
+                                      (cdr (assoc "X" (cdr row))) 0.0)
+                dy (at-bim:align-axis (cdr (assoc "Y" refa))
+                                      (cdr (assoc "Y" (cdr row)))
+                                      (- (car refband) (car b))))
+          (setq out (append out
+                            (list (list (if dx (- (car origin) (car dx)) (car origin))
+                                        (if dy (- (car refband) (car dy)) (car b))))))
+          (setq i (1+ i)))
+        out)))
+
+(defun at-bim:dxf-grid-aligns (plan walls cols ops origin
+                               / rows i b)
+  "用结构栅格计算各楼层带的源图对齐点，返回与 PLAN 等长的点表（AUTO/GRID 模式）。
+参考带取柱最多的一带；跨层柱网/墙轴线/门窗吻合度不足时该轴退回旧带下限。"
+  "点表列表"
+  "示例: (at-bim:dxf-grid-aligns plan walls cols ops origin)"
+  (setq rows nil
+        i 0)
+  (foreach b plan
+    (setq rows (append rows (list (cons i (at-bim:dxf-features b walls cols ops))))
+          i (1+ i)))
+  (at-bim:grid-aligns-core plan rows origin))
 
 (defun at-bim:dxf-match (op walls y0 y1 / best bestd w p1 p2 sc u nx ny nl dot)
   "在 Y 带内找洞口最可能依附的墙：要求方向近似垂直且距离 <=800mm。
@@ -1157,7 +1273,8 @@ DXF 里各层平面是沿 Y 排开的，直接减全局原点会把楼层摊平�
   (if hit (cdr hit)))
 
 (defun at-bim:ai-import-dxf (path opts
-                             / ana levels plan walls nodes cols ops sps origin aligns auto-aligns align-mode
+                             / ana levels plan walls nodes cols ops sps origin origin0 aligns
+                             auto-aligns align-mode
                              wmap winfo b lv lvlist p nwall ncol nopen nspace nfail limit only-level
                              w th hh z p1 p2 corners en opts2 id ps kind sill
                              label ww hwall hit handle area perim name)
@@ -1172,11 +1289,13 @@ opts 可带：
   (\"SPACES\" . T/nil)   默认 T
   (\"LIMIT\" . n)        每类最多创建 n 个（按层过滤后计数，冒烟/分批用）
   (\"LEVEL\" . \"L3\")     只导入指定楼层（推荐按层批量导入）
-  (\"ALIGN-MODE\" . \"NONE\") 逐层对齐模式：NONE(默认)/COLUMNS/WALLS/ALL
+  (\"ALIGN-MODE\" . \"AUTO\") 逐层对齐：AUTO/GRID(默认，结构栅格投票)/
+                          NONE(旧带下限)/COLUMNS/WALLS/ALL(旧包围盒中心)
   (\"ALIGNS\" . ((\"L1\" x y) ...)) 显式源图对齐点（按楼层 ID 或按 PLAN 顺序）
 导入前会 proj-init；楼层写入项目，测量原点写入项目 ORIGIN（IFC 导出写进 IfcSite）。
-默认 ALIGN-MODE=NONE：各层平面沿 Y 排开，每层减本层 Y 带下限，7 层在 X/Y 上对齐、
-只靠 Z 区分。显式 ALIGNS/ALIGN-MODE 时改为逐层对齐，每层 ALIGN 记住局部对齐点。"
+默认 ALIGN-MODE=AUTO：用柱心/墙轴线/门窗洞口投票求各层与参考层（柱最多）的
+平移量，上下层按同一结构栅格对齐；某层吻合度不足时该轴退回旧带下限。NONE 可
+完全保留旧行为（各层减本层 Y 带下限）。"
   "string"
   "示例: (at-bim:ai-import-dxf \"C:/tmp/arch.dxf\" nil)"
   (setq ana (at-bim:dxf-analyze path))
@@ -1191,18 +1310,21 @@ opts 可带：
               ops (cdr (assoc "OPENINGS" ana))
               sps (cdr (assoc "SPACES" ana))
               auto-aligns (cdr (assoc "ALIGNS" ana))
-              align-mode (at-bim:opt opts "ALIGN-MODE" "NONE")
-              aligns (at-bim:opt opts "ALIGNS" nil))
-        ;; 默认保留旧的带下限原点；只有显式给 ALIGNS 或 ALIGN-MODE 才做逐层对齐
-        (if (and (null aligns) (not (equal (strcase align-mode) "NONE")))
-            (setq aligns (if (member (strcase align-mode) '("COLUMNS" "WALLS" "ALL"))
-                             (at-bim:dxf-aligns plan cols walls (strcase align-mode))
-                             auto-aligns)))
-        (setq origin (at-bim:opt opts "ORIGIN"
-                                  (if aligns
-                                      (at-bim:dxf-first-align aligns levels plan
-                                                             (cdr (assoc "ORIGIN" ana)))
-                                      (cdr (assoc "ORIGIN" ana)))))
+              align-mode (strcase (at-bim:opt opts "ALIGN-MODE" "AUTO"))
+              aligns (at-bim:opt opts "ALIGNS" nil)
+              origin0 (at-bim:opt opts "ORIGIN" (cdr (assoc "ORIGIN" ana))))
+        ;; AUTO/GRID：柱心+墙轴线+门窗栅格投票逐层对齐；NONE 保留旧带下限
+        (if (and (null aligns) (not (equal align-mode "NONE")))
+            (setq aligns
+                  (cond
+                    ((member align-mode '("AUTO" "GRID"))
+                     (at-bim:dxf-grid-aligns plan walls cols ops origin0))
+                    ((member align-mode '("COLUMNS" "WALLS" "ALL"))
+                     (at-bim:dxf-aligns plan cols walls align-mode))
+                    (T auto-aligns))))
+        (setq origin (if (and aligns (null (assoc "ORIGIN" opts)))
+                         (at-bim:dxf-first-align aligns levels plan origin0)
+                         origin0))
         (if (at-bim:opt opts "DRY" nil)
             (strcat "DRY " (at-bim:ai-dxf-report path))
             (progn
@@ -1371,7 +1493,8 @@ opts 可带：
                       " openings=" (itoa nopen)
                       " spaces=" (itoa nspace)
                       " failed=" (itoa nfail)
-                      " skipped-walls=" (itoa (length nodes))))))))
+                      " skipped-walls=" (itoa (length nodes))
+                      " align=" align-mode))))))
 
 ;;; ---------------------------------------------------------------- 交互
 

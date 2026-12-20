@@ -66,13 +66,13 @@
                  "，共 " (itoa n) " 个构件。"))
   n)
 
-(defun at-bim:ai-pset-apply-type (ent type / tpl data ps)
+(defun at-bim:ai-pset-apply-type (ent tname / tpl data ps)
   "AI 入口：把类型模板合并进构件属性集（已有同名属性以构件为准）。"
   "alist"
   "示例: (at-bim:ai-pset-apply-type (car (entsel)) \"WALL-200\")"
-  (setq tpl (at-bim:type-get type))
+  (setq tpl (at-bim:type-get tname))
   (if (null tpl)
-      (progn (princ (strcat "\nat-bim:ai-pset-apply-type: 没有类型 " type "。")) nil)
+      (progn (princ (strcat "\nat-bim:ai-pset-apply-type: 没有类型 " tname "。")) nil)
       (progn
         (setq data (at-bim:get-data ent))
         (setq ps (append (cdr (assoc "PSET" data)) tpl))

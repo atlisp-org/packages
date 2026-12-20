@@ -12,7 +12,9 @@
 > TCH/T3 自动导入 → 楼地面 → IFC4 一键流程；v0.4.4 补 T3 通用柱与标准
 > `IfcElementQuantity`，v0.4.5 补 T3 门窗块自动开洞，v0.4.6 补
 > `IfcDoorType`/`IfcWindowType`，v0.4.8 补 T3 共线墙缺口推断洞口，v0.5.0 补
-> 墙体 `IfcMaterialLayerSet`。导出主体仍是本文件的 LData → IFC 映射。
+> 墙体 `IfcMaterialLayerSet`，v0.5.8 补 T3 弧墙/ROOM 房间/批量转换与图层材质，
+> v0.6.0 补 MEP（PIPE/DUCT/CABLE/TRAY/LIGHT）DXF 导入。导出主体仍是本文件的
+> LData → IFC 映射。
 
 ## 1. 范围与非目标
 
@@ -68,7 +70,7 @@ GUID 稳定，几何与参数失同步时能在 `at-bim:ai-sync` 里被发现。
 | 内部单位 | mm（与国内建筑制图一致） |
 | IFC 单位 | m / m² / m³ / rad（`IfcSIUnit`） |
 | 测量原点 | 项目 `ORIGIN = (x y)` mm；默认取全局构件包围盒左下角 |
-| 楼层对齐 | 默认：各层平面沿 Y 排开，每层减本层 Y 带下限；可选：`ALIGN-MODE`/`ALIGNS` 逐层对齐，或导入后用 `level-align-set` + `ai-level-align-apply`；7 层只靠 Z 标高区分（arch.dxf 实测 95 × 47 × 26 m） |
+| 楼层对齐 | 默认 `ALIGN-MODE=AUTO`：柱心/墙轴线/门窗洞口投票求各层与参考层（柱最多）的平移量，按同一结构栅格叠层；`NONE` 保留旧带下限行为；历史模型可用 `ai-level-align-fix` 重对齐；7 层只靠 Z 标高区分（arch.dxf 实测 95 × 47 × 26 m） |
 | 几何坐标 | 导入时全部减去 `ORIGIN` + 本层带偏移，模型落在局部 0～100m 范围 |
 | 大地坐标 | 导出时把 `ORIGIN` 写进 `IfcSite` 的 `IfcLocalPlacement`，模型可回到原测量坐标 |
 | 标高 | 楼层 `IfcBuildingStorey.Elevation` 用 mm→m；构件 `ObjectPlacement` 相对楼层底面 |
@@ -118,7 +120,11 @@ IfcProject
 | WINDOW | `IfcWindow` | 洞口填充体 | TypeMark、Width、Height |
 | OPENING | `IfcOpeningElement` | 墙厚+2×10mm 贯穿体 | 挂 `IfcRelVoidsElement` |
 | SPACE | `IfcSpace` | 面积/周长反算矩形（占位） | RoomName、RoomArea、RoomHeight |
-| PIPE | `IfcPipeSegment` | `IfcSweptDiskSolid` 分段 | D、Qto |
+| PIPE | `IfcPipeSegment` | `IfcSweptDiskSolid` 分段 | D、Qto、SourceLayer |
+| DUCT | `IfcDuctSegment` | 圆管近似（后续矩形） | D、系统 PSet |
+| CABLE | `IfcCableSegment` | 小圆管近似 | D、系统 PSet |
+| TRAY | `IfcCableCarrierSegment` | 圆管/桥架近似 | D、系统 PSet |
+| LIGHT | `IfcLightFixture` | 设备占位盒 | 类型/系统 |
 | EQUIPMENT | `IfcFurnishingElement` | 图块包围盒拉伸 | Qto |
 
 ### 5.1 洞口与门窗
@@ -156,7 +162,15 @@ IfcOpeningElement ──IfcRelFillsElement──► IfcDoor / IfcWindow
 | FireRating / IsExternal … | 用户 PSet / 类型模板 |
 | RoomName / RoomArea / RoomHeight | `SPACE` 专用 |
 
-### 6.2 工程量
+### 6.2 传感器与数字孪生
+
+- `at-bim:ai-sensor pt kind` → `IfcSensor`（TEMP/HUMIDITY/CO2/PM25/SMOKE/MOTION/WATER/LIGHT/PRESSURE）
+- PSet：`SensorType` / `Unit` / `AssetID`
+- 所有构件导出时自动补 `AssetID`（`ATBIM-<构件ID>`，回写 LData，跨次导出稳定）
+- `at-bim:ai-export-twin path` 输出资产清单 JSON，供 3d-viewer「孪生」面板 /
+  `tg306/python/tg306_twin.py` 导入台账；查看器按 `Pset.AssetID` 映射遥测与进度
+
+### 6.3 工程量
 
 `at-bim:qto-of` 生成：
 
@@ -220,7 +234,8 @@ IfcOpenShell schema + EXPRESS 0 error，实体数与 JSON/明细表一致。
       合并后 2,420 面墙，已发布 `bim.atlisp.cn`；
 - [ ] 竖向墙推断（无 T3 时）：`("INFER-VERTICAL" . T)` 从同 X 的洞口+零长度
       节点推断，结果标记 `Source=TCH_INFERRED`，不混入正式墙；
-- [ ] 真实房间边界：从 T3 墙内环/`TCH_SPACE` 边界恢复多边形，替换矩形占位；
+- [x] 真实房间边界：T3 `ROOM/房间` 图层闭合多段线 → `ai-space-pts`（v0.5.8）；
+      TCH_SPACE 仍用矩形占位，墙体环路自动恢复待做；
 - [x] `IfcElementQuantity`：Area/Volume/Length/Weight 写成标准
       `IfcElementQuantity` + `IfcRelDefinesByProperties`（v0.4.6）；
 - [x] 材料层：墙体 `IfcMaterialLayerSet`（材质 + 墙厚，单层，v0.5.0）；

@@ -7,6 +7,7 @@
 (@:add-menu "BIM" "定义对齐点" "(at-bim:level-align-ui)")
 (@:add-menu "BIM" "自动对齐点" "(at-bim:level-align-auto-ui)")
 (@:add-menu "BIM" "对齐楼层" "(at-bim:level-align-apply-ui)")
+(@:add-menu "BIM" "栅格对齐楼层" "(at-bim:ai-level-align-fix nil)")
 
 (defun at-bim:level-raw ()
   "项目楼层表原始数据（每层一个 alist）。"
@@ -100,7 +101,7 @@
         (setq p (trans p 1 0))
         (setq target (list (car p) (cadr p))))
       (setq target (list 0.0 0.0)))
-  (at-bim:ai-level-align-apply target))
+  (at-bim:ai-level-align-apply target nil))
 
 (defun at-bim:level-align-ui (/ id p)
   "交互：输入楼层 ID，在图中拾取该层的对齐点。"
@@ -146,28 +147,385 @@
         (setq out (cons e out))))
   (reverse out))
 
-(defun at-bim:ai-level-align-auto (level mode / lv classes els c n out)
-  "AI 入口：按构件包围盒中心自动设置楼层对齐点，返回设置数量。
-level 为 nil 时处理所有楼层；mode: COLUMNS（默认）/WALLS/SPACES/ALL。"
+;;; ---------------------------------------------------------------- 跨楼层栅格对齐
+;; 上下层对不齐的根因：旧逻辑「每层减本层 Y 带下限」假设各层图纸在带内的相对
+;; 位置一致；实际图纸各层外轮廓/内容不同，带下限会差 5~12m。这里改用结构
+;; 栅格投票：柱心（权重 3）、墙/梁轴线（2，按长度放大 1～3 倍）、门窗洞口与
+;; 端点（1），对 (参考层 - 本层) 的偏移做 100mm 分箱投票，票数×吻合率达标才采用。
+
+(defvar '*at-bim:align-bin* 100.0 "跨楼层对齐投票的偏移箱宽（mm）")
+(defvar '*at-bim:align-tol* 60.0 "对齐特征吻合容差（mm）")
+(defvar '*at-bim:align-min-votes* 6.0 "偏移投票最低票数（权重积）")
+(defvar '*at-bim:align-min-weight* 6.0 "参与投票的最低特征总权重")
+(defvar '*at-bim:align-min-ratio* 0.25 "最低吻合率（吻合权重/本层总权重）")
+(defvar '*at-bim:align-max-feats* 96 "每轴参与投票的特征上限（按权重取前 N 个）")
+
+(defun at-bim:round-int (x)
+  "四舍五入到整数（fix 只截断，负数要单独处理）。"
   "整数"
-  "示例: (at-bim:ai-level-align-auto nil \"COLUMNS\")"
-  (setq classes (cond ((equal mode "WALLS") '("WALL"))
-                      ((equal mode "SPACES") '("SPACE"))
-                      ((equal mode "ALL") '("WALL" "COLUMN" "SPACE"))
-                      (T '("COLUMN"))))
-  (setq lv (at-bim:level-raw)
-        n 0)
-  (foreach l lv
-    (if (or (null level) (equal (cdr (assoc "ID" l)) level))
+  "示例: (at-bim:round-int -1.5) => -2"
+  (if (>= x 0.0) (fix (+ x 0.5)) (- (fix (+ (- x) 0.5)))))
+
+(defun at-bim:align-votes (ref mov / pairs sorted out bin sum idx)
+  "一维偏移投票：ref/mov 为 ((值 . 权重) ...)，返回 (箱号 . 票数) alist。
+先收集 (ref-mov) 配对再排序合并；每项带序号，避免 vl-sort 把同箱同权重的项去重。"
+  "alist"
+  "示例: (at-bim:align-votes '((0.0 . 3.0)) '((100.0 . 3.0)))"
+  (setq pairs nil
+        idx 0)
+  (foreach a ref
+    (foreach b mov
+      (setq pairs (cons (list (at-bim:round-int (/ (- (car a) (car b))
+                                                  *at-bim:align-bin*))
+                             (* (cdr a) (cdr b))
+                             idx)
+                       pairs)
+            idx (1+ idx))))
+  (setq sorted (vl-sort pairs
+                        (function (lambda (x y)
+                                    (or (< (car x) (car y))
+                                        (and (= (car x) (car y))
+                                             (< (caddr x) (caddr y)))))))
+        out nil
+        bin nil
+        sum 0.0)
+  (foreach p sorted
+    (if (and bin (= (car p) bin))
+        (setq sum (+ sum (cadr p)))
         (progn
-          (setq els (at-bim:align-filter (at-bim:level-elems (cdr (assoc "ID" l))) classes))
-          (setq c (at-bim:align-bbox-center els))
-          (if c
+          (if bin (setq out (cons (cons bin sum) out)))
+          (setq bin (car p)
+                sum (cadr p)))))
+  (if bin (setq out (cons (cons bin sum) out)))
+  out)
+
+(defun at-bim:align-limit (feats n / out idx triples sorted f)
+  "只保留权重最高的 n 个特征，限制投票配对数量（结构线优先，噪声特征让位）。
+排序时带序号，避免 vl-sort 把同权重的特征当重复项去掉。"
+  "list"
+  "示例: (at-bim:align-limit feats 80)"
+  (setq idx 0
+        triples nil)
+  (foreach f feats
+    (setq triples (cons (list (car f) (cdr f) idx) triples)
+          idx (1+ idx)))
+  (setq sorted (vl-sort triples
+                        (function (lambda (a b)
+                                    (or (> (cadr a) (cadr b))
+                                        (and (= (cadr a) (cadr b))
+                                             (< (caddr a) (caddr b))))))))
+  (setq out nil)
+  (foreach f sorted
+    (if (> n 0)
+        (setq out (cons (cons (car f) (cadr f)) out)
+              n (1- n))))
+  (reverse out))
+
+(defun at-bim:align-best (votes prefer / best)
+  "选票数最高的箱；同票时取离旧对齐偏移 prefer 最近的，避免无谓跳动。"
+  "cons"
+  "示例: (at-bim:align-best '((1 . 2.0) (2 . 5.0)) 0.0)"
+  (setq best nil)
+  (foreach p votes
+    (if (or (null best)
+            (> (cdr p) (cdr best))
+            (and (= (cdr p) (cdr best))
+                 (< (abs (- (* (car p) *at-bim:align-bin*) prefer))
+                    (abs (- (* (car best) *at-bim:align-bin*) prefer)))))
+        (setq best p)))
+  best)
+
+(defun at-bim:align-top-bins (votes n prefer / out b)
+  "按票数取前 n 个候选箱（同票按离 prefer 近的优先），返回 (箱号 . 票数) 表。"
+  "list"
+  "示例: (at-bim:align-top-bins '((1 . 2.0) (2 . 5.0)) 2 0.0)"
+  (setq out nil)
+  (while (and (> n 0) votes)
+    (setq b (at-bim:align-best votes prefer))
+    (setq out (cons b out)
+          votes (vl-remove-if (function (lambda (p) (= (car p) (car b)))) votes)
+          n (1- n)))
+  (reverse out))
+
+(defun at-bim:align-refine (ref mov center tol / sw s)
+  "在粗箱 center 附近（±tol）对所有吻合特征差加权平均，得到亚 10mm 偏移。"
+  "实数"
+  "示例: (at-bim:align-refine ref mov 0.0 60.0)"
+  (setq sw 0.0 s 0.0)
+  (foreach a ref
+    (foreach b mov
+      (if (<= (abs (- (- (car a) (car b)) center)) tol)
+          (progn
+            (setq s (+ s (* (cdr a) (cdr b) (- (car a) (car b))))
+                  sw (+ sw (* (cdr a) (cdr b))))))))
+  (if (> sw 0.0) (/ s sw) center))
+
+(defun at-bim:align-near (v feats tol / hit)
+  "v 是否与 feats 中某个特征值相差不超过 tol。"
+  "T / nil"
+  "示例: (at-bim:align-near 100.0 '((100.0 . 1.0)) 60.0)"
+  (setq hit nil)
+  (foreach f feats
+    (if (<= (abs (- v (car f))) tol) (setq hit T)))
+  hit)
+
+(defun at-bim:align-match-weight (ref mov off tol / m tw)
+  "mov 平移到 off 后与 ref 吻合的特征权重 m 与总权重 tw，返回 (m tw)。"
+  "list"
+  "示例: (at-bim:align-match-weight ref mov 0.0 60.0)"
+  (setq m 0.0 tw 0.0)
+  (foreach f mov
+    (setq tw (+ tw (cdr f)))
+    (if (at-bim:align-near (+ (car f) off) ref tol) (setq m (+ m (cdr f)))))
+  (list m tw))
+
+(defun at-bim:align-dedupe (feats / out hit)
+  "合并完全相同坐标的特征（权重相加），减少投票配对数量。"
+  "list"
+  "示例: (at-bim:align-dedupe '((0.0 . 1.0) (0.0 . 2.0)))"
+  (setq out nil)
+  (foreach f feats
+    (setq hit (assoc (car f) out))
+    (if hit
+        (setq out (subst (cons (car hit) (+ (cdr hit) (cdr f))) hit out))
+        (setq out (cons f out))))
+  out)
+
+(defun at-bim:align-axis (ref mov prefer / votes cands b off mw ratio score best)
+  "单轴栅格对齐：返回 (偏移 吻合率 综合分)；偏移加给 mov 后与 ref 对齐。
+票数、吻合特征权重或吻合率不足时返回 nil（调用方退回旧对齐）。
+综合票数与吻合率评分，避免少量特征时交叉配对造成的同票误判。"
+  "list 或 nil"
+  "示例: (at-bim:align-axis ref mov 0.0)"
+  (setq ref (at-bim:align-limit (at-bim:align-dedupe ref) *at-bim:align-max-feats*)
+        mov (at-bim:align-limit (at-bim:align-dedupe mov) *at-bim:align-max-feats*)
+        votes (at-bim:align-votes ref mov))
+  (if (null votes)
+      nil
+      (progn
+        (setq cands (at-bim:align-top-bins votes 4 prefer)
+              best nil)
+        (foreach b cands
+          (setq off (at-bim:align-refine ref mov (* (car b) *at-bim:align-bin*)
+                                         *at-bim:align-tol*)
+                mw (at-bim:align-match-weight ref mov off *at-bim:align-tol*)
+                ratio (if (> (cadr mw) 0.0) (/ (car mw) (cadr mw)) 0.0)
+                score (* (cdr b) ratio))
+          (if (and (>= (cdr b) *at-bim:align-min-votes*)
+                   (>= (car mw) *at-bim:align-min-weight*)
+                   (>= ratio *at-bim:align-min-ratio*)
+                   (or (null best)
+                       (> score (caddr best))
+                       (and (= score (caddr best))
+                            (< (abs (- off prefer)) (abs (- (car best) prefer))))))
+              (setq best (list off ratio score))))
+        best)))
+
+(defun at-bim:align-add-feature (feats v w)
+  "向特征表加一项 (值 . 权重)；非数值忽略。"
+  "list"
+  "示例: (at-bim:align-add-feature nil 1000.0 3.0)"
+  (if (numberp v) (cons (cons (float v) (float w)) feats) feats))
+
+(defun at-bim:align-add-seg (fx fy a b w / dx dy len fac)
+  "把线段 a→b 的轴线方向加入特征：水平线进 Y、竖直线进 X，斜线取两端点。
+w 为轴线基础权重；长墙/主梁按长度放大（1～3 倍），端点权重固定 1。返回 (fx fy)。"
+  "list"
+  "示例: (at-bim:align-add-seg nil nil '(0 0) '(6000 0) 2.0)"
+  (setq dx (abs (- (car b) (car a)))
+        dy (abs (- (cadr b) (cadr a)))
+        len (sqrt (+ (* dx dx) (* dy dy)))
+        fac (min 3.0 (max 1.0 (/ len 3000.0))))
+  (setq w (* w fac))
+  (cond
+    ((<= dy 1.0)
+     (setq fx (at-bim:align-add-feature fx (car a) 1.0)
+           fx (at-bim:align-add-feature fx (car b) 1.0)
+           fy (at-bim:align-add-feature fy (cadr a) w)))
+    ((<= dx 1.0)
+     (setq fy (at-bim:align-add-feature fy (cadr a) 1.0)
+           fy (at-bim:align-add-feature fy (cadr b) 1.0)
+           fx (at-bim:align-add-feature fx (car a) w)))
+    (T
+     (setq fx (at-bim:align-add-feature fx (car a) 1.0)
+           fx (at-bim:align-add-feature fx (car b) 1.0)
+           fy (at-bim:align-add-feature fy (cadr a) 1.0)
+           fy (at-bim:align-add-feature fy (cadr b) 1.0))))
+  (list fx fy))
+
+(defun at-bim:align-point-center (pts / first xmin ymin xmax ymax p)
+  "点表包围盒中心；空表返回 nil。"
+  "二维点或 nil"
+  "示例: (at-bim:align-point-center '((0 0) (1000 0) (1000 1000)))"
+  (setq first T)
+  (foreach p pts
+    (if (and (listp p) (numberp (car p)) (numberp (cadr p)))
+        (if first
+            (setq xmin (car p) xmax (car p) ymin (cadr p) ymax (cadr p) first nil)
+            (setq xmin (min xmin (car p)) xmax (max xmax (car p))
+                  ymin (min ymin (cadr p)) ymax (max ymax (cadr p))))))
+  (if first nil (list (/ (+ xmin xmax) 2.0) (/ (+ ymin ymax) 2.0))))
+
+(defun at-bim:align-features (els / fx fy ncol d cls params pts i n r op)
+  "从构件提取栅格对齐特征：柱心权重 3，墙/梁轴线 2，楼梯/洞口/端点 1。
+返回 ((\"X\" . feats) (\"Y\" . feats) (\"COLUMNS\" . n))。"
+  "alist"
+  "示例: (at-bim:align-features (at-bim:level-elems \"L1\"))"
+  (setq fx nil fy nil ncol 0)
+  (foreach e els
+    (setq d (at-bim:get-data e)
+          cls (cdr (assoc "CLASS" d))
+          params (cdr (assoc "PARAMS" d)))
+    (cond
+      ((equal cls "COLUMN")
+       (setq pts (cdr (assoc "PTS" params)))
+       (if pts
+           (progn
+             (setq r (at-bim:align-point-center pts))
+             (if r
+                 (setq fx (at-bim:align-add-feature fx (car r) 3.0)
+                       fy (at-bim:align-add-feature fy (cadr r) 3.0)
+                       ncol (1+ ncol))))))
+      ((equal cls "WALL")
+       (setq pts (cdr (assoc "PTS" params)))
+       (if (and pts (>= (length pts) 2))
+           (progn
+             (setq i 0
+                   n (length pts))
+             (while (< i (1- n))
+               (setq r (at-bim:align-add-seg fx fy (nth i pts) (nth (1+ i) pts) 2.0)
+                     fx (car r) fy (cadr r) i (1+ i)))
+             (if (and (cdr (assoc "CLOSED" params)) (> n 2))
+                 (setq r (at-bim:align-add-seg fx fy (nth (1- n) pts) (car pts) 2.0)
+                       fx (car r) fy (cadr r)))))
+       (foreach op (cdr (assoc "OPENINGS" d))
+         (setq r (cdr (assoc "PT" op)))
+         (if r
+             (setq fx (at-bim:align-add-feature fx (car r) 1.0)
+                   fy (at-bim:align-add-feature fy (cadr r) 1.0)))))
+      ((or (equal cls "BEAM") (equal cls "STAIR"))
+       (if (and (cdr (assoc "P1" params)) (cdr (assoc "P2" params)))
+           (setq r (at-bim:align-add-seg fx fy (cdr (assoc "P1" params))
+                                          (cdr (assoc "P2" params))
+                                          (if (equal cls "BEAM") 2.0 1.0))
+                 fx (car r) fy (cadr r))))))
+  (list (cons "X" fx) (cons "Y" fy) (cons "COLUMNS" ncol)))
+
+(defun at-bim:align-pick-ref (rows / best bs score)
+  "从 ((ID . feats) ...) 中选参考层：柱最多，其次特征总数最多；相同时取靠前的。"
+  "cons"
+  "示例: (at-bim:align-pick-ref rows)"
+  (setq best nil)
+  (foreach r rows
+    (setq score (+ (* 1000 (cdr (assoc "COLUMNS" (cdr r))))
+                   (length (cdr (assoc "X" (cdr r))))
+                   (length (cdr (assoc "Y" (cdr r))))))
+    (if (or (null best) (> score bs))
+        (setq best r
+              bs score)))
+  best)
+
+(defun at-bim:ai-level-align-grid (level / lv rows l feats ref refa ra r dx dy n by-lv e d id hit)
+  "AI 入口：用结构栅格（柱心/墙轴线/门窗洞口）自动设置各楼层对齐点，返回处理层数。
+level 非 nil 时只处理该层；参考层取柱最多的一层。
+配合 at-bim:ai-level-align-apply 应用，或直接调用 at-bim:ai-level-align-fix。"
+  "整数"
+  "示例: (at-bim:ai-level-align-grid nil)"
+  (setq lv (at-bim:level-raw)
+        by-lv nil)
+  ;; 一次遍历把构件按楼层分组，避免 sget + get-data 按层重复扫描
+  (foreach e (at-bim:elems nil)
+    (setq d (at-bim:get-data e)
+          id (cdr (assoc "LEVEL" d)))
+    (if id
+        (progn
+          (setq hit (assoc id by-lv))
+          (if hit
+              (setq by-lv (subst (cons id (cons e (cdr hit))) hit by-lv))
+              (setq by-lv (cons (cons id (list e)) by-lv))))))
+  (setq rows nil)
+  (foreach l lv
+    (setq feats (at-bim:align-features (cdr (assoc (cdr (assoc "ID" l)) by-lv))))
+    (setq rows (append rows (list (cons (cdr (assoc "ID" l)) feats)))))
+  (setq ref (at-bim:align-pick-ref rows))
+  (if (or (null ref)
+          (and (null (cdr (assoc "X" (cdr ref))))
+               (null (cdr (assoc "Y" (cdr ref))))))
+      (progn (princ "\nat-bim:ai-level-align-grid: 没有可对齐构件。") 0)
+      (progn
+        (setq refa (cdr ref)
+              ra (at-bim:level-align-get (car ref))
+              n 0)
+        (if (null ra) (setq ra (list 0.0 0.0)))
+        (foreach r rows
+          (if (equal (car r) (car ref))
+              (if (or (null level) (equal (car r) level))
+                  (progn
+                    (if (null (at-bim:level-align-get (car r)))
+                        (at-bim:level-align-set (car r) ra))
+                    (setq n (1+ n))))
+              (if (and (or (null level) (equal (car r) level))
+                       (or (cdr (assoc "X" (cdr r))) (cdr (assoc "Y" (cdr r)))))
+                  (progn
+                    (setq dx (at-bim:align-axis (cdr (assoc "X" refa))
+                                                (cdr (assoc "X" (cdr r))) 0.0))
+                    (setq dy (at-bim:align-axis (cdr (assoc "Y" refa))
+                                                (cdr (assoc "Y" (cdr r))) 0.0))
+                    (if (or dx dy)
+                        (progn
+                          (if (null dx)
+                              (princ (strcat "\n  " (car r) " X 向栅格不足，只对齐 Y。")))
+                          (if (null dy)
+                              (princ (strcat "\n  " (car r) " Y 向栅格不足，只对齐 X。")))
+                          (if (at-bim:level-align-set
+                               (car r)
+                               (list (- (car ra) (if dx (car dx) 0.0))
+                                     (- (cadr ra) (if dy (car dy) 0.0))))
+                              (setq n (1+ n))))
+                        (princ (strcat "\n  " (car r)
+                                       " 栅格吻合度不足，未设置对齐点。")))))))
+        (princ (strcat "\n栅格对齐点：" (itoa n) " 层。"))
+        n)))
+
+(defun at-bim:ai-level-align-fix (level / n m)
+  "AI 入口：栅格自动对齐并立即平移各层，返回移动的构件数。"
+  "整数"
+  "示例: (at-bim:ai-level-align-fix nil)"
+  (setq n (at-bim:ai-level-align-grid level))
+  (if (> n 0)
+      (progn
+        (setq m (at-bim:ai-level-align-apply nil level))
+        (princ (strcat "\n栅格对齐：设置 " (itoa n) " 层，移动 " (itoa m) " 个构件。"))
+        m)
+      (progn (princ "\nat-bim:ai-level-align-fix: 没有可对齐的楼层。") 0)))
+
+(defun at-bim:ai-level-align-auto (level mode / lv classes els c n m)
+  "AI 入口：自动设置楼层对齐点，返回设置数量。level 为 nil 时处理所有楼层。
+mode: GRID（默认，结构栅格投票）/ COLUMNS / WALLS / SPACES / ALL（旧包围盒中心）。"
+  "整数"
+  "示例: (at-bim:ai-level-align-auto nil \"GRID\")"
+  (setq m (strcase (if mode mode "GRID")))
+  (if (equal m "GRID")
+      (at-bim:ai-level-align-grid level)
+      (progn
+        (setq classes (cond ((equal m "WALLS") '("WALL"))
+                            ((equal m "SPACES") '("SPACE"))
+                            ((equal m "ALL") '("WALL" "COLUMN" "SPACE"))
+                            (T '("COLUMN"))))
+        (setq lv (at-bim:level-raw)
+              n 0)
+        (foreach l lv
+          (if (or (null level) (equal (cdr (assoc "ID" l)) level))
               (progn
-                (at-bim:level-align-set (cdr (assoc "ID" l)) c)
-                (setq n (1+ n)))))))
-  (princ (strcat "\n自动对齐点：" (itoa n) " 层。"))
-  n)
+                (setq els (at-bim:align-filter (at-bim:level-elems (cdr (assoc "ID" l)))
+                                               classes))
+                (setq c (at-bim:align-bbox-center els))
+                (if c
+                    (progn
+                      (at-bim:level-align-set (cdr (assoc "ID" l)) c)
+                      (setq n (1+ n)))))))
+        (princ (strcat "\n自动对齐点：" (itoa n) " 层。"))
+        n)))
 
 (defun at-bim:level-align-auto-ui (/ level mode)
   "交互：选择楼层与对齐模式，自动设置对齐点。"
@@ -177,8 +535,8 @@ level 为 nil 时处理所有楼层；mode: COLUMNS（默认）/WALLS/SPACES/ALL
   (princ (strcat "\n楼层：" (at-bim:ai-level-list)))
   (setq level (getstring "\n楼层 ID（回车=全部）:"))
   (if (= level "") (setq level nil))
-  (setq mode (getstring "\n对齐模式 [COLUMNS/WALLS/SPACES/ALL] <COLUMNS>:"))
-  (if (= mode "") (setq mode "COLUMNS"))
+  (setq mode (getstring "\n对齐模式 [GRID/COLUMNS/WALLS/SPACES/ALL] <GRID>:"))
+  (if (= mode "") (setq mode "GRID"))
   (at-bim:ai-level-align-auto level mode))
 
 (defun at-bim:pt-shift-xy (p dx dy)
@@ -251,18 +609,19 @@ level 为 nil 时处理所有楼层；mode: COLUMNS（默认）/WALLS/SPACES/ALL
               (if d (at-bim:set-data e (at-bim:shift-xy-data d dx dy)))
               T)))))
 
-(defun at-bim:ai-level-align-apply (target / lv l id a dx dy c n)
-  "AI 入口：把所有楼层按各自 ALIGN 点平移到 target（默认 (0 0)），返回移动构件数。
+(defun at-bim:ai-level-align-apply (target level / lv l id a dx dy c n)
+  "AI 入口：把楼层按各自 ALIGN 点平移到 target（默认 (0 0)），返回移动构件数。
+level 非 nil 时只处理该层，nil 处理所有楼层。
 先 at-bim:ai-level-align-auto 或 level-align-set 定义对齐点，再调用本函数。"
   "整数"
-  "示例: (at-bim:ai-level-align-apply '(0.0 0.0))"
+  "示例: (at-bim:ai-level-align-apply '(0.0 0.0) nil)"
   (if (null target) (setq target (list 0.0 0.0)))
   (setq lv (at-bim:level-raw)
         n 0)
   (foreach l lv
     (setq id (cdr (assoc "ID" l))
           a (cdr (assoc "ALIGN" l)))
-    (if a
+    (if (and a (or (null level) (equal id level)))
         (progn
           (setq dx (- (car target) (car a))
                 dy (- (cadr target) (cadr a)))

@@ -74,6 +74,71 @@ pts: 三维点表；dia: 管径（mm）；opts: (\"LEVEL\" . \"L1\") 等。"
                              " 段，DN" (rtos dia 2 0) "）。"))
               en)))))
 
+(defun at-bim:reclass-element (en cls typ / d id)
+  "把已注册构件改到另一个 CLASS/TYPE（保留几何和 LData）。"
+  "ename"
+  "示例: (at-bim:reclass-element en \"DUCT\" \"DUCT-400\")"
+  (setq d (at-bim:get-data en))
+  (if d
+      (progn
+        (setq id (cdr (assoc "ID" d)))
+        (setq d (cons (cons "CLASS" cls)
+                      (vl-remove-if (function (lambda (p) (equal (car p) "CLASS"))) d)))
+        (setq d (cons (cons "TYPE" typ)
+                      (vl-remove-if (function (lambda (p) (equal (car p) "TYPE"))) d)))
+        (at-bim:set-data en d)
+        (if id (at-bim:tag en id (at-bim:class-code cls))))
+      nil)
+  en)
+
+(defun at-bim:ai-flow (pts dia z opts cls typ
+                       / p3 i en opts2)
+  "AI 入口：把 2D/3D 路径生成圆形管线/风管/电缆近似实体，返回 ename。"
+  "ename 或 nil"
+  "示例: (at-bim:ai-flow '((0 0) (6000 0)) 100.0 2300.0 nil \"DUCT\" \"DUCT-400\")"
+  (setq i 0 p3 nil)
+  (foreach p pts
+    (if (and (numberp (car p)) (numberp (cadr p)))
+        (setq p3 (cons (list (car p) (cadr p)
+                            (if (numberp (caddr p)) (caddr p) z)) p3)))
+    (setq i (1+ i)))
+  (setq p3 (reverse p3))
+  (if (< (length p3) 2)
+      nil
+      (progn
+        (setq opts2 (cons (cons "D" dia) opts))
+        (setq en (at-bim:ai-pipe p3 dia opts2))
+        (if en (at-bim:reclass-element en cls typ))
+        en)))
+
+(defun at-bim:ai-mep-box (pt w d h z opts cls typ
+                          / en level pset)
+  "AI 入口：用轴对齐盒体表示设备/灯具/阀门，返回 ename。"
+  "ename 或 nil"
+  "示例: (at-bim:ai-mep-box '(0 0) 600 600 1200 0.0 nil \"EQUIPMENT\" \"MEP-EQUIPMENT\")"
+  (if (or (null pt) (null w) (null d) (null h) (<= w 0.0) (<= d 0.0) (<= h 0.0))
+      nil
+      (progn
+        (if (null z) (setq z 0.0))
+        (setq en (at-bim:make-box pt w d h z *at-bim:equip-layer*))
+        (if (null en)
+            nil
+            (progn
+              (setq level (at-bim:opt opts "LEVEL" (at-bim:default-level))
+                    pset (at-bim:opt opts "PSET" nil))
+              (at-bim:register-element
+               en cls level
+               (list (cons "PT" pt) (cons "W" (float w)) (cons "D" (float d))
+                     (cons "H" (float h)) (cons "Z" (float z))
+                     (cons "NAME" (at-bim:opt opts "NAME" "")))
+               (list (list (- (car pt) (/ w 2.0)) (- (cadr pt) (/ d 2.0)))
+                     (list (+ (car pt) (/ w 2.0)) (- (cadr pt) (/ d 2.0)))
+                     (list (+ (car pt) (/ w 2.0)) (+ (cadr pt) (/ d 2.0)))
+                     (list (- (car pt) (/ w 2.0)) (+ (cadr pt) (/ d 2.0))))
+               nil
+               (list (cons "TYPE" typ) (cons "PSET" pset)))
+              en)))))
+
 (defun at-bim:ai-equipment (blk pt opts / en bb level z0 z1 out)
   "AI 入口：在 pt 插入设备图块并注册为 EQUIPMENT 构件，返回 ename；失败 nil。"
   "ename 或 nil"

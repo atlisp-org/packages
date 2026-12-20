@@ -90,7 +90,20 @@
   (if (and vol dens) (setq r (cons (cons "Weight" (* vol dens)) r)))
   r)
 
-(defun at-bim:pset-of (data / cls p r pset area h name)
+(defun at-bim:ensure-asset-id (en data / id)
+  "取构件资产 ID（数字孪生映射用）；没有则生成 ATBIM-<构件ID> 并回写 LData。"
+  "更新后的 data"
+  "示例: (at-bim:ensure-asset-id (car (entsel)) (at-bim:get-data (car (entsel))))"
+  (setq id (cdr (assoc "ASSETID" data)))
+  (if id
+      data
+      (progn
+        (setq id (strcat "ATBIM-" (cdr (assoc "ID" data))))
+        (setq data (cons (cons "ASSETID" id) data))
+        (at-bim:set-data en data)
+        data)))
+
+(defun at-bim:pset-of (data / cls p r pset area h name asset)
   "构件属性集：内置 ElementId/Type/Level + 用户 PSet；SPACE 追加房间名/面积/净高。
 写入前先剔除用户 PSet 里同名的键，避免 IfcPropertySet 出现重复属性名（EXPRESS 规则）。"
   "alist"
@@ -100,11 +113,14 @@
   (setq pset (vl-remove-if
               (function (lambda (x)
                           (member (car x) '("ElementId" "ElementType" "Level"
+                                            "AssetID" "SpaceID"
                                             "RoomName" "RoomArea" "RoomHeight"))))
               (cdr (assoc "PSET" data))))
+  (setq asset (cdr (assoc "ASSETID" data)))
   (setq r (append (list (cons "ElementId" (cdr (assoc "ID" data)))
                         (cons "ElementType" (cdr (assoc "TYPE" data)))
                         (cons "Level" (cdr (assoc "LEVEL" data))))
+                  (if asset (list (cons "AssetID" asset)) nil)
                   pset))
   (if (equal cls "SPACE")
       (progn
@@ -226,7 +242,7 @@
         (setq n 0
               opens 0)
         (foreach e (at-bim:elems nil)
-          (setq data (at-bim:get-data e))
+          (setq data (at-bim:ensure-asset-id e (at-bim:get-data e)))
           (setq cls (cdr (assoc "CLASS" data))
                 level (cdr (assoc "LEVEL" data))
                 out (cdr (assoc "OUTLINE" data))
@@ -250,13 +266,14 @@
                                  z (list (cons "PSET" (append (at-bim:pset-of data)
                                                                (at-bim:qto-of data e)))
                                        (cons "QTO" (at-bim:qto-of data e))))))
-                  ((equal cls "PIPE")
+                  ((member cls '("PIPE" "DUCT" "CABLE" "TRAY"))
                    (setq en-ifc (at-bim:ifc-pipe-entity
                                  level id (cdr (assoc "PTS" params))
                                  (cdr (assoc "D" params))
                                  (list (cons "PSET" (append (at-bim:pset-of data)
                                                              (at-bim:qto-of data e)))
-                                       (cons "QTO" (at-bim:qto-of data e))))))
+                                       (cons "QTO" (at-bim:qto-of data e)))
+                                 cls)))
                   (T
                    (setq en-ifc (at-bim:ifc-element
                                  cls level id out z h
@@ -362,6 +379,46 @@
         (write-line (at-bim:json-enc obj) fp)
         (close fp)
         (princ (strcat "\nJSON 已导出：" path))
+        path)))
+
+;;; ---------------------------------------------------------------- 数字孪生清单
+
+(defun at-bim:ai-export-twin (path / els data lv obj fp n)
+  "AI 入口：导出数字孪生清单 JSON（AssetID/类型/楼层/属性/工程量），返回路径。
+可交给 tg306/python/tg306_twin.py 或 3d-viewer 的「孪生」面板做资产台账。"
+  "文件路径或 nil"
+  "示例: (at-bim:ai-export-twin \"C:/tmp/twin.json\")"
+  (setq els nil
+        n 0)
+  (foreach e (at-bim:elems nil)
+    (setq data (at-bim:ensure-asset-id e (at-bim:get-data e)))
+    (setq lv (at-bim:level-get (cdr (assoc "LEVEL" data))))
+    (setq els
+          (cons (list (cons "asset_id" (cdr (assoc "ASSETID" data)))
+                      (cons "name" (cdr (assoc "ID" data)))
+                      (cons "class" (cdr (assoc "CLASS" data)))
+                      (cons "type" (cdr (assoc "TYPE" data)))
+                      (cons "level" (cdr (assoc "LEVEL" data)))
+                      (cons "storey" (if lv (cdr (assoc "NAME" lv)) nil))
+                      (cons "elevation" (if lv (cdr (assoc "ELEV" lv)) nil))
+                      (cons "space" (cdr (assoc "SPACEID" data)))
+                      (cons "props" (append (at-bim:pset-of data)
+                                            (at-bim:qto-of data e))))
+                els))
+    (setq n (1+ n)))
+  (setq obj (list (cons "format" "at-bim/twin/1")
+                  (cons "project" (if (at-bim:proj-get "NAME")
+                                      (at-bim:proj-get "NAME")
+                                      (vl-filename-base (getvar "DWGNAME"))))
+                  (cons "generated" (at-bim:iso-date))
+                  (cons "assets" (reverse els))))
+  (setq fp (open path "w"))
+  (if (null fp)
+      (progn (princ (strcat "\nat-bim:ai-export-twin: 无法写入 " path)) nil)
+      (progn
+        (write-line (at-bim:json-enc obj) fp)
+        (close fp)
+        (princ (strcat "\n孪生清单已导出：" path "（" (itoa n) " 个资产）"))
         path)))
 
 ;;; ---------------------------------------------------------------- 明细表

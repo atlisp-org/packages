@@ -3,7 +3,7 @@
         (:FULL-NAME . "编号工具")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.0.8")
+        (:VERSION . "0.0.9")
         (:LOCALE . "CHS")
         (:CATEGORY . "Common")
         (:REQUIRED . "base")
@@ -14,4 +14,5 @@
                 "circled"
                 "xuhao"
                 "num-start"
-                "number-extra")))
+                "number-extra"
+                "user-number")))

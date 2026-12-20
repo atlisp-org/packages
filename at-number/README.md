@@ -114,3 +114,39 @@
 (at-number:ai-subset-sum '(1 2 3 4) 5 nil) ;; => (1 4)
 (at-number:ai-random-delta 100 5 3 t)
 ```
+
+## 多人绘图编号（user-number.lsp，2026-12-19）
+
+用于多人协作绘图时按不同前缀/起始字母给属性块写编号。
+
+配置项：
+
+| 配置项 | 默认值 | 说明 |
+|--------|--------|------|
+| `@number:user-prefix` | `""` | 编号前缀 |
+| `@number:user-start-char` | `"A"` | 起始串：纯字母 `A`（A,B…Z,AA,AB…）、字母+数字 `A1`（A1,A2…）或纯数字 `001`（001,002…） |
+| `@number:user-step` | `1` | 步长（正整数） |
+| `@number:user-id` | `""` | 当前绘图用户标识（可选，仅作配置标记/记录） |
+
+AI 调用（无交互，失败返回 nil 并 princ）：
+
+| 函数 | 参数 | 返回 | 说明 |
+|------|------|------|------|
+| `at-number:ai-user-sequence` | `n prefix start-char step` | 字符串表 / nil | 生成 n 个编号字符串；prefix/start-char/step 为 nil 时用配置 |
+| `at-number:ai-number-user-attribs` | `ents tag n prefix start-char step` | 修改的块 ename 表 / nil | 按顺序给属性块已有属性写编号；缺少该属性的块跳过不占号；只改已有属性 |
+| `at-number:user-config` | 无 | alist | 读取上述 4 项配置（字符串键 prefix/start-char/step/id） |
+
+```lisp
+;; 纯字母序列
+(at-number:ai-user-sequence 5 nil nil nil)       ;; => ("A" "B" "C" "D" "E")
+(at-number:ai-user-sequence 3 "U-" "A" 2)        ;; => ("U-A" "U-C" "U-E")
+(at-number:ai-user-sequence 30 "" "Z" 1)         ;; => ("Z" "AA" "AB" ...)
+
+;; 字母+数字 / 纯数字（保留原数字位数补零）
+(at-number:ai-user-sequence 3 "" "A1" 1)         ;; => ("A1" "A2" "A3")
+(at-number:ai-user-sequence 3 "" "001" 1)        ;; => ("001" "002" "003")
+
+;; 多人绘图：不同用户不同前缀/起始字母，写给属性块的 NO 属性
+(at-number:ai-number-user-attribs (ssget '((0 . "INSERT"))) "NO" nil "A-" "A" 1)
+(at-number:ai-number-user-attribs blks "NO" nil "B-" "A" 1)
+```

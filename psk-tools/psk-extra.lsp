@@ -15,7 +15,8 @@
  '(("管道2"
     ("PL转管道" "(psk:pl-to-pipe)")
     ("剖管符号" "(psk:pipe-section)")
-    ("跨越弯头" "(psk:crossing-elbow)"))))
+    ("跨越弯头" "(psk:crossing-elbow)")
+    ("管网连通检查" "(psk:network-check)"))))
 
 ;; ============ 公共辅助 ============
 

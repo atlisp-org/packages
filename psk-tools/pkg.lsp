@@ -5,7 +5,7 @@
         (:FULL-NAME . "管道求解工具")
         (:AUTHOR . "vectra")
         (:EMAIL . "vitalgg@foxmail.com")
-        (:VERSION . "0.3.6")
+        (:VERSION . "0.3.7")
         (:DESCRIPTION . "管道求解工具是一款设计用以取代鸿业ACS10.0的暖通空调绘图插件。")
         (:CATEGORY . "暖通")
         (:URL . "http://atlisp.cn")
@@ -33,4 +33,5 @@
             "setup.vbs"
             "util.lsp"
             "var.lsp"
-            "psk-extra")))
+            "psk-extra"
+            "psk-graph")))

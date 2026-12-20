@@ -22,6 +22,8 @@
 | `psk.cui` / `psk.cuix` / `psk.mns` / `psk.mnr` | AutoCAD 菜单文件 |
 | `setup.vbs` | 安装脚本 |
 | `prop.csv` | 属性数据 |
+| `psk-extra.lsp` | 管道图形补强（PL转管道/剖管符/跨越弯头） |
+| `psk-graph.lsp` | 管网图算法：连通分量检查、悬空端点/孤立线段、起终点路径 |
 
 ## 依赖
 
@@ -63,3 +65,26 @@
 
 限制：PL转管道按折线平移（转角斜接限 5 倍），AI 入口保留原多段线（交互命令转换后删除）；
 剖管符壁厚固定为外径的 7.5%，剖面线只做示意；跨越弯头只画中心线与圆弧，不生成双线管壁。
+
+## 管网连通检查 / 路径分析（psk-graph.lsp，2026-12-19）
+
+复用通用 `networkx` 包图算法（懒加载：`(if (null networkx:graph-build) (require 'networkx:*))`），
+未安装或缺少图算法 API 时返回 nil 并把提示打印到命令行。端点按全局容差
+`@psk:graph-tol`（缺省 1.0）量化成节点，边权取线段长度。
+
+| 菜单 | 交互命令 | AI 入口 | 说明 |
+|---|---|---|---|
+| 管道2 → 管网连通检查 | `(psk:network-check)` | `psk:ai-network-check lines` | 检查悬空端点 / 孤立线段 / 零长度线段，返回 `((code pt msg) ...)`；无问题 nil |
+| — | — | `psk:ai-network-build lines` | 由线图元/ename 表/点表/线段表构建网络图（返回 networkx 图） |
+| — | — | `psk:ai-network-components lines` | 连通分量统计 `(("count" . n) ("components" . ...))` |
+| — | — | `psk:ai-network-path lines start end waypoints` | 起终点（可带必经点）路径，返回 `(("path" . nodes) ("length" . len) ("points" . ...))` |
+
+```lisp
+(psk:ai-network-check (pickset:to-list (ssget '((0 . "LINE,LWPOLYLINE,POLYLINE")))))
+(psk:ai-network-components lines)
+(psk:ai-network-path lines '(0 0 0) '(1000 0 0) nil)
+(setq @psk:graph-tol 5.0)   ; 调整端点量化容差
+```
+
+`lines` 参数接受单个线图元 ename、ename 列表、折线点表 `((x y) ...)` 或线段表
+`(((x y) (x y)) ...)`；支持 LINE / LWPOLYLINE / POLYLINE（闭合多段线自动补首尾段）。

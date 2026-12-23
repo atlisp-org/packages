@@ -148,21 +148,115 @@
         (cons "entities" items)))
 
 ;;; ---------------------------------------------------------------
+;;; JSON 编码（优先函数库 json:encode；云端缺函数时用内置实现兜底）
+;;; ---------------------------------------------------------------
+;;; 2026-12-23：autopost 实拍在 CAD 里报 no function definition: JSON:ENCODE ——
+;;; 云端函数库的 json:* 只含 parse/encode-from-alist/encode-json-alist/
+;;; decode-json-from-string，没有 json:encode（也没有 json:decode/json:escape），
+;;; (require 'json:*) 之后仍不可用。交付记录结构固定且简单，内置一份最小编码器
+;;; 兜底，保证 ai-export/ai-push 不依赖云端函数库。
+
+(defun at-digital:json-esc (s / i c out)
+  "JSON 字符串转义：引号、反斜杠、换行。"
+  "字符串"
+  "(at-digital:json-esc \"a\\\"b\")"
+  (setq i 1 out "")
+  (while (<= i (strlen s))
+    (setq c (substr s i 1))
+    (cond
+      ((= c "\"") (setq out (strcat out "\\\"")))
+      ((= c "\\") (setq out (strcat out "\\\\")))
+      ((= (ascii c) 10) (setq out (strcat out "\\n")))
+      ((= (ascii c) 13) (setq out (strcat out "\\r")))
+      (t (setq out (strcat out c))))
+    (setq i (1+ i)))
+  out)
+
+(defun at-digital:alist-p (v / ok)
+  "判断是否为可编码成 JSON 对象的关联表（键为字符串或符号）。"
+  "T 或 nil"
+  "(at-digital:alist-p '((\"a\" . 1))) => T"
+  (setq ok T)
+  (foreach p v
+    (if (not (and (vl-consp p)
+                  (or (stringp (car p)) (= (type (car p)) 'SYM))))
+        (setq ok nil)))
+  (and ok v))
+
+(defun at-digital:json-encode (data / num enc out)
+  "内置 JSON 编码：nil/T/数字/字符串/符号/关联表/嵌套列表。"
+  "字符串"
+  "(at-digital:json-encode '((\"n\" . 1) (\"s\" . \"a\"))) => \"{\\\"n\\\":1,\\\"s\\\":\\\"a\\\"}\""
+  (defun num (n / s)
+    (if (= n (fix n))
+        (itoa (fix n))
+      (progn
+        (setq s (rtos n 2 8))
+        (while (and (> (strlen s) 0)
+                    (= (substr s (strlen s) 1) "0"))
+          (setq s (substr s 1 (1- (strlen s)))))
+        (if (and (> (strlen s) 0)
+                 (= (substr s (strlen s) 1) "."))
+            (setq s (substr s 1 (1- (strlen s)))))
+        s)))
+  (defun enc (v)
+    (cond
+      ((null v) "null")
+      ((eq v 'T) "true")
+      ((numberp v) (num v))
+      ((stringp v) (strcat "\"" (at-digital:json-esc v) "\""))
+      ((= (type v) 'SYM) (strcat "\"" (vl-symbol-name v) "\""))
+      ((listp v)
+       (if (at-digital:alist-p v)
+           (progn
+             (setq out "")
+             (foreach p v
+               (setq out (strcat out
+                                 (if (= out "") "" ",")
+                                 "\""
+                                 (at-digital:json-esc
+                                  (if (stringp (car p)) (car p)
+                                    (vl-symbol-name (car p))))
+                                 "\":" (enc (cdr p)))))
+             (strcat "{" out "}"))
+         (progn
+           (setq out "")
+           (foreach x v
+             (setq out (strcat out (if (= out "") "" ",") (enc x))))
+           (strcat "[" out "]"))))
+      (t (strcat "\"" (at-digital:json-esc (vl-princ-to-string v)) "\""))))
+  (enc data))
+
+(defun at-digital:json-encoder (/ r)
+  "返回可用的 JSON 编码函数符号：优先函数库 json:encode（尝试 require 加载），
+否则用内置 at-digital:json-encode 兜底。"
+  "符号"
+  "(apply (at-digital:json-encoder) (list '((\"a\" . 1))))"
+  (if (null json:encode)
+      (progn
+        (setq r (vl-catch-all-apply 'require (list 'json:*)))
+        (if (vl-catch-all-error-p r)
+            (princ (strcat "\nat-digital: 函数库加载失败："
+                           (vl-catch-all-error-message r)
+                           "（改用内置编码器）")))))
+  (if (null json:encode) 'at-digital:json-encode 'json:encode))
+
+;;; ---------------------------------------------------------------
 ;;; 导出与上传
 ;;; ---------------------------------------------------------------
 
-(defun at-digital:ai-export (ss path / rec json fp dir)
+(defun at-digital:ai-export (ss path / rec enc json fp dir)
   "把选择集导出为 JSON 文件，返回文件路径；失败返回 nil。"
   "字符串或 nil"
   "(at-digital:ai-export (ssget \"X\") \"D:/out/drawing.json\")"
-  (if (null json:encode) (require 'json:*))
+  (setq enc (at-digital:json-encoder))
   (if (and ss path (stringp path) (> (strlen path) 0))
       (progn
         (setq dir (vl-filename-directory path))
         (if (and dir (> (strlen dir) 0) (not (findfile dir)))
             (vl-mkdir dir))
         (setq rec (at-digital:drawing-record ss)
-              json (json:encode rec))
+              json (apply enc (list rec)))
         (if (setq fp (open path "w"))
             (progn (write-line json fp) (close fp) path)
           (progn (princ "\nat-digital: 无法写入文件。") nil)))
@@ -170,18 +264,18 @@
       (princ "\nat-digital: 选择集或路径无效。")
       nil)))
 
-(defun at-digital:ai-push (ss url token / target body headers resp)
+(defun at-digital:ai-push (ss url token / enc target body headers resp)
   "把选择集结构化记录 POST 到平台，返回响应文本；失败返回 nil。"
   "字符串或 nil"
   "(at-digital:ai-push (ssget \"X\") \"https://example.com/deliver\" \"token\")"
   (if (null net:http-request) (require 'net:*))
-  (if (null json:encode) (require 'json:*))
+  (setq enc (at-digital:json-encoder))
   (setq target (if (and url (stringp url) (> (strlen url) 0))
                    url
                  (at-digital:cfg '@digital:endpoint "")))
   (if (and ss target (stringp target) (> (strlen target) 0))
       (progn
-        (setq body (json:encode (at-digital:drawing-record ss)))
+        (setq body (apply enc (list (at-digital:drawing-record ss))))
         (setq token (if (and token (stringp token) (> (strlen token) 0))
                         token
                       (at-digital:cfg '@digital:token "")))

@@ -1253,9 +1253,9 @@ python3 -c "import json;d=json.load(open('d:/out/a.json'));assert d['schema']=='
 | | W1.2 | `42a3810` | at-proxy 0.2.0：风险报告/未知实体/JSON/菜单；无代理 total=0/low；lint+CAD 实测 | ✅ |
 | | W1.3 | `1614b21` | at-validate 0.4.0：5 类治理规则/JSON/意见书；8 种违规码命中；lint+CAD 实测 | ✅ |
 | | W1.4 | | | ⬜ |
-| | W2.1 | | | ⬜ |
-| | W2.2 | | | ⬜ |
-| | W2.3 | | | ⬜ |
+| | W2.1 | `7d91c9f` | prefabricated-building 0.2.0：BOM/状态 XData/JSON/CSV；5 构件/重复/状态实测 | ✅ |
+| | W2.2 | `1571f4e` | at-bim 0.7.0：进度/4D PSet+JSON/碰撞报告 JSON/CSV；三构件实测 | ✅ |
+| | W2.3 | `3cf0309` | at-digital 0.3.0：manifest/交付包/校验/离线队列；篡改校验与队列实测 | ✅ |
 | | W2.4 | | | ⬜ |
 | | W3.1 | | | ⬜ |
 | | W3.2 | | | ⬜ |

@@ -3,7 +3,7 @@
         (:FULL-NAME . "@lisp BIM")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.7.0")
+        (:VERSION . "0.8.0")
         (:LOCALE . "CHS")
         (:CATEGORY . "建筑工程")
         (:REQUIRED . "base")
@@ -34,4 +34,5 @@
             "dxf-mep"
             "dwg"
             "progress"
-            "clash-report")))
+            "clash-report"
+            "model-diff")))

@@ -1118,3 +1118,9 @@ IfcOpenShell 0.9 的 schema 与 EXPRESS 规则校验均为 0 error。
   - `ai-clash-report` total=1、overlap-volume=250000000、bbox `(500 500 0 1000 1000 1000)`；
     `min-volume=300000000` 过滤后 total=0；旧 `ai-clash "L1"` 返回「碰撞对=1」；
     JSON/CSV 可解析；lint 0 error；测试构件与临时文件已清理。
+
+## 模型差异比对（model-diff.lsp，0.8.0）
+- `(at-bim:ai-model-diff file1 file2 opts)`：比对两个 `ai-export-json` 模型 JSON，
+  返回 `atlisp.bim-diff.v1`（summary/added/removed/changed，changed 含 fields）。
+- `(at-bim:ai-model-diff-json ...)` 返回 JSON 字符串；`(at-bim:ai-model-diff-export ...)` 写文件。
+- 模型 JSON 需由 `at-bim:ai-export-json` 导出；找不到/解析失败返回 nil+princ。

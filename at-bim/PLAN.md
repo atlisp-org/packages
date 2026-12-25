@@ -892,3 +892,8 @@ at-bim 写出的是 `IfcStyledItem`（线性 RGB），两边调色板一致。
   进度设置 2 + 1（percent 150→100）、非法状态 nil；report total=3；pset-of/JSON 含进度；
   碰撞 total=1 / overlap-volume=250000000 / min-volume 过滤 0；旧 ai-clash 回归；
   lint 0 error；测试实体/文件已清理。
+
+## 0.8.0（2026-12-25）
+- 新增 `model-diff.lsp`（`ai-model-diff`/`-json`/`-export`，schema `atlisp.bim-diff.v1`）。
+- `ai-export-twin` 可被 at-digital `include-twin` 作为交付附件。
+- 待补：IFC parity 脚本在完整 IfcOpenShell 环境实测；完整环境 IFC 自检记录。

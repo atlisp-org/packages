@@ -22,6 +22,8 @@
 | 数据质量评分 | `at-digital:quality-summary` / `ai-quality-summary` / `quality-check`（quality.lsp） | ✅ 2026-12-25 |
 | 目录批量导出 | `at-digital:ai-export-dir` / `batch-export`（batch.lsp） | ✅ 2026-12-25 |
 | UTF-8 JSON 输出 | `at-digital:open-write`（digital.lsp） | ✅ 2026-12-25 |
+| 数字化竣工交付包 + 校验 | `at-digital:ai-handover-build` / `ai-handover-verify`（handover.lsp） | ✅ 2026-12-25 |
+| 离线上传队列 | `at-digital:ai-queue-add` / `ai-queue-list` / `ai-queue-flush`（queue.lsp） | ✅ 2026-12-25 |
 
 ### W1.1 深度抽取/质量/批量（2026-12-25）
 
@@ -45,6 +47,21 @@
     返回 `ok=0`、`failed` 11 条（原因 `accoreconsole export failed`）、生成 `index.json`；
     不存在的目录返回 nil；当前图直接导出路径由 `ai-export-rich` 覆盖。
   - `atlisp-lint --file` 0 error；`./validate-all.sh at-digital --no-audit` PASSED。
+
+### W2.3 数字化竣工交付包/离线队列（handover.lsp/queue.lsp，2026-12-25）
+
+- 版本 0.2.0 → 0.3.0；`:FILES` 追加 `handover/queue`；新增 `atlisp.handover.v1`：
+  manifest（schema/generated/project/drawing/artifacts/reports/bom/skipped/summary）
+  + 文件大小/djb2-line32 摘要；`ai-handover-build/verify`、`handover-build/verify-ui`。
+- 懒加载集成：`at-bim:ai-export-ifc`（无构件/未加载跳过）、`at-validate:ai-governance-json`
+  写 `check.json`、`prefabricated-building:ai-prefab-bom` 写 `bom.json`；缺依赖记入 skipped。
+- 离线队列：`ai-queue-add`（POST 失败落盘 JSONL，不存 token）、`ai-queue-list`、
+  `ai-queue-flush`（逐条补传/失败保留）；net 不可用通过 atoms-family 检测安全降级。
+- CAD 实测（2026-12-25，AutoCAD 24.1s，Drawing1）：manifest 含 3 artifacts
+  （digital/report/bom）且 JSON 可解析；verify `ok=T checked=4 errors=nil`；
+  篡改 `bom.json` 追加 1 字节后 `reason=size-mismatch`；离线队列无效 URL
+  `queued=1 count=1`、`queue-list` 1 条、`flush` `sent=0 remaining=1 failed=1`；
+  测试文件/队列已清理；lint 0 error。
 
 ## 数据格式（atlisp.digital.v1）
 

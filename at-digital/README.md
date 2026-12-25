@@ -22,6 +22,9 @@
 | —（深度抽取） | — | `at-digital:ai-extract` | 深度抽取 alist（含 `layers/blocks/xrefs/title/dimensions/text_stats/quality`） |
 | —（深度导出） | — | `at-digital:ai-export-rich` | 深度抽取 → UTF-8 JSON 文件 |
 | —（批量导出） | `at-digital:batch-export` | `at-digital:ai-export-dir` | 目录 DWG → JSON；外部 DWG 走 AccoreConsole，无环境明确记入 failed |
+| 数字化交付 → 竣工交付包 | `at-digital:handover-build` | `at-digital:ai-handover-build` | 生成 `atlisp.handover.v1` manifest + 图纸 JSON/IFC/检查/BOM + 文件摘要 |
+| 数字化交付 → 校验交付包 | `at-digital:handover-verify-ui` | `at-digital:ai-handover-verify` | 校验 manifest 必填字段、文件大小与摘要 |
+| 数字化交付 → 离线队列 | `at-digital:queue-list-ui` | `at-digital:ai-queue-add` / `ai-queue-list` / `ai-queue-flush` | 上传失败落盘（不存 token），恢复后逐条补传 |
 
 ## AI 调用（无交互）
 
@@ -71,6 +74,37 @@ JSON 文件以 UTF-8 写出（不支持编码参数的环境回退默认编码�
   无 AccoreConsole 或执行失败的文件进入 `failed`，不静默成功。
 - 输出目录生成 `index.json`（created/dir/ok/failed/skipped）。
 
+## 数字化竣工交付包（handover.lsp）与离线队列（queue.lsp，2026-12-25）
+
+### 交付包 `atlisp.handover.v1`
+
+`at-digital:ai-handover-build (opts dir)`：`opts` 字符串键 `project/drawing/
+discipline/revision/ss/include-digital/include-ifc/include-check/include-prefab`
+（默认均 T）。按依赖可用性懒加载生成：`drawing.digital.json`、`model.ifc`
+（`at-bim` 有构件时）、`check.json`（`at-validate` 治理 JSON）、`bom.json`
+（`prefabricated-building` 构件 BOM），缺依赖写入 `skipped`，最后写 `manifest.json`。
+文件摘要算法 `djb2-line32`（`file-digest` 返回 algorithm/size/value）。
+
+`at-digital:ai-handover-verify (dir)`：读取并解析 manifest，校验必填字段
+（schema/generated/project/drawing/artifacts）与所有 artifact/report 文件大小/摘要，
+返回 `((\"ok\" . T/nil) (\"checked\" . n) (\"errors\" . ((\"path\" . ..) (\"reason\" . ..) ...)))`。
+支持传入目录或 `manifest.json` 路径；篡改文件返回 `size-mismatch`/`hash-mismatch`。
+
+### 离线队列
+
+- `at-digital:ai-queue-add (ss url token)`：尝试 POST（net 不可用/失败不抛错），
+  失败将 `{\"time\",\"url\",\"body\"}` 写 JSONL 队列（不保存 token）。
+- `at-digital:ai-queue-list`：返回 `path/count/items`（time/url/body-size）。
+- `at-digital:ai-queue-flush (url token)`：逐条补传；成功出队、失败保留并返回
+  `sent/remaining/failed/errors/queue`；队列文件配置文件 `@digital:queue-file`
+  （空=图纸目录 `.atlisp-digital-queue.jsonl`）。
+
+CAD 实测（2026-12-25，AutoCAD 24.1s，Drawing1）：生成 3 artifacts
+（digital/report/bom）manifest；`verify` 返回 `(ok T)(checked 4)(errors nil)`；
+修改 `bom.json` 后返回 `(ok nil)(errors ((path . "bom.json")(reason . "size-mismatch")))`；
+离线队列无效 URL 入队 1 条、`queue-list` 可读、`flush` 保留 1 条失败 1 条；
+JSON 可解析；lint 0 error。
+
 ## 配置
 
 | 配置 | 默认 | 说明 |
@@ -84,6 +118,8 @@ JSON 文件以 UTF-8 写出（不支持编码参数的环境回退默认编码�
 | `@digital:quality-ignore-tags` | `""` | 空属性忽略标签 |
 | `@digital:quality-cap` | `20` | 单类扣分上限 |
 | `@digital:batch-max` | `200` | 批量文件上限 |
+| `@digital:handover-digest-alg` | `"djb2-line32"` | 交付包摘要算法标识 |
+| `@digital:queue-file` | `""` | 离线队列 JSONL 路径（空=图纸目录） |
 
 ## 依赖
 

@@ -1081,6 +1081,8 @@ IfcOpenShell 0.9 的 schema 与 EXPRESS 规则校验均为 0 error。
 | `scripts/build_multidiscipline_ifc.py` | 建筑+结构+水暖电合并 IFC 生成器 |
 | `scripts/ifc_quality_audit.py` | IFC 设计质量确定性审查（P0/P1/P2 + JSON） |
 | `dwg.lsp` | 当前/外部 DWG → DXFOUT/AccoreConsole → TCH/T3 自动导入 → IFC 一键流程 |
+| `progress.lsp` | 构件进度/4D 元数据（phase/status/percent/start/end）与进度汇总 |
+| `clash-report.lsp` | 碰撞结构化报告（JSON/CSV，`atlisp.bim-clash.v1`） |
 | `PLAN.md` | 开发计划（里程碑、功能清单、风险、排期） |
 | `IFC-PLAN.md` | IFC 生成专项计划（数据流 / 映射 / 验收 / P0-P2） |
 | `ARCH-DXF-ANALYSIS.md` | 真实图纸 `arch.dxf` 分析报告与导入结果 |
@@ -1088,6 +1090,31 @@ IfcOpenShell 0.9 的 schema 与 EXPRESS 规则校验均为 0 error。
 ## 作者
 
 - **VitalGG** - vitalgg@gmail.com
-- 版本: 0.6.0
+- 版本: 0.7.0
 - 分类: 建筑工程
 - 网站: http://atlisp.cn
+
+## 进度/4D 与碰撞报告（progress.lsp / clash-report.lsp，2026-12-25 ✅）
+
+| 函数/命令 | 说明 |
+|---|---|
+| `at-bim:ai-progress-set (sel fields)` | 设置进度字段 `phase/status/percent/start/end`；`sel` 支持 nil/选择集/ename/列表/构件 ID；`status` 必须在 `@bim:progress-statuses`（默认 未开始/进行中/完成），`percent` 0~100 钳制；非法状态返回 nil |
+| `at-bim:ai-progress-get (sel)` | 单 ename/ID 返回单行，列表/选择集返回行列表：`id/handle/phase/status/percent/start/end` |
+| `at-bim:ai-progress-list (phase status)` | 按阶段/状态过滤列出 |
+| `at-bim:ai-progress-report ()` | 返回 `total/by-phase/by-status`（含 avg-percent） |
+| `at-bim:progress-set` / `progress-report` | 交互入口；菜单「BIM → 进度设置/进度汇总」 |
+| `at-bim:clash-pairs (level)` | AABB 碰撞对（排除 SPACE；含交集 bbox/重叠体积/楼层） |
+| `at-bim:ai-clash-report (level opts)` | 返回 `schema=atlisp.bim-clash.v1` 结构化报告；`opts` 支持 `min-volume` |
+| `at-bim:ai-clash-export (path level opts)` | 导出 JSON/CSV |
+| `at-bim:clash-report-ui` | 交互打印摘要；菜单「BIM → 碰撞报告」 |
+
+- 进度存构件 LData 的 `PROGRESS` 子 alist；`at-bim:pset-of` 导出
+  `ProgressPhase/ProgressStatus/ProgressPercent/ProgressStart/ProgressEnd`；
+  `at-bim:ai-export-json` 元素增加 `progress` 字段；旧 `at-bim:ai-clash` 字符串输出保持不变。
+- CAD 实测（2026-12-25，AutoCAD 24.1s）：3 个夹具构件（2 个重叠 A-1/B-1 + 1 个不重叠 C-1）：
+  - `ai-progress-set` 2 个构件 → 2、ID C-1 设完成 150% → 1 且读回 `percent=100`；
+    非法状态返回 nil；`ai-progress-get/list/report` 正常（total=3、by-status 2 类）；
+    `pset-of` 含 ProgressPhase/Status/Percent；`ai-export-json` 含 progress 字段；
+  - `ai-clash-report` total=1、overlap-volume=250000000、bbox `(500 500 0 1000 1000 1000)`；
+    `min-volume=300000000` 过滤后 total=0；旧 `ai-clash "L1"` 返回「碰撞对=1」；
+    JSON/CSV 可解析；lint 0 error；测试构件与临时文件已清理。

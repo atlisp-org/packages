@@ -878,3 +878,17 @@ at-bim 写出的是 `IfcStyledItem`（线性 RGB），两边调色板一致。
 - ✅ 意图分类 `bim-design` 路由 + 路由回归 143/143；agent 测试 121 例、mcp-server
   新增 `bim-handlers` 等测试通过
 - ⬜ 后续可把 IFC 审查结果接入 drawing-analyst 深度审查报告与 manifest
+
+## W2.2 进度/4D 元数据与碰撞报告（✅ 2026-12-25）
+
+- 新增 `progress.lsp` / `clash-report.lsp`（版本 0.6.0 → 0.7.0，`:FILES` 登记）：
+  - `ai-progress-set/get/list/report` + 交互 `progress-set`/`progress-report`；
+    配置 `@bim:progress-statuses`；LData `PROGRESS` 存 phase/status/percent/start/end。
+  - `pset-of` 追加 Progress* 属性；`ai-export-json` 元素增加 `progress` 字段；
+    IFC 沿用 Pset_AtBim（进度属性随 PSet 导出），旧 `ai-ifc-selftest` 兼容。
+  - `clash-pairs` / `ai-clash-report`（`atlisp.bim-clash.v1`，可选 min-volume）/
+    `ai-clash-export`（JSON/CSV）；菜单「BIM → 进度设置/进度汇总/碰撞报告」。
+- CAD 实测（2026-12-25，AutoCAD 24.1s）：夹具 A-1/B-1 重叠 250000000 mm³、C-1 不重叠：
+  进度设置 2 + 1（percent 150→100）、非法状态 nil；report total=3；pset-of/JSON 含进度；
+  碰撞 total=1 / overlap-volume=250000000 / min-volume 过滤 0；旧 ai-clash 回归；
+  lint 0 error；测试实体/文件已清理。

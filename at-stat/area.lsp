@@ -358,3 +358,266 @@
            (setq a (at-stat:ent-area area-ent)))
       (setq data (append data (list (list "指定面积" a)))))
   (if data data nil))
+
+;; ---------- 闭合多段线批量面积+周长标注 ----------
+
+(defun at-stat:--ap-opt-pair (opts key / kn p res cn)
+  "读取 alist 选项（支持符号/字符串键，大小写不敏感），返回 (key . value) 或 nil。"
+  "list 或 nil"
+  "(at-stat:--ap-opt-pair '((area-factor . 0.0001)) 'area-factor)"
+  (setq kn (strcase (cond ((eq 'sym (type key)) (vl-symbol-name key))
+                          ((eq 'str (type key)) key)
+                          (t ""))))
+  (if (listp opts)
+      (foreach p opts
+        (if (and (consp p) (null res))
+            (progn
+              (setq cn (cond ((eq 'sym (type (car p))) (vl-symbol-name (car p)))
+                             ((eq 'str (type (car p))) (car p))
+                             (t "")))
+              (if (= kn (strcase cn)) (setq res p))))))
+  res)
+
+(defun at-stat:--ap-opt (opts key default / p)
+  "读取 alist 选项值；未提供时返回 default。"
+  "任意值"
+  "(at-stat:--ap-opt '((area-prec . 2)) 'area-prec 4)"
+  (setq p (at-stat:--ap-opt-pair opts key))
+  (if p (cdr p) default))
+
+(defun at-stat:--ap-box (ent / b pts vs)
+  "取图元包围盒 (x1 y1 x2 y2)；失败时从多段线顶点求包围盒。"
+  "四元列表或 nil"
+  "(at-stat:--ap-box (car (entsel)))"
+  (setq b (vl-catch-all-apply 'entity:getbox (list ent 0)))
+  (cond
+    ((and (not (vl-catch-all-error-p b))
+          (listp b) (= 2 (length b))
+          (listp (car b)) (listp (cadr b)))
+     (list (car (car b)) (cadr (car b)) (car (cadr b)) (cadr (cadr b))))
+    (t
+     (setq vs (at-stat:pline-verts ent))
+     (if vs
+         (progn
+           (setq pts (mapcar 'car vs))
+           (list (apply 'min (mapcar 'car pts))
+                 (apply 'min (mapcar 'cadr pts))
+                 (apply 'max (mapcar 'car pts))
+                 (apply 'max (mapcar 'cadr pts))))
+         nil))))
+
+(defun at-stat:--ap-ensure-layer (name / r)
+  "确保图层存在（不切换当前层）；成功返回 T，失败返回 nil。"
+  "T 或 nil"
+  "(at-stat:--ap-ensure-layer \"ROOM-AREA\")"
+  (if (or (null name) (not (stringp name)) (= name ""))
+      nil
+      (progn
+        (if (null (tblobjname "layer" name))
+            (progn
+              (if (null layer:make) (require 'layer:*))
+              (setq r (vl-catch-all-apply 'layer:make
+                                          (list name 7 "Continuous" 0)))
+              (if (null (tblobjname "layer" name))
+                  (vl-catch-all-apply
+                   'entmakex
+                   (list (list '(0 . "LAYER")
+                               '(100 . "AcDbSymbolTableRecord")
+                               '(100 . "AcDbLayerTableRecord")
+                               (cons 2 name)
+                               '(70 . 0)
+                               '(62 . 7)
+                               '(6 . "Continuous")))))))
+        (if (tblobjname "layer" name) T nil))))
+
+(defun at-stat:--ap-inside-pt (ent cen box h / cx cy x1 y1 x2 y2 vs n i p1 p2 len maxlen mid ang res cand)
+  "在闭合轮廓内选择文字锚点：centroid → 包围盒中心 → 最长边内偏 → 象限采样。"
+  "点坐标"
+  "(at-stat:--ap-inside-pt (car (entsel)) '(0 0 0) '(0 0 10 10) 2.0)"
+  (if (at-stat:pt-in-ent-p cen ent)
+      cen
+      (progn
+        (setq x1 (car box) y1 (cadr box) x2 (caddr box) y2 (cadddr box)
+              cx (/ (+ x1 x2) 2.0) cy (/ (+ y1 y2) 2.0)
+              res nil)
+        (if (at-stat:pt-in-ent-p (list cx cy 0.0) ent)
+            (setq res (list cx cy 0.0)))
+        ;; 最长边中点向两侧法向偏移
+        (if (null res)
+            (progn
+              (setq vs (mapcar 'car (at-stat:pline-verts ent))
+                    n (length vs) i 0 maxlen 0.0 mid nil ang 0.0)
+              (while (< i n)
+                (setq p1 (nth i vs)
+                      p2 (nth (mod (1+ i) n) vs)
+                      len (distance p1 p2))
+                (if (> len maxlen)
+                    (setq maxlen len
+                          mid (list (/ (+ (car p1) (car p2)) 2.0)
+                                    (/ (+ (cadr p1) (cadr p2)) 2.0) 0.0)
+                          ang (angle p1 p2)))
+                (setq i (1+ i)))
+              (if mid
+                  (foreach dist (list h (* 0.5 h) (* 0.25 h))
+                    (if (and (null res) (numberp dist) (> dist 0.0))
+                        (foreach sgn '(1.0 -1.0)
+                          (if (null res)
+                              (progn
+                                (setq cand (polar mid
+                                                  (+ ang (* sgn (/ pi 2.0)))
+                                                  dist))
+                                (if (at-stat:pt-in-ent-p cand ent)
+                                    (setq res cand))))))))))
+        ;; 象限采样点
+        (if (null res)
+            (foreach cand (list (list (+ cx (/ (- x2 x1) 4.0))
+                                      (+ cy (/ (- y2 y1) 4.0)) 0.0)
+                                (list (- cx (/ (- x2 x1) 4.0))
+                                      (+ cy (/ (- y2 y1) 4.0)) 0.0)
+                                (list (+ cx (/ (- x2 x1) 4.0))
+                                      (- cy (/ (- y2 y1) 4.0)) 0.0)
+                                (list (- cx (/ (- x2 x1) 4.0))
+                                      (- cy (/ (- y2 y1) 4.0)) 0.0))
+              (if (and (null res) (at-stat:pt-in-ent-p cand ent))
+                  (setq res cand))))
+        (if res
+            res
+            (progn
+              (princ "\nat-stat: 无法确定轮廓内部定位点，退回形心。")
+              cen)))))
+
+(defun at-stat:ai-area-perimeter (ents opts / lst res en d typ box cen short minh maxh
+                                  a p av pv area-factor len-factor suffix sufp
+                                  text-height area-prec len-prec area-unit len-unit
+                                  pos-mode src target th pt txt te skip total)
+  "AI 调用入口：闭合多段线批量标注面积+周长（两行 MTEXT），无交互、不弹窗。
+  ents: 选择集/单个 ename/ename 列表，仅处理闭合 LWPOLYLINE/POLYLINE；
+  opts: alist（可 nil），支持 area-factor（默认 0.0001）、len-factor（默认 1.0）、
+        layer-suffix（默认 \"-AREA\"，空串/nil 不追加）、text-height（nil=自动）、
+        area-prec（4）、len-prec（3）、area-unit（\"m²\"）、len-unit（\"m\"）、
+        position-mode（\"auto\" 默认或 \"centroid\"）。
+  return: ((实体 面积值 周长值 文字图元) ...) 按输入顺序；无有效输入返回 nil。
+  示例: (at-stat:ai-area-perimeter (ssget \"X\" '((0 . \"LWPOLYLINE\")))
+                                   '((area-factor . 0.0001) (len-factor . 0.001)))"
+  "((实体 面积值 周长值 文字图元) ...) 或 nil"
+  "(at-stat:ai-area-perimeter (ssget \"X\" '((0 . \"LWPOLYLINE\"))) nil)"
+  (if (null entity:make-mtext) (require 'entity:*))
+  (if (null curve:length) (require 'curve:*))
+  (if (null point:centroid) (require 'point:*))
+  (cond
+    ((null ents) (progn (princ "\nat-stat:ai-area-perimeter: 输入为空") nil))
+    ((eq 'ename (type ents)) (setq lst (list ents)))
+    (t (setq lst (at-stat:to-ents ents))))
+  (if (null lst)
+      (progn (princ "\nat-stat:ai-area-perimeter: 输入为空") nil)
+      (progn
+        (setq area-factor (at-stat:--ap-opt opts 'area-factor 0.0001)
+              len-factor (at-stat:--ap-opt opts 'len-factor 1.0)
+              sufp (at-stat:--ap-opt-pair opts 'layer-suffix)
+              suffix (if sufp (cdr sufp) "-AREA")
+              text-height (at-stat:--ap-opt opts 'text-height nil)
+              area-prec (at-stat:--ap-opt opts 'area-prec 4)
+              len-prec (at-stat:--ap-opt opts 'len-prec 3)
+              area-unit (at-stat:--ap-opt opts 'area-unit "m²")
+              len-unit (at-stat:--ap-opt opts 'len-unit "m")
+              pos-mode (strcase (if (eq 'str (type (at-stat:--ap-opt opts 'position-mode "auto")))
+                                    (at-stat:--ap-opt opts 'position-mode "auto")
+                                    "auto"))
+              res nil skip 0 total 0)
+        (if (not (numberp area-factor)) (setq area-factor 0.0001))
+        (if (not (numberp len-factor)) (setq len-factor 1.0))
+        (if (not (numberp area-prec)) (setq area-prec 4))
+        (if (not (numberp len-prec)) (setq len-prec 3))
+        (if (null area-unit) (setq area-unit "m²"))
+        (if (null len-unit) (setq len-unit "m"))
+        (foreach en lst
+          (setq total (1+ total))
+          (if (not (eq 'ename (type en)))
+              (setq skip (1+ skip))
+              (progn
+                (setq d (entget en))
+                (setq typ (if d (cdr (assoc 0 d)) nil))
+                (if (and (member typ '("LWPOLYLINE" "POLYLINE"))
+                         (at-stat:closed-p en)
+                         (setq a (at-stat:ent-area en))
+                         (setq p (at-stat:ent-perimeter en)))
+                    (progn
+                      (setq av (* a area-factor)
+                            pv (* p len-factor))
+                      (setq box (at-stat:--ap-box en))
+                      (if (and (listp box) (= 4 (length box)))
+                          (setq short (min (- (caddr box) (car box))
+                                           (- (cadddr box) (cadr box))))
+                          (setq short nil))
+                      (setq minh (at-stat:scaled 2.5)
+                            maxh (at-stat:scaled 6.0))
+                      (if (not (numberp minh)) (setq minh 2.5))
+                      (if (not (numberp maxh)) (setq maxh 6.0))
+                      (setq th
+                            (cond
+                              ((and (numberp text-height) (> text-height 0.0))
+                               text-height)
+                              ((and (numberp short) (> short 0.0))
+                               (max minh (min maxh (/ short 12.0))))
+                              (t minh)))
+                      (setq cen (at-stat:centroid en))
+                      (if (and (listp box) (= 4 (length box)))
+                          (setq pt (if (= pos-mode "CENTROID")
+                                       cen
+                                       (at-stat:--ap-inside-pt en cen box th)))
+                          (setq pt cen))
+                      (setq src (entity:getdxf en 8))
+                      (if (or (null src) (not (stringp src)) (= src ""))
+                          (setq src (getvar "CLAYER")))
+                      (setq target
+                            (if (and (stringp suffix) (/= suffix ""))
+                                (strcat src suffix)
+                                src))
+                      (if (or (null target) (= target ""))
+                          (setq target (getvar "CLAYER")))
+                      (if (null (at-stat:--ap-ensure-layer target))
+                          (progn
+                            (princ (strcat "\nat-stat: 无法创建图层 " target "，回退当前层。"))
+                            (setq target (getvar "CLAYER"))))
+                      (setq txt (strcat "面积=" (at-stat:fmt av area-prec) area-unit
+                                        "\\P周长=" (at-stat:fmt pv len-prec) len-unit))
+                      (setq te (vl-catch-all-apply
+                                'entity:make-mtext
+                                (list txt pt th (* th 10.0) (* th 2.5))))
+                      (if (or (vl-catch-all-error-p te) (null te))
+                          (setq skip (1+ skip))
+                          (progn
+                            (vl-catch-all-apply 'entity:putdxf (list te 8 target))
+                            (vl-catch-all-apply 'entity:putdxf (list te 71 5))
+                            (setq res (cons (list en av pv te) res)))))
+                    (setq skip (1+ skip)))))
+        (if res
+            (reverse res)
+            (progn
+              (princ (strcat "\nat-stat:ai-area-perimeter: 无有效闭合多段线（跳过 "
+                             (itoa skip) " 个）"))
+              nil))))))
+
+(defun at-stat:area-perimeter (/ ss af lf suffix opts res)
+  "交互入口：选择闭合多段线，按系数与图层后缀批量标注面积+周长（两行 MTEXT）。"
+  "结果列表或 nil"
+  "(at-stat:area-perimeter)"
+  (if (setq ss (ssget '((0 . "LWPOLYLINE,POLYLINE"))))
+      (progn
+        (setq af (getreal "\n面积换算系数(0.0001=mm2→m2)<0.0001>: "))
+        (setq lf (getreal "\n长度换算系数<1.0>: "))
+        (setq suffix (getstring t "\n文字图层后缀<-AREA>（输入 - 表示不追加）: "))
+        (if (or (null suffix) (= suffix "")) (setq suffix "-AREA"))
+        (if (= suffix "-") (setq suffix ""))
+        (setq opts (list (cons 'area-factor (if (and (numberp af) (/= af 0.0)) af 0.0001))
+                         (cons 'len-factor (if (and (numberp lf) (/= lf 0.0)) lf 1.0))
+                         (cons 'layer-suffix suffix)))
+        (command "_.UNDO" "Begin")
+        (setq res (at-stat:ai-area-perimeter ss opts))
+        (command "_.UNDO" "End")
+        (princ (strcat "\n面积周长标注完成: " (itoa (if res (length res) 0))
+                       " 个，跳过 " (itoa (- (sslength ss) (if res (length res) 0))) " 个。"))
+        res)
+      (progn
+        (princ "\n未选择闭合多段线。")
+        nil)))

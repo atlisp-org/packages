@@ -11,6 +11,7 @@
     ("块统计表" "(at-stat:block-list)")
     ("文字统计表" "(at-stat:text-list)")
     ("面积标注" "(at-stat:area-text)")
+    ("面积周长标注" "(at-stat:area-perimeter)")
     ("点选标面积" "(at-stat:point-area)")
     ("面积分层统计表" "(at-stat:by-layer-area)")
     ("填充面积统计表" "(at-stat:hatch-area)")
@@ -36,13 +37,19 @@
         ((numberp x) (rtos x 2 4))
         (t (vl-prin1-to-string x))))
 
-(defun at-stat:fmt (num prec)
-  "数字格式化字符串（2 型小数，精度 prec，缺省 2 位）。"
+(defun at-stat:fmt (num prec / p dz res)
+  "数字格式化字符串（2 型小数，精度 prec，缺省 2 位）。
+   临时将 DIMZIN 置 0，保证输出固定小数位尾零（如 1.0000 而非 1）。"
   "字符串"
   "示例: (at-stat:fmt 3.14159 3) => \"3.142\""
   (if (numberp num)
-      (rtos num 2
-            (if (and (numberp prec) (>= prec 0) (<= prec 8)) prec 2))
+      (progn
+        (setq p (if (and (numberp prec) (>= prec 0) (<= prec 8)) prec 2)
+              dz (getvar "DIMZIN"))
+        (if (/= 0 dz) (setvar "DIMZIN" 0))
+        (setq res (rtos num 2 p))
+        (if (/= 0 dz) (setvar "DIMZIN" dz))
+        res)
       ""))
 
 (defun at-stat:take (lst n / res)

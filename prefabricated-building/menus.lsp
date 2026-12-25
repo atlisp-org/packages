@@ -9,5 +9,7 @@
 	       ("标注梁跨" "(prefabricated-building:dim-beam)")
 	       ("统计梁型" "(prefabricated-building:stat-beam)")
 	       ("统计板型" "(prefabricated-building:stat-slab)")
+	       ("构件BOM" "(prefabricated-building:prefab-bom)")
+	       ("生产状态" "(prefabricated-building:prefab-status)")
 	       ))
 

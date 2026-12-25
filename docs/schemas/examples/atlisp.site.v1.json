@@ -1,0 +1,14 @@
+{
+  "schema": "atlisp.site.v1",
+  "generated": "2026-12-25T12:00:00",
+  "drawing": "Drawing1.dwg",
+  "quantities": {
+    "crane": 1,
+    "road_length": 20000.0,
+    "fence_length": 30000.0,
+    "temp_area": 24000000.0,
+    "temp_count": 1,
+    "elements": 5
+  },
+  "elements": []
+}

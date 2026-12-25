@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlisp.cn/schemas/atlisp.bim-clash.v1.schema.json",
+  "title": "atlisp.bim-clash.v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "pairs"
+  ],
+  "properties": {
+    "schema": {
+      "const": "atlisp.bim-clash.v1"
+    },
+    "pairs": {
+      "type": "array"
+    },
+    "summary": {
+      "type": "object"
+    }
+  }
+}

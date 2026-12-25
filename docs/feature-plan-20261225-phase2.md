@@ -420,3 +420,35 @@
 5. **A4 准备**：读 `at-pm` 子模块规范，设计 `version.lsp` 图签字段与审计码。
 6. **A5 准备**：把 `docs/haozhuyi-demo-cases.md` 初稿转为 3 个可运行演示脚本。
 7. **A6 启动**：跑完整环境 `at-bim` IFC 自检；写 `docs/batch-export-notes.md` 调查结论。
+
+---
+
+## 9. 执行记录（2026-12-25，Part A~D 首轮实现）
+
+| 任务 | 交付 | 状态/验证 |
+|---|---|---|
+| A1 W1.4 | `at-library/reuse.lsp`（重复块/推荐/复用报告/B5 增量扫描/审计导出）；`std-details/std-meta.lsp`（元数据/审核/检索/CSV+JSON 导出） | ✅ lint 0 error；CAD 实测重复块、元数据审核/导出 JSON；图库增量扫描见复用逻辑（待真实多 DWG 样本回归） |
+| A2 W2.4 | 新包 `at-site`（`at-site.lsp`/`crane.lsp`/`site.lsp`/`stats.lsp`/`menus.lsp` + README/PLAN） | ✅ CAD 实测塔吊/道路/围挡/临建/统计/JSON（`atlisp.site.v1`） |
+| A3 W3.1 | 新包 `at-bms`（`bms.lsp`/`points.lsp`/`ledger.lsp`/`scene.lsp`/`energy.lsp`/`export.lsp`/`extend.lsp`/`menus.lsp` + 场景 CSV + README/PLAN） | ✅ CAD 实测 4 点位/房间归属/台账/2 场景 3 行/表计/JSON；场景矩阵/导出可解析 |
+| A4 W3.2 | `at-pm/version.lsp`（`@pm:ai-drawing-meta`/`ai-revision-audit`/`ai-meta-json` + 菜单/README/PLAN；子模块提交 `941535c`） | ✅ CAD 实测元数据/审计命中 5 类码、JSON 可解析；packages 指针已同步 |
+| A5 W3.3 | `docs/demo/haozhuyi-case01~05.lsp`、`docs/demo/README.md`、`docs/haozhuyi-demo-cases.md` | ✅ 脚本 lint 通过；核心包函数已局部 CAD 实测；完整双 CAD 回归待补 |
+| A6 硬化 | `docs/batch-export-notes.md`、`docs/schemas/README.md`、schem 校验脚本；文档同步 | ✅ 文档/脚本落地；A6.1 完整环境 IFC/PSet 实测待补 |
+| B1 专业规则包 | `at-validate/profiles.lsp`（arch/struct/mep/elec/plumb 各 6 条示例规则 + `rules-validate`）；`ai-governance-*` 支持 `profile`；版本 0.5.0 | ✅ CAD 实测 5 个 profile 加载/校验 valid；完整规则执行/意见书回归待跑 |
+| B2 性能/契约 | `docs/bench/extract-bench.lsp`、`docs/bench/README.md`、`docs/schemas/atlisp.digital.v1.1.md` | ✅ 基准脚本/兼容说明；10k 实测基线与进一步优化待跑 |
+| B3 模型比对/IFC | `at-bim/model-diff.lsp`（`ai-model-diff/-json/-export`，`atlisp.bim-diff.v1`）；twin 交付附件 | ✅ CAD 实测 added/removed/changed；IFC parity 脚本/完整环境 IFC 校验待补 |
+| B4 智能建筑深化 | `at-bms/export.lsp`（`ai-export`/规则导入导出）、`extend.lsp`（`ai-validation`/`ai-scene-table`/`ai-handover-fragment`）；`at-digital` 支持 `include-bms` | ✅ `ai-validation` CAD 实测；出表/规则导入导出待样本回归 |
+| B5 图库复用 | `ai-local-scan-diff`、`ai-library-audit-export`；`std` 审核状态/导出 | ✅ lint/编译通过；真实企业库样本待验证 |
+| B6 安全分级 | `at-digital/privacy.lsp`（`security-level`/`redact-text/tags/layers`、manifest `security`） | ✅ CAD 实测 confidential 下文本 `***`、敏感图层脱敏，`privacy` 字段正确 |
+| B7 调研 | `docs/research-urban-exam-2027Q2.md` | ✅ 调研/映射/边界记录；需业务确认后再立项 |
+| C1 Schema | `docs/schemas/*.schema.json`（13 个）+ `examples/` + `scripts/validate_schemas.py` | ✅ 校验通过（13 schema / 13 examples） |
+| C2 元数据/发布 | `scripts/check_package_meta.py`、`docs/release-process.md` | ✅ 10 个旗舰包 0 error；文档化门禁 |
+| C3 工作流/MCP | `docs/workflows/README.md` + 4 个工作流模板 + MCP 映射清单 | ✅ 文档落地；MCP 专用工具映射需 mcp-server 协作 |
+| C4 孪生/交付/示例 | `at-digital` 可选 `include-site`/`include-twin`；demo case04/05；交付附件 | ✅ 代码/lint；孪生/交付交叉验证待完整模型样本 |
+| C5 开发者 | `docs/dev-guide.md`、`docs/package-template/*` | ✅ 模板/FAQ 落地 |
+| D1 stable 矩阵 | `docs/release-matrix-2027Q4.md`、迁移说明 | ✅ 计划/门禁清单；stable 实测发布待 Q4 |
+| D2 案例/培训 | `docs/haozhuyi-demo-cases.md`、`docs/training/quickstart.md` | ✅ 文档落地；完整案例复现记录待填 |
+| D3 支持闭环 | `docs/support.md` | ✅ 问题分级/模板/回归约定 |
+| D4 年度复盘 | `docs/annual-review-2027.md`、`docs/strategy-2028-draft.md` | ✅ 模板/草案；2027-Q4 用真实数据定稿 |
+
+> 说明：本轮为 Part A~D **首轮实现**；标注“待补/待跑”的项目依赖完整包环境、双 CAD 测试机、
+> 真实企业库/IFC 样本或跨仓协作，不冒充已完成验证。后续按各包 PLAN 与发布门禁补齐。

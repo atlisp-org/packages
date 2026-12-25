@@ -1,0 +1,17 @@
+{
+  "schema": "atlisp.bms-validation.v1",
+  "total": 1,
+  "violations": [
+    {
+      "code": "BMS-NO-ROOM",
+      "id": "L1-LIGHT-01",
+      "reason": "点位无房间归属"
+    }
+  ],
+  "summary": {
+    "total": 1,
+    "by_code": {
+      "BMS-NO-ROOM": 1
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "schema": "atlisp.governance.v1",
+  "generated": "2026-12-25T12:00:00",
+  "profile": "default",
+  "summary": {
+    "total": 0,
+    "score": 100,
+    "by_rule": [],
+    "by_code": []
+  },
+  "violations": [],
+  "proxy": null,
+  "quality": null,
+  "skipped": []
+}

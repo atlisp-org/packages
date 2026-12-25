@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlisp.cn/schemas/atlisp.governance.v1.schema.json",
+  "title": "atlisp.governance.v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "generated",
+    "summary",
+    "violations"
+  ],
+  "properties": {
+    "schema": {
+      "const": "atlisp.governance.v1"
+    },
+    "generated": {
+      "type": "string"
+    },
+    "profile": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "total",
+        "score",
+        "by_rule",
+        "by_code"
+      ]
+    },
+    "violations": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "proxy": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "quality": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "skipped": {
+      "type": "array"
+    }
+  }
+}

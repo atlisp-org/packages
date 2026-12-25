@@ -1,0 +1,13 @@
+{
+  "schema": "atlisp.prefab.v1",
+  "count": 1,
+  "items": [
+    {
+      "id": "PC-1",
+      "type": "叠合板",
+      "status": "production"
+    }
+  ],
+  "summary": {},
+  "duplicates": []
+}

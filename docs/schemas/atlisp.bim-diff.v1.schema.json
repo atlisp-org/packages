@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlisp.cn/schemas/atlisp.bim-diff.v1.schema.json",
+  "title": "atlisp.bim-diff.v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "summary",
+    "added",
+    "removed",
+    "changed"
+  ],
+  "properties": {
+    "schema": {
+      "const": "atlisp.bim-diff.v1"
+    },
+    "file1": {
+      "type": "string"
+    },
+    "file2": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "added",
+        "removed",
+        "changed",
+        "unchanged"
+      ]
+    },
+    "added": {
+      "type": "array"
+    },
+    "removed": {
+      "type": "array"
+    },
+    "changed": {
+      "type": "array"
+    }
+  }
+}

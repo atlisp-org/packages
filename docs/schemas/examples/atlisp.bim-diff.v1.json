@@ -1,0 +1,14 @@
+{
+  "schema": "atlisp.bim-diff.v1",
+  "file1": "a.json",
+  "file2": "b.json",
+  "summary": {
+    "added": 0,
+    "removed": 0,
+    "changed": 0,
+    "unchanged": 1
+  },
+  "added": [],
+  "removed": [],
+  "changed": []
+}

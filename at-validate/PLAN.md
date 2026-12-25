@@ -89,3 +89,8 @@
     GOV-TITLE-MISSING/GOV-TITLE-DATE/GOV-ENTITY-LAYER`；`include-proxy` 返回 risk alist、
     `include-quality` 返回 score=92；JSON 含 schema 与违规码；意见书 4 行 46 图元；
     旧 `ai-check`/`ai-check-sheet` 回归；lint 0 error；测试实体/文件已清理。
+
+## 0.5.0（2026-12-25）
+- 新增 `profiles.lsp`：5 专业示例规则包 + `rules-validate`；`ai-governance-*` 支持 `profile`，
+  summary 增加 `profile`；规则来源/状态字段。
+- 状态：lint 0 error；CAD 实测见本次执行记录；专业参数仍需业务校核。

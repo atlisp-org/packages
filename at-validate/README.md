@@ -279,3 +279,11 @@ CAD 实测（2026-12-25，AutoCAD 24.1s，Drawing1 临时夹具）：
   `include-quality=T` 返回质量摘要（score=92）；
 - `ai-governance-json` 含 schema/违规码；`ai-governance-sheet` 生成意见书
   （4 行表、46 个表格图元）；旧规则/意见书回归保留；lint 0 error。
+
+## 专业治理规则包（profiles.lsp，0.5.0）
+- `at-validate:governance-profiles` → `("arch" "struct" "mep" "elec" "plumb")`；
+  `at-validate:governance-profile-rules name` 返回该专业示例规则表（建筑/结构/暖通/电气/给排水，
+  每条含 `source`/`status=example-not-verified`）。
+- `at-validate:ai-governance-check '(("profile" . "arch") ...)` 与 `ai-governance-json`/
+  `ai-governance-sheet` 均支持 `profile`（与 `rules` 同时给时 `rules` 优先）。
+- `at-validate:rules-validate rules` 校验规则表结构；规则数值为示例，须专业负责人校核。

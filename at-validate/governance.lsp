@@ -327,7 +327,22 @@
       (subst (cons key (1+ (cdr hit))) hit tbl)
       (cons (cons key 1) tbl)))
 
-(defun at-validate:ai-governance-check (opts / rules ss viols rows v ri r
+(defun at-validate:--gov-pick-rules (opts / rules profile)
+  "解析规则来源：opts rules（规则表/路径）> opts profile（专业包）> 配置/默认。"
+  "规则表"
+  "(at-validate:--gov-pick-rules nil)"
+  (setq rules (at-validate:--gov-opt opts "rules" nil)
+        profile (at-validate:--gov-opt opts "profile" nil))
+  (if (and (stringp rules) (/= rules ""))
+      (setq rules (at-validate:governance-rules-load rules)))
+  (if (and (null rules) profile)
+      (setq rules (at-validate:governance-profile-rules profile)))
+  (if (and (null rules) profile)
+      (princ (strcat "\nat-validate: 未知治理规则包 " (vl-princ-to-string profile))))
+  (if (null rules) (setq rules (at-validate:governance-rules-load nil)))
+  rules)
+
+(defun at-validate:ai-governance-check (opts / rules profile ss viols rows v ri r
                                         total byrule bycode score defw w
                                         proxy quality skipped res hit)
   "AI 入口：图纸治理规则检查（统一报告，兼容现有规则引擎）。
@@ -336,10 +351,8 @@
   return: alist（schema atlisp.governance.v1 / summary / violations / proxy / quality / skipped）。"
   "alist"
   "(at-validate:ai-governance-check nil)"
-  (setq rules (at-validate:--gov-opt opts "rules" nil))
-  (if (and (stringp rules) (/= rules ""))
-      (setq rules (at-validate:governance-rules-load rules)))
-  (if (null rules) (setq rules (at-validate:governance-rules-load nil)))
+  (setq rules (at-validate:--gov-pick-rules opts)
+        profile (at-validate:--gov-opt opts "profile" nil))
   (setq ss (at-validate:--gov-opt opts "ss" nil))
   (if (null ss) (setq ss (ssget "_X")))
   (setq viols (at-validate:check-rules rules ss)
@@ -388,6 +401,7 @@
   (setq res
         (list (cons "schema" "atlisp.governance.v1")
               (cons "generated" (at-validate:--gov-ts))
+              (cons "profile" (if profile profile "default"))
               (cons "summary"
                     (list (cons "total" total)
                           (cons "score" (fix score))
@@ -420,14 +434,12 @@
   "(at-validate:ai-governance-json nil)"
   (at-validate:--gov-json-encode (at-validate:ai-governance-check opts)))
 
-(defun at-validate:ai-governance-sheet (opts pt pdf / rules ss viols rows sheet)
+(defun at-validate:ai-governance-sheet (opts pt pdf / rules profile ss viols rows sheet)
   "AI 入口：图纸治理检查并生成意见书（复用 report.lsp 表格/图框/PDF）。"
   "alist 或 nil"
   "(at-validate:ai-governance-sheet nil '(0 0 0) nil)"
-  (setq rules (at-validate:--gov-opt opts "rules" nil))
-  (if (and (stringp rules) (/= rules ""))
-      (setq rules (at-validate:governance-rules-load rules)))
-  (if (null rules) (setq rules (at-validate:governance-rules-load nil)))
+  (setq rules (at-validate:--gov-pick-rules opts)
+        profile (at-validate:--gov-opt opts "profile" nil))
   (setq ss (at-validate:--gov-opt opts "ss" nil))
   (if (null ss) (setq ss (ssget "_X")))
   (setq viols (at-validate:check-rules rules ss))

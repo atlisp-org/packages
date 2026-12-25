@@ -217,3 +217,18 @@
   按几何中心对齐——门的铰点、图框的角点这类**有意**的基点不会被改掉。
 * 48.8% 的符号 `$INSUNITS=0`，无法换算真实尺寸；此时不会自动缩放。
 * 全部为 AC1032（2018 格式），AutoCAD 2017 及更早打不开。
+
+### 图块复用分析（reuse.lsp，0.2.0）
+
+| 能力 | 入口 | 说明 |
+|---|---|---|
+| 重复块检测 | `(at-library:ai-duplicate-blocks ss nil)` | 按块定义结构签名找出同结构异名/重复候选 |
+| 块推荐 | `(at-library:ai-recommend-block "双开门")` | 图库搜索 + 标准节点元数据建议 |
+| 复用报告 | `(at-library:ai-reuse-report ss)` | total/unique/reusable/unknown/reuse_rate/items |
+| 交互报告 | `ATLIB-REUSE` / `(at-library:reuse-report)` | 打印复用率与块明细 |
+
+### 企业图库增量与健康报告（B5）
+- `(at-library:ai-local-scan-diff roots depth)`：本地库新增/删除/变更文件清单（缓存指纹：
+  大小 + 修改时间），更新扫描缓存；schema `atlisp.library-scan-diff.v1`。
+- `(at-library:ai-library-audit-export path)`：导出图块审查 + 复用报告 JSON，
+  schema `atlisp.library-audit.v1`。

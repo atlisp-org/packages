@@ -124,6 +124,13 @@ ZWCAD 2026（`.55`，Drawing8）实测：
     打印审查报告，可按序号交互替换（回车用建议第一条）。
 - 状态：静态 lint 0 error；未做 CAD 真机测试。
 
+## 2.8 图块复用分析（reuse.lsp，0.2.0，2026-12-25）✅
+
+- 新增 `reuse.lsp`：重复块结构签名检测（`ai-duplicate-blocks`）、
+  图库+标准节点推荐（`ai-recommend-block`）、复用率报告（`ai-reuse-report`）、
+  交互命令 `ATLIB-REUSE`；字符串键 alist，无交互安全。
+- 状态：静态 lint / CAD 实测见执行记录。
+
 ## 3. 未实现（backlog）
 
 | 优先级 | 项目 | 说明 |
@@ -143,3 +150,6 @@ ZWCAD 2026（`.55`，Drawing8）实测：
   视为同一符号，只保留配置里靠前的根目录。
 - `local-browse` 依赖 DCL：`FILEDIA=0` 时不会弹框，直接返回 nil；批量/Agent 场景请用
   `local-scan-multi` + `local-insert-items`。
+
+## 2.9 企业图库增量/健康报告（2026-12-25，B5）
+- `ai-local-scan-diff`、`ai-library-audit-export` 已加入 `reuse.lsp`；lint 0 error。

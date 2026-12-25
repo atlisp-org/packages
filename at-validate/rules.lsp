@@ -218,6 +218,14 @@
              (setq res (cons v res)))
          (princ (strcat "\nat-validate: 未加载 relation.lsp，跳过关系规则 "
                         (itoa ri) "。"))))
+      ;; 治理规则（governance.lsp）：图层命名/块库/标注样式/图签版本/实体图层
+      ((member rtype '("layer-pattern" "block-library" "dim-style"
+                       "title-version" "entity-in-layer"))
+       (if at-validate:check-governance-rule
+           (foreach v (at-validate:check-governance-rule r ri ents)
+             (setq res (cons v res)))
+         (princ (strcat "\nat-validate: 未加载 governance.lsp，跳过治理规则 "
+                        (itoa ri) "。"))))
       ;; 图元级
       (t
        (foreach e ents
@@ -311,6 +319,15 @@
         ((= code "ATTR-DUPLICATE") "块属性值在同类块中重复")
         ((= code "ATTR-FORMAT") "块属性长度或字符不符合规则")
         ((= code "REF-MISSING") "引用的属性值在目标块中不存在")
+        ((= code "GOV-LAYER-NAME") "图层名不符合命名规则")
+        ((= code "GOV-LAYER-MISSING") "缺少要求的图层")
+        ((= code "GOV-BLOCK-UNKNOWN") "块名未入库/未命中允许清单")
+        ((= code "GOV-DIM-STYLE") "标注样式不在允许清单")
+        ((= code "GOV-DIM-SCALE") "标注全局比例 DIMSCALE 与要求不符")
+        ((= code "GOV-TITLE-MISSING") "图签必填字段缺失或未找到图签")
+        ((= code "GOV-TITLE-VERSION") "图签版次格式不合法")
+        ((= code "GOV-TITLE-DATE") "图签日期格式不合法")
+        ((= code "GOV-ENTITY-LAYER") "图元所在图层不符合要求")
         (t "其它")))
 
 (defun at-validate:report-save (rows file / fp)
@@ -421,6 +438,7 @@ rules 为 nil 时读取 @validate:rules-file（空则用内置规则）；
   (princ "\n图审规则：规则表由 alist 组成，键为字符串，文件末表达式返回该表。")
   (princ "\n支持类型：text-height / layer-whitelist / lineweight / required-layers")
   (princ "\n           block-name（mode=allow|deny）/ forbidden-text / title-block")
+  (princ "\n治理规则：layer-pattern / block-library / dim-style / title-version / entity-in-layer")
   (princ "\n关系规则：attribute-required（patterns required）")
   (princ "\n           attribute-unique（patterns tags|tag，重复值从第 2 条起报）")
   (princ "\n           attribute-format（patterns tag min max chars）")

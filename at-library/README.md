@@ -28,6 +28,7 @@
 | 按规格适配筛选 | `(at-library:meta-filter-cmd)` | 按线径/孔径/类别筛选元数据目录 |
 | 采集为图库符号 | `(at-library:collect-symbol)` | 选图元/块参照 → 输入名称与目录 → 导出 DWG 并写元数据 |
 | 编辑图库元数据 | `(at-library:metadata-edit)` | 选 DWG → 输入 `字段=值;字段=值` 更新 catalog CSV |
+| 图块合规审查（`ATLIB-CHECK`） | `(at-library:check)` | 扫描图纸块参照 → 标准节点候选 / 图库符号 / 未入库 + 建议 → 可逐项替换 |
 
 ## AI 调用（无交互）
 
@@ -52,6 +53,9 @@
 | `(at-library:ai-export-symbol ents nil "D:/lib/门/双开门.dwg")` | 选择集/块参照/块定义/图元集合导出为 DWG，返回路径或 nil |
 | `(at-library:ai-collect-symbol ents "双开门" "D:/lib" meta)` | 导出 + 写元数据：生成 `root/<类别?>/<名称>.dwg`，返回 `(("file" . 路径) ("name" . 名) ("meta-file" . 路径))` |
 | `(at-library:ai-make-sld "D:/lib/门/双开门")` | 可选：用 `MSLIDE` 保存当前视图为 `.sld`，失败/不支持返回 nil |
+| `(at-library:ai-audit-drawing)` | 图块合规审查（只读）：返回 total/unique/standard/unknown 与逐块 items（状态/标准节点/建议） |
+| `(at-library:ai-audit-json)` | 同上，返回 JSON 字符串（MCP `library_audit` 调用） |
+| `(at-library:ai-replace-block "旧块名" "园林/各式亭子/A木亭")` | 把图纸里块名「旧块名」的块参照全部替换为目标块/图库 id，返回替换数量 |
 
 ## 本地文件夹图库
 

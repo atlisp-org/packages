@@ -124,13 +124,14 @@
 | `object-align.lsp` | 曲线对齐 |
 | `quick-sel.lsp` | 快速选择/获得选择集/多色选择/触碰选择：过滤引擎（图层=/块=/颜色=/类型=）、链式选择、触碰选择 |
 | `region-sel.lsp` | 范围选图层：窗选/交叉 + 图层清单，图层名通配符自动转义 |
+| `select-dyn.lsp` | 动态块特性/块属性值/标注替代文字选择（`ai-by-dynprop`/`ai-by-attribute`/`ai-by-dimtext`） |
 | `menus.lsp` | 菜单注册：选择菜单和选择1菜单 |
 
 ## 作者
 - **VitalGG** - vitalgg@gmail.com
 
 ## 版本
-- 0.1.14
+- 0.1.17
 
 ## 网站
 - http://atlisp.cn
@@ -208,3 +209,21 @@
 ```lisp
 (at-select:ai-in-boundary (car (entsel)) "wp" nil)
 ```
+
+## 动态块特性/块属性/标注文字选择（select-dyn.lsp，2026-12-25）
+
+| 命令 | AI 入口 | 说明 |
+|---|---|---|
+| 动态块特性选 | `at-select:ai-by-dynprop sel prop value` | 按动态特性名/值选动态块 INSERT；`可见性`/`Visibility`/内部名互通，值支持 `*?` 通配 |
+| 按块属性选 | `at-select:ai-by-attribute sel tag value` | 按 ATTRIB 标记/值选**父 INSERT**（不是 ATTRIB），`value=nil` 表示存在该标记即命中 |
+| 按标注文字选 | `at-select:ai-by-dimtext sel text mode` | 按 DIMENSION 组码 1 替代文字选；`text=nil` 匹配任意非空替代文字，`mode` 为 `exact`/`wild` |
+
+```lisp
+(at-select:ai-by-dynprop nil "Visibility" "On")
+(at-select:ai-by-attribute nil "NO" "A-*")
+(at-select:ai-by-dimtext nil "T=*" "wild")
+```
+
+- `sel` 传 nil 表示全图；返回匹配图元 ename 列表（属性返回父 INSERT），失败返回 nil。
+- 动态块属性读取失败/非动态块跳过不报错；标注替代文字比较前用 `text:remove-fmt` 剥离格式控制符。
+- 菜单「@lisp选择5」新增 3 项；包版本 0.1.17。

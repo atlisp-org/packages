@@ -491,3 +491,791 @@ interior/hotel`（专业绘图）、`prefabricated-building`（装配式详图/�
    增加实测记录并勾选 §6 排期。
 4. 涉及 worker 自动执行的条目可从本文档拆出 `plans/pending/<id>.plan`（按现有 S/M/L
    与验收口径），经批准后由 `ai-execute-plan` 执行。
+
+---
+
+## 11. 详细实施规格（逐任务可执行版）
+
+> 本节把 §5 的任务拆到「文件 / 函数签名 / 数据结构 / 配置 / 菜单 / 算例 /
+> 验收命令 / 边界错误」级别，是实现与验收的直接依据。
+> 通例：所有内部辅助函数以 `--` 开头并有 docstring；所有对外入口有
+> 说明/返回值/示例；JSON 字符串键用 ASCII 英文（中文只放值，避免编码/消费者差异）。
+
+### 11.1 W0 详细规格
+
+#### W0.1 文档与索引（2h）
+- 文件：`docs/feature-plan-20261225-haozhuyi.md`、`PLAN-INDEX.md`（已完成初版）。
+- 执行要点：开工前确认 `git status --short` 只包含本文档/索引改动；
+  `at-library`、`std-details` 等用户在建文件不混入提交。
+- 验收：`grep -n "feature-plan-20261225-haozhuyi" PLAN-INDEX.md` 命中；链接目标存在。
+
+#### W0.2 AI 入口与 JSON 契约盘点（4h）
+- 逐包执行：
+  ```bash
+  grep -n "^(defun .*:ai-" <pkg>/*.lsp
+  grep -n ":ai-" <pkg>/README.md
+  node ../atlisp-lint/bin/atlisp-lint --src <pkg> --project
+  ```
+- 盘点表列：包、函数、参数、返回值、是否无交互（不调用 `ssget/getstring/getpoint/
+  entsel/dcl/alert`）、README 是否登记、lint 状态、建议补充项。
+- 已有重点函数（基线，不重复造）：
+  - `at-digital:ai-export/ai-push`（`digital.lsp`，内置 JSON 编码器）；
+  - `at-validate:ai-check/ai-fire-check/ai-relation-check/ai-review-items/ai-report-sheet`；
+  - `at-proxy:ai-convert/ai-purge`；`at-library:ai-audit-drawing/ai-audit-json`；
+  - `at-bim:ai-import-dxf/ai-dwg-to-ifc/ai-batch-to-ifc/ai-export-ifc/ai-export-json/
+    ai-export-twin/ai-clash/ai-pset-*`；
+  - `prefabricated-building:ai-rate/ai-mmtj`；`@elec:ai-load-stat/ai-equip-stat` 等。
+- 产出：`docs/haozhuyi-ai-contract-20261225.md`（新增），并与本文 §3/§5 对齐。
+- 验收：每包至少 1 个可被 MCP 调用的无交互入口；缺口直接映射到对应 W 条目。
+
+#### W0.3 三类案例验收算例基线（2h）
+- 产出：`docs/haozhuyi-demo-cases.md` 初稿；每例含：数据构造代码、调用序列、
+  期望输出（精确数值/字段）、清理代码、测试 CAD 版本与日期。
+- 约束：算例不得调用交互式选择器；不写真实客户敏感数据。
+- 验收：W3.3 可直接把初稿转成可运行脚本。
+
+---
+
+### 11.2 W1.1 `at-digital` 详细规格
+
+**版本与文件**
+- `pkg.lsp`：`:VERSION "0.1.0" → "0.2.0"`；`:FILES` 在 `digital` 后追加
+  `"extract"`、`"quality"`、`"batch"`；`:DESCRIPTION` 补「深度抽取/质量评分/批量导出」。
+- 新增：`extract.lsp`（表/块/Xref/图签/标注/文字统计）、`quality.lsp`（质量规则+评分）、
+  `batch.lsp`（目录批处理）。
+- 修改：`digital.lsp` 仅追加可选的 `schema_minor`/`capabilities` 导出参数，
+  不改变旧 `ai-export/ai-push/drawing-record` 行为；内置 `at-digital:json-encode`
+  已验证可把「对象数组」（list of string-key alist）编码为数组，需在单测中覆盖。
+- 配置（`@:define-config`）：
+  - `@digital:title-block-patterns` 默认 `"*图框*,TK-*,TITLE-*"`（分号分隔）；
+  - `@digital:title-tags` 默认 `"工程名称;子项名称;图名;图号;版次;日期;专业"`；
+  - `@digital:layer-name-pattern` 默认 `"^[A-Z0-9_-]+$"`（计划不引入正则依赖时，
+    用自身字符集规则实现，见下）；
+  - `@digital:quality-weights` 默认 `"layer=5;empty-attr=3;unknown-block=2;proxy=1"`；
+  - `@digital:batch-max` 默认 `200`（批处理单次最多文件数，超出报错不静默截断）。
+- 内部实现约束：
+  - 图层/块表用 `tblnext` 顺序遍历，**不要**在大循环里 `ssget` 全图；
+  - 图签属性用现有 `at-digital:attribs` 或 `at-validate:attribs` 懒加载；
+  - 外部参照用 `tblsearch "BLOCK"` 的组码 `1` 判断路径 + 组码 `70` 位 4/8/16/32
+    （外部依赖/解析/参照位）分类，避免依赖 `vla-*`；失败返回 `[]` 并记录 issue；
+  - 标注统计用 `entget` 的组码 `3`（样式）/`70`（类型）/`1`（文字覆盖），
+    测量值取 `42`；不修改图元。
+
+**函数签名与返回**
+
+| 函数 | 参数 | 返回 |
+|---|---|---|
+| `at-digital:layer-records ()` | 无 | `((("name" . "0") ("color" . 7) ...) ...)` 全部图层（含 0/Defpoints） |
+| `at-digital:block-records ()` | 无 | 块定义记录：`name/entity_count/xref/path/flag/inserts`（排除 `*Model_Space`/`*Paper_Space*`，匿名块保留但加 `"anonymous" . T`） |
+| `at-digital:xref-records ()` | 无 | 外部参照记录：`name/path/status`（`loaded/unloaded/unresolved`，按 flag 推断） |
+| `at-digital:title-record (opts)` | `opts` alist | `(("block" . 名) ("fields" . ((标签 . 值) ...)) ("missing" . (...)))`；无匹配返回 nil |
+| `at-digital:dimension-stats (ss)` | 选择集/nil=全图 | `(("count" . n) ("by_style" . ((样式 . n) ...)) ("overrides" . n) ("types" . ((类型码 . n) ...)))` |
+| `at-digital:text-stats (ss)` | 同上 | `(("count" . n) ("by_style" . ...) ("min_height" . x) ("max_height" . y))` |
+| `at-digital:quality-summary (ss opts)` | 同 `ai-extract` | `(("score" . n) ("issues" . rows) ("counts" . ((code . n) ...)))` |
+| `at-digital:ai-extract (ss opts)` | `ss` nil=全图；`opts` 字符串键：`detail`（0/1 是否含 entities 全量）、`title-tags`、`quality`（默认 T）、`layer-pattern` | 完整 alist（见下 schema） |
+| `at-digital:ai-export-rich (ss path opts)` | 同上 + path | 文件路径或 nil；写出 `ai-extract` JSON |
+| `at-digital:ai-quality-summary (ss opts)` | 同上 | 仅 `quality` alist |
+| `at-digital:ai-export-dir (dir out-dir opts)` | 目录字符串 | `(("ok" . n) ("failed" . (("file" . p) ("error" . msg) ...)) ("skipped" . (...)) ("manifest" . 路径))`；目录无效返回 nil+princ |
+| `at-digital:quality-check` | 交互 | 打印摘要/问题前 N 条，返回 quality alist |
+| `at-digital:batch-export` | 交互 | 选目录→选输出目录→打印成功/失败 |
+
+**`ai-extract` 输出 schema（`atlisp.digital.v1` 增字段，旧字段保持）**
+
+```json
+{
+  "schema": "atlisp.digital.v1",
+  "schema_minor": 1,
+  "generated": "2026-12-25T15:30:00",
+  "drawing": "A-101.dwg",
+  "drawing_meta": {
+    "dwgname": "A-101.dwg", "dwgprefix": "D:/proj/", "acadver": "24.1s (LMS Tech)",
+    "clayer": "0", "units": 4, "insunits": 4, "expert": 0
+  },
+  "count": 16,
+  "summary": [["LINE", 3], ["INSERT", 2]],
+  "layers": [
+    {"name": "0", "color": 7, "linetype": "Continuous", "lineweight": -3,
+     "flags": 0, "frozen": false, "locked": false, "on": true}
+  ],
+  "blocks": [
+    {"name": "DOOR-01", "entity_count": 4, "xref": false, "path": "",
+     "flag": 0, "inserts": 2, "anonymous": false}
+  ],
+  "xrefs": [],
+  "title": {"block": "TK-A3", "fields": {"工程名称": "示例工程", "图号": "A-101",
+           "版次": "1", "日期": "2026-12-25"}, "missing": []},
+  "dimensions": {"count": 1, "by_style": [["Standard", 1]], "overrides": 0,
+                 "types": [[0, 1]]},
+  "text_stats": {"count": 2, "by_style": [["Standard", 2]],
+                 "min_height": 2.5, "max_height": 5.0},
+  "quality": {"score": 92, "counts": [["LAYER-NAME", 1], ["EMPTY-ATTR", 1]],
+              "issues": [
+                {"code": "LAYER-NAME", "value": "墙", "entity": "",
+                 "message": "图层名不符合命名规则"}
+              ]},
+  "entities": [{"handle": "1A", "type": "LINE", "layer": "0", "start": [0,0,0], "end": [10,0,0]}]
+}
+```
+
+> 注：列表中的 `summary` 建议编码为 `[[类型, 数量], ...]` 或继续保留对象数组；
+> 实现时以 `at-digital:alist-p` 的语义为准并补单测，避免 `nil` 空数组被编成 `null`
+> 的消费者歧义（文档约定：`null` 与 `[]` 均按空处理，`count` 为权威计数）。
+
+**质量规则与确定性评分（quality.lsp）**
+
+| 代码 | 判定 | 默认扣分/上限 |
+|---|---|---:|
+| `LAYER-NAME` | 图层名不符合 `@digital:layer-name-pattern`（用字符集实现：大写字母/数字/`_`/`-`，不含中文/空格）或空名 | 5 / 单类最多 20 |
+| `EMPTY-ATTR` | INSERT 属性值为空串或缺失（可配置忽略标签） | 3 / 单类最多 20 |
+| `UNKNOWN-BLOCK` | 块名既不在图库（`at-library` 可用时懒加载审查）也未命中标准节点 ID | 2 / 单类最多 20 |
+| `PROXY` | 存在 `ACAD_PROXY_ENTITY` 或块内代理 | 1 / 单类最多 20 |
+| `DUP-BLOCK` | 块参照计数最高的块重复率 > 阈值（默认不扣分，只提示） | 0 / 提示 |
+
+- `score = max(0, 100 - sum(每类 min(count*weight, cap)))`，上例 1 个 `LAYER-NAME`
+  + 1 个 `EMPTY-ATTR` = 100-5-3 = 92；无问题时 `score=100, issues=[]`。
+- `opts` 可传 `"quality" nil` 跳过质量部分（避免大图慢）；`ai-extract` 默认计算。
+
+**批量导出（batch.lsp）**
+- 流程：校验 `dir` 存在、`out-dir` 不存在则创建；收集 `.dwg`（大小写不敏感），
+  超过 `@digital:batch-max` 返回 `failed` 说明；逐个 DWG：
+  - 当前图：直接 `ai-extract/ai-export-rich`；
+  - 外部图：复用 `at-bim:find-accoreconsole`/`at-bim:run-accoreconsole` 风格，
+    生成临时 `.scr`（`(load "w:/atlisp/packages/at-digital/digital.lsp")` 等）导出；
+    AccoreConsole 不存在或失败 → 该文件记入 `failed`，不伪装成功；
+  - 写 `out-dir/index.json`（请求文件/成功/失败/跳过/时间/版本）。
+- 所有临时文件清理；系统变量（FILEDIA/CMDECHO 等）恢复。
+
+**CAD 验收算例（W1.1）**
+1. 构造（空白图，测试后清理）：
+   - 图层 `0`、`A-WALL`、`墙`（异常名）；
+   - 块定义 `BLK-A`（圆 r=10）、`BLK-B`（矩形 100×50 + ATTDEF `NO`）、
+     `TK-A3`（属性：工程名称/图号/版次/日期/专业）；
+   - 插入 `BLK-A` 1 个、`BLK-B` 2 个（属性 `NO` 一个=`A-01`，另一个空）；
+   - `TK-A3` 1 个（属性齐全）；1 条 LINE、1 个 TEXT（h=2.5）、1 个 MTEXT、1 个 DIMENSION。
+2. 调用：
+   ```lisp
+   (setq r (at-digital:ai-extract nil nil))
+   (at-digital:ai-export-rich nil "d:/out/a.json" nil)
+   (at-digital:ai-quality-summary nil nil)
+   ```
+3. 期望：
+   - `layers` 含 `0`/`A-WALL`/`墙`；`blocks` 含 `BLK-A`/`BLK-B`/`TK-A3` 且
+     `BLK-B.inserts=2`；`title.fields["图号"]="A-101"`；`dimensions.count=1`；
+     `text_stats.count=2`、`min_height=2.5`、`max_height>=...`；
+   - `quality.counts` 含 `LAYER-NAME` >=1、`EMPTY-ATTR` >=1，`score` 按上式为 92
+     （若图库懒加载把 `BLK-A/BLK-B` 判为 unknown，则按公式加扣 2×2=4 → 88；
+     验收固定使用关闭图库的 `opts` 或把块加入 allow 清单，期望值在测试记录中写明）；
+   - JSON 用 Python `json.loads` 成功，旧字段 `schema/generated/drawing/count/summary/entities` 均在；
+   - 批量：对含 2 个 DWG 的测试目录返回 `ok=2`（有 AccoreConsole 环境）或
+     `failed` 列表含 2 项且原因含 `accoreconsole`（无环境），不得 `ok=0` 且无失败项；
+   - 回归：旧 `ai-export` JSON 解析同旧结构；`ai-push` 测试用 mock URL 失败仍返回 nil；
+   - lint 0 error + CAD 实测记录。
+
+---
+
+### 11.3 W1.2 `at-proxy` 详细规格
+
+**版本与文件**
+- `pkg.lsp`：0.1.1 → 0.2.0；`:DESCRIPTION` 补「解析风险诊断」；`menus.lsp` 增加菜单项
+  `("解析风险诊断" "(at-proxy:risk-report)")`；`README/PLAN` 更新。
+- 配置：
+  - `@proxy:class-names` 默认字符串（分号/换行分隔 `键=中文名` 或内置表）：
+    `498/522=单行文字;498/530=多行/块内文字;498/541=图框/表格;`（未知类别显示原始
+    `90/91/94` 键）；
+  - `@proxy:known-types` 默认常用实体白名单字符串
+    `"LINE,ARC,CIRCLE,LWPOLYLINE,POLYLINE,TEXT,MTEXT,ATTRIB,ATTDEF,DIMENSION,INSERT,
+    HATCH,SPLINE,ELLIPSE,SOLID,3DFACE,REGION,VIEWPORT,POLYLINE,VECTOR,POINT,XLINE,RAY,
+    LEADER,MLEADER"`；
+  - `@proxy:review-max` 默认 `100`（待审清单上限）。
+- 内部函数：
+  - `at-proxy:class-name (key / tab)`：按配置返回中文名/原键；
+  - `at-proxy:unknown-types (ss opts)`：遍历 `entget` 统计不在白名单的实体类型
+    （`TCH_*`、`ACAD_*`、`*` 等均算未知，白名单大小写不敏感），返回
+    `((("type" . "ACAD_TABLE") ("count" . 2) ("handles" . ("1A" "1B"))) ...)`；
+  - `at-proxy:proxy-analysis (ss / ...)`：返回每个代理的
+    `class/name/handle/status(reconstructable|failed|empty)/reason`；
+    优先复用现有 `at-proxy:decode-text`/`mtext-text`/`gv`，**不创建/删除任何实体**；
+  - `at-proxy:risk-level (total failed unknown-count)`：确定性规则：
+    `total=0 & unknown=0 → "low"`；`failed=0 & unknown=0 → "low"`；
+    `failed>0 & failed/total <= 0.2 & unknown=0 → "medium"`；其余有失败或未知 → `"high"`。
+- 对外函数：
+
+| 函数 | 返回 |
+|---|---|
+| `at-proxy:ai-risk-report (sel opts)` | `((schema . "atlisp.proxy-risk.v1") (generated . "...") (drawing . "...") (total . n) (reconstructable . n) (failed . n) (by_class . rows) (unknown_entities . rows) (risk_level . "low/medium/high") (review_list . rows) (truncated . T/nil))` |
+| `at-proxy:ai-risk-json (sel opts)` | 同上 JSON 字符串（内置编码器，不依赖 `json:encode`） |
+| `at-proxy:risk-report` | 交互：打印摘要+前 20 条待审；返回同 alist |
+| `at-proxy:risk-report-ui` | 可选的带选择集交互入口 |
+
+- `review_list` 行：`("handle" . h) ("class" . key) ("name" . 中文) ("reason" . "decode-failed|empty|unknown-type|proxy-class") ("suggestion" . 文本)`；
+  按 `handle` 去重，最多 `@proxy:review-max` 条，超出 `truncated=T` 并 princ 提示。
+- 菜单：`代理图形 → 解析风险诊断`；可选 `统计代理并导出JSON`。
+
+**验收算例**
+1. 无代理空白图（或只画 LINE/TEXT/CIRCLE）：
+   `(at-proxy:ai-risk-report nil nil)` → `total=0`、`reconstructable=0`、`failed=0`、
+   `risk_level="low"`、`review_list=nil`、`unknown_entities` 为空；
+   `ai-risk-json` 用 Python `json.loads` 可解析。
+2. 代理样本图（沿用 `at-proxy` 已有 205 条代理测试样本）：
+   - `total=205`，`reconstructable+failed=205`；`by_class` 计数总和=205；
+   - `by_class` 每项带中文名或原始键；失败句柄进入 `review_list`；
+   - `ai-convert`/`ai-purge`/`class-report` 回归结果不变；`total=0` 图调用 `ai-risk-json`
+     不报错；lint 0 error；CAD 实测记录。
+3. 未知实体：在样本图加入一个 `ACAD_TABLE` 或 `WIPEOUT`（若 CAD 支持），
+   `unknown_entities` 计数 >=1、`risk_level="high"`；删除后恢复。测试后清理图元。
+
+---
+
+### 11.4 W1.3 `at-validate` 详细规格
+
+**版本与文件**
+- `pkg.lsp`：0.3.3 → 0.4.0；`:FILES` 追加 `"governance"`、`"governance-sample.lsp"`。
+- 新增 `governance.lsp`：不改现有规则引擎语义；新增规则类型在 `rules.lsp` 的
+  `check-rules` 加分发分支，新增错误码在 `rule-note` 补说明。
+- 新规则格式（全部字符串键，兼容现有规则加载器）：
+
+```lisp
+;; 示例规则（governance-sample.lsp）
+'(("type" . "layer-pattern") ("patterns" . ("0" "A-*" "DIM-*" "TEXT-*"))
+  ("required" . ("A-WALL")) ("weight" . 1))
+'(("type" . "block-library") ("patterns" . ("*")) ("allow" . ("A-*" "D-*" "TK-*"))
+  ("use-library" . T))
+'(("type" . "dim-style") ("styles" . ("Standard" "DIM-*")) ("scale" . 100))
+'(("type" . "title-version") ("patterns" . ("*图框*" "TK-*"))
+  ("required" . ("工程名称" "图号" "版次" "日期"))
+  ("version-chars" . "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-")
+  ("date-min" . 8) ("date-max" . 10))
+'(("type" . "entity-in-layer") ("types" . ("TEXT" "MTEXT"))
+  ("layers" . ("A-*" "TEXT-*" "0")))
+'(("type" . "text-height") ("min" . 2.5) ("max" . 5.0))
+```
+
+| 新规则 | 违规码 | 判定要点 |
+|---|---|---|
+| `layer-pattern` | `GOV-LAYER-NAME` / `GOV-LAYER-MISSING` | 所有图层名必须命中 `patterns`（空 pattern=不限）；`required` 中每个模式必须存在匹配图层；只读 |
+| `block-library` | `GOV-BLOCK-UNKNOWN` | INSERT 块名不在 `allow`；`use-library=T` 且 `at-library:ai-audit-drawing` 可用时以 `standard-candidate`/`library` 为允许；未加载 `at-library` 时按 allow 判并 princ |
+| `dim-style` | `GOV-DIM-STYLE` / `GOV-DIM-SCALE` | DIMENSION 组码 3 命中 `styles`；`scale` 检查 `DIMSCALE` 系统变量/标注覆盖；只读 |
+| `title-version` | `GOV-TITLE-MISSING` / `GOV-TITLE-VERSION` / `GOV-TITLE-DATE` | 匹配图框的必填属性非空；版次字符集/长度受 `version-chars` 限；日期长度 `8~10` 且前 4 位数字/第 5~8 位数字（支持 `YYYYMMDD`/`YYYY-MM-DD`）；不实际解析闰年 |
+| `entity-in-layer` | `GOV-ENTITY-LAYER` | 指定类型图元必须位于 `layers` 允许模式；`types` 为空表示所有类型 |
+| 现有 `text-height/layer-whitelist/lineweight/required-layers/block-name/forbidden-text/title-block` + relation | 原代码 | 保留，不改写现有实现 |
+
+**入口与返回**
+
+| 函数 | 说明 |
+|---|---|
+| `at-validate:ai-governance-check (opts)` | `opts` alist：`rules`（规则表/文件路径，nil 读 `@validate:governance-rules-file` 或内置 `governance-sample`）、`ss`（选择集/nil=全图）、`include-proxy`（懒加载 `at-proxy:ai-risk-report`）、`include-quality`（懒加载 `at-digital:ai-quality-summary`）。返回 `((schema . "atlisp.governance.v1") (generated . ts) (summary . ((total . n) (by_rule . ((rule . n) ...)) (by_code . ((code . n) ...)) (score . n))) (violations . rows) (proxy . alist/nil) (quality . alist/nil) (skipped . (("proxy" . "...") ...)))` |
+| `at-validate:ai-governance-json (opts)` | 同上 JSON（内置编码器） |
+| `at-validate:ai-governance-sheet (opts pt pdf)` | 复用 `report.lsp`/`at-pm` 出图；rows 列：序号/规则/代码/图层/句柄/实测/期望/说明；返回结果/PDF 路径或 nil |
+| `at-validate:governance-check` | 交互入口：打印摘要/违规模板/前 20 条，可选导出 CSV/JSON/出图 |
+| `at-validate:governance-rules-load/show` | 读/显示规则，沿用 `rules.lsp` 风格 |
+
+- 评分：每条违规权重取规则 `"weight"`（默认 1），`score = max(0, 100 - Σweight)`；
+  规则可配 `"weight" . 0` 只提示不扣分；`by_code` 按 code 计数（确定性顺序按首次出现）。
+- 配置：`@validate:governance-rules-file ""`、`@validate:governance-report-file ""`、
+  `@validate:governance-weight-default 1`。
+- 菜单「图审引导」追加字面量项：「图纸治理检查」「治理检查出图」。
+
+**验收算例**
+1. 规则文件 `governance-sample` 下构造违规：
+   - 图层 `墙线` + 缺少必需层 `A-WALL` → `GOV-LAYER-NAME`/`GOV-LAYER-MISSING`；
+   - 块 `UNKNOWN-BLK` → `GOV-BLOCK-UNKNOWN`（`use-library` 关闭时按 allow）；
+   - TEXT 字高 7.0 → `TEXT-MAX`；
+   - 图框块 `TK-A3`（属性：工程名称有、图号有、版次空、日期 `2026/13/40`）→
+     `GOV-TITLE-MISSING`、`GOV-TITLE-DATE`（`版次` 空触发 MISSING；日期不合法）；
+   - 总违规 >=4；`by_code` 与手工计数一致；`score=100-Σweight`（例如 weight 各 1 → <=96）。
+2. `include-proxy=T`：无代理图 `proxy.total=0` 不报错；`include-quality=T` 且未加载
+   `at-digital` 时 `skipped` 含 `("quality" . "...")` 且不崩溃。
+3. 回归：现有 `at-validate:ai-check` 默认规则结果、`ai-relation-check`、`ai-fire-check`、
+   `ai-check-sheet` 与修改前一致；lint 0 error；CAD 实测。
+
+---
+
+### 11.5 W1.4 `at-library` / `std-details` 详细规格
+
+**`at-library`（复用/重复）**
+- 文件：新增 `at-library/reuse.lsp`（`:FILES` 登记，`pkg.lsp` 0.1.9 → 0.2.0；若
+  `audit.lsp` 仍未提交/未合并则先取用户在建版本，不改其行为）。
+- 配置：`@library:dup-tol 0.1`（尺寸容差相对值/绝对值取小？定义：尺寸差 ≤ `max(0.1, 0.1%)`）、
+  `@library:dup-min-entities 1`。
+- 算法（确定性、无 COM）：
+  - `at-library:--ent-signature (ent)`：递归读取块定义图元，生成
+    `((type . count) ...)` + bbox 尺寸（保留 1 位小数）+ 属性标签排序；
+  - `at-library:ai-duplicate-blocks (scope tol)`：`scope` 为块名表/nil=当前图纸所有
+    块定义（排除 `*Model_Space` 等匿名系统块）；两两比较，输出
+    `(("block-a" . a) ("block-b" . b) ("similarity" . 1.0/0.7) ("basis" . "geometry+bbox"|"bbox") ("inserts" . (a插入数 b插入数)))`
+    （相似度 1.0=签名一致；0.7=仅 bbox 尺寸一致）；按相似度降序、块名升序排序；
+  - `at-library:ai-recommend-block (name)`：依次查本地元数据/图库/标准节点，
+    返回 `(("source" . "library|std|local") ("id" . id) ("name" . name) ("score" . n) ("standard" . T/nil))`；
+  - `at-library:ai-reuse-report (ss)`：`total/unique/unknown/reusable/reuse-rate`，
+    返回 alist + `items`；
+  - 交互 `at-library:reuse-report` + 菜单「@图库 → 复用分析」；`ai-*` 无交互。
+- 验收：
+  - 建 3 个块：`DUP-A` 与 `DUP-B` 几何相同、名异；`DUP-C` 仅 bbox 同但图元结构不同；
+    插入各 1 个。`ai-duplicate-blocks nil nil` 返回 `DUP-A/DUP-B similarity=1.0`
+    与 `DUP-A/DUP-C similarity=0.7`（或按 tol 不命中时仅前者，tol 可调）；
+  - `ai-recommend-block "DUP-A"` 不报错并返回列表/nil；`ai-reuse-report` 计数一致；
+  - 旧 `ai-audit-drawing`/`ai-audit-json`/`ai-replace-block` 回归；lint 0 error；CAD 实测。
+
+**`std-details`（标准节点元数据）**
+- 文件：新增 `std-details/std-meta.lsp`（`pkg.lsp` 0.1.0 → 0.2.0，`:FILES` 追加
+  `"std-meta"`；加载顺序：`std-details`、`std-catalog`、`std-meta`、`std-geometry`）。
+- 数据结构（向后兼容，不动 `*std-catalog*` 8 元组）：
+  `*std-meta*` alist：`(id . (("review-status" . "candidate") ("version" . "0.1.0") ("keywords" . (...)) ("source" . "...") ("reviewed-by" . "") ("reviewed-at" . "")))`；
+  未登记的 ID 默认 `candidate` / 当前 `*std-version*`。
+- 函数：`std:meta-get (id)`、`std:meta-set (id alist)`、`std:meta-filter (kw status)`、
+  `std:ai-search (kw opts)`（`opts`: `status`/`limit`）、`std:export-catalog (path)`
+  （JSON CSV；由现有目录+meta 合成）；`std:search/info/insert` 旧调用保持，`std:info`
+  增打印状态/版本（值缺省时不报错）。
+- 验收：`std:ai-search "" '(("status" . "candidate"))` 返回所有节点；设置一个节点
+  `reviewed` 后过滤只命中它；`std:export-catalog` 文件存在且 Python/CSV 可解析；
+  `STDINSERT`/`std:insert` 同前；lint 0 error；CAD 实测；测试后恢复 meta。
+
+---
+
+### 11.6 W2.1 `prefabricated-building` 详细规格
+
+**版本与文件**
+- `pkg.lsp`：0.1.1 → 0.2.0；`:FILES` 追加 `"prefab-data"`；`:DESCRIPTION` 补
+  「构件 BOM/生产状态/交付导出」；`menus.lsp` 增加菜单项。
+- 新增 `prefab-data.lsp`：
+  - 配置：
+    - `@prefab:block-rules` 默认分号串：
+      `"PC-WALL*:墙板;PC-SLAB*:叠合板;PC-STAIR*:楼梯;PC-BEAM*:梁;PC-COLUMN*:柱;PC-BALCONY*:阳台板;*预制*:*"`；
+    - `@prefab:attr-aliases` 默认分号串：`"id=编号,ID,构件编号;type=类型,TYPE;spec=规格,型号;floor=楼层,FLOOR;zone=区域,分区;volume=体积,VOLUME;weight=重量,WEIGHT;qty=数量,QTY;status=状态,STATUS"`；
+    - `@prefab:status-values` 默认 `"待产;在生产;已检;入库;发运"`；
+    - `@prefab:regapp` 默认 `"AT-PREFAB"`。
+  - 辅助：`prefab:--rules` 解析规则，`prefab:--attr` 按别名取属性（普通 ATTRIB + 动态块属性，用现有 `block:get-attributes`/`block:get-properties`，失败降级），`prefab:--xdata-get/set` 读写 XData（组码 1001/1000；regapp 不存在先 `regapp`）。
+  - 对外：
+    - `prefabricated-building:ai-prefab-bom (ss opts)`：返回
+      `(("schema" . "atlisp.prefab.v1") ("generated" . ts) ("count" . n) ("rows" . rows) ("duplicates" . rows) ("summary" . (("by-type" . ((type . n) ...)) ("total-volume" . x) ("total-weight" . y) ("total-qty" . n))))`；
+      row：`(("id" . "PC-W-001") ("type" . "墙板") ("spec" . "3000x2000x200") ("floor" . "2F") ("zone" . "A") ("qty" . 1) ("volume" . 0.12) ("weight" . 300.0) ("status" . "待产") ("handle" . "1A"))`；
+      数量缺省 1；体积/重量缺省 0.0；重复 id 非 nil 且 `duplicates` 记录 `(("id" . id) ("count" . n) ("handles" . (...)))`；
+      无有效块返回 nil + princ「未找到构件」；
+    - `prefabricated-building:ai-prefab-status-set (sel status)`：`sel` 选择集/ename/列表，`status` 必须属于 `@prefab:status-values`（不合法返回 nil+princ）；写 XData，返回更新数量；
+    - `prefabricated-building:ai-prefab-status-get (sel)`：返回 `((handle . ...) (id . ...) (status . ...) ...)` 行；无状态默认 `待产`；
+    - `prefabricated-building:ai-prefab-export (path opts)`：`.json` 写 JSON（同上 BOM）；`.csv` 表头 `构件编号,类型,规格,楼层,区域,数量,体积,重量,状态,句柄`；其他扩展名自动补 `.json`；返回实际路径或 nil；
+    - `prefabricated-building:prefab-bom` / `prefab-status` 交互 + 菜单「装配建筑 → 构件BOM / 生产状态」。
+- 验收算例：
+  - 建块 `PC-WALL-A`（含 ATTDEF `构件编号/类型/规格/楼层/区域/体积/重量`）并插入 5 个：
+    编号 `PC-W-001..005`，其中 `PC-W-002` 出现两次用于重复检测；属性体积 0.12、重量 300.0；
+    调用 `ai-prefab-bom nil nil` → `rows` 5 行、`duplicates` 1 条 `PC-W-002`、
+    `summary.total-qty=5`、`total-volume=0.60`、`total-weight=1500.0`；
+  - `status-set` 对其中 2 个设 `"在生产"` → 返回 2；`status-get` 读回 2 个状态，另 3 个 `"待产"`；
+    非法状态 `"乱写"` 返回 nil；
+  - `ai-prefab-export "d:/tmp/prefab.json"` 与 `.csv` 文件存在、JSON `json.loads` 通过、
+    CSV 行数 6（表头+5）；
+  - 旧 `rate`/`gen-detail`/`beam`/`slab` 回归；lint 0 error；CAD 实测；测试后清理块/图元/文件。
+
+---
+
+### 11.7 W2.2 `at-bim` 详细规格
+
+**版本与文件**
+- `pkg.lsp`：0.6.0 → 0.7.0；`:FILES` 追加 `"progress"`、`"clash-report"`；
+  `README/PLAN` 更新。
+- `progress.lsp`：
+  - 数据结构：在构件 LData 顶层增加 `"PROGRESS"` 子 alist（字符串键）：
+    `(("phase" . "主体/1F") ("status" . "未开始/进行中/完成") ("percent" . 0.0) ("start" . "2026-12-26") ("end" . "2027-01-10"))`；
+  - 函数：
+    - `at-bim:ai-progress-set (sel fields)`：`sel` 选择集/ename/列表/ID 字符串，
+      `fields` alist（可只传要改的键；`percent` 0~100 钳制；`status` 枚举校验，不合法返回 nil+princ）；
+      返回更新数量；内部 `at-bim:get-data/set-data`；
+    - `at-bim:ai-progress-get (sel)`：返回 `(("id" . x) ("handle" . h) ("phase" . ...) ...)`；
+    - `at-bim:ai-progress-list (phase status)`：按过滤返回行（nil=全部）；
+    - `at-bim:ai-progress-report ()`：返回 `(("total" . n) ("by-phase" . ((phase (总 完成 进行中 未开始 平均percent)) ...)) ("by-status" . ...))`；
+    - `at-bim:progress-set` / `progress-report` 交互 + 菜单「BIM → 进度设置/进度汇总」。
+  - 修改 `io.lsp:at-bim:ai-export-json`：每个 element 增加 `"progress"` 字段
+    （无进度时 nil/省略均可，建议省略以保持旧 JSON 兼容）；`at-bim:pset-of`
+    在存在 `"PROGRESS"` 时追加导出属性名：
+    `ProgressPhase/ProgressStatus/ProgressPercent/ProgressStart/ProgressEnd`（若 IFC
+    写入器把 PSet 名固定为 `Pset_AtBim`，则先写在该 PSet；如需独立
+    `Pset_ConstructionProgress`，在 `ifc-write` 增加 pset 名参数但保持旧调用兼容）。
+- `clash-report.lsp`：
+  - `at-bim:clash-pairs (level)`：复用 `elem-bbox`/交集判断，返回
+    `((idA classA enameA idB classB enameB (x0 y0 z0 x1 y1 z1) overlap-volume) ...)`，
+    按 `idA/idB` 字典序稳定排序；不排除 SPACE 以外保持现有 `ai-clash` 同规则；
+  - `at-bim:ai-clash-report (level opts)`：返回
+    `(("schema" . "atlisp.bim-clash.v1") ("generated" . ts) ("level" . level-or-nil) ("total" . n) ("pairs" . rows))`；
+    rows 字符串键：`"id-a"/"handle-a"/"class-a"/"id-b"/"handle-b"/"class-b"/"level"/"overlap-volume"/"bbox"`；
+    `opts` 可 `"min-volume"` 过滤微小重叠；
+  - `at-bim:ai-clash-export (path level opts)`：JSON/CSV；返回路径或 nil；
+  - 保留 `at-bim:ai-clash` 返回字符串行为不变；交互菜单「BIM → 碰撞报告」。
+- 验收算例（都需 CAD 实测）：
+  1. 用 `at-bim:ai-column`/`ai-beam`/`ai-slab` 或 `ai-space` 造 2 个重叠构件
+     （如 box A 0..1000³、box B 500..1000³）与 1 个远离构件；
+     `ai-clash-report nil nil` → `total=1`、`pairs[0]` 含两个 ID/句柄/`overlap-volume=125000000`
+     （若单位 mm³，125000000）；`ai-clash` 旧字符串仍含「碰撞对=1」；
+  2. `ai-progress-set` 对 A 设 `phase="主体" status="进行中" percent=50 start="2026-12-26" end="2027-01-10"`，
+     B 设 `status="完成" percent=100`；`ai-progress-get` 读回一致，`ai-progress-report`
+     `by-status` 计数正确，`percent` 超 150 被钳为 100，非法 status 返回 nil；
+  3. `ai-export-json` 输出 JSON 含 `progress`；`at-bim:ai-ifc-selftest`/IfcOpenShell
+     校验 0 error；无进度旧构件导出字段兼容；
+  4. lint 0 error；CAD 实测；测试后清理临时模型（`at-bim:ai-clear-model`）与文件。
+
+---
+
+### 11.8 W2.3 `at-digital` 交付包详细规格
+
+**版本与文件**
+- `pkg.lsp`：0.2.0 → 0.3.0（若 W1.1 未完成则以当前 0.1.x 递增）；`:FILES` 追加
+  `"handover"`、`"queue"`；`README/PLAN` 更新。
+- `handover.lsp`：
+  - 生成器 `at-digital:--file-digest (path)`：本地读取文件二进制/逐字符计算
+    **32-bit FNV-1a**（十六进制 8 位）+ 文件字节数，返回 `(("algorithm" . "fnv1a32") ("size" . n) ("value" . "a1b2c3d4"))`；
+    （不依赖 `crypto:md5` 网络接口；算法字段明示，后续可替换 SHA-256）
+  - `at-digital:--ensure-dir (dir)` 创建目录（vl-mkdir 递归）；
+  - `at-digital:ai-handover-build (opts dir)`：
+    - `opts` 字符串键：`project`、`drawing`、`discipline`、`revision`、`ss`
+      （默认全图）、`include-ifc`（默认 T，懒加载 `at-bim:ai-export-ifc`）、
+      `include-check`（`at-validate:ai-governance-check`）、`include-prefab`
+      （`prefabricated-building:ai-prefab-bom`）、`include-digital`（默认 T）；
+    - 目录约定：`dir/manifest.json`、`dir/drawing.digital.json`、`dir/model.ifc`、
+      `dir/bom.json`、`dir/check.json`、`dir/files/`（可选附件）；
+    - manifest `atlisp.handover.v1` 示例：
+      ```json
+      {
+        "schema": "atlisp.handover.v1",
+        "generated": "2026-12-25T16:00:00",
+        "project": "示例工程",
+        "drawing": {"name": "A-101.dwg", "discipline": "建筑", "revision": "1",
+                    "digital": "drawing.digital.json", "ifc": "model.ifc"},
+        "artifacts": [
+          {"type": "digital", "path": "drawing.digital.json", "size": 1234,
+           "hash": {"algorithm": "fnv1a32", "value": "a1b2c3d4"}},
+          {"type": "ifc", "path": "model.ifc", "size": 5678,
+           "hash": {"algorithm": "fnv1a32", "value": "e5f6a7b8"}}
+        ],
+        "reports": [{"type": "governance", "path": "check.json",
+                     "score": 92, "violations": 4}],
+        "bom": {"count": 5, "total-weight": 1500.0, "path": "bom.json"},
+        "skipped": [{"capability": "ifc", "reason": "at-bim not loaded"}],
+        "summary": {"artifacts": 4, "reports": 1, "skipped": 1}
+      }
+      ```
+    - 返回值：成功路径（manifest）或 nil+princ；写入失败/依赖缺失记录 `skipped` 不崩；
+  - `at-digital:ai-handover-verify (dir / manifest)`：
+    读取 manifest，逐项校验：JSON 可解析、artifact 文件存在、大小和 FNV 哈希一致、
+    必填字段（schema/project/drawing/artifacts/generated）；返回
+    `(("ok" . T/nil) ("checked" . n) ("errors" . (("path" . p) ("reason" . "...") ...)))`；
+  - 交互 `at-digital:handover-build` / `handover-verify` + 菜单「数字化交付 → 竣工交付包/校验交付包」。
+- `queue.lsp`：
+  - 配置 `@digital:queue-file` 默认 `""`（空=图纸目录下 `.atlisp-digital-queue.jsonl`）；
+  - `at-digital:ai-queue-add (ss url token)`：尝试 push；失败则把 `{"time":..., "url":..., "body":...}`
+    追加到队列文件（token 不落盘！），返回 `(("queued" . T) ("count" . n))` 或 push 成功 response；
+  - `at-digital:ai-queue-list ()` 返回队列条数/摘要；
+  - `at-digital:ai-queue-flush (url token)`：逐条 POST（用 `net:http-request`），成功出队，
+    失败保留并记录 last error，返回 `(("sent" . n) ("remaining" . m) ("failed" . k))`；
+  - 队列文件格式：每行一个 JSON 对象（字符串正确转义，用内置编码器），空行忽略；
+  - 交互 `digital-queue` 菜单可选。
+- 验收算例：
+  - 在空白图造 1 图层/2 个图元，`(at-digital:ai-handover-build '((("project" . "T1"))) "d:/tmp/ho1")`
+    （注意 opts 为 alist 字符串键）→ manifest 存在、`digital` 文件存在、若 `at-bim` 可用则
+    IFC 存在；`ai-handover-verify` 返回 `ok=T`；修改 `drawing.digital.json` 一个字节后
+    `verify` 返回 `ok=nil` 且 `errors` 含该文件 hash/size 失配；删除 manifest 返回 nil；
+  - 未加载 `at-bim` 时 manifest `skipped` 含 `ifc`，`verify` 仍 `ok=T`（skipped 不算失败）；
+  - 离线队列：`ai-queue-add` 用无效 URL `http://127.0.0.1:9/x` → 入队，`queue-list` count=1；
+    再用 mock/无效 URL flush → `remaining=1`、`failed=1`；成功 URL 场景可用本地文件/模拟验证
+    或至少验证移除逻辑通过注入；队列文件不含 token；旧 `ai-export/ai-push` 回归；
+    lint 0 error；CAD 实测；测试后清理目录/队列。
+
+---
+
+### 11.9 W2.4 新包 `at-site` 详细规格（P2 可顺延）
+
+**包骨架**
+- `at-site/pkg.lsp`：`@::def-pkg`，`:NAME "at-site"`、`:FULL-NAME "施工场地布置"`、
+  `:VERSION "0.1.0"`、`:CATEGORY "建筑工程"`、`:REQUIRED "base"`、`:FILES` 按实现拆分；
+- 文件建议：`at-site.lsp`（配置/菜单/公共）、`crane.lsp`（塔吊）、`site.lsp`（道路/围挡/
+  临建/堆场）、`stats.lsp`（统计/导出）；命名空间 `at-site:`；配置 `@site:`。
+- 配置：`@site:layer-crane "SITE-CRANE"`、`@site:layer-road "SITE-ROAD"`、
+  `@site:layer-fence "SITE-FENCE"`、`@site:layer-temp "SITE-TEMP"`、`@site:text-height 2.5`。
+- 函数：
+
+| 函数 | 参数 | 返回/说明 |
+|---|---|---|
+| `at-site:ai-tower-crane (pt radius opts)` | pt 塔吊中心、radius 臂长(mm)、opts `arm-angle`/`id`/`layer`/`block-size` | 返回图元表 `(("base" . e) ("circle" . e) ("arm" . e) ("label" . e))`；画基础矩形/塔身+覆盖圆或弧+臂线+编号文字；半径<=0 返回 nil |
+| `at-site:ai-site-road (pts width opts)` | 道路中心线点表、宽度、opts `layer`/`closed` | 生成双线路缘/中心线/文字；返回图元表 |
+| `at-site:ai-site-fence (pts opts)` | 围挡折线点表、opts `layer`/`height-label` | 双线/虚线围挡+可选长度标注；返回图元表 |
+| `at-site:ai-site-temp-area (pt w h kind opts)` | 左下角点、w/h、kind `临建/堆场/加工棚/办公` | 矩形+填充/文字，返回图元表 |
+| `at-site:ai-site-quantities (ss opts)` | 选择集/nil=全图 | `(("crane" . n) ("road-length" . l) ("fence-length" . l) ("temp-area" . a))`，只统计本包图层 |
+| `at-site:ai-site-export (path)` | 输出 JSON `atlisp.site.v1` | 场地要素列表+统计；失败 nil |
+| 交互 | `at-site:tower-crane`/`site-road`/`site-fence`/`site-temp`/`site-stats` | 选择/点输入 + 菜单「@施工场地」 |
+
+- 验收：空白图构造塔吊 `(at-site:ai-tower-crane '(0 0 0) 50000 nil)` + 道路 + 围挡 +
+  临建，检查图层/文字/圆半径 50000/数量统计；JSON 可解析；菜单/命令存在；
+  lint 0 error；CAD 实测；测试后清理图元/图层（保留 0 层）。
+
+---
+
+### 11.10 W3.1 新包 `at-bms` 详细规格
+
+**包骨架与约定**
+- `at-bms/pkg.lsp`：`:NAME "at-bms"`、`:FULL-NAME "@lisp智能建筑"`、`:VERSION "0.1.0"`、
+  `:CATEGORY "建筑工程"`、`:REQUIRED "base"`、`:FILES "bms" "points" "ledger" "scene" "energy" "menus"`。
+- 定位：智能建筑 **CAD 数据层**（点位/设备/场景/能耗点位），不做控制器/协议通信；
+  与 `at-elec`/`at-hvac`/`at-wsad` 可软集成（不反向依赖）。
+- 配置：
+  - `@bms:block-rules`（或外部文件 `@bms:rules-file`）默认内置规则表：
+    `LIGHT*|灯*|照明* → 照明；AC*|空调*|HVAC* → 空调；ACS*|门禁* → 门禁；
+    CCTV*|CAM*|摄像* → 摄像头；SENSOR*|传感* → 传感器；PANEL*|面板* → 面板；
+    METER*|电表*|水表* → 计量表计`；
+  - `@bms:attr-aliases`：`id=编号,ID,设备编号,位号;type=类型,TYPE;floor=楼层,FLOOR;
+    room=房间,ROOM;protocol=协议,PROTOCOL;point=点位,POINT;remark=备注,REMARK;
+    model=型号,MODEL;qty=数量,QTY;energy=能耗类型,ENERGY`；
+  - `@bms:room-layer "ROOM"`（房间边界图层，供点位归属）；
+  - `@bms:scene-file ""`（场景 CSV/LSP 路径）；
+  - `@bms:layer-point "BMS-POINT"`、`@bms:layer-table "BMS-TABLE"`（出表图层可选）。
+- 函数：
+
+| 函数 | 说明 |
+|---|---|
+| `at-bms:--rules`/`--attr`/`--room-at (pt)` | 规则解析/属性别名读取/点所在房间（用 `ssget` 房间边界 `at-stat` 风格，无 at-stat 时用自实现点在内判定） |
+| `at-bms:ai-point-list (ss opts)` | 遍历 INSERT，按规则匹配设备类型，取属性；返回行 `(("id" . "L1-LIGHT-01") ("type" . "照明") ("block" . "LIGHT") ("floor" . "1F") ("room" . "L1-101") ("protocol" . "DALI") ("point" . "开关/调光") ("model" . "X") ("remark" . ""))`；`opts` 含 `"rules"`, `"rooms"`, `"include-unmatched"`；空/无匹配返回 nil+princ |
+| `at-bms:ai-device-ledger (ss opts)` | 按 `type/model/floor` 汇总：`(("type" . "照明") ("model" . "X") ("floor" . "1F") ("count" . 2))`；同时返回 `total` |
+| `at-bms:ai-scene-matrix (opts)` | 读 `scene-file` 或 `opts` 的 `"rows"`（CSV 行 `(场景 触发 设备编号 动作 备注)`）；返回 `(("scenes" . ("回家" "离家")) ("sql" . nil) ("rows" . (("scene" . "回家") ("device" . "L1-LIGHT-01") ("action" . "ON") ...)) ("matrix" . (("回家" . ("L1-LIGHT-01" "ON")) ...)))`；文件不存在/空返回 nil+princ |
+| `at-bms:ai-energy-points (ss opts)` | 过滤计量表计/能耗点位，汇总 `(("meter" . id) ("type" . 电表) ("floor" . ...) ("room" . ...))` + 按类型计数 |
+| `at-bms:ai-export (path opts)` | `atlisp.bms.v1` JSON：`points/ledger/scenes/energy/summary`；返回路径/nil |
+| 交互命令 | `at-bms:point-table`/`device-ledger`/`scene-matrix`/`energy-points`，`at-stat:make-table` 或 `table:make` 懒加载出表；菜单「@智能建筑」 |
+
+- 场景 CSV 示例（放 `at-bms/scene-sample.csv` 并在 README 说明）：
+  ```
+  场景,触发条件,设备编号,动作,备注
+  回家,门锁开门,L1-LIGHT-01,ON,玄关灯
+  回家,门锁开门,L1-AC-01,26℃,客厅空调
+  离家,一键离家,L1-LIGHT-01,OFF,
+  ```
+- `atlisp.bms.v1` JSON 示例：
+  ```json
+  {"schema": "atlisp.bms.v1", "generated": "2026-12-25T16:10:00",
+   "project": "示例办公",
+   "points": [{"id": "L1-LIGHT-01", "type": "照明", "block": "LIGHT-01",
+               "floor": "1F", "room": "L1-101", "protocol": "DALI",
+               "point": "开关/调光", "model": "X", "remark": ""}],
+   "ledger": [{"type": "照明", "model": "X", "floor": "1F", "count": 2}],
+   "scenes": [{"scene": "回家", "device": "L1-LIGHT-01", "action": "ON"}],
+   "energy": [{"meter": "M-01", "type": "电表", "floor": "1F", "room": "L1-101"}],
+   "summary": {"points": 6, "devices": 6, "scenes": 2, "energy": 1}}
+  ```
+- 验收算例：
+  - 图层 `ROOM` 画两个闭合矩形 `(0 0)-(5000 5000)` 作为 `L1-101`、`(6000 0)-(11000 5000)`
+    作为 `L1-102`；插入 6 个块（`LIGHT-01`×2、`AC-01`、`ACS-01`、`CCTV-01`、`PANEL-01`），
+    分别放在两个房间内/外，带属性 `编号/楼层/协议/点位/型号`；
+    `ai-point-list nil nil` → 6 行，`room` 归属与坐标一致（放房外的记录 room=""）；
+  - `ai-device-ledger nil nil` 按类型汇总总数 6；`scene-sample.csv` 2 场景 3 行 →
+    `ai-scene-matrix` matrix 2 场景、rows 3；`ai-energy-points` 对无计量块返回 nil/空；
+    加 `METER-01` 后返回 1；`ai-export` JSON `json.loads` 通过且 summary 计数；
+  - 旧 `at-elec`/`at-hvac`/`at-wsad` 不回归（未改动）；lint 0 error；CAD 实测；清理测试图元/文件。
+
+---
+
+### 11.11 W3.2 `at-pm` 版本/修订元数据详细规格
+
+- 子模块：`at-pm/` 独立 git 仓库；先读 `at-pm/AGENTS.md`（如有）与根 `AGENTS.md` 子模块规则。
+- 文件：新增 `at-pm/version.lsp`，在 `at-pm/pkg.lsp` `:FILES` 追加 `"version"`；
+  版本按子模块递增；主仓库只升级 `at-pm` 指针（提交信息 `sync sub`）。
+- 依赖：`@pm:ai-title-read` / `@pm:ai-title-fields`（`title-extra.lsp` 已存在）与
+  `@pm:title-canonical` 别名；无图框块时返回 nil+princ。
+- 配置：`@pm:revision-fields` 默认 `"工程名称;子项名称;图名;图号;专业;版次;日期"`；
+  `@pm:revision-required` 默认 `"工程名称;图号;图名;版次;日期"`；
+  `@pm:revision-date-format` 默认 `"YYYY-MM-DD"`（接受 `YYYYMMDD` 与 `YYYY-MM-DD`）；
+  `@pm:revision-version-chars` 默认 `"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-abc"`。
+- 函数：
+
+| 函数 | 说明 |
+|---|---|
+| `@pm:ai-drawing-meta (ss opts)` | `ss` 选择集/图框块列表/nil=全图 INSERT；匹配图框块（`@pm:tukuang` 或模式 `*图框*,TK-*`，可 opts `"patterns"`）；返回行 `(("handle" . h) ("block" . name) ("工程名称" . "...") ("图号" . "...") ("版次" . "...") ("日期" . "...") ...)`；无匹配返回 nil+princ |
+| `@pm:ai-revision-audit (ss opts)` | 对每个图框及跨图框检查：`META-MISSING`（必填空）、`REV-FORMAT`（版次空/字符非法/长度>8）、`DATE-FORMAT`（非 8/10 位数字日期格式）、`DRAWING-NO-DUP`（图号重复）、`REV-ORDER`（同图号版次重复为 `REV-DUP`）；返回 `(("schema" . "atlisp.drawing-meta.v1") ("total" . n) ("rows" . meta-rows) ("violations" . rows) ("summary" . ((by-code . ...) ...)))` |
+| `@pm:ai-meta-json (ss opts)` | 返回上述 JSON 字符串（内置编码器） |
+| `@pm:drawing-meta` / `@pm:revision-audit` | 交互命令打印前 N 条；菜单「工程管理 → 图纸信息 / 版本审计」 |
+
+- 验收算例：
+  - 构造 3 个图框块 `TK-A3`：`TK1` 信息全合法（图号 A-101、版次 1、日期 2026-12-25）；
+    `TK2` 缺版次、日期 `2026/13/40`；`TK3` 图号 A-101（与 TK1 重复）、版次 `1`；
+    `@pm:ai-drawing-meta nil nil` 返回 3 行且字段正确；
+    `@pm:ai-revision-audit nil nil` 命中 `META-MISSING`/`DATE-FORMAT`/`DRAWING-NO-DUP`
+    （若 TK3 与 TK1 版次相同可同时 `REV-DUP`），合法图框 0 违规；
+  - `ai-meta-json` JSON 可解析；旧 `@pm:ai-title-read/ai-title-write` 回归；lint 0 error；
+    CAD 实测；子模块提交 + packages 指针同步；测试后清理图块。
+
+---
+
+### 11.12 W3.3 案例演示与回归详细规格
+
+**脚本文件（`docs/demo/`，新增）**
+- `docs/demo/README.md`：前置（@lisp 环境、加载包、测试 CAD）、每个脚本的输入/输出/清理、
+  对应官网页面与案例编号。
+- `docs/demo/haozhuyi-case01-prefab.lsp`：
+  - 建 2 个构件块（或使用 `prefabricated-building` 示例块）→ `ai-prefab-bom` →
+    `ai-prefab-status-set` → `ai-prefab-export` → `at-digital:ai-handover-build` →
+    `at-digital:ai-handover-verify`；
+  - 打印/返回摘要：BOM 行数、重复数、状态数、manifest 路径、verify OK。
+- `docs/demo/haozhuyi-case02-plm-handover.lsp`：
+  - 建图框块含图签属性 → `@pm:ai-drawing-meta` → `@pm:ai-revision-audit` →
+    `at-digital:ai-export-rich` → `at-digital:ai-handover-build`（含 check）→ `verify`；
+  - 演示 `at-digital:ai-queue-add` 无效 URL 入队/清点；
+- `docs/demo/haozhuyi-case03-ai-review.lsp`：
+  - 建违规图元/块/图签 → `at-validate:ai-governance-check`（include-proxy/quality）→
+    `at-validate:ai-governance-json` / `ai-governance-sheet` → `at-proxy:ai-risk-report` →
+    `at-library:ai-audit-drawing` → 汇总输出；
+- 每个脚本末尾可选清理函数（删除本脚本创建的图元/块/图层/临时文件），支持参数
+  `cleanup=T/nil` 或在 README 提供清理片段；演示脚本不得调用 `entsel/getpoint`。
+
+**回归矩阵**
+- 每包：`atlisp-lint --file` 修改文件 0 error；`./validate-all.sh <pkg> --no-audit` PASSED。
+- CAD：AutoCAD 24.1s（.53/.55 任一）+ ZWCAD（可用时 `.51` 或测试机）；每个 W 条目
+  至少 1 条 `eval_lisp_with_result` 记录（返回真实值），大型/批处理记录耗时；
+  失败/边界用例同样记录。
+- 清理检查：空白图 `(if (setq s (ssget "_X")) (sslength s) 0)` 返回 0（或恢复原数）；
+  临时文件删除；系统变量（DIMZIN/FILEDIA/CMDECHO/CLAYER/OSMODE）恢复。
+- 文档：每个包 README/PLAN 增加「好逐易官网能力映射」小段或链接本计划；`PLAN-INDEX.md`
+  回填各 W 完成状态/日期；版本号一致性检查。
+
+---
+
+## 12. 文件改动清单（按任务）
+
+| 任务 | 新增文件 | 修改文件 | 版本变化 |
+|---|---|---|---|
+| W1.1 | `at-digital/extract.lsp` `quality.lsp` `batch.lsp` | `at-digital/digital.lsp` `pkg.lsp` `README.md` `PLAN.md` | 0.1.0→0.2.0 |
+| W1.2 | — | `at-proxy/at-proxy.lsp` `menus.lsp` `pkg.lsp` `README.md` `PLAN.md` | 0.1.1→0.2.0 |
+| W1.3 | `at-validate/governance.lsp` `governance-sample.lsp` | `at-validate/rules.lsp` `pkg.lsp` `README.md` `PLAN.md` | 0.3.3→0.4.0 |
+| W1.4 | `at-library/reuse.lsp`；`std-details/std-meta.lsp` | `at-library/pkg.lsp` `README.md` `PLAN.md`（及 `audit.lsp` 现有接入）；`std-details/std-details.lsp` `pkg.lsp` `README.md` | at-library 0.1.9→0.2.0；std-details 0.1.0→0.2.0 |
+| W2.1 | `prefabricated-building/prefab-data.lsp` | `prefabricated-building/menus.lsp` `pkg.lsp` `README.md` `PLAN.md` | 0.1.1→0.2.0 |
+| W2.2 | `at-bim/progress.lsp` `clash-report.lsp` | `at-bim/check.lsp` `pset.lsp` `io.lsp` `ifc-write.lsp`（并 PSet）`pkg.lsp` `README.md` `PLAN.md` | 0.6.0→0.7.0 |
+| W2.3 | `at-digital/handover.lsp` `queue.lsp` | `at-digital/pkg.lsp` `README.md` `PLAN.md` | 0.2.0→0.3.0 |
+| W2.4 | 新包 `at-site/*`（pkg/源码/README/PLAN） | — | 0.1.0 |
+| W3.1 | 新包 `at-bms/*`（pkg/源码/README/PLAN/scene-sample.csv） | — | 0.1.0 |
+| W3.2 | `at-pm/version.lsp` | `at-pm/pkg.lsp` `README.md` `PLAN.md`；`packages` 子模块指针 | 子模块版本递增 |
+| W3.3 | `docs/demo/README.md` `docs/demo/haozhuyi-case0*.lsp` `docs/haozhuyi-demo-cases.md` | 各相关包 README/PLAN、`PLAN-INDEX.md`、本计划执行记录 | — |
+
+> 注：`at-library/audit.lsp`、`std-details/` 当前在工作区可能属于用户在建内容（未跟踪/
+> 未提交）。W1.4 落地前先与用户确认其提交口径，不覆盖/不混提交；若尚未提交，以
+> `git add` 只纳入本次 W1.4 相关文件，或请用户先提交基线。
+
+---
+
+## 13. 周计划（9 周）
+
+| 周 | 日期（2026-12-26 起） | 主要任务 | 交付/门禁 |
+|---|---|---|---|
+| 第 1 周 | 12-26 ~ 12-31 | W0.1 / W0.2 / W0.3；W1.1 规格与夹具设计 | 本文档 + 契约清单 + 案例算例初稿；W1.1 设计冻结 |
+| 第 2 周 | 01-01 ~ 01-09 | W1.1（16h）；W1.2 启动 | `at-digital` 深度抽取/质量/批量 CAD 实测通过；提交 1 |
+| 第 3 周 | 01-10 ~ 01-16 | W1.2 收尾 + W1.3（12h）+ W1.4（10h） | **W1 门禁**：风险诊断/治理规则/图库复用演示通过；提交 2~3 |
+| 第 4 周 | 01-17 ~ 01-23 | W2.1（12h）+ W2.2 进度部分 | 装配式 BOM/状态导出实测；BIM 进度字段落库 |
+| 第 5 周 | 01-24 ~ 01-30 | W2.2 碰撞报告 + W2.3（14h） | 4D/碰撞报告 + 交付包/校验/离线队列实测；提交 4~5 |
+| 第 6 周 | 01-31 ~ 02-06 | W2.4（P2，14h，可顺延）+ W2 回归测试 | **W2 门禁**：案例 01/02 演示通过；提交 6 |
+| 第 7 周 | 02-07 ~ 02-13 | W3.1（18h，前 12h）+ W3.2 启动 | `at-bms` 点位/台账 CAD 实测；`at-pm` 版本抽取 |
+| 第 8 周 | 02-14 ~ 02-20 | W3.1 收尾 + W3.2 收尾 + W3.3 脚本 | 智能建筑演示 + 版本审计 + 三案例脚本可运行；提交 7~8 |
+| 第 9 周 | 02-21 ~ 02-27 | W3.3 双 CAD 回归、文档同步、问题修复 | **阶段门禁**：全部验收、案例 03/双 CAD 通过；提交 9 + 计划回填 |
+
+> 估算以单人/单会话约 18h/周为基准；W2.4、W3.2 为 P2 可延后；若某周未达标，
+> 优先保住 W1/W2 的 P0/P1 能力与 CAD 实测，不削减验收质量。
+
+---
+
+## 14. 测试夹具与验证命令模板
+
+### 14.1 通用命令
+
+```bash
+cd /home/vitalgg/atlisp/packages
+# 单文件 lint
+node ../atlisp-lint/bin/atlisp-lint --file <pkg>/<file>.lsp
+# 包级验证（lint + project + 跨文件；不跑全仓审计加快速度）
+./validate-all.sh <pkg> --no-audit
+# JSON 校验（示例）
+python3 -c "import json;d=json.load(open('d:/out/a.json'));assert d['schema']=='atlisp.digital.v1'"
+```
+
+### 14.2 CAD 真机调用模板（MCP `eval_lisp_with_result`）
+
+```lisp
+;; 1) 加载当前修改文件（远程路径 w:/atlisp/packages/...；新文件可避免 .lsp 缓存）
+(load "w:/atlisp/packages/<pkg>/<file>.lsp")
+;; 2) 构造夹具（entmakex/entmake 或 vla-InsertBlock）
+;; 3) 调用 AI 入口并收集结构化结果
+(setq r (vl-catch-all-apply 'at-xxx:ai-yyy (list ...)))
+(list (vl-catch-all-error-p r)
+      (if (vl-catch-all-error-p r) (vl-catch-all-error-message r) r))
+;; 4) 清理（删除测试图元/块/图层/文件，恢复系统变量）
+```
+
+> 禁止在 eval 中调用 `entsel/getstring/getpoint/command` 等待输入（会触发 CAD stall）；
+> 交互命令的存在性只检查 `(type c:xxx)` 或静态检查，交互流程用其调用的 AI 入口/直接回调
+> 验证；如必须用 `command`，确保所有提示都有参数、结束后确认 `cmdactive=0`。
+> 远程测试改完同名 .lsp 后若加载旧内容（CAD 文件缓存），复制为新文件名或直接
+> 用 `load` 新路径验证，测试后删除临时副本；SMB 新文件可见性延迟时等待/用已有文件。
+
+### 14.3 各任务核心断言清单（摘要）
+
+| 任务 | 必测正例 | 必测反例/边界 | 回归 |
+|---|---|---|---|
+| W1.1 | 全字段 JSON、质量分、批量 2 文件 | 空图/空选择、无 AccoreConsole、非法目录、空属性/坏图层 | 旧 `ai-export`/`ai-push` |
+| W1.2 | 代理样本统计/风险等级/JSON | 0 代理、未知实体、失败预览超上限 | `ai-convert`/`ai-purge`/`class-report` |
+| W1.3 | 5 类新规则逐条命中、score、JSON/PDF | 空规则/空图、依赖缺失（at-proxy/at-digital 未加载） | 旧 `ai-check`/`ai-relation-check`/`ai-fire-check`/`ai-check-sheet` |
+| W1.4 | 重复块相似度、推荐、复用率；std meta 过滤/导出 | 空选择、无 meta、无库、未知 ID | `ai-audit-*`/`ai-replace-block`；`std:insert/search/info` |
+| W2.1 | 5 构件 BOM/汇总/重复/状态/JSON/CSV | 空选择、非法状态、非构件图元、无属性 | `rate`/`gen-detail`/`beam`/`slab` |
+| W2.2 | 进度 set/get/report、碰撞 1 对/体积/JSON | 非法 status/percent、无进度、空层、无碰撞 | `ai-clash`、`ai-export-json`、IFC 自检 0 error |
+| W2.3 | manifest、verify OK、offline queue | 篡改文件、缺依赖 skipped、无效 URL | 旧 `ai-export`/`ai-push` |
+| W2.4 | 塔吊/道路/围挡/临建/统计/JSON | 半径<=0、空点表、空选择 | 菜单/命令存在 |
+| W3.1 | 6 点位/台账/场景矩阵/能耗/JSON | 无块、无房间、无 CSV、未知块 | 不破坏其他专业包 |
+| W3.2 | 3 图框图元/元数据/审计/JSON | 无图框、缺属性、重复图号、坏日期 | `@pm:ai-title-read/write` |
+| W3.3 | 3 案例脚本端到端 | 清理/缺包降级 | 全包 `validate-all` + 双 CAD 冒烟 |
+
+---
+
+## 15. 需求追踪矩阵（官网 → 任务 → 验收证据）
+
+| 官网页面/内容 | 任务 | 验收证据（产出） |
+|---|---|---|
+| 首页「DWG 深度解析 / 传统图纸梳理与 AI 化」 | W1.1 | `at-digital:ai-extract/ai-quality-summary/ai-export-dir` 实测 JSON + PLAN 记录 |
+| 首页「解析风险诊断：代理对象与未知实体」 | W1.2 | `at-proxy:ai-risk-report/ai-risk-json` 样本实测 + PLAN |
+| 首页「双轨智能校验 / AI 辅助审图方案」 | W1.3 | `at-validate:ai-governance-check/json/sheet` 算例 + PDF/JSON |
+| 首页「知识库 MCP/REST」数据供给 | W1.1 + W2.3 | schema 契约文档 + manifest/verify 脚本输出 |
+| 洞察/方案「图纸复用与标准详图库」 | W1.4 | 重复块/复用率算例 + `std:export-catalog` |
+| 案例 01「装配式构件深化数据与生产管理」 | W2.1 + W2.3 | `ai-prefab-bom/status/export` + 交付包 manifest |
+| 案例 02「PLM 流程自动化 / 图纸版本」 | W2.3 + W3.2 | 图签/版本审计 JSON + `ai-handover-build/verify` |
+| 案例 03「AI + CAD 智能体合规分析」 | W1.2 + W1.3 + W3.3 | 治理检查/风险/图库审查报告 + case03 脚本 |
+| 智能建筑页「点位设计 / 设备台账 / 场景联动 / 能耗」 | W3.1 | `at-bms:ai-point-list/device-ledger/scene-matrix/energy-points/export` |
+| 智能建造页「BIM 施工深化 / 碰撞 / 4D / 场地布置 / 数字交付」 | W2.2 + W2.3 + W2.4 | 碰撞报告 JSON/CSV、进度字段、交付包、`at-site` 实测 |
+| Worker 21+21 选题与已发布 32+19 页 | 全部 | `docs/haozhuyi-demo-cases.md` + 各包 README/PLAN + 双 CAD 回归 |
+
+---
+
+## 16. 执行记录（落地时回填）
+
+| 日期 | 任务 | 提交 | 验证摘要 | 状态 |
+|---|---|---|---|---|
+| 2026-12-25 | 本文档/索引 | `fb2e946` | 文档初版 | ✅ |
+| | W0.2 | | | ⬜ |
+| | W0.3 | | | ⬜ |
+| | W1.1 | | | ⬜ |
+| | W1.2 | | | ⬜ |
+| | W1.3 | | | ⬜ |
+| | W1.4 | | | ⬜ |
+| | W2.1 | | | ⬜ |
+| | W2.2 | | | ⬜ |
+| | W2.3 | | | ⬜ |
+| | W2.4 | | | ⬜ |
+| | W3.1 | | | ⬜ |
+| | W3.2 | | | ⬜ |
+| | W3.3 | | | ⬜ |
+
+---
+
+## 17. 开放问题（开工前/各阶段前确认）
+
+1. `at-digital` 深度抽取字段是否与 `server` `/api/digital/deliver`、`agent`/`atlisp-dwg-kb`
+   已有消费字段冲突？W0.2 盘点后与外部仓库对齐一次（只增不改）。
+2. 交付包文件校验算法：先用本地 FNV-1a 32（无网络/无额外库依赖）；若客户/平台要求
+   SHA-256/MD5，是否允许在 `lib` 新增纯 LISP 实现或要求服务端计算？
+3. `at-pm` 图框块/属性标签在各项目差异大：`@pm:title-fields` 与别名表需以项目实际
+   图签为准确认；W3.2 内置规则只作示例，不做强条格式。
+4. 智能建筑点位/场景的块名与属性约定：是否有现成的企业/项目块库可提供样例？
+   若没有，W3.1 先按本文档 `@bms:block-rules` 样例落地，实际项目再导入覆盖。
+5. 施工总平面 `at-site` 的图元约定/出图标准（图层、颜色、文字、图例）待项目样本；
+   P2 可按最小切片先行，不阻塞 P0/P1。
+6. 测试机 AccoreConsole / 双 CAD 环境可用性：W1.1 批处理与 W3.3 双 CAD 冒烟需确认
+   测试机有 AutoCAD 与 ZWCAD；若只有单 CAD，记录缺口并标为待补。
+7. 规范限值/示例数据口径：`at-validate` 治理规则与 `prefabricated-building` 重量/体积
+   默认值均为示例，正式对外不作为审查/计价结论，需专业校核签署。

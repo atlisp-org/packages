@@ -13,7 +13,8 @@
 > 剩余为 27 个原版 DCL 对话框的 UI 复刻、跨 CAD 回归与发布。
 
 > **2026-12-25**：好逐易官网对齐开发计划（2026-12-26 ~ 2027-02-27，≈148h），
-> 详见 [`docs/feature-plan-20261225-haozhuyi.md`](docs/feature-plan-20261225-haozhuyi.md)。
+> 详见 [`docs/feature-plan-20261225-haozhuyi.md`](docs/feature-plan-20261225-haozhuyi.md)
+> （含逐任务函数签名/JSON schema/配置/测试夹具/验收命令/9 周排期/需求追踪矩阵）。
 > 主线：图纸深度抽取/数据治理/风险诊断/审图规则（W1）→ 装配式 BOM/BIM 4D/数字交付包/
 > 施工场地（W2）→ 智能建筑点位台账/版本审计/三案例演示（W3）；标注了不做项与跨仓边界。
 >

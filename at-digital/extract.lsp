@@ -414,6 +414,8 @@
                     (if (or (null ents) (equal detail 0))
                         nil
                         (mapcar 'at-digital:entity-record ents)))))
+  (if at-digital:apply-privacy
+      (setq rec (at-digital:apply-privacy rec opts)))
   rec)
 
 (defun at-digital:ai-export-rich (ss path opts / rec enc json fp dir)

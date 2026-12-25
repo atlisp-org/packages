@@ -3,7 +3,7 @@
         (:FULL-NAME . "@数字化交付")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.3.0")
+        (:VERSION . "0.4.0")
         (:LOCALE . "CHS")
         (:CATEGORY . "数字化")
         (:REQUIRED . "base")
@@ -12,6 +12,7 @@
         (:URL . "http://atlisp.cn")
         (:FILES "digital"
             "extract"
+            "privacy"
             "quality"
             "batch"
             "handover"

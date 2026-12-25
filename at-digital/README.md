@@ -124,3 +124,21 @@ JSON 可解析；lint 0 error。
 ## 依赖
 
 `base`；可选软依赖 `at-library`（未知块）、`at-bim`（外部批处理环境）、`net:*`（上传）。
+
+## 隐私分级与脱敏（privacy.lsp，0.4.0）
+
+`ai-extract` / `ai-export-rich` / `ai-handover-build` 支持字符串键选项：
+`security-level`（public/internal/confidential）、`redact-text`（T 脱敏文本）、
+`redact-tags`（属性标签通配，分号/逗号分隔）、`redact-layers`（图层名通配）。
+`confidential` 默认脱敏全部属性值、文本值、块/Xref 路径；`entities` 中脱敏值 `***`、
+敏感图层 `REDACTED`；结果附 `privacy` 字段，交付 manifest 附 `security` 字段。
+
+```lisp
+(at-digital:ai-export-rich nil "w:/out/redacted.json"
+  '(("security-level" . "confidential") ("redact-layers" . "A-*")))
+```
+
+## 交付包扩展附件与性能
+- `ai-handover-build` 可选 `include-bms`（at-bms bms.json）、`include-site`（at-site site.json）、
+  `include-twin`（at-bim twin.json）；未加载包记入 skipped，不阻塞。
+- 大图基准：`docs/bench/extract-bench.lsp`；v1.1 兼容约定见 `docs/schemas/atlisp.digital.v1.1.md`。

@@ -91,3 +91,8 @@
 | P1 | 统一编码 | 项目/图纸/设备/构件位号规则（D2） |
 | P2 | IFC / CSV 导出 | 复用 `at-bim`、`lib/table` |
 | P2 | 数据质量检查 | 空属性/重复块/图层规范检查与评分 |
+
+## 0.4.0（2026-12-25，Part B/C 初版）
+- 新增 `privacy.lsp`（分级/脱敏导出，默认不启用，旧输出兼容）；交付包 security 字段与
+  bms/site/twin 可选附件。
+- 待补：全量双 CAD 冒烟、10k 图元基准回填、外部 AccoreConsole 启动器验证（见 docs/batch-export-notes.md）。

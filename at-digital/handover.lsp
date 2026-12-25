@@ -272,7 +272,7 @@
             (if (not (equal (at-digital:--opt opts "include-digital" T) nil))
                 (progn
                   (setq p (at-digital:--join dir "drawing.digital.json"))
-                  (if (at-digital:ai-export-rich ss p nil)
+                  (if (at-digital:ai-export-rich ss p opts)
                       (progn
                         (setq digital-path "drawing.digital.json"
                               art (at-digital:--artifact-row dir digital-path "digital"))
@@ -342,12 +342,55 @@
                                   (if art (setq artifacts (cons art artifacts))))
                                 (setq bom-path nil))))))
                 nil)
+            ;; 智能建筑点位（可选 include-bms）
+            (if (not (equal (at-digital:--opt opts "include-bms" nil) nil))
+                (if (null at-bms:ai-export)
+                    (setq skipped (cons (list (cons "capability" "bms")
+                                              (cons "reason" "at-bms not loaded")) skipped))
+                    (progn
+                      (setq r (vl-catch-all-apply 'at-bms:ai-export
+                                                  (list (at-digital:--join dir "bms.json") opts)))
+                      (if (and r (not (vl-catch-all-error-p r)))
+                          (setq art (at-digital:--artifact-row dir "bms.json" "bms"))
+                          (setq skipped (cons (list (cons "capability" "bms")
+                                                    (cons "reason" "bms export failed")) skipped)))
+                      (if art (setq artifacts (cons art artifacts))))))
+            ;; 施工场地（可选 include-site）
+            (if (not (equal (at-digital:--opt opts "include-site" nil) nil))
+                (if (null at-site:ai-site-export)
+                    (setq skipped (cons (list (cons "capability" "site")
+                                              (cons "reason" "at-site not loaded")) skipped))
+                    (progn
+                      (setq r (vl-catch-all-apply 'at-site:ai-site-export
+                                                  (list (at-digital:--join dir "site.json"))))
+                      (if (and r (not (vl-catch-all-error-p r)))
+                          (setq art (at-digital:--artifact-row dir "site.json" "site"))
+                          (setq skipped (cons (list (cons "capability" "site")
+                                                    (cons "reason" "site export failed")) skipped)))
+                      (if art (setq artifacts (cons art artifacts))))))
+            ;; 数字孪生清单（可选 include-twin）
+            (if (not (equal (at-digital:--opt opts "include-twin" nil) nil))
+                (if (null at-bim:ai-export-twin)
+                    (setq skipped (cons (list (cons "capability" "twin")
+                                              (cons "reason" "at-bim twin export not loaded")) skipped))
+                    (progn
+                      (setq r (vl-catch-all-apply 'at-bim:ai-export-twin
+                                                  (list (at-digital:--join dir "twin.json"))))
+                      (if (and r (not (vl-catch-all-error-p r)))
+                          (setq art (at-digital:--artifact-row dir "twin.json" "twin"))
+                          (setq skipped (cons (list (cons "capability" "twin")
+                                                    (cons "reason" "twin export failed")) skipped)))
+                      (if art (setq artifacts (cons art artifacts))))))
             (setq artifacts (reverse artifacts)
                   reports (reverse reports))
             (setq manifest
                   (list (cons "schema" "atlisp.handover.v1")
                         (cons "generated" (at-digital:timestamp))
                         (cons "project" project)
+                        (cons "security" (list (cons "level"
+                                                      (at-digital:--opt opts "security-level" "internal"))
+                                               (cons "redact_text"
+                                                     (if (at-digital:--opt opts "redact-text" nil) T nil))))
                         (cons "drawing" (list (cons "name" drawing)
                                               (cons "discipline" disc)
                                               (cons "revision" rev)

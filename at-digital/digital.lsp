@@ -245,6 +245,15 @@
 ;;; 导出与上传
 ;;; ---------------------------------------------------------------
 
+(defun at-digital:open-write (path / fp)
+  "以 UTF-8 写方式打开文件；CAD 不支持编码参数时回退默认编码。"
+  "文件对象或 nil"
+  "(at-digital:open-write \"d:/out/a.json\")"
+  (setq fp (vl-catch-all-apply 'open (list path "w" "utf8")))
+  (if (or (null fp) (vl-catch-all-error-p fp))
+      (setq fp (vl-catch-all-apply 'open (list path "w"))))
+  (if (or (null fp) (vl-catch-all-error-p fp)) nil fp))
+
 (defun at-digital:ai-export (ss path / rec enc json fp dir)
   "把选择集导出为 JSON 文件，返回文件路径；失败返回 nil。"
   "字符串或 nil"
@@ -257,7 +266,7 @@
             (vl-mkdir dir))
         (setq rec (at-digital:drawing-record ss)
               json (apply enc (list rec)))
-        (if (setq fp (open path "w"))
+        (if (setq fp (at-digital:open-write path))
             (progn (write-line json fp) (close fp) path)
           (progn (princ "\nat-digital: 无法写入文件。") nil)))
     (progn

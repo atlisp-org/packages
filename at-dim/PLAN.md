@@ -285,3 +285,29 @@ CAD 实测（2026-12-08，ZWCAD 24.1s）：折线 (0,0)-(100,0)-(150,50) 间距 
     `batch-dim.lsp`（`make-dim-for-seg/norm-offset/norm-mode/to-ent-list`）及 `dim-core.lsp`
     （`set-dxf/ensure-layer/undo-begin/undo-end`）。
 - 状态：`atlisp-lint` 0 error；未 CAD 实测。
+
+## 论坛需求：标注命令图层自动切换（dim-layer-auto.lsp，2026-12-25 ✅）
+
+- 新增 `dim-layer-auto.lsp`（已加入 `:FILES`，版本 0.0.39 → 0.0.40）：
+  - 配置 `@dim:auto-layer ""` / `@dim:auto-layer-suffix "-DIM"` / `@dim:auto-layer-enabled nil`。
+  - `@dim:auto-layer-enable` / `disable` / `toggle` 与 `c:dim-auto-layer-on/off/toggle`；
+    菜单「标注」加「标注换层开关」（`c:dim-auto-layer-toggle`）。
+  - 单命令反应器同时挂 `:vlr-commandWillStart` 与 `:vlr-commandEnded` /
+    `:vlr-commandCancelled` / `:vlr-commandFailed`，覆盖 DIMLINEAR/DIMALIGNED/
+    DIMANGULAR/DIMARC/DIMRADIUS/DIMDIAMETER/DIMORDINATE/DIMCENTER/DIM/QDIM，
+    命令名去 `_./-` 前缀并大写匹配；普通命令不切换。
+  - 命令开始时保存 `CLAYER`，按 `@dim:auto-layer`（非空优先）或 `当前层+后缀`
+    计算目标层（当前层已带后缀不追加），不存在时 `layer:make`/entmake 建层；
+    命令结束/取消/失败恢复原层；`*at-dim:auto-switched*` 防嵌套重入。
+  - `@:set-config` 不保存 nil，关闭时写入 `""`，启用状态以反应器存在/非空配置判断。
+- CAD 实测（2026-12-25，AutoCAD 24.1s，MCP eval_lisp_with_result，空白 Drawing1）：
+  - 默认后缀：`CLAYER=WALL` 执行 `_.DIMLINEAR` → 新 DIMENSION 组码 8=`WALL-DIM`，
+    `WALL-DIM` 自动创建，命令结束后 `(getvar "CLAYER")` 恢复 `WALL`。
+  - 显式层：`@dim:auto-layer="DIM-TEST"` 时 DIMENSION 落在自动创建的 `DIM-TEST`，
+    命令结束 `CLAYER` 仍恢复 `WALL`。
+  - 取消/结束/普通命令：直接触发 `at-dim:auto-cmd-start/end` 的 DIMLINEAR 回调
+    切换 `WALL-DIM` 后恢复 `WALL`；`LINE` 回调不切换；关闭后 DIMLINEAR 落 `WALL`。
+  - 重复 enable 反应器数量不增加；enable/disable/toggle 与三个交互命令存在；
+    `at-dim:--target-layer` WALL→WALL-DIM、WALL-DIM→WALL-DIM、0→0-DIM；
+    `at-dim:--ensure-layer` 支持空格中文层名，空层名返回 nil 不抛错。
+  - 测试实体与图层已清理（当前 Drawing1 0 实体）；`./validate-all.sh at-dim --no-audit` 0 error。

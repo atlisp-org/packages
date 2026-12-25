@@ -8,7 +8,7 @@
 |------|----|
 | 标识名 | `at-dim` |
 | 显示名 | @lisp标注 |
-| 版本 | 0.0.39 |
+| 版本 | 0.0.40 |
 | 分类 | 标注 |
 | 语言 | CHS |
 | 作者 | VitalGG |
@@ -36,6 +36,7 @@
 | 尺寸原值 | `at-dim:true-value` | 清除尺寸文字覆盖，显示标注的实际测量值 |
 | 修复Z坐标 | `@dim:fixdims` | 全图标注/引线/直线的 Z 坐标压平到 0 |
 | 切换延伸线 | `@dim:dimext` | 批量开关标注延伸线（1st/2nd/Both/None） |
+| 标注换层开关 | `c:dim-auto-layer-toggle` | 开关「执行原生标注命令时自动切到标注层、结束后恢复原层」的命令反应器 |
 
 ## 菜单：标注增强（`dim-core.lsp` / `dim-tools-ext.lsp`）
 
@@ -150,6 +151,9 @@ Agent / MCP 可直接调用下列**无交互**入口（全部走形参，失败�
 | `@dim:dimarc-gap` | `1000` | 弧长标注到弧线的距离 |
 | `@dim:roughness-layer` | `""` | 表面粗糙度符号放置图层，为空时使用当前图层 |
 | `@dim:roughness-default` | `"Ra 6.3"` | 表面粗糙度默认 Ra 值 |
+| `@dim:auto-layer` | `""` | 自动换层目标层；非空优先使用，不存在自动创建 |
+| `@dim:auto-layer-suffix` | `"-DIM"` | 未设显式目标层时从当前层派生：`当前层+后缀`；当前层已带该后缀则不追加 |
+| `@dim:auto-layer-enabled` | `nil` | 自动换层开关默认关闭；启用为 `T`，关闭写 `""`（`@:set-config` 不能存 `nil`） |
 
 ## 函数列表
 
@@ -592,3 +596,26 @@ CSV 以 CAD 系统代码页（中文 CAD 为 GBK）写出。
 ```
 
 状态：`atlisp-lint` 0 error；未 CAD 实测。
+
+## 标注命令自动换层（dim-layer-auto.lsp，2026-12-25）
+
+执行 `DIMLINEAR`/`DIMALIGNED`/`DIMANGULAR`/`DIMARC`/`DIMRADIUS`/`DIMDIAMETER`/
+`DIMORDINATE`/`DIMCENTER`/`DIM`/`QDIM` 时，若已启用自动换层，则临时把 `CLAYER`
+切到目标标注层（`@dim:auto-layer` 非空时用它，否则 `当前层+@dim:auto-layer-suffix`，
+目标层不存在自动创建），命令结束/取消/失败后恢复命令前的 `CLAYER`。
+
+```lisp
+(@dim:auto-layer-enable)              ;; 启用（T）
+(@:set-config '@dim:auto-layer "DIM")  ;; 显式目标层（可选）
+(@dim:auto-layer-disable)             ;; 关闭
+(c:dim-auto-layer-toggle)             ;; 交互命令：切换
+```
+
+- 默认关闭；重复 enable 不重复挂反应器；命令名大小写不敏感，兼容 `_./-` 前缀；
+  普通命令（如 `LINE`）不切换；命令出错/取消也会在 :vlr-commandEnded /
+  :vlr-commandCancelled / :vlr-commandFailed 回调恢复原层。
+- 不修改 `at-dim:ai-batch-dim` / `at-dim:batch-dim` 等显式传层入口，`@dim:layer` 保留原用途。
+- CAD 实测（2026-12-25，AutoCAD 24.1s，MCP）：`WALL` 层运行 `_.DIMLINEAR` 生成 DIMENSION
+  组码 8=`WALL-DIM` 且命令结束后 `CLAYER` 恢复 `WALL`、`WALL-DIM` 自动创建；显式
+  `DIM-TEST` 层命中并自动建层；`LINE` 不换层；取消/结束回调切换恢复；重复
+  enable/disable 与 toggle 正常；空/含空格中文层名 ensure-layer 正常、空层名返回 nil。

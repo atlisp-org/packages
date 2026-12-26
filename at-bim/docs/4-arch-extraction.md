@@ -203,9 +203,10 @@ ROOF（水箱间层顶）: 20 块，柱网 9/9 精确匹配
 已发布到 `https://bim.atlisp.cn/`：
 
 ```text
-单体模型：https://bim.atlisp.cn/?model=4-arch
-联合模型：https://bim.atlisp.cn/?model=4-all
-结构模型：https://bim.atlisp.cn/?model=4
+单体模型：https://bim.atlisp.cn/?project=nanhe&model=4-arch
+联合模型：https://bim.atlisp.cn/?project=nanhe&model=4-all
+结构模型：https://bim.atlisp.cn/?project=nanhe&model=4
+项目隔离清单：/models/project-nanhe.json
 ```
 
 manifest 更新：
@@ -229,7 +230,7 @@ models/tg306-models.json:
 /models/4-arch.ifc.gz   531KB
 ```
 
-部署 build：`7eac1abdd601`；线上 `/models/4-arch.ifc` SHA256 与本地
+部署 build：`975696bc5012`；线上 `/models/4-arch.ifc` SHA256 与本地
 `53bf2f024db6aabed1f89a36d042b1fbf4ab56c4434dcf2c7494f771afb8d525` 一致。
 
 联合对齐修复：`js/ifc.js` 的 `loadIfc` 支持 `coordinateToOrigin` 参数；

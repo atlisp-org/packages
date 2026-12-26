@@ -15,6 +15,8 @@
    - 模型发布为 `/models/4-arch.ifc`（带 `.gz`）；
    - manifest 增加 `4-arch` 模型条目（discipline=architecture，system=at-bim）；
    - 增加 `4-all` 联邦：`["4","4-arch"]`，供查看器联合展示 4# 结构与建筑；
+   - 项目隔离清单 `models/project-nanhe.json` 只包含 4# 建筑的 `4`、`4-arch`，
+     查看器用 `?project=nanhe` 读取，避免把其他工程模型混入联合；
    - `models/tg306-models.json` 增加 4-arch 版本戳，随部署脚本更新 BUILD；
    - 联合模型加载必须关闭单文件居中：`loadModel(..., { center: false })`，
      并且 IFC 解析必须传 `coordinateToOrigin: false`（即 `COORDINATE_TO_ORIGIN: false`）。

@@ -397,6 +397,11 @@ def main():
         if out_slabs.exists():
             slab_data = load_json(out_slabs)
             print('[slab] 使用叠合板面板:', {k: len(v) for k, v in slab_data.get('storeys', {}).items()})
+            have_levels = {lv[0] for lv in meta.get('levels', [])}
+            for lv, ld in slab_data.get('levels', {}).items():
+                if lv not in have_levels:
+                    meta.setdefault('levels', []).append(
+                        [lv, lv, float(ld.get('elev_mm', 0.0)), 0.0])
     build_text = build_lisp(meta, cad_pkg, cad_dxf, cad_path(ifc_path, args.cad_root),
                             cad_path(dwg_run_path, args.cad_root),
                             rules['slab_rules']['thickness_mm'],

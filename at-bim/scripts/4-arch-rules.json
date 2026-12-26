@@ -62,7 +62,7 @@
     "validate-counts-and-quality-audit"
   ],
   "validate": {
-    "storeys": 5,
+    "storeys": 6,
     "min_walls": 300,
     "columns": 96,
     "min_doors": 60,
@@ -90,7 +90,7 @@
       ]
     },
     "openings": 173,
-    "slabs": 350
+    "slabs": 370
   },
   "outputs": {
     "work_dir": "/home/vitalgg/dwg",
@@ -155,14 +155,17 @@
       },
       {
         "id": "5F",
-        "target_level": "RF",
+        "target_level": "ROOF",
         "align_level": "F4",
         "y_range": [
           -830000,
           -800000
         ],
-        "enabled": false
+        "enabled": true
       }
-    ]
+    ],
+    "level_elev_mm": {
+      "ROOF": 20300.0
+    }
   }
 }

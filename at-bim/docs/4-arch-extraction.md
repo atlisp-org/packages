@@ -95,14 +95,14 @@ python3 scripts/extract_t3_plans.py \
 模型规模：
 
 ```text
-IfcBuildingStorey = 5 (F1 0.0 / F2 5.5 / F3 11.1 / F4 14.2 / RF 17.3)
+IfcBuildingStorey = 6 (F1 0.0 / F2 5.5 / F3 11.1 / F4 14.2 / RF 17.3 / ROOF 20.3)
 IfcWall           = 383
 IfcColumn         = 96
 IfcOpeningElement = 173
 IfcDoor           = 69
 IfcWindow         = 104
 IfcSpace          = 27
-IfcSlab           = 350
+IfcSlab           = 370
 IfcStair          = 23
 ```
 
@@ -132,7 +132,7 @@ z   0.00 ..   20.30 m
 
 ```text
 PASS 7 / FAIL 0 / UNKNOWN 2（DWG↔IFC 映射需提供 --map）
-IfcWall=383 / IfcColumn=96 / IfcSpace=27 / IfcSlab=350 / IfcStair=23 / Opening=173
+IfcWall=383 / IfcColumn=96 / IfcSpace=27 / IfcSlab=370 / IfcStair=23 / Opening=173
 F1 柱网 24/24 对齐结构，最大误差 0.000008m
 ```
 
@@ -164,7 +164,8 @@ F2（一层顶）: 96 块，柱网 24/24 精确匹配
 F3（二层顶）: 96 块，柱网 24/24 精确匹配
 F4（三层顶）: 99 块，柱网 24/24 精确匹配
 RF（四层顶）: 52 块，柱网 17/17 精确匹配
-合计: 343 块
+ROOF（水箱间层顶）: 20 块，柱网 9/9 精确匹配
+合计: 363 块
 ```
 
 面板参数：
@@ -179,16 +180,15 @@ RF（四层顶）: 52 块，柱网 17/17 精确匹配
 保留 F1 7 块 130mm 房间楼地面作为首层地面占位，因此 `IfcSlab` 总计：
 
 ```text
-343 叠合板 + 7 首层地面 = 350
+363 叠合板 + 7 首层地面 = 370
 ```
 
-水箱间层顶 20 块叠合板当前暂不导入（标高 20.3m，现有 5 层模型未建屋顶层），
-后续可单独建屋顶层。
+水箱间层顶 20 块面板挂到新增 `ROOF` 楼层（标高 20.3m）。
 
 ## 待补齐
 
-1. 水箱间层顶 20 块叠合板待建屋顶层后接入。
-2. 楼梯为源图 `STAIR` 踏步线识别的直跑梯段（23 段），未做平台/梯梁/栏杆细部。
+1. 楼梯为源图 `STAIR` 踏步线识别的直跑梯段（23 段），未做平台/梯梁/栏杆细部。
+2. 4# 建筑+结构联合模型和 viewer/manifest 已发布（见下节）。
 3. 门窗：173 个门窗 INSERT 已全部生成真实洞口（69 门 + 104 窗 = 173）。
    已实现 `INFILL-OPENINGS` 策略：无合适墙段时补一段窗墙/过梁宿主墙再开洞；
    高窗按墙高自动反推窗台，避免 sill+h 超过墙高。F1/F2/F3/F4/RF 均 100% 匹配。
@@ -196,3 +196,38 @@ RF（四层顶）: 52 块，柱网 17/17 精确匹配
    X 坐标的 bug。
 4. 4# 建筑图内部隔墙很少（核心筒外基本为开敞办公），
    `IfcSpace` 采用连通区域 + 房间标签概括；卫生间等细部隔间需结合深化图再细分。
+
+
+## viewer / manifest 发布
+
+已发布到 `https://bim.atlisp.cn/`：
+
+```text
+单体模型：https://bim.atlisp.cn/?model=4-arch
+联合模型：https://bim.atlisp.cn/?model=4-all
+结构模型：https://bim.atlisp.cn/?model=4
+```
+
+manifest 更新：
+
+```text
+models/project.json:
+  key=4-arch  label=4# 建筑（at-bim）
+  file=/models/4-arch.ifc
+  discipline=architecture
+  system=at-bim
+  federations:
+    4-all = ["4", "4-arch"]
+models/tg306-models.json:
+  4-arch = 20261226-arch-roof
+```
+
+已部署模型：
+
+```text
+/models/4-arch.ifc      2.7MB
+/models/4-arch.ifc.gz   531KB
+```
+
+部署 build：`f940ec89aa1b`；线上 `/models/4-arch.ifc` SHA256 与本地
+`53bf2f024db6aabed1f89a36d042b1fbf4ab56c4434dcf2c7494f771afb8d525` 一致。

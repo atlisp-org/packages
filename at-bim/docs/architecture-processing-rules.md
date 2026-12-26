@@ -11,6 +11,11 @@
    4# 建筑模型独立为 `4-arch.ifc`（`at-bim` 输出），共用楼层标高和结构坐标系。
 3. 原始 DWG 只读；所有转换、抽取、导入在副本/工作目录进行。
 4. 是否发布以质量门禁为准；未通过校验的草稿不写入 viewer/manifest 的生产条目。
+5. 发布 4# 建筑时：
+   - 模型发布为 `/models/4-arch.ifc`（带 `.gz`）；
+   - manifest 增加 `4-arch` 模型条目（discipline=architecture，system=at-bim）；
+   - 增加 `4-all` 联邦：`["4","4-arch"]`，供查看器联合展示 4# 结构与建筑；
+   - `models/tg306-models.json` 增加 4-arch 版本戳，随部署脚本更新 BUILD。
 
 ## 2. 源图识别规则
 
@@ -58,10 +63,10 @@
    - 最小面积 0.5m²；外边界连通域不生成房间。
 5. 楼地面：
    - F2/F3/F4/RF 使用 4# 叠合板施工图真实面板（343 块）；
+   - 水箱间层顶 20 块面板挂在新增 `ROOF` 楼层（20.3m）；
      预制层 60mm + 后浇层 70mm = 总厚 130mm；
      面板按结构柱网平移对齐，板顶为楼层标高 - 70mm；
-   - F1 保留 7 块 130mm 房间楼地面作为首层地面；
-   - 水箱间层顶 20 块叠合板待屋顶层建立后接入。
+   - F1 保留 7 块 130mm 房间楼地面作为首层地面。
 6. 楼梯：从 `STAIR` 平行踏步线识别直跑梯段；同核心筒两跑各承担半层层高；
    踏步数取可见踏步线间隔数。
 
@@ -71,13 +76,13 @@
 `scripts/4-arch-rules.json`：
 
 ```text
-IfcBuildingStorey = 5
+IfcBuildingStorey = 6（F1-F4/RF/ROOF）
 IfcWall >= 300
 IfcColumn = 96
 IfcDoor >= 60
 IfcWindow >= 50
 IfcSpace >= 20
-IfcSlab = 350（343 块叠合板 + 7 块首层地面）
+IfcSlab = 370（363 块叠合板 + 7 块首层地面）
 IfcStair >= 20
 几何包围盒在结构模型坐标系范围内
 ifc_quality_audit.py 不得有 P0/P1 FAIL（DWG 映射 UNKNOWN 允许）

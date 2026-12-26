@@ -191,10 +191,14 @@ def main():
                              'align_level': band['align_level'], 'count': len(items),
                              'matched_columns': matched, 'shift_mm': [dx, dy]})
         print('   ', band['id'], '面板', len(items))
+    elev_over = sr.get('level_elev_mm', {})
     for lv, items in out['storeys'].items():
+        elev_mm = elev_over.get(lv)
+        if elev_mm is None:
+            elev_mm = levels.get(lv, 0.0) * 1000.0
         out.setdefault('levels', {})[lv] = {'count': len(items),
-            'elev_mm': round(levels.get(lv, 0.0) * 1000.0, 1),
-            'top_mm': round(levels.get(lv, 0.0) * 1000.0 - out['topping_thickness_mm'], 1)}
+            'elev_mm': round(elev_mm, 1),
+            'top_mm': round(elev_mm - out['topping_thickness_mm'], 1)}
     out_path.parent.mkdir(parents=True, exist_ok=True)
     json.dump(out, open(out_path, 'w', encoding='utf-8'), ensure_ascii=False)
     print('[slab] 输出', out_path, '楼层', {k: len(v) for k, v in out['storeys'].items()})

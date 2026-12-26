@@ -103,7 +103,7 @@
         (at-bim:set-data en data)
         data)))
 
-(defun at-bim:pset-of (data / cls p r pset area h name asset)
+(defun at-bim:pset-of (data / cls p r pset area h name asset pr)
   "构件属性集：内置 ElementId/Type/Level + 用户 PSet；SPACE 追加房间名/面积/净高。
 写入前先剔除用户 PSet 里同名的键，避免 IfcPropertySet 出现重复属性名（EXPRESS 规则）。"
   "alist"
@@ -114,7 +114,10 @@
               (function (lambda (x)
                           (member (car x) '("ElementId" "ElementType" "Level"
                                             "AssetID" "SpaceID"
-                                            "RoomName" "RoomArea" "RoomHeight"))))
+                                            "RoomName" "RoomArea" "RoomHeight"
+                                            "ProgressPhase" "ProgressStatus"
+                                            "ProgressPercent" "ProgressStart"
+                                            "ProgressEnd"))))
               (cdr (assoc "PSET" data))))
   (setq asset (cdr (assoc "ASSETID" data)))
   (setq r (append (list (cons "ElementId" (cdr (assoc "ID" data)))
@@ -122,6 +125,20 @@
                         (cons "Level" (cdr (assoc "LEVEL" data))))
                   (if asset (list (cons "AssetID" asset)) nil)
                   pset))
+  ;; 进度/4D 字段（PROGRESS 子 alist）导出为 PSet 属性
+  (setq pr (cdr (assoc "PROGRESS" data)))
+  (if pr
+      (progn
+        (if (assoc "phase" pr)
+            (setq r (cons (cons "ProgressPhase" (cdr (assoc "phase" pr))) r)))
+        (if (assoc "status" pr)
+            (setq r (cons (cons "ProgressStatus" (cdr (assoc "status" pr))) r)))
+        (if (assoc "percent" pr)
+            (setq r (cons (cons "ProgressPercent" (cdr (assoc "percent" pr))) r)))
+        (if (assoc "start" pr)
+            (setq r (cons (cons "ProgressStart" (cdr (assoc "start" pr))) r)))
+        (if (assoc "end" pr)
+            (setq r (cons (cons "ProgressEnd" (cdr (assoc "end" pr))) r)))))
   (if (equal cls "SPACE")
       (progn
         (setq area (cdr (assoc "AREA" p))
@@ -363,6 +380,7 @@
                           (cons "level" (cdr (assoc "LEVEL" data)))
                           (cons "params" (cdr (assoc "PARAMS" data)))
                           (cons "pset" (cdr (assoc "PSET" data)))
+                          (cons "progress" (cdr (assoc "PROGRESS" data)))
                           (cons "openings" (cdr (assoc "OPENINGS" data))))
                     els)))
   (setq obj (list (cons "format" "at-bim/1")

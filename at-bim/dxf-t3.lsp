@@ -164,7 +164,8 @@
         (setq segs (cdr (assoc "LINES" ana))
               gcols (cdr (assoc "GCOLUMNS" ana))
               inserts (cdr (assoc "INSERTS" ana))
-              grooms (cdr (assoc "GROOMS" ana)))
+              grooms (cdr (assoc "GROOMS" ana))
+              roomlabels (cdr (assoc "ROOMLABELS" ana)))
         (setq elevs (cdr (assoc "ELEVS" ana)))
         (setq bands (at-bim:dxf-t3-bands segs))
         (setq levels (at-bim:dxf-t3-levels bands elevs nil))
@@ -237,9 +238,10 @@
 
 (defun at-bim:t3-merge-walls (walls opts
                               / groups key hit ln e items out nopen maxgap g
-                              cur chains ch s0 s1 gap ws gaps first fd fp
+                              cur chains ch s0 s1 gap ws gaps first fd fp gapops
                               ux uy off level th h z pa pb nw kind sill oh p gp gw gc)
-  "把共线且中间有缺口（<=3000mm）的 T3 墙合并成一面墙，并把缺口切成洞口。
+  "把共线且中间有缺口的 T3 墙合并成一面墙；MAX-GAP 默认 3000mm。
+GAP-OPENINGS 为 T 时把缺口切成 T3-GAP 洞口；为 nil 时保留整墙，由门窗 INSERT 开洞。
 返回 (新墙表 洞口数)。不会改动无缺口的单段墙。"
   "list"
   "示例: (at-bim:t3-merge-walls walls opts)"
@@ -254,7 +256,9 @@
               (setq groups (cons (cons key (cons (cons e ln) (cdr hit)))
                                  (vl-remove hit groups)))
               (setq groups (cons (list key (cons e ln)) groups))))))
-  (setq out nil nopen 0 maxgap 3000.0)
+  (setq out nil nopen 0
+        maxgap (at-bim:opt opts "MAX-GAP" 3000.0)
+        gapops (at-bim:opt opts "GAP-OPENINGS" T))
   (foreach g groups
     (setq items (vl-sort (cdr g)
                          (function (lambda (a b)
@@ -303,22 +307,23 @@
                 (progn
                   (setq out (cons nw out))
                   (foreach e ws (vl-catch-all-apply 'entdel (list e)))
-                  (foreach gp gaps
-                    (setq gw (- (cadr gp) (car gp))
-                          gc (/ (+ (car gp) (cadr gp)) 2.0))
-                    (if (> gw 50.0)
-                        (progn
-                          (setq p (at-bim:t3-line-pt gc ux uy off)
-                                kind (if (<= gw 1200.0) "DOOR" "WINDOW")
-                                sill (if (equal kind "DOOR") 0.0 900.0)
-                                oh (if (equal kind "DOOR")
-                                       (min 2100.0 (- h 50.0))
-                                       (min 1500.0 (- h sill 50.0))))
-                          (if (and (> oh 300.0)
-                                   (at-bim:ai-opening-ex
-                                    nw p gw oh sill kind
-                                    (list (cons "PSET" (list (cons "Source" "T3-GAP"))))))
-                              (setq nopen (1+ nopen)))))))
+                  (if gapops
+                      (foreach gp gaps
+                        (setq gw (- (cadr gp) (car gp))
+                              gc (/ (+ (car gp) (cadr gp)) 2.0))
+                        (if (> gw 50.0)
+                            (progn
+                              (setq p (at-bim:t3-line-pt gc ux uy off)
+                                    kind (if (<= gw 1200.0) "DOOR" "WINDOW")
+                                    sill (if (equal kind "DOOR") 0.0 900.0)
+                                    oh (if (equal kind "DOOR")
+                                           (min 2100.0 (- h 50.0))
+                                           (min 1500.0 (- h sill 50.0))))
+                              (if (and (> oh 300.0)
+                                       (at-bim:ai-opening-ex
+                                        nw p gw oh sill kind
+                                        (list (cons "PSET" (list (cons "Source" "T3-GAP"))))))
+                                  (setq nopen (1+ nopen))))))))
                 (foreach e ws (setq out (cons e out)))))
           (foreach e ws (setq out (cons e out))))))
   (list (reverse out) nopen))
@@ -343,19 +348,31 @@
       (setq i (1+ i))))
   (if best (list best bestd) nil))
 
-(defun at-bim:t3-insert-opening (ins kind level z hh origin walls
-                                 / sz w h sill pt p local wall hit dir cand ok id ps)
+(defun at-bim:t3-insert-opening (ins kind level z hh origin walls opts
+                                 / sz w h sill pt p local wall hit dir cand ok id ps
+                                   wd wp host th2 p1 p2 ang dir2 near)
   "把门窗 INSERT 做成墙洞口，返回洞口 ID 或 nil。
-pt 是源图坐标；候选点依次尝试插入点、沿墙 ±w/2。"
+pt 是源图坐标；候选点依次尝试插入点、沿墙 ±w/2。
+opts 的 INFILL-OPENINGS 为 T 时，无合适墙段则补一段窗墙/过梁宿主墙再开洞。"
   "洞口 ID 或 nil"
-  "示例: (at-bim:t3-insert-opening ins \"DOOR\" \"L1\" 0.0 3600.0 origin walls)"
+  "示例: (at-bim:t3-insert-opening ins \"DOOR\" \"L1\" 0.0 3600.0 origin walls nil)"
   (setq sz (at-bim:dxf-insert-size ins kind)
         w (car sz) h (cadr sz) sill (caddr sz)
         p (cdr (assoc "PT" ins))
         local (at-bim:dxf-local (car p) (cadr p) origin))
+  ;; 窗高不超过墙高：高窗/落地窗按墙高反推窗台，避免 sill+h > 墙高 被拒
+  (if (and (equal kind "WINDOW") (> (+ sill h) (- hh 20.0)))
+      (progn
+        (if (> h (- hh 20.0)) (setq h (- hh 20.0)))
+        (setq sill (max 0.0 (- hh h 20.0)))))
   (setq hit (at-bim:t3-nearest-wall local walls))
-  (if (or (null hit) (> (cadr hit) 1200.0))
-      nil
+  (if (and hit (> (cadr hit) 1200.0))
+      (setq hit nil))
+  (setq ps (list (cons "TypeMark" (if (cdr (assoc "NAME" ins)) (cdr (assoc "NAME" ins)) ""))
+                 (cons "Width" w) (cons "Height" h))
+        ok nil)
+  ;; 1) 优先使用现有墙段及 ±w/2 候选点开洞
+  (if hit
       (progn
         (setq dir nil
               wall (car hit)
@@ -371,16 +388,80 @@ pt 是源图坐标；候选点依次尝试插入点、沿墙 ±w/2。"
                                                  (+ (cadr local) (* (/ w 2.0) (cadr dir))))
                                            (list (- (car local) (* (/ w 2.0) (car dir)))
                                                  (- (cadr local) (* (/ w 2.0) (cadr dir))))))))))
-        (setq ps (list (cons "TypeMark" (if (cdr (assoc "NAME" ins)) (cdr (assoc "NAME" ins)) ""))
-                       (cons "Width" w) (cons "Height" h)))
-        (setq ok nil)
         (foreach c cand
           (if (null ok)
               (progn
                 (setq id (at-bim:ai-opening-ex wall c w h sill kind
                                                (list (cons "PSET" ps))))
-                (if id (setq ok id)))))
-        ok)))
+                (if id (setq ok id)))))))
+  ;; 2) 现有墙段无法开洞（无墙/太远/端部）时，按旋转方向补宿主墙再开洞
+  (if (and (null ok) (at-bim:opt opts "INFILL-OPENINGS" nil))
+      (progn
+        (setq th2 200.0
+              near (at-bim:t3-nearest-wall local walls))
+        (if (and near (setq wd (at-bim:get-data (car near)))
+                 (setq wp (cdr (assoc "PARAMS" wd)))
+                 (cdr (assoc "TH" wp)))
+            (setq th2 (cdr (assoc "TH" wp))))
+        (setq ang (rem (cdr (assoc "ROT" ins)) 180.0))
+        (if (and (>= ang 45.0) (<= ang 135.0))
+            (setq dir2 (list 0.0 1.0))
+            (setq dir2 (list 1.0 0.0)))
+        (setq p1 (list (- (car local)
+                          (* (+ (/ w 2.0) 200.0) (car dir2)))
+                       (- (cadr local)
+                          (* (+ (/ w 2.0) 200.0) (cadr dir2))))
+              p2 (list (+ (car local)
+                          (* (+ (/ w 2.0) 200.0) (car dir2)))
+                       (+ (cadr local)
+                          (* (+ (/ w 2.0) 200.0) (cadr dir2))))
+              host (at-bim:ai-wall
+                    (list p1 p2) th2 hh z
+                    (list (cons "LEVEL" level)
+                          (cons "TYPE" "WALL-T3-INFILL")
+                          (cons "PSET" (list (cons "Source" "T3-INFILL")))
+                          (cons "MATERIAL" "C30"))))
+        (if host
+            (setq id (at-bim:ai-opening-ex
+                      host local w h sill kind
+                      (list (cons "PSET" ps))))
+            (setq id nil))
+        (if id (setq ok id))))
+  ok)
+
+(defun at-bim:pt-in-poly (p pts / x y n i j a b xi yi xj yj inside)
+  "点是否在二维多边形内（射线法）。"
+  "T / nil"
+  "示例: (at-bim:pt-in-poly '(1 1) '((0 0) (2 0) (2 2) (0 2)))"
+  (setq x (car p) y (cadr p) n (length pts) i 0 j (1- n) inside nil)
+  (while (< i n)
+    (setq a (nth i pts) b (nth j pts)
+          xi (car a) yi (cadr a) xj (car b) yj (cadr b))
+    (if (and (or (and (> yi y) (<= yj y)) (and (> yj y) (<= yi y)))
+             (< x (+ xi (/ (* (- xj xi) (- y yi)) (- yj yi)))))
+        (setq inside (not inside)))
+    (setq j i i (1+ i)))
+  inside)
+
+(defun at-bim:t3-room-name (pts roomlabels origin band / n i cx cy p best bestd nm lx ly lp d pri)
+  "在房间轮廓内找最近房间标签名称；没有返回 nil。
+pts 为局部坐标；roomlabels 为源图 (名称 x y) 表。"
+  (setq n (length pts) i 0 cx 0.0 cy 0.0)
+  (foreach p pts (setq cx (+ cx (car p)) cy (+ cy (cadr p))))
+  (if (> n 0) (setq cx (/ cx n) cy (/ cy n)))
+  (setq best nil bestd nil)
+  (foreach lab roomlabels
+    (setq nm (car lab) lx (cadr lab) ly (caddr lab))
+    (if (and nm (/= nm "")
+             (or (null band) (and (>= ly (car band)) (<= ly (cadr band)))))
+        (progn
+          (setq lp (at-bim:dxf-local lx ly origin))
+          (if (at-bim:pt-in-poly lp pts)
+              (progn
+                (setq d (if (cadddr lab) 0.0 (distance lp (list cx cy))))
+                (if (or (null bestd) (< d bestd))
+                    (setq bestd d best nm)))))))
+  best)
 
 (defun at-bim:ai-import-dxf-t3 (path opts
                                 / ana segs bands elevs levels origin aligns auto-aligns align-mode
@@ -388,7 +469,7 @@ pt 是源图坐标；候选点依次尝试插入点、沿墙 ±w/2。"
                                 mode dx dy lv level-id nband b band-origin p1 p2 en tmplines
                                 made nwall nline nseg maxseg hh z opts2 lvlist
                                 gcols ncol c cy p inserts ins nopen kind mg
-                                grooms nspace g roompts)
+                                grooms roomlabels rname nspace g roompts)
   "AI 入口：导入天正 T3 DXF（LINE/LWPOLYLINE/ARC 双线）为 at-bim 墙。
 opts:
   (\"DRY\" . T)        只统计
@@ -409,7 +490,8 @@ opts:
         (setq segs (cdr (assoc "LINES" ana))
               gcols (cdr (assoc "GCOLUMNS" ana))
               inserts (cdr (assoc "INSERTS" ana))
-              grooms (cdr (assoc "GROOMS" ana)))
+              grooms (cdr (assoc "GROOMS" ana))
+              roomlabels (cdr (assoc "ROOMLABELS" ana)))
         (if (null segs)
             (strcat "FAIL: " path " 没有 WALL 图层上的 LINE/LWPOLYLINE（请确认已做 T3 导出）")
             (progn
@@ -556,16 +638,16 @@ opts:
                                   (if (and kind
                                            (or (null only-level)
                                                (equal (car lv) only-level))
-                                           (>= (cadr (assoc "PT" ins)) (car b))
-                                           (<= (cadr (assoc "PT" ins)) (cadr b)))
+                                           (>= (at-bim:dxf-py ins) (car b))
+                                           (<= (at-bim:dxf-py ins) (cadr b)))
                                       (if (at-bim:t3-insert-opening
-                                           ins kind (car lv) z hh band-origin made)
+                                           ins kind (car lv) z hh band-origin made opts)
                                           (setq nopen (1+ nopen))))))
                             ;; ROOM 图层闭合多段线 → IfcSpace
                             (if (at-bim:opt opts "ROOMS" T)
                                 (foreach g grooms
-                                  (if (and (>= (cadr (assoc "PT" g)) (car b))
-                                           (<= (cadr (assoc "PT" g)) (cadr b)))
+                                  (if (and (>= (at-bim:dxf-py g) (car b))
+                                           (<= (at-bim:dxf-py g) (cadr b)))
                                       (progn
                                         (setq roompts
                                               (mapcar
@@ -573,12 +655,15 @@ opts:
                                                 (lambda (p)
                                                   (at-bim:dxf-local (car p) (cadr p) band-origin)))
                                                (cdr (assoc "OUTLINE" g))))
-                                        (setq nspace (1+ nspace)
+                                        (setq rname (at-bim:t3-room-name
+                                                      roompts roomlabels band-origin b)
+                                              nspace (1+ nspace)
                                               opts2 (list (cons "LEVEL" (car lv))
                                                           (cons "PSET" (list (cons "Source" "T3_ROOM")))))
                                         (if (at-bim:ai-space-pts
                                              roompts hh z
-                                             (strcat "ROOM-" (itoa nspace)) opts2)
+                                             (if rname rname (strcat "ROOM-" (itoa nspace)))
+                                             opts2)
                                             nil
                                             (setq nspace (1- nspace)))))))))
                       (setq nband (1+ nband)))

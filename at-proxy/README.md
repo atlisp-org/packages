@@ -195,11 +195,41 @@
 AutoLISP 没有 `bits->double`，本包按 IEEE-754 定义用整数位运算 + `expt` 还原；
 中文用 `(chr 码值)` 直接构造（不支持 Unicode 码值的 CAD 自动退化成 `\U+XXXX` 转义）。
 
+## 解析风险诊断（risk.lsp，2026-12-25 ✅）
+
+只读扫描代理实体与未知实体，输出风险等级与待审清单（不创建/删除图元）：
+
+| 函数/命令 | 参数 | 返回/说明 |
+|---|---|---|
+| `at-proxy:ai-risk-report` | `sel opts` | alist：`schema="atlisp.proxy-risk.v1"`、`total/reconstructable/empty/nontext/failed`、`by_class`（类别中文名/计数/可还原/失败）、`unknown_entities`、`risk_level`（low/medium/high）、`review_list`（句柄/类别/原因/建议）、`truncated` |
+| `at-proxy:ai-risk-json` | `sel opts` | 同上 JSON 字符串（内置编码器，不依赖 `json:encode`） |
+| `at-proxy:risk-report` | — | 交互：打印摘要与前 20 条分类统计，返回同 alist |
+| `at-proxy:class-name` | `key` | 类别键 → 中文名（按 `@proxy:class-names`） |
+
+配置：
+
+| 配置 | 默认 | 说明 |
+|---|---|---|
+| `@proxy:class-names` | `"498/522=单行文字;498/530=多行/块内文字;498/541=图框/表格"` | 类别中文名对照（分号分隔 `键=名`） |
+| `@proxy:known-types` | 常用实体白名单（逗号分隔） | 不在白名单的类型计入 `unknown_entities` |
+| `@proxy:review-max` | `100` | 待审清单最大条数（超出 `truncated=T`） |
+
+- entget 缺 310/311 的 CAD 自动降级 DXFOUT 解析（与现有 `run` 一致）；空/子选择集
+  只统计选中实体；代理样本统计 `reconstructable + empty + nontext + failed = total`。
+- 风险规则：无代理无未知 → `low`；有未知或有失败且 `failed/total > 0.2` → `high`；
+  `failed > 0` → `medium`。
+- CAD 实测（2026-12-25，AutoCAD 24.1s，Drawing1）：无代理夹具返回
+  `(total=0 reconstructable=0 failed=0 unknown=nil risk=low review=nil)`，JSON 可解析；
+  `--risk-level` 阈值用例 `(0 0 0)=low`、`(10 1 0)=medium`、`(10 5 0)=high`、
+  `(10 0 1)=high`；`class-name "498/522"` 返回中文名、未知键返回原键。
+  代理样本图（205 条）沿用既有 `at-proxy/PLAN.md` 实测记录。
+
 ## 文件
 
 | 文件 | 说明 |
 |------|------|
 | `pkg.lsp` | 包清单 |
 | `at-proxy.lsp` | 类别统计 + 解码 + 生成 TEXT 的全部实现 |
+| `risk.lsp` | 解析风险诊断（代理/未知实体/待审清单/JSON） |
 | `menus.lsp` | 菜单注册 |
 | `sample-height-table.lsp` | 字高对照表示例（本仓库 test.dxf 专用，不自动加载） |

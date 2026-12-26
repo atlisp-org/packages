@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlisp.cn/schemas/atlisp.bms.v1.schema.json",
+  "title": "atlisp.bms.v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "generated",
+    "points",
+    "ledger",
+    "scenes",
+    "energy",
+    "summary"
+  ],
+  "properties": {
+    "schema": {
+      "const": "atlisp.bms.v1"
+    },
+    "generated": {
+      "type": "string"
+    },
+    "drawing": {
+      "type": "string"
+    },
+    "points": {
+      "type": "array"
+    },
+    "ledger": {
+      "type": "array"
+    },
+    "scenes": {
+      "type": "array"
+    },
+    "energy": {
+      "type": "array"
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "points",
+        "devices",
+        "scenes",
+        "energy"
+      ]
+    }
+  }
+}

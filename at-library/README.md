@@ -28,6 +28,7 @@
 | 按规格适配筛选 | `(at-library:meta-filter-cmd)` | 按线径/孔径/类别筛选元数据目录 |
 | 采集为图库符号 | `(at-library:collect-symbol)` | 选图元/块参照 → 输入名称与目录 → 导出 DWG 并写元数据 |
 | 编辑图库元数据 | `(at-library:metadata-edit)` | 选 DWG → 输入 `字段=值;字段=值` 更新 catalog CSV |
+| 图块合规审查（`ATLIB-CHECK`） | `(at-library:check)` | 扫描图纸块参照 → 标准节点候选 / 图库符号 / 未入库 + 建议 → 可逐项替换 |
 
 ## AI 调用（无交互）
 
@@ -52,6 +53,9 @@
 | `(at-library:ai-export-symbol ents nil "D:/lib/门/双开门.dwg")` | 选择集/块参照/块定义/图元集合导出为 DWG，返回路径或 nil |
 | `(at-library:ai-collect-symbol ents "双开门" "D:/lib" meta)` | 导出 + 写元数据：生成 `root/<类别?>/<名称>.dwg`，返回 `(("file" . 路径) ("name" . 名) ("meta-file" . 路径))` |
 | `(at-library:ai-make-sld "D:/lib/门/双开门")` | 可选：用 `MSLIDE` 保存当前视图为 `.sld`，失败/不支持返回 nil |
+| `(at-library:ai-audit-drawing)` | 图块合规审查（只读）：返回 total/unique/standard/unknown 与逐块 items（状态/标准节点/建议） |
+| `(at-library:ai-audit-json)` | 同上，返回 JSON 字符串（MCP `library_audit` 调用） |
+| `(at-library:ai-replace-block "旧块名" "园林/各式亭子/A木亭")` | 把图纸里块名「旧块名」的块参照全部替换为目标块/图库 id，返回替换数量 |
 
 ## 本地文件夹图库
 
@@ -213,3 +217,18 @@
   按几何中心对齐——门的铰点、图框的角点这类**有意**的基点不会被改掉。
 * 48.8% 的符号 `$INSUNITS=0`，无法换算真实尺寸；此时不会自动缩放。
 * 全部为 AC1032（2018 格式），AutoCAD 2017 及更早打不开。
+
+### 图块复用分析（reuse.lsp，0.2.0）
+
+| 能力 | 入口 | 说明 |
+|---|---|---|
+| 重复块检测 | `(at-library:ai-duplicate-blocks ss nil)` | 按块定义结构签名找出同结构异名/重复候选 |
+| 块推荐 | `(at-library:ai-recommend-block "双开门")` | 图库搜索 + 标准节点元数据建议 |
+| 复用报告 | `(at-library:ai-reuse-report ss)` | total/unique/reusable/unknown/reuse_rate/items |
+| 交互报告 | `ATLIB-REUSE` / `(at-library:reuse-report)` | 打印复用率与块明细 |
+
+### 企业图库增量与健康报告（B5）
+- `(at-library:ai-local-scan-diff roots depth)`：本地库新增/删除/变更文件清单（缓存指纹：
+  大小 + 修改时间），更新扫描缓存；schema `atlisp.library-scan-diff.v1`。
+- `(at-library:ai-library-audit-export path)`：导出图块审查 + 复用报告 JSON，
+  schema `atlisp.library-audit.v1`。

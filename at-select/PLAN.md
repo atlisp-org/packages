@@ -145,3 +145,34 @@ LWPOLYLINE，wp 模式只返回完全在内的 CIRCLE/TEXT；图案名大小写�
 ## 补充二（2026-12-08）
 
 - 新增反向选择 ai-invert（排除给定选择，返回其余图元）与菜单项；CAD 实测通过。
+
+## 论坛需求：动态块特性/属性/标注替代文字选择（select-dyn.lsp，2026-12-25 ✅）
+
+- 新增 `at-select:ai-by-dynprop sel prop value`：遍历 INSERT 安全读取动态特性
+  （优先 `block:get-properties`，失败回退 `block:get-dynamic-prop-cons-name-value`）；
+  `可见性`/`Visibility`/`AcDbDynBlockPropertyVisibility` 归一匹配；值支持字符串
+  `*?` 通配、数字 1e-6 容差、nil=含该特性；非动态块/COM 不可用跳过不抛错。
+- 新增 `at-select:ai-by-attribute sel tag value`：优先 `block:get-attrib-ents`
+  读属性图元组码 2/1，失败回退 `block:get-attributes`；标记大小写不敏感精确匹配，
+  值支持通配；返回去重后的父 INSERT ename 列表。
+- 新增 `at-select:ai-by-dimtext sel text mode`：按 DIMENSION 组码 1 替代文字筛选；
+  `text=nil` 匹配任意非空；`exact`（默认）/`wild`（自实现大小写不敏感通配）；
+  比较前用 `text:remove-fmt` 剥离格式控制符。
+- 交互命令 `c:sel-dynprop` / `c:sel-attrib` / `c:sel-dimtext`，菜单「@lisp选择5」；
+  `pkg.lsp` 版本 0.1.16 → 0.1.17，`:FILES` 追加 `select-dyn`。
+
+CAD 实测（2026-12-25，AutoCAD 24.1s，MCP eval_lisp_with_result，空白 Drawing1 临时构造）：
+- 2 个线性标注设置组码 1 为 `T=100`/`T=200`：`ai-by-dimtext` exact `T=100` 仅命中
+  第 1 个；wild `T=*` 命中 2 个；子选择集只在该范围内筛选；`text=nil` 命中 2 个；
+  带 MTEXT 格式串的 `{\fSimSun...;T=300}` 经 `remove-fmt` 后 exact `T=300` 命中。
+- 含 ATTDEF `NO` 的块插入两次（属性 `A-01`/`B-02`）+ 无属性普通块：
+  `ai-by-attribute nil "NO" "A-*"` 返回 1 个 INSERT（第 1 个）；小写标记 `no` 同样命中；
+  `value=nil` 返回 2 个 INSERT 且不含普通块；exact `B-02` 命中第 2 个；值大小写不敏感；
+  不存在的标记返回 nil。
+- 当前图纸无动态块样本：`ai-by-dynprop nil "Visibility" nil`、对普通 INSERT/空特性名
+  均返回 nil 且无未捕获错误；`ai-dynamic-blocks nil` 仍返回 nil；通配/别名/数值容差
+  辅助函数逐项验证通过（可见性别名 → VISIBILITY、`a-*`/`a-?1` 匹配、100.0000005≈100）。
+- 回归：`ai-by-dim nil "linear" nil nil nil` 原行为返回 2 个；`ai-by-dim` 测量值范围
+  过滤仍可用。测试实体与临时块定义已全部删除、图纸恢复 0 实体。
+- `./validate-all.sh at-select --no-audit` 0 error；`atlisp-lint --file select-dyn.lsp` 0 error。
+- 动态块真机样本缺失（当前 AutoCAD 实例无动态块），按验收标准降级验证普通 INSERT 与辅助逻辑。

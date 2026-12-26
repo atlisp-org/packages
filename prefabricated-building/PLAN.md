@@ -25,3 +25,15 @@
 - 权重与等级阈值均为示例，必须按项目适用评价标准替换并校核。
 - 不做图面自动识别；比例由调用方/交互输入。
 - 装配率只做数值汇总，不等同于装配式建筑评价或认定结论。
+
+## W2.1 构件 BOM / 生产状态 / 导出（prefab-data.lsp，✅ 2026-12-25）
+
+- 新增 `prefab-data.lsp`（版本 0.1.1 → 0.2.0，`:FILES` 登记），菜单「装配建筑」增加
+  「构件BOM」「生产状态」；模型为 `atlisp.prefab.v1`。
+- 配置 `@prefab:block-rules` / `@prefab:attr-aliases` / `@prefab:status-values` /
+  `@prefab:regapp`；状态写入 XData（`AT-PREFAB`：1000 编号 + 1000 状态）。
+- 入口：`ai-prefab-bom`（BOM/重复编号/汇总）、`ai-prefab-status-set/get`、
+  `ai-prefab-export`（JSON/CSV）、交互 `prefab-bom` / `prefab-status`。
+- CAD 实测（2026-12-25，AutoCAD 24.1s）：5 个 `PC-WALL-A`（含 1 个重复编号）
+  BOM `count=5`、`duplicates PC-W-002×2`、总量 5/0.6/1500；状态设置 2 个并读回，
+  非法状态返回 nil；JSON/CSV 导出可解析（5 行/6 行）；lint 0 error；实体已清理。

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlisp.cn/schemas/atlisp.drawing-meta.v1.schema.json",
+  "title": "atlisp.drawing-meta.v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "total",
+    "rows",
+    "violations",
+    "summary"
+  ],
+  "properties": {
+    "schema": {
+      "const": "atlisp.drawing-meta.v1"
+    },
+    "total": {
+      "type": "integer"
+    },
+    "rows": {
+      "type": "array"
+    },
+    "violations": {
+      "type": "array"
+    },
+    "summary": {
+      "type": "object"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "schema": "atlisp.handover.v1",
+  "generated": "2026-12-25T12:00:00",
+  "project": "示例",
+  "security": {
+    "level": "internal"
+  },
+  "drawing": {
+    "name": "Drawing1.dwg"
+  },
+  "artifacts": [],
+  "reports": [],
+  "skipped": [],
+  "summary": {
+    "artifacts": 0,
+    "reports": 0,
+    "skipped": 0
+  },
+  "bom": null
+}

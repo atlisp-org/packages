@@ -71,3 +71,26 @@
   - 菜单「图审引导」字面量项：逐条审查 / 问题汇总表 / 打印问题汇总。
   - 未改动 `rules.lsp` / `relation.lsp` / `report.lsp`。
 - 状态：`atlisp-lint` 0 error；未 CAD 实测。
+
+## W1.3 图纸治理规则包与统一报告（governance.lsp，✅ 2026-12-25）
+
+- 新增 `governance.lsp` + `governance-sample.lsp`（版本 0.3.3 → 0.4.0，`:FILES` 登记）：
+  - `rules.lsp` 分发 5 类新规则到 `at-validate:check-governance-rule`：
+    `layer-pattern` / `block-library` / `dim-style` / `title-version` / `entity-in-layer`；
+    `rule-note`/`rules-help` 补违规码与说明；原规则与关系规则不变。
+  - 配置 `@validate:governance-rules-file` / `@validate:governance-report-file` /
+    `@validate:governance-weight-default`；菜单「图审引导」追加「图纸治理检查」「治理检查出图」。
+  - `at-validate:ai-governance-check (opts)` 统一返回 `atlisp.governance.v1`
+    （summary/violations/proxy/quality/skipped，score=100-Σ权重，下限 0）；
+    `ai-governance-json` 内置 JSON 编码；`ai-governance-sheet` 复用 `report.lsp` 出
+    「图纸治理检查意见书」；交互 `governance-check`/`governance-sheet`。
+  - CAD 实测（2026-12-25，AutoCAD 24.1s，Drawing1 夹具）：5 条自定义规则分别命中
+    `GOV-LAYER-NAME/GOV-LAYER-MISSING/GOV-BLOCK-UNKNOWN/GOV-DIM-STYLE/GOV-DIM-SCALE/
+    GOV-TITLE-MISSING/GOV-TITLE-DATE/GOV-ENTITY-LAYER`；`include-proxy` 返回 risk alist、
+    `include-quality` 返回 score=92；JSON 含 schema 与违规码；意见书 4 行 46 图元；
+    旧 `ai-check`/`ai-check-sheet` 回归；lint 0 error；测试实体/文件已清理。
+
+## 0.5.0（2026-12-25）
+- 新增 `profiles.lsp`：5 专业示例规则包 + `rules-validate`；`ai-governance-*` 支持 `profile`，
+  summary 增加 `profile`；规则来源/状态字段。
+- 状态：lint 0 error；CAD 实测见本次执行记录；专业参数仍需业务校核。

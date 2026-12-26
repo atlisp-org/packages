@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlisp.cn/schemas/atlisp.bms-validation.v1.schema.json",
+  "title": "atlisp.bms-validation.v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "total",
+    "violations",
+    "summary"
+  ],
+  "properties": {
+    "schema": {
+      "const": "atlisp.bms-validation.v1"
+    },
+    "total": {
+      "type": "integer"
+    },
+    "violations": {
+      "type": "array"
+    },
+    "summary": {
+      "type": "object"
+    }
+  }
+}

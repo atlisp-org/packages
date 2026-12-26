@@ -108,6 +108,29 @@ ZWCAD 2026（`.55`，Drawing8）实测：
     菜单「@图库」新增「采集为图库符号」「编辑图库元数据」。
 - 状态：静态 lint 0 error；未做 CAD 真机测试。
 
+## 2.7 图块合规审查与一键替换（audit.lsp，2026-12-23）✅
+
+- 新增 `audit.lsp`（加入 pkg.lsp :FILES，版本 0.1.9）：
+  - `at-library:--std-node-ids` / `--find-std-node`：用 std-details 的
+    `*std-catalog*` 识别块名里的标准节点 ID（`atoms-family` 跨 CAD 兼容）。
+  - `at-library:ai-audit-drawing`：扫描当前图纸所有 INSERT，按块名计数并分类为
+    `standard-candidate`（标准节点候选，须专业复核）/ `library`（图库符号）/
+    `unknown`（未入库 + 图库搜索建议），返回 total/unique/standard/unknown/items。
+  - `at-library:ai-audit-json`：同一结果的 JSON 串（MCP `library_audit` 调用）。
+  - `at-library:ai-replace-block old new`：把图纸里 `old` 块名的块参照全部
+    `entmod` 改为 `new`（目标可为已存在块名或图库 id，id 自动载入块定义），
+    返回替换数量；不删旧块定义。
+  - `at-library:check` + 命令 `ATLIB-CHECK` + 菜单「@图库 → 图块合规审查」：
+    打印审查报告，可按序号交互替换（回车用建议第一条）。
+- 状态：静态 lint 0 error；未做 CAD 真机测试。
+
+## 2.8 图块复用分析（reuse.lsp，0.2.0，2026-12-25）✅
+
+- 新增 `reuse.lsp`：重复块结构签名检测（`ai-duplicate-blocks`）、
+  图库+标准节点推荐（`ai-recommend-block`）、复用率报告（`ai-reuse-report`）、
+  交互命令 `ATLIB-REUSE`；字符串键 alist，无交互安全。
+- 状态：静态 lint / CAD 实测见执行记录。
+
 ## 3. 未实现（backlog）
 
 | 优先级 | 项目 | 说明 |
@@ -127,3 +150,6 @@ ZWCAD 2026（`.55`，Drawing8）实测：
   视为同一符号，只保留配置里靠前的根目录。
 - `local-browse` 依赖 DCL：`FILEDIA=0` 时不会弹框，直接返回 nil；批量/Agent 场景请用
   `local-scan-multi` + `local-insert-items`。
+
+## 2.9 企业图库增量/健康报告（2026-12-25，B5）
+- `ai-local-scan-diff`、`ai-library-audit-export` 已加入 `reuse.lsp`；lint 0 error。

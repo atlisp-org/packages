@@ -64,3 +64,37 @@
 - 权重/等级可用 `@prefab:rate-weights-file`、`@prefab:rate-levels-file` 指向 `.lsp`
   文件整表替换（末表达式返回 alist）。
 - ⚠ 权重与阈值均为示例，须按项目适用评价标准校核；本工具不出具评价结论。
+
+## 构件 BOM 与生产状态（prefab-data.lsp，2026-12-25 ✅）
+
+把构件块的属性提取为 BOM、写入/读取生产状态（XData），并导出
+`atlisp.prefab.v1` JSON / CSV；菜单「装配建筑」新增「构件BOM」「生产状态」。
+
+| 函数/命令 | 说明 |
+|---|---|
+| `prefabricated-building:ai-prefab-bom (ss opts)` | AI：构件 BOM，返回 `schema/generated/count/rows/duplicates/summary`；无有效构件返回 nil |
+| `prefabricated-building:ai-prefab-status-set (sel status)` | AI：批量写生产状态到 XData，返回更新数；非法状态返回 nil |
+| `prefabricated-building:ai-prefab-status-get (sel)` | AI：读取 `((handle id status) ...)` |
+| `prefabricated-building:ai-prefab-export (path opts)` | AI：按扩展名导出 JSON（`atlisp.prefab.v1`）或 CSV |
+| `prefabricated-building:prefab-bom` / `prefab-status` | 交互入口 |
+
+配置：
+
+| 配置 | 默认 | 说明 |
+|---|---|---|
+| `@prefab:block-rules` | `"PC-WALL*:墙板;PC-SLAB*:叠合板;PC-STAIR*:楼梯;PC-BEAM*:梁;PC-COLUMN*:柱;PC-BALCONY*:阳台板;*预制*:预制构件"` | 块名模式→构件类型 |
+| `@prefab:attr-aliases` | `"id=编号,ID,构件编号,构件号;type=类型,TYPE;spec=规格,型号,SPEC;floor=楼层,FLOOR;zone=区域,分区,ZONE;volume=体积,VOLUME;weight=重量,WEIGHT;qty=数量,QTY;status=状态,STATUS"` | 属性别名 |
+| `@prefab:status-values` | `"待产;在生产;已检;入库;发运"` | 允许状态 |
+| `@prefab:regapp` | `"AT-PREFAB"` | 状态 XData 应用名 |
+
+BOM 行字段：`id/type/spec/floor/zone/qty/volume/weight/status/handle`；
+重复编号出现在 `duplicates`（`id/count/handles`）；`summary` 含
+`by-type/total-qty/total-volume/total-weight`。
+
+CAD 实测（2026-12-25，AutoCAD 24.1s，Drawing1 5 个 `PC-WALL-A` 构件）：
+- `ai-prefab-bom`：`count=5`、`duplicates` 为 `PC-W-002 ×2`、`summary`
+  `by-type 墙板 5 / total-qty 5 / total-volume 0.6 / total-weight 1500`；
+- `ai-prefab-status-set` 选 2 个设「在生产」→ 返回 2，`ai-prefab-status-get` 读回；
+  非法状态「乱写」返回 nil 且不修改；
+- `ai-prefab-export` 输出 JSON（Python `json.loads` 通过、5 行/重复正确）与 CSV（表头+5 行）；
+- lint 0 error；测试构件已清理。

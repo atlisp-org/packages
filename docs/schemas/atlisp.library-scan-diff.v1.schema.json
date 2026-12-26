@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlisp.cn/schemas/atlisp.library-scan-diff.v1.schema.json",
+  "title": "atlisp.library-scan-diff.v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "total",
+    "added",
+    "removed",
+    "changed"
+  ],
+  "properties": {
+    "schema": {
+      "const": "atlisp.library-scan-diff.v1"
+    },
+    "total": {
+      "type": "integer"
+    },
+    "added": {
+      "type": "array"
+    },
+    "removed": {
+      "type": "array"
+    },
+    "changed": {
+      "type": "array"
+    }
+  }
+}

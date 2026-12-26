@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlisp.cn/schemas/atlisp.library-reuse.v1.schema.json",
+  "title": "atlisp.library-reuse.v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "total",
+    "unique",
+    "reusable",
+    "unknown",
+    "reuse_rate",
+    "items"
+  ],
+  "properties": {
+    "schema": {
+      "const": "atlisp.library-reuse.v1"
+    },
+    "total": {
+      "type": "integer"
+    },
+    "unique": {
+      "type": "integer"
+    },
+    "reusable": {
+      "type": "integer"
+    },
+    "unknown": {
+      "type": "integer"
+    },
+    "reuse_rate": {
+      "type": "number"
+    },
+    "items": {
+      "type": "array"
+    }
+  }
+}

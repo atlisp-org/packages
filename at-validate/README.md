@@ -29,6 +29,8 @@
 | `fire.lsp` | 消防设计审查规则集（分区面积/疏散距离/消防车道） |
 | `guide.lsp` | 引导式图审：结构化问题项、逐条审查、定位/高亮、复制、汇总表 |
 | `rules-sample.lsp` | 规则文件示例（含图签规则） |
+| `governance.lsp` | 图纸治理规则包（图层命名/块库/标注样式/图签版本/实体图层）+ 统一 JSON/意见书报告 |
+| `governance-sample.lsp` | 图纸治理规则示例（数据文件） |
 
 ## 作者
 
@@ -37,7 +39,7 @@
 
 ## 版本
 
-- 0.3.3
+- 0.4.0
 
 ## 许可证
 
@@ -242,3 +244,46 @@ CSV 375 字节）。补充实测：半径 12000 mm、bulge 0.4142 的圆弧 → 
 菜单「图审引导」：逐条审查 / 问题汇总表 / 打印问题汇总。
 
 状态：`atlisp-lint` 0 error；未 CAD 实测。
+
+## 图纸治理规则包（governance.lsp，2026-12-25 ✅）
+
+在现有规则引擎上扩展 5 类治理规则（由 `check-rules` 分发到
+`at-validate:check-governance-rule`），保持原有 6 类 + 关系规则行为不变：
+
+| 规则 type | 违规码 | 键 | 说明 |
+|---|---|---|---|
+| `layer-pattern` | `GOV-LAYER-NAME` / `GOV-LAYER-MISSING` | `patterns` `required` | 图层名需命中模式；必需图层需存在 |
+| `block-library` | `GOV-BLOCK-UNKNOWN` | `patterns` `allow` `use-library` | 块名不在 allow/图库/标准节点（`use-library` 且已加载 `at-library` 时） |
+| `dim-style` | `GOV-DIM-STYLE` / `GOV-DIM-SCALE` | `styles` `scale` | 标注样式允许清单 + `DIMSCALE` 检查 |
+| `title-version` | `GOV-TITLE-MISSING` / `GOV-TITLE-VERSION` / `GOV-TITLE-DATE` | `patterns` `required` `version-chars` `version-tag` `date-tag` | 图签必填字段/版次字符集/日期 `YYYYMMDD` 或 `YYYY-MM-DD` |
+| `entity-in-layer` | `GOV-ENTITY-LAYER` | `types` `layers` | 指定类型图元必须在允许图层 |
+
+| 函数/命令 | 说明 |
+|---|---|
+| `at-validate:ai-governance-check (opts)` | opts 字符串键：`rules`（规则表/文件路径）、`ss`（选择集/nil=全图）、`include-proxy`（懒加载 `at-proxy:ai-risk-report`）、`include-quality`（懒加载 `at-digital:ai-quality-summary`）；返回 `schema=atlisp.governance.v1` + `summary(total/score/by_rule/by_code)` + `violations` + `proxy` + `quality` + `skipped` |
+| `at-validate:ai-governance-json (opts)` | 同上 JSON 字符串（内置编码器） |
+| `at-validate:ai-governance-sheet (opts pt pdf)` | 复用 `report.lsp` 表格/图框/PDF 出「图纸治理检查意见书」 |
+| `at-validate:governance-check` | 交互：打印摘要，配置 `@validate:governance-report-file` 非空时写 JSON |
+| `at-validate:governance-sheet` | 交互：取插入点出治理意见书（可选 PDF） |
+| `at-validate:governance-rules-load (file)` | 加载规则（nil/空读 `@validate:governance-rules-file`，空用内置示例） |
+
+评分：`score = max(0, 100 - Σ 权重)`，规则 `"weight"` 缺省取
+`@validate:governance-weight-default`（默认 1）；示例规则见 `governance-sample.lsp`，
+数值仅为示例不冒充规范强条。菜单「图审引导」新增「图纸治理检查」「治理检查出图」。
+
+CAD 实测（2026-12-25，AutoCAD 24.1s，Drawing1 临时夹具）：
+- 自定义 5 条规则命中 `GOV-LAYER-NAME`、`GOV-LAYER-MISSING`、`GOV-BLOCK-UNKNOWN`
+  （`UNKNOWN-BLK`）、`GOV-DIM-STYLE`（ISO-25）、`GOV-DIM-SCALE`（1 vs 100）、
+  `GOV-TITLE-MISSING`（缺子项名称）、`GOV-TITLE-DATE`（`2026/13/40`）、`GOV-ENTITY-LAYER`；
+- `include-proxy=T` 返回 `atlisp.proxy-risk.v1`（total=0/low），
+  `include-quality=T` 返回质量摘要（score=92）；
+- `ai-governance-json` 含 schema/违规码；`ai-governance-sheet` 生成意见书
+  （4 行表、46 个表格图元）；旧规则/意见书回归保留；lint 0 error。
+
+## 专业治理规则包（profiles.lsp，0.5.0）
+- `at-validate:governance-profiles` → `("arch" "struct" "mep" "elec" "plumb")`；
+  `at-validate:governance-profile-rules name` 返回该专业示例规则表（建筑/结构/暖通/电气/给排水，
+  每条含 `source`/`status=example-not-verified`）。
+- `at-validate:ai-governance-check '(("profile" . "arch") ...)` 与 `ai-governance-json`/
+  `ai-governance-sheet` 均支持 `profile`（与 `rules` 同时给时 `rules` 优先）。
+- `at-validate:rules-validate rules` 校验规则表结构；规则数值为示例，须专业负责人校核。

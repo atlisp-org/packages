@@ -1,0 +1,18 @@
+{
+  "schema": "atlisp.drawing-meta.v1",
+  "total": 1,
+  "rows": [
+    {
+      "handle": "1A",
+      "block": "TK-A3",
+      "图号": "A-101",
+      "版次": "1",
+      "日期": "2026-12-25"
+    }
+  ],
+  "violations": [],
+  "summary": {
+    "total": 0,
+    "by_code": {}
+  }
+}

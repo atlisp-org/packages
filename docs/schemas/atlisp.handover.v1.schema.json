@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlisp.cn/schemas/atlisp.handover.v1.schema.json",
+  "title": "atlisp.handover.v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "generated",
+    "project",
+    "artifacts",
+    "reports",
+    "skipped",
+    "summary"
+  ],
+  "properties": {
+    "schema": {
+      "const": "atlisp.handover.v1"
+    },
+    "generated": {
+      "type": "string"
+    },
+    "project": {
+      "type": "string"
+    },
+    "security": {
+      "type": "object"
+    },
+    "drawing": {
+      "type": "object"
+    },
+    "artifacts": {
+      "type": "array"
+    },
+    "reports": {
+      "type": "array"
+    },
+    "skipped": {
+      "type": "array"
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "artifacts",
+        "reports",
+        "skipped"
+      ]
+    },
+    "bom": {
+      "type": [
+        "object",
+        "null"
+      ]
+    }
+  }
+}

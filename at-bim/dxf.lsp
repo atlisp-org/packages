@@ -498,7 +498,7 @@ LWPOLYLINE 的 bulge 和 ARC 会按约 10° 采样成折线，供双线墙识别
                n (length pts)
                i 0)
          (while (< i (1- n))
-           (setq bul (if (nth i bs) (nth i bs) 0.0))
+           (setq bul (if bs (nth i bs) 0.0))
            (setq s (cons (nth i pts) (at-bim:dxf-bulge-pts (nth i pts) (nth (1+ i) pts) bul)))
            (setq p1 (car s))
            (foreach p2 (cdr s)
@@ -509,7 +509,7 @@ LWPOLYLINE 的 bulge 和 ARC 会按约 10° 采样成折线，供双线墙识别
          (if (and (> n 2)
                   (= 1 (logand 1 (at-bim:dxf-int (at-bim:dxf-v e 70)))))
              (progn
-               (setq bul (if (nth (1- n) bs) (nth (1- n) bs) 0.0))
+               (setq bul (if bs (nth (1- n) bs) 0.0))
                (setq s (cons (nth (1- n) pts)
                              (at-bim:dxf-bulge-pts (nth (1- n) pts) (car pts) bul)))
                (setq p1 (car s))
@@ -806,9 +806,30 @@ LWPOLYLINE 的 bulge 和 ARC 会按约 10° 采样成折线，供双线墙识别
       (list (list 0.0 0.0) (list 0.0 0.0 0.0 0.0))
       (list (list xmin ymin) (list xmin xmax ymin ymax))))
 
+(defun at-bim:dxf-room-label-layer-p (lay / s)
+  "判断房间名称文本图层：ROOM-LABEL / AD-NAME-ROOM。"
+  "T / nil"
+  "示例: (at-bim:dxf-room-label-layer-p \"ROOM-LABEL\")"
+  (setq s (strcase (if lay lay "")))
+  (or (equal s "ROOM-LABEL") (equal s "AD-NAME-ROOM")))
+
+(defun at-bim:dxf-room-label (e / s x y lay pri)
+  "解析房间名称 TEXT/MTEXT，返回 (名称 x y 优先) 或 nil。
+ROOM-LABEL 图层为预生成房间名的优先标签。"
+  "list 或 nil"
+  "示例: (at-bim:dxf-room-label ent)"
+  (setq s (at-bim:dxf-v e 1)
+        x (at-bim:dxf-f e 10)
+        y (at-bim:dxf-f e 20)
+        lay (strcase (if (at-bim:dxf-v e 8) (at-bim:dxf-v e 8) ""))
+        pri (equal lay "ROOM-LABEL"))
+  (if (and s (/= s "") x y)
+      (list s x y pri)
+      nil))
+
 (defun at-bim:dxf-analyze (path / scan ents e ty info walls nodes cols ops sps elevs
                            segs ys bands plan origin bbox aligns gcols inserts grooms
-                           mepsegs mepins lay kind)
+                           mepsegs mepins lay kind roomlabels)
   "分析 DXF：返回 TYPES/LAYERS/WALLS/NODES/COLUMNS/GCOLUMNS/OPENINGS/SPACES/
 ELEVS/BANDS/PLAN/LEVELS/ORIGIN/BBOX 的 alist；打不开返回 nil。"
   "alist 或 nil"
@@ -819,7 +840,8 @@ ELEVS/BANDS/PLAN/LEVELS/ORIGIN/BBOX 的 alist；打不开返回 nil。"
       (progn
         (setq ents (cdr (assoc "ENTITIES" scan)))
         (setq walls nil nodes nil cols nil ops nil sps nil elevs nil segs nil
-              gcols nil inserts nil grooms nil mepsegs nil mepins nil)
+              gcols nil inserts nil grooms nil mepsegs nil mepins nil
+              roomlabels nil)
         (foreach e ents
           (setq ty (at-bim:dxf-v e 0))
           (cond
@@ -842,6 +864,10 @@ ELEVS/BANDS/PLAN/LEVELS/ORIGIN/BBOX 的 alist；打不开返回 nil。"
             ((equal ty "TCH_ELEVATION")
              (setq info (at-bim:dxf-elev e))
              (if info (setq elevs (cons info elevs))))
+            ((and (member ty '("TEXT" "MTEXT"))
+                  (at-bim:dxf-room-label-layer-p (at-bim:dxf-v e 8)))
+             (setq info (at-bim:dxf-room-label e))
+             (if info (setq roomlabels (cons info roomlabels))))
             ((and (equal ty "LWPOLYLINE")
                   (at-bim:dxf-room-layer-p (at-bim:dxf-v e 8)))
              (setq info (at-bim:dxf-groom e))
@@ -875,7 +901,7 @@ ELEVS/BANDS/PLAN/LEVELS/ORIGIN/BBOX 的 alist；打不开返回 nil。"
               cols (reverse cols) ops (reverse ops) sps (reverse sps)
               gcols (reverse gcols) inserts (reverse inserts)
               grooms (reverse grooms) mepsegs (reverse mepsegs)
-              mepins (reverse mepins))
+              mepins (reverse mepins) roomlabels (reverse roomlabels))
         (setq ys nil)
         (foreach w walls
           (setq ys (cons (cdr (assoc "Y1" w)) ys))
@@ -884,8 +910,8 @@ ELEVS/BANDS/PLAN/LEVELS/ORIGIN/BBOX 的 alist；打不开返回 nil。"
         (foreach o ops (setq ys (cons (at-bim:dxf-py o) ys)))
         (foreach s sps (setq ys (cons (at-bim:dxf-py s) ys)))
         (foreach c gcols (setq ys (cons (at-bim:dxf-py c) ys)))
-        (foreach i inserts (setq ys (cons (cadr (assoc "PT" i)) ys)))
-        (foreach r grooms (setq ys (cons (cadr (assoc "PT" r)) ys)))
+        (foreach i inserts (setq ys (cons (at-bim:dxf-py i) ys)))
+        (foreach r grooms (setq ys (cons (at-bim:dxf-py r) ys)))
         (foreach s mepsegs (setq ys (cons (cadr (cadr s)) ys)))
         (setq bands (at-bim:dxf-bands ys))
         (setq plan nil)
@@ -911,6 +937,7 @@ ELEVS/BANDS/PLAN/LEVELS/ORIGIN/BBOX 的 alist；打不开返回 nil。"
               (cons "GCOLUMNS" gcols)
               (cons "INSERTS" inserts)
               (cons "GROOMS" grooms)
+              (cons "ROOMLABELS" roomlabels)
               (cons "MEPLINES" mepsegs)
               (cons "MEPINSERTS" mepins)
               (cons "OPENINGS" ops)

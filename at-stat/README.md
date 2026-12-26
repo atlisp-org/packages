@@ -13,6 +13,7 @@
 | 统计表格 → 块统计表 | `(at-stat:block-list)` | 按块名汇总数量与外尺寸 |
 | 统计表格 → 文字统计表 | `(at-stat:text-list)` | 按内容汇总 TEXT/MTEXT 数量、样式、字高 |
 | 统计表格 → 面积标注 | `(at-stat:area-text)` | 每个封闭实体中心标注面积 |
+| 统计表格 → 面积周长标注 | `(at-stat:area-perimeter)` | 闭合多段线批量标注面积+周长（两行 MTEXT，可按源图层加后缀、自动字高与内部定位） |
 | 统计表格 → 点选标面积 | `(at-stat:point-area)` | 点区域内一点，自动找边界并标面积 |
 | 统计表格 → 面积分层统计表 | `(at-stat:by-layer-area)` | 按图层汇总封闭实体面积（×换算系数） |
 | 统计表格 → 填充面积统计表 | `(at-stat:hatch-area)` | 按填充图案名称汇总面积与数量 |
@@ -66,6 +67,7 @@
 | `at-stat:ai-total-length` | `(layers out-file)` 图层名列表（nil=全部）/ 输出文件 | `((图层 长度) ...)` |
 | `at-stat:ai-by-layer-area` | `(layers factor out-file)` 图层 / 换算系数（nil=0.0001）/ 输出文件 | `((图层 面积) ...)` |
 | `at-stat:ai-area-text` | `(ents factor layer)` 封闭实体 / 换算系数 / 文字图层 | `((实体 面积 文字) ...)` |
+| `at-stat:ai-area-perimeter` | `(ents opts)` 闭合 LWPOLYLINE/POLYLINE 选择集/单个 ename/ename 列表 / 选项 alist（area-factor/len-factor/layer-suffix/text-height/area-prec/len-prec/area-unit/len-unit/position-mode） | `((实体 面积值 周长值 文字图元) ...)`，无有效输入 nil |
 | `at-stat:ai-point-area` | `(pts factor layer)` 点列表 / 换算系数 / 文字图层 | `((点 面积 边界 文字) ...)` |
 | `at-stat:ai-wall-area` | `(ents height)` 房间轮廓列表 / 层高（nil=3000） | 二维矩阵（含洞口扣除/合计行） |
 | `at-stat:ai-area-analyze` | `(zones shared-area table)` 区域点或图元 / 分摊面积 / 是否绘表 | 二维矩阵 |
@@ -87,6 +89,39 @@
 (at-stat:ai-by-layer-area nil 0.0001 nil)
 (at-stat:ai-point-area (list (getvar "viewctr")) 0.0001 "STAT")
 (at-stat:ai-excel2table "d:/t.xlsx" '(100 50) nil nil nil nil "TABLE")
+```
+
+## 闭合多段线批量面积+周长标注（area.lsp，2026-12-25）
+
+菜单「统计表格 → 面积周长标注」调用 `at-stat:area-perimeter`；AI 入口为
+`at-stat:ai-area-perimeter (ents opts)`，只处理闭合 `LWPOLYLINE`/`POLYLINE`，
+其他图元/未闭合多段线跳过不报错，返回按输入顺序的
+`((实体 面积值 周长值 文字图元) ...)`；无有效输入返回 nil。
+
+`opts` 为 alist（符号键/字符串键均可，可 nil）：
+
+| 键 | 默认 | 说明 |
+|---|---|---|
+| `area-factor` | `0.0001` | 面积换算系数（mm²→m²） |
+| `len-factor` | `1.0` | 长度换算系数 |
+| `layer-suffix` | `"-AREA"` | 文字图层后缀（源层+后缀）；空串/nil 不追加，沿用源层 |
+| `text-height` | `nil` | 显式字高；nil 时 `max(scaled 2.5, min(scaled 6.0, short_side/12))` |
+| `area-prec` / `len-prec` | `4` / `3` | 面积/周长小数位 |
+| `area-unit` / `len-unit` | `"m²"` / `"m"` | 单位后缀 |
+| `position-mode` | `"auto"` | `auto` 自动保证锚点在轮廓内（形心→包围盒中心→最长边内偏→象限采样）；`centroid` 用原形心 |
+
+- 文字用 `entity:make-mtext` 生成两行 `面积=<值><单位>\P周长=<值><单位>`，居中对齐
+  （组码 71=5）；目标层不存在时自动创建（`layer:make`/entmake），建层失败回退当前层并提示。
+- `at-stat:fmt` 已修复 DIMZIN=8 时 `rtos` 吞尾零问题：临时置 DIMZIN=0 后恢复，确保按
+  精度固定小数位输出（如 `1.0000` / `0.400`）。
+- 交互入口 `at-stat:area-perimeter`：选闭合多段线 → 输入面积/长度系数与图层后缀 →
+  `_.UNDO Begin/End` 包住批量标注，打印成功/跳过数量。
+
+```lisp
+(at-stat:ai-area-perimeter
+  (ssget "_X" '((0 . "LWPOLYLINE")))
+  '((area-factor . 0.0001) (len-factor . 0.001) (layer-suffix . "-AREA")
+    (area-prec . 4) (len-prec . 3) (area-unit . "m²") (len-unit . "m")))
 ```
 
 ## 使用说明

@@ -1,0 +1,16 @@
+{
+  "schema": "atlisp.library-reuse.v1",
+  "total": 2,
+  "unique": 1,
+  "reusable": 2,
+  "unknown": 0,
+  "reuse_rate": 1.0,
+  "items": [
+    {
+      "name": "LIGHT",
+      "count": 2,
+      "reusable": true,
+      "std_node": null
+    }
+  ]
+}

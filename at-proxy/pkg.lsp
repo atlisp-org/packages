@@ -3,12 +3,13 @@
         (:FULL-NAME . "代理图形处理")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.1.1")
+        (:VERSION . "0.2.0")
         (:LOCALE . "CHS")
         (:CATEGORY . "通用")
         (:REQUIRED . "base")
         (:OPENSOURCE . 0)
-        (:DESCRIPTION . "代理实体(ACAD_PROXY_ENTITY)处理：按类别统计图纸里的代理，并把天正(TCH)代理里存的文字、插入点、图层、颜色解出来生成可编辑的 TEXT。")
+        (:DESCRIPTION . "代理实体(ACAD_PROXY_ENTITY)处理：按类别统计图纸里的代理，并把天正(TCH)代理里存的文字、插入点、图层、颜色解出来生成可编辑的 TEXT；新增解析风险诊断（代理/未知实体/待审清单/JSON）。")
         (:URL . "http://atlisp.cn")
         (:FILES "at-proxy"
+                "risk"
                 "menus")))

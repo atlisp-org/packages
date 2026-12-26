@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlisp.cn/schemas/atlisp.digital.v1.schema.json",
+  "title": "atlisp.digital.v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "generated",
+    "drawing",
+    "count",
+    "summary",
+    "layers",
+    "blocks",
+    "xrefs",
+    "title",
+    "dimensions",
+    "text_stats",
+    "quality",
+    "entities"
+  ],
+  "properties": {
+    "schema": {
+      "const": "atlisp.digital.v1"
+    },
+    "generated": {
+      "type": "string"
+    },
+    "drawing": {
+      "type": "string"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "summary": {
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "layers": {
+      "type": "array"
+    },
+    "blocks": {
+      "type": "array"
+    },
+    "xrefs": {
+      "type": "array"
+    },
+    "title": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "dimensions": {
+      "type": "object"
+    },
+    "text_stats": {
+      "type": "object"
+    },
+    "quality": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "entities": {
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "privacy": {
+      "type": "object"
+    }
+  }
+}

@@ -140,3 +140,36 @@
   - 行表绘制：`rows-to-cad-table` / `ai-rows2table`（调用 `make-table`）。
   - 菜单「数据流水线」：剪贴板转表格、示例分组统计。
 - 状态：静态 lint 0 error；未做 CAD 真机交互测试（纯函数逻辑可在 CAD 中直接用 eval 调用验证）。
+
+## 论坛需求：闭合多段线批量面积周长标注（area.lsp，2026-12-25 ✅）
+
+- 新增 `at-stat:ai-area-perimeter (ents opts)`（`area.lsp` 末尾）：
+  - `ents` 支持选择集/单个 ename/ename 列表；只处理闭合 LWPOLYLINE/POLYLINE，
+    未闭合/LINE/其他跳过并计数，无有效输入返回 nil 且 princ 提示。
+  - `opts` 符号/字符串键 alist：area-factor（0.0001）、len-factor（1.0）、
+    layer-suffix（"-AREA"，空串/nil 不追加）、text-height（nil=自动）、
+    area-prec（4）、len-prec（3）、area-unit（"m²"）、len-unit（"m"）、
+    position-mode（"auto"/"centroid"）。
+  - 文字两行 MTEXT `面积=...\P周长=...`（`entity:make-mtext`，组码 71=5 居中），
+    源层+后缀自动建层（`layer:make`/entmake，失败回退当前层）；自动字高
+    `max(scaled 2.5, min(scaled 6.0, short_side/12))`；auto 定位在凹多段线内
+    退回最长边内偏/象限采样保证锚点在轮廓内。
+  - 交互 `at-stat:area-perimeter`：选择→系数/后缀→`_.UNDO Begin/End` 包住调用并打印成功/跳过数；
+    菜单「统计表格」新增「面积周长标注」（stat-tools.lsp）；`pkg.lsp` 版本 0.0.12 → 0.0.13。
+  - 顺带修复 `at-stat:fmt`：DIMZIN=8 时 rtos 吞小数尾零（1.0000 变 1），
+    改为临时 DIMZIN=0 并按精度还原，保证 `ai-area-perimeter`/旧统计输出固定小数位。
+- CAD 实测（2026-12-25，AutoCAD 24.1s，MCP eval_lisp_with_result，空白 Drawing1）：
+  - 两个 100×100 / 200×100 矩形（ROOM 层）：返回 2 行 `(p1 1.0 0.4 te)` /
+    `(p2 2.0 0.6 te)`；文字内容含 `1.0000`/`0.400` 与 `2.0000`/`0.600`；
+    MTEXT 在自动创建的 `ROOM-AREA` 层，组码 71=5，锚点 `(50 50)`/`(300 50)`
+    且 `at-stat:pt-in-ent-p` 为 T；调用后 DIMZIN 仍为 8。
+  - `layer-suffix` 为 `""` 或显式 nil → 文字落源层 ROOM；WALL 层矩形默认后缀 →
+    `WALL-AREA` 自动创建；显式 `text-height=5.0` → 组码 40=5.0；自动字高 250.0
+    与公式一致（scaled 2.5=250、maxh=600）；`position-mode="centroid"` 用形心；
+    L 形凹多段线 auto 锚点 `(25 775)` 且内部判定 T。
+  - 输入含未闭合多段线+LINE+闭合矩形时仅返回 1 条、跳过不报错；空/nil 输入返回 nil；
+    `UNDO Begin/End` + `_.U` 可整批回退（回退前文字存在、U 后消失）。
+  - 回归：`at-stat:ai-area-text`、`at-stat:mark-areas` 旧签名正常返回 3 元素行。
+  - 注：CAD 缓存导致同路径 `stat-tools.lsp` 加载旧的 buggy `pline-verts`，测试时以
+    当前源码函数覆盖后验证；当前 repo 源码 `at-stat:pline-verts` 正常，`atlisp-lint` 0 error。
+  - 测试实体已清理（Drawing1 0 实体）；`./validate-all.sh at-stat --no-audit` 0 error。

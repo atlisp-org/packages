@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlisp.cn/schemas/atlisp.proxy-risk.v1.schema.json",
+  "title": "atlisp.proxy-risk.v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "total",
+    "level"
+  ],
+  "properties": {
+    "schema": {
+      "const": "atlisp.proxy-risk.v1"
+    },
+    "total": {
+      "type": "integer"
+    },
+    "level": {
+      "type": "string"
+    },
+    "items": {
+      "type": "array"
+    },
+    "summary": {
+      "type": "object"
+    }
+  }
+}

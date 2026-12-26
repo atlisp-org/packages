@@ -1,0 +1,39 @@
+# @lisp 数据契约 Schema（docs/schemas）
+
+所有跨包/跨系统 JSON 契约采用 `atlisp.<domain>.v1`；**向后兼容只增不改**，破坏性变更升 v2。
+机器可读 schema 位于本目录 `*.schema.json`，示例位于 `examples/`。
+
+| Schema | 产出包/入口 | 说明 |
+|---|---|---|
+| `atlisp.digital.v1` | `at-digital:ai-extract/ai-export-rich` | 图纸深度抽取（图层/块/Xref/图签/标注/文字/质量/图元） |
+| `atlisp.governance.v1` | `at-validate:ai-governance-check/json` | 图纸治理统一报告（可含 proxy/quality/skipped） |
+| `atlisp.proxy-risk.v1` | `at-proxy:ai-risk-json` | 代理图元/自定义对象解析风险诊断 |
+| `atlisp.prefab.v1` | `prefabricated-building:ai-prefab-export` | 装配式构件 BOM/状态 |
+| `atlisp.bim-clash.v1` | `at-bim:ai-clash-export` | BIM 碰撞报告 |
+| `atlisp.handover.v1` | `at-digital:ai-handover-build` | 数字交付包 manifest（artifacts/reports/bom/skipped/security） |
+| `atlisp.bms.v1` | `at-bms:ai-export` | 智能建筑点位/台账/场景/能耗点位 |
+| `atlisp.bms-validation.v1` | `at-bms:ai-validation` | 点位质量校验 |
+| `atlisp.site.v1` | `at-site:ai-site-export` | 施工场地要素/工程量 |
+| `atlisp.bim-diff.v1` | `at-bim:ai-model-diff-json/export` | 模型版本差异 |
+| `atlisp.drawing-meta.v1` | `@pm:ai-meta-json` | 图签元数据与修订审计 |
+| `atlisp.library-reuse.v1` | `at-library:ai-reuse-report` | 图块复用报告 |
+| `atlisp.library-scan-diff.v1` | `at-library:ai-local-scan-diff` | 本地图库增量扫描 |
+| `atlisp.library-audit.v1` | `at-library:ai-library-audit-export` | 图库健康报告 |
+| `atlisp.site` / `digital` 等 | 同上 | 新增字段只能追加，消费方忽略未知字段 |
+
+## 校验
+
+```bash
+python3 scripts/validate_schemas.py
+```
+
+- 标准库校验器支持本项目 schema 使用的子集：`type`（含数组类型）、`required`、
+  `properties`、`items`、`const`、`enum`、`minimum`/`maximum`。
+- 消费方建议在接收 JSON 后校验 `schema` 字段并容忍未知字段（向后兼容）。
+- `docs/schemas/atlisp.digital.v1.1.md` 记录 digital v1 的演进约定（`schema_minor`）。
+
+## 新增/变更流程
+1. 新增契约先在本目录提 schema + 示例，再在包 `README`/`PLAN` 中注明产出函数；
+2. 只增字段不改语义；不得删除/改名已有字段；破坏性变更升 v2 并同步所有消费方；
+3. 更新 `scripts/validate_schemas.py` 示例并跑通；
+4. 跨仓（server/kb/mcp/agent）变更需同步契约测试。

@@ -498,7 +498,7 @@ LWPOLYLINE 的 bulge 和 ARC 会按约 10° 采样成折线，供双线墙识别
                n (length pts)
                i 0)
          (while (< i (1- n))
-           (setq bul (if (nth i bs) (nth i bs) 0.0))
+           (setq bul (if bs (nth i bs) 0.0))
            (setq s (cons (nth i pts) (at-bim:dxf-bulge-pts (nth i pts) (nth (1+ i) pts) bul)))
            (setq p1 (car s))
            (foreach p2 (cdr s)
@@ -509,7 +509,7 @@ LWPOLYLINE 的 bulge 和 ARC 会按约 10° 采样成折线，供双线墙识别
          (if (and (> n 2)
                   (= 1 (logand 1 (at-bim:dxf-int (at-bim:dxf-v e 70)))))
              (progn
-               (setq bul (if (nth (1- n) bs) (nth (1- n) bs) 0.0))
+               (setq bul (if bs (nth (1- n) bs) 0.0))
                (setq s (cons (nth (1- n) pts)
                              (at-bim:dxf-bulge-pts (nth (1- n) pts) (car pts) bul)))
                (setq p1 (car s))

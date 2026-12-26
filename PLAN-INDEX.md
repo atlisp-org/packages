@@ -29,6 +29,11 @@
 > **执行记录**：Part A~D 首轮实现已落地（见文末 §9），含 `at-site`/`at-bms`/`at-pm version`、
 > 专业治理包、脱敏、模型比对、schema/发布/工作流/演示/培训/支持文档；待补实测项按 §9 与各包 PLAN 跟踪。
 >
+> **2026-12-26 AI 识图/绘图**：专业识图/绘图实施计划见
+> [`docs/ai-drawing-vision-plan.md`](docs/ai-drawing-vision-plan.md)；
+> 首批落地 `atlisp.drawing-facts.v1` / `atlisp.design-spec.v1` 契约与
+> `docs/bench/drawings/` 基准骨架、`scripts/eval_drawings.py` 评测脚本（阶段 0）。
+>
 | # | 包 | 规模(lsp/defun) | 状态 | 核心扩展点（Top3） | 总工时 |
 |---|----|----------------|------|-------------------|--------|
 | 1 | acmecad2021 | 2/1 | ✅ | ext:launch 提取；菜单乱码修复；批量转换 CLI | ≈11h |

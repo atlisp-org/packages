@@ -1,0 +1,23 @@
+{
+  "id": "case-001-sample",
+  "name": "示例：图框/房间/门窗识图与办公室平面绘图 Spec",
+  "discipline": "arch",
+  "description": "阶段 0 骨架用例：不依赖私有图纸，用期望事实自校验契约与评测脚本；真实项目将 input.dwg 放在本地并提交期望事实。",
+  "drawing": "input.dwg（本地私有样本，不入库）",
+  "expected_facts": "expected.facts.json",
+  "design_spec": "design-spec.json",
+  "thresholds": {
+    "summary_exact": true,
+    "layers_recall": 1.0,
+    "texts_recall": 1.0,
+    "rooms_recall": 1.0,
+    "doors_recall": 1.0,
+    "windows_recall": 1.0,
+    "issues_precision": 1.0,
+    "issues_recall": 1.0
+  },
+  "notes": [
+    "该用例的 expected.facts.json 同时作为 atlisp.drawing-facts.v1 样例",
+    "设计任务只需通过 atlisp.design-spec.v1 schema 校验（阶段 2 再接入 CAD 执行验收）"
+  ]
+}

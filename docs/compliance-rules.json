@@ -1,0 +1,1331 @@
+{
+  "schema": "atlisp.compliance-rule.v1",
+  "generated": "2026-12-26T16:58:52+08:00",
+  "source": {
+    "description": "从 packages 源码抽取的合规/治理规则资产：违规码、阈值、出处与校核状态；示例值不冒充规范强条。",
+    "packages": [
+      "at-bms",
+      "at-library",
+      "at-pm",
+      "at-proxy",
+      "at-validate"
+    ],
+    "note": "由 scripts/gen_compliance_rules.py 生成；--check 可校验过期。"
+  },
+  "summary": {
+    "rule_count": 48,
+    "by_package": {
+      "at-bms": 4,
+      "at-library": 2,
+      "at-pm": 5,
+      "at-proxy": 3,
+      "at-validate": 34
+    },
+    "by_status": {
+      "example-not-verified": 27,
+      "implemented": 21
+    }
+  },
+  "rules": [
+    {
+      "id": "TEXT-MIN",
+      "package": "at-validate",
+      "source_file": "at-validate/rules.lsp",
+      "symbol": "at-validate:default-rules",
+      "line": 243,
+      "rule_type": "text-height",
+      "code": "TEXT-MIN",
+      "description": "文字/标注字高小于下限 min（min<=0 不检查）",
+      "keys": [
+        "min",
+        "max",
+        "layers"
+      ],
+      "thresholds": {
+        "min": 2.5,
+        "max": 0.0,
+        "layers": [
+          "*"
+        ]
+      },
+      "status": "example-not-verified",
+      "needs_mapping": true,
+      "source": "at-validate/rules.lsp at-validate:default-rules（内置示例，非规范强条）",
+      "notes": "rules-sample.lsp 示例：min=2.5 max=10.0"
+    },
+    {
+      "id": "TEXT-MAX",
+      "package": "at-validate",
+      "source_file": "at-validate/rules.lsp",
+      "symbol": "at-validate:default-rules",
+      "line": 245,
+      "rule_type": "text-height",
+      "code": "TEXT-MAX",
+      "description": "文字/标注字高大于上限 max（max<=0 不检查）",
+      "keys": [
+        "min",
+        "max",
+        "layers"
+      ],
+      "thresholds": {
+        "min": 2.5,
+        "max": 10.0,
+        "layers": [
+          "*"
+        ]
+      },
+      "status": "example-not-verified",
+      "needs_mapping": true,
+      "source": "at-validate/rules.lsp 规则引擎；阈值取 rules-sample.lsp 示例（2.5/10.0）"
+    },
+    {
+      "id": "BLOCK-DENY",
+      "package": "at-validate",
+      "source_file": "at-validate/rules.lsp",
+      "symbol": "at-validate:default-rules",
+      "line": 266,
+      "rule_type": "block-name",
+      "code": "BLOCK-DENY",
+      "description": "块名命中禁用目录（mode=deny）时报错",
+      "keys": [
+        "mode",
+        "patterns"
+      ],
+      "thresholds": {
+        "mode": "deny",
+        "patterns": [
+          "*禁用*",
+          "*淘汰*"
+        ]
+      },
+      "status": "example-not-verified",
+      "needs_mapping": true,
+      "source": "at-validate/rules.lsp at-validate:default-rules（禁用词示例）"
+    },
+    {
+      "id": "TEXT-FORBIDDEN",
+      "package": "at-validate",
+      "source_file": "at-validate/rules.lsp",
+      "symbol": "at-validate:default-rules",
+      "line": 277,
+      "rule_type": "forbidden-text",
+      "code": "TEXT-FORBIDDEN",
+      "description": "TEXT/MTEXT/ATTRIB 文字包含禁用词时报错",
+      "keys": [
+        "words"
+      ],
+      "thresholds": {
+        "words": [
+          "待定",
+          "待补充"
+        ]
+      },
+      "status": "example-not-verified",
+      "needs_mapping": true,
+      "source": "at-validate/rules.lsp at-validate:default-rules（禁用词示例）"
+    },
+    {
+      "id": "LAYER",
+      "package": "at-validate",
+      "source_file": "at-validate/rules.lsp",
+      "symbol": "at-validate:check-rules",
+      "line": 246,
+      "rule_type": "layer-whitelist",
+      "code": "LAYER",
+      "description": "图元图层不在允许清单（layers 通配）内时报错",
+      "keys": [
+        "layers"
+      ],
+      "thresholds": {},
+      "status": "implemented",
+      "source": "at-validate/rules.lsp rules.lsp 规则引擎",
+      "notes": "rules-sample.lsp 示例：0/DEFPOINTS/A-*/DIM-*/TEXT*/PUB-*"
+    },
+    {
+      "id": "LAYER-MISSING",
+      "package": "at-validate",
+      "source_file": "at-validate/rules.lsp",
+      "symbol": "at-validate:check-rules",
+      "line": 177,
+      "rule_type": "required-layers",
+      "code": "LAYER-MISSING",
+      "description": "缺少必需图层（layers 通配）",
+      "keys": [
+        "layers"
+      ],
+      "thresholds": {},
+      "status": "implemented",
+      "source": "at-validate/rules.lsp rules.lsp 规则引擎",
+      "notes": "rules-sample.lsp 示例：A-WALL/A-WINDOW/A-DOOR"
+    },
+    {
+      "id": "LINEWEIGHT",
+      "package": "at-validate",
+      "source_file": "at-validate/rules.lsp",
+      "symbol": "at-validate:check-rules",
+      "line": 250,
+      "rule_type": "lineweight",
+      "code": "LINEWEIGHT",
+      "description": "图元线宽（组码 370，0.01mm）与规定值不符（容差 1）",
+      "keys": [
+        "value"
+      ],
+      "thresholds": {
+        "value_mm": 0.25,
+        "group_code_scale": 100.0,
+        "tolerance": 1.0
+      },
+      "status": "example-not-verified",
+      "needs_mapping": true,
+      "source": "at-validate/rules.lsp 引擎；value=0.25 来自 rules-sample.lsp（示例）"
+    },
+    {
+      "id": "TB-MISSING",
+      "package": "at-validate",
+      "source_file": "at-validate/rules.lsp",
+      "symbol": "at-validate:check-rules",
+      "line": 211,
+      "rule_type": "title-block",
+      "code": "TB-MISSING",
+      "description": "未找到匹配的图框/标题栏块",
+      "keys": [
+        "patterns",
+        "required",
+        "format"
+      ],
+      "thresholds": {
+        "sample_patterns": [
+          "*图框*",
+          "TK-*",
+          "A0-*",
+          "A1-*",
+          "A2-*",
+          "A3-*"
+        ],
+        "sample_required": [
+          "图号",
+          "工程名称"
+        ]
+      },
+      "status": "example-not-verified",
+      "needs_mapping": true,
+      "source": "at-validate/rules.lsp title-block 规则；示例阈值来自 rules-sample.lsp"
+    },
+    {
+      "id": "TB-EMPTY",
+      "package": "at-validate",
+      "source_file": "at-validate/rules.lsp",
+      "symbol": "at-validate:check-rules",
+      "line": 196,
+      "rule_type": "title-block",
+      "code": "TB-EMPTY",
+      "description": "标题栏/图框必填属性为空或缺失",
+      "keys": [
+        "patterns",
+        "required",
+        "format"
+      ],
+      "thresholds": {
+        "sample_required": [
+          "图号",
+          "工程名称"
+        ]
+      },
+      "status": "example-not-verified",
+      "needs_mapping": true,
+      "source": "at-validate/rules.lsp title-block 规则；示例阈值来自 rules-sample.lsp"
+    },
+    {
+      "id": "TB-FORMAT",
+      "package": "at-validate",
+      "source_file": "at-validate/rules.lsp",
+      "symbol": "at-validate:check-rules",
+      "line": 208,
+      "rule_type": "title-block",
+      "code": "TB-FORMAT",
+      "description": "标题栏属性长度或允许字符集不符合 format (tag min max chars)",
+      "keys": [
+        "patterns",
+        "required",
+        "format"
+      ],
+      "thresholds": {
+        "sample_format": [
+          {
+            "tag": "图号",
+            "min": 6,
+            "max": 40,
+            "chars": "0123456789-.ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+          },
+          {
+            "tag": "工程名称",
+            "min": 2,
+            "max": 80,
+            "chars": ""
+          }
+        ]
+      },
+      "status": "example-not-verified",
+      "needs_mapping": true,
+      "source": "at-validate/rules.lsp title-block 规则；示例阈值来自 rules-sample.lsp"
+    },
+    {
+      "id": "ATTR-REQUIRED",
+      "package": "at-validate",
+      "source_file": "at-validate/relation.lsp",
+      "symbol": "at-validate:rel-attr-required",
+      "line": 108,
+      "rule_type": "attribute-required",
+      "code": "ATTR-REQUIRED",
+      "description": "匹配块必填属性缺失或为空",
+      "keys": [
+        "patterns",
+        "required"
+      ],
+      "thresholds": {},
+      "status": "implemented",
+      "source": "at-validate/relation.lsp 关系规则引擎"
+    },
+    {
+      "id": "ATTR-DUPLICATE",
+      "package": "at-validate",
+      "source_file": "at-validate/relation.lsp",
+      "symbol": "at-validate:rel-attr-unique",
+      "line": 127,
+      "rule_type": "attribute-unique",
+      "code": "ATTR-DUPLICATE",
+      "description": "同标签值在匹配块中重复（空值忽略，从第 2 条起报）",
+      "keys": [
+        "patterns",
+        "tags",
+        "tag"
+      ],
+      "thresholds": {},
+      "status": "implemented",
+      "source": "at-validate/relation.lsp 关系规则引擎"
+    },
+    {
+      "id": "ATTR-FORMAT",
+      "package": "at-validate",
+      "source_file": "at-validate/relation.lsp",
+      "symbol": "at-validate:rel-attr-format",
+      "line": 154,
+      "rule_type": "attribute-format",
+      "code": "ATTR-FORMAT",
+      "description": "属性值字符长度（min/max，0=不限）或字符集 chars 不符",
+      "keys": [
+        "patterns",
+        "tag",
+        "min",
+        "max",
+        "chars"
+      ],
+      "thresholds": {},
+      "status": "implemented",
+      "source": "at-validate/relation.lsp 关系规则引擎",
+      "notes": "README 示例：min=4 max=12 chars=0-9A-Z-"
+    },
+    {
+      "id": "REF-MISSING",
+      "package": "at-validate",
+      "source_file": "at-validate/relation.lsp",
+      "symbol": "at-validate:rel-attr-ref",
+      "line": 187,
+      "rule_type": "attribute-ref",
+      "code": "REF-MISSING",
+      "description": "源块属性值未出现在目标块属性集合；required 非 nil 时空值也报",
+      "keys": [
+        "source-patterns",
+        "source-tag",
+        "target-patterns",
+        "target-tag",
+        "required"
+      ],
+      "thresholds": {},
+      "status": "implemented",
+      "source": "at-validate/relation.lsp 关系规则引擎"
+    },
+    {
+      "id": "FIRE-AREA",
+      "package": "at-validate",
+      "source_file": "at-validate/fire.lsp",
+      "symbol": "at-validate:ai-fire-check",
+      "line": 256,
+      "rule_type": "fire-area",
+      "code": "FIRE-AREA",
+      "description": "防火分区面积超过分建筑类别的上限（m²）",
+      "keys": [
+        "category",
+        "fire-areas"
+      ],
+      "thresholds": {
+        "unit": "m2",
+        "by_category": {
+          "住宅": 2500.0,
+          "公共": 2500.0,
+          "地下": 1000.0
+        }
+      },
+      "status": "example-not-verified",
+      "needs_mapping": true,
+      "source": "at-validate/fire.lsp at-validate:fire-rules（示例-待校核）",
+      "notes": "fire-rules source 字段为 '示例-待校核'，须按现行消防规范与地方细则校核"
+    },
+    {
+      "id": "FIRE-EGRESS",
+      "package": "at-validate",
+      "source_file": "at-validate/fire.lsp",
+      "symbol": "at-validate:ai-fire-check",
+      "line": 267,
+      "rule_type": "fire-egress",
+      "code": "FIRE-EGRESS",
+      "description": "疏散路径长度超过分建筑类别的上限（m）",
+      "keys": [
+        "category",
+        "corridors"
+      ],
+      "thresholds": {
+        "unit": "m",
+        "by_category": {
+          "住宅": 40.0,
+          "公共": 40.0,
+          "地下": 30.0
+        }
+      },
+      "status": "example-not-verified",
+      "needs_mapping": true,
+      "source": "at-validate/fire.lsp at-validate:fire-rules（示例-待校核）"
+    },
+    {
+      "id": "FIRE-ROAD-W",
+      "package": "at-validate",
+      "source_file": "at-validate/fire.lsp",
+      "symbol": "at-validate:ai-fire-check",
+      "line": 290,
+      "rule_type": "fire-road",
+      "code": "FIRE-ROAD-W",
+      "description": "消防车道宽度小于下限（m）",
+      "keys": [
+        "roads"
+      ],
+      "thresholds": {
+        "min_width_m": 4.0
+      },
+      "status": "example-not-verified",
+      "needs_mapping": true,
+      "source": "at-validate/fire.lsp at-validate:fire-rules（示例-待校核）"
+    },
+    {
+      "id": "FIRE-ROAD-H",
+      "package": "at-validate",
+      "source_file": "at-validate/fire.lsp",
+      "symbol": "at-validate:ai-fire-check",
+      "line": 299,
+      "rule_type": "fire-road",
+      "code": "FIRE-ROAD-H",
+      "description": "消防车道净高小于下限（m）",
+      "keys": [
+        "roads"
+      ],
+      "thresholds": {
+        "min_height_m": 4.0
+      },
+      "status": "example-not-verified",
+      "needs_mapping": true,
+      "source": "at-validate/fire.lsp at-validate:fire-rules（示例-待校核）"
+    },
+    {
+      "id": "FIRE-TURN",
+      "package": "at-validate",
+      "source_file": "at-validate/fire.lsp",
+      "symbol": "at-validate:ai-fire-check",
+      "line": 308,
+      "rule_type": "fire-road",
+      "code": "FIRE-TURN",
+      "description": "消防车道转弯半径小于下限（m，可由多段线 bulge 反算）",
+      "keys": [
+        "roads"
+      ],
+      "thresholds": {
+        "min_radius_m": 12.0
+      },
+      "status": "example-not-verified",
+      "needs_mapping": true,
+      "source": "at-validate/fire.lsp at-validate:fire-rules（示例-待校核）"
+    },
+    {
+      "id": "GOV-LAYER-NAME",
+      "package": "at-validate",
+      "source_file": "at-validate/governance.lsp",
+      "symbol": "at-validate:check-governance-rule",
+      "line": 93,
+      "rule_type": "layer-pattern",
+      "code": "GOV-LAYER-NAME",
+      "description": "图层名不符合命名模式 patterns",
+      "keys": [
+        "patterns",
+        "required"
+      ],
+      "thresholds": {
+        "patterns": [
+          "0",
+          "A-*",
+          "DIM-*",
+          "TEXT-*",
+          "*"
+        ],
+        "required": [
+          "0"
+        ]
+      },
+      "status": "example-not-verified",
+      "needs_mapping": true,
+      "source": "at-validate/governance.lsp governance-default-rules（示例值，不冒充规范强条）"
+    },
+    {
+      "id": "GOV-LAYER-MISSING",
+      "package": "at-validate",
+      "source_file": "at-validate/governance.lsp",
+      "symbol": "at-validate:check-governance-rule",
+      "line": 99,
+      "rule_type": "layer-pattern",
+      "code": "GOV-LAYER-MISSING",
+      "description": "缺少 required 列出的必需图层",
+      "keys": [
+        "patterns",
+        "required"
+      ],
+      "thresholds": {
+        "required": [
+          "0"
+        ]
+      },
+      "status": "example-not-verified",
+      "needs_mapping": true,
+      "source": "at-validate/governance.lsp governance-default-rules（示例值，不冒充规范强条）"
+    },
+    {
+      "id": "GOV-BLOCK-UNKNOWN",
+      "package": "at-validate",
+      "source_file": "at-validate/governance.lsp",
+      "symbol": "at-validate:check-governance-rule",
+      "line": 124,
+      "rule_type": "block-library",
+      "code": "GOV-BLOCK-UNKNOWN",
+      "description": "块名不在 allow / at-library 图库 / 标准节点清单",
+      "keys": [
+        "patterns",
+        "allow",
+        "use-library"
+      ],
+      "thresholds": {
+        "patterns": [
+          "*"
+        ],
+        "allow": [
+          "*"
+        ],
+        "use-library": false
+      },
+      "status": "example-not-verified",
+      "needs_mapping": true,
+      "source": "at-validate/governance.lsp governance-default-rules（示例值，不冒充规范强条）"
+    },
+    {
+      "id": "GOV-DIM-STYLE",
+      "package": "at-validate",
+      "source_file": "at-validate/governance.lsp",
+      "symbol": "at-validate:check-governance-rule",
+      "line": 139,
+      "rule_type": "dim-style",
+      "code": "GOV-DIM-STYLE",
+      "description": "标注样式不在允许清单 styles 内",
+      "keys": [
+        "styles",
+        "scale"
+      ],
+      "thresholds": {
+        "styles": [
+          "Standard",
+          "DIM-*"
+        ]
+      },
+      "status": "example-not-verified",
+      "needs_mapping": true,
+      "source": "at-validate/governance.lsp governance-default-rules（示例值，不冒充规范强条）"
+    },
+    {
+      "id": "GOV-DIM-SCALE",
+      "package": "at-validate",
+      "source_file": "at-validate/governance.lsp",
+      "symbol": "at-validate:check-governance-rule",
+      "line": 146,
+      "rule_type": "dim-style",
+      "code": "GOV-DIM-SCALE",
+      "description": "系统变量 DIMSCALE 与规则 scale 不一致",
+      "keys": [
+        "scale"
+      ],
+      "thresholds": {
+        "sample_scale": 1
+      },
+      "status": "example-not-verified",
+      "needs_mapping": true,
+      "source": "at-validate/governance.lsp 引擎；scale=1 示例见 governance-sample.lsp"
+    },
+    {
+      "id": "GOV-TITLE-MISSING",
+      "package": "at-validate",
+      "source_file": "at-validate/governance.lsp",
+      "symbol": "at-validate:check-governance-rule",
+      "line": 168,
+      "rule_type": "title-version",
+      "code": "GOV-TITLE-MISSING",
+      "description": "未找到图框块或图签必填字段为空",
+      "keys": [
+        "patterns",
+        "required"
+      ],
+      "thresholds": {
+        "patterns": [
+          "*图框*",
+          "TK-*"
+        ],
+        "required": [
+          "工程名称",
+          "图号",
+          "版次",
+          "日期"
+        ]
+      },
+      "status": "example-not-verified",
+      "needs_mapping": true,
+      "source": "at-validate/governance.lsp governance-default-rules（示例值，不冒充规范强条）"
+    },
+    {
+      "id": "GOV-TITLE-VERSION",
+      "package": "at-validate",
+      "source_file": "at-validate/governance.lsp",
+      "symbol": "at-validate:check-governance-rule",
+      "line": 174,
+      "rule_type": "title-version",
+      "code": "GOV-TITLE-VERSION",
+      "description": "图签版次字段含 version-chars 之外的字符",
+      "keys": [
+        "version-tag",
+        "version-chars"
+      ],
+      "thresholds": {
+        "version_tag": "版次",
+        "version_chars": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_."
+      },
+      "status": "example-not-verified",
+      "needs_mapping": true,
+      "source": "at-validate/governance.lsp governance-default-rules（示例值，不冒充规范强条）"
+    },
+    {
+      "id": "GOV-TITLE-DATE",
+      "package": "at-validate",
+      "source_file": "at-validate/governance.lsp",
+      "symbol": "at-validate:check-governance-rule",
+      "line": 180,
+      "rule_type": "title-version",
+      "code": "GOV-TITLE-DATE",
+      "description": "图签日期不符合 YYYYMMDD 或 YYYY-MM-DD 格式",
+      "keys": [
+        "date-tag"
+      ],
+      "thresholds": {
+        "date_tag": "日期",
+        "date_min": 8,
+        "date_max": 10,
+        "formats": [
+          "YYYYMMDD",
+          "YYYY-MM-DD"
+        ]
+      },
+      "status": "example-not-verified",
+      "needs_mapping": true,
+      "source": "at-validate/governance.lsp governance-default-rules（示例值，不冒充规范强条）"
+    },
+    {
+      "id": "GOV-ENTITY-LAYER",
+      "package": "at-validate",
+      "source_file": "at-validate/governance.lsp",
+      "symbol": "at-validate:check-governance-rule",
+      "line": 197,
+      "rule_type": "entity-in-layer",
+      "code": "GOV-ENTITY-LAYER",
+      "description": "指定类型图元不在允许图层 layers 内",
+      "keys": [
+        "types",
+        "layers"
+      ],
+      "thresholds": {
+        "types": [
+          "TEXT",
+          "MTEXT"
+        ],
+        "layers": [
+          "*"
+        ]
+      },
+      "status": "example-not-verified",
+      "needs_mapping": true,
+      "source": "at-validate/governance.lsp governance-default-rules（示例值，不冒充规范强条）"
+    },
+    {
+      "id": "GOV-SCORE",
+      "package": "at-validate",
+      "source_file": "at-validate/governance.lsp",
+      "symbol": "at-validate:ai-governance-check",
+      "line": 363,
+      "rule_type": "scoring",
+      "description": "治理评分 score = max(0, 100 - Σ 规则 weight)；weight 缺省取配置",
+      "keys": [
+        "weight"
+      ],
+      "thresholds": {
+        "base_score": 100.0,
+        "weight_default": 1,
+        "floor": 0
+      },
+      "status": "implemented",
+      "source": "at-validate/governance.lsp ai-governance-check"
+    },
+    {
+      "id": "PROFILE-ARCH",
+      "package": "at-validate",
+      "source_file": "at-validate/profiles.lsp",
+      "symbol": "at-validate:governance-profile-rules",
+      "line": 28,
+      "rule_type": "governance-profile",
+      "description": "建筑专业示例规则包（6 条规则）：图层/实体图层/标注样式/图签版本/块库",
+      "keys": [
+        "layer-pattern",
+        "entity-in-layer",
+        "dim-style",
+        "title-version",
+        "block-library"
+      ],
+      "thresholds": {
+        "rule_count": 6,
+        "layer_patterns": [
+          "0",
+          "DEFPOINTS",
+          "A-*",
+          "DIM-*",
+          "TEXT-*",
+          "PUB_*",
+          "*"
+        ],
+        "required_layers": [
+          "0",
+          "A-WALL",
+          "A-DOOR",
+          "A-WIND",
+          "A-TEXT",
+          "A-DIM"
+        ],
+        "title_required": [
+          "工程名称",
+          "图号",
+          "版次",
+          "日期"
+        ],
+        "dim_styles": [
+          "Standard",
+          "A-DIM*",
+          "DIM-*"
+        ],
+        "entity_layers": [
+          [
+            "A-TEXT",
+            "A-ANNO",
+            "A-DIM",
+            "0"
+          ],
+          [
+            "A-DIM",
+            "DIM-*",
+            "0"
+          ]
+        ]
+      },
+      "status": "example-not-verified",
+      "needs_mapping": true,
+      "source": "at-validate/profiles.lsp（建筑专业示例包（待专业校核））"
+    },
+    {
+      "id": "PROFILE-STRUCT",
+      "package": "at-validate",
+      "source_file": "at-validate/profiles.lsp",
+      "symbol": "at-validate:governance-profile-rules",
+      "line": 45,
+      "rule_type": "governance-profile",
+      "description": "结构专业示例规则包（6 条规则）：图层/实体图层/标注样式/图签版本/块库",
+      "keys": [
+        "layer-pattern",
+        "entity-in-layer",
+        "dim-style",
+        "title-version",
+        "block-library"
+      ],
+      "thresholds": {
+        "rule_count": 6,
+        "layer_patterns": [
+          "0",
+          "DEFPOINTS",
+          "S-*",
+          "DIM-*",
+          "TEXT-*",
+          "*"
+        ],
+        "required_layers": [
+          "0",
+          "S-WALL",
+          "S-COL",
+          "S-BEAM",
+          "S-SLAB",
+          "S-TEXT"
+        ],
+        "title_required": [
+          "工程名称",
+          "图号",
+          "版次",
+          "日期"
+        ],
+        "dim_styles": [
+          "Standard",
+          "S-DIM*",
+          "DIM-*"
+        ],
+        "entity_layers": [
+          [
+            "S-TEXT",
+            "S-NOTE",
+            "0"
+          ],
+          [
+            "S-WALL",
+            "S-COL",
+            "S-BEAM",
+            "S-SLAB",
+            "S-FOUND",
+            "S-REBAR",
+            "S-*",
+            "0"
+          ]
+        ]
+      },
+      "status": "example-not-verified",
+      "needs_mapping": true,
+      "source": "at-validate/profiles.lsp（结构专业示例包（待专业校核））"
+    },
+    {
+      "id": "PROFILE-MEP",
+      "package": "at-validate",
+      "source_file": "at-validate/profiles.lsp",
+      "symbol": "at-validate:governance-profile-rules",
+      "line": 63,
+      "rule_type": "governance-profile",
+      "description": "暖通专业示例规则包（6 条规则）：图层/实体图层/标注样式/图签版本/块库",
+      "keys": [
+        "layer-pattern",
+        "entity-in-layer",
+        "dim-style",
+        "title-version",
+        "block-library"
+      ],
+      "thresholds": {
+        "rule_count": 6,
+        "layer_patterns": [
+          "0",
+          "DEFPOINTS",
+          "H-*",
+          "DIM-*",
+          "TEXT-*",
+          "*"
+        ],
+        "required_layers": [
+          "0",
+          "H-DUCT",
+          "H-PIPE",
+          "H-EQUIP",
+          "H-TEXT",
+          "H-DIM"
+        ],
+        "title_required": [
+          "工程名称",
+          "图号",
+          "版次",
+          "日期"
+        ],
+        "dim_styles": [
+          "Standard",
+          "H-DIM*",
+          "DIM-*"
+        ],
+        "entity_layers": [
+          [
+            "H-TEXT",
+            "H-NOTE",
+            "0"
+          ],
+          [
+            "H-DUCT",
+            "H-PIPE",
+            "H-EQUIP",
+            "H-VALVE",
+            "H-*",
+            "0"
+          ]
+        ]
+      },
+      "status": "example-not-verified",
+      "needs_mapping": true,
+      "source": "at-validate/profiles.lsp（暖通专业示例包（待专业校核））"
+    },
+    {
+      "id": "PROFILE-ELEC",
+      "package": "at-validate",
+      "source_file": "at-validate/profiles.lsp",
+      "symbol": "at-validate:governance-profile-rules",
+      "line": 81,
+      "rule_type": "governance-profile",
+      "description": "电气专业示例规则包（6 条规则）：图层/实体图层/标注样式/图签版本/块库",
+      "keys": [
+        "layer-pattern",
+        "entity-in-layer",
+        "dim-style",
+        "title-version",
+        "block-library"
+      ],
+      "thresholds": {
+        "rule_count": 6,
+        "layer_patterns": [
+          "0",
+          "DEFPOINTS",
+          "E-*",
+          "DIM-*",
+          "TEXT-*",
+          "*"
+        ],
+        "required_layers": [
+          "0",
+          "E-WIRE",
+          "E-LIGHT",
+          "E-EQUIP",
+          "E-TEXT",
+          "E-DIM"
+        ],
+        "title_required": [
+          "工程名称",
+          "图号",
+          "版次",
+          "日期"
+        ],
+        "dim_styles": [
+          "Standard",
+          "E-DIM*",
+          "DIM-*"
+        ],
+        "entity_layers": [
+          [
+            "E-TEXT",
+            "E-NOTE",
+            "0"
+          ],
+          [
+            "E-WIRE",
+            "E-LIGHT",
+            "E-EQUIP",
+            "E-SOCKET",
+            "E-*",
+            "0"
+          ]
+        ]
+      },
+      "status": "example-not-verified",
+      "needs_mapping": true,
+      "source": "at-validate/profiles.lsp（电气专业示例包（待专业校核））"
+    },
+    {
+      "id": "PROFILE-PLUMB",
+      "package": "at-validate",
+      "source_file": "at-validate/profiles.lsp",
+      "symbol": "at-validate:governance-profile-rules",
+      "line": 99,
+      "rule_type": "governance-profile",
+      "description": "给排水专业示例规则包（6 条规则）：图层/实体图层/标注样式/图签版本/块库",
+      "keys": [
+        "layer-pattern",
+        "entity-in-layer",
+        "dim-style",
+        "title-version",
+        "block-library"
+      ],
+      "thresholds": {
+        "rule_count": 6,
+        "layer_patterns": [
+          "0",
+          "DEFPOINTS",
+          "P-*",
+          "W-*",
+          "DIM-*",
+          "TEXT-*",
+          "*"
+        ],
+        "required_layers": [
+          "0",
+          "P-PIPE",
+          "P-EQUIP",
+          "P-TEXT",
+          "P-DIM"
+        ],
+        "title_required": [
+          "工程名称",
+          "图号",
+          "版次",
+          "日期"
+        ],
+        "dim_styles": [
+          "Standard",
+          "P-DIM*",
+          "DIM-*"
+        ],
+        "entity_layers": [
+          [
+            "P-TEXT",
+            "P-NOTE",
+            "0"
+          ],
+          [
+            "P-PIPE",
+            "P-EQUIP",
+            "P-VALVE",
+            "P-*",
+            "W-*",
+            "0"
+          ]
+        ]
+      },
+      "status": "example-not-verified",
+      "needs_mapping": true,
+      "source": "at-validate/profiles.lsp（给排水专业示例包（待专业校核））"
+    },
+    {
+      "id": "at-proxy:risk-level",
+      "package": "at-proxy",
+      "source_file": "at-proxy/risk.lsp",
+      "symbol": "at-proxy:--risk-level",
+      "line": 273,
+      "rule_type": "risk-level",
+      "description": "代理解析风险等级：无代理/未知类型为 low；failed=0 且存在未知类型为 high；else failed/total>阈值 high，其余 medium",
+      "keys": [
+        "total",
+        "failed",
+        "unknown_entities"
+      ],
+      "thresholds": {
+        "levels": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "failed_ratio_high_gt": 0.2,
+        "unknown_entities_high_gt": 0
+      },
+      "status": "implemented",
+      "source": "at-proxy/risk.lsp at-proxy:--risk-level"
+    },
+    {
+      "id": "at-proxy:review-list",
+      "package": "at-proxy",
+      "source_file": "at-proxy/risk.lsp",
+      "symbol": "at-proxy:ai-risk-report",
+      "line": 284,
+      "rule_type": "proxy-review",
+      "description": "failed/nontext 代理进入待审清单，清单最大条数受 @proxy:review-max 限制",
+      "keys": [
+        "review_list",
+        "truncated"
+      ],
+      "thresholds": {
+        "review_max": 100,
+        "reasons": [
+          "decode-failed",
+          "nontext-proxy"
+        ]
+      },
+      "status": "implemented",
+      "source": "at-proxy/risk.lsp at-proxy:ai-risk-report + @proxy:review-max"
+    },
+    {
+      "id": "at-proxy:unknown-types",
+      "package": "at-proxy",
+      "source_file": "at-proxy/risk.lsp",
+      "symbol": "at-proxy:--unknown-entities",
+      "line": 9,
+      "rule_type": "entity-whitelist",
+      "description": "不在已知实体类型白名单内的实体类型计入 unknown_entities",
+      "keys": [
+        "known-types"
+      ],
+      "thresholds": {
+        "known_types": [
+          "LINE",
+          "ARC",
+          "CIRCLE",
+          "LWPOLYLINE",
+          "POLYLINE",
+          "TEXT",
+          "MTEXT",
+          "ATTRIB",
+          "ATTDEF",
+          "DIMENSION",
+          "INSERT",
+          "HATCH",
+          "SPLINE",
+          "ELLIPSE",
+          "SOLID",
+          "3DFACE",
+          "REGION",
+          "VIEWPORT",
+          "POINT",
+          "XLINE",
+          "RAY",
+          "LEADER",
+          "MLEADER",
+          "ACAD_PROXY_ENTITY"
+        ]
+      },
+      "status": "implemented",
+      "source": "at-proxy/risk.lsp @proxy:known-types"
+    },
+    {
+      "id": "META-MISSING",
+      "package": "at-pm",
+      "source_file": "at-pm/version.lsp",
+      "symbol": "at-pm:ai-revision-audit",
+      "line": 137,
+      "rule_type": "drawing-meta",
+      "code": "META-MISSING",
+      "description": "图框必填字段缺失或为空",
+      "keys": [
+        "required"
+      ],
+      "thresholds": {
+        "required": [
+          "工程名称",
+          "图号",
+          "版次",
+          "日期"
+        ]
+      },
+      "status": "implemented",
+      "source": "at-pm/version.lsp at-pm:ai-revision-audit（atlisp.drawing-meta.v1）"
+    },
+    {
+      "id": "REV-FORMAT",
+      "package": "at-pm",
+      "source_file": "at-pm/version.lsp",
+      "symbol": "at-pm:ai-revision-audit",
+      "line": 139,
+      "rule_type": "drawing-meta",
+      "code": "REV-FORMAT",
+      "description": "版次为空或格式非法（1-8 位字母/数字/-_.）",
+      "keys": [
+        "版次"
+      ],
+      "thresholds": {
+        "min_length": 1,
+        "max_length": 8,
+        "chars": "A-Za-z0-9-_."
+      },
+      "status": "implemented",
+      "source": "at-pm/version.lsp at-pm:ai-revision-audit（atlisp.drawing-meta.v1）"
+    },
+    {
+      "id": "DATE-FORMAT",
+      "package": "at-pm",
+      "source_file": "at-pm/version.lsp",
+      "symbol": "at-pm:ai-revision-audit",
+      "line": 142,
+      "rule_type": "drawing-meta",
+      "code": "DATE-FORMAT",
+      "description": "日期格式非法（YYYY-MM-DD / YYYY/MM/DD / YYYYMMDD 且月日有效）",
+      "keys": [
+        "日期"
+      ],
+      "thresholds": {
+        "lengths": [
+          8,
+          10
+        ],
+        "separators": [
+          "-",
+          "/"
+        ],
+        "month_min": 1,
+        "month_max": 12,
+        "day_min": 1,
+        "day_max": 31
+      },
+      "status": "implemented",
+      "source": "at-pm/version.lsp at-pm:ai-revision-audit（atlisp.drawing-meta.v1）"
+    },
+    {
+      "id": "DRAWING-NO-DUP",
+      "package": "at-pm",
+      "source_file": "at-pm/version.lsp",
+      "symbol": "at-pm:ai-revision-audit",
+      "line": 152,
+      "rule_type": "drawing-meta",
+      "code": "DRAWING-NO-DUP",
+      "description": "图号重复",
+      "keys": [
+        "图号"
+      ],
+      "thresholds": {
+        "unique_field": "图号"
+      },
+      "status": "implemented",
+      "source": "at-pm/version.lsp at-pm:ai-revision-audit（atlisp.drawing-meta.v1）"
+    },
+    {
+      "id": "REV-DUP",
+      "package": "at-pm",
+      "source_file": "at-pm/version.lsp",
+      "symbol": "at-pm:ai-revision-audit",
+      "line": 150,
+      "rule_type": "drawing-meta",
+      "code": "REV-DUP",
+      "description": "同图号同版次重复",
+      "keys": [
+        "图号",
+        "版次"
+      ],
+      "thresholds": {
+        "unique_pair": [
+          "图号",
+          "版次"
+        ]
+      },
+      "status": "implemented",
+      "source": "at-pm/version.lsp at-pm:ai-revision-audit（atlisp.drawing-meta.v1）"
+    },
+    {
+      "id": "BMS-ID-DUP",
+      "package": "at-bms",
+      "source_file": "at-bms/extend.lsp",
+      "symbol": "at-bms:ai-validation",
+      "line": 18,
+      "rule_type": "bms-validation",
+      "code": "BMS-ID-DUP",
+      "description": "设备编号重复",
+      "keys": [
+        "ss",
+        "opts"
+      ],
+      "thresholds": {},
+      "status": "implemented",
+      "source": "at-bms/extend.lsp at-bms:ai-validation（atlisp.bms-validation.v1）"
+    },
+    {
+      "id": "BMS-NO-ROOM",
+      "package": "at-bms",
+      "source_file": "at-bms/extend.lsp",
+      "symbol": "at-bms:ai-validation",
+      "line": 22,
+      "rule_type": "bms-validation",
+      "code": "BMS-NO-ROOM",
+      "description": "点位无房间归属",
+      "keys": [
+        "ss",
+        "opts"
+      ],
+      "thresholds": {},
+      "status": "implemented",
+      "source": "at-bms/extend.lsp at-bms:ai-validation（atlisp.bms-validation.v1）"
+    },
+    {
+      "id": "BMS-NO-PROTOCOL",
+      "package": "at-bms",
+      "source_file": "at-bms/extend.lsp",
+      "symbol": "at-bms:ai-validation",
+      "line": 25,
+      "rule_type": "bms-validation",
+      "code": "BMS-NO-PROTOCOL",
+      "description": "有类型但缺协议或设备类型为未知",
+      "keys": [
+        "ss",
+        "opts"
+      ],
+      "thresholds": {},
+      "status": "implemented",
+      "source": "at-bms/extend.lsp at-bms:ai-validation（atlisp.bms-validation.v1）"
+    },
+    {
+      "id": "BMS-UNKNOWN-TYPE",
+      "package": "at-bms",
+      "source_file": "at-bms/extend.lsp",
+      "symbol": "at-bms:ai-validation",
+      "line": 28,
+      "rule_type": "bms-validation",
+      "code": "BMS-UNKNOWN-TYPE",
+      "description": "未知设备类型",
+      "keys": [
+        "ss",
+        "opts"
+      ],
+      "thresholds": {},
+      "status": "implemented",
+      "source": "at-bms/extend.lsp at-bms:ai-validation（atlisp.bms-validation.v1）"
+    },
+    {
+      "id": "at-library:audit-status",
+      "package": "at-library",
+      "source_file": "at-library/audit.lsp",
+      "symbol": "at-library:ai-audit-drawing",
+      "line": 16,
+      "rule_type": "block-audit",
+      "description": "图块合规审查状态：standard-candidate（标准节点候选）/ library（图库符号）/ unknown（未入库，附最多 N 条图库建议）",
+      "keys": [
+        "status",
+        "suggestions"
+      ],
+      "thresholds": {
+        "statuses": [
+          "standard-candidate",
+          "library",
+          "unknown"
+        ],
+        "audit_max_suggest": 3
+      },
+      "status": "implemented",
+      "source": "at-library/audit.lsp at-library:ai-audit-drawing"
+    },
+    {
+      "id": "at-library:duplicate-blocks",
+      "package": "at-library",
+      "source_file": "at-library/reuse.lsp",
+      "symbol": "at-library:ai-duplicate-blocks",
+      "line": 86,
+      "rule_type": "duplicate-block",
+      "description": "按块定义结构签名（图元类型计数 + ATTDEF 标签集）识别同几何/同结构异名块",
+      "keys": [
+        "signature",
+        "blocks",
+        "similarity",
+        "reason"
+      ],
+      "thresholds": {
+        "similarity": 1.0,
+        "reason": "same-structure"
+      },
+      "status": "implemented",
+      "source": "at-library/reuse.lsp at-library:ai-duplicate-blocks"
+    }
+  ]
+}

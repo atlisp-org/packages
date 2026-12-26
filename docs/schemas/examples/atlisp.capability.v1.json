@@ -1,0 +1,73 @@
+{
+  "meta": {
+    "generated": "2026-12-26T17:00:00+08:00",
+    "schema": "atlisp.capability.v1",
+    "version": "1.0.0",
+    "source": "example slice of packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
+    "package_count": 2,
+    "entry_count": 3
+  },
+  "packages": [
+    {
+      "name": "at-validate",
+      "version": "0.4.0",
+      "category": "开发工具",
+      "description": "运行时包验证工具：括号匹配检查、未定义函数检测、重复定义检测、依赖检查等。",
+      "ai_entries": 2
+    },
+    {
+      "name": "at-site",
+      "version": "0.1.0",
+      "category": "建筑工程",
+      "description": "施工总平面布置最小切片：塔吊基础/回转覆盖/臂长编号、施工道路、围挡、临建堆场，场地工程量统计与 atlisp.site.v1 JSON 导出；支持无交互 AI 入口。",
+      "ai_entries": 1
+    }
+  ],
+  "entries": [
+    {
+      "name": "at-site:ai-tower-crane",
+      "package": "at-site",
+      "namespace": "at-site",
+      "local_name": "ai-tower-crane",
+      "params": ["pt", "radius", "opts"],
+      "returns": "alist 或 nil",
+      "doc": "AI 入口：绘制塔吊平面示意（基础矩形 + 覆盖圆 + 臂线 + 编号文字）。\npt: 塔吊中心点，radius: 回转覆盖半径(mm，须 >0)，opts 字符串键：arm-angle（度，默认 0）、\nid（编号，默认 TC-01）、layer（默认 SITE-CRANE）、block-size（基础边长，默认 6000）。\n返回 ((\"base\" . ename) (\"circle\" . ename) (\"arm\" . ename) (\"label\" . ename))；失败 nil。",
+      "example": "(at-site:ai-tower-crane '(0 0 0) 50000 '((\"id\" . \"TC-01\")))",
+      "source_file": "at-site/crane.lsp",
+      "line": 3,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files"
+    },
+    {
+      "name": "at-validate:ai-fire-check",
+      "package": "at-validate",
+      "namespace": "at-validate",
+      "local_name": "ai-fire-check",
+      "params": ["params"],
+      "returns": "alist 或 nil",
+      "doc": "AI 入口：消防规则检查（不取点、不弹框），返回 alist。\nparams 字符串键 alist：\n  category   建筑类别（住宅/公共/地下，默认公共）\n  fire-areas 闭合多段线/面域 ename 表\n  corridors  疏散路径（LINE/LWPOLYLINE）ename 表\n  roads      车道表：alist（width/height/radius，单位 m）或闭合多段线 ename 表\n返回：violations / rows / category / area-limit / egress-limit / road-rules。",
+      "example": "(at-validate:ai-fire-check '((\"category\" . \"公共\")\n   (\"fire-areas\" . areas) (\"corridors\" . paths)))",
+      "source_file": "at-validate/fire.lsp",
+      "line": 217,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files"
+    },
+    {
+      "name": "at-validate:ai-governance-check",
+      "package": "at-validate",
+      "namespace": "at-validate",
+      "local_name": "ai-governance-check",
+      "params": ["opts"],
+      "returns": "alist",
+      "doc": "AI 入口：图纸治理规则检查（统一报告，兼容现有规则引擎）。\n  opts 字符串键：rules（规则表/文件路径）、ss（选择集/nil=全图）、\n  include-proxy（懒加载 at-proxy 风险诊断）、include-quality（懒加载 at-digital 质量）。\n  return: alist（schema atlisp.governance.v1 / summary / violations / proxy / quality / skipped）。",
+      "example": "(at-validate:ai-governance-check nil)",
+      "source_file": "at-validate/governance.lsp",
+      "line": 345,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files"
+    }
+  ]
+}

@@ -9,6 +9,20 @@
       "name": "示例：图框/房间/门窗识图与办公室平面绘图 Spec",
       "discipline": "arch",
       "fixture_kind": "synthetic_sample"
+    },
+    {
+      "id": "case-002-multiframe-tables",
+      "path": "cases/case-002-multiframe-tables",
+      "name": "合成：多图框/图签/门窗表与图纸目录识图",
+      "discipline": "arch",
+      "fixture_kind": "synthetic_sample"
+    },
+    {
+      "id": "case-003-rooms-openings-issues",
+      "path": "cases/case-003-rooms-openings-issues",
+      "name": "合成：房间/门窗语义对象与合规问题清单识图",
+      "discipline": "arch",
+      "fixture_kind": "synthetic_sample"
     }
   ]
 }

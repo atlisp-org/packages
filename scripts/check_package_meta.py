@@ -9,6 +9,11 @@ import re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+try:
+    import gen_capability_registry as cap_reg
+except Exception:  # pragma: no cover - keep checker usable standalone
+    cap_reg = None
 FLAGSHIP = ["at-digital", "at-validate", "at-proxy", "at-bim", "at-library",
             "std-details", "at-bms", "at-site", "prefabricated-building", "at-pm"]
 
@@ -49,11 +54,19 @@ def check(pkg):
     if not (d / "PLAN.md").is_file() and pkg != "at-pm":
         warns.append(f"{pkg}: PLAN.md missing")
     ai_fns = set()
+    missing_docs = set()
     for src in sorted(d.glob("*.lsp")):
         if src.name == "pkg.lsp": continue
         # skip resource rule profiles? all .lsp scanned
-        for m in re.finditer(r"\(defun\s+([A-Za-z0-9_@:*.-]+:ai-[A-Za-z0-9_*?+.-]+)", src.read_text(encoding="utf-8", errors="replace")):
+        code = src.read_text(encoding="utf-8", errors="replace")
+        for m in re.finditer(r"\(defun\s+([A-Za-z0-9_@:*.-]+:ai-[A-Za-z0-9_*?+.-]+)", code):
             ai_fns.add(m.group(1))
+        if cap_reg is not None:
+            for rec in cap_reg.scan_ai_defuns(code):
+                if not rec["doc"]:
+                    missing_docs.add(rec["name"])
+    for fn in sorted(missing_docs):
+        warns.append(f"{pkg}: AI entry missing docstring: {fn}")
     readme = (d / "README.md").read_text(encoding="utf-8", errors="replace") if (d / "README.md").is_file() else ""
     for fn in sorted(ai_fns):
         short = fn.split(":ai-", 1)[1]

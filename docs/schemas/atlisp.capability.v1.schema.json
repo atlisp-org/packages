@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlisp.cn/schemas/atlisp.capability.v1.schema.json",
+  "title": "atlisp.capability.v1",
+  "description": "机器可读能力注册中心：@lisp 各包的真实 ai-* 无交互入口目录。由 scripts/gen_capability_registry.py 扫描 pkg.lsp 与 *.lsp 中 (defun ns:ai-*) 生成；interactive/write 为基于函数体的启发式标记，消费者应结合 verified/origin 判断可用性。",
+  "type": "object",
+  "required": ["meta", "packages", "entries"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["generated", "schema", "version", "source"],
+      "properties": {
+        "generated": {"type": "string"},
+        "schema": {"const": "atlisp.capability.v1"},
+        "version": {"type": "string"},
+        "source": {"type": "string"},
+        "package_count": {"type": "integer", "minimum": 0},
+        "entry_count": {"type": "integer", "minimum": 0}
+      }
+    },
+    "packages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "version", "category", "description", "ai_entries"],
+        "properties": {
+          "name": {"type": "string"},
+          "version": {"type": "string"},
+          "category": {"type": "string"},
+          "description": {"type": "string"},
+          "ai_entries": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "package", "namespace", "local_name", "params", "source_file", "interactive", "write"],
+        "properties": {
+          "name": {"type": "string", "description": "完整函数名 ns:ai-*"},
+          "package": {"type": "string", "description": "所属包目录名"},
+          "namespace": {"type": "string", "description": "命名空间前缀（如 at-select / @block / @ / psk）"},
+          "local_name": {"type": "string", "description": "冒号后的函数名，以 ai- 开头"},
+          "params": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "形参列表（不含 / 后的局部变量）"
+          },
+          "returns": {"type": "string", "description": "defun 第 2 个字符串（返回类型/说明）"},
+          "doc": {"type": "string", "description": "defun 第 1 个字符串（功能说明）"},
+          "example": {"type": "string", "description": "defun 第 3 个字符串（示例调用）"},
+          "source_file": {"type": "string", "description": "相对 packages 根目录的源码路径"},
+          "line": {"type": "integer", "minimum": 1},
+          "interactive": {"type": "boolean", "description": "启发式：函数体是否含 getpoint/entsel/dcl 等交互输入调用"},
+          "write": {"type": "boolean", "description": "启发式：函数体是否含 entmake/entmod/vla-put/command/write-line/setvar/配置写入等修改操作"},
+          "origin": {"enum": ["pkg-files", "unlisted", "unknown"], "description": "源码是否登记在 pkg.lsp :FILES"},
+          "verified": {"type": "boolean", "description": "可选：是否经 CAD 真机实测验证"}
+        }
+      }
+    }
+  }
+}

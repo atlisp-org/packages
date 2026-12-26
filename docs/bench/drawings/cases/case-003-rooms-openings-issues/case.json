@@ -1,0 +1,26 @@
+{
+  "id": "case-003-rooms-openings-issues",
+  "name": "合成：房间/门窗语义对象与合规问题清单识图",
+  "discipline": "arch",
+  "description": "三房间（办公室/会议室/走廊）、两门两窗、轴网与门窗块属性；问题清单覆盖 GOVERNANCE 图签日期、TEXT-MIN 字高、ATTR-REQUIRED 块属性三类规则。",
+  "drawing": "input.dwg（本地合成样本，不入库）",
+  "expected_facts": "expected.facts.json",
+  "design_spec": "design-spec.json",
+  "thresholds": {
+    "summary_exact": true,
+    "layers_recall": 1.0,
+    "texts_recall": 1.0,
+    "rooms_recall": 1.0,
+    "doors_recall": 1.0,
+    "windows_recall": 1.0,
+    "titleblock_recall": 1.0,
+    "tables_recall": 1.0,
+    "issues_precision": 1.0,
+    "issues_recall": 1.0,
+    "issues_f1": 1.0
+  },
+  "notes": [
+    "期望事实为合成数据；issues rule_id 与 docs/compliance-rules.json 一致",
+    "规则阈值示例（2.5 字高）仅用于基准自检，不替代专业审查"
+  ]
+}

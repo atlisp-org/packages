@@ -1,0 +1,189 @@
+{
+  "schema": "atlisp.design-spec.v1",
+  "generated": "2026-12-26T17:25:00+08:00",
+  "intent": "在二层平面图上补齐房间/门窗语义标注与问题清单（自检）",
+  "mode": "annotate",
+  "discipline": "arch",
+  "units": "mm",
+  "scale": "1:100",
+  "sheet": {
+    "size": "A3",
+    "orientation": "landscape",
+    "titleblock": {
+      "图名": "二层平面图",
+      "比例": "1:100"
+    },
+    "layer_map": {
+      "wall": "WALL",
+      "door": "DOOR",
+      "window": "WINDOW",
+      "dimension": "DIM",
+      "text": "TEXT",
+      "title": "TITLE"
+    }
+  },
+  "layers": [
+    {
+      "name": "WALL",
+      "color": 7,
+      "linetype": "Continuous",
+      "category": "arch"
+    },
+    {
+      "name": "DOOR",
+      "color": 3,
+      "linetype": "Continuous",
+      "category": "arch"
+    },
+    {
+      "name": "WINDOW",
+      "color": 4,
+      "linetype": "Continuous",
+      "category": "arch"
+    },
+    {
+      "name": "TEXT",
+      "color": 2,
+      "linetype": "Continuous",
+      "category": "annotation"
+    },
+    {
+      "name": "DIM",
+      "color": 2,
+      "linetype": "Continuous",
+      "category": "annotation"
+    },
+    {
+      "name": "TITLE",
+      "color": 7,
+      "linetype": "Continuous",
+      "category": "annotation"
+    },
+    {
+      "name": "AXIS",
+      "color": 8,
+      "linetype": "CENTER",
+      "category": "arch"
+    }
+  ],
+  "elements": [
+    {
+      "id": "room-1",
+      "type": "room",
+      "layer": "WALL",
+      "params": {
+        "name": "办公室",
+        "area": 18.0
+      }
+    },
+    {
+      "id": "room-2",
+      "type": "room",
+      "layer": "WALL",
+      "params": {
+        "name": "会议室",
+        "area": 21.0
+      }
+    },
+    {
+      "id": "room-3",
+      "type": "room",
+      "layer": "WALL",
+      "params": {
+        "name": "走廊",
+        "area": 9.0
+      }
+    },
+    {
+      "id": "door-1",
+      "type": "door",
+      "layer": "DOOR",
+      "params": {
+        "block": "M1021",
+        "width": 1000
+      }
+    },
+    {
+      "id": "door-2",
+      "type": "door",
+      "layer": "DOOR",
+      "params": {
+        "block": "M1521",
+        "width": 1500
+      }
+    },
+    {
+      "id": "window-1",
+      "type": "window",
+      "layer": "WINDOW",
+      "params": {
+        "block": "C1515",
+        "width": 1500
+      }
+    },
+    {
+      "id": "window-2",
+      "type": "window",
+      "layer": "WINDOW",
+      "params": {
+        "block": "C1815",
+        "width": 1800
+      }
+    }
+  ],
+  "constraints": [
+    {
+      "id": "c1",
+      "type": "attr_required",
+      "target": [
+        "door-1"
+      ],
+      "value": [
+        "编号"
+      ],
+      "description": "门块 M1021 应包含属性 编号"
+    }
+  ],
+  "checks": [
+    {
+      "id": "k1",
+      "kind": "entity_count",
+      "params": {
+        "layer": "DOOR",
+        "type": "INSERT",
+        "min": 2,
+        "max": 2
+      },
+      "required": true
+    },
+    {
+      "id": "k2",
+      "kind": "rule_set",
+      "params": {
+        "profile": "arch"
+      },
+      "required": true
+    },
+    {
+      "id": "k3",
+      "kind": "screenshot",
+      "params": {
+        "prompt": "图中应包含办公室/会议室/走廊三个房间与门窗"
+      },
+      "required": false
+    }
+  ],
+  "provenance": {
+    "generated_by": "cad-designer",
+    "model": "deepseek/deepseek-flash",
+    "prompt_version": "design-spec-v1",
+    "source_request": "标注二层平面图的房间、门窗并列出问题"
+  },
+  "coordinate_system": {
+    "origin": [
+      0,
+      0
+    ],
+    "rotation": 0
+  }
+}

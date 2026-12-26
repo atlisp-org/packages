@@ -1,0 +1,51 @@
+{
+  "schema": "atlisp.compliance-rule.v1",
+  "generated": "2026-12-26T17:10:00+08:00",
+  "source": {
+    "description": "example slice of docs/compliance-rules.json",
+    "packages": ["at-validate"],
+    "note": "示例切片；完整规则见 docs/compliance-rules.json"
+  },
+  "summary": {
+    "rule_count": 2,
+    "by_package": {"at-validate": 2},
+    "by_status": {"example-not-verified": 2}
+  },
+  "rules": [
+    {
+      "id": "TEXT-MIN",
+      "package": "at-validate",
+      "source_file": "at-validate/rules.lsp",
+      "symbol": "at-validate:default-rules",
+      "line": 243,
+      "rule_type": "text-height",
+      "code": "TEXT-MIN",
+      "description": "文字/标注字高小于下限 min（min<=0 不检查）",
+      "keys": ["min", "max", "layers"],
+      "thresholds": {"min": 2.5, "max": 0.0, "layers": ["*"]},
+      "status": "example-not-verified",
+      "needs_mapping": true,
+      "source": "at-validate/rules.lsp at-validate:default-rules（内置示例，非规范强条）",
+      "notes": "rules-sample.lsp 示例：min=2.5 max=10.0"
+    },
+    {
+      "id": "FIRE-AREA",
+      "package": "at-validate",
+      "source_file": "at-validate/fire.lsp",
+      "symbol": "at-validate:ai-fire-check",
+      "line": 256,
+      "rule_type": "fire-area",
+      "code": "FIRE-AREA",
+      "description": "防火分区面积超过分建筑类别的上限（m²）",
+      "keys": ["category", "fire-areas"],
+      "thresholds": {
+        "unit": "m2",
+        "by_category": {"住宅": 2500.0, "公共": 2500.0, "地下": 1000.0}
+      },
+      "status": "example-not-verified",
+      "needs_mapping": true,
+      "source": "at-validate/fire.lsp at-validate:fire-rules（示例-待校核）",
+      "notes": "fire-rules source 字段为 '示例-待校核'，须按现行消防规范与地方细则校核"
+    }
+  ]
+}

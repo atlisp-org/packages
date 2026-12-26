@@ -348,12 +348,14 @@ GAP-OPENINGS 为 T 时把缺口切成 T3-GAP 洞口；为 nil 时保留整墙，
       (setq i (1+ i))))
   (if best (list best bestd) nil))
 
-(defun at-bim:t3-insert-opening (ins kind level z hh origin walls
-                                 / sz w h sill pt p local wall hit dir cand ok id ps)
+(defun at-bim:t3-insert-opening (ins kind level z hh origin walls opts
+                                 / sz w h sill pt p local wall hit dir cand ok id ps
+                                   wd wp host th2 p1 p2 ang dir2 near)
   "把门窗 INSERT 做成墙洞口，返回洞口 ID 或 nil。
-pt 是源图坐标；候选点依次尝试插入点、沿墙 ±w/2。"
+pt 是源图坐标；候选点依次尝试插入点、沿墙 ±w/2。
+opts 的 INFILL-OPENINGS 为 T 时，无合适墙段则补一段窗墙/过梁宿主墙再开洞。"
   "洞口 ID 或 nil"
-  "示例: (at-bim:t3-insert-opening ins \"DOOR\" \"L1\" 0.0 3600.0 origin walls)"
+  "示例: (at-bim:t3-insert-opening ins \"DOOR\" \"L1\" 0.0 3600.0 origin walls nil)"
   (setq sz (at-bim:dxf-insert-size ins kind)
         w (car sz) h (cadr sz) sill (caddr sz)
         p (cdr (assoc "PT" ins))
@@ -385,6 +387,38 @@ pt 是源图坐标；候选点依次尝试插入点、沿墙 ±w/2。"
                 (setq id (at-bim:ai-opening-ex wall c w h sill kind
                                                (list (cons "PSET" ps))))
                 (if id (setq ok id)))))
+        (if (and (null ok) (at-bim:opt opts "INFILL-OPENINGS" nil))
+            (progn
+              (setq th2 200.0
+                    near (at-bim:t3-nearest-wall local walls))
+              (if (and near (setq wd (at-bim:get-data (car near)))
+                       (setq wp (cdr (assoc "PARAMS" wd)))
+                       (cdr (assoc "TH" wp)))
+                  (setq th2 (cdr (assoc "TH" wp))))
+              (setq ang (rem (cdr (assoc "ROT" ins)) 180.0))
+              (if (and (>= ang 45.0) (<= ang 135.0))
+                  (setq dir2 (list 0.0 1.0))
+                  (setq dir2 (list 1.0 0.0)))
+              (setq p1 (list (- (car local)
+                                (* (+ (/ w 2.0) 200.0) (car dir2)))
+                             (- (cadr local)
+                                (* (+ (/ w 2.0) 200.0) (cadr dir2))))
+                    p2 (list (+ (car local)
+                                (* (+ (/ w 2.0) 200.0) (car dir2)))
+                             (+ (cadr local)
+                                (* (+ (/ w 2.0) 200.0) (cadr dir2))))
+                    host (at-bim:ai-wall
+                          (list p1 p2) th2 hh z
+                          (list (cons "LEVEL" level)
+                                (cons "TYPE" "WALL-T3-INFILL")
+                                (cons "PSET" (list (cons "Source" "T3-INFILL")))
+                                (cons "MATERIAL" "C30"))))
+              (if host
+                  (setq id (at-bim:ai-opening-ex
+                            host local w h sill kind
+                            (list (cons "PSET" ps))))
+                  (setq id nil))
+              (if id (setq ok id))))
         ok)))
 
 (defun at-bim:pt-in-poly (p pts / x y n i j a b xi yi xj yj inside)
@@ -599,7 +633,7 @@ opts:
                                            (>= (at-bim:dxf-py ins) (car b))
                                            (<= (at-bim:dxf-py ins) (cadr b)))
                                       (if (at-bim:t3-insert-opening
-                                           ins kind (car lv) z hh band-origin made)
+                                           ins kind (car lv) z hh band-origin made opts)
                                           (setq nopen (1+ nopen))))))
                             ;; ROOM 图层闭合多段线 → IfcSpace
                             (if (at-bim:opt opts "ROOMS" T)

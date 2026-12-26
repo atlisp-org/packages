@@ -99,6 +99,7 @@
   "opening_rules": {
     "max_gap_mm": 8000.0,
     "gap_openings": false,
-    "seal_extra_mm": 1200.0
+    "seal_extra_mm": 1200.0,
+    "infill_missing_openings": true
   }
 }

@@ -1135,5 +1135,5 @@ IfcOpenShell 0.9 的 schema 与 EXPRESS 规则校验均为 0 error。
   STAIR 直跑梯段识别）
 - 自动流水线：`scripts/run_4arch_pipeline.py`（抽取 → CAD 导入 →
   IfcSpace/IfcSlab → IfcStair → IFC/DWG → 计数/包围盒/质量审计门禁）
-- 4# 当前结果：5 层、墙 336、柱 96、门 62、窗 62、房间 27、楼地面 27、
+- 4# 当前结果：5 层、墙 380、柱 96、门 68、窗 98、房间 27、楼地面 27、
   楼梯 23；质量审查 PASS 7 / FAIL 0。

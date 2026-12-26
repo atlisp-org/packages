@@ -70,7 +70,7 @@ def mcp_call(host, tool, arguments, timeout=25):
         return 'ERR ' + str(e)
 
 
-def build_lisp(meta, cad_pkg, cad_dxf, cad_ifc, cad_dwg, slab_th, opening_rules=None):
+def build_lisp(meta, cad_pkg, cad_dxf, cad_ifc, cad_dwg, slab_th, opening_rules=None, override_files=None):
     files = ('at-bim', 'geom', 'elem', 'wall', 'opening', 'recog-wall', 'recog-stru',
              'level', 'pset', 'clip', 'material', 'rebar', 'mep', 'check',
              'ifc-write', 'ifc-core', 'io', 'elev', 'json-in', 'dxf', 'dxf-t3',
@@ -88,6 +88,12 @@ def build_lisp(meta, cad_pkg, cad_dxf, cad_ifc, cad_dwg, slab_th, opening_rules=
     L.append('      (setq pipe-load-errors')
     L.append('            (cons (cons pipe-f (vl-catch-all-error-message pipe-r))')
     L.append('                  pipe-load-errors))))')
+    for ov in (override_files or []):
+        L.append('(setq pipe-ov (vl-catch-all-apply \'load (list ' + lisp_value(ov) + ')))')
+        L.append('(if (vl-catch-all-error-p pipe-ov)')
+        L.append('    (setq pipe-load-errors')
+        L.append('          (cons (cons "override" (vl-catch-all-error-message pipe-ov))')
+        L.append('                pipe-load-errors)))')
     L.append('(setq pipe-levels (quote ' + lisp_value(meta.get('levels', [])) + '))')
     L.append('(setq pipe-aligns (quote ' + lisp_value(meta.get('aligns', [])) + '))')
     L.append('(setq pipe-opts')
@@ -103,6 +109,7 @@ def build_lisp(meta, cad_pkg, cad_dxf, cad_ifc, cad_dwg, slab_th, opening_rules=
     op = opening_rules or {}
     L.append('            (cons "MAX-GAP" ' + lisp_value(float(op.get('max_gap_mm', 8000.0))) + ')')
     L.append('            (cons "GAP-OPENINGS" ' + ('T' if op.get('gap_openings', False) else 'nil') + ')')
+    L.append('            (cons "INFILL-OPENINGS" ' + ('T' if op.get('infill_missing_openings', False) else 'nil') + ')')
     L.append('            (cons "MATERIAL" "C30")))')
     L.append('(setq pipe-import')
     L.append('      (vl-catch-all-apply \'at-bim:ai-import-dxf-t3')
@@ -313,6 +320,13 @@ def main():
     cad_pkg = cad_path(Path(args.cad_root) / 'atlisp/packages/at-bim/', args.cad_root)
     if not cad_pkg.endswith('/'):
         cad_pkg += '/'
+    # dxf.lsp/dxf-t3.lsp 是 4# 修复重点，复制到 CAD 可见的固定路径并覆盖加载，
+    # 避免 SMB 对仓库路径内容缓存读到旧版本
+    ov_dxf = args.work_dir / 'atbim-dxf-v3.lsp'
+    ov_t3 = args.work_dir / 'atbim-dxf-t3-v3.lsp'
+    shutil.copy2(ROOT / 'dxf.lsp', ov_dxf)
+    shutil.copy2(ROOT / 'dxf-t3.lsp', ov_t3)
+    override_files = [cad_path(ov_dxf, args.cad_root), cad_path(ov_t3, args.cad_root)]
     cad_dxf = cad_path(out_dxf, args.cad_root)
     ifc_path = args.work_dir / rules['outputs']['ifc_name']
     ifc_draft = args.work_dir / rules['outputs']['draft_ifc_name']
@@ -328,7 +342,8 @@ def main():
     build_text = build_lisp(meta, cad_pkg, cad_dxf, cad_path(ifc_path, args.cad_root),
                             cad_path(dwg_run_path, args.cad_root),
                             rules['slab_rules']['thickness_mm'],
-                            rules.get('opening_rules'))
+                            rules.get('opening_rules'),
+                            override_files)
     build_file.write_text(build_text, encoding='utf-8')
     stable_build.write_text(build_text, encoding='utf-8')
     print('[2/4] 生成建模 LISP:', build_file)

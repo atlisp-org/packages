@@ -15,7 +15,7 @@
   "summary": {
     "entity_count": 6,
     "layer_count": 4,
-    "block_count": 1,
+    "block_count": 2,
     "frame_count": 1,
     "text_count": 3,
     "dimension_count": 1,
@@ -30,7 +30,12 @@
       "name": "A3-01",
       "handle": "1A0",
       "layout": "Model",
-      "bbox": [0, 0, 420, 297],
+      "bbox": [
+        0,
+        0,
+        420,
+        297
+      ],
       "scale": "1:100",
       "titleblock": {
         "图号": "A-101",
@@ -42,27 +47,134 @@
     }
   ],
   "layers": [
-    {"name": "WALL", "color": 7, "linetype": "Continuous", "frozen": false, "off": false, "count": 2},
-    {"name": "DOOR", "color": 3, "linetype": "Continuous", "frozen": false, "off": false, "count": 1},
-    {"name": "WINDOW", "color": 4, "linetype": "Continuous", "frozen": false, "off": false, "count": 1},
-    {"name": "TEXT", "color": 2, "linetype": "Continuous", "frozen": false, "off": false, "count": 1}
+    {
+      "name": "WALL",
+      "color": 7,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 2
+    },
+    {
+      "name": "DOOR",
+      "color": 3,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 1
+    },
+    {
+      "name": "WINDOW",
+      "color": 4,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 1
+    },
+    {
+      "name": "TEXT",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 1
+    }
   ],
   "entities": [
-    {"type": "LWPOLYLINE", "handle": "1B0", "layer": "WALL", "bbox": [0, 0, 6000, 4000]},
-    {"type": "INSERT", "handle": "1B1", "layer": "DOOR", "block": "M1021", "attribs": {"宽": "1000"}},
-    {"type": "INSERT", "handle": "1B2", "layer": "WINDOW", "block": "C1515", "attribs": {"宽": "1500"}},
-    {"type": "TEXT", "handle": "1B3", "layer": "TEXT", "text": "办公室"},
-    {"type": "DIMENSION", "handle": "1B4", "layer": "DIM"},
-    {"type": "ACAD_TABLE", "handle": "1B5", "layer": "TITLE"}
+    {
+      "type": "LWPOLYLINE",
+      "handle": "1B0",
+      "layer": "WALL",
+      "bbox": [
+        0,
+        0,
+        6000,
+        4000
+      ]
+    },
+    {
+      "type": "INSERT",
+      "handle": "1B1",
+      "layer": "DOOR",
+      "block": "M1021",
+      "attribs": {
+        "宽": "1000"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "1B2",
+      "layer": "WINDOW",
+      "block": "C1515",
+      "attribs": {
+        "宽": "1500"
+      }
+    },
+    {
+      "type": "TEXT",
+      "handle": "1B3",
+      "layer": "TEXT",
+      "text": "办公室"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "1B4",
+      "layer": "DIM"
+    },
+    {
+      "type": "ACAD_TABLE",
+      "handle": "1B5",
+      "layer": "TITLE"
+    }
   ],
   "blocks": [
-    {"name": "M1021", "count": 1, "layer": "DOOR", "has_attributes": true, "attrib_tags": ["宽"]},
-    {"name": "C1515", "count": 1, "layer": "WINDOW", "has_attributes": true, "attrib_tags": ["宽"]}
+    {
+      "name": "M1021",
+      "count": 1,
+      "layer": "DOOR",
+      "has_attributes": true,
+      "attrib_tags": [
+        "宽"
+      ]
+    },
+    {
+      "name": "C1515",
+      "count": 1,
+      "layer": "WINDOW",
+      "has_attributes": true,
+      "attrib_tags": [
+        "宽"
+      ]
+    }
   ],
   "texts": [
-    {"handle": "1B3", "layer": "TEXT", "type": "TEXT", "content": "办公室", "x": 3000, "y": 2000, "height": 300},
-    {"handle": "1C0", "layer": "TEXT", "type": "TEXT", "content": "A-101", "x": 100, "y": 10, "height": 3},
-    {"handle": "1C1", "layer": "TEXT", "type": "TEXT", "content": "一层平面图", "x": 100, "y": 20, "height": 5}
+    {
+      "handle": "1B3",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "办公室",
+      "x": 3000,
+      "y": 2000,
+      "height": 300
+    },
+    {
+      "handle": "1C0",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "A-101",
+      "x": 100,
+      "y": 10,
+      "height": 3
+    },
+    {
+      "handle": "1C1",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "一层平面图",
+      "x": 100,
+      "y": 20,
+      "height": 5
+    }
   ],
   "tables": [
     {
@@ -71,31 +183,95 @@
       "name": "门窗表",
       "row_count": 2,
       "col_count": 2,
-      "rows": [["编号", "数量"], ["M1021", "1"]],
+      "rows": [
+        [
+          "编号",
+          "数量"
+        ],
+        [
+          "M1021",
+          "1"
+        ]
+      ],
       "source": "ACAD_TABLE"
     }
   ],
   "dimensions": [
-    {"handle": "1B4", "layer": "DIM", "type": "RotatedDimension", "text": "6000", "measured": 6000, "x": 3000, "y": -500}
+    {
+      "handle": "1B4",
+      "layer": "DIM",
+      "type": "RotatedDimension",
+      "text": "6000",
+      "measured": 6000,
+      "x": 3000,
+      "y": -500
+    }
   ],
   "rooms": [
-    {"id": "R1", "name": "办公室", "handle": "1D0", "layer": "WALL", "area": 24.0, "bbox": [0, 0, 6000, 4000], "confidence": 1.0}
+    {
+      "id": "R1",
+      "name": "办公室",
+      "handle": "1D0",
+      "layer": "WALL",
+      "area": 24.0,
+      "bbox": [
+        0,
+        0,
+        6000,
+        4000
+      ],
+      "confidence": 1.0
+    }
   ],
   "doors": [
-    {"handle": "1B1", "type": "M1021", "layer": "DOOR", "width": 1000, "bbox": [1000, 0, 2000, 0], "room": "办公室"}
+    {
+      "handle": "1B1",
+      "type": "M1021",
+      "layer": "DOOR",
+      "width": 1000,
+      "bbox": [
+        1000,
+        0,
+        2000,
+        0
+      ],
+      "room": "办公室"
+    }
   ],
   "windows": [
-    {"handle": "1B2", "type": "C1515", "layer": "WINDOW", "width": 1500, "bbox": [3500, 0, 5000, 0], "room": "办公室"}
+    {
+      "handle": "1B2",
+      "type": "C1515",
+      "layer": "WINDOW",
+      "width": 1500,
+      "bbox": [
+        3500,
+        0,
+        5000,
+        0
+      ],
+      "room": "办公室"
+    }
   ],
   "grids": [
-    {"name": "1", "direction": "vertical", "coordinate": 0, "handle": "1E0"}
+    {
+      "name": "1",
+      "direction": "vertical",
+      "coordinate": 0,
+      "handle": "1E0"
+    }
   ],
   "issues": [
     {
       "rule_id": "GOV-TITLE-001",
       "severity": "warning",
       "message": "图签缺少日期字段",
-      "evidence": {"handles": ["1A0"], "text": "A-101"},
+      "evidence": {
+        "handles": [
+          "1A0"
+        ],
+        "text": "A-101"
+      },
       "source": "at-validate:governance-rules (示例)",
       "confidence": 1.0,
       "suggestion": "补充设计日期",

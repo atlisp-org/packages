@@ -45,9 +45,10 @@
 
 ## 5. 近期任务清单（可直接派工）
 
-1. **事实提取统一化**：在 `mcp-server` 增加/扩展 `drawing_extract_facts`（或扩展
-   `drawing_audit_snapshot` 输出 `atlisp.drawing-facts.v1`），复用 `at-digital`/`at-pm`；
-   VLM 结果写入 `provenance.vision_used` 与逐条 `confidence`。
+1. **事实提取统一化**：`mcp-server` 已提供只读工具 `drawing_extract_facts`（v1.13.10，
+   输出 `atlisp.drawing-facts.v1`，复用 `drawing_audit_snapshot`）；下一步补齐 VLM 线索
+   （`provenance.vision_used`、逐条 `confidence`）、`at-pm` 图签字段归一与 `at-validate`
+   规则问题映射 `issues[]`。
 2. **规则接入**：`at-validate` 规则结果映射为 `issues[]`（`rule_id/severity/evidence/source`）。
 3. **基准扩充**：按 `docs/bench/drawings/README.md` 增补建筑/结构/机电/图签/表格算例；
    `case.json` 阈值先实测基线再收紧。

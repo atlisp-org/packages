@@ -70,14 +70,14 @@ def mcp_call(host, tool, arguments, timeout=25):
         return 'ERR ' + str(e)
 
 
-def build_lisp(meta, cad_pkg, cad_dxf, cad_ifc, cad_dwg, slab_th, opening_rules=None, override_files=None):
+def build_lisp(meta, cad_pkg, cad_dxf, cad_ifc, cad_dwg, slab_th, opening_rules=None, override_files=None, slab_data=None):
     files = ('at-bim', 'geom', 'elem', 'wall', 'opening', 'recog-wall', 'recog-stru',
              'level', 'pset', 'clip', 'material', 'rebar', 'mep', 'check',
              'ifc-write', 'ifc-core', 'io', 'elev', 'json-in', 'dxf', 'dxf-t3',
              'dxf-mep', 'dwg')
     L = []
     L.append('(setq pipe-done nil pipe-load-errors nil pipe-import nil')
-    L.append('      pipe-slab-count 0 pipe-slab-detail nil pipe-stair-made 0 pipe-stair-fail 0')
+    L.append('      pipe-slab-count 0 pipe-slab-detail nil pipe-panel-fail 0 pipe-stair-made 0 pipe-stair-fail 0')
     L.append('      pipe-export nil pipe-save nil)')
     L.append('(setq pipe-atbim-path ' + lisp_value(cad_pkg))
     L.append("      pipe-files '(" + ' '.join(lisp_value(f) for f in files) + '))')
@@ -116,15 +116,54 @@ def build_lisp(meta, cad_pkg, cad_dxf, cad_ifc, cad_dwg, slab_th, opening_rules=
     L.append('                           (list ' + lisp_value(cad_dxf) + ' pipe-opts)))')
     L.append('(if (not (vl-catch-all-error-p pipe-import))')
     L.append('    (progn')
-    L.append('      (foreach lv pipe-levels')
-    L.append('        (setq pipe-n')
-    L.append('              (vl-catch-all-apply \'at-bim:ai-floor-rooms')
-    L.append('                                   (list (car lv) ' + lisp_value(float(slab_th))
-             + ' (list (cons "MATERIAL" "C30")))))')
-    L.append('        (if (vl-catch-all-error-p pipe-n)')
-    L.append('            (setq pipe-n 0))')
-    L.append('        (setq pipe-slab-count (+ pipe-slab-count pipe-n)')
-    L.append('              pipe-slab-detail (cons (cons (car lv) pipe-n) pipe-slab-detail)))')
+    slab_storeys = (slab_data or {}).get('storeys', {}) if slab_data else {}
+    panel_levels = sorted(slab_storeys.keys())
+    if slab_data:
+        L.append('      (setq pipe-panel-levels (quote ' + lisp_value(panel_levels) + '))')
+        L.append('      (foreach lv pipe-levels')
+        L.append('        (if (not (member (car lv) pipe-panel-levels))')
+        L.append('            (progn')
+        L.append('              (setq pipe-n')
+        L.append('                    (vl-catch-all-apply \'at-bim:ai-floor-rooms')
+        L.append('                                         (list (car lv) ' + lisp_value(float(slab_th))
+                 + ' (list (cons "MATERIAL" "C30")))))')
+        L.append('              (if (vl-catch-all-error-p pipe-n)')
+        L.append('                  (setq pipe-n 0))')
+        L.append('              (setq pipe-slab-count (+ pipe-slab-count pipe-n)')
+        L.append('                    pipe-slab-detail (cons (cons (car lv) pipe-n) pipe-slab-detail)))))')
+        rows = []
+        for lv in panel_levels:
+            top = slab_data.get('levels', {}).get(lv, {}).get('top_mm', 0.0)
+            for it in slab_storeys.get(lv, []):
+                rows.append([lv, float(slab_data.get('precast_thickness_mm', 60.0)),
+                             float(top), it['pts'], it['id'], it.get('band', '')])
+        L.append('      (setq pipe-panel-slabs (quote ' + lisp_value(rows) + '))')
+        L.append('      (foreach ps pipe-panel-slabs')
+        L.append('        (setq pipe-n')
+        L.append('              (vl-catch-all-apply \'at-bim:ai-floor-pts')
+        L.append('                (list (nth 3 ps) (nth 0 ps) (nth 1 ps)')
+        L.append('                  (list (cons "TOP" (nth 2 ps))')
+        L.append('                        (cons "PSET" (list (cons "PanelID" (nth 4 ps))')
+        L.append('                                          (cons "Band" (nth 5 ps))')
+        L.append('                                          (cons "PrecastThickness" (nth 1 ps))')
+        L.append('                                          (cons "ToppingThickness" '
+                 + lisp_value(float(slab_data.get('topping_thickness_mm', 70.0))) + ')')
+        L.append('                                          (cons "TotalThickness" '
+                 + lisp_value(float(slab_data.get('total_thickness_mm', 130.0))) + ')))')
+        L.append('                        (cons "MATERIAL" "C30")))))')
+        L.append('        (if (vl-catch-all-error-p pipe-n)')
+        L.append('            (setq pipe-panel-fail (1+ pipe-panel-fail))')
+        L.append('            (setq pipe-slab-count (1+ pipe-slab-count))))')
+    else:
+        L.append('      (foreach lv pipe-levels')
+        L.append('        (setq pipe-n')
+        L.append('              (vl-catch-all-apply \'at-bim:ai-floor-rooms')
+        L.append('                                   (list (car lv) ' + lisp_value(float(slab_th))
+                 + ' (list (cons "MATERIAL" "C30")))))')
+        L.append('        (if (vl-catch-all-error-p pipe-n)')
+        L.append('            (setq pipe-n 0))')
+        L.append('        (setq pipe-slab-count (+ pipe-slab-count pipe-n)')
+        L.append('              pipe-slab-detail (cons (cons (car lv) pipe-n) pipe-slab-detail)))')
     for fid, fv in meta.get('floors', {}).items():
         for st in fv.get('stairs', []):
             args = [list(st['p1']), list(st['p2']), float(st['width']),
@@ -249,6 +288,8 @@ def validate_model(ifc_path, rules, structure_ifc=None):
         errors.append(f"windows={counts['IfcWindow']} < {vr['min_windows']}")
     if counts['IfcSpace'] < vr['min_spaces']:
         errors.append(f"spaces={counts['IfcSpace']} < {vr['min_spaces']}")
+    if 'slabs' in vr and counts['IfcSlab'] != vr['slabs']:
+        errors.append(f"slabs={counts['IfcSlab']} expected {vr['slabs']}")
     if counts['IfcSlab'] < vr['min_slabs']:
         errors.append(f"slabs={counts['IfcSlab']} < {vr['min_slabs']}")
     if counts['IfcStair'] < vr['min_stairs']:
@@ -308,6 +349,7 @@ def main():
     ap.add_argument('--host', default=None)
     ap.add_argument('--cad-root', default='/home/vitalgg')
     ap.add_argument('--structure-ifc', default=None)
+    ap.add_argument('--slabs-json', default=None)
     args = ap.parse_args()
     rules = load_json(args.rules)
     args.work_dir = Path(args.work_dir or rules['outputs']['work_dir'])
@@ -341,11 +383,26 @@ def main():
     stable_build = args.work_dir / 'build-4arch.lsp'
     # CAD 保存到唯一 DWG，避免上一轮同名 DWG 仍打开导致 SAVEAS 被锁
     dwg_run_path = args.work_dir / ('4#-arch-complete-' + run_id + '.dwg')
+    slab_data = None
+    slab_plans = rules.get('slab_rules_plans')
+    if slab_plans:
+        out_slabs = Path(args.slabs_json or slab_plans['output_json'])
+        raw_panels = Path(slab_plans['raw_panels_json'])
+        raw_cols = Path(slab_plans['raw_columns_json'])
+        if args.structure_ifc and raw_panels.exists() and raw_cols.exists():
+            subprocess.run([sys.executable, str(ROOT / 'scripts/prepare_composite_slabs.py'),
+                            '--rules', str(args.rules),
+                            '--structure-ifc', args.structure_ifc,
+                            '--out', str(out_slabs)], check=True)
+        if out_slabs.exists():
+            slab_data = load_json(out_slabs)
+            print('[slab] 使用叠合板面板:', {k: len(v) for k, v in slab_data.get('storeys', {}).items()})
     build_text = build_lisp(meta, cad_pkg, cad_dxf, cad_path(ifc_path, args.cad_root),
                             cad_path(dwg_run_path, args.cad_root),
                             rules['slab_rules']['thickness_mm'],
                             rules.get('opening_rules'),
-                            override_files)
+                            override_files,
+                            slab_data)
     build_file.write_text(build_text, encoding='utf-8')
     stable_build.write_text(build_text, encoding='utf-8')
     print('[2/4] 生成建模 LISP:', build_file)

@@ -1133,7 +1133,9 @@ IfcOpenShell 0.9 的 schema 与 EXPRESS 规则校验均为 0 error。
 - 楼层配置：`scripts/4-arch-plans.json`
 - 抽取脚本：`scripts/extract_t3_plans.py`（多图纸楼层裁剪、柱网对齐、房间连通域、
   STAIR 直跑梯段识别）
+- 叠合板脚本：`scripts/prepare_composite_slabs.py`（4# 叠合板 DXF/JSON → 柱网对齐 →
+  模型坐标叠合板面板 JSON）
 - 自动流水线：`scripts/run_4arch_pipeline.py`（抽取 → CAD 导入 →
   IfcSpace/IfcSlab → IfcStair → IFC/DWG → 计数/包围盒/质量审计门禁）
 - 4# 当前结果：5 层、墙 383、柱 96、门 69、窗 104、门窗洞口 173、
-  房间 27、楼地面 27、楼梯 23；质量审查 PASS 7 / FAIL 0。
+  房间 27、楼地面 350（343 块叠合板 + 7 块首层地面）、楼梯 23；质量审查 PASS 7 / FAIL 0。

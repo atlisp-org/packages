@@ -102,7 +102,7 @@ IfcOpeningElement = 173
 IfcDoor           = 69
 IfcWindow         = 104
 IfcSpace          = 27
-IfcSlab           = 27
+IfcSlab           = 350
 IfcStair          = 23
 ```
 
@@ -132,7 +132,7 @@ z   0.00 ..   20.30 m
 
 ```text
 PASS 7 / FAIL 0 / UNKNOWN 2（DWG↔IFC 映射需提供 --map）
-IfcWall=383 / IfcColumn=96 / IfcSpace=27 / IfcSlab=27 / IfcStair=23 / Opening=173
+IfcWall=383 / IfcColumn=96 / IfcSpace=27 / IfcSlab=350 / IfcStair=23 / Opening=173
 F1 柱网 24/24 对齐结构，最大误差 0.000008m
 ```
 
@@ -147,10 +147,47 @@ python3 scripts/run_4arch_pipeline.py \
 
 规则与门禁：`docs/architecture-processing-rules.md` + `scripts/4-arch-rules.json`。
 
+## 叠合板楼地面（真实面板）
+
+新增 `scripts/prepare_composite_slabs.py`，从 `4#楼叠合板施工图1~2_t3.dxf` 抽取：
+
+```text
+PKPM-叠合板 363 个面板轮廓
+构件编号 @ 1 363 个板号
+COLU 98 个柱心
+```
+
+按楼层带与结构 IFC 柱网匹配平移后生成真实叠合板面板：
+
+```text
+F2（一层顶）: 96 块，柱网 24/24 精确匹配
+F3（二层顶）: 96 块，柱网 24/24 精确匹配
+F4（三层顶）: 99 块，柱网 24/24 精确匹配
+RF（四层顶）: 52 块，柱网 17/17 精确匹配
+合计: 343 块
+```
+
+面板参数：
+
+```text
+预制层厚 60mm
+后浇层厚 70mm
+总厚 130mm
+预制板顶 = 楼层标高 - 70mm（IFC 质量门禁允许 0.12m 内）
+```
+
+保留 F1 7 块 130mm 房间楼地面作为首层地面占位，因此 `IfcSlab` 总计：
+
+```text
+343 叠合板 + 7 首层地面 = 350
+```
+
+水箱间层顶 20 块叠合板当前暂不导入（标高 20.3m，现有 5 层模型未建屋顶层），
+后续可单独建屋顶层。
+
 ## 待补齐
 
-1. 4# `IfcSlab` 是建筑房间楼地面占位（130mm，按房间轮廓生成），
-   尚未用 `4#楼叠合板施工图1~2/3~5` 的真实叠合板几何替换。
+1. 水箱间层顶 20 块叠合板待建屋顶层后接入。
 2. 楼梯为源图 `STAIR` 踏步线识别的直跑梯段（23 段），未做平台/梯梁/栏杆细部。
 3. 门窗：173 个门窗 INSERT 已全部生成真实洞口（69 门 + 104 窗 = 173）。
    已实现 `INFILL-OPENINGS` 策略：无合适墙段时补一段窗墙/过梁宿主墙再开洞；

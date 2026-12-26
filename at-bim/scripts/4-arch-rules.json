@@ -42,7 +42,8 @@
     "create_per_room": true,
     "thickness_mm": 130,
     "material": "C30",
-    "top_align_storey": true
+    "top_align_storey": true,
+    "mode": "composite"
   },
   "stair_rules": {
     "enabled": true,
@@ -67,7 +68,7 @@
     "min_doors": 60,
     "min_windows": 50,
     "min_spaces": 20,
-    "min_slabs": 5,
+    "min_slabs": 300,
     "min_stairs": 20,
     "require_audit_pass": true,
     "allow_unknown_rules": [
@@ -88,7 +89,8 @@
         21.0
       ]
     },
-    "openings": 173
+    "openings": 173,
+    "slabs": 350
   },
   "outputs": {
     "work_dir": "/home/vitalgg/dwg",
@@ -102,5 +104,65 @@
     "gap_openings": false,
     "seal_extra_mm": 1200.0,
     "infill_missing_openings": true
+  },
+  "slab_rules_plans": {
+    "raw_panels_json": "/home/vitalgg/dwg/4-slab-panels.json",
+    "raw_columns_json": "/home/vitalgg/dwg/4-slab-columns.json",
+    "output_json": "/home/vitalgg/dwg/4-arch-slabs.json",
+    "precast_thickness_mm": 60.0,
+    "topping_thickness_mm": 70.0,
+    "total_thickness_mm": 130.0,
+    "bands": [
+      {
+        "id": "1F",
+        "target_level": "F2",
+        "align_level": "F2",
+        "y_range": [
+          -660000,
+          -630000
+        ],
+        "enabled": true
+      },
+      {
+        "id": "2F",
+        "target_level": "F3",
+        "align_level": "F2",
+        "y_range": [
+          -700000,
+          -675000
+        ],
+        "enabled": true
+      },
+      {
+        "id": "3F",
+        "target_level": "F4",
+        "align_level": "F3",
+        "y_range": [
+          -745000,
+          -715000
+        ],
+        "enabled": true
+      },
+      {
+        "id": "4F",
+        "target_level": "RF",
+        "align_level": "F4",
+        "y_range": [
+          -790000,
+          -760000
+        ],
+        "enabled": true
+      },
+      {
+        "id": "5F",
+        "target_level": "RF",
+        "align_level": "F4",
+        "y_range": [
+          -830000,
+          -800000
+        ],
+        "enabled": false
+      }
+    ]
   }
 }

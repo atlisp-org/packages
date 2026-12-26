@@ -1,0 +1,289 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlisp.cn/schemas/atlisp.drawing-facts.v1.schema.json",
+  "title": "atlisp.drawing-facts.v1",
+  "description": "图纸识图事实契约：确定性实体/图层/图签/文字/表格/尺寸/语义对象 + 带证据的问题清单。每条结论可追溯到 handle/坐标/图层/来源。",
+  "type": "object",
+  "required": [
+    "schema",
+    "generated",
+    "source",
+    "summary",
+    "layers",
+    "entities",
+    "texts",
+    "dimensions",
+    "tables",
+    "frames"
+  ],
+  "properties": {
+    "schema": {
+      "const": "atlisp.drawing-facts.v1"
+    },
+    "generated": {
+      "type": "string"
+    },
+    "source": {
+      "type": "object",
+      "required": ["drawing", "units"],
+      "properties": {
+        "drawing": {"type": "string"},
+        "path": {"type": ["string", "null"]},
+        "units": {"type": "string"},
+        "scale": {"type": ["string", "null"]},
+        "cad_platform": {"type": ["string", "null"]},
+        "cad_version": {"type": ["string", "null"]},
+        "extractor": {"type": "string"},
+        "extractor_version": {"type": "string"},
+        "privacy": {"type": "object"}
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "entity_count",
+        "layer_count",
+        "block_count",
+        "frame_count",
+        "text_count",
+        "dimension_count",
+        "table_count"
+      ],
+      "properties": {
+        "entity_count": {"type": "integer", "minimum": 0},
+        "layer_count": {"type": "integer", "minimum": 0},
+        "block_count": {"type": "integer", "minimum": 0},
+        "frame_count": {"type": "integer", "minimum": 0},
+        "text_count": {"type": "integer", "minimum": 0},
+        "dimension_count": {"type": "integer", "minimum": 0},
+        "table_count": {"type": "integer", "minimum": 0},
+        "room_count": {"type": "integer", "minimum": 0},
+        "door_count": {"type": "integer", "minimum": 0},
+        "window_count": {"type": "integer", "minimum": 0},
+        "issue_count": {"type": "integer", "minimum": 0}
+      }
+    },
+    "frames": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {"type": "string"},
+          "handle": {"type": "string"},
+          "layout": {"type": ["string", "null"]},
+          "bbox": {
+            "type": "array",
+            "items": {"type": "number"}
+          },
+          "scale": {"type": ["string", "null"]},
+          "titleblock": {"type": ["object", "null"]},
+          "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+        }
+      }
+    },
+    "layers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {"type": "string"},
+          "color": {"type": ["string", "integer", "null"]},
+          "linetype": {"type": ["string", "null"]},
+          "frozen": {"type": "boolean"},
+          "off": {"type": "boolean"},
+          "count": {"type": "integer", "minimum": 0},
+          "category": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+          "type": {"type": "string"},
+          "handle": {"type": "string"},
+          "layer": {"type": "string"},
+          "space": {"type": "string"},
+          "bbox": {
+            "type": "array",
+            "items": {"type": "number"}
+          },
+          "text": {"type": "string"},
+          "block": {"type": "string"},
+          "attribs": {"type": "object"},
+          "geometry": {"type": "object"}
+        }
+      }
+    },
+    "blocks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "count"],
+        "properties": {
+          "name": {"type": "string"},
+          "count": {"type": "integer", "minimum": 0},
+          "layer": {"type": ["string", "null"]},
+          "has_attributes": {"type": "boolean"},
+          "attrib_tags": {
+            "type": "array",
+            "items": {"type": "string"}
+          }
+        }
+      }
+    },
+    "texts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["content"],
+        "properties": {
+          "handle": {"type": "string"},
+          "layer": {"type": "string"},
+          "type": {"type": "string"},
+          "content": {"type": "string"},
+          "x": {"type": "number"},
+          "y": {"type": "number"},
+          "height": {"type": "number"}
+        }
+      }
+    },
+    "tables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["row_count", "col_count"],
+        "properties": {
+          "handle": {"type": "string"},
+          "layer": {"type": "string"},
+          "name": {"type": "string"},
+          "row_count": {"type": "integer", "minimum": 0},
+          "col_count": {"type": "integer", "minimum": 0},
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {"type": "string"}
+            }
+          },
+          "source": {"type": "string"}
+        }
+      }
+    },
+    "dimensions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+          "handle": {"type": "string"},
+          "layer": {"type": "string"},
+          "type": {"type": "string"},
+          "text": {"type": ["string", "null"]},
+          "measured": {"type": ["number", "null"]},
+          "x": {"type": "number"},
+          "y": {"type": "number"}
+        }
+      }
+    },
+    "rooms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "id": {"type": "string"},
+          "name": {"type": "string"},
+          "handle": {"type": "string"},
+          "layer": {"type": "string"},
+          "area": {"type": "number"},
+          "bbox": {
+            "type": "array",
+            "items": {"type": "number"}
+          },
+          "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+        }
+      }
+    },
+    "doors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+          "handle": {"type": "string"},
+          "type": {"type": "string"},
+          "layer": {"type": "string"},
+          "width": {"type": "number"},
+          "bbox": {
+            "type": "array",
+            "items": {"type": "number"}
+          },
+          "room": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "windows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+          "handle": {"type": "string"},
+          "type": {"type": "string"},
+          "layer": {"type": "string"},
+          "width": {"type": "number"},
+          "bbox": {
+            "type": "array",
+            "items": {"type": "number"}
+          },
+          "room": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "grids": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {"type": "string"},
+          "direction": {"type": "string"},
+          "coordinate": {"type": "number"},
+          "handle": {"type": "string"}
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rule_id", "severity", "message"],
+        "properties": {
+          "rule_id": {"type": "string"},
+          "severity": {"enum": ["info", "warning", "error", "critical"]},
+          "message": {"type": "string"},
+          "evidence": {"type": "object"},
+          "source": {"type": "string"},
+          "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+          "suggestion": {"type": "string"},
+          "category": {"type": "string"}
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "pipeline": {"type": "string"},
+        "vision_used": {"type": "boolean"},
+        "model": {"type": "string"},
+        "extractor_version": {"type": "string"},
+        "note": {"type": "string"}
+      }
+    }
+  }
+}

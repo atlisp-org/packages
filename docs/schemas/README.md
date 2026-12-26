@@ -19,12 +19,16 @@
 | `atlisp.library-reuse.v1` | `at-library:ai-reuse-report` | 图块复用报告 |
 | `atlisp.library-scan-diff.v1` | `at-library:ai-local-scan-diff` | 本地图库增量扫描 |
 | `atlisp.library-audit.v1` | `at-library:ai-library-audit-export` | 图库健康报告 |
+| `atlisp.drawing-facts.v1` | （新增）识图事实统一契约：实体/图层/图签/文字/表格/尺寸/房间门窗轴网/带证据问题 | AI 识图/审查基准与下游消费（见 `docs/ai-drawing-vision-plan.md`、`docs/bench/drawings/`） |
+| `atlisp.design-spec.v1` | （新增）专业绘图中间规格：意图/图幅/图层/构件/约束/检查 | Spec → at-* 包执行 → 验证闭环 |
 | `atlisp.site` / `digital` 等 | 同上 | 新增字段只能追加，消费方忽略未知字段 |
 
 ## 校验
 
 ```bash
 python3 scripts/validate_schemas.py
+python3 scripts/eval_drawings.py --validate-only   # 识图/绘图基准 case 契约校验
+python3 scripts/eval_drawings.py --self-test       # 基准评测脚本自检
 ```
 
 - 标准库校验器支持本项目 schema 使用的子集：`type`（含数组类型）、`required`、

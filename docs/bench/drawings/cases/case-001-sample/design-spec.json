@@ -1,0 +1,51 @@
+{
+  "schema": "atlisp.design-spec.v1",
+  "generated": "2026-12-26T16:00:00+08:00",
+  "intent": "绘制一个 6m×4m 的单房间办公室平面：轴网、墙体、一扇 1000 宽门、一扇 1500 宽窗，并标注图名",
+  "mode": "create",
+  "discipline": "arch",
+  "units": "mm",
+  "scale": "1:100",
+  "sheet": {
+    "size": "A3",
+    "orientation": "landscape",
+    "titleblock": {"图名": "办公室平面", "比例": "1:100"},
+    "layer_map": {"wall": "WALL", "column": "COL", "door": "DOOR", "window": "WINDOW", "dimension": "DIM", "text": "TEXT"}
+  },
+  "coordinate_system": {
+    "origin": [0, 0],
+    "rotation": 0,
+    "grid_x_spacing": 6000,
+    "grid_y_spacing": 4000
+  },
+  "layers": [
+    {"name": "WALL", "color": 7, "linetype": "Continuous", "category": "arch"},
+    {"name": "COL", "color": 1, "linetype": "Continuous", "category": "arch"},
+    {"name": "DOOR", "color": 3, "linetype": "Continuous", "category": "arch"},
+    {"name": "WINDOW", "color": 4, "linetype": "Continuous", "category": "arch"},
+    {"name": "DIM", "color": 2, "linetype": "Continuous", "category": "annotation"},
+    {"name": "TEXT", "color": 2, "linetype": "Continuous", "category": "annotation"}
+  ],
+  "elements": [
+    {"id": "gx1", "type": "grid", "layer": "AXIS", "params": {"name": "1", "direction": "vertical", "coordinate": 0}},
+    {"id": "wall-1", "type": "wall", "layer": "WALL", "geometry": {"closed": true, "points": [[0, 0], [6000, 0], [6000, 4000], [0, 4000]]}, "params": {"thickness": 200}},
+    {"id": "door-1", "type": "door", "layer": "DOOR", "geometry": {"position": [1000, 0], "rotation": 0}, "params": {"width": 1000, "block": "M1021"}},
+    {"id": "window-1", "type": "window", "layer": "WINDOW", "geometry": {"position": [3500, 0], "rotation": 0}, "params": {"width": 1500, "block": "C1515"}},
+    {"id": "room-1", "type": "room", "layer": "ROOM", "params": {"name": "办公室"}}
+  ],
+  "constraints": [
+    {"id": "c1", "type": "closed_boundary", "target": "wall-1", "description": "墙体必须闭合"},
+    {"id": "c2", "type": "dimension_match", "target": ["wall-1"], "value": [6000, 4000]}
+  ],
+  "checks": [
+    {"id": "k1", "kind": "entity_count", "params": {"layer": "DOOR", "type": "INSERT", "min": 1, "max": 1}, "required": true},
+    {"id": "k2", "kind": "rule_set", "params": {"profile": "arch"}, "required": true},
+    {"id": "k3", "kind": "screenshot", "params": {"prompt": "图中应包含一个标注『办公室』的闭合矩形房间及门窗"}, "required": false}
+  ],
+  "provenance": {
+    "generated_by": "cad-designer",
+    "model": "deepseek/deepseek-flash",
+    "prompt_version": "design-spec-v1",
+    "source_request": "画一个 6m×4m 办公室平面，带门窗"
+  }
+}

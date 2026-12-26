@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlisp.cn/schemas/atlisp.design-spec.v1.schema.json",
+  "title": "atlisp.design-spec.v1",
+  "description": "专业绘图的中间规格（Spec）：自然语言需求先落成结构化参数/约束/图层/验收检查，再由 at-* 包或标准模板执行；LLM 不直接自由写 LISP。",
+  "type": "object",
+  "required": [
+    "schema",
+    "generated",
+    "intent",
+    "mode",
+    "discipline",
+    "units",
+    "sheet",
+    "layers",
+    "elements",
+    "checks"
+  ],
+  "properties": {
+    "schema": {
+      "const": "atlisp.design-spec.v1"
+    },
+    "generated": {
+      "type": "string"
+    },
+    "intent": {
+      "type": "string"
+    },
+    "mode": {
+      "enum": ["create", "modify", "annotate"]
+    },
+    "discipline": {
+      "type": "string",
+      "description": "专业：arch/struct/mep/hvac/elec/plumb/site/interior/generic 等（可扩展）"
+    },
+    "units": {
+      "type": "string"
+    },
+    "scale": {
+      "type": "string"
+    },
+    "sheet": {
+      "type": "object",
+      "required": ["size", "orientation"],
+      "properties": {
+        "size": {"type": "string"},
+        "orientation": {"enum": ["landscape", "portrait"]},
+        "titleblock": {"type": ["object", "null"]},
+        "layer_map": {"type": "object"}
+      }
+    },
+    "coordinate_system": {
+      "type": "object",
+      "properties": {
+        "origin": {
+          "type": "array",
+          "items": {"type": "number"}
+        },
+        "rotation": {"type": "number"},
+        "grid_x_spacing": {"type": "number"},
+        "grid_y_spacing": {"type": "number"}
+      }
+    },
+    "layers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {"type": "string"},
+          "color": {"type": ["string", "integer"]},
+          "linetype": {"type": "string"},
+          "lineweight": {"type": "number"},
+          "category": {"type": "string"}
+        }
+      }
+    },
+    "elements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+          "id": {"type": "string"},
+          "type": {"type": "string"},
+          "layer": {"type": "string"},
+          "params": {"type": "object"},
+          "geometry": {"type": "object"},
+          "text": {"type": "string"},
+          "ref": {"type": "string"},
+          "source": {"type": "string"},
+          "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+        }
+      }
+    },
+    "constraints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+          "id": {"type": "string"},
+          "type": {"type": "string"},
+          "target": {"type": ["string", "array", "null"]},
+          "value": {"type": ["number", "string", "array", "null"]},
+          "description": {"type": "string"}
+        }
+      }
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["op"],
+        "properties": {
+          "id": {"type": "string"},
+          "op": {"enum": ["create", "update", "delete"]},
+          "target": {"type": ["string", "null"]},
+          "element": {"type": ["object", "null"]},
+          "params": {"type": "object"}
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind"],
+        "properties": {
+          "id": {"type": "string"},
+          "kind": {"type": "string"},
+          "params": {"type": "object"},
+          "description": {"type": "string"},
+          "required": {"type": "boolean"}
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "generated_by": {"type": "string"},
+        "model": {"type": "string"},
+        "prompt_version": {"type": "string"},
+        "source_request": {"type": "string"}
+      }
+    }
+  }
+}

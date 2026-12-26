@@ -1124,3 +1124,16 @@ IfcOpenShell 0.9 的 schema 与 EXPRESS 规则校验均为 0 error。
   返回 `atlisp.bim-diff.v1`（summary/added/removed/changed，changed 含 fields）。
 - `(at-bim:ai-model-diff-json ...)` 返回 JSON 字符串；`(at-bim:ai-model-diff-export ...)` 写文件。
 - 模型 JSON 需由 `at-bim:ai-export-json` 导出；找不到/解析失败返回 nil+princ。
+
+
+## 4# 建筑图处理规则与自动流水线
+
+- 处理规则：`docs/architecture-processing-rules.md`
+- 规则门禁：`scripts/4-arch-rules.json`
+- 楼层配置：`scripts/4-arch-plans.json`
+- 抽取脚本：`scripts/extract_t3_plans.py`（多图纸楼层裁剪、柱网对齐、房间连通域、
+  STAIR 直跑梯段识别）
+- 自动流水线：`scripts/run_4arch_pipeline.py`（抽取 → CAD 导入 →
+  IfcSpace/IfcSlab → IfcStair → IFC/DWG → 计数/包围盒/质量审计门禁）
+- 4# 当前结果：5 层、墙 374、柱 96、门 74、窗 68、房间 27、楼地面 27、
+  楼梯 23；质量审查 PASS 7 / FAIL 0。

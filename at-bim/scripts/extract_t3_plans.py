@@ -137,7 +137,8 @@ def make_tag(kind, mark, sx, sy):
 
 def collect_floor(msp, crop):
     """收集一层平面中的墙、柱、门窗、房间文字。"""
-    res = {'walls': [], 'cols': [], 'cols_poly': [], 'openings': [], 'rooms': []}
+    res = {'walls': [], 'cols': [], 'cols_poly': [], 'openings': [], 'rooms': [],
+           'stair_segs': []}
     for e in msp:
         lay = e.dxf.layer
         ty = e.dxftype()
@@ -158,7 +159,101 @@ def collect_floor(msp, crop):
             if in_crop(e, crop):
                 res['rooms'].append((text_of(e), e.dxf.insert.x if ty == 'TEXT' else e.dxf.position.x,
                                      e.dxf.insert.y if ty == 'TEXT' else e.dxf.position.y))
+        elif lay == 'STAIR' and ty in ('LINE', 'LWPOLYLINE'):
+            if in_crop(e, crop):
+                if ty == 'LINE':
+                    a = e.dxf.start; b = e.dxf.end
+                    res['stair_segs'].append(((a.x, a.y), (b.x, b.y)))
+                else:
+                    pts = [(p[0], p[1]) for p in e.get_points('xy')]
+                    for a, b in zip(pts, pts[1:]):
+                        res['stair_segs'].append((a, b))
     return res
+
+def detect_stair_flights(segs, floor_height):
+    """从 STAIR 图层平行踏步线识别直跑梯段。
+
+    返回 [{'p1':[x,y], 'p2':[x,y], 'width':w, 'steps':n, 'rise':r, 'height':h}, ...]。
+    """
+    from collections import defaultdict
+    groups = defaultdict(list)
+    for a, b in segs:
+        length = math.dist(a, b)
+        if not (600.0 <= length <= 3000.0):
+            continue
+        if abs(a[1] - b[1]) < 2.0:
+            x1, x2 = sorted((a[0], b[0]))
+            y = (a[1] + b[1]) / 2.0
+            groups[('H', round(x1 / 50.0), round(x2 / 50.0))].append((y, x1, x2))
+        elif abs(a[0] - b[0]) < 2.0:
+            y1, y2 = sorted((a[1], b[1]))
+            x = (a[0] + b[0]) / 2.0
+            groups[('V', round(y1 / 50.0), round(y2 / 50.0))].append((x, y1, y2))
+    flights = []
+    for key, items in groups.items():
+        orient = key[0]
+        vals = sorted(set(round(it[0]) for it in items))
+        if len(vals) < 4:
+            continue
+        clusters = []
+        cur = [vals[0]]
+        for v in vals[1:]:
+            if v - cur[-1] <= 500:
+                cur.append(v)
+            else:
+                clusters.append(cur); cur = [v]
+        clusters.append(cur)
+        for cl in clusters:
+            if len(cl) < 4:
+                continue
+            if orient == 'H':
+                xmin = min(it[1] for it in items)
+                xmax = max(it[2] for it in items)
+                width = sorted((it[2] - it[1]) for it in items)[len(items) // 2]
+                cx = (xmin + xmax) / 2.0
+                p1 = [cx, float(min(cl))]
+                p2 = [cx, float(max(cl))]
+                run = max(cl) - min(cl)
+            else:
+                ymin = min(it[1] for it in items)
+                ymax = max(it[2] for it in items)
+                width = sorted((it[2] - it[1]) for it in items)[len(items) // 2]
+                cy = (ymin + ymax) / 2.0
+                p1 = [float(min(cl)), cy]
+                p2 = [float(max(cl)), cy]
+                run = max(cl) - min(cl)
+            if width < 600.0 or run < 800.0:
+                continue
+            flights.append({'p1': p1, 'p2': p2, 'width': width,
+                            'steps': len(cl) - 1, 'run': run})
+    # 同核心筒的两跑楼梯：中心距 4m 内归为一组，两跑各承担半层层高
+    n = len(flights)
+    par = list(range(n))
+    def find(x):
+        while par[x] != x:
+            par[x] = par[par[x]]; x = par[x]
+        return x
+    for i in range(n):
+        for j in range(i + 1, n):
+            ci = ((flights[i]['p1'][0] + flights[i]['p2'][0]) / 2.0,
+                  (flights[i]['p1'][1] + flights[i]['p2'][1]) / 2.0)
+            cj = ((flights[j]['p1'][0] + flights[j]['p2'][0]) / 2.0,
+                  (flights[j]['p1'][1] + flights[j]['p2'][1]) / 2.0)
+            if math.dist(ci, cj) < 4000.0:
+                par[find(j)] = find(i)
+    cores = {}
+    for i, f in enumerate(flights):
+        cores.setdefault(find(i), []).append(f)
+    out = []
+    for items in cores.values():
+        total = floor_height / 2.0 if len(items) >= 2 else floor_height
+        for f in items:
+            rise = total / max(1, f['steps'])
+            out.append({'p1': f['p1'], 'p2': f['p2'], 'width': f['width'],
+                        'steps': f['steps'], 'rise': rise,
+                        'height': total, 'run': f['run']})
+    return out
+
 
 
 def estimate_shift(floor_cols, ref_cols):
@@ -452,6 +547,22 @@ def main():
         rep = Counter()
         write_floor(out_msp, doc, data[fid], tx, ty, rep,
                     bool(cfg.get('generate_rooms', False)))
+        # 楼梯：源图 STAIR 平行踏步线 -> 直跑梯段（模型局部坐标 mm）
+        stair_out = [((a[0] + tx, a[1] + ty), (b[0] + tx, b[1] + ty))
+                     for a, b in data[fid]['stair_segs']]
+        flights = detect_stair_flights(stair_out, float(fl.get('height', 3000)))
+        stairs = []
+        for f in flights:
+            def to_local(pt):
+                return [round(pt[0] + shift_mm[0], 1),
+                        round(pt[1] - i * STACK_GAP + shift_mm[1], 1)]
+            stairs.append({
+                'p1': to_local(f['p1']), 'p2': to_local(f['p2']),
+                'width': round(f['width'], 1), 'steps': f['steps'],
+                'rise': round(f['rise'], 2), 'height': round(f['height'], 1),
+                'z': round(float(fl.get('elev', 0)), 1),
+            })
+        rep['stairs'] = len(stairs)
         meta['levels'].append([fid, fl.get('name', fid), float(fl.get('elev', 0)),
                                float(fl.get('height', 3000))])
         meta['aligns'].append([fid, -float(shift_mm[0]),
@@ -460,7 +571,7 @@ def main():
             'source_crop': fl['crop'], 'shift': [dx, dy],
             'translate': [tx, ty], 'counts': dict(rep),
             'elev': fl.get('elev', 0), 'height': fl.get('height', 3000),
-            'name': fl.get('name', fid),
+            'name': fl.get('name', fid), 'stairs': stairs,
         }
     doc.saveas(args.out)
     meta_path = args.out.rsplit('.', 1)[0] + '.json'

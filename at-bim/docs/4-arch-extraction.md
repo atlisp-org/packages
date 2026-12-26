@@ -66,7 +66,10 @@ python3 scripts/extract_t3_plans.py \
 (foreach lv '("F1" "F2" "F3" "F4" "RF")
   (at-bim:ai-floor-rooms lv 130.0 (list (cons "MATERIAL" "C30"))))
 
-(at-bim:ai-export-ifc "W:/dwg/4-arch-aligned.ifc")
+;; 直跑楼梯：从 meta.json 每层 stairs 调 at-bim:ai-stair
+;; 推荐直接用 scripts/run_4arch_pipeline.py 自动生成并执行
+
+(at-bim:ai-export-ifc "W:/dwg/4-arch-complete.ifc")
 ```
 
 > 注意：
@@ -84,7 +87,8 @@ python3 scripts/extract_t3_plans.py \
 文件：
 
 ```text
-/home/vitalgg/dwg/4#-arch-rooms-slabs.dwg
+/home/vitalgg/dwg/4#-arch-complete.dwg
+/home/vitalgg/tg306-test/4-arch/4-arch-complete.ifc
 /home/vitalgg/tg306-test/4-arch/4-arch-draft.ifc
 ```
 
@@ -99,8 +103,10 @@ IfcDoor           = 74
 IfcWindow         = 68
 IfcSpace          = 27
 IfcSlab           = 27
-IfcStair          = 0
+IfcStair          = 23
 ```
+
+楼梯分布：F1 3 / F2 6 / F3 6 / F4 6 / RF 2 = 23 段直跑梯段。
 
 房间空间分布：
 
@@ -126,14 +132,26 @@ z   0.00 ..   20.30 m
 
 ```text
 PASS 7 / FAIL 0 / UNKNOWN 2（DWG↔IFC 映射需提供 --map）
-IFC-SLAB-01  / IFC-SPACE-01 / IFC-OPENING-01 均 PASS
+IfcWall=374 / IfcColumn=96 / IfcSpace=27 / IfcSlab=27 / IfcStair=23
+F1 柱网 24/24 对齐结构，最大误差 0.000008m
 ```
+
+自动流水线：
+
+```bash
+python3 scripts/run_4arch_pipeline.py \
+  --dxf /home/vitalgg/dwg/4#建筑.dxf \
+  --host 192.168.1.55:8110 \
+  --structure-ifc /tmp/opencode/4-noz-final.ifc
+```
+
+规则与门禁：`docs/architecture-processing-rules.md` + `scripts/4-arch-rules.json`。
 
 ## 待补齐
 
-1. `IfcStair`：源图 `STAIR` 32 + `S_E_STAIR` 6 个块，at-bim T3 导入尚未识别。
-2. 4# `IfcSlab` 是建筑房间楼地面占位（130mm，按房间轮廓生成），
+1. 4# `IfcSlab` 是建筑房间楼地面占位（130mm，按房间轮廓生成），
    尚未用 `4#楼叠合板施工图1~2/3~5` 的真实叠合板几何替换。
+2. 楼梯为源图 `STAIR` 踏步线识别的直跑梯段（23 段），未做平台/梯梁/栏杆细部。
 3. 门窗数量与源图 INSERT 有差异：平面裁剪范围共 173 个门窗 INSERT，
    当前 IFC 为 74 门 + 68 窗 = 142 个洞口；其余 31 个未匹配到墙段，
    后续需按门窗编号/墙线补齐并核对。

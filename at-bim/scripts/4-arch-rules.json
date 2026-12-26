@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "name": "4-arch-extraction-rules",
+  "discipline": "architecture",
+  "system": "at-bim",
+  "source_dwg": "/home/vitalgg/dwg/4#建筑.dwg",
+  "source_dxf": "/home/vitalgg/dwg/4#建筑.dxf",
+  "plans_config": "scripts/4-arch-plans.json",
+  "required_layers": [
+    "WALL",
+    "COLUMN",
+    "WINDOW",
+    "DOOR_FIRE",
+    "STAIR",
+    "AD-NAME-ROOM"
+  ],
+  "door_window": {
+    "door_block_tokens": [
+      "DORLIB",
+      "DOOR"
+    ],
+    "window_block_tokens": [
+      "WINLIB",
+      "WINDOW"
+    ],
+    "fire_door_layer": "DOOR_FIRE",
+    "seal_width_mm": 400,
+    "seal_extra_mm": 1200
+  },
+  "room_rules": {
+    "generate_rooms": true,
+    "raster_res_mm": 50,
+    "min_area_m2": 0.5,
+    "label_layer": "ROOM-LABEL",
+    "fallback_label_layer": "AD-NAME-ROOM",
+    "preferred_names": [
+      "开敞办公室",
+      "开敞办公"
+    ]
+  },
+  "slab_rules": {
+    "create_per_room": true,
+    "thickness_mm": 130,
+    "material": "C30",
+    "top_align_storey": true
+  },
+  "stair_rules": {
+    "enabled": true,
+    "source_layer": "STAIR",
+    "min_treads": 4,
+    "tread_min_mm": 600,
+    "tread_max_mm": 3000,
+    "tread_pitch_mm": 500
+  },
+  "sequence": [
+    "extract-t3-plans",
+    "import-at-bim-walls-columns-openings-rooms",
+    "create-room-slabs",
+    "create-stairs",
+    "export-ifc-and-save-dwg",
+    "validate-counts-and-quality-audit"
+  ],
+  "validate": {
+    "storeys": 5,
+    "min_walls": 300,
+    "columns": 96,
+    "min_doors": 60,
+    "min_windows": 50,
+    "min_spaces": 20,
+    "min_slabs": 5,
+    "min_stairs": 20,
+    "require_audit_pass": true,
+    "allow_unknown_rules": [
+      "IFC-MAP-01",
+      "IFC-MAP-02"
+    ],
+    "bbox": {
+      "x": [
+        -96.0,
+        -45.0
+      ],
+      "y": [
+        -345.0,
+        -325.0
+      ],
+      "z": [
+        -1.0,
+        21.0
+      ]
+    }
+  },
+  "outputs": {
+    "work_dir": "/home/vitalgg/dwg",
+    "published_dir": "/home/vitalgg/tg306-test/4-arch",
+    "dwg_name": "4#-arch-complete.dwg",
+    "ifc_name": "4-arch-complete.ifc",
+    "draft_ifc_name": "4-arch-draft.ifc"
+  }
+}

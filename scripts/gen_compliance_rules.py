@@ -1,0 +1,628 @@
+#!/usr/bin/env python3
+"""Generate docs/compliance-rules.json from real package rule sources.
+
+Extracts rule IDs, violation codes, thresholds and source locations from:
+  at-validate (rules/fire/governance/profiles), at-proxy, at-pm, at-bms, at-library
+
+Usage:
+  python3 scripts/gen_compliance_rules.py            # write registry
+  python3 scripts/gen_compliance_rules.py --check    # compare (exit 1 if stale)
+  python3 scripts/gen_compliance_rules.py --output -
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from collections import Counter
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "docs" / "compliance-rules.json"
+SCHEMA = ROOT / "docs" / "schemas" / "atlisp.compliance-rule.v1.schema.json"
+SCHEMA_ID = "atlisp.compliance-rule.v1"
+
+_TEXT_CACHE = {}
+
+
+def read(rel: str) -> str:
+    if rel not in _TEXT_CACHE:
+        path = ROOT / rel
+        if not path.is_file():
+            raise SystemExit(f"source file missing: {rel}")
+        _TEXT_CACHE[rel] = path.read_text(encoding="utf-8", errors="ignore")
+    return _TEXT_CACHE[rel]
+
+
+def line_of(rel: str, anchor: str) -> int:
+    text = read(rel)
+    pos = text.find(anchor)
+    if pos < 0:
+        raise SystemExit(f"anchor not found in {rel}: {anchor!r}")
+    return text.count("\n", 0, pos) + 1
+
+
+def must_regex(pattern: str, text: str, desc: str, flags=re.S):
+    m = re.search(pattern, text, flags)
+    if not m:
+        raise SystemExit(f"failed to extract {desc}: /{pattern}/")
+    return m
+
+
+def quoted_list(expr: str):
+    return re.findall(r'"([^"]*)"', expr)
+
+
+def slice_between(text: str, start: str, end: str) -> str:
+    pos = text.find(start)
+    if pos < 0:
+        raise SystemExit(f"start marker not found: {start!r}")
+    end_pos = text.find(end, pos + len(start))
+    return text[pos:end_pos if end_pos > 0 else len(text)]
+
+
+def lisp_rule_block(text: str, rule_type: str) -> str:
+    marker = f'(("type" . "{rule_type}")'
+    pos = text.find(marker)
+    if pos < 0:
+        raise SystemExit(f"rule type block not found: {rule_type}")
+    nxt = text.find('(("type" . "', pos + len(marker))
+    return text[pos:nxt if nxt > 0 else pos + 600]
+
+
+def build_rules():
+    rules = []
+
+    def add(**kw):
+        rules.append(kw)
+
+    # ---------------- at-validate/rules.lsp (+ rules-sample.lsp) ----------------
+    rules_text = read("at-validate/rules.lsp")
+    sample_text = read("at-validate/rules-sample.lsp")
+    default_block = slice_between(rules_text, "(defun at-validate:default-rules",
+                                  "(defun at-validate:rules-load")
+    th = must_regex(r'"text-height".*?"min"\s*\.\s*([0-9.]+).*?"max"\s*\.\s*([0-9.]+)',
+                    default_block, "default text-height min/max")
+    th_layers = must_regex(r'"text-height".*?"layers"\s*\.\s*\(([^)]*)\)',
+                           default_block, "default text-height layers")
+    bn = must_regex(r'"block-name".*?"mode"\s*\.\s*"([^"]+)".*?"patterns"\s*\.\s*\(([^)]*)\)',
+                    default_block, "default block-name mode/patterns")
+    ft = must_regex(r'"forbidden-text".*?"words"\s*\.\s*\(([^)]*)\)',
+                    default_block, "default forbidden-text words")
+    default_th = re.search(r'"text-height".*?"min"\s*\.\s*([0-9.]+).*?"max"\s*\.\s*([0-9.]+)',
+                           default_block, re.S)
+    # sample values (example-not-verified)
+    s_th = must_regex(r'"text-height".*?"min"\s*\.\s*([0-9.]+).*?"max"\s*\.\s*([0-9.]+)',
+                      sample_text, "rules-sample text-height")
+    s_lw = must_regex(r'"lineweight".*?"value"\s*\.\s*([0-9.]+)',
+                      sample_text, "rules-sample lineweight value")
+    lw_scale = must_regex(r'\(\*\s*([0-9.]+)\s+v\)\)\)\s+([0-9.]+)',
+                          rules_text, "lineweight scale/tolerance")
+    title_sample = slice_between(sample_text, '"title-block"', ";; ---- 关系型规则示例")
+    s_title_patterns = must_regex(r'"patterns"\s*\.\s*\(([^)]*)\)', title_sample,
+                                  "title-block sample patterns")
+    s_title_required = must_regex(r'"required"\s*\.\s*\(([^)]*)\)', title_sample,
+                                  "title-block sample required")
+    s_title_format = re.findall(r'\("([^"]+)"\s+(\d+)\s+(\d+)\s+"([^"]*)"\)', title_sample)
+    if not s_title_format:
+        raise SystemExit("failed to extract title-block sample format")
+
+    add(id="TEXT-MIN", package="at-validate", source_file="at-validate/rules.lsp",
+        symbol="at-validate:default-rules", line=line_of("at-validate/rules.lsp", '"TEXT-MIN"'),
+        rule_type="text-height", code="TEXT-MIN",
+        description="文字/标注字高小于下限 min（min<=0 不检查）",
+        keys=["min", "max", "layers"],
+        thresholds={"min": float(th.group(1)), "max": float(th.group(2)),
+                    "layers": quoted_list(th_layers.group(1))},
+        status="example-not-verified", needs_mapping=True,
+        source="at-validate/rules.lsp at-validate:default-rules（内置示例，非规范强条）",
+        notes="rules-sample.lsp 示例：min=2.5 max=10.0")
+    add(id="TEXT-MAX", package="at-validate", source_file="at-validate/rules.lsp",
+        symbol="at-validate:default-rules", line=line_of("at-validate/rules.lsp", '"TEXT-MAX"'),
+        rule_type="text-height", code="TEXT-MAX",
+        description="文字/标注字高大于上限 max（max<=0 不检查）",
+        keys=["min", "max", "layers"],
+        thresholds={"min": float(s_th.group(1)), "max": float(s_th.group(2)),
+                    "layers": quoted_list(th_layers.group(1))},
+        status="example-not-verified", needs_mapping=True,
+        source="at-validate/rules.lsp 规则引擎；阈值取 rules-sample.lsp 示例（2.5/10.0）")
+    add(id="BLOCK-DENY", package="at-validate", source_file="at-validate/rules.lsp",
+        symbol="at-validate:default-rules", line=line_of("at-validate/rules.lsp", '"BLOCK-DENY"'),
+        rule_type="block-name", code="BLOCK-DENY",
+        description="块名命中禁用目录（mode=deny）时报错",
+        keys=["mode", "patterns"],
+        thresholds={"mode": bn.group(1), "patterns": quoted_list(bn.group(2))},
+        status="example-not-verified", needs_mapping=True,
+        source="at-validate/rules.lsp at-validate:default-rules（禁用词示例）")
+    add(id="TEXT-FORBIDDEN", package="at-validate", source_file="at-validate/rules.lsp",
+        symbol="at-validate:default-rules", line=line_of("at-validate/rules.lsp", '"TEXT-FORBIDDEN"'),
+        rule_type="forbidden-text", code="TEXT-FORBIDDEN",
+        description="TEXT/MTEXT/ATTRIB 文字包含禁用词时报错",
+        keys=["words"],
+        thresholds={"words": quoted_list(ft.group(1))},
+        status="example-not-verified", needs_mapping=True,
+        source="at-validate/rules.lsp at-validate:default-rules（禁用词示例）")
+    add(id="LAYER", package="at-validate", source_file="at-validate/rules.lsp",
+        symbol="at-validate:check-rules", line=line_of("at-validate/rules.lsp", '(= rtype "layer-whitelist")'),
+        rule_type="layer-whitelist", code="LAYER",
+        description="图元图层不在允许清单（layers 通配）内时报错",
+        keys=["layers"], thresholds={},
+        status="implemented", source="at-validate/rules.lsp rules.lsp 规则引擎",
+        notes="rules-sample.lsp 示例：0/DEFPOINTS/A-*/DIM-*/TEXT*/PUB-*")
+    add(id="LAYER-MISSING", package="at-validate", source_file="at-validate/rules.lsp",
+        symbol="at-validate:check-rules", line=line_of("at-validate/rules.lsp", '(= rtype "required-layers")'),
+        rule_type="required-layers", code="LAYER-MISSING",
+        description="缺少必需图层（layers 通配）",
+        keys=["layers"], thresholds={},
+        status="implemented", source="at-validate/rules.lsp rules.lsp 规则引擎",
+        notes="rules-sample.lsp 示例：A-WALL/A-WINDOW/A-DOOR")
+    add(id="LINEWEIGHT", package="at-validate", source_file="at-validate/rules.lsp",
+        symbol="at-validate:check-rules", line=line_of("at-validate/rules.lsp", '(= rtype "lineweight")'),
+        rule_type="lineweight", code="LINEWEIGHT",
+        description="图元线宽（组码 370，0.01mm）与规定值不符（容差 1）",
+        keys=["value"],
+        thresholds={"value_mm": float(s_lw.group(1)),
+                    "group_code_scale": float(lw_scale.group(1)),
+                    "tolerance": float(lw_scale.group(2))},
+        status="example-not-verified", needs_mapping=True,
+        source="at-validate/rules.lsp 引擎；value=0.25 来自 rules-sample.lsp（示例）")
+    add(id="TB-MISSING", package="at-validate", source_file="at-validate/rules.lsp",
+        symbol="at-validate:check-rules", line=line_of("at-validate/rules.lsp", '"TB-MISSING"'),
+        rule_type="title-block", code="TB-MISSING",
+        description="未找到匹配的图框/标题栏块",
+        keys=["patterns", "required", "format"],
+        thresholds={"sample_patterns": quoted_list(s_title_patterns.group(1)),
+                    "sample_required": quoted_list(s_title_required.group(1))},
+        status="example-not-verified", needs_mapping=True,
+        source="at-validate/rules.lsp title-block 规则；示例阈值来自 rules-sample.lsp")
+    add(id="TB-EMPTY", package="at-validate", source_file="at-validate/rules.lsp",
+        symbol="at-validate:check-rules", line=line_of("at-validate/rules.lsp", '"TB-EMPTY"'),
+        rule_type="title-block", code="TB-EMPTY",
+        description="标题栏/图框必填属性为空或缺失",
+        keys=["patterns", "required", "format"],
+        thresholds={"sample_required": quoted_list(s_title_required.group(1))},
+        status="example-not-verified", needs_mapping=True,
+        source="at-validate/rules.lsp title-block 规则；示例阈值来自 rules-sample.lsp")
+    add(id="TB-FORMAT", package="at-validate", source_file="at-validate/rules.lsp",
+        symbol="at-validate:check-rules", line=line_of("at-validate/rules.lsp", '"TB-FORMAT"'),
+        rule_type="title-block", code="TB-FORMAT",
+        description="标题栏属性长度或允许字符集不符合 format (tag min max chars)",
+        keys=["patterns", "required", "format"],
+        thresholds={"sample_format": [
+            {"tag": t, "min": int(mn), "max": int(mx), "chars": ch}
+            for t, mn, mx, ch in s_title_format]},
+        status="example-not-verified", needs_mapping=True,
+        source="at-validate/rules.lsp title-block 规则；示例阈值来自 rules-sample.lsp")
+
+    # relation.lsp
+    add(id="ATTR-REQUIRED", package="at-validate", source_file="at-validate/relation.lsp",
+        symbol="at-validate:rel-attr-required", line=line_of("at-validate/relation.lsp", '"ATTR-REQUIRED"'),
+        rule_type="attribute-required", code="ATTR-REQUIRED",
+        description="匹配块必填属性缺失或为空",
+        keys=["patterns", "required"], thresholds={},
+        status="implemented", source="at-validate/relation.lsp 关系规则引擎")
+    add(id="ATTR-DUPLICATE", package="at-validate", source_file="at-validate/relation.lsp",
+        symbol="at-validate:rel-attr-unique", line=line_of("at-validate/relation.lsp", '"ATTR-DUPLICATE"'),
+        rule_type="attribute-unique", code="ATTR-DUPLICATE",
+        description="同标签值在匹配块中重复（空值忽略，从第 2 条起报）",
+        keys=["patterns", "tags", "tag"], thresholds={},
+        status="implemented", source="at-validate/relation.lsp 关系规则引擎")
+    add(id="ATTR-FORMAT", package="at-validate", source_file="at-validate/relation.lsp",
+        symbol="at-validate:rel-attr-format", line=line_of("at-validate/relation.lsp", '"ATTR-FORMAT"'),
+        rule_type="attribute-format", code="ATTR-FORMAT",
+        description="属性值字符长度（min/max，0=不限）或字符集 chars 不符",
+        keys=["patterns", "tag", "min", "max", "chars"], thresholds={},
+        status="implemented", source="at-validate/relation.lsp 关系规则引擎",
+        notes="README 示例：min=4 max=12 chars=0-9A-Z-")
+    add(id="REF-MISSING", package="at-validate", source_file="at-validate/relation.lsp",
+        symbol="at-validate:rel-attr-ref", line=line_of("at-validate/relation.lsp", '"REF-MISSING"'),
+        rule_type="attribute-ref", code="REF-MISSING",
+        description="源块属性值未出现在目标块属性集合；required 非 nil 时空值也报",
+        keys=["source-patterns", "source-tag", "target-patterns", "target-tag", "required"],
+        thresholds={}, status="implemented", source="at-validate/relation.lsp 关系规则引擎")
+
+    # ---------------- at-validate/fire.lsp ----------------
+    fire_text = read("at-validate/fire.lsp")
+    cats = {}
+    for cat in ("住宅", "公共", "地下"):
+        m = must_regex(r'"%s"\s*\(\s*"area"\s*\.\s*([0-9.]+)\)\s*\(\s*"egress"\s*\.\s*([0-9.]+)\)' % cat,
+                       fire_text, f"fire rules {cat}")
+        cats[cat] = (float(m.group(1)), float(m.group(2)))
+    road = must_regex(r'"road"\s*\(\s*"width"\s*\.\s*([0-9.]+)\)\s*\(\s*"height"\s*\.\s*([0-9.]+)\)\s*\(\s*"radius"\s*\.\s*([0-9.]+)\)',
+                      fire_text, "fire rules road")
+    road_w, road_h, road_r = map(float, road.groups())
+    fire_source = "at-validate/fire.lsp at-validate:fire-rules（示例-待校核）"
+    add(id="FIRE-AREA", package="at-validate", source_file="at-validate/fire.lsp",
+        symbol="at-validate:ai-fire-check", line=line_of("at-validate/fire.lsp", '"FIRE-AREA"'),
+        rule_type="fire-area", code="FIRE-AREA",
+        description="防火分区面积超过分建筑类别的上限（m²）",
+        keys=["category", "fire-areas"],
+        thresholds={"unit": "m2", "by_category": {k: v[0] for k, v in cats.items()}},
+        status="example-not-verified", needs_mapping=True, source=fire_source,
+        notes="fire-rules source 字段为 '示例-待校核'，须按现行消防规范与地方细则校核")
+    add(id="FIRE-EGRESS", package="at-validate", source_file="at-validate/fire.lsp",
+        symbol="at-validate:ai-fire-check", line=line_of("at-validate/fire.lsp", '"FIRE-EGRESS"'),
+        rule_type="fire-egress", code="FIRE-EGRESS",
+        description="疏散路径长度超过分建筑类别的上限（m）",
+        keys=["category", "corridors"],
+        thresholds={"unit": "m", "by_category": {k: v[1] for k, v in cats.items()}},
+        status="example-not-verified", needs_mapping=True, source=fire_source)
+    add(id="FIRE-ROAD-W", package="at-validate", source_file="at-validate/fire.lsp",
+        symbol="at-validate:ai-fire-check", line=line_of("at-validate/fire.lsp", '"FIRE-ROAD-W"'),
+        rule_type="fire-road", code="FIRE-ROAD-W",
+        description="消防车道宽度小于下限（m）",
+        keys=["roads"], thresholds={"min_width_m": road_w},
+        status="example-not-verified", needs_mapping=True, source=fire_source)
+    add(id="FIRE-ROAD-H", package="at-validate", source_file="at-validate/fire.lsp",
+        symbol="at-validate:ai-fire-check", line=line_of("at-validate/fire.lsp", '"FIRE-ROAD-H"'),
+        rule_type="fire-road", code="FIRE-ROAD-H",
+        description="消防车道净高小于下限（m）",
+        keys=["roads"], thresholds={"min_height_m": road_h},
+        status="example-not-verified", needs_mapping=True, source=fire_source)
+    add(id="FIRE-TURN", package="at-validate", source_file="at-validate/fire.lsp",
+        symbol="at-validate:ai-fire-check", line=line_of("at-validate/fire.lsp", '"FIRE-TURN"'),
+        rule_type="fire-road", code="FIRE-TURN",
+        description="消防车道转弯半径小于下限（m，可由多段线 bulge 反算）",
+        keys=["roads"], thresholds={"min_radius_m": road_r},
+        status="example-not-verified", needs_mapping=True, source=fire_source)
+
+    # ---------------- at-validate/governance.lsp ----------------
+    gov_text = read("at-validate/governance.lsp")
+    layer_block = lisp_rule_block(gov_text, "layer-pattern")
+    gov_layer_patterns = quoted_list(must_regex(r'"patterns"\s*\.\s*\(([^)]*)\)',
+                                                layer_block, "gov layer patterns").group(1))
+    gov_layer_required = quoted_list(must_regex(r'"required"\s*\.\s*\(([^)]*)\)',
+                                                layer_block, "gov layer required").group(1))
+    block_block = lisp_rule_block(gov_text, "block-library")
+    gov_block_allow = quoted_list(must_regex(r'"allow"\s*\.\s*\(([^)]*)\)',
+                                              block_block, "gov block allow").group(1))
+    dim_block = lisp_rule_block(gov_text, "dim-style")
+    gov_dim_styles = quoted_list(must_regex(r'"styles"\s*\.\s*\(([^)]*)\)',
+                                             dim_block, "gov dim styles").group(1))
+    title_block = lisp_rule_block(gov_text, "title-version")
+    gov_title_patterns = quoted_list(must_regex(r'"patterns"\s*\.\s*\(([^)]*)\)',
+                                                 title_block, "gov title patterns").group(1))
+    gov_title_required = quoted_list(must_regex(r'"required"\s*\.\s*\(([^)]*)\)',
+                                                 title_block, "gov title required").group(1))
+    gov_version_chars = must_regex(r'"version-chars"\s*\.\s*"([^"]*)"',
+                                   title_block, "gov version-chars").group(1)
+    gov_date_min = int(must_regex(r'"date-min"\s*\.\s*(\d+)', title_block,
+                                  "gov date-min").group(1))
+    gov_date_max = int(must_regex(r'"date-max"\s*\.\s*(\d+)', title_block,
+                                  "gov date-max").group(1))
+    gov_version_tag = must_regex(r'"version-tag"\s+"([^"]+)"', gov_text,
+                                 "gov version-tag").group(1)
+    gov_date_tag = must_regex(r'"date-tag"\s+"([^"]+)"', gov_text,
+                              "gov date-tag").group(1)
+    ent_block = lisp_rule_block(gov_text, "entity-in-layer")
+    gov_ent_types = quoted_list(must_regex(r'"types"\s*\.\s*\(([^)]*)\)',
+                                            ent_block, "gov entity types").group(1))
+    gov_ent_layers = quoted_list(must_regex(r'"layers"\s*\.\s*\(([^)]*)\)',
+                                             ent_block, "gov entity layers").group(1))
+    gov_weight_default = int(must_regex(r'@validate:governance-weight-default\s+(\d+)',
+                                         gov_text, "governance weight default").group(1))
+    gov_base_score = float(must_regex(r'\n\s+score\s+([0-9.]+)', gov_text,
+                                      "governance base score").group(1))
+    gov_sample_scale = int(must_regex(r'"scale"\s*\.\s*(\d+)',
+                                      read("at-validate/governance-sample.lsp"),
+                                      "governance sample scale").group(1))
+    gov_source = "at-validate/governance.lsp governance-default-rules（示例值，不冒充规范强条）"
+    add(id="GOV-LAYER-NAME", package="at-validate", source_file="at-validate/governance.lsp",
+        symbol="at-validate:check-governance-rule", line=line_of("at-validate/governance.lsp", '"GOV-LAYER-NAME"'),
+        rule_type="layer-pattern", code="GOV-LAYER-NAME",
+        description="图层名不符合命名模式 patterns",
+        keys=["patterns", "required"],
+        thresholds={"patterns": gov_layer_patterns, "required": gov_layer_required},
+        status="example-not-verified", needs_mapping=True, source=gov_source)
+    add(id="GOV-LAYER-MISSING", package="at-validate", source_file="at-validate/governance.lsp",
+        symbol="at-validate:check-governance-rule", line=line_of("at-validate/governance.lsp", '"GOV-LAYER-MISSING"'),
+        rule_type="layer-pattern", code="GOV-LAYER-MISSING",
+        description="缺少 required 列出的必需图层",
+        keys=["patterns", "required"],
+        thresholds={"required": gov_layer_required},
+        status="example-not-verified", needs_mapping=True, source=gov_source)
+    add(id="GOV-BLOCK-UNKNOWN", package="at-validate", source_file="at-validate/governance.lsp",
+        symbol="at-validate:check-governance-rule", line=line_of("at-validate/governance.lsp", '"GOV-BLOCK-UNKNOWN"'),
+        rule_type="block-library", code="GOV-BLOCK-UNKNOWN",
+        description="块名不在 allow / at-library 图库 / 标准节点清单",
+        keys=["patterns", "allow", "use-library"],
+        thresholds={"patterns": ["*"], "allow": gov_block_allow, "use-library": False},
+        status="example-not-verified", needs_mapping=True, source=gov_source)
+    add(id="GOV-DIM-STYLE", package="at-validate", source_file="at-validate/governance.lsp",
+        symbol="at-validate:check-governance-rule", line=line_of("at-validate/governance.lsp", '"GOV-DIM-STYLE"'),
+        rule_type="dim-style", code="GOV-DIM-STYLE",
+        description="标注样式不在允许清单 styles 内",
+        keys=["styles", "scale"],
+        thresholds={"styles": gov_dim_styles},
+        status="example-not-verified", needs_mapping=True, source=gov_source)
+    add(id="GOV-DIM-SCALE", package="at-validate", source_file="at-validate/governance.lsp",
+        symbol="at-validate:check-governance-rule", line=line_of("at-validate/governance.lsp", '"GOV-DIM-SCALE"'),
+        rule_type="dim-style", code="GOV-DIM-SCALE",
+        description="系统变量 DIMSCALE 与规则 scale 不一致",
+        keys=["scale"],
+        thresholds={"sample_scale": gov_sample_scale},
+        status="example-not-verified", needs_mapping=True,
+        source="at-validate/governance.lsp 引擎；scale=1 示例见 governance-sample.lsp")
+    add(id="GOV-TITLE-MISSING", package="at-validate", source_file="at-validate/governance.lsp",
+        symbol="at-validate:check-governance-rule", line=line_of("at-validate/governance.lsp", '"GOV-TITLE-MISSING"'),
+        rule_type="title-version", code="GOV-TITLE-MISSING",
+        description="未找到图框块或图签必填字段为空",
+        keys=["patterns", "required"],
+        thresholds={"patterns": gov_title_patterns, "required": gov_title_required},
+        status="example-not-verified", needs_mapping=True, source=gov_source)
+    add(id="GOV-TITLE-VERSION", package="at-validate", source_file="at-validate/governance.lsp",
+        symbol="at-validate:check-governance-rule", line=line_of("at-validate/governance.lsp", '"GOV-TITLE-VERSION"'),
+        rule_type="title-version", code="GOV-TITLE-VERSION",
+        description="图签版次字段含 version-chars 之外的字符",
+        keys=["version-tag", "version-chars"],
+        thresholds={"version_tag": gov_version_tag, "version_chars": gov_version_chars},
+        status="example-not-verified", needs_mapping=True, source=gov_source)
+    add(id="GOV-TITLE-DATE", package="at-validate", source_file="at-validate/governance.lsp",
+        symbol="at-validate:check-governance-rule", line=line_of("at-validate/governance.lsp", '"GOV-TITLE-DATE"'),
+        rule_type="title-version", code="GOV-TITLE-DATE",
+        description="图签日期不符合 YYYYMMDD 或 YYYY-MM-DD 格式",
+        keys=["date-tag"],
+        thresholds={"date_tag": gov_date_tag, "date_min": gov_date_min,
+                    "date_max": gov_date_max, "formats": ["YYYYMMDD", "YYYY-MM-DD"]},
+        status="example-not-verified", needs_mapping=True, source=gov_source)
+    add(id="GOV-ENTITY-LAYER", package="at-validate", source_file="at-validate/governance.lsp",
+        symbol="at-validate:check-governance-rule", line=line_of("at-validate/governance.lsp", '"GOV-ENTITY-LAYER"'),
+        rule_type="entity-in-layer", code="GOV-ENTITY-LAYER",
+        description="指定类型图元不在允许图层 layers 内",
+        keys=["types", "layers"],
+        thresholds={"types": gov_ent_types, "layers": gov_ent_layers},
+        status="example-not-verified", needs_mapping=True, source=gov_source)
+    add(id="GOV-SCORE", package="at-validate", source_file="at-validate/governance.lsp",
+        symbol="at-validate:ai-governance-check", line=line_of("at-validate/governance.lsp", "score 100.0"),
+        rule_type="scoring", description="治理评分 score = max(0, 100 - Σ 规则 weight)；weight 缺省取配置",
+        keys=["weight"],
+        thresholds={"base_score": gov_base_score, "weight_default": gov_weight_default,
+                    "floor": 0},
+        status="implemented", source="at-validate/governance.lsp ai-governance-check")
+
+    # ---------------- at-validate/profiles.lsp ----------------
+    prof_text = read("at-validate/profiles.lsp")
+    profiles = [
+        ("ARCH", "建筑", "A", "PROFILE-ARCH"),
+        ("STRUCT", "结构", "S", "PROFILE-STRUCT"),
+        ("MEP", "暖通", "H", "PROFILE-MEP"),
+        ("ELEC", "电气", "E", "PROFILE-ELEC"),
+        ("PLUMB", "给排水", "P", "PROFILE-PLUMB"),
+    ]
+    for key, zh, alias, rid in profiles:
+        marker = f'("{key}" "{zh}"'
+        pos = prof_text.find(marker)
+        if pos < 0:
+            raise SystemExit(f"profile branch not found: {marker}")
+        nxt = prof_text.find("((member profile '(", pos + len(marker))
+        branch = prof_text[pos:nxt if nxt > 0 else len(prof_text)]
+        patterns = quoted_list(must_regex(r'"patterns"\s+\x27\(([^)]*)\)',
+                                         branch, f"{key} patterns").group(1))
+        required_lists = [quoted_list(x) for x in
+                          re.findall(r'"required"\s+\x27\(([^)]*)\)', branch)]
+        layer_lists = [quoted_list(x) for x in
+                       re.findall(r'"layers"\s+\x27\(([^)]*)\)', branch)]
+        styles = quoted_list(must_regex(r'"styles"\s+\x27\(([^)]*)\)',
+                                       branch, f"{key} styles").group(1))
+        src_quote = must_regex(r'"([^"]*专业示例包[^"]*)"', branch, f"{key} source label").group(1)
+        rule_count = len(re.findall(r'\(list\s+\(cons "type"', branch))
+        add(id=rid, package="at-validate", source_file="at-validate/profiles.lsp",
+            symbol="at-validate:governance-profile-rules",
+            line=line_of("at-validate/profiles.lsp", marker),
+            rule_type="governance-profile",
+            description=f"{zh}专业示例规则包（{rule_count} 条规则）：图层/实体图层/标注样式/图签版本/块库",
+            keys=["layer-pattern", "entity-in-layer", "dim-style", "title-version", "block-library"],
+            thresholds={"rule_count": rule_count,
+                        "layer_patterns": patterns,
+                        "required_layers": required_lists[0] if required_lists else [],
+                        "title_required": required_lists[1] if len(required_lists) > 1 else [],
+                        "dim_styles": styles,
+                        "entity_layers": layer_lists},
+            status="example-not-verified", needs_mapping=True,
+            source=f"at-validate/profiles.lsp（{src_quote}）")
+
+    # ---------------- at-proxy/risk.lsp ----------------
+    proxy_text = read("at-proxy/risk.lsp")
+    ratio_high = float(must_regex(r'\(>\s*ratio\s+([0-9.]+)\)', proxy_text,
+                                  "proxy risk ratio threshold").group(1))
+    review_max = int(must_regex(r'@proxy:review-max\s+(\d+)', proxy_text,
+                                "proxy review-max").group(1))
+    known_types = must_regex(r'@proxy:known-types\s+"([^"]+)"', proxy_text,
+                             "proxy known-types").group(1)
+    add(id="at-proxy:risk-level", package="at-proxy", source_file="at-proxy/risk.lsp",
+        symbol="at-proxy:--risk-level", line=line_of("at-proxy/risk.lsp", "(defun at-proxy:--risk-level"),
+        rule_type="risk-level",
+        description="代理解析风险等级：无代理/未知类型为 low；failed=0 且存在未知类型为 high；else failed/total>阈值 high，其余 medium",
+        keys=["total", "failed", "unknown_entities"],
+        thresholds={"levels": ["low", "medium", "high"],
+                    "failed_ratio_high_gt": ratio_high,
+                    "unknown_entities_high_gt": 0},
+        status="implemented", source="at-proxy/risk.lsp at-proxy:--risk-level")
+    add(id="at-proxy:review-list", package="at-proxy", source_file="at-proxy/risk.lsp",
+        symbol="at-proxy:ai-risk-report", line=line_of("at-proxy/risk.lsp", "(defun at-proxy:ai-risk-report"),
+        rule_type="proxy-review",
+        description="failed/nontext 代理进入待审清单，清单最大条数受 @proxy:review-max 限制",
+        keys=["review_list", "truncated"],
+        thresholds={"review_max": review_max,
+                    "reasons": ["decode-failed", "nontext-proxy"]},
+        status="implemented", source="at-proxy/risk.lsp at-proxy:ai-risk-report + @proxy:review-max")
+    add(id="at-proxy:unknown-types", package="at-proxy", source_file="at-proxy/risk.lsp",
+        symbol="at-proxy:--unknown-entities",
+        line=line_of("at-proxy/risk.lsp", "@proxy:known-types"),
+        rule_type="entity-whitelist",
+        description="不在已知实体类型白名单内的实体类型计入 unknown_entities",
+        keys=["known-types"],
+        thresholds={"known_types": [x.strip() for x in known_types.split(",") if x.strip()]},
+        status="implemented", source="at-proxy/risk.lsp @proxy:known-types")
+
+    # ---------------- at-pm/version.lsp ----------------
+    pm_text = read("at-pm/version.lsp")
+    pm_required = quoted_list(must_regex(r'"required"\s+\x27\(([^)]*)\)', pm_text,
+                                         "pm required fields").group(1))
+    pm_rev_max = int(must_regex(r'\(and\s+\(>\s+n\s+0\)\s+\(<=\s+n\s+(\d+)\)\)',
+                                pm_text, "pm rev max length").group(1))
+    pm_date_len = must_regex(r"\(member\s+n\s+'\(\s*(\d+)\s+(\d+)\s*\)\)",
+                             pm_text, "pm date lengths").groups()
+    pm_month = must_regex(r'\(atoi\s+\(substr\s+digits\s+5\s+2\)\)\s+(\d+)\)\s+\(<=\s+\(atoi\s+\(substr\s+digits\s+5\s+2\)\)\s+(\d+)\)',
+                          pm_text, "pm date month range").groups()
+    pm_day = must_regex(r'\(atoi\s+\(substr\s+digits\s+7\s+2\)\)\s+(\d+)\)\s+\(<=\s+\(atoi\s+\(substr\s+digits\s+7\s+2\)\)\s+(\d+)\)',
+                        pm_text, "pm date day range").groups()
+    pm_source = "at-pm/version.lsp at-pm:ai-revision-audit（atlisp.drawing-meta.v1）"
+    for code, desc, keys, th_sp in [
+        ("META-MISSING", "图框必填字段缺失或为空", ["required"],
+         {"required": pm_required}),
+        ("REV-FORMAT", "版次为空或格式非法（1-8 位字母/数字/-_.）", ["版次"],
+         {"min_length": 1, "max_length": pm_rev_max, "chars": "A-Za-z0-9-_."}),
+        ("DATE-FORMAT", "日期格式非法（YYYY-MM-DD / YYYY/MM/DD / YYYYMMDD 且月日有效）", ["日期"],
+         {"lengths": [int(pm_date_len[0]), int(pm_date_len[1])],
+          "separators": ["-", "/"],
+          "month_min": int(pm_month[0]), "month_max": int(pm_month[1]),
+          "day_min": int(pm_day[0]), "day_max": int(pm_day[1])}),
+        ("DRAWING-NO-DUP", "图号重复", ["图号"], {"unique_field": "图号"}),
+        ("REV-DUP", "同图号同版次重复", ["图号", "版次"], {"unique_pair": ["图号", "版次"]}),
+    ]:
+        add(id=code, package="at-pm", source_file="at-pm/version.lsp",
+            symbol="at-pm:ai-revision-audit",
+            line=line_of("at-pm/version.lsp", f'(@pm:--ver-viol "{code}"'),
+            rule_type="drawing-meta", code=code, description=desc,
+            keys=keys, thresholds=th_sp,
+            status="implemented", source=pm_source)
+
+    # ---------------- at-bms/extend.lsp ----------------
+    bms_text = read("at-bms/extend.lsp")
+    for code, desc in [
+        ("BMS-ID-DUP", "设备编号重复"),
+        ("BMS-NO-ROOM", "点位无房间归属"),
+        ("BMS-NO-PROTOCOL", "有类型但缺协议或设备类型为未知"),
+        ("BMS-UNKNOWN-TYPE", "未知设备类型"),
+    ]:
+        add(id=code, package="at-bms", source_file="at-bms/extend.lsp",
+            symbol="at-bms:ai-validation",
+            line=line_of("at-bms/extend.lsp", f'"{code}"'),
+            rule_type="bms-validation", code=code, description=desc,
+            keys=["ss", "opts"], thresholds={},
+            status="implemented",
+            source="at-bms/extend.lsp at-bms:ai-validation（atlisp.bms-validation.v1）")
+
+    # ---------------- at-library ----------------
+    lib_audit = read("at-library/audit.lsp")
+    audit_max_suggest = int(must_regex(r'\*at-library:audit-max-suggest\*\s+(\d+)',
+                                       lib_audit, "at-library audit max suggest").group(1))
+    add(id="at-library:audit-status", package="at-library", source_file="at-library/audit.lsp",
+        symbol="at-library:ai-audit-drawing",
+        line=line_of("at-library/audit.lsp", "*at-library:audit-max-suggest*"),
+        rule_type="block-audit",
+        description="图块合规审查状态：standard-candidate（标准节点候选）/ library（图库符号）/ unknown（未入库，附最多 N 条图库建议）",
+        keys=["status", "suggestions"],
+        thresholds={"statuses": ["standard-candidate", "library", "unknown"],
+                    "audit_max_suggest": audit_max_suggest},
+        status="implemented", source="at-library/audit.lsp at-library:ai-audit-drawing")
+    lib_reuse = read("at-library/reuse.lsp")
+    dup_similarity = float(must_regex(r'"similarity"\s+([0-9.]+)', lib_reuse,
+                                     "duplicate block similarity").group(1))
+    add(id="at-library:duplicate-blocks", package="at-library",
+        source_file="at-library/reuse.lsp", symbol="at-library:ai-duplicate-blocks",
+        line=line_of("at-library/reuse.lsp", "(defun at-library:ai-duplicate-blocks"),
+        rule_type="duplicate-block",
+        description="按块定义结构签名（图元类型计数 + ATTDEF 标签集）识别同几何/同结构异名块",
+        keys=["signature", "blocks", "similarity", "reason"],
+        thresholds={"similarity": dup_similarity, "reason": "same-structure"},
+        status="implemented", source="at-library/reuse.lsp at-library:ai-duplicate-blocks")
+
+    return rules
+
+
+def validate_registry(doc):
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import validate_schemas  # local helper, standard library only
+    schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
+    return validate_schemas.validate(doc, schema, "$")
+
+
+def build_registry():
+    rules = build_rules()
+    by_pkg = Counter(r["package"] for r in rules)
+    by_status = Counter(r["status"] for r in rules)
+    doc = {
+        "schema": SCHEMA_ID,
+        "generated": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "source": {
+            "description": "从 packages 源码抽取的合规/治理规则资产：违规码、阈值、出处与校核状态；示例值不冒充规范强条。",
+            "packages": sorted(by_pkg),
+            "note": "由 scripts/gen_compliance_rules.py 生成；--check 可校验过期。",
+        },
+        "summary": {
+            "rule_count": len(rules),
+            "by_package": dict(sorted(by_pkg.items())),
+            "by_status": dict(sorted(by_status.items())),
+        },
+        "rules": rules,
+    }
+    return doc
+
+
+def normalize_for_check(doc):
+    copy = json.loads(json.dumps(doc))
+    copy.pop("generated", None)
+    return copy
+
+
+def dump(doc):
+    return json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Generate compliance rules registry")
+    ap.add_argument("--output", default=str(OUT), help="输出路径（- 表示 stdout）")
+    ap.add_argument("--check", action="store_true", help="比对现有 registry，过期时退出 1")
+    args = ap.parse_args(argv)
+
+    doc = build_registry()
+    errors = validate_registry(doc)
+    if errors:
+        print("FAIL: generated registry violates schema:", file=sys.stderr)
+        for e in errors[:20]:
+            print(" -", e, file=sys.stderr)
+        return 1
+
+    if args.check:
+        out_path = Path(args.output)
+        if not out_path.is_file():
+            print(f"FAIL: {out_path} 不存在，请先运行 gen_compliance_rules.py", file=sys.stderr)
+            return 1
+        try:
+            existing = json.loads(out_path.read_text(encoding="utf-8"))
+        except Exception as e:
+            print(f"FAIL: 无法解析 {out_path}: {e}", file=sys.stderr)
+            return 1
+        if normalize_for_check(existing) == normalize_for_check(doc):
+            print(f"OK: compliance rules registry 与源码一致 ({len(doc['rules'])} rules)")
+            return 0
+        print("STALE: docs/compliance-rules.json 与源码不一致，请重新运行 "
+              "python3 scripts/gen_compliance_rules.py", file=sys.stderr)
+        old_ids = {r.get("id") for r in existing.get("rules", [])}
+        new_ids = {r["id"] for r in doc["rules"]}
+        for rid in sorted(new_ids - old_ids):
+            print(f"  + {rid}", file=sys.stderr)
+        for rid in sorted(old_ids - new_ids):
+            print(f"  - {rid}", file=sys.stderr)
+        if old_ids == new_ids:
+            print("  same rule ids but thresholds/metadata changed", file=sys.stderr)
+        return 1
+
+    content = dump(doc)
+    if args.output == "-":
+        sys.stdout.write(content)
+    else:
+        out_path = Path(args.output)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(content, encoding="utf-8")
+        print(f"wrote {out_path} ({len(doc['rules'])} rules, "
+              f"packages={list(doc['summary']['by_package'])})")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

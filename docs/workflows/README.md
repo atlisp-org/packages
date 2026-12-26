@@ -6,6 +6,8 @@
 | 工作流 | 文件 | 涉及包 | 输出 schema |
 |---|---|---|---|
 | 图纸治理审查 | `drawing-governance.md` | at-validate/at-proxy/at-digital | `atlisp.governance.v1` |
+| AI 识图审查（事实→规则/合规→报告） | `ai-drawing-recognition-review.md` | at-digital/at-validate/at-proxy/at-library/at-bms | `atlisp.drawing-facts.v1` + `atlisp.governance.v1` |
+| AI 绘图 Spec 验证闭环 | `ai-drawing-spec-verify.md` | at-bim/at-arch/at-validate/at-digital/at-library | `atlisp.design-spec.v1` + `atlisp.drawing-facts.v1` + `atlisp.governance.v1` |
 | 装配式交付 | `prefab-handover.md` | prefabricated-building/at-digital | `atlisp.prefab.v1` + `atlisp.handover.v1` |
 | 数字竣工交付 | `digital-handover.md` | at-digital/at-bim/at-bms/at-site | `atlisp.handover.v1` |
 | 智能建筑点位 | `bms-points.md` | at-bms | `atlisp.bms.v1` |
@@ -20,6 +22,19 @@
 | at-library | `ai-audit-drawing`/`ai-reuse-report` | `library_audit`（已有） |
 | at-bms | `ai-point-list`/`ai-device-ledger`/`ai-export` | `bms_export`（待映射） |
 | at-site | `ai-tower-crane`/`ai-site-export` | `site_export`/`cad_eval_lisp` |
+
+## AI 识图/绘图标准工具（P0/P1）
+
+| MCP 工具 | 用途 | 包侧对应入口 / 契约 |
+|---|---|---|
+| `drawing_extract_facts` | 抽取图纸事实（只读） | `at-digital:ai-extract` → `atlisp.drawing-facts.v1` |
+| `drawing_check_rules` | 规则/合规检查（只读） | `at-validate:ai-governance-check/json` → `atlisp.governance.v1`；规则见 `docs/compliance-rules.json` |
+| `design_spec_validate` | 校验绘图中间规格 | `scripts/validate_schemas.py` → `atlisp.design-spec.v1` |
+| `design_spec_apply` | 按 Spec 执行绘图（写，需审批/事务） | at-bim/at-arch/at-library 等 `ai-*`（查 `docs/capability-registry.json`） |
+| `drawing_verify` | 执行后事实/规则复核 | `drawing_extract_facts` + `drawing_check_rules` |
+| `drawing_diff` | 前后事实差异与回滚判定 | 两份 `atlisp.drawing-facts.v1` 对比 |
+
+> 可用入口、参数与写/交互标记以 `docs/capability-registry.json`（`atlisp.capability.v1`）为准。
 
 > 失败处理统一：先检查包版本/加载状态，再检查空图/选择集/文件存在/路径可写；
 > 返回 nil 时读取 CAD 输出的 princ 原因；不要重试交互式命令（会等待输入）。

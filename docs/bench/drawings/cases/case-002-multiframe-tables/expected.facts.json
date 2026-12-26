@@ -1,0 +1,578 @@
+{
+  "schema": "atlisp.drawing-facts.v1",
+  "generated": "2026-12-26T17:20:00+08:00",
+  "source": {
+    "drawing": "synthetic-multiframe-tables.dwg",
+    "path": null,
+    "units": "mm",
+    "scale": "1:100",
+    "cad_platform": "AutoCAD",
+    "cad_version": "24.1s",
+    "extractor": "synthetic",
+    "extractor_version": "1.0.0",
+    "privacy": {}
+  },
+  "summary": {
+    "entity_count": 19,
+    "layer_count": 6,
+    "block_count": 5,
+    "frame_count": 2,
+    "text_count": 5,
+    "dimension_count": 2,
+    "table_count": 2,
+    "room_count": 2,
+    "door_count": 2,
+    "window_count": 3,
+    "issue_count": 1
+  },
+  "frames": [
+    {
+      "name": "A3-01",
+      "handle": "1A0",
+      "layout": "Model",
+      "bbox": [
+        0,
+        0,
+        420,
+        297
+      ],
+      "scale": "1:100",
+      "titleblock": {
+        "图号": "A-101",
+        "图名": "一层平面图",
+        "比例": "1:100",
+        "日期": "2026-12-26",
+        "版次": "1",
+        "设计": "示例"
+      },
+      "confidence": 1.0
+    },
+    {
+      "name": "A3-02",
+      "handle": "1A1",
+      "layout": "Model",
+      "bbox": [
+        450,
+        0,
+        870,
+        297
+      ],
+      "scale": "1:100",
+      "titleblock": {
+        "图号": "A-102",
+        "图名": "二层平面图",
+        "比例": "1:100",
+        "日期": "2026-12-26",
+        "设计": "示例"
+      },
+      "confidence": 1.0
+    }
+  ],
+  "layers": [
+    {
+      "name": "WALL",
+      "color": 7,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 3
+    },
+    {
+      "name": "DOOR",
+      "color": 3,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 2
+    },
+    {
+      "name": "WINDOW",
+      "color": 4,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 3
+    },
+    {
+      "name": "TEXT",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 5
+    },
+    {
+      "name": "DIM",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 2
+    },
+    {
+      "name": "TITLE",
+      "color": 7,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 4
+    }
+  ],
+  "entities": [
+    {
+      "type": "INSERT",
+      "handle": "1A0",
+      "layer": "TITLE",
+      "block": "TK-A3",
+      "attribs": {
+        "图号": "A-101",
+        "图名": "一层平面图"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "1A1",
+      "layer": "TITLE",
+      "block": "TK-A3",
+      "attribs": {
+        "图号": "A-102",
+        "图名": "二层平面图"
+      }
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "1B0",
+      "layer": "WALL",
+      "bbox": [
+        0,
+        0,
+        6000,
+        4000
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "1B1",
+      "layer": "WALL",
+      "bbox": [
+        0,
+        0,
+        6000,
+        4000
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "1B2",
+      "layer": "WALL",
+      "bbox": [
+        0,
+        0,
+        6000,
+        4000
+      ]
+    },
+    {
+      "type": "INSERT",
+      "handle": "1B3",
+      "layer": "DOOR",
+      "block": "M1021",
+      "attribs": {
+        "宽": "1000"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "1B4",
+      "layer": "DOOR",
+      "block": "M1521",
+      "attribs": {
+        "宽": "1500"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "1B5",
+      "layer": "WINDOW",
+      "block": "C1515",
+      "attribs": {
+        "宽": "1500"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "1B6",
+      "layer": "WINDOW",
+      "block": "C1515",
+      "attribs": {
+        "宽": "1500"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "1B7",
+      "layer": "WINDOW",
+      "block": "C1815",
+      "attribs": {
+        "宽": "1800"
+      }
+    },
+    {
+      "type": "TEXT",
+      "handle": "1C0",
+      "layer": "TEXT",
+      "text": "一层办公室"
+    },
+    {
+      "type": "TEXT",
+      "handle": "1C1",
+      "layer": "TEXT",
+      "text": "二层办公室"
+    },
+    {
+      "type": "TEXT",
+      "handle": "1C2",
+      "layer": "TEXT",
+      "text": "A-101"
+    },
+    {
+      "type": "TEXT",
+      "handle": "1C3",
+      "layer": "TEXT",
+      "text": "一层平面图"
+    },
+    {
+      "type": "TEXT",
+      "handle": "1C4",
+      "layer": "TEXT",
+      "text": "A-102"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "1B8",
+      "layer": "DIM"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "1B9",
+      "layer": "DIM"
+    },
+    {
+      "type": "ACAD_TABLE",
+      "handle": "1D0",
+      "layer": "TITLE"
+    },
+    {
+      "type": "ACAD_TABLE",
+      "handle": "1D1",
+      "layer": "TITLE"
+    }
+  ],
+  "blocks": [
+    {
+      "name": "TK-A3",
+      "count": 2,
+      "layer": "TITLE",
+      "has_attributes": true,
+      "attrib_tags": [
+        "图号",
+        "图名",
+        "比例",
+        "日期",
+        "版次",
+        "设计"
+      ]
+    },
+    {
+      "name": "M1021",
+      "count": 1,
+      "layer": "DOOR",
+      "has_attributes": true,
+      "attrib_tags": [
+        "宽"
+      ]
+    },
+    {
+      "name": "M1521",
+      "count": 1,
+      "layer": "DOOR",
+      "has_attributes": true,
+      "attrib_tags": [
+        "宽"
+      ]
+    },
+    {
+      "name": "C1515",
+      "count": 2,
+      "layer": "WINDOW",
+      "has_attributes": true,
+      "attrib_tags": [
+        "宽"
+      ]
+    },
+    {
+      "name": "C1815",
+      "count": 1,
+      "layer": "WINDOW",
+      "has_attributes": true,
+      "attrib_tags": [
+        "宽"
+      ]
+    }
+  ],
+  "texts": [
+    {
+      "handle": "1C0",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "一层办公室",
+      "x": 3000,
+      "y": 2000,
+      "height": 300
+    },
+    {
+      "handle": "1C1",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "二层办公室",
+      "x": 7500,
+      "y": 2000,
+      "height": 300
+    },
+    {
+      "handle": "1C2",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "A-101",
+      "x": 100,
+      "y": 10,
+      "height": 3
+    },
+    {
+      "handle": "1C3",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "一层平面图",
+      "x": 100,
+      "y": 20,
+      "height": 5
+    },
+    {
+      "handle": "1C4",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "A-102",
+      "x": 550,
+      "y": 10,
+      "height": 3
+    }
+  ],
+  "tables": [
+    {
+      "handle": "1D0",
+      "layer": "TITLE",
+      "name": "门窗表",
+      "row_count": 4,
+      "col_count": 3,
+      "rows": [
+        [
+          "编号",
+          "名称",
+          "数量"
+        ],
+        [
+          "M1021",
+          "单开门",
+          "1"
+        ],
+        [
+          "M1521",
+          "双开门",
+          "1"
+        ],
+        [
+          "C1515",
+          "普通窗",
+          "2"
+        ]
+      ],
+      "source": "ACAD_TABLE"
+    },
+    {
+      "handle": "1D1",
+      "layer": "TITLE",
+      "name": "图纸目录",
+      "row_count": 3,
+      "col_count": 3,
+      "rows": [
+        [
+          "序号",
+          "图号",
+          "图名"
+        ],
+        [
+          "1",
+          "A-101",
+          "一层平面图"
+        ],
+        [
+          "2",
+          "A-102",
+          "二层平面图"
+        ]
+      ],
+      "source": "ACAD_TABLE"
+    }
+  ],
+  "dimensions": [
+    {
+      "handle": "1B8",
+      "layer": "DIM",
+      "type": "RotatedDimension",
+      "text": "6000",
+      "measured": 6000,
+      "x": 3000,
+      "y": -500
+    },
+    {
+      "handle": "1B9",
+      "layer": "DIM",
+      "type": "RotatedDimension",
+      "text": "4000",
+      "measured": 4000,
+      "x": -500,
+      "y": 2000
+    }
+  ],
+  "rooms": [
+    {
+      "id": "R1",
+      "name": "一层办公室",
+      "handle": "1E0",
+      "layer": "WALL",
+      "area": 24.0,
+      "bbox": [
+        0,
+        0,
+        6000,
+        4000
+      ],
+      "confidence": 1.0
+    },
+    {
+      "id": "R2",
+      "name": "二层办公室",
+      "handle": "1E1",
+      "layer": "WALL",
+      "area": 24.0,
+      "bbox": [
+        0,
+        0,
+        6000,
+        4000
+      ],
+      "confidence": 0.95
+    }
+  ],
+  "doors": [
+    {
+      "handle": "1B3",
+      "type": "M1021",
+      "layer": "DOOR",
+      "width": 1000,
+      "bbox": [
+        1000,
+        0,
+        2000,
+        0
+      ],
+      "room": "一层办公室"
+    },
+    {
+      "handle": "1B4",
+      "type": "M1521",
+      "layer": "DOOR",
+      "width": 1500,
+      "bbox": [
+        3000,
+        0,
+        4500,
+        0
+      ],
+      "room": "二层办公室"
+    }
+  ],
+  "windows": [
+    {
+      "handle": "1B5",
+      "type": "C1515",
+      "layer": "WINDOW",
+      "width": 1500,
+      "bbox": [
+        3500,
+        0,
+        5000,
+        0
+      ],
+      "room": "一层办公室"
+    },
+    {
+      "handle": "1B6",
+      "type": "C1515",
+      "layer": "WINDOW",
+      "width": 1500,
+      "bbox": [
+        3500,
+        0,
+        5000,
+        0
+      ],
+      "room": "二层办公室"
+    },
+    {
+      "handle": "1B7",
+      "type": "C1815",
+      "layer": "WINDOW",
+      "width": 1800,
+      "bbox": [
+        5200,
+        0,
+        7000,
+        0
+      ],
+      "room": "二层办公室"
+    }
+  ],
+  "grids": [
+    {
+      "name": "1",
+      "direction": "vertical",
+      "coordinate": 0,
+      "handle": "1G0"
+    }
+  ],
+  "issues": [
+    {
+      "rule_id": "GOV-TITLE-MISSING",
+      "severity": "warning",
+      "message": "图纸 A-102 图签缺少版次字段",
+      "evidence": {
+        "handles": [
+          "1A1"
+        ],
+        "text": "A-102"
+      },
+      "source": "at-validate:governance.lsp GOV-TITLE-MISSING（示例）",
+      "confidence": 1.0,
+      "suggestion": "补充图签版次",
+      "category": "titleblock"
+    }
+  ],
+  "provenance": {
+    "pipeline": "synthetic-case",
+    "vision_used": false,
+    "model": "",
+    "extractor_version": "1.0.0",
+    "note": "合成基准用例，自检结果，不替代专业审查"
+  }
+}

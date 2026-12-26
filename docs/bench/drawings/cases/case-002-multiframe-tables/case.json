@@ -1,0 +1,25 @@
+{
+  "id": "case-002-multiframe-tables",
+  "name": "合成：多图框/图签/门窗表与图纸目录识图",
+  "discipline": "arch",
+  "description": "两个 A3 图框（A-101/A-102）与图签字段、门窗表/图纸目录表格、房间门窗语义对象及图签缺字段问题；用于评测多图框/表格/标题栏召回。",
+  "drawing": "input.dwg（本地合成样本，不入库）",
+  "expected_facts": "expected.facts.json",
+  "design_spec": "design-spec.json",
+  "thresholds": {
+    "summary_exact": true,
+    "layers_recall": 1.0,
+    "texts_recall": 1.0,
+    "rooms_recall": 1.0,
+    "doors_recall": 1.0,
+    "windows_recall": 1.0,
+    "titleblock_recall": 1.0,
+    "tables_recall": 1.0,
+    "issues_precision": 1.0,
+    "issues_recall": 1.0
+  },
+  "notes": [
+    "期望事实为合成数据，用于契约与评测脚本自检",
+    "issues 来自 at-validate 治理规则示例"
+  ]
+}

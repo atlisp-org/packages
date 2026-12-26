@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlisp.cn/schemas/atlisp.compliance-rule.v1.schema.json",
+  "title": "atlisp.compliance-rule.v1",
+  "description": "合规/治理规则资产目录（registry）：从 at-validate / at-proxy / at-pm / at-library / at-bms 等包源码抽取的规则 ID、违规码、阈值、出处与校核状态。示例规则标注 example-not-verified；需规范映射的规则标 needs_mapping。",
+  "type": "object",
+  "required": ["schema", "generated", "source", "rules"],
+  "properties": {
+    "schema": {"const": "atlisp.compliance-rule.v1"},
+    "generated": {"type": "string"},
+    "source": {
+      "type": "object",
+      "required": ["description", "packages"],
+      "properties": {
+        "description": {"type": "string"},
+        "packages": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "note": {"type": "string"}
+      }
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "rule_count": {"type": "integer", "minimum": 0},
+        "by_package": {"type": "object"},
+        "by_status": {"type": "object"}
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "package", "source_file", "rule_type", "description", "status", "source"],
+        "properties": {
+          "id": {"type": "string"},
+          "package": {"type": "string"},
+          "source_file": {"type": "string"},
+          "symbol": {"type": "string"},
+          "line": {"type": "integer", "minimum": 1},
+          "rule_type": {"type": "string"},
+          "code": {"type": "string"},
+          "description": {"type": "string"},
+          "keys": {
+            "type": "array",
+            "items": {"type": "string"}
+          },
+          "thresholds": {"type": "object"},
+          "status": {
+            "enum": ["implemented", "example-not-verified", "needs_mapping"]
+          },
+          "source": {"type": "string"},
+          "needs_mapping": {"type": "boolean"},
+          "notes": {"type": "string"}
+        }
+      }
+    }
+  }
+}

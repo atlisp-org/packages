@@ -1,0 +1,190 @@
+{
+  "schema": "atlisp.design-spec.v1",
+  "generated": "2026-12-26T17:20:00+08:00",
+  "intent": "生成两张 A3 图框（A-101/A-102）并配置门窗表与图纸目录表格，核对图签字段完整性",
+  "mode": "create",
+  "discipline": "arch",
+  "units": "mm",
+  "scale": "1:100",
+  "sheet": {
+    "size": "A3",
+    "orientation": "landscape",
+    "titleblock": {
+      "图件数": "2",
+      "比例": "1:100"
+    },
+    "layer_map": {
+      "wall": "WALL",
+      "door": "DOOR",
+      "window": "WINDOW",
+      "dimension": "DIM",
+      "text": "TEXT",
+      "title": "TITLE"
+    }
+  },
+  "coordinate_system": {
+    "origin": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "grid_x_spacing": 6000,
+    "grid_y_spacing": 4000
+  },
+  "layers": [
+    {
+      "name": "WALL",
+      "color": 7,
+      "linetype": "Continuous",
+      "category": "arch"
+    },
+    {
+      "name": "DOOR",
+      "color": 3,
+      "linetype": "Continuous",
+      "category": "arch"
+    },
+    {
+      "name": "WINDOW",
+      "color": 4,
+      "linetype": "Continuous",
+      "category": "arch"
+    },
+    {
+      "name": "DIM",
+      "color": 2,
+      "linetype": "Continuous",
+      "category": "annotation"
+    },
+    {
+      "name": "TEXT",
+      "color": 2,
+      "linetype": "Continuous",
+      "category": "annotation"
+    },
+    {
+      "name": "TITLE",
+      "color": 7,
+      "linetype": "Continuous",
+      "category": "annotation"
+    }
+  ],
+  "elements": [
+    {
+      "id": "frame-1",
+      "type": "frame",
+      "layer": "TITLE",
+      "params": {
+        "name": "A3-01",
+        "bbox": [
+          0,
+          0,
+          420,
+          297
+        ]
+      },
+      "geometry": {
+        "position": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "frame-2",
+      "type": "frame",
+      "layer": "TITLE",
+      "params": {
+        "name": "A3-02",
+        "bbox": [
+          450,
+          0,
+          870,
+          297
+        ]
+      },
+      "geometry": {
+        "position": [
+          450,
+          0
+        ]
+      }
+    },
+    {
+      "id": "tbl-1",
+      "type": "table",
+      "layer": "TITLE",
+      "params": {
+        "name": "门窗表",
+        "rows": 4,
+        "cols": 3
+      }
+    },
+    {
+      "id": "tbl-2",
+      "type": "table",
+      "layer": "TITLE",
+      "params": {
+        "name": "图纸目录",
+        "rows": 3,
+        "cols": 3
+      }
+    }
+  ],
+  "constraints": [
+    {
+      "id": "c1",
+      "type": "titleblock_required",
+      "target": [
+        "frame-1",
+        "frame-2"
+      ],
+      "value": [
+        "图号",
+        "图名",
+        "比例",
+        "日期",
+        "版次"
+      ],
+      "description": "两张图框的图签必填字段完整"
+    }
+  ],
+  "checks": [
+    {
+      "id": "k1",
+      "kind": "entity_count",
+      "params": {
+        "layer": "TITLE",
+        "type": "INSERT",
+        "min": 2,
+        "max": 2
+      },
+      "required": true
+    },
+    {
+      "id": "k2",
+      "kind": "table_rows",
+      "params": {
+        "names": [
+          "门窗表",
+          "图纸目录"
+        ]
+      },
+      "required": true
+    },
+    {
+      "id": "k3",
+      "kind": "rule_set",
+      "params": {
+        "profile": "arch"
+      },
+      "required": true
+    }
+  ],
+  "provenance": {
+    "generated_by": "cad-designer",
+    "model": "deepseek/deepseek-flash",
+    "prompt_version": "design-spec-v1",
+    "source_request": "画两张 A3 图框，带门窗表和图纸目录"
+  }
+}

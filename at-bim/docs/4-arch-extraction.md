@@ -96,11 +96,11 @@ python3 scripts/extract_t3_plans.py \
 
 ```text
 IfcBuildingStorey = 5 (F1 0.0 / F2 5.5 / F3 11.1 / F4 14.2 / RF 17.3)
-IfcWall           = 380
+IfcWall           = 383
 IfcColumn         = 96
-IfcOpeningElement = 166
-IfcDoor           = 68
-IfcWindow         = 98
+IfcOpeningElement = 173
+IfcDoor           = 69
+IfcWindow         = 104
 IfcSpace          = 27
 IfcSlab           = 27
 IfcStair          = 23
@@ -132,7 +132,7 @@ z   0.00 ..   20.30 m
 
 ```text
 PASS 7 / FAIL 0 / UNKNOWN 2（DWG↔IFC 映射需提供 --map）
-IfcWall=380 / IfcColumn=96 / IfcSpace=27 / IfcSlab=27 / IfcStair=23
+IfcWall=383 / IfcColumn=96 / IfcSpace=27 / IfcSlab=27 / IfcStair=23 / Opening=173
 F1 柱网 24/24 对齐结构，最大误差 0.000008m
 ```
 
@@ -152,10 +152,9 @@ python3 scripts/run_4arch_pipeline.py \
 1. 4# `IfcSlab` 是建筑房间楼地面占位（130mm，按房间轮廓生成），
    尚未用 `4#楼叠合板施工图1~2/3~5` 的真实叠合板几何替换。
 2. 楼梯为源图 `STAIR` 踏步线识别的直跑梯段（23 段），未做平台/梯梁/栏杆细部。
-3. 门窗：平面裁剪范围共 173 个门窗 INSERT，当前 IFC 为 68 门 + 98 窗 =
-   166 个真实洞口（F1/F2 全部 41/41，F3 39/41，F4 37/41，RF 8/9）。
-   已实现 `INFILL-OPENINGS` 策略：无合适墙段时补一段窗墙/过梁宿主墙再开洞。
-   剩余 7 个未匹配集中在少数宽窗（约 7m）和端部窗墙；后续可继续优化宿主墙合并。
+3. 门窗：173 个门窗 INSERT 已全部生成真实洞口（69 门 + 104 窗 = 173）。
+   已实现 `INFILL-OPENINGS` 策略：无合适墙段时补一段窗墙/过梁宿主墙再开洞；
+   高窗按墙高自动反推窗台，避免 sill+h 超过墙高。F1/F2/F3/F4/RF 均 100% 匹配。
    同时关闭 T3-GAP 假洞口（`GAP-OPENINGS nil`），修复 INSERT 楼层过滤用错
    X 坐标的 bug。
 4. 4# 建筑图内部隔墙很少（核心筒外基本为开敞办公），

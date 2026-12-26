@@ -241,6 +241,8 @@ def validate_model(ifc_path, rules, structure_ifc=None):
         errors.append(f"walls={counts['IfcWall']} < {vr['min_walls']}")
     if counts['IfcColumn'] != vr['columns']:
         errors.append(f"columns={counts['IfcColumn']} expected {vr['columns']}")
+    if 'openings' in vr and counts['IfcOpeningElement'] != vr['openings']:
+        errors.append(f"openings={counts['IfcOpeningElement']} expected {vr['openings']}")
     if counts['IfcDoor'] < vr['min_doors']:
         errors.append(f"doors={counts['IfcDoor']} < {vr['min_doors']}")
     if counts['IfcWindow'] < vr['min_windows']:

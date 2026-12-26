@@ -360,9 +360,19 @@ opts 的 INFILL-OPENINGS 为 T 时，无合适墙段则补一段窗墙/过梁宿
         w (car sz) h (cadr sz) sill (caddr sz)
         p (cdr (assoc "PT" ins))
         local (at-bim:dxf-local (car p) (cadr p) origin))
+  ;; 窗高不超过墙高：高窗/落地窗按墙高反推窗台，避免 sill+h > 墙高 被拒
+  (if (and (equal kind "WINDOW") (> (+ sill h) (- hh 20.0)))
+      (progn
+        (if (> h (- hh 20.0)) (setq h (- hh 20.0)))
+        (setq sill (max 0.0 (- hh h 20.0)))))
   (setq hit (at-bim:t3-nearest-wall local walls))
-  (if (or (null hit) (> (cadr hit) 1200.0))
-      nil
+  (if (and hit (> (cadr hit) 1200.0))
+      (setq hit nil))
+  (setq ps (list (cons "TypeMark" (if (cdr (assoc "NAME" ins)) (cdr (assoc "NAME" ins)) ""))
+                 (cons "Width" w) (cons "Height" h))
+        ok nil)
+  ;; 1) 优先使用现有墙段及 ±w/2 候选点开洞
+  (if hit
       (progn
         (setq dir nil
               wall (car hit)
@@ -378,48 +388,46 @@ opts 的 INFILL-OPENINGS 为 T 时，无合适墙段则补一段窗墙/过梁宿
                                                  (+ (cadr local) (* (/ w 2.0) (cadr dir))))
                                            (list (- (car local) (* (/ w 2.0) (car dir)))
                                                  (- (cadr local) (* (/ w 2.0) (cadr dir))))))))))
-        (setq ps (list (cons "TypeMark" (if (cdr (assoc "NAME" ins)) (cdr (assoc "NAME" ins)) ""))
-                       (cons "Width" w) (cons "Height" h)))
-        (setq ok nil)
         (foreach c cand
           (if (null ok)
               (progn
                 (setq id (at-bim:ai-opening-ex wall c w h sill kind
                                                (list (cons "PSET" ps))))
-                (if id (setq ok id)))))
-        (if (and (null ok) (at-bim:opt opts "INFILL-OPENINGS" nil))
-            (progn
-              (setq th2 200.0
-                    near (at-bim:t3-nearest-wall local walls))
-              (if (and near (setq wd (at-bim:get-data (car near)))
-                       (setq wp (cdr (assoc "PARAMS" wd)))
-                       (cdr (assoc "TH" wp)))
-                  (setq th2 (cdr (assoc "TH" wp))))
-              (setq ang (rem (cdr (assoc "ROT" ins)) 180.0))
-              (if (and (>= ang 45.0) (<= ang 135.0))
-                  (setq dir2 (list 0.0 1.0))
-                  (setq dir2 (list 1.0 0.0)))
-              (setq p1 (list (- (car local)
-                                (* (+ (/ w 2.0) 200.0) (car dir2)))
-                             (- (cadr local)
-                                (* (+ (/ w 2.0) 200.0) (cadr dir2))))
-                    p2 (list (+ (car local)
-                                (* (+ (/ w 2.0) 200.0) (car dir2)))
-                             (+ (cadr local)
-                                (* (+ (/ w 2.0) 200.0) (cadr dir2))))
-                    host (at-bim:ai-wall
-                          (list p1 p2) th2 hh z
-                          (list (cons "LEVEL" level)
-                                (cons "TYPE" "WALL-T3-INFILL")
-                                (cons "PSET" (list (cons "Source" "T3-INFILL")))
-                                (cons "MATERIAL" "C30"))))
-              (if host
-                  (setq id (at-bim:ai-opening-ex
-                            host local w h sill kind
-                            (list (cons "PSET" ps))))
-                  (setq id nil))
-              (if id (setq ok id))))
-        ok)))
+                (if id (setq ok id)))))))
+  ;; 2) 现有墙段无法开洞（无墙/太远/端部）时，按旋转方向补宿主墙再开洞
+  (if (and (null ok) (at-bim:opt opts "INFILL-OPENINGS" nil))
+      (progn
+        (setq th2 200.0
+              near (at-bim:t3-nearest-wall local walls))
+        (if (and near (setq wd (at-bim:get-data (car near)))
+                 (setq wp (cdr (assoc "PARAMS" wd)))
+                 (cdr (assoc "TH" wp)))
+            (setq th2 (cdr (assoc "TH" wp))))
+        (setq ang (rem (cdr (assoc "ROT" ins)) 180.0))
+        (if (and (>= ang 45.0) (<= ang 135.0))
+            (setq dir2 (list 0.0 1.0))
+            (setq dir2 (list 1.0 0.0)))
+        (setq p1 (list (- (car local)
+                          (* (+ (/ w 2.0) 200.0) (car dir2)))
+                       (- (cadr local)
+                          (* (+ (/ w 2.0) 200.0) (cadr dir2))))
+              p2 (list (+ (car local)
+                          (* (+ (/ w 2.0) 200.0) (car dir2)))
+                       (+ (cadr local)
+                          (* (+ (/ w 2.0) 200.0) (cadr dir2))))
+              host (at-bim:ai-wall
+                    (list p1 p2) th2 hh z
+                    (list (cons "LEVEL" level)
+                          (cons "TYPE" "WALL-T3-INFILL")
+                          (cons "PSET" (list (cons "Source" "T3-INFILL")))
+                          (cons "MATERIAL" "C30"))))
+        (if host
+            (setq id (at-bim:ai-opening-ex
+                      host local w h sill kind
+                      (list (cons "PSET" ps))))
+            (setq id nil))
+        (if id (setq ok id))))
+  ok)
 
 (defun at-bim:pt-in-poly (p pts / x y n i j a b xi yi xj yj inside)
   "点是否在二维多边形内（射线法）。"

@@ -238,9 +238,10 @@
 
 (defun at-bim:t3-merge-walls (walls opts
                               / groups key hit ln e items out nopen maxgap g
-                              cur chains ch s0 s1 gap ws gaps first fd fp
+                              cur chains ch s0 s1 gap ws gaps first fd fp gapops
                               ux uy off level th h z pa pb nw kind sill oh p gp gw gc)
-  "把共线且中间有缺口（<=3000mm）的 T3 墙合并成一面墙，并把缺口切成洞口。
+  "把共线且中间有缺口的 T3 墙合并成一面墙；MAX-GAP 默认 3000mm。
+GAP-OPENINGS 为 T 时把缺口切成 T3-GAP 洞口；为 nil 时保留整墙，由门窗 INSERT 开洞。
 返回 (新墙表 洞口数)。不会改动无缺口的单段墙。"
   "list"
   "示例: (at-bim:t3-merge-walls walls opts)"
@@ -255,7 +256,9 @@
               (setq groups (cons (cons key (cons (cons e ln) (cdr hit)))
                                  (vl-remove hit groups)))
               (setq groups (cons (list key (cons e ln)) groups))))))
-  (setq out nil nopen 0 maxgap 3000.0)
+  (setq out nil nopen 0
+        maxgap (at-bim:opt opts "MAX-GAP" 3000.0)
+        gapops (at-bim:opt opts "GAP-OPENINGS" T))
   (foreach g groups
     (setq items (vl-sort (cdr g)
                          (function (lambda (a b)
@@ -304,22 +307,23 @@
                 (progn
                   (setq out (cons nw out))
                   (foreach e ws (vl-catch-all-apply 'entdel (list e)))
-                  (foreach gp gaps
-                    (setq gw (- (cadr gp) (car gp))
-                          gc (/ (+ (car gp) (cadr gp)) 2.0))
-                    (if (> gw 50.0)
-                        (progn
-                          (setq p (at-bim:t3-line-pt gc ux uy off)
-                                kind (if (<= gw 1200.0) "DOOR" "WINDOW")
-                                sill (if (equal kind "DOOR") 0.0 900.0)
-                                oh (if (equal kind "DOOR")
-                                       (min 2100.0 (- h 50.0))
-                                       (min 1500.0 (- h sill 50.0))))
-                          (if (and (> oh 300.0)
-                                   (at-bim:ai-opening-ex
-                                    nw p gw oh sill kind
-                                    (list (cons "PSET" (list (cons "Source" "T3-GAP"))))))
-                              (setq nopen (1+ nopen)))))))
+                  (if gapops
+                      (foreach gp gaps
+                        (setq gw (- (cadr gp) (car gp))
+                              gc (/ (+ (car gp) (cadr gp)) 2.0))
+                        (if (> gw 50.0)
+                            (progn
+                              (setq p (at-bim:t3-line-pt gc ux uy off)
+                                    kind (if (<= gw 1200.0) "DOOR" "WINDOW")
+                                    sill (if (equal kind "DOOR") 0.0 900.0)
+                                    oh (if (equal kind "DOOR")
+                                           (min 2100.0 (- h 50.0))
+                                           (min 1500.0 (- h sill 50.0))))
+                              (if (and (> oh 300.0)
+                                       (at-bim:ai-opening-ex
+                                        nw p gw oh sill kind
+                                        (list (cons "PSET" (list (cons "Source" "T3-GAP"))))))
+                                  (setq nopen (1+ nopen))))))))
                 (foreach e ws (setq out (cons e out)))))
           (foreach e ws (setq out (cons e out))))))
   (list (reverse out) nopen))
@@ -592,8 +596,8 @@ opts:
                                   (if (and kind
                                            (or (null only-level)
                                                (equal (car lv) only-level))
-                                           (>= (cadr (assoc "PT" ins)) (car b))
-                                           (<= (cadr (assoc "PT" ins)) (cadr b)))
+                                           (>= (at-bim:dxf-py ins) (car b))
+                                           (<= (at-bim:dxf-py ins) (cadr b)))
                                       (if (at-bim:t3-insert-opening
                                            ins kind (car lv) z hh band-origin made)
                                           (setq nopen (1+ nopen))))))

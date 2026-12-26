@@ -95,5 +95,10 @@
     "dwg_name": "4#-arch-complete.dwg",
     "ifc_name": "4-arch-complete.ifc",
     "draft_ifc_name": "4-arch-draft.ifc"
+  },
+  "opening_rules": {
+    "max_gap_mm": 8000.0,
+    "gap_openings": false,
+    "seal_extra_mm": 1200.0
   }
 }

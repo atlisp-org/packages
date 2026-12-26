@@ -70,7 +70,7 @@ def mcp_call(host, tool, arguments, timeout=25):
         return 'ERR ' + str(e)
 
 
-def build_lisp(meta, cad_pkg, cad_dxf, cad_ifc, cad_dwg, slab_th):
+def build_lisp(meta, cad_pkg, cad_dxf, cad_ifc, cad_dwg, slab_th, opening_rules=None):
     files = ('at-bim', 'geom', 'elem', 'wall', 'opening', 'recog-wall', 'recog-stru',
              'level', 'pset', 'clip', 'material', 'rebar', 'mep', 'check',
              'ifc-write', 'ifc-core', 'io', 'elev', 'json-in', 'dxf', 'dxf-t3',
@@ -100,6 +100,9 @@ def build_lisp(meta, cad_pkg, cad_dxf, cad_ifc, cad_dwg, slab_th):
     L.append('            (cons "COLUMNS" T)')
     L.append('            (cons "OPENINGS" T)')
     L.append('            (cons "ROOMS" T)')
+    op = opening_rules or {}
+    L.append('            (cons "MAX-GAP" ' + lisp_value(float(op.get('max_gap_mm', 8000.0))) + ')')
+    L.append('            (cons "GAP-OPENINGS" ' + ('T' if op.get('gap_openings', False) else 'nil') + ')')
     L.append('            (cons "MATERIAL" "C30")))')
     L.append('(setq pipe-import')
     L.append('      (vl-catch-all-apply \'at-bim:ai-import-dxf-t3')
@@ -324,7 +327,8 @@ def main():
     dwg_run_path = args.work_dir / ('4#-arch-complete-' + run_id + '.dwg')
     build_text = build_lisp(meta, cad_pkg, cad_dxf, cad_path(ifc_path, args.cad_root),
                             cad_path(dwg_run_path, args.cad_root),
-                            rules['slab_rules']['thickness_mm'])
+                            rules['slab_rules']['thickness_mm'],
+                            rules.get('opening_rules'))
     build_file.write_text(build_text, encoding='utf-8')
     stable_build.write_text(build_text, encoding='utf-8')
     print('[2/4] 生成建模 LISP:', build_file)

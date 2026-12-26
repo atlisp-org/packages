@@ -229,5 +229,9 @@ models/tg306-models.json:
 /models/4-arch.ifc.gz   531KB
 ```
 
-部署 build：`f940ec89aa1b`；线上 `/models/4-arch.ifc` SHA256 与本地
+部署 build：`7eac1abdd601`；线上 `/models/4-arch.ifc` SHA256 与本地
 `53bf2f024db6aabed1f89a36d042b1fbf4ab56c4434dcf2c7494f771afb8d525` 一致。
+
+联合对齐修复：`js/ifc.js` 的 `loadIfc` 支持 `coordinateToOrigin` 参数；
+`loaders.js` 在 `center:false` 的联合加载中传 `COORDINATE_TO_ORIGIN: false`，
+避免 web-ifc 把两个 IFC 各自平移导致错位。

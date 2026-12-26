@@ -15,7 +15,11 @@
    - 模型发布为 `/models/4-arch.ifc`（带 `.gz`）；
    - manifest 增加 `4-arch` 模型条目（discipline=architecture，system=at-bim）；
    - 增加 `4-all` 联邦：`["4","4-arch"]`，供查看器联合展示 4# 结构与建筑；
-   - `models/tg306-models.json` 增加 4-arch 版本戳，随部署脚本更新 BUILD。
+   - `models/tg306-models.json` 增加 4-arch 版本戳，随部署脚本更新 BUILD；
+   - 联合模型加载必须关闭单文件居中：`loadModel(..., { center: false })`，
+     并且 IFC 解析必须传 `coordinateToOrigin: false`（即 `COORDINATE_TO_ORIGIN: false`）。
+     web-ifc 的 `COORDINATE_TO_ORIGIN: true` 会按每个 IFC 自身几何分别平移到原点，
+     导致建筑与结构虽同坐标系却被各自平移而错位。
 
 ## 2. 源图识别规则
 

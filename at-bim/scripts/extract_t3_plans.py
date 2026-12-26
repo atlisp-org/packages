@@ -202,7 +202,140 @@ def add_simple_block(doc, name):
     b.add_lwpolyline([(-0.5, -0.5), (0.5, -0.5), (0.5, 0.5), (-0.5, 0.5)], close=True)
 
 
-def write_floor(out_msp, doc, data, tx, ty, report):
+
+def detect_rooms(wall_segs, opens, labels, res=50.0):
+    """由墙线 + 门窗封口栅格化后按房间标签生成房间轮廓。
+
+    wall_segs: (((x1,y1),(x2,y2)), ...)
+    opens: ((x, y, width, rot_deg), ...)
+    labels: ((name, x, y), ...)
+    返回 [{'name':..., 'pts':[(x,y)...], 'area':...}, ...]，坐标为输出 DXF 坐标 mm。
+    """
+    import numpy as np
+    from PIL import Image, ImageDraw
+    from scipy import ndimage
+    from shapely.geometry import Polygon, Point
+    from skimage import measure
+
+    if not wall_segs or not labels:
+        return []
+    xs = [p[0] for seg in wall_segs for p in seg]
+    ys = [p[1] for seg in wall_segs for p in seg]
+    x0 = math.floor((min(xs) - 1500.0) / res) * res
+    y0 = math.floor((min(ys) - 1500.0) / res) * res
+    x1 = math.ceil((max(xs) + 1500.0) / res) * res
+    y1 = math.ceil((max(ys) + 1500.0) / res) * res
+    W = int(round((x1 - x0) / res)) + 1
+    H = int(round((y1 - y0) / res)) + 1
+    img = Image.new('L', (W, H), 0)
+    dr = ImageDraw.Draw(img)
+
+    def px(p):
+        return ((p[0] - x0) / res, (p[1] - y0) / res)
+
+    lw = max(2, int(round(300.0 / res)))
+    for a, b in wall_segs:
+        dr.line([px(a), px(b)], fill=255, width=lw)
+    # 门窗封口：按块旋转判断水平/竖向，在洞口位置画一道墙带宽度的封条
+    for x, y, w, rot in opens:
+        ang = (rot or 0.0) % 180.0
+        horiz = ang < 45.0 or ang > 135.0
+        half = w / 2.0 + 600.0
+        p = (x, y)
+        if horiz:
+            p1, p2 = (x - half, y), (x + half, y)
+        else:
+            p1, p2 = (x, y - half), (x, y + half)
+        dr.line([px(p1), px(p2)], fill=255,
+                width=max(lw, int(round(400.0 / res))))
+    arr = np.array(img)
+    free = (arr == 0)
+    lab, ncomp = ndimage.label(free)
+    border_ids = set(np.unique(np.concatenate(
+        [lab[0, :], lab[-1, :], lab[:, 0], lab[:, -1]])).tolist())
+
+    def comp_at(x, y):
+        ix = int(round((x - x0) / res))
+        iy = int(round((y - y0) / res))
+        if not (0 <= ix < W and 0 <= iy < H):
+            return 0
+        if lab[iy, ix] != 0:
+            return int(lab[iy, ix])
+        # 文本落在墙/封条像素上时，就近找空闲像素
+        r = max(1, int(round(1500.0 / res)))
+        best = None
+        for dy in range(-r, r + 1):
+            yy = iy + dy
+            if yy < 0 or yy >= H:
+                continue
+            for dx in range(-r, r + 1):
+                xx = ix + dx
+                if xx < 0 or xx >= W:
+                    continue
+                if lab[yy, xx] != 0:
+                    d = dx * dx + dy * dy
+                    if best is None or d < best[0]:
+                        best = (d, int(lab[yy, xx]))
+        return best[1] if best else 0
+
+    bycomp = {}
+    for name, lx, ly in labels:
+        cid = comp_at(lx, ly)
+        if cid == 0 or cid in border_ids:
+            continue
+        bycomp.setdefault(cid, []).append((name or '').strip())
+
+    pref_names = ('开敞办公室', '开敞办公')
+    out = []
+    for cid, names in bycomp.items():
+        names = [s for s in names if s]
+        if not names:
+            continue
+        cnt = Counter(names)
+        name = None
+        for p in pref_names:
+            if cnt.get(p):
+                name = p
+                break
+        if name is None:
+            meaningful = [s for s in cnt if len(s) > 1 and not s.isdigit()]
+            pool = meaningful if meaningful else list(cnt)
+            name = max(pool, key=lambda s: (cnt[s], len(s)))
+        mask = np.pad((lab == cid).astype(float), 1)
+        contours = measure.find_contours(mask, 0.5)
+        if not contours:
+            continue
+        contour = max(contours, key=len)
+        # 取消 padding 偏移，把 (row, col) 转为 (x, y)
+        pts = [(x0 + (c - 1.0) * res, y0 + (r - 1.0) * res)
+               for r, c in contour]
+        if math.dist(pts[0], pts[-1]) < 1e-6:
+            pts = pts[:-1]
+        if len(pts) < 3:
+            continue
+        poly = Polygon(pts)
+        if not poly.is_valid:
+            poly = poly.buffer(0)
+            if poly.geom_type == 'MultiPolygon':
+                poly = max(poly.geoms, key=lambda g: g.area)
+        if poly.area < 0.5e6:
+            continue
+        poly = poly.simplify(50.0, preserve_topology=True)
+        if poly.geom_type != 'Polygon' or poly.area < 0.5e6:
+            continue
+        coords = [(round(p[0], 1), round(p[1], 1)) for p in poly.exterior.coords[:-1]]
+        if len(coords) < 3:
+            continue
+        rp = poly.representative_point()
+        out.append({'name': name, 'pts': coords, 'area': float(poly.area),
+                    'label_pt': (rp.x, rp.y)})
+    return out
+
+
+def write_floor(out_msp, doc, data, tx, ty, report, generate_rooms=False):
+    room_walls = []
+    room_opens = []
+    room_labels = []
     # 墙线
     for e in data['walls']:
         ty_e = e.dxftype()
@@ -210,12 +343,17 @@ def write_floor(out_msp, doc, data, tx, ty, report):
             p1 = e.dxf.start; p2 = e.dxf.end
             out_msp.add_line((p1.x + tx, p1.y + ty), (p2.x + tx, p2.y + ty),
                              dxfattribs={'layer': 'WALL'})
+            room_walls.append(((p1.x + tx, p1.y + ty), (p2.x + tx, p2.y + ty)))
         elif ty_e == 'LWPOLYLINE':
             pts = []
             for p in e.get_points('xyseb'):
                 pts.append((p[0] + tx, p[1] + ty, p[4]))
             out_msp.add_lwpolyline(pts, format='xyb', close=e.closed,
                                    dxfattribs={'layer': 'WALL'})
+            for a, b in zip(pts, pts[1:]):
+                room_walls.append(((a[0], a[1]), (b[0], b[1])))
+            if e.closed and len(pts) > 1:
+                room_walls.append(((pts[-1][0], pts[-1][1]), (pts[0][0], pts[0][1])))
         elif ty_e == 'ARC':
             c = e.dxf.center; r = e.dxf.radius
             out_msp.add_arc((c.x + tx, c.y + ty), r, e.dxf.start_angle, e.dxf.end_angle,
@@ -244,13 +382,23 @@ def write_floor(out_msp, doc, data, tx, ty, report):
         if kind == 'DOOR' and lay != 'DOOR_FIRE':
             out_lay = 'DOOR'
         out_msp.add_blockref(tag, (p.x + tx, p.y + ty),
-                             dxfattribs={'layer': out_lay, 'xscale': 1.0, 'yscale': 1.0})
+                             dxfattribs={'layer': out_lay, 'xscale': 1.0, 'yscale': 1.0,
+                                         'rotation': e.dxf.rotation or 0.0})
+        room_opens.append((p.x + tx, p.y + ty, w, e.dxf.rotation or 0.0))
         report['doors' if kind == 'DOOR' else 'windows'] += 1
     # 房间名称（保留在 DXF 中；at-bim 当前不从文本生成 IfcSpace）
     for name, x, y in data['rooms']:
         out_msp.add_text(name, dxfattribs={'layer': 'AD-NAME-ROOM', 'height': 2.5,
                                            'insert': (x + tx, y + ty)})
+        room_labels.append((name, x + tx, y + ty))
         report['room_labels'] += 1
+    if generate_rooms:
+        for rm in detect_rooms(room_walls, room_opens, room_labels):
+            out_msp.add_lwpolyline(rm['pts'], close=True,
+                                   dxfattribs={'layer': 'ROOM'})
+            out_msp.add_text(rm['name'], dxfattribs={
+                'layer': 'ROOM-LABEL', 'height': 2.5, 'insert': rm['label_pt']})
+            report['rooms'] += 1
 
 
 def main():
@@ -286,7 +434,8 @@ def main():
     ox, oy, _, _ = bbox_of_points(allpts)
     # 输出
     doc = ezdxf.new(dxfversion='R2010')
-    for lay in ('WALL', 'COLUMN', 'DOOR', 'DOOR_FIRE', 'WINDOW', 'STAIR', 'AD-NAME-ROOM'):
+    for lay in ('WALL', 'COLUMN', 'DOOR', 'DOOR_FIRE', 'WINDOW', 'STAIR',
+                'AD-NAME-ROOM', 'ROOM', 'ROOM-LABEL'):
         if lay not in doc.layers:
             doc.layers.add(lay)
     out_msp = doc.modelspace()
@@ -301,7 +450,8 @@ def main():
         tx = dx - ox
         ty = dy - oy + i * STACK_GAP
         rep = Counter()
-        write_floor(out_msp, doc, data[fid], tx, ty, rep)
+        write_floor(out_msp, doc, data[fid], tx, ty, rep,
+                    bool(cfg.get('generate_rooms', False)))
         meta['levels'].append([fid, fl.get('name', fid), float(fl.get('elev', 0)),
                                float(fl.get('height', 3000))])
         meta['aligns'].append([fid, -float(shift_mm[0]),

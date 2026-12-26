@@ -164,7 +164,8 @@
         (setq segs (cdr (assoc "LINES" ana))
               gcols (cdr (assoc "GCOLUMNS" ana))
               inserts (cdr (assoc "INSERTS" ana))
-              grooms (cdr (assoc "GROOMS" ana)))
+              grooms (cdr (assoc "GROOMS" ana))
+              roomlabels (cdr (assoc "ROOMLABELS" ana)))
         (setq elevs (cdr (assoc "ELEVS" ana)))
         (setq bands (at-bim:dxf-t3-bands segs))
         (setq levels (at-bim:dxf-t3-levels bands elevs nil))
@@ -382,13 +383,47 @@ pt 是源图坐标；候选点依次尝试插入点、沿墙 ±w/2。"
                 (if id (setq ok id)))))
         ok)))
 
+(defun at-bim:pt-in-poly (p pts / x y n i j a b xi yi xj yj inside)
+  "点是否在二维多边形内（射线法）。"
+  "T / nil"
+  "示例: (at-bim:pt-in-poly '(1 1) '((0 0) (2 0) (2 2) (0 2)))"
+  (setq x (car p) y (cadr p) n (length pts) i 0 j (1- n) inside nil)
+  (while (< i n)
+    (setq a (nth i pts) b (nth j pts)
+          xi (car a) yi (cadr a) xj (car b) yj (cadr b))
+    (if (and (or (and (> yi y) (<= yj y)) (and (> yj y) (<= yi y)))
+             (< x (+ xi (/ (* (- xj xi) (- y yi)) (- yj yi)))))
+        (setq inside (not inside)))
+    (setq j i i (1+ i)))
+  inside)
+
+(defun at-bim:t3-room-name (pts roomlabels origin band / n i cx cy p best bestd nm lx ly lp d pri)
+  "在房间轮廓内找最近房间标签名称；没有返回 nil。
+pts 为局部坐标；roomlabels 为源图 (名称 x y) 表。"
+  (setq n (length pts) i 0 cx 0.0 cy 0.0)
+  (foreach p pts (setq cx (+ cx (car p)) cy (+ cy (cadr p))))
+  (if (> n 0) (setq cx (/ cx n) cy (/ cy n)))
+  (setq best nil bestd nil)
+  (foreach lab roomlabels
+    (setq nm (car lab) lx (cadr lab) ly (caddr lab))
+    (if (and nm (/= nm "")
+             (or (null band) (and (>= ly (car band)) (<= ly (cadr band)))))
+        (progn
+          (setq lp (at-bim:dxf-local lx ly origin))
+          (if (at-bim:pt-in-poly lp pts)
+              (progn
+                (setq d (if (cadddr lab) 0.0 (distance lp (list cx cy))))
+                (if (or (null bestd) (< d bestd))
+                    (setq bestd d best nm)))))))
+  best)
+
 (defun at-bim:ai-import-dxf-t3 (path opts
                                 / ana segs bands elevs levels origin aligns auto-aligns align-mode
                                 xmin ref refana refcols refwalls refops only-level
                                 mode dx dy lv level-id nband b band-origin p1 p2 en tmplines
                                 made nwall nline nseg maxseg hh z opts2 lvlist
                                 gcols ncol c cy p inserts ins nopen kind mg
-                                grooms nspace g roompts)
+                                grooms roomlabels rname nspace g roompts)
   "AI 入口：导入天正 T3 DXF（LINE/LWPOLYLINE/ARC 双线）为 at-bim 墙。
 opts:
   (\"DRY\" . T)        只统计
@@ -409,7 +444,8 @@ opts:
         (setq segs (cdr (assoc "LINES" ana))
               gcols (cdr (assoc "GCOLUMNS" ana))
               inserts (cdr (assoc "INSERTS" ana))
-              grooms (cdr (assoc "GROOMS" ana)))
+              grooms (cdr (assoc "GROOMS" ana))
+              roomlabels (cdr (assoc "ROOMLABELS" ana)))
         (if (null segs)
             (strcat "FAIL: " path " 没有 WALL 图层上的 LINE/LWPOLYLINE（请确认已做 T3 导出）")
             (progn
@@ -564,8 +600,8 @@ opts:
                             ;; ROOM 图层闭合多段线 → IfcSpace
                             (if (at-bim:opt opts "ROOMS" T)
                                 (foreach g grooms
-                                  (if (and (>= (cadr (assoc "PT" g)) (car b))
-                                           (<= (cadr (assoc "PT" g)) (cadr b)))
+                                  (if (and (>= (at-bim:dxf-py g) (car b))
+                                           (<= (at-bim:dxf-py g) (cadr b)))
                                       (progn
                                         (setq roompts
                                               (mapcar
@@ -573,12 +609,15 @@ opts:
                                                 (lambda (p)
                                                   (at-bim:dxf-local (car p) (cadr p) band-origin)))
                                                (cdr (assoc "OUTLINE" g))))
-                                        (setq nspace (1+ nspace)
+                                        (setq rname (at-bim:t3-room-name
+                                                      roompts roomlabels band-origin b)
+                                              nspace (1+ nspace)
                                               opts2 (list (cons "LEVEL" (car lv))
                                                           (cons "PSET" (list (cons "Source" "T3_ROOM")))))
                                         (if (at-bim:ai-space-pts
                                              roompts hh z
-                                             (strcat "ROOM-" (itoa nspace)) opts2)
+                                             (if rname rname (strcat "ROOM-" (itoa nspace)))
+                                             opts2)
                                             nil
                                             (setq nspace (1- nspace)))))))))
                       (setq nband (1+ nband)))

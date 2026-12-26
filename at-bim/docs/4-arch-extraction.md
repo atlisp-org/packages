@@ -20,7 +20,8 @@ dwg-kb 中 4# 建筑原图：
 ## 工具
 
 - `scripts/extract_t3_plans.py`：按裁剪框抽取指定楼层平面，用柱中心自动对齐各层，
-  归一化到共同建筑原点，按 100m 间距纵向堆叠，输出 at-bim 可导入的 T3 DXF + meta JSON。
+  归一化到共同建筑原点，按 100m 间距纵向堆叠；可选生成房间轮廓（`ROOM` +
+  `ROOM-LABEL`），输出 at-bim 可导入的 T3 DXF + meta JSON。
 - `scripts/4-arch-plans.json`：4# 的裁剪框、楼层表、结构模型对齐偏移（mm）。
 
 处理步骤：
@@ -35,6 +36,8 @@ python3 scripts/extract_t3_plans.py \
   --config scripts/4-arch-plans.json
 ```
 
+`generate_rooms=true` 时，脚本用栅格连通域从墙线 + 门窗封口得到封闭空间，
+再用 `AD-NAME-ROOM` 标签命名；大空间优先取“开敞办公室/开敞办公”。
 输出 meta 文件 `4#建筑-t3-plans.json` 提供 `levels`、`aligns`、楼层计数。
 
 ## CAD 导入
@@ -55,9 +58,14 @@ python3 scripts/extract_t3_plans.py \
     (cons "INFER-OPENINGS" T)
     (cons "COLUMNS" T)
     (cons "OPENINGS" T)
-    (cons "ROOMS" nil)
+    (cons "ROOMS" T)
     (cons "MATERIAL" "C30")))
 (at-bim:ai-import-dxf-t3 "W:/dwg/4#建筑-t3-plans.dxf" opts)
+
+;; 按房间生成楼地面（IfcSlab），板顶对齐楼层标高
+(foreach lv '("F1" "F2" "F3" "F4" "RF")
+  (at-bim:ai-floor-rooms lv 130.0 (list (cons "MATERIAL" "C30"))))
+
 (at-bim:ai-export-ifc "W:/dwg/4-arch-aligned.ifc")
 ```
 
@@ -67,13 +75,16 @@ python3 scripts/extract_t3_plans.py \
 > - `ALIGNS` 已包含 `model_shift_mm`（结构模型坐标系），同时 `ORIGIN` 必须给
 >   `(0.0 0.0)`，否则 at-bim 导出时会把测量原点再加回 `IfcSite`。
 > - 4# 建筑 1F 柱网与结构 4# F1 柱心对齐：24/24 在 0.00001m 内匹配。
+> - `ROOM-LABEL` 是房间名优先标签；没有该图层时退回到 `AD-NAME-ROOM`。
+> - `extract_t3_plans.py` 的房间检测依赖 `numpy`、`Pillow`、`scipy`、`scikit-image`、
+>   `shapely`（at-bim scripts 环境）。
 
 ## 当前草稿结果
 
 文件：
 
 ```text
-/home/vitalgg/dwg/4#-arch-draft.dwg
+/home/vitalgg/dwg/4#-arch-rooms-slabs.dwg
 /home/vitalgg/tg306-test/4-arch/4-arch-draft.ifc
 ```
 
@@ -86,9 +97,19 @@ IfcColumn         = 96
 IfcOpeningElement = 142
 IfcDoor           = 74
 IfcWindow         = 68
-IfcSpace          = 0
+IfcSpace          = 27
+IfcSlab           = 27
 IfcStair          = 0
-IfcSlab           = 0
+```
+
+房间空间分布：
+
+```text
+F1: 7 个（1 开敞办公室 + 3 电梯 + 3 水暖井）
+F2: 7 个
+F3: 7 个
+F4: 4 个（1 开敞办公室 + 3 水暖井）
+RF: 2 个（屋顶水箱间 + 楼梯）
 ```
 
 对齐后的 IFC 几何包围盒约：
@@ -101,13 +122,20 @@ z   0.00 ..   20.30 m
 
 与 4# 结构 IFC（`-94.35 .. -47.53`, `-343.18 .. -327.95`）同坐标系。
 
+质量审查（`scripts/ifc_quality_audit.py`）：
+
+```text
+PASS 7 / FAIL 0 / UNKNOWN 2（DWG↔IFC 映射需提供 --map）
+IFC-SLAB-01  / IFC-SPACE-01 / IFC-OPENING-01 均 PASS
+```
+
 ## 待补齐
 
-1. `IfcSpace`：4# 建筑没有 ROOM 图层，只有 `AD-NAME-ROOM` 310 条文本；
-   需从墙线闭合面 + 最近房间名生成房间轮廓。
-2. `IfcStair`：源图 `STAIR` 32 + `S_E_STAIR` 6 个块，at-bim T3 导入尚未识别。
-3. 4# `IfcSlab`：dwg-kb 有 `4#楼叠合板施工图1~2/3~5`，还未接入。
-4. 屋面/水箱间局部构件、栏杆、雨棚等细部；当前只导入 F1-F4+屋面墙柱门窗。
-5. 门窗数量与源图 INSERT 有差异：平面裁剪范围共 173 个门窗 INSERT，
+1. `IfcStair`：源图 `STAIR` 32 + `S_E_STAIR` 6 个块，at-bim T3 导入尚未识别。
+2. 4# `IfcSlab` 是建筑房间楼地面占位（130mm，按房间轮廓生成），
+   尚未用 `4#楼叠合板施工图1~2/3~5` 的真实叠合板几何替换。
+3. 门窗数量与源图 INSERT 有差异：平面裁剪范围共 173 个门窗 INSERT，
    当前 IFC 为 74 门 + 68 窗 = 142 个洞口；其余 31 个未匹配到墙段，
    后续需按门窗编号/墙线补齐并核对。
+4. 4# 建筑图内部隔墙很少（核心筒外基本为开敞办公），
+   `IfcSpace` 采用连通区域 + 房间标签概括；卫生间等细部隔间需结合深化图再细分。

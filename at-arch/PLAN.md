@@ -49,7 +49,7 @@
 - **I0 占位菜单（P0）**：menus.lsp 注册 `at-arch:hello`（未定义）×4，点击即错；删除 menus.lsp（at-arch.lsp:11 已有完整菜单）。
 - ✅ **I1 车位插入参数化（P1，2026-12-27）**：车位/无障碍/机械三个插入函数原各含一份下载+`ui:dyndraw` 重复逻辑，且无障碍/机械分支在文件已存在/下载后路径不一致。现三种图块统一委托 `at-arch:insert-block`（唯一插入实现，补 docstring）；新增参数化入口 `at-arch:insert-parking-block (dwgname)`（经 `at-arch:parking-dwgname` 归一化，nil/空串取 `"车位"`），`insert-parking`（零参兼容，AutoLISP 实参不可省略）/`insert-accparking`/`insert-machineparking` 均保留为一行兼容入口并委托该参数化函数；`test.lsp` 补图块名归一化用例。
 - ✅ **I2 下载轮询（P1，2026-12-27）**：`(@:alert "正在下载…")(sleep 5)` 固定等待改为轮询 `findfile` + 超时。新增 `at-arch:wait-file (path timeout step)`（按步长轮询，超时/非法参数返回 nil，缺省 60 秒/0.5 秒）与 `at-arch:ensure-block-file (dwgname)`（缺失下载后轮询等待，返回本地路径）；`at-arch:insert-block` 改用该入口，移除固定 `sleep 5` 与模态提示；`test.lsp` 补轮询用例。
-- **I3 窗地比标准表配置化（P1）**：at-arch:w/ua 全局硬编码（:185）→ `@:define-config` 列表，地方标准（如河北省）可替换。
+- ✅ **I3 窗地比标准表配置化（P1，2026-12-27）**：`at-arch:w/ua` 硬编码表迁移为配置项 `@arch:w/ua`（`房间通配符=限值`，分号/换行分隔，支持 `1/7` 与 `0.2`）；新增 `at-arch:w/ua-parse` / `w/ua-format` / `w/ua-rules` / `w/ua-set`（替换并写入配置，无效输入不改表），`check-w/ua`、`w/ua-limit` 与窗地比报告统一读取配置表，保留全局 `at-arch:w/ua` 兼容覆盖与默认回退；`窗地比.lsp` 改为配置同步入口；`test.lsp` 补解析/替换/恢复/旧全局兼容用例。
 - **I4 make-table 改用 table:make（P2）**：:297 手画 text 表格（列宽/字高写死 `* draw-scale 8/40`）→ `table:make`（lib 已有），列宽自适应。
 - **I5 VLA 读取健壮性（P2）**：TCH_SPACE 属性用 `vlax-get-property` 直读，天正版本差异可能抛错；包 `vlax-3d-object` 前判断 + 回退组码。
 - **I6 河北省登记表 dwg 未入菜单（P2）**：资源存在但无插入入口，补菜单项或从 :FILES 移除。
@@ -71,7 +71,7 @@
 | R1 数据访问层 | P1 | 1.5h | ✅ 2026-12-27 |
 | F1 批量命名 | P1 | 2h | ✅ 2026-12-27 |
 | F2/F3 报告出图 | P1 | 各 1.5h | ✅ 2026-12-27 |
-| I3 标准表配置 | P1 | 0.5h | — |
+| I3 标准表配置 | P1 | 0.5h | ✅ 2026-12-27 |
 | I4 table:make | P2 | 1h | — |
 | F4/F5 | P2 | 各 2h | — |
 | I5/I6 | P2 | 1h | — |

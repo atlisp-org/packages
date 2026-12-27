@@ -1,7 +1,6 @@
-;;; 窗地比最小限值
-(setq at-arch:w/ua
-      (list (cons "卧室,起居*,厨房"  (/ 1.0 7.0))
-	    (cons "设计*,绘图*" (/ 1 4.0))
-	    (cons "办公*,会议*" (/ 1 5.0))
-	    (cons "复印*,档案*" (/ 1 6.0))
-	    (cons "走廊,走道,楼梯*,卫*" (/ 1 10.0))))
+;;; 窗地比最小限值已配置化：标准表见配置项 @arch:w/ua（定义在 at-arch.lsp）。
+;;; 本文件保留为兼容旧用法：加载时按当前配置刷新全局表 at-arch:w/ua。
+(vl-catch-all-apply
+ (function (lambda ()
+             (setq at-arch:w/ua (at-arch:w/ua-rules))))
+ nil)

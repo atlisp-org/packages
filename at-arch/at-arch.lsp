@@ -13,6 +13,9 @@
 (@:define-config '@arch:room-name-prefix "房间" "房间批量命名的默认名称前缀(prefix 规则)")
 (@:define-config '@arch:room-name-floor "1" "房间批量命名的默认层号(floor 规则)")
 (@:define-config '@arch:room-name-width 2 "房间批量命名的序号位数(不足补0)")
+(@:define-config '@arch:w/ua
+  "卧室,起居*,厨房=1/7;设计*,绘图*=1/4;办公*,会议*=1/5;复印*,档案*,*包间*=1/6;走廊,走道,楼梯*,卫*=1/10"
+  "窗地比最小限值标准表：房间通配符=限值，分号分隔；限值写 1/7 或 0.2；地方标准可整串替换")
 
 ;; (@:get-config 'at-arch:first) ;; 获取配置顶的值
 ;; (@:set-config 'at-arch:first  "新设的值") ;; 设置配置顶的值
@@ -660,11 +663,129 @@ return: alist：\"code\" 编号 / \"name\" 名称 / \"useArea\" 使用面积 /
 ;;; ============================================================
 ;;; F3 窗地比报告出图
 ;;; ============================================================
+;;; ------------------------------------------------------------
+;;; I3 窗地比标准表配置化（@arch:w/ua）
+;;; ------------------------------------------------------------
+(defun at-arch:w/ua-split (s / res cur i n c)
+  "内部：按分号/换行拆分窗地比标准表字符串。"
+  "字符串列表"
+  "(at-arch:w/ua-split \"办公*=1/5;走廊=1/10\")"
+  (setq res nil cur "" i 1 n (strlen s))
+  (while (<= i n)
+    (setq c (substr s i 1))
+    (if (or (= c ";") (= c "\n"))
+        (progn (setq res (cons cur res) cur ""))
+      (setq cur (strcat cur c)))
+    (setq i (1+ i)))
+  (setq res (cons cur res))
+  (reverse res))
+
+(defun at-arch:w/ua-ratio (s / p a b)
+  "解析窗地比限值，支持分数 \"1/7\" 与小数 \"0.2\"，无效返回 nil。"
+  "正实数或 nil"
+  "(at-arch:w/ua-ratio \"1/7\") => 0.142857"
+  (cond
+    ((numberp s) (if (> s 0.0) (float s) nil))
+    ((and (stringp s) (/= "" (setq s (vl-string-trim " \t" s))))
+     (if (setq p (vl-string-search "/" s))
+         (progn
+           (setq a (atof (vl-string-trim " \t" (substr s 1 p)))
+                 b (atof (vl-string-trim " \t" (substr s (+ p 2)))))
+           (if (and (> a 0.0) (> b 0.0)) (/ a b) nil))
+       (progn
+         (setq a (atof s))
+         (if (> a 0.0) a nil))))
+    (t nil)))
+
+(defun at-arch:w/ua-parse (spec / out line pos pat rat)
+  "解析窗地比标准表：字符串每项 通配符=限值（分号/换行分隔），也兼容 alist。
+return: ((通配符 . 限值) ...) 或 nil（无有效项）。"
+  "alist 或 nil"
+  "(at-arch:w/ua-parse \"办公*=1/5;走廊=1/10\")"
+  (cond
+    ((null spec) nil)
+    ((listp spec)
+     (foreach x spec
+       (if (and (consp x)
+                (stringp (car x))
+                (/= "" (vl-string-trim " \t" (car x)))
+                (numberp (cdr x))
+                (> (cdr x) 0.0))
+           (setq out (cons (cons (vl-string-trim " \t" (car x))
+                                 (float (cdr x)))
+                           out))))
+     (reverse out))
+    ((stringp spec)
+     (foreach ln (at-arch:w/ua-split spec)
+       (setq line (vl-string-trim " \t\r\n" ln))
+       (if (/= "" line)
+           (progn
+             (setq pos (vl-string-search "=" line))
+             (if (null pos) (setq pos (vl-string-search ":" line)))
+             (if pos
+                 (progn
+                   (setq pat (vl-string-trim " \t" (substr line 1 pos))
+                         rat (at-arch:w/ua-ratio (substr line (+ pos 2))))
+                   (if (and (/= "" pat) rat)
+                       (setq out (cons (cons pat rat) out))))))))
+     (reverse out))
+    (t nil)))
+
+(defun at-arch:w/ua-format (rules / parts x)
+  "把窗地比标准表 alist 序列化为配置字符串（分号分隔），无效项忽略。"
+  "字符串"
+  "(at-arch:w/ua-format '((\"办公*\" . 0.2)))"
+  (setq parts nil)
+  (foreach x rules
+    (if (and (consp x) (stringp (car x)) (/= "" (car x))
+             (numberp (cdr x)) (> (cdr x) 0.0))
+        (setq parts (cons (strcat (car x) "=" (rtos (cdr x) 2 6)) parts))))
+  (at-arch:string-join (reverse parts) ";"))
+
+(defun at-arch:w/ua-rules (/ spec parsed)
+  "取当前窗地比标准表：优先配置 @arch:w/ua，非法回退默认表。
+兼容旧接口：外部直接改写全局 at-arch:w/ua 时沿用该值。"
+  "alist ((通配符 . 限值) ...)"
+  "(at-arch:w/ua-rules)"
+  (setq spec (@::get-config '@arch:w/ua)
+        parsed (at-arch:w/ua-parse spec))
+  (cond
+    ((null parsed)
+     (setq at-arch:*w/ua-last-spec* spec))
+    ((not (equal spec at-arch:*w/ua-last-spec*))
+     (setq at-arch:*w/ua-last-spec* spec
+           at-arch:*w/ua-cache* parsed
+           at-arch:w/ua parsed))
+    ((and (listp at-arch:w/ua)
+          at-arch:w/ua
+          (not (equal at-arch:w/ua at-arch:*w/ua-cache*)))
+     (setq at-arch:*w/ua-cache* at-arch:w/ua)))
+  (cond
+    ((and (listp at-arch:w/ua) at-arch:w/ua) at-arch:w/ua)
+    (t at-arch:*w/ua-default*)))
+
+(defun at-arch:w/ua-set (spec / parsed spec-str)
+  "替换窗地比标准表（写入配置 @arch:w/ua 并同步全局表），无效输入不修改。
+spec: 字符串（通配符=限值，分号分隔）或 alist。
+return: 解析后的 alist；无效返回 nil。"
+  "alist 或 nil"
+  "(at-arch:w/ua-set \"办公*=1/4;走廊=1/12\")"
+  (setq parsed (at-arch:w/ua-parse spec))
+  (if parsed
+      (progn
+        (setq spec-str (if (stringp spec) spec (at-arch:w/ua-format parsed)))
+        (@::set-config '@arch:w/ua spec-str)
+        (setq at-arch:*w/ua-last-spec* (@::get-config '@arch:w/ua)
+              at-arch:*w/ua-cache* parsed
+              at-arch:w/ua parsed)
+        parsed)
+    nil))
+
 (defun at-arch:w/ua-limit (name / w/ua i hit pat)
   "返回房间名称对应的最小窗地比限值，未匹配返回 nil。"
   "实数或 nil"
   "(at-arch:w/ua-limit \"办公室\") => 0.2"
-  (setq w/ua at-arch:w/ua
+  (setq w/ua (at-arch:w/ua-rules)
         i 0
         hit nil)
   (if (stringp name)
@@ -834,24 +955,19 @@ pt: 表格插入点(nil 不出表)；csvfile: 不合规清单路径(nil 不写�
     (progn (@::prompt "未选择 SPACE 图层上的 TCH_SPACE 房间。") nil))
   (princ))
 
-(setq at-arch:w/ua
+(setq at-arch:*w/ua-default*
       (list (cons "卧室,起居*,厨房"  (/ 1.0 7.0))
-	    (cons "设计*,绘图*" (/ 1 4.0))
-	    (cons "办公*,会议*" (/ 1 5.0))
-	    (cons "复印*,档案*,*包间*" (/ 1 6.0))
-	    (cons "走廊,走道,楼梯*,卫*" (/ 1 10.0))))
-(defun at-arch:check-w/ua (name res / w/ua i flag)
-  (setq w/ua at-arch:w/ua)
-  (setq i 0)
-  (setq flag t)
-  (while (and
-	  (nth i w/ua)
-	  (not (wcmatch name (car(nth i w/ua)))))
-    (setq i  (1+ i))
-    )
-  (if (nth i w/ua)
-      (setq flag (< (cdr (nth i w/ua)) res)))
-  flag)
+            (cons "设计*,绘图*" (/ 1 4.0))
+            (cons "办公*,会议*" (/ 1 5.0))
+            (cons "复印*,档案*,*包间*" (/ 1 6.0))
+            (cons "走廊,走道,楼梯*,卫*" (/ 1 10.0))))
+(setq at-arch:*w/ua-last-spec* nil
+      at-arch:*w/ua-cache* at-arch:*w/ua-default*
+      at-arch:w/ua at-arch:*w/ua-default*)
+(setq at-arch:w/ua (at-arch:w/ua-rules))
+(defun at-arch:check-w/ua (name res / lim)
+  (setq lim (at-arch:w/ua-limit name))
+  (if lim (< lim res) t))
 (defun at-arch:sel-same-space (/ ent1 s1 filters)
   (@::help "选择相同面积的房间")
   (@:prompt "请点选一个图形:")

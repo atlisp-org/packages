@@ -16,7 +16,7 @@
   (at-arch:test-check name
     (and (numberp got) (<= (abs (- got exp)) tol))))
 
-(defun at-arch:test-run (/ p xs pieces lens pair cell r rows g row reg)
+(defun at-arch:test-run (/ p xs pieces lens pair cell r rows g row reg ua ua-orig)
   (setq at-arch:*test-pass* 0
         at-arch:*test-fail* 0
         at-arch:*test-fails* nil)
@@ -187,6 +187,45 @@
   (setq rows (at-arch:w/space-csv-rows (list r)))
   (at-arch:test-check "w/space-csv-rows 表头+行"
     (and (= 2 (length rows)) (= "房间编号" (car (car rows)))))
+
+  ;; I3 窗地比标准表配置化
+  (setq ua (at-arch:w/ua-parse "办公*=1/5;走廊=1/10"))
+  (at-arch:test-check "w/ua-parse 2 项" (= 2 (length ua)))
+  (at-arch:test-near "w/ua-parse 分数" (cdr (assoc "办公*" ua)) 0.2 1e-9)
+  (at-arch:test-near "w/ua-parse 换行/冒号"
+    (cdr (car (at-arch:w/ua-parse "卧室=1/7\n走廊:0.1")))
+    (/ 1.0 7.0) 1e-9)
+  (setq ua (at-arch:w/ua-parse "空项;坏=abc;好=0.2"))
+  (at-arch:test-check "w/ua-parse 跳过无效项"
+    (and (= 1 (length ua)) (= "好" (car (car ua)))))
+  (at-arch:test-check "w/ua-parse 全无效返回 nil"
+    (null (at-arch:w/ua-parse "坏=0")))
+  (setq ua (at-arch:w/ua-format '(("办公*" . 0.2))))
+  (at-arch:test-check "w/ua-format 序列化"
+    (= 1 (length (at-arch:w/ua-parse ua))))
+  (setq ua-orig (@::get-config '@arch:w/ua))
+  (setq ua (at-arch:w/ua-set "办公*=1/4;走廊=1/12"))
+  (at-arch:test-check "w/ua-set 替换 2 项" (= 2 (length ua)))
+  (at-arch:test-near "w/ua-set 后办公室限值"
+    (at-arch:w/ua-limit "办公室") 0.25 1e-9)
+  (at-arch:test-check "w/ua-set 后 0.3 合规"
+    (at-arch:check-w/ua "办公室" 0.3))
+  (at-arch:test-check "w/ua-set 后 0.2 不合规"
+    (not (at-arch:check-w/ua "办公室" 0.2)))
+  (setq r (at-arch:w/ua-result "01" "办公室" 3.0 10.0))
+  (at-arch:test-near "w/ua-result 限值随配置变化"
+    (cdr (assoc "limit" r)) 0.25 1e-9)
+  (at-arch:test-check "w/ua-set 无效返回 nil"
+    (null (at-arch:w/ua-set "坏=0")))
+  (at-arch:test-near "w/ua-set 无效保持旧表"
+    (at-arch:w/ua-limit "办公室") 0.25 1e-9)
+  (at-arch:w/ua-set ua-orig)
+  (at-arch:test-near "w/ua-set 恢复原表"
+    (at-arch:w/ua-limit "办公室") 0.2 1e-9)
+  (setq at-arch:w/ua (list (cons "办公*" 0.5)))
+  (at-arch:test-near "旧全局 at-arch:w/ua 覆盖兼容"
+    (at-arch:w/ua-limit "办公室") 0.5 1e-9)
+  (at-arch:w/ua-set ua-orig)
 
   (princ (strcat "\n结果: " (itoa at-arch:*test-pass*) " 通过 / "
                  (itoa at-arch:*test-fail*) " 失败"))

@@ -1190,7 +1190,7 @@
         "entry": "at-arch:ai-parking-number",
         "package": "at-arch",
         "source_file": "at-arch/at-arch.lsp",
-        "line": 303
+        "line": 306
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1216,7 +1216,7 @@
         "entry": "at-arch:ai-room-rename",
         "package": "at-arch",
         "source_file": "at-arch/at-arch.lsp",
-        "line": 522
+        "line": 525
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -2503,7 +2503,7 @@
         "entry": "at-arch:ai-parking-number",
         "package": "at-arch",
         "source_file": "at-arch/at-arch.lsp",
-        "line": 303
+        "line": 306
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -2529,7 +2529,7 @@
         "entry": "at-arch:ai-room-rename",
         "package": "at-arch",
         "source_file": "at-arch/at-arch.lsp",
-        "line": 522
+        "line": 525
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

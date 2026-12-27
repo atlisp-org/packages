@@ -1,0 +1,24 @@
+{
+  "id": "case-005-elec-load-bom",
+  "name": "合成：配电箱 AP1 系统图/负荷统计与设备材料 BOM 表识图",
+  "discipline": "elec",
+  "description": "单张 A3 电气系统图（E-102 配电箱系统图）：配电箱 AP1、4 条回路 WL-01~WL-04、灯具/插座/空调/应急照明设备块属性与电缆标注，以及配电回路负荷表和设备材料 BOM 表；问题清单覆盖图签日期非法、插座块缺必填属性、图号文字字高不足。",
+  "drawing": "input.dwg（本地合成样本，不入库）",
+  "expected_facts": "expected.facts.json",
+  "design_spec": "design-spec.json",
+  "thresholds": {
+    "summary_exact": true,
+    "layers_recall": 1.0,
+    "texts_recall": 1.0,
+    "titleblock_recall": 1.0,
+    "tables_recall": 1.0,
+    "issues_precision": 1.0,
+    "issues_recall": 1.0,
+    "issues_f1": 1.0
+  },
+  "notes": [
+    "期望事实为合成/脱敏数据，仅用于电气负荷统计/系统图/BOM 识图契约自检",
+    "负荷按示例需要系数 Kd=0.7 计算，仅用于基准自检，不替代专业电气计算",
+    "issues rule_id 与 docs/compliance-rules.json 一致（示例规则，不替代专业审查）"
+  ]
+}

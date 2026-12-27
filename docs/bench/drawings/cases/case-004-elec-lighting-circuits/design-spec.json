@@ -1,0 +1,331 @@
+{
+  "schema": "atlisp.design-spec.v1",
+  "generated": "2026-12-27T10:00:00+08:00",
+  "intent": "生成一层照明配电平面图 E-101：配电箱 AL1、3 条回路 WL-01~WL-03、灯具/插座设备块与照明回路负荷表",
+  "mode": "create",
+  "discipline": "elec",
+  "units": "mm",
+  "scale": "1:100",
+  "sheet": {
+    "size": "A3",
+    "orientation": "landscape",
+    "titleblock": {
+      "工程名称": "示例办公楼",
+      "图号": "E-101",
+      "图名": "一层照明平面图",
+      "比例": "1:100",
+      "版次": "1"
+    },
+    "layer_map": {
+      "wire": "E-WIRE",
+      "light": "E-LIGHT",
+      "equip": "E-EQUIP",
+      "cable": "E-CABLE",
+      "text": "E-TEXT",
+      "dimension": "E-DIM",
+      "title": "E-TITLE"
+    }
+  },
+  "coordinate_system": {
+    "origin": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "grid_x_spacing": 3000,
+    "grid_y_spacing": 2400
+  },
+  "layers": [
+    {
+      "name": "E-WIRE",
+      "color": 1,
+      "linetype": "Continuous",
+      "category": "elec"
+    },
+    {
+      "name": "E-LIGHT",
+      "color": 3,
+      "linetype": "Continuous",
+      "category": "elec"
+    },
+    {
+      "name": "E-EQUIP",
+      "color": 4,
+      "linetype": "Continuous",
+      "category": "elec"
+    },
+    {
+      "name": "E-CABLE",
+      "color": 6,
+      "linetype": "Continuous",
+      "category": "elec"
+    },
+    {
+      "name": "E-TEXT",
+      "color": 2,
+      "linetype": "Continuous",
+      "category": "annotation"
+    },
+    {
+      "name": "E-DIM",
+      "color": 2,
+      "linetype": "Continuous",
+      "category": "annotation"
+    },
+    {
+      "name": "E-TITLE",
+      "color": 7,
+      "linetype": "Continuous",
+      "category": "annotation"
+    }
+  ],
+  "elements": [
+    {
+      "id": "frame-1",
+      "type": "frame",
+      "layer": "E-TITLE",
+      "params": {
+        "name": "A3-01",
+        "bbox": [
+          0,
+          0,
+          420,
+          297
+        ]
+      },
+      "geometry": {
+        "position": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "panel-1",
+      "type": "panel",
+      "layer": "E-EQUIP",
+      "params": {
+        "编号": "AL1",
+        "额定功率": "6.0",
+        "block": "PANEL-AL1"
+      },
+      "geometry": {
+        "position": [
+          500,
+          1000
+        ]
+      }
+    },
+    {
+      "id": "lamp-1",
+      "type": "light",
+      "layer": "E-LIGHT",
+      "params": {
+        "block": "LAMP-LED-18W",
+        "功率": 18,
+        "回路号": "WL-01",
+        "型号": "LED-18"
+      },
+      "geometry": {
+        "position": [
+          1500,
+          1500
+        ]
+      }
+    },
+    {
+      "id": "lamp-2",
+      "type": "light",
+      "layer": "E-LIGHT",
+      "params": {
+        "block": "LAMP-LED-18W",
+        "功率": 18,
+        "回路号": "WL-01",
+        "型号": "LED-18"
+      },
+      "geometry": {
+        "position": [
+          2500,
+          1500
+        ]
+      }
+    },
+    {
+      "id": "socket-1",
+      "type": "socket",
+      "layer": "E-EQUIP",
+      "params": {
+        "block": "SOCKET-10A",
+        "功率": 100,
+        "回路号": "WL-02",
+        "型号": "CZ-10"
+      },
+      "geometry": {
+        "position": [
+          2000,
+          800
+        ]
+      }
+    },
+    {
+      "id": "wire-1",
+      "type": "wire",
+      "layer": "E-WIRE",
+      "params": {
+        "回路号": "WL-01",
+        "电缆": "YJV-3x2.5"
+      },
+      "geometry": {
+        "points": [
+          [
+            500,
+            1000
+          ],
+          [
+            1500,
+            1500
+          ],
+          [
+            2500,
+            1500
+          ]
+        ]
+      }
+    },
+    {
+      "id": "wire-2",
+      "type": "wire",
+      "layer": "E-WIRE",
+      "params": {
+        "回路号": "WL-02",
+        "电缆": "BV-3x2.5"
+      },
+      "geometry": {
+        "points": [
+          [
+            500,
+            1000
+          ],
+          [
+            2000,
+            800
+          ]
+        ]
+      }
+    },
+    {
+      "id": "wire-3",
+      "type": "wire",
+      "layer": "E-WIRE",
+      "params": {
+        "回路号": "WL-03",
+        "电缆": "BV-3x4"
+      },
+      "geometry": {
+        "points": [
+          [
+            500,
+            1000
+          ],
+          [
+            500,
+            1800
+          ]
+        ]
+      }
+    },
+    {
+      "id": "table-1",
+      "type": "table",
+      "layer": "E-TITLE",
+      "params": {
+        "name": "照明回路负荷表",
+        "rows": 4,
+        "cols": 7
+      }
+    },
+    {
+      "id": "text-1",
+      "type": "text",
+      "layer": "E-TEXT",
+      "text": "配电间",
+      "params": {
+        "height": 3.0
+      }
+    }
+  ],
+  "constraints": [
+    {
+      "id": "c1",
+      "type": "attr_required",
+      "target": [
+        "lamp-2"
+      ],
+      "value": [
+        "型号"
+      ],
+      "description": "灯具块 LAMP-LED-18W 应包含必填属性 型号"
+    },
+    {
+      "id": "c2",
+      "type": "titleblock_required",
+      "target": [
+        "frame-1"
+      ],
+      "value": [
+        "工程名称",
+        "图号",
+        "图名",
+        "比例",
+        "版次",
+        "日期"
+      ],
+      "description": "图签必填字段完整"
+    }
+  ],
+  "checks": [
+    {
+      "id": "k1",
+      "kind": "entity_count",
+      "params": {
+        "layer": "E-LIGHT",
+        "type": "INSERT",
+        "min": 2,
+        "max": 2
+      },
+      "required": true
+    },
+    {
+      "id": "k2",
+      "kind": "table_rows",
+      "params": {
+        "names": [
+          "照明回路负荷表"
+        ]
+      },
+      "required": true
+    },
+    {
+      "id": "k3",
+      "kind": "rule_set",
+      "params": {
+        "profile": "elec"
+      },
+      "required": true
+    },
+    {
+      "id": "k4",
+      "kind": "screenshot",
+      "params": {
+        "prompt": "图中应包含配电箱 AL1、WL-01~WL-03 回路、灯具/插座设备块及照明回路负荷表"
+      },
+      "required": false
+    }
+  ],
+  "provenance": {
+    "generated_by": "cad-designer",
+    "model": "deepseek/deepseek-flash",
+    "prompt_version": "design-spec-v1",
+    "source_request": "画一层照明配电平面图，含配电箱、回路编号、电缆标注与回路负荷表"
+  }
+}

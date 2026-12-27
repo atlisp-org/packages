@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-26T16:56:44+08:00",
+    "generated": "2026-12-27T17:55:19+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1067
+    "entry_count": 1063
   },
   "packages": [
     {
@@ -265,7 +265,7 @@
       "version": "0.0.9",
       "category": "Common",
       "description": "给图形编号，如矩形，圆，以及其它相同的图形，图块等。",
-      "ai_entries": 15
+      "ai_entries": 13
     },
     {
       "name": "at-planning",
@@ -279,7 +279,7 @@
       "version": "0.0.18",
       "category": "打印输出",
       "description": "@lisp 打印输出辅助工具，含批量打印、多图打印、智能识别图框。",
-      "ai_entries": 7
+      "ai_entries": 5
     },
     {
       "name": "at-pm",
@@ -13758,24 +13758,6 @@
       "example": "(at-math:ai-two-col-stat col1 col2)"
     },
     {
-      "name": "@at-number:ai-pile-coords",
-      "package": "at-number",
-      "namespace": "@at-number",
-      "local_name": "ai-pile-coords",
-      "params": [
-        "ents",
-        "opts"
-      ],
-      "source_file": "at-number/pile-coords.lsp",
-      "line": 505,
-      "interactive": false,
-      "write": true,
-      "origin": "pkg-files",
-      "doc": "AI 调用入口别名（@at-number: 命名空间），转发到 at-number:ai-pile-coords。\n   ents/opts 与 at-number:ai-pile-coords 相同。\n   return: 同 at-number:ai-pile-coords。\n   示例: (@at-number:ai-pile-coords (ssget) '((\"order\" . \"snake\")))",
-      "returns": "list 或 nil",
-      "example": "(@at-number:ai-pile-coords (ssget) '((\"order\" . \"snake\")))"
-    },
-    {
       "name": "at-number:ai-chinese",
       "package": "at-number",
       "namespace": "at-number",
@@ -13939,24 +13921,6 @@
       "doc": "顶点编号：在多段线每个顶点写连续编号。返回文字表。",
       "returns": "ename 列表或 nil",
       "example": "(at-number:ai-number-vertices (car (entsel)) 1 1 0 \"N\" nil)"
-    },
-    {
-      "name": "at-number:ai-pile-coords",
-      "package": "at-number",
-      "namespace": "at-number",
-      "local_name": "ai-pile-coords",
-      "params": [
-        "ents",
-        "opts"
-      ],
-      "source_file": "at-number/pile-coords.lsp",
-      "line": 220,
-      "interactive": false,
-      "write": true,
-      "origin": "pkg-files",
-      "doc": "AI 调用入口：工程桩按同一份排序列表编号，并导出/绘制坐标表，无交互、不弹窗。\n   ents: 桩块/点/圆等选择集、单个 ename 或 ename 表。\n   opts: 字符串键 alist，支持：\n     \"prefix\" 前缀（默认配置 @number:prefix）；\n     \"suffix\" 后缀（默认配置 @number:suffix）；\n     \"start\" 起始号（默认 1）；\"step\" 步长（大于 0，默认 1）；\n     \"order\" 排序：\"x\"（默认）/\"y\"/\"snake\"；\n     \"label-mode\" \"text\"（旁置文字，默认）或 \"attrib\"（写入块已有属性）；\n     \"tag\"/\"attrib-tag\"/\"attrib\" attrib 模式的属性标签（也支持 \"attrib:TAG\"）；\n     \"coord-mode\" \"insert\"（插入点，默认）或 \"center\"（包围盒中心）；\n     \"csv\" 输出路径（表头 点号,X,Y,Z,说明）；\n     \"table-pt\" 坐标表插入点（nil 不绘表）；\"title\" 表格标题。\n   return: (结果表 csv路径 表格ename) 或 nil；失败时 princ 原因。\n     结果表每行: (桩号 ename (x y z) 说明 X字符串 Y字符串 Z字符串 编号文字ename)。\n     第 n 行点号与第 n 个对象写入的桩号始终一致；attrib 模式下缺少该属性的块\n     跳过且不占号。X/Y 小数位遵循 at-dim:coord-digits（默认 3），Z 固定 3 位。\n   示例: (at-number:ai-pile-coords (ssget '((0 . \"INSERT\")))\n             '((\"prefix\" . \"Z\") (\"order\" . \"snake\")\n               (\"label-mode\" . \"attrib\") (\"tag\" . \"NO\")\n               (\"csv\" . \"C:/piles.csv\") (\"table-pt\" . (0 0 0))))",
-      "returns": "list 或 nil",
-      "example": "(at-number:ai-pile-coords (ssget) '((\"order\" . \"snake\")))"
     },
     {
       "name": "at-number:ai-random-delta",
@@ -14124,51 +14088,13 @@
         "merge-p"
       ],
       "source_file": "at-plot/export.lsp",
-      "line": 444,
+      "line": 201,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：无交互批量打印 temp-frames 图层上的全部图框，返回 PDF 路径。\nout-dir: PDF 输出目录；nil 时用配置 @plot:export-path（不存在会自动创建）\nmerge-p: T 时按图框行/底边排序后用 pdftk 合并为一个 PDF\n文件名模板与起始序号取 @plot:filename-template / @plot:seq-start；\n如需单次覆盖可调用 @plot:ai-plot-all-opts。\n返回: 合并成功返回合并文件路径；否则返回 PDF 路径表；没有图框或全部失败返回 nil\n示例: (@plot:ai-plot-all \"D:/out\" T)",
+      "doc": "AI 调用入口：无交互批量打印 temp-frames 图层上的全部图框，返回 PDF 路径。\nout-dir: PDF 输出目录；nil 时用配置 @plot:export-path（不存在会自动创建）\nmerge-p: T 时按图框左上角排序后用 pdftk 合并为一个 PDF\n返回: 合并成功返回合并文件路径；否则返回 PDF 路径表；没有图框或全部失败返回 nil\n示例: (@plot:ai-plot-all \"D:/out\" T)",
       "returns": "string 或 list - 合并文件路径 / PDF 路径表；失败 nil",
       "example": "(@plot:ai-plot-all \"D:/out\" T)"
-    },
-    {
-      "name": "@plot:ai-plot-all-core",
-      "package": "at-plot",
-      "namespace": "@plot",
-      "local_name": "ai-plot-all-core",
-      "params": [
-        "out-dir",
-        "merge-p",
-        "opts"
-      ],
-      "source_file": "at-plot/export.lsp",
-      "line": 402,
-      "interactive": false,
-      "write": true,
-      "origin": "pkg-files",
-      "doc": "AI 批打核心：无交互批量打印 temp-frames 图层上的全部图框，返回 PDF 路径。\nout-dir: PDF 输出目录；nil 时用配置 @plot:export-path（不存在会自动创建）\nmerge-p: T 时按图框行/底边排序后用 pdftk 合并为一个 PDF\nopts: alist，可含 filename-template / seq-start（缺省取包配置）",
-      "returns": "string 或 list - 合并文件路径 / PDF 路径表；失败 nil",
-      "example": "(@plot:ai-plot-all-core \"D:/out\" T '((\"seq-start\" . 1)))"
-    },
-    {
-      "name": "@plot:ai-plot-all-opts",
-      "package": "at-plot",
-      "namespace": "@plot",
-      "local_name": "ai-plot-all-opts",
-      "params": [
-        "out-dir",
-        "merge-p",
-        "opts"
-      ],
-      "source_file": "at-plot/export.lsp",
-      "line": 456,
-      "interactive": false,
-      "write": true,
-      "origin": "pkg-files",
-      "doc": "AI 调用入口（可覆盖选项）：同 @plot:ai-plot-all，opts 可传\nfilename-template / seq-start，单次覆盖包配置。",
-      "returns": "string 或 list - 合并文件路径 / PDF 路径表；失败 nil",
-      "example": "(@plot:ai-plot-all-opts \"D:/out\" nil '((\"seq-start\" . 5) (\"filename-template\" . \"[文件名]-[序号两位]\")))"
     },
     {
       "name": "@plot:ai-plot-dir",
@@ -14181,13 +14107,11 @@
         "opts"
       ],
       "source_file": "at-plot/batch.lsp",
-      "line": 126,
+      "line": 118,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 入口：文件夹多图纸批打队列（顺序执行）。\ndir: DWG 目录；out-root: 输出根目录（nil 用 @plot:export-path）；\nopts: ((\"recurse\" . T) (\"merge\" . T) (\"pattern\" . \"*.dwg\")\n       (\"filename-template\" . \"...\") (\"seq-start\" . 1))。\n返回 ((成功 PDF...) (失败 (文件 . 原因)...) (跳过文件...))。",
-      "returns": "list",
-      "example": "示例: (@plot:ai-plot-dir \"D:/dwg\" nil '((\"merge\" . T)))"
+      "doc": "AI 入口：文件夹多图纸批打队列（顺序执行）。\ndir: DWG 目录；out-root: 输出根目录（nil 用 @plot:export-path）；\nopts: (("
     },
     {
       "name": "@plot:ai-plot-pdf",
@@ -14200,7 +14124,7 @@
         "opts"
       ],
       "source_file": "at-plot/export.lsp",
-      "line": 485,
+      "line": 266,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

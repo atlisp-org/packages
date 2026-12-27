@@ -1,0 +1,598 @@
+{
+  "schema": "atlisp.drawing-facts.v1",
+  "generated": "2026-12-27T10:30:00+08:00",
+  "source": {
+    "drawing": "synthetic-elec-load-bom.dwg",
+    "path": null,
+    "units": "mm",
+    "scale": "1:50",
+    "cad_platform": "AutoCAD",
+    "cad_version": "24.1s",
+    "extractor": "synthetic",
+    "extractor_version": "1.0.0",
+    "privacy": {}
+  },
+  "summary": {
+    "entity_count": 23,
+    "layer_count": 7,
+    "block_count": 6,
+    "frame_count": 1,
+    "text_count": 8,
+    "dimension_count": 2,
+    "table_count": 2,
+    "issue_count": 3
+  },
+  "frames": [
+    {
+      "name": "A3-01",
+      "handle": "4A0",
+      "layout": "Model",
+      "bbox": [
+        0,
+        0,
+        420,
+        297
+      ],
+      "scale": "1:50",
+      "titleblock": {
+        "工程名称": "示例办公楼",
+        "图号": "E-102",
+        "图名": "配电箱系统图",
+        "比例": "1:50",
+        "日期": "2026-13-40",
+        "版次": "2"
+      },
+      "confidence": 1.0
+    }
+  ],
+  "layers": [
+    {
+      "name": "E-WIRE",
+      "color": 1,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 4
+    },
+    {
+      "name": "E-EQUIP",
+      "color": 4,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 3
+    },
+    {
+      "name": "E-LIGHT",
+      "color": 3,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 3
+    },
+    {
+      "name": "E-CABLE",
+      "color": 6,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 4
+    },
+    {
+      "name": "E-TEXT",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 4
+    },
+    {
+      "name": "E-DIM",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 2
+    },
+    {
+      "name": "E-TITLE",
+      "color": 7,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 3
+    }
+  ],
+  "entities": [
+    {
+      "type": "INSERT",
+      "handle": "4A0",
+      "layer": "E-TITLE",
+      "block": "TK-A3",
+      "attribs": {
+        "工程名称": "示例办公楼",
+        "图号": "E-102",
+        "图名": "配电箱系统图",
+        "比例": "1:50",
+        "日期": "2026-13-40",
+        "版次": "2"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "4B0",
+      "layer": "E-EQUIP",
+      "block": "PANEL-AP1",
+      "attribs": {
+        "编号": "AP1",
+        "额定功率": "12.0"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "4B1",
+      "layer": "E-LIGHT",
+      "block": "LAMP-LED-18W",
+      "attribs": {
+        "功率": "18",
+        "回路号": "WL-01",
+        "型号": "LED-18"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "4B2",
+      "layer": "E-LIGHT",
+      "block": "LAMP-LED-18W",
+      "attribs": {
+        "功率": "18",
+        "回路号": "WL-01",
+        "型号": "LED-18"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "4B3",
+      "layer": "E-EQUIP",
+      "block": "SOCKET-16A",
+      "attribs": {
+        "功率": "2000",
+        "回路号": "WL-02"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "4B4",
+      "layer": "E-EQUIP",
+      "block": "AC-3P",
+      "attribs": {
+        "功率": "3500",
+        "回路号": "WL-03",
+        "型号": "KT-3P"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "4B5",
+      "layer": "E-LIGHT",
+      "block": "EM-LIGHT",
+      "attribs": {
+        "功率": "20",
+        "回路号": "WL-04",
+        "型号": "YJ-20"
+      }
+    },
+    {
+      "type": "LINE",
+      "handle": "4C0",
+      "layer": "E-WIRE"
+    },
+    {
+      "type": "LINE",
+      "handle": "4C1",
+      "layer": "E-WIRE"
+    },
+    {
+      "type": "LINE",
+      "handle": "4C2",
+      "layer": "E-WIRE"
+    },
+    {
+      "type": "LINE",
+      "handle": "4C3",
+      "layer": "E-WIRE"
+    },
+    {
+      "type": "TEXT",
+      "handle": "4D0",
+      "layer": "E-CABLE",
+      "text": "WL-01 BV-3x2.5"
+    },
+    {
+      "type": "TEXT",
+      "handle": "4D1",
+      "layer": "E-CABLE",
+      "text": "WL-02 BV-3x4"
+    },
+    {
+      "type": "TEXT",
+      "handle": "4D2",
+      "layer": "E-CABLE",
+      "text": "WL-03 YJV-3x4"
+    },
+    {
+      "type": "TEXT",
+      "handle": "4D3",
+      "layer": "E-CABLE",
+      "text": "WL-04 NH-BV-3x2.5"
+    },
+    {
+      "type": "TEXT",
+      "handle": "4D4",
+      "layer": "E-TEXT",
+      "text": "配电箱系统图"
+    },
+    {
+      "type": "TEXT",
+      "handle": "4D5",
+      "layer": "E-TEXT",
+      "text": "E-102"
+    },
+    {
+      "type": "TEXT",
+      "handle": "4D6",
+      "layer": "E-TEXT",
+      "text": "L1/L2/L3 三相平衡"
+    },
+    {
+      "type": "TEXT",
+      "handle": "4D7",
+      "layer": "E-TEXT",
+      "text": "计算负荷 Kd=0.7"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "4E0",
+      "layer": "E-DIM"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "4E1",
+      "layer": "E-DIM"
+    },
+    {
+      "type": "ACAD_TABLE",
+      "handle": "4F0",
+      "layer": "E-TITLE"
+    },
+    {
+      "type": "ACAD_TABLE",
+      "handle": "4F1",
+      "layer": "E-TITLE"
+    }
+  ],
+  "blocks": [
+    {
+      "name": "TK-A3",
+      "count": 1,
+      "layer": "E-TITLE",
+      "has_attributes": true,
+      "attrib_tags": [
+        "工程名称",
+        "图号",
+        "图名",
+        "比例",
+        "日期",
+        "版次"
+      ]
+    },
+    {
+      "name": "PANEL-AP1",
+      "count": 1,
+      "layer": "E-EQUIP",
+      "has_attributes": true,
+      "attrib_tags": [
+        "编号",
+        "额定功率"
+      ]
+    },
+    {
+      "name": "LAMP-LED-18W",
+      "count": 2,
+      "layer": "E-LIGHT",
+      "has_attributes": true,
+      "attrib_tags": [
+        "功率",
+        "回路号",
+        "型号"
+      ]
+    },
+    {
+      "name": "SOCKET-16A",
+      "count": 1,
+      "layer": "E-EQUIP",
+      "has_attributes": true,
+      "attrib_tags": [
+        "功率",
+        "回路号",
+        "型号"
+      ]
+    },
+    {
+      "name": "AC-3P",
+      "count": 1,
+      "layer": "E-EQUIP",
+      "has_attributes": true,
+      "attrib_tags": [
+        "功率",
+        "回路号",
+        "型号"
+      ]
+    },
+    {
+      "name": "EM-LIGHT",
+      "count": 1,
+      "layer": "E-LIGHT",
+      "has_attributes": true,
+      "attrib_tags": [
+        "功率",
+        "回路号",
+        "型号"
+      ]
+    }
+  ],
+  "texts": [
+    {
+      "handle": "4D0",
+      "layer": "E-CABLE",
+      "type": "TEXT",
+      "content": "WL-01 BV-3x2.5",
+      "x": 600,
+      "y": 1800,
+      "height": 3.0
+    },
+    {
+      "handle": "4D1",
+      "layer": "E-CABLE",
+      "type": "TEXT",
+      "content": "WL-02 BV-3x4",
+      "x": 600,
+      "y": 1400,
+      "height": 3.0
+    },
+    {
+      "handle": "4D2",
+      "layer": "E-CABLE",
+      "type": "TEXT",
+      "content": "WL-03 YJV-3x4",
+      "x": 600,
+      "y": 1000,
+      "height": 3.0
+    },
+    {
+      "handle": "4D3",
+      "layer": "E-CABLE",
+      "type": "TEXT",
+      "content": "WL-04 NH-BV-3x2.5",
+      "x": 600,
+      "y": 600,
+      "height": 3.0
+    },
+    {
+      "handle": "4D4",
+      "layer": "E-TEXT",
+      "type": "TEXT",
+      "content": "配电箱系统图",
+      "x": 3000,
+      "y": 4200,
+      "height": 5.0
+    },
+    {
+      "handle": "4D5",
+      "layer": "E-TEXT",
+      "type": "TEXT",
+      "content": "E-102",
+      "x": 100,
+      "y": 10,
+      "height": 2.0
+    },
+    {
+      "handle": "4D6",
+      "layer": "E-TEXT",
+      "type": "TEXT",
+      "content": "L1/L2/L3 三相平衡",
+      "x": 3000,
+      "y": 3800,
+      "height": 3.0
+    },
+    {
+      "handle": "4D7",
+      "layer": "E-TEXT",
+      "type": "TEXT",
+      "content": "计算负荷 Kd=0.7",
+      "x": 3000,
+      "y": 3500,
+      "height": 3.0
+    }
+  ],
+  "tables": [
+    {
+      "handle": "4F0",
+      "layer": "E-TITLE",
+      "name": "配电回路负荷表",
+      "row_count": 6,
+      "col_count": 7,
+      "rows": [
+        [
+          "回路号",
+          "设备",
+          "型号",
+          "数量",
+          "功率(W)",
+          "计算负荷(W)",
+          "电缆"
+        ],
+        [
+          "WL-01",
+          "LED灯",
+          "LED-18",
+          "2",
+          "36",
+          "25.2",
+          "BV-3x2.5"
+        ],
+        [
+          "WL-02",
+          "插座",
+          "CZ-16",
+          "1",
+          "2000",
+          "1400",
+          "BV-3x4"
+        ],
+        [
+          "WL-03",
+          "空调",
+          "KT-3P",
+          "1",
+          "3500",
+          "2450",
+          "YJV-3x4"
+        ],
+        [
+          "WL-04",
+          "应急照明",
+          "YJ-20",
+          "1",
+          "20",
+          "14",
+          "NH-BV-3x2.5"
+        ],
+        [
+          "合计",
+          "",
+          "",
+          "5",
+          "5556",
+          "3889.2",
+          ""
+        ]
+      ],
+      "source": "ACAD_TABLE"
+    },
+    {
+      "handle": "4F1",
+      "layer": "E-TITLE",
+      "name": "设备材料表",
+      "row_count": 5,
+      "col_count": 4,
+      "rows": [
+        [
+          "序号",
+          "名称",
+          "型号",
+          "数量"
+        ],
+        [
+          "1",
+          "LED灯",
+          "LED-18",
+          "2"
+        ],
+        [
+          "2",
+          "插座",
+          "CZ-16",
+          "1"
+        ],
+        [
+          "3",
+          "空调",
+          "KT-3P",
+          "1"
+        ],
+        [
+          "4",
+          "应急照明",
+          "YJ-20",
+          "1"
+        ]
+      ],
+      "source": "ACAD_TABLE"
+    }
+  ],
+  "dimensions": [
+    {
+      "handle": "4E0",
+      "layer": "E-DIM",
+      "type": "RotatedDimension",
+      "text": "4000",
+      "measured": 4000,
+      "x": 2000,
+      "y": -500
+    },
+    {
+      "handle": "4E1",
+      "layer": "E-DIM",
+      "type": "RotatedDimension",
+      "text": "3500",
+      "measured": 3500,
+      "x": -500,
+      "y": 1750
+    }
+  ],
+  "issues": [
+    {
+      "rule_id": "GOV-TITLE-DATE",
+      "severity": "warning",
+      "message": "图签日期 2026-13-40 格式非法（需 YYYY-MM-DD/YYYYMMDD）",
+      "evidence": {
+        "handles": [
+          "4A0"
+        ],
+        "value": "2026-13-40"
+      },
+      "source": "at-validate:governance.lsp GOV-TITLE-DATE",
+      "confidence": 0.98,
+      "suggestion": "修正图签日期为合法格式",
+      "category": "titleblock"
+    },
+    {
+      "rule_id": "ATTR-REQUIRED",
+      "severity": "error",
+      "message": "插座块 SOCKET-16A 缺少必填属性 型号",
+      "evidence": {
+        "handles": [
+          "4B3"
+        ],
+        "tag": "型号"
+      },
+      "source": "at-validate:relation.lsp ATTR-REQUIRED",
+      "confidence": 0.95,
+      "suggestion": "补充插座块属性 型号",
+      "category": "attribute"
+    },
+    {
+      "rule_id": "TEXT-MIN",
+      "severity": "warning",
+      "message": "图号文字『E-102』字高 2.0 小于示例下限 2.5",
+      "evidence": {
+        "handles": [
+          "4D5"
+        ],
+        "height": 2.0
+      },
+      "source": "at-validate:rules.lsp TEXT-MIN（示例规则）",
+      "confidence": 0.9,
+      "suggestion": "调整图号文字高度不小于 2.5（示例值，按项目规则校核）",
+      "category": "annotation"
+    }
+  ],
+  "provenance": {
+    "pipeline": "synthetic-case",
+    "vision_used": false,
+    "model": "",
+    "extractor_version": "1.0.0",
+    "note": "合成电气基准用例，自检结果，不替代专业审查"
+  }
+}

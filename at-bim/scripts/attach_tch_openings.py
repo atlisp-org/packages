@@ -33,6 +33,11 @@ python3 scripts/attach_tch_openings.py \
   --align-points arch-align-points.json \
   --backup-dir /tmp/opencode/models-backup-openings-$(date +%Y%m%d)
 
+新洞口写回后，如需墙实体几何也真实扣洞（下游只读墙 Body、不处理
+IfcRelVoidsElement 时），再运行 `scripts/cut_wall_openings.py`：
+  python3 scripts/cut_wall_openings.py --ifc ../../3d-viewer/models/arch.ifc \
+    --backup-dir /tmp/opencode/models-backup-cut-$(date +%Y%m%d)
+
 依赖：ifcopenshell, shapely, numpy, ezdxf；同级 enrich_ifc_from_dwg.py 的 DXF 解析函数。
 """
 from __future__ import annotations

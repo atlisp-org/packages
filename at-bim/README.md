@@ -849,8 +849,19 @@ IfcOpenShell schema 0 error，`npm run test:ifc` 通过（9 块 IfcSlab / 10,171
   （缺 `41B6`），6 个联动副本共 33,987 个图元带 XDATA；既有 GlobalId/expressID 未变；
 - 三模型及 `.gz` 已同步 s1/s3 校验 SHA256，详见 `PROJECT-ANALYSIS-2026-12-17.md` 第 8 节。
 
-说明：墙实体几何未做布尔开洞，与旧 479 处做法一致（门窗盒厚墙厚+20mm 覆盖墙面；
-T3 竖墙片本身已按洞口断开）。房间 `IfcSpace` 仍为矩形占位。
+墙实体布尔开洞：新增 `scripts/cut_wall_openings.py`，按洞口 Z 边界分带用 shapely
+平面差集重建墙 Body 拉伸体（任意闭合轮廓 / `W-Lx-SE45` 网格墙均支持），保留
+`IfcOpeningElement` / `IfcRelVoidsElement` / GlobalId 且重复执行幂等；
+`arch.ifc` 副本实测 611 墙 / 646 洞口，墙实体体积 3669.19→3113.41 m³（扣 555.78 m³），
+`--check` 未开洞 0，schema 校验与质量审查通过。用法：
+
+```bash
+python3 scripts/cut_wall_openings.py --ifc /path/models/arch.ifc --backup-dir /tmp/backup
+python3 scripts/cut_wall_openings.py --ifc /path/models/arch.ifc --check   # 未开洞退出码 1
+python3 scripts/test_cut_wall_openings.py                             # 4 项单测
+```
+
+房间 `IfcSpace` 仍为矩形占位；21 个蹲位小门仍为最近隔墙近似。
 
 ## 已实现（M10-23：AI 辅助设计确定性能力与 IFC 质量审查）
 
@@ -1134,6 +1145,9 @@ python3 at-bim/scripts/release_preflight.py
 | `dxf-mep.lsp` | MEP DXF 导入：管道/风管/电缆/桥架/设备/灯具 |
 | `scripts/build_multidiscipline_ifc.py` | 建筑+结构+水暖电合并 IFC 生成器 |
 | `scripts/ifc_quality_audit.py` | IFC 设计质量确定性审查（P0/P1/P2 + JSON） |
+| `scripts/cut_wall_openings.py` | 在 IFC 墙实体几何上做真实布尔开洞（扣 IfcOpeningElement，幂等/`--check`） |
+| `scripts/attach_tch_openings.py` | 补齐竖向 T3 墙 TCH 洞口/门窗（IfcOpeningElement + Door/Window） |
+| `scripts/test_cut_wall_openings.py` | 墙实体布尔开洞 4 项单测（临时 IFC 夹具） |
 | `dwg.lsp` | 当前/外部 DWG → DXFOUT/AccoreConsole → TCH/T3 自动导入 → IFC 一键流程 |
 | `progress.lsp` | 构件进度/4D 元数据（phase/status/percent/start/end）与进度汇总 |
 | `clash-report.lsp` | 碰撞结构化报告（JSON/CSV，`atlisp.bim-clash.v1`） |

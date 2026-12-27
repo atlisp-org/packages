@@ -886,7 +886,12 @@ at-bim 写出的是 `IfcStyledItem`（线性 RGB），两边调色板一致。
 - ✅ 映射重导出 69,749 行 / 69,617 条已链接 / 132 条未链接；联动 DXF
   `1-建筑_ifc-linked.dxf` 重标注 2,616 个实体（缺 41B6），其余副本不变
 - ✅ 三模型及 `.gz` 同步 s1/s3 校验 SHA256
-- ⬜ 墙实体未做布尔开洞（与旧 479 处一致，门窗盒覆盖墙面；T3 墙片已按洞口断开）
+- ✅ 墙实体已做真实布尔开洞（2026-12-27）：新增 `scripts/cut_wall_openings.py`，
+  按洞口 Z 边界分带用 shapely 平面差集重建墙 Body 拉伸体（支持任意闭合轮廓与
+  `W-Lx-SE45` 网格墙），保留 `IfcOpeningElement`/`IfcRelVoidsElement`/GlobalId 且幂等；
+  `arch.ifc` 副本实测 611 墙 / 646 洞口，墙实体体积 3669.19→3113.41 m³（扣 555.78 m³），
+  `--check` 未开洞 0，schema 校验与 9 条审查规则通过，`scripts/test_cut_wall_openings.py`
+  4 项单测通过；发布模型按流水线重跑脚本即可同步
 - ⬜ 21 个卫生间蹲位小门使用最近隔墙近似；`IfcSpace` 仍为矩形占位
 
 ## M10-23 AI 辅助设计确定性能力与 IFC 质量审查（2026-12-18）

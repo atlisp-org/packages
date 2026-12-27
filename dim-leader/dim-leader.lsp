@@ -621,26 +621,46 @@ b 越界的判据是它超出了 [gminx, gminx+nx*cw] x [gminy, gminy+ny*ch]。
   w)
 
 ;; 计算一个文本当前的包围盒 (bl br bb bt)，用于作为障碍物
-;; 依据实测：rot=0 盒=[x, x+w]x[y-h/2, y+h/2]；rot=90 盒=[x-h/2, x+h/2]x[y, y+w]
-;; 其中 (x y) 为参考点(11/10)，角度组码以弧度计
-(defun dim-leader:text-box (ent / dat ins ref h rot wf tb w)
-  (setq dat (entget ent)
-        ins (cdr (assoc 10 dat)))
-  (setq ref (cdr (assoc 11 dat)))
-  (if (null ref) (setq ref ins))
-  (setq h (cdr (assoc 40 dat))
-        rot (cdr (assoc 50 dat)))
-  (if (null rot) (setq rot 0.0))
-  (setq wf (cdr (assoc 41 dat)))
-  (if (not (and (numberp wf) (> wf 0.0))) (setq wf 1.0))
-  (setq tb (textbox dat))
-  (if tb
-    (setq w (- (car (cadr tb)) (caar tb)))
-    (setq w (dim-leader:text-fallback-width dat)))
-  (if (< w 0.0) (setq w (- 0.0 w)))
-  (if (> (rem (+ rot 0.001) pi) 1.5)
-    (list (- (car ref) (/ h 2.0)) (+ (car ref) (/ h 2.0)) (cadr ref) (+ (cadr ref) w))
-    (list (car ref) (+ (car ref) w) (- (cadr ref) (/ h 2.0)) (+ (cadr ref) (/ h 2.0)))))
+;; 采用官方 TBOX2 公式：textbox 返回相对组码 10、旋转 0 的局部盒，
+;; 角点经 R(50) 旋转后再平移到组码 10，最后取轴对齐外接盒；
+;; 因此支持任意旋转角及 72/73 对齐（局部盒已由 textbox 按对齐计算）。
+;; 返回 (bl br bb bt)，输入非法或空实体返回 nil。
+(defun dim-leader:text-box (ent / dat p0 ang sinrot cosrot tb t1 t2 w h
+                            x1 y1 x2 y2 x3 y3 x4 y4 xs ys)
+  "计算 TEXT 的世界坐标轴对齐包围盒，返回 (bl br bb bt)，失败返回 nil。"
+  (setq dat (entget ent))
+  (if (null dat)
+    nil
+    (progn
+      (setq p0 (cdr (assoc 10 dat)))
+      (if (null p0) (setq p0 (list 0.0 0.0 0.0)))
+      (setq ang (cdr (assoc 50 dat)))
+      (if (not (numberp ang)) (setq ang 0.0))
+      (setq sinrot (sin ang) cosrot (cos ang))
+      (setq tb (vl-catch-all-apply 'textbox (list dat)))
+      (if (or (vl-catch-all-error-p tb)
+              (not (and (listp tb) (car tb) (cadr tb)
+                        (listp (car tb)) (listp (cadr tb))
+                        (numberp (caar tb)) (numberp (cadr (car tb)))
+                        (numberp (caar (cdr tb))) (numberp (cadr (cadr tb))))))
+        (progn
+          (setq h (cdr (assoc 40 dat)))
+          (if (not (and (numberp h) (> h 0.0))) (setq h 2.5))
+          (setq w (dim-leader:text-fallback-width dat)
+                t1 (list 0.0 0.0 0.0)
+                t2 (list w h 0.0)))
+        (setq t1 (car tb) t2 (cadr tb)))
+      (setq x1 (+ (car p0) (- (* (car t1) cosrot) (* (cadr t1) sinrot)))
+            y1 (+ (cadr p0) (+ (* (car t1) sinrot) (* (cadr t1) cosrot)))
+            x2 (+ (car p0) (- (* (car t2) cosrot) (* (cadr t1) sinrot)))
+            y2 (+ (cadr p0) (+ (* (car t2) sinrot) (* (cadr t1) cosrot)))
+            x3 (+ (car p0) (- (* (car t2) cosrot) (* (cadr t2) sinrot)))
+            y3 (+ (cadr p0) (+ (* (car t2) sinrot) (* (cadr t2) cosrot)))
+            x4 (+ (car p0) (- (* (car t1) cosrot) (* (cadr t2) sinrot)))
+            y4 (+ (cadr p0) (+ (* (car t1) sinrot) (* (cadr t2) cosrot)))
+            xs (list x1 x2 x3 x4)
+            ys (list y1 y2 y3 y4))
+      (list (apply 'min xs) (apply 'max xs) (apply 'min ys) (apply 'max ys)))))
 
 ;; ---------------------------------------------------------------------------
 ;; 1. 查找中心点：恰好两条各跨 180° 的圆弧，且圆心相同

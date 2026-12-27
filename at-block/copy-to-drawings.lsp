@@ -326,30 +326,64 @@
     )
 )
 
-(defun @block:copy:browseforfolder ( msg dir flg / err fld pth shl slf )
+(defun @block:copy:getfiled-dir ( msg dir / def p )
+    "COM 不可用时的文件夹回退：用 getfiled 选目标文件夹内任一图纸，取所在目录。
+msg: 对话框标题；dir: 默认目录。返回目录字符串，取消返回 nil。"
+    (setq def
+        (if (and (stringp dir) (/= dir "") (vl-file-directory-p (@block:copy:fixdir dir)))
+            (strcat (@block:copy:fixdir dir) "\\")
+            (getvar "DWGPREFIX")
+        )
+    )
+    (princ "\n[at-block] Shell COM 不可用，请选择目标文件夹中的任一图纸以确定目录。")
+    (if (setq p (getfiled (if (and msg (/= msg "")) msg "选择目标文件夹中的任一图纸")
+                          def "dwg;dwt;dws" 0))
+        (@block:copy:fixdir (vl-filename-directory p))
+    )
+)
+
+(defun @block:copy:browseforfolder ( msg dir flg / com-fail err fld pth shl slf )
+    "浏览目录：优先 Shell COM，COM 不可用时回退 getfiled 选文件取所在目录。
+msg: 标题；dir: 默认目录；flg: BrowseForFolder 标志。返回目录字符串，取消返回 nil。"
     (setq err
         (vl-catch-all-apply
             (function
                 (lambda ( / app hwd )
-                    (if (setq app (vlax-get-acad-object)
-                              shl (vla-getinterfaceobject app "shell.application")
-                              hwd (vl-catch-all-apply 'vla-get-hwnd (list app))
-                              fld (vlax-invoke-method shl 'browseforfolder (if (vl-catch-all-error-p hwd) 0 hwd) msg flg dir)
-                        )
-                        (setq slf (vlax-get-property fld 'self)
-                              pth (@block:copy:fixdir (vlax-get-property slf 'path))
+                    (setq app (vlax-get-acad-object)
+                          shl (vla-getinterfaceobject app "shell.application"))
+                    (if (or (null shl) (vl-catch-all-error-p shl))
+                        (setq com-fail T)
+                        (progn
+                            (setq hwd (vl-catch-all-apply 'vla-get-hwnd (list app))
+                                  fld (vlax-invoke-method shl 'browseforfolder
+                                          (if (vl-catch-all-error-p hwd) 0 hwd) msg flg dir))
+                            (if (and fld (not (vl-catch-all-error-p fld)))
+                                (setq slf (vlax-get-property fld 'self)
+                                      pth (@block:copy:fixdir (vlax-get-property slf 'path))
+                                )
+                            )
                         )
                     )
                 )
             )
         )
     )
-    (if slf (vlax-release-object slf))
-    (if fld (vlax-release-object fld))
-    (if shl (vlax-release-object shl))
-    (if (vl-catch-all-error-p err)
-        (prompt (vl-catch-all-error-message err))
-        pth
+    (if (and slf (= 'vla-object (type slf)))
+        (vl-catch-all-apply 'vlax-release-object (list slf))
+    )
+    (if (and fld (= 'vla-object (type fld)))
+        (vl-catch-all-apply 'vlax-release-object (list fld))
+    )
+    (if (and shl (= 'vla-object (type shl)))
+        (vl-catch-all-apply 'vlax-release-object (list shl))
+    )
+    (cond
+        (   (and (stringp pth) (/= pth ""))
+            pth
+        )
+        (   (or com-fail (vl-catch-all-error-p err))
+            (@block:copy:getfiled-dir msg dir)
+        )
     )
 )
 

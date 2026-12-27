@@ -45,9 +45,9 @@
 ### @建筑车库
 | 菜单项 | 命令 | 说明 |
 |--------|------|------|
-| 插入车位 | `(at-arch:insert-parking)` | 插入标准车位图块 |
-| 插入无障碍车位 | `(at-arch:insert-accparking)` | 插入无障碍车位图块 |
-| 插入机械车位 | `(at-arch:insert-machineparking)` | 插入机械车位图块 |
+| 插入车位 | `(at-arch:insert-parking)` | 插入标准车位图块（参数化入口 `(at-arch:insert-parking-block nil)`） |
+| 插入无障碍车位 | `(at-arch:insert-accparking)` | 插入无障碍车位图块（等价 `(at-arch:insert-parking-block "车位-无障碍")`） |
+| 插入机械车位 | `(at-arch:insert-machineparking)` | 插入机械车位图块（等价 `(at-arch:insert-parking-block "机械车位")`） |
 | 选择车位 | `(at-arch:parking-select)` | 按规则选中全部车位，并打印普通/无障碍/机械车位数量 |
 | 车位编号 | `(at-arch:parking-numbering)` | 框选车位后按蛇形顺序连续编号（不选=全图） |
 

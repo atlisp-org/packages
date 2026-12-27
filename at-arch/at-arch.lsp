@@ -53,39 +53,37 @@
    (setq @::tmp-search-str "@arch")
    (@::edit-config-dialog))
 
-(defun at-arch:insert-parking (/ downfile)
-  (setq downfile "at-arch/车位.dwg")
-  (if (null (findfile (strcat "packages/" downfile)))
-      (progn
-	(@:load-module 'pkgman)
-	(@:down-pkg-file (@:uri) downfile "stable")(@:alert (strcat "正在下载所需的dwg文件, 请稍候。"))(sleep 5))
-      )
-  (if (findfile (strcat "packages/" downfile))
-      (progn
-	(ui:dyndraw
-	 (block:insert "车位" (@::package-path "at-arch") '(0 0 0)0 1)
-	 '(0 0 0)))
-      ))
-(defun at-arch:insert-accparking (/ downfile)
-  (setq downfile "at-arch/车位-无障碍.dwg")
-  (if (null (findfile (strcat "packages/" downfile)))
-      (progn
-	(@:load-module 'pkgman)
-	(@:down-pkg-file (@:uri) downfile "stable")(@:alert (strcat "正在下载所需的dwg文件, 请稍候。"))(sleep 5))
-    (ui:dyndraw
-     (block:insert "车位-无障碍" (@::package-path "at-arch") '(0 0 0)0 1)
-     '(0 0 0))))
+(defun at-arch:parking-dwgname (dwgname)
+  "归一化车位图块名，缺省为标准车位。
+  dwgname: 可选图块名(字符串)；nil 或空串取 \"车位\"。
+  return: 图块名字符串。
+  示例: (at-arch:parking-dwgname nil) => \"车位\""
+  (if (and (= 'str (type dwgname)) (/= "" dwgname))
+      dwgname
+      "车位"))
+(defun at-arch:insert-parking-block (dwgname / name)
+  "插入车位类图块模板(下载+动态预览)，缺省为标准车位。
+  dwgname: 图块名(传 nil 或空串取缺省 \"车位\")；也可传 \"车位-无障碍\" / \"机械车位\"。
+  return: 成功返回插入的图块 ename，缺少资源文件返回 nil。
+  示例: (at-arch:insert-parking-block nil) / (at-arch:insert-parking-block \"车位-无障碍\")"
+  (setq name (at-arch:parking-dwgname dwgname))
+  (at-arch:insert-block name))
+(defun at-arch:insert-parking ()
+  "插入标准车位图块(兼容零参入口)。
+  return: 成功返回插入的图块 ename，缺少资源文件返回 nil。
+  示例: (at-arch:insert-parking)"
+  (at-arch:insert-parking-block "车位"))
+(defun at-arch:insert-accparking ()
+  "插入无障碍车位图块(委托参数化车位插入)。
+  return: 成功返回插入的图块 ename，缺少资源文件返回 nil。
+  示例: (at-arch:insert-accparking)"
+  (at-arch:insert-parking-block "车位-无障碍"))
 (defun at-arch:insert-machineparking ()
-  (setq downfile "at-arch/机械车位.dwg")
-  (if (null (findfile (strcat "packages/" downfile)))
-      (progn
-	(@:load-module 'pkgman)
-	(@:down-pkg-file (@:uri) downfile "stable")(@:alert (strcat "正在下载所需的dwg文件, 请稍候。"))(sleep 5))
-    (ui:dyndraw
-     (block:insert "机械车位" (@::package-path "at-arch") '(0 0 0)0 1)
-     '(0 0 0))))
+  "插入机械车位图块(委托参数化车位插入)。
+  return: 成功返回插入的图块 ename，缺少资源文件返回 nil。
+  示例: (at-arch:insert-machineparking)"
+  (at-arch:insert-parking-block "机械车位"))
 
-  
 (defun at-arch:string-join (lst sep / s)
   "把字符串列表用 sep 连接。"
   (if lst

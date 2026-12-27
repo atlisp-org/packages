@@ -11,7 +11,7 @@
 | 函数 | 位置 | 功能 |
 |---|---|---|
 | at-arch:setup | at-arch.lsp:41 | 配置对话框（tmp-search-str "@arch"） |
-| at-arch:insert-parking / -accparking / -machineparking | :45/:58/:67 | 下载+dyndraw 插入车位类 dwg（三函数结构重复） |
+| at-arch:insert-parking / -accparking / -machineparking | 见文件 | 下载+dyndraw 插入车位类 dwg（兼容入口，统一委托 at-arch:insert-parking-block → lib.lsp insert-block） |
 | at-arch:insert-block | lib.lsp:2 | 通用图块模板下载+插入（公建/住宅/防水/绿建专篇） |
 | at-arch:parking-numbering | :205 | 框选车位（不选=全图）→ 识别车位 → 蛇形/坐标排序 → 编号属性递增，`*at-arch:parking-curr*` 续号记忆 |
 | at-arch:parking-p / -name-p / -layer-p / -geom-p | :82+ | 车位识别：块名规则 或 图层+尺寸规则（命名不规范也能认） |
@@ -47,7 +47,7 @@
 
 ## 4. 改进（IMPROVE）
 - **I0 占位菜单（P0）**：menus.lsp 注册 `at-arch:hello`（未定义）×4，点击即错；删除 menus.lsp（at-arch.lsp:11 已有完整菜单）。
-- **I1 车位插入三函数重复（P1）**：insert-parking/acc/machine 仅 dwg 名不同（各 10 行重复）→ 参数化 `at-arch:insert-parking "车位"`，与 lib.lsp 的 insert-block 合并为一个函数。
+- ✅ **I1 车位插入参数化（P1，2026-12-27）**：车位/无障碍/机械三个插入函数原各含一份下载+`ui:dyndraw` 重复逻辑，且无障碍/机械分支在文件已存在/下载后路径不一致。现三种图块统一委托 `at-arch:insert-block`（唯一插入实现，补 docstring）；新增参数化入口 `at-arch:insert-parking-block (dwgname)`（经 `at-arch:parking-dwgname` 归一化，nil/空串取 `"车位"`），`insert-parking`（零参兼容，AutoLISP 实参不可省略）/`insert-accparking`/`insert-machineparking` 均保留为一行兼容入口并委托该参数化函数；`test.lsp` 补图块名归一化用例。
 - **I2 下载等待（P1）**：`(@:alert "正在下载…")(sleep 5)` 固定 5 秒，大文件不够/小文件浪费；改轮询 findfile + 超时。
 - **I3 窗地比标准表配置化（P1）**：at-arch:w/ua 全局硬编码（:185）→ `@:define-config` 列表，地方标准（如河北省）可替换。
 - **I4 make-table 改用 table:make（P2）**：:297 手画 text 表格（列宽/字高写死 `* draw-scale 8/40`）→ `table:make`（lib 已有），列宽自适应。
@@ -66,7 +66,7 @@
 | 条目 | 优先级 | 预估 | 备注 |
 |---|---|---|---|
 | I0 占位菜单 | P0 | 0.1h | — |
-| I1 插入参数化 | P1 | 0.5h | — |
+| I1 插入参数化 | P1 | 0.5h | ✅ 2026-12-27 |
 | I2 下载轮询 | P1 | 0.5h | — |
 | R1 数据访问层 | P1 | 1.5h | ✅ 2026-12-27 |
 | F1 批量命名 | P1 | 2h | ✅ 2026-12-27 |

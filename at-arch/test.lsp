@@ -36,6 +36,14 @@
   (at-arch:test-check "未知规则返回 nil"
     (null (at-arch:room-name-by-rule "bad" "x" 1 "1" 2)))
 
+  ;; I1 插入参数化：车位图块名归一化
+  (at-arch:test-check "parking-dwgname nil -> 车位"
+    (= "车位" (at-arch:parking-dwgname nil)))
+  (at-arch:test-check "parking-dwgname 空串 -> 车位"
+    (= "车位" (at-arch:parking-dwgname "")))
+  (at-arch:test-check "parking-dwgname 保留指定名"
+    (= "机械车位" (at-arch:parking-dwgname "机械车位")))
+
   ;; R1 房间数据访问层
   (at-arch:test-check "space-info 非图元返回 nil"
     (null (at-arch:space-info nil)))

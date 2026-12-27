@@ -1,0 +1,479 @@
+{
+  "schema": "atlisp.drawing-facts.v1",
+  "generated": "2026-12-27T11:00:00+08:00",
+  "source": {
+    "drawing": "synthetic-mep-hvac-duct-plan.dwg",
+    "path": null,
+    "units": "mm",
+    "scale": "1:100",
+    "cad_platform": "AutoCAD",
+    "cad_version": "24.1s",
+    "extractor": "synthetic",
+    "extractor_version": "1.0.0",
+    "privacy": {}
+  },
+  "summary": {
+    "entity_count": 21,
+    "layer_count": 7,
+    "block_count": 4,
+    "frame_count": 1,
+    "text_count": 6,
+    "dimension_count": 2,
+    "table_count": 1,
+    "issue_count": 3
+  },
+  "frames": [
+    {
+      "name": "A3-01",
+      "handle": "5A0",
+      "layout": "Model",
+      "bbox": [
+        0,
+        0,
+        420,
+        297
+      ],
+      "scale": "1:100",
+      "titleblock": {
+        "工程名称": "示例办公楼",
+        "图号": "M-101",
+        "图名": "一层空调风管平面图",
+        "比例": "1:100",
+        "版次": "1"
+      },
+      "confidence": 1.0
+    }
+  ],
+  "layers": [
+    {
+      "name": "H-TITLE",
+      "color": 7,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 2
+    },
+    {
+      "name": "H-EQUIP",
+      "color": 4,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 4
+    },
+    {
+      "name": "H-DUCT",
+      "color": 3,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 3
+    },
+    {
+      "name": "H-PIPE",
+      "color": 6,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 2
+    },
+    {
+      "name": "H-AXIS",
+      "color": 8,
+      "linetype": "CENTER",
+      "frozen": false,
+      "off": false,
+      "count": 2
+    },
+    {
+      "name": "H-TEXT",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 6
+    },
+    {
+      "name": "H-DIM",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 2
+    }
+  ],
+  "entities": [
+    {
+      "type": "INSERT",
+      "handle": "5A0",
+      "layer": "H-TITLE",
+      "block": "TK-A3",
+      "attribs": {
+        "工程名称": "示例办公楼",
+        "图号": "M-101",
+        "图名": "一层空调风管平面图",
+        "比例": "1:100",
+        "版次": "1"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "5B0",
+      "layer": "H-EQUIP",
+      "block": "AHU-01",
+      "attribs": {
+        "编号": "AHU-01",
+        "风量": "5000",
+        "型号": "AHU-5K"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "5B1",
+      "layer": "H-EQUIP",
+      "block": "FCU-01",
+      "attribs": {
+        "编号": "FCU-01",
+        "风量": "800",
+        "型号": "FCU-08"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "5B2",
+      "layer": "H-EQUIP",
+      "block": "DIFF-300",
+      "attribs": {
+        "编号": "DIFF-01",
+        "风量": "300"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "5B3",
+      "layer": "H-EQUIP",
+      "block": "DIFF-300",
+      "attribs": {
+        "编号": "DIFF-02",
+        "风量": "300",
+        "型号": "SD-300"
+      }
+    },
+    {
+      "type": "LINE",
+      "handle": "5C0",
+      "layer": "H-DUCT"
+    },
+    {
+      "type": "LINE",
+      "handle": "5C1",
+      "layer": "H-DUCT"
+    },
+    {
+      "type": "LINE",
+      "handle": "5C2",
+      "layer": "H-DUCT"
+    },
+    {
+      "type": "LINE",
+      "handle": "5C3",
+      "layer": "H-PIPE"
+    },
+    {
+      "type": "LINE",
+      "handle": "5C4",
+      "layer": "H-PIPE"
+    },
+    {
+      "type": "LINE",
+      "handle": "5G0",
+      "layer": "H-AXIS"
+    },
+    {
+      "type": "LINE",
+      "handle": "5G1",
+      "layer": "H-AXIS"
+    },
+    {
+      "type": "TEXT",
+      "handle": "5D0",
+      "layer": "H-TEXT",
+      "text": "送风管 800x400"
+    },
+    {
+      "type": "TEXT",
+      "handle": "5D1",
+      "layer": "H-TEXT",
+      "text": "回风管 630x320"
+    },
+    {
+      "type": "TEXT",
+      "handle": "5D2",
+      "layer": "H-TEXT",
+      "text": "冷凝水管 DN32"
+    },
+    {
+      "type": "TEXT",
+      "handle": "5D3",
+      "layer": "H-TEXT",
+      "text": "空调机房"
+    },
+    {
+      "type": "TEXT",
+      "handle": "5D4",
+      "layer": "H-TEXT",
+      "text": "M-101"
+    },
+    {
+      "type": "TEXT",
+      "handle": "5D5",
+      "layer": "H-TEXT",
+      "text": "一层空调风管平面图"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "5E0",
+      "layer": "H-DIM"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "5E1",
+      "layer": "H-DIM"
+    },
+    {
+      "type": "ACAD_TABLE",
+      "handle": "5F0",
+      "layer": "H-TITLE"
+    }
+  ],
+  "blocks": [
+    {
+      "name": "TK-A3",
+      "count": 1,
+      "layer": "H-TITLE",
+      "has_attributes": true,
+      "attrib_tags": [
+        "工程名称",
+        "图号",
+        "图名",
+        "比例",
+        "日期",
+        "版次"
+      ]
+    },
+    {
+      "name": "AHU-01",
+      "count": 1,
+      "layer": "H-EQUIP",
+      "has_attributes": true,
+      "attrib_tags": [
+        "编号",
+        "风量",
+        "型号"
+      ]
+    },
+    {
+      "name": "FCU-01",
+      "count": 1,
+      "layer": "H-EQUIP",
+      "has_attributes": true,
+      "attrib_tags": [
+        "编号",
+        "风量",
+        "型号"
+      ]
+    },
+    {
+      "name": "DIFF-300",
+      "count": 2,
+      "layer": "H-EQUIP",
+      "has_attributes": true,
+      "attrib_tags": [
+        "编号",
+        "风量",
+        "型号"
+      ]
+    }
+  ],
+  "texts": [
+    {
+      "handle": "5D0",
+      "layer": "H-TEXT",
+      "type": "TEXT",
+      "content": "送风管 800x400",
+      "x": 1200,
+      "y": 1600,
+      "height": 3.0
+    },
+    {
+      "handle": "5D1",
+      "layer": "H-TEXT",
+      "type": "TEXT",
+      "content": "回风管 630x320",
+      "x": 1200,
+      "y": 1200,
+      "height": 3.0
+    },
+    {
+      "handle": "5D2",
+      "layer": "H-TEXT",
+      "type": "TEXT",
+      "content": "冷凝水管 DN32",
+      "x": 1200,
+      "y": 800,
+      "height": 3.0
+    },
+    {
+      "handle": "5D3",
+      "layer": "H-TEXT",
+      "type": "TEXT",
+      "content": "空调机房",
+      "x": 500,
+      "y": 2000,
+      "height": 2.0
+    },
+    {
+      "handle": "5D4",
+      "layer": "H-TEXT",
+      "type": "TEXT",
+      "content": "M-101",
+      "x": 100,
+      "y": 10,
+      "height": 5.0
+    },
+    {
+      "handle": "5D5",
+      "layer": "H-TEXT",
+      "type": "TEXT",
+      "content": "一层空调风管平面图",
+      "x": 100,
+      "y": 20,
+      "height": 5.0
+    }
+  ],
+  "tables": [
+    {
+      "handle": "5F0",
+      "layer": "H-TITLE",
+      "name": "空调设备表",
+      "row_count": 4,
+      "col_count": 4,
+      "rows": [
+        [
+          "编号",
+          "名称",
+          "型号",
+          "数量"
+        ],
+        [
+          "AHU-01",
+          "组合式空调机组",
+          "AHU-5K",
+          "1"
+        ],
+        [
+          "FCU-01",
+          "风机盘管",
+          "FCU-08",
+          "1"
+        ],
+        [
+          "DIFF-01/02",
+          "方形散流器",
+          "SD-300",
+          "2"
+        ]
+      ],
+      "source": "ACAD_TABLE"
+    }
+  ],
+  "dimensions": [
+    {
+      "handle": "5E0",
+      "layer": "H-DIM",
+      "type": "RotatedDimension",
+      "text": "6000",
+      "measured": 6000,
+      "x": 3000,
+      "y": -500
+    },
+    {
+      "handle": "5E1",
+      "layer": "H-DIM",
+      "type": "RotatedDimension",
+      "text": "4500",
+      "measured": 4500,
+      "x": -500,
+      "y": 2250
+    }
+  ],
+  "grids": [
+    {
+      "name": "1",
+      "direction": "vertical",
+      "coordinate": 0,
+      "handle": "5G0"
+    },
+    {
+      "name": "A",
+      "direction": "horizontal",
+      "coordinate": 0,
+      "handle": "5G1"
+    }
+  ],
+  "issues": [
+    {
+      "rule_id": "GOV-TITLE-MISSING",
+      "severity": "warning",
+      "message": "图纸 M-101 图签缺少必填字段 日期",
+      "evidence": {
+        "handles": [
+          "5A0"
+        ],
+        "text": "M-101",
+        "tag": "日期"
+      },
+      "source": "at-validate:governance.lsp GOV-TITLE-MISSING（示例）",
+      "confidence": 1.0,
+      "suggestion": "补充图签设计日期",
+      "category": "titleblock"
+    },
+    {
+      "rule_id": "ATTR-REQUIRED",
+      "severity": "error",
+      "message": "风口块 DIFF-300 缺少必填属性 型号",
+      "evidence": {
+        "handles": [
+          "5B2"
+        ],
+        "tag": "型号"
+      },
+      "source": "at-validate:relation.lsp ATTR-REQUIRED",
+      "confidence": 0.96,
+      "suggestion": "补充风口块属性 型号",
+      "category": "attribute"
+    },
+    {
+      "rule_id": "TEXT-MIN",
+      "severity": "warning",
+      "message": "房间标注『空调机房』字高 2.0 小于示例下限 2.5",
+      "evidence": {
+        "handles": [
+          "5D3"
+        ],
+        "height": 2.0
+      },
+      "source": "at-validate:rules.lsp TEXT-MIN（示例规则）",
+      "confidence": 0.9,
+      "suggestion": "调整文字高度不小于 2.5（示例值，按项目规则校核）",
+      "category": "annotation"
+    }
+  ],
+  "provenance": {
+    "pipeline": "synthetic-case",
+    "vision_used": false,
+    "model": "",
+    "extractor_version": "1.0.0",
+    "note": "合成暖通 MEP 基准用例，自检结果，不替代专业审查"
+  }
+}

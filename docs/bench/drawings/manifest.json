@@ -37,6 +37,20 @@
       "name": "合成：配电箱 AP1 系统图/负荷统计与设备材料 BOM 表识图",
       "discipline": "elec",
       "fixture_kind": "synthetic_sample"
+    },
+    {
+      "id": "case-006-mep-hvac-duct-plan",
+      "path": "cases/case-006-mep-hvac-duct-plan",
+      "name": "合成：一层空调风管平面图（空调机组/风机盘管/风管/风口/冷凝水管）识图",
+      "discipline": "mep",
+      "fixture_kind": "synthetic_sample"
+    },
+    {
+      "id": "case-007-mep-plumbing-water-drain",
+      "path": "cases/case-007-mep-plumbing-water-drain",
+      "name": "合成：一层给排水平面图（生活水泵/阀门/洁具/给水管/排水管）识图",
+      "discipline": "mep",
+      "fixture_kind": "synthetic_sample"
     }
   ]
 }

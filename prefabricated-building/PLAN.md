@@ -12,7 +12,14 @@
 - ⬜ **R5.Z10b 图层/块名自动统计**：按图层或块名识别竖向/水平/围护构件面积或数量，
   自动生成比例；本期只接受调用方传入比例。
 - ⬜ **R5.Z10c 指标版本化**：权重/等级表增加标准名称、版本、生效日期。
-- ⬜ **R5.Z10d 出表/出图**：评分二维表 → `at-stat` / `at-table` 出图，或 `at-pm` 图框。
+- ✅ **R5.Z10d 出表/出图**：评分二维表 → `at-stat` / `at-table` 出图，或 `at-pm` 图框。
+  新增 `prefabricated-building:ai-rate-table`（AI 无交互：接受 `ai-rate` 结果或比例
+  items，优先 `at-stat:make-table`、回退 `table:make`，均为懒加载；`opts` 支持
+  `"title"` / `"params"` / `"frame"` / `"with-sign"`，传入 `"frame"` 时先调
+  `@pm:ai-insert-frame` 在图框内左上角出表）；交互入口
+  `prefabricated-building:rate-draw` 与菜单「装配建筑 → 装配率评分表」；
+  `rate-table-data` 拆分表头/数据、`rate-table-make` 出表、`rate-frame` 出图框。
+  版本 0.2.0 → 0.3.0；README 补充 AI 调用说明；`atlisp-lint` 0 error。
 
 ## 命名说明
 

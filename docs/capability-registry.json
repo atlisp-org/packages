@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-27T19:14:36+08:00",
+    "generated": "2026-12-27T19:17:43+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1068
+    "entry_count": 1069
   },
   "packages": [
     {
@@ -570,10 +570,10 @@
     },
     {
       "name": "prefabricated-building",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "category": "专用",
-      "description": "装配式建筑：详图/梁板/装配率，新增构件 BOM、生产状态与导出。",
-      "ai_entries": 5
+      "description": "装配式建筑：详图/梁板/装配率与评分表出图，构件 BOM、生产状态与导出。",
+      "ai_entries": 6
     },
     {
       "name": "psk-tools",
@@ -20022,13 +20022,32 @@
         "params"
       ],
       "source_file": "prefabricated-building/rate.lsp",
-      "line": 146,
+      "line": 150,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
       "doc": "AI 入口：按类别预制比例计算装配率（不取点、不弹框），返回 alist。\nitems 为 ((\"vertical\" . 0.3) ...)（比例 0~1，>1 按百分数处理）。\nparams 可选：(\"weights\" . alist) / (\"levels\" . alist)；nil 用内置示例。\n返回：parts / total / level / threshold / missing / rows。",
       "returns": "alist 或 nil",
       "example": "(prefabricated-building:ai-rate '((\"vertical\" . 0.3) (\"horizontal\" . 0.5)\n   (\"envelope\" . 0.8) (\"partition\" . 0.6) (\"finish\" . 0.9)) nil)"
+    },
+    {
+      "name": "prefabricated-building:ai-rate-table",
+      "package": "prefabricated-building",
+      "namespace": "prefabricated-building",
+      "local_name": "ai-rate-table",
+      "params": [
+        "src",
+        "pt",
+        "opts"
+      ],
+      "source_file": "prefabricated-building/rate.lsp",
+      "line": 344,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：把装配率评分二维表绘制到图纸（无交互）；返回表格 ename，失败 nil。\nsrc: ai-rate 返回的 alist，或类别比例 items（自动计算）；\npt: 插入点 (x y z)，nil 用 (0 0 0)；\nopts 可选 alist（字符串键）：\n  \"title\" 标题；\"params\" ai-rate 参数；\"frame\" 图幅名（如 \"A3\"，\n  非 nil 时先用 at-pm 图框并在图框内左上角绘制表格）；\"with-sign\" 图签填充。\n优先 at-stat:make-table，不可用时回退 table:make（懒加载）。",
+      "returns": "ename 或 nil",
+      "example": "(prefabricated-building:ai-rate-table\n   '((\"vertical\" . 0.3) (\"horizontal\" . 0.5)) '(0 0 0) nil)"
     },
     {
       "name": "psk:ai-crossing-elbow",

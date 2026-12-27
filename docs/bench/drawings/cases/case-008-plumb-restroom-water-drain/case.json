@@ -1,0 +1,24 @@
+{
+  "id": "case-008-plumb-restroom-water-drain",
+  "name": "合成：公共卫生间给排水平面图（蹲便器/小便器/洗手盆/地漏/给排水立管）识图",
+  "discipline": "plumb",
+  "description": "单张 A3 给排水图（P-202 一层公共卫生间给排水平面图）：蹲便器 WC-01/WC-02、小便器 UR-01、洗手盆 BAS-01、地漏 FD-01、给水立管 JL-1、排水立管 WL-1、给水/排水支管、轴网及卫生器具表；问题清单覆盖图签缺日期、地漏块缺水封深度属性、房间标注字高不足。",
+  "drawing": "input.dwg（本地合成样本，不入库）",
+  "expected_facts": "expected.facts.json",
+  "design_spec": "design-spec.json",
+  "thresholds": {
+    "summary_exact": true,
+    "layers_recall": 1.0,
+    "texts_recall": 1.0,
+    "titleblock_recall": 1.0,
+    "tables_recall": 1.0,
+    "issues_precision": 1.0,
+    "issues_recall": 1.0,
+    "issues_f1": 1.0
+  },
+  "notes": [
+    "期望事实为合成/脱敏数据，仅用于给排水（plumb）专业识图契约与评测脚本自检",
+    "图层命名采用 PL-* 前缀（PL-WATER/PL-DRAIN/PL-FIXTURE/PL-AXIS/PL-TEXT/PL-DIM/PL-TITLE）",
+    "issues rule_id 与 docs/compliance-rules.json 一致（示例规则，不替代专业审查）"
+  ]
+}

@@ -51,6 +51,20 @@
       "name": "合成：一层给排水平面图（生活水泵/阀门/洁具/给水管/排水管）识图",
       "discipline": "mep",
       "fixture_kind": "synthetic_sample"
+    },
+    {
+      "id": "case-008-plumb-restroom-water-drain",
+      "path": "cases/case-008-plumb-restroom-water-drain",
+      "name": "合成：公共卫生间给排水平面图（蹲便器/小便器/洗手盆/地漏/给排水立管）识图",
+      "discipline": "plumb",
+      "fixture_kind": "synthetic_sample"
+    },
+    {
+      "id": "case-009-plumb-drainage-riser-system",
+      "path": "cases/case-009-plumb-drainage-riser-system",
+      "name": "合成：污废水排水立管系统图（排水立管/通气立管/检查口/清扫口/排放管/检查井）识图",
+      "discipline": "plumb",
+      "fixture_kind": "synthetic_sample"
     }
   ]
 }

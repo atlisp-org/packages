@@ -1,0 +1,203 @@
+{
+  "schema": "atlisp.design-spec.v1",
+  "generated": "2026-12-27T15:00:00+08:00",
+  "intent": "生成一层公共卫生间给排水平面图 P-202：蹲便器、小便器、洗手盆、地漏、给水立管、排水立管、给排水支管及卫生器具表",
+  "mode": "create",
+  "discipline": "plumb",
+  "units": "mm",
+  "scale": "1:100",
+  "sheet": {
+    "size": "A3",
+    "orientation": "landscape",
+    "titleblock": {
+      "工程名称": "示例办公楼",
+      "图号": "P-202",
+      "图名": "一层公共卫生间给排水平面图",
+      "比例": "1:100",
+      "版次": "1"
+    },
+    "layer_map": {
+      "water": "PL-WATER",
+      "drain": "PL-DRAIN",
+      "fixture": "PL-FIXTURE",
+      "axis": "PL-AXIS",
+      "text": "PL-TEXT",
+      "dimension": "PL-DIM",
+      "title": "PL-TITLE"
+    }
+  },
+  "coordinate_system": {
+    "origin": [0, 0],
+    "rotation": 0,
+    "grid_x_spacing": 3600,
+    "grid_y_spacing": 2400
+  },
+  "layers": [
+    {"name": "PL-WATER", "color": 1, "linetype": "Continuous", "category": "plumbing"},
+    {"name": "PL-DRAIN", "color": 6, "linetype": "Continuous", "category": "plumbing"},
+    {"name": "PL-FIXTURE", "color": 4, "linetype": "Continuous", "category": "plumbing"},
+    {"name": "PL-AXIS", "color": 8, "linetype": "CENTER", "category": "plumbing"},
+    {"name": "PL-TEXT", "color": 2, "linetype": "Continuous", "category": "annotation"},
+    {"name": "PL-DIM", "color": 2, "linetype": "Continuous", "category": "annotation"},
+    {"name": "PL-TITLE", "color": 7, "linetype": "Continuous", "category": "annotation"}
+  ],
+  "elements": [
+    {
+      "id": "frame-1",
+      "type": "frame",
+      "layer": "PL-TITLE",
+      "params": {"name": "A3-01", "bbox": [0, 0, 420, 297]},
+      "geometry": {"position": [0, 0]}
+    },
+    {
+      "id": "wc-1",
+      "type": "fixture",
+      "layer": "PL-FIXTURE",
+      "params": {"block": "SQUAT-WC", "编号": "WC-01", "型号": "W1"},
+      "geometry": {"position": [600, 600]}
+    },
+    {
+      "id": "wc-2",
+      "type": "fixture",
+      "layer": "PL-FIXTURE",
+      "params": {"block": "SQUAT-WC", "编号": "WC-02", "型号": "W1"},
+      "geometry": {"position": [600, 1600]}
+    },
+    {
+      "id": "ur-1",
+      "type": "fixture",
+      "layer": "PL-FIXTURE",
+      "params": {"block": "URINAL", "编号": "UR-01", "型号": "U1"},
+      "geometry": {"position": [2800, 600]}
+    },
+    {
+      "id": "bas-1",
+      "type": "fixture",
+      "layer": "PL-FIXTURE",
+      "params": {"block": "BASIN", "编号": "BAS-01", "型号": "P1"},
+      "geometry": {"position": [2800, 1800]}
+    },
+    {
+      "id": "fd-1",
+      "type": "fixture",
+      "layer": "PL-FIXTURE",
+      "params": {"block": "FLOOR-DRAIN", "编号": "FD-01"},
+      "geometry": {"position": [1800, 1200]}
+    },
+    {
+      "id": "water-1",
+      "type": "pipe",
+      "layer": "PL-WATER",
+      "params": {"系统": "给水", "规格": "DN32"},
+      "geometry": {"points": [[200, 1200], [600, 1200]]}
+    },
+    {
+      "id": "water-2",
+      "type": "pipe",
+      "layer": "PL-WATER",
+      "params": {"系统": "给水", "规格": "DN25"},
+      "geometry": {"points": [[600, 1200], [600, 1800]]}
+    },
+    {
+      "id": "water-3",
+      "type": "pipe",
+      "layer": "PL-WATER",
+      "params": {"系统": "给水", "规格": "DN25"},
+      "geometry": {"points": [[600, 1200], [2800, 1200], [2800, 1800]]}
+    },
+    {
+      "id": "drain-1",
+      "type": "drain",
+      "layer": "PL-DRAIN",
+      "params": {"系统": "排水", "规格": "DN100"},
+      "geometry": {"points": [[600, 600], [1800, 1200]]}
+    },
+    {
+      "id": "drain-2",
+      "type": "drain",
+      "layer": "PL-DRAIN",
+      "params": {"系统": "排水", "规格": "DN100"},
+      "geometry": {"points": [[600, 1600], [1800, 1200]]}
+    },
+    {
+      "id": "drain-3",
+      "type": "drain",
+      "layer": "PL-DRAIN",
+      "params": {"系统": "排水", "规格": "DN100"},
+      "geometry": {"points": [[1800, 1200], [2200, 1200], [2200, 300]]}
+    },
+    {
+      "id": "axis-1",
+      "type": "grid",
+      "layer": "PL-AXIS",
+      "params": {"name": "1", "direction": "vertical", "coordinate": 0}
+    },
+    {
+      "id": "axis-2",
+      "type": "grid",
+      "layer": "PL-AXIS",
+      "params": {"name": "A", "direction": "horizontal", "coordinate": 0}
+    },
+    {
+      "id": "table-1",
+      "type": "table",
+      "layer": "PL-TITLE",
+      "params": {"name": "卫生器具表", "rows": 6, "cols": 4}
+    },
+    {
+      "id": "text-1",
+      "type": "text",
+      "layer": "PL-TEXT",
+      "text": "给水管 DN32",
+      "params": {"height": 3.0}
+    }
+  ],
+  "constraints": [
+    {
+      "id": "c1",
+      "type": "attr_required",
+      "target": ["fd-1"],
+      "value": ["编号", "水封深度"],
+      "description": "地漏块 FLOOR-DRAIN 应包含编号/水封深度属性"
+    },
+    {
+      "id": "c2",
+      "type": "titleblock_required",
+      "target": ["frame-1"],
+      "value": ["工程名称", "图号", "图名", "比例", "日期", "版次"],
+      "description": "图签必填字段完整"
+    }
+  ],
+  "checks": [
+    {
+      "id": "k1",
+      "kind": "entity_count",
+      "params": {"layer": "PL-FIXTURE", "type": "INSERT", "min": 5, "max": 5},
+      "required": true
+    },
+    {
+      "id": "k2",
+      "kind": "table_rows",
+      "params": {"names": ["卫生器具表"]},
+      "required": true
+    },
+    {
+      "id": "k3",
+      "kind": "rule_set",
+      "params": {"profile": "plumb"},
+      "required": true
+    },
+    {
+      "id": "k4",
+      "kind": "screenshot",
+      "params": {"prompt": "图中应包含蹲便器 WC-01/WC-02、小便器 UR-01、洗手盆 BAS-01、地漏 FD-01、给排水立管及卫生器具表"},
+      "required": false
+    }
+  ],
+  "provenance": {
+    "generated_by": "cad-designer",
+    "model": "deepseek/deepseek-flash",
+    "prompt_version": "design-spec-v1",
+    "source_request": "画一层公共卫生间给排水平面图，含蹲便器、小便器、洗手盆、地漏、给排水立管及卫生器具表"
+  }
+}

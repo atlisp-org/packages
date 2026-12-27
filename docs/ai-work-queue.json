@@ -19,7 +19,7 @@
       },
       "registry_entries": 1063,
       "compliance_rules": 48,
-      "benchmark_cases": 7
+      "benchmark_cases": 9
     }
   },
   "items": [
@@ -27,9 +27,9 @@
       "id": "benchmark:drawing-cases",
       "kind": "benchmark-coverage",
       "priority": "P1",
-      "title": "扩充 AI 识图/绘图基准集（当前 7 个，目标 ≥10 个脱敏真实案例）",
+      "title": "扩充 AI 识图/绘图基准集（当前 9 个，目标 ≥10 个脱敏真实案例）",
       "evidence": {
-        "current_cases": 7,
+        "current_cases": 9,
         "target": 10,
         "manifest": "docs/bench/drawings/manifest.json"
       },

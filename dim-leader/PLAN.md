@@ -149,7 +149,7 @@
 
 ## 6. 重构（REFACTOR）
 
-- **R1 抽 `dim-leader:text-metrics`（P0，1h）**：取 11/10 + 40 + 41 + `textbox` 兜底的同一段逻辑在 :626-643、:736-753、:875-891、:927-942、:991-1010、:1129-1148、:1191-1210 共 7 处复制。抽 `(dim-leader:text-metrics ent)` → `(rx ry w h layer rot ...)`，6 个布局各减约 15 行，并把 I1 兜底与 I4 的 TBOX2 修正收敛到唯一一处。**这是 I4 的前置。**
+- ~~**R1 抽 `dim-leader:text-metrics`（P0，1h）**~~ **✅ 已完成（2026-12-27）**：新增 `dim-leader:text-extents`（唯一 `textbox` 兜底局部盒入口，`text-box` 也改为复用）与 `dim-leader:text-metrics ent` → `(rx ry w h layer rot)`，9 种布局（`dim-leader.lsp` 的 0/1/2/3/4/5/6、`chip.lsp` 的 7、`channels.lsp` 的 8）全部改为调用该函数，删掉逐布局复制的 11/10 + 40 + 41 + `textbox` 兜底片段；`text-box` 的 TBOX2 与 I1 兜底由此收敛到 `text-extents`/`text-metrics`，外部返回值契约不变。原记录：取 11/10 + 40 + 41 + `textbox` 兜底的同一段逻辑在 :626-643、:736-753、:875-891、:927-942、:991-1010、:1129-1148、:1191-1210 共 7 处复制。抽 `(dim-leader:text-metrics ent)` → `(rx ry w h layer rot ...)`，6 个布局各减约 15 行，并把 I1 兜底与 I4 的 TBOX2 修正收敛到唯一一处。**这是 I4 的前置。**
 - **R2 统一布局结果契约（P1，1.5h）**：6/8 两种记录统一为 8 元素（0/1/2/3 补 `hj=0 vj=0`），在文件头写死契约，`run` 改为显式分派，消除"靠短记录的 nil"隐式判别。
 - **R3 布局拆分 + 名称注册表（P2，2.5h）**：9 种布局散在 3 个文件靠魔数 0-8 选择。拆为 `dim-leader-layout-N.lsp`（同步改 pkg.lsp `:FILES`），配置改填名字，`*layout-names*` 与分派表合一。
 - ~~**R4 障碍集空间索引**~~ **代码已改（未提交）** —— 均匀网格已实现于 :67-173；**N1/N2 是同一索引的剩余两处接入点**。
@@ -246,7 +246,7 @@ node ../atlisp-lint/bin/atlisp-lint --file dim-leader.lsp   # 逐文件
 
 ### 阶段 2 · 文本几何正确性（P0，≈2.5h）
 
-先 R1（1h，抽 `text-metrics`），再做 I4（1.5h，TBOX2 公式 + 72/73）。I4 必须在 R1 之后，否则要在 7 处各改一遍。
+~~先 R1（1h，抽 `text-metrics`），再做 I4（1.5h，TBOX2 公式 + 72/73）。I4 必须在 R1 之后，否则要在 7 处各改一遍。~~ **R1 ✅ 已完成（2026-12-27），I4 ✅ 已完成。**
 
 **验收**：在测试图上放一个 72=1（居中）和一个 50≠0/90 的 TEXT，`text-box` 返回的盒与 CAD 显示的包围盒重合（截图比对 ±1 mm）。
 
@@ -283,7 +283,7 @@ R2（1.5h 统一契约）→ R3（2.5h 布局拆分 + 名称注册表）→ I14�
 | I3 图层语义 + 校验 | P0 | 0.8h | 1 | 需 CAD 实测 |
 | N9+I13 数值边界 | P1 | 0.6h | 1 | 合并做 |
 | N8 ssget 泄漏 | P1 | 0.1h | 1 | — |
-| R1 text-metrics | P0 | 1.0h | 2 | 减 90 行重复 |
+| ~~R1 text-metrics~~ | — | — | 已完成 | ✅ 抽 `text-extents`/`text-metrics`，9 布局复用、减重复块约 90 行 |
 | ~~I4 盒计算 + 72/73~~ | — | — | 已完成 | ✅ 官方 TBOX2 公式，支持任意旋转与 72/73 |
 | R5 纯核心单测 | P1 | 3.0h | 3 | 后续改动的前提 |
 | N1 eval-place 走网格 | P1 | 0.5h | 3 | — |

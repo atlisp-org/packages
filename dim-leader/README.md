@@ -149,8 +149,10 @@
 | `dim-leader:run-layout` | dim-leader.lsp:1267 | 按布局编号执行（菜单项调用） |
 | `dim-leader:menu-items` | dim-leader.lsp:1275 | 生成菜单项表 |
 | `dim-leader:add-menu` | dim-leader.lsp:1284 | 注册菜单项 |
-| `dim-leader:text-box` | dim-leader.lsp:515 | 文本世界包围盒 |
-| `dim-leader:text-fallback-width` | dim-leader.lsp:500 | `textbox` 不可用时按字符数估算宽度 |
+| `dim-leader:text-box` | dim-leader.lsp:662 | 文本世界包围盒 |
+| `dim-leader:text-metrics` | dim-leader.lsp:641 | 文本度量 `(rx ry w h layer rot)`，各布局共用 |
+| `dim-leader:text-extents` | dim-leader.lsp:620 | 文本局部盒（`textbox` 兜底唯一入口） |
+| `dim-leader:text-fallback-width` | dim-leader.lsp:605 | `textbox` 不可用时按字符数估算宽度 |
 | `c:dimleader` / `c:dl` | dim-leader.lsp:1260 | 命令行别名 |
 
 几何与布线工具（`box-hit-p`、`seg-rect-hit`、`eval-place`、`route-*`、`chip-*`、

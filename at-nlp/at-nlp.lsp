@@ -322,12 +322,114 @@
       "无法生成可执行代码，请检查指令格式。"
       (at-nlp:unique-append (at-nlp:verb-names t) candidates)
       "选择所有半径等于5的圆；修改为绿色"))))
-(defun @nlp:nlp (str / parsed code)
-  "解析中文指令并生成 AutoLISP 代码；解析失败时输出候选词与示例并返回 nil。"
+(defun at-nlp:paren-balanced-p (s / i n ch depth in-str esc)
+  "检查字符串 S 的圆括号与双引号是否配对。"
+  (setq i 1
+        n (strlen s)
+        depth 0
+        in-str nil
+        esc nil)
+  (while (and (<= i n) (>= depth 0))
+    (setq ch (substr s i 1))
+    (cond
+      (esc
+       (setq esc nil))
+      (in-str
+       (cond
+         ((= ch "\\")
+          (setq esc t))
+         ((= ch "\"")
+          (setq in-str nil))))
+      ((= ch "\"")
+       (setq in-str t))
+      ((= ch ";")
+       (while (and (<= i n) (/= (substr s i 1) "\n"))
+         (setq i (1+ i)))
+       (setq i (1- i)))
+      ((= ch "(")
+       (setq depth (1+ depth)))
+      ((= ch ")")
+       (setq depth (1- depth))))
+    (setq i (1+ i)))
+  (and (zerop depth) (null in-str)))
+
+(defun at-nlp:function-p (sym / name specials res found item)
+  "判断符号 SYM 是否为特殊形式或已定义函数。"
+  (setq specials '("QUOTE" "SETQ" "IF" "PROGN" "COND" "AND" "OR" "NOT"
+                   "WHILE" "FOREACH" "REPEAT" "LAMBDA" "FUNCTION" "DEFUN"))
+  (setq name (strcase (vl-symbol-name sym)))
+  (if (member name specials)
+      t
+    (progn
+      (setq res (vl-catch-all-apply 'atoms-family (list 1 (list name))))
+      (cond
+        ((vl-catch-all-error-p res)
+         (if (member name '("SSGET" "SSSETFIRST" "ENTMOD" "AT-NLP:ENTMOD"
+                            "LIST" "CONS" "APPEND" "MAPCAR" "CAR" "CDR"))
+             t))
+        (t
+         (setq found nil)
+         (foreach item res
+           (cond
+             ((and item (= 'sym (type item))
+                   (= name (strcase (vl-symbol-name item))))
+              (setq found t))
+             ((and item (= 'str (type item))
+                   (= name (strcase item)))
+              (setq found t))))
+         found)))))
+
+(defun at-nlp:check-list (items / found)
+  "递归检查列表 ITEMS 中各子表单的调用。"
+  (setq found nil)
+  (while (and (null found) (listp items) items)
+    (if (listp (car items))
+        (setq found (at-nlp:check-calls (car items))))
+    (if (atom (cdr items))
+        (setq items nil)
+      (setq items (cdr items))))
+  found)
+
+(defun at-nlp:check-calls (form / op)
+  "递归检查表单 FORM 中调用的函数是否已定义；返回首个未定义函数名或 nil。"
+  (if (or (null form) (not (listp form)))
+      nil
+    (if (= 'sym (type (car form)))
+        (progn
+          (setq op (vl-symbol-name (car form)))
+          (if (= "QUOTE" (strcase op))
+              nil
+            (if (at-nlp:function-p (car form))
+                (at-nlp:check-list (cdr form))
+              op)))
+      (at-nlp:check-list form))))
+
+(defun at-nlp:check-code (code / s err bad)
+  "检查生成的 AutoLISP 代码 CODE：括号/字符串配对与函数存在性；通过返回 nil，否则返回错误信息。"
+  (if (null code)
+      "生成结果为空。"
+    (progn
+      (setq s (vl-prin1-to-string code))
+      (setq err (if (at-nlp:paren-balanced-p s) nil "括号或字符串不配对。"))
+      (if (null err)
+          (progn
+            (setq bad (at-nlp:check-calls code))
+            (if bad
+                (strcat "调用了未定义的函数: " bad)))
+        err))))
+
+(defun @nlp:nlp (str / parsed code err)
+  "解析中文指令并生成 AutoLISP 代码；解析失败或代码检查未通过时输出提示并返回 nil。"
   (setq str (if (stringp str) str ""))
   (setq parsed (if (/= str "")
                    (at-nlp:parse-corpus (string:to-list str ";"))))
   (setq code (if parsed (at-nlp:gen-code parsed)))
+  (setq err (if code (at-nlp:check-code code)))
   (if code
-      code
+      (if err
+          (at-nlp:print-hint
+           (strcat "生成代码未通过检查: " err)
+           (at-nlp:verb-names t)
+           "选择所有半径等于5的圆；修改为绿色")
+        code)
     (at-nlp:parse-failure-hint parsed str)))

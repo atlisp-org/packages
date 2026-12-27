@@ -16,7 +16,7 @@
   (at-arch:test-check name
     (and (numberp got) (<= (abs (- got exp)) tol))))
 
-(defun at-arch:test-run (/ p xs pieces lens pair cell r rows g row)
+(defun at-arch:test-run (/ p xs pieces lens pair cell r rows g row reg)
   (setq at-arch:*test-pass* 0
         at-arch:*test-fail* 0
         at-arch:*test-fails* nil)
@@ -88,6 +88,36 @@
   (at-arch:test-check "daylight-room-result 不合规"
     (and (= "不合规" (cdr (assoc "verdict" r)))
          (not (cdr (assoc "ok" r)))))
+
+  ;; R1.2 节能限值校核（GB55015 / 河北75% / 天津DB29-1）
+  (foreach reg '("gb55015" "hebei" "tianjin")
+    (at-arch:test-check (strcat reg " 限值结构有效")
+      (at-arch:energy-limits-valid-p (at-arch:energy-limits-for reg))))
+  (at-arch:test-near "gb55015 3层体形系数" (at-arch:energy-shape-limit 3 "gb55015") 0.57 1e-9)
+  (at-arch:test-near "gb55015 4层体形系数" (at-arch:energy-shape-limit 4 "gb55015") 0.33 1e-9)
+  (at-arch:test-near "gb55015 南向窗墙比" (at-arch:energy-wwr-limit "南" "gb55015") 0.50 1e-9)
+  (at-arch:test-near "gb55015 北向窗墙比" (at-arch:energy-wwr-limit "北" "gb55015") 0.30 1e-9)
+  (at-arch:test-near "gb55015 东向窗墙比" (at-arch:energy-wwr-limit "东" "gb55015") 0.35 1e-9)
+  (at-arch:test-near "gb55015 西向窗墙比" (at-arch:energy-wwr-limit "西" "gb55015") 0.35 1e-9)
+  (at-arch:test-near "hebei 3层体形系数" (at-arch:energy-shape-limit 3 "hebei") 0.57 1e-9)
+  (at-arch:test-near "hebei 4层体形系数" (at-arch:energy-shape-limit 4 "hebei") 0.33 1e-9)
+  (at-arch:test-near "hebei 南向窗墙比" (at-arch:energy-wwr-limit "南" "hebei") 0.50 1e-9)
+  (at-arch:test-near "tianjin 3层体形系数" (at-arch:energy-shape-limit 3 "tianjin") 0.52 1e-9)
+  (at-arch:test-near "tianjin 8层体形系数" (at-arch:energy-shape-limit 8 "tianjin") 0.33 1e-9)
+  (at-arch:test-near "tianjin 9层体形系数" (at-arch:energy-shape-limit 9 "tianjin") 0.30 1e-9)
+  (at-arch:test-near "tianjin 14层体形系数" (at-arch:energy-shape-limit 14 "tianjin") 0.26 1e-9)
+  (at-arch:test-near "tianjin 南向窗墙比" (at-arch:energy-wwr-limit "南" "tianjin") 0.70 1e-9)
+  (at-arch:test-check "hebei 南 0.50 不超限"
+    (null (at-arch:energy-wwr-violations '(("南" . 0.50)) "hebei")))
+  (at-arch:test-check "hebei 南 0.51 超限"
+    (= 1 (length (at-arch:energy-wwr-violations '(("南" . 0.51)) "hebei"))))
+  (setq r (at-arch:ai-shape-check 200.0 30.0 3.0 3 "gb55015"))
+  (at-arch:test-check "gb55015 3层体形系数合规"
+    (and (cdr (assoc "shape-ok" r)) (null (cdr (assoc "violations" r)))))
+  (setq r (at-arch:ai-shape-check 200.0 30.0 3.0 4 "gb55015"))
+  (at-arch:test-check "gb55015 4层体形系数超限"
+    (and (null (cdr (assoc "shape-ok" r)))
+         (= 1 (length (cdr (assoc "violations" r))))))
 
   ;; F2 面积汇总报告
   (at-arch:test-check "floor-label 从编号 3-07 取层"

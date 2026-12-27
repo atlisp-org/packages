@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-27T20:22:17+08:00",
+    "generated": "2026-12-27T20:26:27+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -1281,7 +1281,7 @@
         "sel"
       ],
       "source_file": "at-arch/energy.lsp",
-      "line": 925,
+      "line": 929,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -1350,7 +1350,7 @@
         "res"
       ],
       "source_file": "at-arch/energy.lsp",
-      "line": 689,
+      "line": 693,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -1371,7 +1371,7 @@
         "region"
       ],
       "source_file": "at-arch/energy.lsp",
-      "line": 402,
+      "line": 406,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -1389,7 +1389,7 @@
         "tmpl-block"
       ],
       "source_file": "at-arch/energy.lsp",
-      "line": 642,
+      "line": 646,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -1712,7 +1712,7 @@
         "region"
       ],
       "source_file": "at-arch/energy.lsp",
-      "line": 343,
+      "line": 347,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

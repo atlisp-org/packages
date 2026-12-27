@@ -214,6 +214,120 @@
 	  (list (cons 'quote (list res))))
     )
    ))
-(defun @nlp:nlp(str)
-  (at-nlp:gen-code(at-nlp:parse-corpus (string:to-list str ";")))
-  )
+(defun at-nlp:verb-names (only-supported / out)
+  "返回语料库中的动词候选；ONLY-SUPPORTED 为真时仅返回已实现的动词。"
+  (setq out nil)
+  (foreach item at-nlp:*verb*
+    (if (and (listp item)
+             (car item)
+             (if only-supported
+                 (member (cadr item) '("ssget" "entmod"))
+               t))
+        (setq out (append out (list (car item))))))
+  out)
+(defun at-nlp:verb-word (handler / out)
+  "根据处理函数名反查语料库中的动词词条。"
+  (setq out nil)
+  (foreach item at-nlp:*verb*
+    (if (and (null out)
+             (listp item)
+             (equal (cadr item) handler))
+        (setq out (car item))))
+  out)
+(defun at-nlp:join-parts (parts sep / res)
+  "用分隔符 SEP 连接字符串列表 PARTS。"
+  (setq res "")
+  (foreach part parts
+    (setq res (if (= res "") part (strcat res sep part))))
+  res)
+(defun at-nlp:unique-append (base extra / out)
+  "合并 BASE 与 EXTRA 两个字符串列表并去重。"
+  (setq out base)
+  (foreach item extra
+    (if (and item (not (member item out)))
+        (setq out (append out (list item)))))
+  out)
+(defun at-nlp:char-overlap-p (a b / i n hit)
+  "判断字符串 A 与 B 是否至少共享一个字符。"
+  (setq i 1
+        n (strlen a)
+        hit nil)
+  (while (and (<= i n) (null hit))
+    (if (vl-string-search (substr a i 1) b)
+        (setq hit t))
+    (setq i (1+ i)))
+  hit)
+(defun at-nlp:unknown-words (parsed / words)
+  "提取解析结果中未被语料识别的原始字符串词条。"
+  (setq words nil)
+  (foreach item parsed
+    (if (and (= 'str (type item))
+             (/= "" item)
+             (not (member item words)))
+        (setq words (cons item words))))
+  (reverse words))
+(defun at-nlp:suggest-terms (text / candidates)
+  "从语料库中按字符重合度为输入 TEXT 推荐候选词。"
+  (setq candidates nil)
+  (foreach group (list at-nlp:*verb* at-nlp:*entity* at-nlp:*attribute*
+                       at-nlp:*color* at-nlp:*bool* at-nlp:*compare*
+                       at-nlp:*prep* at-nlp:*tangent* at-nlp:*tangent-attribute*)
+    (if group
+        (foreach item group
+          (if (and (listp item)
+                   (stringp (car item))
+                   (< (length candidates) 12)
+                   (at-nlp:char-overlap-p (car item) text)
+                   (not (member (car item) candidates)))
+              (setq candidates (append candidates (list (car item))))))))
+  candidates)
+(defun at-nlp:print-hint (title candidates examples)
+  "输出解析失败标题、候选词与示例提示，返回 nil。"
+  (princ (strcat "\n[NLP] " title))
+  (if candidates
+      (princ (strcat "\n  候选: " (at-nlp:join-parts candidates " / "))))
+  (if examples
+      (princ (strcat "\n  示例: " examples)))
+  (princ "\n")
+  (princ)
+  nil)
+(defun at-nlp:parse-failure-hint (parsed text / res verb words candidates verb-word)
+  "解析失败时输出候选词与示例提示，不静默返回 nil。"
+  (setq res (if parsed (at-nlp:lst-sym parsed)))
+  (setq verb (if res (cdr (assoc 'verb res))))
+  (setq words (at-nlp:unknown-words parsed))
+  (setq candidates (at-nlp:suggest-terms text))
+  (cond
+    ((null parsed)
+     (at-nlp:print-hint "输入为空，未生成代码。"
+                        (at-nlp:verb-names nil)
+                        "选择所有半径等于5的圆；修改为绿色"))
+    ((null verb)
+     (at-nlp:print-hint
+      (if words
+          (strcat "无法识别的指令（未找到动词）: "
+                  (at-nlp:join-parts words " "))
+        "无法识别的指令（未找到动词）。")
+      (at-nlp:unique-append (at-nlp:verb-names nil) candidates)
+      "选择所有半径等于5的圆；修改为绿色"))
+    ((not (member verb '("ssget" "entmod")))
+     (setq verb-word (at-nlp:verb-word verb))
+     (at-nlp:print-hint
+      (strcat "暂不支持的动词: "
+              (if verb-word verb-word verb))
+      (at-nlp:unique-append (at-nlp:verb-names t) candidates)
+      "选择所有半径等于5的圆；修改为绿色"))
+    (t
+     (at-nlp:print-hint
+      "无法生成可执行代码，请检查指令格式。"
+      (at-nlp:unique-append (at-nlp:verb-names t) candidates)
+      "选择所有半径等于5的圆；修改为绿色"))))
+(defun @nlp:nlp (str / parsed code)
+  "解析中文指令并生成 AutoLISP 代码；解析失败时输出候选词与示例并返回 nil。"
+  (setq str (if (stringp str) str ""))
+  (setq parsed (if (/= str "")
+                   (at-nlp:parse-corpus (string:to-list str ";"))))
+  (setq code (if parsed (at-nlp:gen-code parsed)))
+  (if code
+      code
+    (at-nlp:parse-failure-hint parsed str)))

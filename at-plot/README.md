@@ -65,7 +65,7 @@
 | `mark-frame.lsp` | 图框标记与删除 |
 | `export.lsp` | 批量打印输出 |
 | `train.lsp` | 识别训练学习 |
-| `screenshot.lsp` | 视图截图（`@plot:ai-screenshot`，GetImage 方法） |
+| `screenshot.lsp` | 视图截图 / 图框裁切（`@plot:ai-screenshot`、`@plot:ai-screenshot-frame`，GetImage 方法） |
 | `split-layout.lsp` | 按布局拆分为独立 dwg，可选打印 PDF（`@plot:ai-split-by-layout`） |
 
 ## 作者
@@ -75,6 +75,7 @@
 
 ## 版本
 
+- 0.0.19：截图支持按图框边界裁切（`@plot:ai-screenshot-frame` / `@plot:screenshot-frame`）
 - 0.0.16：块图框识别失败不再中断多段线识别（提示后继续去重/标记）；标记图框连点不叠线
 - 0.0.13：图幅识别歧义修复（A4@1:100 与 A2@1:200 等尺寸相同时按 1:100 优先）
 - 0.0.12
@@ -86,6 +87,7 @@
 ## 快速截图 / 布局拆图（iMini 复现）
 
 - `@plot:screenshot`：把当前视图保存为 PNG/JPG 图片。
+- `@plot:screenshot-frame` / `@plot:ai-screenshot-frame`：按图框边界裁切截图区域（可按序号、图框内一点或外框定位）。
 - `@plot:split-layout`：为每个布局生成独立 dwg，可选同时打印 PDF。
 
 ## AI 调用
@@ -95,7 +97,8 @@
 | `@plot:plot-all` | `@plot:ai-plot-all out-dir merge-p` | 无交互批打 `temp-frames` 图层上的图框，返回 PDF 路径表；merge-p=T 时按图框左上角排序后用 pdftk 合并，返回合并文件路径 |
 | `@plot:ai-plot-dir` | `dir out-root opts` | 文件夹多图纸批打队列：逐张打开 DWG、识别图框、输出 PDF，返回 ((成功 PDF...) (失败...) (跳过...)) |
 | `@plot:plot-dir` | 无 | 文件夹批打交互入口 |
-| `@plot:screenshot` | `@plot:ai-screenshot out-file [region]` | 当前视图或指定窗口截图存图；region 为 `(左下点 右上点)` 模型坐标 |
+| `@plot:screenshot` | `@plot:ai-screenshot out-file [region]` | 当前视图或指定窗口截图存图；region 为 `(左下点 右上点)` 模型坐标，也可传图框外框/记录 |
+| `@plot:screenshot-frame` | `@plot:ai-screenshot-frame out-file [frame]` | 按图框边界裁切截图；frame 支持外框 `(xmin ymin xmax ymax)`、序号（1 起，按左上角排序）、图框内一点 `(x y)` 或 nil（第一个图框） |
 | `@plot:split-layout` | `@plot:ai-split-by-layout out-dir [to-pdf]` | 按布局把当前图拆成多个 dwg；to-pdf=T 时同时整幅打印 PDF |
 | 参数化 PDF | `@plot:ai-plot-pdf pt1 pt2 opts` | 薄封装 `plot:ai-pdf`，opts 含 file/paper/orient/scale/ctb 等；未给图幅时按窗口尺寸映射 canonical 名 |
 
@@ -110,6 +113,9 @@
 
 ;; 截当前视图
 (@plot:ai-screenshot "D:/shot.png" nil)
+
+;; 按第一个图框边界裁切截图
+(@plot:ai-screenshot-frame "D:/frame.png" nil)
 
 ;; 按布局拆图并打印
 (@plot:ai-split-by-layout "D:/layouts" T)

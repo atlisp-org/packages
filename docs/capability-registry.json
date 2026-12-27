@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-27T19:10:10+08:00",
+    "generated": "2026-12-27T19:14:36+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1067
+    "entry_count": 1068
   },
   "packages": [
     {
@@ -276,10 +276,10 @@
     },
     {
       "name": "at-plot",
-      "version": "0.0.18",
+      "version": "0.0.19",
       "category": "打印输出",
       "description": "@lisp 打印输出辅助工具，含批量打印、多图打印、智能识别图框。",
-      "ai_entries": 5
+      "ai_entries": 6
     },
     {
       "name": "at-pm",
@@ -14208,11 +14208,31 @@
         "region"
       ],
       "source_file": "at-plot/screenshot.lsp",
-      "line": 17,
+      "line": 113,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：视图截图保存为图片，成功返回 t，失败返回 nil。\nout-file: 输出图片完整路径（.png/.jpg/.bmp）\nregion: 截图窗口 (左下点 右上点) 模型坐标；nil 用当前视图\n示例: (@plot:ai-screenshot \"D:/shot.png\" nil)"
+      "doc": "AI 调用入口：视图截图保存为图片，成功返回 t，失败返回 nil。\nout-file: 输出图片完整路径（.png/.jpg/.bmp）\nregion: 截图窗口 (左下点 右上点) 模型坐标、图框外框 (xmin ymin xmax ymax)\n        或图框记录；nil 用当前视图",
+      "returns": "T 或 nil",
+      "example": "示例: (@plot:ai-screenshot \"D:/shot.png\" nil)"
+    },
+    {
+      "name": "@plot:ai-screenshot-frame",
+      "package": "at-plot",
+      "namespace": "@plot",
+      "local_name": "ai-screenshot-frame",
+      "params": [
+        "out-file",
+        "frame"
+      ],
+      "source_file": "at-plot/screenshot.lsp",
+      "line": 156,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：按图框边界裁切截图区域并保存为图片，成功返回 t，失败返回 nil。\nout-file: 输出图片完整路径（.png/.jpg/.bmp）\nframe: 图框定位：图框外框 (xmin ymin xmax ymax)、图框序号（1 起，按左上角排序）、\n       图框内一点 (x y) 或图框记录；nil 取第一个图框",
+      "returns": "T 或 nil",
+      "example": "示例: (@plot:ai-screenshot-frame \"D:/shot.png\" 1)"
     },
     {
       "name": "@plot:ai-split-by-layout",

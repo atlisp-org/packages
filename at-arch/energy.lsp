@@ -11,6 +11,10 @@
 (@:define-config '@arch:energy-wall-layer "*墙*,*WALL*,Q*,*外墙*" "外墙图层（通配符，逗号分隔）")
 (@:define-config '@arch:energy-window-layer "*窗*,*WINDOW*,MC*,*门窗*" "外窗图层/块名（通配符，逗号分隔）")
 (@:define-config '@arch:energy-mark 1 "超限朝向的外窗标记颜色(ACI)，0=不标记")
+(@:define-config '@arch:daylight-transmittance 0.6 "采光系数估算：窗玻璃透射比 τ")
+(@:define-config '@arch:daylight-obstruction 0.8 "采光系数估算：室外遮挡折减系数 θ")
+(@:define-config '@arch:daylight-utilization 0.35 "采光系数估算：采光利用系数 η（含室内反射/维护折减）")
+(@:define-config '@arch:daylight-mark 12 "采光系数不合规房间标记颜色(ACI)，0=不标记")
 
 ;; 限值表："shape" = 体形系数（按层数分档），"wwr" = 单一立面窗墙面积比（按朝向）
 ;; 数值为参考示例（JGJ26-2018 / GB55015 居住建筑常用档），待专业校核后再发布 stable。
@@ -31,7 +35,8 @@
     ("填写节能登记表" "(at-arch:energy-form)")
     ("生成节能专篇（文本）" "(at-arch:energy-brochure)")
     ("节能限值表" "(at-arch:energy-limits-show)")
-    ("导入地区限值表" "(at-arch:energy-limits-import)"))))
+    ("导入地区限值表" "(at-arch:energy-limits-import)")
+    ("采光系数检查" "(at-arch:daylight-check)"))))
 
 (setq at-arch:*energy-last* nil)
 
@@ -782,3 +787,198 @@ values 为 at-arch:ai-energy-check 的结果；tmpl-block 为 INSERT 的 ename �
                 (princ (strcat "\n已写入 " (itoa (length out)) " 行专篇文本。")))
             out)
         (progn (princ "\nat-arch: 已取消。") nil)))))
+
+
+;;; ---------------------------------------------------------------
+;;; R1.4 采光：采光系数估算与判定（住建局职责 2）
+;;; ---------------------------------------------------------------
+;; 房间用途 -> 采光系数最低要求 C_min(%)；参考 GB 50033-2013 常用档（示例，待专业校核）
+(setq at-arch:*daylight-limits*
+      '(("卧室,起居*" . 2.0)
+        ("厨房" . 1.0)
+        ("设计*,绘图*" . 3.0)
+        ("办公*,会议*" . 2.0)
+        ("复印*,档案*,*包间*" . 1.0)
+        ("走廊,走道,楼梯*,卫*" . 0.5)))
+
+(defun at-arch:daylight-num (v d)
+  "内部：取正数配置值，无效时回退默认值 d。"
+  "大于 0 的实数"
+  "(at-arch:daylight-num nil 0.6) => 0.6"
+  (if (and (numberp v) (> v 0.0)) v d))
+
+(defun at-arch:daylight-space-prop (e prop / obj r)
+  "内部：读取 TCH_SPACE 的 VLA 属性，失败返回 nil。"
+  "属性值或 nil"
+  "(at-arch:daylight-space-prop (car (entsel)) 'useArea)"
+  (setq obj (vl-catch-all-apply 'e2o (list e)))
+  (if (and obj (not (vl-catch-all-error-p obj)))
+      (progn
+        (setq r (vl-catch-all-apply 'vlax-get-property (list obj prop)))
+        (if (not (vl-catch-all-error-p r)) r))))
+
+(defun at-arch:daylight-space-text (e code prop / v)
+  "内部：读取 TCH_SPACE 文本字段（组码优先，VLA 回退），失败返回空串。"
+  "字符串"
+  "(at-arch:daylight-space-text (car (entsel)) 1 'name)"
+  (setq v (entity:getdxf e code))
+  (if (or (null v) (= v ""))
+      (setq v (at-arch:daylight-space-prop e prop)))
+  (cond
+    ((stringp v) v)
+    ((numberp v) (vl-princ-to-string v))
+    (t "")))
+
+(defun at-arch:daylight-area (e prop / v)
+  "内部：读取 TCH_SPACE 面积属性并转实数，失败返回 nil。"
+  "实数或 nil"
+  "(at-arch:daylight-area (car (entsel)) 'ExtWinArea)"
+  (setq v (at-arch:daylight-space-prop e prop))
+  (cond
+    ((numberp v) v)
+    ((and (stringp v) (/= v "")) (atof v))
+    (t nil)))
+
+(defun at-arch:daylight-space-list (sel / all)
+  "内部：把选择集 / 图元列表 / nil(全图)统一成 TCH_SPACE 图元列表。"
+  "ename 列表或 nil"
+  "(at-arch:daylight-space-list nil)"
+  (setq all
+        (cond
+          ((null sel) (pickset:to-list (ssget "x" '((0 . "TCH_SPACE")))))
+          ((p:picksetp sel) (pickset:to-list sel))
+          ((listp sel) sel)
+          (t (list sel))))
+  (vl-remove-if-not
+   (function (lambda (e) (= "TCH_SPACE" (entity:getdxf e 0))))
+   all))
+
+(defun at-arch:daylight-limit (name / i hit pat)
+  "按房间名称匹配采光系数最低要求 C_min(%)；未匹配返回 nil。"
+  "实数(百分数)或 nil"
+  "(at-arch:daylight-limit \"办公室\") => 2.0"
+  (if (and (stringp name) (/= name ""))
+      (progn
+        (setq i 0 hit nil)
+        (while (and (null hit) (nth i at-arch:*daylight-limits*))
+          (setq pat (car (nth i at-arch:*daylight-limits*)))
+          (if (wcmatch name pat)
+              (setq hit (cdr (nth i at-arch:*daylight-limits*))))
+          (setq i (1+ i)))
+        hit)))
+
+(defun at-arch:daylight-coefficient-ex (win floor tau theta util / ratio c)
+  "按指定参数估算采光系数 C(%) = (A窗/A地)×τ×θ×η×100。
+win 外窗面积，floor 地面面积，tau 透射比，theta 遮挡系数，util 利用系数；
+tau/theta/util 传 nil 取默认 0.6/0.8/0.35。"
+  "实数(百分数)或 nil"
+  "(at-arch:daylight-coefficient-ex 3.0 15.0 0.6 0.8 0.35) => 3.36"
+  (if (and (numberp win) (numberp floor) (>= win 0.0) (> floor 0.0))
+      (progn
+        (setq tau (at-arch:daylight-num tau 0.6)
+              theta (at-arch:daylight-num theta 0.8)
+              util (at-arch:daylight-num util 0.35)
+              ratio (/ win floor)
+              c (* ratio tau theta util 100.0))
+        c)))
+
+(defun at-arch:daylight-coefficient (win floor)
+  "按配置参数估算采光系数 C(%)：C=(A窗/A地)×τ×θ×η×100。
+τ/θ/η 取配置 @arch:daylight-transmittance / -obstruction / -utilization。"
+  "实数(百分数)或 nil"
+  "(at-arch:daylight-coefficient 3.0 15.0) => 3.36"
+  (at-arch:daylight-coefficient-ex
+   win floor
+   (@::get-config '@arch:daylight-transmittance)
+   (@::get-config '@arch:daylight-obstruction)
+   (@::get-config '@arch:daylight-utilization)))
+
+(defun at-arch:daylight-room-result (name win floor / ratio c lim ok verdict)
+  "计算单个房间的采光结果 alist（窗地比/采光系数/限值/判定）。
+win 外窗面积，floor 地面面积；无有效面积时 coefficient 为 nil，不判不合规。"
+  "alist：name/window/floor/ratio/coefficient/limit/ok/verdict"
+  "(at-arch:daylight-room-result \"办公室\" 3.0 15.0)"
+  (setq ratio (if (and (numberp win) (numberp floor)
+                       (>= win 0.0) (> floor 0.0))
+                  (/ win floor)))
+  (setq c (if ratio (at-arch:daylight-coefficient win floor)))
+  (setq lim (at-arch:daylight-limit name))
+  (setq ok (if (and c lim) (>= c lim) T))
+  (setq verdict (cond
+                  ((null c) "无数据")
+                  ((null lim) "未匹配")
+                  (ok "合规")
+                  (t "不合规")))
+  (list (cons "name" (if (stringp name) name ""))
+        (cons "window" win)
+        (cons "floor" floor)
+        (cons "ratio" ratio)
+        (cons "coefficient" c)
+        (cons "limit" lim)
+        (cons "ok" ok)
+        (cons "verdict" verdict)))
+
+(defun at-arch:ai-daylight-check (sel / spaces res e r)
+  "AI 入口：按 TCH_SPACE 的 ExtWinArea/useArea 估算采光系数并判定，无交互、不弹框。
+sel 为选择集或图元列表，全图传 nil；τ/θ/η 取配置 @arch:daylight-transmittance /
+-obstruction / -utilization；判定限值见 at-arch:*daylight-limits*。"
+  "房间结果 alist 列表（code/name/window/floor/ratio/coefficient/limit/ok/verdict/entity），无房间返回 nil"
+  "(at-arch:ai-daylight-check nil)"
+  (setq spaces (at-arch:daylight-space-list sel)
+        res nil)
+  (foreach e spaces
+    (setq r (at-arch:daylight-room-result
+             (at-arch:daylight-space-text e 1 'name)
+             (at-arch:daylight-area e 'ExtWinArea)
+             (at-arch:daylight-area e 'useArea)))
+    (setq res (cons (append
+                     (list (cons "entity" e)
+                           (cons "code" (at-arch:daylight-space-text e 2 'code)))
+                     r)
+                    res)))
+  (reverse res))
+
+(defun at-arch:daylight-fmt (v digits)
+  "内部：数值格式化，非数值返回 \"—\"。"
+  "字符串"
+  "(at-arch:daylight-fmt 3.36 2) => \"3.36\""
+  (if (numberp v) (rtos v 2 digits) "—"))
+
+(defun at-arch:daylight-print (res / x)
+  "命令行打印采光系数检查结果（估算值）。"
+  "nil"
+  "(at-arch:daylight-print (at-arch:ai-daylight-check nil))"
+  (princ "\n=== 采光系数检查（估算，非逐点采光计算）===")
+  (foreach x res
+    (princ
+     (strcat "\n  " (cdr (assoc "code" x)) " " (cdr (assoc "name" x))
+             "：窗地比 " (at-arch:daylight-fmt (cdr (assoc "ratio" x)) 3)
+             "，采光系数 " (at-arch:daylight-fmt (cdr (assoc "coefficient" x)) 2)
+             "%（限值 "
+             (at-arch:daylight-fmt (cdr (assoc "limit" x)) 1)
+             "%）→ " (cdr (assoc "verdict" x)))))
+  (princ))
+
+(defun at-arch:daylight-check (/ ss res x bad c e)
+  "交互命令：选择 TCH_SPACE 房间，估算采光系数并按房间用途判定，不合规标红。"
+  "结果 alist 列表或 nil"
+  "(at-arch:daylight-check)"
+  (@::prompt "请选择要检查采光的房间（TCH_SPACE）:")
+  (setq ss (ssget '((0 . "TCH_SPACE"))))
+  (if ss
+      (progn
+        (setq res (at-arch:ai-daylight-check ss)
+              bad 0
+              c (@::get-config '@arch:daylight-mark))
+        (if (not (numberp c)) (setq c 12))
+        (at-arch:daylight-print res)
+        (if (> c 0)
+            (foreach x res
+              (if (and (= "不合规" (cdr (assoc "verdict" x)))
+                       (setq e (cdr (assoc "entity" x)))
+                       (at-arch:energy-set-color e (fix c)))
+                  (setq bad (1+ bad)))))
+        (if (> bad 0)
+            (princ (strcat "\n已标记 " (itoa bad) " 个不合规房间。")))
+        res)
+    (progn (princ "\nat-arch: 未选择房间。") nil)))

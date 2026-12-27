@@ -136,7 +136,13 @@
   交互 `energy-form` / `energy-brochure`，菜单加「填写节能登记表」「生成节能专篇」；
   **CAD 实测通过**（9 字段写入、missing 空；专篇 10 行、写入 10 个 TEXT）；
   `atlisp-lint` 0 error。模板实际属性名需按项目登记表图块配置。
-- ⬜ **R1.4 采光**：`窗地比.lsp` 目前只做窗地面积比，未算采光系数；按需补 `at-arch:daylight-check`。
+- ✅ **R1.4 采光（2026-12-27）**：在 `energy.lsp` 补采光系数估算与判定：
+  `at-arch:daylight-coefficient`（C=(A窗/A地)×τ×θ×η×100，τ/θ/η 配置化）、
+  `at-arch:daylight-limit`（房间用途→C_min 参考限值表）、
+  `at-arch:daylight-room-result`、无交互 `at-arch:ai-daylight-check`（读 TCH_SPACE
+  ExtWinArea/useArea）与交互 `at-arch:daylight-check`（打印结果、不合规标红），
+  菜单加「采光系数检查」；`test.lsp` 补纯逻辑用例；`atlisp-lint` 0 error；
+  限值表为参考示例，转 stable 前须按项目适用标准校核。
 
 ## 建筑辅助简化版（2026-12-08，⬜ 未 CAD 实测）
 

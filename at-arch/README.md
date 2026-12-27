@@ -97,6 +97,10 @@ AI 调用入口：
 | `@arch:room-name-prefix` | `房间` | 房间批量命名默认名称前缀 |
 | `@arch:room-name-floor` | `1` | 房间批量命名默认层号 |
 | `@arch:room-name-width` | `2` | 房间批量命名序号位数（不足补 0） |
+| `@arch:daylight-transmittance` | `0.6` | 采光系数估算：窗玻璃透射比 τ |
+| `@arch:daylight-obstruction` | `0.8` | 采光系数估算：室外遮挡折减系数 θ |
+| `@arch:daylight-utilization` | `0.35` | 采光系数估算：采光利用系数 η（含室内反射/维护折减） |
+| `@arch:daylight-mark` | `12` | 采光系数不合规房间标记颜色（ACI），0=不标记 |
 
 ## 房间批量命名（F1）
 
@@ -158,7 +162,7 @@ AI 调用入口：
 | `win.lsp` | 门窗（iMini 复现） |
 | `stair.lsp` | 楼梯/电梯（iMini 复现） |
 | `symbol.lsp` | 标高/坐标/折断线/剖面符号/指北针（iMini 复现） |
-| `energy.lsp` | 节能检查：窗墙比/体形系数/地区限值导入（住建局 R1.1） |
+| `energy.lsp` | 节能检查：窗墙比/体形系数/地区限值导入（住建局 R1.1）；采光系数估算（R1.4） |
 
 ## 安装
 
@@ -280,6 +284,11 @@ AI 调用入口：
 | `at-arch:ai-energy-brochure` | `res` | 生成节能专篇文本行（不落图） |
 | `at-arch:energy-brochure-write` | `lines pt h` | 文本行写成单行 TEXT，返回 ename 表 |
 | `at-arch:energy-form` / `energy-brochure` | — | 用最近一次检查结果填表 / 落图 |
+| `at-arch:daylight-coefficient` | `win floor` | 按配置估算采光系数 C(%) |
+| `at-arch:daylight-limit` | `name` | 按房间用途取采光系数限值 C_min(%)，未匹配 nil |
+| `at-arch:daylight-room-result` | `name win floor` | 单房间结果 alist（窗地比/采光系数/限值/判定） |
+| `at-arch:ai-daylight-check` | `sel` | 按 TCH_SPACE 估算采光系数并判定，无交互 |
+| `at-arch:daylight-check` | — | 交互：选房间，打印结果并把不合规房间标红 |
 
 ```lisp
 (at-arch:shape-coefficient 60.0 200.0 3.0)          ; => 0.6333
@@ -305,6 +314,43 @@ AI 调用入口：
 (at-arch:energy-limits-file "d:/limits-demo.lsp")   ; => 1
 (at-arch:energy-limits-import)                       ; 交互选择文件
 ```
+
+### 采光系数（R1.4，2026-12-27）
+
+依据住建局职责 2「建筑节能」补采光系数估算，数据同窗地比：`TCH_SPACE` 的
+`ExtWinArea` / `useArea`。采用按窗地面积比估算的工程近似公式（非逐点采光计算）：
+
+```
+C(%) = (A窗 / A地) × τ × θ × η × 100
+```
+
+- `τ` 窗玻璃透射比（`@arch:daylight-transmittance`，默认 0.6）
+- `θ` 室外遮挡折减系数（`@arch:daylight-obstruction`，默认 0.8）
+- `η` 采光利用系数，含室内反射/维护折减（`@arch:daylight-utilization`，默认 0.35）
+- 例：3 m² 窗 / 15 m² 地面 ⇒ 窗地比 0.2，C ≈ 3.36%
+
+采光系数最低要求 `at-arch:*daylight-limits*`（参考 GB 50033-2013 常用档，**示例值，按项目标准校核**）：
+
+| 房间类型（通配符） | C_min(%) |
+|-------------------|----------|
+| 卧室, 起居* | 2.0 |
+| 厨房 | 1.0 |
+| 设计*, 绘图* | 3.0 |
+| 办公*, 会议* | 2.0 |
+| 复印*, 档案*, *包间* | 1.0 |
+| 走廊, 走道, 楼梯*, 卫* | 0.5 |
+
+```lisp
+(at-arch:daylight-coefficient 3.0 15.0)                ; => 3.36
+(at-arch:daylight-limit "办公室")                      ; => 2.0
+(at-arch:ai-daylight-check nil)                        ; 全图 TCH_SPACE，无交互
+(at-arch:ai-daylight-check (ssget))                    ; 限定选择集
+```
+
+- 返回每房间 alist：`code/name/window/floor/ratio/coefficient/limit/ok/verdict/entity`。
+- 无有效面积返回 `verdict="无数据"`，房间名未匹配限值返回 `"未匹配"`，均不判不合规。
+- 交互入口 `at-arch:daylight-check` 打印估算结果并按 `@arch:daylight-mark` 标红不合规房间。
+- 已知限制：面积来自天正房间属性，不含窗高/进深/朝向/遮挡几何；仅作方案自检。
 
 ## 建筑辅助（arch-extra.lsp，简化版，未 CAD 实测）
 

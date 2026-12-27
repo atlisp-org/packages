@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-27T19:17:43+08:00",
+    "generated": "2026-12-27T20:02:47+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1069
+    "entry_count": 1070
   },
   "packages": [
     {
@@ -76,7 +76,7 @@
       "version": "0.1.7",
       "category": "建筑工程",
       "description": "建筑设计工具：房间定位、窗地比检查、车位编号、门窗统计、面积汇总等。",
-      "ai_entries": 58
+      "ai_entries": 59
     },
     {
       "name": "at-bim",
@@ -1254,6 +1254,23 @@
       "example": "(at-arch:ai-cyl-break (getpoint) (getpoint) nil nil nil)"
     },
     {
+      "name": "at-arch:ai-daylight-check",
+      "package": "at-arch",
+      "namespace": "at-arch",
+      "local_name": "ai-daylight-check",
+      "params": [
+        "sel"
+      ],
+      "source_file": "at-arch/energy.lsp",
+      "line": 921,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：按 TCH_SPACE 的 ExtWinArea/useArea 估算采光系数并判定，无交互、不弹框。\nsel 为选择集或图元列表，全图传 nil；τ/θ/η 取配置 @arch:daylight-transmittance /\n-obstruction / -utilization；判定限值见 at-arch:*daylight-limits*。",
+      "returns": "房间结果 alist 列表（code/name/window/floor/ratio/coefficient/limit/ok/verdict/entity），无房间返回 nil",
+      "example": "(at-arch:ai-daylight-check nil)"
+    },
+    {
       "name": "at-arch:ai-door",
       "package": "at-arch",
       "namespace": "at-arch",
@@ -1314,7 +1331,7 @@
         "res"
       ],
       "source_file": "at-arch/energy.lsp",
-      "line": 684,
+      "line": 689,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -1335,7 +1352,7 @@
         "region"
       ],
       "source_file": "at-arch/energy.lsp",
-      "line": 397,
+      "line": 402,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -1353,7 +1370,7 @@
         "tmpl-block"
       ],
       "source_file": "at-arch/energy.lsp",
-      "line": 637,
+      "line": 642,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -1676,7 +1693,7 @@
         "region"
       ],
       "source_file": "at-arch/energy.lsp",
-      "line": 338,
+      "line": 343,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

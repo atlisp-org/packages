@@ -39,8 +39,8 @@
 
 ## 3. 新功能（NEW）
 - ✅ **F1 房间批量命名（P1，2026-12-27）**：新增 `at-arch:room-pad` / `at-arch:room-name-by-rule`（prefix 前缀+序号、floor 层号-房间号）、`at-arch:space-list` / `space-sort` / `space-get` / `space-put`（VLA 优先、entmod 回退）、`at-arch:room-batch-rename` 及无交互入口 `at-arch:ai-room-rename`，交互入口 `at-arch:room-rename` 已加菜单「房间批量命名」，批量写 TCH_SPACE 组码 1(名称)/2(编号)，自动跳过「建筑面积」统计对象并支持失败回滚；`locate-space` 增补组码 1/2 双向回退，配合命名形成"命名→定位"闭环；新增配置 `@arch:room-name-rule/-prefix/-floor/-width`。
-- **F2 面积汇总表出图（P1）**：area-summary 现仅命令行输出；出 ACAD_TABLE + CSV 双通道（复用 export-space-csv 通道），按层（Z 或命名）分组。
-- **F3 窗地比报告出图（P1）**：w/space 的 dyndraw 表格改为可落图 table:make + 不合规房间清单 CSV。
+- ✅ **F2 面积汇总表出图（P1，2026-12-27）**：`at-arch:area-summary` 保留命令行按名称汇总并增加按楼层分组（优先 Z 坐标，否则从编号/名称提取，如 `3-07`/`3层`/`3F`，均无归“未分层”）；新增 `at-arch:floor-label` / `area-group` / `area-summary-data` / `area-report-matrix` 与无交互入口 `at-arch:ai-area-summary (sel pt csvfile)`，用 `table:make` 落 ACAD_TABLE 并通过公共 `at-arch:write-csv`（`export-space-csv` 同通道）导出 CSV。
+- ✅ **F3 窗地比报告出图（P1，2026-12-27）**：`at-arch:w/space` 的 `ui:dyndraw` 预览改为可落图 `table:make`（提示插入点），并把不合规房间（`at-arch:w/space-bad-results`）导出为 CSV；新增 `at-arch:w/ua-limit` / `w/ua-result` / `w/space-data` / `w/space-report` 及无交互入口 `at-arch:ai-window-floor-report (sel pt csvfile)`，保留不合规标红与既有窗地比标准表。
 - **F4 车位面积/数量统计（P2）**：按车位类型（普通/无障碍/机械）统计数量与面积，出表（配合规划指标 at-planning）。
 - **F5 专篇插入增强（P2）**：insert-block 系列支持参数化（层数/面积等属性回填）、河北省登记表按项目信息自动填表。
 - **F6 房间净高/面积联动检查（P3）**：读天正房间属性做合规检查扩展（净高、疏散宽度）。
@@ -70,7 +70,7 @@
 | I2 下载轮询 | P1 | 0.5h | — |
 | R1 数据访问层 | P1 | 1.5h | — |
 | F1 批量命名 | P1 | 2h | ✅ 2026-12-27 |
-| F2/F3 报告出图 | P1 | 各 1.5h | — |
+| F2/F3 报告出图 | P1 | 各 1.5h | ✅ 2026-12-27 |
 | I3 标准表配置 | P1 | 0.5h | — |
 | I4 table:make | P2 | 1h | — |
 | F4/F5 | P2 | 各 2h | — |

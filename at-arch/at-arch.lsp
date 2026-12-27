@@ -531,43 +531,249 @@
   (@::help '("当输入数字时以按定位。"
 	     "当输入非数字时，按名称定位，支持*号通配符，如 *井，*电梯* 等 。"))
   (at-arch:locate-space (getstring "请输入房间编号或名称:")))
-(defun at-arch:w/space (/ spaces)
-  (@::help '("检查窗地比,将不满足要求的房间标红。"
-	     "天正房间信息不会自动更新，当更改窗户型号后，需重新执行搜索房间功能。"
-	     ))
+;;; ============================================================
+;;; 报告公共：数值转换 / CSV 输出
+;;; ============================================================
+(defun at-arch:num-or-zero (v)
+  "内部：把数值或数字字符串转为实数，其它返回 0.0。"
+  "实数"
+  "(at-arch:num-or-zero \"3.5\") => 3.5"
+  (cond
+    ((numberp v) (float v))
+    ((and (stringp v) (/= v "")) (atof v))
+    (t 0.0)))
+
+(defun at-arch:csv-cell (v / s i out c)
+  "内部：把值转成 CSV 字段，含逗号/引号/换行时加双引号并转义引号。"
+  "字符串"
+  "(at-arch:csv-cell \"a,b\")"
+  (setq s (cond ((null v) "")
+                ((stringp v) v)
+                ((numberp v) (rtos v 2 3))
+                (t (vl-princ-to-string v))))
+  (if (or (vl-string-search "," s)
+          (vl-string-search "\"" s)
+          (vl-string-search "\n" s))
+      (progn
+        (setq out "\""
+              i 1)
+        (while (<= i (strlen s))
+          (setq c (substr s i 1))
+          (if (= c "\"")
+              (setq out (strcat out "\"\""))
+            (setq out (strcat out c)))
+          (setq i (1+ i)))
+        (strcat out "\""))
+    s))
+
+(defun at-arch:write-csv (file rows / fp row line)
+  "内部：把二维表 rows 写成 CSV 文件 file，成功返回 T，失败返回 nil。"
+  "T 或 nil"
+  "(at-arch:write-csv \"/tmp/a.csv\" '((\"a\" \"b\")))"
+  (if (and (stringp file) (/= file "")
+           (setq fp (open file "w")))
+      (progn
+        (foreach row rows
+          (if row
+              (progn
+                (setq line (at-arch:csv-cell (car row)))
+                (foreach cell (cdr row)
+                  (setq line (strcat line "," (at-arch:csv-cell cell))))
+                (write-line line fp))))
+        (close fp)
+        T)))
+
+(defun at-arch:trim-num (s)
+  "内部：去掉小数字符串末尾多余的 0 和小数点。"
+  "字符串"
+  "(at-arch:trim-num \"3.600\") => \"3.6\""
+  (if (and (stringp s) (vl-string-search "." s))
+      (progn
+        (while (and (> (strlen s) 0)
+                    (= "0" (substr s (strlen s) 1)))
+          (setq s (substr s 1 (1- (strlen s)))))
+        (if (and (> (strlen s) 0)
+                 (= "." (substr s (strlen s) 1)))
+            (setq s (substr s 1 (1- (strlen s)))))
+        s)
+    s))
+
+;;; ============================================================
+;;; F3 窗地比报告出图
+;;; ============================================================
+(defun at-arch:w/ua-limit (name / w/ua i hit pat)
+  "返回房间名称对应的最小窗地比限值，未匹配返回 nil。"
+  "实数或 nil"
+  "(at-arch:w/ua-limit \"办公室\") => 0.2"
+  (setq w/ua at-arch:w/ua
+        i 0
+        hit nil)
+  (if (stringp name)
+      (while (and (null hit) (nth i w/ua))
+        (setq pat (car (nth i w/ua)))
+        (if (wcmatch name pat)
+            (setq hit (cdr (nth i w/ua))))
+        (setq i (1+ i))))
+  hit)
+
+(defun at-arch:w/ua-result (code name ewa ua / win flo ratio lim ok)
+  "计算单房间窗地比结果 alist（窗地比/限值/判定）。
+code/name: 房间编号/名称；ewa/ua: 外窗面积/地面面积。"
+  "alist：code/name/window/floor/ratio/limit/ok/verdict"
+  "(at-arch:w/ua-result \"01\" \"办公室\" 3.0 10.0)"
+  (setq code (if (stringp code) code "")
+        name (if (stringp name) name "")
+        win (at-arch:num-or-zero ewa)
+        flo (at-arch:num-or-zero ua)
+        ratio (if (> flo 0.0) (/ win flo) 0.0)
+        lim (at-arch:w/ua-limit name)
+        ok (at-arch:check-w/ua name ratio))
+  (list (cons "code" code)
+        (cons "name" name)
+        (cons "window" win)
+        (cons "floor" flo)
+        (cons "ratio" ratio)
+        (cons "limit" lim)
+        (cons "ok" ok)
+        (cons "verdict" (if ok "合规" "不合规"))))
+
+(defun at-arch:w/space-spaces (sel / all)
+  "内部：取 TCH_SPACE 且图层为 SPACE 的房间（与 w/space 选择规则一致）。"
+  "ename 列表或 nil"
+  "(at-arch:w/space-spaces nil)"
+  (setq all (at-arch:space-list sel))
+  (vl-remove-if-not
+   (function (lambda (e) (= "SPACE" (strcase (entity:getdxf e 8)))))
+   all))
+
+(defun at-arch:w/space-data (spaces / e res code name ewa ua r)
+  "内部：读取房间并计算窗地比结果，返回 alist 列表（含 entity）。"
+  "alist 列表或 nil"
+  "(at-arch:w/space-data (at-arch:w/space-spaces nil))"
+  (setq res nil)
+  (foreach e spaces
+    (setq code (at-arch:space-get e 2)
+          name (at-arch:space-get e 1)
+          ewa (at-arch:daylight-area e 'ExtWinArea)
+          ua (at-arch:daylight-area e 'useArea)
+          r (at-arch:w/ua-result code name ewa ua))
+    (setq res (cons (cons (cons "entity" e) r) res)))
+  (reverse res))
+
+(defun at-arch:w/space-table-rows (results / rows r)
+  "内部：窗地比结果转 table:make 数据矩阵（不含表头）。"
+  "二维表"
+  "(at-arch:w/space-table-rows (at-arch:w/space-data nil))"
+  (setq rows nil)
+  (foreach r results
+    (setq rows
+          (cons (list (cdr (assoc "code" r))
+                      (cdr (assoc "name" r))
+                      (rtos (cdr (assoc "window" r)) 2 2)
+                      (rtos (cdr (assoc "floor" r)) 2 2)
+                      (rtos (cdr (assoc "ratio" r)) 2 3)
+                      (cdr (assoc "verdict" r)))
+                rows)))
+  (reverse rows))
+
+(defun at-arch:w/space-bad-results (results / res r)
+  "内部：筛选不合规房间结果。"
+  "alist 列表或 nil"
+  "(at-arch:w/space-bad-results nil)"
+  (setq res nil)
+  (foreach r results
+    (if (null (cdr (assoc "ok" r)))
+        (setq res (cons r res))))
+  (reverse res))
+
+(defun at-arch:w/space-csv-rows (results / header out r)
+  "内部：窗地比结果转 CSV 行（含表头）。"
+  "二维表"
+  "(at-arch:w/space-csv-rows nil)"
+  (setq header (list "房间编号" "房间名称" "外窗面积" "地面面积" "窗地比" "合规性")
+        out nil)
+  (foreach r results
+    (setq out
+          (cons (list (cdr (assoc "code" r))
+                      (cdr (assoc "name" r))
+                      (rtos (cdr (assoc "window" r)) 2 2)
+                      (rtos (cdr (assoc "floor" r)) 2 2)
+                      (rtos (cdr (assoc "ratio" r)) 2 3)
+                      (cdr (assoc "verdict" r)))
+                out)))
+  (append (list header) (reverse out)))
+
+(defun at-arch:w/space-mark (results color / bad r e)
+  "内部：按结果给房间上色（不合规用 color，合规回 ByLayer），返回不合规数。"
+  "整数"
+  "(at-arch:w/space-mark nil 12)"
+  (setq bad 0)
+  (foreach r results
+    (setq e (cdr (assoc "entity" r)))
+    (if (null (cdr (assoc "ok" r)))
+        (progn
+          (setq bad (1+ bad))
+          (if (and (numberp color) (> color 0) e)
+              (at-arch:energy-set-color e color)))
+      (if e (at-arch:energy-set-color e 256))))
+  bad)
+
+(defun at-arch:w/space-report (results pt csvfile / bad table csv)
+  "内部：由窗地比结果生成 ACAD_TABLE 与不合规清单 CSV，返回报告 alist。"
+  "alist：results/bad/table/csv"
+  "(at-arch:w/space-report nil '(0 0 0) nil)"
+  (setq bad (length (at-arch:w/space-bad-results results))
+        table nil
+        csv nil)
+  (if (and results pt)
+      (setq table (table:make
+                   pt
+                   "窗地比核查表"
+                   (list "房间编号" "房间名称" "外窗面积" "地面面积" "窗地比" "合规性")
+                   (at-arch:w/space-table-rows results))))
+  (if (and (stringp csvfile) (/= csvfile ""))
+      (if (at-arch:write-csv
+           csvfile
+           (at-arch:w/space-csv-rows (at-arch:w/space-bad-results results)))
+          (setq csv csvfile)))
+  (list (cons "results" results)
+        (cons "bad" bad)
+        (cons "table" table)
+        (cons "csv" csv)))
+
+(defun at-arch:ai-window-floor-report (sel pt csvfile / spaces results)
+  "AI 入口：窗地比检查并输出报告（ACAD_TABLE + 不合规清单 CSV），无交互、不弹框。
+sel: 选择集/图元列表/nil(全图)，仅取 SPACE 图层的 TCH_SPACE；
+pt: 表格插入点(nil 不出表)；csvfile: 不合规清单路径(nil 不写文件)。"
+  "alist：results/bad/table/csv；无房间返回 nil"
+  "(at-arch:ai-window-floor-report nil '(0 0 0) nil)"
+  (setq spaces (at-arch:w/space-spaces sel))
+  (if spaces
+      (progn
+        (setq results (at-arch:w/space-data spaces))
+        (at-arch:w/space-report results pt csvfile))))
+
+(defun at-arch:w/space (/ spaces results bad pt filepath report)
+  "窗地比检查：TCH_SPACE(层 SPACE) 判定，不合规标红并生成核查表与 CSV。"
+  (@::help '("检查窗地比,将不满足要求的房间标红，并生成窗地比核查表与不合规清单 CSV。"
+             "天正房间信息不会自动更新，当更改窗户型号后，需重新执行搜索房间功能。"))
   (if (setq spaces (ssget '((0 . "TCH_SPACE")(8 . "SPACE"))))
-      (ui:dyndraw
-       (table:make
-	'(0 0 0)
-	"窗地比核查表"
-	(list "房间编号""房间名称""外窗面积""地面面积""窗地比""合规性")
-	(mapcar
-	 '(lambda(x / name ewa ua w/ua)
-	   (list 
-	    (vlax-get-property x 'code)
-	    (setq name  (vlax-get-property x 'name))
-	    (setq ewa (vlax-get-property x 'ExtWinArea))
-	    (setq ua (vlax-get-property x 'useArea))
-	    (setq w/ua
-	     (if(not (zerop (atof ua)))(/ (atof ewa)(atof  ua))0))
-	    (if (null (at-arch:check-w/ua name w/ua))
-		(progn
-		  (setq ci (color:interface))
-		  (vla-put-colorindex ci 12)
-		  (vla-put-truecolor
-		   x
-		   ci)
-		  "X")
-		(progn
-		  (setq ci (color:interface))
-		  (vla-put-colorindex ci 256)
-		  (vla-put-truecolor
-		   x
-		   ci)
-		""))
-	    ))
-	 (mapcar 'e2o (pickset:to-list spaces))))
-       '(0 0 0))))
+      (progn
+        (setq results (at-arch:w/space-data (pickset:to-list spaces)))
+        (setq bad (at-arch:w/space-mark results 12))
+        (princ (strcat "\n窗地比检查完成：共 " (itoa (length results))
+                       " 个房间，不合规 " (itoa bad) " 个。"))
+        (setq pt (getpoint "\n请选择窗地比核查表插入点: "))
+        (setq filepath (getfiled "保存不合规房间清单" "" "csv" 1))
+        (setq report (at-arch:w/space-report results pt filepath))
+        (if (cdr (assoc "table" report))
+            (princ "\n已生成窗地比核查表。"))
+        (if (cdr (assoc "csv" report))
+            (@:prompt (strcat "不合规清单已导出到: " (cdr (assoc "csv" report))))
+          (if filepath (@:prompt "不合规清单 CSV 导出失败。")))
+        report)
+    (progn (@::prompt "未选择 SPACE 图层上的 TCH_SPACE 房间。") nil))
+  (princ))
 
 (setq at-arch:w/ua
       (list (cons "卧室,起居*,厨房"  (/ 1.0 7.0))
@@ -738,10 +944,19 @@
 ;;; ============================================================
 ;;; 房间面积报告导出
 ;;; ============================================================
-(defun at-arch:export-space-csv (/ ss fp filepath spaces)
+(defun at-arch:space-use-area (e / a)
+  "内部：读取 TCH_SPACE 使用面积(useArea)，失败回退组码 41，仍无效返回 0.0。"
+  "实数"
+  "(at-arch:space-use-area (car (entsel)))"
+  (setq a (at-arch:daylight-area e 'useArea))
+  (if (null a)
+      (setq a (entity:getdxf e 41)))
+  (at-arch:num-or-zero a))
+
+(defun at-arch:export-space-csv (/ ss filepath spaces rows e)
   "将房间面积信息导出为CSV文件"
   (@:help '("选择房间，将房间编号、名称、面积导出为CSV文件。"))
-  (@:prompt "请选择需要导出的房间:")
+  (@::prompt "请选择需要导出的房间:")
   (setq ss (ssget '((0 . "TCH_SPACE"))))
   (if ss
       (progn
@@ -749,51 +964,245 @@
         (setq filepath (getfiled "保存房间面积报告" "" "csv" 1))
         (if filepath
             (progn
-              (setq fp (open filepath "w"))
-              (write-line "房间编号,房间名称,面积(㎡)" fp)
-              (foreach space spaces
-                (write-line
-                 (strcat
-                  (vlax-get-property space 'code) ","
-                  (vlax-get-property space 'name) ","
-                  (vlax-get-property space 'useArea))
-                 fp))
-              (close fp)
-              (@:prompt (strcat "已导出到: " filepath)))
+              (setq rows (list (list "房间编号" "房间名称" "面积(㎡)")))
+              (foreach e spaces
+                (setq rows
+                      (cons (list (at-arch:space-get e 2)
+                                  (at-arch:space-get e 1)
+                                  (rtos (at-arch:space-use-area e) 2 2))
+                            rows)))
+              (if (at-arch:write-csv filepath (reverse rows))
+                  (@:prompt (strcat "已导出到: " filepath))
+                (@:prompt "CSV 写入失败。")))
           (@:prompt "未选择保存路径。")))
     (@:prompt "未选中任何房间。"))
   (princ))
 
 ;;; ============================================================
-;;; 建筑面积汇总
+;;; F2 建筑面积汇总：按楼层分组 + ACAD_TABLE/CSV 双通道
 ;;; ============================================================
-(defun at-arch:area-summary (/ ss spaces total-area area-by-name)
-  "按房间名称分类汇总建筑面积"
-  (@:help '("选择房间，按名称分类统计建筑面积。"))
-  (@:prompt "请选择需要统计的房间:")
+(defun at-arch:floor-token-p (s / c)
+  "内部：判断字符串是否像楼层号（数字或 B+数字）。"
+  "T 或 nil"
+  "(at-arch:floor-token-p \"3\")"
+  (if (or (null s) (not (stringp s)) (= s ""))
+      nil
+      (if (string:numberp s)
+          T
+          (progn
+            (setq c (strcase (substr s 1 1)))
+            (and (= c "B")
+                 (> (strlen s) 1)
+                 (string:numberp (substr s 2)))))))
+
+(defun at-arch:floor-from-text (s / pos pre up)
+  "内部：从房间编号/名称提取楼层号（如 3-07 -> 3、3层 -> 3、3F -> 3）。"
+  "字符串或 nil"
+  "(at-arch:floor-from-text \"3-07\") => \"3\""
+  (if (and (stringp s) (/= s ""))
+      (progn
+        (setq pre nil)
+        (if (and (setq pos (vl-string-search "-" s)) (> pos 0))
+            (setq pre (substr s 1 pos)))
+        (if (null pre)
+            (if (and (setq pos (vl-string-search "层" s)) (> pos 0))
+                (setq pre (substr s 1 pos))))
+        (if (null pre)
+            (progn
+              (setq up (strcase s))
+              (if (and (setq pos (vl-string-search "F" up)) (> pos 0))
+                  (setq pre (substr s 1 pos)))))
+        (if (and pre (at-arch:floor-token-p pre))
+            pre))))
+
+(defun at-arch:floor-label (name code z / s)
+  "按楼层分组标识：Z 非零时取 Z，否则从编号/名称提取楼层，均无返回“未分层”。"
+  "字符串"
+  "(at-arch:floor-label \"办公室03\" \"3-07\" 0.0) => \"3\""
+  (cond
+    ((and (numberp z) (> (abs z) 1e-9))
+     (at-arch:trim-num (rtos z 2 3)))
+    ((setq s (at-arch:floor-from-text code)) s)
+    ((setq s (at-arch:floor-from-text name)) s)
+    (t "未分层")))
+
+(defun at-arch:floor-rank (s)
+  "内部：楼层排序键（数值楼层按大小，B+数字为负，未分层排最后）。"
+  "实数"
+  "(at-arch:floor-rank \"3\") => 3.0"
+  (cond
+    ((not (stringp s)) 1e20)
+    ((= s "未分层") 1e20)
+    ((string:numberp s) (atof s))
+    ((and (> (strlen s) 1)
+          (= (strcase (substr s 1 1)) "B")
+          (string:numberp (substr s 2)))
+     (- (atof (substr s 2))))
+    (t 1e19)))
+
+(defun at-arch:area-group (items / res it floor name area hit r)
+  "内部：把 (楼层 名称 面积) 记录按楼层+名称汇总为 (楼层 名称 数量 面积) 列表。"
+  "二维表（行：楼层 名称 数量 面积）"
+  "(at-arch:area-group '((\"1\" \"办公室\" 10.0) (\"1\" \"办公室\" 5.0)))"
+  (setq res nil)
+  (foreach it items
+    (setq floor (if (stringp (car it)) (car it) "未分层")
+          name (if (stringp (cadr it)) (cadr it) "")
+          area (at-arch:num-or-zero (caddr it))
+          hit nil)
+    (foreach r res
+      (if (and (= (car r) floor) (= (cadr r) name))
+          (setq hit T)))
+    (if hit
+        (setq res
+              (mapcar
+               (function
+                 (lambda (r)
+                   (if (and (= (car r) floor) (= (cadr r) name))
+                       (list floor name (1+ (caddr r)) (+ (cadddr r) area))
+                     r)))
+               res))
+      (setq res (cons (list floor name 1 area) res))))
+  (vl-sort res
+           (function
+             (lambda (a b)
+               (cond
+                 ((< (at-arch:floor-rank (car a))
+                     (at-arch:floor-rank (car b))) T)
+                 ((> (at-arch:floor-rank (car a))
+                     (at-arch:floor-rank (car b))) nil)
+                 ((> (cadddr a) (cadddr b)) T)
+                 ((< (cadddr a) (cadddr b)) nil)
+                 (t (< (cadr a) (cadr b))))))))
+
+(defun at-arch:area-summary-data (spaces / e name code p z area items total res)
+  "汇总 TCH_SPACE 建筑面积，按楼层（Z 或编号/名称命名）分组。
+spaces: TCH_SPACE ename 列表。
+return: alist：rows((楼层 名称 数量 面积)...) / total / items((楼层 名称 面积)...)。"
+  "alist"
+  "(at-arch:area-summary-data (at-arch:space-list nil))"
+  (setq items nil
+        total 0.0)
+  (foreach e spaces
+    (setq name (at-arch:space-get e 1)
+          code (at-arch:space-get e 2)
+          p (entity:getdxf e 10)
+          z (if (and (listp p) (numberp (caddr p))) (caddr p) 0.0)
+          area (at-arch:space-use-area e))
+    (if (null name) (setq name ""))
+    (if (null code) (setq code ""))
+    (setq items (cons (list (at-arch:floor-label name code z) name area) items)
+          total (+ total area)))
+  (setq res (at-arch:area-group (reverse items)))
+  (list (cons "rows" res)
+        (cons "total" total)
+        (cons "items" (reverse items))))
+
+(defun at-arch:area-report-matrix (data / rows total matrix r total-count)
+  "内部：面积汇总数据转报告矩阵（明细行 + 合计行）。"
+  "二维表"
+  "(at-arch:area-report-matrix (at-arch:area-summary-data nil))"
+  (setq rows (cdr (assoc "rows" data))
+        total (at-arch:num-or-zero (cdr (assoc "total" data)))
+        matrix nil
+        total-count 0)
+  (foreach r rows
+    (setq total-count (+ total-count (caddr r)))
+    (setq matrix
+          (cons (list (car r)
+                      (cadr r)
+                      (itoa (caddr r))
+                      (rtos (cadddr r) 2 2))
+                matrix)))
+  (setq matrix (reverse matrix))
+  (if rows
+      (setq matrix
+            (append matrix
+                    (list (list "合计" "" (itoa total-count)
+                                (rtos total 2 2))))))
+  matrix)
+
+(defun at-arch:area-report-csv-rows (data / matrix)
+  "内部：面积汇总数据转 CSV 行（表头 + 明细 + 合计）。"
+  "二维表"
+  "(at-arch:area-report-csv-rows (at-arch:area-summary-data nil))"
+  (setq matrix (at-arch:area-report-matrix data))
+  (append (list (list "楼层" "房间名称" "数量" "面积(㎡)")) matrix))
+
+(defun at-arch:ai-area-summary (sel pt csvfile / spaces data matrix table csv)
+  "AI 入口：汇总 TCH_SPACE 建筑面积，按楼层（Z 或编号/名称命名）分组，
+生成 ACAD_TABLE 与 CSV 报告（均为可选，无交互、不弹框）。
+sel: 选择集/图元列表/nil(全图)；pt: 表格插入点(nil 不出表)；
+csvfile: CSV 文件路径(nil 不写文件)。"
+  "alist：rows/total/table/csv；无房间返回 nil"
+  "(at-arch:ai-area-summary nil '(0 0 0) \"/tmp/area.csv\")"
+  (setq spaces (at-arch:space-list sel))
+  (if spaces
+      (progn
+        (setq data (at-arch:area-summary-data spaces)
+              matrix (at-arch:area-report-matrix data)
+              table nil
+              csv nil)
+        (if pt
+            (setq table (table:make
+                         pt
+                         "建筑面积汇总表"
+                         (list "楼层" "房间名称" "数量" "面积(㎡)")
+                         matrix)))
+        (if (and (stringp csvfile) (/= csvfile ""))
+            (if (at-arch:write-csv
+                 csvfile
+                 (at-arch:area-report-csv-rows data))
+                (setq csv csvfile)))
+        (list (cons "rows" (cdr (assoc "rows" data)))
+              (cons "total" (cdr (assoc "total" data)))
+              (cons "table" table)
+              (cons "csv" csv)))))
+
+(defun at-arch:area-summary (/ ss spaces total-area area-by-name
+                              name area hit e data r pt filepath report)
+  "按房间名称打印并汇总建筑面积，并按楼层分组生成 ACAD_TABLE 与 CSV 报告。"
+  (@:help '("选择房间，按名称分类统计建筑面积，并按楼层分组输出表格与 CSV。"))
+  (@::prompt "请选择需要统计的房间:")
   (setq ss (ssget '((0 . "TCH_SPACE"))))
   (if ss
       (progn
-        (setq spaces (pickset:to-list ss))
-        (setq total-area 0.0)
-        (setq area-by-name nil)
-        (foreach space spaces
-          (setq name (vlax-get-property space 'name))
-          (setq area (atof (vlax-get-property space 'useArea)))
+        (setq spaces (pickset:to-list ss)
+              total-area 0.0
+              area-by-name nil)
+        (foreach e spaces
+          (setq name (at-arch:space-get e 1)
+                area (at-arch:space-use-area e))
+          (if (null name) (setq name ""))
           (setq total-area (+ total-area area))
-          (if (assoc name area-by-name)
+          (setq hit (assoc name area-by-name))
+          (if hit
               (setq area-by-name
-                    (subst (cons name (+ (cdr (assoc name area-by-name)) area))
-                           (assoc name area-by-name)
-                           area-by-name))
+                    (subst (cons name (+ (cdr hit) area)) hit area-by-name))
             (setq area-by-name (cons (cons name area) area-by-name))))
-        ;; 排序输出
+        ;; 排序输出（保持原按名称汇总的命令行输出）
         (setq area-by-name
-              (vl-sort area-by-name '(lambda (a b) (> (cdr a) (cdr b)))))
+              (vl-sort area-by-name
+                       (function (lambda (a b) (> (cdr a) (cdr b))))))
         (princ "\n=== 建筑面积汇总 ===")
         (foreach item area-by-name
           (princ (strcat "\n" (car item) ": "
                          (rtos (cdr item) 2 2) " ㎡")))
-        (princ (strcat "\n总计: " (rtos total-area 2 2) " ㎡")))
+        (princ (strcat "\n总计: " (rtos total-area 2 2) " ㎡"))
+        (setq data (at-arch:area-summary-data spaces))
+        (princ "\n=== 按楼层分组 ===")
+        (foreach r (cdr (assoc "rows" data))
+          (princ (strcat "\n" (car r) " / " (cadr r) ": "
+                         (itoa (caddr r)) " 间, "
+                         (rtos (cadddr r) 2 2) " ㎡")))
+        (setq pt (getpoint "\n请选择面积汇总表插入点: "))
+        (setq filepath (getfiled "保存建筑面积汇总报告" "" "csv" 1))
+        (setq report (at-arch:ai-area-summary spaces pt filepath))
+        (if (and report (cdr (assoc "table" report)))
+            (princ "\n已生成面积汇总表。"))
+        (if (and report (cdr (assoc "csv" report)))
+            (@:prompt (strcat "已导出到: " (cdr (assoc "csv" report))))
+          (if filepath (@:prompt "CSV 导出失败。")))
+        report)
     (@:prompt "未选中任何房间。"))
   (princ))

@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-27T20:02:47+08:00",
+    "generated": "2026-12-27T20:12:37+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1070
+    "entry_count": 1072
   },
   "packages": [
     {
@@ -76,7 +76,7 @@
       "version": "0.1.7",
       "category": "建筑工程",
       "description": "建筑设计工具：房间定位、窗地比检查、车位编号、门窗统计、面积汇总等。",
-      "ai_entries": 59
+      "ai_entries": 61
     },
     {
       "name": "at-bim",
@@ -1054,6 +1054,25 @@
       "doc": "AI 入口：建筑坐标。在 pt 画十字坐标符号与 X=/Y= 坐标文字。\npt: 坐标点（list x y [z]）。\nx: X 坐标值（数字）；nil 取 pt 的 X 坐标。\ny: Y 坐标值（数字）；nil 取 pt 的 Y 坐标。\nreturn: 创建实体 ename 列表；缺参返回 nil。\n示例: (at-arch:ai-arch-coord '(1000 2000) nil nil)"
     },
     {
+      "name": "at-arch:ai-area-summary",
+      "package": "at-arch",
+      "namespace": "at-arch",
+      "local_name": "ai-area-summary",
+      "params": [
+        "sel",
+        "pt",
+        "csvfile"
+      ],
+      "source_file": "at-arch/at-arch.lsp",
+      "line": 1132,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：汇总 TCH_SPACE 建筑面积，按楼层（Z 或编号/名称命名）分组，\n生成 ACAD_TABLE 与 CSV 报告（均为可选，无交互、不弹框）。\nsel: 选择集/图元列表/nil(全图)；pt: 表格插入点(nil 不出表)；\ncsvfile: CSV 文件路径(nil 不写文件)。",
+      "returns": "alist：rows/total/table/csv；无房间返回 nil",
+      "example": "(at-arch:ai-area-summary nil '(0 0 0) \"/tmp/area.csv\")"
+    },
+    {
       "name": "at-arch:ai-arrow",
       "package": "at-arch",
       "namespace": "at-arch",
@@ -1835,6 +1854,25 @@
       "write": true,
       "origin": "pkg-files",
       "doc": "AI 入口：门窗编号。在每个选中门窗实体的中心放置编号文字。\nents: ename 列表或选择集（门窗实体）。\nlabel: 编号字符串（如 \"M1\"）；nil 时按图层自动编号：\n       DOOR 层=>M1...，WINDOW 层=>C1...，其他=>N1...。\nreturn: 文字 ename 列表；未选择实体返回 nil。\n示例: (at-arch:ai-win-text (ssget) nil)"
+    },
+    {
+      "name": "at-arch:ai-window-floor-report",
+      "package": "at-arch",
+      "namespace": "at-arch",
+      "local_name": "ai-window-floor-report",
+      "params": [
+        "sel",
+        "pt",
+        "csvfile"
+      ],
+      "source_file": "at-arch/at-arch.lsp",
+      "line": 744,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：窗地比检查并输出报告（ACAD_TABLE + 不合规清单 CSV），无交互、不弹框。\nsel: 选择集/图元列表/nil(全图)，仅取 SPACE 图层的 TCH_SPACE；\npt: 表格插入点(nil 不出表)；csvfile: 不合规清单路径(nil 不写文件)。",
+      "returns": "alist：results/bad/table/csv；无房间返回 nil",
+      "example": "(at-arch:ai-window-floor-report nil '(0 0 0) nil)"
     },
     {
       "name": "at-bim:ai-batch-dir-to-ifc",

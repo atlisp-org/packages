@@ -26,12 +26,12 @@
 | 未命名房间 | `(at-arch:locate-unnamed-space)` | 定位未命名房间并缩放视图 |
 | 定位房间 | `(at-arch:menu-locate-space)` | 按编号或名称定位房间（支持通配符） |
 | 房间批量命名 | `(at-arch:room-rename)` | 按规则批量写 TCH_SPACE 名称(组码1)/编号(组码2) |
-| 检查窗地比 | `(at-arch:w/space)` | 核查窗地比，不合规房间标红并生成核查表 |
+| 检查窗地比 | `(at-arch:w/space)` | 核查窗地比，不合规房间标红并生成核查表与不合规 CSV |
 | 选择同形房间 | `(at-arch:sel-same-space)` | 选择面积相同的房间 |
 | 选择同名房间 | `(at-arch:sel-same-name)` | 选择名称相同的房间 |
 | 显隐房间面积 | `(at-arch:onoff-spacearea)` | 切换房间面积标注的显示/隐藏 |
 | 总建筑面积 | `(at-arch:sum-spacearea)` | 求各单块建筑面积之和 |
-| 面积汇总 | `(at-arch:area-summary)` | 按房间名称分类统计建筑面积 |
+| 面积汇总 | `(at-arch:area-summary)` | 按名称/楼层统计建筑面积，生成汇总表与 CSV |
 | 导出面积CSV | `(at-arch:export-space-csv)` | 将房间面积导出为CSV文件 |
 
 ### @建筑说明
@@ -121,6 +121,23 @@ AI 调用入口：
 
 `locate-space` 对数字优先查组码 2（编号），未命中回退组码 1；非数字优先查组码 1（名称），
 未命中回退组码 2，因此名称/编号任一关键字都能定位。
+
+## 面积汇总与窗地比报告（F2/F3）
+
+- **F2 面积汇总表**：`at-arch:area-summary` 保留命令行按房间名称汇总，并增加按楼层分组
+  （优先 Z 坐标，否则从编号/名称提取 `3-07` / `3层` / `3F`，均无归「未分层」）。
+  新增 `at-arch:ai-area-summary (sel pt csvfile)` 无交互入口：`pt` 非 nil 时用
+  `table:make` 落 ACAD_TABLE，`csvfile` 非 nil 时经公共 `at-arch:write-csv` 导出 CSV
+  （与 `at-arch:export-space-csv` 同一通道）。
+- **F3 窗地比报告**：`at-arch:w/space` 不再只用 `ui:dyndraw` 预览，改为提示插入点后
+  `table:make` 落图，并导出不合规房间清单 CSV；房间标红规则保持 `@arch` 原标准表。
+  新增 `at-arch:ai-window-floor-report (sel pt csvfile)` 无交互入口，`at-arch:w/ua-result`
+  可单独计算单房间 ratio/limit/ok/verdict。
+
+```lisp
+(at-arch:ai-area-summary nil '(0 0 0) "/tmp/area-summary.csv")
+(at-arch:ai-window-floor-report nil '(0 0 0) "/tmp/w-space-bad.csv")
+```
 
 ## 窗地比限值规则
 

@@ -1,0 +1,23 @@
+{
+  "id": "case-004-real-autocad-frames",
+  "name": "真机样例：AutoCAD 24.1s 多图框(temp-frames) + 轴网/图层基线",
+  "discipline": "arch",
+  "description": "2026-12-26 在 Windows AutoCAD 24.1s (LMS Tech) 上经 MCP v1.13.12 drawing_extract_facts 真机回读的脱敏基线：3 个图框、75 个图层、7 个顶层图元（4 INSERT + 3 LWPOLYLINE），用于验证 facts 契约与语义计数。私有 DWG 不入库，期望事实已脱敏。",
+  "drawing": "real-autocad-sample.dwg（私有样本，不入库）",
+  "expected_facts": "expected.facts.json",
+  "thresholds": {
+    "summary_exact": true,
+    "layers_recall": 1.0,
+    "texts_recall": 1.0,
+    "rooms_recall": 1.0,
+    "doors_recall": 1.0,
+    "windows_recall": 1.0,
+    "issues_precision": 1.0,
+    "issues_recall": 1.0
+  },
+  "notes": [
+    "真机回读：AutoCAD 24.1s (LMS Tech)，mcp-server v1.13.12，2026-12-26 17:48 CST",
+    "图框来自 temp-frames 图层 polyline 通道；entity_count=7，layers=75，frames=3",
+    "只作为 facts 契约/基准回归样例；设计图内容与专有信息未入库"
+  ]
+}

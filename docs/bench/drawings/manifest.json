@@ -23,6 +23,13 @@
       "name": "合成：房间/门窗语义对象与合规问题清单识图",
       "discipline": "arch",
       "fixture_kind": "synthetic_sample"
+    },
+    {
+      "id": "case-004-real-autocad-frames",
+      "path": "cases/case-004-real-autocad-frames",
+      "name": "真机样例：AutoCAD 24.1s 多图框(temp-frames) + 轴网/图层基线",
+      "discipline": "arch",
+      "fixture_kind": "real_cad_snapshot_anonymized"
     }
   ]
 }

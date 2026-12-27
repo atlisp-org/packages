@@ -1,0 +1,1541 @@
+{
+  "schema": "atlisp.drawing-facts.v1",
+  "generated": "2026-12-26T17:48:16+08:00",
+  "source": {
+    "drawing": "real-autocad-sample.dwg",
+    "path": null,
+    "units": "mm",
+    "scale": null,
+    "cad_platform": "AutoCAD",
+    "cad_version": null,
+    "extractor": "mcp-server:drawing_audit_snapshot",
+    "extractor_version": "mcp-server",
+    "privacy": {}
+  },
+  "summary": {
+    "entity_count": 7,
+    "layer_count": 75,
+    "block_count": 1,
+    "frame_count": 3,
+    "text_count": 0,
+    "dimension_count": 0,
+    "table_count": 0,
+    "room_count": 0,
+    "door_count": 0,
+    "window_count": 0,
+    "issue_count": 0
+  },
+  "frames": [
+    {
+      "name": "EA",
+      "handle": "EA",
+      "layout": "Model",
+      "bbox": [
+        400,
+        0,
+        820,
+        297
+      ],
+      "scale": "1",
+      "titleblock": null,
+      "confidence": 1
+    },
+    {
+      "name": "EB",
+      "handle": "EB",
+      "layout": "Model",
+      "bbox": [
+        900,
+        0,
+        1197,
+        210
+      ],
+      "scale": "1",
+      "titleblock": null,
+      "confidence": 1
+    },
+    {
+      "name": "E9",
+      "handle": "E9",
+      "layout": "Model",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ],
+      "scale": "1",
+      "titleblock": null,
+      "confidence": 1
+    }
+  ],
+  "layers": [
+    {
+      "name": "0",
+      "count": 4
+    },
+    {
+      "name": "DOTE",
+      "count": 0
+    },
+    {
+      "name": "BALCONY",
+      "count": 0
+    },
+    {
+      "name": "COLUMN",
+      "count": 0
+    },
+    {
+      "name": "WINDOW",
+      "count": 0
+    },
+    {
+      "name": "DOOR_FIRE",
+      "count": 0
+    },
+    {
+      "name": "AXIS",
+      "count": 0
+    },
+    {
+      "name": "GROUND",
+      "count": 0
+    },
+    {
+      "name": "RMAP",
+      "count": 0
+    },
+    {
+      "name": "REDLINE",
+      "count": 0
+    },
+    {
+      "name": "REDL-CTRL",
+      "count": 0
+    },
+    {
+      "name": "SITE-BOTL",
+      "count": 0
+    },
+    {
+      "name": "ROAD",
+      "count": 0
+    },
+    {
+      "name": "ROAD_DOTE",
+      "count": 0
+    },
+    {
+      "name": "TREE",
+      "count": 0
+    },
+    {
+      "name": "LSCP-ROAD",
+      "count": 0
+    },
+    {
+      "name": "PKNG-TSRP",
+      "count": 0
+    },
+    {
+      "name": "PKNG-SIGN",
+      "count": 0
+    },
+    {
+      "name": "WALL",
+      "count": 0
+    },
+    {
+      "name": "CURTWALL",
+      "count": 0
+    },
+    {
+      "name": "WALL-MOVE",
+      "count": 0
+    },
+    {
+      "name": "WALL-PARAPET",
+      "count": 0
+    },
+    {
+      "name": "BEAM",
+      "count": 0
+    },
+    {
+      "name": "SLAB",
+      "count": 0
+    },
+    {
+      "name": "SURFACE",
+      "count": 0
+    },
+    {
+      "name": "ROOF",
+      "count": 0
+    },
+    {
+      "name": "PUB_STRM",
+      "count": 0
+    },
+    {
+      "name": "STAIR",
+      "count": 0
+    },
+    {
+      "name": "EVTR",
+      "count": 0
+    },
+    {
+      "name": "LVTRY",
+      "count": 0
+    },
+    {
+      "name": "LATRINE",
+      "count": 0
+    },
+    {
+      "name": "RAIL",
+      "count": 0
+    },
+    {
+      "name": "HANDRAIL",
+      "count": 0
+    },
+    {
+      "name": "SPACE",
+      "count": 0
+    },
+    {
+      "name": "SPACE_HOUSE",
+      "count": 0
+    },
+    {
+      "name": "SPACE_ALL",
+      "count": 0
+    },
+    {
+      "name": "SPACE_SHARE",
+      "count": 0
+    },
+    {
+      "name": "SPACE_HOLE",
+      "count": 0
+    },
+    {
+      "name": "SPACE_BALCONY",
+      "count": 0
+    },
+    {
+      "name": "SPACE_HATCH",
+      "count": 0
+    },
+    {
+      "name": "FIRE",
+      "count": 0
+    },
+    {
+      "name": "FIRE_HATCH",
+      "count": 0
+    },
+    {
+      "name": "EVAC_PATH",
+      "count": 0
+    },
+    {
+      "name": "CAMERA",
+      "count": 0
+    },
+    {
+      "name": "AXIS_TEXT",
+      "count": 0
+    },
+    {
+      "name": "PUB_DIM",
+      "count": 0
+    },
+    {
+      "name": "DIM_ELEV",
+      "count": 0
+    },
+    {
+      "name": "DIM_COOR",
+      "count": 0
+    },
+    {
+      "name": "DIM_IDEN",
+      "count": 0
+    },
+    {
+      "name": "DIM_LEAD",
+      "count": 0
+    },
+    {
+      "name": "DIM_SYMB",
+      "count": 0
+    },
+    {
+      "name": "DIM_MODI",
+      "count": 0
+    },
+    {
+      "name": "PUB_TEXT",
+      "count": 0
+    },
+    {
+      "name": "PUB_TAB",
+      "count": 0
+    },
+    {
+      "name": "DIM_COOR_GRID",
+      "count": 0
+    },
+    {
+      "name": "PUB_WINDW",
+      "count": 0
+    },
+    {
+      "name": "PUB_HATCH",
+      "count": 0
+    },
+    {
+      "name": "PUB_TITLE",
+      "count": 0
+    },
+    {
+      "name": "WINDOW_TEXT",
+      "count": 0
+    },
+    {
+      "name": "DOOR_FIRE_TEXT",
+      "count": 0
+    },
+    {
+      "name": "S_WALL",
+      "count": 0
+    },
+    {
+      "name": "S_WINDOW",
+      "count": 0
+    },
+    {
+      "name": "S_BLOCK",
+      "count": 0
+    },
+    {
+      "name": "S_STAIR",
+      "count": 0
+    },
+    {
+      "name": "E_FLOOR",
+      "count": 0
+    },
+    {
+      "name": "E_LINE",
+      "count": 0
+    },
+    {
+      "name": "E_WINDOW",
+      "count": 0
+    },
+    {
+      "name": "E_BLOCK",
+      "count": 0
+    },
+    {
+      "name": "E_STAIR",
+      "count": 0
+    },
+    {
+      "name": "E_STRM",
+      "count": 0
+    },
+    {
+      "name": "TG_SUNBUILD",
+      "count": 0
+    },
+    {
+      "name": "TG_SUNVIS",
+      "count": 0
+    },
+    {
+      "name": "TG_SUNTESTE",
+      "count": 0
+    },
+    {
+      "name": "S_SURFACE",
+      "count": 0
+    },
+    {
+      "name": "temp-frames",
+      "count": 100
+    }
+  ],
+  "entities": [
+    {
+      "type": "INSERT",
+      "handle": "EE",
+      "layer": "0",
+      "block": "PILEA993",
+      "attribs": {}
+    },
+    {
+      "type": "INSERT",
+      "handle": "ED",
+      "layer": "0",
+      "block": "PILEA993",
+      "attribs": {}
+    },
+    {
+      "type": "INSERT",
+      "handle": "EC",
+      "layer": "0",
+      "block": "PILEA993",
+      "attribs": {}
+    },
+    {
+      "type": "INSERT",
+      "handle": "E7",
+      "layer": "0",
+      "block": "PILEA993",
+      "attribs": {}
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "EB",
+      "layer": "temp-frames",
+      "bbox": [
+        900,
+        0,
+        1197,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E9",
+      "layer": "temp-frames",
+      "bbox": [
+        0,
+        0,
+        297,
+        210
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "name": "PILEA993",
+      "count": 4,
+      "has_attributes": false,
+      "attrib_tags": []
+    }
+  ],
+  "texts": [],
+  "tables": [],
+  "dimensions": [],
+  "rooms": [],
+  "doors": [],
+  "windows": [],
+  "grids": [],
+  "issues": [],
+  "provenance": {
+    "pipeline": "mcp:drawing_audit_snapshot->atlisp.drawing-facts.v1",
+    "vision_used": false,
+    "model": "",
+    "extractor_version": "mcp-server",
+    "note": "真实 AutoCAD 24.1s 回读（mcp-server v1.13.12）；图纸名脱敏，文件不入库；自检不替代专业审查",
+    "heuristics": [
+      "rooms: 图层含 room/space/zone/area/房间/空间 的闭合多段线；名称取 bbox 内非数值文字，无则用 handle 派生",
+      "doors/windows: 块名/图层（及属性文本）匹配 door/门/M#### 或 window/窗/C####；宽度取属性 width/宽",
+      "grids: 轴网图层（axis/grid/轴）上的短编号文字；数字→vertical，字母→horizontal",
+      "issues: 图签缺字段（TITLEBLOCK-MISSING-FIELD）、图层 0 上的非块图元（LAYER-ZERO-ENTITY）",
+      "layers[].count 来自抽样实体明细，超过快照上限时可能小于真实值"
+    ],
+    "disclaimer": "自检结果，不替代专业审查",
+    "schema_check": {
+      "schema": "atlisp.drawing-facts.v1",
+      "valid": true,
+      "error_count": 0,
+      "checked_at": "2026-12-26T09:48:16.084Z"
+    }
+  }
+}

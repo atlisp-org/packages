@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-27T18:56:33+08:00",
+    "generated": "2026-12-27T19:02:47+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1065
+    "entry_count": 1067
   },
   "packages": [
     {
@@ -82,8 +82,8 @@
       "name": "at-bim",
       "version": "0.8.0",
       "category": "建筑工程",
-      "description": "BIM 三维建模：由二维图生成带语义的墙/柱/梁/板/门窗/楼梯/房间，支持楼层、属性集、工程量与 IFC4 导出。已落地 M0 基础设施（能力探测、环境管理、构件语义存取）、墙的三维建模（斜接轮廓、闭合环）、柱/梁/板/楼梯、墙上开洞（门窗）、楼层与显隐、双线识别、柱/梁/轴网/门窗块识别、模型自检/碰撞、属性集与类型模板、工程量明细表、JSON 导入/导出、IFC4 导出（多楼层、任意轮廓、洞口、门窗填充、IfcSpace、测量原点、属性集），以及天正 TCH_* DXF 的自动楼层分析与墙/柱/门窗洞/房间导入，天正 T3 导出 DXF 的 WALL 双线墙识别（补齐南北向墙），楼地面（FLOOR/IfcSlab）、逐层对齐点，当前/外部 DWG 一键导出 IFC（DXFOUT/AccoreConsole + TCH/T3 自动识别），T3 柱/门窗块洞口、标准 IfcElementQuantity，IfcDoorType/IfcWindowType，导入构件默认材质，T3 共线墙缺口推断洞口、圆/多段线柱，墙体 IfcMaterialLayerSet，ARC/LWPOLYLINE bulge 弧墙近似，多层墙体材料构造，批量 DXF/DWG→IFC（文件/目录），T3 图层材质映射，ROOM 图层房间边界 → IfcSpace，以及墙体材料层交互配置。上下层结构栅格自动对齐（柱心/墙轴线/门窗洞口投票，导入默认 AUTO，历史模型可 ai-level-align-fix 一键修复）。",
-      "ai_entries": 79
+      "description": "BIM 三维建模：由二维图生成带语义的墙/柱/梁/板/门窗/楼梯/房间，支持楼层、属性集、工程量与 IFC4 导出。已落地 M0 基础设施（能力探测、环境管理、构件语义存取）、墙的三维建模（斜接轮廓、闭合环）、柱/梁/板/楼梯、墙上开洞（门窗）、楼层与显隐、双线识别、柱/梁/轴网/门窗块识别、模型自检/碰撞、属性集与类型模板、工程量明细表、JSON 导入/导出、IFC4 导出（多楼层、任意轮廓、洞口、门窗填充、IfcSpace、测量原点、属性集），以及天正 TCH_* DXF 的自动楼层分析与墙/柱/门窗洞/房间导入，天正 T3 导出 DXF 的 WALL 双线墙识别（补齐南北向墙），楼地面（FLOOR/IfcSlab）、逐层对齐点，当前/外部 DWG 一键导出 IFC（DXFOUT/AccoreConsole + TCH/T3 自动识别），T3 柱/门窗块洞口、标准 IfcElementQuantity，IfcDoorType/IfcWindowType，导入构件默认材质，T3 共线墙缺口推断洞口、圆/多段线柱，墙体 IfcMaterialLayerSet，ARC/LWPOLYLINE bulge 弧墙近似，多层墙体材料构造，批量 DXF/DWG→IFC（文件/目录），T3 图层材质映射，ROOM 图层房间边界 → IfcSpace，以及墙体材料层交互配置。BOM 工程量清单（按楼层/类别/规格/截面/材质汇总数量与单量/总量，支持 TSV/CSV 导出）。上下层结构栅格自动对齐（柱心/墙轴线/门窗洞口投票，导入默认 AUTO，历史模型可 ai-level-align-fix 一键修复）。",
+      "ai_entries": 81
     },
     {
       "name": "at-block",
@@ -1876,6 +1876,38 @@
       "doc": "AI 入口：创建水平梁（沿 p1→p2，截面 b×h），返回 ename；失败 nil。\np1/p2: 两端点（中心线）；b: 梁宽；h: 梁高；z: 梁底标高。",
       "returns": "ename 或 nil",
       "example": "示例: (at-bim:ai-beam '(0 0) '(6000 0) 300 600 2400.0 nil)"
+    },
+    {
+      "name": "at-bim:ai-bom",
+      "package": "at-bim",
+      "namespace": "at-bim",
+      "local_name": "ai-bom",
+      "params": [],
+      "source_file": "at-bim/schedule.lsp",
+      "line": 272,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：BOM 工程量清单，返回制表符分隔的多行文本（8 列，含表头）。",
+      "returns": "string",
+      "example": "示例: (at-bim:ai-bom)"
+    },
+    {
+      "name": "at-bim:ai-bom-csv",
+      "package": "at-bim",
+      "namespace": "at-bim",
+      "local_name": "ai-bom-csv",
+      "params": [
+        "path"
+      ],
+      "source_file": "at-bim/schedule.lsp",
+      "line": 294,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：BOM 工程量清单导出 CSV，返回路径；失败 nil。\n  path 为 nil 时写到当前 DWG 同目录 <图名>-BOM.csv。",
+      "returns": "字符串或 nil",
+      "example": "示例: (at-bim:ai-bom-csv \"C:/tmp/bom.csv\")"
     },
     {
       "name": "at-bim:ai-clash",

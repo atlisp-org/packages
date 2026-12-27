@@ -50,6 +50,7 @@ BIM 三维建模：由二维图生成带语义的墙 / 柱 / 梁 / 板 / 门窗 
 (at-bim:level-add "L2" "二层" 3600.0 3000.0)                        ; 加楼层
 (at-bim:ai-level-copy "L1" "L2" 3600.0)                             ; 标准层复制
 (princ (at-bim:ai-schedule))                                        ; 工程量
+(princ (at-bim:ai-bom))                                             ; BOM 工程量清单
 (at-bim:ai-export-ifc "C:/tmp/model.ifc")                           ; 导出 IFC4
 
 ;; 当前已打开的 DWG 一键转 IFC（自动 TCH/T3 + 楼地面）
@@ -319,6 +320,7 @@ PredefinedType 分别为 TEMPERATURESENSOR/CO2SENSOR/SMOKESENSOR；
 | `at-bim:ai-export-ifc [path]` | 全模型 → IFC4：多楼层、墙环（带内环）、洞口、门窗填充、PSet、材料 |
 | `at-bim:ai-export-json [path]` | 全模型 → JSON（纯 ASCII，非 ASCII 转 `\uXXXX`） |
 | `at-bim:ai-schedule` / `ai-schedule-csv path` | 工程量汇总（类型/数量/体积 m³/面积 m²）+ CSV |
+| `at-bim:ai-bom` / `ai-bom-csv path` | BOM 工程量清单（楼层/类别/规格/截面/数量/单量/总量，TSV/CSV；tg306 BOM 模板移植） |
 | `at-bim:ifc-stair-entity` | 楼梯用真实踏步侧面轮廓沿梯段宽拉伸（不是包围盒） |
 | `at-bim:ifc-qto` / `ifc-relqto` | 真正的 `IfcElementQuantity` + `IfcQuantityLength/Area/Volume/Weight` |
 | `at-bim:ifc-door-window-type` | 按 `TypeMark` 生成 `IfcDoorType` / `IfcWindowType`，并挂 `IfcRelDefinesByType` |
@@ -958,6 +960,7 @@ Space 344、Door 158 / Window 600 / Opening 758；arch-mep 快速模式约 21s�
 | `at-bim:dxf-export-current path` | 当前 DWG 导出临时/指定 DXF |
 | `at-bim:ai-export-json [path]` | 导出 JSON |
 | `at-bim:ai-schedule` / `ai-schedule-csv path` | 工程量汇总 / CSV |
+| `at-bim:ai-bom` / `ai-bom-csv path` | BOM 工程量清单（按楼层/类别/规格/截面聚合）/ CSV |
 | `at-bim:ai-plan level` | 重绘平面轮廓 |
 | `at-bim:ai-level-list` / `ai-level-visibility level` | 楼层查看 / 显隐 |
 | `at-bim:ai-sync` / `ai-clash level` | 自检 / 碰撞粗检 |
@@ -1092,6 +1095,7 @@ IFC 导出校验、明细表；结束后恢复系统变量/项目 LData，并删
 | `level.lsp` | M2-5 楼层 + M4-1 显隐 + 楼层对齐点 |
 | `check.lsp` | M2-7 自检 + M4-3 碰撞 |
 | `io.lsp` | M2-3 平面重绘 + M3-3/4/6 明细表/JSON/IFC |
+| `schedule.lsp` | M3-3 BOM 工程量清单（tg306:bom-estimate 模板，TSV/CSV） |
 | `ifc-write.lsp` | IFC4 写出基座：值格式化 / 实体行 / 文件头尾 / GUID / 转义 |
 | `ifc-core.lsp` | IFC4 模型结构：单位 / 上下文 / 多楼层 / placement / 轮廓 / 构件 / 洞口 / 空间 / PSet |
 | `dxf.lsp` | M6 天正 DXF 扫描、TCH_* 解析、自动楼层、墙/柱/洞/房间导入 |

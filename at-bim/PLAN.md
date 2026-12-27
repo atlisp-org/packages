@@ -790,10 +790,16 @@ at-bim 写出的是 `IfcStyledItem`（线性 RGB），两边调色板一致。
 | M0 基础设施 | 40 | P0 | — |
 | M1 构件建模 | 88 | P0 | — |
 | M2 二维↔三维 | 52 | P1 | tg306 识别内核 |
-| M3 属性/统计/IFC | 60 | P1 | tg306 IFC4 导出器 / BOM |
+| M3 属性/统计/IFC ✅ | 60 | P1 | tg306 IFC4 导出器 / BOM（`schedule.lsp` 已落地） |
 | M4 视图/校验/协同 | 48 | P1–P2 | tg306 碰撞骨架 |
 | M5 打磨发布 | 32 | P1 | — |
 | **合计** | **320** | | |
+
+> ✅ M3 BOM（2026-12-27）：新增 `schedule.lsp`（`:FILES` 登记），移植 `tg306:bom-estimate`
+> 为通用 BOM 模板：`at-bim:bom-rows` 按楼层/类别/规格/截面/材质汇总数量与单量/总量
+> （管线长度 m、空间面积 m²、钢材重量 kg、其余实体体积 m³，附材质与备选量），
+> `at-bim:ai-bom` 输出 TSV，`at-bim:ai-bom-csv` / `at-bim:bom-export` 导出 CSV；
+> IFC4 导出器（`ifc-write.lsp` + `ifc-core.lsp` + `at-bim:ai-export-ifc`）沿用既有 M3-5/6/7 实现。
 
 > 相比不参考 tg306 的 332h：识别 −8h、IFC −14h、碰撞 −4h、BOM −2h，
 > 但要新增"泛化"成本（任意轮廓、多楼层、编码修复、确定性 GUID）≈8h，净省 ≈20h。

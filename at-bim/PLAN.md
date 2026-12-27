@@ -55,7 +55,7 @@
 | M2 二维↔三维 | ✅ 7/7 | 双线/柱梁/轴网/门窗识别（含共线合并）、平面重绘、楼层、自检、立/剖面 |
 | M3 属性交付 | ✅ 7/7 | PSet 模板/批量编辑、明细表、JSON 往返、IFC、校验 |
 | M4 视图校验协同 | ✅ 7/7 | 显隐、范围框、碰撞、钢筋、管线/设备、MCP 工具、材质 |
-| M5 打磨发布 | 🔄 | ZWCAD 24.1s 双机复测通过；guard / 标准层复制 / 性能基线已补；先行版待上传；AutoCAD/GStarCAD/BricsCAD 待测 |
+| M5 打磨发布 | 🔄 | ZWCAD 24.1s 双机复测通过；guard / 标准层复制 / 性能基线已补；兼容性自测入口 `at-bim:ai-compat` 已补；先行版待上传；AutoCAD/GStarCAD/BricsCAD 待真机实测 |
 | M6 天正 DXF 导入 | ✅ v0.4.1 | TCH_* 解析、自动楼层、测量原点、墙/柱/洞/房间导入、IfcSpace、T3 补南北墙 |
 | M7 楼地面 / 楼层对齐 | ✅ v0.4.2+ | `FLOOR`（IfcSlab）；`ALIGN` 设置/自动/apply；导入默认 `AUTO` 结构栅格投票（2026-12-14 修正上下层错位） |
 | M8 当前/外部 DWG → IFC | ✅ v0.6.0 | `DXFOUT` + TCH/T3 自动识别 + 楼地面 + IFC；现有模型直接导出 |
@@ -326,7 +326,8 @@ at-bim 的 M2/M3/M4 直接站在它上面，不重复造轮子。
 - ✅ 性能基线脚本（§7.4 回填）
 - ✅ README 5 分钟上手 / 版本 0.3.0
 - 🔄 先行版上传（files 池；stable 等非 ZWCAD 矩阵）
-- ⬜ AutoCAD 2024 / GStarCAD 2025 / BricsCAD V24 实测
+- 🔄 AutoCAD 2024 / GStarCAD 2025 / BricsCAD V24 实测（已落地一键自测入口
+  `at-bim:ai-compat`，待三平台真机执行并回填 §7.1；当前环境仅连接 ZWCAD 24.1s）
 
 ### M6 天正 DXF 分析与导入（P1，≈16h）
 
@@ -699,9 +700,15 @@ at-bim 写出的是 `IfcStyledItem`（线性 RGB），两边调色板一致。
 | ZWCAD 24.1s（`192.168.1.53`，CAD1） | ✅ | 本计划主测试机；probe/建模/识别/IFC/JSON 全链路通过 |
 | ZWCAD 24.1s（`192.168.1.55`，CAD） | ✅ | 2026-11-13 全链路复测：能力矩阵、布尔枚举、识别、IFC 校验结果与 .53 **逐项一致** |
 | ZWCAD 22.0s（`.55` 恢复前的旧实例） | ⚠️ | 当时服务卡死（CAD 心跳缺失 24h），未完成测试；恢复后已换成 24.1s |
-| AutoCAD 2024 | ⬜ | 待测 |
-| GStarCAD 2025 | ⬜ | 待测 |
-| BricsCAD V24 | ⬜ | 待测 |
+| AutoCAD 2024 | ⬜ | 待测；空图形执行 `(at-bim:ai-compat)` 后回填报告 |
+| GStarCAD 2025 | ⬜ | 待测；空图形执行 `(at-bim:ai-compat)` 后回填报告 |
+| BricsCAD V24 | ⬜ | 待测；空图形执行 `(at-bim:ai-compat)` 后回填报告 |
+
+> 多 CAD 自测：在目标 CAD 空图形中执行 `(at-bim:ai-compat)`，返回单行报告
+> `compat=1 platform=... cad=... pass=N fail=0 | probe=OK column=OK wall=OK opening=OK json-out=OK json-in=OK ifc=OK schedule=OK cleanup=OK`。
+> 覆盖能力探测+布尔枚举、柱、墙、门洞差集、JSON 导出/导入、IFC 导出校验、明细表；
+> 结束后自动恢复系统变量与项目 LData，并删除测试实体与临时文件。
+> 2026-12-27 当前环境仅连接 ZWCAD 24.1s，三平台真机实测尚未执行。
 
 **`.55` 复测结论（与 `.53` 对比）**
 
@@ -897,3 +904,11 @@ at-bim 写出的是 `IfcStyledItem`（线性 RGB），两边调色板一致。
 - 新增 `model-diff.lsp`（`ai-model-diff`/`-json`/`-export`，schema `atlisp.bim-diff.v1`）。
 - `ai-export-twin` 可被 at-digital `include-twin` 作为交付附件。
 - 待补：IFC parity 脚本在完整 IfcOpenShell 环境实测；完整环境 IFC 自检记录。
+
+## 多 CAD 兼容性自测入口（2026-12-27 🔄）
+- 新增 `compat.lsp` / `at-bim:ai-compat`（`:FILES` 登记、菜单「BIM → 兼容性自测」）：
+  单条无交互命令覆盖能力探测+布尔枚举、柱（AddBox）、墙（region+extrude）、门洞差集、
+  JSON 导出+导入、IFC 导出校验、明细表；自动保存/恢复系统变量与项目 LData，
+  删除新建实体与临时文件，返回 `compat=1 platform=... cad=... pass=... fail=... | <项>=OK/FAIL`。
+- 为 AutoCAD 2024 / GStarCAD 2025 / BricsCAD V24 实测提供可复现入口与回填位置（§7.1）；
+  当前环境仅连接 ZWCAD 24.1s，三平台真机实测未执行，故 M5 该项保持 🔄 不标 ✅。

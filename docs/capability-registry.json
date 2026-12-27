@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-27T18:37:39+08:00",
+    "generated": "2026-12-27T18:46:17+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1063
+    "entry_count": 1064
   },
   "packages": [
     {
@@ -83,7 +83,7 @@
       "version": "0.8.0",
       "category": "建筑工程",
       "description": "BIM 三维建模：由二维图生成带语义的墙/柱/梁/板/门窗/楼梯/房间，支持楼层、属性集、工程量与 IFC4 导出。已落地 M0 基础设施（能力探测、环境管理、构件语义存取）、墙的三维建模（斜接轮廓、闭合环）、柱/梁/板/楼梯、墙上开洞（门窗）、楼层与显隐、双线识别、柱/梁/轴网/门窗块识别、模型自检/碰撞、属性集与类型模板、工程量明细表、JSON 导入/导出、IFC4 导出（多楼层、任意轮廓、洞口、门窗填充、IfcSpace、测量原点、属性集），以及天正 TCH_* DXF 的自动楼层分析与墙/柱/门窗洞/房间导入，天正 T3 导出 DXF 的 WALL 双线墙识别（补齐南北向墙），楼地面（FLOOR/IfcSlab）、逐层对齐点，当前/外部 DWG 一键导出 IFC（DXFOUT/AccoreConsole + TCH/T3 自动识别），T3 柱/门窗块洞口、标准 IfcElementQuantity，IfcDoorType/IfcWindowType，导入构件默认材质，T3 共线墙缺口推断洞口、圆/多段线柱，墙体 IfcMaterialLayerSet，ARC/LWPOLYLINE bulge 弧墙近似，多层墙体材料构造，批量 DXF/DWG→IFC（文件/目录），T3 图层材质映射，ROOM 图层房间边界 → IfcSpace，以及墙体材料层交互配置。上下层结构栅格自动对齐（柱心/墙轴线/门窗洞口投票，导入默认 AUTO，历史模型可 ai-level-align-fix 一键修复）。",
-      "ai_entries": 78
+      "ai_entries": 79
     },
     {
       "name": "at-block",
@@ -1983,6 +1983,21 @@
       "doc": "AI 入口：创建柱（矩形/圆形/异形轮廓），返回 ename；失败 nil。\npt: 中心点；shape: \"RECT\" / \"CIRCLE\" / 异形轮廓点表；\nw/d: 矩形宽/深或圆形直径；h: 柱高；z: 柱底标高。",
       "returns": "ename 或 nil",
       "example": "示例: (at-bim:ai-column '(0 0) \"RECT\" 400 400 3000 0.0 nil)"
+    },
+    {
+      "name": "at-bim:ai-compat",
+      "package": "at-bim",
+      "namespace": "at-bim",
+      "local_name": "ai-compat",
+      "params": [],
+      "source_file": "at-bim/compat.lsp",
+      "line": 218,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：在当前图形内执行多 CAD 兼容性自测并返回单行报告。\n覆盖能力探测、柱/墙/开洞、JSON 导出与导入、IFC 导出校验、明细表；\n测试后自动恢复系统变量/项目 LData，删除新建图元与临时文件。\n建议在空图形中运行；返回值可直接写入文件，回填 PLAN.md §7.1 CAD 矩阵。",
+      "returns": "string",
+      "example": "示例: (at-bim:ai-compat)"
     },
     {
       "name": "at-bim:ai-dwg-to-ifc",

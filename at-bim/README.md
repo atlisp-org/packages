@@ -10,6 +10,7 @@ BIM 三维建模：由二维图生成带语义的墙 / 柱 / 梁 / 板 / 门窗 
 > 已打通「画构件 / 天正 DXF 导入 → 楼层 → 明细表/JSON → IFC4」闭环，
 > IFC 用 IfcOpenShell 的 schema + EXPRESS 规则双校验 0 error。
 > 已在 ZWCAD 24.1s 双机实测；AutoCAD / GStarCAD / BricsCAD 矩阵待补，故先发先行版。
+> 三平台可用 `(at-bim:ai-compat)` 一键跑核心链路自测并回填 PLAN.md §7.1。
 >
 > **已定方向**：包名 `at-bim`；IFC 由 LISP 直写（移植 `tg306` 的 IFC4 导出器）；
 > 内部单位 mm、导出转 m；对 `at-arch` 软依赖；tg306 只复用通用部分
@@ -967,6 +968,7 @@ Space 344、Door 158 / Window 600 / Opening 758；arch-mep 快速模式约 21s�
 | `at-bim:ai-import-dxf-t3 path opts` | T3 DXF 双线 → 3D 墙（补齐南北向） |
 | `at-bim:ai-import-dxf-mep path opts` | 给排水/暖通/电气 MEP → PIPE/DUCT/CABLE/TRAY/设备/灯具 |
 | `at-bim:ai-probe` | 返回当前 CAD 的 3D 能力报告（单行字符串） |
+| `at-bim:ai-compat` | 多 CAD 兼容性自测：探测/柱/墙/开洞/JSON/IFC/明细表 + 自动清理，返回单行报告 |
 | `at-bim:ai-ifc-selftest` | 写一个最小 IFC 文件并自检，返回 `file/header/entities/footer/ascii` 报告 |
 | `at-bim:ai-ifc-demo [path]` | 导出两层小楼完整 IFC（墙/板/柱/梁/门洞/PSet/材料），返回校验报告 |
 
@@ -980,12 +982,28 @@ Space 344、Door 158 / Window 600 / Opening 758；arch-mep 快速模式约 21s�
 (at-bim:ai-export-ifc nil)
 (at-bim:ai-schedule)
 (at-bim:ai-probe)
+(at-bim:ai-compat)
 (at-bim:ai-ifc-selftest nil)
 (at-bim:ai-ifc-demo nil)
 ```
 
 示例输出：`file=…atbim-demo.ifc header=OK entities=344 footer=OK ascii=OK defs=344 dangling=0`，
 IfcOpenShell 0.9 的 schema 与 EXPRESS 规则校验均为 0 error。
+
+### 多 CAD 兼容性自测（`compat.lsp`）
+
+在目标 CAD（AutoCAD 2024 / GStarCAD 2025 / BricsCAD V24 / ZWCAD 24.1s）的**空图形**中执行：
+
+```lisp
+(at-bim:ai-compat)
+```
+
+返回单行报告，例如：
+`compat=1 platform=autocad cad=acad 24.2s ... pass=8 fail=0 | probe=OK column=OK wall=OK opening=OK json-out=OK json-in=OK ifc=OK schedule=OK cleanup=OK`
+
+覆盖能力探测/布尔操作码、柱（AddBox）、墙（region+extrude）、门洞差集、JSON 导出与导入、
+IFC 导出校验、明细表；结束后恢复系统变量/项目 LData，并删除测试实体和临时文件。
+把各平台输出回填 PLAN.md §7.1 CAD 矩阵即可。
 
 ## 菜单
 
@@ -1010,6 +1028,7 @@ IfcOpenShell 0.9 的 schema 与 EXPRESS 规则校验均为 0 error。
 | BIM → 墙上开洞(门) | `(at-bim:opening-ui "DOOR")` | 选墙开 1000×2100 门洞 |
 | BIM → 墙上开洞(窗) | `(at-bim:opening-ui "WINDOW")` | 选墙开窗洞（默认 1500×1500、窗台 900） |
 | BIM → 能力探测 | `(at-bim:ai-probe)` | 打印当前 CAD 的 3D 能力 |
+| BIM → 兼容性自测 | `(at-bim:ai-compat)` | 跑核心链路自测并自动清理 |
 | BIM → 楼地面(自动) | `(at-bim:floor-ui)` | 按本层墙/柱/房间包围盒生成楼地面 |
 | BIM → 按房间楼地面 | `(at-bim:floor-rooms-ui)` | 每个房间轮廓生成一块楼地面 |
 | BIM → 复制到楼层 | `(at-bim:level-copy-ui)` | 标准层复制（抬高 `dz`） |

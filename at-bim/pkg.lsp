@@ -35,4 +35,5 @@
             "dwg"
             "progress"
             "clash-report"
-            "model-diff")))
+            "model-diff"
+            "compat")))

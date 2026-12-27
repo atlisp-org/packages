@@ -44,6 +44,18 @@
   (at-arch:test-check "parking-dwgname 保留指定名"
     (= "机械车位" (at-arch:parking-dwgname "机械车位")))
 
+  ;; I2 下载轮询：已存在立即返回，缺失且超时 0 立即返回 nil
+  (at-arch:test-check "wait-file 非法路径 -> nil"
+    (null (at-arch:wait-file nil 0 0.1)))
+  (at-arch:test-check "wait-file 空串 -> nil"
+    (null (at-arch:wait-file "" 0 0.1)))
+  (at-arch:test-check "wait-file 缺失且 timeout=0 -> nil"
+    (null (at-arch:wait-file "packages/at-arch/__no_such_file__.dwg" 0 0.1)))
+  (at-arch:test-check "wait-file 已存在立即返回"
+    (and (findfile "packages/at-arch/lib.lsp")
+         (= (findfile "packages/at-arch/lib.lsp")
+            (at-arch:wait-file "packages/at-arch/lib.lsp" 5 0.1))))
+
   ;; R1 房间数据访问层
   (at-arch:test-check "space-info 非图元返回 nil"
     (null (at-arch:space-info nil)))

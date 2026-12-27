@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-27T18:25:59+08:00",
+    "generated": "2026-12-27T18:31:40+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -19259,7 +19259,7 @@
         "ent"
       ],
       "source_file": "at-xdata/ai.lsp",
-      "line": 48,
+      "line": 60,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -19294,7 +19294,7 @@
         "appid"
       ],
       "source_file": "at-xdata/ai.lsp",
-      "line": 30,
+      "line": 42,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -19311,7 +19311,7 @@
         "ent"
       ],
       "source_file": "at-xdata/ai.lsp",
-      "line": 40,
+      "line": 52,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -19332,11 +19332,11 @@
       "source_file": "at-xdata/ai.lsp",
       "line": 16,
       "interactive": false,
-      "write": false,
+      "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：向图元写入扩展数据（已有 APPID 时追加）。\n  values 可以是单值或值列表（字符串/整数/实数）。\n  返回写入后的扩展数据 alist，失败返回 nil。",
+      "doc": "AI 入口：向图元写入扩展数据（已有 APPID 时追加）。\n  values 可以是单值或值列表（字符串/整数/实数）；\n  也可用 (组码 . 值) 或 (组码 值) 显式指定 DXF 组码，\n  按 1000/1040/1070/1071 做类型转换后写入。\n  返回写入后的扩展数据 alist，转换或写入失败返回 nil 且不改图元。",
       "returns": "扩展数据 alist 或 nil",
-      "example": "(at-xdata:ai-set (car (entsel)) \"MYAPP\" '(\"hello\" 42 3.5))"
+      "example": "(at-xdata:ai-set (car (entsel)) \"MYAPP\" '((1070 . \"42\") (1040 . \"3.5\") (1000 . \"hi\")))"
     },
     {
       "name": "plot:ai-pdf",

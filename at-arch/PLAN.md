@@ -38,7 +38,7 @@
 - **lib 复用**：蛇形排序提取为 `pickset:sort-by-row`（lib/src/pickset/sort-by-row.lsp），at-block 的 `@block:sort-by-snake` 改为调用它。
 
 ## 3. 新功能（NEW）
-- **F1 房间批量命名（P1）**：按规则（前缀+序号/层号-房间号）批量改 TCH_SPACE 组码 1/2，配合 locate-space 形成"命名→定位"闭环。
+- ✅ **F1 房间批量命名（P1，2026-12-27）**：新增 `at-arch:room-pad` / `at-arch:room-name-by-rule`（prefix 前缀+序号、floor 层号-房间号）、`at-arch:space-list` / `space-sort` / `space-get` / `space-put`（VLA 优先、entmod 回退）、`at-arch:room-batch-rename` 及无交互入口 `at-arch:ai-room-rename`，交互入口 `at-arch:room-rename` 已加菜单「房间批量命名」，批量写 TCH_SPACE 组码 1(名称)/2(编号)，自动跳过「建筑面积」统计对象并支持失败回滚；`locate-space` 增补组码 1/2 双向回退，配合命名形成"命名→定位"闭环；新增配置 `@arch:room-name-rule/-prefix/-floor/-width`。
 - **F2 面积汇总表出图（P1）**：area-summary 现仅命令行输出；出 ACAD_TABLE + CSV 双通道（复用 export-space-csv 通道），按层（Z 或命名）分组。
 - **F3 窗地比报告出图（P1）**：w/space 的 dyndraw 表格改为可落图 table:make + 不合规房间清单 CSV。
 - **F4 车位面积/数量统计（P2）**：按车位类型（普通/无障碍/机械）统计数量与面积，出表（配合规划指标 at-planning）。
@@ -69,7 +69,7 @@
 | I1 插入参数化 | P1 | 0.5h | — |
 | I2 下载轮询 | P1 | 0.5h | — |
 | R1 数据访问层 | P1 | 1.5h | — |
-| F1 批量命名 | P1 | 2h | — |
+| F1 批量命名 | P1 | 2h | ✅ 2026-12-27 |
 | F2/F3 报告出图 | P1 | 各 1.5h | — |
 | I3 标准表配置 | P1 | 0.5h | — |
 | I4 table:make | P2 | 1h | — |

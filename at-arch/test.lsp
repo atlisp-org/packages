@@ -16,11 +16,25 @@
   (at-arch:test-check name
     (and (numberp got) (<= (abs (- got exp)) tol))))
 
-(defun at-arch:test-run (/ p xs pieces lens)
+(defun at-arch:test-run (/ p xs pieces lens pair cell)
   (setq at-arch:*test-pass* 0
         at-arch:*test-fail* 0
         at-arch:*test-fails* nil)
   (princ "\n=== at-arch 纯逻辑自测 ===")
+
+  (setq cell (at-arch:room-pad 5 2))
+  (at-arch:test-check "room-pad 5 2" (= "05" cell))
+  (setq pair (at-arch:room-name-by-rule "prefix" "办公室" 3 "1" 2))
+  (at-arch:test-check "prefix 规则名称" (= "办公室03" (car pair)))
+  (at-arch:test-check "prefix 规则编号" (= "03" (cdr pair)))
+  (setq pair (at-arch:room-name-by-rule "floor" "" 7 "3" 2))
+  (at-arch:test-check "floor 规则名称" (= "3-07" (car pair)))
+  (at-arch:test-check "floor 规则编号" (= "3-07" (cdr pair)))
+  (setq pair (at-arch:room-name-by-rule "floor" "办公室" 7 "3" 2))
+  (at-arch:test-check "floor 前缀名称" (= "办公室07" (car pair)))
+  (at-arch:test-check "floor 前缀编号" (= "3-07" (cdr pair)))
+  (at-arch:test-check "未知规则返回 nil"
+    (null (at-arch:room-name-by-rule "bad" "x" 1 "1" 2)))
 
   (setq p (at-arch:hole-points '(0 0) 900 240 "RECT" 0.0))
   (at-arch:test-check "hole-points 4 点" (= 4 (length p)))

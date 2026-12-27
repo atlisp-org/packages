@@ -25,6 +25,7 @@
 | 建筑设置 | `(at-arch:setup)` | 打开配置对话框 |
 | 未命名房间 | `(at-arch:locate-unnamed-space)` | 定位未命名房间并缩放视图 |
 | 定位房间 | `(at-arch:menu-locate-space)` | 按编号或名称定位房间（支持通配符） |
+| 房间批量命名 | `(at-arch:room-rename)` | 按规则批量写 TCH_SPACE 名称(组码1)/编号(组码2) |
 | 检查窗地比 | `(at-arch:w/space)` | 核查窗地比，不合规房间标红并生成核查表 |
 | 选择同形房间 | `(at-arch:sel-same-space)` | 选择面积相同的房间 |
 | 选择同名房间 | `(at-arch:sel-same-name)` | 选择名称相同的房间 |
@@ -92,6 +93,30 @@ AI 调用入口：
 | `@arch:parking-number-att` | `*NUMBER*,*编号*,*车位号*` | 编号属性名规则（支持通配符） |
 | `@arch:parking-row-tol` | `1200` | 蛇形排序：同一排的 y 容差 |
 | `@arch:parking-min-row` | `5` | 蛇形排序：一行数量达到该值才换向 |
+| `@arch:room-name-rule` | `prefix` | 房间批量命名规则：`prefix` 前缀+序号，`floor` 层号-房间号 |
+| `@arch:room-name-prefix` | `房间` | 房间批量命名默认名称前缀 |
+| `@arch:room-name-floor` | `1` | 房间批量命名默认层号 |
+| `@arch:room-name-width` | `2` | 房间批量命名序号位数（不足补 0） |
+
+## 房间批量命名（F1）
+
+对天正 `TCH_SPACE` 批量写组码 1（名称）与组码 2（编号），配合 `at-arch:locate-space`
+形成「命名 → 定位」闭环：
+
+- `prefix`（前缀+序号）：名称=`前缀` + 补零序号，编号=补零序号（如 `办公室03` / `03`）。
+- `floor`（层号-房间号）：编号=`层号-房间号`（如 `3-07`），名称默认 `前缀+序号`，
+  前缀为空时名称与编号相同。
+- 名称含「建筑面积」的面积统计对象会自动跳过；写入优先 ActiveX 属性，失败回退 `entmod`。
+
+```lisp
+;; AI 无交互入口
+(at-arch:ai-room-rename nil "prefix" "办公室" 1 nil 2)  ; 全图，办公室01..，名称/编号
+(at-arch:ai-room-rename nil "floor" "" 1 "3" 2)         ; 全图，3-01、3-02...
+;; 交互入口：C 菜单「房间批量命名」或 (at-arch:room-rename)
+```
+
+`locate-space` 对数字优先查组码 2（编号），未命中回退组码 1；非数字优先查组码 1（名称），
+未命中回退组码 2，因此名称/编号任一关键字都能定位。
 
 ## 窗地比限值规则
 

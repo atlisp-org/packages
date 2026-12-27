@@ -9,6 +9,10 @@
 (@:define-config '@arch:parking-number-att "*NUMBER*,*编号*,*车位号*" "车位块内用于编号的属性名(支持通配符，逗号分隔多规则)")
 (@:define-config '@arch:parking-row-tol 1200 "蛇形排序：同一排的 y 容差")
 (@:define-config '@arch:parking-min-row 5 "蛇形排序：一行数量达到该值才换向")
+(@:define-config '@arch:room-name-rule "prefix" "房间批量命名规则：prefix=前缀+序号；floor=层号-房间号")
+(@:define-config '@arch:room-name-prefix "房间" "房间批量命名的默认名称前缀(prefix 规则)")
+(@:define-config '@arch:room-name-floor "1" "房间批量命名的默认层号(floor 规则)")
+(@:define-config '@arch:room-name-width 2 "房间批量命名的序号位数(不足补0)")
 
 ;; (@:get-config 'at-arch:first) ;; 获取配置顶的值
 ;; (@:set-config 'at-arch:first  "新设的值") ;; 设置配置顶的值
@@ -18,6 +22,7 @@
     ("建筑设置" "(at-arch:setup)" )
     ("未命名房间" "(at-arch:locate-unnamed-space)" )
     ("定位房间" "(at-arch:menu-locate-space)" )
+    ("房间批量命名" "(at-arch:room-rename)" )
     ("检查窗地比" "(at-arch:w/space)")
     ("选择同形房间" "(at-arch:sel-same-space)")
     ("选择同名房间" "(at-arch:sel-same-name)")
@@ -329,17 +334,183 @@
           (princ (strcat "\n已编号 " (itoa (length res)) " 个车位：" (itoa start) "–" (itoa end))))
         (princ "\n没有可编号的车位（缺少编号属性）。"))))
   (princ))
+;;; ============================================================
+;;; F1 房间批量命名（TCH_SPACE 组码 1 名称 / 组码 2 编号）
+;;; ============================================================
+(defun at-arch:room-pad (n width / s)
+  "把序号 n 按 width 位补零成字符串。
+  示例: (at-arch:room-pad 5 2) => \"05\""
+  (setq s (itoa (if (numberp n) (fix n) 0)))
+  (while (< (strlen s) width)
+    (setq s (strcat "0" s)))
+  s)
+(defun at-arch:room-name-by-rule (rule prefix n floor width / key seq nm cd)
+  "按规则生成房间名称与编号，返回 (名称 . 编号)；未知规则返回 nil。
+  rule: \"prefix\" 前缀+序号；\"floor\" 层号-房间号。
+  prefix: 名称前缀(可为空串)；n: 序号；floor: 层号；width: 序号位数。
+  示例: (at-arch:room-name-by-rule \"prefix\" \"办公室\" 3 \"1\" 2)
+        => (\"办公室03\" . \"03\")"
+  (setq key (strcase (if (stringp rule) rule "prefix")))
+  (setq seq (at-arch:room-pad n (if (and (numberp width) (> width 0)) (fix width) 2)))
+  (setq prefix (if (stringp prefix) prefix ""))
+  (setq floor (if (and (stringp floor) (/= floor "")) floor "1"))
+  (cond
+   ((member key '("PREFIX" "P" "前缀" "前缀+序号"))
+    (setq nm (strcat prefix seq)
+          cd seq)
+    (cons nm cd))
+   ((member key '("FLOOR" "F" "层号" "层号-房间号"))
+    (setq cd (strcat floor "-" seq)
+          nm (if (/= prefix "") (strcat prefix seq) cd))
+    (cons nm cd))
+   (t nil)))
+(defun at-arch:space-list (sel / all)
+  "从选择集/图元列表/全图中筛出 TCH_SPACE 房间。
+  sel: 选择集 / 图元列表 / nil(全图)。
+  示例: (at-arch:space-list nil)"
+  (setq all (cond ((null sel) (pickset:to-list (ssget "x" '((0 . "TCH_SPACE")))))
+                  ((p:picksetp sel) (pickset:to-list sel))
+                  ((listp sel) sel)
+                  (t (list sel))))
+  (vl-remove-if-not
+   (function (lambda (e) (= "TCH_SPACE" (entity:getdxf e 0))))
+   all))
+(defun at-arch:space-sort (spaces)
+  "按行列蛇形排序房间图元（复用本包车位排序逻辑，保证编号顺序稳定）。
+  示例: (at-arch:space-sort (at-arch:space-list nil))"
+  (at-arch:parking-sort-by-row spaces
+                               (@::get-config '@arch:parking-row-tol)
+                               (@::get-config '@arch:parking-min-row)))
+(defun at-arch:space-get (ent code / obj res v)
+  "读取 TCH_SPACE 字段：code=1 名称，code=2 编号；失败返回 nil。
+  示例: (at-arch:space-get (car (at-arch:space-list nil)) 1)"
+  (setq v (entity:getdxf ent code))
+  (if (null v)
+      (progn
+        (setq obj (vl-catch-all-apply 'e2o (list ent)))
+        (if (not (vl-catch-all-error-p obj))
+            (progn
+              (setq res (vl-catch-all-apply
+                         'vlax-get-property
+                         (list obj (if (= code 1) 'name 'code))))
+              (if (not (vl-catch-all-error-p res)) (setq v res))))))
+  (if (stringp v) v))
+(defun at-arch:space-put (ent code val / prop obj dxf ok)
+  "写 TCH_SPACE 组码 1(名称)/2(编号)：先试 ActiveX 属性，失败回退 entmod。
+  返回写入后的值，失败返回 nil。
+  示例: (at-arch:space-put ent 1 \"办公室01\")"
+  (setq prop (if (= code 1) 'name 'code))
+  (setq obj (vl-catch-all-apply 'e2o (list ent)))
+  (if (not (vl-catch-all-error-p obj))
+      (vl-catch-all-apply 'vlax-put (list obj prop val)))
+  (if (not (equal (at-arch:space-get ent code) val))
+      (progn
+        (setq dxf (entget ent '("*")))
+        (if (assoc code dxf)
+            (setq dxf (subst (cons code val) (assoc code dxf) dxf))
+            (setq dxf (append dxf (list (cons code val)))))
+        (setq ok (vl-catch-all-apply 'entmod (list dxf)))
+        (if (and (not (vl-catch-all-error-p ok)) ok)
+            (vl-catch-all-apply 'entupd (list ent)))))
+  (if (equal (at-arch:space-get ent code) val) val))
+(defun at-arch:room-batch-rename (sel rule prefix start floor width /
+                                  spaces n res nm cd pair skip oldnm oldcd)
+  "批量命名 TCH_SPACE 房间：写组码 1(名称)和组码 2(编号)。
+  sel: 选择集/图元列表/nil(全图 TCH_SPACE)。
+  rule: \"prefix\"(前缀+序号) 或 \"floor\"(层号-房间号)，nil 取配置 @arch:room-name-rule。
+  prefix/floor/width/start: 缺省取配置或 1/2。
+  return: 已命名房间图元列表(按编号顺序)；无房间或规则错误返回 nil。
+  说明: 跳过名称含“建筑面积”的面积统计对象；写入失败时回退 entmod 并恢复原名。
+  示例: (at-arch:room-batch-rename nil \"prefix\" \"办公室\" 1 nil 2)"
+  (setq rule (if (and (stringp rule) (/= rule ""))
+                 rule (@::get-config '@arch:room-name-rule)))
+  (setq prefix (if (stringp prefix) prefix (@::get-config '@arch:room-name-prefix)))
+  (setq floor (if (and (stringp floor) (/= floor ""))
+                  floor (@::get-config '@arch:room-name-floor)))
+  (setq width (if (and (numberp width) (> width 0))
+                  (fix width) (@::get-config '@arch:room-name-width)))
+  (if (not (numberp width)) (setq width 2))
+  (setq n (if (and (numberp start) (> start 0)) (fix start) 1))
+  (cond
+   ((null (at-arch:room-name-by-rule rule prefix n floor width))
+    (princ (strcat "\n[房间命名] 未知规则: " (if (stringp rule) rule "")))
+    nil)
+   (t
+    (setq spaces (at-arch:space-sort (at-arch:space-list sel))
+          res nil
+          skip 0)
+    (foreach e spaces
+      (setq nm (at-arch:space-get e 1))
+      (if (and (stringp nm) (vl-string-search "建筑面积" nm))
+          (setq skip (1+ skip))
+          (progn
+            (setq pair (at-arch:room-name-by-rule rule prefix n floor width)
+                  cd (cdr pair)
+                  nm (car pair)
+                  oldnm (at-arch:space-get e 1)
+                  oldcd (at-arch:space-get e 2))
+            (if (and (at-arch:space-put e 1 nm)
+                     (at-arch:space-put e 2 cd))
+                (progn
+                  (setq res (cons e res))
+                  (setq n (1+ n)))
+                (progn
+                  (if (stringp oldnm) (at-arch:space-put e 1 oldnm))
+                  (if (stringp oldcd) (at-arch:space-put e 2 oldcd)))))))
+    (if (> skip 0)
+        (princ (strcat "\n[房间命名] 已跳过 " (itoa skip) " 个面积统计对象。")))
+    (reverse res))))
+(defun at-arch:ai-room-rename (sel rule prefix start floor width)
+  "AI 调用入口：批量命名 TCH_SPACE 房间(组码1名称/组码2编号)，无交互、不弹窗。
+  sel: 选择集/图元列表；全图传 nil。rule: \"prefix\"/\"floor\"，nil 取配置。
+  prefix/start/floor/width: 缺省传 nil 取默认。
+  return: 已命名房间图元列表；无房间或规则错误返回 nil。
+  示例: (at-arch:ai-room-rename nil \"prefix\" \"办公室\" 1 nil 2)
+        (at-arch:ai-room-rename nil \"floor\" \"\" 1 \"3\" 2)"
+  (at-arch:room-batch-rename sel rule prefix start floor width))
+(defun at-arch:room-rename (/ sel rule prefix start floor width res)
+  "房间批量命名：框选房间(不选=全图)后按规则写名称/编号。"
+  (@::help '("批量命名天正房间 TCH_SPACE：写组码1(名称)和组码2(编号)。"
+             "规则 prefix=前缀+序号；floor=层号-房间号。"))
+  (@::prompt "请选择要命名的房间（不选则全图）:")
+  (setq sel (ssget '((0 . "TCH_SPACE"))))
+  (setq rule (getstring (strcat "\n命名规则 prefix(前缀+序号)/floor(层号-房间号) <"
+                                (@::get-config '@arch:room-name-rule) ">: ")))
+  (if (= "" rule) (setq rule (@::get-config '@arch:room-name-rule)))
+  (if (member (strcase rule) '("PREFIX" "P" "前缀" "前缀+序号"))
+      (progn
+        (setq prefix (getstring (strcat "\n名称前缀 <"
+                                        (@::get-config '@arch:room-name-prefix) ">: ")))
+        (if (= "" prefix) (setq prefix (@::get-config '@arch:room-name-prefix))))
+    (progn
+      (setq floor (getstring (strcat "\n层号 <"
+                                     (@::get-config '@arch:room-name-floor) ">: ")))
+      (if (= "" floor) (setq floor (@::get-config '@arch:room-name-floor)))))
+  (setq start (getint "\n起始序号 <1>: "))
+  (setq width (getint (strcat "\n序号位数 <"
+                              (itoa (@::get-config '@arch:room-name-width)) ">: ")))
+  (setq res (at-arch:room-batch-rename sel rule prefix start floor width))
+  (if res
+      (princ (strcat "\n已命名 " (itoa (length res)) " 个房间。"))
+    (princ "\n没有可命名的房间。"))
+  (princ))
 (defun at-arch:locate-unnamed-space (/ spaces)
   (if (setq spaces (ssget "x" '((0 . "TCH_SPACE")(1 . "房间"))))
       (if(setq corner (entity:getbox (ssname spaces 0) 100))
 	 (command "zoom" "w" (car corner) (cadr corner)))
       (@::prompt "没有发现未命名房间。")
       ))
-(defun at-arch:locate-space (code / spaces)
+(defun at-arch:locate-space (code / spaces other)
+  "按房间编号(数字查组码2)或名称(查组码1)定位 TCH_SPACE，未命中时回退另一组码。
+  示例: (at-arch:locate-space \"1-01\") / (at-arch:locate-space \"*办公室*\")"
   (if (string:numberp  code)
-      (setq spaces (ssget "x" (list '(0 . "TCH_SPACE")(cons 2 code))))
+      (setq spaces (ssget "x" (list '(0 . "TCH_SPACE")(cons 2 code)))
+            other 1)
       (setq spaces (ssget "x" (list '(0 . "TCH_SPACE")
-				    (cons 1 code)))))
+				    (cons 1 code)))
+            other 2))
+  (if (null spaces)
+      (setq spaces (ssget "x" (list '(0 . "TCH_SPACE") (cons other code)))))
   (if spaces
       (progn 
 	(if(setq corner (entity:getbox (ssname spaces 0) 100))

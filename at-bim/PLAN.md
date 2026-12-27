@@ -55,7 +55,7 @@
 | M2 二维↔三维 | ✅ 7/7 | 双线/柱梁/轴网/门窗识别（含共线合并）、平面重绘、楼层、自检、立/剖面 |
 | M3 属性交付 | ✅ 7/7 | PSet 模板/批量编辑、明细表、JSON 往返、IFC、校验 |
 | M4 视图校验协同 | ✅ 7/7 | 显隐、范围框、碰撞、钢筋、管线/设备、MCP 工具、材质 |
-| M5 打磨发布 | 🔄 | ZWCAD 24.1s 双机复测通过；guard / 标准层复制 / 性能基线已补；兼容性自测入口 `at-bim:ai-compat` 已补；先行版待上传；AutoCAD/GStarCAD/BricsCAD 待真机实测 |
+| M5 打磨发布 | 🔄 | ZWCAD 24.1s 双机复测通过；guard / 标准层复制 / 性能基线 / 发布预检脚本已补，README 版本对齐 0.8.0；兼容性自测入口 `at-bim:ai-compat` 已补；先行版待上传；AutoCAD/GStarCAD/BricsCAD 待真机实测 |
 | M6 天正 DXF 导入 | ✅ v0.4.1 | TCH_* 解析、自动楼层、测量原点、墙/柱/洞/房间导入、IfcSpace、T3 补南北墙 |
 | M7 楼地面 / 楼层对齐 | ✅ v0.4.2+ | `FLOOR`（IfcSlab）；`ALIGN` 设置/自动/apply；导入默认 `AUTO` 结构栅格投票（2026-12-14 修正上下层错位） |
 | M8 当前/外部 DWG → IFC | ✅ v0.6.0 | `DXFOUT` + TCH/T3 自动识别 + 楼地面 + IFC；现有模型直接导出 |
@@ -324,8 +324,10 @@ at-bim 的 M2/M3/M4 直接站在它上面，不重复造轮子。
 - ✅ 错误处理统一（`at-bim:guard`）
 - ✅ 标准层复制（`at-bim:ai-level-copy` / `level-copy-ui`）
 - ✅ 性能基线脚本（§7.4 回填）
-- ✅ README 5 分钟上手 / 版本 0.3.0
-- 🔄 先行版上传（files 池；stable 等非 ZWCAD 矩阵）
+- ✅ README 5 分钟上手 / 版本对齐 `pkg.lsp`（0.8.0）
+- ✅ 发布前本地预检脚本 `scripts/release_preflight.py`（`:FILES`/版本/lint/registry/
+  工作队列/合规/审计/release_manifest/atlispcc dry-run，2026-12-27 实测 10/10 通过）
+- 🔄 先行版上传（files 池；stable 等非 ZWCAD 矩阵；本环境无发布凭证且禁止联网发布）
 - 🔄 AutoCAD 2024 / GStarCAD 2025 / BricsCAD V24 实测（已落地一键自测入口
   `at-bim:ai-compat`，待三平台真机执行并回填 §7.1；当前环境仅连接 ZWCAD 24.1s）
 
@@ -792,8 +794,13 @@ at-bim 写出的是 `IfcStyledItem`（线性 RGB），两边调色板一致。
 | M2 二维↔三维 | 52 | P1 | tg306 识别内核 |
 | M3 属性/统计/IFC ✅ | 60 | P1 | tg306 IFC4 导出器 / BOM（`schedule.lsp` 已落地） |
 | M4 视图/校验/协同 | 48 | P1–P2 | tg306 碰撞骨架 |
-| M5 打磨发布 | 32 | P1 | — |
+| M5 打磨发布（本地预检 ✅；上传/矩阵 🔄） | 32 | P1 | — |
 | **合计** | **320** | | |
+
+> ✅ M5 本地打磨（2026-12-27）：新增 `scripts/release_preflight.py` 发布前预检
+> （`:FILES`/README 版本/lint/registry/工作队列/合规/审计/release_manifest/atlispcc dry-run），
+> README 版本同步到 0.8.0；`at-bim:ai-compat` 自测入口保留。先行版上传需 atlisp.cn 凭证/网络、
+> AutoCAD/GStarCAD/BricsCAD 矩阵需真机，当前环境不可执行，M5 保持 🔄，不伪造矩阵。
 
 > ✅ M3 BOM（2026-12-27）：新增 `schedule.lsp`（`:FILES` 登记），移植 `tg306:bom-estimate`
 > 为通用 BOM 模板：`at-bim:bom-rows` 按楼层/类别/规格/截面/材质汇总数量与单量/总量
@@ -923,3 +930,22 @@ at-bim 写出的是 `IfcStyledItem`（线性 RGB），两边调色板一致。
   删除新建实体与临时文件，返回 `compat=1 platform=... cad=... pass=... fail=... | <项>=OK/FAIL`。
 - 为 AutoCAD 2024 / GStarCAD 2025 / BricsCAD V24 实测提供可复现入口与回填位置（§7.1）；
   当前环境仅连接 ZWCAD 24.1s，三平台真机实测未执行，故 M5 该项保持 🔄 不标 ✅。
+
+## M5 发布预检与本地打磨（2026-12-27 🔄）
+
+- ✅ 新增 `at-bim/scripts/release_preflight.py`：不联网的本地发布预检，检查
+  `pkg.lsp` 元数据与 `:FILES` 完整性/未登记 `.lsp`、README 版本与 `pkg.lsp` 一致、
+  `atlisp-lint --src at-bim --project` 0 error、能力注册表/AI 工作队列/合规规则/目录
+  `--check`、`audit_packages.py` 中 at-bim 无 error/warning、`release_manifest.py`
+  生成文件数与 `:FILES` 一致、atlispcc `project --dry-run` 0 failed；
+  支持 `--json`、`--lint-bin` 与 `ATLISP_LINT_BIN` / `ATLISPCC_DIR`，退出码 0/1。
+- ✅ README 版本统一为 0.8.0（状态行/基本信息/作者段），补齐 `model-diff.lsp`、
+  `compat.lsp`、`scripts/release_preflight.py` 源文件清单与发布预检命令；
+  `at-bim:ai-compat` 示例按包含 cleanup 的 9 项更正为 `pass=9`。
+- ✅ 预检实测（2026-12-27，本机 worktree）：
+  `release-preflight[at-bim]: OK (pass=10 fail=0 skip=0)`（lint 0 error；
+  `release_manifest` 28 文件与 `:FILES` 一致；atlispcc 28 文件 dry-run 0 failed；
+  四个生成物 `--check` 全部一致；audit at-bim 0 error / 0 warning）。
+- 🔄 仍未完成（外部阻塞，不伪造）：先行版上传需 atlisp.cn 凭证与联网发布；
+  AutoCAD 2024 / GStarCAD 2025 / BricsCAD V24 真机不可用（当前只连 ZWCAD 24.1s）。
+  因此 M5 里程碑与上述两项保持 🔄，待凭证/真机环境补齐后上传先行版并回填 §7.1。

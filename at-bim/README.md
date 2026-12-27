@@ -3,7 +3,7 @@
 BIM 三维建模：由二维图生成带语义的墙 / 柱 / 梁 / 板 / 门窗 / 楼梯，支持楼层、
 属性集、工程量与 IFC 导出。
 
-> **状态：M0-M4 完成，M5 先行版 + M6 天正 DXF 导入 + 楼地面/楼层对齐 + DWG 一键转 IFC（v0.6.0）**
+> **状态：M0-M4 完成，M5 本地预检通过（先行版待上传、三平台矩阵待实测）+ M6 天正 DXF 导入 + 楼地面/楼层对齐 + DWG 一键转 IFC（v0.8.0）**
 > 完整开发计划见 [PLAN.md](PLAN.md)，IFC 专项计划见 [IFC-PLAN.md](IFC-PLAN.md)，
 > 真实图纸分析见 [ARCH-DXF-ANALYSIS.md](ARCH-DXF-ANALYSIS.md)，
 > .51 多专业 DWG 分析见 [ANALYSIS-51-2026-12-11.md](ANALYSIS-51-2026-12-11.md)。
@@ -22,7 +22,7 @@ BIM 三维建模：由二维图生成带语义的墙 / 柱 / 梁 / 板 / 门窗 
 |------|-----|
 | 包名 | `at-bim` |
 | 全名 | @lisp BIM |
-| 版本 | 0.6.0 |
+| 版本 | 0.8.0 |
 | 作者 | VitalGG |
 | 分类 | 建筑工程 |
 | 依赖 | `base` |
@@ -1021,7 +1021,7 @@ IfcOpenShell 0.9 的 schema 与 EXPRESS 规则校验均为 0 error。
 ```
 
 返回单行报告，例如：
-`compat=1 platform=autocad cad=acad 24.2s ... pass=8 fail=0 | probe=OK column=OK wall=OK opening=OK json-out=OK json-in=OK ifc=OK schedule=OK cleanup=OK`
+`compat=1 platform=autocad cad=acad 24.2s ... pass=9 fail=0 | probe=OK column=OK wall=OK opening=OK json-out=OK json-in=OK ifc=OK schedule=OK cleanup=OK`
 
 覆盖能力探测/布尔操作码、柱（AddBox）、墙（region+extrude）、门洞差集、JSON 导出与导入、
 IFC 导出校验、明细表；结束后恢复系统变量/项目 LData，并删除测试实体和临时文件。
@@ -1092,6 +1092,14 @@ IFC 导出校验、明细表；结束后恢复系统变量/项目 LData，并删
 @I at-bim
 ```
 
+发布前（不联网）先跑本地预检，确认清单、版本、lint、注册表/契约与编译 --dry-run 全部就绪：
+
+```bash
+python3 at-bim/scripts/release_preflight.py
+```
+
+需要时用 `--lint-bin` / `ATLISP_LINT_BIN` 指定 atlisp-lint，`ATLISPCC_DIR` 指定 atlispcc。
+
 ## 源文件
 
 | 文件 | 说明 |
@@ -1125,6 +1133,9 @@ IFC 导出校验、明细表；结束后恢复系统变量/项目 LData，并删
 | `dwg.lsp` | 当前/外部 DWG → DXFOUT/AccoreConsole → TCH/T3 自动导入 → IFC 一键流程 |
 | `progress.lsp` | 构件进度/4D 元数据（phase/status/percent/start/end）与进度汇总 |
 | `clash-report.lsp` | 碰撞结构化报告（JSON/CSV，`atlisp.bim-clash.v1`） |
+| `model-diff.lsp` | 两版模型 JSON 差异比对（`atlisp.bim-diff.v1`） |
+| `compat.lsp` | 多 CAD 兼容性自测入口 `at-bim:ai-compat`（自动清理） |
+| `scripts/release_preflight.py` | 发布前本地预检（FILES/版本/lint/registry/契约/compile dry-run） |
 | `PLAN.md` | 开发计划（里程碑、功能清单、风险、排期） |
 | `IFC-PLAN.md` | IFC 生成专项计划（数据流 / 映射 / 验收 / P0-P2） |
 | `ARCH-DXF-ANALYSIS.md` | 真实图纸 `arch.dxf` 分析报告与导入结果 |
@@ -1132,7 +1143,7 @@ IFC 导出校验、明细表；结束后恢复系统变量/项目 LData，并删
 ## 作者
 
 - **VitalGG** - vitalgg@gmail.com
-- 版本: 0.7.0
+- 版本: 0.8.0
 - 分类: 建筑工程
 - 网站: http://atlisp.cn
 

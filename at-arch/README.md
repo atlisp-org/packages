@@ -102,6 +102,24 @@ AI 调用入口：
 | `@arch:daylight-utilization` | `0.35` | 采光系数估算：采光利用系数 η（含室内反射/维护折减） |
 | `@arch:daylight-mark` | `12` | 采光系数不合规房间标记颜色（ACI），0=不标记 |
 
+## 房间数据访问层（R1，2026-12-27）
+
+`TCH_SPACE` 的编号 / 名称 / 使用面积 / 外窗面积统一由 `at-arch:space-info` 读取，
+集中处理 ActiveX 属性与 DXF 组码回退、异常捕获，避免各业务函数重复 VLA 读取：
+
+| 函数 | 说明 |
+|------|------|
+| `at-arch:space-info` | 返回 alist：`("code" . 编号) ("name" . 名称) ("useArea" . 面积) ("ExtWinArea" . 外窗面积)`；非 ename 返回 nil，单字段失败为 nil |
+| `at-arch:space-prop` | 安全读取单个 VLA 属性（`'name/'code/'useArea/'ExtWinArea`），失败 nil |
+| `at-arch:space-dxf` | 安全读取 DXF 组码，失败 nil |
+| `at-arch:space-get` / `space-use-area` / `space-put` | 既有接口保留，内部委托 `space-info`（`useArea` 缺失回退组码 41） |
+| `at-arch:daylight-area` / `daylight-space-text` | 采光/窗地比既有接口保留，内部委托 `space-info` |
+
+```lisp
+(at-arch:space-info (car (at-arch:space-list nil)))
+;; => (("code" . "01") ("name" . "办公室") ("useArea" . 15.0) ("ExtWinArea" . 3.0))
+```
+
 ## 房间批量命名（F1）
 
 对天正 `TCH_SPACE` 批量写组码 1（名称）与组码 2（编号），配合 `at-arch:locate-space`

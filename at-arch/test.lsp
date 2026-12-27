@@ -36,6 +36,20 @@
   (at-arch:test-check "未知规则返回 nil"
     (null (at-arch:room-name-by-rule "bad" "x" 1 "1" 2)))
 
+  ;; R1 房间数据访问层
+  (at-arch:test-check "space-info 非图元返回 nil"
+    (null (at-arch:space-info nil)))
+  (at-arch:test-check "space-info 非 ename 返回 nil"
+    (null (at-arch:space-info "x")))
+  (at-arch:test-check "space-get 无效图元返回 nil"
+    (null (at-arch:space-get nil 1)))
+  (at-arch:test-near "space-area-value 数字字符串"
+    (at-arch:space-area-value "3.5") 3.5 1e-9)
+  (at-arch:test-check "space-area-value 空串 -> nil"
+    (null (at-arch:space-area-value "")))
+  (at-arch:test-check "space-area-value nil -> nil"
+    (null (at-arch:space-area-value nil)))
+
   (setq p (at-arch:hole-points '(0 0) 900 240 "RECT" 0.0))
   (at-arch:test-check "hole-points 4 点" (= 4 (length p)))
   (at-arch:test-near "hole-points 右上 X" (car (car p)) 450.0 1e-9)

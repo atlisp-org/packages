@@ -13,7 +13,7 @@
 | align-array | vendor | 0.0.4 | 2 | 36 | 0 | 1 | align-array | ✓ | — |
 | alt-run | vendor | 0.0.3 | 2 | 1 | 0 | 1 | alt-run | ✓ | — |
 | at-3d | core | 0.0.8 | 3 | 26 | 3 | 4 | @3d, at-3d | ✓ | — |
-| at-arch | core | 0.1.7 | 16 | 290 | 61 | 6 | @arch, at-arch | ✓ | ✓ |
+| at-arch | core | 0.1.7 | 16 | 294 | 61 | 6 | @arch, at-arch | ✓ | ✓ |
 | at-bim | core | 0.8.0 | 29 | 497 | 81 | 47 | at-bim | ✓ | — |
 | at-block | core | 1.1.22 | 25 | 353 | 60 | 14 | @block, at-block | ✓ | — |
 | at-bms | core | 0.1.0 | 9 | 38 | 10 | 4 | at-bms | ✓ | — |

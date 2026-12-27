@@ -807,21 +807,21 @@ values 为 at-arch:ai-energy-check 的结果；tmpl-block 为 INSERT 的 ename �
   "(at-arch:daylight-num nil 0.6) => 0.6"
   (if (and (numberp v) (> v 0.0)) v d))
 
-(defun at-arch:daylight-space-prop (e prop / obj r)
-  "内部：读取 TCH_SPACE 的 VLA 属性，失败返回 nil。"
+(defun at-arch:daylight-space-prop (e prop)
+  "内部：读取 TCH_SPACE 的 VLA 属性，失败返回 nil（委托 at-arch:space-prop）。"
   "属性值或 nil"
   "(at-arch:daylight-space-prop (car (entsel)) 'useArea)"
-  (setq obj (vl-catch-all-apply 'e2o (list e)))
-  (if (and obj (not (vl-catch-all-error-p obj)))
-      (progn
-        (setq r (vl-catch-all-apply 'vlax-get-property (list obj prop)))
-        (if (not (vl-catch-all-error-p r)) r))))
+  (at-arch:space-prop e prop))
 
-(defun at-arch:daylight-space-text (e code prop / v)
-  "内部：读取 TCH_SPACE 文本字段（组码优先，VLA 回退），失败返回空串。"
+(defun at-arch:daylight-space-text (e code prop / info v)
+  "内部：读取 TCH_SPACE 文本字段（经 at-arch:space-info，组码优先），失败返回空串。"
   "字符串"
   "(at-arch:daylight-space-text (car (entsel)) 1 'name)"
-  (setq v (entity:getdxf e code))
+  (setq info (at-arch:space-info e))
+  (setq v (cond
+            ((= code 1) (cdr (assoc "name" info)))
+            ((= code 2) (cdr (assoc "code" info)))
+            (t (at-arch:space-dxf e code))))
   (if (or (null v) (= v ""))
       (setq v (at-arch:daylight-space-prop e prop)))
   (cond
@@ -829,11 +829,15 @@ values 为 at-arch:ai-energy-check 的结果；tmpl-block 为 INSERT 的 ename �
     ((numberp v) (vl-princ-to-string v))
     (t "")))
 
-(defun at-arch:daylight-area (e prop / v)
-  "内部：读取 TCH_SPACE 面积属性并转实数，失败返回 nil。"
+(defun at-arch:daylight-area (e prop / info v)
+  "内部：读取 TCH_SPACE 面积属性并转实数（经 at-arch:space-info），失败返回 nil。"
   "实数或 nil"
   "(at-arch:daylight-area (car (entsel)) 'ExtWinArea)"
-  (setq v (at-arch:daylight-space-prop e prop))
+  (setq info (at-arch:space-info e)
+        v (cond
+            ((eq prop 'ExtWinArea) (cdr (assoc "ExtWinArea" info)))
+            ((eq prop 'useArea) (cdr (assoc "useArea" info)))
+            (t (at-arch:daylight-space-prop e prop))))
   (cond
     ((numberp v) v)
     ((and (stringp v) (/= v "")) (atof v))
@@ -918,7 +922,7 @@ win 外窗面积，floor 地面面积；无有效面积时 coefficient 为 nil�
         (cons "ok" ok)
         (cons "verdict" verdict)))
 
-(defun at-arch:ai-daylight-check (sel / spaces res e r)
+(defun at-arch:ai-daylight-check (sel / spaces res e r info name code)
   "AI 入口：按 TCH_SPACE 的 ExtWinArea/useArea 估算采光系数并判定，无交互、不弹框。
 sel 为选择集或图元列表，全图传 nil；τ/θ/η 取配置 @arch:daylight-transmittance /
 -obstruction / -utilization；判定限值见 at-arch:*daylight-limits*。"
@@ -927,13 +931,16 @@ sel 为选择集或图元列表，全图传 nil；τ/θ/η 取配置 @arch:dayli
   (setq spaces (at-arch:daylight-space-list sel)
         res nil)
   (foreach e spaces
-    (setq r (at-arch:daylight-room-result
-             (at-arch:daylight-space-text e 1 'name)
-             (at-arch:daylight-area e 'ExtWinArea)
-             (at-arch:daylight-area e 'useArea)))
+    (setq info (at-arch:space-info e)
+          name (cdr (assoc "name" info))
+          code (cdr (assoc "code" info))
+          r (at-arch:daylight-room-result
+             (if (stringp name) name "")
+             (cdr (assoc "ExtWinArea" info))
+             (cdr (assoc "useArea" info))))
     (setq res (cons (append
                      (list (cons "entity" e)
-                           (cons "code" (at-arch:daylight-space-text e 2 'code)))
+                           (cons "code" (if (stringp code) code "")))
                      r)
                     res)))
   (reverse res))

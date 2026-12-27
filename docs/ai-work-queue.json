@@ -1216,7 +1216,7 @@
         "entry": "at-arch:ai-room-rename",
         "package": "at-arch",
         "source_file": "at-arch/at-arch.lsp",
-        "line": 463
+        "line": 524
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -2529,7 +2529,7 @@
         "entry": "at-arch:ai-room-rename",
         "package": "at-arch",
         "source_file": "at-arch/at-arch.lsp",
-        "line": 463
+        "line": 524
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

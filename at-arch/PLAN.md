@@ -55,7 +55,7 @@
 - **I6 河北省登记表 dwg 未入菜单（P2）**：资源存在但无插入入口，补菜单项或从 :FILES 移除。
 
 ## 5. 重构（REFACTOR）
-- **R1 房间数据访问层（P1）**：code/name/useArea/ExtWinArea 在 6 处重复 VLA 读取 → 提取 `(at-arch:space-info ent)` 返回 alist，统一容错。
+- ✅ **R1 房间数据访问层（P1，2026-12-27）**：新增 `at-arch:space-info` 返回 alist（`code`/`name`/`useArea`/`ExtWinArea`），配套 `space-prop`/`space-dxf`/`space-area-value` 统一 VLA 异常捕获与 DXF 回退（文本组码 2/1、useArea 回退组码 41、非 ename 返回 nil）；`space-get`/`space-use-area`/`daylight-area`/`daylight-space-text` 保留既有接口并委托 `space-info`；`w/space-data`、`area-summary-data`、`export-space-csv`、`ai-daylight-check` 等调用点改为单次读取，`test.lsp` 补纯逻辑用例，`atlisp-lint` 0 error。
 - **R2 统计输出统一（P2）**：door-window-stat / area-summary / export-space-csv 的"分组计数"逻辑重复 → `(at-arch:group-count lst key-fn)`。
 
 ## 6. lib 协同
@@ -68,7 +68,7 @@
 | I0 占位菜单 | P0 | 0.1h | — |
 | I1 插入参数化 | P1 | 0.5h | — |
 | I2 下载轮询 | P1 | 0.5h | — |
-| R1 数据访问层 | P1 | 1.5h | — |
+| R1 数据访问层 | P1 | 1.5h | ✅ 2026-12-27 |
 | F1 批量命名 | P1 | 2h | ✅ 2026-12-27 |
 | F2/F3 报告出图 | P1 | 各 1.5h | ✅ 2026-12-27 |
 | I3 标准表配置 | P1 | 0.5h | — |

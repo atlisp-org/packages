@@ -381,19 +381,80 @@
   (at-arch:parking-sort-by-row spaces
                                (@::get-config '@arch:parking-row-tol)
                                (@::get-config '@arch:parking-min-row)))
-(defun at-arch:space-get (ent code / obj res v)
-  "读取 TCH_SPACE 字段：code=1 名称，code=2 编号；失败返回 nil。
-  示例: (at-arch:space-get (car (at-arch:space-list nil)) 1)"
-  (setq v (entity:getdxf ent code))
-  (if (null v)
+(defun at-arch:space-dxf (ent code / r)
+  "内部：安全读取图元 DXF 组码（统一容错），失败返回 nil。
+ent: 图元名；code: 组码。
+return: 组码值或 nil。
+示例: (at-arch:space-dxf (car (entsel)) 1)"
+  "组码值或 nil"
+  "(at-arch:space-dxf ent 1)"
+  (if (= 'ename (type ent))
+      (progn
+        (setq r (vl-catch-all-apply 'entity:getdxf (list ent code)))
+        (if (not (vl-catch-all-error-p r)) r))))
+
+(defun at-arch:space-prop (ent prop / obj r)
+  "内部：读取 TCH_SPACE 的 VLA 属性（统一容错），失败返回 nil。
+ent: 图元名；prop: 属性符号（'name/'code/'useArea/'ExtWinArea）。
+return: 属性值或 nil。
+示例: (at-arch:space-prop (car (entsel)) 'useArea)"
+  "属性值或 nil"
+  "(at-arch:space-prop ent 'useArea)"
+  (if (= 'ename (type ent))
       (progn
         (setq obj (vl-catch-all-apply 'e2o (list ent)))
-        (if (not (vl-catch-all-error-p obj))
+        (if (and obj (not (vl-catch-all-error-p obj)))
             (progn
-              (setq res (vl-catch-all-apply
-                         'vlax-get-property
-                         (list obj (if (= code 1) 'name 'code))))
-              (if (not (vl-catch-all-error-p res)) (setq v res))))))
+              (setq r (vl-catch-all-apply 'vlax-get-property (list obj prop)))
+              (if (not (vl-catch-all-error-p r)) r))))))
+
+(defun at-arch:space-area-value (v)
+  "内部：把房间面积字段规范为实数，无法转换返回 nil。
+示例: (at-arch:space-area-value \"3.5\") => 3.5"
+  "实数或 nil"
+  "(at-arch:space-area-value 3.5)"
+  (cond
+    ((numberp v) (float v))
+    ((and (stringp v) (/= v "")) (atof v))
+    (t nil)))
+
+(defun at-arch:space-info (ent / v name code use win)
+  "读取 TCH_SPACE 房间字段并统一容错，返回 alist。
+ent: 图元名（TCH_SPACE）。
+return: alist：\"code\" 编号 / \"name\" 名称 / \"useArea\" 使用面积 /
+        \"ExtWinArea\" 外窗面积；非 ename 返回 nil，单字段失败为 nil。
+说明: 文本字段优先 DXF 组码 2/1，缺失时回退 VLA 属性 code/name；
+      面积字段读 VLA 属性 useArea/ExtWinArea，useArea 缺失回退 DXF 组码 41。
+示例: (at-arch:space-info (car (at-arch:space-list nil)))"
+  "alist 或 nil"
+  "(at-arch:space-info ent)"
+  (if (not (= 'ename (type ent)))
+      nil
+      (progn
+        (setq v (at-arch:space-dxf ent 1))
+        (if (or (null v) (= v ""))
+            (setq v (at-arch:space-prop ent 'name)))
+        (setq name (cond ((stringp v) v)
+                         ((numberp v) (vl-princ-to-string v))))
+        (setq v (at-arch:space-dxf ent 2))
+        (if (or (null v) (= v ""))
+            (setq v (at-arch:space-prop ent 'code)))
+        (setq code (cond ((stringp v) v)
+                         ((numberp v) (vl-princ-to-string v))))
+        (setq use (at-arch:space-area-value (at-arch:space-prop ent 'useArea)))
+        (if (null use)
+            (setq use (at-arch:space-area-value (at-arch:space-dxf ent 41))))
+        (setq win (at-arch:space-area-value (at-arch:space-prop ent 'ExtWinArea)))
+        (list (cons "code" code)
+              (cons "name" name)
+              (cons "useArea" use)
+              (cons "ExtWinArea" win)))))
+
+(defun at-arch:space-get (ent code / info v)
+  "读取 TCH_SPACE 字段：code=1 名称，code=2 编号；失败返回 nil。
+  示例: (at-arch:space-get (car (at-arch:space-list nil)) 1)"
+  (setq info (at-arch:space-info ent)
+        v (cdr (assoc (if (= code 1) "name" "code") info)))
   (if (stringp v) v))
 (defun at-arch:space-put (ent code val / prop obj dxf ok)
   "写 TCH_SPACE 组码 1(名称)/2(编号)：先试 ActiveX 属性，失败回退 entmod。
@@ -646,17 +707,17 @@ code/name: 房间编号/名称；ewa/ua: 外窗面积/地面面积。"
    (function (lambda (e) (= "SPACE" (strcase (entity:getdxf e 8)))))
    all))
 
-(defun at-arch:w/space-data (spaces / e res code name ewa ua r)
+(defun at-arch:w/space-data (spaces / e res info r)
   "内部：读取房间并计算窗地比结果，返回 alist 列表（含 entity）。"
   "alist 列表或 nil"
   "(at-arch:w/space-data (at-arch:w/space-spaces nil))"
   (setq res nil)
   (foreach e spaces
-    (setq code (at-arch:space-get e 2)
-          name (at-arch:space-get e 1)
-          ewa (at-arch:daylight-area e 'ExtWinArea)
-          ua (at-arch:daylight-area e 'useArea)
-          r (at-arch:w/ua-result code name ewa ua))
+    (setq info (at-arch:space-info e)
+          r (at-arch:w/ua-result (cdr (assoc "code" info))
+                                 (cdr (assoc "name" info))
+                                 (cdr (assoc "ExtWinArea" info))
+                                 (cdr (assoc "useArea" info))))
     (setq res (cons (cons (cons "entity" e) r) res)))
   (reverse res))
 
@@ -944,16 +1005,14 @@ pt: 表格插入点(nil 不出表)；csvfile: 不合规清单路径(nil 不写�
 ;;; ============================================================
 ;;; 房间面积报告导出
 ;;; ============================================================
-(defun at-arch:space-use-area (e / a)
+(defun at-arch:space-use-area (e / info)
   "内部：读取 TCH_SPACE 使用面积(useArea)，失败回退组码 41，仍无效返回 0.0。"
   "实数"
   "(at-arch:space-use-area (car (entsel)))"
-  (setq a (at-arch:daylight-area e 'useArea))
-  (if (null a)
-      (setq a (entity:getdxf e 41)))
-  (at-arch:num-or-zero a))
+  (setq info (at-arch:space-info e))
+  (at-arch:num-or-zero (cdr (assoc "useArea" info))))
 
-(defun at-arch:export-space-csv (/ ss filepath spaces rows e)
+(defun at-arch:export-space-csv (/ ss filepath spaces rows e info)
   "将房间面积信息导出为CSV文件"
   (@:help '("选择房间，将房间编号、名称、面积导出为CSV文件。"))
   (@::prompt "请选择需要导出的房间:")
@@ -966,10 +1025,12 @@ pt: 表格插入点(nil 不出表)；csvfile: 不合规清单路径(nil 不写�
             (progn
               (setq rows (list (list "房间编号" "房间名称" "面积(㎡)")))
               (foreach e spaces
+                (setq info (at-arch:space-info e))
                 (setq rows
-                      (cons (list (at-arch:space-get e 2)
-                                  (at-arch:space-get e 1)
-                                  (rtos (at-arch:space-use-area e) 2 2))
+                      (cons (list (cdr (assoc "code" info))
+                                  (cdr (assoc "name" info))
+                                  (rtos (at-arch:num-or-zero
+                                         (cdr (assoc "useArea" info))) 2 2))
                             rows)))
               (if (at-arch:write-csv filepath (reverse rows))
                   (@:prompt (strcat "已导出到: " filepath))
@@ -1075,7 +1136,7 @@ pt: 表格插入点(nil 不出表)；csvfile: 不合规清单路径(nil 不写�
                  ((< (cadddr a) (cadddr b)) nil)
                  (t (< (cadr a) (cadr b))))))))
 
-(defun at-arch:area-summary-data (spaces / e name code p z area items total res)
+(defun at-arch:area-summary-data (spaces / e info name code p z area items total res)
   "汇总 TCH_SPACE 建筑面积，按楼层（Z 或编号/名称命名）分组。
 spaces: TCH_SPACE ename 列表。
 return: alist：rows((楼层 名称 数量 面积)...) / total / items((楼层 名称 面积)...)。"
@@ -1084,11 +1145,12 @@ return: alist：rows((楼层 名称 数量 面积)...) / total / items((楼层 �
   (setq items nil
         total 0.0)
   (foreach e spaces
-    (setq name (at-arch:space-get e 1)
-          code (at-arch:space-get e 2)
+    (setq info (at-arch:space-info e)
+          name (cdr (assoc "name" info))
+          code (cdr (assoc "code" info))
           p (entity:getdxf e 10)
           z (if (and (listp p) (numberp (caddr p))) (caddr p) 0.0)
-          area (at-arch:space-use-area e))
+          area (at-arch:num-or-zero (cdr (assoc "useArea" info))))
     (if (null name) (setq name ""))
     (if (null code) (setq code ""))
     (setq items (cons (list (at-arch:floor-label name code z) name area) items)
@@ -1160,7 +1222,7 @@ csvfile: CSV 文件路径(nil 不写文件)。"
               (cons "csv" csv)))))
 
 (defun at-arch:area-summary (/ ss spaces total-area area-by-name
-                              name area hit e data r pt filepath report)
+                              name area hit e info data r pt filepath report)
   "按房间名称打印并汇总建筑面积，并按楼层分组生成 ACAD_TABLE 与 CSV 报告。"
   (@:help '("选择房间，按名称分类统计建筑面积，并按楼层分组输出表格与 CSV。"))
   (@::prompt "请选择需要统计的房间:")
@@ -1171,8 +1233,9 @@ csvfile: CSV 文件路径(nil 不写文件)。"
               total-area 0.0
               area-by-name nil)
         (foreach e spaces
-          (setq name (at-arch:space-get e 1)
-                area (at-arch:space-use-area e))
+          (setq info (at-arch:space-info e)
+                name (cdr (assoc "name" info))
+                area (at-arch:num-or-zero (cdr (assoc "useArea" info))))
           (if (null name) (setq name ""))
           (setq total-area (+ total-area area))
           (setq hit (assoc name area-by-name))

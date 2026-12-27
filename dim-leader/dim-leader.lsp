@@ -19,6 +19,7 @@
 (@:define-config 'dim-leader:rotate 1 "允许把部分文本旋转为竖向(90°)，1 允许 0 不允许")
 (@:define-config 'dim-leader:leader-width nil "引线宽度，nil 为默认细线")
 (setq dim-leader:*chip-error* nil
+      dim-leader:*unplaced* nil
       dim-leader:*undo-open* nil
       dim-leader:*txn-active* nil
       dim-leader:*txn-entries* nil
@@ -590,7 +591,6 @@ b 越界的判据是它超出了 [gminx, gminx+nx*cw] x [gminy, gminy+ny*ch]。
             (setq routed (dim-leader:chip-route-attempt order boxes xs ys tracks
                                                         clearance gap))))
         (setq clearances (cdr clearances)))
-      (setq dim-leader:*chip-error* nil)
       (if (null routed)
         (setq dim-leader:*chip-error* "无可用正交通道，未修改图形")
         (progn
@@ -1542,8 +1542,7 @@ b 越界的判据是它超出了 [gminx, gminx+nx*cw] x [gminy, gminy+ny*ch]。
               lw (@:get-config 'dim-leader:leader-width)
               pal (dim-leader:parse-colors (@:get-config 'dim-leader:leader-colors))
               nlead 0
-              nfail 0
-              dim-leader:*unplaced* nil)
+              nfail 0)
       (if (and (= 6 (@:get-config 'dim-leader:layout)) (null laid))
         (princ (strcat "\n芯片式布局: "
                        (if dim-leader:*chip-error*
@@ -1569,7 +1568,10 @@ b 越界的判据是它超出了 [gminx, gminx+nx*cw] x [gminy, gminy+ny*ch]。
 
 (defun dim-leader:run (/ res)
   "圆心引线标注主入口：计算布局后以事务方式写图，返回 nil。"
-  (setq dim-leader:*saved-error* *error*)
+  ;; 每次运行前一次性重置跨函数状态，布局函数只写不回零
+  (setq dim-leader:*chip-error* nil
+        dim-leader:*unplaced* nil
+        dim-leader:*saved-error* *error*)
   (setq *error* dim-leader:error-handler)
   (setq res (vl-catch-all-apply 'dim-leader:run-inner nil))
   (if (vl-catch-all-error-p res)

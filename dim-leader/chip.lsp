@@ -107,5 +107,4 @@
             (setq dn (reverse dn))
             (setq res (append res (dim-leader:compact-side up side T gap D K minX maxX yc)))
             (setq res (append res (dim-leader:compact-side dn side nil gap D K minX maxX yc))))))
-      (setq dim-leader:*chip-error* nil)
       res)))

@@ -83,7 +83,7 @@
 
 - **N1 `eval-place` 未走网格（P1，0.5h）**：`avoid-leader=1` 时 :786 走 `eval-place`，其内部 :211 仍对 `placed` 全表线性扫（含 obstacles，5000+ 项）。网格已建好却没接上，`avoid=1` 仍是 O(n³)。
 - **N2 走廊后处理是新的性能瓶颈（P1，0.5h）**：:852-866 每个标签试 5 条走廊 × `route-cross` 全量扫 `boxes`。500 标签 ≈ 3.75M 次 `seg-rect-hit`（每次含 2 次 `pt-in-rect` + 4 次 `seg-seg-hit`）≈ 2200 万次浮点比较。网格修完后这一段就是新的主瓶颈。
-- **N3 全局变量在函数体中间裸 setq（P0，0.1h）**：:593-594 的 `(setq dim-leader:*chip-error* nil)` / `(setq dim-leader:*unplaced* nil)` 顶格插在 `layout-chip` 函数体里、缩进也丢了；应进 `/` 私有表或只在 `run` 里重置一次。
+- ~~**N3 全局变量在函数体中间裸 setq（P0，0.1h）**~~ **✅ 已完成（2026-12-27）**：`dim-leader:*chip-error*` / `dim-leader:*unplaced*` 改为在 `dim-leader:run` 入口一次性重置，移除 `layout-chip`（原 :593）与 `layout-compact`（`chip.lsp`）函数体中的裸 setq；加载时初始化 `*unplaced*`。同时修掉 `run-inner` 的 `setq` 中 `*unplaced* nil` 排在 `laid` 计算之后导致计数被清零的顺序问题。
 - **N4 `free` 未进私有变量表（P1，0.1h）**：:796/:807 在 `dim-leader:layout` 里 setq `free` 但 `/` 表里没有它 → 泄漏为全局（lint 2 条）。每轮 k 都重置为 nil，功能上侥幸正确，仍是全局污染。
 - **N5 `make-grid` 里 `g` / `row` 未进私有表（P1，0.1h）**：:115-123（lint 4 条）。
 - **N6 契约描述过期**：见 2.1。
@@ -276,7 +276,7 @@ R2（1.5h 统一契约）→ R3（2.5h 布局拆分 + 名称注册表）→ I14�
 | I2 找不到空位仍落位 | P0 | 0.3h | 0 | 代码已改，待实测 |
 | I6 box-hit 空间预筛 | P0 | 0.5h | 0 | 代码已改，待实测 |
 | R4 障碍集空间索引 | P0 | 2.5h | 0 | 代码已改，待实测 |
-| N3 全局裸 setq | P0 | 0.1h | 0 | — |
+| ~~N3 全局裸 setq~~ | — | — | 已完成 | ✅ `*chip-error*`/`*unplaced*` 重置集中到 `dim-leader:run`，移除函数体裸 setq 并修复 `*unplaced*` 计数顺序 |
 | N4/N5 局部变量未声明 | P1 | 0.2h | 0 | — |
 | R6 算图/写图分离 | P1 | 1.5h | 1 | I5/F1/F8 的前提 |
 | ~~I5 error/回滚/失败计数~~ | — | — | 已完成 | ✅ `*error*` + UNDO 组 + 快照回滚 + 图层预检 + 成功/失败计数 |

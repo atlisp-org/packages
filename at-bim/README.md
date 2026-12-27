@@ -143,7 +143,7 @@ BIM 三维建模：由二维图生成带语义的墙 / 柱 / 梁 / 板 / 门窗 
 
 | 函数 | 说明 |
 |------|------|
-| `at-bim:ai-wall-from-lines ents h z opts` | 成对平行线 → 墙：自动取公共重叠段、间距作墙厚 |
+| `at-bim:ai-wall-from-lines ents h z opts` | 成对平行线 → 墙：自动取公共重叠段、间距作墙厚（`ents` 支持 ename 列表或选择集） |
 | `at-bim:wall-from-lines-ui` | 交互：框选双线墙批量识别（菜单「BIM → 双线识别墙」） |
 | `at-bim:ai-plan level` | 按参数重绘该层轮廓到 `BIM-PLAN` 图层（不依赖 ACIS 投影） |
 | `at-bim:level-add` / `ai-level-list` | 楼层增改与查看（ID/名称/标高/层高） |
@@ -297,11 +297,15 @@ PredefinedType 分别为 TEMPERATURESENSOR/CO2SENSOR/SMOKESENSOR；
 | 函数 | 说明 |
 |------|------|
 | `at-bim:ai-recognize-columns sel level h z` | 柱：SOLID/闭合多段线 + 柱号文字（`KZ1 400x400` 解析截面） |
-| `at-bim:ai-recognize-beams sel level z` | 梁：平行线对（间距=梁宽）+ 梁号文字（`KL1(1) 300x600` 解析截面） |
+| `at-bim:ai-recognize-beams sel level z` | 梁：平行线对（间距=梁宽，按角度分组配对，先去重线再合并共线梁段）+ 梁号文字（`KL1(1) 300x600` 解析截面） |
 | `at-bim:ai-recognize-grids sel` | 轴网：长直线按角度分水平/垂直，返回 `(水平线表 垂直线表)` |
 | `at-bim:ai-recognize-openings sel level` | 门窗块：按块包围盒取宽高，找最近的墙开洞 |
 | `at-bim:ai-recognize-all sel level h` | 一键识别四类，返回汇总 |
-| `at-bim:recognize-*-ui` | 交互入口（菜单「BIM → 识别柱/梁/轴网/门窗/一键识别」） |
+| `at-bim:line-cache ents angle-tol` | 提取 LINE 信息并按方向角分组缓存（移植 tg306 `bim:line-cache` 内核） |
+| `at-bim:unique-lines ents tol` | LINE 端点去重（忽略方向），避免重复线重复配对 |
+| `at-bim:recognize-highlight sel` | 识别结果高亮：已配对梁线→绿(3)，未配对→红(1)，返回 `(配对 未配对 总计)` |
+| `at-bim:recognize-highlight-reset sel` | 清除高亮：梁线颜色恢复随层(256)，返回恢复条数 |
+| `at-bim:recognize-*-ui` | 交互入口（菜单「BIM → 识别柱/梁/轴网/门窗/一键识别/高亮识别结果/清除识别高亮」） |
 
 识别配置集中在 `at-bim:recog-config`（图层通配符、文字匹配、尺寸范围、搜索半径），
 需要适配别的出图习惯时改这一处。
@@ -1111,7 +1115,7 @@ python3 at-bim/scripts/release_preflight.py
 | `opening.lsp` | M1-5 门窗洞口 |
 | `elem.lsp` | M1-2/3/4/7 柱/梁/板/楼梯 + 楼地面（FLOOR） |
 | `recog-wall.lsp` | M2-1 双线识别墙 |
-| `recog-stru.lsp` | M2-2/3 柱梁轴网与门窗块识别 |
+| `recog-stru.lsp` | M2-2/3 柱梁轴网与门窗块识别 + tg306 识别内核（line-cache/去重/共线合并/高亮） |
 | `pset.lsp` | M3-1/2 属性集与类型模板 |
 | `json-in.lsp` | M3-4 JSON 导入 |
 | `elev.lsp` | M2-5 立面/剖面 |

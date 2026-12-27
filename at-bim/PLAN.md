@@ -141,8 +141,8 @@ at-bim 的 M2/M3/M4 直接站在它上面，不重复造轮子。
 | `ifc-beam` / `ifc-column` / `ifc-slab` / `plate` / `mechanicalfastener` | ~120 | 梁/柱/板移植；钢板/螺栓**留在 tg306** | `at-bim` + tg306 |
 | `ifc-make-rect-beam` / `ifc-make-vert-column` / `ifc-make-slab` | ~100 | 改造成**按参数/按 LData**，不再读 `beam-yz`/`柱` 块 | `at-bim` |
 | `ifc-export-beam-end-joint` / `bolt-grid` / `steel-plate` | ~250 | tg306 专用（22TG306 钢连接件），**保留在 tg306**，后续改为调用 at-bim 的 IFC 核心 | tg306 |
-| `bim:find-grids` / `find-columns` / `find-beams` / `merge-beams` / `line-cache` / `text-nearby` | ~700 | **移植 + 去块名耦合**：作为 `at-bim:recognize-*` 的识别内核；墙/门窗识别新增 | `at-bim/recognize.lsp` |
-| `bim:visualize` / `highlight-beam-lines` | ~120 | 移植：识别结果高亮，调试与用户确认都用得上 | `at-bim/recognize.lsp` |
+| `bim:find-grids` / `find-columns` / `find-beams` / `merge-beams` / `line-cache` / `text-nearby` | ~700 | **移植 + 去块名耦合**：作为 `at-bim:recognize-*` 的识别内核；墙/门窗识别新增（已落地，见 M2 完成记录） | `at-bim/recog-stru.lsp` / `recog-wall.lsp` |
+| `bim:visualize` / `highlight-beam-lines` | ~120 | 移植：识别结果高亮（`at-bim:recognize-highlight` / `-reset`），调试与用户确认都用得上 | `at-bim/recog-stru.lsp` |
 | `tg306-collision.lsp` + `tg306-collision.py` | ~260 | 移植 LISP 侧（JSON 导出/回写标记）；Python 引擎保留为可选精检 | `at-bim/clash.lsp` |
 | `tg306:bom-estimate` | ~80 | 移植为工程量统计的一个模板 | `at-bim/schedule.lsp` |
 
@@ -791,7 +791,7 @@ at-bim 写出的是 `IfcStyledItem`（线性 RGB），两边调色板一致。
 |---|---|---|---|
 | M0 基础设施 | 40 | P0 | — |
 | M1 构件建模 | 88 | P0 | — |
-| M2 二维↔三维 | 52 | P1 | tg306 识别内核 |
+| M2 二维↔三维 ✅ | 52 | P1 | tg306 识别内核（line-cache/去重/共线合并/识别高亮已落地） |
 | M3 属性/统计/IFC ✅ | 60 | P1 | tg306 IFC4 导出器 / BOM（`schedule.lsp` 已落地） |
 | M4 视图/校验/协同 | 48 | P1–P2 | tg306 碰撞骨架 |
 | M5 打磨发布（本地预检 ✅；上传/矩阵 🔄） | 32 | P1 | — |
@@ -801,6 +801,12 @@ at-bim 写出的是 `IfcStyledItem`（线性 RGB），两边调色板一致。
 > （`:FILES`/README 版本/lint/registry/工作队列/合规/审计/release_manifest/atlispcc dry-run），
 > README 版本同步到 0.8.0；`at-bim:ai-compat` 自测入口保留。先行版上传需 atlisp.cn 凭证/网络、
 > AutoCAD/GStarCAD/BricsCAD 矩阵需真机，当前环境不可执行，M5 保持 🔄，不伪造矩阵。
+
+> ✅ M2 二维↔三维（2026-12-27）：tg306 识别内核完整落地并补齐：
+> `at-bim:line-cache`（按方向角分组缓存）、`at-bim:unique-lines`（端点去重）、
+> `at-bim:beam-scan`（同角度组内配对 + 共线梁段合并，`ai-recognize-beams` 已接入）、
+> `at-bim:recognize-highlight` / `-reset` 与交互菜单（绿=配对，红=未配对）；
+> 同步修复 `ai-wall-from-lines` 对选择集入参的归一化与 `recog-stru.lsp` 过期注释。
 
 > ✅ M3 BOM（2026-12-27）：新增 `schedule.lsp`（`:FILES` 登记），移植 `tg306:bom-estimate`
 > 为通用 BOM 模板：`at-bim:bom-rows` 按楼层/类别/规格/截面/材质汇总数量与单量/总量

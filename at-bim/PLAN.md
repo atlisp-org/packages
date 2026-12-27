@@ -890,7 +890,12 @@ at-bim 写出的是 `IfcStyledItem`（线性 RGB），两边调色板一致。
   `bim_ifc_audit` 输出报告 + findings（不连 CAD、不调 LLM）
 - ✅ 意图分类 `bim-design` 路由 + 路由回归 143/143；agent 测试 121 例、mcp-server
   新增 `bim-handlers` 等测试通过
-- ⬜ 后续可把 IFC 审查结果接入 drawing-analyst 深度审查报告与 manifest
+- ✅ IFC 审查结果接入 drawing-analyst 深度审查报告与 manifest（2026-12-27）：
+  `scripts/ifc_quality_audit.py` 新增 `--manifest <path>`（新建或原子合并施工图 manifest，
+  保留原字段并幂等写入 `ifcAudit`、IFC-* checks/issues/unknown 与 findings）与
+  `--report-section <path>`（输出可并入深度审查报告的 Markdown 片段）；顶层 `ok`/
+  `auditStatus` 综合原图审与 IFC 审查，不冒充通过；旧 `--json` 输出契约不变，
+  `scripts/test_ifc_quality_audit_manifest.py` 5 项单测通过
 
 ## W2.2 进度/4D 元数据与碰撞报告（✅ 2026-12-25）
 

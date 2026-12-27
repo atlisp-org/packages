@@ -10,6 +10,8 @@ DWG↔IFC 映射表，输出 P0/P1/P2 规则结果、证据与可读报告。
     python3 ifc_quality_audit.py models/arch.ifc --map ifc-dwg-map.json --json
     python3 ifc_quality_audit.py models/arch-mep.ifc --schema-validate --json
     python3 ifc_quality_audit.py models/arch-mep.ifc --express-rules --json
+    python3 ifc_quality_audit.py models/arch.ifc --manifest manifest-drawing.json
+    python3 ifc_quality_audit.py models/arch.ifc --report-section ifc-section.md
 
 规则:
     IFC-SCHEMA-01   P0  IFC schema / EXPRESS 校验无错误
@@ -27,6 +29,8 @@ from __future__ import annotations
 import argparse
 import collections
 import contextlib
+import copy
+import datetime
 import io
 import json
 import math
@@ -460,6 +464,210 @@ def format_report(result):
     return head + '\n'.join(lines) + tail + '\n'
 
 
+SEVERITY_TO_FINDING = {'P0': 'high', 'P1': 'medium', 'P2': 'low'}
+
+
+def _suggestion_for(rule):
+    rid = str((rule or {}).get('id') or '')
+    table = {
+        'IFC-SCHEMA-01': '修复 IFC 语法/实体属性或重新导出模型，再运行完整 schema 校验。',
+        'IFC-GUID-01': '重新生成重复或缺失的 GlobalId 后重新导出。',
+        'IFC-SPATIAL-01': '把未归属构件放入对应 IfcBuildingStorey 的 ContainedInStructure 关系。',
+        'IFC-STOREY-01': '检查楼层 Elevation 与 RelContainedInSpatialStructure 是否缺失。',
+        'IFC-SLAB-01': '检查楼地面厚度、顶标高与 Pset_AtBim Area，必要时重建楼地面。',
+        'IFC-SPACE-01': '补齐房间名称/面积，替换 ?? 占位名称。',
+        'IFC-OPENING-01': '补齐 IfcRelVoidsElement / IfcRelFillsElement，使门窗与洞口成对。',
+        'IFC-MAP-01': '检查未链接项是否属于预期类别，必要时补回 DWG 源句柄映射。',
+        'IFC-MAP-02': '检查 DWG↔IFC 映射表是否覆盖已链接构件。',
+    }
+    return table.get(rid, '按证据修复后重新导出/校验。')
+
+
+def build_findings(result):
+    """把 IFC 审查未通过规则转成与 drawing-analyst 一致的 findings。"""
+    issues = result.get('issues')
+    if not isinstance(issues, list):
+        issues = [r for r in result.get('rules', [])
+                  if isinstance(r, dict) and r.get('status') == 'FAIL']
+    ifc_path = result.get('ifc') or ''
+    findings = []
+    for r in issues:
+        if not isinstance(r, dict):
+            continue
+        severity = SEVERITY_TO_FINDING.get(r.get('severity'), 'low')
+        desc = ' '.join(x for x in (r.get('id'), r.get('title')) if x)
+        evidence = str(r.get('evidence') or '').strip()
+        if evidence:
+            desc = f'{desc}：{evidence}'
+        findings.append({
+            'category': r.get('category') or 'IFC 质量',
+            'severity': severity,
+            'description': desc.strip(),
+            'affected': ifc_path,
+            'suggestion': _suggestion_for(r),
+        })
+    return findings
+
+
+def build_ifc_audit_block(result):
+    """生成可写入施工图 manifest 的确定性 IFC 审查区块。"""
+    result = result if isinstance(result, dict) else {}
+    return {
+        'format': result.get('format') or 'at-bim-ifc-audit-v1',
+        'ifc': result.get('ifc') or '',
+        'ok': bool(result.get('ok')),
+        'summary': copy.deepcopy(result.get('summary') or {}),
+        'rules': copy.deepcopy(result.get('rules') or []),
+        'issues': copy.deepcopy(result.get('issues') or []),
+        'manual_unknown': copy.deepcopy(result.get('manual_unknown') or []),
+        'findings': build_findings(result),
+        'report': result.get('report') or '',
+    }
+
+
+def _manifest_check(rule):
+    return {
+        'id': rule.get('id') or '',
+        'severity': rule.get('severity') or '',
+        'category': rule.get('category') or '',
+        'title': rule.get('title') or '',
+        'status': rule.get('status') or '',
+        'detail': rule.get('evidence') or '',
+    }
+
+
+def _manifest_issue(rule):
+    return {
+        'id': rule.get('id') or '',
+        'severity': rule.get('severity') or '',
+        'title': rule.get('title') or '',
+        'detail': rule.get('evidence') or '',
+    }
+
+
+def _now_iso():
+    now = datetime.datetime.now(datetime.timezone.utc)
+    return now.isoformat(timespec='milliseconds').replace('+00:00', 'Z')
+
+
+def merge_ifc_audit_manifest(manifest, result, generated_at=None):
+    """把 IFC 审查结果合并进 drawing-analyst 施工图 manifest（幂等）。
+
+    - manifest 为空时按施工图 manifest schemaVersion=1 新建；
+    - 已有 manifest 的原字段保留，仅替换/追加 IFC-* checks/issues/unknown
+      与顶层 `ifcAudit`；
+    - 顶层 `ok` 与 `auditStatus` 综合图纸审查与 IFC 审查结果，不冒充通过。
+    """
+    audit = build_ifc_audit_block(result)
+    rules = [r for r in audit['rules'] if isinstance(r, dict)]
+    if manifest is None:
+        base = {
+            'schemaVersion': 1,
+            'generatedAt': generated_at or _now_iso(),
+            'discipline': 'bim',
+            'sheetType': 'model',
+            'supported': True,
+            'ok': audit['ok'],
+            'auditStatus': 'passed' if audit['ok'] else 'issues',
+            'project': {'name': '', 'code': '', 'stage': '', 'discipline': ''},
+            'drawing': {
+                'name': os.path.basename(audit['ifc']),
+                'path': audit['ifc'],
+                'file': audit['ifc'],
+                'layout': '',
+                'units': None,
+                'dwgTitle': None,
+            },
+            'summary': {},
+            'sheets': [],
+            'declaredSheets': [],
+            'missingSheets': [],
+            'checks': [],
+            'issues': [],
+            'unknown': [],
+        }
+    else:
+        base = copy.deepcopy(manifest)
+        if 'schemaVersion' not in base:
+            base['schemaVersion'] = 1
+        if 'generatedAt' not in base:
+            base['generatedAt'] = generated_at or _now_iso()
+    for key in ('checks', 'issues', 'unknown'):
+        if not isinstance(base.get(key), list):
+            base[key] = []
+    prior_audit = base.get('ifcAudit') if isinstance(base.get('ifcAudit'), dict) else {}
+    ifc_ids = {r.get('id') for r in rules if r.get('id')}
+    ifc_ids.update(
+        r.get('id') for r in prior_audit.get('rules', [])
+        if isinstance(r, dict) and r.get('id')
+    )
+
+    base['checks'] = [c for c in base['checks']
+                      if not (isinstance(c, dict) and c.get('id') in ifc_ids)]
+    base['checks'].extend(_manifest_check(r) for r in rules)
+    base['issues'] = [i for i in base['issues']
+                      if not (isinstance(i, dict) and i.get('id') in ifc_ids)]
+    failed_rules = [r for r in rules if r.get('status') == 'FAIL']
+    base['issues'].extend(_manifest_issue(r) for r in failed_rules)
+    base['unknown'] = [u for u in base['unknown']
+                       if not (isinstance(u, dict) and u.get('id') in ifc_ids)]
+    unknown_rules = [r for r in rules if r.get('status') == 'UNKNOWN']
+    base['unknown'].extend(_manifest_issue(r) for r in unknown_rules)
+    base['ifcAudit'] = audit
+
+    if manifest is None:
+        base['ok'] = audit['ok']
+    else:
+        base['ok'] = bool(manifest.get('ok')) and audit['ok']
+    if base.get('supported') is False:
+        base['auditStatus'] = 'unknown'
+    elif base['ok']:
+        prev_status = manifest.get('auditStatus') if isinstance(manifest, dict) else None
+        base['auditStatus'] = prev_status if prev_status in ('passed', 'issues') else 'passed'
+    else:
+        base['auditStatus'] = 'issues'
+    return base
+
+
+def format_deep_audit_section(result, manifest_path=None):
+    """生成可并入 drawing-analyst 深度审查报告的 Markdown 片段。"""
+    report = (result.get('report') or format_report(result)).strip()
+    findings = build_findings(result)
+    lines = [report, '']
+    if findings:
+        lines.extend(['### IFC 审查问题清单', ''])
+        for f in findings:
+            lines.append(
+                f"- [{f['severity']}] {f['description']} → {f['suggestion']}")
+        lines.append('')
+    if manifest_path:
+        lines.append(f"IFC 审查 manifest：{manifest_path}")
+    return '\n'.join(lines).rstrip() + '\n'
+
+
+def _write_text_atomic(path, text):
+    target = os.path.abspath(path)
+    parent = os.path.dirname(target)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    tmp = f'{target}.tmp'
+    try:
+        with open(tmp, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(text)
+        os.replace(tmp, target)
+    except Exception:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def _write_manifest_atomic(path, manifest):
+    text = json.dumps(manifest, ensure_ascii=False, indent=2) + '\n'
+    _write_text_atomic(path, text)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description='IFC 设计质量确定性审查')
     ap.add_argument('ifc', help='IFC 文件路径')
@@ -471,11 +679,33 @@ def main(argv=None):
     ap.add_argument('--json', action='store_true', help='输出 JSON')
     ap.add_argument('--strict', action='store_true',
                     help='有 P0/P1 FAIL 时退出码 1')
+    ap.add_argument('--manifest', dest='manifest_path',
+                    help='写入/合并 drawing-analyst 施工图 manifest JSON'
+                         '（文件存在时合并，保留原字段）')
+    ap.add_argument('--report-section', dest='report_section_path',
+                    help='输出可并入 drawing-analyst 深度审查报告的 Markdown')
     args = ap.parse_args(argv)
     result = Audit(args.ifc).run(
         map_path=args.map_path,
         express_rules=args.express_rules,
         schema_validate=args.schema_validate)
+    if args.manifest_path:
+        existing = None
+        if os.path.exists(args.manifest_path):
+            try:
+                with open(args.manifest_path, encoding='utf-8') as f:
+                    existing = json.load(f)
+            except Exception as e:
+                print(f'读取已有 manifest 失败: {e}', file=sys.stderr)
+                return 1
+        merged = merge_ifc_audit_manifest(existing, result)
+        _write_manifest_atomic(args.manifest_path, merged)
+    if args.report_section_path:
+        _write_text_atomic(
+            args.report_section_path,
+            format_deep_audit_section(
+                result,
+                args.manifest_path if args.manifest_path else None))
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:

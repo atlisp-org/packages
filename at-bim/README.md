@@ -894,6 +894,25 @@ Space 344、Door 158 / Window 600 / Opening 758；arch-mep 快速模式约 21s�
   mcp-server `bim-handlers`/profile/mcp-tools 等 161+ 例通过；Python 审查在
   `arch.ifc` / `arch-mep.ifc` 实测全 PASS。
 
+### 接入 drawing-analyst 深度审查报告与 manifest（2026-12-27）
+
+`scripts/ifc_quality_audit.py` 提供确定性的报告/manifest 接入入口（只读 IFC，不改图）：
+
+- `--manifest <path>`：写入施工图 manifest；文件已存在时原子合并、保留原有图审字段，
+  幂等替换/追加 IFC-* `checks` / `issues` / `unknown`、顶层 `ifcAudit`（含规则、证据、
+  findings、可读报告）；顶层 `ok` 与 `auditStatus` 综合原图审和 IFC 审查结果，
+  任一方未通过都不会冒充通过；
+- `--report-section <path>`：输出可并入 drawing-analyst 深度审查报告的 Markdown 片段
+  （IFC 规则报告 + 问题清单/修复建议 + manifest 路径说明）；
+- 同时保留旧 `--json` / `--strict` 输出契约，`bim_ifc_audit` MCP 调用不受影响。
+
+```bash
+python3 scripts/ifc_quality_audit.py models/arch.ifc \
+  --manifest ~/.atlisp/manifests/latest-首层平面图.json \
+  --report-section /tmp/ifc-audit-section.md
+python3 -m unittest scripts/test_ifc_quality_audit_manifest.py
+```
+
 ## 已实现（M10：多专业 MEP DXF 导入）
 
 新增 `dxf-mep.lsp`，从给排水/暖通/电气 T3 或 DXF 识别：

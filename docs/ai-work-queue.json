@@ -9,9 +9,8 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 250,
+      "total": 249,
       "by_kind": {
-        "benchmark-coverage": 1,
         "compliance-mapping": 27,
         "docstring-missing": 1,
         "example-missing": 120,
@@ -19,22 +18,10 @@
       },
       "registry_entries": 1063,
       "compliance_rules": 48,
-      "benchmark_cases": 9
+      "benchmark_cases": 11
     }
   },
   "items": [
-    {
-      "id": "benchmark:drawing-cases",
-      "kind": "benchmark-coverage",
-      "priority": "P1",
-      "title": "扩充 AI 识图/绘图基准集（当前 9 个，目标 ≥10 个脱敏真实案例）",
-      "evidence": {
-        "current_cases": 9,
-        "target": 10,
-        "manifest": "docs/bench/drawings/manifest.json"
-      },
-      "acceptance": "新增 case 通过 eval_drawings.py --validate-only / --self-test；阈值先实测后收紧"
-    },
     {
       "id": "compliance:BLOCK-DENY",
       "kind": "compliance-mapping",

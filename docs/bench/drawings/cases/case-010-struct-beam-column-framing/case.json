@@ -1,0 +1,24 @@
+{
+  "id": "case-010-struct-beam-column-framing",
+  "name": "合成：二层结构梁柱平面布置图（框架柱/主次梁/梁柱编号截面/轴网/构件表）识图",
+  "discipline": "struct",
+  "description": "单张 A3 结构平面图（S-201 二层结构梁柱平面图）：框架柱 KZ1-KZ3、框架梁 KL1/KL2、次梁 L1/L2、纵横轴网、梁柱截面标注、图框图签及梁柱构件表；问题清单覆盖图签日期非法、框架柱块缺截面属性、结构说明标注字高不足。",
+  "drawing": "input.dwg（本地合成样本，不入库）",
+  "expected_facts": "expected.facts.json",
+  "design_spec": "design-spec.json",
+  "thresholds": {
+    "summary_exact": true,
+    "layers_recall": 1.0,
+    "texts_recall": 1.0,
+    "titleblock_recall": 1.0,
+    "tables_recall": 1.0,
+    "issues_precision": 1.0,
+    "issues_recall": 1.0,
+    "issues_f1": 1.0
+  },
+  "notes": [
+    "期望事实为合成/脱敏数据，仅用于结构（struct）专业识图契约与评测脚本自检",
+    "图层命名采用 ST-* 前缀（ST-TITLE/ST-COLUMN/ST-BEAM/ST-AXIS/ST-TEXT/ST-DIM/ST-TABLE）",
+    "issues rule_id 与 docs/compliance-rules.json 一致（示例规则，不替代专业审查）"
+  ]
+}

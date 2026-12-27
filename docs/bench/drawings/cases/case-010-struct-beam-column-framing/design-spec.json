@@ -1,0 +1,164 @@
+{
+  "schema": "atlisp.design-spec.v1",
+  "generated": "2026-12-27T16:00:00+08:00",
+  "intent": "生成二层结构梁柱平面布置图 S-201：框架柱 KZ1-KZ3、框架梁 KL1/KL2、次梁 L1/L2、轴网、截面标注、图签及梁柱构件表",
+  "mode": "create",
+  "discipline": "struct",
+  "units": "mm",
+  "scale": "1:100",
+  "sheet": {
+    "size": "A3",
+    "orientation": "landscape",
+    "titleblock": {
+      "工程名称": "示例办公楼",
+      "图号": "S-201",
+      "图名": "二层结构梁柱平面图",
+      "比例": "1:100",
+      "日期": "2027-02-30",
+      "版次": "1"
+    },
+    "layer_map": {
+      "column": "ST-COLUMN",
+      "beam": "ST-BEAM",
+      "axis": "ST-AXIS",
+      "text": "ST-TEXT",
+      "dimension": "ST-DIM",
+      "table": "ST-TABLE",
+      "title": "ST-TITLE"
+    }
+  },
+  "coordinate_system": {
+    "origin": [0, 0],
+    "rotation": 0,
+    "grid_x_spacing": 6000,
+    "grid_y_spacing": 6000
+  },
+  "layers": [
+    {"name": "ST-TITLE", "color": 7, "linetype": "Continuous", "category": "annotation"},
+    {"name": "ST-COLUMN", "color": 1, "linetype": "Continuous", "category": "structure"},
+    {"name": "ST-BEAM", "color": 6, "linetype": "Continuous", "category": "structure"},
+    {"name": "ST-AXIS", "color": 8, "linetype": "CENTER", "category": "structure"},
+    {"name": "ST-TEXT", "color": 2, "linetype": "Continuous", "category": "annotation"},
+    {"name": "ST-DIM", "color": 2, "linetype": "Continuous", "category": "annotation"},
+    {"name": "ST-TABLE", "color": 3, "linetype": "Continuous", "category": "annotation"}
+  ],
+  "elements": [
+    {
+      "id": "frame-1",
+      "type": "frame",
+      "layer": "ST-TITLE",
+      "params": {"name": "A3-01", "bbox": [0, 0, 420, 297]},
+      "geometry": {"position": [0, 0]}
+    },
+    {
+      "id": "column-1",
+      "type": "column",
+      "layer": "ST-COLUMN",
+      "params": {"block": "COLUMN", "编号": "KZ1", "截面": "500x500"},
+      "geometry": {"position": [0, 0]}
+    },
+    {
+      "id": "column-2",
+      "type": "column",
+      "layer": "ST-COLUMN",
+      "params": {"block": "COLUMN", "编号": "KZ2", "截面": "500x500"},
+      "geometry": {"position": [6000, 0]}
+    },
+    {
+      "id": "column-3",
+      "type": "column",
+      "layer": "ST-COLUMN",
+      "params": {"block": "COLUMN", "编号": "KZ3"},
+      "geometry": {"position": [6000, 6000]}
+    },
+    {
+      "id": "beam-1",
+      "type": "beam",
+      "layer": "ST-BEAM",
+      "params": {"编号": "KL1", "截面": "300x600", "跨数": 2},
+      "geometry": {"points": [[0, 0], [6000, 0]]}
+    },
+    {
+      "id": "beam-2",
+      "type": "beam",
+      "layer": "ST-BEAM",
+      "params": {"编号": "KL2", "截面": "300x600", "跨数": 2},
+      "geometry": {"points": [[6000, 0], [6000, 6000]]}
+    },
+    {
+      "id": "beam-3",
+      "type": "beam",
+      "layer": "ST-BEAM",
+      "params": {"编号": "L1", "截面": "250x450", "跨数": 1},
+      "geometry": {"points": [[0, 3000], [6000, 3000]]}
+    },
+    {
+      "id": "beam-4",
+      "type": "beam",
+      "layer": "ST-BEAM",
+      "params": {"编号": "L2", "截面": "250x450", "跨数": 1},
+      "geometry": {"points": [[3000, 0], [3000, 6000]]}
+    },
+    {
+      "id": "table-1",
+      "type": "table",
+      "layer": "ST-TABLE",
+      "params": {"name": "梁柱构件表", "rows": 5, "cols": 4}
+    },
+    {
+      "id": "text-1",
+      "type": "text",
+      "layer": "ST-TEXT",
+      "text": "梁柱混凝土 C30",
+      "params": {"height": 2.0}
+    }
+  ],
+  "constraints": [
+    {
+      "id": "c1",
+      "type": "attr_required",
+      "target": ["column-3"],
+      "value": ["编号", "截面"],
+      "description": "框架柱块 COLUMN 应包含编号/截面属性"
+    },
+    {
+      "id": "c2",
+      "type": "titleblock_required",
+      "target": ["frame-1"],
+      "value": ["工程名称", "图号", "图名", "比例", "日期", "版次"],
+      "description": "图签必填字段完整且日期合法"
+    }
+  ],
+  "checks": [
+    {
+      "id": "k1",
+      "kind": "entity_count",
+      "params": {"layer": "ST-COLUMN", "type": "INSERT", "min": 3, "max": 3},
+      "required": true
+    },
+    {
+      "id": "k2",
+      "kind": "table_rows",
+      "params": {"names": ["梁柱构件表"]},
+      "required": true
+    },
+    {
+      "id": "k3",
+      "kind": "rule_set",
+      "params": {"profile": "struct"},
+      "required": true
+    },
+    {
+      "id": "k4",
+      "kind": "screenshot",
+      "params": {"prompt": "图中应包含框架柱 KZ1-KZ3、框架梁 KL1/KL2、次梁 L1/L2、轴网、截面标注及梁柱构件表"},
+      "required": false
+    }
+  ],
+  "provenance": {
+    "generated_by": "cad-designer",
+    "model": "deepseek/deepseek-flash",
+    "prompt_version": "design-spec-v1",
+    "source_request": "画二层结构梁柱平面布置图，含框架柱、主次梁、轴网、截面标注及梁柱构件表"
+  }
+}

@@ -65,6 +65,20 @@
       "name": "合成：污废水排水立管系统图（排水立管/通气立管/检查口/清扫口/排放管/检查井）识图",
       "discipline": "plumb",
       "fixture_kind": "synthetic_sample"
+    },
+    {
+      "id": "case-010-struct-beam-column-framing",
+      "path": "cases/case-010-struct-beam-column-framing",
+      "name": "合成：二层结构梁柱平面布置图（框架柱/主次梁/梁柱编号截面/轴网/构件表）识图",
+      "discipline": "struct",
+      "fixture_kind": "synthetic_sample"
+    },
+    {
+      "id": "case-011-struct-foundation-footing-rebar",
+      "path": "cases/case-011-struct-foundation-footing-rebar",
+      "name": "合成：基础平面布置图（独立基础 J-1~J-3/基础梁 JLL/地梁 DL/轴网/基础表）识图",
+      "discipline": "struct",
+      "fixture_kind": "synthetic_sample"
     }
   ]
 }

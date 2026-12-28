@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:21:57+08:00",
+    "generated": "2026-12-29T07:23:11+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -19950,8 +19950,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "全部字体用我的字库（AI 入口，无交互）。\n  把所有文字样式的字体替换为指定字体。\n  font: 字体文件名 (nil=simplex.shx)；\n  big-font: 大字体文件名 (nil=保持原大字体)。\n  返回 (样式名 . 旧字体) 列表（空列表表示无需修改）。",
-      "returns": "list"
+      "doc": "全部字体用我的字库（AI 入口，无交互）。\n  把所有文字样式的字体替换为指定字体。\n  font: 字体文件名 (nil=simplex.shx)；\n  big-font: 大字体文件名 (nil=保持原大字体)。\n  返回 (样式名 . 旧字体) 列表（空列表表示无需修改）。\n  示例: (@text:ai-use-myfonts \"simplex.shx\" nil)",
+      "returns": "list",
+      "example": "(@text:ai-use-myfonts \"simplex.shx\" nil)"
     },
     {
       "name": "@text:ai-vertical",

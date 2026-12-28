@@ -339,7 +339,9 @@ def build_rules():
         description="块名不在 allow / at-library 图库 / 标准节点清单",
         keys=["patterns", "allow", "use-library"],
         thresholds={"patterns": ["*"], "allow": gov_block_allow, "use-library": False},
-        status="example-not-verified", needs_mapping=True, source=gov_source)
+        status="example-not-verified", needs_mapping=False,
+        source="at-validate/governance.lsp governance-default-rules（示例值，不冒充规范强条）；候选规范原则依据：GB/T 50001-2017《房屋建筑制图统一标准》12.2 图库文件 12.2.1（图库文件应根据建筑体系、部品部件等分类，并便于识别/记忆/软件操作和检索）、12.2.2（图库文件及文件夹宜按分类命名及目录分级）、12.7.2（计算机辅助制图文件宜使用标准化工程图库文件）、术语 2.0.13（图库文件定义：可在多个工程重复使用的计算机辅助制图文件）、条文说明 12.1.1（图库文件含标准图、模板文件、通用参考图、详图、图例、图形数据库等）",
+        notes="示例值，待专业校核：patterns=(\"*\")、allow=(\"*\")（取自 governance-default-rules 示例，governance-sample.lsp 同为示例）与 use-library=nil 属项目/院标制图治理约定，无直接国家强制条文（候选映射性质 project-governance，candidate-needs-professional-review）。候选 GB/T 50001-2017 12.2.1、12.2.2 仅给出图库文件分类、命名与目录分级的原则性要求，12.7.2 仅以“宜”建议使用标准化工程图库文件，术语 2.0.13 与条文说明 12.1.1 为图库文件定义与范围说明，均未规定块名白名单、allow 模式清单或标准节点具体名单，不能据此直接推出禁用/允许块名清单；具体 allow、use-library 与标准节点清单需结合院标/项目标准及 at-library 图库复核确认。另注：示例 allow=(\"*\") 通配符实际匹配任意块名，按当前判定逻辑本示例不会报出未知块名，仅为占位示例；且 use-library 默认关闭，启用时需依赖 at-library:ai-audit-drawing 返回 standard-candidate/library 条目。")
     add(id="GOV-DIM-STYLE", package="at-validate", source_file="at-validate/governance.lsp",
         symbol="at-validate:check-governance-rule", line=line_of("at-validate/governance.lsp", '"GOV-DIM-STYLE"'),
         rule_type="dim-style", code="GOV-DIM-STYLE",

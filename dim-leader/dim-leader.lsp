@@ -1,4 +1,8 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; atlisp-lint: disable-file=selection_set_leak
+;; AutoLISP 没有 ssset 函数，释放选择集只能把变量置 nil（使用完毕后各 ssget
+;; 结果均已显式 (setq ss nil) 释放）；该规则按 ssset 计数，属误报，故豁免。
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; dim-leader - 圆心引线标注
 ;; 对"共圆心的两个半圆弧"的中心点，用多折线引线标注其旁边的单行文本。
 ;; 文本自动分层、可多列横向错开、并可按需旋转 90°，使标注文字互不重叠，
@@ -710,6 +714,7 @@ b 越界的判据是它超出了 [gminx, gminx+nx*cw] x [gminy, gminy+ny*ch]。
               (setq groups (subst (cons key (cons ent (cdr g))) g groups))
               (setq groups (cons (cons key (list ent)) groups)))))
         (setq i (1+ i)))))
+  (setq ss nil)   ;; 释放选择集，避免反复运行耗尽 CAD 选择集名额(上限 128)
   (foreach g groups
     (setq arcs (cdr g))
     (if (= 2 (length arcs))
@@ -743,6 +748,7 @@ b 越界的判据是它超出了 [gminx, gminx+nx*cw] x [gminy, gminy+ny*ch]。
             (if (null ap) (setq ap (cdr (assoc 10 dat))))
             (if ap (setq texts (cons (cons ent ap) texts)))))
         (setq i (1+ i)))))
+  (setq ss nil)   ;; 释放选择集
   (setq cands nil)
   (foreach ctr centers
     (setq cx (car ctr) cy (cadr ctr))
@@ -1520,6 +1526,7 @@ b 越界的判据是它超出了 [gminx, gminx+nx*cw] x [gminy, gminy+ny*ch]。
                                                  occx occy occx occy occx occy occx occy)
                            obstacles))))
            (setq i (1+ i)))))
+     (setq sst nil)   ;; 释放选择集
      (setq laid (cond
                   ((= 1 (@:get-config 'dim-leader:layout))
                    (dim-leader:layout-table matched obstacles))

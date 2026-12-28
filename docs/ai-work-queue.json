@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 218,
+      "total": 216,
       "by_kind": {
         "compliance-mapping": 26,
         "docstring-missing": 1,
-        "example-missing": 99,
-        "returns-missing": 92
+        "example-missing": 98,
+        "returns-missing": 91
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -812,19 +812,6 @@
         "package": "at-arch",
         "source_file": "at-arch/stair.lsp",
         "line": 114
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:at-arch:ai-erase-wall",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-erase-wall 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-arch:ai-erase-wall",
-        "package": "at-arch",
-        "source_file": "at-arch/wall.lsp",
-        "line": 198
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -2008,19 +1995,6 @@
         "package": "at-arch",
         "source_file": "at-arch/stair.lsp",
         "line": 114
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-arch:ai-erase-wall",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-erase-wall 明确返回值说明",
-      "evidence": {
-        "entry": "at-arch:ai-erase-wall",
-        "package": "at-arch",
-        "source_file": "at-arch/wall.lsp",
-        "line": 198
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

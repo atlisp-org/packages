@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:29:30+08:00",
+    "generated": "2026-12-29T07:30:37+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -1760,7 +1760,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：按图层关键字批量删除墙柱门窗实体。\n  ents: ename 列表或选择集。\n  types: 类型表，元素 \"wall\"/\"column\"/\"door\"/\"window\"/\"all\"。\n  图层匹配: wall=>WALL/墙*，column=>COLUMN/柱*，door=>DOOR/门*，\n  window=>WINDOW/窗*（不区分大小写）。\n  return: 被删除的 ename 列表；没有可删实体返回 nil。\n  示例: (at-arch:ai-erase-wall (ssget) '(\"all\"))"
+      "doc": "AI 入口：按图层关键字批量删除墙柱门窗实体。\n  ents: ename 列表或选择集。\n  types: 类型表，元素 \"wall\"/\"column\"/\"door\"/\"window\"/\"all\"。\n  图层匹配: wall=>WALL/墙*，column=>COLUMN/柱*，door=>DOOR/门*，\n  window=>WINDOW/窗*（不区分大小写）。",
+      "returns": "被删除的 ename 列表；没有可删实体返回 nil。",
+      "example": "(at-arch:ai-erase-wall (ssget) '(\"all\"))"
     },
     {
       "name": "at-arch:ai-hole",

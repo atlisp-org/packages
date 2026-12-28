@@ -5,7 +5,7 @@
 ## 1. 概览
 - 版本 0.0.6 / 分类 通用 / 依赖 base / 第三方
 - 规模：align-all.lsp 约 90 行 1 个公开函数；配置项 `align-all:hangju`（默认行距 2000）
-- 支持对象：`*TEXT,DIMENSION,INSERT,ATTDEF,ACAD_TABLE,TCH_ELEVATION`
+- 支持对象：`*TEXT,DIMENSION,INSERT,ATTDEF,ACAD_TABLE,TCH_ELEVATION,TCH_SPACE,ACAD_MLEAD`
 
 ## 2. 现状功能清单
 | 函数 | 位置 | 功能 |
@@ -25,7 +25,7 @@
 - **I2 subst 交换 hack（P1）**：`(subst 'aa ...)` 三行交换写法易错，vl-sort 后消除。
 - **I3 osmode 恢复（P1）**：*error* 中 `(if snap (setvar "osmode" snap))` 被注释且 `snap` 从未赋值；函数开头也未保存原 osmode（只 set 了 16383/0）。用 push-var 保存恢复。
 - **I4 undo 双包（P1）**：正常路径 `undo be`…`undo e`，*error* 里又 `undo e`——异常时嵌套 undo 行为未定义；统一为单一 undo group + error 中仅 pop。
-- **I5 支持 TCH_SPACE/ACAD_MLEAD（P2）**：天正面积、引线标注同样常需行距对齐，扩充 ssget 过滤。
+- **I5 支持 TCH_SPACE/ACAD_MLEAD（P2）✅ 2026-12-28**：天正面积、多重引线标注同样常需行距对齐，已在 `align-all:entity` 与 `align-all:grid` 的 ssget 过滤中扩充 `TCH_SPACE`、`ACAD_MLEAD`；统一基准点沿用 `align-all:get-insert`（取组码 10），并同步更新包描述与 README。
 
 ## 5. 重构（REFACTOR）
 - **R1 选择集处理（P1）**：while 循环取 ssname → `(pickset:to-list ss)` 一行替代。
@@ -45,4 +45,4 @@
 | R1/R2 | P1 | 1h | — |
 | F3 网格 ✅ | P2 | 1.5h | 已完成 2026-12-28：行列双向网格对齐（`align-all:grid` / `align-all:ai-grid` / `align-all:grid-layout`），列数可选或保留原行列分组 |
 | F4/F5 ✅ | P2 | 各 1h | 已完成 2026-12-28：统一锚点基准（含 MTEXT 10/11 区分）、保留相对 X 缩进选项 |
-| I5 对象扩展 | P2 | 0.5h | — |
+| I5 对象扩展 ✅ | P2 | 0.5h | 已完成 2026-12-28：ssget 过滤新增 TCH_SPACE（天正面积）、ACAD_MLEAD（多重引线） |

@@ -30,7 +30,7 @@ TEXT/ATTDEF/ATTRIB 有对齐点（组码 11）时以 11 为准；MTEXT 的 11 �
         p10))
     p10))
 
-;;调整行距hj 支持CAD文字、天正单行和多行文字、图块、属性字、天正标高、cad表格、cad尺寸
+;;调整行距hj 支持CAD文字、天正单行和多行文字、图块、属性字、天正标高、天正面积、CAD多重引线、cad表格、cad尺寸
 ;;keep-rel: nil=交互询问；t=保留各行相对首行的 X 缩进；'no=全部左对齐到首行 X
 ;;(setq BGhangju nil)
 (defun align-all:entity (keep-rel / *error* a all b c e hangju2 keep l m n opt p snap x x0 xyz
@@ -49,7 +49,7 @@ TEXT/ATTDEF/ATTRIB 有对齐点（组码 11）时以 11 为准；MTEXT 的 11 �
   (if
     (setq a (ssget
               (list
-                (cons 0 "*TEXT,DIMENSION,INSERT,ATTDEF,ACAD_TABLE,TCH_ELEVATION"))))
+                (cons 0 "*TEXT,DIMENSION,INSERT,ATTDEF,ACAD_TABLE,TCH_ELEVATION,TCH_SPACE,ACAD_MLEAD"))))
     (progn
       (setq n (sslength a))
       (setq m 0)
@@ -267,7 +267,7 @@ cols 为 0 或 nil 时交互询问列数（0 保留原图行列分组）。"
   (push-var nil)
   (if (setq a (ssget
                 (list
-                  (cons 0 "*TEXT,DIMENSION,INSERT,ATTDEF,ACAD_TABLE,TCH_ELEVATION"))))
+                  (cons 0 "*TEXT,DIMENSION,INSERT,ATTDEF,ACAD_TABLE,TCH_ELEVATION,TCH_SPACE,ACAD_MLEAD"))))
     (progn
       (setq all (align-all:collect-grid a))
       (if all

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-28T21:46:51+08:00",
+    "generated": "2026-12-28T21:47:35+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -47,7 +47,7 @@
       "name": "align-all",
       "version": "0.0.6",
       "category": "通用",
-      "description": "源自 print1985 。对选中的图素调整行距。支持CAD文字、天正单行和多行文字、图块、属性字、天正标高、cad表格、cad尺寸",
+      "description": "源自 print1985 。对选中的图素调整行距。支持CAD文字、天正单行和多行文字、图块、属性字、天正标高、天正面积、CAD多重引线、cad表格、cad尺寸",
       "ai_entries": 1
     },
     {

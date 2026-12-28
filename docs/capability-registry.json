@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:25:07+08:00",
+    "generated": "2026-12-29T07:26:13+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -1462,7 +1462,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 入口：修改已有轴号文字的编号（从 start 开始连续编号）。\n  texts: 轴号文字 ename 列表或选择集。\n  start: 起始编号字符串，数字(如 \"3\")或字母(如 \"C\")；\n         数字只重编数字轴号，字母只重编字母轴号。\n  数字轴号按 Y 从下到上排序；字母轴号按 X 从左到右排序。\n  return: 被修改的文字 ename 列表；没有可修改的文字返回 nil。\n  示例: (at-arch:ai-axis-update (ssget '((0 . \"TEXT\"))) \"3\")"
+      "doc": "AI 入口：修改已有轴号文字的编号（从 start 开始连续编号）。\n  texts: 轴号文字 ename 列表或选择集。\n  start: 起始编号字符串，数字(如 \"3\")或字母(如 \"C\")；\n         数字只重编数字轴号，字母只重编字母轴号。\n  数字轴号按 Y 从下到上排序；字母轴号按 X 从左到右排序。",
+      "returns": "被修改的文字 ename 列表；没有可修改的文字返回 nil。",
+      "example": "(at-arch:ai-axis-update (ssget '((0 . \"TEXT\"))) \"3\")"
     },
     {
       "name": "at-arch:ai-balloon",

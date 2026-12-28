@@ -169,9 +169,9 @@
   texts: 轴号文字 ename 列表或选择集。
   start: 起始编号字符串，数字(如 \"3\")或字母(如 \"C\")；
          数字只重编数字轴号，字母只重编字母轴号。
-  数字轴号按 Y 从下到上排序；字母轴号按 X 从左到右排序。
-  return: 被修改的文字 ename 列表；没有可修改的文字返回 nil。
-  示例: (at-arch:ai-axis-update (ssget '((0 . \"TEXT\"))) \"3\")"
+  数字轴号按 Y 从下到上排序；字母轴号按 X 从左到右排序。"
+  "被修改的文字 ename 列表；没有可修改的文字返回 nil。"
+  "(at-arch:ai-axis-update (ssget '((0 . \"TEXT\"))) \"3\")"
   (if (null texts)
       (progn (princ "ai-axis-update: 未选择文字。") nil)
       (progn

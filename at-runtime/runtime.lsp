@@ -250,11 +250,15 @@
   "返回 running/stopped。"
   "字符串"
   "(@runtime:tick-status)"
-  (if (member (type at-runtime-tick-status) '(SUBR USUBR EXRXSUBR))
-      (progn
-        (setq r (vl-catch-all-apply 'at-runtime-tick-status nil))
-        (if (listp r) (car r) r))
-    "stopped"))
+  (setq r
+        (if (member (type at-runtime-tick-status) '(SUBR USUBR EXRXSUBR))
+            (progn
+              (setq r (vl-catch-all-apply 'at-runtime-tick-status nil))
+              (if (listp r) (car r) r))
+          "stopped"))
+  (if (and (eq 'str (type r)) (null (vl-string-search "running" r)))
+      (setq @runtime:*tick-callback* nil))
+  r)
 
 (defun @runtime:bg-result (/ r)
   "读取最近后台任务结果（错误时返回错误文本）。"
@@ -332,11 +336,16 @@
   "返回 running/idle/done/error/cancelled。"
   "字符串"
   "(@runtime:bg-status)"
-  (if (member (type at-runtime-bg-status) '(SUBR USUBR EXRXSUBR))
-      (progn
-        (setq r (vl-catch-all-apply 'at-runtime-bg-status nil))
-        (if (listp r) (car r) r))
-    "idle"))
+  (setq r
+        (if (member (type at-runtime-bg-status) '(SUBR USUBR EXRXSUBR))
+            (progn
+              (setq r (vl-catch-all-apply 'at-runtime-bg-status nil))
+              (if (listp r) (car r) r))
+          "idle"))
+  (if (and (eq 'str (type r))
+           (or (= r "cancelled") (= r "idle")))
+      (setq @runtime:*bg-callbacks* nil))
+  r)
 
 (defun @runtime:bg-cancel ()
   "取消全部后台请求（不再触发回调）。"
@@ -346,6 +355,26 @@
       (vl-catch-all-apply 'at-runtime-bg-cancel nil))
   (setq @runtime:*bg-callbacks* nil)
   nil)
+
+(defun @runtime:cleanup (reason / rs r)
+  "清理运行时全部资源：叠加层、动画/通用定时器、后台任务与 LISP 回调登记。
+   reason 为清理原因字符串（nil/空用 \"manual\"）；无交互，返回 T。
+   文档关闭/切换和模态窗口由 C# 侧自动触发清理；本入口用于手动/兜底。
+   示例: (@runtime:cleanup \"manual\")"
+  "T"
+  "(@runtime:cleanup \"manual\")"
+  (setq rs (if (and (eq 'str (type reason)) (/= reason ""))
+               reason
+             "manual"))
+  (if (member (type at-runtime-cleanup) '(SUBR USUBR EXRXSUBR))
+      (setq r (vl-catch-all-apply 'at-runtime-cleanup (list rs)))
+    (progn
+      (@runtime:overlay-end)
+      (@runtime:tick-stop)
+      (@runtime:bg-cancel)))
+  (setq @runtime:*tick-callback* nil
+        @runtime:*bg-callbacks* nil)
+  T)
 
 ;; kernel scheduler 契约（见 kernel/src/sub-system/scheduler.lsp）
 (defun @::runtime-timer-start (ms callback)
@@ -373,7 +402,7 @@
   (princ "\n  (@runtime:overlay-pause/resume/stop/end/status)")
   (princ "\n  (@runtime:tick-start ms 'callback) / (@runtime:tick-stop/status)")
   (princ "\n  (@runtime:bg-get url 'callback) / (@runtime:bg-download url path 'callback)")
-  (princ "\n  (@runtime:bg-status/cancel)")
+  (princ "\n  (@runtime:bg-status/cancel) / (@runtime:cleanup [reason])")
   (princ))
 
 (@:add-menu "@运行时" "清除叠加层" "(@runtime:overlay-end)")

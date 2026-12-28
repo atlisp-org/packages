@@ -27,7 +27,11 @@
 - ⬜ 叠加层扩展：矩形填充/toast/多行富文本
 - ⬜ 2027/net10 实际构建；ZWCAD/GStarCAD 独立工程或回退
 - ⬜ FrameDiagnostics：帧耗时、定时器抖动、丢帧、support bundle
-- ⬜ 文档关闭/多文档/模态窗口的自动清理
+- ✅ 文档关闭/多文档/模态窗口的自动清理：C# `DocumentToBeDestroyed` 清理叠层/
+  动画 timer/通用 tick/文档绑定后台任务，`DocumentActivated` 及定时器兜底清理
+  多文档切换；`IsWindowEnabled` 检测模态窗口自动清理叠层并暂停 tick/后台回调，
+  模态结束后恢复；新增 `at-runtime-cleanup` / `@runtime:cleanup` 手动/AI 兜底入口，
+  `@runtime:stats` 增加 `cleanups`/`last-cleanup`/`modal`/`modal-skips` 诊断。
 
 ## 系统参数读写（runtime-extra.lsp，2026-12-08）
 

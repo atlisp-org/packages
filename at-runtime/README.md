@@ -46,6 +46,7 @@ AutoCAD 已加载旧 DLL 时无法原地替换，需重启 CAD 后再 `NETLOAD`�
 | `@runtime:bg-read` | 后台读取 UTF-8 文件；返回 job id |
 | `@runtime:bg-post` | 后台 JSON POST；返回 job id |
 | `@runtime:bg-status/cancel` | 后台状态/取消全部 |
+| `@runtime:cleanup` | 清理全部资源（叠加层/定时器/后台任务/LISP 回调），`(reason)` 可选 |
 
 `spec` 格式：`"interval;x y r c;x y r c;..."`；空帧用连续两个 `;`。
 
@@ -61,7 +62,12 @@ DLL 未构建、非 AutoCAD 2021-2024 或 `NETLOAD` 失败时，`overlay-availab
 - `@BG`：HTTP GET / 下载 / UTF-8 文件读取 / JSON POST；按 job id 并发提交，
   UI 泵逐个回调（`C:ATRUNTIMEBGDONE`），支持取消和过期结果丢弃。
 - `@OVERLAY`：圆点 + 线段 + 多行文字 + 进度条；文档关闭/切换自动清理；
-  `@runtime:stats` 输出帧数/最大帧间隔/tick/后台活动数。
+  `@runtime:stats` 输出帧数/最大帧间隔/tick/后台活动数/清理次数/模态状态。
+- 生命周期：文档关闭（`DocumentToBeDestroyed`）清理叠加层、动画/通用定时器和
+  绑定到该文档的后台任务；多文档切换（`DocumentActivated` + 定时器/状态检查）
+  结束旧文档叠加层与跨文档 tick；模态窗口打开时自动清理叠加层并暂停
+  tick/后台完成回调（`IsWindowEnabled` 检测，退出模态后恢复泵送）；
+  `@runtime:cleanup` 提供手动/AI 兜底清理入口。
 - 叠加层扩展：折线/矩形/文字/进度条
 - 2025-2027 / ZWCAD / GStarCAD 版本矩阵
 

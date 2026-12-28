@@ -8,7 +8,8 @@
 |---------|------|------|
 | Color → Modify color | `(at-color:change-color)` | 快速改色对话框（改对象颜色/改图层颜色） |
 | Color → Remove TrueColor | `(at-color:del-rgb)` | 框选去除真彩色，用索引色替换 |
-| Color → 图变单色 | `(at-color:one-color)` | 将图纸变为单一颜色（含块定义） |
+| Color → 图变单色 | `(at-color:one-color)` | 将图纸变为单一颜色（含块定义及嵌套块） |
+| Color → 恢复当前颜色 | `(at-color::shf)` | 恢复当前颜色为随层（cecolor=BYLAYER；兼容 `C:shf`） |
 | Color → 全能变色 | `(c:color-change)` | 所选实体 变指定颜色 / 颜色映射 / 变随层 |
 | Color → 按层变色 | `(c:color-by-layer)` | 指定图层（可通配）的全部实体批量变色 |
 
@@ -18,7 +19,7 @@
 |------|------|
 | `at-color:change-color` | 弹出 DCL 对话框，支持 9 种索引色 + 随层/随块/其他，可改对象或图层颜色 |
 | `at-color:del-rgb` | 框选含有真彩色（group code 420 > 0）的图元，删除 420 码用索引色替代 |
-| `at-color:one-color` | 选择颜色后，先 dyndraw 预览色块并二次确认，再将所有图元（含块定义内）变为该色；无选择时全图变色；整次操作可用一次 U 撤销 |
+| `at-color:one-color` | 选择颜色后，先 dyndraw 预览色块并二次确认，再将所有图元（含块定义内及嵌套块递归）变为该色；无选择时全图变色；整次操作可用一次 U 撤销 |
 | `c:color-change` | 全能变色：所选/全图实体 变指定颜色（acad_colordlg）/ 颜色映射（1=2,3=4）/ 变随层 |
 | `c:color-by-layer` | 按层变色：指定图层（通配符）全部实体批量变色（颜色回车=随层） |
 | `@color:set-ent-color` | 单图元改色：62/420/67 三码一致写入（0~255 ACI；-1 随层；-2 随块；>255 真彩色整数） |
@@ -93,6 +94,7 @@
 | `pkg.lsp` | 包清单定义 |
 | `at-color.lsp` | 主程序源码（DCL 对话框、颜色操作） |
 | `color-change.lsp` | 全能变色/按层变色（含 AI 入口） |
+| `at-color-chs.lang` / `at-color-cht.lang` | 简体/繁体中文菜单翻译（UTF-8，已入 `:FILES`） |
 
 ## 作者
 

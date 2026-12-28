@@ -1,6 +1,7 @@
 (@:add-menu (_ "Color") (_ "Modify color") "(at-color:change-color)")
 (@:add-menu (_ "Color") (_ "Remove TrueColor") "(at-color:del-rgb)")
 (@:add-menu (_ "Color") (_ "图变单色") "(at-color:one-color)")
+(@:add-menu (_ "Color") (_ "恢复当前颜色") "(at-color::shf)")
 
 ;; F5: 变单色预览（dyndraw 色块预览 + 确认）
 (defun at-color:one-color-preview-ents (color / cen vsize x0 y0 x1 y1 th solid border label)
@@ -96,8 +97,25 @@
          (entity:putdxf ent 62 color)))
     (t (entity:putdxf ent 62 color))))
 
-(defun at-color:one-color-apply (color ents / obj-color blks n)
-  "内部：执行变单色（所选/全图图元 + 块定义内图元），调用方负责 UNDO 事务。返回处理图元数。"
+(defun at-color:collect-block-names (blk names / ent)
+  "内部：递归收集块定义 blk 及其嵌套引用块名（去重，跳过 *_Space* 布局块）。"
+  "块名列表"
+  "(at-color:collect-block-names \"图框\" nil)"
+  (if (and blk
+           (not (wcmatch blk "*_Space*"))
+           (null (member blk names)))
+      (progn
+        (setq names (cons blk names))
+        (foreach ent (block:ent-list blk)
+          (if (= "INSERT" (strcase (entity:getdxf ent 0)))
+              (setq names (at-color:collect-block-names
+                            (entity:getdxf ent 2)
+                            names))))
+        names)
+      names))
+
+(defun at-color:one-color-apply (color ents / obj-color blks bname n)
+  "内部：执行变单色（所选/全图图元 + 块定义内图元，含嵌套块递归），调用方负责 UNDO 事务。返回处理图元数。"
   "整数"
   "(at-color:one-color-apply 252 (ssget \"_X\"))"
   (setq obj-color
@@ -114,14 +132,14 @@
   (foreach ent (if ents (pickset:to-list ents))
     (at-color:one-color-entity ent color obj-color)
     (setq n (1+ n)))
-  ;; 块内图元
-  (setq blks (mapcar
-               'block:ent-list
-               (vl-remove-if
-                 '(lambda (x) (wcmatch x "*_Space*"))
-                 (mapcar 'vla-get-name (block:list-blk-objs)))))
-  (foreach lst-ent blks
-    (foreach ent lst-ent
+  ;; 块内图元（递归嵌套块定义，块名去重避免循环引用）
+  (setq blks nil)
+  (foreach bname (vl-remove-if
+                   '(lambda (x) (wcmatch x "*_Space*"))
+                   (mapcar 'vla-get-name (block:list-blk-objs)))
+    (setq blks (at-color:collect-block-names bname blks)))
+  (foreach bname blks
+    (foreach ent (block:ent-list bname)
       (at-color:one-color-entity ent color obj-color)
       (setq n (1+ n))))
   n)
@@ -161,7 +179,6 @@
             (progn (princ "\n已取消。") nil)))))
 (defun at-color:del-rgb ()
   (@::prompt "框选要去除真彩色的图元,用索引色替换。")
-  (prompt "请框选要去除真彩色的图元:")
   (entity:deldxf (ssget '((-4 . ">") (420 . 0))) 420))
 ;; F4 自定义色库：3 组×9 色，配置存 @at-color:color-library（字符串序列化，内核可持久化）
 (if @:define-config
@@ -444,10 +461,10 @@
                   (unload_dialog dclid)
                   (vl-file-delete fname)
                   (cond
-                    ((= re 10) (GL:gsqt))
-                    ((= re 11) (GL:gssc))
-                    ((= re 12) (GL:gbyblock))
-                    ((= re 60) (GL:gcsqt))
+                    ((= re 10) (at-color::gsqt))
+                    ((= re 11) (at-color::gssc))
+                    ((= re 12) (at-color::gbyblock))
+                    ((= re 60) (at-color::gcsqt))
                     ((or (null re) (= re 0)) nil)
                     (t
                      (setq obj-pick nil lay-pick nil g 0)
@@ -460,30 +477,30 @@
                            (setq lay-pick (cdr pick)))
                        (setq g (1+ g)))
                      (cond
-                       (obj-pick (GL:gdxys obj-pick))
-                       (lay-pick (GL:gtcys lay-pick)))))
+                       (obj-pick (at-color::gdxys obj-pick))
+                       (lay-pick (at-color::gtcys lay-pick)))))
                   (princ)))))))
 
 ;;-----------------------------------------------------------------
 					;改对象颜色
-					;1红.2黄.3绿.4青.5蓝.6品红.7白.8灰.9浅灰.10紫色.11咖色		
-(defun GL:gs1 () (GL:gdxys 1));红色
-(defun GL:gs2 () (GL:gdxys 2))
-(defun GL:gs3 () (GL:gdxys 3))
-(defun GL:gs4 () (GL:gdxys 4))
-(defun GL:gs5 () (GL:gdxys 5))
-(defun GL:gs6 () (GL:gdxys 6))
-(defun GL:gs7 () (GL:gdxys 7))
-(defun GL:gs8 () (GL:gdxys 8))
-(defun GL:gs9 () (GL:gdxys 9))
-(defun GL:gs10 () (GL:gdxys 190))
-(defun GL:gs11 () (GL:gdxys 15))
-(defun GL:gsqt (/ yanse)
+					;1红.2黄.3绿.4青.5蓝.6品红.7白.8灰.9浅灰.10紫色.11咖色
+(defun at-color::gs1 () (at-color::gdxys 1));红色
+(defun at-color::gs2 () (at-color::gdxys 2))
+(defun at-color::gs3 () (at-color::gdxys 3))
+(defun at-color::gs4 () (at-color::gdxys 4))
+(defun at-color::gs5 () (at-color::gdxys 5))
+(defun at-color::gs6 () (at-color::gdxys 6))
+(defun at-color::gs7 () (at-color::gdxys 7))
+(defun at-color::gs8 () (at-color::gdxys 8))
+(defun at-color::gs9 () (at-color::gdxys 9))
+(defun at-color::gs10 () (at-color::gdxys 190))
+(defun at-color::gs11 () (at-color::gdxys 15))
+(defun at-color::gsqt (/ yanse)
   (if (setq yanse (acad_colordlg 1))
-    (GL:gdxys yanse)))
+    (at-color::gdxys yanse)))
 
 ;;改颜色随层子程序
-(defun GL:gssc (/ ss)
+(defun at-color::gssc (/ ss)
   (princ "颜色改为随层")
   (while (setq ss (ssget))
     (princ (strcat (itoa (sslength ss)) "个对象的颜色改为随层"))
@@ -491,7 +508,7 @@
 )
 
 ;;改颜色随块子程序
-(defun GL:gbyblock (/ ss i)
+(defun at-color::gbyblock (/ ss i)
   (princ "颜色改为随块")
   (while (setq ss (ssget ":s"))
     (setq i 0)
@@ -502,49 +519,59 @@
   (princ))
 
 ;;改对象颜色子程序
-(defun GL:gdxys (dxys / en i obj ss)
+(defun at-color::gdxys (dxys / en i obj ss)
   (while (setq ss (ssget ":s"))
     (princ (strcat "共改变了<" (itoa (sslength ss)) ">个对象的颜色"))
     (command "change" ss "" "p" "c" dxys "")) ;while
   (princ))
 
-;;-----------------------------------------------------------------	
+;;-----------------------------------------------------------------
 ;;改图层颜色
-(defun GL:gcs1 () (GL:gtcys 1))
-(defun GL:gcs2 () (GL:gtcys 2))
-(defun GL:gcs3 () (GL:gtcys 3))
-(defun GL:gcs4 () (GL:gtcys 4))
-(defun GL:gcs5 () (GL:gtcys 5))
-(defun GL:gcs6 () (GL:gtcys 6))
-(defun GL:gcs7 () (GL:gtcys 7))
-(defun GL:gcs8 () (GL:gtcys 8))
-(defun GL:gcs9 () (GL:gtcys 9))
-(defun GL:gcs10 () (GL:gtcys 190))
-(defun GL:gcs11 () (GL:gtcys 15))
-(defun GL:gcsqt (/ yanse)
+(defun at-color::gcs1 () (at-color::gtcys 1))
+(defun at-color::gcs2 () (at-color::gtcys 2))
+(defun at-color::gcs3 () (at-color::gtcys 3))
+(defun at-color::gcs4 () (at-color::gtcys 4))
+(defun at-color::gcs5 () (at-color::gtcys 5))
+(defun at-color::gcs6 () (at-color::gtcys 6))
+(defun at-color::gcs7 () (at-color::gtcys 7))
+(defun at-color::gcs8 () (at-color::gtcys 8))
+(defun at-color::gcs9 () (at-color::gtcys 9))
+(defun at-color::gcs10 () (at-color::gtcys 190))
+(defun at-color::gcs11 () (at-color::gtcys 15))
+(defun at-color::gcsqt (/ yanse)
   (if (setq yanse (acad_colordlg 1))
-    (GL:gtcys yanse)))
+    (at-color::gtcys yanse)))
 					;改图层颜色子程序
-(defun GL:gtcys (yanse / acaddoc acadobj en i lay layobj obj ss vlay vlay1)
+(defun at-color::gtcys (yanse / acaddoc acadobj en i lay layobj obj ss seen vlay)
   (setq AcadObj (vlax-get-Acad-object)
         AcadDoc (vla-get-ActiveDocument AcadObj)
-        LayObj  (vla-get-layers AcadDoc))
+        LayObj  (vla-get-layers AcadDoc)
+        seen nil)
   (if (setq ss (ssget))
     (progn
       (setq i 0)
       (repeat (sslength ss)
         (setq en   (ssname ss i) ;取图元名
               obj  (vlax-ename->vla-object en) ;转换图元
-              lay  (vla-get-layer obj) ;图层名
-              vlay (vla-item LayObj lay) ;转为VL图层名
-        )
-        (if (= (equal vlay vlay1) nil)
+              lay  (vla-get-layer obj)) ;图层名
+        (if (null (vl-position (strcase lay) seen))
           (progn
+            (setq vlay (vla-item LayObj lay)) ;转为VL图层对象
             (vla-put-color vlay yanse) ;改图层颜色
-            (setq vlay1 vlay)))
+            (setq seen (cons (strcase lay) seen))))
         (setq i (1+ i)))))
   (princ))
-(defun C:shf ()
+
+(defun at-color::shf ()
+  "恢复当前颜色为随层（cecolor=BYLAYER）。"
+  "T 或 nil"
+  "(at-color::shf)"
   (princ "\n图层颜色已恢复默认！cecolor")
   (setvar "cecolor" "bylayer")
-  (princ));defun
+  (princ))
+
+(defun C:shf ()
+  "命令入口：恢复当前颜色为随层（兼容旧命令名）。"
+  "T 或 nil"
+  "(C:shf)"
+  (at-color::shf))

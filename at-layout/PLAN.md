@@ -57,9 +57,13 @@
 - **F5 图层管理 `lman`（P2，依赖 ET 不实现）**：iMini 的 lman 依赖 ET(ExplorTools)
   外挂，本包不实现，仅记录。
 - **F6 iMini 其余布局选项（P2）**：按需求逐个评估。
-- **F7 收敛重复功能（P1）**：本包原有 `@layout:merge` / `divide-map` 与新并入的
-  `@layout:layout-merge` / `layout-isolate` 功能相近（前者按图块/多视口拆图，后者按
-  主视口合并/拆分），后续可合并交互入口，保留一套语义。
+- **F7 收敛重复功能（P1，✅ 已完成）**：合并/分图入口收敛为单一内核 + 兼容封装。
+  合并统一走 `merge.lsp` 的 `@layout:merge-core`：`:view`（主视口网格合并，规范入口
+  `@layout:layout-merge` / `@layout:ai-layout-merge`）与 `:copy`（复制图纸空间内容，
+  旧 `@layout:merge` / `@layout:merge-selelected` / `@layout:merge-next` 保留为薄封装）。
+  分图提取公共辅助 `@layout:divide-prepare` / `@layout:divide-place`（`divide-map.lsp`），
+  布局级拆分规范入口为 `@layout:layout-isolate`，模型空间图元分图入口为
+  `@layout:divide-map` 系列。菜单去掉重复的合并项（只保留规范入口），旧函数名与行为保持兼容。
 - **F8 模型空间局部放大（已完成）**：来自论坛 thread-106891（Gu_xl c:ZoomMap）。
   `detail.lsp` 提供 `@layout:ai-detail`（复制→放大→平移→比例标注）与
   `@layout:ai-detail-clip`（圆/矩形/闭合多段线边界，优先块 + XCLIP，失败时粗线
@@ -100,7 +104,7 @@
 | 条目 | 优先级 | 预估 | 依赖 |
 |---|---|---|---|
 | F1/F2/F3 视口开关分离系列 | P1 ✅ | 1h | — |
-| F7 收敛重复合并/分图入口 | P1 | 1h | — |
+| F7 收敛重复合并/分图入口 | P1 ✅ | 1h | — |
 | I1 vplayer 冻结作用域 | P1 | 2h（事件钩子需验证） | — |
 | F4 vplayer_match | P2 | 0.5h | F1/F3 |
 | I2 块内视口框样式 | P2 | 0.5h | — |

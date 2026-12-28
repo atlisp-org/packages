@@ -147,6 +147,24 @@
   (list "circle" '(0 0 0) 50.0))
 ```
 
+## 入口收敛（F7，2026-12-28）
+
+合并/分图交互入口已收敛，旧函数名保持兼容（薄封装）：
+
+| 场景 | 规范入口 | 兼容入口 |
+|------|----------|----------|
+| 布局合并（主视口网格排布，删源布局） | `@layout:layout-merge` / `@layout:ai-layout-merge` | — |
+| 复制布局图纸内容到首个布局（源布局保留） | — | `@layout:merge` / `@layout:merge-selelected` / `@layout:merge-next` |
+| 布局分图（一个布局多视口→多个布局） | `@layout:layout-isolate` / `@layout:ai-layout-isolate` | — |
+| 模型空间图元分图到布局视口 | `@layout:divide-map` / `divide-cluster` / `divide-rectangle` / `divide-insert` | — |
+
+- 合并内核统一为 `@layout:merge-core`（`mode` = `"view"` / `"copy"`），
+  位于 `merge.lsp`；旧入口委托同一内核，不再各自重复实现。
+- `divide-map.lsp` 的公共放置逻辑提取为 `@layout:divide-prepare` /
+  `@layout:divide-place`。
+- 菜单「布局」只保留规范合并入口 `@layout:layout-merge`，旧合并函数仍可在
+  LISP 中直接调用。
+
 ## 新增源文件
 
 | 文件 | 说明 |

@@ -191,9 +191,7 @@ mode \"order\"=倒序。成功返回新顺序布局名列表，失败返回 nil�
 
 ;; ===================== 2. 布局合并 layout-merge =====================
 
-(defun @layout:ai-layout-merge (layouts target / lst views srcs gap maxw
-                                   maxh i cols src vps2 v vw best bestarea
-                                   w h c r vps pv)
+(defun @layout:ai-layout-merge (layouts target / lst)
   "AI 调用入口：把多个布局合并为一个布局。
 每个源布局取其主视口（图纸面积最大的）的模型视图，在目标布局中按网格排布
 （自动避让不重叠），完成后删除源布局。
@@ -202,70 +200,10 @@ layouts 为布局名列表，target 为目标布局名（不存在则创建）�
 示例: (@layout:ai-layout-merge '(\"布局1\" \"布局2\") \"合并布局\")"
   "目标布局名 / nil"
   "示例: (@layout:ai-layout-merge '(\"布局1\" \"布局2\") \"合并布局\")"
-  (setq lst (if (listp layouts) layouts (list layouts))
-        views nil
-        srcs nil
-        gap 500.0
-        maxw 0.0
-        maxh 0.0
-        i 0
-        cols 1)
-  (setq lst (vl-remove target lst))
+  (setq lst (if (listp layouts) layouts (list layouts)))
   (if (null lst)
       (progn (princ "\n错误: 没有可合并的源布局") nil)
-      (progn
-        ;; 收集每个源布局主视口的模型视图
-        (foreach src lst
-          (setq vps2 (@layout:vp-list src)
-                best nil
-                bestarea 0.0)
-          (foreach v vps2
-            (setq vw (@layout:vp-view v))
-            (if (> (* (nth 2 vw) (nth 3 vw)) bestarea)
-                (progn
-                  (setq best vw)
-                  (setq bestarea (* (nth 2 vw) (nth 3 vw))))))
-          (if best
-              (progn
-                (setq views (cons (list src best) views))
-                (setq srcs (cons src srcs))
-                (if (> (nth 2 best) maxw) (setq maxw (nth 2 best)))
-                (if (> (nth 3 best) maxh) (setq maxh (nth 3 best))))
-              (progn
-                (princ (strcat "\n警告: 布局 [" src "] 没有视口，跳过")))))
-        (if (null views)
-            (progn (princ "\n错误: 源布局都没有视口，无法合并") nil)
-            (progn
-              (setq views (reverse views))
-              ;; 目标布局（不存在则创建），并清掉其中已有视口
-              (@layout:ensure-layout target)
-              (setq vps (@layout:vp-list target))
-              (if vps (@layout:erase-ents vps))
-              ;; 网格排布
-              (setq cols (fix (sqrt (float (length views)))))
-              (if (< cols 1) (setq cols 1))
-              (foreach pv views
-                (setq vw (cadr pv)
-                      w (nth 2 vw)
-                      h (nth 3 vw)
-                      c (mod i cols)
-                      r (fix (/ i cols)))
-                (@layout:make-vp target
-                                      (list (* (+ 1 c) (+ maxw gap))
-                                            (* (+ 1 r) (+ maxh gap))
-                                            0.0)
-                                      w h
-                                      (car vw) (cadr vw)
-                                      (nth 4 vw))
-                (setq i (1+ i)))
-              (princ (strcat "\n已把 " (itoa (length views))
-                             " 个布局合并到 [" target "]"))
-              ;; 删除源布局（先切到目标布局）
-              (setvar "ctab" target)
-              (foreach src srcs
-                (@layout:del-layout src))
-              (princ (strcat "\n合并完成: " target))
-              target)))))
+      (@layout:merge-core "view" target lst)))
 
 (defun @layout:layout-merge (/ target srcs src-str all)
   "布局合并（交互）：把多个布局合并到一个布局，每个源布局变成目标布局里一个视口"

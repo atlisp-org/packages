@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-28T20:01:38+08:00",
+    "generated": "2026-12-28T20:03:42+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -12730,7 +12730,7 @@
         "layout-name"
       ],
       "source_file": "at-layout/layout.lsp",
-      "line": 404,
+      "line": 342,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -12747,7 +12747,7 @@
         "layout"
       ],
       "source_file": "at-layout/layout.lsp",
-      "line": 295,
+      "line": 233,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -12783,7 +12783,7 @@
         "filter"
       ],
       "source_file": "at-layout/layout.lsp",
-      "line": 350,
+      "line": 288,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",

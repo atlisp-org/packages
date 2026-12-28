@@ -15,8 +15,8 @@
 (@:add-menus
  '(("布局视口工具"
     ("布局改名增减排序" "(@layout:tab-sort)")
-    ("布局合并" "(@layout:layout-merge)")
-    ("布局分图" "(@layout:layout-isolate)")
+    ("布局合并（主视口网格）" "(@layout:layout-merge)")
+    ("布局分图（按视口拆分）" "(@layout:layout-isolate)")
     ("布局选字重命名" "(@layout:layout-rename)")
     ("局部取图" "(@layout:jbqt)")
     ("局部放大（详图）" "(@layout:detail)")

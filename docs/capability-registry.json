@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T23:56:37+08:00",
+    "generated": "2026-12-28T23:58:34+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1151
+    "entry_count": 1152
   },
   "packages": [
     {
@@ -216,7 +216,7 @@
       "version": "1.2.23",
       "category": "通用",
       "description": "@lisp图层工具：功能包括图层的开关，锁定/解锁、冻结/解冻之类的。",
-      "ai_entries": 51
+      "ai_entries": 52
     },
     {
       "name": "at-layout",
@@ -12547,7 +12547,7 @@
         "prefix"
       ],
       "source_file": "at-layer/layers-ext.lsp",
-      "line": 648,
+      "line": 830,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -12615,7 +12615,7 @@
         "out-file"
       ],
       "source_file": "at-layer/layers-ext.lsp",
-      "line": 751,
+      "line": 933,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -12747,7 +12747,7 @@
         "keep"
       ],
       "source_file": "at-layer/layers-ext.lsp",
-      "line": 536,
+      "line": 718,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -12818,7 +12818,7 @@
         "order"
       ],
       "source_file": "at-layer/layers-ext.lsp",
-      "line": 708,
+      "line": 890,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -12835,7 +12835,7 @@
         "ents"
       ],
       "source_file": "at-layer/layers-ext.lsp",
-      "line": 421,
+      "line": 597,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -12859,6 +12859,23 @@
       "doc": "AI 入口：只解锁实体所在的层，锁定其它所有层，返回层名表。",
       "returns": "层名列表或 nil",
       "example": "(@layer:ai-lock-others (car (entsel)))"
+    },
+    {
+      "name": "@layer:ai-lock-reactor",
+      "package": "at-layer",
+      "namespace": "@layer",
+      "local_name": "ai-lock-reactor",
+      "params": [
+        "on"
+      ],
+      "source_file": "at-layer/layers-ext.lsp",
+      "line": 587,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：启用/关闭锁定实体保护反应器。启用后命令修改/删除带 LAYERLOCK 标记的实体会被自动恢复；on 非 nil 启用，nil 关闭。返回启用状态 t/nil",
+      "returns": "启用返回 t，关闭返回 nil",
+      "example": "(@layer:ai-lock-reactor t)"
     },
     {
       "name": "@layer:ai-make-layers",
@@ -13196,7 +13213,7 @@
         "layers"
       ],
       "source_file": "at-layer/layers-ext.lsp",
-      "line": 581,
+      "line": 763,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -13263,7 +13280,7 @@
         "ents"
       ],
       "source_file": "at-layer/layers-ext.lsp",
-      "line": 475,
+      "line": 657,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -13278,7 +13295,7 @@
       "local_name": "ai-unlock-all",
       "params": [],
       "source_file": "at-layer/layers-ext.lsp",
-      "line": 510,
+      "line": 692,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",

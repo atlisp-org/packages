@@ -412,11 +412,187 @@
   (setq r (vl-catch-all-apply 'regapp (list name)))
   t)
 
-(defun @layer:is-locked? (ent)
+(defun @layer:is-locked? (ent / xd)
   "判断实体是否带有 LAYERLOCK 锁定标记"
   "t 或 nil"
   "(@layer:is-locked? (car (entsel)))"
-  (if (and ent (assoc -3 (entget ent (list "LAYERLOCK")))) t nil))
+  (if (and ent
+           (setq xd (assoc -3 (entget ent (list "LAYERLOCK"))))
+           (cdr (assoc "LAYERLOCK" (cdr xd))))
+      t
+      nil))
+
+;; 反应器状态：*layer-lock-reactor* 反应器对象；*layer-lock-snapshots*
+;; 保存实体快照 ((ename . entget) ...)；*layer-lock-busy* 防止回调重入；
+;; *layer-lock-log* 记录被拦截恢复的实体 ((ename . 动作) ...)。
+
+(defun @layer:lock-snapshot-add (en / old snap)
+  "记录单个锁定实体的 entget 快照(含 LAYERLOCK xdata)，已存在则更新"
+  "t 或 nil"
+  "(@layer:lock-snapshot-add (car (entsel)))"
+  (if (and en (setq snap (entget en (list "LAYERLOCK"))))
+      (progn
+        (if (setq old (assoc en *layer-lock-snapshots*))
+            (setq *layer-lock-snapshots*
+                  (subst (cons en snap) old *layer-lock-snapshots*))
+            (setq *layer-lock-snapshots*
+                  (cons (cons en snap) *layer-lock-snapshots*)))
+        t)
+      nil))
+
+(defun @layer:lock-snapshot-remove (en / old)
+  "移除单个实体的锁定快照"
+  "t 或 nil"
+  "(@layer:lock-snapshot-remove (car (entsel)))"
+  (if (setq old (assoc en *layer-lock-snapshots*))
+      (progn
+        (setq *layer-lock-snapshots*
+              (vl-remove-if (lambda (x) (equal (car x) en))
+                            *layer-lock-snapshots*))
+        t)
+      nil))
+
+(defun @layer:lock-snapshot-all (/ ss en)
+  "为图中所有带 LAYERLOCK 标记的实体补建缺失快照(已有快照不覆盖)"
+  "快照数量"
+  "(@layer:lock-snapshot-all)"
+  (if (setq ss (ssget "_X" (list (cons -3 (list "LAYERLOCK")))))
+      (foreach en (pickset:to-list ss)
+        (if (not (assoc en *layer-lock-snapshots*))
+            (@layer:lock-snapshot-add en))))
+  (length *layer-lock-snapshots*))
+
+(defun @layer:lock-restore-one (en snap / was-deleted r newen)
+  "把实体恢复为快照内容(被删则先撤销删除，失败再 entmake 重建)"
+  "恢复后 (实体名 . 动作) 或 nil"
+  "(@layer:lock-restore-one (car (entsel)) (entget (car (entsel))))"
+  (setq was-deleted (null (entget en)))
+  (if was-deleted
+      (progn
+        (vl-catch-all-apply 'entdel (list en))
+        (setq was-deleted (null (entget en)))))
+  (if (null (entget en))
+      (progn
+        ;; 撤销删除失败时按快照重建(去掉句柄/所有者等只读组码)
+        (setq r (vl-catch-all-apply
+                 'entmake
+                 (list (vl-remove-if
+                        (lambda (x) (member (car x) '(-1 5 330 360 102)))
+                        snap))))
+        (if (and (not (vl-catch-all-error-p r)) r)
+            (progn
+              (setq newen (entlast))
+              (if newen (cons newen "recreate") nil))
+            nil))
+      (progn
+        (setq r (vl-catch-all-apply 'entmod (list snap)))
+        (if (vl-catch-all-error-p r)
+            nil
+            (cons en (if was-deleted "undelete" "restore"))))))
+
+(defun @layer:lock-check-locked (/ rec en snap cur res changed newen)
+  "检查全部锁定实体：被修改的 entmod 回快照，被删除的撤销删除/重建"
+  "被恢复的实体列表"
+  "(@layer:lock-check-locked)"
+  (if (and (not *layer-lock-busy*) *layer-lock-snapshots*)
+      (progn
+        (setq *layer-lock-busy* T)
+        (setq changed nil)
+        (foreach rec *layer-lock-snapshots*
+          (setq en (car rec)
+                snap (cdr rec))
+          (setq cur (if (and en (entget en))
+                        (entget en (list "LAYERLOCK"))
+                        nil))
+          (if (not (equal cur snap))
+              (progn
+                (setq res (@layer:lock-restore-one en snap))
+                (if res
+                    (progn
+                      (setq newen (car res))
+                      (if (not (equal newen en))
+                          (setq *layer-lock-snapshots*
+                                (subst (cons newen snap)
+                                       rec
+                                       *layer-lock-snapshots*)))
+                      (setq *layer-lock-log*
+                            (cons (cons newen (cdr res)) *layer-lock-log*))
+                      (setq changed (cons newen changed)))))))
+        (setq *layer-lock-busy* nil)
+        (if changed
+            (princ (strcat "\nat-layer: 已拦截并恢复 "
+                           (itoa (length changed))
+                           " 个锁定实体。")))
+        (reverse changed))
+      nil))
+
+(defun @layer:lock-command-event (reactor args)
+  "锁定实体保护反应器回调：命令开始/结束/取消/失败时检查并恢复锁定实体"
+  "被恢复的实体列表"
+  "(apply '@layer:lock-command-event (list nil nil))"
+  (vl-catch-all-apply '@layer:lock-check-locked nil))
+
+(defun @layer:lock-reactor-start (/ alive r)
+  "启动锁定实体保护反应器(拦截命令对锁定实体的修改/删除并恢复)；已启动则不重复挂"
+  "反应器对象，失败返回 nil"
+  "(@layer:lock-reactor-start)"
+  (setq alive nil)
+  (if *layer-lock-reactor*
+      (progn
+        (setq r (vl-catch-all-apply 'vlr-added-p (list *layer-lock-reactor*)))
+        (setq alive (if (vl-catch-all-error-p r) T r))))
+  (if alive
+      (progn
+        (@layer:lock-snapshot-all)
+        *layer-lock-reactor*)
+      (progn
+        (setq r (vl-catch-all-apply
+                 'vlr-command-reactor
+                 (list nil
+                       '((:vlr-commandWillStart . @layer:lock-command-event)
+                         (:vlr-commandEnded . @layer:lock-command-event)
+                         (:vlr-commandCancelled . @layer:lock-command-event)
+                         (:vlr-commandFailed . @layer:lock-command-event)))))
+        (if (vl-catch-all-error-p r)
+            (progn
+              (setq *layer-lock-reactor* nil)
+              (princ (strcat "\nat-layer: 无法启用锁定实体反应器: "
+                             (vl-catch-all-error-message r)))
+              nil)
+            (progn
+              (setq *layer-lock-reactor* r)
+              (@layer:lock-snapshot-all)
+              r)))))
+
+(defun @layer:lock-reactor-stop (/ )
+  "停止锁定实体保护反应器"
+  "t"
+  "(@layer:lock-reactor-stop)"
+  (if *layer-lock-reactor*
+      (progn
+        (vl-catch-all-apply 'vlr-remove (list *layer-lock-reactor*))
+        (setq *layer-lock-reactor* nil)))
+  t)
+
+(defun @layer:lock-reactor-enabled-p (/ r alive)
+  "查询锁定实体保护反应器是否处于启用状态"
+  "t 或 nil"
+  "(@layer:lock-reactor-enabled-p)"
+  (if *layer-lock-reactor*
+      (progn
+        (setq r (vl-catch-all-apply 'vlr-added-p (list *layer-lock-reactor*)))
+        (if (vl-catch-all-error-p r) T r))
+      nil))
+
+(defun @layer:ai-lock-reactor (on)
+  "AI 入口：启用/关闭锁定实体保护反应器。启用后命令修改/删除带 LAYERLOCK 标记的实体会被自动恢复；on 非 nil 启用，nil 关闭。返回启用状态 t/nil"
+  "启用返回 t，关闭返回 nil"
+  "(@layer:ai-lock-reactor t)"
+  (if on
+      (if (@layer:lock-reactor-start) T nil)
+      (progn
+        (@layer:lock-reactor-stop)
+        nil)))
 
 (defun @layer:ai-lock (ents / res en ed xd)
   "AI 入口：给选中实体打 LAYERLOCK xdata 标记(锁定实体标识)"
@@ -443,7 +619,10 @@
                                     (list (list -3
                                                 (list "LAYERLOCK"
                                                       (cons 1000 "1")))))))
+                (@layer:lock-snapshot-add en)
                 (setq res (cons en res)))))
+        (if res
+            (@layer:lock-reactor-start))
         (princ (strcat "锁定 " (itoa (length res)) " 个实体"))
         (reverse res))))
 
@@ -470,6 +649,9 @@
         ;; 本平台 entmod 不删除 xdata，改为把该应用的数据置空
         (entmod (list (cons -1 en)
                       (list -3 (list "LAYERLOCK"))))
+        (@layer:lock-snapshot-remove en)
+        (if (null *layer-lock-snapshots*)
+            (@layer:lock-reactor-stop))
         t)))
 
 (defun @layer:ai-unlock (ents / res en)

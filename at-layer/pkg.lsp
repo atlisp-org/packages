@@ -102,7 +102,13 @@
          (:PARAMS . "vport:视口;layers:图层名或表")
          (:COMMAND . "(@layer:ai-vp-freeze ${vport} ${layers})")
          (:INTERACTIVE . nil)
-         (:DESCRIPTION . "用 VPLAYER 在指定视口内冻结图层")))
+         (:DESCRIPTION . "用 VPLAYER 在指定视口内冻结图层"))
+        ((:NAME . "@layer:ai-lock-reactor")
+         (:LABEL . "锁定实体保护开关")
+         (:PARAMS . "on:t=启用/nil=关闭")
+         (:COMMAND . "(@layer:ai-lock-reactor ${on})")
+         (:INTERACTIVE . nil)
+         (:DESCRIPTION . "启用/关闭锁定实体反应器：命令修改或删除锁定实体时自动恢复")))
         (:FILES "at-layer"
             "layers-ext"
             "props-table"

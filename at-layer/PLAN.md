@@ -55,7 +55,7 @@ CAD 实测：TXT 含 `WALL`、`A/B`、`COLUMN` → `X-WALL`、`X-A_B`、`X-COLUM
 |---|---|---|
 | layer_key 数字面板（mini_layer_key 新建图层快捷键面板） | P2 | 需 DCL 界面 + 用户配置，iMini 为独立面板，工作量较大 |
 | lman 图层管理器（依赖 ET 电子表格控件） | P2 | 依赖 ActiveX 电子表格控件（ET），本环境不可用，明确不实现 |
-| 锁定实体反应器（vlr-command-end 拦截编辑） | P2 | iMini 的 mini_lockobjects 用反应器拦截修改；本实现交付 xdata 标记 + 查询函数（@layer:is-locked? / @layer:locked-list），反应器在 MCP/agent 环境下易出问题，如需可基于标记二次开发 |
+| 锁定实体反应器（vlr-command-end 拦截编辑） ✅ 2026-12-28 | P2 | 在既有 xdata 标记 + 查询函数（@layer:is-locked? / @layer:locked-list）基础上新增 `@layer:lock-snapshot-*` 快照与 `vlr-command-reactor`（commandWillStart/Ended/Cancelled/Failed）拦截：锁定实体被修改时 entmod 回快照、被删除时撤销删除/entmake 重建；`@layer:ai-lock` 自动启用，解锁清空后自动停止，可用 `@layer:ai-lock-reactor` 手动开关（MCP/agent 环境可关闭仅保留标记） |
 | 图层状态管理-切换（lxx_laman 式一键切换两份状态） ✅ 2026-12-28 | P2 | 已实现 `@layer:ai-toggle-state` / `@layer:toggle-state`（缺省 A/B 两份状态，自动判断当前状态并切换，缺失槽位自动用当前状态填充），菜单「图层状态」新增「切换两份状态」 |
 | 视口级图层状态（mini_vplayers 等） ✅ 2026-12-28 | P2 | 已实现 `layer-vplayer.lsp`：`@layer:ai-vp-freeze/thaw` 用 VPLAYER 按视口冻结/解冻，`@layer:ai-vplayer` / `ai-vplayer-query` / `ai-vplayer-apply` / `ai-vplayer-match` 保存与恢复视口图层状态（xdata APPID LAYERVP + 内存兜底），含交互入口与菜单「视口图层」 |
 
@@ -151,3 +151,12 @@ CSV 首次导入返回 nil 是 Windows 端 SMB 目录缓存未刷新（`findfile
   - 交互入口 `@layer:vplayer-freeze` / `@layer:vplayer-thaw` / `@layer:vplayer` /
     `@layer:vplayer-match`，菜单新增「视口图层」组 4 项。
   - `pkg.lsp` 增加文件与 AI 命令声明，README 增加「视口图层状态」说明。
+
+## 补充十二（2026-12-28）
+
+- ✅ 锁定实体反应器（vlr-command-end 拦截编辑）：在 `layers-ext.lsp` 中为每个锁定实体保存
+  entget 快照，新增 `@layer:lock-reactor-start/stop`、`@layer:lock-reactor-enabled-p`、
+  `@layer:ai-lock-reactor`。命令开始/结束/取消/失败回调检查快照，修改用 `entmod` 恢复、
+  删除用 `entdel` 撤销删除（失败则 `entmake` 重建）；`@layer:ai-lock` 自动启用，
+  解锁全部后自动停止，可手动关闭以兼容 MCP/agent 仅用标记的场景。`pkg.lsp` 增加 AI 命令声明，
+  README 更新说明与 AI 调用表。

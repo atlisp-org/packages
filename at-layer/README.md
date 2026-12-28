@@ -182,14 +182,18 @@
 
 ### 4. 锁定实体（xdata 标记）
 
-核心机制：给实体打 `LAYERLOCK` 应用名的 xdata（1000 码），供其他包/脚本识别锁定实体；
-不提供模态拦截，实体删除/修改后标记随实体消失。
+核心机制：给实体打 `LAYERLOCK` 应用名的 xdata（1000 码），并记录实体快照；
+`vlr-command-reactor` 在命令开始/结束/取消/失败时检查锁定实体，被修改的用 entmod 恢复快照，
+被删除的撤销删除（必要时 entmake 重建）。锁定实体时自动启用反应器，锁定清空时自动停止；
+MCP/agent 环境如需改用自定义拦截，可用 `@layer:ai-lock-reactor` 关闭反应器，仅保留标记与查询。
 
-- `@layer:lock-ents (ss)` — 给选中实体打 LAYERLOCK 标记。
+- `@layer:lock-ents (ss)` — 给选中实体打 LAYERLOCK 标记并启动保护。
 - `@layer:unlock-ents (ss)` — 移除选中实体的 LAYERLOCK 标记。
 - `@layer:unlock-ents-all ()` — 移除图中全部 LAYERLOCK 标记。
 - `@layer:is-locked? (ent)` — 判断实体是否带 LAYERLOCK 标记。
 - `@layer:locked-list ()` — 获取图中全部带标记的实体列表。
+- `@layer:ai-lock-reactor (on)` — 启用/关闭锁定实体保护反应器（t 启用，nil 关闭）。
+- `@layer:lock-reactor-enabled-p ()` — 查询保护反应器是否启用。
 - `@layer:ensure-app (name)` — 注册 xdata 应用名（辅助函数）。
 
 ### 5. 清理双$图层
@@ -239,6 +243,7 @@
 | `@layer:ai-unlock-all` | 无 | 被移除标记数量 | `(@layer:ai-unlock-all)` |
 | `@layer:is-locked?` | ent | t/nil | `(@layer:is-locked? (car (entsel)))` |
 | `@layer:locked-list` | 无 | 带标记实体列表 | `(@layer:locked-list)` |
+| `@layer:ai-lock-reactor` | on（t/nil） | 启用 t / 关闭 nil | `(@layer:ai-lock-reactor t)` |
 | `@layer:ai-kill-dollar` | keep（1=保留实体） | 删除的图层数 | `(@layer:ai-kill-dollar 1)` |
 | `@layer:ai-strcase` | mode("uc"/"lc"), layers(nil=全部) | (旧层 . 新层) 列表 | `(@layer:ai-strcase "uc" nil)` |
 | `@layer:ai-by-color` | ents, prefix（nil=颜色） | 生成的图层列表 | `(@layer:ai-by-color (list (car (entsel))) "颜色")` |

@@ -2394,7 +2394,8 @@
 
 (@:add-menus
  '(("编辑扩展5"
-    ("相同连线" "(at-edit:connect-same)"))))
+    ("相同连线" "(at-edit:connect-same)")
+    ("沿曲线复制" "(at-edit:copy-along-curve)"))))
 
 (defun at-edit:connect-same (/ e1 e2 r)
   (setq e1 (car (entsel "\n第一条折线: ")))
@@ -2405,4 +2406,181 @@
             (progn
               (setq r (at-edit:ai-connect-same e1 e2 nil))
               (princ (strcat "\n已连接 " (itoa (if r (length r) 0)) " 条"))))))
+  (princ))
+
+;; ============ 沿曲线等距复制（mini_CopyAlongCurve） ============
+
+(defun at-edit:curve-ent-p (ent / d typ)
+  "内部：按 DXF 类型判断图元是否为可测长曲线（不用 vlax-curve-isCurve）。"
+  "T 或 nil"
+  "(at-edit:curve-ent-p (car (entsel)))"
+  (setq d (if (and ent (eq 'ename (type ent))) (entget ent) nil)
+        typ (if d (cdr (assoc 0 d)) nil))
+  (if (and typ
+           (member typ '("LINE" "ARC" "CIRCLE" "ELLIPSE" "SPLINE"
+                         "LWPOLYLINE" "POLYLINE" "HELIX")))
+      T
+      nil))
+
+(defun at-edit:curve-len (obj / ep r)
+  "内部：取 VLA 曲线总弧长，失败返回 nil。"
+  "实数或 nil"
+  "(at-edit:curve-len (vlax-ename->vla-object (car (entsel))))"
+  (setq ep (vl-catch-all-apply 'vlax-curve-getEndParam (list obj)))
+  (if (or (vl-catch-all-error-p ep) (null ep))
+      nil
+      (progn
+        (setq r (vl-catch-all-apply 'vlax-curve-getDistAtParam (list obj ep)))
+        (if (or (vl-catch-all-error-p r) (null r) (<= r 0.0))
+            nil
+            r))))
+
+(defun at-edit:curve-pt (obj dist / p)
+  "内部：取 VLA 曲线上弧长 dist 处的点，失败返回 nil。"
+  "点表或 nil"
+  "(at-edit:curve-pt (vlax-ename->vla-object (car (entsel))) 10.0)"
+  (setq p (vl-catch-all-apply 'vlax-curve-getPointAtDist (list obj dist)))
+  (if (or (vl-catch-all-error-p p) (null p)) nil p))
+
+(defun at-edit:curve-tang (obj dist / par dv)
+  "内部：取 VLA 曲线在弧长 dist 处的切线角（弧度），失败返回 nil。"
+  "实数或 nil"
+  "(at-edit:curve-tang (vlax-ename->vla-object (car (entsel))) 10.0)"
+  (setq par (vl-catch-all-apply 'vlax-curve-getParamAtDist (list obj dist)))
+  (if (or (vl-catch-all-error-p par) (null par))
+      nil
+      (progn
+        (setq dv (vl-catch-all-apply 'vlax-curve-getFirstDeriv (list obj par)))
+        (if (or (vl-catch-all-error-p dv) (null dv))
+            nil
+            (if (and (< (abs (car dv)) 1e-12) (< (abs (cadr dv)) 1e-12))
+                nil
+                (angle '(0.0 0.0 0.0)
+                       (list (car dv) (cadr dv) 0.0)))))))
+
+(defun at-edit:ent-dir (ent / d typ)
+  "内部：取源图元自身方向角（直线取起终点方向，文字/块取 50 组码）。"
+  "实数"
+  "(at-edit:ent-dir (car (entsel)))"
+  (setq d (entget ent)
+        typ (if d (cdr (assoc 0 d)) nil))
+  (cond
+    ((null d) 0.0)
+    ((= typ "LINE")
+     (angle (cdr (assoc 10 d)) (cdr (assoc 11 d))))
+    ((member typ '("INSERT" "TEXT" "MTEXT" "ATTDEF" "ATTRIB"))
+     (if (assoc 50 d) (cdr (assoc 50 d)) 0.0))
+    (t 0.0)))
+
+(defun at-edit:ai-copy-along-curve (obj curve count spacing layer align
+                                    / lst cobj clen base srcang pts dist i n
+                                      d p vec tang new res e)
+  "AI 入口：沿路径曲线按弧长等距复制源图元，返回新图元表，失败返回 nil。
+obj: 源图元或图元表；curve: 路径曲线（LINE/ARC/CIRCLE/ELLIPSE/SPLINE/
+LWPOLYLINE/POLYLINE/HELIX）；count: 副本份数，按整条路径等分放在
+len/count .. len；spacing: 弧长间距，优先于 count，自路径起点每 spacing
+复制一份；layer: 新图元图层（nil 保持源图层）；align: 非 nil 时按路径
+切线方向旋转副本（以源图元自身方向为基准）。
+示例: (at-edit:ai-copy-along-curve (car (entsel)) (car (entsel)) 5 nil nil T)"
+  "ename 列表或 nil"
+  "(at-edit:ai-copy-along-curve (car (entsel)) (car (entsel)) nil 100.0 nil T)"
+  (setq lst (at-edit:norm-ents obj))
+  (if (or (null lst)
+          (null curve)
+          (not (at-edit:curve-ent-p curve))
+          (and (not (and (numberp spacing) (> spacing 0.0)))
+               (not (and (numberp count) (>= count 1)))))
+      (progn
+        (princ "at-edit:ai-copy-along-curve: 需要源图元、曲线路径及 count/spacing")
+        nil)
+      (progn
+        (setq cobj (vl-catch-all-apply 'vlax-ename->vla-object (list curve)))
+        (if (vl-catch-all-error-p cobj) (setq cobj nil))
+        (setq clen (if cobj (at-edit:curve-len cobj) nil))
+        (if (or (null clen) (<= clen 0.0))
+            (progn
+              (princ "at-edit:ai-copy-along-curve: 曲线无有效长度")
+              nil)
+            (progn
+              (setq base (at-edit:ent-pt (car lst))
+                    srcang (at-edit:ent-dir (car lst))
+                    pts nil)
+              (if (and (numberp spacing) (> spacing 0.0))
+                  (progn
+                    (setq dist spacing)
+                    (while (<= dist (+ clen 1e-9))
+                      (setq pts (cons dist pts))
+                      (setq dist (+ dist spacing))))
+                  (progn
+                    (setq n (fix count)
+                          i 1)
+                    (while (<= i n)
+                      (setq pts (cons (* clen (/ (float i) (float n))) pts))
+                      (setq i (1+ i)))))
+              (setq pts (reverse pts))
+              (if (null pts)
+                  (progn
+                    (princ "at-edit:ai-copy-along-curve: 间距大于曲线长度，未生成副本")
+                    nil)
+                  (progn
+                    (command "_.UNDO" "Begin")
+                    (setq res nil)
+                    (foreach d pts
+                      (setq p (at-edit:curve-pt cobj d))
+                      (if p
+                          (progn
+                            (setq vec (list (- (car p) (car base))
+                                            (- (cadr p) (cadr base))
+                                            (- (if (caddr p) (caddr p) 0.0)
+                                               (if (caddr base) (caddr base) 0.0)))
+                                  new (at-edit:clone-ents lst))
+                            (if new
+                                (progn
+                                  (at-edit:translate-ents new vec)
+                                  (if layer
+                                      (foreach e new
+                                        (entity:putdxf e 8 layer)))
+                                  (if align
+                                      (progn
+                                        (setq tang (at-edit:curve-tang cobj d))
+                                        (if tang
+                                            (foreach e new
+                                              (vl-catch-all-apply
+                                               'vla-rotate
+                                               (list (vlax-ename->vla-object e)
+                                                     (vlax-3d-point p)
+                                                     (- tang srcang)))))))
+                                  (setq res (append res new))))))
+                    (command "_.UNDO" "End")
+                    (if res
+                        (progn
+                          (princ (strcat "\n沿曲线复制完成，"
+                                         (itoa (length res)) " 个新图元。"))
+                          res)
+                        (progn
+                          (princ "at-edit:ai-copy-along-curve: 未生成副本")
+                          nil))))))))))
+
+(defun at-edit:copy-along-curve (/ src curve n d al)
+  "交互入口：沿曲线等距复制（选对象 → 选路径曲线 → 间距或份数 → 切线对齐）。"
+  "ename 列表或 nil"
+  "(at-edit:copy-along-curve)"
+  (if (and (setq src (ssget "_:L"))
+           (setq curve (car (entsel "\n选择路径曲线: "))))
+      (progn
+        (setq d (getdist "\n复制间距 <回车按份数>: "))
+        (if d
+            (setq n nil)
+            (progn
+              (setq n (getint "\n复制份数 <5>: "))
+              (if (null n) (setq n 5))))
+        (setq al (getkword "\n副本按路径切线旋转? [是(Y)/否(N)] <N>: "))
+        (at-edit:ai-copy-along-curve (pickset:to-list src) curve n d nil
+                                     (equal "Y" al)))
+      (princ "\n未选择源对象或路径曲线。"))
+  (princ))
+
+(defun c:copyalongcurve ()
+  "命令入口：沿曲线等距复制。"
+  (at-edit:copy-along-curve)
   (princ))

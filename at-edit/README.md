@@ -291,7 +291,7 @@ LWPOLYLINE / POLYLINE / INSERT / ELLIPSE / SPLINE；其余类型（HATCH、DIMEN
 | 多段线 | `ai-pl-reverse` `ai-extrude-vertex` `ai-distort-line` `ai-vertex-circles` |
 | 双线/边界 | `ai-width-line` `ai-doubleline-divide` `ai-double-line-trim` `ai-boundary-grid` `ai-sharp-corners` `ai-chamfer-corner` `ai-frame-trim` `ai-circle-clean` |
 | 符号/花样 | `ai-angle-line` `ai-arc-corner` `ai-pattern-line` `ai-line-with-circles` `ai-callout` `ai-solid-circle` `ai-mline` |
-| 复制 | `ai-trace-copy` `ai-direction-copy` `ai-angle-copy` `ai-inter-copy` `ai-self-break` |
+| 复制 | `ai-trace-copy` `ai-direction-copy` `ai-angle-copy` `ai-inter-copy` `ai-self-break` `ai-copy-along-curve` |
 | 系统/视图 | `ai-osnap` `ai-draw-angle` `ai-view-twist` `ai-start-point` |
 
 ```lisp
@@ -315,6 +315,23 @@ LWPOLYLINE 逐段裁剪，`双框内剪` 已按内框矩形裁剪直线/多段�
 
 ```lisp
 (at-edit:ai-connect-same (car (entsel)) (car (entsel)) nil)
+```
+
+## AI 调用：沿曲线等距复制（2026-12-28）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-edit:ai-copy-along-curve` | `obj curve count spacing layer align` | 沿路径曲线按弧长等距复制源图元；`spacing` 优先于 `count`，`align` 非 nil 按切线旋转 |
+| `at-edit:copy-along-curve` / `C:COPYALONGCURVE` | — | 交互入口：选对象 → 选路径曲线 → 间距（或回车改份数）→ 是否切线对齐 |
+
+- 路径支持 LINE/ARC/CIRCLE/ELLIPSE/SPLINE/LWPOLYLINE/POLYLINE/HELIX。
+- `count` 模式按整条路径等分，副本位于 `len/count .. len`；`spacing` 模式自路径起点
+  每 `spacing` 复制一份，直到不超过路径长度。
+- 源图元组以第一个图元的 10 组码为定位基点，整组平移；`align` 时以源图元方向为基准旋转。
+
+```lisp
+(at-edit:ai-copy-along-curve (car (entsel)) (car (entsel)) nil 100.0 nil T)
+(at-edit:ai-copy-along-curve (ssget) (car (entsel)) 5 nil nil nil)
 ```
 
 ## AI 调用：旋转视图（2026-12-08）

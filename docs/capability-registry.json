@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T19:05:29+08:00",
+    "generated": "2026-12-28T19:07:07+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1072
+    "entry_count": 1073
   },
   "packages": [
     {
@@ -146,7 +146,7 @@
       "version": "0.2.10",
       "category": "通用",
       "description": "全能编辑工具：缩放/移动/复制/镜像增强、动态偏移、全能修剪、打断、多段线编辑、布尔运算、轮廓提取、变形、遮罩等，复现 iMini 编辑类命令。",
-      "ai_entries": 135
+      "ai_entries": 136
     },
     {
       "name": "at-elec",
@@ -6927,6 +6927,28 @@
       "doc": "相同连线：把两条折线按顶点一一连线（点数不同时取较小值）。\n   返回连线表，失败 nil。",
       "returns": "ename 列表或 nil",
       "example": "(at-edit:ai-connect-same (car (entsel)) (car (entsel)) nil)"
+    },
+    {
+      "name": "at-edit:ai-copy-along-curve",
+      "package": "at-edit",
+      "namespace": "at-edit",
+      "local_name": "ai-copy-along-curve",
+      "params": [
+        "obj",
+        "curve",
+        "count",
+        "spacing",
+        "layer",
+        "align"
+      ],
+      "source_file": "at-edit/edit-extra.lsp",
+      "line": 2475,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：沿路径曲线按弧长等距复制源图元，返回新图元表，失败返回 nil。\nobj: 源图元或图元表；curve: 路径曲线（LINE/ARC/CIRCLE/ELLIPSE/SPLINE/\nLWPOLYLINE/POLYLINE/HELIX）；count: 副本份数，按整条路径等分放在\nlen/count .. len；spacing: 弧长间距，优先于 count，自路径起点每 spacing\n复制一份；layer: 新图元图层（nil 保持源图层）；align: 非 nil 时按路径\n切线方向旋转副本（以源图元自身方向为基准）。\n示例: (at-edit:ai-copy-along-curve (car (entsel)) (car (entsel)) 5 nil nil T)",
+      "returns": "ename 列表或 nil",
+      "example": "(at-edit:ai-copy-along-curve (car (entsel)) (car (entsel)) nil 100.0 nil T)"
     },
     {
       "name": "at-edit:ai-copy-at-vertices",

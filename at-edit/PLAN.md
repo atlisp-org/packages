@@ -75,7 +75,7 @@ INSERT/ELLIPSE/SPLINE，其余类型跳过并计入 `skipped`。
 | P1 | mini_pline_divide | 按面积分封闭多段线 | 二分法求分割线位置 |
 | P1 | mini_curve_div / mini_divide_sp | 加线等分 / 等弦长均分曲线 | 与 curve:* 库结合 |
 | P1 | mini_trans_reg | 四边形变形 | 四点透视变换矩阵 |
-| P1 | mini_CopyAlongCurve | 沿路径无缝复制 | 按弧长等距复制 |
+| P1 | mini_CopyAlongCurve | 沿路径无缝复制 | ✅ 已实现 `at-edit:ai-copy-along-curve` / `at-edit:copy-along-curve` / `C:COPYALONGCURVE`（按弧长等距复制，支持份数/间距与路径切线对齐） |
 | P2 | mini_freehand | 手绘抖动效果 | 线段加随机扰动 |
 | P2 | mini_mpolyout | 带宽度多段线变线框 | 宽度轮廓展开 |
 | P2 | mini_chk_open | 检查闭合画圆 | 开口位置检测 |

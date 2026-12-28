@@ -5,6 +5,10 @@
 
 (@:define-config '@elec:circut-prefix "WL" "回路编号前缀")
 (@:define-config '@elec:circut-start 1 "回路起始编号")
+(@:define-config '@elec:circut-offset 200.0 "回路编号文字偏移距离")
+(@:define-config '@elec:circut-direction "above" "回路编号方向: above 上方 / below 下方 / along 沿线")
+(@:define-config '@elec:circut-layer "ELEC-CIRCUIT" "回路编号文字图层，空=当前层")
+(@:define-config '@elec:circut-group T "回路编号文字是否与回路线编组")
 (@:define-config '@elec:cable-layer "ELEC-CABLE" "电缆标注图层")
 (@:define-config '@elec:panel-blkname "配电箱" "配电箱图块名")
 (@:define-config '@elec:demand-factor 0.7 "负荷计算需要系数 Kd")
@@ -33,17 +37,37 @@
 ;;; ============================================================
 ;;; 回路编号
 ;;; ============================================================
-(defun @elec:circut-numbering (/ prefix start ss)
-  "对选中的回路线进行编号"
+(defun @elec:circut-numbering (/ prefix start ss dir off kw lay group-p)
+  "对选中的回路线进行编号（可选方向/偏移，文字入指定图层并与线编组）"
   (@:help '("选择回路线，按顺序为每个回路编号。"
-            "编号格式: 前缀-序号, 如 WL-01, WL-02"))
+            "编号格式: 前缀-序号, 如 WL-01, WL-02"
+            "偏移(@elec:circut-offset)、图层(@elec:circut-layer)、"
+            "编组(@elec:circut-group)可在电气设置中配置；方向在此选择。"))
   (setq prefix (@:get-config '@elec:circut-prefix))
   (setq start (@:get-config '@elec:circut-start))
+  (setq dir (@elec:circut-norm-dir (@:get-config '@elec:circut-direction)))
+  (initget "A B L")
+  (setq kw (getkword (strcat "\n编号方向 [上方(A)/下方(B)/沿线(L)] <"
+                             (cond ((= dir "below") "下方")
+                                   ((= dir "along") "沿线")
+                                   (t "上方"))
+                             ">: ")))
+  (if kw (setq dir (@elec:circut-norm-dir kw)))
+  (setq off (@:get-config '@elec:circut-offset))
+  (if (or (null off) (not (numberp off))) (setq off 200.0))
+  (setq off (getdist (strcat "\n文字偏移距离 <" (rtos off 2 1) ">: ")))
+  (if (or (null off) (not (numberp off)))
+      (progn
+        (setq off (@:get-config '@elec:circut-offset))
+        (if (or (null off) (not (numberp off))) (setq off 200.0))))
+  (setq lay (@:get-config '@elec:circut-layer))
+  (setq group-p (@:get-config '@elec:circut-group))
   (@:prompt "请选择需要编号的回路线:")
   (setq ss (ssget '((0 . "*line"))))
   (if ss
       (princ (strcat "\n已编号 "
-                     (itoa (@elec:ai-circut-numbering ss prefix start))
+                     (itoa (@elec:circut-numbering-core
+                            ss prefix start off dir lay group-p))
                      " 个回路。"))
     (@:prompt "未选中任何线。"))
   (princ))

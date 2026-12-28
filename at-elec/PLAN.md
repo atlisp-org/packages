@@ -44,7 +44,7 @@
 - **I2 dyndraw 用法错误（P1）✅ 2026-12-28**：menu-insert-equip 改为调用 `@elec:insert-equip-dyndraw`，新函数兼容两种 `ui:dyndraw` 契约——优先尝试绘制函数 `(lambda (pt) (block:insert ... pt ...))` 延迟插入（符合本条建议），若当前内核的 `ui:dyndraw` 只接受已插入图元（本仓库 lib 现状：ename/选择集 + 基点，随光标移动），则回退为先插基点再交给 dyndraw 拖动，右键取消会被 dyndraw 自动删除，不再把函数或 ename 混用；插入失败返回 nil。
 - **I3 炸开后再查 ename（P1）**：draw-readme 先 `vla-explode` 删块引用，再对原 ename `entity:getdxf readme-elec 0`（:184-187）→ ename 已失效，报错；删掉这段无意义检查。
 - **I4 下载竞态（P1）✅ 2026-12-28**：原 `(sleep 3)` 等待下载完成不可靠；已改为 `@:down-pkg-file` 返回值检查 + `findfile` 重试（每 1 秒、最多 10 次），见 `@elec:down-dwg`。
-- **I5 编号/标注 UX（P1）**：circut-numbering 的 help 说"选择配电箱块"，实际选线（:35-39）；偏移 200 与角度固定，无方向选项；文本不随线编组、不入指定图层。
+- **I5 编号/标注 UX（P1）✅ 2026-12-28**：circut-numbering 的 help 改为选择回路线；偏移/方向/图层配置化（`@elec:circut-offset` / `circut-direction` / `circut-layer` / `circut-group`），交互支持方向选择（上方/下方/沿线），编号文字入指定图层并与回路线编组，详见文末「I5 编号/标注 UX」。
 - **I6 Kd 硬编码（P2）**：load-stat 的 0.7（:108）配置化。
 - **I7 文字样式硬编码（P2）**："mm" 样式假设存在（:51/:82），缺失即 entmake 失败；跟随当前样式或 `@::text-style`。
 - **I8 重复计算（P2）**：cable-label 对同一 ent 调 4 次 `curve:get-points`（:75-81）；仅支持单线（entsel），无批量。
@@ -67,7 +67,7 @@
 | I2 dyndraw | P1 | 0.5h | ✅ 2026-12-28 |
 | I3 炸开检查 | P1 | 0.2h | — |
 | I4 下载竞态 | P1 | 1h | ✅ 2026-12-28 |
-| I5 编号 UX | P1 | 1.5h | — |
+| I5 编号 UX | P1 | 1.5h | ✅ 2026-12-28 |
 | F1 表格落图 | P1 | 3h | — |
 | F2 配电箱统计 | P1 | 4h | 核心功能补全 |
 | F3 设备库本地化 | P1 | 2h | ✅ 2026-12-28 |
@@ -154,3 +154,23 @@
 - `@elec:menu-insert-equip` 改为先查 `@elec:equip-file`，命中则直接 dyndraw 插入，
   不再弹下载提示；仅本地缺失时回退 `@elec:down-dwg` 下载（保留 I4 竞态修复与失败提示）。
 - 状态：`atlisp-lint` 0 error；DWG 经 LibreDWG 回读校验；未 CAD 实测（交互插入依赖 CAD 环境）。
+
+## I5 编号/标注 UX（✅ 2026-12-28）
+
+- 修正 `@elec:circut-numbering` 帮助：明确选择回路线进行编号（原帮助误称选择配电箱块）。
+- 新增配置（at-elec.lsp）：
+  - `@elec:circut-offset`（默认 200.0）文字距回路线偏移距离；
+  - `@elec:circut-direction`（默认 "above"）方向：above 上方 / below 下方 / along 沿线；
+  - `@elec:circut-layer`（默认 "ELEC-CIRCUIT"，空串=当前层）编号文字图层，缺失自动创建；
+  - `@elec:circut-group`（默认 T）编号文字是否与回路线自动编组。
+- 新增 `@elec:circut-numbering-core (sel prefix start offset dir lay group-p)`（ai.lsp）：
+  编号核心，支持方向/偏移/图层/编组；above/below 文字保持水平按方向偏移，
+  along 沿曲线切向旋转并法向偏移（旋转规范化到 [-pi/2,pi/2] 保证可读）；
+  编号文字写入指定图层，并与对应回路线组成组（组名取编号如 WL-01，重名自动加后缀，
+  编组失败不影响编号）；返回编号数量并保持更新 `@elec:circut-start` 的既有行为。
+- `@elec:ai-circut-numbering (sel prefix start)` 保持原三参契约与返回数量，
+  内部委托 core 并读取上述配置（无交互）。
+- `@elec:circut-numbering` 交互流程新增方向关键字选择（上方(A)/下方(B)/沿线(L)）
+  与偏移距离输入（回车取配置值），随后选线编号；图层/编组取配置。
+- 版本 0.1.5。状态：`atlisp-lint` 0 error；CAD 真机 MCP 实测通过（上方/下方/沿线位置与旋转、
+  图层、编组 2 图元、AI 三参入口与 `@elec:circut-start` 递增，详见 README）。

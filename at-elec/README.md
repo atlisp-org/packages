@@ -74,7 +74,7 @@
 
 ## 版本
 
-- 0.1.4
+- 0.1.5
 
 ## 许可证
 
@@ -137,3 +137,32 @@
 |---|---|
 | `@elec:equip-dir` | 返回 at-elec 包目录（优先 `@::package-path`，退回 `@:*prefix*` + `packages/at-elec/`） |
 | `@elec:equip-file name` | 返回本地设备 dwg 完整路径（包目录 / `packages/at-elec/`），缺失返回 nil |
+
+## 回路编号 UX（I5，2026-12-28，0.1.5）
+
+「回路编号」选中回路线后编号，新增方向与偏移选项，编号文字放入指定图层并与回路线编组。
+
+| 配置 | 默认 | 说明 |
+|---|---|---|
+| `@elec:circut-offset` | `200.0` | 文字距回路线的偏移距离 |
+| `@elec:circut-direction` | `"above"` | 方向：`above` 上方 / `below` 下方 / `along` 沿线 |
+| `@elec:circut-layer` | `"ELEC-CIRCUIT"` | 编号文字图层（空串沿用当前层），不存在自动创建 |
+| `@elec:circut-group` | `T` | 编号文字与对应回路线自动编组（组名如 `WL-01`） |
+
+| 函数 | 说明 |
+|---|---|
+| `@elec:circut-numbering-core sel prefix start offset dir lay group-p` | 编号核心：`offset`/`dir`/`lay`/`group-p` 为 nil 时取配置；返回编号数量并更新 `@elec:circut-start` |
+| `@elec:ai-circut-numbering sel prefix start` | 保持原三参契约，方向/偏移/图层/编组取配置，返回编号数量 |
+| `@elec:circut-numbering` | 交互入口：选择方向（上方(A)/下方(B)/沿线(L)）与偏移距离（回车取配置）后选线编号 |
+
+```lisp
+;; 沿线上侧偏移 300，放入 ELEC-CIRCUIT 层并编组
+(@elec:circut-numbering-core (ssget '((0 . "LINE"))) "WL" 1 300 "along" "ELEC-CIRCUIT" T)
+```
+
+CAD 真机 MCP 实测（AutoCAD 24.1s，`new_document` 临时文档，未保存）：
+- 上方偏移 200：`WL-01`，对齐点 `(500.0 200.0 0.0)`，图层 `ELEC-CIRCUIT`；
+- 下方偏移 150：`WL-02`，对齐点 `(500.0 350.0 0.0)`；
+- 沿线偏移 200（45° 线）：`WL-03`，旋转 `0.7854`，对齐点 `(358.579 641.421 0.0)`；
+- `@elec:ai-circut-numbering` 三参入口返回 `1`，`circut-start` 更新为 `11`；
+- 组 `WL-01`/`WL-02`/`WL-03`/`WL-10` 创建成功，组内图元数 `2`（回路线 + 编号文字）。

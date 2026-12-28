@@ -394,13 +394,13 @@
     {
       "name": "at-elec",
       "tier": "core",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "category": "电气",
       "required": "at-pm",
       "locale": "CHS",
       "opensource": "0",
       "files": 5,
-      "defuns": 75,
+      "defuns": 81,
       "ai_entries": 13,
       "menus": 2,
       "namespaces": [

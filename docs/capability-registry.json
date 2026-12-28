@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-28T19:28:50+08:00",
+    "generated": "2026-12-28T19:31:49+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -150,7 +150,7 @@
     },
     {
       "name": "at-elec",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "category": "电气",
       "description": "建筑电气设计工具：回路编号、电缆标注、负荷统计、设备统计与插入等。",
       "ai_entries": 13
@@ -9083,7 +9083,7 @@
         "cable-type"
       ],
       "source_file": "at-elec/ai.lsp",
-      "line": 139,
+      "line": 284,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9137,11 +9137,11 @@
         "start"
       ],
       "source_file": "at-elec/ai.lsp",
-      "line": 104,
+      "line": 274,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：给曲线回路编号，返回编号数量。\n  sel 为选择集/ename/ename 列表；prefix 为 nil 时取配置；start 为 nil 时取配置。\n  示例: (@elec:ai-circut-numbering (ssget '((0 . \"*line\"))) \"WL\" 1)",
+      "doc": "AI 入口：给曲线回路编号，返回编号数量（无交互）。\n  sel 为选择集/ename/ename 列表；prefix 为 nil 时取配置；start 为 nil 时取配置。\n  方向/偏移/图层/编组取配置 @elec:circut-direction / offset / layer / group，\n  编号文字自动放入指定图层并与回路线编组；可用 @elec:circut-numbering-core 覆盖。\n  示例: (@elec:ai-circut-numbering (ssget '((0 . \"*line\"))) \"WL\" 1)",
       "returns": "整数",
       "example": "(@elec:ai-circut-numbering (ssget '((0 . \"*line\"))) \"WL\" 1)"
     },
@@ -9169,7 +9169,7 @@
         "sel"
       ],
       "source_file": "at-elec/ai.lsp",
-      "line": 93,
+      "line": 100,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -9203,7 +9203,7 @@
         "sel"
       ],
       "source_file": "at-elec/ai.lsp",
-      "line": 81,
+      "line": 88,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

@@ -898,9 +898,9 @@
                                                         cuts x res broken work ndel e
                                                         p pieces)
   "AI 入口：框选打断并删除短线：先在图元交点处打断（保留断点），再删除短于阈值的线段
-   ss：选择集或图元列表，nil=全图；min-len：短线阈值（nil/0 只打断不删）；tol：交点容差（nil 用 0.001）
-   \"((:broken n) (:deleted n))，无图元返回 nil\"
-   \"(at-purge:ai-break-erase nil 10 0.001)\""
+   ss：选择集或图元列表，nil=全图；min-len：短线阈值（nil/0 只打断不删）；tol：交点容差（nil 用 0.001）"
+  "((:broken n) (:deleted n))，无图元返回 nil"
+  "(at-purge:ai-break-erase nil 10 0.001)"
   (if (or (null min-len) (< min-len 0))
       (setq min-len 0.0))
   (if (or (null tol) (<= tol 0))

@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 263,
+      "total": 261,
       "by_kind": {
         "compliance-mapping": 27,
         "docstring-missing": 1,
-        "example-missing": 127,
-        "returns-missing": 108
+        "example-missing": 126,
+        "returns-missing": 107
       },
       "registry_entries": 1153,
       "compliance_rules": 48,
@@ -1728,19 +1728,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:at-purge:ai-break-erase",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-purge:ai-break-erase 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-purge:ai-break-erase",
-        "package": "at-purge",
-        "source_file": "at-purge/purge-extra.lsp",
-        "line": 897
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:at-purge:ai-clean-lines",
       "kind": "example-missing",
       "priority": "P2",
@@ -3128,19 +3115,6 @@
         "package": "at-proxy",
         "source_file": "at-proxy/at-proxy.lsp",
         "line": 811
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-purge:ai-break-erase",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-purge:ai-break-erase 明确返回值说明",
-      "evidence": {
-        "entry": "at-purge:ai-break-erase",
-        "package": "at-purge",
-        "source_file": "at-purge/purge-extra.lsp",
-        "line": 897
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

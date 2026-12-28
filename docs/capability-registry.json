@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T06:29:44+08:00",
+    "generated": "2026-12-29T06:30:41+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -15865,7 +15865,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：框选打断并删除短线：先在图元交点处打断（保留断点），再删除短于阈值的线段\n   ss：选择集或图元列表，nil=全图；min-len：短线阈值（nil/0 只打断不删）；tol：交点容差（nil 用 0.001）\n   \"((:broken n) (:deleted n))，无图元返回 nil\"\n   \"(at-purge:ai-break-erase nil 10 0.001)\""
+      "doc": "AI 入口：框选打断并删除短线：先在图元交点处打断（保留断点），再删除短于阈值的线段\n   ss：选择集或图元列表，nil=全图；min-len：短线阈值（nil/0 只打断不删）；tol：交点容差（nil 用 0.001）",
+      "returns": "((:broken n) (:deleted n))，无图元返回 nil",
+      "example": "(at-purge:ai-break-erase nil 10 0.001)"
     },
     {
       "name": "at-purge:ai-clean-lines",

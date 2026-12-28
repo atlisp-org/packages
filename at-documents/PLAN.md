@@ -23,7 +23,7 @@
 ## 3. 新功能（NEW）
 - **F1 文档覆盖 lib/src（P1）**：gen-libdoc 现只扫 `packages\base\lib-*.lsp`（旧布局）；补扫 `lib/src/<ns>/<fn>.lsp`（58 个命名空间），分类从目录名取，`lib-*.libdoc` 与新 `<ns>.libdoc` 并存过渡。
 - **F2 文档缺失校验命令（P1）**：新增 `(at-documents:check-docs)`——对照 `:FILES` 的 `.libdoc` 与实际文件、对照 lib/src 命名空间，列出缺失项（本次 P0 问题即由此类工具兜底）。
-- **F3 在线文档站（P2）**：openai.csv 之外，libdoc → Markdown 站点（每分类一页 + 搜索），与 atlisp.cn 的 package-info 联动。
+- **F3 在线文档站（P2，✅ 已完成）**：新增 `at-documents:gen-doc-site` / 无交互入口 `at-documents:ai-gen-doc-site`，由 `.libdoc` 生成 Markdown 站点：`index.md`（分类目录/统计）、每分类一页 `<分类>.md`（含说明/用法/参数/返回值/示例）、`search.md`（全量函数索引表）与 `search.html`（内嵌 JSON 的离线全文搜索页），各页均链接 atlisp.cn 的 `package-info/at-documents`。
 - **F4 文档内跳转/复制（P2，✅ 已完成）**：Detail 弹窗改用 DCL `list_box` 可滚动显示并新增"复制用法"按钮（写入系统剪贴板，状态栏提示 Copied!）；Src 弹窗改为 DCL `list_box` 可滚动文本区，并附"复制源码"按钮，长源码不再被 alert 截断。新增无交互入口 `at-documents:ai-copy-usage` 供 AI/脚本复制函数用法；主对话框通过 `done_dialog` 状态码 + 恢复筛选/搜索状态重开，避免嵌套 DCL 弹窗。
 - **F5 作者/标签筛选（P2）**：DCL 中 author 分支已有注释占位（:175-178）；补全（libdoc 格式需加作者字段）。
 - **F6 使用频率统计（P2）**：记录函数被 Detail/Src 查看次数，输出高频函数表，指导文档质量排序。
@@ -58,7 +58,7 @@
 | F2 缺失校验 | P1 | 1h | — |
 | I3 路径硬编码 | P1 | 1.5h | — |
 | I4 at-pm 守卫 | P1 | 0.5h | — |
-| F3 文档站 | P2 | 4h | — |
+| F3 文档站 | P2 | 4h | ✅ 已完成：`gen-doc-site`/`ai-gen-doc-site` 生成 Markdown 站点（每分类一页 + 离线搜索 + package-info 链接） |
 | F4 弹窗增强 | P2 | 2h | ✅ 已完成：Detail 复制用法 + DCL 可滚动 Src/Detail 弹窗 + `ai-copy-usage` |
 | F5 作者筛选 | P2 | 1.5h | 依赖 R2 |
 | F6 频率统计 | P2 | 1.5h | — |

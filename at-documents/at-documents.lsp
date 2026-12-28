@@ -467,3 +467,278 @@ func-name: 函数名字符串，如 \"block:insert\"。
 		    ",1,false")
 	    fp))  
   (close fp))
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; F3 文档站：libdoc -> Markdown 站点（每分类一页 + 搜索 + atlisp.cn 联动）
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+(defun at-documents::to-str (val)
+  "内部：把任意值安全转为字符串，nil 转为空串。"
+  (cond
+   ((null val) "")
+   ((= 'str (type val)) val)
+   (T (@:to-string val))))
+
+(defun at-documents::str-replace-all (str from to / pos)
+  "内部：把字符串 str 中所有 from 替换为 to。"
+  (setq str (at-documents::to-str str))
+  (if (or (null from) (/= 'str (type from)) (= from ""))
+      str
+    (progn
+      (setq to (at-documents::to-str to))
+      (while (setq pos (vl-string-search from str))
+        (setq str (strcat (substr str 1 pos)
+                          to
+                          (substr str (+ pos (strlen from) 1)))))
+      str)))
+
+(defun at-documents::md-inline (str / s)
+  "内部：转义 Markdown 行内文本（去换行、转义竖线与反引号）。"
+  (setq s (at-documents::str-replace-all str "\r" ""))
+  (setq s (at-documents::str-replace-all s "\n" " "))
+  (setq s (at-documents::str-replace-all s "|" "\\|"))
+  (setq s (at-documents::str-replace-all s "`" "\\`"))
+  (vl-string-trim " \t" s))
+
+(defun at-documents::md-code (str / lines out)
+  "内部：把多行文本转为 Markdown 缩进代码块。"
+  (setq lines (at-documents::split-lines (at-documents::to-str str)))
+  (setq out "")
+  (foreach line% lines
+    (setq out (strcat out "    " line% "\n")))
+  out)
+
+(defun at-documents::json-escape (str / s)
+  "内部：转义 JSON/JS 双引号字符串，并避免 HTML 注入。"
+  (setq s (at-documents::str-replace-all str "\\" "\\\\"))
+  (setq s (at-documents::str-replace-all s "\"" "\\\""))
+  (setq s (at-documents::str-replace-all s "\r" ""))
+  (setq s (at-documents::str-replace-all s "\n" "\\n"))
+  (setq s (at-documents::str-replace-all s "\t" "\\t"))
+  (setq s (at-documents::str-replace-all s "<" "\\u003c"))
+  (setq s (at-documents::str-replace-all s ">" "\\u003e"))
+  (setq s (at-documents::str-replace-all s "&" "\\u0026"))
+  s)
+
+(defun at-documents::ensure-dir (dir / norm cur i ch prefix)
+  "内部：逐级创建目录，返回规范化后的目录（无末尾分隔符）。"
+  (setq norm (at-documents::str-replace-all (at-documents::to-str dir) "\\" "/"))
+  (while (and (> (strlen norm) 1) (= "/" (substr norm (strlen norm) 1)))
+    (setq norm (substr norm 1 (1- (strlen norm)))))
+  (if (= norm "") (setq norm "."))
+  (setq cur "")
+  (setq i 1)
+  (while (<= i (strlen norm))
+    (setq ch (substr norm i 1))
+    (setq cur (strcat cur ch))
+    (cond
+     ((= ch "/")
+      (if (> (strlen cur) 1)
+          (progn
+            (setq prefix (substr cur 1 (1- (strlen cur))))
+            (if (and (/= prefix "")
+                     (not (and (= (strlen prefix) 2)
+                               (= ":" (substr prefix 2 1)))))
+                (vl-catch-all-apply 'vl-mkdir (list prefix))))))
+     ((= i (strlen norm))
+      (vl-catch-all-apply 'vl-mkdir (list cur))))
+    (setq i (1+ i)))
+  norm)
+
+(defun at-documents::func-category (name / pos)
+  "内部：从函数名（ns:fn）提取分类前缀（小写）。"
+  (setq name (at-documents::to-str name))
+  (setq pos (vl-string-search ":" name))
+  (if pos (strcase (substr name 1 pos) T) ""))
+
+(defun at-documents::category-functions (category / key res item)
+  "内部：返回属于指定分类的 libdoc 记录列表。"
+  (setq key (strcat (strcase (at-documents::to-str category) T) ":"))
+  (setq res '())
+  (foreach item @:*libdoc*
+    (if (= 0 (vl-string-search key (strcase (at-documents::to-str (car item)) T)))
+        (setq res (cons item res))))
+  (reverse res))
+
+(defun at-documents:gen-doc-site (out-dir / site-dir dir fp cats files total
+                                  site-url cat% items cnt item% fname desc usage params ret example)
+  "由 .libdoc 生成静态 Markdown 文档站：index.md、每分类一页、search.md 与 search.html（内嵌搜索数据），并在各页链接 atlisp.cn 的 package-info。out-dir 为空时输出到 packages/at-documents/site/。成功返回生成的文件路径列表，无可生成数据或写入失败返回 nil。
+示例: (at-documents:gen-doc-site \"/tmp/at-documents-site/\")"
+  (at-documents:load-libdoc)
+  (if (null @:*libdoc*)
+      (progn
+        (princ "\nat-documents: 没有可用的 .libdoc 文档数据，未生成文档站。")
+        nil)
+    (progn
+      (setq site-dir (if (and (= 'str (type out-dir)) (/= out-dir ""))
+                         out-dir
+                       (strcat @:*prefix* "packages\\at-documents\\site\\")))
+      (setq site-url "http://atlisp.cn/package-info/at-documents")
+      (setq dir (at-documents::ensure-dir site-dir))
+      (if (= "/" (substr dir (strlen dir) 1))
+          (setq dir (substr dir 1 (1- (strlen dir))))
+          nil)
+      (setq dir (if (= dir "/")
+                    dir
+                  (strcat dir "/")))
+      (setq cats (vl-sort (vl-remove nil @:*libdoc-category*) '(lambda (a b) (< a b))))
+      (setq total (length @:*libdoc*))
+      (setq files '())
+
+      ;; index.md
+      (setq fp (open (strcat dir "index.md") "w"))
+      (if (null fp)
+          (progn
+            (princ "\nat-documents: 无法写入文档站目录。")
+            nil)
+        (progn
+          (write-line "# @lisp 函数库文档" fp)
+          (write-line "" fp)
+          (write-line "本文件由 at-documents 根据 `.libdoc` 自动生成。" fp)
+          (write-line "" fp)
+          (write-line (strcat "在线文档与包信息：[atlisp.cn package-info](" site-url ")") fp)
+          (write-line "" fp)
+          (write-line (strcat "- 函数总数：" (itoa total)) fp)
+          (write-line (strcat "- 分类总数：" (itoa (length cats))) fp)
+          (write-line "- 全文搜索：[search.html](search.html) / [search.md](search.md)" fp)
+          (write-line "" fp)
+          (write-line "## 分类目录" fp)
+          (write-line "" fp)
+          (foreach cat% cats
+            (setq cnt (length (at-documents::category-functions cat%)))
+            (write-line (strcat "- [" cat% "](" cat% ".md) - " (itoa cnt) " 个函数") fp))
+          (write-line "" fp)
+          (close fp)
+          (setq files (append files (list (strcat dir "index.md"))))))
+
+      ;; 每分类一页
+      (if files
+          (foreach cat% cats
+            (setq items (at-documents::category-functions cat%))
+            (setq fp (open (strcat dir cat% ".md") "w"))
+            (if fp
+                (progn
+                  (write-line (strcat "# " cat% " 分类函数") fp)
+                  (write-line "" fp)
+                  (write-line (strcat "[返回首页](index.md) | [搜索](search.html) | [atlisp.cn package-info](" site-url ")") fp)
+                  (write-line "" fp)
+                  (write-line (strcat "共 " (itoa (length items)) " 个函数。") fp)
+                  (write-line "" fp)
+                  (foreach item% items
+                    (setq fname (at-documents::to-str (car item%)))
+                    (setq desc (at-documents::to-str (cadr item%)))
+                    (setq usage (at-documents::to-str (caddr item%)))
+                    (setq params (at-documents::to-str (nth 3 item%)))
+                    (setq ret (at-documents::to-str (nth 4 item%)))
+                    (setq example (at-documents::to-str (nth 5 item%)))
+                    (write-line (strcat "## " fname) fp)
+                    (write-line "" fp)
+                    (write-line (at-documents::md-inline desc) fp)
+                    (write-line "" fp)
+                    (write-line "**用法**" fp)
+                    (write-line "" fp)
+                    (write-line (at-documents::md-code usage) fp)
+                    (if (/= (vl-string-trim " \t\r\n" params) "")
+                        (progn
+                          (write-line "**参数**" fp)
+                          (write-line "" fp)
+                          (write-line (at-documents::md-code params) fp)
+                          (write-line "" fp)))
+                    (if (/= (vl-string-trim " \t\r\n" ret) "")
+                        (progn
+                          (write-line "**返回值**" fp)
+                          (write-line "" fp)
+                          (write-line (at-documents::md-code ret) fp)
+                          (write-line "" fp)))
+                    (if (/= (vl-string-trim " \t\r\n" example) "")
+                        (progn
+                          (write-line "**示例**" fp)
+                          (write-line "" fp)
+                          (write-line (at-documents::md-code example) fp)
+                          (write-line "" fp))))
+                  (close fp)
+                  (setq files (append files (list (strcat dir cat% ".md"))))
+              (setq files nil))))
+          nil)
+
+      ;; search.md
+      (if files
+          (progn
+            (setq fp (open (strcat dir "search.md") "w"))
+            (if fp
+                (progn
+                  (write-line "# 函数库搜索" fp)
+                  (write-line "" fp)
+                  (write-line (strcat "[返回首页](index.md) | [交互式搜索 search.html](search.html) | [atlisp.cn package-info](" site-url ")") fp)
+                  (write-line "" fp)
+                  (write-line "| 函数 | 分类 | 说明 |" fp)
+                  (write-line "| --- | --- | --- |" fp)
+                  (foreach item% @:*libdoc*
+                    (write-line
+                     (strcat "| [" (at-documents::to-str (car item%)) "]("
+                             (at-documents::func-category (car item%)) ".md) | "
+                             (at-documents::func-category (car item%)) " | "
+                             (at-documents::md-inline (cadr item%)) " |")
+                     fp))
+                  (close fp)
+                  (setq files (append files (list (strcat dir "search.md"))))
+              (setq files nil))))
+          nil)
+
+      ;; search.html（内嵌 JSON 数据的离线搜索页）
+      (if files
+          (progn
+            (setq fp (open (strcat dir "search.html") "w"))
+            (if fp
+                (progn
+                  (write-line "<!DOCTYPE html>" fp)
+                  (write-line "<html lang=\"zh-CN\">" fp)
+                  (write-line "<head>" fp)
+                  (write-line "<meta charset=\"utf-8\">" fp)
+                  (write-line "<title>@lisp 函数库文档搜索</title>" fp)
+                  (write-line "<style>body{font-family:sans-serif;max-width:960px;margin:2em auto;padding:0 1em;}input{width:100%;padding:.5em;font-size:1em;}li{margin:.5em 0;}code{background:#f3f3f3;padding:0 .3em;}</style>" fp)
+                  (write-line "</head>" fp)
+                  (write-line "<body>" fp)
+                  (write-line "<h1>@lisp 函数库文档搜索</h1>" fp)
+                  (write-line (strcat "<p><a href=\"index.md\">返回首页</a> · <a href=\"" site-url "\">atlisp.cn package-info</a></p>") fp)
+                  (write-line "<input id=\"q\" type=\"search\" placeholder=\"输入函数名、说明、用法或分类关键字...\" autofocus>" fp)
+                  (write-line "<div id=\"count\"></div>" fp)
+                  (write-line "<ul id=\"list\"></ul>" fp)
+                  (write-line "<script>" fp)
+                  (write-line "const DOC_DATA = [" fp)
+                  (foreach item% @:*libdoc*
+                    (write-line
+                     (strcat "  {\"n\":\"" (at-documents::json-escape (car item%))
+                             "\",\"c\":\"" (at-documents::json-escape (at-documents::func-category (car item%)))
+                             "\",\"d\":\"" (at-documents::json-escape (cadr item%))
+                             "\",\"u\":\"" (at-documents::json-escape (caddr item%)) "\"},")
+                     fp))
+                  (write-line "];" fp)
+                  (write-line "const q=document.getElementById('q');" fp)
+                  (write-line "const list=document.getElementById('list');" fp)
+                  (write-line "const count=document.getElementById('count');" fp)
+                  (write-line "function esc(s){return String(s==null?'':s).replace(/[&<>\"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c];});}" fp)
+                  (write-line "function render(){var term=q.value.trim().toLowerCase();var rows=DOC_DATA.filter(function(x){if(!term)return true;return (x.n+' '+x.c+' '+x.d+' '+x.u).toLowerCase().indexOf(term)>=0;});count.textContent='共 '+rows.length+' / '+DOC_DATA.length+' 个函数';var html='';rows.slice(0,200).forEach(function(x){html+='<li><a href=\"'+x.c+'.md\"><code>'+esc(x.n)+'</code></a> <small>['+esc(x.c)+']</small><br>'+esc(x.d)+'</li>';});list.innerHTML=html;}" fp)
+                  (write-line "q.addEventListener('input',render);render();" fp)
+                  (write-line "</script>" fp)
+                  (write-line "</body>" fp)
+                  (write-line "</html>" fp)
+                  (close fp)
+                  (setq files (append files (list (strcat dir "search.html"))))
+              (setq files nil))))
+          nil)
+
+      (if files
+          (progn
+            (princ (strcat "\nat-documents: 文档站已生成，共 " (itoa (length files))
+                           " 个文件 -> " dir))
+            files)
+        (progn
+          (princ "\nat-documents: 文档站生成失败。")
+          nil)))))
+
+(defun at-documents:ai-gen-doc-site (out-dir)
+  "AI 调用入口：由 .libdoc 生成 Markdown 文档站，返回生成的文件路径列表，失败返回 nil。无交互。
+out-dir: 输出目录字符串；nil 时默认输出到 packages/at-documents/site/。
+示例: (at-documents:ai-gen-doc-site \"/tmp/at-documents-site/\")"
+  (at-documents:gen-doc-site out-dir))

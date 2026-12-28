@@ -34,12 +34,14 @@ block, layer, list, point, curve, layout, m, matrix, group, vla, string, entity,
 3. 可搜索函数名或描述
 4. 查看函数详情和可滚动源码（独立 DCL 弹窗，支持滚动）
 5. 详情弹窗可一键"复制用法"，源码弹窗可一键"复制源码"到系统剪贴板
+6. 执行 `(at-documents:gen-doc-site "输出目录/")` 可由 `.libdoc` 生成 Markdown 文档站（`index.md`、每分类一页、`search.md` 与可离线搜索的 `search.html`），页面链接到 atlisp.cn 的 package-info
 
 ## AI 调用
 
 | 函数 | 说明 |
 |------|------|
 | `(at-documents:ai-copy-usage "block:insert")` | 复制指定函数的用法到系统剪贴板，返回用法字符串；无交互 |
+| `(at-documents:ai-gen-doc-site "/tmp/doc-site/")` | 生成 Markdown 文档站，返回生成文件路径列表；无交互 |
 
 ## 信息
 

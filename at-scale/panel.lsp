@@ -51,6 +51,49 @@ scale=100 表示 1:100（CustomScale=1/100）。"
                   (progn (princ (strcat "\n视口比例设为 1:" (itoa (fix scale))))
                          t)))))))
 
+(defun at-scale:ai-vp-get (vp / s)
+  "AI 入口：读取布局视口比例 N（1:N 返回 N，2:1 返回 0.5）。
+vp: 视口 ename / nil（nil=当前活动布局视口）。
+返回 Real，非布局视口或参数无效返回 nil。
+示例: (at-scale:ai-vp-get nil) => 100.0"
+  "Real 或 nil"
+  "(at-scale:ai-vp-get nil)"
+  (setq s (at-scale:vp-scale vp))
+  (if (numberp s)
+      (progn
+        (princ (strcat "\n当前视口比例 "
+                       (if (>= s 1.0)
+                           (strcat "1:" (at-scale:fmt s))
+                           (strcat (at-scale:fmt (/ 1.0 s)) ":1"))))
+        s)
+      (progn (princ "\nat-scale: 当前不在布局视口内。") nil)))
+
+(defun at-scale:ai-vp-h (mm vp / s)
+  "AI 入口：在布局视口内按视口比例把打印高度(mm)换算为图面字高。
+mm: 打印尺寸(mm)，nil 时取配置 @scale:dim-text；
+vp: 视口 ename / nil（nil=当前活动视口，不在视口内回退全局比例；显式视口无效返回 nil）。
+返回 Real 或 nil。
+示例: 1:50 视口内 (at-scale:ai-vp-h 2.5 nil) => 125.0"
+  "Real 或 nil"
+  "(at-scale:ai-vp-h 2.5 nil)"
+  (if (null mm) (setq mm (@::get-config '@scale:dim-text)))
+  (setq s (at-scale:vp-scale vp))
+  (cond
+    ((and (numberp s) (numberp mm)) (* 1.0 mm s))
+    ((and (null vp) (numberp mm)) (* 1.0 mm (at-scale:get)))
+    (t (progn (princ "\nat-scale: 视口或字高参数无效。") nil))))
+
+(defun at-scale:ai-vp-apply (vp scope / s)
+  "AI 入口：视口比例联动——读取视口比例 N 并设为绘图比例应用到图面。
+vp: 视口 ename / nil（nil=当前活动布局视口）；scope 同 at-scale:ai-apply。
+返回实际生效比例 N（Real），不在布局视口或应用失败返回 nil。
+示例: (at-scale:ai-vp-apply nil \"dim\")"
+  "Real 或 nil"
+  "(at-scale:ai-vp-apply nil \"dim\")"
+  (if (setq s (at-scale:vp-scale vp))
+      (at-scale:ai-apply s scope)
+      (progn (princ "\nat-scale: 当前不在布局视口内或视口无效。") nil)))
+
 (defun at-scale:ai-check-frame (frames / lst e attrs av actual expected res s)
   "AI 入口：检查图框比例是否与当前绘图比例一致。
 frames: 图框表/选择集/nil（nil 取全图 INSERT，需 at-pm 的 @pm:get-all-frames）。

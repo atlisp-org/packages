@@ -17,7 +17,7 @@
 
 - ⬜ 比例面板（DCL）：输入框 + 常用比例单选 + 专业画法，对齐 SLdesign
   `比例系统-模型空间.jpg` 的布局。
-- ⬜ 视口比例联动：布局视口内按视口比例自动换算字高（与 `at-layout` 合并）。
+- ✅ 视口比例联动：布局视口内按视口比例自动换算字高（与 `at-layout` 合并）。
 - ⬜ 图框比例：与 `at-pm` 图框自适应结合，出图前校验比例是否一致。
 - ⬜ 已有标注批量改写 DIMSCALE（当前只改当前样式变量）。
 
@@ -29,3 +29,14 @@
 ## 补充（2026-12-08）
 
 - 动态比例核心 `at-scale:ai-set` / `ai-apply` 已实现，CAD 实测 ai-set 100 返回 100.0，状态提升为完整实现。
+
+## 视口比例联动（✅ 2026-12-28）
+
+- P1「视口比例联动：布局视口内按视口比例自动换算字高（与 `at-layout` 合并）」落地：
+  - `at-scale:vp-p` / `at-scale:vp-scale`（`at-scale.lsp`）：识别布局视口（排除主视口
+    DXF 69=1），按 `CustomScale` 倒数返回 1:N 比例；已加载 at-layout 时优先复用
+    `@layout:vp-view`，否则读 VLA `CustomScale`，再以 DXF 41/45 兜底。
+  - `at-scale:ai-h` / `at-scale:ai-mm`：在布局视口内自动改用当前视口比例，
+    模型空间/图纸空间行为不变，保持既有契约。
+  - `at-scale:ai-vp-get` / `at-scale:ai-vp-h` / `at-scale:ai-vp-apply`（`panel.lsp`）：
+    查询视口比例、按视口比例换算字高、把视口比例联动设为绘图比例并应用到图面。

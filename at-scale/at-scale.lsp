@@ -29,6 +29,7 @@
     ("按比例应用到标注/线型" "(at-scale:apply-all)")
     ("批量改 DIMSCALE" "(at-scale:ai-dims (pickset:to-list (ssget)) nil)")
     ("视口比例" "(at-scale:ai-viewport nil (@:get-config '@::draw-scale))")
+    ("视口比例应用到图面" "(at-scale:ai-vp-apply nil \"dim\")")
     ("图框比例校验" "(at-scale:ai-check-frame nil)")
     ("--" "--")
     ("专业画法-建筑(短斜线)" "(at-scale:prof \"arch\")")
@@ -67,24 +68,106 @@
      (@::set-config '@::draw-scale s)
      s)))
 
-(defun at-scale:ai-h (mm)
+;;; ---------------------------------------------------------------
+;;; 视口比例联动（布局视口内自动按视口比例换算）
+;;; ---------------------------------------------------------------
+
+(defun at-scale:vp-p (e / dat)
+  "内部：判断 e 是否为有效布局视口（VIEWPORT 且 DXF 69>1，排除主视口）。"
+  "T 或 nil"
+  "(at-scale:vp-p (entlast))"
+  (if (and (= 'ename (type e))
+           (setq dat (entget e))
+           (= "VIEWPORT" (cdr (assoc 0 dat)))
+           (numberp (cdr (assoc 69 dat)))
+           (> (cdr (assoc 69 dat)) 1))
+      t
+      nil))
+
+(defun at-scale:vp-scale (vp / doc obj e r v cs dat)
+  "内部：取视口比例 N（1:N，返回 N；2:1 返回 0.5），非布局视口返回 nil。
+  vp: 视口 ename/nil（nil=当前活动视口，仅在布局视口内有效）。
+  已加载 at-layout 时优先复用 @layout:vp-view 读取比例。"
+  "Real 或 nil"
+  "(at-scale:vp-scale nil)"
+  (if vp
+      (if (= 'ename (type vp))
+          (setq e vp)
+          (if (= 'vla-object (type vp))
+              (progn
+                (setq r (vl-catch-all-apply 'vlax-vla-object->ename (list vp)))
+                (setq e (if (vl-catch-all-error-p r) nil r)))))
+      (progn
+        (setq doc (vl-catch-all-apply 'vla-get-activedocument
+                                      (list (vlax-get-acad-object))))
+        (setq obj (if (or (vl-catch-all-error-p doc) (null doc))
+                      nil
+                      (vl-catch-all-apply 'vla-get-activepviewport (list doc))))
+        (if (and obj (not (vl-catch-all-error-p obj)))
+            (progn
+              (setq r (vl-catch-all-apply 'vlax-vla-object->ename (list obj)))
+              (setq e (if (vl-catch-all-error-p r) nil r))))))
+  (if (at-scale:vp-p e)
+      (progn
+        (setq cs nil)
+        ;; 与 at-layout 协作：包已加载时复用其视口视图解析
+        (if @layout:vp-view
+            (progn
+              (setq r (vl-catch-all-apply '@layout:vp-view (list e)))
+              (if (and (not (vl-catch-all-error-p r))
+                       (listp r)
+                       (numberp (nth 4 r))
+                       (> (nth 4 r) 0.0))
+                  (setq cs (nth 4 r)))))
+        (if (not (and (numberp cs) (> cs 0.0)))
+            (progn
+              (setq obj (vl-catch-all-apply 'vlax-ename->vla-object (list e)))
+              (if (not (vl-catch-all-error-p obj))
+                  (progn
+                    (setq r (vl-catch-all-apply 'vla-get-customscale (list obj)))
+                    (if (and (not (vl-catch-all-error-p r))
+                             (numberp r) (> r 0.0))
+                        (setq cs r))))))
+        ;; 兜底：图纸空间视口高(41) / 模型视图高(45) = CustomScale
+        (if (not (and (numberp cs) (> cs 0.0)))
+            (progn
+              (setq dat (entget e)
+                    v (cdr (assoc 45 dat)))
+              (if (and (numberp v) (> v 0.0)
+                       (numberp (cdr (assoc 41 dat)))
+                       (> (cdr (assoc 41 dat)) 0.0))
+                  (setq cs (/ (cdr (assoc 41 dat)) (* 1.0 v))))))
+        (if (and (numberp cs) (> cs 0.0))
+            (/ 1.0 cs)
+            nil))
+      nil))
+
+(defun at-scale:ai-h (mm / vs)
   "AI 入口：打印高度(mm)换算为图面字高。
   mm: 打印尺寸(mm)，nil 时取配置 @scale:dim-text。
+  说明: 位于布局视口内时自动按当前视口比例 1:N 换算；否则用全局 @::draw-scale。
   返回值: Real（图面单位）。
   示例: 1:100 下 (at-scale:ai-h 2.5) => 250.0"
   "Real"
   "(at-scale:ai-h 2.5)"
+  (setq vs (at-scale:vp-scale nil))
   (if (null mm) (setq mm (@::get-config '@scale:dim-text)))
-  (if (numberp mm) (* 1.0 mm (at-scale:get)) (at-scale:get)))
+  (if (numberp mm)
+      (* 1.0 mm (if vs vs (at-scale:get)))
+      (if vs vs (at-scale:get))))
 
-(defun at-scale:ai-mm (len)
+(defun at-scale:ai-mm (len / vs)
   "AI 入口：图面长度换算为打印长度(mm)，ai-h 的逆运算。
   len: 图面长度；nil 时只返回当前比例。
+  说明: 位于布局视口内时自动用当前视口比例 1:N；否则用全局 @::draw-scale。
   返回值: Real。
   示例: 1:100 下 (at-scale:ai-mm 250) => 2.5"
   "Real"
   "(at-scale:ai-mm 250)"
-  (if (numberp len) (/ (* 1.0 len) (at-scale:get)) (at-scale:get)))
+  (setq vs (at-scale:vp-scale nil))
+  (if (numberp len)
+      (/ (* 1.0 len) (if vs vs (at-scale:get)))
+      (if vs vs (at-scale:get))))
 
 ;;; ---------------------------------------------------------------
 ;;; 应用到图面

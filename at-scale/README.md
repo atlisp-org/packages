@@ -34,7 +34,7 @@
 | 函数 | 参数 | 说明 |
 |---|---|---|
 | `at-scale:ai-set` | `scale` | 设置比例（`nil` 只查询），返回 Real |
-| `at-scale:ai-h` | `mm` | 打印高度(mm) → 图面字高；`nil` 用配置 `@scale:dim-text` |
+| `at-scale:ai-h` | `mm` | 打印高度(mm) → 图面字高；`nil` 用配置 `@scale:dim-text`；布局视口内自动按视口比例 |
 | `at-scale:ai-mm` | `len` | 图面长度 → 打印长度(mm) |
 | `at-scale:ai-apply` | `scale scope` | 设置并应用；`scope` = `nil/"dim"/"ltype"/"hatch"/"text"/"all"` |
 | `at-scale:ai-prof` | `mode` | `"arch"/"mech"/"note"`，返回生效模式 |
@@ -80,4 +80,18 @@
 | `at-scale:panel` / `C:HTPANEL` | — | DCL 面板：输入比例、常用比例、专业画法 |
 | `at-scale:ai-dims` | `dims scale` | 批量改已有标注 ScaleFactor，返回修改数 |
 | `at-scale:ai-viewport` | `vp scale` | 设置视口 CustomScale=1/scale（nil=当前视口） |
+| `at-scale:ai-vp-get` | `vp` | 读取布局视口比例 N（1:N；nil=当前活动视口） |
+| `at-scale:ai-vp-h` | `mm vp` | 按布局视口比例换算字高；无活动视口时回退全局比例 |
+| `at-scale:ai-vp-apply` | `vp scope` | 视口比例联动：读取视口比例设为绘图比例并应用 `scope` |
 | `at-scale:ai-check-frame` | `frames` | 比较图框「比例」属性/ScaleFactor 与当前比例 |
+
+### 视口比例联动（与 at-layout 协作）
+
+- 在布局视口内（双击进入视口，`CVPORT>1`）调用 `at-scale:ai-h` / `at-scale:ai-mm`
+  会自动使用当前视口比例（`CustomScale` 的倒数，1:N 返回 N），退出视口回到模型空间或
+  图纸空间时仍使用全局 `@::draw-scale`，既有模型空间契约不变。
+- `at-scale:vp-scale` 内部读取视口比例时，优先复用 at-layout 的 `@layout:vp-view`
+  （已加载 at-layout 时），未加载时直接读 VLA `CustomScale`，再以 DXF 41/45 兜底；
+  主视口（DXF 69=1）视为非布局视口。
+- 显式传视口 ename 可用 `(at-scale:ai-vp-get vp)` 查询比例、`(at-scale:ai-vp-h 2.5 vp)`
+  换算字高；`(at-scale:ai-vp-apply nil "dim")` 把当前视口比例设为绘图比例并应用到图面。

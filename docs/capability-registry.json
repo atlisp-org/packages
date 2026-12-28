@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T19:58:59+08:00",
+    "generated": "2026-12-28T20:01:38+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1084
+    "entry_count": 1087
   },
   "packages": [
     {
@@ -314,7 +314,7 @@
       "version": "0.1.1",
       "category": "通用",
       "description": "绘图比例系统：全图统一比例、打印字高换算、按比例应用到标注/线型/填充/文字、专业画法箭头样式。",
-      "ai_entries": 9
+      "ai_entries": 12
     },
     {
       "name": "at-select",
@@ -15066,7 +15066,7 @@
         "scope"
       ],
       "source_file": "at-scale/at-scale.lsp",
-      "line": 107,
+      "line": 190,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -15083,7 +15083,7 @@
         "frames"
       ],
       "source_file": "at-scale/panel.lsp",
-      "line": 54,
+      "line": 97,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -15118,11 +15118,11 @@
         "mm"
       ],
       "source_file": "at-scale/at-scale.lsp",
-      "line": 70,
+      "line": 145,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 入口：打印高度(mm)换算为图面字高。\n  mm: 打印尺寸(mm)，nil 时取配置 @scale:dim-text。\n  返回值: Real（图面单位）。\n  示例: 1:100 下 (at-scale:ai-h 2.5) => 250.0",
+      "doc": "AI 入口：打印高度(mm)换算为图面字高。\n  mm: 打印尺寸(mm)，nil 时取配置 @scale:dim-text。\n  说明: 位于布局视口内时自动按当前视口比例 1:N 换算；否则用全局 @::draw-scale。\n  返回值: Real（图面单位）。\n  示例: 1:100 下 (at-scale:ai-h 2.5) => 250.0",
       "returns": "Real",
       "example": "(at-scale:ai-h 2.5)"
     },
@@ -15135,11 +15135,11 @@
         "len"
       ],
       "source_file": "at-scale/at-scale.lsp",
-      "line": 80,
+      "line": 159,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 入口：图面长度换算为打印长度(mm)，ai-h 的逆运算。\n  len: 图面长度；nil 时只返回当前比例。\n  返回值: Real。\n  示例: 1:100 下 (at-scale:ai-mm 250) => 2.5",
+      "doc": "AI 入口：图面长度换算为打印长度(mm)，ai-h 的逆运算。\n  len: 图面长度；nil 时只返回当前比例。\n  说明: 位于布局视口内时自动用当前视口比例 1:N；否则用全局 @::draw-scale。\n  返回值: Real。\n  示例: 1:100 下 (at-scale:ai-mm 250) => 2.5",
       "returns": "Real",
       "example": "(at-scale:ai-mm 250)"
     },
@@ -15152,7 +15152,7 @@
         "mode"
       ],
       "source_file": "at-scale/at-scale.lsp",
-      "line": 201,
+      "line": 284,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -15169,7 +15169,7 @@
         "scale"
       ],
       "source_file": "at-scale/at-scale.lsp",
-      "line": 50,
+      "line": 51,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -15186,7 +15186,7 @@
         "ents"
       ],
       "source_file": "at-scale/at-scale.lsp",
-      "line": 156,
+      "line": 239,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -15211,6 +15211,59 @@
       "doc": "AI 入口：设置布局视口比例（vp=nil 用当前活动视口），返回 T/nil。\nscale=100 表示 1:100（CustomScale=1/100）。",
       "returns": "T 或 nil",
       "example": "(at-scale:ai-viewport nil 100)"
+    },
+    {
+      "name": "at-scale:ai-vp-apply",
+      "package": "at-scale",
+      "namespace": "at-scale",
+      "local_name": "ai-vp-apply",
+      "params": [
+        "vp",
+        "scope"
+      ],
+      "source_file": "at-scale/panel.lsp",
+      "line": 86,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：视口比例联动——读取视口比例 N 并设为绘图比例应用到图面。\nvp: 视口 ename / nil（nil=当前活动布局视口）；scope 同 at-scale:ai-apply。\n返回实际生效比例 N（Real），不在布局视口或应用失败返回 nil。\n示例: (at-scale:ai-vp-apply nil \"dim\")",
+      "returns": "Real 或 nil",
+      "example": "(at-scale:ai-vp-apply nil \"dim\")"
+    },
+    {
+      "name": "at-scale:ai-vp-get",
+      "package": "at-scale",
+      "namespace": "at-scale",
+      "local_name": "ai-vp-get",
+      "params": [
+        "vp"
+      ],
+      "source_file": "at-scale/panel.lsp",
+      "line": 54,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：读取布局视口比例 N（1:N 返回 N，2:1 返回 0.5）。\nvp: 视口 ename / nil（nil=当前活动布局视口）。\n返回 Real，非布局视口或参数无效返回 nil。\n示例: (at-scale:ai-vp-get nil) => 100.0",
+      "returns": "Real 或 nil",
+      "example": "(at-scale:ai-vp-get nil)"
+    },
+    {
+      "name": "at-scale:ai-vp-h",
+      "package": "at-scale",
+      "namespace": "at-scale",
+      "local_name": "ai-vp-h",
+      "params": [
+        "mm",
+        "vp"
+      ],
+      "source_file": "at-scale/panel.lsp",
+      "line": 71,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：在布局视口内按视口比例把打印高度(mm)换算为图面字高。\nmm: 打印尺寸(mm)，nil 时取配置 @scale:dim-text；\nvp: 视口 ename / nil（nil=当前活动视口，不在视口内回退全局比例；显式视口无效返回 nil）。\n返回 Real 或 nil。\n示例: 1:50 视口内 (at-scale:ai-vp-h 2.5 nil) => 125.0",
+      "returns": "Real 或 nil",
+      "example": "(at-scale:ai-vp-h 2.5 nil)"
     },
     {
       "name": "at-select:ai-anonymous-blocks",

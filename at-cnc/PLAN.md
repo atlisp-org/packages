@@ -39,7 +39,7 @@
 
 ## 5. 重构（REFACTOR）
 - **R1 进刀/抬刀原语（P1）**：lwpl2gcode 与 circle2gcode 各 150+ 行，进刀(M03 前 Z30/Z5)、退刀、扩孔循环高度重复 → 提取 `(at-cnc::approach pt)`/`(at-cnc::retract)`/`(at-cnc::enlarge r times)` 原语，两函数降到 ~60 行。
-- **R2 G 代码构建器（P2）**：散落 write-line → 内部 buffer 列表 + 一次性写盘（便于 F4 预览与 F6 多文件）；`(at-cnc::gc str)` 追加 + `(at-cnc::emit)` 输出。
+- **R2 G 代码构建器（P2）✅**：已实现——散落的 `write-line` 改为内部缓冲列表（`at-cnc:*gcode-buf*`）+ 一次性写盘；`(at-cnc::gc str)` 追加、`(at-cnc::gc-reset)` 清空、`(at-cnc::gc-lines)` 取行、`(at-cnc::emit filename)` 输出；F4 预览直接读取缓冲行，见 README「代码构建器」。
 - **R3 双命名空间（P2）**：`(defpackage :@cnc)` 与 `:at-cnc` 并存，函数名 `at-cnc::`（双冒号）与 @:get-config '@cnc:: 混用；统一为 at-cnc: 前缀 + 单命名空间（配置键名同步迁移，需兼容旧配置）。
 
 ## 6. lib 协同
@@ -55,7 +55,7 @@
 | F1 多遍加工 | P1 | 3h | — |
 | F2 刀具库 | P1 | 3h | — |
 | I1 历史文件 | P1 | 1h | — |
-| R2 构建器 | P2 | 1.5h | F4/F6 前置 |
+| R2 构建器 | P2 | 1.5h | ✅ 2026-12-28 F4/F6 前置 |
 | F3 后处理器 | P2 | 2h | ✅ 2026-12-28 |
 | F4 预览 | P2 | 2h | ✅ 2026-12-28 |
 | F5 曲面 | P2 | 4h | 依赖 at-3d |
@@ -107,3 +107,14 @@
 - `gen-gcode` 改为先写临时文件→估算并预览→确认后写入带时间戳 NC 并覆盖 `@cnc.nc`；
   取消生成时不写出 NC 文件，既有输出契约与后处理器逻辑保持不变。
 - `test.lsp` 补 F4 路径长/圆弧/时长格式纯逻辑用例；README 补配置与加工预览说明。
+
+## R2 G 代码构建器（✅ 2026-12-28）
+
+- 新增内部缓冲区 `at-cnc:*gcode-buf*` 与 `at-cnc::gc` / `at-cnc::gc-reset` /
+  `at-cnc::gc-lines` / `at-cnc::emit`：`lwpl2gcode`、`circle2gcode`、`motor-on/off`、
+  `umotor-on/off` 及 `gen-gcode` 的全部 `write-line` 改为缓冲追加，输出时一次性写盘。
+- `at-cnc::emit filename` 一次打开/写入/关闭文件并返回写入行数；`filename` 为 nil 且
+  `fp-cnc` 为已打开句柄时兼容写入该句柄。
+- `gen-gcode` 不再先写临时文件再回读：F4 估算与预览直接读取缓冲行，确认后一次性
+  写入带时间戳 NC 并覆盖 `@cnc.nc`；取消时不写出任何文件，保持既有输出契约。
+- `test.lsp` 增加缓冲追加/顺序/重置/emit 往返纯逻辑用例；README 补代码构建器说明。

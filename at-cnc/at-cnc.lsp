@@ -369,17 +369,58 @@ length、feed、seconds、ccw、full。"
       (strcat num ".0")
     num)
   )
+;; ==================== R2 G 代码构建器 ====================
+;; 内部缓冲区列表（按输出顺序保存行），所有生成函数通过 at-cnc::gc 追加，
+;; 由 at-cnc::emit 一次性写盘；便于 F4 预览直接读取缓冲、F6 分组多文件输出。
+(setq at-cnc:*gcode-buf* nil)
+
+(defun at-cnc::gc-reset ()
+  "清空当前 G 代码缓冲区，返回 nil。"
+  (setq at-cnc:*gcode-buf* nil)
+  nil)
+
+(defun at-cnc::gc (str)
+  "向当前 G 代码缓冲区追加一行 STR（字符串），返回 STR；非字符串返回 nil。"
+  (if (stringp str)
+      (progn
+        (setq at-cnc:*gcode-buf* (cons str at-cnc:*gcode-buf*))
+        str)))
+
+(defun at-cnc::gc-lines ()
+  "返回当前 G 代码缓冲区按输出顺序排列的行列表（副本）。"
+  (reverse at-cnc:*gcode-buf*))
+
+(defun at-cnc::emit (filename / fp lines n)
+  "将当前 G 代码缓冲区一次性写入 FILENAME 并返回写入行数，失败返回 nil。
+FILENAME 为字符串时打开/写入/关闭文件一次完成；为 nil 时若 fp-cnc 为
+已打开文件句柄则写入该句柄（兼容旧调用）。"
+  (setq lines (at-cnc::gc-lines))
+  (cond
+    ((and (stringp filename) (/= filename ""))
+     (if (setq fp (open filename "w"))
+         (progn
+           (foreach ln lines
+             (write-line ln fp))
+           (close fp)
+           (setq n (length lines))
+           n)))
+    ((= 'file (type fp-cnc))
+     (foreach ln lines
+       (write-line ln fp-cnc))
+     (length lines))
+    (t nil)))
+
 (defun at-cnc::motor-on (speed)
-  (write-line (strcat "M3 S" (itoa(fix speed))) fp-cnc)
+  (at-cnc::gc (strcat "M3 S" (itoa(fix speed))))
   )
 (defun at-cnc::motor-off ()
-  (write-line "M5 " fp-cnc)
+  (at-cnc::gc "M5 ")
   )
 (defun at-cnc::umotor-on (speed)
-  (write-line (strcat "M13 S" (itoa(fix speed))) fp-cnc)
+  (at-cnc::gc (strcat "M13 S" (itoa(fix speed))))
   )
 (defun at-cnc::umotor-off ()
-  (write-line "M15 " fp-cnc)
+  (at-cnc::gc "M15 ")
   )
 (defun at-cnc::open-candle ()
   (@:help '("用 Candle 打开生成的nc文件进行CAM"))
@@ -417,8 +458,8 @@ length、feed、seconds、ccw、full。"
   (setq rub nil)
   (if (and (= 1 (@:get-config '@cnc::chopping)) (at-cnc::post-get "chopping"))
       (progn
-	(write-line "M100" fp-cnc)
-	(write-line (strcat "G04X"(at-cnc::n2s (@:get-config '@cnc::chopping-pause)))fp-cnc)
+	(at-cnc::gc "M100")
+	(at-cnc::gc (strcat "G04X"(at-cnc::n2s (@:get-config '@cnc::chopping-pause))))
 	))
   (while (>= times 0)
     (if (= 3 (entity:getdxf ent 62))
@@ -454,30 +495,26 @@ length、feed、seconds、ccw、full。"
 	    ;; 马达
 	    ;;进刀
 	    (setq pt0 (mapcar '- (car pts) at-cnc::pt-base))
-	    (write-line
-	     (strcat "G90 G00 "
+	    (at-cnc::gc (strcat "G90 G00 "
 		     "X" (at-cnc::n2s (car pt0)) " "
-		     "Y" (at-cnc::n2s (cadr pt0)) " ")
-	     fp-cnc)
+		     "Y" (at-cnc::n2s (cadr pt0)) " "))
             ;; 如果原来是用U 轴铣圆的，现在换主刀
 	    (if pre-circle-r
 		(progn
-		  (write-line "M00 (pause for z spindle)" fp-cnc)
+		  (at-cnc::gc "M00 (pause for z spindle)")
 		  (setq pre-circle-r nil)))
-	    (write-line (strcat "G90 G01 Z-"
+	    (at-cnc::gc (strcat "G90 G01 Z-"
 				(if (and (entity:getdxf route 39)
 					 (/= (entity:getdxf route 39) 0))
 				    (at-cnc::n2s (abs (entity:getdxf route 39)))
 				  (at-cnc::n2s (@:get-config '@cnc::thickness)))
 				" F" (itoa cnc-f)" "
-				)
-			fp-cnc)
+				))
 	    (setq pre-pt pt0)
 	    (foreach pt% (cdr pts)
 		     (setq pt (mapcar '- pt% at-cnc::pt-base))
 		     (if (= 0 (car bulges))
-			 (write-line
-			  (strcat "G90 G01 "
+			 (at-cnc::gc (strcat "G90 G01 "
 				  "X" (at-cnc::n2s (car pt)) " "
 				  "Y" (at-cnc::n2s (cadr pt)) " "
 				  "Z-"           (if (and (entity:getdxf route 39)
@@ -485,13 +522,11 @@ length、feed、seconds、ccw、full。"
 						     (at-cnc::n2s (abs (entity:getdxf route 39)))
 						   (at-cnc::n2s (@:get-config '@cnc::thickness)))
 				  "F" (itoa cnc-f)" "
-				  )
-			  fp-cnc)
+				  ))
 		       (progn
 			 (setq co (curve:bulge2o pre-pt pt (car bulges)))
 			 (setq ij (mapcar '- co pre-pt))
-			 (write-line
-			  (strcat "G17 G90 G0"
+			 (at-cnc::gc (strcat "G17 G90 G0"
 				  (if (< (car bulges) 0) "2 " "3 ")
 				  "X" (at-cnc::n2s (car pt)) " "
 				  "Y" (at-cnc::n2s (cadr pt)) " "
@@ -505,16 +540,14 @@ length、feed、seconds、ccw、full。"
 				  ;; "I" (at-cnc::n2s (car ij))" "
 				  ;; "J" (at-cnc::n2s (cadr ij))" "
 				  "F" (itoa cnc-f)" "
-				  )
-			  fp-cnc))
+				  )))
 		       )
 		     (setq pre-pt pt)
 		     (setq bulges (cdr bulges))
 		     )
 	    (if (= 1 (entity:getdxf route 70))
 		(if (= 0 (car bulges))
-		    (write-line
-		     (strcat "G90 G01 "
+		    (at-cnc::gc (strcat "G90 G01 "
 			     "X" (at-cnc::n2s (car pt0)) " "
 			     "Y" (at-cnc::n2s (cadr pt0)) " "
 			     "Z-"
@@ -523,13 +556,11 @@ length、feed、seconds、ccw、full。"
 				 (at-cnc::n2s (abs (entity:getdxf route 39)))
 			       (at-cnc::n2s (@:get-config '@cnc::thickness)))           
 			     "F" (itoa cnc-f)" "
-			     )
-		     fp-cnc)
+			     ))
 		  (progn
 		    (setq co (curve:bulge2o pre-pt pt0 (car bulges)))
 		    (setq ij (mapcar '- co pre-pt))
-		    (write-line
-		     (strcat "G17 G90 G0"
+		    (at-cnc::gc (strcat "G17 G90 G0"
 			     (if (< (car bulges) 0) "2 " "3 ")
 			     "X" (at-cnc::n2s (car pt0)) " "
 			     "Y" (at-cnc::n2s (cadr pt0)) " "
@@ -543,19 +574,18 @@ length、feed、seconds、ccw、full。"
 			     ;; "I" (at-cnc::n2s (car ij))" "
 			     ;; "J" (at-cnc::n2s (cadr ij))" "
 			     "F" (itoa cnc-f)" "
-			     )
-		     fp-cnc))
+			     )))
 		  )
 	      
 	      ;; 不闭合的曲线，需要抬起后回到起点
-	      (write-line (strcat "G90 G00 " (at-cnc::post-get "retract-z")) fp-cnc)
+	      (at-cnc::gc (strcat "G90 G00 " (at-cnc::post-get "retract-z")))
 	      )
 	    )
     (setq times (1- times)))
   (if (and (= 1 (@:get-config '@cnc::chopping)) (at-cnc::post-get "chopping"))
-      (write-line "M101" fp-cnc))
+      (at-cnc::gc "M101"))
   ;;出刀
-  (write-line (strcat "G90 G00 " (at-cnc::post-get "retract-z")) fp-cnc)
+  (at-cnc::gc (strcat "G90 G00 " (at-cnc::post-get "retract-z")))
   )
 (defun at-cnc::circle2gcode (ent / pts bulges route cnc-f i times rub kthickness u)
   (setq kthickness (@:get-config '@cnc::k-thickness))
@@ -564,11 +594,9 @@ length、feed、seconds、ccw、full。"
   (setq rub nil)
   (setq pt (mapcar '- (entity:getdxf ent 10)  at-cnc::pt-base))
   ;; 定位
-  (write-line
-   (strcat "G90 G00 "
+  (at-cnc::gc (strcat "G90 G00 "
 	   "X" (at-cnc::n2s (car pt)) " "
-	   "Y" (at-cnc::n2s (cadr pt)) " ")
-   fp-cnc)
+	   "Y" (at-cnc::n2s (cadr pt)) " "))
   ;; 开启U轴马达
   ;; (if (= 1 (@:get-config '@cnc::U-axis))
   ;;     (at-cnc::umotor-on (@:get-config '@cnc::umotor-speed)))
@@ -579,7 +607,7 @@ length、feed、seconds、ccw、full。"
 		pre-circle-r)
 	     (- 2.0 (@:get-config '@cnc::k-thickness)))
 	  (progn
-	    (write-line "M00 (pause for align U spindle)" fp-cnc)
+	    (at-cnc::gc "M00 (pause for align U spindle)")
 	    (setq pre-circle-r (entity:getdxf ent 40)))
 	))
   ;; 半径修正因子
@@ -587,32 +615,28 @@ length、feed、seconds、ccw、full。"
 	       pre-circle-r))
 
   ;; 工作面
-  (write-line
-   (strcat "G90 G00" " Z0.0"
+  (at-cnc::gc (strcat "G90 G00" " Z0.0"
 	   " F" (itoa (@:get-config '@cnc::rub-f))" "
-	   )
-   fp-cnc)
+	   ))
     (if (and (= 1 (@:get-config '@cnc::chopping)) (at-cnc::post-get "chopping"))
       (progn
-	(write-line "M100" fp-cnc)
-	(write-line (strcat "G04X"(at-cnc::n2s (@:get-config '@cnc::chopping-pause))) fp-cnc)
+	(at-cnc::gc "M100")
+	(at-cnc::gc (strcat "G04X"(at-cnc::n2s (@:get-config '@cnc::chopping-pause))))
 	))
   (if (not (at-cnc::post-get "u-sub"))
-      (write-line (strcat "G90 G01"
+      (at-cnc::gc (strcat "G90 G01"
 			  " Z-"
 			  (if (and (entity:getdxf ent 39)
 				   (/= (entity:getdxf ent 39) 0))
 			      (at-cnc::n2s (abs(entity:getdxf ent 39)))
 			    (at-cnc::n2s (@:get-config '@cnc::thickness)))
 			  " F" (itoa (@:get-config '@cnc::rub-f))" "
-			  )
-		  fp-cnc))
+			  )))
   (if (at-cnc::post-get "u-sub")
       (progn
 	(at-cnc::umotor-on (@:get-config '@cnc::umotor-speed))
-	(write-line (strcat "M98P1111L"
-			    (itoa (@:get-config '@cnc::k-times)))
-		    fp-cnc)
+	(at-cnc::gc (strcat "M98P1111L"
+			    (itoa (@:get-config '@cnc::k-times))))
 	(at-cnc::umotor-off)
 	)
     (while (>= times 0)
@@ -663,8 +687,7 @@ length、feed、seconds、ccw、full。"
 	    (if (= 1 (@:get-config '@cnc::U-axis))
 		(progn
 		  ;; R平面,U定位
-		  (write-line
-		   (strcat "G90 G01 U"
+		  (at-cnc::gc (strcat "G90 G01 U"
 			   (if (at-cnc::post-get "u-sub")
 			       (strcat "-" (at-cnc::n2s
 					    (+ r-n
@@ -673,65 +696,54 @@ length、feed、seconds、ccw、full。"
 					    ))
 			     (at-cnc::n2s (entity:getdxf route 40)))
 			   " F"(itoa cnc-f)
-			   )
-		   fp-cnc)
+			   ))
 		  )
 	      (progn ;; 无U轴
 		(setq pt (mapcar '- (entity:getdxf route 10)  at-cnc::pt-base))
 		(setq pt-arc0 (polar pt 0 (entity:getdxf route 40)))
 		(setq pt-arc1 (polar pt pi (entity:getdxf route 40)))
-		(write-line (strcat "G41 D"(itoa G41)) fp-cnc)
+		(at-cnc::gc (strcat "G41 D"(itoa G41)))
 		;;进刀
-		(write-line
-		 (strcat "G90 G00 "
+		(at-cnc::gc (strcat "G90 G00 "
 			 "X" (at-cnc::n2s (car pt-arc0)) " "
-			 "Y" (at-cnc::n2s (cadr pt-arc0)) " ")
-		 fp-cnc)
-		(write-line (strcat "G90 G01 Z-"
+			 "Y" (at-cnc::n2s (cadr pt-arc0)) " "))
+		(at-cnc::gc (strcat "G90 G01 Z-"
 				    (if (and (entity:getdxf route 39)
 					     (/= (entity:getdxf route 39) 0))
 					(at-cnc::n2s (abs(entity:getdxf route 39)))
 				      (at-cnc::n2s (@:get-config '@cnc::thickness)))
 				    " F" (itoa cnc-f)" "
-				    )  
-			    fp-cnc)
-		(write-line
-		 (strcat "G90 G02 "
+				    ))
+		(at-cnc::gc (strcat "G90 G02 "
 			 "X" (at-cnc::n2s (car pt-arc1)) " "
 			 "Y" (at-cnc::n2s (cadr pt-arc1)) " "
 			 "I-"(at-cnc::n2s (entity:getdxf route 40))
 			 "F" (itoa cnc-f)" "
-			 )
-		 fp-cnc)
-		(write-line
-		 (strcat "G90 G02 "
+			 ))
+		(at-cnc::gc (strcat "G90 G02 "
 			 "X" (at-cnc::n2s (car pt-arc0)) " "
 			 "Y" (at-cnc::n2s (cadr pt-arc0)) " "
 			 "I"(at-cnc::n2s (entity:getdxf route 40))
 			 "F" (itoa cnc-f)" "
-			 )
-		 fp-cnc)
+			 ))
 		))
 	    )
     (setq times (1- times))))
-  (write-line (strcat "G90 G00 " (at-cnc::post-get "retract-z")) fp-cnc)
+  (at-cnc::gc (strcat "G90 G00 " (at-cnc::post-get "retract-z")))
   (if (and (= 1 (@:get-config '@cnc::chopping)) (at-cnc::post-get "chopping"))
-      (write-line "M101" fp-cnc))
+      (at-cnc::gc "M101"))
   (if (= 1 (@:get-config '@cnc::U-axis))
       (progn
 	;; U轴回位,关电机
-	(write-line "G90 G00 U0.0 " fp-cnc)
+	(at-cnc::gc "G90 G00 U0.0 ")
 	(at-cnc::umotor-off)))
   ;; 出刀
   ;; (write-line "G90 G28 U0.0" fp-cnc)
   )
 
-(defun at-cnc::gen-gcode (/ *error* curves fp-cnc filename nc-dir pre-circle-r
-                          tmp-file lines stats cancelled)
+(defun at-cnc::gen-gcode (/ *error* curves filename nc-dir pre-circle-r
+                          lines stats cancelled)
   (defun *error* (msg)
-    (if (= 'file (type fp-cnc))(close fp-cnc))
-    (if tmp-file
-        (vl-catch-all-apply 'vl-file-delete (list tmp-file)))
     (@::*error* msg))
   (setq at-cnc::units (round (/ (log (/ 1.0 (@:get-config '@cnc::units)))(log 10))))
   (if (null (member (@:get-config '@cnc::layer-route)(layer:list)))
@@ -769,17 +781,13 @@ length、feed、seconds、ccw、full。"
 	     (@:get-config '@cnc::nc-files)
 	   (strcat (getenv "userprofile")"\\"(@:get-config '@cnc::nc-files)))))
   (setq filename (strcat  nc-dir "\\@cnc_"(datetime:current-time "yyyymodd-hhmmss")".nc"))
-  ;; F4：先写入临时文件，预览估算确认后再落盘正式 NC 文件
-  (setq tmp-file (vl-filename-mktemp "at-cnc" nil ".nc"))
-  (if (null tmp-file)
-      (setq tmp-file (strcat nc-dir "\\@cnc_tmp.nc")))
-  (setq fp-cnc
-	(open tmp-file "w"))
+  ;; R2：全部 G 代码先写入内部缓冲列表，生成完成后一次性输出
+  (at-cnc::gc-reset)
 
   ;; 初始化（按后处理器输出头部指令）
   (if (= 1 (@:get-config '@cnc::init))
       (if (at-cnc::post-get "init")
-	  (write-line (at-cnc::post-get "init") fp-cnc)))
+	  (at-cnc::gc (at-cnc::post-get "init"))))
   
   ;; 开启主轴马达
   (at-cnc::motor-on (@:get-config '@cnc::motor-speed))
@@ -789,8 +797,8 @@ length、feed、seconds、ccw、full。"
   ;; 	(write-line "G90 G00 U0.0 " fp-cnc)
   ;; 	))
   ;; 抬起，开冷却
-  (write-line (strcat "G90 G00 " (at-cnc::post-get "approach-z")) fp-cnc)
-  (write-line "M8" fp-cnc)
+  (at-cnc::gc (strcat "G90 G00 " (at-cnc::post-get "approach-z")))
+  (at-cnc::gc "M8")
   (foreach curve curves
 	   (cond
 	    ((= "LWPOLYLINE" (entity:getdxf curve 0))
@@ -803,15 +811,13 @@ length、feed、seconds、ccw、full。"
   ;; 归零
   (at-cnc::motor-off)
   ;; 关冷却
-  (write-line "M9" fp-cnc)
+  (at-cnc::gc "M9")
   (if (= 1 (@:get-config '@cnc::to-origin))
-      (write-line (strcat "G90 G00 X0.0 Y0.0 " (at-cnc::post-get "approach-z")) fp-cnc))
-  (write-line "M30" fp-cnc)
-  
-  (close fp-cnc)
-  (setq fp-cnc nil)
-  ;; F4：估算路径长度/加工时长，并在写正式 NC 前 dyndraw 预览刀路
-  (setq lines (at-cnc::gcode-read-lines tmp-file)
+      (at-cnc::gc (strcat "G90 G00 X0.0 Y0.0 " (at-cnc::post-get "approach-z"))))
+  (at-cnc::gc "M30")
+
+  ;; F4：直接从构建器缓冲估算路径长度/加工时长，并在写盘前预览刀路
+  (setq lines (at-cnc::gc-lines)
         stats (at-cnc::gcode-stats lines))
   (princ (strcat "\n加工路径: "
                  (rtos (cdr (assoc "length" stats)) 2 1)
@@ -823,28 +829,22 @@ length、feed、seconds、ccw、full。"
       (if (null (at-cnc::preview-gcode lines))
           (progn
             (setq cancelled T)
-            (if tmp-file (vl-file-delete tmp-file))
-            (setq tmp-file nil)
             (princ "\n已取消生成 NC 文件。"))))
   (if (not cancelled)
       (progn
-        ;; 确认后写入正式带时间戳文件，再覆盖 @cnc.nc（保持既有契约）
+        ;; 确认后一次性写入正式带时间戳文件，再覆盖 @cnc.nc（保持既有契约）
         (if (findfile filename) (vl-file-delete filename))
-        (setq fp-cnc (open filename "w"))
-        (foreach ln lines
-          (write-line ln fp-cnc))
-        (close fp-cnc)
-        (setq fp-cnc nil)
-        (if tmp-file (vl-file-delete tmp-file))
-        (setq tmp-file nil)
-        (if (findfile (strcat (getenv "userprofile")"\\"(@:get-config '@cnc::nc-files)
-                              "\\@cnc.nc"))
-            (vl-file-delete
-             (strcat (getenv "userprofile")"\\"(@:get-config '@cnc::nc-files)
-                     "\\@cnc.nc")))
-        (vl-file-copy filename
-                      (strcat (getenv "userprofile")"\\"(@:get-config '@cnc::nc-files)
-                              "\\@cnc.nc"))
-        (@:prompt "生成G代码文件 @cnc.nc")))
+        (if (at-cnc::emit filename)
+            (progn
+              (if (findfile (strcat (getenv "userprofile")"\\"(@:get-config '@cnc::nc-files)
+                                    "\\@cnc.nc"))
+                  (vl-file-delete
+                   (strcat (getenv "userprofile")"\\"(@:get-config '@cnc::nc-files)
+                           "\\@cnc.nc")))
+              (vl-file-copy filename
+                            (strcat (getenv "userprofile")"\\"(@:get-config '@cnc::nc-files)
+                                    "\\@cnc.nc"))
+              (@:prompt "生成G代码文件 @cnc.nc"))
+          (princ "\n生成 NC 文件失败。"))))
   (princ)
   )

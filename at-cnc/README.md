@@ -86,6 +86,16 @@ CAD 曲线生成 G 代码，用于 CNC 数控机床加工 CAM。
 | `at-cnc::format-duration` | 秒数格式化为 `HH:MM:SS` |
 | `at-cnc::gcode-preview-ents` | 由 G 代码生成临时刀路预览图元 |
 | `at-cnc::preview-gcode` | `ui:dyndraw` 动态预览刀路（取消返回 nil） |
+| `at-cnc::gc` / `at-cnc::gc-reset` | 向内部 G 代码缓冲区追加一行 / 清空缓冲区 |
+| `at-cnc::gc-lines` | 返回按输出顺序排列的 G 代码行列表 |
+| `at-cnc::emit` | 将缓冲区一次性写入指定 NC 文件（返回写入行数） |
+
+## 代码构建器（R2）
+
+G 代码生成不再逐行写文件，而是先通过 `at-cnc::gc` 追加到内部缓冲区
+（`at-cnc:*gcode-buf*`），生成完成后由 `at-cnc::emit` 一次性写盘。
+`at-cnc::gc-lines` 返回缓冲区行列表，`at-cnc::gc-reset` 清空缓冲区；
+预览（F4）直接读取缓冲行，后续多文件输出（F6）可按组重置/分别 emit。
 
 ## 使用流程
 

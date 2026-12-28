@@ -22,7 +22,8 @@
   (at-cnc:test-check name
     (and (numberp got) (<= (abs (- got exp)) tol))))
 
-(defun at-cnc:test-run (/ rad pts rr mn mx ok inv20 n glines stats)
+(defun at-cnc:test-run (/ rad pts rr mn mx ok inv20 n glines stats
+                          tmp blines blines2)
   (setq at-cnc:*test-pass* 0
         at-cnc:*test-fail* 0
         at-cnc:*test-fails* nil)
@@ -84,6 +85,26 @@
     (= "G21 G90 G17" (cdr (assoc "init" (cdr (assoc "CANDLE" at-cnc:*posts*))))))
   (at-cnc:test-check "post syntek U 子程序"
     (= T (cdr (assoc "u-sub" (cdr (assoc "SYNTEK" at-cnc:*posts*))))))
+
+  ;; R2 G 代码构建器（缓冲区 + 一次性写盘，纯逻辑）
+  (at-cnc::gc-reset)
+  (at-cnc::gc "G90")
+  (at-cnc::gc "G01 X1.0 Y2.0 F50 ")
+  (setq blines (at-cnc::gc-lines))
+  (at-cnc:test-check "R2 缓冲行数" (= 2 (length blines)))
+  (at-cnc:test-check "R2 缓冲顺序" (= "G90" (car blines)))
+  (at-cnc:test-check "R2 缓冲末行" (= "G01 X1.0 Y2.0 F50 " (cadr blines)))
+  (at-cnc:test-check "R2 非字符串忽略" (null (at-cnc::gc 123)))
+  (setq tmp (vl-filename-mktemp "at-cnc-test" nil ".nc"))
+  (at-cnc:test-check "R2 emit 写盘" (= 2 (at-cnc::emit tmp)))
+  (setq blines2 (at-cnc::gcode-read-lines tmp))
+  (at-cnc:test-check "R2 emit 往返内容"
+    (and (= 2 (length blines2))
+         (= "G90" (car blines2))
+         (= "G01 X1.0 Y2.0 F50 " (cadr blines2))))
+  (if (findfile tmp) (vl-file-delete tmp))
+  (at-cnc::gc-reset)
+  (at-cnc:test-check "R2 gc-reset 清空" (null (at-cnc::gc-lines)))
 
   (setq ok (zerop at-cnc:*test-fail*))
   (princ (strcat "\n结果: " (itoa at-cnc:*test-pass*) " 通过 / "

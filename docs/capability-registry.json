@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T06:36:26+08:00",
+    "generated": "2026-12-29T06:37:20+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -21076,7 +21076,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：只计算布局，不写图、不高亮、不弹窗。scope 同 dim-leader:ai-run。\n成功返回计划 alist，失败 nil。示例: (dim-leader:ai-compute 0)"
+      "doc": "AI 调用入口：只计算布局，不写图、不高亮、不弹窗。\n参数:\n  scope: 选择范围，0=全图/1=当前空间/2=当前选择集（也接受 \"all\"/\"space\"/\"selection\"），nil 时取配置",
+      "returns": "成功返回计划 alist（字符串键 scope/centers/matched/obstacles/layout/laid/layer/leader-width/palette/unplaced/chip-error）；scope 非法、无圆心/文本匹配或没有可放置的布局结果时返回 nil。",
+      "example": "(dim-leader:ai-compute 0)"
     },
     {
       "name": "dim-leader:ai-export",
@@ -21089,7 +21091,7 @@
         "csv-file"
       ],
       "source_file": "dim-leader/dim-leader.lsp",
-      "line": 2361,
+      "line": 2364,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

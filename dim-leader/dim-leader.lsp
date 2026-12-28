@@ -2160,8 +2160,11 @@ leader-width/palette/unplaced/chip-error），否则 nil。
   (if (and plan (cdr (assoc "laid" plan))) plan nil))
 
 (defun dim-leader:ai-compute (scope / plan)
-  "AI 调用入口：只计算布局，不写图、不高亮、不弹窗。scope 同 dim-leader:ai-run。
-成功返回计划 alist，失败 nil。示例: (dim-leader:ai-compute 0)"
+  "AI 调用入口：只计算布局，不写图、不高亮、不弹窗。
+参数:
+  scope: 选择范围，0=全图/1=当前空间/2=当前选择集（也接受 \"all\"/\"space\"/\"selection\"），nil 时取配置"
+  "成功返回计划 alist（字符串键 scope/centers/matched/obstacles/layout/laid/layer/leader-width/palette/unplaced/chip-error）；scope 非法、无圆心/文本匹配或没有可放置的布局结果时返回 nil。"
+  "(dim-leader:ai-compute 0)"
   (setq plan (dim-leader:compute scope))
   (if (and plan (cdr (assoc "laid" plan))) plan nil))
 

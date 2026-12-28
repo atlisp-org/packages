@@ -9,6 +9,7 @@
 (if (null entity:make-text) (require 'entity:*))
 (if (null curve:midpoint) (require 'curve:*))
 (if (null layer:make) (require 'layer:*))
+(if (null block:insert) (require 'block:*))
 
 ;;; 选择集/图元统一转成 ename 列表
 (defun @elec:sel-list (sel)
@@ -48,6 +49,7 @@
       (progn
         (setq v (vl-catch-all-apply 'block:get-dynprop (list blk "功率")))
         (if (vl-catch-all-error-p v) (setq v nil))
+        (if (null v) (setq v (@elec:block-attrib blk (@elec:attr-tag "watt"))))
         (if (null v) (setq v (@elec:block-attrib blk "功率")))
         (if (null v) (setq v (@elec:block-attrib blk "POWER")))
         (cond
@@ -467,3 +469,291 @@
               txt)
             nil))
       (progn (princ "at-elec: 无效图元或电缆型号为空") nil)))
+
+
+;;; ============================================================
+;;; F6 设备属性模板（功率 / 回路号）
+;;; ============================================================
+
+(defun @elec:attr-tag (which / v)
+  "内部：取设备属性模板标签配置，缺省返回 功率/回路号。"
+  "字符串"
+  "(@elec:attr-tag \"watt\")"
+  (setq v (cond ((= which "watt") (@:get-config '@elec:attr-watt-tag))
+                ((= which "circuit") (@:get-config '@elec:attr-circuit-tag))
+                (t nil)))
+  (if (and (stringp v) (/= (vl-string-trim " \t" v) ""))
+      (vl-string-trim " \t" v)
+    (if (= which "watt") "功率" "回路号")))
+
+(defun @elec:attr-str (v)
+  "内部：属性值统一转为字符串（nil 为空串，数值取可读表示）。"
+  "字符串"
+  "(@elec:attr-str 40.0)"
+  (cond
+    ((null v) "")
+    ((stringp v) v)
+    ((numberp v)
+     (if (= v (fix v))
+         (itoa (fix v))
+       (rtos v 2 4)))
+    (t (vl-princ-to-string v))))
+
+(defun @elec:equip-default-watt (name / n)
+  "设备属性模板的默认功率(W)：灯具 40、插座 100，其余 0。"
+  "实数"
+  "(@elec:equip-default-watt \"灯具\")"
+  (setq n (if (stringp name) name ""))
+  (cond
+    ((vl-string-search "灯" n) 40.0)
+    ((vl-string-search "插座" n) 100.0)
+    (t 0.0)))
+
+(defun @elec:equip-template (name / wt cg)
+  "返回设备属性模板 alist：((标签 . 默认值字符串) ...)。
+   默认含功率（@elec:attr-watt-tag）与回路号（@elec:attr-circuit-tag）两项。
+   示例: (@elec:equip-template \"灯具\")"
+  "点对表"
+  "(@elec:equip-template \"灯具\")"
+  (setq wt (@elec:attr-tag "watt")
+        cg (@elec:attr-tag "circuit"))
+  (list (cons wt (@elec:attr-str (@elec:equip-default-watt name)))
+        (cons cg "")))
+
+(defun @elec:equip-norm-specs (specs / out s tag val)
+  "内部：规范化属性模板表为 ((标签 . 值字符串) ...)，过滤空标签。"
+  "点对表"
+  "(@elec:equip-norm-specs '((\"功率\" . \"40\")))"
+  (setq out nil)
+  (foreach s specs
+    (if (consp s)
+        (progn
+          (setq tag (@elec:attr-str (car s))
+                val (@elec:attr-str (cdr s)))
+          (setq tag (vl-string-trim " \t" tag))
+          (if (/= tag "")
+              (setq out (cons (cons tag val) out))))))
+  (reverse out))
+
+(defun @elec:equip-attrib-alist (ent / att out tag val)
+  "读取块参照的普通属性表 ((标签 . 值) ...)，无属性返回 nil。"
+  "点对表或 nil"
+  "(@elec:equip-attrib-alist (car (entsel)))"
+  (if (and (p:enamep ent) (= "INSERT" (entity:getdxf ent 0)))
+      (progn
+        (setq att (entnext ent))
+        (while (and att (= "ATTRIB" (entity:getdxf att 0)))
+          (setq tag (entity:getdxf att 2)
+                val (entity:getdxf att 1))
+          (if (stringp tag)
+              (setq out (cons (cons tag (if (stringp val) val "")) out)))
+          (setq att (entnext att)))))
+  (reverse out))
+
+(defun @elec:equip-missing (specs cur / up out s)
+  "内部：返回 specs 中在 cur 属性表里缺失的项（标签比较不区分大小写）。"
+  "点对表"
+  "(@elec:equip-missing '((\"功率\" . \"40\")) '((\"功率\" . \"40\")))"
+  (setq up (mapcar '(lambda (p) (strcase (car p))) cur)
+        out nil)
+  (foreach s specs
+    (if (not (member (strcase (car s)) up))
+        (setq out (cons s out))))
+  (reverse out))
+
+(defun @elec:equip-attdef-tags (blkname / ents out tag)
+  "读取块定义中 ATTDEF 的标签列表。"
+  "字符串列表或 nil"
+  "(@elec:equip-attdef-tags \"灯具\")"
+  (if block:ent-list
+      (setq ents (vl-catch-all-apply 'block:ent-list (list blkname))))
+  (if (and ents (not (vl-catch-all-error-p ents)))
+      (progn
+        (foreach e ents
+          (if (= "ATTDEF" (entity:getdxf e 0))
+              (progn
+                (setq tag (entity:getdxf e 2))
+                (if (stringp tag)
+                    (setq out (cons tag out))))))))
+  (reverse out))
+
+(defun @elec:equip-ensure-attdefs (blkname specs / tags doc blks blkobj added s tag val miss addres)
+  "确保块定义包含模板属性定义（ATTDEF），缺失项通过 ActiveX 追加（不可见）。
+   返回新增的属性定义数量（已齐全或失败返回 0）。"
+  "整数"
+  "(@elec:equip-ensure-attdefs \"灯具\" '((\"功率\" . \"40\") (\"回路号\" . \"\")))"
+  (setq specs (@elec:equip-norm-specs specs))
+  (if (and (stringp blkname) (/= blkname ""))
+      (progn
+        (if (null block:ent-list) (require 'block:*))
+        (setq tags (@elec:equip-attdef-tags blkname)
+              added 0)
+        (setq miss (@elec:equip-missing specs
+                                         (mapcar '(lambda (tg) (cons tg "")) tags)))
+        (if miss
+            (progn
+              (setq doc (vl-catch-all-apply
+                         'vla-get-ActiveDocument
+                         (list (vlax-get-acad-object))))
+              (if (and doc (not (vl-catch-all-error-p doc)))
+                  (progn
+                    (setq blks (vl-catch-all-apply 'vla-get-Blocks (list doc)))
+                    (if (and blks (not (vl-catch-all-error-p blks)))
+                        (setq blkobj (vl-catch-all-apply
+                                      'vla-Item (list blks blkname))))))
+              (if (and blkobj (not (vl-catch-all-error-p blkobj)))
+                  (foreach s miss
+                    (setq tag (car s)
+                          val (cdr s))
+                    (if (not (member (strcase tag) (mapcar 'strcase tags)))
+                        (progn
+                          (setq addres (vl-catch-all-apply
+                                        'vla-AddAttribute
+                                        (list blkobj 2.5 1 (strcat tag ":")
+                                              (vlax-3d-point '(0.0 0.0 0.0))
+                                              tag val)))
+                          (if (not (vl-catch-all-error-p addres))
+                              (setq added (1+ added)
+                                    tags (cons tag tags)))))))))))
+  added)
+
+(defun @elec:equip-add-ref-attr (ent tag val / res)
+  "内部：尝试用 ActiveX 给块参照追加一个属性，成功返回 T。"
+  "T 或 nil"
+  "(@elec:equip-add-ref-attr (car (entsel)) \"功率\" \"40\")"
+  (setq res (vl-catch-all-apply
+             'vla-AddAttribute
+             (list (vlax-ename->vla-object ent) 2.5 1 (strcat tag ":")
+                   (vlax-3d-point (cdr (assoc 10 (entget ent))))
+                   tag val)))
+  (if (vl-catch-all-error-p res) nil T))
+
+(defun @elec:equip-put-values (ent specs / att tag s)
+  "内部：把属性值写入块参照已有 ATTRIB（entmod，标签不区分大小写）。"
+  "T 或 nil"
+  "(@elec:equip-put-values (car (entsel)) '((\"功率\" . \"40\")))"
+  (if (p:enamep ent)
+      (progn
+        (setq att (entnext ent))
+        (while (and att (= "ATTRIB" (entity:getdxf att 0)))
+          (setq tag (entity:getdxf att 2))
+          (foreach s specs
+            (if (and (stringp tag) (= (strcase tag) (strcase (car s))))
+                (entity:putdxf att 1 (cdr s))))
+          (setq att (entnext att)))
+        (entupd ent)
+        T)
+    nil))
+
+(defun @elec:equip-apply-attrs (ent specs / blkname cur miss path ed pt ang sx sy sz lay new)
+  "给块参照应用属性模板（保证块定义含 ATTDEF、块参照含对应 ATTRIB 并写入值）。
+   缺少属性时先尝试 ActiveX 追加，仍失败则按原位置/角度/比例重建块参照。
+   specs 为 ((标签 . 值) ...)；成功返回块 ename（可能为重建后的新 ename），失败 nil。
+   示例: (@elec:equip-apply-attrs (car (entsel)) '((\"功率\" . \"40\") (\"回路号\" . \"WL-01\")))"
+  "ename 或 nil"
+  "(@elec:equip-apply-attrs (car (entsel)) (@elec:equip-template \"灯具\"))"
+  (setq specs (@elec:equip-norm-specs specs))
+  (if (and (p:enamep ent)
+           (= "INSERT" (entity:getdxf ent 0))
+           specs)
+      (progn
+        (setq blkname (entity:getdxf ent 2))
+        (@elec:equip-ensure-attdefs blkname specs)
+        (setq cur (@elec:equip-attrib-alist ent)
+              miss (@elec:equip-missing specs cur))
+        (foreach s miss
+          (@elec:equip-add-ref-attr ent (car s) (cdr s)))
+        (setq cur (@elec:equip-attrib-alist ent)
+              miss (@elec:equip-missing specs cur))
+        (if miss
+            (progn
+              ;; 按原位置/角度/比例重建，让 CAD 按新 ATTDEF 生成属性
+              (setq ed (entget ent)
+                    pt (cdr (assoc 10 ed))
+                    ang (if (assoc 50 ed) (cdr (assoc 50 ed)) 0.0)
+                    sx (if (assoc 41 ed) (cdr (assoc 41 ed)) 1.0)
+                    sy (if (assoc 42 ed) (cdr (assoc 42 ed)) 1.0)
+                    sz (if (assoc 43 ed) (cdr (assoc 43 ed)) 1.0)
+                    lay (cdr (assoc 8 ed))
+                    path (@elec:equip-dir))
+              (entdel ent)
+              (setq new (block:insert blkname path pt ang sx))
+              (if new
+                  (progn
+                    (if lay
+                        (vl-catch-all-apply 'entity:putdxf (list new 8 lay)))
+                    (if (/= sy sx)
+                        (vl-catch-all-apply 'entity:putdxf (list new 42 sy)))
+                    (if (/= sz sx)
+                        (vl-catch-all-apply 'entity:putdxf (list new 43 sz)))
+                    (setq cur (@elec:equip-attrib-alist new)
+                          miss (@elec:equip-missing specs cur))
+                    (foreach s miss
+                      (@elec:equip-add-ref-attr new (car s) (cdr s)))
+                    (setq cur (@elec:equip-attrib-alist new)
+                          miss (@elec:equip-missing specs cur))
+                    (setq ent new)))))
+        (if (null (@elec:equip-missing specs (@elec:equip-attrib-alist ent)))
+            (progn
+              (@elec:equip-put-values ent specs)
+              ent)
+          nil))
+    nil))
+
+(defun @elec:ai-insert-equip (name pt watt circuit / path specs wt cg ent)
+  "AI 入口：按属性模板插入设备图块并写入功率/回路号属性，无交互。
+   name 为设备类型或块名（如 \"灯具\"）；pt 为插入点（nil 取 (0 0 0)）；
+   watt 为功率(W)，nil 取模板默认；circuit 为回路号，nil 为空串。
+   自动为块补充不可见 ATTDEF 并写入属性值，成功返回块 ename，失败 nil。
+   示例: (@elec:ai-insert-equip \"灯具\" '(0 0 0) 40 \"WL-01\")"
+  "ename 或 nil"
+  "(@elec:ai-insert-equip \"灯具\" '(0 0 0) 40 \"WL-01\")"
+  (if (and (stringp name) (/= name ""))
+      (progn
+        (if (null pt) (setq pt '(0 0 0)))
+        (setq path (@elec:equip-dir)
+              specs (@elec:equip-template name)
+              wt (@elec:attr-tag "watt")
+              cg (@elec:attr-tag "circuit"))
+        (if watt
+            (setq specs (subst (cons wt (@elec:attr-str watt))
+                               (assoc wt specs) specs)))
+        (if circuit
+            (setq specs (subst (cons cg (@elec:attr-str circuit))
+                               (assoc cg specs) specs)))
+        (if (null (findfile (strcat path name ".dwg")))
+            (progn
+              (princ (strcat "\nat-elec: 未找到设备图块 " name ".dwg"))
+              nil)
+          (progn
+            (setq ent (block:insert name path pt 0 1))
+            (if ent
+                (@elec:equip-apply-attrs ent specs)
+              (progn
+                (princ (strcat "\nat-elec: 插入设备图块失败 " name))
+                nil)))))
+    (progn (princ "\nat-elec: 设备类型为空") nil)))
+
+(defun @elec:ai-set-equip-attrs (ent watt circuit / cur wt cg specs v)
+  "AI 入口：给已有设备块补充/更新功率与回路号属性，返回块 ename，失败 nil。
+   watt/circuit 为 nil 时保留原属性值（无原值时取模板默认/空串），无交互。
+   示例: (@elec:ai-set-equip-attrs (car (entsel)) 100 \"WL-02\")"
+  "ename 或 nil"
+  "(@elec:ai-set-equip-attrs (car (entsel)) 100 \"WL-02\")"
+  (if (p:enamep ent)
+      (progn
+        (setq cur (@elec:equip-attrib-alist ent)
+              wt (@elec:attr-tag "watt")
+              cg (@elec:attr-tag "circuit")
+              v (cond ((and (null watt) (assoc wt cur)) (cdr (assoc wt cur)))
+                      ((null watt) (@elec:equip-default-watt (entity:getdxf ent 2)))
+                      (t watt)))
+        (setq specs (list (cons wt (@elec:attr-str v))
+                          (cons cg (@elec:attr-str
+                                    (if circuit
+                                        circuit
+                                      (if (assoc cg cur)
+                                          (cdr (assoc cg cur))
+                                        ""))))))
+        (@elec:equip-apply-attrs ent specs))
+    nil))

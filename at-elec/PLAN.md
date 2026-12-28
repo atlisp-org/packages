@@ -36,7 +36,7 @@
 - **F3 设备块库本地化（P1）✅ 2026-12-28**：6 类设备 dwg（开关/插座/灯具/配电箱/断路器/电表）最小库入包 `:FILES`，插入时优先本地 `@elec:equip-file`，缺失才回退服务器下载（详见文末「F3 设备库本地化」）。
 - **F4 相线/回路颜色（P2）**：回路按相别（L1/L2/L3）自动着色（图层 ELEC-L1…），配合 F2 的回路清单。
 - **F5 负荷计算深化（P2）✅ 2026-12-28**：Kd（需要系数）/Pj（计算系数）/cosφ 与电压 U 配置化，按设备类型（照明/插座/动力/其他）分组系数，输出 Pjs/Qjs/Sjs/Ijs 全套，保留既有 `count/total/demand/factor` 契约（详见文末「F5 负荷计算深化」）。
-- **F6 设备属性模板（P2）**：插入设备时自动带"功率/回路号"动态属性（现 load-stat 依赖属性存在，但插入流程不保证），ui:input 填参数。
+- **F6 设备属性模板（P2）✅ 2026-12-28**：插入设备时自动带"功率/回路号"属性（`ui:input` 填参数，AI 入口 `@elec:ai-insert-equip`），块定义自动补不可见 ATTDEF 并写入属性值（详见文末「F6 设备属性模板」）。
 - **F7 系统图生成（P2）**：由 F2 的配电箱-回路树自动生成电气系统图（框+线+标注，模板块）。
 
 ## 4. 改进（IMPROVE）
@@ -73,7 +73,7 @@
 | F3 设备库本地化 | P1 | 2h | ✅ 2026-12-28 |
 | F4 相线着色 | P2 | 1.5h | — |
 | F5 负荷深化 | P2 | 3h | ✅ 2026-12-28：分组 Kd/Pj/cosφ 配置 + Pjs/Qjs/Sjs/Ijs 全套输出 |
-| F6 属性模板 | P2 | 2h | — |
+| F6 属性模板 | P2 | 2h | ✅ 2026-12-28：`ui:input` 填功率/回路号，自动补 ATTDEF 与 ATTRIB |
 | F7 系统图 | P2 | 4h | 依赖 F2 |
 | R1-R3 + I6-I10 | P2 | 4h | — |
 
@@ -210,3 +210,24 @@
   `Sjs = √(Pjs² + Qjs²)`，`Ijs = Sjs / (√3 × U)`，`cos = Pjs / Sjs`。
 - `@elec:load-stat` 交互输出改为全套结果与各分组明细。
 - 版本 0.1.7。状态：`atlisp-lint` 0 error；离线逻辑与 CAD 真机验证结果见任务报告/README。
+
+
+## F6 设备属性模板（✅ 2026-12-28）
+
+- 新增配置（at-elec.lsp）：`@elec:attr-watt-tag`（默认 `"功率"`）、
+  `@elec:attr-circuit-tag`（默认 `"回路号"`）。
+- 属性模板（ai.lsp）：
+  - `@elec:equip-template (name)`：返回设备属性和默认值 alist
+    `(("功率" . "40") ("回路号" . ""))`，灯具默认 40W、插座默认 100W，其余 0W；
+  - `@elec:equip-ensure-attdefs (blkname specs)`：检查块定义 ATTDEF，
+    缺失时通过 ActiveX `vla-AddAttribute` 追加不可见属性定义（高度 2.5，模式 1）；
+  - `@elec:equip-apply-attrs (ent specs)`：给块参照补齐属性（必要时重建块参照
+    保留位置/角度/比例/图层），写入功率/回路号属性值，返回块 ename；
+  - `@elec:ai-insert-equip (name pt watt circuit)`：无交互插入入口，返回块 ename；
+  - `@elec:ai-set-equip-attrs (ent watt circuit)`：给已有块补充/更新属性；
+  - `@elec:ai-set-equip-attrs` / `ai-insert-equip` 均返回 ename/nil，提示只用 `princ`。
+- 交互流程 `@elec:menu-insert-equip`：选择设备类型后弹 `ui:input`
+  「设备属性模板」填写功率（带类型默认值）与回路号（如 WL-01），
+  确认后动态插入并写入属性；取消输入则不插入。插入的设备可直接被
+  `@elec:load-stat`（读功率）与回路表（读回路号）统计。
+- 版本 0.1.8。状态：`atlisp-lint` 0 error；离线静态检查通过；CAD 真机 MCP 因 AutoCAD 忙（RPC_E_SERVERCALL_RETRYLATER）未能实测。

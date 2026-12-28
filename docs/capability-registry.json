@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T22:24:40+08:00",
+    "generated": "2026-12-28T22:28:58+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1124
+    "entry_count": 1126
   },
   "packages": [
     {
@@ -150,10 +150,10 @@
     },
     {
       "name": "at-elec",
-      "version": "0.1.7",
+      "version": "0.1.8",
       "category": "电气",
       "description": "建筑电气设计工具：回路编号、电缆标注、负荷统计、设备统计与插入等。",
-      "ai_entries": 13
+      "ai_entries": 15
     },
     {
       "name": "at-evac",
@@ -9428,7 +9428,7 @@
         "sel"
       ],
       "source_file": "at-elec/elec-table.lsp",
-      "line": 546,
+      "line": 550,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -9446,7 +9446,7 @@
         "pt"
       ],
       "source_file": "at-elec/elec-table.lsp",
-      "line": 659,
+      "line": 663,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -9464,7 +9464,7 @@
         "cable-type"
       ],
       "source_file": "at-elec/ai.lsp",
-      "line": 447,
+      "line": 449,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9481,7 +9481,7 @@
         "sel"
       ],
       "source_file": "at-elec/elec-table.lsp",
-      "line": 304,
+      "line": 308,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -9499,7 +9499,7 @@
         "pt"
       ],
       "source_file": "at-elec/elec-table.lsp",
-      "line": 648,
+      "line": 652,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -9518,7 +9518,7 @@
         "start"
       ],
       "source_file": "at-elec/ai.lsp",
-      "line": 437,
+      "line": 439,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9533,7 +9533,7 @@
       "local_name": "ai-clipboard-import",
       "params": [],
       "source_file": "at-elec/elec-table.lsp",
-      "line": 819,
+      "line": 823,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -9550,7 +9550,7 @@
         "sel"
       ],
       "source_file": "at-elec/ai.lsp",
-      "line": 263,
+      "line": 265,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -9567,13 +9567,33 @@
         "rows"
       ],
       "source_file": "at-elec/elec-table.lsp",
-      "line": 743,
+      "line": 747,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
       "doc": "AI 入口：校验回路表行数据（行 alist 列表或二维表，二维表首行为表头）。\n   必需列：@elec:table-required-fields（回路号/设备/功率）。\n   检查：缺列（必需列）、重复回路号、功率非数字。\n   返回 ((\"ok\" . 通过行数) (\"errors\" . (\"第 n 行: ...\"...)) (\"rows\" . 规范化行表))。\n   说明：错误行仍保留在 rows 中便于修正；重复回路号报在第 2 条及之后的行。",
       "returns": "alist",
       "example": "(@elec:ai-import-rows '(((\"回路号\" . \"WL-01\") (\"设备\" . \"灯\") (\"功率\" . 10))))"
+    },
+    {
+      "name": "@elec:ai-insert-equip",
+      "package": "at-elec",
+      "namespace": "@elec",
+      "local_name": "ai-insert-equip",
+      "params": [
+        "name",
+        "pt",
+        "watt",
+        "circuit"
+      ],
+      "source_file": "at-elec/ai.lsp",
+      "line": 703,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：按属性模板插入设备图块并写入功率/回路号属性，无交互。\n   name 为设备类型或块名（如 \"灯具\"）；pt 为插入点（nil 取 (0 0 0)）；\n   watt 为功率(W)，nil 取模板默认；circuit 为回路号，nil 为空串。\n   自动为块补充不可见 ATTDEF 并写入属性值，成功返回块 ename，失败 nil。\n   示例: (@elec:ai-insert-equip \"灯具\" '(0 0 0) 40 \"WL-01\")",
+      "returns": "ename 或 nil",
+      "example": "(@elec:ai-insert-equip \"灯具\" '(0 0 0) 40 \"WL-01\")"
     },
     {
       "name": "@elec:ai-load-stat",
@@ -9584,7 +9604,7 @@
         "sel"
       ],
       "source_file": "at-elec/ai.lsp",
-      "line": 251,
+      "line": 253,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -9602,7 +9622,7 @@
         "sel"
       ],
       "source_file": "at-elec/elec-table.lsp",
-      "line": 462,
+      "line": 466,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -9627,6 +9647,25 @@
       "doc": "简化版：折线电杆线（每节点一杆：短竖线 + 横担），返回图元表，失败 nil。\n  pts: 电杆点位表（>=2 点）；towers: 电杆高度（缺省 800，>0），横担长取 0.5 倍杆高。\n  示例: (@elec:ai-power-line '((0 0) (5000 0) (10000 0)) 800)",
       "returns": "ename 列表或 nil",
       "example": "(@elec:ai-power-line '((0 0) (5000 0)) 800)"
+    },
+    {
+      "name": "@elec:ai-set-equip-attrs",
+      "package": "at-elec",
+      "namespace": "@elec",
+      "local_name": "ai-set-equip-attrs",
+      "params": [
+        "ent",
+        "watt",
+        "circuit"
+      ],
+      "source_file": "at-elec/ai.lsp",
+      "line": 737,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：给已有设备块补充/更新功率与回路号属性，返回块 ename，失败 nil。\n   watt/circuit 为 nil 时保留原属性值（无原值时取模板默认/空串），无交互。\n   示例: (@elec:ai-set-equip-attrs (car (entsel)) 100 \"WL-02\")",
+      "returns": "ename 或 nil",
+      "example": "(@elec:ai-set-equip-attrs (car (entsel)) 100 \"WL-02\")"
     },
     {
       "name": "at-evac:ai-cae-demo",

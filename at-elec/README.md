@@ -28,6 +28,8 @@
 | `@elec:ai-cable-label ent cable-type` | 给曲线标注电缆型号，返回文字 ename |
 | `@elec:ai-battery-line pts symbol` | 沿折线画电池组连线，每节点长短线电池符号，返回图元表 |
 | `@elec:ai-power-line pts towers` | 折线电杆线，每节点短竖线 + 横担，返回图元表 |
+| `@elec:ai-insert-equip name pt watt circuit` | 按属性模板插入设备块（自动补功率/回路号属性），返回块 ename 或 nil |
+| `@elec:ai-set-equip-attrs ent watt circuit` | 给已有设备块补充/更新功率、回路号属性，返回块 ename 或 nil |
 
 ```lisp
 ;; 全图设备负荷
@@ -74,7 +76,7 @@
 
 ## 版本
 
-- 0.1.7
+- 0.1.8
 
 ## 许可证
 
@@ -200,3 +202,30 @@ CAD 真机 MCP 验证（AutoCAD 24.1s 临时文档，未保存）：炸开 `read
 | `@elec:kd-lighting` / `@elec:pj-lighting` / `@elec:cos-lighting` | `0.9` / `1.0` / `0.9` | 照明分组 Kd / Pj / cosφ |
 | `@elec:kd-socket` / `@elec:pj-socket` / `@elec:cos-socket` | `0.8` / `1.0` / `0.85` | 插座分组 Kd / Pj / cosφ |
 | `@elec:kd-power` / `@elec:pj-power` / `@elec:cos-power` | `0.7` / `1.0` / `0.8` | 动力分组 Kd / Pj / cosφ |
+
+
+## 设备属性模板（F6，2026-12-28，0.1.8）
+
+插入设备时自动为设备块带「功率」「回路号」属性，供负荷统计与回路表直接读取。
+
+- 交互命令「插入设备」：选择设备类型后弹出属性模板输入框，可填写功率（灯具默认 40、
+  插座默认 100，其余默认 0）与回路号（如 `WL-01`）；确认后动态插入并写入属性，
+  取消不插入。
+- 属性标签可通过配置 `@elec:attr-watt-tag` / `@elec:attr-circuit-tag` 修改。
+- 插入时自动为块定义补充不可见的 `ATTDEF`（属性定义），块参照缺少属性时会自动
+  按原位置/角度/比例重建以生成属性；块内属性用普通 `ATTRIB` 写入，兼容既有统计逻辑。
+
+| 函数 | 说明 |
+|---|---|
+| `@elec:equip-template name` | 返回属性模板 alist `((标签 . 默认值字符串) ...)` |
+| `@elec:equip-ensure-attdefs blkname specs` | 确保块定义含 ATTDEF，返回新增数量 |
+| `@elec:equip-apply-attrs ent specs` | 给块参照补属性并写入值，返回块 ename 或 nil |
+| `@elec:ai-insert-equip name pt watt circuit` | 无交互插入并写入属性，返回块 ename |
+| `@elec:ai-set-equip-attrs ent watt circuit` | 给已有块补/改属性，返回块 ename |
+
+```lisp
+;; 插入灯具，功率 40W，回路 WL-01
+(@elec:ai-insert-equip "灯具" '(0 0 0) 40 "WL-01")
+;; 修改已有设备的功率与回路号
+(@elec:ai-set-equip-attrs (car (entsel)) 60 "WL-02")
+```

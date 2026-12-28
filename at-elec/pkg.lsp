@@ -3,7 +3,7 @@
         (:FULL-NAME . "@lisp建筑电气")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.1.7")
+        (:VERSION . "0.1.8")
         (:LOCALE . "CHS")
         (:CATEGORY . "电气")
         (:REQUIRED . "at-pm")

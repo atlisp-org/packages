@@ -24,6 +24,8 @@
 (@:define-config '@elec:kd-power 0.7 "动力需要系数 Kd")
 (@:define-config '@elec:pj-power 1.0 "动力计算系数 Pj")
 (@:define-config '@elec:cos-power 0.8 "动力功率因数 cosφ")
+(@:define-config '@elec:attr-watt-tag "功率" "设备属性模板：功率属性标签")
+(@:define-config '@elec:attr-circuit-tag "回路号" "设备属性模板：回路号属性标签")
 
 (@:add-menus
  '("@电气"
@@ -235,8 +237,10 @@
             (if (vl-catch-all-error-p res) nil res))
         nil))))
 
-(defun @elec:menu-insert-equip (/ equip-list choice downfile fullfile)
-  (@:help '("插入电气设备图块"))
+(defun @elec:menu-insert-equip (/ equip-list choice downfile fullfile
+                                 wt cg form res specs ent)
+  (@:help '("插入电气设备图块，并按属性模板填写功率/回路号。"
+            "插入后设备块自动带“功率”“回路号”属性，供负荷统计与回路表使用。"))
   (@:prompt "请选择要插入的设备类型:")
   (setq equip-list
         '("开关" "插座" "灯具" "配电箱" "断路器" "电表"))
@@ -252,7 +256,29 @@
               (@:alert (strcat "正在下载所需的dwg文件, 请稍候。"))
               (setq fullfile (@elec:down-dwg downfile))))
         (if fullfile
-            (@elec:insert-equip-dyndraw choice (@elec:equip-dir))
+            (progn
+              ;; F6：ui:input 填写属性模板（功率/回路号），插入后写入块属性。
+              (setq wt (@elec:attr-tag "watt")
+                    cg (@elec:attr-tag "circuit")
+                    form (list
+                          (list wt
+                                (@elec:attr-str (@elec:equip-default-watt choice))
+                                "功率(W)")
+                          (list cg "" "回路号(如 WL-01)")))
+              (setq res (ui:input "设备属性模板" form))
+              (if res
+                  (progn
+                    (setq specs (list
+                                 (cons wt (@elec:attr-str (cdr (assoc wt res))))
+                                 (cons cg (@elec:attr-str (cdr (assoc cg res))))))
+                    (setq ent (@elec:insert-equip-dyndraw
+                               choice (@elec:equip-dir)))
+                    (if (and (listp ent) (not (p:enamep ent)))
+                        (setq ent (car ent)))
+                    (if ent
+                        (@elec:equip-apply-attrs ent specs)
+                      nil))
+                (@:prompt "已取消设备属性输入。")))
           (@:alert (strcat "未找到设备文件: " choice ".dwg"))))
     (@:prompt "未选择设备。"))
   (princ))

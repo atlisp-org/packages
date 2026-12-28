@@ -43,7 +43,7 @@
 - **I1 `@::*prefix*` 未定义崩溃（P0）**：draw-readme/draw-plan-example 用 `@::*prefix*`（双冒号），全库只定义 `@:*prefix*`（单冒号）→ strcat nil 类型错误，两命令首行即崩（at-elec.lsp:176/:192）。
 - **I2 dyndraw 用法错误（P1）**：menu-insert-equip 中 `(ui:dyndraw (block:insert ...) '(0 0 0))`（:162-166）——先把块插入 (0,0,0) 再把 ename 当"绘制函数"传给 dyndraw，块永远落在原点而非光标处；应 `'(lambda (pt) (block:insert ... pt ...))`。
 - **I3 炸开后再查 ename（P1）**：draw-readme 先 `vla-explode` 删块引用，再对原 ename `entity:getdxf readme-elec 0`（:184-187）→ ename 已失效，报错；删掉这段无意义检查。
-- **I4 下载竞态（P1）**：`(sleep 3)` 等待下载完成（:159）不可靠；改 `@:down-pkg-file` 返回值检查 + findfile 重试。
+- **I4 下载竞态（P1）✅ 2026-12-28**：原 `(sleep 3)` 等待下载完成不可靠；已改为 `@:down-pkg-file` 返回值检查 + `findfile` 重试（每 1 秒、最多 10 次），见 `@elec:down-dwg`。
 - **I5 编号/标注 UX（P1）**：circut-numbering 的 help 说"选择配电箱块"，实际选线（:35-39）；偏移 200 与角度固定，无方向选项；文本不随线编组、不入指定图层。
 - **I6 Kd 硬编码（P2）**：load-stat 的 0.7（:108）配置化。
 - **I7 文字样式硬编码（P2）**："mm" 样式假设存在（:51/:82），缺失即 entmake 失败；跟随当前样式或 `@::text-style`。
@@ -66,7 +66,7 @@
 | I1 prefix 崩溃 | P0 | 0.3h | — |
 | I2 dyndraw | P1 | 0.5h | — |
 | I3 炸开检查 | P1 | 0.2h | — |
-| I4 下载竞态 | P1 | 1h | — |
+| I4 下载竞态 | P1 | 1h | ✅ 2026-12-28 |
 | I5 编号 UX | P1 | 1.5h | — |
 | F1 表格落图 | P1 | 3h | — |
 | F2 配电箱统计 | P1 | 4h | 核心功能补全 |
@@ -111,3 +111,18 @@
     返回 `(("ok" . n) ("errors" . (...)) ("rows" . (...)))`；可选 `@elec:ai-clipboard-import`。
   - 配置 `@elec:circuit-text-radius`（默认 1000.0）。
 - 状态：`atlisp-lint` 0 error；未 CAD 实测。
+
+## I4 下载竞态（✅ 2026-12-28）
+
+- `@elec:menu-insert-equip` 原先下载缺失设备 dwg 后固定 `(sleep 3)` 等待，
+  网络慢/目录缓存时文件未落盘即进入插入，报「未找到设备文件」。
+- 新增 `@elec:down-dwg (downfile)`（at-elec.lsp）：
+  - 文件已存在直接返回本地路径；
+  - 否则 `(@:load-module 'pkgman)` 后调用 `@:down-pkg-file`，检查返回值；
+  - 返回值后每 1 秒 `findfile` 重试，最多 10 次（兼容下载异步落盘与
+    Windows SMB 目录缓存延迟）；
+  - 成功返回本地完整路径，失败返回 nil 并 `princ` 原因（区分「服务器返回 nil」
+    与「已发起下载但文件未出现」）。
+- 交互流程不变：文件缺失 → 提示「正在下载」→ 等待落盘 → 存在则插入、
+  仍缺失则提示「未找到设备文件」。
+- 版本 0.1.4。状态：`atlisp-lint` 0 error；未 CAD 实测（下载通道依赖服务器环境）。

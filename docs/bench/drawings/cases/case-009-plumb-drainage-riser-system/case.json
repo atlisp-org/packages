@@ -1,0 +1,24 @@
+{
+  "id": "case-009-plumb-drainage-riser-system",
+  "name": "合成：污废水排水立管系统图（排水立管/通气立管/检查口/清扫口/排放管/检查井）识图",
+  "discipline": "plumb",
+  "description": "单张 A3 给排水系统图（P-301 污废水排水系统图）：排水立管 WL-1/WL-2、通气立管 TL-1、检查口 CO-1、清扫口 SCO-1、排出管 DN150 接室外检查井 MH-1 及排水管道表；问题清单覆盖图签日期非法、清扫口块缺管径属性、管井标注字高不足。",
+  "drawing": "input.dwg（本地合成样本，不入库）",
+  "expected_facts": "expected.facts.json",
+  "design_spec": "design-spec.json",
+  "thresholds": {
+    "summary_exact": true,
+    "layers_recall": 1.0,
+    "texts_recall": 1.0,
+    "titleblock_recall": 1.0,
+    "tables_recall": 1.0,
+    "issues_precision": 1.0,
+    "issues_recall": 1.0,
+    "issues_f1": 1.0
+  },
+  "notes": [
+    "期望事实为合成/脱敏数据，仅用于给排水（plumb）专业识图契约与评测脚本自检",
+    "图层命名采用 PL-* 前缀（PL-RISER/PL-DRAIN/PL-VENT/PL-ACCESS/PL-TEXT/PL-DIM/PL-TITLE）",
+    "issues rule_id 与 docs/compliance-rules.json 一致（示例规则，不替代专业审查）"
+  ]
+}

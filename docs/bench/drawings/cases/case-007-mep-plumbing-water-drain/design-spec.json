@@ -1,0 +1,400 @@
+{
+  "schema": "atlisp.design-spec.v1",
+  "generated": "2026-12-27T11:30:00+08:00",
+  "intent": "生成一层给排水平面图 M-201：生活水泵 P-01、闸阀 V-01、坐便器/洗手盆、给水管、排水管与主要设备材料表",
+  "mode": "create",
+  "discipline": "mep",
+  "units": "mm",
+  "scale": "1:100",
+  "sheet": {
+    "size": "A3",
+    "orientation": "landscape",
+    "titleblock": {
+      "工程名称": "示例办公楼",
+      "图号": "M-201",
+      "图名": "一层给排水平面图",
+      "比例": "1:100",
+      "日期": "2026-12-26",
+      "版次": "1"
+    },
+    "layer_map": {
+      "pipe": "P-PIPE",
+      "drain": "P-DRAIN",
+      "equip": "P-EQUIP",
+      "axis": "P-AXIS",
+      "text": "P-TEXT",
+      "dimension": "P-DIM",
+      "title": "P-TITLE"
+    }
+  },
+  "coordinate_system": {
+    "origin": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "grid_x_spacing": 5000,
+    "grid_y_spacing": 4000
+  },
+  "layers": [
+    {
+      "name": "P-PIPE",
+      "color": 1,
+      "linetype": "Continuous",
+      "category": "plumbing"
+    },
+    {
+      "name": "P-DRAIN",
+      "color": 6,
+      "linetype": "Continuous",
+      "category": "plumbing"
+    },
+    {
+      "name": "P-EQUIP",
+      "color": 4,
+      "linetype": "Continuous",
+      "category": "plumbing"
+    },
+    {
+      "name": "P-AXIS",
+      "color": 8,
+      "linetype": "CENTER",
+      "category": "plumbing"
+    },
+    {
+      "name": "P-TEXT",
+      "color": 2,
+      "linetype": "Continuous",
+      "category": "annotation"
+    },
+    {
+      "name": "P-DIM",
+      "color": 2,
+      "linetype": "Continuous",
+      "category": "annotation"
+    },
+    {
+      "name": "P-TITLE",
+      "color": 7,
+      "linetype": "Continuous",
+      "category": "annotation"
+    }
+  ],
+  "elements": [
+    {
+      "id": "frame-1",
+      "type": "frame",
+      "layer": "P-TITLE",
+      "params": {
+        "name": "A3-01",
+        "bbox": [
+          0,
+          0,
+          420,
+          297
+        ]
+      },
+      "geometry": {
+        "position": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "valve-1",
+      "type": "equipment",
+      "layer": "P-EQUIP",
+      "params": {
+        "block": "VALVE-DN50",
+        "编号": "V-01",
+        "公称直径": "DN50",
+        "型号": "Z41H-16C"
+      },
+      "geometry": {
+        "position": [
+          900,
+          1600
+        ]
+      }
+    },
+    {
+      "id": "pump-1",
+      "type": "equipment",
+      "layer": "P-EQUIP",
+      "params": {
+        "block": "PUMP-15",
+        "编号": "P-01",
+        "流量": 15,
+        "扬程": 32,
+        "型号": "W-15"
+      },
+      "geometry": {
+        "position": [
+          600,
+          1200
+        ]
+      }
+    },
+    {
+      "id": "wc-1",
+      "type": "fixture",
+      "layer": "P-EQUIP",
+      "params": {
+        "block": "WC-01",
+        "编号": "WC-01",
+        "型号": "W1"
+      },
+      "geometry": {
+        "position": [
+          3200,
+          1200
+        ]
+      }
+    },
+    {
+      "id": "basin-1",
+      "type": "fixture",
+      "layer": "P-EQUIP",
+      "params": {
+        "block": "BASIN-01",
+        "编号": "BAS-01",
+        "型号": "P1"
+      },
+      "geometry": {
+        "position": [
+          3600,
+          1600
+        ]
+      }
+    },
+    {
+      "id": "pipe-1",
+      "type": "pipe",
+      "layer": "P-PIPE",
+      "params": {
+        "系统": "给水",
+        "规格": "DN50"
+      },
+      "geometry": {
+        "points": [
+          [
+            600,
+            1200
+          ],
+          [
+            900,
+            1600
+          ],
+          [
+            3200,
+            1600
+          ]
+        ]
+      }
+    },
+    {
+      "id": "pipe-2",
+      "type": "pipe",
+      "layer": "P-PIPE",
+      "params": {
+        "系统": "给水",
+        "规格": "DN32"
+      },
+      "geometry": {
+        "points": [
+          [
+            900,
+            1600
+          ],
+          [
+            900,
+            2000
+          ]
+        ]
+      }
+    },
+    {
+      "id": "pipe-3",
+      "type": "pipe",
+      "layer": "P-PIPE",
+      "params": {
+        "系统": "给水",
+        "规格": "DN25"
+      },
+      "geometry": {
+        "points": [
+          [
+            3600,
+            1600
+          ],
+          [
+            3600,
+            1800
+          ]
+        ]
+      }
+    },
+    {
+      "id": "drain-1",
+      "type": "drain",
+      "layer": "P-DRAIN",
+      "params": {
+        "系统": "排水",
+        "规格": "DN100"
+      },
+      "geometry": {
+        "points": [
+          [
+            3200,
+            1200
+          ],
+          [
+            3600,
+            800
+          ],
+          [
+            4200,
+            800
+          ]
+        ]
+      }
+    },
+    {
+      "id": "drain-2",
+      "type": "drain",
+      "layer": "P-DRAIN",
+      "params": {
+        "系统": "排水",
+        "规格": "DN75"
+      },
+      "geometry": {
+        "points": [
+          [
+            3600,
+            1600
+          ],
+          [
+            3600,
+            800
+          ]
+        ]
+      }
+    },
+    {
+      "id": "axis-1",
+      "type": "grid",
+      "layer": "P-AXIS",
+      "params": {
+        "name": "1",
+        "direction": "vertical",
+        "coordinate": 0
+      }
+    },
+    {
+      "id": "axis-2",
+      "type": "grid",
+      "layer": "P-AXIS",
+      "params": {
+        "name": "A",
+        "direction": "horizontal",
+        "coordinate": 0
+      }
+    },
+    {
+      "id": "table-1",
+      "type": "table",
+      "layer": "P-TITLE",
+      "params": {
+        "name": "主要设备材料表",
+        "rows": 5,
+        "cols": 5
+      }
+    },
+    {
+      "id": "text-1",
+      "type": "text",
+      "layer": "P-TEXT",
+      "text": "给水管 DN50",
+      "params": {
+        "height": 3.0
+      }
+    }
+  ],
+  "constraints": [
+    {
+      "id": "c1",
+      "type": "attr_required",
+      "target": [
+        "valve-1"
+      ],
+      "value": [
+        "编号",
+        "公称直径",
+        "型号"
+      ],
+      "description": "阀门块 VALVE-DN50 应包含编号/公称直径/型号属性"
+    },
+    {
+      "id": "c2",
+      "type": "titleblock_required",
+      "target": [
+        "frame-1"
+      ],
+      "value": [
+        "工程名称",
+        "图号",
+        "图名",
+        "比例",
+        "日期",
+        "版次"
+      ],
+      "description": "图签必填字段完整"
+    }
+  ],
+  "checks": [
+    {
+      "id": "k1",
+      "kind": "entity_count",
+      "params": {
+        "layer": "P-PIPE",
+        "type": "LINE",
+        "min": 3,
+        "max": 3
+      },
+      "required": true
+    },
+    {
+      "id": "k2",
+      "kind": "table_rows",
+      "params": {
+        "names": [
+          "主要设备材料表"
+        ]
+      },
+      "required": true
+    },
+    {
+      "id": "k3",
+      "kind": "rule_set",
+      "params": {
+        "profile": "mep"
+      },
+      "required": true
+    },
+    {
+      "id": "k4",
+      "kind": "screenshot",
+      "params": {
+        "prompt": "图中应包含生活水泵 P-01、闸阀 V-01、坐便器 WC-01、洗手盆 BAS-01、给/排水管及主要设备材料表"
+      },
+      "required": false
+    }
+  ],
+  "provenance": {
+    "generated_by": "cad-designer",
+    "model": "deepseek/deepseek-flash",
+    "prompt_version": "design-spec-v1",
+    "source_request": "画一层给排水平面图，含生活水泵、阀门、洁具、给排水管线及主要设备材料表"
+  }
+}

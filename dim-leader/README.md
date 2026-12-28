@@ -149,8 +149,10 @@
 | `dim-leader:run-layout` | dim-leader.lsp:1267 | 按布局编号执行（菜单项调用） |
 | `dim-leader:menu-items` | dim-leader.lsp:1275 | 生成菜单项表 |
 | `dim-leader:add-menu` | dim-leader.lsp:1284 | 注册菜单项 |
-| `dim-leader:text-box` | dim-leader.lsp:515 | 文本世界包围盒 |
-| `dim-leader:text-fallback-width` | dim-leader.lsp:500 | `textbox` 不可用时按字符数估算宽度 |
+| `dim-leader:text-box` | dim-leader.lsp:662 | 文本世界包围盒 |
+| `dim-leader:text-metrics` | dim-leader.lsp:641 | 文本度量 `(rx ry w h layer rot)`，各布局共用 |
+| `dim-leader:text-extents` | dim-leader.lsp:620 | 文本局部盒（`textbox` 兜底唯一入口） |
+| `dim-leader:text-fallback-width` | dim-leader.lsp:605 | `textbox` 不可用时按字符数估算宽度 |
 | `c:dimleader` / `c:dl` | dim-leader.lsp:1260 | 命令行别名 |
 
 几何与布线工具（`box-hit-p`、`seg-rect-hit`、`eval-place`、`route-*`、`chip-*`、
@@ -204,7 +206,7 @@
 | MTEXT 被静默丢弃 | 选了 MTEXT 却不做标注 | 匹配阶段只收 TEXT（PLAN.md I9） |
 | 角度组码按弧度 | 换 CAD 可能要改 | 本 CAD 的组码 50/51 以弧度计，`place-text` 按此写入 |
 
-`PLAN.md` 里还有回滚、undo 组、试运行、配置对话框等条目，尚未实现。
+`PLAN.md` 里回滚、UNDO 组与失败计数已在 I5 实现；试运行、配置对话框等条目尚未实现。
 
 ## 基准测试
 

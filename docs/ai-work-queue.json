@@ -9,32 +9,19 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 248,
+      "total": 247,
       "by_kind": {
-        "benchmark-coverage": 1,
         "compliance-mapping": 27,
         "docstring-missing": 1,
         "example-missing": 119,
         "returns-missing": 100
       },
-      "registry_entries": 1069,
+      "registry_entries": 1078,
       "compliance_rules": 48,
-      "benchmark_cases": 4
+      "benchmark_cases": 12
     }
   },
   "items": [
-    {
-      "id": "benchmark:drawing-cases",
-      "kind": "benchmark-coverage",
-      "priority": "P1",
-      "title": "扩充 AI 识图/绘图基准集（当前 4 个，目标 ≥10 个脱敏真实案例）",
-      "evidence": {
-        "current_cases": 4,
-        "target": 10,
-        "manifest": "docs/bench/drawings/manifest.json"
-      },
-      "acceptance": "新增 case 通过 eval_drawings.py --validate-only / --self-test；阈值先实测后收紧"
-    },
     {
       "id": "compliance:BLOCK-DENY",
       "kind": "compliance-mapping",
@@ -580,19 +567,6 @@
         "package": "at-plot",
         "source_file": "at-plot/export.lsp",
         "line": 485
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:@plot:ai-screenshot",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @plot:ai-screenshot 补可执行的调用示例",
-      "evidence": {
-        "entry": "@plot:ai-screenshot",
-        "package": "at-plot",
-        "source_file": "at-plot/screenshot.lsp",
-        "line": 17
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1203,7 +1177,7 @@
         "entry": "at-arch:ai-parking-number",
         "package": "at-arch",
         "source_file": "at-arch/at-arch.lsp",
-        "line": 300
+        "line": 306
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1217,6 +1191,19 @@
         "package": "at-arch",
         "source_file": "at-arch/column.lsp",
         "line": 110
+      },
+      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
+    },
+    {
+      "id": "example:at-arch:ai-room-rename",
+      "kind": "example-missing",
+      "priority": "P2",
+      "title": "为 at-arch:ai-room-rename 补可执行的调用示例",
+      "evidence": {
+        "entry": "at-arch:ai-room-rename",
+        "package": "at-arch",
+        "source_file": "at-arch/at-arch.lsp",
+        "line": 525
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -2118,19 +2105,6 @@
       "acceptance": "returns 非空；doc 与实现一致"
     },
     {
-      "id": "returns:@plot:ai-screenshot",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 @plot:ai-screenshot 明确返回值说明",
-      "evidence": {
-        "entry": "@plot:ai-screenshot",
-        "package": "at-plot",
-        "source_file": "at-plot/screenshot.lsp",
-        "line": 17
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
       "id": "returns:@plot:ai-split-by-layout",
       "kind": "returns-missing",
       "priority": "P2",
@@ -2503,7 +2477,7 @@
         "entry": "at-arch:ai-parking-number",
         "package": "at-arch",
         "source_file": "at-arch/at-arch.lsp",
-        "line": 300
+        "line": 306
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -2517,6 +2491,19 @@
         "package": "at-arch",
         "source_file": "at-arch/column.lsp",
         "line": 110
+      },
+      "acceptance": "returns 非空；doc 与实现一致"
+    },
+    {
+      "id": "returns:at-arch:ai-room-rename",
+      "kind": "returns-missing",
+      "priority": "P2",
+      "title": "为 at-arch:ai-room-rename 明确返回值说明",
+      "evidence": {
+        "entry": "at-arch:ai-room-rename",
+        "package": "at-arch",
+        "source_file": "at-arch/at-arch.lsp",
+        "line": 525
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

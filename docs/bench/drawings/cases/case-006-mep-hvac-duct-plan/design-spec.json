@@ -1,0 +1,396 @@
+{
+  "schema": "atlisp.design-spec.v1",
+  "generated": "2026-12-27T11:00:00+08:00",
+  "intent": "生成一层空调风管平面图 M-101：空调机组 AHU-01、风机盘管 FCU-01、散流器 DIFF-300、送/回风管、冷凝水管与空调设备表",
+  "mode": "create",
+  "discipline": "mep",
+  "units": "mm",
+  "scale": "1:100",
+  "sheet": {
+    "size": "A3",
+    "orientation": "landscape",
+    "titleblock": {
+      "工程名称": "示例办公楼",
+      "图号": "M-101",
+      "图名": "一层空调风管平面图",
+      "比例": "1:100",
+      "版次": "1"
+    },
+    "layer_map": {
+      "duct": "H-DUCT",
+      "pipe": "H-PIPE",
+      "equip": "H-EQUIP",
+      "axis": "H-AXIS",
+      "text": "H-TEXT",
+      "dimension": "H-DIM",
+      "title": "H-TITLE"
+    }
+  },
+  "coordinate_system": {
+    "origin": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "grid_x_spacing": 6000,
+    "grid_y_spacing": 4500
+  },
+  "layers": [
+    {
+      "name": "H-DUCT",
+      "color": 3,
+      "linetype": "Continuous",
+      "category": "hvac"
+    },
+    {
+      "name": "H-PIPE",
+      "color": 6,
+      "linetype": "Continuous",
+      "category": "hvac"
+    },
+    {
+      "name": "H-EQUIP",
+      "color": 4,
+      "linetype": "Continuous",
+      "category": "hvac"
+    },
+    {
+      "name": "H-AXIS",
+      "color": 8,
+      "linetype": "CENTER",
+      "category": "hvac"
+    },
+    {
+      "name": "H-TEXT",
+      "color": 2,
+      "linetype": "Continuous",
+      "category": "annotation"
+    },
+    {
+      "name": "H-DIM",
+      "color": 2,
+      "linetype": "Continuous",
+      "category": "annotation"
+    },
+    {
+      "name": "H-TITLE",
+      "color": 7,
+      "linetype": "Continuous",
+      "category": "annotation"
+    }
+  ],
+  "elements": [
+    {
+      "id": "frame-1",
+      "type": "frame",
+      "layer": "H-TITLE",
+      "params": {
+        "name": "A3-01",
+        "bbox": [
+          0,
+          0,
+          420,
+          297
+        ]
+      },
+      "geometry": {
+        "position": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "ahu-1",
+      "type": "equipment",
+      "layer": "H-EQUIP",
+      "params": {
+        "block": "AHU-01",
+        "编号": "AHU-01",
+        "风量": 5000,
+        "型号": "AHU-5K"
+      },
+      "geometry": {
+        "position": [
+          800,
+          2000
+        ]
+      }
+    },
+    {
+      "id": "fcu-1",
+      "type": "equipment",
+      "layer": "H-EQUIP",
+      "params": {
+        "block": "FCU-01",
+        "编号": "FCU-01",
+        "风量": 800,
+        "型号": "FCU-08"
+      },
+      "geometry": {
+        "position": [
+          2500,
+          1200
+        ]
+      }
+    },
+    {
+      "id": "diff-1",
+      "type": "diffuser",
+      "layer": "H-EQUIP",
+      "params": {
+        "block": "DIFF-300",
+        "编号": "DIFF-01",
+        "风量": 300,
+        "型号": "SD-300"
+      },
+      "geometry": {
+        "position": [
+          3200,
+          1800
+        ]
+      }
+    },
+    {
+      "id": "diff-2",
+      "type": "diffuser",
+      "layer": "H-EQUIP",
+      "params": {
+        "block": "DIFF-300",
+        "编号": "DIFF-02",
+        "风量": 300,
+        "型号": "SD-300"
+      },
+      "geometry": {
+        "position": [
+          4200,
+          1800
+        ]
+      }
+    },
+    {
+      "id": "duct-1",
+      "type": "duct",
+      "layer": "H-DUCT",
+      "params": {
+        "系统": "送风",
+        "规格": "800x400"
+      },
+      "geometry": {
+        "points": [
+          [
+            800,
+            2000
+          ],
+          [
+            2500,
+            1800
+          ],
+          [
+            4200,
+            1800
+          ]
+        ]
+      }
+    },
+    {
+      "id": "duct-2",
+      "type": "duct",
+      "layer": "H-DUCT",
+      "params": {
+        "系统": "回风",
+        "规格": "630x320"
+      },
+      "geometry": {
+        "points": [
+          [
+            800,
+            2000
+          ],
+          [
+            2500,
+            1200
+          ]
+        ]
+      }
+    },
+    {
+      "id": "duct-3",
+      "type": "duct",
+      "layer": "H-DUCT",
+      "params": {
+        "系统": "新风",
+        "规格": "500x250"
+      },
+      "geometry": {
+        "points": [
+          [
+            800,
+            2400
+          ],
+          [
+            1200,
+            2400
+          ]
+        ]
+      }
+    },
+    {
+      "id": "pipe-1",
+      "type": "pipe",
+      "layer": "H-PIPE",
+      "params": {
+        "系统": "冷凝水",
+        "规格": "DN32"
+      },
+      "geometry": {
+        "points": [
+          [
+            2500,
+            1200
+          ],
+          [
+            2500,
+            600
+          ]
+        ]
+      }
+    },
+    {
+      "id": "pipe-2",
+      "type": "pipe",
+      "layer": "H-PIPE",
+      "params": {
+        "系统": "冷凝水",
+        "规格": "DN32"
+      },
+      "geometry": {
+        "points": [
+          [
+            2500,
+            600
+          ],
+          [
+            3500,
+            600
+          ]
+        ]
+      }
+    },
+    {
+      "id": "axis-1",
+      "type": "grid",
+      "layer": "H-AXIS",
+      "params": {
+        "name": "1",
+        "direction": "vertical",
+        "coordinate": 0
+      }
+    },
+    {
+      "id": "axis-2",
+      "type": "grid",
+      "layer": "H-AXIS",
+      "params": {
+        "name": "A",
+        "direction": "horizontal",
+        "coordinate": 0
+      }
+    },
+    {
+      "id": "table-1",
+      "type": "table",
+      "layer": "H-TITLE",
+      "params": {
+        "name": "空调设备表",
+        "rows": 4,
+        "cols": 4
+      }
+    },
+    {
+      "id": "text-1",
+      "type": "text",
+      "layer": "H-TEXT",
+      "text": "送风管 800x400",
+      "params": {
+        "height": 3.0
+      }
+    }
+  ],
+  "constraints": [
+    {
+      "id": "c1",
+      "type": "attr_required",
+      "target": [
+        "diff-1"
+      ],
+      "value": [
+        "编号",
+        "风量",
+        "型号"
+      ],
+      "description": "风口块 DIFF-300 应包含编号/风量/型号属性"
+    },
+    {
+      "id": "c2",
+      "type": "titleblock_required",
+      "target": [
+        "frame-1"
+      ],
+      "value": [
+        "工程名称",
+        "图号",
+        "图名",
+        "比例",
+        "版次",
+        "日期"
+      ],
+      "description": "图签必填字段完整"
+    }
+  ],
+  "checks": [
+    {
+      "id": "k1",
+      "kind": "entity_count",
+      "params": {
+        "layer": "H-DUCT",
+        "type": "LINE",
+        "min": 3,
+        "max": 3
+      },
+      "required": true
+    },
+    {
+      "id": "k2",
+      "kind": "table_rows",
+      "params": {
+        "names": [
+          "空调设备表"
+        ]
+      },
+      "required": true
+    },
+    {
+      "id": "k3",
+      "kind": "rule_set",
+      "params": {
+        "profile": "mep"
+      },
+      "required": true
+    },
+    {
+      "id": "k4",
+      "kind": "screenshot",
+      "params": {
+        "prompt": "图中应包含空调机组 AHU-01、风机盘管 FCU-01、散流器 DIFF-01/02、送/回风管、冷凝水管及空调设备表"
+      },
+      "required": false
+    }
+  ],
+  "provenance": {
+    "generated_by": "cad-designer",
+    "model": "deepseek/deepseek-flash",
+    "prompt_version": "design-spec-v1",
+    "source_request": "画一层空调风管平面图，含空调机组、风机盘管、散流器、风管与冷凝水管标注"
+  }
+}

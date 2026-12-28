@@ -1,0 +1,470 @@
+{
+  "schema": "atlisp.drawing-facts.v1",
+  "generated": "2026-12-27T10:00:00+08:00",
+  "source": {
+    "drawing": "synthetic-elec-lighting-circuits.dwg",
+    "path": null,
+    "units": "mm",
+    "scale": "1:100",
+    "cad_platform": "AutoCAD",
+    "cad_version": "24.1s",
+    "extractor": "synthetic",
+    "extractor_version": "1.0.0",
+    "privacy": {}
+  },
+  "summary": {
+    "entity_count": 18,
+    "layer_count": 7,
+    "block_count": 4,
+    "frame_count": 1,
+    "text_count": 7,
+    "dimension_count": 2,
+    "table_count": 1,
+    "issue_count": 3
+  },
+  "frames": [
+    {
+      "name": "A3-01",
+      "handle": "3A0",
+      "layout": "Model",
+      "bbox": [
+        0,
+        0,
+        420,
+        297
+      ],
+      "scale": "1:100",
+      "titleblock": {
+        "工程名称": "示例办公楼",
+        "图号": "E-101",
+        "图名": "一层照明平面图",
+        "比例": "1:100",
+        "版次": "1"
+      },
+      "confidence": 1.0
+    }
+  ],
+  "layers": [
+    {
+      "name": "E-WIRE",
+      "color": 1,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 3
+    },
+    {
+      "name": "E-LIGHT",
+      "color": 3,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 2
+    },
+    {
+      "name": "E-EQUIP",
+      "color": 4,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 2
+    },
+    {
+      "name": "E-CABLE",
+      "color": 6,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 3
+    },
+    {
+      "name": "E-TEXT",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 4
+    },
+    {
+      "name": "E-DIM",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 2
+    },
+    {
+      "name": "E-TITLE",
+      "color": 7,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 2
+    }
+  ],
+  "entities": [
+    {
+      "type": "INSERT",
+      "handle": "3A0",
+      "layer": "E-TITLE",
+      "block": "TK-A3",
+      "attribs": {
+        "工程名称": "示例办公楼",
+        "图号": "E-101",
+        "图名": "一层照明平面图",
+        "比例": "1:100",
+        "版次": "1"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "3B0",
+      "layer": "E-EQUIP",
+      "block": "PANEL-AL1",
+      "attribs": {
+        "编号": "AL1",
+        "额定功率": "6.0"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "3B1",
+      "layer": "E-LIGHT",
+      "block": "LAMP-LED-18W",
+      "attribs": {
+        "功率": "18",
+        "回路号": "WL-01",
+        "型号": "LED-18"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "3B2",
+      "layer": "E-LIGHT",
+      "block": "LAMP-LED-18W",
+      "attribs": {
+        "功率": "18",
+        "回路号": "WL-01"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "3B3",
+      "layer": "E-EQUIP",
+      "block": "SOCKET-10A",
+      "attribs": {
+        "功率": "100",
+        "回路号": "WL-02",
+        "型号": "CZ-10"
+      }
+    },
+    {
+      "type": "LINE",
+      "handle": "3C0",
+      "layer": "E-WIRE"
+    },
+    {
+      "type": "LINE",
+      "handle": "3C1",
+      "layer": "E-WIRE"
+    },
+    {
+      "type": "LINE",
+      "handle": "3C2",
+      "layer": "E-WIRE"
+    },
+    {
+      "type": "TEXT",
+      "handle": "3D0",
+      "layer": "E-CABLE",
+      "text": "WL-01 YJV-3x2.5"
+    },
+    {
+      "type": "TEXT",
+      "handle": "3D1",
+      "layer": "E-CABLE",
+      "text": "WL-02 BV-3x2.5"
+    },
+    {
+      "type": "TEXT",
+      "handle": "3D2",
+      "layer": "E-CABLE",
+      "text": "WL-03 BV-3x4"
+    },
+    {
+      "type": "TEXT",
+      "handle": "3D3",
+      "layer": "E-TEXT",
+      "text": "配电间"
+    },
+    {
+      "type": "TEXT",
+      "handle": "3D4",
+      "layer": "E-TEXT",
+      "text": "办公区"
+    },
+    {
+      "type": "TEXT",
+      "handle": "3D5",
+      "layer": "E-TEXT",
+      "text": "E-101"
+    },
+    {
+      "type": "TEXT",
+      "handle": "3D6",
+      "layer": "E-TEXT",
+      "text": "一层照明平面图"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "3E0",
+      "layer": "E-DIM"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "3E1",
+      "layer": "E-DIM"
+    },
+    {
+      "type": "ACAD_TABLE",
+      "handle": "3F0",
+      "layer": "E-TITLE"
+    }
+  ],
+  "blocks": [
+    {
+      "name": "TK-A3",
+      "count": 1,
+      "layer": "E-TITLE",
+      "has_attributes": true,
+      "attrib_tags": [
+        "工程名称",
+        "图号",
+        "图名",
+        "比例",
+        "日期",
+        "版次"
+      ]
+    },
+    {
+      "name": "PANEL-AL1",
+      "count": 1,
+      "layer": "E-EQUIP",
+      "has_attributes": true,
+      "attrib_tags": [
+        "编号",
+        "额定功率"
+      ]
+    },
+    {
+      "name": "LAMP-LED-18W",
+      "count": 2,
+      "layer": "E-LIGHT",
+      "has_attributes": true,
+      "attrib_tags": [
+        "功率",
+        "回路号",
+        "型号"
+      ]
+    },
+    {
+      "name": "SOCKET-10A",
+      "count": 1,
+      "layer": "E-EQUIP",
+      "has_attributes": true,
+      "attrib_tags": [
+        "功率",
+        "回路号",
+        "型号"
+      ]
+    }
+  ],
+  "texts": [
+    {
+      "handle": "3D0",
+      "layer": "E-CABLE",
+      "type": "TEXT",
+      "content": "WL-01 YJV-3x2.5",
+      "x": 1500,
+      "y": 1650,
+      "height": 3.0
+    },
+    {
+      "handle": "3D1",
+      "layer": "E-CABLE",
+      "type": "TEXT",
+      "content": "WL-02 BV-3x2.5",
+      "x": 1200,
+      "y": 900,
+      "height": 3.0
+    },
+    {
+      "handle": "3D2",
+      "layer": "E-CABLE",
+      "type": "TEXT",
+      "content": "WL-03 BV-3x4",
+      "x": 500,
+      "y": 1900,
+      "height": 3.0
+    },
+    {
+      "handle": "3D3",
+      "layer": "E-TEXT",
+      "type": "TEXT",
+      "content": "配电间",
+      "x": 500,
+      "y": 1200,
+      "height": 2.0
+    },
+    {
+      "handle": "3D4",
+      "layer": "E-TEXT",
+      "type": "TEXT",
+      "content": "办公区",
+      "x": 2000,
+      "y": 1800,
+      "height": 4.0
+    },
+    {
+      "handle": "3D5",
+      "layer": "E-TEXT",
+      "type": "TEXT",
+      "content": "E-101",
+      "x": 100,
+      "y": 10,
+      "height": 5.0
+    },
+    {
+      "handle": "3D6",
+      "layer": "E-TEXT",
+      "type": "TEXT",
+      "content": "一层照明平面图",
+      "x": 100,
+      "y": 20,
+      "height": 5.0
+    }
+  ],
+  "tables": [
+    {
+      "handle": "3F0",
+      "layer": "E-TITLE",
+      "name": "照明回路负荷表",
+      "row_count": 4,
+      "col_count": 7,
+      "rows": [
+        [
+          "回路号",
+          "设备",
+          "型号",
+          "数量",
+          "功率(W)",
+          "计算负荷(W)",
+          "电缆"
+        ],
+        [
+          "WL-01",
+          "LED灯",
+          "LED-18",
+          "2",
+          "36",
+          "25.2",
+          "YJV-3x2.5"
+        ],
+        [
+          "WL-02",
+          "插座",
+          "CZ-10",
+          "1",
+          "100",
+          "70",
+          "BV-3x2.5"
+        ],
+        [
+          "WL-03",
+          "备用",
+          "",
+          "0",
+          "0",
+          "0",
+          "BV-3x4"
+        ]
+      ],
+      "source": "ACAD_TABLE"
+    }
+  ],
+  "dimensions": [
+    {
+      "handle": "3E0",
+      "layer": "E-DIM",
+      "type": "RotatedDimension",
+      "text": "3000",
+      "measured": 3000,
+      "x": 1500,
+      "y": -500
+    },
+    {
+      "handle": "3E1",
+      "layer": "E-DIM",
+      "type": "RotatedDimension",
+      "text": "2400",
+      "measured": 2400,
+      "x": -500,
+      "y": 1200
+    }
+  ],
+  "issues": [
+    {
+      "rule_id": "GOV-TITLE-MISSING",
+      "severity": "warning",
+      "message": "图纸 E-101 图签缺少必填字段 日期",
+      "evidence": {
+        "handles": [
+          "3A0"
+        ],
+        "text": "E-101",
+        "tag": "日期"
+      },
+      "source": "at-validate:governance.lsp GOV-TITLE-MISSING（示例）",
+      "confidence": 1.0,
+      "suggestion": "补充图签设计日期",
+      "category": "titleblock"
+    },
+    {
+      "rule_id": "ATTR-REQUIRED",
+      "severity": "error",
+      "message": "灯具块 LAMP-LED-18W 缺少必填属性 型号",
+      "evidence": {
+        "handles": [
+          "3B2"
+        ],
+        "tag": "型号"
+      },
+      "source": "at-validate:relation.lsp ATTR-REQUIRED",
+      "confidence": 0.96,
+      "suggestion": "补充灯具块属性 型号",
+      "category": "attribute"
+    },
+    {
+      "rule_id": "TEXT-MIN",
+      "severity": "warning",
+      "message": "房间标注『配电间』字高 2.0 小于示例下限 2.5",
+      "evidence": {
+        "handles": [
+          "3D3"
+        ],
+        "height": 2.0
+      },
+      "source": "at-validate:rules.lsp TEXT-MIN（示例规则）",
+      "confidence": 0.9,
+      "suggestion": "调整文字高度不小于 2.5（示例值，按项目规则校核）",
+      "category": "annotation"
+    }
+  ],
+  "provenance": {
+    "pipeline": "synthetic-case",
+    "vision_used": false,
+    "model": "",
+    "extractor_version": "1.0.0",
+    "note": "合成电气基准用例，自检结果，不替代专业审查"
+  }
+}

@@ -32,7 +32,7 @@
 ## 信息
 
 - **作者**: VitalGG (vitalgg@gmail.com)
-- **版本**: 0.1.1
+- **版本**: 0.3.0
 - **分类**: 专用
 - **开源**: 否
 
@@ -46,6 +46,8 @@
 |---|---|---|
 | `prefabricated-building:ai-rate` | `items params` | AI 入口：计算装配率，返回 parts/total/level/threshold/missing/rows |
 | `prefabricated-building:rate` | — | 交互：输入五类比例 → 打印 → 可选 CSV |
+| `prefabricated-building:ai-rate-table` | `src pt opts` | AI 入口：评分二维表出图（at-stat:make-table / table:make；可选 at-pm 图框） |
+| `prefabricated-building:rate-draw` | — | 交互：输入五类比例 → 评分表出图 |
 | `prefabricated-building:rate-csv` | `items file` | 计算并直接写 CSV |
 | `prefabricated-building:rate-save` | `rows file` | 二维表写 CSV |
 | `prefabricated-building:rate-show` | — | 显示权重与等级阈值 |
@@ -64,6 +66,27 @@
 - 权重/等级可用 `@prefab:rate-weights-file`、`@prefab:rate-levels-file` 指向 `.lsp`
   文件整表替换（末表达式返回 alist）。
 - ⚠ 权重与阈值均为示例，须按项目适用评价标准校核；本工具不出具评价结论。
+
+### 评分表出图（R5.Z10d，2026-12-27 ✅）
+
+```lisp
+;; 传入 ai-rate 结果或比例 items；返回表格 ename
+(prefabricated-building:ai-rate-table
+ '(("vertical" . 0.3) ("horizontal" . 0.5) ("envelope" . 0.8)
+   ("partition" . 0.6) ("finish" . 0.9))
+ '(0 0 0)
+ nil)
+;; 先绘制 at-pm A3 标准图框，再在图框内左上角出表
+(prefabricated-building:ai-rate-table
+ '(("vertical" . 0.3) ("horizontal" . 0.5)) '(0 0 0)
+ '(("frame" . "A3") ("with-sign" . T)))
+```
+
+- 表格优先调用 `at-stat:make-table`，不可用时回退 `table:make`；均按需懒加载。
+- `opts` 为字符串键 alist：`"title"` 自定义标题、`"params"` 透传 `ai-rate`
+  权重/等级、`"frame"` 图幅名（`"A0"`~`"A4"`，触发 `@pm:ai-insert-frame`）、
+  `"with-sign"` 图签填充。
+- 交互入口：菜单「装配建筑 → 装配率评分表」或 `(prefabricated-building:rate-draw)`。
 
 ## 构件 BOM 与生产状态（prefab-data.lsp，2026-12-25 ✅）
 

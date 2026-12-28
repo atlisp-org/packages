@@ -18,7 +18,13 @@
 (@:define-config 'dim-leader:zones 8 "分区表格的分带数")
 (@:define-config 'dim-leader:rotate 1 "允许把部分文本旋转为竖向(90°)，1 允许 0 不允许")
 (@:define-config 'dim-leader:leader-width nil "引线宽度，nil 为默认细线")
-(setq dim-leader:*chip-error* nil)
+(setq dim-leader:*chip-error* nil
+      dim-leader:*unplaced* nil
+      dim-leader:*undo-open* nil
+      dim-leader:*txn-active* nil
+      dim-leader:*txn-entries* nil
+      dim-leader:*txn-polys* nil
+      dim-leader:*saved-error* nil)
 
 ;; 各布局的菜单名，下标即 dim-leader:layout 的取值；菜单与配置共用这一张表
 (setq dim-leader:*layout-names*
@@ -485,7 +491,7 @@ b 越界的判据是它超出了 [gminx, gminx+nx*cw] x [gminy, gminy+ny*ch]。
   (reverse plans))
 
 (defun dim-leader:layout-chip (matched obstacles
-                               / gap maxw maxh items m ctr ent dat ref h w tb box boxes
+                               / gap maxw maxh items m ctr ent tm rx ry h w box boxes
                                  centerX minX maxX minY maxY cx cy ob rgroup lgroup
                                  margin rowPitch colPitch rowLo rowHi rowSpan rowCap
                                  rCount lCount rEdge lEdge vals xs ys tracks plans
@@ -495,20 +501,14 @@ b 越界的判据是它超出了 [gminx, gminx+nx*cw] x [gminy, gminy+ny*ch]。
   (if (not (and (numberp gap) (> gap 0.0))) (setq gap 1.0))
   (setq maxw 0.0 maxh 0.0 items nil)
   (foreach m matched
-    (setq ctr (nth 0 m) ent (nth 1 m) dat (entget ent))
-    (setq ref (cdr (assoc 11 dat)))
-    (if (null ref) (setq ref (cdr (assoc 10 dat))))
-    (if (null ref) (setq ref ctr))
-    (setq h (cdr (assoc 40 dat)))
-    (if (not (and (numberp h) (> h 0.0))) (setq h 2.5))
-    (setq tb (vl-catch-all-apply 'textbox (list dat)))
-    (if (and (listp tb) (car tb) (cadr tb) (listp (car tb)) (listp (cadr tb)))
-      (setq w (abs (- (car (cadr tb)) (caar tb))))
-      (setq w (dim-leader:text-fallback-width dat)))
+    (setq ctr (nth 0 m) ent (nth 1 m)
+          tm (dim-leader:text-metrics ent)
+          rx (nth 0 tm) ry (nth 1 tm) w (nth 2 tm) h (nth 3 tm))
+    (if (null rx) (setq rx (car ctr) ry (cadr ctr)))
     (if (not (and (numberp w) (> w 0.0))) (setq w (* h 4.0)))
     (if (> w maxw) (setq maxw w))
     (if (> h maxh) (setq maxh h))
-    (setq items (cons (list ctr ent (car ref) (cadr ref) w h) items)))
+    (setq items (cons (list ctr ent rx ry w h) items)))
   (if (or (null items) (= 0.0 maxw) (= 0.0 maxh))
     (progn
       (setq dim-leader:*chip-error* "无可用文字尺寸")
@@ -591,7 +591,6 @@ b 越界的判据是它超出了 [gminx, gminx+nx*cw] x [gminy, gminy+ny*ch]。
             (setq routed (dim-leader:chip-route-attempt order boxes xs ys tracks
                                                         clearance gap))))
         (setq clearances (cdr clearances)))
-      (setq dim-leader:*chip-error* nil)
       (if (null routed)
         (setq dim-leader:*chip-error* "无可用正交通道，未修改图形")
         (progn
@@ -620,27 +619,76 @@ b 越界的判据是它超出了 [gminx, gminx+nx*cw] x [gminy, gminy+ny*ch]。
   (if (< w 0.0) (setq w (- 0.0 w)))
   w)
 
+;; 取文本相对组码 10 的局部包围盒两角点 (t1 t2)。
+;; 优先用原生 textbox；不可用或返回畸形时，按字符数估算宽高构造 (0,0)-(w,h)。
+;; 这是全包唯一的 textbox 兜底入口，text-metrics 与 text-box 都走这里。
+(defun dim-leader:text-extents (dat / tb t1 t2 w h)
+  "返回文本局部包围盒 (t1 t2)，textbox 不可用时按估算宽高构造。"
+  (setq tb (vl-catch-all-apply 'textbox (list dat)))
+  (if (and (not (vl-catch-all-error-p tb))
+           (listp tb) (car tb) (cadr tb)
+           (listp (car tb)) (listp (cadr tb))
+           (numberp (caar tb)) (numberp (cadr (car tb)))
+           (numberp (caar (cdr tb))) (numberp (cadr (cadr tb))))
+    (setq t1 (car tb) t2 (cadr tb))
+    (progn
+      (setq h (cdr (assoc 40 dat)))
+      (if (not (and (numberp h) (> h 0.0))) (setq h 2.5))
+      (setq w (dim-leader:text-fallback-width dat)
+            t1 (list 0.0 0.0 0.0)
+            t2 (list w h 0.0))))
+  (list t1 t2))
+
+;; 统一取文本度量，供各布局复用，避免逐布局复制 11/10 + 40 + 41 + textbox 兜底逻辑。
+;; 返回 (rx ry w h layer rot)：
+;;   rx ry 锚点（组码 11，不存在回退 10），w/h 排版宽高，layer 图层，rot 组码 50(弧度)。
+;; ent 非法或空实体返回 nil。
+(defun dim-leader:text-metrics (ent / dat ref tm w h rot)
+  "返回 TEXT 的度量 (rx ry w h layer rot)，失败返回 nil。"
+  (setq dat (entget ent))
+  (if (null dat)
+    nil
+    (progn
+      (setq ref (cdr (assoc 11 dat)))
+      (if (null ref) (setq ref (cdr (assoc 10 dat))))
+      (setq h (cdr (assoc 40 dat)))
+      (if (not (and (numberp h) (> h 0.0))) (setq h 2.5))
+      (setq tm (dim-leader:text-extents dat)
+            w (abs (- (car (cadr tm)) (caar tm)))
+            rot (cdr (assoc 50 dat)))
+      (if (not (numberp rot)) (setq rot 0.0))
+      (list (car ref) (cadr ref) w h (cdr (assoc 8 dat)) rot))))
+
 ;; 计算一个文本当前的包围盒 (bl br bb bt)，用于作为障碍物
-;; 依据实测：rot=0 盒=[x, x+w]x[y-h/2, y+h/2]；rot=90 盒=[x-h/2, x+h/2]x[y, y+w]
-;; 其中 (x y) 为参考点(11/10)，角度组码以弧度计
-(defun dim-leader:text-box (ent / dat ins ref h rot wf tb w)
-  (setq dat (entget ent)
-        ins (cdr (assoc 10 dat)))
-  (setq ref (cdr (assoc 11 dat)))
-  (if (null ref) (setq ref ins))
-  (setq h (cdr (assoc 40 dat))
-        rot (cdr (assoc 50 dat)))
-  (if (null rot) (setq rot 0.0))
-  (setq wf (cdr (assoc 41 dat)))
-  (if (not (and (numberp wf) (> wf 0.0))) (setq wf 1.0))
-  (setq tb (textbox dat))
-  (if tb
-    (setq w (- (car (cadr tb)) (caar tb)))
-    (setq w (dim-leader:text-fallback-width dat)))
-  (if (< w 0.0) (setq w (- 0.0 w)))
-  (if (> (rem (+ rot 0.001) pi) 1.5)
-    (list (- (car ref) (/ h 2.0)) (+ (car ref) (/ h 2.0)) (cadr ref) (+ (cadr ref) w))
-    (list (car ref) (+ (car ref) w) (- (cadr ref) (/ h 2.0)) (+ (cadr ref) (/ h 2.0)))))
+;; 采用官方 TBOX2 公式：textbox 返回相对组码 10、旋转 0 的局部盒，
+;; 角点经 R(50) 旋转后再平移到组码 10，最后取轴对齐外接盒；
+;; 因此支持任意旋转角及 72/73 对齐（局部盒已由 textbox 按对齐计算）。
+;; 返回 (bl br bb bt)，输入非法或空实体返回 nil。
+(defun dim-leader:text-box (ent / dat p0 ang sinrot cosrot ext t1 t2
+                            x1 y1 x2 y2 x3 y3 x4 y4 xs ys)
+  "计算 TEXT 的世界坐标轴对齐包围盒，返回 (bl br bb bt)，失败返回 nil。"
+  (setq dat (entget ent))
+  (if (null dat)
+    nil
+    (progn
+      (setq p0 (cdr (assoc 10 dat)))
+      (if (null p0) (setq p0 (list 0.0 0.0 0.0)))
+      (setq ang (cdr (assoc 50 dat)))
+      (if (not (numberp ang)) (setq ang 0.0))
+      (setq sinrot (sin ang) cosrot (cos ang))
+      (setq ext (dim-leader:text-extents dat)
+            t1 (car ext) t2 (cadr ext))
+      (setq x1 (+ (car p0) (- (* (car t1) cosrot) (* (cadr t1) sinrot)))
+            y1 (+ (cadr p0) (+ (* (car t1) sinrot) (* (cadr t1) cosrot)))
+            x2 (+ (car p0) (- (* (car t2) cosrot) (* (cadr t1) sinrot)))
+            y2 (+ (cadr p0) (+ (* (car t2) sinrot) (* (cadr t1) cosrot)))
+            x3 (+ (car p0) (- (* (car t2) cosrot) (* (cadr t2) sinrot)))
+            y3 (+ (cadr p0) (+ (* (car t2) sinrot) (* (cadr t2) cosrot)))
+            x4 (+ (car p0) (- (* (car t1) cosrot) (* (cadr t2) sinrot)))
+            y4 (+ (cadr p0) (+ (* (car t1) sinrot) (* (cadr t2) cosrot)))
+            xs (list x1 x2 x3 x4)
+            ys (list y1 y2 y3 y4))
+      (list (apply 'min xs) (apply 'max xs) (apply 'min ys) (apply 'max ys)))))
 
 ;; ---------------------------------------------------------------------------
 ;; 1. 查找中心点：恰好两条各跨 180° 的圆弧，且圆心相同
@@ -722,7 +770,7 @@ b 越界的判据是它超出了 [gminx, gminx+nx*cw] x [gminy, gminy+ny*ch]。
 ;;    返回 ((圆心 文本图元 折点X 接点Y 锚点X 锚点Y 旋转) ...)
 ;; ---------------------------------------------------------------------------
 (defun dim-leader:layout (matched obstacles / gap levelH maxw maxh pitch0 pitch90 rotallow cols klist
-                          items m ctr ent dat ref h wf style txt w tb placed res it
+                          items m ctr ent tm h w placed res it
                           base_x base_y rot k step ax found o oo oo2 ay bl br bb bt best bestcost
                           cand-cost by elbow_x attach_y anchor_x anchor_y cx cy ev cross0 avoid
                           s1x1 s1y1 s1x2 s1y2 s2x1 s2y1 s2x2 s2y2
@@ -734,23 +782,12 @@ b 越界的判据是它超出了 [gminx, gminx+nx*cw] x [gminy, gminy+ny*ch]。
         cols (@:get-config 'dim-leader:columns)
         maxw 0.0 maxh 0.0 items nil)
   (foreach m matched
-    (setq ctr (nth 0 m) ent (nth 1 m))
-    (setq dat (entget ent))
-    (setq ref (cdr (assoc 11 dat)))
-    (if (null ref) (setq ref (cdr (assoc 10 dat))))
-    (setq h (cdr (assoc 40 dat))
-          style (cdr (assoc 7 dat))
-          txt (cdr (assoc 1 dat)))
-    (setq wf (cdr (assoc 41 dat)))
-    (if (not (and (numberp wf) (> wf 0.0))) (setq wf 1.0))
-    (setq tb (textbox dat))
-    (if tb
-      (setq w (- (car (cadr tb)) (caar tb)))
-      (setq w (dim-leader:text-fallback-width dat)))
-    (if (< w 0.0) (setq w (- 0.0 w)))
+    (setq ctr (nth 0 m) ent (nth 1 m)
+          tm (dim-leader:text-metrics ent)
+          w (nth 2 tm) h (nth 3 tm))
     (if (> w maxw) (setq maxw w))
     (if (> h maxh) (setq maxh h))
-    (setq items (cons (list ctr ent (car ref) (cadr ref) w h) items)))
+    (setq items (cons (list ctr ent (nth 0 tm) (nth 1 tm) w h) items)))
   (setq levelH (+ maxh gap)
         pitch0 (+ maxw gap)
         pitch90 (+ maxh gap))
@@ -873,22 +910,16 @@ b 越界的判据是它超出了 [gminx, gminx+nx*cw] x [gminy, gminy+ny*ch]。
 ;;     引线: 圆心 -> (cx,间隙y) -> (列左,间隙y) -> (列左,标签y) -> 标签
 ;; ---------------------------------------------------------------------------
 (defun dim-leader:layout-table (matched obstacles / gap maxw maxh colPitch rowPitch
-                                items m ctr ent dat ref h wf style txt w tb
+                                items m ctr ent tm w h
                                  x0 yTop yBottom rows i o col row lx ly gy route res cx cy trk trkPitch)
   (setq gap (@:get-config 'dim-leader:gap) maxw 0.0 maxh 0.0 items nil)
   (foreach m matched
-    (setq ctr (nth 0 m) ent (nth 1 m))
-    (setq dat (entget ent))
-    (setq ref (cdr (assoc 11 dat)))
-    (if (null ref) (setq ref (cdr (assoc 10 dat))))
-    (setq h (cdr (assoc 40 dat)) style (cdr (assoc 7 dat)) txt (cdr (assoc 1 dat)))
-    (setq wf (cdr (assoc 41 dat)))
-    (if (not (and (numberp wf) (> wf 0.0))) (setq wf 1.0))
-    (setq tb (textbox dat))
-    (if tb (setq w (abs (- (car (cadr tb)) (caar tb)))) (setq w (dim-leader:text-fallback-width dat)))
+    (setq ctr (nth 0 m) ent (nth 1 m)
+          tm (dim-leader:text-metrics ent)
+          w (nth 2 tm) h (nth 3 tm))
     (if (> w maxw) (setq maxw w))
     (if (> h maxh) (setq maxh h))
-    (setq items (cons (list ctr ent (car ref) (cadr ref) w h) items)))
+    (setq items (cons (list ctr ent (nth 0 tm) (nth 1 tm) w h) items)))
   (setq colPitch (+ maxw gap) rowPitch (+ maxh gap))
   (setq x0 -1.0e30 yTop -1.0e30 yBottom 1.0e30)
   (foreach m items
@@ -925,21 +956,16 @@ b 越界的判据是它超出了 [gminx, gminx+nx*cw] x [gminy, gminy+ny*ch]。
 ;;     引线仍走全局行/列间隙 → 不压字，且引线比全图右侧大表短。
 ;; ---------------------------------------------------------------------------
 (defun dim-leader:layout-table-zone (matched obstacles nbands
-                                     / gap maxw maxh colPitch rowPitch items m ctr ent dat ref h wf style txt w tb
+                                     / gap maxw maxh colPitch rowPitch items m ctr ent tm w h
                                      yTop yBottom x0 bandH band b0 b1 bvals bmaxx i col rr lx ly gy route res cx cy rows r0 r1)
   (setq gap (@:get-config 'dim-leader:gap) maxw 0.0 maxh 0.0 items nil)
   (foreach m matched
-    (setq ctr (nth 0 m) ent (nth 1 m) dat (entget ent))
-    (setq ref (cdr (assoc 11 dat)))
-    (if (null ref) (setq ref (cdr (assoc 10 dat))))
-    (setq h (cdr (assoc 40 dat)) style (cdr (assoc 7 dat)) txt (cdr (assoc 1 dat)))
-    (setq wf (cdr (assoc 41 dat)))
-    (if (not (and (numberp wf) (> wf 0.0))) (setq wf 1.0))
-    (setq tb (textbox dat))
-    (if tb (setq w (abs (- (car (cadr tb)) (caar tb)))) (setq w (dim-leader:text-fallback-width dat)))
+    (setq ctr (nth 0 m) ent (nth 1 m)
+          tm (dim-leader:text-metrics ent)
+          w (nth 2 tm) h (nth 3 tm))
     (if (> w maxw) (setq maxw w))
     (if (> h maxh) (setq maxh h))
-    (setq items (cons (list ctr ent (car ref) (cadr ref) w h) items)))
+    (setq items (cons (list ctr ent (nth 0 tm) (nth 1 tm) w h) items)))
   (setq colPitch (+ maxw gap) rowPitch (+ maxh gap))
   (setq yTop -1.0e30 yBottom 1.0e30)
   (foreach m items
@@ -989,24 +1015,19 @@ b 越界的判据是它超出了 [gminx, gminx+nx*cw] x [gminy, gminy+ny*ch]。
 ;;     每区的小表格放进离该区最近的一块空白矩形；引线仍走全局行/列间隙。
 ;; ---------------------------------------------------------------------------
 (defun dim-leader:layout-zone2d (matched obstacles nz
-                                 / gap maxw maxh colPitch rowPitch items m ctr ent dat ref h wf style txt w tb
+                                 / gap maxw maxh colPitch rowPitch items m ctr ent tm rx ry w h
                                  boxlist b minX maxX minY maxY nx ny grid i j row
                                  zx0 zy0 zoneW zoneH labList nLab tabRows tabCols
                                  i0 j0 i1 j1 best bestd ii jj ok c k rr cc lx ly gy route res cx cy z cxz cyz ci1 ci2 jc kk allLab d)
   (setq gap (@:get-config 'dim-leader:gap) maxw 0.0 maxh 0.0 items nil boxlist nil)
   (foreach m matched
-    (setq ctr (nth 0 m) ent (nth 1 m) dat (entget ent))
-    (setq ref (cdr (assoc 11 dat)))
-    (if (null ref) (setq ref (cdr (assoc 10 dat))))
-    (setq h (cdr (assoc 40 dat)) style (cdr (assoc 7 dat)) txt (cdr (assoc 1 dat)))
-    (setq wf (cdr (assoc 41 dat)))
-    (if (not (and (numberp wf) (> wf 0.0))) (setq wf 1.0))
-    (setq tb (textbox dat))
-    (if tb (setq w (abs (- (car (cadr tb)) (caar tb)))) (setq w (dim-leader:text-fallback-width dat)))
+    (setq ctr (nth 0 m) ent (nth 1 m)
+          tm (dim-leader:text-metrics ent)
+          rx (nth 0 tm) ry (nth 1 tm) w (nth 2 tm) h (nth 3 tm))
     (if (> w maxw) (setq maxw w))
     (if (> h maxh) (setq maxh h))
-    (setq items (cons (list ctr ent (car ref) (cadr ref) w h) items))
-    (setq boxlist (cons (list (car ref) (+ (car ref) w) (- (cadr ref) (/ h 2.0)) (+ (cadr ref) (/ h 2.0))) boxlist)))
+    (setq items (cons (list ctr ent rx ry w h) items))
+    (setq boxlist (cons (list rx (+ rx w) (- ry (/ h 2.0)) (+ ry (/ h 2.0))) boxlist)))
   (foreach o obstacles
     (setq boxlist (cons (list (nth 0 o) (nth 1 o) (nth 2 o) (nth 3 o)) boxlist)))
   (setq colPitch (+ maxw gap) rowPitch (+ maxh gap))
@@ -1126,22 +1147,17 @@ b 越界的判据是它超出了 [gminx, gminx+nx*cw] x [gminy, gminy+ny*ch]。
 ;; 3e. 四向本地布局：标签可放在圆心的 右/左/上/下；引线为直线，四向散开以减少交叉。
 ;;     返回 (圆心 图元 锚点X 锚点Y 旋转 水平对齐 垂直对齐 折线点表)
 ;; ---------------------------------------------------------------------------
-(defun dim-leader:layout-4dir (matched obstacles / gap levelH maxw maxh items m ctr ent dat ref h wf style txt w tb
+(defun dim-leader:layout-4dir (matched obstacles / gap levelH maxw maxh items m ctr ent tm w h
                                placed res cx cy off d d0 bl br bb bt best ax ay hj vj route Cx Cy n dlist
                                grid gbox)
   (setq gap (@:get-config 'dim-leader:gap) maxw 0.0 maxh 0.0 items nil)
   (foreach m matched
-    (setq ctr (nth 0 m) ent (nth 1 m) dat (entget ent))
-    (setq ref (cdr (assoc 11 dat)))
-    (if (null ref) (setq ref (cdr (assoc 10 dat))))
-    (setq h (cdr (assoc 40 dat)) style (cdr (assoc 7 dat)) txt (cdr (assoc 1 dat)))
-    (setq wf (cdr (assoc 41 dat)))
-    (if (not (and (numberp wf) (> wf 0.0))) (setq wf 1.0))
-    (setq tb (textbox dat))
-    (if tb (setq w (abs (- (car (cadr tb)) (caar tb)))) (setq w (dim-leader:text-fallback-width dat)))
+    (setq ctr (nth 0 m) ent (nth 1 m)
+          tm (dim-leader:text-metrics ent)
+          w (nth 2 tm) h (nth 3 tm))
     (if (> w maxw) (setq maxw w))
     (if (> h maxh) (setq maxh h))
-    (setq items (cons (list ctr ent (car ref) (cadr ref) w h) items)))
+    (setq items (cons (list ctr ent (nth 0 tm) (nth 1 tm) w h) items)))
   (setq levelH (+ maxh gap))
   ;; 重心（用于按方位分组，形成四向排线束）
   (setq Cx 0.0 Cy 0.0 n 0)
@@ -1188,27 +1204,22 @@ b 越界的判据是它超出了 [gminx, gminx+nx*cw] x [gminy, gminy+ny*ch]。
 ;;     每条引线分配独占的"轨道"(竖轨道 R/L、横轨道 U/D)，故引线互不重叠。
 ;;     返回 (圆心 图元 锚点X 锚点Y 旋转 水平对齐 垂直对齐 折线点表)
 ;; ---------------------------------------------------------------------------
-(defun dim-leader:layout-lanes (matched obstacles / gap levelH maxw maxh items m ctr ent dat ref h wf style txt w tb
+(defun dim-leader:layout-lanes (matched obstacles / gap levelH maxw maxh items m ctr ent tm w h
                                 Cx Cy n cx cy minX maxX minY maxY XR XL YU YD
                                 groups dd g rows col row lx ly lane glx gly gy route res i)
   (setq gap (@:get-config 'dim-leader:gap) maxw 0.0 maxh 0.0 items nil
         minX 1.0e30 maxX -1.0e30 minY 1.0e30 maxY -1.0e30 Cx 0.0 Cy 0.0 n 0)
   (foreach m matched
-    (setq ctr (nth 0 m) ent (nth 1 m) dat (entget ent))
-    (setq ref (cdr (assoc 11 dat)))
-    (if (null ref) (setq ref (cdr (assoc 10 dat))))
-    (setq h (cdr (assoc 40 dat)) style (cdr (assoc 7 dat)) txt (cdr (assoc 1 dat)))
-    (setq wf (cdr (assoc 41 dat)))
-    (if (not (and (numberp wf) (> wf 0.0))) (setq wf 1.0))
-    (setq tb (textbox dat))
-    (if tb (setq w (abs (- (car (cadr tb)) (caar tb)))) (setq w (dim-leader:text-fallback-width dat)))
+    (setq ctr (nth 0 m) ent (nth 1 m)
+          tm (dim-leader:text-metrics ent)
+          w (nth 2 tm) h (nth 3 tm))
     (if (> w maxw) (setq maxw w))
     (if (> h maxh) (setq maxh h))
     (setq cx (car ctr) cy (cadr ctr))
     (if (< cx minX) (setq minX cx)) (if (> cx maxX) (setq maxX cx))
     (if (< cy minY) (setq minY cy)) (if (> cy maxY) (setq maxY cy))
     (setq Cx (+ Cx cx) Cy (+ Cy cy) n (1+ n))
-    (setq items (cons (list ctr ent (car ref) (cadr ref) w h) items)))
+    (setq items (cons (list ctr ent (nth 0 tm) (nth 1 tm) w h) items)))
   (setq Cx (/ Cx n) Cy (/ Cy n) levelH (+ maxh gap))
   (setq XR (+ maxX (+ maxw gap) 5.0) XL (- minX (+ maxw gap) 5.0)
         YU (+ maxY (+ maxh gap) 5.0) YD (- minY (+ maxh gap) 5.0))
@@ -1274,8 +1285,7 @@ b 越界的判据是它超出了 [gminx, gminx+nx*cw] x [gminy, gminy+ny*ch]。
   (setq dat (dim-leader:setd dat 10 (list ax ay z)))
   (setq dat (dim-leader:setd dat 11 (list ax ay z)))
   (setq dat (dim-leader:setd dat 50 rad))
-  (entmod dat)
-  ent)
+  (if (entmod dat) ent))
 
 ;; 放置文本并指定水平/垂直对齐(72/73)，用于四向布局
 (defun dim-leader:place-text-j (ent ax ay rot hj vj / dat z rad)
@@ -1288,30 +1298,201 @@ b 越界的判据是它超出了 [gminx, gminx+nx*cw] x [gminy, gminy+ny*ch]。
   (setq dat (dim-leader:setd dat 50 rad))
   (setq dat (dim-leader:setd dat 72 hj))
   (setq dat (dim-leader:setd dat 73 vj))
-  (entmod dat)
-  ent)
+  (if (entmod dat) ent))
 
 ;; ---------------------------------------------------------------------------
 ;; 5. 创建多段线引线（点表任意段）
 ;; ---------------------------------------------------------------------------
-(defun dim-leader:make-polyline (pts layer lw)
-  (entmake
-    (append
-      (list '(0 . "LWPOLYLINE")
-            '(100 . "AcDbEntity")
-            '(100 . "AcDbPolyline")
-            (cons 90 (length pts))
-            '(70 . 0))
-      (if (and layer (= (type layer) 'STR) (/= layer "")) (list (cons 8 layer)))
-      (if (numberp lw) (list (cons 43 lw)))
-      (mapcar (function (lambda (p) (cons 10 p))) pts)))
-  (entlast))
+(defun dim-leader:make-polyline (pts layer lw / ok)
+  "按点表 pts 创建 LWPOLYLINE 引线，layer 为空时用当前图层。成功返回图元名，失败返回 nil。"
+  (setq ok (entmake
+             (append
+               (list '(0 . "LWPOLYLINE")
+                     '(100 . "AcDbEntity")
+                     '(100 . "AcDbPolyline")
+                     (cons 90 (length pts))
+                     '(70 . 0))
+               (if (and layer (stringp layer) (/= layer "")) (list (cons 8 layer)))
+               (if (numberp lw) (list (cons 43 lw)))
+               (mapcar (function (lambda (p) (cons 10 p))) pts))))
+  (if ok (entlast)))
+
+;; ---------------------------------------------------------------------------
+;; 6. 写图事务：图层预检、原值快照、回滚、失败计数
+;; ---------------------------------------------------------------------------
+(defun dim-leader:layer-error (layer / rec err)
+  "检查配置的引线图层 layer 是否可写（留空视为可用）。可用返回 nil，否则返回错误说明。"
+  (setq err nil)
+  (if (and layer (stringp layer) (/= layer ""))
+    (cond
+      ((null (setq rec (tblsearch "LAYER" layer)))
+       (setq err (strcat "图层不存在: " layer)))
+      ((and (numberp (cdr (assoc 70 rec)))
+            (/= 0 (logand 4 (cdr (assoc 70 rec)))))
+       (setq err (strcat "图层已锁定: " layer)))))
+  err)
+
+(defun dim-leader:snapshot-text (ent / dat snap code)
+  "保存文字实体 ent 的 10/11/50/72/73 组码，供写入失败或异常时回滚。返回组码 alist。"
+  (setq dat (entget ent) snap nil)
+  (foreach code '(10 11 50 72 73)
+    (setq snap (cons (cons code (cdr (assoc code dat))) snap)))
+  (reverse snap))
+
+(defun dim-leader:restore-text (ent snap / res dat kv code val old)
+  "按快照 snap 恢复文字实体 ent 的 10/11/50/72/73 组码。返回 T 表示恢复成功，否则 nil。"
+  (setq res (vl-catch-all-apply 'entget (list ent)))
+  (if (or (null res) (vl-catch-all-error-p res))
+    nil
+    (progn
+      (setq dat res)
+      (foreach kv snap
+        (setq code (car kv) val (cdr kv))
+        (if val
+          (setq dat (dim-leader:setd dat code val))
+          (if (setq old (assoc code dat))
+            (setq dat (vl-remove old dat)))))
+      (setq res (vl-catch-all-apply 'entmod (list dat)))
+      (if (and res (not (vl-catch-all-error-p res))) t))))
+
+(defun dim-leader:undo-end ()
+  "结束由 dim-leader 打开的 UNDO 组（若仍开启）。返回 T。"
+  (if dim-leader:*undo-open*
+    (progn
+      (vl-catch-all-apply 'command (list "_.UNDO" "End"))
+      (setq dim-leader:*undo-open* nil)))
+  t)
+
+(defun dim-leader:rollback-txn (/ n eg)
+  "回滚当前事务：恢复已写入文字的原属性并删除已创建引线。返回恢复成功的文字条数。"
+  (setq n 0)
+  (if dim-leader:*txn-entries*
+    (progn
+      (foreach e dim-leader:*txn-entries*
+        (if (dim-leader:restore-text (car e) (cdr e))
+          (setq n (1+ n))))
+      (setq dim-leader:*txn-entries* nil)))
+  (if dim-leader:*txn-polys*
+    (progn
+      (foreach pl dim-leader:*txn-polys*
+        (if pl
+          (progn
+            (setq eg (vl-catch-all-apply 'entget (list pl)))
+            (if (and eg (not (vl-catch-all-error-p eg)))
+              (vl-catch-all-apply 'entdel (list pl))))))
+      (setq dim-leader:*txn-polys* nil)))
+  (setq dim-leader:*txn-active* nil)
+  n)
+
+(defun dim-leader:txn-cleanup (msg / n)
+  "结束 UNDO 组、回滚未提交事务并恢复原 *error*。msg 非空时提示错误。返回 nil。"
+  (if dim-leader:*txn-active*
+    (setq n (dim-leader:rollback-txn)))
+  (dim-leader:undo-end)
+  (if dim-leader:*saved-error*
+    (progn
+      (setq *error* dim-leader:*saved-error*
+            dim-leader:*saved-error* nil)))
+  (if (and msg (stringp msg) (/= msg ""))
+    (princ (strcat "\n错误: " msg)))
+  (princ)
+  nil)
+
+(defun dim-leader:error-handler (msg)
+  "dim-leader 命令的 *error* 处理器：回滚未完成事务、关闭 UNDO 组并恢复原处理器。返回 nil。"
+  (dim-leader:txn-cleanup msg))
+
+(defun dim-leader:write-item (r layer lw pal idx / ent res pl pa)
+  "写入一条布局记录 r：移动文字、创建引线并按调色板着色。返回 (T . 引线图元名) 或 (nil . 错误说明)。"
+  (setq ent (nth 1 r))
+  (setq res (vl-catch-all-apply
+              (function
+                (lambda ()
+                  (if (nth 7 r)
+                    (dim-leader:place-text-j ent (nth 2 r) (nth 3 r) (nth 4 r)
+                                              (nth 5 r) (nth 6 r))
+                    (dim-leader:place-text ent (nth 2 r) (nth 3 r) (nth 4 r)))))))
+  (cond
+    ((vl-catch-all-error-p res)
+     (cons nil (strcat "文字位置更新异常: " (vl-catch-all-error-message res))))
+    ((null res)
+     (cons nil "文字位置更新失败(目标图层可能已锁定)"))
+    (t
+     (setq res (vl-catch-all-apply
+                 'dim-leader:make-polyline
+                 (list (if (nth 7 r) (nth 7 r) (nth 5 r)) layer lw)))
+     (cond
+       ((vl-catch-all-error-p res)
+        (cons nil (strcat "引线创建异常: " (vl-catch-all-error-message res))))
+       ((null res)
+        (cons nil "引线创建失败(目标图层可能不存在或已锁定)"))
+       (t
+        (setq pl res)
+        (if (and pal pl)
+          (progn
+            (setq pa (vl-catch-all-apply
+                       (function
+                         (lambda ()
+                           (entmod (dim-leader:setd (entget pl) 62
+                                                    (nth (rem idx (length pal)) pal)))))))
+            (if (or (vl-catch-all-error-p pa) (null pa))
+              (progn
+                (vl-catch-all-apply 'entdel (list pl))
+                (setq pl nil)
+                (cons nil "引线颜色设置失败")))))
+        (if pl (cons T pl) (cons nil "引线写入失败")))))))
+
+(defun dim-leader:commit (laid layer lw pal / nlead nfail ntotal r ent snap
+                          res err abort pl idx)
+  "提交写图事务：UNDO 组内逐条写入，单条失败回滚该条并计数，异常时整批回滚。返回 (成功条数 失败条数)。"
+  (setq nlead 0 nfail 0 ntotal (length laid) idx 0 abort nil err nil
+        dim-leader:*txn-active* t
+        dim-leader:*txn-entries* nil
+        dim-leader:*txn-polys* nil)
+  (command "_.UNDO" "Begin")
+  (setq dim-leader:*undo-open* t)
+  (while (and laid (not abort))
+    (setq r (car laid))
+    (setq laid (cdr laid))
+    (setq ent (nth 1 r))
+    (setq snap (dim-leader:snapshot-text ent))
+    (setq res (vl-catch-all-apply 'dim-leader:write-item
+                                  (list r layer lw pal idx)))
+    (setq idx (1+ idx))
+    (cond
+      ((vl-catch-all-error-p res)
+       ;; 不可预期异常：整批回滚并停止
+       (dim-leader:restore-text ent snap)
+       (dim-leader:rollback-txn)
+       (setq nlead 0 nfail ntotal abort t)
+       (princ (strcat "\n错误: " (vl-catch-all-error-message res)
+                      "，已回滚本次全部写入。")))
+      ((or (null res) (not (car res)))
+       ;; 单条写入失败：只回滚该条文字
+       (if (and res (cdr res))
+         (setq err (cdr res))
+         (if (null err) (setq err "写入失败")))
+       (dim-leader:restore-text ent snap)
+       (setq nfail (1+ nfail)))
+      (t
+       (setq pl (cdr res))
+       (setq nlead (1+ nlead))
+       (setq dim-leader:*txn-entries* (cons (cons ent snap) dim-leader:*txn-entries*))
+       (setq dim-leader:*txn-polys* (cons pl dim-leader:*txn-polys*)))))
+  (dim-leader:undo-end)
+  (setq dim-leader:*txn-active* nil
+        dim-leader:*txn-entries* nil
+        dim-leader:*txn-polys* nil)
+  (if (and err (> nfail 0))
+    (princ (strcat "\n警告: " (itoa nfail) " 条标注写入失败并已回滚: " err)))
+  (list nlead nfail))
 
 ;; ---------------------------------------------------------------------------
 ;; 主命令
 ;; ---------------------------------------------------------------------------
-(defun dim-leader:run (/ centers matched laid layer lw r ctr ent ax ay rot route nlead
-                          sst i e matchedef obstacles bx occx occy pal pl)
+(defun dim-leader:run-inner (/ centers matched laid layer lw
+                             sst i e matchedef obstacles bx occx occy pal
+                             nlead nfail lerr nres)
   (setq centers (dim-leader:find-centers))
   (cond
     ((null centers)
@@ -1361,7 +1542,7 @@ b 越界的判据是它超出了 [gminx, gminx+nx*cw] x [gminy, gminy+ny*ch]。
               lw (@:get-config 'dim-leader:leader-width)
               pal (dim-leader:parse-colors (@:get-config 'dim-leader:leader-colors))
               nlead 0
-              dim-leader:*unplaced* nil)
+              nfail 0)
       (if (and (= 6 (@:get-config 'dim-leader:layout)) (null laid))
         (princ (strcat "\n芯片式布局: "
                        (if dim-leader:*chip-error*
@@ -1370,23 +1551,35 @@ b 越界的判据是它超出了 [gminx, gminx+nx*cw] x [gminy, gminy+ny*ch]。
       (if dim-leader:*unplaced*
         (princ (strcat "\n提示: " (itoa dim-leader:*unplaced*)
                        " 个标签附近无可用空位，已保留原位(未移动)。")))
-     (foreach r laid
-       (setq ctr (nth 0 r)
-             ent (nth 1 r)
-             ax (nth 2 r)
-             ay (nth 3 r)
-             rot (nth 4 r))
-       (if (nth 7 r)
-         (progn
-           (dim-leader:place-text-j ent ax ay rot (nth 5 r) (nth 6 r))
-           (setq pl (dim-leader:make-polyline (nth 7 r) layer lw)))
-         (progn
-           (dim-leader:place-text ent ax ay rot)
-           (setq pl (dim-leader:make-polyline (nth 5 r) layer lw))))
-       (if (and pal pl)
-         (entmod (dim-leader:setd (entget pl) 62 (nth (rem nlead (length pal)) pal))))
-       (setq nlead (1+ nlead)))
-     (princ (strcat "  生成引线: " (itoa nlead) " 条。"))))
+      ;; 先算后写：写图前校验目标图层，图层不存在/锁定时整批不落图
+      (setq lerr (dim-leader:layer-error layer))
+      (if (and laid lerr)
+        (progn
+          (princ (strcat "\n错误: " lerr "，未修改图形。"))
+          (setq nfail (length laid)))
+        (progn
+          (setq nres (dim-leader:commit laid layer lw pal)
+                nlead (car nres)
+                nfail (cadr nres))
+          (princ (strcat "  生成引线: " (itoa nlead) " 条。"))
+          (if (> nfail 0)
+            (princ (strcat "  失败: " (itoa nfail) " 条。")))))))
+  nil)
+
+(defun dim-leader:run (/ res)
+  "圆心引线标注主入口：计算布局后以事务方式写图，返回 nil。"
+  ;; 每次运行前一次性重置跨函数状态，布局函数只写不回零
+  (setq dim-leader:*chip-error* nil
+        dim-leader:*unplaced* nil
+        dim-leader:*saved-error* *error*)
+  (setq *error* dim-leader:error-handler)
+  (setq res (vl-catch-all-apply 'dim-leader:run-inner nil))
+  (if (vl-catch-all-error-p res)
+    (dim-leader:txn-cleanup (vl-catch-all-error-message res))
+    (progn
+      (dim-leader:undo-end)
+      (setq *error* dim-leader:*saved-error*
+            dim-leader:*saved-error* nil)))
   (princ))
 
 ;; 命令行别名

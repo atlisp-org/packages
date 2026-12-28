@@ -56,7 +56,7 @@
   (reverse res))
 
 (defun dim-leader:layout-compact (matched obstacles
-                                  / gap D K items m ctr ent dat ref w h maxw maxh
+                                  / gap D K items m ctr ent tm w h maxw maxh
                                     n nl srt i left right grp gs med up dn side
                                     minX maxX minY maxY yc res)
   (setq gap (@:get-config 'dim-leader:gap))
@@ -66,16 +66,9 @@
   (setq K 3)
   (setq items nil maxw 0.0 maxh 0.0)
   (foreach m matched
-    (setq ctr (nth 0 m) ent (nth 1 m) dat (entget ent))
-    (setq ref (cdr (assoc 11 dat)))
-    (if (null ref) (setq ref (cdr (assoc 10 dat))))
-    (if (null ref) (setq ref ctr))
-    (setq h (cdr (assoc 40 dat)))
-    (if (not (and (numberp h) (> h 0.0))) (setq h 2.5))
-    (setq w (dim-leader:text-fallback-width dat))
-    (setq tb (vl-catch-all-apply 'textbox (list dat)))
-    (if (and (listp tb) (car tb) (cadr tb) (listp (car tb)) (listp (cadr tb)))
-      (setq w (abs (- (car (cadr tb)) (caar tb)))))
+    (setq ctr (nth 0 m) ent (nth 1 m)
+          tm (dim-leader:text-metrics ent)
+          w (nth 2 tm) h (nth 3 tm))
     (if (not (and (numberp w) (> w 0.0))) (setq w (* h 4.0)))
     (if (> w maxw) (setq maxw w))
     (if (> h maxh) (setq maxh h))
@@ -114,5 +107,4 @@
             (setq dn (reverse dn))
             (setq res (append res (dim-leader:compact-side up side T gap D K minX maxX yc)))
             (setq res (append res (dim-leader:compact-side dn side nil gap D K minX maxX yc))))))
-      (setq dim-leader:*chip-error* nil)
       res)))

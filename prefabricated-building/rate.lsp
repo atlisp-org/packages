@@ -4,7 +4,10 @@
 ;;; 口径：装配率 = Σ(类别预制比例 × 类别权重) × 100%
 ;;; 权重、等级阈值均为示例，须按项目适用评价标准校核。
 ;;; 入口：prefabricated-building:ai-rate（AI，无交互）
+;;;       prefabricated-building:ai-rate-table（AI，评分表出图）
 ;;;       prefabricated-building:rate（交互）
+;;;       prefabricated-building:rate-draw（交互，评分表出图）
+;;; 出表依赖：at-stat:make-table / table:make / at-pm 图框（均为懒加载）
 ;;; ============================================================
 (vl-load-com)
 
@@ -15,6 +18,7 @@
 (@:add-menus
  '(("装配建筑"
     ("装配率计算" "(prefabricated-building:rate)")
+    ("装配率评分表" "(prefabricated-building:rate-draw)")
     ("装配率权重/等级" "(prefabricated-building:rate-show)"))))
 
 ;; 类别权重（示例，按项目适用评价标准校核）
@@ -271,6 +275,157 @@ params 可选：(\"weights\" . alist) / (\"levels\" . alist)；nil 用内置示�
   (foreach pair (prefabricated-building:rate-active-levels)
     (princ (strcat "\n  " (car pair) " ≥ " (rtos (cdr pair) 2 0) "%")))
   (princ))
+
+;;; ---------------------------------------------------------------
+;;; 评分表出图（at-stat:make-table / table:make，可选 at-pm 图框）
+;;; ---------------------------------------------------------------
+
+(defun prefabricated-building:rate-try-require (ns / res)
+  "内部：尝试加载命名空间，失败不报错（返回 T/nil）。"
+  "T 或 nil"
+  "(prefabricated-building:rate-try-require 'at-stat:*)"
+  (setq res (vl-catch-all-apply 'require (list ns)))
+  (if (vl-catch-all-error-p res) nil T))
+
+(defun prefabricated-building:rate-table-data (res / rows)
+  "把 ai-rate 结果转成 (表头 数据行) 二元表；无数据返回 nil。"
+  "list 或 nil"
+  "(prefabricated-building:rate-table-data (prefabricated-building:ai-rate items nil))"
+  (if (null res)
+      nil
+    (progn
+      (setq rows (cdr (assoc "rows" res)))
+      (if (and rows (car rows) (cdr rows))
+          (list (car rows) (cdr rows))))))
+
+(defun prefabricated-building:rate-table-make (title header data pt / res)
+  "绘制装配率评分表（优先 at-stat:make-table，回退 table:make）。
+title 标题、header 表头、data 二维数据、pt 插入点；成功返回表格 ename。"
+  "ename 或 nil"
+  "(prefabricated-building:rate-table-make \"装配率评分表\" '(\"类别\") '((\"竖向构件\")) '(0 0 0))"
+  (if (null data)
+      (progn (princ "\nprefabricated-building: 无表格数据。") nil)
+    (progn
+      (setq res nil)
+      (if (null at-stat:make-table)
+          (prefabricated-building:rate-try-require 'at-stat:*))
+      (if at-stat:make-table
+          (progn
+            (setq res (vl-catch-all-apply 'at-stat:make-table
+                                          (list title header data pt)))
+            (if (vl-catch-all-error-p res) (setq res nil))))
+      (if (null res)
+          (progn
+            (if (null table:make)
+                (prefabricated-building:rate-try-require 'table:*))
+            (if table:make
+                (progn
+                  (setq res (vl-catch-all-apply 'table:make
+                                                (list pt title header data)))
+                  (if (vl-catch-all-error-p res) (setq res nil))))))
+      res)))
+
+(defun prefabricated-building:rate-frame (mapsheet pt with-sign / res)
+  "可选：用 at-pm 绘制纯 LISP 标准图框；成功返回 @pm:ai-insert-frame 结果。"
+  "list 或 nil"
+  "(prefabricated-building:rate-frame \"A3\" '(0 0 0) nil)"
+  (if (null @pm:ai-insert-frame)
+      (prefabricated-building:rate-try-require '@pm:*))
+  (if (null @pm:ai-insert-frame)
+      (progn
+        (princ "\nprefabricated-building: 未加载 at-pm，跳过图框。")
+        nil)
+    (progn
+      (setq res (vl-catch-all-apply '@pm:ai-insert-frame
+                                    (list mapsheet pt with-sign)))
+      (if (vl-catch-all-error-p res) (setq res nil))
+      res)))
+
+(defun prefabricated-building:ai-rate-table
+  (src pt opts / res params rows header data title frame-on mapsheet
+   with-sign size px py h fpt total ent)
+  "AI 入口：把装配率评分二维表绘制到图纸（无交互）；返回表格 ename，失败 nil。
+src: ai-rate 返回的 alist，或类别比例 items（自动计算）；
+pt: 插入点 (x y z)，nil 用 (0 0 0)；
+opts 可选 alist（字符串键）：
+  \"title\" 标题；\"params\" ai-rate 参数；\"frame\" 图幅名（如 \"A3\"，
+  非 nil 时先用 at-pm 图框并在图框内左上角绘制表格）；\"with-sign\" 图签填充。
+优先 at-stat:make-table，不可用时回退 table:make（懒加载）。"
+  "ename 或 nil"
+  "(prefabricated-building:ai-rate-table
+   '((\"vertical\" . 0.3) (\"horizontal\" . 0.5)) '(0 0 0) nil)"
+  (if (null src)
+      (progn (princ "\nprefabricated-building: 无计算结果。") nil)
+    (progn
+      (if (null pt) (setq pt '(0 0 0)))
+      (setq params (if (listp opts) (cdr (assoc "params" opts))))
+      (setq res (if (and (listp src) (assoc "rows" src))
+                    src
+                  (prefabricated-building:ai-rate src params)))
+      (setq rows (if res (cdr (assoc "rows" res))))
+      (if (or (null rows) (null (cdr rows)))
+          (progn
+            (princ "\nprefabricated-building: 无评分数据，未绘制表格。")
+            nil)
+        (progn
+          (setq header (car rows)
+                data (cdr rows)
+                total (cdr (assoc "total" res)))
+          (setq title
+                (if (and (listp opts) (stringp (cdr (assoc "title" opts))))
+                    (cdr (assoc "title" opts))
+                  (strcat "装配率评分表（装配率 "
+                          (if (numberp total) (rtos total 2 2) "0.00")
+                          "%，" (cdr (assoc "level" res)) "）")))
+          (setq frame-on (if (listp opts) (assoc "frame" opts)))
+          (if frame-on
+              (progn
+                (setq mapsheet (cdr frame-on))
+                (if (not (stringp mapsheet)) (setq mapsheet "A3"))
+                (setq with-sign (cdr (assoc "with-sign" opts)))
+                (if (prefabricated-building:rate-frame mapsheet pt with-sign)
+                    (progn
+                      (setq size (if @pm:std-frame-size
+                                     (@pm:std-frame-size mapsheet))
+                            px (car pt)
+                            py (cadr pt)
+                            h (if size (cadr size) 297.0)
+                            fpt (list (+ px 15.0) (- (+ py h) 20.0) 0.0))
+                      (setq pt fpt)))))
+          (setq ent (prefabricated-building:rate-table-make title header data pt))
+          (if ent
+              (princ (strcat "\nprefabricated-building: 已绘制评分表于 "
+                             (vl-princ-to-string (list (car pt) (cadr pt)))))
+            (princ "\nprefabricated-building: 评分表绘制失败（缺少 at-stat/table 支持）。"))
+          ent)))))
+
+(defun prefabricated-building:rate-draw (/ res items pt ent)
+  "交互命令：输入各类别预制比例 → 计算装配率 → 在指定点绘制评分表。"
+  "表格 ename 或 nil"
+  "(prefabricated-building:rate-draw)"
+  (setq res (ui:input
+             "装配率评分表"
+             '(("竖向构件" 0.0 "预制比例 0~1（可输 0~100 的百分数）")
+               ("水平构件" 0.0 "预制比例 0~1")
+               ("围护墙" 0.0 "预制比例 0~1")
+               ("内隔墙" 0.0 "预制比例 0~1")
+               ("装修与设备管线" 0.0 "预制比例 0~1"))))
+  (if res
+      (progn
+        (setq items
+              (list (cons "vertical" (cdr (assoc "竖向构件" res)))
+                    (cons "horizontal" (cdr (assoc "水平构件" res)))
+                    (cons "envelope" (cdr (assoc "围护墙" res)))
+                    (cons "partition" (cdr (assoc "内隔墙" res)))
+                    (cons "finish" (cdr (assoc "装修与设备管线" res))))
+              res (prefabricated-building:ai-rate items nil))
+        (prefabricated-building:rate-print res)
+        (setq pt (getpoint "\n指定评分表插入点:"))
+        (if pt
+            (setq ent (prefabricated-building:ai-rate-table res pt nil))
+          (progn (princ "\nprefabricated-building: 已取消。") nil))
+        ent)
+    (progn (princ "\nprefabricated-building: 已取消。") nil)))
 
 (defun prefabricated-building:rate (/ res items file rows v)
   "交互命令：输入各类别预制比例 → 计算装配率 → 可选导出 CSV。"

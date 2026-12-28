@@ -4,7 +4,7 @@
 
 ## 1. 概览
 - 版本 0.1.6 / 分类 Common / 依赖 base / 自研
-- 规模：aigc.lsp 约 115 行 4 个公开函数 + 菜单（aigc.lsp:2）+ 占位 menus.lsp
+- 规模：aigc.lsp 约 115 行 4 个公开函数 + 菜单（aigc.lsp:2）；占位 menus.lsp 已移除
 - 模型清单：gemma3 / deepseek-r1 / qwen2.5 / qwen2.5-coder / opencoder / starcoder2 / codegemma 共 16 个
 
 ## 2. 现状功能清单
@@ -31,7 +31,7 @@
 - **I4 模型清单去重（P2）**：`aigc:*models*` 与 pull-models 内局部 list 两份维护，统一为 config 列表。
 
 ## 5. 重构（REFACTOR）
-- **R1 删除占位菜单（P0）**：menus.lsp 注册 `aigc:hello`（未定义函数）×4，菜单点击即报错；删除整个 menus.lsp（aigc.lsp:2 已有真实菜单）。
+- **R1 删除占位菜单（P0）✅**：已删除占位 menus.lsp（原注册未定义的 `aigc:hello` ×4，点击即报错）；菜单统一由 aigc.lsp:2 的 `@:add-menus` 提供，并清理菜单项名称前的残留 `*` 占位符。
 - **R2 模型列表配置化（P1）**：`aigc:*models*` → `@:define-config 'aigc:models`，pull/gen 统一读取。
 - **R3 错误处理（P1）**：gen-content 无 `*error*`，`@:aigc` 失败后进度 MTEXT 残留（仅 response 为 nil 时 entdel）；补 push-var/pop-var + 清理。
 
@@ -42,7 +42,7 @@
 ## 7. 优先级与工作量
 | 条目 | 优先级 | 预估 | 备注 |
 |---|---|---|---|
-| R1 删占位菜单 | P0 | 0.1h | 现会报错 |
+| R1 删占位菜单 ✅ | P0 | 0.1h | 已完成：删除占位 menus.lsp，仅保留 aigc.lsp 真实菜单 |
 | F1 图纸审查 | P0 | 4h | 测试版转正关键 |
 | I1 生成反馈/超时 | P1 | 2h | — |
 | I2 位置冲突 | P1 | 1h | — |

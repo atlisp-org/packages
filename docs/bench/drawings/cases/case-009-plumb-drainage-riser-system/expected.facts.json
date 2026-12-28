@@ -1,0 +1,411 @@
+{
+  "schema": "atlisp.drawing-facts.v1",
+  "generated": "2026-12-27T15:00:00+08:00",
+  "source": {
+    "drawing": "synthetic-plumb-drainage-riser-system.dwg",
+    "path": null,
+    "units": "mm",
+    "scale": "1:100",
+    "cad_platform": "AutoCAD",
+    "cad_version": "24.1s",
+    "extractor": "synthetic",
+    "extractor_version": "1.0.0",
+    "privacy": {}
+  },
+  "summary": {
+    "entity_count": 21,
+    "layer_count": 7,
+    "block_count": 4,
+    "frame_count": 1,
+    "text_count": 7,
+    "dimension_count": 2,
+    "table_count": 1,
+    "issue_count": 3
+  },
+  "frames": [
+    {
+      "name": "A3-01",
+      "handle": "9A0",
+      "layout": "Model",
+      "bbox": [0, 0, 420, 297],
+      "scale": "1:100",
+      "titleblock": {
+        "工程名称": "示例办公楼",
+        "图号": "P-301",
+        "图名": "污废水排水系统图",
+        "比例": "1:100",
+        "日期": "2026-02-30",
+        "版次": "1"
+      },
+      "confidence": 1.0
+    }
+  ],
+  "layers": [
+    {
+      "name": "PL-TITLE",
+      "color": 7,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 2
+    },
+    {
+      "name": "PL-ACCESS",
+      "color": 4,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 3
+    },
+    {
+      "name": "PL-RISER",
+      "color": 6,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 2
+    },
+    {
+      "name": "PL-DRAIN",
+      "color": 1,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 3
+    },
+    {
+      "name": "PL-VENT",
+      "color": 3,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 2
+    },
+    {
+      "name": "PL-TEXT",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 7
+    },
+    {
+      "name": "PL-DIM",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 2
+    }
+  ],
+  "entities": [
+    {
+      "type": "INSERT",
+      "handle": "9A0",
+      "layer": "PL-TITLE",
+      "block": "TK-A3",
+      "attribs": {
+        "工程名称": "示例办公楼",
+        "图号": "P-301",
+        "图名": "污废水排水系统图",
+        "比例": "1:100",
+        "日期": "2026-02-30",
+        "版次": "1"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "9B0",
+      "layer": "PL-ACCESS",
+      "block": "ACCESS-COVER",
+      "attribs": {"编号": "CO-1", "标高": "H+1.000"}
+    },
+    {
+      "type": "INSERT",
+      "handle": "9B1",
+      "layer": "PL-ACCESS",
+      "block": "CLEANOUT",
+      "attribs": {"编号": "SCO-1"}
+    },
+    {
+      "type": "INSERT",
+      "handle": "9B2",
+      "layer": "PL-ACCESS",
+      "block": "MANHOLE",
+      "attribs": {"编号": "MH-1", "井径": "Φ1000"}
+    },
+    {
+      "type": "LINE",
+      "handle": "9C0",
+      "layer": "PL-RISER"
+    },
+    {
+      "type": "LINE",
+      "handle": "9C1",
+      "layer": "PL-RISER"
+    },
+    {
+      "type": "LINE",
+      "handle": "9C2",
+      "layer": "PL-DRAIN"
+    },
+    {
+      "type": "LINE",
+      "handle": "9C3",
+      "layer": "PL-DRAIN"
+    },
+    {
+      "type": "LINE",
+      "handle": "9C4",
+      "layer": "PL-DRAIN"
+    },
+    {
+      "type": "LINE",
+      "handle": "9C5",
+      "layer": "PL-VENT"
+    },
+    {
+      "type": "LINE",
+      "handle": "9C6",
+      "layer": "PL-VENT"
+    },
+    {
+      "type": "TEXT",
+      "handle": "9D0",
+      "layer": "PL-TEXT",
+      "text": "WL-1 污水立管 DN100"
+    },
+    {
+      "type": "TEXT",
+      "handle": "9D1",
+      "layer": "PL-TEXT",
+      "text": "WL-2 废水立管 DN100"
+    },
+    {
+      "type": "TEXT",
+      "handle": "9D2",
+      "layer": "PL-TEXT",
+      "text": "TL-1 通气立管 DN75"
+    },
+    {
+      "type": "TEXT",
+      "handle": "9D3",
+      "layer": "PL-TEXT",
+      "text": "排出管 DN150 接检查井 MH-1"
+    },
+    {
+      "type": "TEXT",
+      "handle": "9D4",
+      "layer": "PL-TEXT",
+      "text": "P-301"
+    },
+    {
+      "type": "TEXT",
+      "handle": "9D5",
+      "layer": "PL-TEXT",
+      "text": "污废水排水系统图"
+    },
+    {
+      "type": "TEXT",
+      "handle": "9D6",
+      "layer": "PL-TEXT",
+      "text": "管井"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "9E0",
+      "layer": "PL-DIM"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "9E1",
+      "layer": "PL-DIM"
+    },
+    {
+      "type": "ACAD_TABLE",
+      "handle": "9F0",
+      "layer": "PL-TITLE"
+    }
+  ],
+  "blocks": [
+    {
+      "name": "TK-A3",
+      "count": 1,
+      "layer": "PL-TITLE",
+      "has_attributes": true,
+      "attrib_tags": ["工程名称", "图号", "图名", "比例", "日期", "版次"]
+    },
+    {
+      "name": "ACCESS-COVER",
+      "count": 1,
+      "layer": "PL-ACCESS",
+      "has_attributes": true,
+      "attrib_tags": ["编号", "标高"]
+    },
+    {
+      "name": "CLEANOUT",
+      "count": 1,
+      "layer": "PL-ACCESS",
+      "has_attributes": true,
+      "attrib_tags": ["编号", "管径"]
+    },
+    {
+      "name": "MANHOLE",
+      "count": 1,
+      "layer": "PL-ACCESS",
+      "has_attributes": true,
+      "attrib_tags": ["编号", "井径"]
+    }
+  ],
+  "texts": [
+    {
+      "handle": "9D0",
+      "layer": "PL-TEXT",
+      "type": "TEXT",
+      "content": "WL-1 污水立管 DN100",
+      "x": 400,
+      "y": 4200,
+      "height": 3.0
+    },
+    {
+      "handle": "9D1",
+      "layer": "PL-TEXT",
+      "type": "TEXT",
+      "content": "WL-2 废水立管 DN100",
+      "x": 1300,
+      "y": 4200,
+      "height": 3.0
+    },
+    {
+      "handle": "9D2",
+      "layer": "PL-TEXT",
+      "type": "TEXT",
+      "content": "TL-1 通气立管 DN75",
+      "x": 700,
+      "y": 4600,
+      "height": 3.0
+    },
+    {
+      "handle": "9D3",
+      "layer": "PL-TEXT",
+      "type": "TEXT",
+      "content": "排出管 DN150 接检查井 MH-1",
+      "x": 1600,
+      "y": 500,
+      "height": 3.0
+    },
+    {
+      "handle": "9D4",
+      "layer": "PL-TEXT",
+      "type": "TEXT",
+      "content": "P-301",
+      "x": 100,
+      "y": 10,
+      "height": 5.0
+    },
+    {
+      "handle": "9D5",
+      "layer": "PL-TEXT",
+      "type": "TEXT",
+      "content": "污废水排水系统图",
+      "x": 100,
+      "y": 20,
+      "height": 5.0
+    },
+    {
+      "handle": "9D6",
+      "layer": "PL-TEXT",
+      "type": "TEXT",
+      "content": "管井",
+      "x": 500,
+      "y": 3000,
+      "height": 2.0
+    }
+  ],
+  "tables": [
+    {
+      "handle": "9F0",
+      "layer": "PL-TITLE",
+      "name": "排水管道表",
+      "row_count": 6,
+      "col_count": 5,
+      "rows": [
+        ["编号", "系统", "管径", "材质", "备注"],
+        ["WL-1", "污水", "DN100", "PVC-U", "伸顶通气"],
+        ["WL-2", "废水", "DN100", "PVC-U", "伸顶通气"],
+        ["TL-1", "通气", "DN75", "PVC-U", ""],
+        ["SCO-1", "污水", "DN100", "PVC-U", "清扫口"],
+        ["MH-1", "室外排水", "Φ1000", "砖砌", "检查井"]
+      ],
+      "source": "ACAD_TABLE"
+    }
+  ],
+  "dimensions": [
+    {
+      "handle": "9E0",
+      "layer": "PL-DIM",
+      "type": "RotatedDimension",
+      "text": "3000",
+      "measured": 3000,
+      "x": 300,
+      "y": 1500
+    },
+    {
+      "handle": "9E1",
+      "layer": "PL-DIM",
+      "type": "RotatedDimension",
+      "text": "4800",
+      "measured": 4800,
+      "x": -400,
+      "y": 2400
+    }
+  ],
+  "issues": [
+    {
+      "rule_id": "GOV-TITLE-DATE",
+      "severity": "warning",
+      "message": "图签日期 2026-02-30 格式/日期非法（需 YYYY-MM-DD/YYYYMMDD）",
+      "evidence": {
+        "handles": ["9A0"],
+        "value": "2026-02-30"
+      },
+      "source": "at-validate:governance.lsp GOV-TITLE-DATE",
+      "confidence": 0.98,
+      "suggestion": "修正图签日期为合法格式",
+      "category": "titleblock"
+    },
+    {
+      "rule_id": "ATTR-REQUIRED",
+      "severity": "error",
+      "message": "清扫口块 CLEANOUT 缺少必填属性 管径",
+      "evidence": {
+        "handles": ["9B1"],
+        "tag": "管径"
+      },
+      "source": "at-validate:relation.lsp ATTR-REQUIRED",
+      "confidence": 0.96,
+      "suggestion": "补充清扫口块属性 管径",
+      "category": "attribute"
+    },
+    {
+      "rule_id": "TEXT-MIN",
+      "severity": "warning",
+      "message": "管井标注『管井』字高 2.0 小于示例下限 2.5",
+      "evidence": {
+        "handles": ["9D6"],
+        "height": 2.0
+      },
+      "source": "at-validate:rules.lsp TEXT-MIN（示例规则）",
+      "confidence": 0.9,
+      "suggestion": "调整文字高度不小于 2.5（示例值，按项目规则校核）",
+      "category": "annotation"
+    }
+  ],
+  "provenance": {
+    "pipeline": "synthetic-case",
+    "vision_used": false,
+    "model": "",
+    "extractor_version": "1.0.0",
+    "note": "合成给排水（plumb）基准用例，自检结果，不替代专业审查"
+  }
+}

@@ -49,14 +49,14 @@
 ## 4. 改进（IMPROVE）
 - **I0 未定义函数（P0，✅ 已修 2026-11-28）**：`S_PGON`、`S_toggle`（:84 起 18 处 action_tile 内联）、`c:ent_DQPL`（:182）在包内无定义，疑为原作者环境残留——**点任一按钮即运行时错误**。已补 `S_PGON`/`S_toggle` 空实现，并移除浏览分支对 `c:ent_DQPL` 的依赖（改为只记录所选图框路径）。待作者确认原始语义后可替换为真实实现。
 - **I1 硬编码路径（P0，✅ 已修 2026-11-28）**：:52 `t_lujing "D:\\A2图框MR.dwg"`、:182 getfiled 初始目录 `"C:/Users/Administrator/Desktop/"`。已改为 `@align-array:frame` 配置 + 当前图纸目录，默认图框缺失时提示而不报错。
-- **I2 全局变量污染（P1）**：约 20 个无包前缀全局（cp_xx/LB_TMP/tukuang_TMP/RB_*…）且跨会话记忆；统一加 `align-array:` 前缀或迁入 config（记忆数值可保留）。
+- **I2 全局变量污染（P1，✅ 已修 2026-12-28）**：约 24 个无包前缀全局（`cp_xx`/`LB_TMP`/`tukuang_TMP`/`RB_*`/`t_*` 等）已统一加 `align-array:` 前缀，`action_tile` 字符串内引用同步更新，跨会话记忆数值行为保持不变。另将 `suo_str`、`ss-9`、`H0`、`DJ_lst` 等仅函数内使用的变量补入局部变量表，消除意外全局泄漏。
 - **I3 UCS hack（P1）**：:37-38/:201 保存/恢复 UCS 用 `command "ucs" "na" ...`，命名 UCS 不存在时恢复失败（ucs_old 已存在但被删的场景）；改 `(getvar "UCSNAME")` 记录 + `setvar` 恢复，或 `vla-put-UCSOrigin`。
 - **I4 群组错位已知 bug（P1）**：头部注释自述"有群组的时候框选类型会错位，未解决"（:20）；实现要点：ssget 后 `group:explode` 临时解组 → 操作 → 重组（lib 有 group 命名空间）。
 - **I5 错误处理（P1）**：主函数无 `*error*`，DCL 异常退出时 UCS/临时 dcl 文件不恢复。
 - **I6 自动识别性能（P2）**：zidongshibie_WL 全对象对比，大图纸卡；加 `getconf` 限制 + 进度提示。
 
 ## 5. 重构（REFACTOR）
-- **R1 单文件拆分（P1）**：1405 行 → 按功能拆 `align.lsp`（S_DQcx/S_PLcx/DQ_BK/PL_BK）、`array.lsp`（zhenlie_*）、`tukuang.lsp`（chatukuang*）、`detect.lsp`（zidongshibie_*）、`dcl.lsp`（make-dcl-pl/setdate），pkg.lsp :FILES 同步。
+- **R1 单文件拆分（P1，✅ 已修 2026-12-28）**：1405 行 → 按功能拆 `align.lsp`（S_DQcx/S_PLcx/DQ_BK/PL_BK）、`array.lsp`（zhenlie_*）、`tukuang.lsp`（chatukuang*）、`detect.lsp`（zidongshibie_WL/maketukuangxian 及 ebox/area/pt4/PtInPoly/quchongfu）、`dcl.lsp`（make-dcl-pl/setdate/S_RECT/S_RECT2/S_RECT3/S_PGON/S_toggle/fuzhizhenlie/chongpaizhenlie），`align-array.lsp` 保留主入口、公共工具与分类调度；`pkg.lsp` :FILES 已同步，README 源文件表已更新。
 - **R2 调度表驱动（P2）**：:126-200 的 20 项 cond × 5 类嵌套重复严重（dd 1-6 结构完全相同仅参数不同）；改参数表 `((方向 基点模式 9pt-idx) …)` + 单一分发函数。
 - **R3 工具函数提取（P2）**：ss9pt/enbox/ebox/PtInPoly/quchongfu 与 lib（geometry/pickset/list）重复，统一复用。
 
@@ -69,10 +69,10 @@
 |---|---|---|---|
 | I0 未定义函数 | P0 | 3h | ✅ 已补桩 2026-11-28，待作者确认语义 |
 | I1 硬编码路径 | P0 | 0.5h | ✅ 已修 2026-11-28 |
-| I2 全局前缀 | P1 | 1.5h | 第三方代码，建议先与作者确认 |
+| I2 全局前缀 | P1 | 1.5h | ✅ 已修 2026-12-28：统一 `align-array:` 前缀，补齐局部变量声明 |
 | I3 UCS | P1 | 1h | — |
 | I4 群组 | P1 | 2h | — |
-| R1 拆文件 | P1 | 2h | — |
+| R1 拆文件 | P1 | 2h | ✅ 已修 2026-12-28：拆为 align-array/dcl/align/tukuang/detect/array 六个源文件，pkg.lsp :FILES 同步 |
 | I5 error | P1 | 0.5h | — |
 | F1 布局空间 | P1 | 3h | 价值最高 |
 | I6 性能 | P2 | 1h | — |

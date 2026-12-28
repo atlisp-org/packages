@@ -1,0 +1,24 @@
+{
+  "id": "case-007-mep-plumbing-water-drain",
+  "name": "合成：一层给排水平面图（生活水泵/阀门/洁具/给水管/排水管）识图",
+  "discipline": "mep",
+  "description": "单张 A3 给排水图（M-201 一层给排水平面图）：生活水泵 P-01、闸阀 V-01、坐便器 WC-01、洗手盆 BAS-01、给水管与排水管、轴网及主要设备材料表；问题清单覆盖图签日期非法、阀门块缺必填属性、房间标注字高不足。",
+  "drawing": "input.dwg（本地合成样本，不入库）",
+  "expected_facts": "expected.facts.json",
+  "design_spec": "design-spec.json",
+  "thresholds": {
+    "summary_exact": true,
+    "layers_recall": 1.0,
+    "texts_recall": 1.0,
+    "titleblock_recall": 1.0,
+    "tables_recall": 1.0,
+    "issues_precision": 1.0,
+    "issues_recall": 1.0,
+    "issues_f1": 1.0
+  },
+  "notes": [
+    "期望事实为合成/脱敏数据，仅用于给排水/MEP 专业识图契约与评测脚本自检",
+    "图层命名采用 P-* 前缀（P-PIPE/P-DRAIN/P-EQUIP/P-TEXT/P-DIM/P-TITLE/P-AXIS）",
+    "issues rule_id 与 docs/compliance-rules.json 一致（示例规则，不替代专业审查）"
+  ]
+}

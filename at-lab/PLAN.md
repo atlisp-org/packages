@@ -4,12 +4,12 @@
 
 ## 1. 现状
 - 文件多而分散：`array.lsp`、`board.lsp`、`split-dwg.lsp`、`split-text.lsp`、`summary-data.lsp`、`z-value.lsp`、`pvp.lsp` 等。
-- 部分入口为 `c:` 命令，部分为 `@lab:` 函数；存在 `center-content.lsp~` 备份文件。
+- 入口统一为 `@lab:` 函数（旧 `at-lab:` / 裸函数保留薄兼容包装）；`center-content.lsp~` 等备份已清理。
 - 缺少统一菜单命名空间与 AI 入口。
 
 ## 2. 已知问题
-- **P0** `center-content.lsp~`、`take-middle-in-table.lsp~` 备份文件残留。
-- **P0** 多个文件重复定义/全局变量（`ss4`、`array-circle` 等），跨文件冲突风险。
+- **P0** ✅ 已修（2026-12-27）：`center-content.lsp~`、`take-middle-in-table.lsp~` 备份文件已删除。
+- **P0** ✅ 已修（2026-12-27）：删除与 `attxyz2csv.lsp` 重复的 `xyz2txt.lsp`；`c:ss4` 与 `at-select` 冲突改为 `@lab:gen-mileage`；全包函数统一 `@lab:` 前缀（旧 `at-lab:*` / `array-circle` / `split-dwg` 保留薄兼容包装）；补齐局部变量表消除跨文件全局变量泄漏。
 - **P1** `split-text`/`split-dwg` 无 dry-run 和失败汇总。
 - **P1** `z-value.lsp` 未处理块内图元/锁定图层。
 - **P2** 无自测；纯几何部分可抽 `test.lsp`。
@@ -17,7 +17,7 @@
 ## 3. 扩展点
 | 优先级 | 功能 | 落点 |
 |---|---|---|
-| P0 | 清理备份/重复定义，统一 `@lab:` 前缀 | 全包 |
+| ✅ P0 | 清理备份/重复定义，统一 `@lab:` 前缀（已落地） | 全包 |
 | P1 | 拆分/合并加 dry-run + 结果表 | `split-*.lsp` |
 | P1 | Z 值处理跳过锁定层/外参块 | `z-value.lsp` |
 | P2 | 纯逻辑自测（数组/拆分/表格） | 新增 `test.lsp` |
@@ -28,3 +28,7 @@
 ## 补充（2026-12-08）
 
 - 统计光缆 `@lab:stat-line` 已实现（按标题文字范围统计管道/架空/引上数量），状态提升为完整实现。
+
+## 补充（2026-12-27）
+
+- 已落实 P0：备份文件清理、重复定义删除、`@lab:` 前缀统一与全局变量收敛（详见第 2 节）。

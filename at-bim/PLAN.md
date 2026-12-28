@@ -55,7 +55,7 @@
 | M2 二维↔三维 | ✅ 7/7 | 双线/柱梁/轴网/门窗识别（含共线合并）、平面重绘、楼层、自检、立/剖面 |
 | M3 属性交付 | ✅ 7/7 | PSet 模板/批量编辑、明细表、JSON 往返、IFC、校验 |
 | M4 视图校验协同 | ✅ 7/7 | 显隐、范围框、碰撞、钢筋、管线/设备、MCP 工具、材质 |
-| M5 打磨发布 | 🔄 | ZWCAD 24.1s 双机复测通过；guard / 标准层复制 / 性能基线已补；先行版待上传；AutoCAD/GStarCAD/BricsCAD 待测 |
+| M5 打磨发布 | 🔄 | ZWCAD 24.1s 双机复测通过；guard / 标准层复制 / 性能基线 / 发布预检脚本已补，README 版本对齐 0.8.0；兼容性自测入口 `at-bim:ai-compat` 已补；先行版待上传；AutoCAD/GStarCAD/BricsCAD 待真机实测 |
 | M6 天正 DXF 导入 | ✅ v0.4.1 | TCH_* 解析、自动楼层、测量原点、墙/柱/洞/房间导入、IfcSpace、T3 补南北墙 |
 | M7 楼地面 / 楼层对齐 | ✅ v0.4.2+ | `FLOOR`（IfcSlab）；`ALIGN` 设置/自动/apply；导入默认 `AUTO` 结构栅格投票（2026-12-14 修正上下层错位） |
 | M8 当前/外部 DWG → IFC | ✅ v0.6.0 | `DXFOUT` + TCH/T3 自动识别 + 楼地面 + IFC；现有模型直接导出 |
@@ -141,8 +141,8 @@ at-bim 的 M2/M3/M4 直接站在它上面，不重复造轮子。
 | `ifc-beam` / `ifc-column` / `ifc-slab` / `plate` / `mechanicalfastener` | ~120 | 梁/柱/板移植；钢板/螺栓**留在 tg306** | `at-bim` + tg306 |
 | `ifc-make-rect-beam` / `ifc-make-vert-column` / `ifc-make-slab` | ~100 | 改造成**按参数/按 LData**，不再读 `beam-yz`/`柱` 块 | `at-bim` |
 | `ifc-export-beam-end-joint` / `bolt-grid` / `steel-plate` | ~250 | tg306 专用（22TG306 钢连接件），**保留在 tg306**，后续改为调用 at-bim 的 IFC 核心 | tg306 |
-| `bim:find-grids` / `find-columns` / `find-beams` / `merge-beams` / `line-cache` / `text-nearby` | ~700 | **移植 + 去块名耦合**：作为 `at-bim:recognize-*` 的识别内核；墙/门窗识别新增 | `at-bim/recognize.lsp` |
-| `bim:visualize` / `highlight-beam-lines` | ~120 | 移植：识别结果高亮，调试与用户确认都用得上 | `at-bim/recognize.lsp` |
+| `bim:find-grids` / `find-columns` / `find-beams` / `merge-beams` / `line-cache` / `text-nearby` | ~700 | **移植 + 去块名耦合**：作为 `at-bim:recognize-*` 的识别内核；墙/门窗识别新增（已落地，见 M2 完成记录） | `at-bim/recog-stru.lsp` / `recog-wall.lsp` |
+| `bim:visualize` / `highlight-beam-lines` | ~120 | 移植：识别结果高亮（`at-bim:recognize-highlight` / `-reset`），调试与用户确认都用得上 | `at-bim/recog-stru.lsp` |
 | `tg306-collision.lsp` + `tg306-collision.py` | ~260 | 移植 LISP 侧（JSON 导出/回写标记）；Python 引擎保留为可选精检 | `at-bim/clash.lsp` |
 | `tg306:bom-estimate` | ~80 | 移植为工程量统计的一个模板 | `at-bim/schedule.lsp` |
 
@@ -324,9 +324,12 @@ at-bim 的 M2/M3/M4 直接站在它上面，不重复造轮子。
 - ✅ 错误处理统一（`at-bim:guard`）
 - ✅ 标准层复制（`at-bim:ai-level-copy` / `level-copy-ui`）
 - ✅ 性能基线脚本（§7.4 回填）
-- ✅ README 5 分钟上手 / 版本 0.3.0
-- 🔄 先行版上传（files 池；stable 等非 ZWCAD 矩阵）
-- ⬜ AutoCAD 2024 / GStarCAD 2025 / BricsCAD V24 实测
+- ✅ README 5 分钟上手 / 版本对齐 `pkg.lsp`（0.8.0）
+- ✅ 发布前本地预检脚本 `scripts/release_preflight.py`（`:FILES`/版本/lint/registry/
+  工作队列/合规/审计/release_manifest/atlispcc dry-run，2026-12-27 实测 10/10 通过）
+- 🔄 先行版上传（files 池；stable 等非 ZWCAD 矩阵；本环境无发布凭证且禁止联网发布）
+- 🔄 AutoCAD 2024 / GStarCAD 2025 / BricsCAD V24 实测（已落地一键自测入口
+  `at-bim:ai-compat`，待三平台真机执行并回填 §7.1；当前环境仅连接 ZWCAD 24.1s）
 
 ### M6 天正 DXF 分析与导入（P1，≈16h）
 
@@ -699,9 +702,15 @@ at-bim 写出的是 `IfcStyledItem`（线性 RGB），两边调色板一致。
 | ZWCAD 24.1s（`192.168.1.53`，CAD1） | ✅ | 本计划主测试机；probe/建模/识别/IFC/JSON 全链路通过 |
 | ZWCAD 24.1s（`192.168.1.55`，CAD） | ✅ | 2026-11-13 全链路复测：能力矩阵、布尔枚举、识别、IFC 校验结果与 .53 **逐项一致** |
 | ZWCAD 22.0s（`.55` 恢复前的旧实例） | ⚠️ | 当时服务卡死（CAD 心跳缺失 24h），未完成测试；恢复后已换成 24.1s |
-| AutoCAD 2024 | ⬜ | 待测 |
-| GStarCAD 2025 | ⬜ | 待测 |
-| BricsCAD V24 | ⬜ | 待测 |
+| AutoCAD 2024 | ⬜ | 待测；空图形执行 `(at-bim:ai-compat)` 后回填报告 |
+| GStarCAD 2025 | ⬜ | 待测；空图形执行 `(at-bim:ai-compat)` 后回填报告 |
+| BricsCAD V24 | ⬜ | 待测；空图形执行 `(at-bim:ai-compat)` 后回填报告 |
+
+> 多 CAD 自测：在目标 CAD 空图形中执行 `(at-bim:ai-compat)`，返回单行报告
+> `compat=1 platform=... cad=... pass=N fail=0 | probe=OK column=OK wall=OK opening=OK json-out=OK json-in=OK ifc=OK schedule=OK cleanup=OK`。
+> 覆盖能力探测+布尔枚举、柱、墙、门洞差集、JSON 导出/导入、IFC 导出校验、明细表；
+> 结束后自动恢复系统变量与项目 LData，并删除测试实体与临时文件。
+> 2026-12-27 当前环境仅连接 ZWCAD 24.1s，三平台真机实测尚未执行。
 
 **`.55` 复测结论（与 `.53` 对比）**
 
@@ -782,11 +791,28 @@ at-bim 写出的是 `IfcStyledItem`（线性 RGB），两边调色板一致。
 |---|---|---|---|
 | M0 基础设施 | 40 | P0 | — |
 | M1 构件建模 | 88 | P0 | — |
-| M2 二维↔三维 | 52 | P1 | tg306 识别内核 |
-| M3 属性/统计/IFC | 60 | P1 | tg306 IFC4 导出器 / BOM |
+| M2 二维↔三维 ✅ | 52 | P1 | tg306 识别内核（line-cache/去重/共线合并/识别高亮已落地） |
+| M3 属性/统计/IFC ✅ | 60 | P1 | tg306 IFC4 导出器 / BOM（`schedule.lsp` 已落地） |
 | M4 视图/校验/协同 | 48 | P1–P2 | tg306 碰撞骨架 |
-| M5 打磨发布 | 32 | P1 | — |
+| M5 打磨发布（本地预检 ✅；上传/矩阵 🔄） | 32 | P1 | — |
 | **合计** | **320** | | |
+
+> ✅ M5 本地打磨（2026-12-27）：新增 `scripts/release_preflight.py` 发布前预检
+> （`:FILES`/README 版本/lint/registry/工作队列/合规/审计/release_manifest/atlispcc dry-run），
+> README 版本同步到 0.8.0；`at-bim:ai-compat` 自测入口保留。先行版上传需 atlisp.cn 凭证/网络、
+> AutoCAD/GStarCAD/BricsCAD 矩阵需真机，当前环境不可执行，M5 保持 🔄，不伪造矩阵。
+
+> ✅ M2 二维↔三维（2026-12-27）：tg306 识别内核完整落地并补齐：
+> `at-bim:line-cache`（按方向角分组缓存）、`at-bim:unique-lines`（端点去重）、
+> `at-bim:beam-scan`（同角度组内配对 + 共线梁段合并，`ai-recognize-beams` 已接入）、
+> `at-bim:recognize-highlight` / `-reset` 与交互菜单（绿=配对，红=未配对）；
+> 同步修复 `ai-wall-from-lines` 对选择集入参的归一化与 `recog-stru.lsp` 过期注释。
+
+> ✅ M3 BOM（2026-12-27）：新增 `schedule.lsp`（`:FILES` 登记），移植 `tg306:bom-estimate`
+> 为通用 BOM 模板：`at-bim:bom-rows` 按楼层/类别/规格/截面/材质汇总数量与单量/总量
+> （管线长度 m、空间面积 m²、钢材重量 kg、其余实体体积 m³，附材质与备选量），
+> `at-bim:ai-bom` 输出 TSV，`at-bim:ai-bom-csv` / `at-bim:bom-export` 导出 CSV；
+> IFC4 导出器（`ifc-write.lsp` + `ifc-core.lsp` + `at-bim:ai-export-ifc`）沿用既有 M3-5/6/7 实现。
 
 > 相比不参考 tg306 的 332h：识别 −8h、IFC −14h、碰撞 −4h、BOM −2h，
 > 但要新增"泛化"成本（任意轮廓、多楼层、编码修复、确定性 GUID）≈8h，净省 ≈20h。
@@ -860,7 +886,12 @@ at-bim 写出的是 `IfcStyledItem`（线性 RGB），两边调色板一致。
 - ✅ 映射重导出 69,749 行 / 69,617 条已链接 / 132 条未链接；联动 DXF
   `1-建筑_ifc-linked.dxf` 重标注 2,616 个实体（缺 41B6），其余副本不变
 - ✅ 三模型及 `.gz` 同步 s1/s3 校验 SHA256
-- ⬜ 墙实体未做布尔开洞（与旧 479 处一致，门窗盒覆盖墙面；T3 墙片已按洞口断开）
+- ✅ 墙实体已做真实布尔开洞（2026-12-27）：新增 `scripts/cut_wall_openings.py`，
+  按洞口 Z 边界分带用 shapely 平面差集重建墙 Body 拉伸体（支持任意闭合轮廓与
+  `W-Lx-SE45` 网格墙），保留 `IfcOpeningElement`/`IfcRelVoidsElement`/GlobalId 且幂等；
+  `arch.ifc` 副本实测 611 墙 / 646 洞口，墙实体体积 3669.19→3113.41 m³（扣 555.78 m³），
+  `--check` 未开洞 0，schema 校验与 9 条审查规则通过，`scripts/test_cut_wall_openings.py`
+  4 项单测通过；发布模型按流水线重跑脚本即可同步
 - ⬜ 21 个卫生间蹲位小门使用最近隔墙近似；`IfcSpace` 仍为矩形占位
 
 ## M10-23 AI 辅助设计确定性能力与 IFC 质量审查（2026-12-18）
@@ -877,7 +908,12 @@ at-bim 写出的是 `IfcStyledItem`（线性 RGB），两边调色板一致。
   `bim_ifc_audit` 输出报告 + findings（不连 CAD、不调 LLM）
 - ✅ 意图分类 `bim-design` 路由 + 路由回归 143/143；agent 测试 121 例、mcp-server
   新增 `bim-handlers` 等测试通过
-- ⬜ 后续可把 IFC 审查结果接入 drawing-analyst 深度审查报告与 manifest
+- ✅ IFC 审查结果接入 drawing-analyst 深度审查报告与 manifest（2026-12-27）：
+  `scripts/ifc_quality_audit.py` 新增 `--manifest <path>`（新建或原子合并施工图 manifest，
+  保留原字段并幂等写入 `ifcAudit`、IFC-* checks/issues/unknown 与 findings）与
+  `--report-section <path>`（输出可并入深度审查报告的 Markdown 片段）；顶层 `ok`/
+  `auditStatus` 综合原图审与 IFC 审查，不冒充通过；旧 `--json` 输出契约不变，
+  `scripts/test_ifc_quality_audit_manifest.py` 5 项单测通过
 
 ## W2.2 进度/4D 元数据与碰撞报告（✅ 2026-12-25）
 
@@ -897,3 +933,30 @@ at-bim 写出的是 `IfcStyledItem`（线性 RGB），两边调色板一致。
 - 新增 `model-diff.lsp`（`ai-model-diff`/`-json`/`-export`，schema `atlisp.bim-diff.v1`）。
 - `ai-export-twin` 可被 at-digital `include-twin` 作为交付附件。
 - 待补：IFC parity 脚本在完整 IfcOpenShell 环境实测；完整环境 IFC 自检记录。
+
+## 多 CAD 兼容性自测入口（2026-12-27 🔄）
+- 新增 `compat.lsp` / `at-bim:ai-compat`（`:FILES` 登记、菜单「BIM → 兼容性自测」）：
+  单条无交互命令覆盖能力探测+布尔枚举、柱（AddBox）、墙（region+extrude）、门洞差集、
+  JSON 导出+导入、IFC 导出校验、明细表；自动保存/恢复系统变量与项目 LData，
+  删除新建实体与临时文件，返回 `compat=1 platform=... cad=... pass=... fail=... | <项>=OK/FAIL`。
+- 为 AutoCAD 2024 / GStarCAD 2025 / BricsCAD V24 实测提供可复现入口与回填位置（§7.1）；
+  当前环境仅连接 ZWCAD 24.1s，三平台真机实测未执行，故 M5 该项保持 🔄 不标 ✅。
+
+## M5 发布预检与本地打磨（2026-12-27 🔄）
+
+- ✅ 新增 `at-bim/scripts/release_preflight.py`：不联网的本地发布预检，检查
+  `pkg.lsp` 元数据与 `:FILES` 完整性/未登记 `.lsp`、README 版本与 `pkg.lsp` 一致、
+  `atlisp-lint --src at-bim --project` 0 error、能力注册表/AI 工作队列/合规规则/目录
+  `--check`、`audit_packages.py` 中 at-bim 无 error/warning、`release_manifest.py`
+  生成文件数与 `:FILES` 一致、atlispcc `project --dry-run` 0 failed；
+  支持 `--json`、`--lint-bin` 与 `ATLISP_LINT_BIN` / `ATLISPCC_DIR`，退出码 0/1。
+- ✅ README 版本统一为 0.8.0（状态行/基本信息/作者段），补齐 `model-diff.lsp`、
+  `compat.lsp`、`scripts/release_preflight.py` 源文件清单与发布预检命令；
+  `at-bim:ai-compat` 示例按包含 cleanup 的 9 项更正为 `pass=9`。
+- ✅ 预检实测（2026-12-27，本机 worktree）：
+  `release-preflight[at-bim]: OK (pass=10 fail=0 skip=0)`（lint 0 error；
+  `release_manifest` 28 文件与 `:FILES` 一致；atlispcc 28 文件 dry-run 0 failed；
+  四个生成物 `--check` 全部一致；audit at-bim 0 error / 0 warning）。
+- 🔄 仍未完成（外部阻塞，不伪造）：先行版上传需 atlisp.cn 凭证与联网发布；
+  AutoCAD 2024 / GStarCAD 2025 / BricsCAD V24 真机不可用（当前只连 ZWCAD 24.1s）。
+  因此 M5 里程碑与上述两项保持 🔄，待凭证/真机环境补齐后上传先行版并回填 §7.1。

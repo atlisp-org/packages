@@ -214,6 +214,222 @@
 	  (list (cons 'quote (list res))))
     )
    ))
-(defun @nlp:nlp(str)
-  (at-nlp:gen-code(at-nlp:parse-corpus (string:to-list str ";")))
-  )
+(defun at-nlp:verb-names (only-supported / out)
+  "返回语料库中的动词候选；ONLY-SUPPORTED 为真时仅返回已实现的动词。"
+  (setq out nil)
+  (foreach item at-nlp:*verb*
+    (if (and (listp item)
+             (car item)
+             (if only-supported
+                 (member (cadr item) '("ssget" "entmod"))
+               t))
+        (setq out (append out (list (car item))))))
+  out)
+(defun at-nlp:verb-word (handler / out)
+  "根据处理函数名反查语料库中的动词词条。"
+  (setq out nil)
+  (foreach item at-nlp:*verb*
+    (if (and (null out)
+             (listp item)
+             (equal (cadr item) handler))
+        (setq out (car item))))
+  out)
+(defun at-nlp:join-parts (parts sep / res)
+  "用分隔符 SEP 连接字符串列表 PARTS。"
+  (setq res "")
+  (foreach part parts
+    (setq res (if (= res "") part (strcat res sep part))))
+  res)
+(defun at-nlp:unique-append (base extra / out)
+  "合并 BASE 与 EXTRA 两个字符串列表并去重。"
+  (setq out base)
+  (foreach item extra
+    (if (and item (not (member item out)))
+        (setq out (append out (list item)))))
+  out)
+(defun at-nlp:char-overlap-p (a b / i n hit)
+  "判断字符串 A 与 B 是否至少共享一个字符。"
+  (setq i 1
+        n (strlen a)
+        hit nil)
+  (while (and (<= i n) (null hit))
+    (if (vl-string-search (substr a i 1) b)
+        (setq hit t))
+    (setq i (1+ i)))
+  hit)
+(defun at-nlp:unknown-words (parsed / words)
+  "提取解析结果中未被语料识别的原始字符串词条。"
+  (setq words nil)
+  (foreach item parsed
+    (if (and (= 'str (type item))
+             (/= "" item)
+             (not (member item words)))
+        (setq words (cons item words))))
+  (reverse words))
+(defun at-nlp:suggest-terms (text / candidates)
+  "从语料库中按字符重合度为输入 TEXT 推荐候选词。"
+  (setq candidates nil)
+  (foreach group (list at-nlp:*verb* at-nlp:*entity* at-nlp:*attribute*
+                       at-nlp:*color* at-nlp:*bool* at-nlp:*compare*
+                       at-nlp:*prep* at-nlp:*tangent* at-nlp:*tangent-attribute*)
+    (if group
+        (foreach item group
+          (if (and (listp item)
+                   (stringp (car item))
+                   (< (length candidates) 12)
+                   (at-nlp:char-overlap-p (car item) text)
+                   (not (member (car item) candidates)))
+              (setq candidates (append candidates (list (car item))))))))
+  candidates)
+(defun at-nlp:print-hint (title candidates examples)
+  "输出解析失败标题、候选词与示例提示，返回 nil。"
+  (princ (strcat "\n[NLP] " title))
+  (if candidates
+      (princ (strcat "\n  候选: " (at-nlp:join-parts candidates " / "))))
+  (if examples
+      (princ (strcat "\n  示例: " examples)))
+  (princ "\n")
+  (princ)
+  nil)
+(defun at-nlp:parse-failure-hint (parsed text / res verb words candidates verb-word)
+  "解析失败时输出候选词与示例提示，不静默返回 nil。"
+  (setq res (if parsed (at-nlp:lst-sym parsed)))
+  (setq verb (if res (cdr (assoc 'verb res))))
+  (setq words (at-nlp:unknown-words parsed))
+  (setq candidates (at-nlp:suggest-terms text))
+  (cond
+    ((null parsed)
+     (at-nlp:print-hint "输入为空，未生成代码。"
+                        (at-nlp:verb-names nil)
+                        "选择所有半径等于5的圆；修改为绿色"))
+    ((null verb)
+     (at-nlp:print-hint
+      (if words
+          (strcat "无法识别的指令（未找到动词）: "
+                  (at-nlp:join-parts words " "))
+        "无法识别的指令（未找到动词）。")
+      (at-nlp:unique-append (at-nlp:verb-names nil) candidates)
+      "选择所有半径等于5的圆；修改为绿色"))
+    ((not (member verb '("ssget" "entmod")))
+     (setq verb-word (at-nlp:verb-word verb))
+     (at-nlp:print-hint
+      (strcat "暂不支持的动词: "
+              (if verb-word verb-word verb))
+      (at-nlp:unique-append (at-nlp:verb-names t) candidates)
+      "选择所有半径等于5的圆；修改为绿色"))
+    (t
+     (at-nlp:print-hint
+      "无法生成可执行代码，请检查指令格式。"
+      (at-nlp:unique-append (at-nlp:verb-names t) candidates)
+      "选择所有半径等于5的圆；修改为绿色"))))
+(defun at-nlp:paren-balanced-p (s / i n ch depth in-str esc)
+  "检查字符串 S 的圆括号与双引号是否配对。"
+  (setq i 1
+        n (strlen s)
+        depth 0
+        in-str nil
+        esc nil)
+  (while (and (<= i n) (>= depth 0))
+    (setq ch (substr s i 1))
+    (cond
+      (esc
+       (setq esc nil))
+      (in-str
+       (cond
+         ((= ch "\\")
+          (setq esc t))
+         ((= ch "\"")
+          (setq in-str nil))))
+      ((= ch "\"")
+       (setq in-str t))
+      ((= ch ";")
+       (while (and (<= i n) (/= (substr s i 1) "\n"))
+         (setq i (1+ i)))
+       (setq i (1- i)))
+      ((= ch "(")
+       (setq depth (1+ depth)))
+      ((= ch ")")
+       (setq depth (1- depth))))
+    (setq i (1+ i)))
+  (and (zerop depth) (null in-str)))
+
+(defun at-nlp:function-p (sym / name specials res found item)
+  "判断符号 SYM 是否为特殊形式或已定义函数。"
+  (setq specials '("QUOTE" "SETQ" "IF" "PROGN" "COND" "AND" "OR" "NOT"
+                   "WHILE" "FOREACH" "REPEAT" "LAMBDA" "FUNCTION" "DEFUN"))
+  (setq name (strcase (vl-symbol-name sym)))
+  (if (member name specials)
+      t
+    (progn
+      (setq res (vl-catch-all-apply 'atoms-family (list 1 (list name))))
+      (cond
+        ((vl-catch-all-error-p res)
+         (if (member name '("SSGET" "SSSETFIRST" "ENTMOD" "AT-NLP:ENTMOD"
+                            "LIST" "CONS" "APPEND" "MAPCAR" "CAR" "CDR"))
+             t))
+        (t
+         (setq found nil)
+         (foreach item res
+           (cond
+             ((and item (= 'sym (type item))
+                   (= name (strcase (vl-symbol-name item))))
+              (setq found t))
+             ((and item (= 'str (type item))
+                   (= name (strcase item)))
+              (setq found t))))
+         found)))))
+
+(defun at-nlp:check-list (items / found)
+  "递归检查列表 ITEMS 中各子表单的调用。"
+  (setq found nil)
+  (while (and (null found) (listp items) items)
+    (if (listp (car items))
+        (setq found (at-nlp:check-calls (car items))))
+    (if (atom (cdr items))
+        (setq items nil)
+      (setq items (cdr items))))
+  found)
+
+(defun at-nlp:check-calls (form / op)
+  "递归检查表单 FORM 中调用的函数是否已定义；返回首个未定义函数名或 nil。"
+  (if (or (null form) (not (listp form)))
+      nil
+    (if (= 'sym (type (car form)))
+        (progn
+          (setq op (vl-symbol-name (car form)))
+          (if (= "QUOTE" (strcase op))
+              nil
+            (if (at-nlp:function-p (car form))
+                (at-nlp:check-list (cdr form))
+              op)))
+      (at-nlp:check-list form))))
+
+(defun at-nlp:check-code (code / s err bad)
+  "检查生成的 AutoLISP 代码 CODE：括号/字符串配对与函数存在性；通过返回 nil，否则返回错误信息。"
+  (if (null code)
+      "生成结果为空。"
+    (progn
+      (setq s (vl-prin1-to-string code))
+      (setq err (if (at-nlp:paren-balanced-p s) nil "括号或字符串不配对。"))
+      (if (null err)
+          (progn
+            (setq bad (at-nlp:check-calls code))
+            (if bad
+                (strcat "调用了未定义的函数: " bad)))
+        err))))
+
+(defun @nlp:nlp (str / parsed code err)
+  "解析中文指令并生成 AutoLISP 代码；解析失败或代码检查未通过时输出提示并返回 nil。"
+  (setq str (if (stringp str) str ""))
+  (setq parsed (if (/= str "")
+                   (at-nlp:parse-corpus (string:to-list str ";"))))
+  (setq code (if parsed (at-nlp:gen-code parsed)))
+  (setq err (if code (at-nlp:check-code code)))
+  (if code
+      (if err
+          (at-nlp:print-hint
+           (strcat "生成代码未通过检查: " err)
+           (at-nlp:verb-names t)
+           "选择所有半径等于5的圆；修改为绿色")
+        code)
+    (at-nlp:parse-failure-hint parsed str)))

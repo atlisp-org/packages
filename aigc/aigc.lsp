@@ -1,8 +1,8 @@
 (in-package :autolisp)
 (@:add-menus
  '("AIGC"
-   ("*生成内容" "(aigc:gen-content)")
-   ("*图纸审查" "(aigc:check-drawing)")
+   ("生成内容" "(aigc:gen-content)")
+   ("图纸审查" "(aigc:check-drawing)")
    ("本地部署" "(aigc:Local-deployment)")
    ("下载模型" "(aigc:pull-models)")
    ))

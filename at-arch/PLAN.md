@@ -11,7 +11,7 @@
 | 函数 | 位置 | 功能 |
 |---|---|---|
 | at-arch:setup | at-arch.lsp:41 | 配置对话框（tmp-search-str "@arch"） |
-| at-arch:insert-parking / -accparking / -machineparking | :45/:58/:67 | 下载+dyndraw 插入车位类 dwg（三函数结构重复） |
+| at-arch:insert-parking / -accparking / -machineparking | 见文件 | 下载+dyndraw 插入车位类 dwg（兼容入口，统一委托 at-arch:insert-parking-block → lib.lsp insert-block） |
 | at-arch:insert-block | lib.lsp:2 | 通用图块模板下载+插入（公建/住宅/防水/绿建专篇） |
 | at-arch:parking-numbering | :205 | 框选车位（不选=全图）→ 识别车位 → 蛇形/坐标排序 → 编号属性递增，`*at-arch:parking-curr*` 续号记忆 |
 | at-arch:parking-p / -name-p / -layer-p / -geom-p | :82+ | 车位识别：块名规则 或 图层+尺寸规则（命名不规范也能认） |
@@ -38,24 +38,24 @@
 - **lib 复用**：蛇形排序提取为 `pickset:sort-by-row`（lib/src/pickset/sort-by-row.lsp），at-block 的 `@block:sort-by-snake` 改为调用它。
 
 ## 3. 新功能（NEW）
-- **F1 房间批量命名（P1）**：按规则（前缀+序号/层号-房间号）批量改 TCH_SPACE 组码 1/2，配合 locate-space 形成"命名→定位"闭环。
-- **F2 面积汇总表出图（P1）**：area-summary 现仅命令行输出；出 ACAD_TABLE + CSV 双通道（复用 export-space-csv 通道），按层（Z 或命名）分组。
-- **F3 窗地比报告出图（P1）**：w/space 的 dyndraw 表格改为可落图 table:make + 不合规房间清单 CSV。
+- ✅ **F1 房间批量命名（P1，2026-12-27）**：新增 `at-arch:room-pad` / `at-arch:room-name-by-rule`（prefix 前缀+序号、floor 层号-房间号）、`at-arch:space-list` / `space-sort` / `space-get` / `space-put`（VLA 优先、entmod 回退）、`at-arch:room-batch-rename` 及无交互入口 `at-arch:ai-room-rename`，交互入口 `at-arch:room-rename` 已加菜单「房间批量命名」，批量写 TCH_SPACE 组码 1(名称)/2(编号)，自动跳过「建筑面积」统计对象并支持失败回滚；`locate-space` 增补组码 1/2 双向回退，配合命名形成"命名→定位"闭环；新增配置 `@arch:room-name-rule/-prefix/-floor/-width`。
+- ✅ **F2 面积汇总表出图（P1，2026-12-27）**：`at-arch:area-summary` 保留命令行按名称汇总并增加按楼层分组（优先 Z 坐标，否则从编号/名称提取，如 `3-07`/`3层`/`3F`，均无归“未分层”）；新增 `at-arch:floor-label` / `area-group` / `area-summary-data` / `area-report-matrix` 与无交互入口 `at-arch:ai-area-summary (sel pt csvfile)`，用 `table:make` 落 ACAD_TABLE 并通过公共 `at-arch:write-csv`（`export-space-csv` 同通道）导出 CSV。
+- ✅ **F3 窗地比报告出图（P1，2026-12-27）**：`at-arch:w/space` 的 `ui:dyndraw` 预览改为可落图 `table:make`（提示插入点），并把不合规房间（`at-arch:w/space-bad-results`）导出为 CSV；新增 `at-arch:w/ua-limit` / `w/ua-result` / `w/space-data` / `w/space-report` 及无交互入口 `at-arch:ai-window-floor-report (sel pt csvfile)`，保留不合规标红与既有窗地比标准表。
 - **F4 车位面积/数量统计（P2）**：按车位类型（普通/无障碍/机械）统计数量与面积，出表（配合规划指标 at-planning）。
 - **F5 专篇插入增强（P2）**：insert-block 系列支持参数化（层数/面积等属性回填）、河北省登记表按项目信息自动填表。
 - **F6 房间净高/面积联动检查（P3）**：读天正房间属性做合规检查扩展（净高、疏散宽度）。
 
 ## 4. 改进（IMPROVE）
 - **I0 占位菜单（P0）**：menus.lsp 注册 `at-arch:hello`（未定义）×4，点击即错；删除 menus.lsp（at-arch.lsp:11 已有完整菜单）。
-- **I1 车位插入三函数重复（P1）**：insert-parking/acc/machine 仅 dwg 名不同（各 10 行重复）→ 参数化 `at-arch:insert-parking "车位"`，与 lib.lsp 的 insert-block 合并为一个函数。
-- **I2 下载等待（P1）**：`(@:alert "正在下载…")(sleep 5)` 固定 5 秒，大文件不够/小文件浪费；改轮询 findfile + 超时。
-- **I3 窗地比标准表配置化（P1）**：at-arch:w/ua 全局硬编码（:185）→ `@:define-config` 列表，地方标准（如河北省）可替换。
+- ✅ **I1 车位插入参数化（P1，2026-12-27）**：车位/无障碍/机械三个插入函数原各含一份下载+`ui:dyndraw` 重复逻辑，且无障碍/机械分支在文件已存在/下载后路径不一致。现三种图块统一委托 `at-arch:insert-block`（唯一插入实现，补 docstring）；新增参数化入口 `at-arch:insert-parking-block (dwgname)`（经 `at-arch:parking-dwgname` 归一化，nil/空串取 `"车位"`），`insert-parking`（零参兼容，AutoLISP 实参不可省略）/`insert-accparking`/`insert-machineparking` 均保留为一行兼容入口并委托该参数化函数；`test.lsp` 补图块名归一化用例。
+- ✅ **I2 下载轮询（P1，2026-12-27）**：`(@:alert "正在下载…")(sleep 5)` 固定等待改为轮询 `findfile` + 超时。新增 `at-arch:wait-file (path timeout step)`（按步长轮询，超时/非法参数返回 nil，缺省 60 秒/0.5 秒）与 `at-arch:ensure-block-file (dwgname)`（缺失下载后轮询等待，返回本地路径）；`at-arch:insert-block` 改用该入口，移除固定 `sleep 5` 与模态提示；`test.lsp` 补轮询用例。
+- ✅ **I3 窗地比标准表配置化（P1，2026-12-27）**：`at-arch:w/ua` 硬编码表迁移为配置项 `@arch:w/ua`（`房间通配符=限值`，分号/换行分隔，支持 `1/7` 与 `0.2`）；新增 `at-arch:w/ua-parse` / `w/ua-format` / `w/ua-rules` / `w/ua-set`（替换并写入配置，无效输入不改表），`check-w/ua`、`w/ua-limit` 与窗地比报告统一读取配置表，保留全局 `at-arch:w/ua` 兼容覆盖与默认回退；`窗地比.lsp` 改为配置同步入口；`test.lsp` 补解析/替换/恢复/旧全局兼容用例。
 - **I4 make-table 改用 table:make（P2）**：:297 手画 text 表格（列宽/字高写死 `* draw-scale 8/40`）→ `table:make`（lib 已有），列宽自适应。
 - **I5 VLA 读取健壮性（P2）**：TCH_SPACE 属性用 `vlax-get-property` 直读，天正版本差异可能抛错；包 `vlax-3d-object` 前判断 + 回退组码。
 - **I6 河北省登记表 dwg 未入菜单（P2）**：资源存在但无插入入口，补菜单项或从 :FILES 移除。
 
 ## 5. 重构（REFACTOR）
-- **R1 房间数据访问层（P1）**：code/name/useArea/ExtWinArea 在 6 处重复 VLA 读取 → 提取 `(at-arch:space-info ent)` 返回 alist，统一容错。
+- ✅ **R1 房间数据访问层（P1，2026-12-27）**：新增 `at-arch:space-info` 返回 alist（`code`/`name`/`useArea`/`ExtWinArea`），配套 `space-prop`/`space-dxf`/`space-area-value` 统一 VLA 异常捕获与 DXF 回退（文本组码 2/1、useArea 回退组码 41、非 ename 返回 nil）；`space-get`/`space-use-area`/`daylight-area`/`daylight-space-text` 保留既有接口并委托 `space-info`；`w/space-data`、`area-summary-data`、`export-space-csv`、`ai-daylight-check` 等调用点改为单次读取，`test.lsp` 补纯逻辑用例，`atlisp-lint` 0 error。
 - **R2 统计输出统一（P2）**：door-window-stat / area-summary / export-space-csv 的"分组计数"逻辑重复 → `(at-arch:group-count lst key-fn)`。
 
 ## 6. lib 协同
@@ -66,12 +66,12 @@
 | 条目 | 优先级 | 预估 | 备注 |
 |---|---|---|---|
 | I0 占位菜单 | P0 | 0.1h | — |
-| I1 插入参数化 | P1 | 0.5h | — |
-| I2 下载轮询 | P1 | 0.5h | — |
-| R1 数据访问层 | P1 | 1.5h | — |
-| F1 批量命名 | P1 | 2h | — |
-| F2/F3 报告出图 | P1 | 各 1.5h | — |
-| I3 标准表配置 | P1 | 0.5h | — |
+| I1 插入参数化 | P1 | 0.5h | ✅ 2026-12-27 |
+| I2 下载轮询 | P1 | 0.5h | ✅ 2026-12-27 |
+| R1 数据访问层 | P1 | 1.5h | ✅ 2026-12-27 |
+| F1 批量命名 | P1 | 2h | ✅ 2026-12-27 |
+| F2/F3 报告出图 | P1 | 各 1.5h | ✅ 2026-12-27 |
+| I3 标准表配置 | P1 | 0.5h | ✅ 2026-12-27 |
 | I4 table:make | P2 | 1h | — |
 | F4/F5 | P2 | 各 2h | — |
 | I5/I6 | P2 | 1h | — |
@@ -128,15 +128,27 @@
   菜单加「导入地区限值表」；校核清单见 `docs/energy-limits-checklist.md`；
   **CAD 实测通过**（导入 demo 地区 → 返回 1，南向窗墙比 0.5、5 层体形系数 0.35；
   非法数据返回 nil，河北省原值 0.45 不受影响）。
-- ⬜ **R1.2 限值校核**：`at-arch:energy-limits` 现为参考示例（体形系数 ≤3/4-8/≥9 层、窗墙比南 0.45/北 0.30/东西 0.35），
-  须对照 GB55015 / 河北 75% / 天津 DB29-1 逐项校核，校核前不转 stable。
+- ✅ **R1.2 限值校核（2026-12-27）**：已对照正式文本逐项校核并更新 `at-arch:energy-limits`：
+  GB 55015-2021（表 3.1.2/3.1.4，寒冷地区）体形系数 ≤3 层 0.57 / >3 层 0.33，
+  窗墙比南 0.50 / 北 0.30 / 东西 0.35；河北 DB13(J)185-2020（节能 75%，表 4.1.3/4.1.4，寒冷地区）
+  同为 0.57/0.33、0.50/0.30/0.35；天津 DB29-1-2013（表 4.1.3/4.1.4）
+  体形系数 0.52/0.33/0.30/0.26（≤3 / 4~8 / 9~13 / ≥14 层）、
+  窗墙比南 0.70（另有 ≥0.30 要求）/ 北 0.30 / 东西 0.35。
+  `"note"` 与 README 去掉「示例」并注明条文来源；`test.lsp` 补三地区限值/边界用例；
+  新版 DB/T29-1-2026 已于 2026-09-01 取代 DB29-1-2013，已在 note/README 标注按新版正式文本复核。
 - ✅ **R1.3 登记表/专篇（2026-12-07）**：新增 `at-arch:ai-energy-form`（按属性标签关键词
   写 9 个字段）、`at-arch:energy-form-values`、`at-arch:ai-energy-brochure`
   （10 行专篇文本）、`at-arch:energy-brochure-write`（单行 TEXT 落图）、
   交互 `energy-form` / `energy-brochure`，菜单加「填写节能登记表」「生成节能专篇」；
   **CAD 实测通过**（9 字段写入、missing 空；专篇 10 行、写入 10 个 TEXT）；
   `atlisp-lint` 0 error。模板实际属性名需按项目登记表图块配置。
-- ⬜ **R1.4 采光**：`窗地比.lsp` 目前只做窗地面积比，未算采光系数；按需补 `at-arch:daylight-check`。
+- ✅ **R1.4 采光（2026-12-27）**：在 `energy.lsp` 补采光系数估算与判定：
+  `at-arch:daylight-coefficient`（C=(A窗/A地)×τ×θ×η×100，τ/θ/η 配置化）、
+  `at-arch:daylight-limit`（房间用途→C_min 参考限值表）、
+  `at-arch:daylight-room-result`、无交互 `at-arch:ai-daylight-check`（读 TCH_SPACE
+  ExtWinArea/useArea）与交互 `at-arch:daylight-check`（打印结果、不合规标红），
+  菜单加「采光系数检查」；`test.lsp` 补纯逻辑用例；`atlisp-lint` 0 error；
+  限值表为参考示例，转 stable 前须按项目适用标准校核。
 
 ## 建筑辅助简化版（2026-12-08，⬜ 未 CAD 实测）
 

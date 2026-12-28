@@ -227,7 +227,7 @@
 ;;; ============================================================
 ;;; 说明/样例插入
 ;;; ============================================================
-(defun @elec:draw-readme (/ readme-elec)
+(defun @elec:draw-readme (/ readme-elec res)
   (@:help '("插入电气设计说明。"))
   (if (findfile (strcat @:*prefix* "packages/at-elec/readme-elec.dwg"))
       (progn
@@ -237,10 +237,22 @@
                (strcat @:*prefix* "packages/at-elec/")
                (getpoint "请点击插入位置:")
                0 1))
-        (if (string-equal "insert" (entity:getdxf readme-elec 0))
+        ;; I3：vla-explode 成功后块参照已被删除，不能再对原 ename 取 DXF 或删除；
+        ;; 仅在块有效时炸开，失败保留块参照并提示。
+        (if (and readme-elec (entget readme-elec))
             (progn
-              (vla-explode (e2o readme-elec))
-              (vla-delete (e2o readme-elec)))))
+              (setq res (vl-catch-all-apply
+                         'vla-explode
+                         (list (vlax-ename->vla-object readme-elec))))
+              (if (vl-catch-all-error-p res)
+                  (@:prompt (strcat "电气说明炸开失败: "
+                                    (vl-catch-all-error-message res)))
+                ;; 兼容个别 CAD 的 explode 未自动删除原块参照的情况。
+                (if (entget readme-elec)
+                    (vl-catch-all-apply
+                     'vla-delete
+                     (list (vlax-ename->vla-object readme-elec))))))
+          (@:prompt "未插入电气说明块。")))
     (@:prompt "未找到说明文件 readme-elec.dwg")))
 
 (defun @elec:draw-plan-example (/ example-plan-elec)

@@ -74,7 +74,7 @@
 
 ## 版本
 
-- 0.1.5
+- 0.1.6
 
 ## 许可证
 
@@ -166,3 +166,15 @@ CAD 真机 MCP 实测（AutoCAD 24.1s，`new_document` 临时文档，未保存�
 - 沿线偏移 200（45° 线）：`WL-03`，旋转 `0.7854`，对齐点 `(358.579 641.421 0.0)`；
 - `@elec:ai-circut-numbering` 三参入口返回 `1`，`circut-start` 更新为 `11`；
 - 组 `WL-01`/`WL-02`/`WL-03`/`WL-10` 创建成功，组内图元数 `2`（回路线 + 编号文字）。
+
+## 电气说明炸开检查（I3，2026-12-28，0.1.6）
+
+`@elec:draw-readme` 修正炸开顺序与失效 ename 检查：
+
+- 删除 `vla-explode` 之后对原 ename 的 `entity:getdxf` 判断及无条件 `vla-delete`；
+- 插入后先 `(entget readme-elec)` 校验块参照有效，再以 `vl-catch-all-apply`
+  调用 `vla-explode`；成功时块参照由 CAD 自动删除，若仍存在才补删；
+- 炸开失败保留原块引用并在命令行提示原因。
+
+CAD 真机 MCP 验证（AutoCAD 24.1s 临时文档，未保存）：炸开 `readme-elec`
+块后 `entget` 原 ename 返回 nil、无错误，确认 `vla-explode` 已自动删除块引用。

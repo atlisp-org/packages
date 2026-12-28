@@ -42,7 +42,7 @@
 ## 4. 改进（IMPROVE）
 - **I1 `@::*prefix*` 未定义崩溃（P0）**：draw-readme/draw-plan-example 用 `@::*prefix*`（双冒号），全库只定义 `@:*prefix*`（单冒号）→ strcat nil 类型错误，两命令首行即崩（at-elec.lsp:176/:192）。
 - **I2 dyndraw 用法错误（P1）✅ 2026-12-28**：menu-insert-equip 改为调用 `@elec:insert-equip-dyndraw`，新函数兼容两种 `ui:dyndraw` 契约——优先尝试绘制函数 `(lambda (pt) (block:insert ... pt ...))` 延迟插入（符合本条建议），若当前内核的 `ui:dyndraw` 只接受已插入图元（本仓库 lib 现状：ename/选择集 + 基点，随光标移动），则回退为先插基点再交给 dyndraw 拖动，右键取消会被 dyndraw 自动删除，不再把函数或 ename 混用；插入失败返回 nil。
-- **I3 炸开后再查 ename（P1）**：draw-readme 先 `vla-explode` 删块引用，再对原 ename `entity:getdxf readme-elec 0`（:184-187）→ ename 已失效，报错；删掉这段无意义检查。
+- **I3 炸开后再查 ename（P1）✅ 2026-12-28**：`@elec:draw-readme` 删除炸开后对原 ename 的无效检查，改为块有效性判断 + `vl-catch-all-apply` 安全炸开，炸开成功后不再对已删除块引用取 DXF 或重复删除（显式 `vla-explode` 本身会删除块参照），失败保留块参照并提示，详见文末「I3 炸开检查」。
 - **I4 下载竞态（P1）✅ 2026-12-28**：原 `(sleep 3)` 等待下载完成不可靠；已改为 `@:down-pkg-file` 返回值检查 + `findfile` 重试（每 1 秒、最多 10 次），见 `@elec:down-dwg`。
 - **I5 编号/标注 UX（P1）✅ 2026-12-28**：circut-numbering 的 help 改为选择回路线；偏移/方向/图层配置化（`@elec:circut-offset` / `circut-direction` / `circut-layer` / `circut-group`），交互支持方向选择（上方/下方/沿线），编号文字入指定图层并与回路线编组，详见文末「I5 编号/标注 UX」。
 - **I6 Kd 硬编码（P2）**：load-stat 的 0.7（:108）配置化。
@@ -65,7 +65,7 @@
 |---|---|---|---|
 | I1 prefix 崩溃 | P0 | 0.3h | — |
 | I2 dyndraw | P1 | 0.5h | ✅ 2026-12-28 |
-| I3 炸开检查 | P1 | 0.2h | — |
+| I3 炸开检查 | P1 | 0.2h | ✅ 2026-12-28 |
 | I4 下载竞态 | P1 | 1h | ✅ 2026-12-28 |
 | I5 编号 UX | P1 | 1.5h | ✅ 2026-12-28 |
 | F1 表格落图 | P1 | 3h | — |
@@ -174,3 +174,19 @@
   与偏移距离输入（回车取配置值），随后选线编号；图层/编组取配置。
 - 版本 0.1.5。状态：`atlisp-lint` 0 error；CAD 真机 MCP 实测通过（上方/下方/沿线位置与旋转、
   图层、编组 2 图元、AI 三参入口与 `@elec:circut-start` 递增，详见 README）。
+
+## I3 炸开检查（✅ 2026-12-28）
+
+- 原 `@elec:draw-readme` 在 `vla-explode` 删除块参照后再对原 ename 调用
+  `entity:getdxf readme-elec 0` 判断类型（失效 ename 报错），随后还重复
+  `vla-delete` 已删除块引用。
+- 修正：
+  - 删除炸开后的 `entity:getdxf` 检查与无条件 `vla-delete`；
+  - 插入后先用 `(entget readme-elec)` 确认块有效，再用 `vl-catch-all-apply`
+    调用 `vla-explode`（`vla-explode` 成功即由 CAD 删除块参照，不再二次访问/删除）；
+  - 炸开失败时保留原块参照并 `princ` 失败原因，不中断命令；
+  - 兼容个别 CAD 的 explode 未自动删除原块参照：仅炸开成功后若 `entget`
+    仍有效才补删。
+- 版本 0.1.6。状态：`atlisp-lint` 0 error；CAD 真机 MCP 在临时文档中验证
+  `vla-explode` 炸开 readme-elec 块后原块引用被自动删除（`entget` 返回 nil、无错误），
+  完整 `@elec:draw-readme` 交互流程（getpoint 点取位置）未走真机交互。

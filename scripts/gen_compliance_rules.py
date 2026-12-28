@@ -387,7 +387,9 @@ def build_rules():
         description="指定类型图元不在允许图层 layers 内",
         keys=["types", "layers"],
         thresholds={"types": gov_ent_types, "layers": gov_ent_layers},
-        status="example-not-verified", needs_mapping=True, source=gov_source)
+        status="example-not-verified", needs_mapping=False,
+        source="at-validate/governance.lsp governance-default-rules（示例值，不冒充规范强条）；项目/院标治理约定（project-governance，candidate-needs-professional-review）；候选规范原则依据：GB/T 50001-2017《房屋建筑制图统一标准》13 计算机辅助制图文件图层 13.0.1（图层组织与命名原则）、附录B B.0.1（通用图层名称宜符合表B.0.1）、术语2.0.17（图层定义）、术语2.0.19（图层级协同）、术语2.0.21（图层过滤器）",
+        notes="示例值，待专业校核：types=(\"TEXT\" \"MTEXT\")、layers=(\"*\") 来自 governance-default-rules 示例（governance-sample.lsp 同为示例）。本规则属项目/企业制图治理约定（project-governance），无直接国家强制条文，不能冒充国家标准强条：候选 GB/T 50001-2017 13.0.1 仅规定图层宜按用途/设计阶段/专业属性和使用对象组织、名称宜使用汉字/英文字母/数字和连字符“-”组合且汉字与英文字母不得混用、同一工程使用统一命名格式并保持不变；附录B B.0.1 以“宜符合表B.0.1的规定”给出通用图层名称列表；术语2.0.17 定义图层为相关图形元素数据的一种组织结构（同层实体具统一颜色/线型/线宽/状态），术语2.0.19 为图层级协同定义，术语2.0.21 为图层过滤器定义。上述候选条款均未强制规定“TEXT/MTEXT 等指定类型图元必须位于哪些图层”，不能直接从国家规范推出类型→允许图层清单；需专业复核（candidate-needs-professional-review）。另注：示例 layers=(\"*\") 通配符实际匹配任意图层，按当前判定逻辑内置示例不会报出违规，仅为占位示例，实际允许图层清单需结合院标/项目标准配置。")
     add(id="GOV-SCORE", package="at-validate", source_file="at-validate/governance.lsp",
         symbol="at-validate:ai-governance-check", line=line_of("at-validate/governance.lsp", "score 100.0"),
         rule_type="scoring", description="治理评分 score = max(0, 100 - Σ 规则 weight)；weight 缺省取配置",

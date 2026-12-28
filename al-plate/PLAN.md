@@ -32,7 +32,7 @@
 ## 5. 重构（REFACTOR）
 - **R1 累计和纯函数（P1）**：draw-expand 中 `mapcar` 带 `(setq s ...)` 副作用的累计和（:32-36）→ 提取 `al-plate:accumulate lst` 纯函数（reduce 实现），可单测。
 - **R2 段计算纯化（P1）**：draw1 中"判折+净长"循环抽为 `(al-plate:seg-lengths pts thikness-layer)` 纯函数，主函数只做选择与绘制。
-- **R3 包一致性（P2）**：`(defpackage :al-plate …)` + `(in-package :al-plate)` 但函数实际定义在 autolisp 包内调用（al-plate: 前缀在 CL 包机制下与 @lisp 的 pkg:fn 约定冲突）；与 at-color 等 `@::def-pkg` 风格统一（保持包文件已有风格原则：本包用 `@::define-config`，建议整包迁移到 `@::def-pkg` 风格并去掉 defpackage）。
+- **R3 包一致性（P2，✅ 已完成 2026-12-29）**：核实内核 `cl::defpackage` 仅返回 `(name use export)` 列表、`cl::in-package` 仅设置未被使用的 `*package*`，对 AutoLISP 的 `pkg:fn` 符号解析无任何影响；已删除 `al-plate.lsp` 顶部过时的 `defpackage`/`in-package`（含拼写错误的导出表，如 `:thickneww`/`:truned`），统一为无 defpackage 的 `al-plate:` 命名约定（同 at-color）；`pkg.lsp` 保持 `@::def-pkg` 清单风格，配置保持 `@::define-config`。
 
 ## 6. lib 协同
 - 复用：`curve:get-points`/`curve:get-length`（F4）、`point:mid`、`entity:make-*`、`table:make`（F2）、`excel:*`（F5）
@@ -51,7 +51,7 @@
 | R1/R2 | P1 | 1h | — |
 | I4/I5 | P1 | 0.5h | — |
 | F5/F6 | P2 | 各 2h | — |
-| R3 包风格 | P2 | 1h | 需确认 CL 包影响 |
+| R3 包风格 | P2 | 1h | ✅ 已完成 2026-12-29：确认 CL 包无影响，移除 defpackage/in-package |
 
 ## 论坛需求：圆台/圆锥展开图（✅ 2026-11-28）
 

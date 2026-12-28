@@ -1,15 +1,6 @@
-(defpackage :al-plate
-  (:export 
-   :setup
-   :draw1
-   :al-Layer
-   :thickness-Layer
-   :thickneww
-   :length
-   :truned
-   :symmetry
-  ))
-(in-package :al-plate)
+;; 包风格：遵循 @lisp 的 pkg:fn 命名约定（同 at-color），不使用 CL defpackage/in-package。
+;; 内核的 defpackage/in-package 仅为兼容桩（返回列表 / 设置未被使用的 *package*），
+;; 在 AutoLISP 下不会解析 pkg:fn 符号，原导出列表已过时且与 pkg.lsp 的 @::def-pkg 重复。
 (@::define-config 'al-plate:al-layer "A-铝板" "铝构件框线图层")
 (@::define-config 'al-plate:thikness-layer "A-板厚线" "铝构件厚线图层")
 (@::define-config 'al-plate:thikness 0.5 "铝板厚度值")

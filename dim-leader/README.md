@@ -122,6 +122,8 @@
 | `dim-leader:channels-lines` | `0` | 布局 8：每带行/列数，0=按范围自动 |
 | `dim-leader:channels-columns` | `1` | 布局 8：列位算法，1=最小位移保序（引线更短），0=等距 |
 | `dim-leader:channels-blocks` | `0` | 布局 8：文本带分块数，>=2 时块间留贯穿缝隙（**不推荐**，见下） |
+| `dim-leader:scope` | `0` | 选择范围：`0` 全图 / `1` 当前空间（当前布局） / `2` 当前选择集（先选中再运行） |
+| `dim-leader:dry-run` | `0` | 试运行：`1` 只计算并高亮候选（不 `entmod`/`entmake`），`0` 正常写图 |
 
 > 布局 8 早期默认 `channels-blocks=10`，靠块间缝隙让深行引线穿缝，以减少"引线穿文字盒"。
 > 现已改为不分块：把每行标签夹到**该行自己**的点范围内之后，不分块路径在这两项上都大幅更优
@@ -145,7 +147,11 @@
 | `dim-leader:place-text` | dim-leader.lsp:1139 | 移动文本（10/11/50） |
 | `dim-leader:place-text-j` | dim-leader.lsp:1152 | 移动文本并设水平/垂直对齐（加 72/73） |
 | `dim-leader:make-polyline` | dim-leader.lsp:1168 | 生成 LWPOLYLINE 引线 |
-| `dim-leader:run` | dim-leader.lsp:1184 | 主命令：识别 → 匹配 → 布局 → 落图 |
+| `dim-leader:compute` | dim-leader.lsp | 只计算布局（选择范围 0/1/2），返回计划 alist，不写图 |
+| `dim-leader:preview` | dim-leader.lsp | 试运行预览：高亮候选文本 + `grvecs` 临时引线，不写图 |
+| `dim-leader:run` | dim-leader.lsp | 主命令：按配置 scope/dry-run 执行；非试运行才提交写图 |
+| `dim-leader:ai-run` | dim-leader.lsp | AI 无交互入口：`(scope dry)`，返回计划 alist |
+| `dim-leader:ai-compute` | dim-leader.lsp | AI 无交互入口：只计算，不写图不高亮 |
 | `dim-leader:run-layout` | dim-leader.lsp:1267 | 按布局编号执行（菜单项调用） |
 | `dim-leader:menu-items` | dim-leader.lsp:1275 | 生成菜单项表 |
 | `dim-leader:add-menu` | dim-leader.lsp:1284 | 注册菜单项 |
@@ -153,7 +159,7 @@
 | `dim-leader:text-metrics` | dim-leader.lsp:641 | 文本度量 `(rx ry w h layer rot)`，各布局共用 |
 | `dim-leader:text-extents` | dim-leader.lsp:620 | 文本局部盒（`textbox` 兜底唯一入口） |
 | `dim-leader:text-fallback-width` | dim-leader.lsp:605 | `textbox` 不可用时按字符数估算宽度 |
-| `c:dimleader` / `c:dl` | dim-leader.lsp:1260 | 命令行别名 |
+| `c:dimleader` / `c:dl` | dim-leader.lsp | 命令行别名 |
 
 几何与布线工具（`box-hit-p`、`seg-rect-hit`、`eval-place`、`route-*`、`chip-*`、
 `ch-left-edge`、`ch-isotonic` 等）共 40 余个，见源码。
@@ -203,7 +209,33 @@
 (@:set-config 'dim-leader:channels-blocks 4)
 (@:set-config 'dim-leader:channels-columns 0)
 (dim-leader:run)
+
+;; 只处理当前空间（当前布局），并先试运行看候选高亮：
+(@:set-config 'dim-leader:scope 1)
+(@:set-config 'dim-leader:dry-run 1)
+(dim-leader:run)
+(@:set-config 'dim-leader:dry-run 0)
+(dim-leader:run)
+
+;; 先选中若干圆弧/文本，再只对当前选择集试运行：
+(@:set-config 'dim-leader:scope 2)
+(dim-leader:ai-run "selection" T)
+
+;; 非交互只计算（不写图、不高亮），返回计划 alist：
+(dim-leader:ai-compute 0)
 ```
+
+## AI 调用
+
+| 函数 | 说明 |
+|------|------|
+| `(dim-leader:ai-run scope dry)` | 执行标注；`scope` 为 `0`/`"all"`、`1`/`"space"`、`2`/`"selection"`，`dry` 非空为试运行；返回计划 alist 或 `nil` |
+| `(dim-leader:ai-compute scope)` | 只计算不写图不高亮；返回计划 alist 或 `nil` |
+
+计划 alist 使用字符串键：`scope` / `centers` / `matched` / `obstacles` / `laid` / `layer` /
+`leader-width` / `palette` / `unplaced` / `chip-error`。试运行与正式运行共用
+`dim-leader:compute`，因此两者布局结果逐点一致；试运行只做选择集高亮与 `grvecs`
+临时预览，不调用 `entmod`/`entmake`。
 
 ## 已知限制
 
@@ -220,7 +252,7 @@
 | MTEXT 被静默丢弃 | 选了 MTEXT 却不做标注 | 匹配阶段只收 TEXT（PLAN.md I9） |
 | 角度组码按弧度 | 换 CAD 可能要改 | 本 CAD 的组码 50/51 以弧度计，`place-text` 按此写入 |
 
-`PLAN.md` 里回滚、UNDO 组与失败计数已在 I5 实现；试运行、配置对话框等条目尚未实现。
+`PLAN.md` 里回滚、UNDO 组与失败计数已在 I5 实现，选择范围与试运行已在 F1 实现；配置对话框等条目尚未实现。
 
 ## 基准测试
 

@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T20:41:04+08:00",
+    "generated": "2026-12-28T20:46:33+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1093
+    "entry_count": 1095
   },
   "packages": [
     {
@@ -461,7 +461,7 @@
       "version": "0.0.1",
       "category": "标注",
       "description": "对共圆心两个半圆弧的中心点，用多折线引线标注其旁的文本，并自动分层避免文字重叠",
-      "ai_entries": 0
+      "ai_entries": 2
     },
     {
       "name": "doslib",
@@ -20073,6 +20073,37 @@
       "doc": "板材利用率统计（AI 入口，无交互）：根据 ai-nest 结果计算利用率与剩余面积。\n   nest: ai-nest 返回结构 ((版次 (件号 x y 宽 高 旋转) ...) ...)；\n   sheet-w / sheet-h: 单张板材宽度/高度（正数）。\n   返回 alist：(\"sheets\" . 张数)、(\"sheet-area\" . 单板面积)、\n   (\"total-area\" . 总板面积)、(\"used-area\" . 零件面积)、\n   (\"remaining-area\" . 剩余面积)、(\"utilization\" . 利用率 0~1)、\n   (\"utilization-percent\" . 利用率百分比)、(\"per-sheet\" . 每板明细 alist 列表)；\n   nest 为空或板材尺寸无效返回 nil。\n   示例: (composing:ai-nest-stats (composing:ai-nest '((400 300 5)) 1220 2440 10 T) 1220 2440)",
       "returns": "alist 或 nil",
       "example": "(composing:ai-nest-stats (composing:ai-nest '((400 300 5)) 1220 2440 10 T) 1220 2440)"
+    },
+    {
+      "name": "dim-leader:ai-compute",
+      "package": "dim-leader",
+      "namespace": "dim-leader",
+      "local_name": "ai-compute",
+      "params": [
+        "scope"
+      ],
+      "source_file": "dim-leader/dim-leader.lsp",
+      "line": 1854,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：只计算布局，不写图、不高亮、不弹窗。scope 同 dim-leader:ai-run。\n成功返回计划 alist，失败 nil。示例: (dim-leader:ai-compute 0)"
+    },
+    {
+      "name": "dim-leader:ai-run",
+      "package": "dim-leader",
+      "namespace": "dim-leader",
+      "local_name": "ai-run",
+      "params": [
+        "scope",
+        "dry"
+      ],
+      "source_file": "dim-leader/dim-leader.lsp",
+      "line": 1844,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：执行圆心引线标注。scope 0=全图/1=当前空间/2=当前选择集\n（也接受 \"all\"/\"space\"/\"selection\"），nil 取配置；dry 非空为试运行（只计算+高亮，不写图），nil 取配置。\n有匹配布局结果返回计划 alist（字符串键 scope/centers/matched/obstacles/laid/layer/\nleader-width/palette/unplaced/chip-error），否则 nil。\n示例: (dim-leader:ai-run 1 T)        ; 当前空间试运行\n      (dim-leader:ai-run \"selection\" nil)  ; 对当前选择集正式标注"
     },
     {
       "name": "fonts:ai-auto-fix",

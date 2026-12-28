@@ -84,6 +84,26 @@
     (equal "L1" (cdr (assoc 8 (dim-leader:setd '((0 . "TEXT")) 8 "L1")))))
 
   ;; ------------------------------------------------------------------
+  ;; 选择范围 normalize-scope（F1）
+  ;; ------------------------------------------------------------------
+  (dim-leader:test-check "normalize-scope 数字 0/1/2"
+    (and (= 0 (dim-leader:normalize-scope 0))
+         (= 1 (dim-leader:normalize-scope 1))
+         (= 2 (dim-leader:normalize-scope 2))))
+  (dim-leader:test-check "normalize-scope 字符串英文"
+    (and (= 0 (dim-leader:normalize-scope "all"))
+         (= 1 (dim-leader:normalize-scope "SPACE"))
+         (= 2 (dim-leader:normalize-scope "selection"))))
+  (dim-leader:test-check "normalize-scope 字符串中文"
+    (and (= 0 (dim-leader:normalize-scope "全图"))
+         (= 1 (dim-leader:normalize-scope "当前空间"))
+         (= 2 (dim-leader:normalize-scope "当前选择集"))))
+  (dim-leader:test-check "normalize-scope 非法值返回 nil"
+    (and (null (dim-leader:normalize-scope 9))
+         (null (dim-leader:normalize-scope "bogus"))
+         (null (dim-leader:normalize-scope -1))))
+
+  ;; ------------------------------------------------------------------
   ;; box 组：box-hit-p / pt-in-rect / mk-placed / eval-place
   ;; ------------------------------------------------------------------
   (setq placed '((0.0 10.0 0.0 10.0)))

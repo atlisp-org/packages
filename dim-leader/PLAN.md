@@ -138,7 +138,7 @@
 
 ## 5. 新功能（NEW）
 
-- **F1 选择范围 + 试运行（P1，2h）**：当前只能全图跑（3 次 `ssget "_X"`），大图既慢又难控。入口可选 当前选择集 / 当前空间 / 全图；加试运行（只高亮候选，不 entmod/entmake）。依赖 R6。
+- ~~**F1 选择范围 + 试运行（P1，2h）**~~ **✅ 已完成（2026-12-28）**：新增配置 `dim-leader:scope`（0 全图 / 1 当前空间按 `getvar "CTAB"` 过滤组码 410 / 2 当前选择集 `ssget "_I"`）与 `dim-leader:dry-run`；`find-centers`/`match-texts` 拆出 `find-centers-from`/`match-texts-from`/`scope-enames`，障碍物收集也走同一范围；新增 `dim-leader:compute`（只算不写，返回字符串键计划 alist）与 `dim-leader:run-options`/`execute` 的算图→预览→提交流水线；`dim-leader:preview` 仅用 `sssetfirst` 高亮候选文本 + `grvecs` 临时预览引线，不调用 `entmod`/`entmake`；试运行与正式运行共用同一 `compute` 结果保证逐点一致；补 `dim-leader:ai-run`/`ai-compute` 无交互入口与 `normalize-scope` 单测；保留 `find-centers`/`match-texts`/`run` 旧签名与默认全图行为。原记录：当前只能全图跑（3 次 `ssget "_X"`），大图既慢又难控。入口可选 当前选择集 / 当前空间 / 全图；加试运行（只高亮候选，不 entmod/entmake）。依赖 R6。
 - **F2 引线落点规范化（P1，1.5h）**：末端直接落在文字插入点（:373/:430/:493/:633），压字且无水平着陆段。改为停在盒外 gap 处 + 水平着陆段。
 - **F3 配置对话框（P2，0.8h）**：16 项配置只能手改 config。复用 `(@::edit-config-dialog)`（at-dim:33 先例），按布局联动显隐（columns/rotate 仅布局 0，zones 仅布局 2，lane-gap/channels-* 仅布局 8）。
 - **F4 圆心判定放宽（P2，1h）**：:667 硬要求恰好 2 条半圆弧，同心双圆（4 弧）整组丢弃。增加弧数与半径容差配置。
@@ -154,7 +154,7 @@
 - **R3 布局拆分 + 名称注册表（P2，2.5h）**：9 种布局散在 3 个文件靠魔数 0-8 选择。拆为 `dim-leader-layout-N.lsp`（同步改 pkg.lsp `:FILES`），配置改填名字，`*layout-names*` 与分派表合一。
 - ~~**R4 障碍集空间索引**~~ **代码已改（未提交）** —— 均匀网格已实现于 :67-173；N1 已接入（`eval-place-grid`），N2 是同一索引剩余的一处接入点。
 - ~~**R5 纯几何核心可测化（P1，3h）**~~ **✅ 已完成（2026-12-28）**：新增 `dim-leader/test.lsp`（CAD 内 `(load ".../test.lsp")` 后执行 `(dim-leader:test-run)`），覆盖 box / seg / route / grid / chip / ch-* 及 `eval-place` 与 `eval-place-grid` 等价性等 100+ 条断言；参照 `base/test.lsp` 用 `push-var`/`pop-var` 保存恢复系统变量，不 `entmod`/`entmake`、不读写图形数据库；真机 AutoCAD 临时文档实测返回 `T`（全部通过），`atlisp-lint --only-errors` 0 错误。原记录：纯函数（box/seg/route/grid/ch-*）补单测，参照 `base/test.lsp` 的 `push-var`/`pop-var` 写法；语法层用 `atlisp-lint --sbcl`。**先补测试再动布局**——这是后续所有几何改动的安全网。
-- **R6 算图与写图分离（P1，1.5h）**：`run` 拆成 计算布局 → 预览/确认 → 提交写图。为 F1 试运行、F8 导出、I5 回滚提供落点。
+- ~~**R6 算图与写图分离（P1，1.5h）**~~ **✅ 已完成（2026-12-28，随 F1 落地）**：`run-options`/`execute` 拆成 `compute`（纯计算返回计划 alist）→ `preview`（试运行/预览）→ `commit`（写图事务，含 I5 回滚）；`run` 保留旧入口与返回 nil 契约。原记录：`run` 拆成 计算布局 → 预览/确认 → 提交写图。为 F1 试运行、F8 导出、I5 回滚提供落点。
 
 ## 7. 验证
 
@@ -258,7 +258,7 @@ node ../atlisp-lint/bin/atlisp-lint --file dim-leader.lsp   # 逐文件
 
 ### 阶段 4 · 能力扩展（P1，≈7h）
 
-R6 已完成 → F1（2h 选择范围 + 试运行）、F2（1.5h 引线着陆段）、N7（2h 布局 5/7/8 接 obstacles 或明确文档化）。
+R6 ✅ 已完成 → F1 ✅ 已完成（选择范围 + 试运行）、F2（1.5h 引线着陆段）、N7（2h 布局 5/7/8 接 obstacles 或明确文档化）。
 
 **验收**：试运行不产生任何 `entmod`/`entmake`；试运行结果与正式运行逐点一致；布局 5/7/8 在含既有文字的图上重叠数有明确数字并写进 README。
 
@@ -278,7 +278,7 @@ R2（1.5h 统一契约）→ R3（2.5h 布局拆分 + 名称注册表）→ I14�
 | R4 障碍集空间索引 | P0 | 2.5h | 0 | 代码已改，待实测 |
 | ~~N3 全局裸 setq~~ | — | — | 已完成 | ✅ `*chip-error*`/`*unplaced*` 重置集中到 `dim-leader:run`，移除函数体裸 setq 并修复 `*unplaced*` 计数顺序 |
 | N4/N5 局部变量未声明 | P1 | 0.2h | 0 | — |
-| R6 算图/写图分离 | P1 | 1.5h | 1 | I5/F1/F8 的前提 |
+| ~~R6 算图/写图分离~~ | — | — | 已完成 | ✅ `compute`/`preview`/`commit` 流水线（随 F1 落地） |
 | ~~I5 error/回滚/失败计数~~ | — | — | 已完成 | ✅ `*error*` + UNDO 组 + 快照回滚 + 图层预检 + 成功/失败计数 |
 | I3 图层语义 + 校验 | P0 | 0.8h | 1 | 需 CAD 实测 |
 | N9+I13 数值边界 | P1 | 0.6h | 1 | 合并做 |
@@ -288,7 +288,7 @@ R2（1.5h 统一契约）→ R3（2.5h 布局拆分 + 名称注册表）→ I14�
 | ~~R5 纯核心单测~~ | — | — | 已完成 | ✅ 新增 `dim-leader/test.lsp`，`(dim-leader:test-run)` 覆盖 box/seg/route/grid/chip/ch-* 及网格/全表 `eval-place` 等价性，CAD 实测全通过 |
 | ~~N1 eval-place 走网格~~ | — | — | 已完成 | ✅ 新增 `eval-place-grid` + 记录联合包围盒分桶，布局 0 `avoid-leader=1` 改走网格，离线 500 组等价校验 0 差异 |
 | N2+I8 route-cross 走网格 | P1 | 1.0h | 3 | — |
-| F1 选择范围+试运行 | P1 | 2.0h | 4 | 依赖 R6 |
+| ~~F1 选择范围+试运行~~ | — | — | 已完成 | ✅ `scope` 0/1/2 + `dry-run`，`compute`/`preview` 不写图，含 AI 入口与单测 |
 | F2 引线着陆段 | P1 | 1.5h | 4 | — |
 | N7 布局 5/7/8 obstacles | P1 | 2.0h | 4 | 含文档化分支 |
 | R2 统一结果契约 | P1 | 1.5h | 5 | — |

@@ -22,6 +22,8 @@
 (@:define-config 'dim-leader:zones 8 "分区表格的分带数")
 (@:define-config 'dim-leader:rotate 1 "允许把部分文本旋转为竖向(90°)，1 允许 0 不允许")
 (@:define-config 'dim-leader:leader-width nil "引线宽度，nil 为默认细线")
+(@:define-config 'dim-leader:scope 0 "选择范围: 0=全图 1=当前空间(当前布局) 2=当前选择集(先选中再运行)")
+(@:define-config 'dim-leader:dry-run 0 "试运行: 1=只计算并高亮候选，不修改图形")
 (setq dim-leader:*chip-error* nil
       dim-leader:*unplaced* nil
       dim-leader:*undo-open* nil
@@ -762,27 +764,74 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
       (list (apply 'min xs) (apply 'max xs) (apply 'min ys) (apply 'max ys)))))
 
 ;; ---------------------------------------------------------------------------
+;; 0. 选择范围：全图 / 当前空间 / 当前选择集
+;; ---------------------------------------------------------------------------
+(defun dim-leader:normalize-scope (scope / v)
+  "规范化选择范围 scope：nil 时取配置 dim-leader:scope；
+接受 0/1/2 或字符串 all/space/selection（也认中文“全图/当前空间/当前选择集”）。
+返回 0/1/2，非法值返回 nil。"
+  (setq v (if (null scope) (@:get-config 'dim-leader:scope) scope))
+  (cond
+    ((and (numberp v) (= 0 v)) 0)
+    ((and (numberp v) (= 1 v)) 1)
+    ((and (numberp v) (= 2 v)) 2)
+    ((and (stringp v)
+          (member (strcase v) '("ALL" "0" "全图"))) 0)
+    ((and (stringp v)
+          (member (strcase v) '("SPACE" "CURRENT-SPACE" "1" "当前空间"))) 1)
+    ((and (stringp v)
+          (member (strcase v) '("SELECTION" "SELECT" "2" "当前选择集"))) 2)
+    (t nil)))
+
+(defun dim-leader:ss-enames (ss typ / i e dat lst)
+  "从选择集 ss 取 DXF 类型为 typ 的图元名表（保持选择集顺序）。不释放 ss，调用方负责置 nil。"
+  (setq lst nil i 0)
+  (if ss
+    (while (< i (sslength ss))
+      (setq e (ssname ss i)
+            dat (entget e))
+      (if (= typ (cdr (assoc 0 dat)))
+        (setq lst (cons e lst)))
+      (setq i (1+ i))))
+  (reverse lst))
+
+(defun dim-leader:scope-enames (scope typ / sc ss lst)
+  "按选择范围 scope 收集类型 typ 的图元名表（保持选择集顺序）并释放选择集。
+scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ssget \"_I\")。"
+  (setq sc (dim-leader:normalize-scope scope))
+  (cond
+    ((null sc) nil)
+    ((= sc 1)
+     (setq ss (ssget "_X" (list (cons 0 typ) (cons 410 (getvar "CTAB")))))
+     (setq lst (dim-leader:ss-enames ss typ))
+     (setq ss nil))
+    ((= sc 2)
+     (setq ss (ssget "_I"))
+     (setq lst (dim-leader:ss-enames ss typ))
+     (setq ss nil))
+    (t
+     (setq ss (ssget "_X" (list (cons 0 typ))))
+     (setq lst (dim-leader:ss-enames ss typ))
+     (setq ss nil)))
+  lst)
+
+;; ---------------------------------------------------------------------------
 ;; 1. 查找中心点：恰好两条各跨 180° 的圆弧，且圆心相同
 ;; ---------------------------------------------------------------------------
-(defun dim-leader:find-centers (/ ss i ent dat cen key g groups centers arcs a sa ea ok dropped)
+(defun dim-leader:find-centers-from (ents / ent dat cen key g groups centers arcs a sa ea ok dropped)
+  "从圆弧图元名表 ents 中找出共圆心双半圆弧的圆心表。ents 为 nil 时返回 nil。"
   (setq groups nil
         centers nil
         dropped 0)
-  (if (setq ss (ssget "_X" '((0 . "ARC"))))
-    (progn
-      (setq i 0)
-      (while (< i (sslength ss))
-        (setq ent (ssname ss i)
-              dat (entget ent))
-        (if (and (assoc 10 dat) (assoc 50 dat) (assoc 51 dat))
-          (progn
-            (setq cen (cdr (assoc 10 dat)))
-            (setq key (dim-leader:center-key cen))
-            (if (setq g (assoc key groups))
-              (setq groups (subst (cons key (cons ent (cdr g))) g groups))
-              (setq groups (cons (cons key (list ent)) groups)))))
-        (setq i (1+ i)))))
-  (setq ss nil)   ;; 释放选择集，避免反复运行耗尽 CAD 选择集名额(上限 128)
+  (foreach ent ents
+    (setq dat (entget ent))
+    (if (and (assoc 10 dat) (assoc 50 dat) (assoc 51 dat))
+      (progn
+        (setq cen (cdr (assoc 10 dat)))
+        (setq key (dim-leader:center-key cen))
+        (if (setq g (assoc key groups))
+          (setq groups (subst (cons key (cons ent (cdr g))) g groups))
+          (setq groups (cons (cons key (list ent)) groups))))))
   (foreach g groups
     (setq arcs (cdr g))
     (if (= 2 (length arcs))
@@ -802,26 +851,26 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
                    " 组圆弧不满足共圆心双半圆弧条件，已忽略。")))
   (reverse centers))
 
+(defun dim-leader:find-centers (/ ents)
+  "全图查找共圆心双半圆弧的圆心表（保持旧接口，等价于范围 0）。"
+  (setq ents (dim-leader:scope-enames 0 "ARC"))
+  (dim-leader:find-centers-from ents))
+
 ;; ---------------------------------------------------------------------------
 ;; 2. 匹配文本：文本参考点(11/10) 在 圆心±offset 处，一对一分配
 ;; ---------------------------------------------------------------------------
-(defun dim-leader:match-texts (centers / offset tol ss i ent dat ap texts cands ctr cx cy s ex dist res usedc usedt ck)
+(defun dim-leader:match-texts-from (centers ents / offset tol ent dat ap texts cands ctr cx cy s ex dist res usedc usedt ck)
+  "从文本图元名表 ents 中为圆心表 centers 一对一匹配旁侧文本。"
   (setq offset (@:get-config 'dim-leader:offset)
         tol (@:get-config 'dim-leader:match-tol))
   (setq texts nil)
-  (if (setq ss (ssget "_X" '((0 . "TEXT"))))
-    (progn
-      (setq i 0)
-      (while (< i (sslength ss))
-        (setq ent (ssname ss i)
-              dat (entget ent))
-        (if (= "TEXT" (cdr (assoc 0 dat)))
-          (progn
-            (setq ap (cdr (assoc 11 dat)))
-            (if (null ap) (setq ap (cdr (assoc 10 dat))))
-            (if ap (setq texts (cons (cons ent ap) texts)))))
-        (setq i (1+ i)))))
-  (setq ss nil)   ;; 释放选择集
+  (foreach ent ents
+    (setq dat (entget ent))
+    (if (= "TEXT" (cdr (assoc 0 dat)))
+      (progn
+        (setq ap (cdr (assoc 11 dat)))
+        (if (null ap) (setq ap (cdr (assoc 10 dat))))
+        (if ap (setq texts (cons (cons ent ap) texts))))))
   (setq cands nil)
   (foreach ctr centers
     (setq cx (car ctr) cy (cadr ctr))
@@ -842,6 +891,11 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
             usedt (cons ent usedt)
             res (cons (list ctr ent s) res))))
   (reverse res))
+
+(defun dim-leader:match-texts (centers / ents)
+  "全图匹配文本（保持旧接口，等价于范围 0）。"
+  (setq ents (dim-leader:scope-enames 0 "TEXT"))
+  (dim-leader:match-texts-from centers ents))
 
 ;; ---------------------------------------------------------------------------
 ;; 3. 布局：每个文本尝试 (旋转 0/90) × (横向第 k 列) × (竖向最近空层)，
@@ -1597,50 +1651,63 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
   (list nlead nfail))
 
 ;; ---------------------------------------------------------------------------
-;; 主命令
+;; 主命令：算图(dim-leader:compute) → 预览/试运行 → 写图(dim-leader:commit)
 ;; ---------------------------------------------------------------------------
-(defun dim-leader:run-inner (/ centers matched laid layer lw
-                             sst i e matchedef obstacles bx occx occy pal
-                             nlead nfail lerr nres)
-  (setq centers (dim-leader:find-centers))
-  (cond
-    ((null centers)
-     (princ "\n未找到中心点(共圆心的两个半圆弧)。"))
-    ((null (setq matched (dim-leader:match-texts centers)))
-     (princ (strcat "\n中心点: " (itoa (length centers)) "  未匹配到文本。")))
-    (t
-     (princ (strcat "\n中心点: " (itoa (length centers))
-                    "  匹配文本: " (itoa (length matched))))
-     ;; 收集未参与标注的文本作为障碍物，避免新位置压到它们
-     (setq matchedef (mapcar (function (lambda (x) (nth 1 x))) matched)
-           obstacles nil)
-     (if (setq sst (ssget "_X" '((0 . "TEXT"))))
-       (progn
-         (setq i 0)
-         (while (< i (sslength sst))
-           (setq e (ssname sst i))
-           (if (not (member e matchedef))
-             (progn
-               (setq bx (dim-leader:text-box e)
-                     occx (/ (+ (nth 0 bx) (nth 2 bx)) 2.0)
-                     occy (/ (+ (nth 1 bx) (nth 3 bx)) 2.0))
-               (setq obstacles
-                     (cons (dim-leader:mk-placed (nth 0 bx) (nth 1 bx) (nth 2 bx) (nth 3 bx)
-                                                 occx occy occx occy occx occy occx occy)
-                           obstacles))))
-           (setq i (1+ i)))))
-     (setq sst nil)   ;; 释放选择集
-     (setq laid (cond
-                  ((= 1 (@:get-config 'dim-leader:layout))
-                   (dim-leader:layout-table matched obstacles))
-                  ((= 2 (@:get-config 'dim-leader:layout))
-                   (dim-leader:layout-table-zone matched obstacles (@:get-config 'dim-leader:zones)))
-                   ((= 3 (@:get-config 'dim-leader:layout))
-                    (dim-leader:layout-zone2d matched obstacles 3))
-                   ((= 4 (@:get-config 'dim-leader:layout))
-                    (dim-leader:layout-4dir matched obstacles))
-                    ((= 5 (@:get-config 'dim-leader:layout))
-                     (dim-leader:layout-lanes matched obstacles))
+(defun dim-leader:obstacles-from (matched ents / matchedef obstacles e bx occx occy)
+  "从文本图元名表 ents 中减去已匹配文本，生成既有文本障碍记录表。"
+  (setq matchedef (mapcar (function (lambda (x) (nth 1 x))) matched)
+        obstacles nil)
+  (foreach e ents
+    (if (not (member e matchedef))
+      (progn
+        (setq bx (dim-leader:text-box e)
+              occx (/ (+ (nth 0 bx) (nth 2 bx)) 2.0)
+              occy (/ (+ (nth 1 bx) (nth 3 bx)) 2.0))
+        (setq obstacles
+              (cons (dim-leader:mk-placed (nth 0 bx) (nth 1 bx) (nth 2 bx) (nth 3 bx)
+                                          occx occy occx occy occx occy occx occy)
+                    obstacles)))))
+  obstacles)
+
+(defun dim-leader:compute (scope / sc ss arcents textents centers matched obstacles
+                           laid layer lw pal)
+  "只计算布局、不写图。scope 0=全图 1=当前空间 2=当前选择集；nil 时取配置 dim-leader:scope。
+成功返回结果 alist（字符串键：scope/centers/matched/obstacles/laid/layer/leader-width/
+palette/unplaced/chip-error），scope 非法返回 nil。
+示例: (dim-leader:compute 1)  ; 只算当前空间"
+  (setq sc (dim-leader:normalize-scope scope))
+  (if (null sc)
+    (progn
+      (princ "\n错误: 选择范围须为 0(全图)/1(当前空间)/2(当前选择集)。")
+      nil)
+    (progn
+      (setq dim-leader:*chip-error* nil
+            dim-leader:*unplaced* nil)
+      (if (= sc 2)
+        (progn
+          (setq ss (ssget "_I"))
+          (if (null ss)
+            (princ "\n提示: 选择范围为当前选择集，但当前没有预选图元。")
+            (setq arcents (dim-leader:ss-enames ss "ARC")
+                  textents (dim-leader:ss-enames ss "TEXT")))
+          (setq ss nil))
+        (setq arcents (dim-leader:scope-enames sc "ARC")
+              textents (dim-leader:scope-enames sc "TEXT")))
+      (setq centers (dim-leader:find-centers-from arcents)
+            matched (if centers (dim-leader:match-texts-from centers textents) nil)
+            obstacles (if matched (dim-leader:obstacles-from matched textents) nil)
+            laid (if matched
+                   (cond
+                     ((= 1 (@:get-config 'dim-leader:layout))
+                      (dim-leader:layout-table matched obstacles))
+                     ((= 2 (@:get-config 'dim-leader:layout))
+                      (dim-leader:layout-table-zone matched obstacles (@:get-config 'dim-leader:zones)))
+                     ((= 3 (@:get-config 'dim-leader:layout))
+                      (dim-leader:layout-zone2d matched obstacles 3))
+                     ((= 4 (@:get-config 'dim-leader:layout))
+                      (dim-leader:layout-4dir matched obstacles))
+                     ((= 5 (@:get-config 'dim-leader:layout))
+                      (dim-leader:layout-lanes matched obstacles))
                      ((= 6 (@:get-config 'dim-leader:layout))
                       (dim-leader:layout-chip matched obstacles))
                      ((= 7 (@:get-config 'dim-leader:layout))
@@ -1648,49 +1715,147 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
                      ((= 8 (@:get-config 'dim-leader:layout))
                       (dim-leader:layout-channels matched obstacles))
                      (t (dim-leader:layout matched obstacles)))
-              layer (@:get-config 'dim-leader:layer)
-              lw (@:get-config 'dim-leader:leader-width)
-              pal (dim-leader:parse-colors (@:get-config 'dim-leader:leader-colors))
-              nlead 0
-              nfail 0)
-      (if (and (= 6 (@:get-config 'dim-leader:layout)) (null laid))
-        (princ (strcat "\n芯片式布局: "
-                       (if dim-leader:*chip-error*
-                         dim-leader:*chip-error*
-                         "生成失败，未修改图形"))))
-      (if dim-leader:*unplaced*
-        (princ (strcat "\n提示: " (itoa dim-leader:*unplaced*)
-                       " 个标签附近无可用空位，已保留原位(未移动)。")))
-      ;; 先算后写：写图前校验目标图层，图层不存在/锁定时整批不落图
-      (setq lerr (dim-leader:layer-error layer))
-      (if (and laid lerr)
-        (progn
-          (princ (strcat "\n错误: " lerr "，未修改图形。"))
-          (setq nfail (length laid)))
-        (progn
-          (setq nres (dim-leader:commit laid layer lw pal)
-                nlead (car nres)
-                nfail (cadr nres))
-          (princ (strcat "  生成引线: " (itoa nlead) " 条。"))
-          (if (> nfail 0)
-            (princ (strcat "  失败: " (itoa nfail) " 条。")))))))
-  nil)
+                   nil)
+            layer (@:get-config 'dim-leader:layer)
+            lw (@:get-config 'dim-leader:leader-width)
+            pal (dim-leader:parse-colors (@:get-config 'dim-leader:leader-colors)))
+      (list (cons "scope" sc)
+            (cons "centers" centers)
+            (cons "matched" matched)
+            (cons "obstacles" obstacles)
+            (cons "laid" laid)
+            (cons "layer" layer)
+            (cons "leader-width" lw)
+            (cons "palette" pal)
+            (cons "unplaced" dim-leader:*unplaced*)
+            (cons "chip-error" dim-leader:*chip-error*)))))
 
-(defun dim-leader:run (/ res)
-  "圆心引线标注主入口：计算布局后以事务方式写图，返回 nil。"
+(defun dim-leader:preview (plan / laid ss ent r pts prev vlst ok)
+  "试运行预览：用选择集高亮候选文本，并用 grvecs 临时绘制引线预览；
+不调用 entmod/entmake、不修改图形数据库。plan 有效返回 T，否则 nil。"
+  (if (null plan)
+    nil
+    (progn
+      (setq laid (cdr (assoc "laid" plan))
+            ss (ssadd)
+            vlst nil)
+      (foreach r laid
+        (if (setq ent (nth 1 r))
+          (ssadd ent ss)))
+      (if (> (sslength ss) 0)
+        (progn
+          (setq ok (vl-catch-all-apply 'sssetfirst (list nil ss)))
+          (if (vl-catch-all-error-p ok) (setq ok nil))))
+      ;; 临时向量预览引线（不创建数据库图元）
+      (foreach r laid
+        (setq pts (if (nth 7 r) (nth 7 r) (nth 5 r))
+              prev nil)
+        (foreach pt pts
+          (if prev
+            (setq vlst (cons (cadr pt)
+                             (cons (car pt)
+                                   (cons (cadr prev)
+                                         (cons (car prev)
+                                               (cons 6 vlst)))))))
+          (setq prev pt)))
+      (if vlst
+        (progn
+          (setq vlst (reverse vlst))
+          (vl-catch-all-apply 'grvecs (list vlst))))
+      T)))
+
+(defun dim-leader:run-options (scope dry / plan centers matched laid layer lw pal
+                               lerr nres nlead nfail dryrun)
+  "执行一次标注：scope/dry 为 nil 时取配置。dry 非空为试运行（只计算+高亮，不写图）。
+返回计划 alist 或 nil。"
+  (setq plan (dim-leader:compute scope))
+  (if (null plan)
+    nil
+    (progn
+      (setq centers (cdr (assoc "centers" plan))
+            matched (cdr (assoc "matched" plan))
+            laid (cdr (assoc "laid" plan))
+            layer (cdr (assoc "layer" plan))
+            lw (cdr (assoc "leader-width" plan))
+            pal (cdr (assoc "palette" plan))
+            dryrun (cond
+                     ((null dry) (= 1 (@:get-config 'dim-leader:dry-run)))
+                     ((numberp dry) (/= 0 dry))
+                     (t (if dry t nil))))
+      (cond
+        ((null centers)
+         (princ "\n未找到中心点(共圆心的两个半圆弧)。"))
+        ((null matched)
+         (princ (strcat "\n中心点: " (itoa (length centers)) "  未匹配到文本。")))
+        (t
+         (princ (strcat "\n中心点: " (itoa (length centers))
+                        "  匹配文本: " (itoa (length matched))))
+         (if (and (= 6 (@:get-config 'dim-leader:layout)) (null laid))
+           (princ (strcat "\n芯片式布局: "
+                          (if dim-leader:*chip-error*
+                            dim-leader:*chip-error*
+                            "生成失败，未修改图形"))))
+         (if dim-leader:*unplaced*
+           (princ (strcat "\n提示: " (itoa dim-leader:*unplaced*)
+                          " 个标签附近无可用空位，已保留原位(未移动)。")))
+         (if dryrun
+           (progn
+             (dim-leader:preview plan)
+             (princ (strcat "\n试运行: 计划标注 " (itoa (length laid))
+                            " 个标签（已高亮候选文本，未修改图形）。")))
+           (progn
+             ;; 先算后写：写图前校验目标图层，图层不存在/锁定时整批不落图
+             (setq lerr (dim-leader:layer-error layer))
+             (if (and laid lerr)
+               (progn
+                 (princ (strcat "\n错误: " lerr "，未修改图形。"))
+                 (setq nfail (length laid)))
+               (progn
+                 (setq nres (dim-leader:commit laid layer lw pal)
+                       nlead (car nres)
+                       nfail (cadr nres))
+                 (princ (strcat "  生成引线: " (itoa nlead) " 条。"))
+                 (if (> nfail 0)
+                   (princ (strcat "  失败: " (itoa nfail) " 条。")))))))))
+      plan)))
+
+(defun dim-leader:execute (scope dry / res)
+  "带 *error* 保护的执行入口：scope/dry 语义同 run-options。返回计划 alist 或 nil。"
   ;; 每次运行前一次性重置跨函数状态，布局函数只写不回零
   (setq dim-leader:*chip-error* nil
         dim-leader:*unplaced* nil
         dim-leader:*saved-error* *error*)
   (setq *error* dim-leader:error-handler)
-  (setq res (vl-catch-all-apply 'dim-leader:run-inner nil))
+  (setq res (vl-catch-all-apply 'dim-leader:run-options (list scope dry)))
   (if (vl-catch-all-error-p res)
-    (dim-leader:txn-cleanup (vl-catch-all-error-message res))
+    (progn (dim-leader:txn-cleanup (vl-catch-all-error-message res)) nil)
     (progn
       (dim-leader:undo-end)
       (setq *error* dim-leader:*saved-error*
-            dim-leader:*saved-error* nil)))
-  (princ))
+            dim-leader:*saved-error* nil)
+      res)))
+
+(defun dim-leader:run (/ res)
+  "圆心引线标注主入口：按配置 scope 计算布局，非试运行时以事务方式写图，返回 nil。"
+  (setq res (dim-leader:execute nil nil))
+  (princ)
+  nil)
+
+(defun dim-leader:ai-run (scope dry / plan)
+  "AI 调用入口：执行圆心引线标注。scope 0=全图/1=当前空间/2=当前选择集
+（也接受 \"all\"/\"space\"/\"selection\"），nil 取配置；dry 非空为试运行（只计算+高亮，不写图），nil 取配置。
+有匹配布局结果返回计划 alist（字符串键 scope/centers/matched/obstacles/laid/layer/
+leader-width/palette/unplaced/chip-error），否则 nil。
+示例: (dim-leader:ai-run 1 T)        ; 当前空间试运行
+      (dim-leader:ai-run \"selection\" nil)  ; 对当前选择集正式标注"
+  (setq plan (dim-leader:execute scope dry))
+  (if (and plan (cdr (assoc "laid" plan))) plan nil))
+
+(defun dim-leader:ai-compute (scope / plan)
+  "AI 调用入口：只计算布局，不写图、不高亮、不弹窗。scope 同 dim-leader:ai-run。
+成功返回计划 alist，失败 nil。示例: (dim-leader:ai-compute 0)"
+  (setq plan (dim-leader:compute scope))
+  (if (and plan (cdr (assoc "laid" plan))) plan nil))
 
 ;; 命令行别名
 (defun c:dimleader () (dim-leader:run))

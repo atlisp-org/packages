@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T23:50:51+08:00",
+    "generated": "2026-12-28T23:53:28+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1148
+    "entry_count": 1150
   },
   "packages": [
     {
@@ -195,7 +195,7 @@
       "version": "0.1.5",
       "category": "建筑工程",
       "description": "装修设计工具：柜类平面剖面、天花角线、灯具布置、玻璃隔断、板材截面、焊缝管线等，复现 iMini 装修类命令。",
-      "ai_entries": 31
+      "ai_entries": 33
     },
     {
       "name": "at-lab",
@@ -11867,6 +11867,48 @@
       "doc": "灯具平面：沿闭合曲线按等距布置灯具符号(圆r50+斜十字)，或 INSERT 块。\n  pline-ent 闭合曲线 ename；dist 间距(缺省1000)；blk 灯具块名(可空)。",
       "returns": "成功返回图元名表，失败返回 nil",
       "example": "示例: (at-interior:ai-light-plan (car (entsel \"选曲线: \")) 1000 nil)"
+    },
+    {
+      "name": "at-interior:ai-mfdb",
+      "package": "at-interior",
+      "namespace": "at-interior",
+      "local_name": "ai-mfdb",
+      "params": [
+        "p1",
+        "p2",
+        "typ",
+        "height",
+        "sill"
+      ],
+      "source_file": "at-interior/doorwin.lsp",
+      "line": 180,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：门窗剖面/立面符号（门/窗/组合），返回图元表。\n  p1 p2: 洞口底边两端点；typ: \"door\" 门 / \"window\" 窗（缺省）/\n  \"combo\" 门+侧窗组合；height: 门窗高度（窗缺省 1500，门/组合\n  缺省 2100）；sill: 窗台高（窗缺省 900，门/组合缺省 0）。\n  画法：窗=外框+内框+中梃+水平分格线；门=外框+门扇+拉手；\n  组合=左侧门+右侧窗（窗顶与门顶齐平）。尺寸无效返回 nil。\n  示例: (at-interior:ai-mfdb '(0 0) '(1500 0) \"window\" 1500 900)",
+      "returns": "图元表或 nil",
+      "example": "(at-interior:ai-mfdb p1 p2 \"window\" 1500 900)"
+    },
+    {
+      "name": "at-interior:ai-mfpm",
+      "package": "at-interior",
+      "namespace": "at-interior",
+      "local_name": "ai-mfpm",
+      "params": [
+        "p1",
+        "p2",
+        "typ",
+        "wall-thk",
+        "side"
+      ],
+      "source_file": "at-interior/doorwin.lsp",
+      "line": 107,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：门窗平面符号（门/窗/组合），返回图元表。\n  p1 p2: 门窗洞口两端点（沿墙线）；typ: \"door\" 门 / \"window\" 窗\n  （缺省）/ \"combo\" 门+侧窗组合；wall-thk: 墙厚（缺省 200）；\n  side: 门开启侧 0 左（缺省）/ 1 右。\n  画法：窗=外框+内框+双玻璃线；门=门垛线+门扇+90° 开启弧；\n  组合=门扇+侧窗（门宽取 900 与总宽一半的较小值）。尺寸无效返回 nil。\n  示例: (at-interior:ai-mfpm '(0 0) '(1500 0) \"window\" 200 0)",
+      "returns": "图元表或 nil",
+      "example": "(at-interior:ai-mfpm p1 p2 \"window\" 200 0)"
     },
     {
       "name": "at-interior:ai-panel",

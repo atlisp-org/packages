@@ -14,5 +14,11 @@
             "ai"
             "readme-elec.dwg"
             "example-elec.dwg"
+            "开关.dwg"
+            "插座.dwg"
+            "灯具.dwg"
+            "配电箱.dwg"
+            "断路器.dwg"
+            "电表.dwg"
             "elec-extra"
             "elec-table")))

@@ -108,6 +108,25 @@
 ;;; ============================================================
 ;;; 设备插入
 ;;; ============================================================
+(defun @elec:equip-dir (/ dir)
+  "返回 at-elec 包目录（带末尾路径分隔符）；优先 @::package-path，失败退回 @:*prefix*。
+  示例: (@elec:equip-dir)"
+  (setq dir (vl-catch-all-apply '@::package-path (list "at-elec")))
+  (if (or (vl-catch-all-error-p dir) (null dir) (not (stringp dir)))
+      (strcat @:*prefix* "packages/at-elec/")
+    dir))
+
+(defun @elec:equip-file (name / local)
+  "返回设备图块 dwg 的本地完整路径（F3：优先随包内置，其次已下载到包目录的文件）。
+  name 为设备类型名（如 \"开关\"）；缺失返回 nil。
+  示例: (@elec:equip-file \"开关\")"
+  (setq local (strcat (@elec:equip-dir) name ".dwg"))
+  (cond
+    ((findfile local) (findfile local))
+    ((findfile (strcat "packages/at-elec/" name ".dwg"))
+     (findfile (strcat "packages/at-elec/" name ".dwg")))
+    (t nil)))
+
 (defun @elec:down-dwg (downfile / fullfile ret tries)
   "下载设备 dwg 并确认落盘（I4：替代固定 sleep 3 的下载竞态等待）。
   downfile 为 packages/ 下的相对路径（如 \"at-elec/开关.dwg\"）。
@@ -168,13 +187,15 @@
   (if choice
       (progn
         (setq downfile (strcat "at-elec/" choice ".dwg"))
-        (setq fullfile (strcat "packages/" downfile))
-        (if (null (findfile fullfile))
+        ;; F3：6 类设备图块随包内置在 at-elec 目录，优先本地；
+        ;; 仅当本地确实缺失时才回退服务器下载（下载后仍落 packages/at-elec/）。
+        (setq fullfile (@elec:equip-file choice))
+        (if (null fullfile)
             (progn
               (@:alert (strcat "正在下载所需的dwg文件, 请稍候。"))
-              (@elec:down-dwg downfile)))
-        (if (findfile fullfile)
-            (@elec:insert-equip-dyndraw choice (@::package-path "at-elec"))
+              (setq fullfile (@elec:down-dwg downfile))))
+        (if fullfile
+            (@elec:insert-equip-dyndraw choice (@elec:equip-dir))
           (@:alert (strcat "未找到设备文件: " choice ".dwg"))))
     (@:prompt "未选择设备。"))
   (princ))

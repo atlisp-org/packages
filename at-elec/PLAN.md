@@ -16,7 +16,7 @@
 - 版本 0.1.0 / 分类 电气 / 依赖 at-pm（下载 dwg 用）/ 自研
 - 规模：at-elec.lsp 200 行 8 个函数 + 资源 readme-elec.dwg / example-elec.dwg
 - 菜单组 "@电气"（9 项）；4 项 `@:define-config` 配置（其中 `@elec:panel-blkname` 未使用）
-- 设备图块（开关/插座/灯具/配电箱/断路器/电表 .dwg）不在仓库内，运行时从服务器下载
+- 设备图块（开关/插座/灯具/配电箱/断路器/电表 .dwg）已随包内置最小库（F3），缺失时才回退服务器下载
 
 ## 2. 现状功能清单
 | 函数 | 位置 | 功能 |
@@ -26,14 +26,14 @@
 | @elec:cable-label | :61 | 选一条线 → 沿线 30% 处标电缆型号文本（ELEC-CABLE 层） |
 | @elec:load-stat | :91 | 选 INSERT → 累加动态属性"功率"，输出总数/总功率/计算负荷（Kd=0.7 硬编码） |
 | @elec:equip-stat | :115 | 选 INSERT → 按块名分类计数，命令行列表输出 |
-| @elec:menu-insert-equip | :145 | 选 6 类设备 → 下载缺失 dwg → dyndraw 插入（服务器依赖） |
+| @elec:menu-insert-equip | :145 | 选 6 类设备 → 优先使用包内 dwg（F3），缺失时回退下载 → dyndraw 插入 |
 | @elec:draw-readme | :174 | 插入 readme-elec.dwg 块并炸开 |
 | @elec:draw-plan-example | :190 | 插入 example-elec.dwg 块（块名 example-plan-elec） |
 
 ## 3. 新功能（NEW）
 - **F1 回路表/负荷表落图（P1）**：load-stat 只打命令行 → 生成回路表（回路号/设备/功率/相别/L1-L3 分配）table:make 落图，或 Excel 导出（excel:* 已有）。
 - **F2 配电箱回路自动统计（P1）**：以配电箱块为中心，收集关联回路线（按块属性/图层/几何距离）→ 自动出该箱回路清单（现"回路编号"与"配电箱"完全脱节，`@elec:panel-blkname` 配置形同虚设）。
-- **F3 设备块库本地化（P1）**：6 类设备 dwg 入包 `:FILES`（替代运行时下载 + `sleep 3` 竞态），或至少入包一个内置最小库 + 服务器扩展。
+- **F3 设备块库本地化（P1）✅ 2026-12-28**：6 类设备 dwg（开关/插座/灯具/配电箱/断路器/电表）最小库入包 `:FILES`，插入时优先本地 `@elec:equip-file`，缺失才回退服务器下载（详见文末「F3 设备库本地化」）。
 - **F4 相线/回路颜色（P2）**：回路按相别（L1/L2/L3）自动着色（图层 ELEC-L1…），配合 F2 的回路清单。
 - **F5 负荷计算深化（P2）**：Kd（需要系数）/Pj（计算系数）配置化，按设备类型（照明/插座/动力）分组系数，输出 Pjs/Qjs/Sjs/Ijs 全套。
 - **F6 设备属性模板（P2）**：插入设备时自动带"功率/回路号"动态属性（现 load-stat 依赖属性存在，但插入流程不保证），ui:input 填参数。
@@ -70,7 +70,7 @@
 | I5 编号 UX | P1 | 1.5h | — |
 | F1 表格落图 | P1 | 3h | — |
 | F2 配电箱统计 | P1 | 4h | 核心功能补全 |
-| F3 设备库本地化 | P1 | 2h | — |
+| F3 设备库本地化 | P1 | 2h | ✅ 2026-12-28 |
 | F4 相线着色 | P2 | 1.5h | — |
 | F5 负荷深化 | P2 | 3h | — |
 | F6 属性模板 | P2 | 2h | — |
@@ -140,3 +140,17 @@
   - 包含局部绑定与 docstring，`vl-catch-all-apply` 兜底避免 CAD 方言差异中断命令。
 - `@elec:menu-insert-equip` 改为调用该函数，保持下载检查与交互提示不变。
 - 状态：`atlisp-lint` 0 error；未 CAD 实测（图块文件与交互依赖 CAD/服务器环境）。
+
+## F3 设备库本地化（✅ 2026-12-28）
+
+- 6 类设备最小图块入包并加入 `pkg.lsp` `:FILES`：
+  `开关.dwg`、`插座.dwg`、`灯具.dwg`、`配电箱.dwg`、`断路器.dwg`、`电表.dwg`
+  （R2000 DWG，纯几何符号：开关/插座/灯具/配电箱/断路器/电表，离线由脚本生成，
+  约 5 KB/个；经 `dwg2dxf` 回读校验图元完整）。
+- 新增 `@elec:equip-dir`：返回 at-elec 包目录（优先 `@::package-path`，退回
+  `@:*prefix*` + `packages/at-elec/`）。
+- 新增 `@elec:equip-file (name)`：返回本地设备 dwg 完整路径，依次检查包目录与
+  `packages/at-elec/`，缺失返回 nil。
+- `@elec:menu-insert-equip` 改为先查 `@elec:equip-file`，命中则直接 dyndraw 插入，
+  不再弹下载提示；仅本地缺失时回退 `@elec:down-dwg` 下载（保留 I4 竞态修复与失败提示）。
+- 状态：`atlisp-lint` 0 error；DWG 经 LibreDWG 回读校验；未 CAD 实测（交互插入依赖 CAD 环境）。

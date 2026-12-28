@@ -65,6 +65,7 @@
 | `elec-table.lsp` | 回路清单 / 配电箱关联 / BOM 汇总 / 表格落图 / 导入校验 |
 | `readme-elec.dwg` | |
 | `example-elec.dwg` | |
+| `开关.dwg` / `插座.dwg` / `灯具.dwg` / `配电箱.dwg` / `断路器.dwg` / `电表.dwg` | 随包内置设备最小图块库（F3） |
 
 ## 作者
 
@@ -125,3 +126,14 @@
 `@:down-pkg-file` 返回值检查 + `findfile` 重试（每 1 秒、最多 10 次），
 由内部函数 `@elec:down-dwg` 完成；成功返回本地路径，失败返回 nil 并提示原因。
 交互行为不变：文件落盘后插入，仍缺失则提示「未找到设备文件」。
+
+## 设备块库本地化（F3，2026-12-28）
+
+6 类设备最小图块随包内置：`开关.dwg`、`插座.dwg`、`灯具.dwg`、`配电箱.dwg`、
+`断路器.dwg`、`电表.dwg`（已加入 `pkg.lsp` 的 `:FILES`）。「插入设备」优先使用
+包内本地文件，不再下载；仅本地缺失时才回退服务器下载（保留原来的下载重试逻辑）。
+
+| 函数 | 说明 |
+|---|---|
+| `@elec:equip-dir` | 返回 at-elec 包目录（优先 `@::package-path`，退回 `@:*prefix*` + `packages/at-elec/`） |
+| `@elec:equip-file name` | 返回本地设备 dwg 完整路径（包目录 / `packages/at-elec/`），缺失返回 nil |

@@ -1892,7 +1892,7 @@
         "entry": "at-select:ai-chain",
         "package": "at-select",
         "source_file": "at-select/quick-sel.lsp",
-        "line": 263
+        "line": 399
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1905,7 +1905,7 @@
         "entry": "at-select:ai-getsel",
         "package": "at-select",
         "source_file": "at-select/quick-sel.lsp",
-        "line": 170
+        "line": 306
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1918,7 +1918,7 @@
         "entry": "at-select:ai-quick",
         "package": "at-select",
         "source_file": "at-select/quick-sel.lsp",
-        "line": 157
+        "line": 291
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1931,7 +1931,7 @@
         "entry": "at-select:ai-touch",
         "package": "at-select",
         "source_file": "at-select/quick-sel.lsp",
-        "line": 441
+        "line": 577
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -3400,7 +3400,7 @@
         "entry": "at-select:ai-chain",
         "package": "at-select",
         "source_file": "at-select/quick-sel.lsp",
-        "line": 263
+        "line": 399
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -3413,7 +3413,7 @@
         "entry": "at-select:ai-getsel",
         "package": "at-select",
         "source_file": "at-select/quick-sel.lsp",
-        "line": 170
+        "line": 306
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -3426,7 +3426,7 @@
         "entry": "at-select:ai-quick",
         "package": "at-select",
         "source_file": "at-select/quick-sel.lsp",
-        "line": 157
+        "line": 291
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -3439,7 +3439,7 @@
         "entry": "at-select:ai-touch",
         "package": "at-select",
         "source_file": "at-select/quick-sel.lsp",
-        "line": 441
+        "line": 577
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

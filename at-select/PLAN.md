@@ -47,7 +47,7 @@ CAD 实测（AutoCAD 24.1s）：A/B 两图层矩形范围内，`W` 只选中完�
 ## 3. 新功能（NEW，iMini 未实现项）
 - **F1 fastsel 高级选项（P2）** ✅：iMini `mini_fastsel`（2020-01-05）有 [沿线触碰 F]、[沿线触碰及范围内 CP]、[范围内 WP] 选项；已实现为 `c:touch-sel` 的选择方式（默认仍为原递归触碰 T，保留兼容）及 AI 入口 `at-select:ai-fastsel`，几何判定统一投影到 WCS XY 平面（沿线触碰投影距离判定）。
 - **F2 链式选择支持更多类型（P2）**：iMini `mini_chain_Sel`（2016-01-16）增加支持标注 DIMENSION、solid、3dface；目前仅曲线类（LINE/ARC/CIRCLE/LWPOLYLINE/POLYLINE/SPLINE/ELLIPSE）。
-- **F3 过滤引擎扩展（P2）**：更多过滤键（线型=、宽度=、半径= 等）、OR 条件、取反；目前仅 图层/块/颜色/类型 AND + 通配符。
+- **F3 过滤引擎扩展（P2）** ✅：更多过滤键（线型=、线宽/宽度=、半径=、直径=、样式=）、值内 `|` OR、顶层 `;` OR、`!=`/`<>`/`!` 取反；保留原 图层/块/颜色/类型 AND + 通配符语法兼容。
 - **F4 快速选择设置（P2）**：iMini 快速选择易带设置对话框；可记忆常用过滤表达式（配置存 base 包 `@:get-config` 族）。
 
 ## 4. 改进（IMPROVE）
@@ -64,7 +64,7 @@ CAD 实测（AutoCAD 24.1s）：A/B 两图层矩形范围内，`W` 只选中完�
 |---|---|---|---|
 | F1 fastsel 选项 | P2 ✅ | 3h | 已实现 F/CP/WP 投影判定与 ai-fastsel |
 | F2 链式扩类型 | P2 | 2h | DIMENSION 需取端点逻辑 |
-| F3 过滤扩展 | P2 | 2h | — |
+| F3 过滤扩展 | P2 ✅ | 2h | 已实现线型/线宽/半径/直径/样式键、OR 与取反 |
 | F4 设置记忆 | P2 | 1.5h | 依赖 base 配置 |
 | I1/I2 性能 | P2 | 2h | 大图才明显 |
 
@@ -192,3 +192,23 @@ CAD 实测（2026-12-25，AutoCAD 24.1s，MCP eval_lisp_with_result，空白 Dra
   曲线按参数采样（含圆弧/圆/样条/椭圆/带凸度多段线），非曲线取 VLA 包围盒或参考点。
 - `atlisp-lint --file quick-sel.lsp --only-errors` 0 error；本次 MCP 真机 AutoCAD 处于
   命令/RPC 繁忙状态（new_document 返回 RPC_E_SERVERCALL_RETRYLATER），**尚未 CAD 真机实测**。
+
+## F3 过滤引擎扩展（quick-sel.lsp，2026-12-28 ✅）
+
+- `@select:filter-code` 新增键：`线型`/`线形`(6)、`线宽`/`宽度`(370)、`半径`(40)、
+  `直径`（圆/弧半径×2）、`样式`/`文字样式`(7)；兼容英文 `linetype`/`ltype`、
+  `lineweight`/`width`/`lw`、`radius`、`diameter`、`style`，以及 `层`/`col` 别名。
+- 表达式语法（`@select:parse-filter` / `@select:filter-ss`）：
+  - 多条件 AND 仍用逗号；`类型=`/`颜色=` 仍支持逗号续接多值；
+  - 值内 OR 用 `|`（如 `图层=墙|门`、`颜色=1|3`、`半径=>=10|<5`）；
+  - 顶层 OR 用分号（如 `图层=墙,颜色=1;类型=CIRCLE` 表示 `(层=墙 AND 色=1) OR 类型=CIRCLE`）；
+  - 取反用 `!=` 或 `<>`（如 `图层!=墙`、`类型<>TEXT`），也可键前加 `!`（`!图层=墙`）；
+  - 数值键支持 `10`、`>=10`、`>10`、`<=10`、`<10`、`10~20` 区间（1e-6 容差）；
+    线宽支持 `bylayer/随层`、`byblock/随块`、`default/默认`（对应 -1/-2/-3）；
+    线型缺省按 `BYLAYER` 处理。
+- 兼容性：单组简单表达式时 `@select:parse-filter` 仍返回原 `((组码 . 值) ...)` 形式；
+  顶层 OR 新增 `("OR" 组1 组2 ...)`；取反条件为 `(组码 值 T)`。
+- `README.md` 更新过滤表达式说明与 AI 调用表；`pkg.lsp` 版本 0.1.18 → 0.1.19。
+- `atlisp-lint --file quick-sel.lsp --only-errors` 0 error、`--project` 0 error；
+  本次 MCP 真机 AutoCAD 处于命令/RPC 繁忙状态（`new_document` 返回
+  `RPC_E_SERVERCALL_RETRYLATER`），**尚未 CAD 真机实测**。

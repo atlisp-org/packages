@@ -1,6 +1,7 @@
 ;;------------------------=={ Quick / Getsel / Chain / Touch Selection }==-----------;;
 ;;  at-select 补充选择功能（对应 iMini 的 quick选择易/获得选择集/链式/触碰选择）：
 ;;   - quick  快速选择：按过滤表达式（图层=墙,块=门*,颜色=1）快速选择
+;;             支持 线型/线宽/半径/直径/样式、值内 | OR、顶层 ; OR、!= 取反
 ;;   - getsel 获得选择集：过滤表达式另支持 类型=LINE
 ;;   - chain  链式选择：从一条线出发，沿首尾相接的链递归扩展（容差参数）
 ;;   - touch  触碰选择：选中实体，自动选中与其相交或端点相接的所有实体（递归扩展）
@@ -41,46 +42,87 @@
 ;; 过滤键名 -> dxf 组码
 
 (defun @select:filter-code (key / k)
-  "把过滤键名映射为 dxf 组码。支持 图层/块/颜色/类型（兼容英文 layer/blk/color/type，不区分大小写）"
-  "组码（整数），未知键名返回 nil"
+  "把过滤键名映射为 dxf 组码。支持 图层/块/颜色/类型/线型/线宽(宽度)/半径/直径/样式（兼容英文，不区分大小写）"
+  "组码（整数），未知键名返回 nil；直径返回伪组码 -1002"
   "(@select:filter-code \"图层\") => 8"
   (setq k (strcase (vl-string-trim " \t" key)))
   (cond
-    ((wcmatch k "图层,LAYER") 8)
-    ((wcmatch k "块,BLK,BLOCK") 2)
-    ((wcmatch k "颜色,COLOR") 62)
-    ((wcmatch k "类型,TYPE") 0)))
+    ((member k '("图层" "层" "LAYER")) 8)
+    ((member k '("块" "BLK" "BLOCK")) 2)
+    ((member k '("颜色" "COLOR" "COL")) 62)
+    ((member k '("类型" "TYPE")) 0)
+    ((member k '("线型" "线形" "LINETYPE" "LTYPE")) 6)
+    ((member k '("线宽" "宽度" "LINEWEIGHT" "WIDTH" "LW")) 370)
+    ((member k '("半径" "RADIUS")) 40)
+    ((member k '("直径" "DIAMETER")) -1002)
+    ((member k '("样式" "文字样式" "文样" "STYLE")) 7)))
 
 ;; 解析过滤表达式为条件列表
 
-(defun @select:parse-filter (str / lst tok key code val acc last-type)
-  "解析过滤表达式。格式：图层=墙,块=门*,颜色=1,类型=LINE（多条件为 AND，类型 值可含多个逗号分隔的类型）"
-  "((组码 . 值) ...) 或 nil（表达式为空/无等号）"
+(defun @select:parse-filter (str / parts grps gstr lst tok pos neg key code val acc last-type)
+  "解析过滤表达式。
+   键：图层/块/颜色/类型/线型/线宽(宽度)/半径/直径/样式（兼容英文）。
+   多条件 AND 用逗号分隔；值内 OR 用 |（如 图层=墙|门）；
+   顶层 OR 用分号分隔（如 图层=墙,颜色=1;类型=CIRCLE）；
+   取反用 != 或 <>（或键前加 !），如 图层!=墙。
+   类型/颜色 仍支持逗号续接多值。"
+  "((组码 . 值) ...)，顶层 OR 时为 (\"OR\" 组1 组2 ...)，空/无有效条件返回 nil"
   "(@select:parse-filter \"图层=墙,颜色=1\") => ((8 . \"墙\") (62 . \"1\"))"
-  (if (and str (vl-string-search "=" str))
+  (if (and str (/= "" (vl-string-trim " \t" str)))
       (progn
-        (setq lst (at-select:split-str (vl-string-subst "，" "," str) ","))
-        (foreach tok lst
-          (if (vl-string-search "=" tok)
+        (setq parts (at-select:split-str (vl-string-subst ";" "；" str) ";"))
+        (foreach gstr parts
+          (if (or (vl-string-search "=" gstr) (vl-string-search "<>" gstr))
               (progn
-                (setq key (vl-string-trim " \t" (substr tok 1 (vl-string-search "=" tok)))
-                      val (vl-string-trim " \t" (substr tok (+ (vl-string-search "=" tok) 2)))
-                      code (@select:filter-code key))
-                (if code
-                    (progn
-                      (setq acc (cons (cons code val) acc)
-                            last-type (or (= code 0) (= code 62))
-                      )
-                      )
-                    (setq last-type nil)))
-              (if last-type
-                  (setq acc (mapcar
-                             '(lambda (x)
-                                (if (member (car x) '(0 62))
-                                    (cons (car x) (strcat (cdr x) "," (vl-string-trim " \t" tok)))
-                                    x))
-                             acc)))))
-        (if acc (reverse acc) nil))
+                (setq lst (at-select:split-str (vl-string-subst "，" "," gstr) ",")
+                      acc nil
+                      last-type nil)
+                (foreach tok lst
+                  (setq pos nil neg nil key nil val nil)
+                  (cond
+                    ((setq pos (vl-string-search "!=" tok))
+                     (setq key (substr tok 1 pos)
+                           val (substr tok (+ pos 3))
+                           neg T))
+                    ((setq pos (vl-string-search "<>" tok))
+                     (setq key (substr tok 1 pos)
+                           val (substr tok (+ pos 3))
+                           neg T))
+                    ((setq pos (vl-string-search "=" tok))
+                     (setq key (substr tok 1 pos)
+                           val (substr tok (+ pos 2)))))
+                  (if key
+                      (progn
+                        (setq key (vl-string-trim " \t" key)
+                              val (vl-string-trim " \t" val))
+                        (if (and (> (strlen key) 0) (= "!" (substr key 1 1)))
+                            (setq key (vl-string-trim " \t" (substr key 2))
+                                  neg T))
+                        (setq code (@select:filter-code key))
+                        (if code
+                            (progn
+                              (if neg
+                                  (setq acc (cons (list code val T) acc))
+                                  (setq acc (cons (cons code val) acc)))
+                              (setq last-type (or (= code 0) (= code 62))))
+                            (setq last-type nil)))
+                      (if last-type
+                          (setq acc (mapcar
+                                     '(lambda (x)
+                                        (if (member (car x) '(0 62))
+                                            (if (listp (cdr x))
+                                                (list (car x) (strcat (cadr x) "," (vl-string-trim " \t" tok)) (caddr x))
+                                                (cons (car x) (strcat (cdr x) "," (vl-string-trim " \t" tok))))
+                                            x))
+                                     acc)))))
+                (if acc (setq grps (cons (reverse acc) grps))))))
+        (if grps
+            (progn
+              (setq grps (reverse grps))
+              (if (= (length grps) 1)
+                  (car grps)
+                  (cons "OR" grps)))
+            nil))
       nil))
 
 ;; 颜色值解析：支持 "1,3,5" 与 "1/3/5"
@@ -114,26 +156,118 @@
      (if (not (numberp c)) (setq c 7))
      (member (abs c) colors))))
 
-;; 单图元是否满足全部过滤条件（AND）
+;; 数值条件匹配：支持 10、>=10、>10、<=10、<10、10~20（带 1e-6 容差）
 
-(defun @select:filter-match (ent conds / d code val byp colors)
-  "判断图元是否满足全部过滤条件（AND，通配符匹配；颜色支持多值与随层）"
+(defun @select:num-match-p (actual expr / tol s n parts a b)
+  "判断数值 actual 是否满足数值表达式 expr（10 / >=10 / >10 / <=10 / <10 / 10~20）。"
   "T 或 nil"
-  "(@select:filter-match en '((8 . \"墙\") (62 . \"1,3\")))"
-  (vl-every
-   '(lambda (x)
+  "(@select:num-match-p 12.0 \">=10\")"
+  (if (and (numberp actual) expr (= (type expr) 'STR))
       (progn
-        (setq code (car x)
-              val (cdr x)
-              d (entget ent))
+        (setq tol 1e-6
+              s (vl-string-trim " \t" expr))
+        (cond
+          ((= "" s) nil)
+          ((and (>= (strlen s) 2) (= ">=" (substr s 1 2)))
+           (>= actual (- (atof (substr s 3)) tol)))
+          ((and (>= (strlen s) 2) (= "<=" (substr s 1 2)))
+           (<= actual (+ (atof (substr s 3)) tol)))
+          ((= ">" (substr s 1 1))
+           (> actual (+ (atof (substr s 2)) tol)))
+          ((= "<" (substr s 1 1))
+           (< actual (- (atof (substr s 2)) tol)))
+          ((= "=" (substr s 1 1))
+           (setq n (atof (substr s 2)))
+           (<= (abs (- actual n)) tol))
+          ((vl-string-search "~" s)
+           (setq parts (at-select:split-str s "~"))
+           (if (= (length parts) 2)
+               (progn
+                 (setq a (atof (car parts))
+                       b (atof (cadr parts)))
+                 (if (> a b) (setq s a a b b s))
+                 (and (>= actual (- a tol)) (<= actual (+ b tol))))))
+          (t
+           (setq n (atof s))
+           (<= (abs (- actual n)) tol))))))
+
+;; 单条件匹配（支持值内 OR 与取反）
+
+(defun @select:cond-match-p (ent x / code val neg d act alts alt hit byp colors ctr)
+  "判断单个过滤条件 x 是否匹配图元 ent（支持值内 | OR、!= 取反、数值范围）。"
+  "T 或 nil"
+  "(@select:cond-match-p en '(40 \">=10\"))"
+  (setq code (car x)
+        neg (if (listp (cdr x)) (caddr x) nil)
+        val (if (listp (cdr x)) (cadr x) (cdr x))
+        d (entget ent)
+        alts (at-select:split-str (vl-string-translate "｜" "|" val) "|")
+        hit nil)
+  (foreach alt alts
+    (setq alt (vl-string-trim " \t" alt))
+    (if (not hit)
         (cond
           ((= code 62)
-           (setq byp (wcmatch (strcase val) "*BYLAYER*,*随层*")
-                 colors (if byp nil (@select:color-values val)))
-           (@select:color-match-p ent colors byp))
+           (setq byp (wcmatch (strcase alt) "*BYLAYER*,*随层*")
+                 colors (if byp nil (@select:color-values alt)))
+           (if (and (not byp) colors (@select:color-match-p ent colors nil))
+               (setq hit T))
+           (if (and byp (@select:color-match-p ent nil T))
+               (setq hit T)))
+          ((= code 0)
+           (setq act (cdr (assoc 0 d)))
+           (if (and act (wcmatch (strcase act) (strcase alt)))
+               (setq hit T)))
+          ((= code 6)
+           (setq act (cdr (assoc 6 d)))
+           (if (null act) (setq act "BYLAYER"))
+           (if (wcmatch (strcase act) (strcase alt))
+               (setq hit T)))
+          ((= code 370)
+           (setq act (cdr (assoc 370 d)))
+           (if (null act) (setq act -1))
+           (setq ctr (strcase alt))
+           (cond
+             ((member ctr '("BYLAYER" "随层")) (setq alt "-1"))
+             ((member ctr '("BYBLOCK" "随块")) (setq alt "-2"))
+             ((member ctr '("DEFAULT" "默认")) (setq alt "-3")))
+           (if (@select:num-match-p act alt) (setq hit T)))
+          ((= code 40)
+           (setq act (cdr (assoc 40 d)))
+           (if (and (numberp act) (@select:num-match-p act alt))
+               (setq hit T)))
+          ((= code -1002)
+           (setq act (cdr (assoc 40 d)))
+           (if (and (numberp act) (@select:num-match-p (* 2.0 act) alt))
+               (setq hit T)))
           (t
-           (wcmatch (if (cdr (assoc code d)) (cdr (assoc code d)) "") val)))))
-   conds))
+           (setq act (cdr (assoc code d)))
+           (if (and act (wcmatch (strcase (if (= (type act) 'STR) act (vl-princ-to-string act)))
+                                 (strcase alt)))
+               (setq hit T))))))
+  (if neg (not hit) hit))
+
+;; 单图元是否满足全部过滤条件（AND，支持顶层 OR）
+
+(defun @select:filter-match (ent conds / res hit grp)
+  "判断图元是否满足过滤条件（AND；顶层 OR 组为 (\"OR\" 组1 组2)；通配符、值内 OR、取反、颜色多值与随层）"
+  "T 或 nil"
+  "(@select:filter-match en '((8 . \"墙\") (62 . \"1,3\")))"
+  (cond
+    ((null conds) T)
+    ((and (listp conds) (equal (car conds) "OR"))
+     (setq res nil)
+     (foreach grp (cdr conds)
+       (setq hit T)
+       (foreach x grp
+         (if (not (@select:cond-match-p ent x)) (setq hit nil)))
+       (if hit (setq res T)))
+     res)
+    (t
+     (setq hit T)
+     (foreach x conds
+       (if (not (@select:cond-match-p ent x)) (setq hit nil)))
+     hit)))
 
 ;; 在给定选择集（nil=全图）中按过滤表达式筛选
 
@@ -155,7 +289,9 @@
 ;; AI 入口：快速选择
 
 (defun at-select:ai-quick (filter / res)
-  "AI 入口：按过滤表达式快速选择（图层=墙,块=门*,颜色=1，多条件 AND，通配符）
+  "AI 入口：按过滤表达式快速选择。
+   键：图层/块/颜色/类型/线型/线宽(宽度)/半径/直径/样式；多条件 AND，值内 OR 用 |，
+   顶层 OR 用 ;，取反用 != 或 <>；通配符；颜色支持多值 1,3 与 bylayer/随层。
    filter：过滤表达式，nil 表示全图
    \"ename 列表，失败返回 nil\"
    \"(at-select:ai-quick \"图层=墙,颜色=1\")\""
@@ -168,20 +304,20 @@
 ;; AI 入口：获得选择集（支持 类型=LINE）
 
 (defun at-select:ai-getsel (filter / res)
-  "AI 入口：按表达式获得选择集（同 quick 语法，另支持 类型=LINE,ARC 等）
+  "AI 入口：按表达式获得选择集（同 quick 语法，类型/颜色值支持逗号续接多值）
    filter：过滤表达式，nil 表示全图
    \"ename 列表，失败返回 nil\"
-   \"(at-select:ai-getsel \"类型=LINE,图层=墙\")\""
+   \"(at-select:ai-getsel \"类型=LINE,ARC,图层=墙\")\""
   (setq res (at-select:ai-quick filter))
   (if res res nil))
 
 ;; 交互命令：快速选择
 
 (defun c:quick-sel (/ filter ss res)
-  "快速选择：输入过滤表达式（图层=墙,块=门*,颜色=1）选择匹配图元"
+  "快速选择：输入过滤表达式（图层=墙,块=门*,颜色=1|3,线型=Continuous,半径=>=10）选择匹配图元"
   "无返回值（交互命令，结果输出到命令行）"
   "(c:quick-sel)"
-  (prompt "\n输入过滤表达式（图层=墙,块=门*,颜色=1）：")
+  (prompt "\n输入过滤表达式（图层=墙,块=门*,颜色=1；!= 取反，| 值内 OR，; 顶层 OR）：")
   (if (setq filter (getstring t "过滤表达式："))
       (progn
         (setq ss (ssget))
@@ -200,7 +336,7 @@
   "获得选择集：按过滤表达式获得选择集（支持 类型=LINE）"
   "无返回值（交互命令，结果输出到命令行）"
   "(c:getsel)"
-  (prompt "\n输入过滤表达式（图层=墙,块=门*,颜色=1,类型=LINE）：")
+  (prompt "\n输入过滤表达式（图层=墙,块=门*,颜色=1,类型=LINE；!= 取反，| 值内 OR，; 顶层 OR）：")
   (if (setq filter (getstring t "过滤表达式："))
       (progn
         (setq ss (ssget))

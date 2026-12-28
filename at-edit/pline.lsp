@@ -1759,9 +1759,10 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
 ;; ------------------------------------------------------------
 
 (defun at-edit:ai-wipeout (ent del / last-ent e res)
-  "AI 调用：由闭合边界生成遮罩(WIPEOUT)，返回遮罩图元名
-参数: ent 闭合多段线/圆/椭圆/样条, del 删除边界对象(nil=保留)
-示例: (at-edit:ai-wipeout (car (entsel)))"
+  "AI 调用：由闭合边界生成遮罩(WIPEOUT)
+参数: ent 闭合多段线/圆/椭圆/样条, del 删除边界对象(nil=保留)"
+  "遮罩图元名或 nil"
+  "(at-edit:ai-wipeout (entlast) nil)"
   (if (or (null ent)
           (not (member (at-edit:ent-type ent)
                        '("LWPOLYLINE" "POLYLINE" "CIRCLE" "ELLIPSE"

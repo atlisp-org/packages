@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 176,
+      "total": 174,
       "by_kind": {
         "compliance-mapping": 26,
         "docstring-missing": 1,
-        "example-missing": 78,
-        "returns-missing": 71
+        "example-missing": 77,
+        "returns-missing": 70
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -985,19 +985,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:at-edit:ai-wipeout",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-edit:ai-wipeout 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-edit:ai-wipeout",
-        "package": "at-edit",
-        "source_file": "at-edit/pline.lsp",
-        "line": 1761
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:at-evac:ai-cae-demo",
       "kind": "example-missing",
       "priority": "P2",
@@ -1904,19 +1891,6 @@
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
         "line": 1362
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-edit:ai-wipeout",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-edit:ai-wipeout 明确返回值说明",
-      "evidence": {
-        "entry": "at-edit:ai-wipeout",
-        "package": "at-edit",
-        "source_file": "at-edit/pline.lsp",
-        "line": 1761
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

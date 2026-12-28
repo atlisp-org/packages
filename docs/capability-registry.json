@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:53:53+08:00",
+    "generated": "2026-12-29T07:54:57+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -7057,7 +7057,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1977,
+      "line": 1978,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -7806,7 +7806,7 @@
         "ents"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2063,
+      "line": 2064,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -8074,7 +8074,7 @@
         "tol"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2389,
+      "line": 2390,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8591,7 +8591,7 @@
         "side"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2491,
+      "line": 2492,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8779,7 +8779,7 @@
         "inners"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2233,
+      "line": 2234,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8799,7 +8799,7 @@
         "ltype"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2202,
+      "line": 2203,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8818,7 +8818,7 @@
         "layer"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2167,
+      "line": 2168,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -9550,7 +9550,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用：由闭合边界生成遮罩(WIPEOUT)，返回遮罩图元名\n参数: ent 闭合多段线/圆/椭圆/样条, del 删除边界对象(nil=保留)\n示例: (at-edit:ai-wipeout (car (entsel)))"
+      "doc": "AI 调用：由闭合边界生成遮罩(WIPEOUT)\n参数: ent 闭合多段线/圆/椭圆/样条, del 删除边界对象(nil=保留)",
+      "returns": "遮罩图元名或 nil",
+      "example": "(at-edit:ai-wipeout (entlast) nil)"
     },
     {
       "name": "at-edit:ai-wipeout-frame",
@@ -9561,7 +9563,7 @@
         "state"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2097,
+      "line": 2098,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

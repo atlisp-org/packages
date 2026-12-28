@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T06:19:23+08:00",
+    "generated": "2026-12-29T06:20:27+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -8017,7 +8017,7 @@
         "tol"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2375,
+      "line": 2376,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8532,7 +8532,7 @@
         "side"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2477,
+      "line": 2478,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8716,7 +8716,7 @@
         "inners"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2219,
+      "line": 2220,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8736,7 +8736,7 @@
         "ltype"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2188,
+      "line": 2189,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8755,7 +8755,7 @@
         "layer"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2153,
+      "line": 2154,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -9495,7 +9495,7 @@
       "write": false,
       "origin": "pkg-files",
       "doc": "AI 调用：查询或设置遮罩外框显示状态(WIPEOUTFRAME)\n参数: state=nil 查询当前值；0 关闭；1 显示并打印；2 仅显示不打印；\n      T 开启；字符串 ON/OFF/TOGGLE 切换开关",
-      "returns": "设置后的整数值，变量不可用/设置失败返回 nil",
+      "returns": "查询时返回当前 WIPEOUTFRAME 整数值；设置成功返回设置后的整数值；\n变量不可用、状态值无效或设置失败返回 nil",
       "example": "(at-edit:ai-wipeout-frame nil)"
     },
     {

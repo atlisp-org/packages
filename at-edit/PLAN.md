@@ -78,7 +78,7 @@ INSERT/ELLIPSE/SPLINE，其余类型跳过并计入 `skipped`。
 | P1 | mini_CopyAlongCurve | 沿路径无缝复制 | ✅ 已实现 `at-edit:ai-copy-along-curve` / `at-edit:copy-along-curve` / `C:COPYALONGCURVE`（按弧长等距复制，支持份数/间距与路径切线对齐） |
 | P2 | mini_freehand | 手绘抖动效果 | 线段加随机扰动 |
 | P2 | mini_mpolyout | 带宽度多段线变线框 | ✅ 已实现 `at-edit:ai-polyout` / `at-edit:polyout` / `C:MPOLYOUT`（edit-extra.lsp：按全局/逐段宽度偏移展开，开放多段线生成 1 条闭合轮廓、闭合多段线生成内外 2 条环；直线斜接、等宽弧保留凸度、变宽弧分段近似；支持删除原件） |
-| P2 | mini_chk_open | 检查闭合画圆 | 开口位置检测 |
+| P2 | mini_chk_open | 检查闭合画圆 | ✅ 已实现 `at-edit:ai-chk-open` / `at-edit:chk-open` / `C:CHKOPEN`（chk-open.lsp：端点聚类检测开口，LINE/ARC/多段线/SPLINE 均支持，在开口端点画圆标记，可指定容差/半径/图层） |
 | P2 | mini_BlockWipeouts | 给块添加遮罩 | 块内边界生成遮罩 |
 | P2 | mini_blk2lay0 | 块内实体到 0 层 | 块定义内实体改层 |
 | P2 | mini_exptoblay | 炸开到块层 | 炸开后继承块所在层 |
@@ -218,3 +218,9 @@ INSERT/ELLIPSE/SPLINE，其余类型跳过并计入 `skipped`。
 - `mini_line_union`：`at-edit:ai-line-union` / `at-edit:line-union` / `C:LINEUNION`。合并共线且重叠/相接的 LINE，清理 LWPOLYLINE/POLYLINE 冗余共线顶点；`policy` 支持 `same`（默认，同层同色同线型）、`first`（保留最左/首条属性）、`longest`（保留最长线段属性）；变宽多段线跳过清理避免丢宽度。
 - `mini_multimerge`：`at-edit:ai-multimerge` / `at-edit:multimerge` / `C:MULTIMERGE`。支持 `layer` / `ltype` / `style` / `all`，显式 `((源 . 目标) ...)` 或 nil 自动按相同属性合并；改写所有布局与块定义内图元引用（另处理图层表线型引用、标注样式文字样式句柄），可选删除源表项，保护 0/Defpoints/Continuous/Standard 等内置定义。
 - `atlisp-lint` 0 error；CAD 真机环境冷却不可用，离线静态验证完成，待真机回归。
+
+## 补充十四（2026-12-28）
+
+- 落实 P2 `mini_chk_open`（检查闭合画圆）：新增 `chk-open.lsp`，`at-edit:ai-chk-open`、`at-edit:chk-open`、`C:CHKOPEN`，菜单「编辑扩展8 > 检查闭合画圆」。
+- 支持 LINE/ARC/LWPOLYLINE/POLYLINE/SPLINE：端点按容差聚类，未与其他端点相连的端点判为开口并在该处画圆标记；已闭合（含首尾重合）多段线、圆、椭圆计为闭合不标记；同位置只画一个圆。返回 alist 含 `open`/`closed`/`points`/`circles`。
+- `atlisp-lint` 0 error。

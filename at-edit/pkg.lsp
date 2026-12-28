@@ -24,4 +24,5 @@
             "extend-both"
             "zoom-detail"
             "edit-extra"
-            "merge")))
+            "merge"
+            "chk-open")))

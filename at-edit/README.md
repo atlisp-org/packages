@@ -404,3 +404,19 @@ LWPOLYLINE 逐段裁剪，`双框内剪` 已按内框矩形裁剪直线/多段�
 (at-edit:ai-multimerge "ltype" nil T)
 (at-edit:ai-multimerge "all" nil T)
 ```
+
+
+## 检查闭合画圆（mini_chk_open，chk-open.lsp）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-edit:ai-chk-open` | `ents tol radius layer` | 检查 LINE/ARC/LWPOLYLINE/POLYLINE/SPLINE 闭合情况，在开口端点画圆标记；`tol` 缺省 0.001；`radius` 为 nil 时按开口点包围盒对角线 1% 自动取值；`layer` 为 nil 沿用源曲线图层；返回 alist `(("open" . n) ("closed" . n) ("points" . pts) ("circles" . ents))` |
+| `at-edit:chk-open` / `C:CHKOPEN` | — | 交互入口：选择曲线 → 检查开口并在开口端点画圆 |
+
+- 端点按距离容差聚类，未与其它端点相连的端点判为开口；同一位置只画一个标记圆。
+- 已闭合多段线（含未勾选闭合但首尾重合）、圆和椭圆计入 `closed`，不画圆；没有可检查曲线返回 nil。
+
+```lisp
+(at-edit:ai-chk-open (ssget) 0.001 nil nil)
+(at-edit:ai-chk-open (ssget '((0 . "LWPOLYLINE,LINE"))) 0.01 5.0 "MARK")
+```

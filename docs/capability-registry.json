@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T23:49:08+08:00",
+    "generated": "2026-12-28T23:50:51+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1147
+    "entry_count": 1148
   },
   "packages": [
     {
@@ -146,7 +146,7 @@
       "version": "0.2.10",
       "category": "通用",
       "description": "全能编辑工具：缩放/移动/复制/镜像增强、动态偏移、全能修剪、打断、多段线编辑、布尔运算、轮廓提取、变形、遮罩等，复现 iMini 编辑类命令。",
-      "ai_entries": 142
+      "ai_entries": 143
     },
     {
       "name": "at-elec",
@@ -7167,6 +7167,26 @@
       "doc": "倒尖角（简化）：两条线端点接近时，在角点两侧 d 处连线形成倒角。\n   返回倒角线表。",
       "returns": "ename 列表或 nil",
       "example": "(at-edit:ai-chamfer-corner (car (entsel)) (car (entsel)) 5 nil)"
+    },
+    {
+      "name": "at-edit:ai-chk-open",
+      "package": "at-edit",
+      "namespace": "at-edit",
+      "local_name": "ai-chk-open",
+      "params": [
+        "ents",
+        "tol",
+        "radius",
+        "layer"
+      ],
+      "source_file": "at-edit/chk-open.lsp",
+      "line": 69,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：检查曲线闭合情况，在开口端点画圆标记（mini_chk_open）。\n   支持 LINE/ARC/LWPOLYLINE/POLYLINE/SPLINE；CIRCLE/ELLIPSE 与已闭合\n   多段线视为闭合。端点距离在 tol 内视为相连，未与其它端点相连的\n   端点即开口位置，每个开口端点画一个圆（同位置只画一个）。\n   ents: 选择集 / ename / ename 列表，nil 返回 nil；\n   tol: 端点连接容差，nil 取 0.001；\n   radius: 标记圆半径，nil 按开口点包围盒对角线的 1% 自动取值；\n   layer: 标记圆图层，nil 沿用所在曲线图层。\n   返回 alist : ((\"open\" . 开口端点数) (\"closed\" . 已闭合曲线数)\n   (\"points\" . 开口点列表) (\"circles\" . 生成的圆图元列表))；\n   无有效曲线返回 nil。\n   示例: (at-edit:ai-chk-open (ssget) 0.001 nil nil)",
+      "returns": "alist 或 nil",
+      "example": "(at-edit:ai-chk-open (ssget) 0.001 nil nil)"
     },
     {
       "name": "at-edit:ai-circle-clean",

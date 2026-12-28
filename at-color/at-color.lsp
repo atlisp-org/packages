@@ -2,37 +2,163 @@
 (@:add-menu (_ "Color") (_ "Remove TrueColor") "(at-color:del-rgb)")
 (@:add-menu (_ "Color") (_ "图变单色") "(at-color:one-color)")
 
-(defun at-color:one-color (/ color obj-color ents)
+;; F5: 变单色预览（dyndraw 色块预览 + 确认）
+(defun at-color:one-color-preview-ents (color / cen vsize x0 y0 x1 y1 th solid border label)
+  "内部：生成变单色预览的临时图元（目标色 SOLID 色块 + 边框 + 提示文字），返回 ename 列表。"
+  "ename 列表"
+  "(at-color:one-color-preview-ents 252)"
+  (setq cen (getvar "VIEWCTR")
+        vsize (getvar "VIEWSIZE"))
+  (if (null cen) (setq cen '(0.0 0.0 0.0)))
+  (if (or (null vsize) (not (numberp vsize)) (<= vsize 0.0))
+      (setq vsize 100.0))
+  (setq x0 (- (car cen) (* vsize 0.15))
+        y0 (- (cadr cen) (* vsize 0.05))
+        x1 (+ (car cen) (* vsize 0.15))
+        y1 (+ (cadr cen) (* vsize 0.05))
+        th (* vsize 0.025)
+        solid (entmakex (list '(0 . "SOLID")
+                              '(100 . "AcDbEntity")
+                              '(8 . "0")
+                              (cons 62 color)
+                              '(100 . "AcDbTrace")
+                              (cons 10 (list x0 y0 0.0))
+                              (cons 11 (list x1 y0 0.0))
+                              (cons 12 (list x0 y1 0.0))
+                              (cons 13 (list x1 y1 0.0))))
+        border (entmakex (list '(0 . "LWPOLYLINE")
+                               '(100 . "AcDbEntity")
+                               '(8 . "0")
+                               '(62 . 7)
+                               '(100 . "AcDbPolyline")
+                               '(90 . 4)
+                               '(70 . 1)
+                               (cons 10 (list x0 y0))
+                               (cons 10 (list x1 y0))
+                               (cons 10 (list x1 y1))
+                               (cons 10 (list x0 y1))))
+        label (entmakex (list '(0 . "TEXT")
+                              '(100 . "AcDbEntity")
+                              '(8 . "0")
+                              '(62 . 7)
+                              '(100 . "AcDbText")
+                              (cons 10 (list x0 (+ y1 (* th 0.3)) 0.0))
+                              (cons 40 th)
+                              (cons 1 (strcat "COLOR " (itoa color)
+                                              "  LMB=OK / RMB=Cancel")))))
+  (vl-remove nil (list solid border label)))
+
+(defun at-color:preview-one-color (color / ents res)
+  "内部：用 ui:dyndraw 动态预览目标颜色色块。
+  左键返回 T（继续确认），右键/ESC 取消返回 nil；缺少 ui:dyndraw 或出错时跳过预览返回 T。"
+  "T 或 nil"
+  "(at-color:preview-one-color 252)"
+  (setq ents (at-color:one-color-preview-ents color))
+  (if (null ents)
+      T
+      (if (null ui:dyndraw)
+          (progn
+            (foreach e ents
+              (if (entget e) (vl-catch-all-apply 'entdel (list e))))
+            (princ "\nat-color: 未加载 ui:dyndraw，跳过动态预览。")
+            T)
+          (progn
+            (setq res (vl-catch-all-apply 'ui:dyndraw
+                                          (list ents (getvar "VIEWCTR"))))
+            (foreach e ents
+              (if (entget e) (vl-catch-all-apply 'entdel (list e))))
+            (cond
+              ((vl-catch-all-error-p res)
+               (princ "\nat-color: 动态预览不可用，跳过预览。")
+               T)
+              ((null res) nil)
+              (t T))))))
+
+(defun at-color:confirm-one-color (color count whole-p / kw)
+  "内部：变单色落色前二次确认（默认否）。确认返回 T，取消返回 nil。"
+  "T 或 nil"
+  "(at-color:confirm-one-color 252 10 T)"
+  (initget "Yes No")
+  (setq kw (getkword (strcat "\n确认将"
+                             (if whole-p "全图" "所选") " "
+                             (itoa count) " 个图元及块定义变为颜色 "
+                             (itoa color) "? [是(Y)/否(N)] <否>: ")))
+  (if (= kw "Yes") T nil))
+
+(defun at-color:one-color-entity (ent color obj-color)
+  "内部：把单个图元设为单色；TCH_* 天正文字走 truecolor，其余写 62。"
+  "T 或 nil"
+  "(at-color:one-color-entity (car (entsel)) 252 nil)"
+  (cond
+    ((wcmatch (entity:getdxf ent 0) "TCH_*")
+     (if obj-color
+         (vla-put-truecolor (e2o ent) obj-color)
+         (entity:putdxf ent 62 color)))
+    (t (entity:putdxf ent 62 color))))
+
+(defun at-color:one-color-apply (color ents / obj-color blks n)
+  "内部：执行变单色（所选/全图图元 + 块定义内图元），调用方负责 UNDO 事务。返回处理图元数。"
+  "整数"
+  "(at-color:one-color-apply 252 (ssget \"_X\"))"
+  (setq obj-color
+        (vl-catch-all-apply 'vlax-create-object
+                            (list (strcat "AutoCAD.AcCmColor."
+                                          (substr (getvar "ACADVER") 1 2)))))
+  (if (vl-catch-all-error-p obj-color)
+      (setq obj-color nil))
+  (if obj-color
+      (progn
+        (vl-catch-all-apply 'vla-put-colorIndex (list obj-color color))))
+  (setq n 0)
+  ;; 图元
+  (foreach ent (if ents (pickset:to-list ents))
+    (at-color:one-color-entity ent color obj-color)
+    (setq n (1+ n)))
+  ;; 块内图元
+  (setq blks (mapcar
+               'block:ent-list
+               (vl-remove-if
+                 '(lambda (x) (wcmatch x "*_Space*"))
+                 (mapcar 'vla-get-name (block:list-blk-objs)))))
+  (foreach lst-ent blks
+    (foreach ent lst-ent
+      (at-color:one-color-entity ent color obj-color)
+      (setq n (1+ n))))
+  n)
+
+(defun at-color:one-color (/ color ents whole count obj-color res)
   (@::prompt '("将图纸变为单一颜色" "所有图块定义均变色" "所选图元变色，如果没有选择图元，则整个dwg均变色"))
   (setq color (acad_colordlg 252 t))
   (if (null color)
       (progn (princ "\n已取消。") nil)
       (progn
-	(defun chcolor (ent)
-	  (cond
-	    ((wcmatch (entity:getdxf ent 0) "TCH_*")
-	     (vla-put-truecolor (e2o ent) obj-color))
-	    (t (entity:putdxf ent 62 color))))
-
-	(setq obj-color (vlax-create-object
-			  (strcat "AutoCAD.AcCmColor." (substr (getvar "ACADVER") 1 2))))
-	(vla-put-colorIndex obj-color color)
-	;; 图元
-	(setq ents (ssget))
-	(if (null ents) (setq ents (ssget "x")))
-	;; 所选图元变 252 色
-	(mapcar 'chcolor (pickset:to-list ents))
-	;; 块内图元变 252色
-	(setq ents (mapcar
-		     'block:ent-list
-		     (vl-remove-if
-		       '(lambda (x) (wcmatch x "*_Space*"))
-		       (mapcar 'vla-get-name (block:list-blk-objs)))))
-	(foreach lst-ent ents
-	  (foreach ent lst-ent
-	    (chcolor ent)))
-	(vla-regen *DOC* :vlax-true)
-	(princ))))
+        ;; 图元
+        (setq ents (ssget)
+              whole (null ents))
+        (if whole (setq ents (ssget "x")))
+        (setq count (if ents (sslength ents) 0))
+        ;; F5: 落色前 dyndraw 预览 + 确认，避免全图误变
+        (if (and (at-color:preview-one-color color)
+                 (at-color:confirm-one-color color count whole))
+            (progn
+              ;; 配合 I5：一次 UNDO 可回滚整次变单色
+              (command "_.UNDO" "Begin")
+              (setq obj-color (vl-catch-all-apply
+                                'at-color:one-color-apply
+                                (list color ents)))
+              (command "_.UNDO" "End")
+              (cond
+                ((vl-catch-all-error-p obj-color)
+                 (princ (strcat "\nat-color: 变单色失败: "
+                                (vl-catch-all-error-message obj-color)))
+                 nil)
+                (t
+                 (vla-regen *DOC* :vlax-true)
+                 (princ (strcat "\n已将" (if whole "全图" "所选") " "
+                                (itoa count) " 个图元及块定义变为颜色 "
+                                (itoa color) "。"))
+                 obj-color)))
+            (progn (princ "\n已取消。") nil)))))
 (defun at-color:del-rgb ()
   (@::prompt "框选要去除真彩色的图元,用索引色替换。")
   (prompt "请框选要去除真彩色的图元:")

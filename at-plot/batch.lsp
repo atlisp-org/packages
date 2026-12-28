@@ -63,19 +63,25 @@
   (@:perf-record "at-plot:open" (- (@:perf-now) t0))
   (if (vl-catch-all-error-p d) nil d))
 
-(defun @plot:plot-doc-core (doc path out-root mergep / sub pdfs t0)
-  "在当前文档识别图框并打印（内部函数，调用方负责关闭）。"
+(defun @plot:plot-doc-core-ex (doc path out-root mergep opts / sub pdfs t0)
+  "在当前文档识别图框并打印（内部函数，调用方负责关闭）；opts 透传文件名模板等选项。"
   "PDF 路径表或 nil"
-  "示例: (@plot:plot-doc-core doc \"D:/a.dwg\" nil nil)"
+  "示例: (@plot:plot-doc-core-ex doc \"D:/a.dwg\" nil nil opts)"
   (vla-Activate doc)
   (setq t0 (@:perf-now))
   (@plot:frame-recognition)
   (@:perf-record "at-plot:frame-recognition" (- (@:perf-now) t0))
   (setq sub (@plot:ensure-dir (@plot:sub-dir path out-root)))
   (setq t0 (@:perf-now))
-  (setq pdfs (@plot:ai-plot-all sub mergep))
+  (setq pdfs (@plot:ai-plot-all-opts sub mergep opts))
   (@:perf-record "at-plot:plot" (- (@:perf-now) t0))
   pdfs)
+
+(defun @plot:plot-doc-core (doc path out-root mergep)
+  "在当前文档识别图框并打印（兼容旧签名，内部函数，调用方负责关闭）。"
+  "PDF 路径表或 nil"
+  "示例: (@plot:plot-doc-core doc \"D:/a.dwg\" nil nil)"
+  (@plot:plot-doc-core-ex doc path out-root mergep nil))
 
 (defun @plot:sub-dir (path out-root)
   "每张图纸的输出子目录：<输出根目录\><DWG 名>-pdf。"
@@ -93,8 +99,10 @@
   (if (null doc)
       (progn (princ (strcat "\n[at-plot] 无法打开: " path)) nil)
       (progn
-        (setq r (vl-catch-all-apply '@plot:plot-doc-core
-                                    (list doc path out-root (@plot:opt opts "merge" nil))))
+        (setq r (vl-catch-all-apply '@plot:plot-doc-core-ex
+                                    (list doc path out-root
+                                          (@plot:opt opts "merge" nil)
+                                          opts)))
         ;; 不关闭处理过的文档：ZWCAD 实测关闭最后一张会进入“无文档”状态。
         ;; 下一张用 vla-Open 替换；队列结束再恢复原图或新建空白图。
         (if (vl-catch-all-error-p r)
@@ -120,10 +128,11 @@
                           pattern recurse saved ss nent orig-path docs d2 t0 i total)
   "AI 入口：文件夹多图纸批打队列（顺序执行）。
 dir: DWG 目录；out-root: 输出根目录（nil 用 @plot:export-path）；
-opts: (("recurse" . T) ("merge" . T) ("pattern" . "*.dwg"))。
+opts: ((\"recurse\" . T) (\"merge\" . T) (\"pattern\" . \"*.dwg\")
+       (\"filename-template\" . \"...\") (\"seq-start\" . 1))。
 返回 ((成功 PDF...) (失败 (文件 . 原因)...) (跳过文件...))。"
   "list"
-  "示例: (@plot:ai-plot-dir "D:/dwg" nil '(("merge" . T)))"
+  "示例: (@plot:ai-plot-dir \"D:/dwg\" nil '((\"merge\" . T)))"
   (cond
     ((or (null dir) (not (vl-file-directory-p dir)))
      (princ "\n[at-plot] 文件夹不存在。")

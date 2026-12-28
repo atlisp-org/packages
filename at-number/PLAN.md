@@ -82,3 +82,18 @@ CAD 实测（2026-12-08，ZWCAD 24.1s）：`ai-chinese` 105→`一百零五`/`�
 - 支持多人绘图场景：不同用户传不同 prefix/start-char（如 `A-`/`A` 与 `B-`/`A`）。
 - pkg.lsp 版本 0.0.8 → 0.0.9，`:FILES` 追加 `"user-number"`；README 补充章节；
   `atlisp-lint` 0 error。
+
+## 2026-12-26 工程桩自动编号+坐标表联动（pile-coords.lsp，已完成）
+
+来源：论坛《工程桩自动编号及提取坐标程序》（reports/forum-insights-20261221.md）。
+
+- 新增 `packages/at-number/pile-coords.lsp`，`pkg.lsp` 的 `:FILES` 追加 `"pile-coords"`。
+- `at-number:ai-pile-coords (ents opts)`（别名 `@at-number:ai-pile-coords`）：
+  复用 `at-number:sort-by-x/y/snake`，排序后的同一份列表同时生成桩号与坐标表；
+  opts 字符串键支持 `prefix/suffix/start/step/order/label-mode/coord-mode/csv/table-pt/title`。
+  `label-mode` 支持 `text` 旁置文字与 `attrib` 写块已有属性（标签 `tag`，缺属性块跳过不占号）；
+  `coord-mode` 支持 `insert` 插入点与 `center` 包围盒中心；CSV 表头 `点号,X,Y,Z,说明`，
+  X/Y 按 `@dim:units`（默认 3 位），Z 固定 3 位；`table-pt` 非 nil 时用 `table:make` 绘表。
+  返回 `(结果表 csv路径 表格ename)`，失败返回 nil 并 princ 原因。
+- 交互入口 `@at-number:pile-coords`（别名 `at-number:pile-coords`），菜单「编号工具 → 桩编号+坐标」。
+- `atlisp-lint` 对 pile-coords.lsp 与 pkg.lsp 0 error。

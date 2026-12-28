@@ -27,6 +27,8 @@
 | `@plot:export-path` | `D:\output\` | 打印输出路径 |
 | `@plot:default-frame` | `A2` | 图幅识别失败时的默认图幅（A0~A4） |
 | `@plot:default-orient` | `L` | 图幅识别失败时的默认方向（L=横，P=竖） |
+| `@plot:filename-template` | `[序号]-[图名]` | PDF 文件名模板，支持 `[文件名]`/`[布局名]`/`[日期]`/`[序号]`/`[序号两位]`/`[序号三位]`/`[图名]`，未知变量原样保留 |
+| `@plot:seq-start` | `1` | 批量打印 PDF 文件名起始序号 |
 
 ## 图幅识别
 
@@ -92,7 +94,8 @@
 
 | 命令 | AI 入口 | 说明 |
 |---|---|---|
-| `@plot:plot-all` | `@plot:ai-plot-all out-dir merge-p` | 无交互批打 `temp-frames` 图层上的图框，返回 PDF 路径表；merge-p=T 时按图框左上角排序后用 pdftk 合并，返回合并文件路径 |
+| `@plot:plot-all` | `@plot:ai-plot-all out-dir merge-p` | 无交互批打 `temp-frames` 图层上的图框，返回 PDF 路径表；merge-p=T 时按图框行/底边排序后用 pdftk 合并，返回合并文件路径；文件名取 `@plot:filename-template`，起始序号取 `@plot:seq-start` |
+| `@plot:ai-plot-all-opts` | `@plot:ai-plot-all-opts out-dir merge-p opts` | 同上，opts 可单次覆盖 `filename-template` / `seq-start` |
 | `@plot:ai-plot-dir` | `dir out-root opts` | 文件夹多图纸批打队列：逐张打开 DWG、识别图框、输出 PDF，返回 ((成功 PDF...) (失败...) (跳过...)) |
 | `@plot:plot-dir` | 无 | 文件夹批打交互入口 |
 | `@plot:screenshot` | `@plot:ai-screenshot out-file [region]` | 当前视图或指定窗口截图存图；region 为 `(左下点 右上点)` 模型坐标 |
@@ -108,6 +111,11 @@
 ;; 只批打，返回 PDF 路径表
 (@plot:ai-plot-all "D:/out" nil)
 
+;; 单次指定文件名模板与起始序号（不修改包配置）
+(@plot:ai-plot-all-opts "D:/out" nil
+  '(("filename-template" . "[文件名]-[布局名]-[日期]-[序号两位]")
+    ("seq-start" . 1)))
+
 ;; 截当前视图
 (@plot:ai-screenshot "D:/shot.png" nil)
 
@@ -116,7 +124,8 @@
 ```
 
 说明：
-- 批打文件名固定为「序号-图名.pdf」，图名由 `@pm:pickout-maptitle-first` 识别，无图名时只用序号。
+- 批打文件名默认仍为「序号-图名.pdf」（图名由 `@pm:pickout-maptitle-first` 识别，无图名时只用序号），可通过 `@plot:filename-template` 自定义；重名 PDF 自动追加 `-2`、`-3` 后缀避免覆盖。
+- 图框按底边 y 分行、同一行从左到右排序，同一行顶部高低不同不会错序。
 - 合并依赖 pdftk（`@lisp bin` 目录或系统 PATH）；找不到 pdftk 时保留单独 PDF 并返回路径表。
 - 截图优先 `vla-GetImage`，不可用时返回 nil 并 princ 原因（不同 CAD 版本能力不同）。
 - 视图窗口取自 `(getvar "view")`；部分 CAD（如 ZWCAD LMS Tech 24.x）该变量为 nil

@@ -8,6 +8,7 @@
 | mini_tzml（批量打印目录拆图） | `@plot:split-layout` / `@plot:ai-split-by-layout` | ✅（拆图；打印部分尽力而为） |
 | 论坛：通用打印参数化 PDF | `@plot:ai-plot-pdf` / `plot:ai-pdf`（base） | ✅（代码 + lint；CAD 输出待环境恢复后补测） |
 | 论坛：文件夹多图纸批打队列 | `@plot:ai-plot-dir` / `@plot:plot-dir` | ✅ 2026-11-16（顺序队列，逐图失败隔离） |
+| 论坛：批打文件名模板 + 图框左下角/行排序 | `@plot:format-filename` / `@plot:filename-template` / `@plot:seq-start` / `@plot:sort-frames` | ✅ 2026-12-26（模板变量、起始序号、重名后缀、同行底边聚类排序） |
 
 ## backlog
 

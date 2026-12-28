@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:58:01+08:00",
+    "generated": "2026-12-29T07:58:54+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -15129,7 +15129,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：给一组对象(点/文字/块插入点)按顺序批量编号，无交互、不弹窗。\n   ents: 对象 ename 列表或选择集。\n   prefix: 编号前缀(字符串，如 \"M\")；后缀取配置 @number:suffix(如 \"#\")。\n   start: 起始编号(缺省 1)；step: 步长(缺省 1)。\n   order: 排序方式 \"x\"(从左到右)/\"y\"(从上到下)/\"snake\"(蛇形)(缺省 \"x\")。\n   pos: 文字偏移点(相对对象插入点的 dx dy dz，缺省向右偏移)。\n   return: 生成的编号文字 ename 列表；未选择对象返回 nil。\n   示例: (at-number:ai-number (ssget) \"M\" 1 1 \"snake\" nil)\n         (at-number:ai-number ents \"\" 1 1 \"x\" '(600.0 0.0 0.0))"
+      "doc": "AI 调用入口：给一组对象(点/文字/块插入点)按顺序批量编号，无交互、不弹窗。\n   ents: 对象 ename 列表或选择集。\n   prefix: 编号前缀(字符串，如 \"M\")；后缀取配置 @number:suffix(如 \"#\")。\n   start: 起始编号(缺省 1)；step: 步长(缺省 1)。\n   order: 排序方式 \"x\"(从左到右)/\"y\"(从上到下)/\"snake\"(蛇形)(缺省 \"x\")。\n   pos: 文字偏移点(相对对象插入点的 dx dy dz，缺省向右偏移)。",
+      "returns": "生成的编号文字 ename 列表；未选择对象返回 nil。",
+      "example": "(at-number:ai-number (ssget) \"M\" 1 1 \"snake\" nil)\n   (at-number:ai-number ents \"\" 1 1 \"x\" '(600.0 0.0 0.0))"
     },
     {
       "name": "at-number:ai-number-along-line",

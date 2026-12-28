@@ -1,0 +1,470 @@
+;; dim-leader/test.lsp — 纯几何核心自测（不绘图、不点选、不修改图形）
+;; 用法（CAD 中，先安装/加载 dim-leader 包）:
+;;   (load ".../dim-leader/test.lsp")
+;;   (dim-leader:test-run)
+;;
+;; 覆盖 box / seg / route / grid / chip / channels 的纯函数与确定性布局辅助函数；
+;; 不会 entmod / entmake，也不读写图形数据库。返回值：T 全部通过 / nil 有失败。
+;; 参照 base/test.lsp 的 push-var / pop-var 写法保存并恢复系统变量。
+
+(setq dim-leader:*test-pass* 0
+      dim-leader:*test-fail* 0
+      dim-leader:*test-fails* nil)
+
+(defun dim-leader:test-check (name cond)
+  "记录一条断言：cond 为真则通过，否则记为失败并打印名称。"
+  (if cond
+    (progn (setq dim-leader:*test-pass* (1+ dim-leader:*test-pass*)) T)
+    (progn
+      (setq dim-leader:*test-fail* (1+ dim-leader:*test-fail*)
+            dim-leader:*test-fails* (cons name dim-leader:*test-fails*))
+      (princ (strcat "\n  [FAIL] " name))
+      nil)))
+
+(defun dim-leader:test-near (name got exp tol)
+  "断言数值 got 与 exp 的误差不超过 tol。"
+  (dim-leader:test-check name
+    (and (numberp got) (<= (abs (- got exp)) tol))))
+
+(defun dim-leader:test-near-list (name got exp tol / ok i g e)
+  "断言两个等长数值表逐项误差不超过 tol。"
+  (setq ok (and (listp got) (listp exp) (= (length got) (length exp))))
+  (if ok
+    (progn
+      (setq i 0)
+      (while (and ok (< i (length exp)))
+        (setq g (nth i got)
+              e (nth i exp))
+        (if (not (and (numberp g) (numberp e) (<= (abs (- g e)) tol)))
+          (setq ok nil))
+        (setq i (1+ i)))))
+  (dim-leader:test-check name ok))
+
+(defun dim-leader:test-run (/ ok p1 p2 g g2 placed boxes cands c res1 res2
+                              r1 plan recs le route hs vs)
+  "运行 dim-leader 纯核心单测，返回 T 全部通过 / nil 有失败。"
+  (setq dim-leader:*test-pass* 0
+        dim-leader:*test-fail* 0
+        dim-leader:*test-fails* nil)
+  (push-var '("cmdecho" "osmode"))
+  (princ "\n=== dim-leader 纯几何核心自测 ===")
+
+  ;; ------------------------------------------------------------------
+  ;; 角度 / 圆心键 / DXF 工具
+  ;; ------------------------------------------------------------------
+  (dim-leader:test-check "span-to-half 弧度半圆"
+    (dim-leader:span-to-half pi (* 2.0 pi) pi 0.02))
+  (dim-leader:test-check "span-to-half 负角归一化"
+    (dim-leader:span-to-half (- pi) (* 2.0 pi) pi 0.02))
+  (dim-leader:test-check "span-to-half 角度半圆"
+    (dim-leader:span-to-half 180.0 360.0 180.0 0.5))
+  (dim-leader:test-check "span-to-half 整圆不是半圆"
+    (not (dim-leader:span-to-half 0.0 (* 2.0 pi) pi 0.02)))
+  (dim-leader:test-check "half-circle-p 弧度"
+    (dim-leader:half-circle-p 0.0 pi))
+  (dim-leader:test-check "half-circle-p 角度"
+    (dim-leader:half-circle-p 0.0 180.0))
+  (dim-leader:test-check "half-circle-p 整圆不是半圆"
+    (not (dim-leader:half-circle-p 0.0 (* 2.0 pi))))
+  (setq c (dim-leader:center-key '(1.234 2.345)))
+  (dim-leader:test-check "center-key 返回字符串"
+    (and (= (type c) 'STR) (> (strlen c) 0)))
+  (dim-leader:test-check "center-key 同点同键"
+    (equal (dim-leader:center-key '(1.234 2.345))
+           (dim-leader:center-key '(1.234 2.345))))
+  (dim-leader:test-check "center-key 异点异键"
+    (not (equal (dim-leader:center-key '(1.0 2.0))
+                (dim-leader:center-key '(2.0 2.0)))))
+  (dim-leader:test-check "setd 替换已有组码"
+    (equal "NEW" (cdr (assoc 8 (dim-leader:setd '((0 . "TEXT") (8 . "OLD")) 8 "NEW")))))
+  (dim-leader:test-check "setd 追加新组码"
+    (equal "L1" (cdr (assoc 8 (dim-leader:setd '((0 . "TEXT")) 8 "L1")))))
+
+  ;; ------------------------------------------------------------------
+  ;; box 组：box-hit-p / pt-in-rect / mk-placed / eval-place
+  ;; ------------------------------------------------------------------
+  (setq placed '((0.0 10.0 0.0 10.0)))
+  (dim-leader:test-check "box-hit-p 内部相交"
+    (dim-leader:box-hit-p placed 5.0 15.0 5.0 15.0))
+  (dim-leader:test-check "box-hit-p 贴边不算相交"
+    (not (dim-leader:box-hit-p placed 10.0 20.0 0.0 10.0)))
+  (dim-leader:test-check "box-hit-p 分离"
+    (not (dim-leader:box-hit-p placed 11.0 20.0 0.0 10.0)))
+  (dim-leader:test-check "box-hit-p 空表"
+    (not (dim-leader:box-hit-p nil 0.0 1.0 0.0 1.0)))
+  (dim-leader:test-check "pt-in-rect 边界包含"
+    (and (dim-leader:pt-in-rect 0.0 0.0 0.0 10.0 0.0 10.0)
+         (dim-leader:pt-in-rect 10.0 10.0 0.0 10.0 0.0 10.0)
+         (dim-leader:pt-in-rect 5.0 5.0 0.0 10.0 0.0 10.0)))
+  (dim-leader:test-check "pt-in-rect 外部"
+    (not (dim-leader:pt-in-rect 11.0 5.0 0.0 10.0 0.0 10.0)))
+  (setq p1 (dim-leader:mk-placed 1.0 2.0 3.0 4.0 5.0 6.0 7.0 8.0 9.0 10.0 11.0 12.0))
+  (dim-leader:test-check "mk-placed 14 元素"
+    (= 14 (length p1)))
+  (dim-leader:test-check "mk-placed x 范围"
+    (and (equal 1.0 (nth 12 p1)) (equal 11.0 (nth 13 p1))))
+  (dim-leader:test-check "mk-placed 保留盒与引线"
+    (and (equal 1.0 (nth 0 p1))
+         (equal 12.0 (nth 11 p1))))
+
+  ;; ------------------------------------------------------------------
+  ;; seg 组：seg-seg-hit / seg-rect-hit / orient / seg-seg-hit2 / seg-box-hit2
+  ;; ------------------------------------------------------------------
+  (dim-leader:test-check "seg-seg-hit 交叉"
+    (dim-leader:seg-seg-hit 0.0 0.0 10.0 10.0 0.0 10.0 10.0 0.0))
+  (dim-leader:test-check "seg-seg-hit 平行"
+    (not (dim-leader:seg-seg-hit 0.0 0.0 10.0 0.0 0.0 1.0 10.0 1.0)))
+  (dim-leader:test-check "seg-seg-hit 分离"
+    (not (dim-leader:seg-seg-hit 0.0 0.0 5.0 0.0 6.0 0.0 10.0 0.0)))
+  (dim-leader:test-check "seg-seg-hit 共端点(一般位置判 nil)"
+    (not (dim-leader:seg-seg-hit 0.0 0.0 10.0 0.0 10.0 0.0 10.0 10.0)))
+  (dim-leader:test-check "seg-rect-hit 穿过矩形"
+    (dim-leader:seg-rect-hit -5.0 5.0 15.0 5.0 0.0 10.0 0.0 10.0))
+  (dim-leader:test-check "seg-rect-hit 端点在矩形内"
+    (dim-leader:seg-rect-hit 5.0 5.0 20.0 20.0 0.0 10.0 0.0 10.0))
+  (dim-leader:test-check "seg-rect-hit 完全在外"
+    (not (dim-leader:seg-rect-hit 20.0 20.0 30.0 30.0 0.0 10.0 0.0 10.0)))
+  (dim-leader:test-check "orient 逆时针/顺时针/共线"
+    (and (= 1 (dim-leader:orient 0.0 0.0 10.0 0.0 5.0 5.0))
+         (= -1 (dim-leader:orient 0.0 0.0 10.0 0.0 5.0 -5.0))
+         (= 0 (dim-leader:orient 0.0 0.0 10.0 0.0 5.0 0.0))))
+  (dim-leader:test-check "seg-seg-hit2 交叉与端点相接"
+    (and (dim-leader:seg-seg-hit2 0.0 0.0 10.0 10.0 0.0 10.0 10.0 0.0)
+         (dim-leader:seg-seg-hit2 0.0 0.0 10.0 0.0 10.0 0.0 10.0 10.0)
+         (dim-leader:seg-seg-hit2 0.0 0.0 10.0 0.0 5.0 0.0 15.0 0.0)))
+  (dim-leader:test-check "seg-seg-hit2 平行分离/共线分离"
+    (and (not (dim-leader:seg-seg-hit2 0.0 0.0 10.0 0.0 0.0 1.0 10.0 1.0))
+         (not (dim-leader:seg-seg-hit2 0.0 0.0 10.0 0.0 20.0 0.0 30.0 0.0))))
+  (dim-leader:test-check "seg-box-hit2 穿过/贴边"
+    (and (dim-leader:seg-box-hit2 -5.0 5.0 15.0 5.0 0.0 10.0 0.0 10.0)
+         (dim-leader:seg-box-hit2 10.0 0.0 10.0 10.0 0.0 10.0 0.0 10.0)
+         (not (dim-leader:seg-box-hit2 20.0 20.0 30.0 30.0 0.0 10.0 0.0 10.0))))
+
+  ;; ------------------------------------------------------------------
+  ;; 网格组：grid-clamp / lst-set / rec-bounds / make-grid / grid-put /
+  ;;         grid-add / box-hit-grid / eval-place-grid
+  ;; ------------------------------------------------------------------
+  (dim-leader:test-check "grid-clamp 下界/区间/上界"
+    (and (= 0 (dim-leader:grid-clamp -5.0 0.0 10.0))
+         (= 5 (dim-leader:grid-clamp 5.0 0.0 10.0))
+         (= 10 (dim-leader:grid-clamp 15.0 0.0 10.0))))
+  (dim-leader:test-check "lst-set 替换重复值中的指定下标"
+    (equal '(nil nil x) (dim-leader:lst-set '(nil nil nil) 2 'x)))
+  (dim-leader:test-check "lst-set 下标 0"
+    (equal '(9 2 3) (dim-leader:lst-set '(1 2 3) 0 9)))
+  (dim-leader:test-check "rec-bounds 4 元盒"
+    (equal '(0.0 0.0 10.0 10.0) (dim-leader:rec-bounds '(0.0 10.0 0.0 10.0))))
+  (setq p1 (dim-leader:mk-placed 0.0 10.0 0.0 10.0 -5.0 0.0 0.0 0.0 10.0 0.0 20.0 0.0))
+  (dim-leader:test-check "rec-bounds 含引线端点联合盒"
+    (equal '(-5.0 0.0 20.0 10.0) (dim-leader:rec-bounds p1)))
+
+  (setq g (dim-leader:make-grid '((0.0 10.0 0.0 10.0)) 5.0 5.0))
+  (dim-leader:test-check "make-grid 结构"
+    (and (= 8 (length g))
+         (>= (nth 2 g) 2)
+         (>= (nth 3 g) 2)
+         (= 1 (length (nth 7 g)))))
+  (dim-leader:test-check "box-hit-grid 命中"
+    (dim-leader:box-hit-grid g 5.0 15.0 5.0 15.0))
+  (dim-leader:test-check "box-hit-grid 未命中"
+    (not (dim-leader:box-hit-grid g 20.0 30.0 20.0 30.0)))
+  (dim-leader:test-check "make-grid 空表"
+    (not (dim-leader:box-hit-grid (dim-leader:make-grid nil 5.0 5.0)
+                                  0.0 1.0 0.0 1.0)))
+  ;; grid-add 不越界：必须真的进桶
+  (setq g2 (dim-leader:grid-add g '(4.0 6.0 4.0 6.0)))
+  (dim-leader:test-check "grid-add 不越界进桶"
+    (and (dim-leader:box-hit-grid g2 5.0 5.5 5.0 5.5)
+         (= 2 (length (nth 7 g2)))))
+  ;; grid-add 越界：重建后新旧盒都能查到
+  (setq g2 (dim-leader:grid-add g2 '(100.0 110.0 100.0 110.0)))
+  (dim-leader:test-check "grid-add 越界重建保留旧盒与新盒"
+    (and (dim-leader:box-hit-grid g2 5.0 6.0 5.0 6.0)
+         (dim-leader:box-hit-grid g2 101.0 105.0 101.0 105.0)
+         (= 3 (length (nth 7 g2)))))
+
+  ;; eval-place 与网格版在命中/穿越/空位三类候选上结果一致
+  (setq p1 (dim-leader:mk-placed 0.0 10.0 0.0 10.0 10.0 5.0 30.0 5.0 30.0 5.0 30.0 15.0)
+        p2 (dim-leader:mk-placed 8.0 18.0 8.0 18.0 18.0 12.0 35.0 12.0 35.0 12.0 35.0 20.0)
+        placed (list p1 p2)
+        g (dim-leader:make-grid placed 10.0 10.0)
+        cands (list
+                (list 5.0 15.0 5.0 15.0 15.0 5.0 15.0 0.0 15.0 0.0 20.0 0.0)
+                (list 25.0 35.0 0.0 5.0 25.0 2.0 5.0 2.0 25.0 2.0 30.0 2.0)
+                (list 40.0 50.0 40.0 50.0 40.0 45.0 50.0 45.0 40.0 40.0 40.0 50.0)
+                (list 28.0 38.0 4.0 6.0 28.0 5.0 28.0 5.0 28.0 5.0 28.0 5.0)))
+  (dim-leader:test-check "eval-place 基准：重叠/穿越/空位"
+    (and (equal '(T 0) (apply (function dim-leader:eval-place) (cons placed (car cands))))
+         (equal '(nil 1) (apply (function dim-leader:eval-place) (cons placed (cadr cands))))
+         (equal '(nil 0) (apply (function dim-leader:eval-place) (cons placed (caddr cands))))
+         (equal '(nil 1) (apply (function dim-leader:eval-place) (cons placed (cadddr cands))))))
+  (setq ok t)
+  (foreach c cands
+    (setq res1 (apply (function dim-leader:eval-place) (cons placed c))
+          res2 (apply (function dim-leader:eval-place-grid) (cons g c)))
+    (if (not (equal res1 res2))
+      (setq ok nil)))
+  (dim-leader:test-check "eval-place-grid 与 eval-place 全部一致" ok)
+
+  ;; ------------------------------------------------------------------
+  ;; route 组：折线/走廊/数值工具/chip 简单通路
+  ;; ------------------------------------------------------------------
+  (dim-leader:test-check "setnth 替换/越界"
+    (and (equal '(a x c) (dim-leader:setnth '(a b c) 1 'x))
+         (equal '(a b) (dim-leader:setnth '(a b) 5 'x))))
+  (dim-leader:test-check "list-nil"
+    (and (equal '(nil nil nil) (dim-leader:list-nil 3))
+         (null (dim-leader:list-nil 0))))
+  (dim-leader:test-check "dedupe-pts 去重相邻重复点"
+    (equal '((0.0 0.0) (1.0 0.0) (2.0 0.0))
+           (dim-leader:dedupe-pts '((0.0 0.0) (0.0 0.0) (1.0 0.0)
+                                    (1.0000001 0.0) (2.0 0.0)))))
+  (setq boxes '((0.0 10.0 0.0 10.0) (20.0 30.0 0.0 10.0)))
+  (dim-leader:test-check "seg-cross-boxes 计数与 x 粗筛"
+    (and (= 1 (dim-leader:seg-cross-boxes boxes -5.0 5.0 15.0 5.0))
+         (= 2 (dim-leader:seg-cross-boxes boxes -5.0 5.0 35.0 5.0))
+         (= 0 (dim-leader:seg-cross-boxes boxes -5.0 15.0 35.0 15.0))))
+  (dim-leader:test-check "route-cross 折线穿盒总数"
+    (= 1 (dim-leader:route-cross boxes '((-5.0 5.0) (15.0 5.0) (15.0 15.0)))))
+  (dim-leader:test-check "route-hit-box/boxes"
+    (and (dim-leader:route-hit-box '((-5.0 5.0) (15.0 5.0)) '(0.0 10.0 0.0 10.0))
+         (not (dim-leader:route-hit-box '((-5.0 15.0) (15.0 15.0)) '(0.0 10.0 0.0 10.0)))
+         (dim-leader:route-hit-boxes '((-5.0 5.0) (15.0 5.0)) boxes)
+         (not (dim-leader:route-hit-boxes '((-5.0 15.0) (15.0 15.0)) boxes))))
+  (dim-leader:test-check "route-hit-route 交叉/平行分离"
+    (and (dim-leader:route-hit-route '((0.0 0.0) (10.0 0.0))
+                                     '((5.0 -5.0) (5.0 5.0)))
+         (not (dim-leader:route-hit-route '((0.0 0.0) (10.0 0.0))
+                                          '((0.0 1.0) (10.0 1.0))))))
+  (setq recs (dim-leader:route-keepouts '((0.0 0.0) (0.0 10.0) (10.0 10.0)) 1.0))
+  (dim-leader:test-check "route-keepouts 数量与膨胀盒"
+    (and (= 2 (length recs))
+         (dim-leader:test-near-list "route-keepouts 第1段" (car recs) '(-1.0 1.0 -1.0 11.0) 1.0e-9)
+         (dim-leader:test-near-list "route-keepouts 第2段" (cadr recs) '(-1.0 11.0 9.0 11.0) 1.0e-9)))
+  (dim-leader:test-check "route-safe-p 安全/撞盒/撞 keepout"
+    (and (dim-leader:route-safe-p '((0.0 0.0) (0.0 10.0)) '((5.0 15.0 0.0 10.0)) nil)
+         (not (dim-leader:route-safe-p '((5.0 0.0) (5.0 10.0)) boxes nil))
+         (not (dim-leader:route-safe-p '((0.0 2.0) (0.0 5.0)) nil '((-1.0 1.0 -1.0 11.0))))))
+  (dim-leader:test-near "route-length 3 段折线"
+    (dim-leader:route-length '((0.0 0.0) (3.0 4.0) (3.0 14.0))) 15.0 1.0e-9)
+  (dim-leader:test-near "route-length 单点"
+    (dim-leader:route-length '((0.0 0.0))) 0.0 1.0e-9)
+  (dim-leader:test-check "route-bends 直线/拐角"
+    (and (= 0 (dim-leader:route-bends '((0.0 0.0) (5.0 0.0) (10.0 0.0))))
+         (= 1 (dim-leader:route-bends '((0.0 0.0) (10.0 0.0) (10.0 10.0))))
+         (= 2 (dim-leader:route-bends '((0.0 0.0) (10.0 0.0) (10.0 10.0) (20.0 10.0))))))
+  (dim-leader:test-check "unique-nums 排序去重过滤非数值"
+    (dim-leader:test-near-list "unique-nums 结果"
+      (dim-leader:unique-nums '(3.0 1.0 2.0 "x" nil 1.0 2.00000001))
+      '(1.0 2.0 3.0) 1.0e-9))
+  (dim-leader:test-near-list "expand-nums 展开并去重"
+    (dim-leader:expand-nums '(0.0 10.0) 1.0)
+    '(-1.0 0.0 1.0 9.0 10.0 11.0) 1.0e-9)
+  (dim-leader:test-near-list "thin-nums 等距抽稀"
+    (dim-leader:thin-nums '(0.0 10.0 20.0 30.0 40.0) 3)
+    '(0.0 20.0 40.0) 1.0e-9)
+  (dim-leader:test-check "thin-nums 不超过上限原样返回"
+    (dim-leader:test-near-list "thin-nums 原样"
+      (dim-leader:thin-nums '(1.0 2.0) 5) '(1.0 2.0) 1.0e-9))
+
+  (dim-leader:test-near "chip-route-cost 长度+折弯惩罚"
+    (dim-leader:chip-route-cost '((0.0 0.0) (10.0 0.0) (10.0 10.0)) 2.0) 24.0 1.0e-9)
+  (dim-leader:test-check "chip-consider 合法/撞盒/退化"
+    (and (dim-leader:test-near "chip-consider 合法代价"
+           (dim-leader:chip-consider '((0.0 0.0) (10.0 0.0) (10.0 10.0))
+                                     nil nil 2.0)
+           24.0 1.0e-9)
+         (null (dim-leader:chip-consider '((-5.0 5.0) (15.0 5.0))
+                                         boxes nil 2.0))
+         (null (dim-leader:chip-consider '((5.0 5.0) (5.0 5.0)) nil nil 2.0))))
+  (setq r1 (dim-leader:chip-find-route '(0.0 0.0) '(10.0 10.0) nil nil nil nil nil 1.0))
+  (dim-leader:test-check "chip-find-route L 形候选"
+    (and (= 3 (length r1))
+         (dim-leader:test-near "chip-find-route L 形代价"
+           (dim-leader:chip-route-cost r1 1.0) 22.0 1.0e-9)))
+  (setq r1 (dim-leader:chip-find-route '(0.0 0.0) '(0.0 10.0) nil nil nil nil nil 1.0))
+  (dim-leader:test-check "chip-find-route 共线直达"
+    (and (= 2 (length r1))
+         (dim-leader:test-near "chip-find-route 直达长度"
+           (dim-leader:route-length r1) 10.0 1.0e-9)))
+  (setq r1 (dim-leader:chip-find-route '(0.0 0.0) '(10.0 0.0) nil '(2.0) nil
+                                        '((4.0 6.0 -1.0 1.0)) nil 1.0))
+  (dim-leader:test-check "chip-find-route 绕开障碍盒"
+    (and r1
+         (not (dim-leader:route-hit-boxes r1 '((4.0 6.0 -1.0 1.0))))
+         (dim-leader:test-near "chip-find-route 绕行代价"
+           (dim-leader:chip-route-cost r1 1.0) 18.0 1.0e-9)))
+  (dim-leader:test-check "chip-find-route 无路返回 nil"
+    (null (dim-leader:chip-find-route '(0.0 0.0) '(10.0 0.0) nil nil nil
+                                      '((-100.0 100.0 -100.0 100.0)) nil 1.0)))
+
+  (setq plan (dim-leader:chip-side-plans
+               (list (list '(0.0 0.0) 'e1 0.0 0.0 4.0 2.0)
+                     (list '(0.0 5.0) 'e2 0.0 0.0 4.0 2.0))
+               1 10.0 0.0 3.0 2 5.0 1.0))
+  (dim-leader:test-check "chip-side-plans 右侧两行"
+    (and (= 2 (length plan))
+         (= 1 (nth 0 (car plan)))
+         (= 10.0 (nth 3 (car plan)))
+         (= 0.0 (nth 4 (car plan)))
+         (= 0 (nth 5 (car plan)))
+         (= 10.0 (nth 3 (cadr plan)))
+         (= 3.0 (nth 4 (cadr plan)))
+         (dim-leader:test-near-list "chip-side-plans 盒子"
+           (nth 7 (car plan)) '(10.0 14.0 -1.0 1.0) 1.0e-9)
+         (dim-leader:test-near-list "chip-side-plans 起点/终点"
+           (nth 8 (car plan)) '(0.0 0.0) 1.0e-9)
+         (dim-leader:test-near-list "chip-side-plans 终点"
+           (nth 9 (car plan)) '(9.5 0.0) 1.0e-9)))
+  (setq plan (dim-leader:chip-side-plans
+               (list (list '(0.0 0.0) 'e1 0.0 0.0 4.0 2.0)
+                     (list '(0.0 5.0) 'e2 0.0 0.0 4.0 2.0))
+               2 10.0 0.0 3.0 1 5.0 1.0))
+  (dim-leader:test-check "chip-side-plans 左侧两列"
+    (and (= 2 (length plan))
+         (= 2 (nth 0 (car plan)))
+         (= 10.0 (nth 3 (car plan)))
+         (= 2 (nth 5 (car plan)))
+         (= 5.0 (nth 3 (cadr plan)))
+         (dim-leader:test-near "chip-side-plans 左侧终点0"
+           (car (nth 9 (car plan))) 10.5 1.0e-9)
+         (dim-leader:test-near "chip-side-plans 左侧终点1"
+           (car (nth 9 (cadr plan))) 5.5 1.0e-9)))
+
+  (dim-leader:test-check "routes-valid-p 合法/撞盒/交叉"
+    (and (dim-leader:routes-valid-p
+           '(((0.0 0.0) (10.0 0.0)) ((0.0 5.0) (10.0 5.0))) nil)
+         (not (dim-leader:routes-valid-p
+                '(((0.0 0.0) (10.0 0.0))) '((5.0 15.0 -1.0 1.0))))
+         (not (dim-leader:routes-valid-p
+                '(((0.0 0.0) (10.0 0.0)) ((5.0 -5.0) (5.0 5.0))) nil))))
+
+  ;; chip.lsp 的颜色解析（纯字符串 -> ACI 表）
+  (dim-leader:test-check "parse-colors 数字表/空串/坏串"
+    (and (equal '(1 3 5) (dim-leader:parse-colors "1 3 5"))
+         (null (dim-leader:parse-colors ""))
+         (null (dim-leader:parse-colors nil))
+         (null (dim-leader:parse-colors "("))))
+
+  ;; ------------------------------------------------------------------
+  ;; channels 组：ch-* 纯函数与确定性带布线辅助
+  ;; ------------------------------------------------------------------
+  (dim-leader:test-check "ch-ceil 向上取整"
+    (and (= 3 (dim-leader:ch-ceil 5 2))
+         (= 2 (dim-leader:ch-ceil 4 2))
+         (= 1 (dim-leader:ch-ceil 0 2))))
+  (dim-leader:test-near "ch-sum 求和"
+    (dim-leader:ch-sum '(1 2 3)) 6.0 1.0e-9)
+  (dim-leader:test-near "ch-sum 空表"
+    (dim-leader:ch-sum nil) 0.0 1.0e-9)
+  (dim-leader:test-check "ch-sort-order 稳定排序保留同坐标"
+    (equal '(((1.0 0.0) b) ((1.0 0.0) c) ((2.0 0.0) a))
+           (dim-leader:ch-sort-order 0
+             '(((2.0 0.0) a) ((1.0 0.0) b) ((1.0 0.0) c)))))
+  (dim-leader:test-check "ch-sort-order 按 y"
+    (equal '(((0.0 1.0) a) ((0.0 2.0) b))
+           (dim-leader:ch-sort-order 1
+             '(((0.0 2.0) b) ((0.0 1.0) a)))))
+  (dim-leader:test-check "ch-buttlast 去尾"
+    (and (equal '(1 2) (dim-leader:ch-buttlast '(1 2 3)))
+         (null (dim-leader:ch-buttlast '(1)))
+         (null (dim-leader:ch-buttlast nil))))
+  (dim-leader:test-near-list "ch-isotonic 已满足间距保持原位"
+    (dim-leader:ch-isotonic '(0.0 10.0 20.0) 4.0)
+    '(0.0 10.0 20.0) 1.0e-9)
+  (dim-leader:test-near-list "ch-isotonic PAVA 合并挤压段"
+    (dim-leader:ch-isotonic '(0.0 1.0 2.0) 4.0)
+    '(-3.0 1.0 5.0) 1.0e-9)
+  (dim-leader:test-near-list "ch-isotonic 全同值"
+    (dim-leader:ch-isotonic '(0.0 0.0 0.0) 2.0)
+    '(-2.0 0.0 2.0) 1.0e-9)
+  (setq le (dim-leader:ch-left-edge '((0.0 5.0) (5.0 10.0) (1.0 3.0))))
+  (dim-leader:test-check "ch-left-edge 区间分配去重轨道"
+    (and (equal '(0 0 1) (car le))
+         (= 2 (cadr le))))
+  (setq le (dim-leader:ch-left-edge '((5.0 0.0) (1.0 3.0))))
+  (dim-leader:test-check "ch-left-edge 端点归一化"
+    (and (equal '(0 1) (car le))
+         (= 2 (cadr le))))
+  (dim-leader:test-check "ch-chunks 分段"
+    (and (equal '((1 2) (3 4) (5)) (dim-leader:ch-chunks '(1 2 3 4 5) 2))
+         (null (dim-leader:ch-chunks nil 2))))
+  (dim-leader:test-near-list "ch-spread 单点取中点"
+    (dim-leader:ch-spread 1 0.0 10.0) '(5.0) 1.0e-9)
+  (dim-leader:test-near-list "ch-spread 三点等距"
+    (dim-leader:ch-spread 3 0.0 10.0) '(0.0 5.0 10.0) 1.0e-9)
+
+  ;; 水平带：上方标签，8 元素记录 + 正交引线，端点落在文字边
+  (setq hs (dim-leader:ch-band-h
+             '(((5.0 0.0) e1 4.0 2.0))
+             T 1.0 1.0 2.0 0.0 10.0 0.0 5.0 0 0))
+  (dim-leader:test-check "ch-band-h 上方单点记录"
+    (and (= 1 (length hs))
+         (= 8 (length (car hs)))
+         (= 90 (nth 4 (car hs)))
+         (= 1 (nth 5 (car hs)))
+         (= 2 (nth 6 (car hs)))
+         (dim-leader:test-near "ch-band-h 锚点 y" (nth 3 (car hs)) 10.0 1.0e-9)
+         (dim-leader:test-near-list "ch-band-h 引线起点"
+           (car (nth 7 (car hs))) '(5.0 0.0) 1.0e-9)
+         (dim-leader:test-near-list "ch-band-h 引线终点"
+           (nth (1- (length (nth 7 (car hs)))) (nth 7 (car hs)))
+           '(5.0 8.0) 1.0e-9)))
+  (setq hs (dim-leader:ch-band-h
+             '(((5.0 0.0) e1 4.0 2.0))
+             nil 1.0 1.0 2.0 0.0 10.0 0.0 5.0 0 0))
+  (dim-leader:test-check "ch-band-h 下方单点"
+    (and (= 1 (length hs))
+         (dim-leader:test-near "ch-band-h 下方锚点 y" (nth 3 (car hs)) -5.0 1.0e-9)))
+
+  ;; 竖直带：右侧标签；检查记录与正交路由
+  (setq vs (dim-leader:ch-band-v
+             '(((0.0 5.0) e1 4.0 2.0))
+             T 1.0 1.0 2.0 0.0 5.0 0.0 10.0 0 0))
+  (dim-leader:test-check "ch-band-v 右侧单点记录"
+    (and (= 1 (length vs))
+         (= 8 (length (car vs)))
+         (= 0 (nth 4 (car vs)))
+         (= 0 (nth 5 (car vs)))
+         (= 2 (nth 6 (car vs)))
+         (dim-leader:test-near "ch-band-v 锚点 x" (nth 2 (car vs)) 8.0 1.0e-9)
+         (dim-leader:test-near-list "ch-band-v 引线起点"
+           (car (nth 7 (car vs))) '(0.0 5.0) 1.0e-9)
+         (dim-leader:test-near-list "ch-band-v 引线终点"
+           (nth (1- (length (nth 7 (car vs)))) (nth 7 (car vs)))
+           '(8.0 5.0) 1.0e-9)))
+  (setq vs (dim-leader:ch-band-v
+             '(((0.0 5.0) e1 4.0 2.0))
+             nil 1.0 1.0 2.0 0.0 5.0 0.0 10.0 0 0))
+  (dim-leader:test-check "ch-band-v 左侧单点"
+    (and (= 1 (length vs))
+         (dim-leader:test-near "ch-band-v 左侧锚点 x" (nth 2 (car vs)) -3.0 1.0e-9)))
+  (dim-leader:test-check "ch-band-h/v 空带返回 nil"
+    (and (null (dim-leader:ch-band-h nil T 1.0 1.0 2.0 0.0 10.0 0.0 5.0 0 0))
+         (null (dim-leader:ch-band-v nil T 1.0 1.0 2.0 0.0 5.0 0.0 10.0 0 0))))
+
+  ;; 所有确定性带输出应是 8 元素记录，且折线相邻点只水平/竖直变化
+  (setq ok t)
+  (foreach route (mapcar (function (lambda (r) (nth 7 r)))
+                         (append hs vs))
+    (setq c 0)
+    (while (< c (1- (length route)))
+      (if (not (or (equal (car (nth c route)) (car (nth (1+ c) route)))
+                   (equal (cadr (nth c route)) (cadr (nth (1+ c) route)))))
+        (setq ok nil))
+      (setq c (1+ c))))
+  (dim-leader:test-check "ch-band-h/v 折线全正交" ok)
+
+  (pop-var)
+  (setq ok (zerop dim-leader:*test-fail*))
+  (princ (strcat "\n结果: " (itoa dim-leader:*test-pass*) " 通过 / "
+                 (itoa dim-leader:*test-fail*) " 失败"))
+  (if (not ok)
+    (progn
+      (princ "\n失败项: ")
+      (foreach x (reverse dim-leader:*test-fails*)
+        (princ (strcat x " ")))))
+  (princ)
+  ok)
+
+(princ "\n;; dim-leader tests loaded. Run (dim-leader:test-run).\n")

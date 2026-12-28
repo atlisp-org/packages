@@ -158,6 +158,19 @@
 几何与布线工具（`box-hit-p`、`seg-rect-hit`、`eval-place`、`route-*`、`chip-*`、
 `ch-left-edge`、`ch-isotonic` 等）共 40 余个，见源码。
 
+## 纯核心自测
+
+纯几何/布线核心可在 CAD 里离线回归（不点选、不 `entmod`/`entmake`、不修改图纸）：
+
+```lisp
+(load ".../dim-leader/test.lsp")
+(dim-leader:test-run)   ;; 返回 T 全部通过 / nil 有失败，并打印通过/失败统计
+```
+
+覆盖 box / seg / route / grid / chip 与 `ch-*` 纯函数，以及 `eval-place` 与
+`eval-place-grid` 的一致性；用 `push-var` / `pop-var` 保存恢复系统变量。
+源码改动后先跑它，再跑 `verify_layouts.py` 做落盘回归。
+
 ## 依赖
 
 - `base`：kernel 与配置系统（`@:define-config` / `@:get-config` / `@:add-menus` / `@::set-config`）
@@ -172,6 +185,7 @@
 | `dim-leader.lsp` | 1295 | 配置、几何工具、识别匹配、布局 0-6、落图、菜单 |
 | `chip.lsp` | 118 | 布局 7 紧凑双侧 |
 | `channels.lsp` | 462 | 布局 8 通道布线 |
+| `test.lsp` | 460 | 纯几何核心自测（`(dim-leader:test-run)`，不绘图） |
 | `PLAN.md` | 141 | 功能扩展计划、已知缺陷与优先级 |
 
 ## 使用示例

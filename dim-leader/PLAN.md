@@ -153,7 +153,7 @@
 - **R2 统一布局结果契约（P1，1.5h）**：6/8 两种记录统一为 8 元素（0/1/2/3 补 `hj=0 vj=0`），在文件头写死契约，`run` 改为显式分派，消除"靠短记录的 nil"隐式判别。
 - **R3 布局拆分 + 名称注册表（P2，2.5h）**：9 种布局散在 3 个文件靠魔数 0-8 选择。拆为 `dim-leader-layout-N.lsp`（同步改 pkg.lsp `:FILES`），配置改填名字，`*layout-names*` 与分派表合一。
 - ~~**R4 障碍集空间索引**~~ **代码已改（未提交）** —— 均匀网格已实现于 :67-173；N1 已接入（`eval-place-grid`），N2 是同一索引剩余的一处接入点。
-- **R5 纯几何核心可测化（P1，3h）**：纯函数（box/seg/route/grid/ch-*）补单测，参照 `base/test.lsp` 的 `push-var`/`pop-var` 写法；语法层用 `atlisp-lint --sbcl`。**先补测试再动布局**——这是后续所有几何改动的安全网。
+- ~~**R5 纯几何核心可测化（P1，3h）**~~ **✅ 已完成（2026-12-28）**：新增 `dim-leader/test.lsp`（CAD 内 `(load ".../test.lsp")` 后执行 `(dim-leader:test-run)`），覆盖 box / seg / route / grid / chip / ch-* 及 `eval-place` 与 `eval-place-grid` 等价性等 100+ 条断言；参照 `base/test.lsp` 用 `push-var`/`pop-var` 保存恢复系统变量，不 `entmod`/`entmake`、不读写图形数据库；真机 AutoCAD 临时文档实测返回 `T`（全部通过），`atlisp-lint --only-errors` 0 错误。原记录：纯函数（box/seg/route/grid/ch-*）补单测，参照 `base/test.lsp` 的 `push-var`/`pop-var` 写法；语法层用 `atlisp-lint --sbcl`。**先补测试再动布局**——这是后续所有几何改动的安全网。
 - **R6 算图与写图分离（P1，1.5h）**：`run` 拆成 计算布局 → 预览/确认 → 提交写图。为 F1 试运行、F8 导出、I5 回滚提供落点。
 
 ## 7. 验证
@@ -252,7 +252,7 @@ node ../atlisp-lint/bin/atlisp-lint --file dim-leader.lsp   # 逐文件
 
 ### 阶段 3 · 性能收尾（P1，≈4.5h）
 
-R5（3h 里先做 grid/box/seg 三组单测）→ N1（0.5h `eval-place` 走网格）→ N2 + I8（0.5h `route-cross` 走网格 + 挂 `avoid-leader` 开关）→ 补测 9 布局规模曲线（n = 200/500/1000/2000）→ 更新 README 基准表。
+~~R5（3h 里先做 grid/box/seg 三组单测）~~ **✅ 已完成（`dim-leader/test.lsp` + `(dim-leader:test-run)`）** → N1（0.5h `eval-place` 走网格）→ N2 + I8（0.5h `route-cross` 走网格 + 挂 `avoid-leader` 开关）→ 补测 9 布局规模曲线（n = 200/500/1000/2000）→ 更新 README 基准表。
 
 **验收**：9 种布局在 1000 点下全部 < 2 s；曲线斜率 ≤ n^1.5。
 
@@ -285,7 +285,7 @@ R2（1.5h 统一契约）→ R3（2.5h 布局拆分 + 名称注册表）→ I14�
 | ~~N8 ssget 泄漏~~ | — | — | 已完成 | ✅ 三处 `ssget` 用完 `(setq ss/sst nil)` 释放；lint 误按不存在的 `ssset` 计数，已注明豁免 |
 | ~~R1 text-metrics~~ | — | — | 已完成 | ✅ 抽 `text-extents`/`text-metrics`，9 布局复用、减重复块约 90 行 |
 | ~~I4 盒计算 + 72/73~~ | — | — | 已完成 | ✅ 官方 TBOX2 公式，支持任意旋转与 72/73 |
-| R5 纯核心单测 | P1 | 3.0h | 3 | 后续改动的前提 |
+| ~~R5 纯核心单测~~ | — | — | 已完成 | ✅ 新增 `dim-leader/test.lsp`，`(dim-leader:test-run)` 覆盖 box/seg/route/grid/chip/ch-* 及网格/全表 `eval-place` 等价性，CAD 实测全通过 |
 | ~~N1 eval-place 走网格~~ | — | — | 已完成 | ✅ 新增 `eval-place-grid` + 记录联合包围盒分桶，布局 0 `avoid-leader=1` 改走网格，离线 500 组等价校验 0 差异 |
 | N2+I8 route-cross 走网格 | P1 | 1.0h | 3 | — |
 | F1 选择范围+试运行 | P1 | 2.0h | 4 | 依赖 R6 |

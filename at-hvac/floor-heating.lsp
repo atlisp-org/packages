@@ -215,22 +215,18 @@
     (setq i (1+ i)))
   (princ "\n全部完成!"))
 
-(defun hvac:floor-heating (boundary spacing diameter / box pts width height rows cols row-height col-width start-x start-y x y i start-pos dxf-list new-ent)
-  "在闭合多段线内绘制蛇形地暖盘管
+(defun hvac:floor-heating--snake-draw (boundary spacing diameter / box pts width height rows cols row-height col-width start-x start-y x y i start-pos dxf-list new-ent)
+  "在闭合多段线内绘制蛇形地暖盘管（无交互）。
 参数:
-  boundary: 闭合多段线图元名；nil 时提示选择
+  boundary: 闭合多段线图元名
   spacing: 管间距，nil 时取配置 @hvac:floor-heating-spacing（默认150）
   diameter: 管径，nil 时取配置 @hvac:floor-heating-pipe-diameter（默认20）
-返回值: 生成的多段线图元名；边界无效返回 nil
-示例:
-  (hvac:floor-heating (car (entsel)) 200 20)"
+返回值: 生成的多段线图元名；边界无效返回 nil"
   (if (not boundary)
-      (progn (princ "\n选择地暖区域边界（闭合多段线）: ")
-             (setq boundary (car (entsel)))))
-  (if (not boundary)
-      (progn (princ "\n未选择边界!") nil))
-  (if (not (equal (cdr (assoc 70 (entget boundary))) 1))
-      (progn (princ "\n选择的对象不是闭合多段线!") nil))
+      (progn (princ "\n未选择边界!") nil)
+      (if (not (equal (cdr (assoc 70 (entget boundary))) 1))
+          (progn (princ "\n选择的对象不是闭合多段线!") nil)
+          (progn
   (setq spacing (hvac:floor-heating-resolve-spacing spacing))
   (setq diameter (hvac:floor-heating-resolve-diameter diameter))
   (setq box (entity:getbox boundary 0)
@@ -285,7 +281,21 @@
     (setq dxf-list (append dxf-list (list (cons 10 p) (cons 40 0) (cons 41 0) (cons 42 0)))))
   (setq new-ent (entmakex dxf-list))
   (hvac:floor-heating--record new-ent spacing diameter)
-  new-ent)
+  new-ent))))
+
+(defun hvac:floor-heating (boundary spacing diameter / )
+  "在闭合多段线内绘制蛇形地暖盘管
+参数:
+  boundary: 闭合多段线图元名；nil 时提示选择
+  spacing: 管间距，nil 时取配置 @hvac:floor-heating-spacing（默认150）
+  diameter: 管径，nil 时取配置 @hvac:floor-heating-pipe-diameter（默认20）
+返回值: 生成的多段线图元名；边界无效返回 nil
+示例:
+  (hvac:floor-heating (car (entsel)) 200 20)"
+  (if (not boundary)
+      (progn (princ "\n选择地暖区域边界（闭合多段线）: ")
+             (setq boundary (car (entsel)))))
+  (hvac:floor-heating--snake-draw boundary spacing diameter))
 
 (defun hvac:floor-heating-spiral (boundary spacing diameter / box pts width height cx cy radius step-angle ang d dxf-list ent-new)
   "在闭合多段线内绘制螺旋形地暖盘管
@@ -394,10 +404,16 @@ spacing/diameter 均为 nil 时只读取；传入正数则写入配置。
   cfg)
 
 (defun @hvac:ai-floor-heating (boundary spacing diameter)
-  "AI 入口：在闭合多段线内绘制蛇形地暖盘管，返回 ename；失败返回 nil。
-spacing/diameter 为 nil 时使用配置默认值（150mm / 20mm）。
-示例: (@hvac:ai-floor-heating (car (entsel)) 150 20)"
-  (hvac:floor-heating boundary spacing diameter))
+  "AI 入口：在闭合多段线内绘制蛇形地暖盘管（无交互）。
+参数:
+  boundary: 闭合多段线图元名
+  spacing: 管间距(mm)，nil 时取配置默认值（150）
+  diameter: 管径(mm)，nil 时取配置默认值（20）"
+  "生成的多段线图元名；边界无效或绘制失败返回 nil。"
+  "(@hvac:ai-floor-heating (ssname (ssget \"_X\" '((0 . \"LWPOLYLINE\") (70 . 1))) 0) 150 20)"
+  (if boundary
+      (hvac:floor-heating--snake-draw boundary spacing diameter)
+      (progn (princ "\n未提供地暖区域边界!") nil)))
 
 (defun @hvac:ai-floor-heating-spiral (boundary spacing diameter)
   "AI 入口：在闭合多段线内绘制螺旋形地暖盘管，返回 ename；失败返回 nil。

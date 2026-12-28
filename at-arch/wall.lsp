@@ -6,9 +6,9 @@
 (defun at-arch:ai-wall (pts th / layer res)
   "AI 入口：由中心线点表与墙厚画双线墙（两端封口）。
   pts: 墙中心线点表（二维或三维点），至少 2 个。
-  t: 墙厚（数字，如 240）。
-  return: 墙图元 ename 列表；参数非法返回 nil。
-  示例: (at-arch:ai-wall '((0 0)(3600 0)(3600 2400)) 240)"
+  th: 墙厚（数字，如 240）。"
+  "墙图元 ename 列表；参数非法返回 nil。"
+  "(at-arch:ai-wall '((0 0)(3600 0)(3600 2400)) 240)"
   (if (or (null pts) (< (length pts) 2) (null th))
       (progn (princ "ai-wall: 参数缺失（pts/t）。") nil)
       (progn

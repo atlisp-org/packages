@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:35:08+08:00",
+    "generated": "2026-12-29T07:36:41+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -2134,7 +2134,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：由中心线点表与墙厚画双线墙（两端封口）。\n  pts: 墙中心线点表（二维或三维点），至少 2 个。\n  t: 墙厚（数字，如 240）。\n  return: 墙图元 ename 列表；参数非法返回 nil。\n  示例: (at-arch:ai-wall '((0 0)(3600 0)(3600 2400)) 240)"
+      "doc": "AI 入口：由中心线点表与墙厚画双线墙（两端封口）。\n  pts: 墙中心线点表（二维或三维点），至少 2 个。\n  th: 墙厚（数字，如 240）。",
+      "returns": "墙图元 ename 列表；参数非法返回 nil。",
+      "example": "(at-arch:ai-wall '((0 0)(3600 0)(3600 2400)) 240)"
     },
     {
       "name": "at-arch:ai-wall-cover",

@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 208,
+      "total": 206,
       "by_kind": {
         "compliance-mapping": 26,
         "docstring-missing": 1,
-        "example-missing": 94,
-        "returns-missing": 87
+        "example-missing": 93,
+        "returns-missing": 86
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -864,19 +864,6 @@
         "package": "at-arch",
         "source_file": "at-arch/column.lsp",
         "line": 110
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:at-arch:ai-wall",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-wall 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-arch:ai-wall",
-        "package": "at-arch",
-        "source_file": "at-arch/wall.lsp",
-        "line": 6
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1995,19 +1982,6 @@
         "package": "at-arch",
         "source_file": "at-arch/column.lsp",
         "line": 110
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-arch:ai-wall",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-wall 明确返回值说明",
-      "evidence": {
-        "entry": "at-arch:ai-wall",
-        "package": "at-arch",
-        "source_file": "at-arch/wall.lsp",
-        "line": 6
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

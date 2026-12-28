@@ -18,7 +18,7 @@
 |------|------|
 | `composing:ai-nest` | FFD + MaxRects 矩形嵌套排版，返回每件摆放坐标（无交互） |
 | `composing:ai-nest-stats` | 板材利用率统计：返回张数/已用面积/剩余面积/利用率（无交互） |
-| `composing:ai-nest-draw` | 把 `ai-nest` 结果画到 CAD（板框 + 件矩形 + 件号） |
+| `composing:ai-nest-draw` | 把 `ai-nest` 结果画到 CAD（板框 + 件矩形 + 件号 + 切缝线 + 余料标记） |
 
 示例：
 
@@ -51,7 +51,10 @@
 
 ## 配置
 
-无配置项。
+- `composing:*nest-kerf*`：可选切缝宽度（默认 0）。设置后 `ai-nest-draw` 会在每个零件轮廓
+  外偏切缝宽度/2 处绘制切缝线（4 条切割线）；未设置/为 0 时切缝线与零件轮廓重合。
+  例如 `(setq composing:*nest-kerf* 3.0)`。
+- `ai-nest-draw` 同时用 MaxRects 空闲矩形计算并绘制余料标记（矩形框 +「余料」文字）。
 
 ## 安装
 

@@ -318,38 +318,38 @@
   (list (+ maxx gap) (+ maxy gap)))
 
 (defun composing:ai-nest-draw (nest gap / ents off box sw sh p0 p1 rect item
-                               idx x y w h cpt txth)
+                               idx x y w h cpt txth kerf free)
   "AI 调用入口：把 ai-nest 排版结果画到 CAD，返回图元名列表。
 参数: nest 为 ai-nest 返回结构、gap 为件间距；每板一矩形框 + 每件一矩形 + 件号文字。"
   (if (not (numberp gap))
       (setq gap 0))
-  (setq ents nil
-        off 0.0)
+  (setq kerf (if (and (numberp composing:*nest-kerf*)
+                      (> composing:*nest-kerf* 0))
+                 composing:*nest-kerf*
+               0.0))
+  (setq ents nil off 0.0)
   (foreach sheet nest
     (setq box (composing:sheet-box sheet gap))
-    (setq sw (car box)
-          sh (cadr box))
-    (setq p0 (list off 0.0 0.0)
-          p1 (list (+ off sw) sh 0.0))
+    (setq sw (car box) sh (cadr box))
+    (setq p0 (list off 0.0 0.0) p1 (list (+ off sw) sh 0.0))
     (setq rect (entity:make-rectangle p0 p1))
-    (if rect
-        (setq ents (cons rect ents)))
+    (if rect (setq ents (cons rect ents)))
     (foreach item sheet
-      (setq idx (car item)
-            x (cadr item)
-            y (caddr item)
-            w (cadddr item)
-            h (nth 4 item))
+      (setq idx (car item) x (cadr item) y (caddr item)
+            w (cadddr item) h (nth 4 item))
       (setq p0 (list (+ off x) y 0.0)
             p1 (list (+ off x w) (+ y h) 0.0))
       (setq rect (entity:make-rectangle p0 p1))
-      (if rect
-          (setq ents (cons rect ents)))
-      (setq cpt (list (+ off x (/ w 2.0)) (+ y (/ h 2.0)) 0.0))
-      (setq txth (max 2.0 (min 20.0 (/ (min w h) 2.0))))
+      (if rect (setq ents (cons rect ents)))
+      (setq cpt (list (+ off x (/ w 2.0)) (+ y (/ h 2.0)) 0.0)
+            txth (max 2.0 (min 20.0 (/ (min w h) 2.0))))
       (setq rect (entity:addtext (itoa idx) cpt txth 0 22))
-      (if rect
-          (setq ents (cons rect ents))))
+      (if rect (setq ents (cons rect ents)))
+      (foreach rect (composing:nest-draw-cutlines off x y w h kerf)
+        (setq ents (cons rect ents))))
+    (setq free (composing:nest-sheet-free-rects sheet sw sh gap))
+    (foreach rect (composing:nest-draw-scrap off free)
+      (setq ents (cons rect ents)))
     (setq off (+ off sw gap 50.0)))
   (reverse ents))
 
@@ -494,3 +494,81 @@
                          (if st (rtos (cdr (assoc "remaining-area" st)) 2 2) "0.00")
                          "，已绘制到模型空间原点。"))
           result)))))
+
+;;; ---------------------------------------------------------------------------
+;;; 余料 / 切缝线绘制辅助
+;;; composing:*nest-kerf*: 可选的切缝宽度（默认 nil/0）；切缝线按 kerf/2 外偏。
+;;; ---------------------------------------------------------------------------
+
+(defun composing:nest-draw-cutlines (off x y w h kerf / k x0 y0 x1 y1 out p q e)
+  "内部：为单个矩形件绘制切缝线（按 kerf/2 外偏的 4 条直线），返回图元名列表。"
+  (setq k (/ (if (and (numberp kerf) (> kerf 0)) kerf 0.0) 2.0)
+        x0 (+ off x (- k))
+        y0 (- y k)
+        x1 (+ off x w k)
+        y1 (+ y h k)
+        out nil)
+  (setq p (list x0 y0 0.0) q (list x1 y0 0.0))
+  (setq e (entity:make-line p q))
+  (if e (setq out (cons e out)))
+  (setq p (list x1 y0 0.0) q (list x1 y1 0.0))
+  (setq e (entity:make-line p q))
+  (if e (setq out (cons e out)))
+  (setq p (list x1 y1 0.0) q (list x0 y1 0.0))
+  (setq e (entity:make-line p q))
+  (if e (setq out (cons e out)))
+  (setq p (list x0 y1 0.0) q (list x0 y0 0.0))
+  (setq e (entity:make-line p q))
+  (if e (setq out (cons e out)))
+  (reverse out))
+
+(defun composing:nest-sheet-free-rects (sheet sheet-w sheet-h gap
+                                        / free item x y w h used)
+  "内部：按 MaxRects 切分计算一张板内剩余空闲矩形列表，返回 (x y 宽 高) 列表。"
+  (if (not (numberp gap))
+      (setq gap 0))
+  (if (and (numberp sheet-w) (numberp sheet-h)
+           (> sheet-w 0) (> sheet-h 0))
+      (progn
+        (setq free (list (list 0.0 0.0 sheet-w sheet-h)))
+        (foreach item sheet
+          (if (and (listp item) (>= (length item) 5))
+              (progn
+                (setq x (cadr item)
+                      y (caddr item)
+                      w (cadddr item)
+                      h (nth 4 item))
+                (if (and (numberp x) (numberp y)
+                         (numberp w) (numberp h)
+                         (> w 0) (> h 0))
+                    (progn
+                      (setq used (list x y (+ w gap) (+ h gap)))
+                      (setq free (composing:maxrects-split free used)))))))
+        free)
+      nil))
+
+(defun composing:nest-draw-scrap (off free / out r fx fy fw fh p0 p1 rect cpt txth e)
+  "内部：绘制余料标记（余料矩形框 + \"余料\" 文字），返回图元名列表。"
+  (setq out nil)
+  (foreach r free
+    (setq fx (car r)
+          fy (cadr r)
+          fw (caddr r)
+          fh (cadddr r))
+    (if (and (numberp fx) (numberp fy) (numberp fw) (numberp fh)
+             (> fw 1e-6) (> fh 1e-6))
+        (progn
+          (setq p0 (list (+ off fx) fy 0.0)
+                p1 (list (+ off fx fw) (+ fy fh) 0.0))
+          (setq rect (entity:make-rectangle p0 p1))
+          (if rect
+              (setq out (cons rect out)))
+          (if (>= (min fw fh) 1.0)
+              (progn
+                (setq cpt (list (+ off fx (/ fw 2.0))
+                                (+ fy (/ fh 2.0)) 0.0))
+                (setq txth (max 1.0 (min 10.0 (/ (min fw fh) 4.0))))
+                (setq e (entity:addtext "余料" cpt txth 0 22))
+                (if e
+                    (setq out (cons e out))))))))
+  (reverse out))

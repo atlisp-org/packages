@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T21:33:26+08:00",
+    "generated": "2026-12-28T21:37:16+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1104
+    "entry_count": 1107
   },
   "packages": [
     {
@@ -20,7 +20,7 @@
       "version": "0.0.5",
       "category": "其它",
       "description": "阿甘计算器",
-      "ai_entries": 0
+      "ai_entries": 3
     },
     {
       "name": "agan-vport-syn",
@@ -661,6 +661,54 @@
     }
   ],
   "entries": [
+    {
+      "name": "agan-cal:ai-convert",
+      "package": "agan-cal",
+      "namespace": "agan-cal",
+      "local_name": "ai-convert",
+      "params": [
+        "val",
+        "from",
+        "to"
+      ],
+      "source_file": "agan-cal/agancal.lsp",
+      "line": 556,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：单位换算并返回格式化结果字符串；参数无效返回 nil。\n支持 mm/毫米、inch/in/英寸、尺/市尺、m/米。\n示例: (agan-cal:ai-convert 100 \"mm\" \"inch\")"
+    },
+    {
+      "name": "agan-cal:ai-history",
+      "package": "agan-cal",
+      "namespace": "agan-cal",
+      "local_name": "ai-history",
+      "params": [
+        "n"
+      ],
+      "source_file": "agan-cal/agancal.lsp",
+      "line": 456,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：读取最近 n 条历史记录并返回列表（默认 20），不弹框、不等待输入。\n示例: (agan-cal:ai-history 5)"
+    },
+    {
+      "name": "agan-cal:ai-report",
+      "package": "agan-cal",
+      "namespace": "agan-cal",
+      "local_name": "ai-report",
+      "params": [
+        "lst",
+        "pt"
+      ],
+      "source_file": "agan-cal/agancal.lsp",
+      "line": 383,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：批量生成\"算式=结果\"对照表（ACAD_TABLE），无交互、不弹框。\nlst: 图元列表 / 选择集 / 算式字符串列表；pt: 表格插入点（WCS）。\n成功返回表格图元 ename，无有效算式或未指定插入点返回 nil。\n示例: (agan-cal:ai-report (ssget '((0 . \"*TEXT\"))) '(0 0 0))"
+    },
     {
       "name": "al-plate:ai-cone-unfold",
       "package": "al-plate",

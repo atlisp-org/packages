@@ -9,14 +9,14 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 267,
+      "total": 273,
       "by_kind": {
         "compliance-mapping": 27,
         "docstring-missing": 1,
-        "example-missing": 129,
-        "returns-missing": 110
+        "example-missing": 132,
+        "returns-missing": 113
       },
-      "registry_entries": 1104,
+      "registry_entries": 1107,
       "compliance_rules": 48,
       "benchmark_cases": 12
     }
@@ -996,6 +996,45 @@
         "package": "at-text",
         "source_file": "at-text/font-ext.lsp",
         "line": 77
+      },
+      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
+    },
+    {
+      "id": "example:agan-cal:ai-convert",
+      "kind": "example-missing",
+      "priority": "P2",
+      "title": "为 agan-cal:ai-convert 补可执行的调用示例",
+      "evidence": {
+        "entry": "agan-cal:ai-convert",
+        "package": "agan-cal",
+        "source_file": "agan-cal/agancal.lsp",
+        "line": 556
+      },
+      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
+    },
+    {
+      "id": "example:agan-cal:ai-history",
+      "kind": "example-missing",
+      "priority": "P2",
+      "title": "为 agan-cal:ai-history 补可执行的调用示例",
+      "evidence": {
+        "entry": "agan-cal:ai-history",
+        "package": "agan-cal",
+        "source_file": "agan-cal/agancal.lsp",
+        "line": 456
+      },
+      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
+    },
+    {
+      "id": "example:agan-cal:ai-report",
+      "kind": "example-missing",
+      "priority": "P2",
+      "title": "为 agan-cal:ai-report 补可执行的调用示例",
+      "evidence": {
+        "entry": "agan-cal:ai-report",
+        "package": "agan-cal",
+        "source_file": "agan-cal/agancal.lsp",
+        "line": 383
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -2426,6 +2465,45 @@
         "package": "at-pm",
         "source_file": "at-pm/frame.lsp",
         "line": 186
+      },
+      "acceptance": "returns 非空；doc 与实现一致"
+    },
+    {
+      "id": "returns:agan-cal:ai-convert",
+      "kind": "returns-missing",
+      "priority": "P2",
+      "title": "为 agan-cal:ai-convert 明确返回值说明",
+      "evidence": {
+        "entry": "agan-cal:ai-convert",
+        "package": "agan-cal",
+        "source_file": "agan-cal/agancal.lsp",
+        "line": 556
+      },
+      "acceptance": "returns 非空；doc 与实现一致"
+    },
+    {
+      "id": "returns:agan-cal:ai-history",
+      "kind": "returns-missing",
+      "priority": "P2",
+      "title": "为 agan-cal:ai-history 明确返回值说明",
+      "evidence": {
+        "entry": "agan-cal:ai-history",
+        "package": "agan-cal",
+        "source_file": "agan-cal/agancal.lsp",
+        "line": 456
+      },
+      "acceptance": "returns 非空；doc 与实现一致"
+    },
+    {
+      "id": "returns:agan-cal:ai-report",
+      "kind": "returns-missing",
+      "priority": "P2",
+      "title": "为 agan-cal:ai-report 明确返回值说明",
+      "evidence": {
+        "entry": "agan-cal:ai-report",
+        "package": "agan-cal",
+        "source_file": "agan-cal/agancal.lsp",
+        "line": 383
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

@@ -79,7 +79,7 @@ INSERT/ELLIPSE/SPLINE，其余类型跳过并计入 `skipped`。
 | P2 | mini_freehand | 手绘抖动效果 | 线段加随机扰动 |
 | P2 | mini_mpolyout | 带宽度多段线变线框 | ✅ 已实现 `at-edit:ai-polyout` / `at-edit:polyout` / `C:MPOLYOUT`（edit-extra.lsp：按全局/逐段宽度偏移展开，开放多段线生成 1 条闭合轮廓、闭合多段线生成内外 2 条环；直线斜接、等宽弧保留凸度、变宽弧分段近似；支持删除原件） |
 | P2 | mini_chk_open | 检查闭合画圆 | ✅ 已实现 `at-edit:ai-chk-open` / `at-edit:chk-open` / `C:CHKOPEN`（chk-open.lsp：端点聚类检测开口，LINE/ARC/多段线/SPLINE 均支持，在开口端点画圆标记，可指定容差/半径/图层） |
-| P2 | mini_BlockWipeouts | 给块添加遮罩 | 块内边界生成遮罩 |
+| P2 | mini_BlockWipeouts | 给块添加遮罩 | ✅ 已实现 `at-edit:ai-block-wipeout` / `at-edit:block-wipeout` / `C:BLOCKWIPEOUT`（按块定义内闭合边界生成 WIPEOUT 并写入块定义，所有块参照共享遮罩且置于块绘制顺序底层） |
 | P2 | mini_blk2lay0 | 块内实体到 0 层 | 块定义内实体改层 |
 | P2 | mini_exptoblay | 炸开到块层 | 炸开后继承块所在层 |
 | P2 | mini_group_creat / explode | 快速建组 / 炸组 | `(command "_.GROUP")` 封装 |
@@ -223,4 +223,10 @@ INSERT/ELLIPSE/SPLINE，其余类型跳过并计入 `skipped`。
 
 - 落实 P2 `mini_chk_open`（检查闭合画圆）：新增 `chk-open.lsp`，`at-edit:ai-chk-open`、`at-edit:chk-open`、`C:CHKOPEN`，菜单「编辑扩展8 > 检查闭合画圆」。
 - 支持 LINE/ARC/LWPOLYLINE/POLYLINE/SPLINE：端点按容差聚类，未与其他端点相连的端点判为开口并在该处画圆标记；已闭合（含首尾重合）多段线、圆、椭圆计为闭合不标记；同位置只画一个圆。返回 alist 含 `open`/`closed`/`points`/`circles`。
+- `atlisp-lint` 0 error。
+
+## 补充十五（2026-12-28）
+
+- 落实 P2 `mini_BlockWipeouts`（给块添加遮罩）：在 `pline.lsp` 新增 `at-edit:ai-block-wipeout`、`at-edit:block-wipeout`、`C:BLOCKWIPEOUT`，菜单「迷你编辑 > 块内边界生成遮罩」。
+- 输入支持块名 / 块参照图元 / 选择集 / 列表；遍历块定义内闭合 LWPOLYLINE/POLYLINE/CIRCLE/ELLIPSE/SPLINE 边界，临时复制到模型空间用 WIPEOUT 命令生成遮罩后写回块定义，并把遮罩置于块绘制顺序底层；可选删除原边界，跳过外部参照块与无闭合边界的块。
 - `atlisp-lint` 0 error。

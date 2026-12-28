@@ -19,6 +19,7 @@
 ;;   quick-block / ai-quick-block    快速作块
 ;;   explode-block / ai-explode-block 递归炸块
 ;;   wipeout / ai-wipeout            由边界生成遮罩
+;;   block-wipeout / ai-block-wipeout 给块内闭合边界生成遮罩
 ;;   erase-wipeout / ai-erase-wipeout 删除遮罩
 ;; ============================================================
 
@@ -1783,6 +1784,265 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
       (at-edit:pl-undo-end)
       (if res (princ "\n已生成遮罩。") (princ "\n生成失败。"))
       res)))
+
+;; ------------------------------------------------------------
+;; 15b. 给图块添加遮罩（块内闭合边界生成 WIPEOUT）
+;; ------------------------------------------------------------
+
+(defun at-edit:bw-name-of (x / ty d name)
+  "内部：把块名/块引用/块表头图元转为块名字符串，失败返回 nil。"
+  "string 或 nil"
+  "(at-edit:bw-name-of (car (entsel)))"
+  (cond
+    ((= 'STR (type x)) x)
+    ((and (= 'ENAME (type x)) (entget x))
+     (setq ty (at-edit:ent-type x)
+           d (entget x))
+     (cond
+       ((= ty "INSERT") (entity:getdxf x 2))
+       ((= ty "BLOCK")
+        (if (assoc 2 d) (cdr (assoc 2 d)) nil))
+       (t nil)))
+    (t nil)))
+
+(defun at-edit:bw-block-ok-p (name / rec flags)
+  "内部：判断块定义是否存在且不是外部参照。"
+  "T 或 nil"
+  "(at-edit:bw-block-ok-p \"MYBLK\")"
+  (setq rec (tblsearch "BLOCK" name))
+  (if (null rec)
+    nil
+    (progn
+      (setq flags (if (assoc 70 rec) (cdr (assoc 70 rec)) 0))
+      (if (logand 4 flags) nil T))))
+
+(defun at-edit:bw-block-ents (name / b v d res)
+  "内部：取块定义内的图元名列表（不含 ENDBLK）。"
+  "图元名列表"
+  "(at-edit:bw-block-ents \"MYBLK\")"
+  (setq b (tblobjname "BLOCK" name))
+  (if b
+    (progn
+      (setq v (entnext b))
+      (while (and v
+                  (setq d (entget v))
+                  (not (member (cdr (assoc 0 d))
+                               '("ENDBLK" "ENDSEQ"))))
+        (setq res (append res (list v)))
+        (setq v (entnext v))))
+    nil)
+  res)
+
+(defun at-edit:bw-closed-p (ent / ty data pts closed d)
+  "内部：判断图元是否可作为遮罩边界（闭合曲线）。"
+  "T 或 nil"
+  "(at-edit:bw-closed-p (car (entsel)))"
+  (setq ty (at-edit:ent-type ent))
+  (cond
+    ((member ty '("LWPOLYLINE" "POLYLINE"))
+     (setq data (at-edit:pline-data ent))
+     (if data
+       (progn
+         (setq pts (car data)
+               closed (nth 5 data))
+         (if (and (>= (length pts) 3)
+                  (or closed
+                      (< (at-edit:2d-dist (car pts) (car (reverse pts)))
+                         1e-6)))
+           T nil))
+       nil))
+    ((member ty '("CIRCLE" "ELLIPSE")) T)
+    ((= ty "SPLINE")
+     (setq d (entget ent))
+     (if (= 1 (logand 1 (if (assoc 70 d) (cdr (assoc 70 d)) 0))) T nil))
+    (t nil)))
+
+(defun at-edit:bw-copy-obj (obj owner / doc arr res lst)
+  "内部：用 CopyObjects 把 VLA 对象复制到指定 owner，返回新 ename 或 nil。"
+  "ename 或 nil"
+  "(at-edit:bw-copy-obj obj mspace)"
+  (if (or (null obj) (null owner))
+    nil
+    (progn
+      (setq doc (vla-get-activedocument (vlax-get-acad-object)))
+      (setq arr (vlax-make-safearray vlax-vbObject '(0 . 0)))
+      (vlax-safearray-put-element arr 0 obj)
+      (setq res (vl-catch-all-apply
+                 'vla-CopyObjects
+                 (list doc arr owner)))
+      (if (or (null res) (vl-catch-all-error-p res))
+        nil
+        (progn
+          (setq lst (vl-catch-all-apply
+                     'vlax-safearray->list (list res)))
+          (if (and lst (listp lst) (car lst)
+                   (not (vl-catch-all-error-p lst)))
+            (progn
+              (setq lst (vl-catch-all-apply
+                         'vlax-vla-object->ename (list (car lst))))
+              (if (or (null lst) (vl-catch-all-error-p lst))
+                nil
+                lst))
+            nil))))))
+
+(defun at-edit:bw-send-back (blkobj ent / dict st obj arr res)
+  "内部：把块定义内图元移到块绘制顺序最底层（失败静默）。"
+  "T 或 nil"
+  "(at-edit:bw-send-back blkobj ent)"
+  (setq res nil)
+  (if (and blkobj ent)
+    (progn
+      (setq dict (vl-catch-all-apply
+                  'vla-GetExtensionDictionary (list blkobj)))
+      (if (vl-catch-all-error-p dict) (setq dict nil))
+      (if dict
+        (setq st (vl-catch-all-apply
+                  'vla-GetObject (list dict "ACAD_SORTENTS")))
+        (setq st nil))
+      (if (or (null st) (vl-catch-all-error-p st))
+        (if dict
+          (setq st (vl-catch-all-apply
+                    'vla-AddObject
+                    (list dict "AcDbSortentsTable" "ACAD_SORTENTS")))
+          nil)
+        nil)
+      (if (and st (not (vl-catch-all-error-p st)))
+        (progn
+          (setq obj (vl-catch-all-apply
+                     'vlax-ename->vla-object (list ent)))
+          (if (and obj (not (vl-catch-all-error-p obj)))
+            (progn
+              (setq arr (vlax-make-safearray
+                         vlax-vbObject '(0 . 0)))
+              (vlax-safearray-put-element arr 0 obj)
+              (setq res (vl-catch-all-apply
+                         'vla-MoveToBottom (list st arr)))
+              (if (vl-catch-all-error-p res)
+                (setq res nil)
+                (setq res T))))))))
+  res)
+
+(defun at-edit:bw-boundary->wipeout (e blkobj mspace del
+                                       / temp last-ent w wblk layer)
+  "内部：把块内一条闭合边界转为遮罩并写回块定义，返回新遮罩或 nil。"
+  "ename 或 nil"
+  "(at-edit:bw-boundary->wipeout e blkobj mspace nil)"
+  (setq temp (at-edit:bw-copy-obj (vlax-ename->vla-object e) mspace)
+        wblk nil)
+  (if (null temp)
+    nil
+    (progn
+      (setq last-ent (entlast))
+      (vl-catch-all-apply
+       (function (lambda () (command "_.WIPEOUT" "_P" temp)))
+       nil)
+      (setq w (entlast))
+      (if (and w (not (equal w last-ent))
+               (= "WIPEOUT" (at-edit:ent-type w)))
+        (progn
+          (setq wblk (at-edit:bw-copy-obj
+                      (vlax-ename->vla-object w) blkobj))
+          (if wblk
+            (progn
+              (setq layer (entity:getdxf e 8))
+              (if layer
+                (vl-catch-all-apply
+                 'vla-put-Layer
+                 (list (vlax-ename->vla-object wblk) layer)))
+              (at-edit:bw-send-back blkobj wblk)
+              (if del
+                (vl-catch-all-apply
+                 'vla-delete (list (vlax-ename->vla-object e))))))
+          (if (and w (entget w))
+            (vl-catch-all-apply 'entdel (list w))))
+        (progn
+          (princ "\n边界无法生成遮罩。")
+          nil))
+      (if (and temp (entget temp))
+        (vl-catch-all-apply 'entdel (list temp)))
+      wblk)))
+
+(defun at-edit:ai-block-wipeout (blocks del
+                                 / lst x name names ents blkobj doc
+                                   mspace e wblk res)
+  "AI 调用：给图块添加遮罩——按块定义内闭合边界生成遮罩(WIPEOUT)。
+参数: blocks 块名 / INSERT 图元 / 选择集 / 图元或块名列表；
+      del 非 nil 时生成后删除块内原边界（默认保留边界）。
+支持块内闭合 LWPOLYLINE/POLYLINE/CIRCLE/ELLIPSE/SPLINE 边界；
+遮罩写入块定义（被同一块的所有参照共享），置于块绘制顺序底层，
+跳过外部参照块与无闭合边界的块。
+返回: 新生成的 WIPEOUT 图元列表，未生成返回 nil。
+示例: (at-edit:ai-block-wipeout (ssget '((0 . \"INSERT\"))) nil)
+      (at-edit:ai-block-wipeout \"MYBLK\" T)"
+  "图元列表或 nil"
+  "(at-edit:ai-block-wipeout (ssget '((0 . \"INSERT\"))) nil)"
+  (if (= 'PICKSET (type blocks))
+    (setq lst (pickset:to-list blocks))
+    (if (listp blocks)
+      (setq lst blocks)
+      (setq lst (list blocks))))
+  (setq names nil)
+  (foreach x lst
+    (setq name (at-edit:bw-name-of x))
+    (if (and name
+             (at-edit:bw-block-ok-p name)
+             (not (member name names)))
+      (setq names (append names (list name)))))
+  (if (null names)
+    (progn
+      (princ "\nat-edit:ai-block-wipeout: 没有有效的块定义。")
+      nil)
+    (progn
+      (setq doc (vla-get-activedocument (vlax-get-acad-object))
+            mspace (vla-get-ModelSpace doc)
+            res nil)
+      (foreach name names
+        (setq blkobj (vl-catch-all-apply
+                      'vla-item (list (vla-get-Blocks doc) name)))
+        (if (vl-catch-all-error-p blkobj) (setq blkobj nil))
+        (setq ents (if blkobj (at-edit:bw-block-ents name) nil))
+        (cond
+          ((null blkobj)
+           (princ (strcat "\n块 " name " 不存在或无法访问。")))
+          ((null ents)
+           (princ (strcat "\n块 " name " 内没有图元。")))
+          (t
+           (setq wblk nil)
+           (foreach e ents
+             (if (at-edit:bw-closed-p e)
+               (progn
+                 (setq wblk (at-edit:bw-boundary->wipeout
+                             e blkobj mspace del))
+                 (if wblk
+                   (setq res (append res (list wblk)))))))
+           (if (null wblk)
+             (princ (strcat "\n块 " name " 内未找到闭合边界。"))))))
+      (if res
+        (progn
+          (vl-catch-all-apply 'vla-Regen (list doc 1))
+          res)
+        nil))))
+
+(defun at-edit:block-wipeout (/ ents res)
+  "给图块添加遮罩（选择块参照，按块内闭合边界生成遮罩）"
+  "新生成的遮罩图元列表或 nil"
+  "(at-edit:block-wipeout)"
+  (setq ents (at-edit:pl-ssget "\n选择要添加遮罩的图块: " "INSERT"))
+  (if (null ents)
+    (progn (princ "\n未选择图块。") nil)
+    (progn
+      (at-edit:pl-undo-begin)
+      (setq res (at-edit:ai-block-wipeout ents nil))
+      (at-edit:pl-undo-end)
+      (princ (strcat "\n已在块内生成 "
+                     (itoa (if res (length res) 0))
+                     " 个遮罩。"))
+      res)))
+
+(defun c:BLOCKWIPEOUT ()
+  "给图块添加遮罩命令"
+  (at-edit:block-wipeout)
+  (princ))
 
 ;; ------------------------------------------------------------
 ;; 16. 删除遮罩

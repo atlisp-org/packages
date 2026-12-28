@@ -58,6 +58,7 @@ CAD 命令行：`@I at-edit` 或 `(@:package-install "at-edit")`。
 | `at-edit:quick-block` | 快速作块 |
 | `at-edit:explode-block` | 全能炸块（递归嵌套） |
 | `at-edit:wipeout` | 由边界生成遮罩 |
+| `at-edit:block-wipeout` / `C:BLOCKWIPEOUT` | 给图块添加遮罩（块内闭合边界生成遮罩） |
 | `at-edit:erase-wipeout` | 删除遮罩 |
 | `at-edit:wipeout-frame` / `C:WIPEOUTFRAME` | 遮罩外框开关（切换 WIPEOUTFRAME） |
 
@@ -115,6 +116,7 @@ CAD 命令行：`@I at-edit` 或 `(@:package-install "at-edit")`。
 | `at-edit:ai-quick-block` | ents name basept [del-src] | 快速作块 |
 | `at-edit:ai-explode-block` | ents [depth] | 递归炸块，depth 缺省 10 |
 | `at-edit:ai-wipeout` | ent [del] | 封闭边界生成遮罩 |
+| `at-edit:ai-block-wipeout` | blocks [del] | 给图块添加遮罩：`blocks` 为块名/INSERT/选择集/列表，按块定义内闭合边界生成遮罩并写入块定义，`del` 非 nil 删除原边界；返回新遮罩列表 |
 | `at-edit:ai-erase-wipeout` | [ents] | 省略则删除全部遮罩 |
 | `at-edit:ai-wipeout-frame` | [state] | 查询/设置 WIPEOUTFRAME：nil 查询，0 关，1 显示并打印，2 仅显示，T/`"ON"`/`"OFF"`/`"TOGGLE"` 切换 |
 

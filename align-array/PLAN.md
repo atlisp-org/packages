@@ -56,7 +56,7 @@
 - **I6 自动识别性能（P2）**：zidongshibie_WL 全对象对比，大图纸卡；加 `getconf` 限制 + 进度提示。
 
 ## 5. 重构（REFACTOR）
-- **R1 单文件拆分（P1）**：1405 行 → 按功能拆 `align.lsp`（S_DQcx/S_PLcx/DQ_BK/PL_BK）、`array.lsp`（zhenlie_*）、`tukuang.lsp`（chatukuang*）、`detect.lsp`（zidongshibie_*）、`dcl.lsp`（make-dcl-pl/setdate），pkg.lsp :FILES 同步。
+- **R1 单文件拆分（P1，✅ 已修 2026-12-28）**：1405 行 → 按功能拆 `align.lsp`（S_DQcx/S_PLcx/DQ_BK/PL_BK）、`array.lsp`（zhenlie_*）、`tukuang.lsp`（chatukuang*）、`detect.lsp`（zidongshibie_WL/maketukuangxian 及 ebox/area/pt4/PtInPoly/quchongfu）、`dcl.lsp`（make-dcl-pl/setdate/S_RECT/S_RECT2/S_RECT3/S_PGON/S_toggle/fuzhizhenlie/chongpaizhenlie），`align-array.lsp` 保留主入口、公共工具与分类调度；`pkg.lsp` :FILES 已同步，README 源文件表已更新。
 - **R2 调度表驱动（P2）**：:126-200 的 20 项 cond × 5 类嵌套重复严重（dd 1-6 结构完全相同仅参数不同）；改参数表 `((方向 基点模式 9pt-idx) …)` + 单一分发函数。
 - **R3 工具函数提取（P2）**：ss9pt/enbox/ebox/PtInPoly/quchongfu 与 lib（geometry/pickset/list）重复，统一复用。
 
@@ -72,7 +72,7 @@
 | I2 全局前缀 | P1 | 1.5h | ✅ 已修 2026-12-28：统一 `align-array:` 前缀，补齐局部变量声明 |
 | I3 UCS | P1 | 1h | — |
 | I4 群组 | P1 | 2h | — |
-| R1 拆文件 | P1 | 2h | — |
+| R1 拆文件 | P1 | 2h | ✅ 已修 2026-12-28：拆为 align-array/dcl/align/tukuang/detect/array 六个源文件，pkg.lsp :FILES 同步 |
 | I5 error | P1 | 0.5h | — |
 | F1 布局空间 | P1 | 3h | 价值最高 |
 | I6 性能 | P2 | 1h | — |

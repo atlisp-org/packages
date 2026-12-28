@@ -12,6 +12,11 @@
   (:description . "对齐排列、图框排版")
   (:url . "http://atlisp.cn")
   (:files . ("align-array"
+              "dcl"
+              "align"
+              "tukuang"
+              "detect"
+              "array"
               ;; you can add file name that you will included in the package.
               ;; lsp file must not input extand name.
               ))))

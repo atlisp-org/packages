@@ -37,22 +37,166 @@
   (@::prompt "框选要去除真彩色的图元,用索引色替换。")
   (prompt "请框选要去除真彩色的图元:")
   (entity:deldxf (ssget '((-4 . ">") (420 . 0))) 420))
-;; R2: DCL 对话框数据表与生成器（不再写临时 dcl 后逐行解析）
-(defun at-color:dcl-obj-colors ()
-  "内部：快速改色对话框对象色按钮数据表（键字符串 . ACI 颜色号）。"
-  "((key . color) ...)"
-  "(at-color:dcl-obj-colors)"
-  '(("1" . 1) ("2" . 2) ("3" . 3)
-    ("4" . 4) ("5" . 5) ("6" . 6)
-    ("7" . 7) ("8" . 8) ("9" . 9)))
+;; F4 自定义色库：3 组×9 色，配置存 @at-color:color-library（字符串序列化，内核可持久化）
+(if @:define-config
+    (@:define-config '@at-color:color-library
+      "1,2,3,4,5,6,7,8,9;1,2,3,4,5,6,7,8,9;1,2,3,4,5,6,7,8,9"
+      "快速改色对话框色库：3 组×9 个 ACI 颜色号，格式 组1(逗号分隔);组2;组3"))
 
-(defun at-color:dcl-layer-colors ()
-  "内部：快速改色对话框图层色按钮数据表（键字符串 . ACI 颜色号）。"
+(defun at-color:default-color-library ()
+  "内部：默认色库（3 组×9 色，三组均为 1~9）。"
+  "((1 ... 9) (1 ... 9) (1 ... 9))"
+  "(at-color:default-color-library)"
+  '((1 2 3 4 5 6 7 8 9)
+    (1 2 3 4 5 6 7 8 9)
+    (1 2 3 4 5 6 7 8 9)))
+
+(defun at-color:lib-split (str sep / res cur i n c)
+  "内部：按单字符 sep 拆分字符串，忽略空段。"
+  "字符串列表"
+  "(at-color:lib-split \"1,2\" \",\")"
+  (setq res nil cur "" i 1 n (strlen str))
+  (while (<= i n)
+    (setq c (substr str i 1))
+    (if (= c sep)
+        (progn
+          (if (/= cur "") (setq res (append res (list cur))))
+          (setq cur ""))
+        (setq cur (strcat cur c)))
+    (setq i (1+ i)))
+  (if (/= cur "") (setq res (append res (list cur))))
+  res)
+
+(defun at-color:lib-aci-str-p (s / i n c ok)
+  "内部：判断字符串是否为 0~255 的整数字面量。"
+  "T 或 nil"
+  "(at-color:lib-aci-str-p \"190\")"
+  (setq i 1 n (strlen s) ok (> n 0))
+  (while (and ok (<= i n))
+    (setq c (substr s i 1))
+    (if (or (< c "0") (> c "9")) (setq ok nil))
+    (setq i (1+ i)))
+  (and ok (<= (atoi s) 255)))
+
+(defun at-color:parse-color-group (grp default / res n x tok i)
+  "内部：解析单个色库组为 9 个 ACI（0~255），不足补 default 对应位置。"
+  "9 个颜色号的列表"
+  "(at-color:parse-color-group \"1,2,3\" '(1 2 3 4 5 6 7 8 9))"
+  (setq res nil n 0)
+  (cond
+    ((listp grp)
+     (foreach x grp
+       (if (and (< n 9) (numberp x) (>= x 0) (<= x 255))
+           (setq res (append res (list (fix x)))
+                 n (1+ n)))))
+    ((and (= (type grp) 'STR) (/= grp ""))
+     (foreach tok (at-color:lib-split grp ",")
+       (setq tok (vl-string-trim " \t" tok))
+       (if (and (< n 9) (at-color:lib-aci-str-p tok))
+           (setq res (append res (list (atoi tok)))
+                 n (1+ n))))))
+  (setq i n)
+  (while (< i 9)
+    (setq res (append res (list (nth i default)))
+          i (1+ i)))
+  res)
+
+(defun at-color:normalize-color-library (lib / groups def res g)
+  "内部：把色库配置值规范化为 3 组×9 个 0~255 ACI 颜色号。"
+  "3 组×9 色列表"
+  "(at-color:normalize-color-library \"1,2,3,4,5,6,7,8,9\")"
+  (setq def (at-color:default-color-library)
+        groups nil)
+  (cond
+    ((and (listp lib) lib (numberp (car lib)))
+     (setq groups (list lib)))
+    ((listp lib)
+     (setq groups lib))
+    ((= (type lib) 'STR)
+     (setq groups (at-color:lib-split lib ";"))))
+  (setq res nil g 0)
+  (while (< g 3)
+    (setq res (append res (list (at-color:parse-color-group (nth g groups) (nth g def))))
+          g (1+ g)))
+  res)
+
+(defun at-color:color-library->str (lib / s g grp i)
+  "内部：把 3 组×9 色库序列化为配置字符串。"
+  "字符串 \"组1;组2;组3\""
+  "(at-color:color-library->str (at-color:default-color-library))"
+  (setq s "" g 0)
+  (while (< g 3)
+    (if (> g 0) (setq s (strcat s ";")))
+    (setq grp (nth g lib) i 0)
+    (foreach x grp
+      (if (> i 0) (setq s (strcat s ",")))
+      (setq s (strcat s (itoa x))
+            i (1+ i)))
+    (setq g (1+ g)))
+  s)
+
+(defun at-color:get-color-library (/ raw)
+  "读取快速改色对话框色库：3 组×9 个 ACI 颜色号（配置项 @at-color:color-library）。
+   配置缺失或非法时回退默认色库（三组 1~9）。"
+  "3 组×9 色列表 ((c1 ... c9) (c1 ... c9) (c1 ... c9))"
+  "(at-color:get-color-library)"
+  (setq raw (if @:get-config (@:get-config '@at-color:color-library)))
+  (at-color:normalize-color-library raw))
+
+(defun at-color:set-color-library (lib / norm)
+  "设置快速改色对话框色库（最多 3 组×9 个 0~255 ACI 颜色号），写入配置 @at-color:color-library。
+   lib 可为 3 组列表、单组列表或 \"组1;组2;组3\" 字符串；不足补默认，非法项忽略。"
+  "规范化后的 3 组×9 色列表；保存失败返回 nil"
+  "(at-color:set-color-library '((1 2 3 4 5 6 7 8 9) (30 40 50 60 70 80 90 100 110) (190 15 1 2 3 4 5 6 7)))"
+  (setq norm (at-color:normalize-color-library lib))
+  (if (and norm @:set-config)
+      (progn
+        (@:set-config '@at-color:color-library (at-color:color-library->str norm))
+        norm)
+      nil))
+
+;; R2: DCL 对话框数据表与生成器（不再写临时 dcl 后逐行解析）
+(defun at-color:dcl-obj-colors (group / lib g colors base i res)
+  "内部：快速改色对话框对象色按钮数据表（键字符串 . ACI 颜色号），group 为 0~2 色库组。
+   组 0 键 1~9，组 1 键 21~29，组 2 键 31~39（保持旧键位契约）。"
   "((key . color) ...)"
-  "(at-color:dcl-layer-colors)"
-  '(("51" . 1) ("52" . 2) ("53" . 3)
-    ("54" . 4) ("55" . 5) ("56" . 6)
-    ("57" . 7) ("58" . 8) ("59" . 9)))
+  "(at-color:dcl-obj-colors 0)"
+  (setq lib (at-color:get-color-library)
+        g (if (and (numberp group) (>= group 0) (< group 3)) (fix group) 0)
+        base (cond ((= g 1) 20) ((= g 2) 30) (t 0))
+        colors (nth g lib)
+        i 0 res nil)
+  (foreach c colors
+    (setq res (append res (list (cons (itoa (+ base (1+ i))) c)))
+          i (1+ i)))
+  res)
+
+(defun at-color:dcl-layer-colors (group / lib g colors base i res)
+  "内部：快速改色对话框图层色按钮数据表（键字符串 . ACI 颜色号），group 为 0~2 色库组。
+   组 0 键 51~59，组 1 键 61~69，组 2 键 71~79（保持旧键位契约）。"
+  "((key . color) ...)"
+  "(at-color:dcl-layer-colors 0)"
+  (setq lib (at-color:get-color-library)
+        g (if (and (numberp group) (>= group 0) (< group 3)) (fix group) 0)
+        base (cond ((= g 1) 60) ((= g 2) 70) (t 50))
+        colors (nth g lib)
+        i 0 res nil)
+  (foreach c colors
+    (setq res (append res (list (cons (itoa (+ base (1+ i))) c)))
+          i (1+ i)))
+  res)
+
+(defun at-color:dcl-library-row (label buttons / row tile)
+  "内部：生成一行色库按钮（左侧组标签文本 + 9 个色块 image_button）。"
+  "DCL :row 行字符串"
+  "(at-color:dcl-library-row \"色库1\" (at-color:dcl-obj-colors 0))"
+  (setq row (strcat "      :text{label=\"" label "\";width=3;}"))
+  (foreach b buttons
+    (setq tile (strcat "      :image_button{key=\"" (car b)
+                       "\";color=" (itoa (cdr b))
+                       ";width=2.4;height=1.2;horizontal_margin=none;}"))
+    (setq row (strcat row tile)))
+  (strcat "     :row{" row "}"))
 
 (defun at-color:dcl-color-rows (buttons width / rows row n tile)
   "内部：把颜色按钮数据表按每行 3 个生成 :row DCL 行（width 为字符串）。"
@@ -86,8 +230,8 @@
     (setq row (strcat row tile)))
   (strcat "     :row{" row "}"))
 
-(defun at-color:dcl-lines (/ lines x)
-  "内部：由数据表程序化生成快速改色对话框 DCL 全部行。"
+(defun at-color:dcl-lines (/ lines x g)
+  "内部：由数据表程序化生成快速改色对话框 DCL 全部行（含 3 组×9 色自定义色库）。"
   "DCL 行字符串列表（首行为自定义 buttonGL 控件定义）"
   "(at-color:dcl-lines)"
   (setq lines
@@ -96,18 +240,30 @@
           "  ksgs : dialog{"
           "  label=\"快速改色\";"
           "     :column{"
-          "      :boxed_column{label=\"改对象颜色\";"))
-  (foreach x (at-color:dcl-color-rows (at-color:dcl-obj-colors) "5")
-    (setq lines (append lines (list x))))
+          "      :boxed_column{label=\"改对象颜色(色库1-3组)\";"))
+  (setq g 0)
+  (while (< g 3)
+    (setq lines (append lines
+                        (list
+                          (at-color:dcl-library-row
+                            (strcat "色库" (itoa (1+ g)))
+                            (at-color:dcl-obj-colors g)))))
+    (setq g (1+ g)))
   (setq lines (append lines
                       (list
                         (at-color:dcl-button-row
                           '(("11" "随层") ("12" "随块") ("10" "其它")) "5")
                         "    }"
                         "     :column{"
-                        "      :boxed_column{label=\"改图层颜色\";")))
-  (foreach x (at-color:dcl-color-rows (at-color:dcl-layer-colors) "4")
-    (setq lines (append lines (list x))))
+                        "      :boxed_column{label=\"改图层颜色(色库1-3组)\";")))
+  (setq g 0)
+  (while (< g 3)
+    (setq lines (append lines
+                        (list
+                          (at-color:dcl-library-row
+                            (strcat "色库" (itoa (1+ g)))
+                            (at-color:dcl-layer-colors g)))))
+    (setq g (1+ g)))
   (setq lines (append lines
                       (list
                         (at-color:dcl-button-row '(("60" "其它")) "4")
@@ -118,9 +274,18 @@
                         "}")))
   lines)
 
-(defun at-color:change-color (/ fname fn x dclid re)
+(defun at-color:change-color (/ fname fn x dclid re g obj-pick lay-pick pick obj-keys layer-keys)
   (setvar "cmdecho" 0)
   (vl-load-com)
+  (setq obj-keys nil layer-keys nil g 0)
+  (while (< g 3)
+    (foreach x (at-color:dcl-obj-colors g)
+      (setq obj-keys (append obj-keys (list (car x)))))
+    (foreach x (at-color:dcl-layer-colors g)
+      (setq layer-keys (append layer-keys (list (car x)))))
+    (setq g (1+ g)))
+  (setq obj-keys (append obj-keys '("10" "11" "12"))
+        layer-keys (append layer-keys '("60")))
   (setq fname (vl-filename-mktemp nil nil ".dcl"))
   (setq fn (open fname "w"))
   (if (null fn)
@@ -144,38 +309,33 @@
                   (princ "\nat-color: DCL 对话框创建失败。")
                   nil)
                 (progn
-                  (foreach x (append (mapcar 'car (at-color:dcl-obj-colors))
-                                     '("10" "11" "12")
-                                     (mapcar 'car (at-color:dcl-layer-colors))
-                                     '("60"))
+                  (foreach x obj-keys
+                    (action_tile x (strcat "(done_dialog " x ")")))
+                  (foreach x layer-keys
                     (action_tile x (strcat "(done_dialog " x ")")))
                   (action_tile "cancel" "(done_dialog 0)")
                   (setq re (start_dialog))
                   (unload_dialog dclid)
                   (vl-file-delete fname)
                   (cond
-                    ((= re 1) (GL:gs1))
-                    ((= re 2) (GL:gs2))
-                    ((= re 3) (GL:gs3))
-                    ((= re 4) (GL:gs4))
-                    ((= re 5) (GL:gs5))
-                    ((= re 6) (GL:gs6))
-                    ((= re 7) (GL:gs7))
-                    ((= re 8) (GL:gs8))
-                    ((= re 9) (GL:gs9))
                     ((= re 10) (GL:gsqt))
                     ((= re 11) (GL:gssc))
                     ((= re 12) (GL:gbyblock))
-                    ((= re 51) (GL:gcs1))
-                    ((= re 52) (GL:gcs2))
-                    ((= re 53) (GL:gcs3))
-                    ((= re 54) (GL:gcs4))
-                    ((= re 55) (GL:gcs5))
-                    ((= re 56) (GL:gcs6))
-                    ((= re 57) (GL:gcs7))
-                    ((= re 58) (GL:gcs8))
-                    ((= re 59) (GL:gcs9))
-                    ((= re 60) (GL:gcsqt)))
+                    ((= re 60) (GL:gcsqt))
+                    ((or (null re) (= re 0)) nil)
+                    (t
+                     (setq obj-pick nil lay-pick nil g 0)
+                     (while (and (< g 3) (or (null obj-pick) (null lay-pick)))
+                       (if (and (null obj-pick)
+                                (setq pick (assoc (itoa re) (at-color:dcl-obj-colors g))))
+                           (setq obj-pick (cdr pick)))
+                       (if (and (null lay-pick)
+                                (setq pick (assoc (itoa re) (at-color:dcl-layer-colors g))))
+                           (setq lay-pick (cdr pick)))
+                       (setq g (1+ g)))
+                     (cond
+                       (obj-pick (GL:gdxys obj-pick))
+                       (lay-pick (GL:gtcys lay-pick)))))
                   (princ)))))))
 
 ;;-----------------------------------------------------------------

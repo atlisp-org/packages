@@ -21,7 +21,7 @@
 | 统计表格 → 长度分层统计表 | `(at-stat:total-length)` | 按图层汇总线型实体长度 |
 | 统计表格 → 标注线段长度 | `(at-stat:text-length)` | 每条线段中点标注长度文字 |
 | 统计表格 → 同形状统计 | `(at-stat:shape-list)` | 按类型+尺寸（长度/面积）分组计数 |
-| 统计表格 → 标准层面积分摊表 | `(at-stat:area-analyze)` | 各区域面积 + 按比例分摊总面积 |
+| 统计表格 → 标准层面积分摊表 | `(at-stat:area-analyze)` | 各区域面积 + 按面积比/户数比/自定义系数分摊总面积 |
 | 统计表格 → 文字输出Excel | `(at-stat:text2excel)` | 文字按行列排布导出 CSV/XLSX |
 | 统计表格 → 文字筛选导出 | `(at-stat:text-export)` | 按图层/关键字筛选文字，导出内容/图层/样式/字高/坐标 |
 | Excel表格 → 导入CAD表格 | `(at-stat:excel2table)` | 读 Excel/CSV 已用区域绘制表格（线+文字，支持合并单元格） |
@@ -48,7 +48,8 @@
 | `at-stat:mark-areas` / `at-stat:area-text` | 面积标注 |
 | `at-stat:mark-point-areas` / `at-stat:point-area` | 点选标面积 |
 | `at-stat:wall-area-data` / `at-stat:wall-area` | 房间墙面面积数据 / 统计表 |
-| `at-stat:area-analyze-data` / `at-stat:area-analyze` | 标准层面积分摊数据 / 统计表 |
+| `at-stat:area-analyze-data` / `at-stat:area-analyze` | 标准层面积分摊数据（兼容旧签名，按面积比）/ 统计表（可选分摊方式） |
+| `at-stat:area-allocate-data` / `at-stat:area-alloc-rows` | 面积分摊多方案数据（按面积比/户数比/自定义系数）/ 纯计算分配矩阵 |
 | `at-stat:mark-lengths` / `at-stat:text-length` | 线段长度标注 |
 | `at-stat:text2excel-data` / `at-stat:text2excel` | 文字矩阵提取 / 输出 CSV-XLSX |
 | `at-stat:eval-txt-num` / `at-stat:cale-txt` | 文字表达式安全求值 / 批量文字计算 |
@@ -71,6 +72,7 @@
 | `at-stat:ai-point-area` | `(pts factor layer)` 点列表 / 换算系数 / 文字图层 | `((点 面积 边界 文字) ...)` |
 | `at-stat:ai-wall-area` | `(ents height)` 房间轮廓列表 / 层高（nil=3000） | 二维矩阵（含洞口扣除/合计行） |
 | `at-stat:ai-area-analyze` | `(zones shared-area table)` 区域点或图元 / 分摊面积 / 是否绘表 | 二维矩阵 |
+| `at-stat:ai-area-allocate` | `(zones shared-area opts)` 区域点 / 分摊面积 / 选项 alist（mode=`area`/`households`/`custom` 或中文别名、weights 与 zones 对齐的户数或系数、table 是否绘表） | 二维矩阵（`((编号 面积 分摊面积) ... 合计行)`） |
 | `at-stat:ai-text-length` | `(ents prefix suffix layer)` 线型实体 / 前后缀 / 文字图层 | `((实体 长度 文字) ...)` |
 | `at-stat:ai-text2excel` | `(ents out-file rows cols)` 文字 / 输出文件 / 行列数 | 二维矩阵 |
 | `at-stat:ai-text-export` | `(ss out-file layers keywords mode)` 选择集或文字列表 / 输出文件 / 图层列表 / 关键字列表 / `"include"`或`"exclude"` | 二维矩阵（内容/图层/样式/字高/X/Y） |
@@ -254,3 +256,24 @@ CSV 两段格式（面索引从 1 开始）：
 
 限制：坐标为文本原样（3 位小数）导出，不做单位/精度换算；导入要求两段表都存在，
 缺任一段返回 nil；交互导出从选中的 3DFACE 去重提取点表（容差 1e-6）。
+
+## 面积分摊多方案（area.lsp，2026-12-28）
+
+标准层面积分摊表支持三种分摊方式，分摊面积 = 原面积 + 分摊面积合计 × (本区域基数 / 基数合计)：
+
+| 方式 | `mode` | 基数 | 说明 |
+|---|---|---|---|
+| 按面积比 | `"area"`（默认） | 各区域面积 | 与旧版 `area-analyze-data` 行为一致 |
+| 按户数比 | `"households"` | `weights` 中各区域户数 | 缺省户数按 1 |
+| 自定义系数 | `"custom"` | `weights` 中各区域系数 | 缺省系数按 1；基数合计为 0 返回 nil |
+
+`mode` 也接受中文别名（`面积比`/`户数比`/`自定义系数`）。交互命令
+`at-stat:area-analyze` 选点与分摊面积后询问分摊方式；AI 入口
+`at-stat:ai-area-allocate (zones shared-area opts)` 示例：
+
+```lisp
+(at-stat:ai-area-allocate '((5000 4000) (9000 6000)) 20.0
+                          '((mode . "households") (weights . (2 3))))
+(at-stat:ai-area-allocate '((5000 4000) (9000 6000)) 20.0
+                          '((mode . "custom") (weights . (1.0 2.5))))
+```

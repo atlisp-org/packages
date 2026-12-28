@@ -84,7 +84,7 @@
 | P1 | 统计表模板化 | 表头/列宽/文字高度可配置（现为固定 `at-stat:make-table`） |
 | P1 | 结果回写图纸 | 统计结果写回为表格实体（ACAD_TABLE）而非纯文字/线 |
 | P2 | 3DSOLID 面积/体积 | 需 `vla-get-Volume` / `vla-get-Area`，各 CAD 兼容性待测 |
-| P2 | 面积分摊多方案 | 支持按面积比、按户数比、自定义系数分摊 |
+| P2 | 面积分摊多方案 | ✅ 已支持按面积比、按户数比、自定义系数分摊（2026-12-28，见下方「P2 面积分摊多方案」） |
 | P2 | 苗木统计规格分组 | 按块属性（规格/胸径）分组统计，现仅按块名计数 |
 | P2 | 字段联动 | 统计表用 FIELD 关联源对象，改图后自动更新 |
 
@@ -173,3 +173,20 @@
   - 注：CAD 缓存导致同路径 `stat-tools.lsp` 加载旧的 buggy `pline-verts`，测试时以
     当前源码函数覆盖后验证；当前 repo 源码 `at-stat:pline-verts` 正常，`atlisp-lint` 0 error。
   - 测试实体已清理（Drawing1 0 实体）；`./validate-all.sh at-stat --no-audit` 0 error。
+
+## P2 面积分摊多方案（area.lsp，2026-12-28）✅
+
+- 新增 `at-stat:area-mode-normalize`（分摊方式归一化，支持 `area`/`households`/`custom`
+  及中文别名 `面积比`/`户数比`/`自定义系数`）、`at-stat:area-weight`（基数取值，
+  缺省/非法按 1）、`at-stat:area-alloc-rows`（纯计算分配矩阵）、
+  `at-stat:area-allocate-data (pts shared-area mode weights)`（按点识别区域 + 多方案分摊）。
+- 分摊公式：`分摊面积 = 原面积 + 分摊面积合计 × (本区域基数 / 基数合计)`；
+  按面积比时基数=面积（与旧版一致），按户数比时基数=`weights` 户数，自定义系数时基数=`weights` 系数；
+  未找到区域、面积合计 0 或基数合计 0 返回 nil。
+- `at-stat:area-analyze-data (pts shared-area)` 旧签名保留并转调按面积比方案，既有契约不变。
+- 交互 `at-stat:area-analyze` 新增分摊方式提示（A 按面积比 / H 按户数比 / C 自定义系数），
+  按户数/系数逐个输入区域值，表格标题标注所用方案。
+- 新增 AI 入口 `at-stat:ai-area-allocate (zones shared-area opts)`，`opts` 支持
+  `mode`/`weights`/`table`；返回矩阵仍为 `((编号 面积 分摊面积) ... 合计行)`。
+- `test.lsp` 补充纯逻辑自测（面积比/户数比/中文别名/自定义系数/零基数/归一化）；
+  `pkg.lsp` 版本 0.0.13 → 0.0.14，README 补充说明与示例。

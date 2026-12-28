@@ -9,14 +9,14 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 263,
+      "total": 265,
       "by_kind": {
         "compliance-mapping": 27,
         "docstring-missing": 1,
-        "example-missing": 127,
-        "returns-missing": 108
+        "example-missing": 128,
+        "returns-missing": 109
       },
-      "registry_entries": 1100,
+      "registry_entries": 1101,
       "compliance_rules": 48,
       "benchmark_cases": 12
     }
@@ -1858,6 +1858,19 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
+      "id": "example:at-stat:ai-area-allocate",
+      "kind": "example-missing",
+      "priority": "P2",
+      "title": "为 at-stat:ai-area-allocate 补可执行的调用示例",
+      "evidence": {
+        "entry": "at-stat:ai-area-allocate",
+        "package": "at-stat",
+        "source_file": "at-stat/area.lsp",
+        "line": 392
+      },
+      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
+    },
+    {
       "id": "example:at-stat:ai-area-analyze",
       "kind": "example-missing",
       "priority": "P2",
@@ -1866,7 +1879,7 @@
         "entry": "at-stat:ai-area-analyze",
         "package": "at-stat",
         "source_file": "at-stat/area.lsp",
-        "line": 284
+        "line": 372
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1931,7 +1944,7 @@
         "entry": "at-stat:ai-mmtj",
         "package": "at-stat",
         "source_file": "at-stat/area.lsp",
-        "line": 350
+        "line": 465
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -3262,6 +3275,19 @@
       "acceptance": "returns 非空；doc 与实现一致"
     },
     {
+      "id": "returns:at-stat:ai-area-allocate",
+      "kind": "returns-missing",
+      "priority": "P2",
+      "title": "为 at-stat:ai-area-allocate 明确返回值说明",
+      "evidence": {
+        "entry": "at-stat:ai-area-allocate",
+        "package": "at-stat",
+        "source_file": "at-stat/area.lsp",
+        "line": 392
+      },
+      "acceptance": "returns 非空；doc 与实现一致"
+    },
+    {
       "id": "returns:at-stat:ai-area-analyze",
       "kind": "returns-missing",
       "priority": "P2",
@@ -3270,7 +3296,7 @@
         "entry": "at-stat:ai-area-analyze",
         "package": "at-stat",
         "source_file": "at-stat/area.lsp",
-        "line": 284
+        "line": 372
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -3335,7 +3361,7 @@
         "entry": "at-stat:ai-mmtj",
         "package": "at-stat",
         "source_file": "at-stat/area.lsp",
-        "line": 350
+        "line": 465
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

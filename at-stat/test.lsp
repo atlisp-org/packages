@@ -12,7 +12,7 @@
         (princ (strcat "\n  [FAIL] " name))
         nil)))
 
-(defun at-stat:test-run (/ )
+(defun at-stat:test-run (/ rows)
   (setq at-stat:*test-pass* 0
         at-stat:*test-fail* 0
         at-stat:*test-fails* nil)
@@ -28,6 +28,31 @@
   (at-stat:test-check "ext csv" (equal "CSV" (at-stat:ext "a.csv")))
   (at-stat:test-check "ext xlsx" (equal "XLSX" (at-stat:ext "b.xlsx")))
   (at-stat:test-check "column-widths nil" (null (at-stat:excel-column-widths nil)))
+
+  (setq rows (at-stat:area-alloc-rows '(("A" 200.0) ("B" 100.0)) 40.0 "area" nil))
+  (at-stat:test-check "alloc area A"
+                      (and rows (equal 226.6667 (caddr (car rows)) 0.001)))
+  (at-stat:test-check "alloc area total"
+                      (and rows (equal 340.0 (cadr (car (reverse rows))) 0.001)))
+  (setq rows (at-stat:area-alloc-rows '(("A" 200.0) ("B" 100.0)) 40.0 "households" '(1 3)))
+  (at-stat:test-check "alloc households A"
+                      (and rows (equal 210.0 (caddr (car rows)) 0.001)))
+  (at-stat:test-check "alloc households B"
+                      (and rows (equal 130.0 (caddr (cadr rows)) 0.001)))
+  (setq rows (at-stat:area-alloc-rows '(("A" 200.0) ("B" 100.0)) 40.0 "户数比" '(1 3)))
+  (at-stat:test-check "alloc mode alias"
+                      (and rows (equal 210.0 (caddr (car rows)) 0.001)))
+  (setq rows (at-stat:area-alloc-rows '(("A" 200.0) ("B" 100.0)) 40.0 "custom" '(3 1)))
+  (at-stat:test-check "alloc custom A"
+                      (and rows (equal 230.0 (caddr (car rows)) 0.001)))
+  (at-stat:test-check "alloc custom B"
+                      (and rows (equal 110.0 (caddr (cadr rows)) 0.001)))
+  (at-stat:test-check "alloc zero weights"
+                      (null (at-stat:area-alloc-rows '(("A" 200.0) ("B" 100.0)) 40.0 "custom" '(0 0))))
+  (at-stat:test-check "alloc mode normalize"
+                      (and (equal "households" (at-stat:area-mode-normalize "户数比"))
+                           (equal "custom" (at-stat:area-mode-normalize 'custom))
+                           (equal "area" (at-stat:area-mode-normalize nil))))
 
   (princ (strcat "\n结果: " (itoa at-stat:*test-pass*) " 通过 / "
                  (itoa at-stat:*test-fail*) " 失败"))

@@ -525,10 +525,11 @@
     (t nil)))
 
 (defun at-edit:ai-pwidth (ents width head-tail / res e w2)
-  "AI 调用：批量修改多段线宽度，返回修改成功的图元列表
+  "AI 调用：批量修改多段线宽度
 参数: ents 图元或列表, width 宽度, head-tail nil=统一宽度,
-      数字=尾宽(首宽取 width), (首宽 尾宽)=逐段变宽
-示例: (at-edit:ai-pwidth (ssget) 2.0) / (at-edit:ai-pwidth (ssget) 0.0 3.0)"
+      数字=尾宽(首宽取 width), (首宽 尾宽)=逐段变宽"
+  "修改成功的图元名列表或 nil"
+  "(at-edit:ai-pwidth (ssget \"_X\" '((0 . \"LWPOLYLINE,POLYLINE\"))) 2.0 nil)"
   (setq ents (at-edit:pl-ents ents))
   (if (or (null ents) (null width))
     nil

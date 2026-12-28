@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:13:31+08:00",
+    "generated": "2026-12-29T07:14:16+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -18899,8 +18899,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "多文件查找替换（AI 入口，无交互，仅处理当前活动图纸）。\n  findstr: 查找串（区分大小写，不能为空）；repl: 替换串 (nil/空=删除)；\n  files: 文件名过滤列表（不区分大小写，支持通配符，匹配完整路径），\n  nil=当前图纸；当前图纸不在过滤列表时返回 nil。\n  返回 (文件名 . 替换数量) 列表，无匹配返回 nil。\n  其他已打开图纸需切换为当前图纸后分别执行。",
-      "returns": "list 或 nil"
+      "doc": "多文件查找替换（AI 入口，无交互，仅处理当前活动图纸）。\n  findstr: 查找串（区分大小写，不能为空）；repl: 替换串 (nil/空=删除)；\n  files: 文件名过滤列表（不区分大小写，支持通配符，匹配完整路径），\n  nil=当前图纸；当前图纸不在过滤列表时返回 nil。\n  返回 (文件名 . 替换数量) 列表，无匹配返回 nil。\n  其他已打开图纸需切换为当前图纸后分别执行。\n  示例: (@text:ai-find \"甲\" \"A\" nil)",
+      "returns": "list 或 nil",
+      "example": "(@text:ai-find \"甲\" \"A\" nil)"
     },
     {
       "name": "@text:ai-find-multi",
@@ -18913,7 +18914,7 @@
         "dry-run"
       ],
       "source_file": "at-text/misc-ext.lsp",
-      "line": 312,
+      "line": 314,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",

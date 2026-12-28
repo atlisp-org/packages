@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-28T21:18:17+08:00",
+    "generated": "2026-12-28T21:19:50+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -276,7 +276,7 @@
     },
     {
       "name": "at-plot",
-      "version": "0.0.20",
+      "version": "0.0.21",
       "category": "打印输出",
       "description": "@lisp 打印输出辅助工具，含批量打印、多图打印、智能识别图框。",
       "ai_entries": 7
@@ -14567,16 +14567,18 @@
       "local_name": "ai-screenshot",
       "params": [
         "out-file",
-        "region"
+        "region",
+        "resolution",
+        "dpi"
       ],
       "source_file": "at-plot/screenshot.lsp",
-      "line": 113,
+      "line": 206,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：视图截图保存为图片，成功返回 t，失败返回 nil。\nout-file: 输出图片完整路径（.png/.jpg/.bmp）\nregion: 截图窗口 (左下点 右上点) 模型坐标、图框外框 (xmin ymin xmax ymax)\n        或图框记录；nil 用当前视图",
+      "doc": "AI 调用入口：视图截图保存为图片，成功返回 t，失败返回 nil。\nout-file: 输出图片完整路径（.png/.jpg/.bmp）\nregion: 截图窗口 (左下点 右上点) 模型坐标、图框外框 (xmin ymin xmax ymax)\n        或图框记录；nil 用当前视图\nresolution: 可选，分辨率：像素宽度（如 1920）、(宽 高) 或 \"1920x1080\"；\n            nil/0 时按 dpi 或默认宽度 1024px\ndpi: 可选，每英寸点数；resolution 未指定且 dpi>0 时按区域实际尺寸和 INSUNITS 换算像素",
       "returns": "T 或 nil",
-      "example": "示例: (@plot:ai-screenshot \"D:/shot.png\" nil)"
+      "example": "示例: (@plot:ai-screenshot \"D:/shot.png\" nil 1920 nil)\n         (@plot:ai-screenshot \"D:/shot.png\" nil nil 300)"
     },
     {
       "name": "@plot:ai-screenshot-frame",
@@ -14585,16 +14587,18 @@
       "local_name": "ai-screenshot-frame",
       "params": [
         "out-file",
-        "frame"
+        "frame",
+        "resolution",
+        "dpi"
       ],
       "source_file": "at-plot/screenshot.lsp",
-      "line": 156,
+      "line": 254,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：按图框边界裁切截图区域并保存为图片，成功返回 t，失败返回 nil。\nout-file: 输出图片完整路径（.png/.jpg/.bmp）\nframe: 图框定位：图框外框 (xmin ymin xmax ymax)、图框序号（1 起，按左上角排序）、\n       图框内一点 (x y) 或图框记录；nil 取第一个图框",
+      "doc": "AI 调用入口：按图框边界裁切截图区域并保存为图片，成功返回 t，失败返回 nil。\nout-file: 输出图片完整路径（.png/.jpg/.bmp）\nframe: 图框定位：图框外框 (xmin ymin xmax ymax)、图框序号（1 起，按左上角排序）、\n       图框内一点 (x y) 或图框记录；nil 取第一个图框\nresolution: 可选，像素宽度 / (宽 高) / \"1920x1080\"，nil 按 dpi 或默认 1024px\ndpi: 可选，每英寸点数（resolution 未指定时按图框实际尺寸和 INSUNITS 换算像素）",
       "returns": "T 或 nil",
-      "example": "示例: (@plot:ai-screenshot-frame \"D:/shot.png\" 1)"
+      "example": "示例: (@plot:ai-screenshot-frame \"D:/shot.png\" 1 1920 nil)"
     },
     {
       "name": "@plot:ai-split-by-layout",

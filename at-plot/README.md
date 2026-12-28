@@ -28,6 +28,8 @@
 | `@plot:export-path` | `D:\output\` | 打印输出路径 |
 | `@plot:default-frame` | `A2` | 图幅识别失败时的默认图幅（A0~A4） |
 | `@plot:default-orient` | `L` | 图幅识别失败时的默认方向（L=横，P=竖） |
+| `@plot:screenshot-resolution` | `0` | 截图分辨率：像素宽度（如 `1920`）或 `WxH`（如 `1920x1080`）；`0` 自动（按 DPI 或默认 1024px） |
+| `@plot:screenshot-dpi` | `0` | 截图 DPI：>0 且未指定分辨率时按区域实际尺寸与 `INSUNITS` 计算像素尺寸 |
 
 ## 图幅识别
 
@@ -76,6 +78,7 @@
 
 ## 版本
 
+- 0.0.21：截图支持分辨率/DPI 参数（`@plot:ai-screenshot` / `@plot:ai-screenshot-frame` 可选参数与配置项）
 - 0.0.20：拆图后批量打印队列（每布局独立页面设置、逐项失败隔离）
 - 0.0.19：截图支持按图框边界裁切（`@plot:ai-screenshot-frame` / `@plot:screenshot-frame`）
 - 0.0.16：块图框识别失败不再中断多段线识别（提示后继续去重/标记）；标记图框连点不叠线
@@ -99,8 +102,8 @@
 | `@plot:plot-all` | `@plot:ai-plot-all out-dir merge-p` | 无交互批打 `temp-frames` 图层上的图框，返回 PDF 路径表；merge-p=T 时按图框左上角排序后用 pdftk 合并，返回合并文件路径 |
 | `@plot:ai-plot-dir` | `dir out-root opts` | 文件夹多图纸批打队列：逐张打开 DWG、识别图框、输出 PDF，返回 ((成功 PDF...) (失败...) (跳过...)) |
 | `@plot:plot-dir` | 无 | 文件夹批打交互入口 |
-| `@plot:screenshot` | `@plot:ai-screenshot out-file [region]` | 当前视图或指定窗口截图存图；region 为 `(左下点 右上点)` 模型坐标，也可传图框外框/记录 |
-| `@plot:screenshot-frame` | `@plot:ai-screenshot-frame out-file [frame]` | 按图框边界裁切截图；frame 支持外框 `(xmin ymin xmax ymax)`、序号（1 起，按左上角排序）、图框内一点 `(x y)` 或 nil（第一个图框） |
+| `@plot:screenshot` | `@plot:ai-screenshot out-file [region] [resolution] [dpi]` | 当前视图或指定窗口截图存图；region 为 `(左下点 右上点)` 模型坐标，也可传图框外框/记录；resolution 为像素宽度、`(宽 高)` 或 `"1920x1080"`，dpi 在未给分辨率时按区域实际尺寸与 `INSUNITS` 换算像素，默认宽度 1024px |
+| `@plot:screenshot-frame` | `@plot:ai-screenshot-frame out-file [frame] [resolution] [dpi]` | 按图框边界裁切截图；frame 支持外框 `(xmin ymin xmax ymax)`、序号（1 起，按左上角排序）、图框内一点 `(x y)` 或 nil（第一个图框）；resolution/dpi 同 `@plot:ai-screenshot` |
 | `@plot:split-layout` | `@plot:ai-split-by-layout out-dir [to-pdf]` | 按布局把当前图拆成多个 dwg；to-pdf=T 时拆完后按打印队列统一打印 PDF（每布局独立页面设置）；to-pdf 也可传 alist 用 `setups` 按布局名覆盖 media/rotation |
 | `@plot:ai-plot-queue` | `@plot:ai-plot-queue jobs` | 顺序执行打印队列，每项 alist 含 `dwg`/`pdf`/`setup`，逐项失败隔离，返回 ((成功 PDF...) (失败...)) |
 | 参数化 PDF | `@plot:ai-plot-pdf pt1 pt2 opts` | 薄封装 `plot:ai-pdf`，opts 含 file/paper/orient/scale/ctb 等；未给图幅时按窗口尺寸映射 canonical 名 |
@@ -119,6 +122,11 @@
 
 ;; 按第一个图框边界裁切截图
 (@plot:ai-screenshot-frame "D:/frame.png" nil)
+
+;; 指定分辨率（1920px 宽，按区域宽高比计算高度）或指定 DPI
+(@plot:ai-screenshot "D:/shot-1920.png" nil 1920 nil)
+(@plot:ai-screenshot "D:/shot-300dpi.png" nil nil 300)
+(@plot:ai-screenshot-frame "D:/frame-hd.png" 1 "1920x1080" nil)
 
 ;; 按布局拆图并打印（拆完后批量打印队列，每布局按自身纸幅设置）
 (@plot:ai-split-by-layout "D:/layouts" T)

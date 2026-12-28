@@ -15,3 +15,5 @@
 (@:define-config '@plot:export-path "D:\\output\\" "打印输出路径。")
 (@:define-config '@plot:default-frame "A2" "图幅识别失败时使用的默认图幅（A0/A1/A2/A3/A4）。")
 (@:define-config '@plot:default-orient "L" "图幅识别失败时使用的默认方向（L=横，P=竖）。")
+(@:define-config '@plot:screenshot-resolution "0" "截图分辨率：像素宽度（如 1920）或 WxH（如 1920x1080）；0 表示自动（按 DPI 或默认宽度 1024px）。")
+(@:define-config '@plot:screenshot-dpi "0" "截图 DPI：>0 且未指定分辨率时按截图区域实际尺寸与 INSUNITS 计算像素尺寸；0 表示关闭。")

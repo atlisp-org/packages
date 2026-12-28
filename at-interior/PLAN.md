@@ -40,7 +40,7 @@
 | 22 个交互入口用 `startundo`/`endundo`，ZWCAD 24.1s 无此二函数 | 统一改 `(command "_.UNDO" "Begin")` / `(command "_.UNDO" "End")` | P0 |
 | `weld` 交互入口把 getkword 中文（角焊缝/对接焊缝）直接传给 `ai-weld`（期望 `fillet`/`butt`），且回车缺省误画对接焊缝 | 交互函数内映射中文→内部代号（同 sec-wood/sec-steel 模式） | P0 |
 | `ai-elev-frame` 对闭合折线：末顶点重复首顶点 → 零长边生成退化多段线；`side=1`（内收）实际未生效 | 去除重复末顶点；side=1 按质心外侧取反侧 | P1 |
-| `mi-light-symbol` 对空串块名（交互回车）直接 `tblobj ""` | 加 `(not (= blk ""))` 守卫 | P2 |
+| `mi-light-symbol` 对空串块名（交互回车）直接 `tblobj ""` | ✅ 已完成（2026-12-28）：加 `(not (= blk ""))` 守卫，块存在性改用 `tblobjname "BLOCK"` 校验，空/nil/无效块名均走默认灯具符号 | ✅ P2 |
 
 ## CAD 实测记录
 

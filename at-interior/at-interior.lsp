@@ -279,8 +279,8 @@
 )
 
 (defun mi-light-symbol (pt blk / ents)
-  "灯具符号：圆 r50+斜十字；blk 有效时 INSERT blk"
-  (if (and blk (not (= blk "")) (tblobj blk))
+  "灯具符号：圆 r50+斜十字；blk 为已存在块名时 INSERT blk，空/nil/无效块名画默认符号"
+  (if (and blk (not (= blk "")) (tblobjname "BLOCK" blk))
     (progn
       (command "._INSERT" blk pt 1 1 0)
       (list (entlast)))

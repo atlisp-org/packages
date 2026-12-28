@@ -19,18 +19,24 @@
 				       (last (line:get-lwpoints x))))))
 			    segments))
   
-  (entity:make-lwpline-bold (@curve:left-points segment-pts) nil 0 0 0)
-  (entity:make-lwpline-bold (@curve:right-points segment-pts) nil 0 0 0)
+  (entity:make-lwpline-bold (at-curve::left-points segment-pts) nil 0 0 0)
+  (entity:make-lwpline-bold (at-curve::right-points segment-pts) nil 0 0 0)
   )
+(defun at-curve::left-points (segments)
+  "取每条线段 x 较小的端点，按 y 降序排序。"
+  (vl-sort
+   (mapcar '(lambda (x) (if (< (car (car x)) (car (last x))) (car x) (last x))) segments)
+   '(lambda (x y) (> (cadr x) (cadr y)))))
+(defun at-curve::right-points (segments)
+  "取每条线段 x 较大的端点，按 y 降序排序。"
+  (vl-sort
+   (mapcar '(lambda (x) (if (> (car (car x)) (car (last x))) (car x) (last x))) segments)
+   '(lambda (x y) (> (cadr x) (cadr y)))))
 (defun @curve:left-points (segments)
-  (vl-sort 
-   (mapcar '(lambda (x) (if (< (car (car x))(car (last x))) (car x)(last x))) segments)
-   '(lambda (x y)(> (cadr x)(cadr y))))
-  )
+  "兼容别名：等同于 at-curve::left-points。"
+  (at-curve::left-points segments))
 (defun @curve:right-points (segments)
-  (vl-sort 
-   (mapcar '(lambda (x) (if (> (car (car x))(car (last x))) (car x)(last x))) segments)
-   '(lambda (x y)(> (cadr x)(cadr y))))
-   )
+  "兼容别名：等同于 at-curve::right-points。"
+  (at-curve::right-points segments))
 
 

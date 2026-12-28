@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-28T21:08:48+08:00",
+    "generated": "2026-12-28T21:10:56+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -4781,7 +4781,7 @@
         "group-by"
       ],
       "source_file": "at-curve/at-curve.lsp",
-      "line": 230,
+      "line": 227,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

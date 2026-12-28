@@ -74,9 +74,9 @@ CAD 实测（AutoCAD 24.1s，192.168.1.55）：y=0 与 y=10 两条多段线（�
 
 ## 5. 重构（REFACTOR）
 - **R1 fillet 去重（P1）**：fillet-road.lsp 三段几乎相同的圆角判定（初段/中段/闭口）→ 提取 `(at-curve::can-fillet n1 n2 n3)` + `(at-curve::apply-fillet ...)`，270 行 → 约 100 行；局部 defun 上提为包级 `at-curve::` 函数。
-- **R2 标注函数模板（P2）**：area/length/per-length 的 `rtos+make-text+putdxf 62 1` 三连重复 5 处 → 提取 `(at-curve::label curve-str pt rotation)`。
-- **R3 前缀统一（P2）**：`@curve:` / `at-curve:` 双前缀并存 + `@curve:left-points` 等全局辅助 → 统一 `at-curve:` 命令 + `at-curve::` 内部。
-- **R4 link-obj 全局闭包（P2）**：obj-to-centerline 依赖外层 `pt-center`/`n-less` 全局（link-obj.lsp:126-151）→ 改为显式传参。
+- **R2 标注函数模板（P2，✅ 已完成 2026-12-28）**：新增 `(at-curve::label curve-str pt rotation alignment)`，统一处理数值 `rtos`（`at-curve::precision`）、`entity:make-text`、颜色 1 与 `@curve:text-style`；`area`/`length`/`per-length`（LWPOLYLINE 与通用分支）全部改走该原语，行为与原对齐参数（"mm"/"mb"）一致。
+- **R3 前缀统一（P2，✅ 已完成 2026-12-28）**：命令统一为 `at-curve:` 前缀（setup/inters-number/link-obj/spline2lwpl/menu-lw2pl/lw-to-3d），内部辅助统一为 `at-curve::`（left-points/right-points/endpoints/midline-*）；菜单与 README 同步更新，旧 `@curve:` 函数名保留为转发兼容别名，`@curve:*` 配置键名不变以兼容已有配置。
+- **R4 link-obj 全局闭包（P2，✅ 已完成 2026-12-28）**：`obj-to-centerline` 上提为 `at-curve::obj-to-centerline`，`pt-center`/`n-less`/`obj-src`/`obj-target`/`gap` 全部显式传参；`at-curve:link-obj` 补齐 `ss-src`/`box-src` 等局部变量声明，不再泄漏全局。
 
 ## 6. lib 协同
 - 复用（已用）：`curve:pline-3dpoints`/`pline-convexity`/`subsegment-*`/`o2bulge`/`inters`/`optimize-lwpl`、`line:get-lwpoints`、`stat:classify`、`ui:input`/`ui:select`/`table:make`
@@ -102,7 +102,7 @@ CAD 实测（AutoCAD 24.1s，192.168.1.55）：y=0 与 y=10 两条多段线（�
 | F3 缺口完善 | P2 | 2h | — |
 | F4 长度表 | P2 | 1.5h | ✅ 已完成 2026-12-28 |
 | F5 双幅圆角 | P2 | 3h | — |
-| R2/R3/R4 | P2 | 2h | — |
+| R2/R3/R4 | P2 | 2h | ✅ 已完成 2026-12-28 |
 | I7-I9/I11/I12 | P2 | 2h | ✅ 已修 2026-12-28 |
 
 合计 ≈32h

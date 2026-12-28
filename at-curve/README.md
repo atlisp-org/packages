@@ -39,7 +39,7 @@
 
 | 函数 | 说明 |
 |------|------|
-| `@curve:setup` | 打开 @curve 配置对话框 |
+| `at-curve:setup` | 打开 @curve 配置对话框（`@curve:setup` 兼容别名保留） |
 | `at-curve:join` | 选择两条线，从最近端点连接成一条 |
 | `at-curve:area` | 标注闭合曲线的面积 |
 | `at-curve:length` | 在曲线中点标注曲线的长度 |
@@ -52,12 +52,14 @@
 | `at-curve:link-end` | 连接线端点 |
 | `at-curve:stat` | 分类汇总曲线的长度 |
 | `at-curve:dualline` | 将单线双向偏移成双线 |
-| `@curve:inters-number` | 一条曲线上与其他多段线的交点进行递增编号 |
-| `@curve:link-obj` | 用水平及垂直路径线连接原物体到目标物体 |
-| `@curve:spline2lwpl` | 将样条曲线转换为多段线 |
-| `@curve:menu-lw2pl` | 将二维多段线转化为三维多段线 |
+| `at-curve:inters-number` | 一条曲线上与其他多段线的交点进行递增编号（`@curve:inters-number` 兼容别名保留） |
+| `at-curve:link-obj` | 用水平及垂直路径线连接原物体到目标物体（`@curve:link-obj` 兼容别名保留） |
+| `at-curve:spline2lwpl` | 将样条曲线转换为多段线（`@curve:spline2lwpl` 兼容别名保留） |
+| `at-curve:menu-lw2pl` | 将二维多段线转化为三维多段线（`@curve:menu-lw2pl` 兼容别名保留） |
+| `at-curve:lw-to-3d` | 将 lwpolyline 转为 3D polyline |
 | `at-curve:optimize-lwpl` | 优化多段线顶点 |
 | `at-curve:fillet` | 路口圆角（内部函数） |
+| `at-curve::label` | 内部标注原语：建文本、颜色 1、套用文字样式 |
 | `at-curve:fillet-road` | 平滑道路的转角 |
 | `at-curve:noclosed-endpt` | 检查曲线端点闭合情况 |
 | `at-curve:rm-flagpts` | 清除闭合检查标记 |

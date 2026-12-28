@@ -3,7 +3,7 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (@:add-menus
  '("曲线工具"
-   ("曲线配置" (@curve:setup))
+   ("曲线配置" (at-curve:setup))
    ("双线互连" (at-curve:join))
    ("优化多段线" (at-curve:optimize-lwpl))
    ("平滑路口" (at-curve:fillet-road))
@@ -17,10 +17,10 @@
    ("统计线长" (at-curve:stat))
    ("单线变双" (at-curve:dualline))
    ("两线中线" (at-curve:midline))
-   ("交点编号" (@curve:inters-number))
-   ("排线相连" (@curve:link-obj))
-   ("样条转多段" (@curve:spline2lwpl))
-   ("lw转3D" (@curve:menu-lw2pl))
+   ("交点编号" (at-curve:inters-number))
+   ("排线相连" (at-curve:link-obj))
+   ("样条转多段" (at-curve:spline2lwpl))
+   ("lw转3D" (at-curve:menu-lw2pl))
    ))
 (@:add-menus
  '("曲线工具2"
@@ -38,9 +38,13 @@
 (@:define-config '@curve:text-style "" "面积/长度标注文字样式，空=跟随当前样式")
 (@:define-config '@curve:per-length-table 0 "每段长度标注后是否输出长度表：0 仅标注，1 落表不分组，2 按图层分组，3 按块分组")
 
-(defun @curve:setup (/ res)
+(defun at-curve:setup (/ res)
+  "打开 @curve 配置对话框。"
   (setq @::tmp-search-str "@curve")
   (@::edit-config-dialog))
+(defun @curve:setup (/ res)
+  "兼容别名：等同于 at-curve:setup。"
+  (at-curve:setup))
 (defun at-curve::apply-text-style (ent / style)
   "给文本图元套用 @curve:text-style 配置的样式；空或样式不存在时保持当前样式。返回 ent。"
   (setq style (@:get-config '@curve:text-style))
@@ -76,27 +80,31 @@
    0))
 
 
+(defun at-curve::label (curve-str pt rotation alignment / ent)
+  "创建曲线标注文本：曲线值/字符串 curve-str 在 pt 处旋转 rotation，
+alignment 为对齐方式（nil 时用 \"mb\"），颜色 1 并套用 @curve:text-style。返回文本 ename。"
+  (setq ent (entity:make-text
+             (if (numberp curve-str)
+                 (rtos curve-str 2 (at-curve::precision))
+                 curve-str)
+             pt
+             (* (@::get-config '@::text-baseheight) (@:get-config '@::draw-scale))
+             (if rotation rotation 0.0)
+             0.72
+             0
+             (if alignment alignment "mb")))
+  (at-curve::apply-text-style (entity:putdxf ent 62 1)))
+
 (defun at-curve:area (/ lst-curve pts)
   (@::prompt '("标注曲线的的闭合面积"))
   (@:prompt "请选择闭合曲线:")
   (setq lst-curve (pickset:to-list
                    (ssget (list (cons 0 (@:get-config '@curve:types))))))
   (foreach curve lst-curve
-           (at-curve::apply-text-style
-            (entity:putdxf
-             (entity:make-text
-              (rtos (vla-get-area (e2o curve)) 2 (if (@::get-config '@::num-precision)
-			    (@::get-config '@::num-precision)
-			    3
-			    ))
-              (point:2d->3d (point:centroid (curve:get-points curve)))
-              (* (@::get-config '@::text-baseheight) (@:get-config '@::draw-scale))
-              0
-              0.72
-              0
-              "mm")
-             62
-             1)))
+    (at-curve::label (vla-get-area (e2o curve))
+                     (point:2d->3d (point:centroid (curve:get-points curve)))
+                     0
+                     "mm"))
   (princ))
 (defun at-curve:length (/ lst-curve pts)
   (@::prompt '("在曲线的中点,标注曲线的长度"))
@@ -104,21 +112,10 @@
   (setq lst-curve (pickset:to-list
                    (ssget (list (cons 0 (@:get-config '@curve:types))))))
   (foreach curve lst-curve
-           (at-curve::apply-text-style
-            (entity:putdxf
-             (entity:make-text
-              (rtos (curve:length (e2o curve)) 2 (if (@::get-config '@::num-precision)
-			    (@::get-config '@::num-precision)
-			    3
-			    ))
-              (point:2d->3d (curve:midpoint curve))
-	      (* (@::get-config '@::text-baseheight) (@:get-config '@::draw-scale))
-              0
-              0.72
-              0
-              "mb")
-             62
-             1)))
+    (at-curve::label (curve:length (e2o curve))
+                     (point:2d->3d (curve:midpoint curve))
+                     0
+                     "mb"))
   (princ))
 (defun at-curve::precision ()
   "返回数值精度配置，未配置时默认 3。"
@@ -290,64 +287,36 @@ group-by: nil 不分组，\"layer\" 按图层，\"block\" 按块。
 	     (setq i 0)
 	     (setq bulges (curve:pline-convexity curve))
 	     (repeat (curve:subsegments curve)
-		     (at-curve::apply-text-style
-		      (entity:putdxf
-		       (entity:make-text
-		       (rtos (curve:subsegment-length
-			      curve
-			      (car (curve:subsegment-points curve i))
+	       (at-curve::label
+		(curve:subsegment-length
+		 curve
+		 (car (curve:subsegment-points curve i))
+		 (cadr (curve:subsegment-points curve i)))
+		(point:2d->3d
+		 (if (= 0 (nth i bulges))
+		     (point:mid
+		      (car (curve:subsegment-points curve i))
+		      (cadr (curve:subsegment-points curve i)))
+		   (polar
+		    (point:mid
+		     (car (curve:subsegment-points curve i))
+		     (cadr (curve:subsegment-points curve i)))
+		    (- (angle (car (curve:subsegment-points curve i))
 			      (cadr (curve:subsegment-points curve i)))
-			     2 (if (@::get-config '@::num-precision)
-				   (@::get-config '@::num-precision)
-				   3
-				   ))
-		       (point:2d->3d
-			(if (= 0 (nth i bulges))
-			    (point:mid
-			     (car (curve:subsegment-points curve i))
-			     (cadr (curve:subsegment-points curve i)))
-			  (polar
-			   (point:mid
-			    (car (curve:subsegment-points curve i))
-			    (cadr (curve:subsegment-points curve i)))
-			   (-(angle  (car (curve:subsegment-points curve i))
-				     (cadr (curve:subsegment-points curve i)))
-			     (* 0.5 pi)
-			     )
-			   (* (nth i bulges) 0.5
-			      (distance 
-			       (car (curve:subsegment-points curve i))
-			       (cadr (curve:subsegment-points curve i)))))
-			  ))
-		       
-		       (* (@::get-config '@::text-baseheight) (@:get-config '@::draw-scale))
-		       (angle  (car (curve:subsegment-points curve i))
-			       (cadr (curve:subsegment-points curve i)))
-		       0.72
-		       0
-		       "mb")
-		       62
-		       1))
-		     (setq i (1+ i))
-		     ))
+		       (* 0.5 pi))
+		    (* (nth i bulges) 0.5
+		       (distance
+			(car (curve:subsegment-points curve i))
+			(cadr (curve:subsegment-points curve i)))))))
+		(angle (car (curve:subsegment-points curve i))
+		       (cadr (curve:subsegment-points curve i)))
+		"mb")
+	       (setq i (1+ i))))
 	    (t
-             (at-curve::apply-text-style
-              (entity:putdxf
-               (entity:make-text
-                (rtos (curve:length (e2o curve)) 2 (if (@::get-config '@::num-precision)
-			    (@::get-config '@::num-precision)
-			    3
-			    ))
-                (point:2d->3d (curve:midpoint curve))
-                (* (@::get-config '@::text-baseheight) (@:get-config '@::draw-scale))
-                0
-                0.72
-                0
-                "mb")
-               62
-                1))
-
-	     )))
+	     (at-curve::label (curve:length (e2o curve))
+			      (point:2d->3d (curve:midpoint curve))
+			      0
+			      "mb"))))
   (if (and lst-curve (> (@:get-config '@curve:per-length-table) 0))
       (progn
         (setq lt-pt (getpoint (@:speak "请点击长度表插入点:")))

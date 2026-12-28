@@ -381,7 +381,7 @@
   ents: 文字 ename 列表；style: 目标样式 (nil=用第一个文字的样式)；
   height: 目标字高 (nil=用第一个文字的字高)。
   返回新 MTEXT 的 ename，失败返回 nil。"
-  "ename 或 nil"
+  "ename 或 nil" "(@text:ai-text2mtext (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) nil nil)"
   (@text:join-impl ents style height nil))
 
 (defun @text:text2mtext (/ ss infos style height)

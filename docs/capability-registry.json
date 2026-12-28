@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:20:43+08:00",
+    "generated": "2026-12-29T07:21:57+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -19876,7 +19876,8 @@
       "write": true,
       "origin": "pkg-files",
       "doc": "智能一组文字变多重文字（AI 入口，无交互）。\n  将多个文字转为一个 MTEXT，每个文字独占一行，不自动换行。\n  ents: 文字 ename 列表；style: 目标样式 (nil=用第一个文字的样式)；\n  height: 目标字高 (nil=用第一个文字的字高)。\n  返回新 MTEXT 的 ename，失败返回 nil。",
-      "returns": "ename 或 nil"
+      "returns": "ename 或 nil",
+      "example": "(@text:ai-text2mtext (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) nil nil)"
     },
     {
       "name": "@text:ai-title-line",

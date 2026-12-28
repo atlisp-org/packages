@@ -67,9 +67,9 @@ return: 梁图元 ename 列表；参数非法返回 nil。
   "AI 入口：单线变梁。选中折线/多段线，按梁宽生成双线+中线。
 ents: ename 列表或选择集（LINE/LWPOLYLINE）。
 w: 梁宽（数字）。
-del: t 删除原线（默认 nil 保留）。
-return: 新梁图元 ename 列表；无有效线返回 nil。
-示例: (at-arch:ai-line2beam (ssget) 300 nil)"
+del: t 删除原线（默认 nil 保留）。"
+  "新梁图元 ename 列表；无有效线返回 nil。"
+  "(at-arch:ai-line2beam (list (entlast)) 300 nil)"
   (if (or (null ents) (null w))
       (progn (princ "ai-line2beam: 参数缺失。") nil)
       (progn

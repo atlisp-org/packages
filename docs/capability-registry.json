@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:30:37+08:00",
+    "generated": "2026-12-29T07:31:42+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -1903,7 +1903,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：单线变梁。选中折线/多段线，按梁宽生成双线+中线。\nents: ename 列表或选择集（LINE/LWPOLYLINE）。\nw: 梁宽（数字）。\ndel: t 删除原线（默认 nil 保留）。\nreturn: 新梁图元 ename 列表；无有效线返回 nil。\n示例: (at-arch:ai-line2beam (ssget) 300 nil)"
+      "doc": "AI 入口：单线变梁。选中折线/多段线，按梁宽生成双线+中线。\nents: ename 列表或选择集（LINE/LWPOLYLINE）。\nw: 梁宽（数字）。\ndel: t 删除原线（默认 nil 保留）。",
+      "returns": "新梁图元 ename 列表；无有效线返回 nil。",
+      "example": "(at-arch:ai-line2beam (list (entlast)) 300 nil)"
     },
     {
       "name": "at-arch:ai-line2wall",

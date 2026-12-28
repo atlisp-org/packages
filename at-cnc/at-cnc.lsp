@@ -32,6 +32,8 @@
 (@:define-config '@cnc::syntek 0 "SYNTEK CE系统，U轴最大行程为2.0")
 (@:define-config '@cnc::post "auto" "后处理器：auto(自动: syntek=1 用 SYNTEK，否则通用)/syntek/generic/candle")
 (@:define-config '@cnc::preview 1 "生成 NC 前是否用 dyndraw 预览刀路并估算加工时长")
+(@:define-config '@cnc::surface-samples 24 "斜面/鼓面轮廓采样分段数（曲面加工刀路沿轮廓的采样段数）")
+(@:define-config '@cnc::surface-height 5.0 "斜面/鼓面相对基准面的高度差(mm)")
 
 ;; 后处理器注册表：字符串键 alist（避免使用未引用的 :key 关键字）
 ;; 各后处理器可配置:
@@ -348,6 +350,240 @@ length、feed、seconds、ccw、full。"
            (vl-catch-all-apply 'entdel (list e))))
      (if (vl-catch-all-error-p res) T res))))
 
+;; ==================== F5 曲面 U 轴支持（斜面/鼓面） ====================
+;; 曲面轮廓可用 at-3d 的「按长度分配高差」生成 3D 多段线后采样，也可直接传点表。
+;; 轮廓采样点为 (x y z)，z 为曲面高度；U 轴开启时 Z 保持切削深度、U 跟随曲面高度，
+;; 无 U 轴时把高度折算到 Z 轴。所有算法函数均为纯逻辑，便于离线自测。
+
+(defun at-cnc::surface-mode (mode / m)
+  "内部：归一化曲面类型：SLOPE（斜面）或 DOME（鼓面），未知返回 nil。"
+  (setq m (strcase (if (stringp mode) (vl-string-trim " \t" mode) "")))
+  (cond
+    ((member m '("SLOPE" "LINE" "PLANE" "斜面")) "SLOPE")
+    ((member m '("DOME" "ARC" "CIRCLE" "SEGMENT" "鼓面")) "DOME")
+    (t nil)))
+
+(defun at-cnc::surface-pt3 (p)
+  "内部：把点规范为三维实数点 (x y z)；无效返回 nil。"
+  (if (listp p)
+      (list (float (if (numberp (car p)) (car p) 0.0))
+            (float (if (numberp (cadr p)) (cadr p) 0.0))
+            (float (if (and (cddr p) (numberp (caddr p))) (caddr p) 0.0)))))
+
+(defun at-cnc::surface-z (mode tt z0 z1 / tt0 u h)
+  "曲面轮廓高度：SLOPE 线性插值，DOME 半椭圆鼓面（两端 z0、中点 z1）。
+示例: (at-cnc::surface-z "DOME" 0.5 0.0 5.0) => 5.0"
+  (setq tt0 (max 0.0 (min 1.0 (if (numberp tt) (float tt) 0.0)))
+        z0 (if (numberp z0) (float z0) 0.0)
+        z1 (if (numberp z1) (float z1) z0)
+        h (- z1 z0))
+  (cond
+    ((= "DOME" (at-cnc::surface-mode mode))
+     (setq u (- (* 2.0 tt0) 1.0))
+     (+ z0 (* h (sqrt (max 0.0 (- 1.0 (* u u)))))))
+    (t
+     (+ z0 (* h tt0)))))
+
+(defun at-cnc::surface-samples (mode length n z0 z1 / i cnt res tt)
+  "采样曲面轮廓为 n+1 个三维点 (x 0 z)：SLOPE 斜面线性、DOME 鼓面半椭圆。
+length 为水平长度，z0/z1 为起止（斜面）或底/顶（鼓面）高度。失败返回 nil。
+示例: (at-cnc::surface-samples "SLOPE" 100.0 4 0.0 10.0)"
+  (if (or (not (numberp length)) (<= length 0.0))
+      nil
+      (progn
+        (setq cnt (if (and (numberp n) (>= n 1)) (fix n) 1)
+              z0 (if (numberp z0) (float z0) 0.0)
+              z1 (if (numberp z1) (float z1) z0)
+              i 0
+              res nil)
+        (while (<= i cnt)
+          (setq tt (/ (float i) cnt))
+          (setq res (cons (list (* (float length) tt)
+                                0.0
+                                (at-cnc::surface-z mode tt z0 z1))
+                          res))
+          (setq i (1+ i)))
+        (reverse res))))
+
+(defun at-cnc::surface-resample (pts n / qs len cnt i cum total p0 p1 dx dy
+                                 seglen res k tgt seg0 p t)
+  "将三维点表按水平投影长度等距重采样为 n+1 点（兼容 at-3d 曲面/3D 曲线采样结果）。
+两点水平投影重合时按点数线性插值；点表不足 2 点返回 nil。
+示例: (at-cnc::surface-resample '((0 0 0) (10 0 10)) 2)"
+  (if (or (not (listp pts)) (< (length pts) 2))
+      nil
+      (progn
+        (setq qs (mapcar 'at-cnc::surface-pt3 pts)
+              len (length qs)
+              cnt (if (and (numberp n) (>= n 1)) (fix n) 1)
+              i 0
+              cum (list 0.0)
+              total 0.0)
+        (while (< (1+ i) len)
+          (setq p0 (nth i qs)
+                p1 (nth (1+ i) qs)
+                dx (- (car p1) (car p0))
+                dy (- (cadr p1) (cadr p0))
+                total (+ total (sqrt (+ (* dx dx) (* dy dy)))))
+          (setq cum (append cum (list total)))
+          (setq i (1+ i)))
+        (setq res nil
+              k 0)
+        (while (<= k cnt)
+          (setq tgt (* total (/ (float k) cnt)))
+          (if (<= total 1e-12)
+              (progn
+                (setq t (/ (float k) cnt)
+                      p0 (car qs)
+                      p1 (car (reverse qs))
+                      p (list (+ (car p0) (* (- (car p1) (car p0)) t))
+                              (+ (cadr p0) (* (- (cadr p1) (cadr p0)) t))
+                              (+ (caddr p0) (* (- (caddr p1) (caddr p0)) t)))))
+            (progn
+              (setq seg0 0)
+              (while (and (< (1+ seg0) (1- len))
+                          (>= tgt (nth (1+ seg0) cum)))
+                (setq seg0 (1+ seg0)))
+              (setq p0 (nth seg0 qs)
+                    p1 (nth (1+ seg0) qs)
+                    seglen (- (nth (1+ seg0) cum) (nth seg0 cum)))
+              (if (> seglen 1e-12)
+                  (setq t (/ (- tgt (nth seg0 cum)) seglen))
+                (setq t 0.0))
+              (setq p (list (+ (car p0) (* (- (car p1) (car p0)) t))
+                            (+ (cadr p0) (* (- (cadr p1) (cadr p0)) t))
+                            (+ (caddr p0) (* (- (caddr p1) (caddr p0)) t))))))
+          (setq res (cons p res)
+                k (1+ k)))
+        (reverse res))))
+
+(defun at-cnc::surface-entity-points (ent / typ pts e)
+  "读取 LINE / 3D POLYLINE / LWPOLYLINE / CIRCLE / ARC 图元点表（三维）。
+配合 at-3d「按长度分配高差」生成的 3D 多段线使用；失败返回 nil。"
+  (if (and ent (entity:getdxf ent 0))
+      (progn
+        (setq typ (strcase (entity:getdxf ent 0)))
+        (cond
+          ((= typ "LINE")
+           (list (at-cnc::surface-pt3 (entity:getdxf ent 10))
+                 (at-cnc::surface-pt3 (entity:getdxf ent 11))))
+          ((= typ "POLYLINE")
+           (setq e (entnext ent)
+                 pts nil)
+           (while (and e (= "VERTEX" (strcase (entity:getdxf e 0))))
+             (setq pts (cons (at-cnc::surface-pt3 (entity:getdxf e 10)) pts)
+                   e (entnext e)))
+           (reverse pts))
+          ((member typ '("LWPOLYLINE" "CIRCLE" "ARC" "ELLIPSE" "SPLINE"))
+           (if (null curve:get-points) (require 'curve:*))
+           (if curve:get-points
+               (mapcar 'at-cnc::surface-pt3 (curve:get-points ent))
+             nil))
+          (t nil)))))
+
+(defun at-cnc::surface-sample (ent n / pts sv)
+  "曲面轮廓采样：读取三维轮廓图元点表并按水平长度等距重采样为 n+1 点。
+返回三维点表；图元无效或点不足返回 nil。"
+  (if (not (and (numberp n) (>= n 1)))
+      (progn
+        (setq sv (@:get-config '@cnc::surface-samples)
+              n (if (and (numberp sv) (>= sv 1)) (fix sv) 24))))
+  (setq n (fix n)
+        pts (at-cnc::surface-entity-points ent))
+  (if pts (at-cnc::surface-resample pts n) nil))
+
+(defun at-cnc::surface-path-lines (pts base thickness feed use-u
+                                   / bx by th fd res p x y z line)
+  "由曲面采样点生成 G 代码切削行表（纯逻辑，不写缓冲）。
+U 轴开启时每行含 Z<切削深度> 与 U<曲面高度>；关闭时把高度折算到 Z 轴。
+base 为 XY 基准偏移，thickness 为工件厚度，feed 为进给。失败返回 nil。"
+  (if (or (null pts) (not (listp pts)))
+      nil
+      (progn
+        (setq bx (if (and base (numberp (car base))) (float (car base)) 0.0)
+              by (if (and base (numberp (cadr base))) (float (cadr base)) 0.0)
+              th (if (and (numberp thickness) (> thickness 0.0)) (float thickness) 10.0)
+              fd (if (and (numberp feed) (> feed 0.0)) (fix feed) 50)
+              res nil)
+        (foreach p pts
+          (setq p (at-cnc::surface-pt3 p)
+                x (+ bx (car p))
+                y (+ by (cadr p))
+                z (caddr p))
+          (if use-u
+              (setq line (strcat "G90 G01 X" (at-cnc::n2s x)
+                                 " Y" (at-cnc::n2s y)
+                                 " Z" (at-cnc::n2s (- th))
+                                 " U" (at-cnc::n2s z)
+                                 " F" (itoa fd) " "))
+            (setq line (strcat "G90 G01 X" (at-cnc::n2s x)
+                               " Y" (at-cnc::n2s y)
+                               " Z" (at-cnc::n2s (- z th))
+                               " F" (itoa fd) " ")))
+          (setq res (cons line res)))
+        (reverse res))))
+
+(defun at-cnc::surface-profile-gcode (mode length n z0 z1 base thickness feed use-u
+                                      / pts)
+  "纯逻辑：按曲面类型/长度/采样数/高度生成 G 代码切削行表（斜面/鼓面）。
+示例: (at-cnc::surface-profile-gcode "SLOPE" 100.0 4 0.0 10.0 '(0 0 0) 10.0 50 T)"
+  (setq pts (at-cnc::surface-samples mode length n z0 z1))
+  (if pts
+      (at-cnc::surface-path-lines pts base thickness feed use-u)
+    nil))
+
+(defun at-cnc::surface-default-gcode (mode length base
+                                     / n h z1 use-u uv th fv)
+  "按当前 @cnc 配置生成斜面/鼓面 G 代码行表：采样数 surface-samples、
+鼓面高度 surface-height、厚度 thickness、进给 f、U 轴开关 U-axis。"
+  (setq n (@:get-config '@cnc::surface-samples)
+        n (if (and (numberp n) (>= n 1)) (fix n) 24)
+        h (@:get-config '@cnc::surface-height)
+        z1 (if (numberp h) (float h) 5.0)
+        uv (@:get-config '@cnc::U-axis)
+        use-u (cond ((numberp uv) (= 1 uv)) (uv T) (t nil))
+        th (@:get-config '@cnc::thickness)
+        th (if (and (numberp th) (> th 0.0)) (float th) 10.0)
+        fv (@:get-config '@cnc::f)
+        fv (if (and (numberp fv) (> fv 0.0)) (fix fv) 50))
+  (at-cnc::surface-profile-gcode mode length n 0.0 z1 base th fv use-u))
+
+(defun at-cnc::surface2gcode (src base / pts n use-u uv th fv cnt)
+  "把曲面轮廓（点表或三维轮廓图元）写入当前 G 代码缓冲区，返回切削行数，失败 nil。
+点表/图元先按 @cnc::surface-samples 重采样；@cnc::U-axis=1 时输出 X/Y/Z/U 四轴刀路，
+否则输出 X/Y/Z 三轴刀路。配合 at-cnc::gc-reset / gc-lines / emit 使用。
+示例: (at-cnc::surface2gcode '((0 0 0) (50 0 5) (100 0 0)) '(0 0 0))"
+  (setq n (@:get-config '@cnc::surface-samples))
+  (if (not (and (numberp n) (>= n 1))) (setq n 24))
+  (cond
+    ((and (listp src) (>= (length src) 2))
+     (setq pts (at-cnc::surface-resample src n)))
+    ((and src (= 'ENAME (type src)))
+     (setq pts (at-cnc::surface-sample src n)))
+    (t (setq pts nil)))
+  (if (and pts (>= (length pts) 1))
+      (progn
+        (setq uv (@:get-config '@cnc::U-axis)
+              use-u (cond ((numberp uv) (= 1 uv)) (uv T) (t nil))
+              th (@:get-config '@cnc::thickness)
+              th (if (and (numberp th) (> th 0.0)) (float th) 10.0)
+              fv (@:get-config '@cnc::f)
+              fv (if (and (numberp fv) (> fv 0.0)) (fix fv) 50)
+              cnt (length pts))
+        (at-cnc::gc (strcat "G90 G00 X"
+                            (at-cnc::n2s (+ (if (and base (numberp (car base))) (float (car base)) 0.0)
+                                            (car (at-cnc::surface-pt3 (car pts)))))
+                            " Y"
+                            (at-cnc::n2s (+ (if (and base (numberp (cadr base))) (float (cadr base)) 0.0)
+                                            (cadr (at-cnc::surface-pt3 (car pts)))))
+                            " "))
+        (foreach ln (at-cnc::surface-path-lines pts base th fv use-u)
+          (at-cnc::gc ln))
+        (at-cnc::gc (strcat "G90 G00 " (at-cnc::post-get "retract-z")))
+        (if use-u (at-cnc::gc "G90 G00 U0.0 "))
+        cnt)
+    nil))
+
 ;; 向系统中添加菜单 
 (@::add-menus '("@CNC"
 	       ("生成G代码" (at-cnc::gen-gcode))
@@ -362,9 +598,25 @@ length、feed、seconds、ccw、full。"
   (setq @::tmp-search-str "@CNC")
   (@::edit-config-dialog)
   )
-(defun at-cnc::n2s (num)
+(defun at-cnc::units-prec (/ u p)
+  "内部：由配置 @cnc::units 推导小数位数（0.001→3），非法值时回退 3。"
+  (setq u (@:get-config '@cnc::units))
+  (cond
+    ((and (numberp u) (> u 0.0) (< u 1.0))
+     (max 0 (min 8 (fix (+ 0.5 (/ (log (/ 1.0 u)) (log 10.0)))))))
+    ((and (numberp u) (>= u 0) (<= u 8) (= u (fix u)))
+     (fix u))
+    (t 3)))
+(defun at-cnc::n2s (num / prec)
   "数字转字符串，一些老的CNC设备需要参数有小数点。"
-  (setq num (rtos num 2 (@:get-config '@cnc::units)))
+  (setq prec (cond
+               ((and (numberp at-cnc::units)
+                     (>= at-cnc::units 0)
+                     (< at-cnc::units 9)
+                     (= at-cnc::units (fix at-cnc::units)))
+                (fix at-cnc::units))
+               (t (at-cnc::units-prec))))
+  (setq num (rtos num 2 prec))
   (if (null (member (ascii ".")(vl-string->list num)))
       (strcat num ".0")
     num)

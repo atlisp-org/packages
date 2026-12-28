@@ -40,6 +40,8 @@ CAD 曲线生成 G 代码，用于 CNC 数控机床加工 CAM。
 | `@cnc::syntek` | 0 | SYNTEK CE 系统（U 轴最大行程 2.0） |
 | `@cnc::post` | auto | 后处理器：`auto`（自动：`syntek=1`→SYNTEK，否则通用）/ `syntek` / `generic` / `candle` |
 | `@cnc::preview` | 1 | 生成 NC 前用 `ui:dyndraw` 动态预览刀路并显示估算加工时长（0 关闭） |
+| `@cnc::surface-samples` | 24 | 斜面/鼓面轮廓采样分段数（曲面刀路沿轮廓的采样段数） |
+| `@cnc::surface-height` | 5.0 | 斜面/鼓面相对基准面的高度差（mm） |
 
 ## 后处理器（F3）
 
@@ -68,6 +70,33 @@ CAD 曲线生成 G 代码，用于 CNC 数控机床加工 CAM。
   `at-cnc::preview-gcode` 交给 `ui:dyndraw` 拖动预览并在结束后清理临时图元。
 - 路径估算按各段 `F` 进给（mm/min）累加，Z/U 轴位移和 G00 快速移动不计入切削路径/时长。
 
+## 曲面 U 轴加工（F5）
+
+在既有圆孔 U 轴展开（`circle2gcode` 的 `kthickness`/`u` 半径递增）基础上，补齐
+**斜面（SLOPE）** 与 **鼓面（DOME）** 的曲面刀路生成：
+- `at-cnc::surface-z` / `at-cnc::surface-samples`：纯逻辑计算斜面线性高度、鼓面半椭圆高度，
+  按 `@cnc::surface-samples` 采样为三维轮廓点 `(x y z)`。
+- `at-cnc::surface-resample`：把 `at-3d` 生成的 3D 多段线/任意三维轮廓点表按水平投影长度
+  等距重采样（配合 `at-3d:z-by-length` 做斜面/曲面轮廓）。
+- `at-cnc::surface-entity-points` / `at-cnc::surface-sample`：读取 LINE / 3D POLYLINE /
+  LWPOLYLINE / CIRCLE / ARC 并采样为轮廓点表，失败返回 nil。
+- `at-cnc::surface-path-lines` / `at-cnc::surface-profile-gcode`：生成 `G01` 刀路行；
+  `@cnc::U-axis=1` 时输出 `X/Y/Z/U`（Z 为切削深度、U 跟随曲面高度），
+  否则输出 `X/Y/Z`（高度折算到 Z）。
+- `at-cnc::surface-default-gcode`：按当前配置（`surface-samples` / `surface-height` /
+  `thickness` / `f` / `U-axis`）直接生成斜面/鼓面刀路行表。
+- `at-cnc::surface2gcode`：非交互入口，把点表或三维轮廓图元写入当前 G 代码缓冲区
+  （配合 `at-cnc::gc-reset` / `gc-lines` / `emit` 使用），返回切削行数，失败返回 nil。
+
+```lisp
+;; 斜面：长 100、4 段、高差 0→10，U 轴四轴刀路行表
+(at-cnc::surface-profile-gcode "SLOPE" 100.0 4 0.0 10.0 '(0 0 0) 10.0 50 T)
+;; 鼓面：把三维轮廓图元写入缓冲
+(at-cnc::gc-reset)
+(at-cnc::surface2gcode (car (entsel)) '(0 0 0))
+(at-cnc::gc-lines)
+```
+
 ## 核心函数
 
 | 函数 | 说明 |
@@ -86,6 +115,13 @@ CAD 曲线生成 G 代码，用于 CNC 数控机床加工 CAM。
 | `at-cnc::format-duration` | 秒数格式化为 `HH:MM:SS` |
 | `at-cnc::gcode-preview-ents` | 由 G 代码生成临时刀路预览图元 |
 | `at-cnc::preview-gcode` | `ui:dyndraw` 动态预览刀路（取消返回 nil） |
+| `at-cnc::surface-samples` | 斜面/鼓面轮廓采样（纯逻辑，返回三维点表） |
+| `at-cnc::surface-resample` | 三维轮廓点表按水平长度等距重采样 |
+| `at-cnc::surface-entity-points` | 读取三维轮廓图元点表（LINE/3D POLYLINE/LWPOLYLINE 等） |
+| `at-cnc::surface-path-lines` | 由曲面采样点生成 U 轴/Z 轴 G01 刀路行表（纯逻辑） |
+| `at-cnc::surface-profile-gcode` | 按斜面/鼓面参数直接生成刀路行表（纯逻辑） |
+| `at-cnc::surface-default-gcode` | 按配置生成斜面/鼓面刀路行表（纯逻辑） |
+| `at-cnc::surface2gcode` | 把曲面点表/图元写入 G 代码缓冲区 |
 | `at-cnc::gc` / `at-cnc::gc-reset` | 向内部 G 代码缓冲区追加一行 / 清空缓冲区 |
 | `at-cnc::gc-lines` | 返回按输出顺序排列的 G 代码行列表 |
 | `at-cnc::emit` | 将缓冲区一次性写入指定 NC 文件（返回写入行数） |
@@ -108,6 +144,7 @@ G 代码生成不再逐行写文件，而是先通过 `at-cnc::gc` 追加到内�
 ## 依赖
 
 - `base`
+- `at-3d`（曲面三维轮廓可用 `at-3d` 的 3D 多段线/AI 采样结果）
 
 ## 安装
 
@@ -149,7 +186,8 @@ G 代码生成不再逐行写文件，而是先通过 `at-cnc::gc` 追加到内�
 (at-cnc:test-run)   ; 返回 T 全部通过
 ```
 
-覆盖 `inv(20°)`、采样半径首尾、齿廓点半径范围、后处理器解析以及 F4 G 代码路径/时长估算；不需要选择曲线或生成实体。
+覆盖 `inv(20°)`、采样半径首尾、齿廓点半径范围、后处理器解析、F4 G 代码路径/时长估算，
+以及 F5 斜面/鼓面高度、轮廓重采样、U 轴与 Z 轴刀路生成；不需要选择曲线或生成实体。
 
 ## 作者
 

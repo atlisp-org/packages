@@ -27,7 +27,7 @@
 - **F2 刀具库（P1）**：刀具参数（号/径/转速/进给/补偿）配置化列表，加工时按曲线自动选刀（现单一 r 全局刀）。
 - **F3 后处理器选择（P2）✅**：已抽象 `@cnc::post` 配置（`auto`/`syntek`/`generic`/`candle`，默认 `auto` 兼容旧 `syntek` 0/1 开关）；`at-cnc:*posts*` 注册表 + `at-cnc::post-resolve/post-name/post-spec/post-get` 分发 G 代码头部、抬刀/退刀高度、U 轴进刀方式与冲程指令，见 README「后处理器」。
 - **F4 加工预览（P2）✅**：已实现——生成 NC 前写入临时文件并估算路径长/加工时长（`at-cnc::gcode-stats` / `format-duration`），用 `ui:dyndraw` 动态预览 G01/G02/G03 刀路（`gcode-preview-ents` / `preview-gcode`），确认后才落盘 `@cnc.nc`，可用 `@cnc::preview=0` 关闭；见 README「加工预览」。
-- **F5 曲面 U 轴完整支持（P2）**：circle2gcode 的 U 轴展开已部分实现（kthickness/u 参数）；补斜面/鼓面加工（配合 at-3d 曲面采样）。
+- **F5 曲面 U 轴完整支持（P2）✅**：在 circle2gcode 的 U 轴展开（kthickness/u 参数）基础上补齐斜面/鼓面加工——新增 `at-cnc::surface-mode/surface-z/surface-samples/surface-resample/surface-entity-points/surface-sample/surface-path-lines/surface-profile-gcode/surface-default-gcode/surface2gcode`，支持 at-3d 3D 多段线/点表按水平长度采样、SLOPE 线性与 DOME 半椭圆高度、U 轴（X/Y/Z/U）与无 U 轴（X/Y/Z）两种刀路输出；见 README「曲面 U 轴加工（F5）」。
 - **F6 多文件输出（P3）**：按曲线分组输出多个 nc（配合 batch 加工），现单文件 @cnc.nc 覆盖。
 
 ## 4. 改进（IMPROVE）
@@ -58,7 +58,7 @@
 | R2 构建器 | P2 | 1.5h | ✅ 2026-12-28 F4/F6 前置 |
 | F3 后处理器 | P2 | 2h | ✅ 2026-12-28 |
 | F4 预览 | P2 | 2h | ✅ 2026-12-28 |
-| F5 曲面 | P2 | 4h | 依赖 at-3d |
+| F5 曲面 | P2 | 4h | ✅ 2026-12-28 斜面/鼓面采样 + U 轴刀路（依赖 at-3d 三维轮廓） |
 | R3 命名空间 | P2 | 2h | 配置迁移风险 |
 | F6 | P3 | 1.5h | — |
 
@@ -118,3 +118,18 @@
 - `gen-gcode` 不再先写临时文件再回读：F4 估算与预览直接读取缓冲行，确认后一次性
   写入带时间戳 NC 并覆盖 `@cnc.nc`；取消时不写出任何文件，保持既有输出契约。
 - `test.lsp` 增加缓冲追加/顺序/重置/emit 往返纯逻辑用例；README 补代码构建器说明。
+
+## F5 曲面 U 轴（✅ 2026-12-28）
+
+- 配置项：`@cnc::surface-samples`（默认 24，轮廓采样段数）、`@cnc::surface-height`（默认 5.0，曲面高度 mm）。
+- 纯逻辑采样：`at-cnc::surface-z` / `at-cnc::surface-samples` 实现斜面（SLOPE，线性）与
+  鼓面（DOME，半椭圆）高度采样；`at-cnc::surface-resample` 将三维轮廓点表按水平投影长度
+  等距重采样，兼容 `at-3d` 按长度分配高差生成的 3D 多段线。
+- 图元采样：`at-cnc::surface-entity-points` / `at-cnc::surface-sample` 支持 LINE / 3D POLYLINE /
+  LWPOLYLINE / CIRCLE / ARC，失败返回 nil（只 `princ`/静默，不阻塞）。
+- U 轴刀路：`at-cnc::surface-path-lines` / `at-cnc::surface-profile-gcode` /
+  `at-cnc::surface-default-gcode`（读取当前配置）生成 G01 行表，
+  `@cnc::U-axis=1` 时输出 `X/Y/Z/U`（Z 保持切削深度、U 跟随曲面高度），否则高度折算到 Z；
+  `at-cnc::surface2gcode` 将点表或三维轮廓图元写入 R2 缓冲区并输出定位/退刀行。
+- 依赖：`pkg.lsp` 声明 `:REQUIRED "at-3d"`（三维轮廓来源）；`test.lsp` 补斜面/鼓面高度、
+  重采样、U 轴/无 U 轴刀路与缓冲区用例；README 补配置与「曲面 U 轴加工（F5）」说明。

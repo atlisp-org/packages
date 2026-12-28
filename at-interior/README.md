@@ -156,3 +156,16 @@ CAD 命令行：`@I at-interior`，或
 ```lisp
 (at-interior:ai-pipe-single '((0 0) (3000 0) (3000 2000)) 100 nil)
 ```
+
+## 圆管剖断线（2026-12-28）
+
+| 函数 / 命令 | 参数 | 说明 |
+|---|---|---|
+| `at-interior:ai-pipe-break` | `p1 p2 amp gap` | 无交互：沿 p1→p2 画双 S 形波浪剖断线；amp 波幅缺省 线长/12，gap 双线间距缺省 线长/8 |
+| `at-interior:pipe-break` / `C:pipe-break` | — | 交互：依次指定起点、终点、波幅、双线间距（菜单「圆管剖断线」） |
+
+```lisp
+(at-interior:ai-pipe-break '(0 0) '(100 0) 8 12)
+```
+
+成功返回两条 LWPOLYLINE 图元表，失败返回 `nil` 并 `princ` 提示；图层 `mi-tube`。

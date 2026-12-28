@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T22:36:31+08:00",
+    "generated": "2026-12-28T22:38:57+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1127
+    "entry_count": 1128
   },
   "packages": [
     {
@@ -195,7 +195,7 @@
       "version": "0.1.5",
       "category": "建筑工程",
       "description": "装修设计工具：柜类平面剖面、天花角线、灯具布置、玻璃隔断、板材截面、焊缝管线等，复现 iMini 装修类命令。",
-      "ai_entries": 29
+      "ai_entries": 30
     },
     {
       "name": "at-lab",
@@ -11522,7 +11522,7 @@
         "step-drop"
       ],
       "source_file": "at-interior/detail2.lsp",
-      "line": 85,
+      "line": 88,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -11585,7 +11585,7 @@
         "depth"
       ],
       "source_file": "at-interior/detail2.lsp",
-      "line": 19,
+      "line": 22,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -11773,6 +11773,26 @@
       "doc": "装修面板：外轮廓+收口内框+背板(STITCH 填充)+竖向分格+底部柜体。\n  p1 p2 面板底边起终点；height 面板高(缺省2400)；panel-w 背板分格宽\n  (缺省600)；trim 四周收口线条宽(缺省50)；cab-h 底部柜体高(缺省800，\n    0=不画柜体)。尺寸无效返回 nil。",
       "returns": "成功返回图元名表，失败返回 nil",
       "example": "示例: (at-interior:ai-panel '(0 0) '(2400 0) 2400 600 50 800)"
+    },
+    {
+      "name": "at-interior:ai-pipe-break",
+      "package": "at-interior",
+      "namespace": "at-interior",
+      "local_name": "ai-pipe-break",
+      "params": [
+        "p1",
+        "p2",
+        "amp",
+        "gap"
+      ],
+      "source_file": "at-interior/detail2.lsp",
+      "line": 217,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：圆管剖断线（沿 p1→p2 的双 S 形波浪断线），返回图元表。\n  p1 p2: 剖断线两端点（通常为圆管直径两端）；\n  amp: 波幅（缺省 线长/12）；gap: 双线间距（缺省 线长/8）。\n  画法：中心线按正弦波起伏，再沿垂直方向对称偏移 ±gap/2 生成两条\n  平行折断线（LWPOLYLINE），用于圆管剖切后的断线表达。\n  示例: (at-interior:ai-pipe-break '(0 0) '(100 0) 8 12)",
+      "returns": "图元表或 nil",
+      "example": "(at-interior:ai-pipe-break p1 p2 nil nil)"
     },
     {
       "name": "at-interior:ai-pipe-double",
@@ -11969,7 +11989,7 @@
         "thick"
       ],
       "source_file": "at-interior/detail2.lsp",
-      "line": 160,
+      "line": 163,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",

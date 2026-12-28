@@ -67,7 +67,7 @@
 | P2 | mqblpm | 幕墙玻璃剖面 | 立柱+横梁+玻璃+胶缝 |
 | P2 | cbj | 车边镜 | 柜侧车边镜/拉手剖切符号 |
 | P2 | wire_cross | 线槽截面 | 线槽/桥架剖面符号 |
-| P2 | ygpx | 圆管剖断线 | 圆管剖切后的断线表达 |
+| ✅ P2 | ygpx | 圆管剖断线 | ✅ 已完成（2026-12-28）：`at-interior:ai-pipe-break` + 交互 `at-interior:pipe-break`（detail2.lsp，菜单「圆管剖断线」）沿 p1→p2 画双 S 形波浪剖断线（波幅/双线间距可调，缺省按线长 1/12、1/8），图层 `mi-tube` |
 
 ## 已知限制
 
@@ -118,3 +118,12 @@
 ## 补充九（2026-12-08）
 
 - 新增 `at-interior:ai-pipe-single`（点表 + 全局宽度 LWPOLYLINE 的单线管），菜单「管道单线」；CAD 实测 3 点、宽度 150 生成正常。
+
+## 圆管剖断线（✅ 2026-12-28）
+
+- 落实 backlog P2 `ygpx`：新增 `at-interior:ai-pipe-break (p1 p2 amp gap)`（无交互）
+  与 `at-interior:pipe-break`（交互，UNDO 包裹），菜单「装修工具」新增「圆管剖断线」。
+- 参数：p1 p2 剖断线两端点；amp 波幅（缺省 线长/12）；gap 双线间距
+  （缺省 线长/8）。沿 p1→p2 取 12 段正弦起伏，垂直方向 ±gap/2 生成两条平行
+  LWPOLYLINE 折断线；缺点/零长/负参数返回 nil 并 `princ` 提示。图层 `mi-tube`。
+- 已验证：`atlisp-lint --only-errors` 0 错误、`git diff --check` 通过。

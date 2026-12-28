@@ -3,14 +3,17 @@
 ;;;   drawer-sec   抽屉/层板剖面
 ;;;   ceiling-step 跌级吊顶剖面（灯槽）
 ;;;   wall-pad     墙面垫板（木方垫板）
-;;; AI 入口：at-interior:ai-drawer-sec / ai-ceiling-step / ai-wall-pad
+;;;   pipe-break   圆管剖断线
+;;; AI 入口：at-interior:ai-drawer-sec / ai-ceiling-step / ai-wall-pad /
+;;;          ai-pipe-break
 ;;; ============================================================
 
 (@:add-menus
   '(("装修工具"
      ("抽屉剖面" "(at-interior:drawer-sec)")
      ("跌级吊顶剖面" "(at-interior:ceiling-step)")
-     ("墙面垫板" "(at-interior:wall-pad)"))))
+     ("墙面垫板" "(at-interior:wall-pad)")
+     ("圆管剖断线" "(at-interior:pipe-break)"))))
 
 ;;; ---------------------------------------------------------------
 ;;; 抽屉 / 层板剖面
@@ -207,8 +210,75 @@
               (princ))))))
 
 
+;;; ---------------------------------------------------------------
+;;; 圆管剖断线
+;;; ---------------------------------------------------------------
+
+(defun at-interior:ai-pipe-break (p1 p2 amp gap / len u v i par base off
+                                  pts1 pts2 res)
+  "AI 入口：圆管剖断线（沿 p1→p2 的双 S 形波浪断线），返回图元表。
+  p1 p2: 剖断线两端点（通常为圆管直径两端）；
+  amp: 波幅（缺省 线长/12）；gap: 双线间距（缺省 线长/8）。
+  画法：中心线按正弦波起伏，再沿垂直方向对称偏移 ±gap/2 生成两条
+  平行折断线（LWPOLYLINE），用于圆管剖切后的断线表达。
+  示例: (at-interior:ai-pipe-break '(0 0) '(100 0) 8 12)"
+  "图元表或 nil"
+  "(at-interior:ai-pipe-break p1 p2 nil nil)"
+  (if (or (null p1) (null p2))
+      (progn (princ "\n缺少起点或终点") nil)
+      (progn
+        (setq len (mi-len (mi-vec p1 p2)))
+        (if (< len 0.1)
+            (progn (princ "\n两点距离过小") nil)
+            (progn
+              (if (or (null amp) (not (numberp amp)))
+                  (setq amp (/ len 12.0)))
+              (if (or (null gap) (not (numberp gap)))
+                  (setq gap (/ len 8.0)))
+              (if (or (< amp 0.0) (< gap 0.0))
+                  (progn (princ "\n波幅和双线间距不能为负") nil)
+                  (progn
+                    (mi-ensure-layer "mi-tube" 8 nil)
+                    (setvar "CLAYER" "mi-tube")
+                    (setq u (mi-perp (mi-vec p1 p2) 0)
+                          v (mi-vec p1 p2)
+                          i 0
+                          pts1 '()
+                          pts2 '())
+                    (while (<= i 12)
+                      (setq par (/ i 12.0)
+                            base (mi-off p1 (mi-scale v par))
+                            off (mi-scale u (* amp (sin (* 2.0 pi par)))))
+                      (setq pts1 (append pts1
+                                         (list (mi-off (mi-off base off)
+                                                       (mi-scale u (/ gap 2.0))))))
+                      (setq pts2 (append pts2
+                                         (list (mi-off (mi-off base off)
+                                                       (mi-scale u (- (/ gap 2.0)))))))
+                      (setq i (1+ i)))
+                    (setq res (list (mi-pline pts1 0) (mi-pline pts2 0)))
+                    (vl-remove nil res))))))))
+
+(defun at-interior:pipe-break (/ p1 p2 amp gap)
+  "交互：圆管剖断线（起点→终点→波幅→双线间距）。"
+  "图元表或 nil"
+  "(at-interior:pipe-break)"
+  (setq p1 (getpoint "\n圆管剖断线起点: "))
+  (if p1
+      (progn
+        (setq p2 (getpoint p1 "\n圆管剖断线终点: "))
+        (if p2
+            (progn
+              (setq amp (getreal "\n波幅 <线长/12>: "))
+              (setq gap (getreal "\n双线间距 <线长/8>: "))
+              (command "_.UNDO" "Begin")
+              (at-interior:ai-pipe-break p1 p2 amp gap)
+              (command "_.UNDO" "End")
+              (princ))))))
+
 (defun c:drawer-sec () "抽屉/层板剖面。" (at-interior:drawer-sec) (princ))
 (defun c:ceiling-step () "跌级吊顶剖面。" (at-interior:ceiling-step) (princ))
 (defun c:wall-pad () "墙面垫板。" (at-interior:wall-pad) (princ))
+(defun c:pipe-break () "圆管剖断线。" (at-interior:pipe-break) (princ))
 
 (princ)

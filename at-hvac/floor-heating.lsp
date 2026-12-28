@@ -416,7 +416,11 @@ spacing/diameter 均为 nil 时只读取；传入正数则写入配置。"
       (progn (princ "\n未提供地暖区域边界!") nil)))
 
 (defun @hvac:ai-floor-heating-spiral (boundary spacing diameter)
-  "AI 入口：在闭合多段线内绘制螺旋形地暖盘管，返回 ename；失败返回 nil。
-spacing/diameter 为 nil 时使用配置默认值（150mm / 20mm）。
-示例: (@hvac:ai-floor-heating-spiral (car (entsel)) 150 20)"
+  "AI 入口：在闭合多段线内绘制螺旋形地暖盘管（无交互）。
+参数:
+  boundary: 闭合多段线图元名
+  spacing: 管间距(mm)，nil 时取配置默认值（150）
+  diameter: 管径(mm)，nil 时取配置默认值（20）"
+  "生成的多段线图元名；边界无效或绘制失败返回 nil。"
+  "(@hvac:ai-floor-heating-spiral (ssname (ssget \"_X\" '((0 . \"LWPOLYLINE\") (70 . 1))) 0) 150 20)"
   (hvac:floor-heating-spiral boundary spacing diameter))

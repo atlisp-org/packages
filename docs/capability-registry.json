@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T22:49:44+08:00",
+    "generated": "2026-12-28T22:53:56+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1129
+    "entry_count": 1130
   },
   "packages": [
     {
@@ -318,10 +318,10 @@
     },
     {
       "name": "at-select",
-      "version": "0.1.17",
+      "version": "0.1.18",
       "category": "Common",
       "description": "@lisp选择工具，如选择填充区中的某类图块等。记录选择集，选择集过滤等。",
-      "ai_entries": 25
+      "ai_entries": 26
     },
     {
       "name": "at-session",
@@ -16118,6 +16118,26 @@
       "example": "(at-select:ai-dynamic-blocks nil)"
     },
     {
+      "name": "at-select:ai-fastsel",
+      "package": "at-select",
+      "namespace": "at-select",
+      "local_name": "ai-fastsel",
+      "params": [
+        "curve",
+        "mode",
+        "tol",
+        "filter"
+      ],
+      "source_file": "at-select/quick-sel.lsp",
+      "line": 941,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：fastsel 边界选择（沿线触碰 F / 沿线触碰及范围内 CP / 范围内 WP）。\n   curve：边界曲线 ename 或点列表；mode：\"F\" 沿线触碰（栏选）、\n   \"CP\" 交叉多边形（触碰边界或在内）、\"WP\" 窗口多边形（完全在内），\n   默认 \"F\"，CP/WP 的开放边界自动闭合；\n   tol：投影触碰容差（nil 用 0.001）；filter：额外 ssget 过滤表或 nil。\n   几何判定投影到 WCS 的 XY 平面，不受视图缩放影响。\n   返回 ename 列表（不含边界曲线本身），失败或空返回 nil。",
+      "returns": "ename 列表或 nil",
+      "example": "(at-select:ai-fastsel (car (entsel)) \"CP\" 0.001 nil)"
+    },
+    {
       "name": "at-select:ai-getsel",
       "package": "at-select",
       "namespace": "at-select",
@@ -16193,7 +16213,7 @@
         "sel"
       ],
       "source_file": "at-select/quick-sel.lsp",
-      "line": 497,
+      "line": 507,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

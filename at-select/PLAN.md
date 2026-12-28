@@ -26,7 +26,8 @@
 | c:quick-sel / c:getsel | quick-sel.lsp | 交互：快速选择 / 获得选择集 |
 | at-select:ai-chain / @select:chain-from | quick-sel.lsp | 链式选择：从曲线端点出发沿首尾相接递归扩展整条链 |
 | at-select:ai-touch / @select:touch-from | quick-sel.lsp | 触碰选择：选中与实体相交或端点相接的所有实体（递归） |
-| c:touch-sel | quick-sel.lsp | 交互：触碰选择 |
+| at-select:ai-fastsel / @select:fastsel-core | quick-sel.lsp | fastsel 边界选择：沿线触碰 F / 沿线触碰及范围内 CP / 范围内 WP（XY 投影判定） |
+| c:touch-sel | quick-sel.lsp | 交互：触碰选择（T 递归触碰 / F / CP / WP） |
 | at-select:ai-select-region | region-sel.lsp | 范围（窗选/交叉）+ 图层清单选择 |
 | c:sel-region-layer | region-sel.lsp | 交互：输入图层后窗选/交叉选范围 |
 
@@ -44,7 +45,7 @@ CAD 实测（AutoCAD 24.1s）：A/B 两图层矩形范围内，`W` 只选中完�
 1 条，`C` 选中范围内 1 条 + 跨越边界 1 条；不存在的图层返回 nil。
 
 ## 3. 新功能（NEW，iMini 未实现项）
-- **F1 fastsel 高级选项（P2）**：iMini `mini_fastsel`（2020-01-05）有 [沿线触碰 F]、[沿线触碰及范围内 CP]、[范围内 WP] 选项；c:touch-sel 目前仅支持曲线相交/端点相接（递归）。
+- **F1 fastsel 高级选项（P2）** ✅：iMini `mini_fastsel`（2020-01-05）有 [沿线触碰 F]、[沿线触碰及范围内 CP]、[范围内 WP] 选项；已实现为 `c:touch-sel` 的选择方式（默认仍为原递归触碰 T，保留兼容）及 AI 入口 `at-select:ai-fastsel`，几何判定统一投影到 WCS XY 平面（沿线触碰投影距离判定）。
 - **F2 链式选择支持更多类型（P2）**：iMini `mini_chain_Sel`（2016-01-16）增加支持标注 DIMENSION、solid、3dface；目前仅曲线类（LINE/ARC/CIRCLE/LWPOLYLINE/POLYLINE/SPLINE/ELLIPSE）。
 - **F3 过滤引擎扩展（P2）**：更多过滤键（线型=、宽度=、半径= 等）、OR 条件、取反；目前仅 图层/块/颜色/类型 AND + 通配符。
 - **F4 快速选择设置（P2）**：iMini 快速选择易带设置对话框；可记忆常用过滤表达式（配置存 base 包 `@:get-config` 族）。
@@ -61,7 +62,7 @@ CAD 实测（AutoCAD 24.1s）：A/B 两图层矩形范围内，`W` 只选中完�
 ## 6. 优先级与工作量
 | 条目 | 优先级 | 预估 | 备注 |
 |---|---|---|---|
-| F1 fastsel 选项 | P2 | 3h | 沿线触碰需投影判定 |
+| F1 fastsel 选项 | P2 ✅ | 3h | 已实现 F/CP/WP 投影判定与 ai-fastsel |
 | F2 链式扩类型 | P2 | 2h | DIMENSION 需取端点逻辑 |
 | F3 过滤扩展 | P2 | 2h | — |
 | F4 设置记忆 | P2 | 1.5h | 依赖 base 配置 |
@@ -176,3 +177,18 @@ CAD 实测（2026-12-25，AutoCAD 24.1s，MCP eval_lisp_with_result，空白 Dra
   过滤仍可用。测试实体与临时块定义已全部删除、图纸恢复 0 实体。
 - `./validate-all.sh at-select --no-audit` 0 error；`atlisp-lint --file select-dyn.lsp` 0 error。
 - 动态块真机样本缺失（当前 AutoCAD 实例无动态块），按验收标准降级验证普通 INSERT 与辅助逻辑。
+
+## F1 fastsel 选项（quick-sel.lsp，2026-12-28 ✅）
+
+- `c:touch-sel` 选择方式新增 `[递归触碰(T)/沿线触碰(F)/沿线触碰及范围(CP)/范围内(WP)] <T>`，
+  默认 T 保持原有递归触碰契约不变；F/CP/WP 通过 `@select:fastsel-core` 做几何判定。
+- 新增 AI 入口 `at-select:ai-fastsel curve mode tol filter`（无交互）：
+  - `F` 沿线触碰（栏选）：实体与边界曲线相交或触碰；
+  - `CP` 沿线触碰及范围内（交叉多边形）：触碰边界或在边界内；
+  - `WP` 范围内（窗口多边形）：实体完全在边界内（开放边界自动闭合）。
+  `curve` 可为曲线 ename 或点列表；`filter` 为可选 ssget 过滤表；结果不含边界曲线自身。
+- 沿线触碰投影判定：`@select:seg-dist` 求点在边界线段上的投影参数并夹到 [0,1]，
+  所有几何统一由 `@select:proj-2d` 投影到 WCS XY 平面后判定，不受视图缩放/三维 Z 影响；
+  曲线按参数采样（含圆弧/圆/样条/椭圆/带凸度多段线），非曲线取 VLA 包围盒或参考点。
+- `atlisp-lint --file quick-sel.lsp --only-errors` 0 error；本次 MCP 真机 AutoCAD 处于
+  命令/RPC 繁忙状态（new_document 返回 RPC_E_SERVERCALL_RETRYLATER），**尚未 CAD 真机实测**。

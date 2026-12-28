@@ -18,7 +18,7 @@
 | 快速选择 | 按过滤表达式（图层=墙,块=门*,颜色=1,3）快速选择 |
 | 按多色选择 | 输入多个颜色号，选择后可拷贝/移动/删除/仅选择 |
 | 获得选择集 | 按过滤表达式获得选择集，另支持 类型=LINE |
-| 触碰选择 | 选中实体，自动选中与其相交或端点相接的所有实体（递归） |
+| 触碰选择 | 选中实体，自动选中与其相交或端点相接的所有实体（递归），可选沿线触碰 F / 触碰及范围内 CP / 范围内 WP |
 | 曲线对齐 | 曲线对齐 |
 | ss1 | 记录当前已选择的图形为ss1。如果没有选择且高亮的图形，则高亮ss1 |
 | ss2 | 记录当前已选择的图形为ss2 |
@@ -71,12 +71,13 @@
 | `c:quick-sel` | 快速选择：按过滤表达式（图层=墙,块=门*,颜色=1，AND，通配符）选择匹配图元 |
 | `c:getsel` | 获得选择集：同快速选择，另支持 类型=LINE,ARC 等 |
 | `c:quick-colors` | 按多色选择：颜色号如 `1,3,5` → 选范围 → 拷贝/移动/删除/仅选择 |
-| `c:touch-sel` | 触碰选择：选中实体，自动选中与其相交或端点相接的所有实体（递归扩展） |
+| `c:touch-sel` | 触碰选择：选中实体后可选 递归触碰(T) / 沿线触碰(F) / 沿线触碰及范围内(CP) / 范围内(WP) |
 | `at-select:ai-quick` | AI 入口：按过滤表达式快速选择，返回 ename 列表 |
 | `at-select:ai-getsel` | AI 入口：按表达式获得选择集（支持 类型=），返回 ename 列表 |
 | `at-select:ai-quick-colors` | AI 入口：按一个或多个颜色号选择（随层色按图层色解析） |
 | `at-select:ai-chain` | AI 入口：从给定曲线出发沿首尾相接的链选出整条链 |
 | `at-select:ai-touch` | AI 入口：选中与给定实体相交或端点相接的所有实体（递归） |
+| `at-select:ai-fastsel` | AI 入口：fastsel 边界选择：沿线触碰 F / 沿线触碰及范围内 CP / 范围内 WP（XY 投影判定） |
 
 ## AI 调用
 
@@ -88,6 +89,7 @@
 | `at-select:ai-getsel` | filter：同 quick 语法，另支持 类型=LINE,ARC（值可含多个逗号分隔类型） | ename 列表，失败 nil | `(at-select:ai-getsel "类型=LINE,图层=墙")` |
 | `at-select:ai-chain` | start-ent：起始曲线实体；tol：端点容差（nil 用 1e-6） | 链上 ename 列表（含起始实体），失败 nil | `(at-select:ai-chain (car (entsel)) 0.001)` |
 | `at-select:ai-touch` | ent：曲线实体；tol：容差（nil 用 0.001） | ename 列表（含 ent），失败 nil | `(at-select:ai-touch (car (entsel)) 0.001)` |
+| `at-select:ai-fastsel` | curve：边界曲线 ename 或点列表；mode：`"F"` 沿线触碰 / `"CP"` 触碰及范围内 / `"WP"` 范围内（默认 F）；tol：投影触碰容差（nil 用 0.001）；filter：额外 ssget 过滤表或 nil | ename 列表（不含边界），失败 nil | `(at-select:ai-fastsel (car (entsel)) "CP" 0.001 nil)` |
 | `at-select:ai-quick-colors` | colors：整数表或 `"1,3,5"`；sel：nil=全图，选择集或 ename 列表 | ename 列表，失败 nil | `(at-select:ai-quick-colors "1,3,5" nil)` |
 | `at-select:ai-select-region` | p1/p2：两角点；layers：图层名列表（nil=全部）；mode：`"W"` 窗选 / `"C"` 交叉（默认 C） | ename 列表，失败 nil | `(at-select:ai-select-region '(0 0) '(100 100) '("A" "B") "W")` |
 
@@ -131,7 +133,7 @@
 - **VitalGG** - vitalgg@gmail.com
 
 ## 版本
-- 0.1.17
+- 0.1.18
 
 ## 网站
 - http://atlisp.cn

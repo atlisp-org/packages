@@ -449,16 +449,26 @@
 
 ;; 交互命令：触碰选择
 
-(defun c:touch-sel (/ ent tol res)
-  "触碰选择：点选一个实体，自动选中与其相交或端点相接的所有实体"
+(defun c:touch-sel (/ ent tol mode res)
+  "触碰选择：点选一个实体，选择方式支持递归触碰(T)、沿线触碰(F)、
+   沿线触碰及范围内(CP)、范围内(WP)，结果高亮并打印数量。"
   "无返回值（交互命令，结果输出到命令行）"
   "(c:touch-sel)"
   (if (setq ent (entsel "\n请选择一个实体："))
       (progn
+        (initget "T F CP WP")
+        (setq mode (getkword
+                    "\n选择方式 [递归触碰(T)/沿线触碰(F)/沿线触碰及范围(CP)/范围内(WP)] <T>: "))
+        (if (null mode)
+            (setq mode "T")
+            (setq mode (strcase mode)))
         (setq tol (getreal "\n触碰容差（回车默认 0.001）："))
         (if (or (null tol) (< tol 0))
             (setq tol 0.001))
-        (if (setq res (@select:touch-from (car ent) tol))
+        (setq res (if (= mode "T")
+                      (@select:touch-from (car ent) tol)
+                      (@select:fastsel-core (car ent) mode tol nil)))
+        (if res
             (progn
               (sssetfirst nil (pickset:from-list res))
               (princ (strcat "\n已选择 " (itoa (length res)) " 个图元")))
@@ -557,3 +567,386 @@ colors：整数表或 \"1,3,5\" 字符串；sel：nil=全图，选择集或 enam
                        (command "_.UNDO" "End")
                        (setq undo-open nil)))))))))
   (princ))
+
+;;--------------------------=={ fastsel 边界选择（F/CP/WP） }==----------------;;
+;; iMini mini_fastsel 选项：
+;;   F  沿线触碰（栏选）：实体与边界线相交或触碰
+;;   CP 沿线触碰及范围内（交叉多边形）：实体触碰边界或在边界内
+;;   WP 范围内（窗口多边形）：实体完全在边界内
+;; 判定统一投影到 WCS 的 XY 平面（投影判定），不受视图缩放影响。
+
+(defun @select:proj-2d (pt)
+  "把点投影到 XY 平面（去 Z），用于 fastsel 二维投影几何判定。"
+  "点 (x y 0.0)"
+  "(@select:proj-2d '(1 2 5)) => (1.0 2.0 0.0)"
+  (list (float (car pt)) (float (cadr pt)) 0.0))
+
+(defun @select:proj-pts (pts / res p)
+  "把点列表逐个投影到 XY 平面。"
+  "投影后的点列表"
+  "(@select:proj-pts '((0 0 5) (1 1 5)))"
+  (setq res nil)
+  (foreach p pts
+    (if p (setq res (cons (@select:proj-2d p) res))))
+  (reverse res))
+
+(defun @select:seg-dist (pt p1 p2 / dx dy dd tt cx cy)
+  "点到线段的最近距离（投影判定：求投影参数并夹在 [0,1]）。"
+  "实数距离"
+  "(@select:seg-dist '(5 2 0) '(0 0 0) '(10 0 0)) => 2.0"
+  (setq dx (- (car p2) (car p1))
+        dy (- (cadr p2) (cadr p1))
+        dd (+ (* dx dx) (* dy dy)))
+  (if (< dd 1e-24)
+      (distance (@select:proj-2d pt) (@select:proj-2d p1))
+      (progn
+        (setq tt (/ (+ (* (- (car pt) (car p1)) dx)
+                       (* (- (cadr pt) (cadr p1)) dy))
+                    dd))
+        (if (< tt 0.0) (setq tt 0.0))
+        (if (> tt 1.0) (setq tt 1.0))
+        (setq cx (+ (car p1) (* tt dx))
+              cy (+ (cadr p1) (* tt dy)))
+        (distance (list (car pt) (cadr pt) 0.0)
+                  (list cx cy 0.0)))))
+
+(defun @select:shape-segs (pts / segs i n p q)
+  "点列转相邻线段列表（不足两点返回 nil）。"
+  "((p1 p2) ...)"
+  "(@select:shape-segs '((0 0 0) (1 0 0) (1 1 0)))"
+  (setq n (length pts) i 0)
+  (while (< (1+ i) n)
+    (setq p (nth i pts)
+          q (nth (1+ i) pts))
+    (if (and p q) (setq segs (cons (list p q) segs)))
+    (setq i (1+ i)))
+  (reverse segs))
+
+(defun @select:close-pts (pts / p1 p2)
+  "闭合点列：首尾不同时把首点追加到末尾。"
+  "点列表"
+  "(@select:close-pts '((0 0 0) (1 0 0) (1 1 0)))"
+  (if (and pts (cdr pts))
+      (progn
+        (setq p1 (car pts)
+              p2 (car (reverse pts)))
+        (if (equal (@select:proj-2d p1) (@select:proj-2d p2) 1e-9)
+            pts
+            (append pts (list p1))))
+      pts))
+
+(defun @select:pt-near-pts (pt pts tol / res)
+  "判断点是否触碰/靠近点列（点到线段投影距离 <= tol；单点按点距）。"
+  "T 或 nil"
+  "(@select:pt-near-pts '(5 0 0) '((0 0 0) (10 0 0)) 1e-6)"
+  (if pts
+      (if (null (cdr pts))
+          (if (<= (distance (@select:proj-2d pt)
+                            (@select:proj-2d (car pts)))
+                  tol)
+              t
+              nil)
+          (progn
+            (setq res nil)
+            (foreach s (@select:shape-segs pts)
+              (if (and (not res)
+                       (<= (@select:seg-dist pt (car s) (cadr s)) tol))
+                  (setq res t)))
+            res))
+      nil))
+
+(defun @select:pt-in-poly (pt pts / x y segs inside p1 p2 y1 y2 x1 x2 xi)
+  "射线法判断点是否在闭合多边形内部（不含边界，边界另行判定）。"
+  "T 或 nil"
+  "(@select:pt-in-poly '(5 5 0) '((0 0 0) (10 0 0) (10 10 0) (0 10 0)))"
+  (setq x (car pt)
+        y (cadr pt)
+        inside nil
+        segs (@select:shape-segs (@select:close-pts pts)))
+  (foreach s segs
+    (setq p1 (car s)
+          p2 (cadr s)
+          x1 (car p1)
+          y1 (cadr p1)
+          x2 (car p2)
+          y2 (cadr p2))
+    (if (or (and (< y1 y) (<= y y2))
+            (and (< y2 y) (<= y y1)))
+        (progn
+          (setq xi (+ x1 (/ (* (- y y1) (- x2 x1)) (- y2 y1))))
+          (if (< x xi) (setq inside (not inside))))))
+  inside)
+
+(defun @select:pt-in-shape-p (pt pts tol)
+  "判断点是否在闭合形状内或边界上（容差 tol）。"
+  "T 或 nil"
+  "(@select:pt-in-shape-p '(5 5 0) '((0 0 0) (10 0 0) (10 10 0) (0 10 0)) 1e-6)"
+  (if pts
+      (if (null (cdr pts))
+          (if (<= (distance (@select:proj-2d pt)
+                            (@select:proj-2d (car pts)))
+                  tol)
+              t
+              nil)
+          (if (@select:pt-near-pts pt (@select:close-pts pts) tol)
+              t
+              (@select:pt-in-poly pt pts)))
+      nil))
+
+(defun @select:fastsel-curve-pts (en / typ sp ep res i n t0 t1 p bad)
+  "取曲线实体的采样点列（按参数采样，自动处理闭合曲线）；失败回退 ent-to-pts。"
+  "点列表或 nil"
+  "(@select:fastsel-curve-pts (car (entsel)))"
+  (setq typ (cdr (assoc 0 (entget en))))
+  (if (= typ "LINE")
+      (list (vlax-curve-getstartpoint en) (vlax-curve-getendpoint en))
+      (progn
+        (setq sp (vl-catch-all-apply 'vlax-curve-getStartParam (list en))
+              ep (vl-catch-all-apply 'vlax-curve-getEndParam (list en)))
+        (if (or (vl-catch-all-error-p sp)
+                (vl-catch-all-error-p ep)
+                (null sp) (null ep))
+            (@select:ent-to-pts en)
+            (progn
+              (setq t0 (float sp)
+                    t1 (float ep)
+                    n 32
+                    i 0
+                    res nil
+                    bad nil)
+              (while (and (<= i n) (not bad))
+                (setq p (vl-catch-all-apply
+                         'vlax-curve-getPointAtParam
+                         (list en (+ t0 (* (/ (float i) (float n)) (- t1 t0))))))
+                (if (or (vl-catch-all-error-p p) (null p))
+                    (setq bad t)
+                    (setq res (cons p res)))
+                (setq i (1+ i)))
+              (if bad
+                  (@select:ent-to-pts en)
+                  (reverse res)))))))
+
+(defun @select:fastsel-ent-shape (en / d typ pts)
+  "取实体用于 fastsel 判定的二维投影形状 (点列 闭合标志)。
+   曲线取几何采样点，其他实体取包围盒或参考点。"
+  "((x y 0.0) ...) 与 T/nil；无几何返回 nil"
+  "(@select:fastsel-ent-shape (car (entsel)))"
+  (setq d (entget en))
+  (if d
+      (progn
+        (setq typ (cdr (assoc 0 d)))
+        (if (member typ '("LINE" "ARC" "CIRCLE" "LWPOLYLINE" "POLYLINE" "SPLINE" "ELLIPSE"))
+            (if (setq pts (@select:proj-pts (@select:fastsel-curve-pts en)))
+                (if (and pts (cdr pts))
+                    (list pts (equal (car pts) (car (reverse pts)) 1e-6)))
+                nil)
+            (if (setq pts (@select:fastsel-bbox-pts en))
+                (if pts (list pts t))
+                (if (setq pts (@select:fastsel-ref-pts en))
+                    (list pts nil)
+                    nil))))))
+
+(defun @select:fastsel-bbox-pts (en / obj res mn mx rawmn rawmx x1 y1 x2 y2)
+  "用 VLA 包围盒取实体二维矩形点列（闭合点列），失败返回 nil。"
+  "点列表或 nil"
+  "(@select:fastsel-bbox-pts (car (entsel)))"
+  (setq obj (vl-catch-all-apply 'vlax-ename->vla-object (list en)))
+  (if (or (vl-catch-all-error-p obj) (null obj))
+      nil
+      (progn
+        (setq res (vl-catch-all-apply 'vla-getboundingbox (list obj 'mn 'mx)))
+        (if (or (vl-catch-all-error-p res) (null mn) (null mx))
+            nil
+            (progn
+              (setq rawmn mn
+                    mn (vl-catch-all-apply 'vlax-safearray->list (list rawmn)))
+              (if (vl-catch-all-error-p mn)
+                  (setq mn (vl-catch-all-apply
+                            'vlax-safearray->list
+                            (list (vl-catch-all-apply
+                                   'vlax-variant-value (list rawmn))))))
+              (setq rawmx mx
+                    mx (vl-catch-all-apply 'vlax-safearray->list (list rawmx)))
+              (if (vl-catch-all-error-p mx)
+                  (setq mx (vl-catch-all-apply
+                            'vlax-safearray->list
+                            (list (vl-catch-all-apply
+                                   'vlax-variant-value (list rawmx))))))
+              (if (or (vl-catch-all-error-p mn) (vl-catch-all-error-p mx)
+                      (null mn) (null mx))
+                  nil
+                  (progn
+                    (setq x1 (float (car mn)) y1 (float (cadr mn))
+                          x2 (float (car mx)) y2 (float (cadr mx)))
+                    (if (and (< (abs (- x2 x1)) 1e-12)
+                             (< (abs (- y2 y1)) 1e-12))
+                        (list (list x1 y1 0.0))
+                        (list (list x1 y1 0.0)
+                              (list x2 y1 0.0)
+                              (list x2 y2 0.0)
+                              (list x1 y2 0.0)
+                              (list x1 y1 0.0))))))))))
+
+(defun @select:fastsel-ref-pts (en / d pts p)
+  "取非曲线实体的参考点（组码 10/11），用于无包围盒时的兜底判定。"
+  "点列表或 nil"
+  "(@select:fastsel-ref-pts (car (entsel)))"
+  (setq d (entget en)
+        pts nil)
+  (foreach code '(10 11)
+    (if (setq p (cdr (assoc code d)))
+        (if (listp p)
+            (setq pts (cons (@select:proj-2d p) pts)))))
+  (reverse pts))
+
+(defun @select:shapes-touch-p (s1 s2 tol / pts1 pts2 res)
+  "两个投影形状是否相交或触碰（线段相交或顶点到对方线段投影距离 <= tol）。"
+  "T 或 nil"
+  "(@select:shapes-touch-p '(((0 0 0) (10 0 0)) nil) '(((5 -1 0) (5 1 0)) nil) 1e-6)"
+  (setq pts1 (car s1) pts2 (car s2) res nil)
+  (if (and pts1 pts2)
+      (progn
+        (foreach a (@select:shape-segs pts1)
+          (foreach b (@select:shape-segs pts2)
+            (if (and (not res)
+                     (@select:seg-intersect (car a) (cadr a)
+                                            (car b) (cadr b) tol))
+                (setq res t))))
+        (if (not res)
+            (foreach p pts1
+              (if (and (not res) (@select:pt-near-pts p pts2 tol))
+                  (setq res t))))
+        (if (not res)
+            (foreach p pts2
+              (if (and (not res) (@select:pt-near-pts p pts1 tol))
+                  (setq res t))))
+        res)
+      nil))
+
+(defun @select:shape-any-inside-p (shape boundary tol / res p)
+  "形状是否至少有一个顶点或中点位于闭合边界内/边界上。"
+  "T 或 nil"
+  "(@select:shape-any-inside-p '(((5 5 0) (6 6 0)) nil) '((0 0 0) (10 0 0) (10 10 0) (0 10 0) (0 0 0)) 1e-6)"
+  (setq res nil)
+  (foreach p (car shape)
+    (if (and (not res)
+             (@select:pt-in-shape-p p (car boundary) tol))
+        (setq res t)))
+  (if (not res)
+      (foreach s (@select:shape-segs (car shape))
+        (if (not res)
+            (if (@select:pt-in-shape-p
+                 (list (* 0.5 (+ (car (car s)) (car (cadr s))))
+                       (* 0.5 (+ (cadr (car s)) (cadr (cadr s))))
+                       0.0)
+                 (car boundary) tol)
+                (setq res t)))))
+  res)
+
+(defun @select:shape-fully-inside-p (shape boundary tol / res p f p1 p2)
+  "形状是否完全位于闭合边界内或边界上（顶点与线段 1/4、1/2、3/4 点均在内）。"
+  "T 或 nil"
+  "(@select:shape-fully-inside-p '(((2 2 0) (3 2 0)) nil) '((0 0 0) (10 0 0) (10 10 0) (0 10 0) (0 0 0)) 1e-6)"
+  (setq res t)
+  (foreach p (car shape)
+    (if (not (@select:pt-in-shape-p p (car boundary) tol))
+        (setq res nil)))
+  (if res
+      (foreach s (@select:shape-segs (car shape))
+        (if res
+            (progn
+              (setq p1 (car s) p2 (cadr s))
+              (foreach f '(0.25 0.5 0.75)
+                (if res
+                    (if (not (@select:pt-in-shape-p
+                              (list (+ (* (- 1.0 f) (car p1)) (* f (car p2)))
+                                    (+ (* (- 1.0 f) (cadr p1)) (* f (cadr p2)))
+                                    0.0)
+                              (car boundary) tol))
+                        (setq res nil))))))))
+  res)
+
+(defun @select:fastsel-cands (curve filter / ss ex lst)
+  "列出 fastsel 候选实体（排除关闭/冻结/锁定图层与边界曲线自身）。"
+  "ename 列表或 nil"
+  "(@select:fastsel-cands (car (entsel)) nil)"
+  (setq ex (@select:excl-layer-filter))
+  (setq ss (cond
+             (filter (if ex (ssget "_X" (append filter ex)) (ssget "_X" filter)))
+             (ex (ssget "_X" ex))
+             (t (ssget "_X"))))
+  (setq lst (pickset:to-list ss))
+  (if (eq 'ENAME (type curve))
+      (setq lst (vl-remove-if '(lambda (x) (eq x curve)) lst)))
+  (if lst lst nil))
+
+(defun @select:fastsel-boundary (curve mode / sh pts)
+  "把边界曲线 ename 或点列表规范化为投影点列；CP/WP 自动闭合。"
+  "点列表或 nil"
+  "(@select:fastsel-boundary (car (entsel)) \"CP\")"
+  (setq pts nil)
+  (cond
+    ((eq 'ENAME (type curve))
+     (if (setq sh (@select:fastsel-ent-shape curve))
+         (setq pts (car sh))))
+    ((and curve (listp curve) (listp (car curve)))
+     (setq pts (@select:proj-pts curve))))
+  (if (and pts (< (length pts) 2))
+      (setq pts nil))
+  (if pts
+      (if (member mode '("CP" "WP"))
+          (if (< (length pts) 3)
+              nil
+              (@select:close-pts pts))
+          (if (member mode '("F"))
+              pts
+              (@select:close-pts pts)))
+      nil))
+
+(defun @select:fastsel-core (curve mode tol filter / m bnd res en sh hit)
+  "fastsel 核心：按 F/CP/WP 模式与边界曲线做投影几何判定。"
+  "ename 列表（不含边界曲线），无匹配返回 nil"
+  "(@select:fastsel-core (car (entsel)) \"CP\" 0.001 nil)"
+  (setq m (strcase (if (eq 'STR (type mode)) mode "F")))
+  (cond
+    ((member m '("CP" "CROSSING" "CROSS")) (setq m "CP"))
+    ((member m '("WP" "WINDOW")) (setq m "WP"))
+    ((member m '("F" "FENCE")) (setq m "F"))
+    (t (setq m "F")))
+  (if (or (null tol) (< tol 0))
+      (setq tol 0.001))
+  (setq bnd (@select:fastsel-boundary curve m))
+  (if (null bnd)
+      (progn
+        (princ "\nat-select: fastsel 边界无效")
+        nil)
+      (progn
+        (setq res nil)
+        (foreach en (@select:fastsel-cands curve filter)
+          (if (setq sh (@select:fastsel-ent-shape en))
+              (progn
+                (setq hit
+                      (cond
+                        ((= m "F")
+                         (@select:shapes-touch-p sh (list bnd nil) tol))
+                        ((= m "CP")
+                         (if (@select:shapes-touch-p sh (list bnd t) tol)
+                             t
+                             (@select:shape-any-inside-p sh (list bnd t) tol)))
+                        (t
+                         (@select:shape-fully-inside-p sh (list bnd t) tol))))
+                (if hit (setq res (cons en res))))))
+        (if res (reverse res) nil))))
+
+(defun at-select:ai-fastsel (curve mode tol filter / res)
+  "AI 入口：fastsel 边界选择（沿线触碰 F / 沿线触碰及范围内 CP / 范围内 WP）。
+   curve：边界曲线 ename 或点列表；mode：\"F\" 沿线触碰（栏选）、
+   \"CP\" 交叉多边形（触碰边界或在内）、\"WP\" 窗口多边形（完全在内），
+   默认 \"F\"，CP/WP 的开放边界自动闭合；
+   tol：投影触碰容差（nil 用 0.001）；filter：额外 ssget 过滤表或 nil。
+   几何判定投影到 WCS 的 XY 平面，不受视图缩放影响。
+   返回 ename 列表（不含边界曲线本身），失败或空返回 nil。"
+  "ename 列表或 nil"
+  "(at-select:ai-fastsel (car (entsel)) \"CP\" 0.001 nil)"
+  (setq res (@select:fastsel-core curve mode tol filter))
+  (if res res nil))

@@ -3,18 +3,18 @@
 ;; 依赖 extract.lsp（--ents/--opt/--split/layer-records）与 digital.lsp。
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-(@:define-config '@digital:quality-weights "layer=5;empty-attr=3;unknown-block=2;proxy=1"
-                 "质量扣分权重：layer/empty-attr/unknown-block/proxy，分号分隔")
+(@:define-config '@digital:quality-weights "layer=5;empty-attr=3;duplicate-block=3;unknown-block=2;proxy=1"
+                 "质量扣分权重：layer/empty-attr/duplicate-block/unknown-block/proxy，分号分隔")
 (@:define-config '@digital:quality-ignore-tags "" "质量检查忽略的属性标签，分号分隔")
 (@:define-config '@digital:quality-cap 20 "每类质量问题最大扣分")
 
-(defun at-digital:--quality-weights (/ cfg res txt pos k v)
+(defun at-digital:--quality-weights (/ cfg res res2 txt pos k v d)
   "解析质量扣分权重配置，返回 ((LAYER-NAME . 5.0) ...)。"
   "alist"
   "(at-digital:--quality-weights)"
   (setq cfg (@:get-config '@digital:quality-weights))
   (if (or (null cfg) (= cfg ""))
-      (setq cfg "layer=5;empty-attr=3;unknown-block=2;proxy=1"))
+      (setq cfg "layer=5;empty-attr=3;duplicate-block=3;unknown-block=2;proxy=1"))
   (foreach txt (at-digital:--split cfg ";")
     (setq pos (vl-string-search "=" txt))
     (if pos
@@ -22,22 +22,15 @@
           (setq k (strcase (substr txt 1 pos))
                 v (atof (substr txt (+ pos 2))))
           (if (numberp v) (setq res (cons (cons k v) res))))))
-  (list (cons "LAYER-NAME"
-              (if (assoc "LAYER" res)
-                  (cdr (assoc "LAYER" res))
-                  5.0))
-        (cons "EMPTY-ATTR"
-              (if (assoc "EMPTY-ATTR" res)
-                  (cdr (assoc "EMPTY-ATTR" res))
-                  3.0))
-        (cons "UNKNOWN-BLOCK"
-              (if (assoc "UNKNOWN-BLOCK" res)
-                  (cdr (assoc "UNKNOWN-BLOCK" res))
-                  2.0))
-        (cons "PROXY"
-              (if (assoc "PROXY" res)
-                  (cdr (assoc "PROXY" res))
-                  1.0))))
+  (foreach d '(("LAYER" "LAYER-NAME" 5.0) ("EMPTY-ATTR" "EMPTY-ATTR" 3.0)
+               ("DUPLICATE-BLOCK" "DUPLICATE-BLOCK" 3.0) ("UNKNOWN-BLOCK" "UNKNOWN-BLOCK" 2.0)
+               ("PROXY" "PROXY" 1.0))
+    (setq res2 (cons (cons (cadr d)
+                           (if (assoc (car d) res)
+                               (cdr (assoc (car d) res))
+                               (caddr d)))
+                     res2)))
+  (reverse res2))
 
 (defun at-digital:--weight-for (code weights / hit w)
   "取某质量问题代码的扣分权重。"
@@ -147,7 +140,7 @@
         (setq sum (+ sum (min (* cnt w) (float cap))))))
   (list (max 0 (fix (- 100.0 sum))) (reverse bycode)))
 
-(defun at-digital:quality-summary (ss opts / ents issues ignore w cap res)
+(defun at-digital:quality-summary (ss opts / ents issues ignore w cap dup-tol res)
   "图纸数据质量检查：返回 score/counts/issues（确定性评分，不修改图纸）。"
   "alist"
   "(at-digital:quality-summary nil nil)"
@@ -155,9 +148,12 @@
         issues nil
         ignore (at-digital:--split (@:get-config '@digital:quality-ignore-tags) ";")
         w (at-digital:--quality-weights)
-        cap (@:get-config '@digital:quality-cap))
+        cap (@:get-config '@digital:quality-cap)
+        dup-tol (@:get-config '@digital:quality-dup-tol))
   (if (or (null cap) (not (numberp cap)) (<= cap 0))
       (setq cap 20))
+  (if (or (null dup-tol) (not (numberp dup-tol)) (<= dup-tol 0.0))
+      (setq dup-tol 1e-4))
   ;; 图层命名（图纸级）
   (foreach l (at-digital:layer-records)
     (if (not (at-digital:--layer-name-ok-p (cdr (assoc "name" l))))
@@ -168,6 +164,9 @@
                     issues))))
   ;; 空属性
   (foreach it (at-digital:--empty-attr-issues ents ignore)
+    (setq issues (cons it issues)))
+  ;; 重复块（同块名同插入点）
+  (foreach it (at-digital:--duplicate-block-issues ents dup-tol)
     (setq issues (cons it issues)))
   ;; 未知块（可选图库）
   (foreach it (at-digital:--unknown-block-issues opts)
@@ -182,10 +181,60 @@
                                (cadr res)))
         (cons "issues" issues)))
 
+
 (defun at-digital:ai-quality-summary (ss opts)
   "AI 入口：返回图纸数据质量摘要（score/counts/issues），不修改图纸。"
   "alist 或 nil"
   "(at-digital:ai-quality-summary nil nil)"
   (at-digital:quality-summary ss opts))
+
+
+(@:define-config '@digital:quality-dup-tol 1e-4 "重复块位置判定容差（图纸单位）")
+
+(defun at-digital:--round-coord (x tol / v)
+  "按容差把坐标取整为整数键（容差非法时默认 1e-4）。"
+  "整数"
+  "(at-digital:--round-coord 1.00001 1e-4)"
+  (if (or (null tol) (not (numberp tol)) (<= tol 0.0))
+      (setq tol 1e-4))
+  (setq v (/ (float x) (float tol)))
+  (fix (if (>= v 0.0) (+ v 0.5) (- v 0.5))))
+
+(defun at-digital:--duplicate-block-issues (ents tol / issues seen d ins blk pt key hit)
+  "检查同一块名在同一插入点重复插入（位置按 tol 取整），返回 issue 列表。"
+  "list"
+  "(at-digital:--duplicate-block-issues nil 1e-4)"
+  (setq issues nil seen nil)
+  (foreach e ents
+    (setq d (entget e))
+    (if (and d
+             (= "INSERT" (cdr (assoc 0 d)))
+             (listp (cdr (assoc 10 d)))
+             (numberp (car (cdr (assoc 10 d))))
+             (numberp (cadr (cdr (assoc 10 d)))))
+        (progn
+          (setq ins (cdr (assoc 5 d))
+                blk (cdr (assoc 2 d))
+                pt (cdr (assoc 10 d))
+                key (strcat (if (stringp blk) blk "")
+                            "@"
+                            (itoa (at-digital:--round-coord (car pt) tol))
+                            ","
+                            (itoa (at-digital:--round-coord (cadr pt) tol))
+                            ","
+                            (itoa (at-digital:--round-coord
+                                   (if (numberp (caddr pt)) (caddr pt) 0.0)
+                                   tol))))
+          (if (setq hit (assoc key seen))
+              (progn
+                (setq seen (subst (cons key (1+ (cdr hit))) hit seen))
+                (setq issues
+                      (cons (at-digital:--issue
+                             "DUPLICATE-BLOCK" blk ins
+                             (strcat "重复插入块：" blk " @ "
+                                     (vl-princ-to-string pt)))
+                            issues)))
+              (setq seen (cons (cons key 1) seen))))))
+  (reverse issues))
 
 (princ)

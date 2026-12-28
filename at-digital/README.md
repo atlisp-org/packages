@@ -18,7 +18,7 @@
 | 数字化交付 → 导出 JSON | `at-digital:export` | `at-digital:ai-export` | 选择集/全图 → `atlisp.digital.v1` JSON |
 | 数字化交付 → 上传平台 | `at-digital:push` | `at-digital:ai-push` | POST JSON 到平台（Bearer token） |
 | 数字化交付 → 数据摘要 | `at-digital:summary` | `at-digital:type-counts` | 按图元类型计数 |
-| —（质量检查） | `at-digital:quality-check` | `at-digital:ai-quality-summary` | 质量评分/问题列表（图层命名/空属性/代理/可选图库未知块） |
+| —（质量检查） | `at-digital:quality-check` | `at-digital:ai-quality-summary` | 质量评分/问题列表（图层命名/空属性/重复块/代理/可选图库未知块） |
 | —（深度抽取） | — | `at-digital:ai-extract` | 深度抽取 alist（含 `layers/blocks/xrefs/title/dimensions/text_stats/quality`） |
 | —（深度导出） | — | `at-digital:ai-export-rich` | 深度抽取 → UTF-8 JSON 文件 |
 | —（批量导出） | `at-digital:batch-export` | `at-digital:ai-export-dir` | 目录 DWG → JSON；外部 DWG 走 AccoreConsole，无环境明确记入 failed |
@@ -56,11 +56,12 @@
 
 ### 质量评分（quality.lsp）
 
-默认权重配置 `@digital:quality-weights = "layer=5;empty-attr=3;unknown-block=2;proxy=1"`，
+默认权重配置 `@digital:quality-weights = "layer=5;empty-attr=3;duplicate-block=3;unknown-block=2;proxy=1"`，
 每类扣分上限 `@digital:quality-cap = 20`：
 
 - `LAYER-NAME`：图层名仅允许 ASCII 字母/数字/`_`/`-`
 - `EMPTY-ATTR`：INSERT 属性值为空（可 `@digital:quality-ignore-tags` 忽略标签）
+- `DUPLICATE-BLOCK`：同块名在同一插入点重复插入（位置容差 `@digital:quality-dup-tol`，默认 1e-4）
 - `UNKNOWN-BLOCK`：仅当 `use-library` 非 nil 且 `at-library:ai-audit-drawing` 可用
 - `PROXY`：空间中存在 `ACAD_PROXY_ENTITY`
 
@@ -114,7 +115,8 @@ JSON 可解析；lint 0 error。
 | `@digital:export-dir` | `""` | 默认导出目录 |
 | `@digital:title-block-patterns` | `"*图框*,TK-*,TITLE-*"` | 图签块名模式 |
 | `@digital:title-tags` | `"工程名称;子项名称;图名;图号;版次;日期;专业"` | 图签字段 |
-| `@digital:quality-weights` | `"layer=5;empty-attr=3;unknown-block=2;proxy=1"` | 质量权重 |
+| `@digital:quality-weights` | `"layer=5;empty-attr=3;duplicate-block=3;unknown-block=2;proxy=1"` | 质量权重 |
+| `@digital:quality-dup-tol` | `1e-4` | 重复块位置判定容差 |
 | `@digital:quality-ignore-tags` | `""` | 空属性忽略标签 |
 | `@digital:quality-cap` | `20` | 单类扣分上限 |
 | `@digital:batch-max` | `200` | 批量文件上限 |

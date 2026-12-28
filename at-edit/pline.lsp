@@ -461,9 +461,10 @@
           res)))))
 
 (defun at-edit:ai-pljoin (ents tol del)
-  "AI 调用：把首尾相接的线/弧/多段线连接为多段线，返回新多段线列表
-参数: ents 图元或图元列表, tol 容差(nil=1e-6), del 删除原对象(nil=默认删除)
-示例: (at-edit:ai-pljoin (ssget) 0.01)"
+  "AI 调用：把首尾相接的线/弧/多段线连接为多段线
+参数: ents 图元或图元列表, tol 容差(nil=1e-6), del 删除原对象(nil=默认删除)"
+  "新多段线图元名列表或 nil"
+  "(at-edit:ai-pljoin (ssget \"_X\" '((0 . \"LINE,ARC,LWPOLYLINE\"))) 0.01 T)"
   (if (null tol) (setq tol 1e-6))
   (if (null del) (setq del t))
   (at-edit:pl-join ents tol del))

@@ -261,7 +261,9 @@ def build_rules():
         rule_type="fire-road", code="FIRE-ROAD-H",
         description="消防车道净高小于下限（m）",
         keys=["roads"], thresholds={"min_height_m": road_h},
-        status="example-not-verified", needs_mapping=True, source=fire_source)
+        status="implemented", needs_mapping=False,
+        source="at-validate/fire.lsp at-validate:fire-rules 阈值 4.0m；候选规范：GB50016-2014（2018年版）7.1.8 第1款（消防车道净空高度不应小于4.0m）、GB50067-2014 4.3.3（穿过汽车库/修车库/停车场的消防车道净空高度不应小于4m）",
+        notes="候选规范阈值映射，需专业复核：内置阈值 4.0m 与候选 GB50016-2014（2018年版）7.1.8 第1款、GB50067-2014 4.3.3 的 4.0m/4m 下限一致。适用条件待核对：GB50565-2010 4.3.4 对供大型消防车使用的消防车道要求净空高度不低于5m，特定工程类别（如纺织工程大型消防车、汽车库穿越车道等）需按实际建筑类别/工程条件复核后采用；其余候选 7.1.7、7.1.5 未规定净高数值。")
     add(id="FIRE-TURN", package="at-validate", source_file="at-validate/fire.lsp",
         symbol="at-validate:ai-fire-check", line=line_of("at-validate/fire.lsp", '"FIRE-TURN"'),
         rule_type="fire-road", code="FIRE-TURN",

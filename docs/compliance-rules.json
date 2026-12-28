@@ -1,6 +1,6 @@
 {
   "schema": "atlisp.compliance-rule.v1",
-  "generated": "2026-12-29T06:45:06+08:00",
+  "generated": "2026-12-29T06:45:54+08:00",
   "source": {
     "description": "从 packages 源码抽取的合规/治理规则资产：违规码、阈值、出处与校核状态；示例值不冒充规范强条。",
     "packages": [
@@ -22,8 +22,8 @@
       "at-validate": 34
     },
     "by_status": {
-      "example-not-verified": 27,
-      "implemented": 21
+      "example-not-verified": 26,
+      "implemented": 22
     }
   },
   "rules": [
@@ -430,9 +430,10 @@
       "thresholds": {
         "min_height_m": 4.0
       },
-      "status": "example-not-verified",
-      "needs_mapping": true,
-      "source": "at-validate/fire.lsp at-validate:fire-rules（示例-待校核）"
+      "status": "implemented",
+      "needs_mapping": false,
+      "source": "at-validate/fire.lsp at-validate:fire-rules 阈值 4.0m；候选规范：GB50016-2014（2018年版）7.1.8 第1款（消防车道净空高度不应小于4.0m）、GB50067-2014 4.3.3（穿过汽车库/修车库/停车场的消防车道净空高度不应小于4m）",
+      "notes": "候选规范阈值映射，需专业复核：内置阈值 4.0m 与候选 GB50016-2014（2018年版）7.1.8 第1款、GB50067-2014 4.3.3 的 4.0m/4m 下限一致。适用条件待核对：GB50565-2010 4.3.4 对供大型消防车使用的消防车道要求净空高度不低于5m，特定工程类别（如纺织工程大型消防车、汽车库穿越车道等）需按实际建筑类别/工程条件复核后采用；其余候选 7.1.7、7.1.5 未规定净高数值。"
     },
     {
       "id": "FIRE-TURN",

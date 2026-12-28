@@ -409,7 +409,7 @@ spacing/diameter 均为 nil 时只读取；传入正数则写入配置。"
   boundary: 闭合多段线图元名
   spacing: 管间距(mm)，nil 时取配置默认值（150）
   diameter: 管径(mm)，nil 时取配置默认值（20）"
-  "生成的多段线图元名；边界无效或绘制失败返回 nil。"
+  "成功返回生成的多段线图元名；未提供边界、边界不是闭合多段线或绘制失败返回 nil。"
   "(@hvac:ai-floor-heating (ssname (ssget \"_X\" '((0 . \"LWPOLYLINE\") (70 . 1))) 0) 150 20)"
   (if boundary
       (hvac:floor-heating--snake-draw boundary spacing diameter)

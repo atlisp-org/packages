@@ -127,7 +127,8 @@ def build_rules():
         thresholds={"min": float(s_th.group(1)), "max": float(s_th.group(2)),
                     "layers": quoted_list(th_layers.group(1))},
         status="example-not-verified", needs_mapping=True,
-        source="at-validate/rules.lsp 规则引擎；阈值取 rules-sample.lsp 示例（2.5/10.0）")
+        source="at-validate/rules.lsp at-validate:default-rules 规则引擎；阈值 max=10.0 取自 rules-sample.lsp（示例值，待专业校核）；候选规范：GB/T 50001-2017 5.0.2 表5.0.2（文字字高系列）",
+        notes="示例值，待专业校核：内置上限 max=10.0 来自 rules-sample.lsp，不是规范规定的绝对上限。候选 GB/T 50001-2017 5.0.2 表5.0.2 给出可选字高系列：汉字矢量字体 3.5、5、7、10、14、20mm，TrueType 字体及非汉字矢量字体 3、4、6、8、10、14、20mm，并规定字高大于 10mm 的文字宜采用 TrueType 字体、如需更大字高按倍数递增；该条并未将 10mm 规定为上限，14/20mm 亦在表列系列内。故内置 10.0 与候选条文不存在直接的最大值映射，若将本规则用于“不允许超过某字高”的场景，需按图纸比例与字体种类由专业人员复核后再确定阈值或改用“字高不在允许系列内”的校验。")
     add(id="BLOCK-DENY", package="at-validate", source_file="at-validate/rules.lsp",
         symbol="at-validate:default-rules", line=line_of("at-validate/rules.lsp", '"BLOCK-DENY"'),
         rule_type="block-name", code="BLOCK-DENY",

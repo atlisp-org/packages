@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T22:12:03+08:00",
+    "generated": "2026-12-28T22:14:45+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1122
+    "entry_count": 1123
   },
   "packages": [
     {
@@ -139,7 +139,7 @@
       "version": "0.6.42",
       "category": "DevelopTools",
       "description": "通用函数库文档及搜索工具.",
-      "ai_entries": 0
+      "ai_entries": 1
     },
     {
       "name": "at-edit",
@@ -6755,6 +6755,21 @@
       "doc": "AI 入口：返回公差文字串，如 \"H7(+0.021/0)\"；失败返回 nil。\n  示例: (at-dim:ai-tolerance-text 30 \"H7\")",
       "returns": "字符串或 nil",
       "example": "(at-dim:ai-tolerance-text 30 \"H7\")"
+    },
+    {
+      "name": "at-documents:ai-copy-usage",
+      "package": "at-documents",
+      "namespace": "at-documents",
+      "local_name": "ai-copy-usage",
+      "params": [
+        "func-name"
+      ],
+      "source_file": "at-documents/at-documents.lsp",
+      "line": 106,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：复制指定函数的用法到系统剪贴板，成功返回用法字符串，失败 nil。\nfunc-name: 函数名字符串，如 \"block:insert\"。\n示例: (at-documents:ai-copy-usage \"block:insert\")"
     },
     {
       "name": "at-edit:ai-add-vertex",

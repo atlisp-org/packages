@@ -32,7 +32,14 @@ block, layer, list, point, curve, layout, m, matrix, group, vla, string, entity,
 1. 运行命令打开函数库管理器
 2. 可按分类筛选函数
 3. 可搜索函数名或描述
-4. 查看函数详情和源码
+4. 查看函数详情和可滚动源码（独立 DCL 弹窗，支持滚动）
+5. 详情弹窗可一键"复制用法"，源码弹窗可一键"复制源码"到系统剪贴板
+
+## AI 调用
+
+| 函数 | 说明 |
+|------|------|
+| `(at-documents:ai-copy-usage "block:insert")` | 复制指定函数的用法到系统剪贴板，返回用法字符串；无交互 |
 
 ## 信息
 

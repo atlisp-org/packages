@@ -75,6 +75,9 @@
   (dim-leader:test-check "center-key 异点异键"
     (not (equal (dim-leader:center-key '(1.0 2.0))
                 (dim-leader:center-key '(2.0 2.0)))))
+  (dim-leader:test-check "center-key 0.001 内不同圆心不撞键"
+    (not (equal (dim-leader:center-key '(1.2341 2.0))
+                (dim-leader:center-key '(1.2342 2.0)))))
   (dim-leader:test-check "setd 替换已有组码"
     (equal "NEW" (cdr (assoc 8 (dim-leader:setd '((0 . "TEXT") (8 . "OLD")) 8 "NEW")))))
   (dim-leader:test-check "setd 追加新组码"
@@ -219,6 +222,10 @@
     (equal '((0.0 0.0) (1.0 0.0) (2.0 0.0))
            (dim-leader:dedupe-pts '((0.0 0.0) (0.0 0.0) (1.0 0.0)
                                     (1.0000001 0.0) (2.0 0.0)))))
+  (dim-leader:test-check "make-polyline 拒绝退化折线(少于 2 个顶点)"
+    (and (null (dim-leader:make-polyline nil nil 0))
+         (null (dim-leader:make-polyline '((0.0 0.0)) nil 0))
+         (null (dim-leader:make-polyline '((0.0 0.0) (0.0 0.0)) nil 0))))
   (setq boxes '((0.0 10.0 0.0 10.0) (20.0 30.0 0.0 10.0)))
   (dim-leader:test-check "seg-cross-boxes 计数与 x 粗筛"
     (and (= 1 (dim-leader:seg-cross-boxes boxes -5.0 5.0 15.0 5.0))

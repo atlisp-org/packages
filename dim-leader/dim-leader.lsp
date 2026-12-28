@@ -53,9 +53,14 @@
   (or (dim-leader:span-to-half d (* 2.0 pi) pi 0.02)
       (dim-leader:span-to-half d 360.0 180.0 0.5)))
 
-;; 生成"圆心键"字符串（3 位小数），用于把同圆心的圆弧分组
-(defun dim-leader:center-key (p)
-  (strcat (rtos (car p) 2 3) "," (rtos (cadr p) 2 3)))
+;; 生成"圆心键"字符串（坐标放大 1e4 四舍五入取整），用于把同圆心的圆弧分组
+;; 旧版用 rtos 3 位小数，相距不足 0.001 的不同圆心会撞键而被误判为同一中心。
+(defun dim-leader:center-key (p / kx ky)
+  (setq kx (* 1.0e4 (car p))
+        ky (* 1.0e4 (cadr p)))
+  (strcat (itoa (fix (if (>= kx 0.0) (+ kx 0.5) (- kx 0.5))))
+          ","
+          (itoa (fix (if (>= ky 0.0) (+ ky 0.5) (- ky 0.5))))))
 
 ;; 修改或新增 DXF 组码
 (defun dim-leader:setd (dat code val)
@@ -299,6 +304,12 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
   (setq r nil)
   (while (> n 0) (setq r (cons nil r) n (1- n)))
   r)
+
+;; 累计未落位/回退标签数（*unplaced* 可能尚未初始化，按 0 起算）
+(defun dim-leader:note-unplaced (n)
+  "把未落位或因无空位而回退的标签数 n 累加到 dim-leader:*unplaced*。"
+  (setq dim-leader:*unplaced*
+        (+ (if (numberp dim-leader:*unplaced*) dim-leader:*unplaced* 0) n)))
 
 ;; 去除折线中相邻重复点
 (defun dim-leader:dedupe-pts (pts / res)
@@ -753,9 +764,10 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
 ;; ---------------------------------------------------------------------------
 ;; 1. 查找中心点：恰好两条各跨 180° 的圆弧，且圆心相同
 ;; ---------------------------------------------------------------------------
-(defun dim-leader:find-centers (/ ss i ent dat cen key g groups centers arcs a sa ea ok)
+(defun dim-leader:find-centers (/ ss i ent dat cen key g groups centers arcs a sa ea ok dropped)
   (setq groups nil
-        centers nil)
+        centers nil
+        dropped 0)
   (if (setq ss (ssget "_X" '((0 . "ARC"))))
     (progn
       (setq i 0)
@@ -782,7 +794,12 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
                 ea (cdr (assoc 51 dat)))
           (if (not (dim-leader:half-circle-p sa ea)) (setq ok nil)))
         (if ok
-          (setq centers (cons (cdr (assoc 10 (entget (car arcs)))) centers))))))
+          (setq centers (cons (cdr (assoc 10 (entget (car arcs)))) centers))
+          (setq dropped (1+ dropped))))
+      (setq dropped (1+ dropped))))
+  (if (> dropped 0)
+    (princ (strcat "\n提示: " (itoa dropped)
+                   " 组圆弧不满足共圆心双半圆弧条件，已忽略。")))
   (reverse centers))
 
 ;; ---------------------------------------------------------------------------
@@ -792,7 +809,7 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
   (setq offset (@:get-config 'dim-leader:offset)
         tol (@:get-config 'dim-leader:match-tol))
   (setq texts nil)
-  (if (setq ss (ssget "_X" '((0 . "TEXT,MTEXT"))))
+  (if (setq ss (ssget "_X" '((0 . "TEXT"))))
     (progn
       (setq i 0)
       (while (< i (sslength ss))
@@ -837,6 +854,7 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
                           cand-cost by elbow_x attach_y anchor_x anchor_y cx cy ev cross0 avoid
                           s1x1 s1y1 s1x2 s1y2 s2x1 s2y1 s2x2 s2y2
                           boxes newres xms xm pl nx bestnx ex
+                          ownboxes rs idx own others
                           grid free)
   (setq gap (@:get-config 'dim-leader:gap)
         rotallow (= 1 (@:get-config 'dim-leader:rotate))
@@ -867,7 +885,7 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
   (while (<= k cols)
     (setq klist (append klist (list k (- k))))
     (setq k (1+ k)))
-  (setq placed obstacles res nil
+  (setq placed obstacles res nil ownboxes nil
         grid (dim-leader:make-grid placed (+ maxw gap) (+ maxh gap)))
   (foreach it items
     (setq ctr (nth 0 it) ent (nth 1 it)
@@ -927,7 +945,7 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
     ;; 附近没有可用空位：保留原位不动，计数上报（不再静默压字）
     (if (null best)
       (progn
-        (setq dim-leader:*unplaced* (1+ dim-leader:*unplaced*))
+        (dim-leader:note-unplaced 1)
         (setq best (list 0 base_x base_y
                            base_x (+ base_x w) (- base_y (/ h 2.0)) (+ base_y (/ h 2.0))
                            cx cy cx base_y cx base_y base_x base_y))))
@@ -944,24 +962,40 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
             anchor_y (- by (/ w 2.0))))
     (setq placed (cons (dim-leader:mk-placed bl br bb bt s1x1 s1y1 s1x2 s1y2 s2x1 s2y1 s2x2 s2y2) placed))
     (setq grid (dim-leader:grid-add grid (car placed)))
+    (setq ownboxes (cons (list bl br bb bt) ownboxes))
     (setq res (cons (list ctr ent anchor_x anchor_y rot elbow_x attach_y) res)))
-  ;; 绕行走廊后处理：为每条引线在若干竖向走廊 x 中，取穿越文本最少者(允许 3 段折线)
-  (setq boxes (mapcar (function (lambda (p) (list (nth 0 p) (nth 1 p) (nth 2 p) (nth 3 p)))) placed))
   (setq newres nil)
-  (foreach r (reverse res)
-    (setq ctr (nth 0 r) ent (nth 1 r) ax (nth 2 r) ay (nth 3 r) rot (nth 4 r)
-          ex (nth 5 r) cx (car ctr) cy (cadr ctr))
-    (setq xms (list cx ex (/ (+ cx ex) 2.0)
-                    (/ (+ cx ex ex) 3.0) (/ (+ cx cx ex) 3.0))
-          best nil bestnx nil)
-    (foreach xm xms
-      (setq pl (dim-leader:dedupe-pts (list (list cx cy) (list xm cy) (list xm ay) (list ex ay)))
-            nx (dim-leader:route-cross boxes pl))
-      (if (or (null bestnx)
-              (< nx bestnx)
-              (and (= nx bestnx) (< (length pl) (length best))))
-        (setq bestnx nx best pl)))
-    (setq newres (cons (list ctr ent ax ay rot best) newres)))
+  (if avoid
+    (progn
+      ;; 绕行走廊后处理：仅 avoid-leader=1 时执行。
+      ;; 为每条引线在若干竖向走廊 x 中取穿越文本最少者(允许 3 段折线)；
+      ;; 评分时排除本标签自身盒，避免末点在自身盒内导致每条路线恒定 +1。
+      (setq boxes (mapcar (function (lambda (p) (list (nth 0 p) (nth 1 p) (nth 2 p) (nth 3 p)))) placed))
+      (setq rs (reverse res) ownboxes (reverse ownboxes) idx 0)
+      (foreach r rs
+        (setq ctr (nth 0 r) ent (nth 1 r) ax (nth 2 r) ay (nth 3 r) rot (nth 4 r)
+              ex (nth 5 r) cx (car ctr) cy (cadr ctr)
+              own (nth idx ownboxes)
+              others (vl-remove own boxes))
+        (setq xms (list cx ex (/ (+ cx ex) 2.0)
+                        (/ (+ cx ex ex) 3.0) (/ (+ cx cx ex) 3.0))
+              best nil bestnx nil)
+        (foreach xm xms
+          (setq pl (dim-leader:dedupe-pts (list (list cx cy) (list xm cy) (list xm ay) (list ex ay)))
+                nx (dim-leader:route-cross others pl))
+          (if (or (null bestnx)
+                  (< nx bestnx)
+                  (and (= nx bestnx) (< (length pl) (length best))))
+            (setq bestnx nx best pl)))
+        (setq newres (cons (list ctr ent ax ay rot best) newres)
+              idx (1+ idx))))
+    (progn
+      ;; avoid-leader=0：跳过走廊后处理，直接给默认最短折线（不做全表穿越评分）
+      (foreach r (reverse res)
+        (setq ctr (nth 0 r) ent (nth 1 r) ax (nth 2 r) ay (nth 3 r) rot (nth 4 r)
+              ex (nth 5 r) cx (car ctr) cy (cadr ctr)
+              pl (dim-leader:dedupe-pts (list (list cx cy) (list cx ay) (list ex ay))))
+        (setq newres (cons (list ctr ent ax ay rot pl) newres)))))
   (reverse newres))
 
 ;; ---------------------------------------------------------------------------
@@ -1046,7 +1080,9 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
           bmaxx -1.0e30)
     (foreach m items
       (setq cy (cadr (nth 0 m)) cx (car (nth 0 m)))
-      (if (and (>= cy b0) (< cy b1))
+      (if (and (>= cy b0)
+               (or (< cy b1)
+                   (and (= band (1- nbands)) (<= cy (+ b1 1.0e-6)))))
         (progn
           (setq bvals (cons m bvals))
           (if (> cx bmaxx) (setq bmaxx cx)))))
@@ -1157,7 +1193,10 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
                 (if (or (null bestd) (< d bestd)) (setq bestd d best (list i0 j0)))))
             (setq i0 (1+ i0)))
           (setq j0 (1+ j0)))
-        (if (null best) (setq best (list 0 0)))
+        (if (null best)
+          (progn
+            (dim-leader:note-unplaced (length labList))
+            (setq best (list 0 0))))
         (setq i0 (car best) j0 (cadr best) k 0)
         (foreach m labList
           (setq ctr (nth 0 m) ent (nth 1 m) cx (car ctr) cy (cadr ctr) h (nth 5 m) w (nth 4 m))
@@ -1197,7 +1236,10 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
               (setq ii (1+ ii)))
             (if ok (setq gy (+ minY (* jj rowPitch) (/ rowPitch 2.0)))))))
       (setq kk (1+ kk)))
-    (if (null gy) (setq gy (+ minY (* jc rowPitch) (/ rowPitch 2.0))))
+    (if (null gy)
+      (progn
+        (dim-leader:note-unplaced 1)
+        (setq gy (+ minY (* jc rowPitch) (/ rowPitch 2.0)))))
     (setq route (dim-leader:dedupe-pts
                   (list (list cx cy) (list cx gy) (list (- lx 0.5) gy) (list (- lx 0.5) ly) (list lx ly))))
     (setq res (cons (list ctr ent lx ly 0 route) res)))
@@ -1248,7 +1290,10 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
             (if (not (dim-leader:box-hit-grid grid bl br bb bt))
               (setq best (list bl br bb bt ax ay hj vj))))))
       (setq off (+ off levelH)))
-    (if (null best) (setq best (list bl br bb bt cx cy 0 2)))
+    (if (null best)
+      (progn
+        (dim-leader:note-unplaced 1)
+        (setq best (list bl br bb bt cx cy 0 2))))
     (setq bl (nth 0 best) br (nth 1 best) bb (nth 2 best) bt (nth 3 best)
           ax (nth 4 best) ay (nth 5 best) hj (nth 6 best) vj (nth 7 best))
     (setq placed (cons (list bl br bb bt) placed))
@@ -1362,18 +1407,24 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
 ;; 5. 创建多段线引线（点表任意段）
 ;; ---------------------------------------------------------------------------
 (defun dim-leader:make-polyline (pts layer lw / ok)
-  "按点表 pts 创建 LWPOLYLINE 引线，layer 为空时用当前图层。成功返回图元名，失败返回 nil。"
-  (setq ok (entmake
-             (append
-               (list '(0 . "LWPOLYLINE")
-                     '(100 . "AcDbEntity")
-                     '(100 . "AcDbPolyline")
-                     (cons 90 (length pts))
-                     '(70 . 0))
-               (if (and layer (stringp layer) (/= layer "")) (list (cons 8 layer)))
-               (if (numberp lw) (list (cons 43 lw)))
-               (mapcar (function (lambda (p) (cons 10 p))) pts))))
-  (if ok (entlast)))
+  "按点表 pts 创建 LWPOLYLINE 引线，layer 为空时用当前图层。
+先去掉相邻重复点；有效顶点少于 2 个时不创建退化折线并返回 nil。
+成功返回图元名，失败返回 nil。"
+  (setq pts (dim-leader:dedupe-pts pts))
+  (if (< (length pts) 2)
+    nil
+    (progn
+      (setq ok (entmake
+                 (append
+                   (list '(0 . "LWPOLYLINE")
+                         '(100 . "AcDbEntity")
+                         '(100 . "AcDbPolyline")
+                         (cons 90 (length pts))
+                         '(70 . 0))
+                   (if (and layer (stringp layer) (/= layer "")) (list (cons 8 layer)))
+                   (if (numberp lw) (list (cons 43 lw)))
+                   (mapcar (function (lambda (p) (cons 10 p))) pts))))
+      (if ok (entlast)))))
 
 ;; ---------------------------------------------------------------------------
 ;; 6. 写图事务：图层预检、原值快照、回滚、失败计数

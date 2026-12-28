@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T06:25:28+08:00",
+    "generated": "2026-12-29T06:26:31+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -676,7 +676,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 入口：单位换算并返回格式化结果字符串；参数无效返回 nil。\n支持 mm/毫米、inch/in/英寸、尺/市尺、m/米。\n示例: (agan-cal:ai-convert 100 \"mm\" \"inch\")"
+      "doc": "AI 入口：单位换算并返回格式化结果字符串（无交互）。\n参数:\n  val: 待换算的数值\n  from: 源单位，支持 mm/毫米、inch/in/英寸、尺/市尺、m/米\n  to: 目标单位，支持 mm/毫米、inch/in/英寸、尺/市尺、m/米",
+      "returns": "格式化后的换算结果字符串；数值或单位无效返回 nil。",
+      "example": "(agan-cal:ai-convert 100 \"mm\" \"inch\")"
     },
     {
       "name": "agan-cal:ai-history",

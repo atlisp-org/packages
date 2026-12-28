@@ -554,9 +554,13 @@ lst: 图元列表 / 选择集 / 算式字符串列表；交互指定表格插入
     nil))
 
 (defun agan-cal:ai-convert (val from to / res)
-  "AI 入口：单位换算并返回格式化结果字符串；参数无效返回 nil。
-支持 mm/毫米、inch/in/英寸、尺/市尺、m/米。
-示例: (agan-cal:ai-convert 100 \"mm\" \"inch\")"
+  "AI 入口：单位换算并返回格式化结果字符串（无交互）。
+参数:
+  val: 待换算的数值
+  from: 源单位，支持 mm/毫米、inch/in/英寸、尺/市尺、m/米
+  to: 目标单位，支持 mm/毫米、inch/in/英寸、尺/市尺、m/米"
+  "格式化后的换算结果字符串；数值或单位无效返回 nil。"
+  "(agan-cal:ai-convert 100 \"mm\" \"inch\")"
   (setq res (agan-cal:convert val from to))
   (if res (agan-cal:format-number res GL-precision) nil))
 

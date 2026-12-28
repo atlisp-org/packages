@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 269,
+      "total": 267,
       "by_kind": {
         "compliance-mapping": 27,
         "docstring-missing": 1,
-        "example-missing": 130,
-        "returns-missing": 111
+        "example-missing": 129,
+        "returns-missing": 110
       },
       "registry_entries": 1153,
       "compliance_rules": 48,
@@ -957,19 +957,6 @@
         "package": "at-text",
         "source_file": "at-text/font-ext.lsp",
         "line": 77
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:agan-cal:ai-convert",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 agan-cal:ai-convert 补可执行的调用示例",
-      "evidence": {
-        "entry": "agan-cal:ai-convert",
-        "package": "agan-cal",
-        "source_file": "agan-cal/agancal.lsp",
-        "line": 556
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -2400,19 +2387,6 @@
         "package": "at-pm",
         "source_file": "at-pm/frame.lsp",
         "line": 186
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:agan-cal:ai-convert",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 agan-cal:ai-convert 明确返回值说明",
-      "evidence": {
-        "entry": "agan-cal:ai-convert",
-        "package": "agan-cal",
-        "source_file": "agan-cal/agancal.lsp",
-        "line": 556
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

@@ -52,6 +52,9 @@
 | `@hvac:ai-bom-rows sel` | 整理设备/材料标准行表（type/name/model/qty/unit/remark） |
 | `@hvac:ai-bom-table sel pt` | 按行表绘制主要设备材料表（at-stat → table:make → 文字兜底） |
 | `@hvac:ai-bom-pipeline sel` | BOM 流水线：抽取行并汇总（优先 `at-stat:group-sum`，否则内部合并） |
+| `@hvac:ai-floor-heating-config spacing diameter` | 读取/设置地暖盘管默认间距与管径（均传 nil 只读取） |
+| `@hvac:ai-floor-heating boundary spacing diameter` | 在闭合多段线内绘制蛇形地暖盘管，缺省取配置 |
+| `@hvac:ai-floor-heating-spiral boundary spacing diameter` | 在闭合多段线内绘制螺旋形地暖盘管，缺省取配置 |
 
 ```lisp
 ;; 全图风机统计
@@ -108,10 +111,13 @@
 
 | 函数 | 说明 |
 |------|------|
-| `hvac:floor-heating <boundary> <spacing>` | 在闭合多段线内绘制蛇形地暖盘管 |
-| `hvac:floor-heating-spiral <boundary> <spacing>` | 在闭合多段线内绘制螺旋形地暖盘管 |
-| `hvac:floor-heating-auto <spacing>` | 自动搜索图中所有闭合 LWPOLYLINE，批量绘制螺旋形盘管 |
-| `hvac:floor-heating-auto-snake <spacing>` | 自动搜索图中所有闭合多段线，批量绘制蛇形盘管 |
+| `hvac:floor-heating <boundary> [spacing] [diameter]` | 在闭合多段线内绘制蛇形地暖盘管 |
+| `hvac:floor-heating-spiral <boundary> [spacing] [diameter]` | 在闭合多段线内绘制螺旋形地暖盘管 |
+| `hvac:floor-heating-auto [spacing] [diameter]` | 自动搜索图中所有闭合 LWPOLYLINE，批量绘制螺旋形盘管 |
+| `hvac:floor-heating-auto-snake [spacing] [diameter]` | 自动搜索图中所有闭合多段线，批量绘制蛇形盘管 |
+| `hvac:floor-heating-config-get` | 读取默认间距/管径：`(("spacing" . 150.0) ("diameter" . 20.0))` |
+| `hvac:floor-heating-config-set spacing diameter` | 设置默认间距/管径（正数生效，nil 保留当前值） |
+| `hvac:floor-heating-params ent` | 读取盘管多段线上写入的间距/管径 XData |
 
 ## 风机盘管型号参数
 
@@ -152,6 +158,11 @@
 ## 配置项
 
 - **`@::draw-scale`** — 出图比例，用于控制标注文字缩放（`vla-put-ScaleFactor` 取 `10 × draw-scale`）
+- **`@hvac:floor-heating-spacing`** — 地暖盘管默认间距（mm），默认 `150.0`
+- **`@hvac:floor-heating-pipe-diameter`** — 地暖盘管默认管径（mm），默认 `20.0`
+
+地暖盘管绘制时可将间距/管径写入多段线 XData（应用名 `AT_HVAC_FH`），用
+`hvac:floor-heating-params` 回读；交互命令提示中的默认值从上述配置读取。
 
 ## 安装方式
 
@@ -198,8 +209,11 @@
 ;; 生成设备表
 (@hvac:make-equip-bom)
 
-;; 在选定区域内绘制蛇形地暖盘管（间距 150mm）
-(hvac:floor-heating (car (entsel)) 150)
+;; 设置地暖盘管默认间距 200mm、管径 20mm（后续省略参数时生效）
+(hvac:floor-heating-config-set 200 20)
+
+;; 在选定区域内绘制蛇形地暖盘管（显式指定间距/管径）
+(hvac:floor-heating (car (entsel)) 150 20)
 
 ;; 自动为图中所有闭合区域绘制螺旋形盘管
 (hvac:floor-heating-auto 150)

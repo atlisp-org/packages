@@ -9,14 +9,14 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 249,
+      "total": 255,
       "by_kind": {
         "compliance-mapping": 27,
         "docstring-missing": 1,
-        "example-missing": 120,
-        "returns-missing": 101
+        "example-missing": 123,
+        "returns-missing": 104
       },
-      "registry_entries": 1077,
+      "registry_entries": 1080,
       "compliance_rules": 48,
       "benchmark_cases": 12
     }
@@ -554,6 +554,45 @@
         "package": "at-block",
         "source_file": "at-block/xref-tools.lsp",
         "line": 490
+      },
+      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
+    },
+    {
+      "id": "example:@hvac:ai-floor-heating",
+      "kind": "example-missing",
+      "priority": "P2",
+      "title": "为 @hvac:ai-floor-heating 补可执行的调用示例",
+      "evidence": {
+        "entry": "@hvac:ai-floor-heating",
+        "package": "at-hvac",
+        "source_file": "at-hvac/floor-heating.lsp",
+        "line": 396
+      },
+      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
+    },
+    {
+      "id": "example:@hvac:ai-floor-heating-config",
+      "kind": "example-missing",
+      "priority": "P2",
+      "title": "为 @hvac:ai-floor-heating-config 补可执行的调用示例",
+      "evidence": {
+        "entry": "@hvac:ai-floor-heating-config",
+        "package": "at-hvac",
+        "source_file": "at-hvac/floor-heating.lsp",
+        "line": 386
+      },
+      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
+    },
+    {
+      "id": "example:@hvac:ai-floor-heating-spiral",
+      "kind": "example-missing",
+      "priority": "P2",
+      "title": "为 @hvac:ai-floor-heating-spiral 补可执行的调用示例",
+      "evidence": {
+        "entry": "@hvac:ai-floor-heating-spiral",
+        "package": "at-hvac",
+        "source_file": "at-hvac/floor-heating.lsp",
+        "line": 402
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -2114,6 +2153,45 @@
         "package": "at-block",
         "source_file": "at-block/xref-tools.lsp",
         "line": 490
+      },
+      "acceptance": "returns 非空；doc 与实现一致"
+    },
+    {
+      "id": "returns:@hvac:ai-floor-heating",
+      "kind": "returns-missing",
+      "priority": "P2",
+      "title": "为 @hvac:ai-floor-heating 明确返回值说明",
+      "evidence": {
+        "entry": "@hvac:ai-floor-heating",
+        "package": "at-hvac",
+        "source_file": "at-hvac/floor-heating.lsp",
+        "line": 396
+      },
+      "acceptance": "returns 非空；doc 与实现一致"
+    },
+    {
+      "id": "returns:@hvac:ai-floor-heating-config",
+      "kind": "returns-missing",
+      "priority": "P2",
+      "title": "为 @hvac:ai-floor-heating-config 明确返回值说明",
+      "evidence": {
+        "entry": "@hvac:ai-floor-heating-config",
+        "package": "at-hvac",
+        "source_file": "at-hvac/floor-heating.lsp",
+        "line": 386
+      },
+      "acceptance": "returns 非空；doc 与实现一致"
+    },
+    {
+      "id": "returns:@hvac:ai-floor-heating-spiral",
+      "kind": "returns-missing",
+      "priority": "P2",
+      "title": "为 @hvac:ai-floor-heating-spiral 明确返回值说明",
+      "evidence": {
+        "entry": "@hvac:ai-floor-heating-spiral",
+        "package": "at-hvac",
+        "source_file": "at-hvac/floor-heating.lsp",
+        "line": 402
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

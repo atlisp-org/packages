@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T19:42:14+08:00",
+    "generated": "2026-12-28T19:49:38+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1077
+    "entry_count": 1080
   },
   "packages": [
     {
@@ -188,7 +188,7 @@
       "version": "0.0.35",
       "category": "暖通",
       "description": "暖通系统化绘图工具",
-      "ai_entries": 9
+      "ai_entries": 12
     },
     {
       "name": "at-interior",
@@ -10904,6 +10904,56 @@
       "doc": "AI 入口：统计风机型号数量，返回 ((型号 . 数量) ...)；未知型号保留为 \"未知型号\"。\n  sel 为 nil 时统计全图“方壁式轴流风机”块。\n  示例: (@hvac:ai-fengji-stat (ssget '((0 . \"INSERT\"))))",
       "returns": "点对表或 nil",
       "example": "(@hvac:ai-fengji-stat nil)"
+    },
+    {
+      "name": "@hvac:ai-floor-heating",
+      "package": "at-hvac",
+      "namespace": "@hvac",
+      "local_name": "ai-floor-heating",
+      "params": [
+        "boundary",
+        "spacing",
+        "diameter"
+      ],
+      "source_file": "at-hvac/floor-heating.lsp",
+      "line": 396,
+      "interactive": true,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：在闭合多段线内绘制蛇形地暖盘管，返回 ename；失败返回 nil。\nspacing/diameter 为 nil 时使用配置默认值（150mm / 20mm）。\n示例: (@hvac:ai-floor-heating (car (entsel)) 150 20)"
+    },
+    {
+      "name": "@hvac:ai-floor-heating-config",
+      "package": "at-hvac",
+      "namespace": "@hvac",
+      "local_name": "ai-floor-heating-config",
+      "params": [
+        "spacing",
+        "diameter"
+      ],
+      "source_file": "at-hvac/floor-heating.lsp",
+      "line": 386,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：读取或设置地暖盘管默认间距/管径配置。\nspacing/diameter 均为 nil 时只读取；传入正数则写入配置。\n返回 ((\"spacing\" . 间距) (\"diameter\" . 管径))。\n示例: (@hvac:ai-floor-heating-config 200 20)"
+    },
+    {
+      "name": "@hvac:ai-floor-heating-spiral",
+      "package": "at-hvac",
+      "namespace": "@hvac",
+      "local_name": "ai-floor-heating-spiral",
+      "params": [
+        "boundary",
+        "spacing",
+        "diameter"
+      ],
+      "source_file": "at-hvac/floor-heating.lsp",
+      "line": 402,
+      "interactive": true,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：在闭合多段线内绘制螺旋形地暖盘管，返回 ename；失败返回 nil。\nspacing/diameter 为 nil 时使用配置默认值（150mm / 20mm）。\n示例: (@hvac:ai-floor-heating-spiral (car (entsel)) 150 20)"
     },
     {
       "name": "@hvac:ai-pipe-network-check",

@@ -141,8 +141,10 @@
   repl: 替换串 (nil=不改内容)；style: 目标样式 (nil=不改)；
   height: 目标字高 (nil=不改)；
   match: exact(整词)/like(包含,默认)/regex(正则)。
-  返回修改过的 ename 列表，失败返回 nil。"
+  返回修改过的 ename 列表，失败返回 nil。
+  示例: (@text:ai-cht (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) \"旧\" \"新\" nil 300 \"like\")"
   "list 或 nil"
+  "(@text:ai-cht (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) \"旧\" \"新\" nil 300 \"like\")"
   (if (null ents)
     (progn (princ "@text:ai-cht: ents 为空") nil)
     (progn

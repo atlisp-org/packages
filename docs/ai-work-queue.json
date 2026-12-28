@@ -9,11 +9,11 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 238,
+      "total": 237,
       "by_kind": {
         "compliance-mapping": 26,
         "docstring-missing": 1,
-        "example-missing": 114,
+        "example-missing": 113,
         "returns-missing": 97
       },
       "registry_entries": 1159,
@@ -647,19 +647,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:@text:ai-cht",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @text:ai-cht 补可执行的调用示例",
-      "evidence": {
-        "entry": "@text:ai-cht",
-        "package": "at-text",
-        "source_file": "at-text/text-edit.lsp",
-        "line": 138
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:@text:ai-exp-text",
       "kind": "example-missing",
       "priority": "P2",
@@ -668,7 +655,7 @@
         "entry": "@text:ai-exp-text",
         "package": "at-text",
         "source_file": "at-text/text-edit.lsp",
-        "line": 402
+        "line": 404
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -707,7 +694,7 @@
         "entry": "@text:ai-join-text",
         "package": "at-text",
         "source_file": "at-text/text-edit.lsp",
-        "line": 339
+        "line": 341
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -746,7 +733,7 @@
         "entry": "@text:ai-tbox",
         "package": "at-text",
         "source_file": "at-text/text-edit.lsp",
-        "line": 557
+        "line": 559
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -759,7 +746,7 @@
         "entry": "@text:ai-tbox-refresh",
         "package": "at-text",
         "source_file": "at-text/text-edit.lsp",
-        "line": 594
+        "line": 596
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -772,7 +759,7 @@
         "entry": "@text:ai-tbox-refresh-all",
         "package": "at-text",
         "source_file": "at-text/text-edit.lsp",
-        "line": 613
+        "line": 615
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -798,7 +785,7 @@
         "entry": "@text:ai-text-order",
         "package": "at-text",
         "source_file": "at-text/text-edit.lsp",
-        "line": 213
+        "line": 215
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -837,7 +824,7 @@
         "entry": "@text:ai-text2mtext",
         "package": "at-text",
         "source_file": "at-text/text-edit.lsp",
-        "line": 370
+        "line": 372
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },

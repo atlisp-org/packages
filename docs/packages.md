@@ -14,12 +14,14 @@
 | alt-run | vendor | 0.0.3 | 2 | 1 | 0 | 1 | alt-run | ✓ | — |
 | at-3d | core | 0.0.8 | 3 | 26 | 3 | 4 | @3d, at-3d | ✓ | — |
 | at-arch | core | 0.1.7 | 16 | 244 | 57 | 6 | @arch, at-arch | ✓ | ✓ |
-| at-bim | core | 0.6.0 | 24 | 431 | 69 | 42 | at-bim | ✓ | — |
+| at-bim | core | 0.8.0 | 27 | 469 | 78 | 46 | at-bim | ✓ | — |
 | at-block | core | 1.1.22 | 25 | 350 | 60 | 14 | @block, at-block | ✓ | — |
+| at-bms | core | 0.1.0 | 9 | 38 | 10 | 4 | at-bms | ✓ | — |
 | at-cnc | core | 0.2.2 | 7 | 33 | 3 | 2 | @cnc, at-cnc | ✓ | ✓ |
 | at-color | core | 0.1.3 | 4 | 53 | 3 | 6 | @color, GL, at-color | ✓ | — |
 | at-curve | core | 0.1.39 | 17 | 47 | 4 | 2 | @curve, at-curve | ✓ | — |
-| at-dim | core | 0.0.39 | 25 | 319 | 75 | 33 | @dim, at-dim | ✓ | — |
+| at-digital | core | 0.4.0 | 8 | 93 | 11 | 3 | at-digital | ✓ | — |
+| at-dim | core | 0.0.40 | 26 | 332 | 75 | 34 | @dim, at-dim | ✓ | — |
 | at-documents | core | 0.6.42 | 2 | 6 | 0 | 0 | @doc, at-documents | ✓ | — |
 | at-edit | core | 0.2.10 | 14 | 465 | 135 | 23 | at-edit | ✓ | — |
 | at-elec | core | 0.1.3 | 5 | 71 | 13 | 2 | @elec | ✓ | — |
@@ -33,26 +35,27 @@
 | at-landscape | core | 0.1.4 | 7 | 95 | 17 | 5 | @land, at-landscape | ✓ | — |
 | at-layer | core | 1.2.23 | 9 | 145 | 44 | 8 | @layer | ✓ | — |
 | at-layout | core | 1.0.14 | 16 | 147 | 33 | 3 | @layout, at-layout | ✓ | — |
-| at-library | core | 0.1.8 | 11 | 156 | 12 | 18 | at-library | ✓ | — |
+| at-library | core | 0.2.0 | 13 | 185 | 20 | 20 | at-library | ✓ | — |
 | at-linetype | core | 0.1.11 | 8 | 75 | 13 | 3 | at-linetype | ✓ | — |
 | at-material | core | 0.0.2 | 3 | 51 | 3 | 1 | at-material | ✓ | — |
 | at-math | core | 1.0.61 | 15 | 78 | 8 | 30 | @, @m, @math… | ✓ | ✓ |
 | at-nlp | core | 0.0.19 | 4 | 8 | 0 | 1 | @nlp, at-nlp | ✓ | — |
-| at-number | core | 0.0.9 | 7 | 70 | 13 | 6 | at-number | ✓ | — |
+| at-number | core | 0.0.9 | 8 | 85 | 15 | 7 | @at-number, at-number | ✓ | — |
 | at-planning | core | 0.1.3 | 4 | 24 | 3 | 1 | @planning, at-planning | ✓ | — |
-| at-plot | core | 0.0.18 | 9 | 59 | 5 | 13 | @, @plot | ✓ | — |
-| at-pm | core | 1.5.34 | 25 | 146 | 20 | 7 | @, @pm, string | ✓ | — |
-| at-proxy | core | 0.1.1 | 4 | 49 | 2 | 4 | at-proxy | ✓ | — |
+| at-plot | core | 0.0.18 | 9 | 71 | 7 | 13 | @, @plot | ✓ | — |
+| at-pm | core | 1.5.35 | 26 | 162 | 23 | 9 | @, @pm, string | ✓ | — |
+| at-proxy | core | 0.2.0 | 5 | 68 | 4 | 5 | at-proxy | ✓ | — |
 | at-purge | core | 0.0.8 | 4 | 64 | 4 | 6 | @, @purge, at-purge | ✓ | — |
 | at-runtime | core | 0.4.1 | 3 | 38 | 1 | 2 | @, @runtime | ✓ | — |
 | at-scale | core | 0.1.1 | 3 | 28 | 9 | 1 | at-scale | ✓ | — |
-| at-select | core | 0.1.16 | 13 | 124 | 22 | 7 | @select, at-select | ✓ | — |
+| at-select | core | 0.1.17 | 14 | 136 | 25 | 8 | @select, at-select | ✓ | — |
 | at-session | core | 0.1.13 | 9 | 82 | 16 | 8 | @session, at-session | ✓ | — |
 | at-sidebar | core | 0.1.25 | 2 | 11 | 0 | 2 | at-sidebar | ✓ | — |
-| at-stat | core | 0.0.12 | 12 | 193 | 29 | 9 | at-stat | ✓ | ✓ |
+| at-site | core | 0.1.0 | 6 | 25 | 6 | 5 | at-site | ✓ | — |
+| at-stat | core | 0.0.13 | 12 | 200 | 30 | 9 | at-stat | ✓ | ✓ |
 | at-structure | core | 0.0.28 | 28 | 232 | 44 | 29 | @, @structure, MJ… | ✓ | ✓ |
 | at-text | core | 1.2.6 | 35 | 376 | 71 | 15 | @, @text, at-text | ✓ | — |
-| at-validate | core | 0.3.3 | 9 | 96 | 17 | 6 | @validate, at-validate | ✓ | — |
+| at-validate | core | 0.4.0 | 12 | 120 | 20 | 8 | @validate, at-validate | ✓ | — |
 | at-wire | core | 0.2.0 | 7 | 158 | 20 | 1 | at-wire | ✓ | ✓ |
 | at-wrap | core | 0.1.0 | 5 | 57 | 5 | 1 | at-wrap | ✓ | ✓ |
 | at-wsad | core | 0.0.3 | 2 | 5 | 0 | 1 | @wsad | ✓ | — |
@@ -81,7 +84,7 @@
 | ole | vendor | 0.2.0 | 3 | 20 | 2 | 7 | ole | ✓ | — |
 | opendcl | vendor | 1.0.18 | 3 | 1 | 0 | 0 | @ | ✓ | ✓ |
 | pdftk | vendor | 0.2.11 | 2 | 37 | 1 | 0 | pdftk | ✓ | — |
-| prefabricated-building | vendor | 0.1.1 | 8 | 33 | 1 | 2 | prefabricated-building | ✓ | — |
+| prefabricated-building | vendor | 0.2.0 | 9 | 65 | 5 | 2 | prefab, prefabricated-building | ✓ | — |
 | psk-tools | vendor | 0.3.7 | 33 | 529 | 7 | 2 | psk | ✓ | — |
 | qrencode | lab | 0.1.0 | 3 | 13 | 2 | 0 | qrencode | ✓ | — |
 | quadrilateral | vendor | 0.0.10 | 4 | 8 | 2 | 3 | quadrilateral | ✓ | — |
@@ -89,6 +92,7 @@
 | route-of-hole2shape | vendor | 0.0.19 | 2 | 12 | 0 | 1 | ROUTE-OF-HOLE2SHAPE, route-of-hole2shape | ✓ | — |
 | saw-blade | vendor | 0.0.5 | 2 | 7 | 0 | 1 | saw-blade | ✓ | — |
 | sidebar | vendor | 0.0.15 | 2 | 2 | 0 | 0 | sidebar | ✓ | — |
+| std-details | core | 0.2.0 | 5 | 61 | 2 | 0 | std | ✓ | — |
 | structure-tools | vendor | 1.0.2 | 3 | 2 | 0 | 10 | stru | ✓ | — |
 | svg2dxf | lab | 0.0.1 | 2 | 2 | 0 | 1 | svg2dxf | ✓ | — |
 | xgjmtxcx | vendor | 0.0.3 | 2 | 1 | 0 | 1 | xgjmtxcx | ✓ | — |

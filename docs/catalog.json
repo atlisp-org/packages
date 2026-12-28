@@ -197,15 +197,15 @@
     {
       "name": "at-bim",
       "tier": "core",
-      "version": "0.6.0",
+      "version": "0.8.0",
       "category": "建筑工程",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 24,
-      "defuns": 431,
-      "ai_entries": 69,
-      "menus": 42,
+      "files": 27,
+      "defuns": 469,
+      "ai_entries": 78,
+      "menus": 46,
       "namespaces": [
         "at-bim"
       ],
@@ -228,6 +228,25 @@
       "namespaces": [
         "@block",
         "at-block"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "at-bms",
+      "tier": "core",
+      "version": "0.1.0",
+      "category": "建筑工程",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 9,
+      "defuns": 38,
+      "ai_entries": 10,
+      "menus": 4,
+      "namespaces": [
+        "at-bms"
       ],
       "has_plan": true,
       "has_test": false,
@@ -295,17 +314,36 @@
       "dcl": 0
     },
     {
+      "name": "at-digital",
+      "tier": "core",
+      "version": "0.4.0",
+      "category": "数字化",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 8,
+      "defuns": 93,
+      "ai_entries": 11,
+      "menus": 3,
+      "namespaces": [
+        "at-digital"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
       "name": "at-dim",
       "tier": "core",
-      "version": "0.0.39",
+      "version": "0.0.40",
       "category": "标注",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 25,
-      "defuns": 319,
+      "files": 26,
+      "defuns": 332,
       "ai_entries": 75,
-      "menus": 33,
+      "menus": 34,
       "namespaces": [
         "@dim",
         "at-dim"
@@ -570,15 +608,15 @@
     {
       "name": "at-library",
       "tier": "core",
-      "version": "0.1.8",
+      "version": "0.2.0",
       "category": "图块相关",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 11,
-      "defuns": 156,
-      "ai_entries": 12,
-      "menus": 18,
+      "files": 13,
+      "defuns": 185,
+      "ai_entries": 20,
+      "menus": 20,
       "namespaces": [
         "at-library"
       ],
@@ -675,11 +713,12 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 7,
-      "defuns": 70,
-      "ai_entries": 13,
-      "menus": 6,
+      "files": 8,
+      "defuns": 85,
+      "ai_entries": 15,
+      "menus": 7,
       "namespaces": [
+        "@at-number",
         "at-number"
       ],
       "has_plan": true,
@@ -715,8 +754,8 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 9,
-      "defuns": 59,
-      "ai_entries": 5,
+      "defuns": 71,
+      "ai_entries": 7,
       "menus": 13,
       "namespaces": [
         "@",
@@ -729,15 +768,15 @@
     {
       "name": "at-pm",
       "tier": "core",
-      "version": "1.5.34",
+      "version": "1.5.35",
       "category": "图档管理",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 25,
-      "defuns": 146,
-      "ai_entries": 20,
-      "menus": 7,
+      "files": 26,
+      "defuns": 162,
+      "ai_entries": 23,
+      "menus": 9,
       "namespaces": [
         "@",
         "@pm",
@@ -750,15 +789,15 @@
     {
       "name": "at-proxy",
       "tier": "core",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "category": "通用",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 4,
-      "defuns": 49,
-      "ai_entries": 2,
-      "menus": 4,
+      "files": 5,
+      "defuns": 68,
+      "ai_entries": 4,
+      "menus": 5,
       "namespaces": [
         "at-proxy"
       ],
@@ -829,15 +868,15 @@
     {
       "name": "at-select",
       "tier": "core",
-      "version": "0.1.16",
+      "version": "0.1.17",
       "category": "Common",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 13,
-      "defuns": 124,
-      "ai_entries": 22,
-      "menus": 7,
+      "files": 14,
+      "defuns": 136,
+      "ai_entries": 25,
+      "menus": 8,
       "namespaces": [
         "@select",
         "at-select"
@@ -886,16 +925,35 @@
       "dcl": 0
     },
     {
+      "name": "at-site",
+      "tier": "core",
+      "version": "0.1.0",
+      "category": "建筑工程",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 6,
+      "defuns": 25,
+      "ai_entries": 6,
+      "menus": 5,
+      "namespaces": [
+        "at-site"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
       "name": "at-stat",
       "tier": "core",
-      "version": "0.0.12",
+      "version": "0.0.13",
       "category": "Common",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
       "files": 12,
-      "defuns": 193,
-      "ai_entries": 29,
+      "defuns": 200,
+      "ai_entries": 30,
       "menus": 9,
       "namespaces": [
         "at-stat"
@@ -954,15 +1012,15 @@
     {
       "name": "at-validate",
       "tier": "core",
-      "version": "0.3.3",
+      "version": "0.4.0",
       "category": "开发工具",
       "required": "base",
       "locale": "CHS",
       "opensource": "1",
-      "files": 9,
-      "defuns": 96,
-      "ai_entries": 17,
-      "menus": 6,
+      "files": 12,
+      "defuns": 120,
+      "ai_entries": 20,
+      "menus": 8,
       "namespaces": [
         "@validate",
         "at-validate"
@@ -1515,16 +1573,17 @@
     {
       "name": "prefabricated-building",
       "tier": "vendor",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "category": "专用",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 8,
-      "defuns": 33,
-      "ai_entries": 1,
+      "files": 9,
+      "defuns": 65,
+      "ai_entries": 5,
       "menus": 2,
       "namespaces": [
+        "prefab",
         "prefabricated-building"
       ],
       "has_plan": true,
@@ -1661,6 +1720,25 @@
       "menus": 0,
       "namespaces": [
         "sidebar"
+      ],
+      "has_plan": true,
+      "has_test": false,
+      "dcl": 0
+    },
+    {
+      "name": "std-details",
+      "tier": "core",
+      "version": "0.2.0",
+      "category": "园林",
+      "required": "base",
+      "locale": "CHS",
+      "opensource": "0",
+      "files": 5,
+      "defuns": 61,
+      "ai_entries": 2,
+      "menus": 0,
+      "namespaces": [
+        "std"
       ],
       "has_plan": true,
       "has_test": false,

@@ -38,6 +38,7 @@
 |------|------|------|
 | `at-number:ai-number` | 给一组对象按顺序批量编号（点/文字/块插入点），无交互、不弹窗，返回文字 ename 列表 | `(at-number:ai-number (ssget) "M" 1 1 "snake" nil)`<br>`(at-number:ai-number ents "" 1 1 "x" '(600.0 0.0 0.0))` |
 | `at-number:ai-circled` | 在指定点插入序号 1~50 的带圈数字（①②③……），返回文字 ename | `(at-number:ai-circled '(0 0) 1 3.5 "number")` |
+| `at-number:ai-pile-coords` | 工程桩排序编号并同步导出/绘制坐标表：同一份列表生成桩号与点号；支持旁置文字/块属性写号、插入点/包围盒中心、CSV 与图上坐标表 | `(at-number:ai-pile-coords (ssget '((0 . "INSERT"))) '((("order" . "snake") ("prefix" . "Z") ("label-mode" . "attrib") ("tag" . "NO") ("csv" . "C:/piles.csv") ("table-pt" . (0 0 0)))))` |
 
 ## 使用说明
 
@@ -72,6 +73,7 @@
 | `at-number.lsp` | 主程序源码 |
 | `xuhao.lsp` | 全能编号 |
 | `circled.lsp` | 带圈数字连续插入 |
+| `pile-coords.lsp` | 工程桩自动编号与坐标表联动 |
 
 ## 作者
 
@@ -150,3 +152,26 @@ AI 调用（无交互，失败返回 nil 并 princ）：
 (at-number:ai-number-user-attribs (ssget '((0 . "INSERT"))) "NO" nil "A-" "A" 1)
 (at-number:ai-number-user-attribs blks "NO" nil "B-" "A" 1)
 ```
+
+## 工程桩编号与坐标表（pile-coords.lsp，2026-12-26）
+
+交互命令 `@at-number:pile-coords`（菜单「编号工具 → 桩编号+坐标」）与无交互入口
+`at-number:ai-pile-coords`（别名 `@at-number:ai-pile-coords`）：
+
+```lisp
+;; opts 字符串键：prefix/suffix/start/step/order/label-mode/coord-mode/csv/table-pt
+(at-number:ai-pile-coords (ssget '((0 . "INSERT")))
+  '(("prefix" . "Z") ("order" . "snake") ("start" . 1) ("step" . 1)
+    ("label-mode" . "attrib") ("tag" . "NO")
+    ("coord-mode" . "center") ("csv" . "C:/piles.csv")
+    ("table-pt" . (0 0 0))))
+;; 返回 (结果表 csv路径 表格ename) 或 nil
+```
+
+- 同一份排序列表同时生成桩号与坐标表行，点号与桩号一一对应，不反复计数。
+- `label-mode`：`text` 旁置文字；`attrib` 写入块已有属性（`tag` 指定标签），
+  无该属性的块跳过且不占号。
+- `coord-mode`：`insert` 取插入点；`center` 取包围盒中心。
+- X/Y 小数位遵循 `@dim:units`（`at-dim:coord-digits`，默认 3），Z 固定 3 位；
+  CSV 表头 `点号,X,Y,Z,说明`（说明为块名/文字内容/类型名）。
+- `table-pt` 非 nil 时用 `table:make` 绘制“点号、X、Y、Z、说明”坐标表。

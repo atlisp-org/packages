@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T06:56:16+08:00",
+    "generated": "2026-12-29T06:57:05+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -4165,7 +4165,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口:按给定镜像线批量翻转图块。\nblks: 图元/选择集/列表;p1 p2: 镜像线两端点;strategy 同 @block:ai-block-flipm。\n返回翻转后的图元 ename 列表,失败 nil。\n示例: (@block:ai-block-flipm-line (ssget) '(0 0 0) '(0 1 0) \"auto\")"
+      "doc": "AI 调用入口:按给定镜像线批量翻转图块。\nblks: 图元/选择集/列表;p1 p2: 镜像线两端点;strategy 同 @block:ai-block-flipm。",
+      "returns": "翻转后的图元 ename 列表,失败 nil",
+      "example": "(@block:ai-block-flipm-line (ssget) '(0 0 0) '(0 1 0) \"auto\")"
     },
     {
       "name": "@block:ai-block-flips",

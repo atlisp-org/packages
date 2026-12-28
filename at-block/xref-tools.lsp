@@ -239,9 +239,9 @@ strategy: nil/\"auto\" 默认(块内含文字则改用旋转180,避免反字),\"
 
 (defun @block:ai-block-flipm-line (blks p1 p2 strategy / lst res e r)
   "AI 调用入口:按给定镜像线批量翻转图块。
-blks: 图元/选择集/列表;p1 p2: 镜像线两端点;strategy 同 @block:ai-block-flipm。
-返回翻转后的图元 ename 列表,失败 nil。
-示例: (@block:ai-block-flipm-line (ssget) '(0 0 0) '(0 1 0) \"auto\")"
+blks: 图元/选择集/列表;p1 p2: 镜像线两端点;strategy 同 @block:ai-block-flipm。"
+  "翻转后的图元 ename 列表,失败 nil"
+  "(@block:ai-block-flipm-line (ssget) '(0 0 0) '(0 1 0) \"auto\")"
   (setq lst (@block:xt:to-ename-list blks))
   (setq res nil)
   (if (and p1 p2 (not (equal p1 p2 1e-8)))

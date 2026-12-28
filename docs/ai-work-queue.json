@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 174,
+      "total": 172,
       "by_kind": {
         "compliance-mapping": 26,
         "docstring-missing": 1,
-        "example-missing": 77,
-        "returns-missing": 70
+        "example-missing": 76,
+        "returns-missing": 69
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -1024,19 +1024,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:at-library:ai-audit-json",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-library:ai-audit-json 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-library:ai-audit-json",
-        "package": "at-library",
-        "source_file": "at-library/audit.lsp",
-        "line": 211
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:at-library:ai-collect-symbol",
       "kind": "example-missing",
       "priority": "P2",
@@ -1058,7 +1045,7 @@
         "entry": "at-library:ai-replace-block",
         "package": "at-library",
         "source_file": "at-library/audit.lsp",
-        "line": 234
+        "line": 235
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1934,19 +1921,6 @@
       "acceptance": "returns 非空；doc 与实现一致"
     },
     {
-      "id": "returns:at-library:ai-audit-json",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-library:ai-audit-json 明确返回值说明",
-      "evidence": {
-        "entry": "at-library:ai-audit-json",
-        "package": "at-library",
-        "source_file": "at-library/audit.lsp",
-        "line": 211
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
       "id": "returns:at-library:ai-collect-symbol",
       "kind": "returns-missing",
       "priority": "P2",
@@ -1968,7 +1942,7 @@
         "entry": "at-library:ai-replace-block",
         "package": "at-library",
         "source_file": "at-library/audit.lsp",
-        "line": 234
+        "line": 235
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

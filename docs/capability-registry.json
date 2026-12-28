@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:54:57+08:00",
+    "generated": "2026-12-29T07:56:50+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -14217,7 +14217,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "返回当前图纸图块合规审查的 JSON 字符串（供 MCP / Agent 调用）。\n示例：(at-library:ai-audit-json)"
+      "doc": "返回当前图纸图块合规审查的 JSON 字符串（供 MCP / Agent 调用）。",
+      "returns": "JSON 字符串：total/unique/standard/unknown 计数与 items 明细。",
+      "example": "(at-library:ai-audit-json)"
     },
     {
       "name": "at-library:ai-collect-meta",
@@ -14509,7 +14511,7 @@
         "new"
       ],
       "source_file": "at-library/audit.lsp",
-      "line": 234,
+      "line": 235,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",

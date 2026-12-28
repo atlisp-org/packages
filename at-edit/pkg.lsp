@@ -23,4 +23,5 @@
             "pline"
             "extend-both"
             "zoom-detail"
-            "edit-extra")))
+            "edit-extra"
+            "merge")))

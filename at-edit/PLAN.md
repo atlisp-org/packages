@@ -87,7 +87,7 @@ INSERT/ELLIPSE/SPLINE，其余类型跳过并计入 `skipped`。
 | P2 | mini_3p_rectang | 全能矩形（三点/倒角/圆角） | 参数化矩形 |
 | P2 | mini_mfillet | 两组平行线倒角 | 平行线间生成半圆/倒角 |
 | P2 | mini_sxcj | 批量双线裁剪 | 双线交叉处按墙厚裁剪 |
-| P2 | mini_line_union / mini_multimerge | 合并重线 / 合并图层字样线型 | 与 at-purge 的 `ai-union-lines` 功能重叠，择一实现 |
+| P2 | mini_line_union / mini_multimerge | 合并重线 / 合并图层字样线型 | ✅ 已实现 `at-edit:ai-line-union` / `at-edit:line-union` / `C:LINEUNION`（重叠/相接共线线段合并 + 多段线冗余共线顶点清理，支持 same/first/longest 属性策略）；`at-edit:ai-multimerge` / `at-edit:multimerge` / `C:MULTIMERGE`（合并图层/字样/线型，显式源→目标或同属性自动合并，改写全图与块定义内引用并删除源定义） |
 | P2 | mini_line_clean | 清理短线点空字 | 已由 at-purge 的 `ai-clean-lines` 覆盖 |
 
 ## 已知限制
@@ -211,3 +211,10 @@ INSERT/ELLIPSE/SPLINE，其余类型跳过并计入 `skipped`。
 - 落实 P2 `mini_mpolyout`（带宽度多段线变线框）：新增 `at-edit:ai-polyout`、`at-edit:polyout`、`C:MPOLYOUT`，菜单「迷你编辑 > 带宽度多段线变线框」。
 - 读取 LWPOLYLINE/POLYLINE 的 43 全局宽度或 40/41 逐段宽度，按左右两侧偏移生成闭合 LWPOLYLINE 线框：开放多段线 1 条闭合轮廓（含端头封口），闭合多段线内外 2 条闭合环；直线段斜接，等宽弧段保留凸度，变宽弧段分段近似，变宽直线线性偏移；无宽度或弧内偏退化时跳过并提示。
 - `atlisp-lint` 0 error。
+
+## 补充十三（2026-12-28）
+
+- 落实 P2 `mini_line_union` / `mini_multimerge`：新增 `merge.lsp`，菜单「编辑扩展7」。
+- `mini_line_union`：`at-edit:ai-line-union` / `at-edit:line-union` / `C:LINEUNION`。合并共线且重叠/相接的 LINE，清理 LWPOLYLINE/POLYLINE 冗余共线顶点；`policy` 支持 `same`（默认，同层同色同线型）、`first`（保留最左/首条属性）、`longest`（保留最长线段属性）；变宽多段线跳过清理避免丢宽度。
+- `mini_multimerge`：`at-edit:ai-multimerge` / `at-edit:multimerge` / `C:MULTIMERGE`。支持 `layer` / `ltype` / `style` / `all`，显式 `((源 . 目标) ...)` 或 nil 自动按相同属性合并；改写所有布局与块定义内图元引用（另处理图层表线型引用、标注样式文字样式句柄），可选删除源表项，保护 0/Defpoints/Continuous/Standard 等内置定义。
+- `atlisp-lint` 0 error；CAD 真机环境冷却不可用，离线静态验证完成，待真机回归。

@@ -380,10 +380,10 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 15,
-      "defuns": 488,
-      "ai_entries": 138,
-      "menus": 24,
+      "files": 16,
+      "defuns": 535,
+      "ai_entries": 142,
+      "menus": 25,
       "namespaces": [
         "at-edit"
       ],
@@ -515,8 +515,8 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 9,
-      "defuns": 141,
-      "ai_entries": 30,
+      "defuns": 143,
+      "ai_entries": 31,
       "menus": 4,
       "namespaces": [
         "@interior",
@@ -995,9 +995,9 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 36,
-      "defuns": 388,
-      "ai_entries": 72,
+      "files": 37,
+      "defuns": 393,
+      "ai_entries": 73,
       "menus": 15,
       "namespaces": [
         "@",
@@ -1275,7 +1275,7 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 5,
-      "defuns": 139,
+      "defuns": 160,
       "ai_entries": 3,
       "menus": 2,
       "namespaces": [
@@ -1597,9 +1597,9 @@
       "required": "",
       "locale": "CHS",
       "opensource": "0",
-      "files": 33,
-      "defuns": 529,
-      "ai_entries": 7,
+      "files": 34,
+      "defuns": 543,
+      "ai_entries": 11,
       "menus": 2,
       "namespaces": [
         "psk"

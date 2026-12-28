@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T23:41:45+08:00",
+    "generated": "2026-12-28T23:46:33+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1139
+    "entry_count": 1141
   },
   "packages": [
     {
@@ -146,7 +146,7 @@
       "version": "0.2.10",
       "category": "通用",
       "description": "全能编辑工具：缩放/移动/复制/镜像增强、动态偏移、全能修剪、打断、多段线编辑、布尔运算、轮廓提取、变形、遮罩等，复现 iMini 编辑类命令。",
-      "ai_entries": 140
+      "ai_entries": 142
     },
     {
       "name": "at-elec",
@@ -8153,6 +8153,25 @@
       "example": "(at-edit:ai-line-to-rect (car (entsel)) nil)"
     },
     {
+      "name": "at-edit:ai-line-union",
+      "package": "at-edit",
+      "namespace": "at-edit",
+      "local_name": "ai-line-union",
+      "params": [
+        "ents",
+        "tol",
+        "policy"
+      ],
+      "source_file": "at-edit/merge.lsp",
+      "line": 307,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：合并重线（mini_line_union）。\n   合并共线且重叠/相接的 LINE，并清理 LWPOLYLINE/POLYLINE 上冗余共线顶点。\n   ents: 选择集 / 图元名 / 图元列表，nil=全图；tol: 容差（nil 用 0.001）；\n   policy: 属性差异保留策略：\n     nil/\"same\"=仅合并同层同色同线型（默认）；\n     \"first\"=忽略属性差异合并，保留合并组最左（首条）线段的属性；\n     \"longest\"=忽略属性差异合并，保留合并组最长线段的属性。\n   返回 alist：((\"merged\" . 合并组数) (\"verts\" . 删除顶点数)\n   (\"polylines\" . 修改多段线数) (\"deleted\" . 删除原图元数))；无图元返回 nil。\n   示例: (at-edit:ai-line-union nil 0.001 \"longest\")",
+      "returns": "alist 或 nil",
+      "example": "(at-edit:ai-line-union (ssget) 0.001 \"same\")"
+    },
+    {
       "name": "at-edit:ai-line-with-circles",
       "package": "at-edit",
       "namespace": "at-edit",
@@ -8362,6 +8381,25 @@
       "doc": "AI 入口：多图元多重偏移，返回新图元列表，失败 nil\n   ents: 图元 dists: 距离列表（或单个距离） side: 偏移侧 1/-1，缺省 1",
       "returns": "图元名列表或 nil",
       "example": "(at-edit:ai-multi-offset (ssget) '(1 2 3) -1)"
+    },
+    {
+      "name": "at-edit:ai-multimerge",
+      "package": "at-edit",
+      "namespace": "at-edit",
+      "local_name": "ai-multimerge",
+      "params": [
+        "kind",
+        "pairs",
+        "del"
+      ],
+      "source_file": "at-edit/merge.lsp",
+      "line": 710,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：合并图层 / 字样（文字样式）/ 线型（mini_multimerge）。\n   把源表项定义合并到目标表项：改写全图（含块定义内）图元引用，\n   必要时把源定义克隆为已有目标属性，del 非 nil 时删除源表项定义。\n   kind: \"layer\" / \"ltype\" / \"style\" / \"all\"（all 自动合并三类重复定义）；\n   pairs: 显式合并对 alist ((源 . 目标) ...)，nil=自动按相同属性合并；\n   del: 非 nil 删除源表项（内置 0/Defpoints/Continuous/Standard 等只改写不删除）。\n   返回 alist：((\"rewritten\" . 改写引用数) (\"deleted\" . 删除定义数)\n   (\"merged\" . 合并对数))；类型无效返回 nil。\n   示例: (at-edit:ai-multimerge \"layer\" '((\"WALL-A\" . \"WALL\")) T)",
+      "returns": "alist 或 nil",
+      "example": "(at-edit:ai-multimerge \"layer\" nil T)"
     },
     {
       "name": "at-edit:ai-object-convert",

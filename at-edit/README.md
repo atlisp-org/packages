@@ -382,3 +382,25 @@ LWPOLYLINE 逐段裁剪，`双框内剪` 已按内框矩形裁剪直线/多段�
 ```lisp
 (at-edit:ai-polyout (ssget '((0 . "LWPOLYLINE"))) T nil)
 ```
+
+
+## 合并重线 / 合并图层字样线型（mini_line_union / mini_multimerge，merge.lsp）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-edit:ai-line-union` | `ents tol policy` | 合并共线且重叠/相接的 LINE，并清理 LWPOLYLINE/POLYLINE 冗余共线顶点；`ents` 为 nil 时处理全图；`tol` 缺省 0.001；`policy`=`same`（默认，同层同色同线型）/`first`（保留最左首条属性）/`longest`（保留最长线段属性）；返回 alist `(("merged" . n) ("verts" . n) ("polylines" . n) ("deleted" . n))` |
+| `at-edit:line-union` / `C:LINEUNION` | — | 交互入口：选择线段/多段线（回车=全图忽略属性差异）→ 选择属性保留策略 |
+| `at-edit:ai-multimerge` | `kind pairs del` | `kind`=`layer`/`ltype`/`style`/`all`；`pairs` 为显式合并对 `((源 . 目标) ...)`，nil 按相同属性自动合并；`del` 非 nil 删除源表项定义；返回 alist `(("rewritten" . n) ("deleted" . n) ("merged" . n))` |
+| `at-edit:multimerge` / `C:MULTIMERGE` | — | 交互入口：选择合并类型 → 自动同属性合并或输入源/目标名称 |
+
+- 合并重线按属性分组；跨属性合并时按 `policy` 从合并组中挑选属性源图元，保留图层/颜色/线型/线型比例/线宽/真彩色。
+- 合并定义会改写所有布局与块定义内图元引用；合并线型同步改写图层表线型引用，合并文字样式同步改写标注样式文字样式句柄；删除源表项前会切换当前图层/线型/文字样式。
+- 0 / Defpoints / ByLayer / ByBlock / Continuous / Standard 等内置定义不会被删除（只改写引用）。
+
+```lisp
+(at-edit:ai-line-union (ssget) 0.001 "longest")
+(at-edit:ai-line-union nil 0.001 "same")
+(at-edit:ai-multimerge "layer" '(("WALL-A" . "WALL")) T)
+(at-edit:ai-multimerge "ltype" nil T)
+(at-edit:ai-multimerge "all" nil T)
+```

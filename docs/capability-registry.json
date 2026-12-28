@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T06:32:41+08:00",
+    "generated": "2026-12-29T06:33:32+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -11537,7 +11537,7 @@
       "write": true,
       "origin": "pkg-files",
       "doc": "AI 入口：在闭合多段线内绘制螺旋形地暖盘管（无交互）。\n参数:\n  boundary: 闭合多段线图元名\n  spacing: 管间距(mm)，nil 时取配置默认值（150）\n  diameter: 管径(mm)，nil 时取配置默认值（20）",
-      "returns": "生成的多段线图元名；边界无效或绘制失败返回 nil。",
+      "returns": "成功返回生成的多段线图元名；未提供边界、边界不是闭合多段线或绘制失败返回 nil。",
       "example": "(@hvac:ai-floor-heating-spiral (ssname (ssget \"_X\" '((0 . \"LWPOLYLINE\") (70 . 1))) 0) 150 20)"
     },
     {

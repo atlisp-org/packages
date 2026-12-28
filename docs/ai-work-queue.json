@@ -2009,7 +2009,7 @@
         "entry": "at-stat:ai-mmtj",
         "package": "at-stat",
         "source_file": "at-stat/area.lsp",
-        "line": 613
+        "line": 614
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -3491,7 +3491,7 @@
         "entry": "at-stat:ai-mmtj",
         "package": "at-stat",
         "source_file": "at-stat/area.lsp",
-        "line": 613
+        "line": 614
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

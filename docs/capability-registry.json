@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T06:20:27+08:00",
+    "generated": "2026-12-29T06:21:36+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -17028,7 +17028,7 @@
       "write": true,
       "origin": "pkg-files",
       "doc": "AI 调用入口：标准层面积分摊表（多方案），无交互、不弹窗。\n  zones: 点列表（每点位于一个封闭区域内）；shared-area: 分摊面积合计（nil = 0）；\n  opts: alist（可 nil），支持 mode（\"area\" 默认按面积比 / \"households\" 按户数比 /\n        \"custom\" 按自定义系数，也接受中文别名）、weights（与 zones 对齐的\n        户数或系数列表，缺省按 1）、table（t = 在图纸左下角附近额外绘制表格）。",
-      "returns": "二维矩阵 ((编号 面积 分摊面积) ... 合计行)；未找到区域或基数合计为 0 返回 nil。",
+      "returns": "二维矩阵 ((编号 面积 分摊面积) ... 合计行)（table=t 时先绘制表格再返回）；\n未找到有效区域、面积合计为 0 或基数合计为 0 返回 nil。",
       "example": "(at-stat:ai-area-allocate '((5000 4000) (9000 6000)) 20.0 '((mode . \"households\") (weights . (2 3))))"
     },
     {
@@ -17075,7 +17075,7 @@
         "opts"
       ],
       "source_file": "at-stat/area.lsp",
-      "line": 762,
+      "line": 763,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -17400,7 +17400,7 @@
         "opts"
       ],
       "source_file": "at-stat/area.lsp",
-      "line": 613,
+      "line": 614,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

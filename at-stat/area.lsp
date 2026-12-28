@@ -396,7 +396,8 @@
   opts: alist（可 nil），支持 mode（\"area\" 默认按面积比 / \"households\" 按户数比 /
         \"custom\" 按自定义系数，也接受中文别名）、weights（与 zones 对齐的
         户数或系数列表，缺省按 1）、table（t = 在图纸左下角附近额外绘制表格）。"
-  "二维矩阵 ((编号 面积 分摊面积) ... 合计行)；未找到区域或基数合计为 0 返回 nil。"
+  "二维矩阵 ((编号 面积 分摊面积) ... 合计行)（table=t 时先绘制表格再返回）；
+未找到有效区域、面积合计为 0 或基数合计为 0 返回 nil。"
   "(at-stat:ai-area-allocate '((5000 4000) (9000 6000)) 20.0 '((mode . \"households\") (weights . (2 3))))"
   (setq mode (at-stat:--ap-opt opts 'mode "area")
         weights (at-stat:--ap-opt opts 'weights nil)

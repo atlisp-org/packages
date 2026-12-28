@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T23:40:17+08:00",
+    "generated": "2026-12-28T23:41:45+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1138
+    "entry_count": 1139
   },
   "packages": [
     {
@@ -195,7 +195,7 @@
       "version": "0.1.5",
       "category": "建筑工程",
       "description": "装修设计工具：柜类平面剖面、天花角线、灯具布置、玻璃隔断、板材截面、焊缝管线等，复现 iMini 装修类命令。",
-      "ai_entries": 30
+      "ai_entries": 31
     },
     {
       "name": "at-lab",
@@ -11683,6 +11683,30 @@
       "doc": "软管：两条 DASHED 偏移线(±radius)+两端管件(长40，宽2r+16)。\n  p1 p2 软管中心线起终点；radius 软管半径(缺省25)。",
       "returns": "成功返回图元名表，失败返回 nil",
       "example": "示例: (at-interior:ai-flex '(0 0) '(1000 0) 25)"
+    },
+    {
+      "name": "at-interior:ai-gdgpm",
+      "package": "at-interior",
+      "namespace": "at-interior",
+      "local_name": "ai-gdgpm",
+      "params": [
+        "p1",
+        "p2",
+        "low-h",
+        "high-h",
+        "low-w",
+        "depth",
+        "doors",
+        "typ"
+      ],
+      "source_file": "at-interior/furniture.lsp",
+      "line": 415,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "高低柜组合平面/剖面：低柜(左)+高柜(右)并排，按 typ 切换视图。\n  p1 p2 底边起终点(总宽)；low-h 低柜高(缺省800)；high-h 高柜高\n  (缺省2100，需>low-h)；low-w 低柜宽(缺省总宽40%，需0<low-w<总宽)；\n  depth 平面深度(缺省600，仅 plan 使用)；doors 各柜门扇数(缺省2)；\n  typ \"sec\" 剖面(缺省，高低轮廓+对齐线+搁板) / \"plan\" 平面\n  (外轮廓+低/高柜分界+门分格+拉手)。尺寸无效返回 nil。",
+      "returns": "成功返回图元名表，失败返回 nil",
+      "example": "示例: (at-interior:ai-gdgpm '(0 0) '(2400 0) 800 2100 900 600 2 \"sec\")"
     },
     {
       "name": "at-interior:ai-glass-wall",

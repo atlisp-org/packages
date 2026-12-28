@@ -61,7 +61,7 @@
 | P1 | cdpm | 层板抽屉剖面 | 抽屉导轨/层板剖切大样 |
 | P1 | mini_gypsumsec_wall | 轻钢龙骨板墙剖面 | 竖龙骨+双面石膏板+隔音棉剖面（mini_gypsumsec_cell 已覆盖吊顶侧） |
 | P2 | mini_xg | 型钢截面面板 `ai-sec-steel-panel` | 型钢库选择面板（常用 H/I/板 一键出图） |
-| P2 | mini_gdgpm | 高低柜 | 高低柜组合平面/剖面 |
+| ✅ P2 | mini_gdgpm | 高低柜 | ✅ 已完成（2026-12-28）：`at-interior:ai-gdgpm` + 交互 `at-interior:gdgpm`（furniture.lsp，菜单「高低柜」）高低柜组合平面（外轮廓+低/高柜分界+门分格+拉手）/剖面（低/高柜轮廓+对齐线+搁板） |
 | P2 | mini_mfpm / mfdb | 门窗 | 门/窗平面与剖面符号 |
 | P2 | mini_znmf | 门窗（组合） | 与 mfpm 合并实现 |
 | P2 | mqblpm | 幕墙玻璃剖面 | 立柱+横梁+玻璃+胶缝 |
@@ -118,6 +118,17 @@
 ## 补充九（2026-12-08）
 
 - 新增 `at-interior:ai-pipe-single`（点表 + 全局宽度 LWPOLYLINE 的单线管），菜单「管道单线」；CAD 实测 3 点、宽度 150 生成正常。
+
+## 高低柜组合（✅ 2026-12-28）
+
+- 落实 backlog P2 `mini_gdgpm`：新增 `at-interior:ai-gdgpm`
+  `(p1 p2 low-h high-h low-w depth doors typ)`（无交互）与
+  `at-interior:gdgpm`（交互，UNDO 包裹），菜单「装修工具」新增「高低柜」。
+- 参数缺省：low-h 800、high-h 2100、low-w 总宽40%、depth 600、doors 2、
+  typ `"sec"`（可选 `"plan"`）。高低柜并排：低柜在 p1 端，高柜在 p2 端。
+  平面画外轮廓、低/高柜分界、门分格与拉手；剖面画底边、低/高柜轮廓、
+  分界竖线、低柜顶对齐线与搁板。尺寸无效返回 nil 并 `princ` 提示。
+- 已验证：`atlisp-lint --only-errors` 0 错误、`git diff --check` 通过。
 
 ## 圆管剖断线（✅ 2026-12-28）
 

@@ -20,6 +20,7 @@
       ("柜体立面" "(at-interior:cabinet-elev)")
       ("柜体剖面" "(at-interior:cabinet-sec)")
       ("装修面板" "(at-interior:panel)")
+      ("高低柜" "(at-interior:gdgpm)")
       ("窗帘盒" "(at-interior:curtain)")
       ("玻璃隔断" "(at-interior:glass-wall)")
       ("--" "--")

@@ -43,10 +43,10 @@
       dim-leader:*txn-active* nil
       dim-leader:*txn-entries* nil
       dim-leader:*txn-polys* nil
-      dim-leader:*saved-error* nil)
+      dim-leader:*saved-error* nil
 
 ;; 各布局的菜单名，下标即 dim-leader:layout 的取值；菜单与配置共用这一张表
-(setq dim-leader:*layout-names*
+dim-leader:*layout-names*
       '("0 本地错开" "1 右侧表格" "2 分区表格" "3 二维分区" "4 四向"
         "5 分向轨道" "6 芯片式左右分区" "7 紧凑双侧" "8 通道布线"))
 
@@ -521,8 +521,8 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
      (* (dim-leader:route-bends route) gap 2.0)))
 
 (defun dim-leader:chip-consider (route boxes keepouts gap / cost)
-  (setq route (dim-leader:dedupe-pts route))
-  (setq cost nil)
+  (setq route (dim-leader:dedupe-pts route)
+        cost nil)
   (if (and (> (length route) 1)
            (dim-leader:route-safe-p route boxes keepouts))
     (setq cost (dim-leader:chip-route-cost route gap)))
@@ -535,16 +535,16 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
         best nil bestcost nil)
   (if (or (= sx gx) (= sy gy))
     (progn
-      (setq cand (list start goal))
-      (setq cost (dim-leader:chip-consider cand boxes keepouts gap))
+      (setq cand (list start goal)
+            cost (dim-leader:chip-consider cand boxes keepouts gap))
       (if (and cost (or (null bestcost) (< cost bestcost)))
         (setq best cand bestcost cost))))
-  (setq cand (list start (list sx gy) goal))
-  (setq cost (dim-leader:chip-consider cand boxes keepouts gap))
+  (setq cand (list start (list sx gy) goal)
+        cost (dim-leader:chip-consider cand boxes keepouts gap))
   (if (and cost (or (null bestcost) (< cost bestcost)))
     (setq best cand bestcost cost))
-  (setq cand (list start (list gx sy) goal))
-  (setq cost (dim-leader:chip-consider cand boxes keepouts gap))
+  (setq cand (list start (list gx sy) goal)
+        cost (dim-leader:chip-consider cand boxes keepouts gap))
   (if (and cost (or (null bestcost) (< cost bestcost)))
     (setq best cand bestcost cost))
   (foreach x xs
@@ -572,10 +572,9 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
                   (dim-leader:chip-find-route (nth 8 plan) (nth 9 plan)
                                               xs ys tracks boxes keepouts gap)))
     (if route
-      (progn
-        (setq out (cons (append plan (list route)) out))
-        (setq keepouts (append keepouts
-                               (dim-leader:route-keepouts route clearance))))
+      (setq out (cons (append plan (list route)) out)
+            keepouts (append keepouts
+                             (dim-leader:route-keepouts route clearance)))
       (setq ok nil)))
   (if ok (reverse out)))
 
@@ -594,8 +593,8 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
 
 (defun dim-leader:chip-side-plans (g side edge rowLo rowPitch rowCap colPitch gap
                                    / plans i n colCount rowCount col row ctr ent ax ay hj box start goal)
-  (setq plans nil i 0 n (length g))
-  (setq colCount (max 1 (1+ (fix (/ (1- n) rowCap))))
+  (setq plans nil i 0 n (length g)
+        colCount (max 1 (1+ (fix (/ (1- n) rowCap))))
         rowCount (max 1 (fix (/ (+ n colCount -1) colCount))))
   (while (< i n)
     (setq col (fix (/ i rowCount)) row (rem i rowCount))
@@ -627,8 +626,8 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
                                  rCount lCount rEdge lEdge vals xs ys tracks plans
                                  orderplans clearances clearance order routed routeplans
                                  results result k)
-  (setq gap (dim-leader:cfg-gap))
-  (setq maxw 0.0 maxh 0.0 items nil)
+  (setq gap (dim-leader:cfg-gap)
+        maxw 0.0 maxh 0.0 items nil)
   (foreach m matched
     (setq ctr (nth 0 m) ent (nth 1 m)
           tm (dim-leader:text-metrics ent)
@@ -646,8 +645,8 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
       (setq centerX 0.0)
       (foreach m items
         (setq centerX (+ centerX (car (nth 0 m)))))
-      (setq centerX (/ centerX (length items)))
-      (setq rgroup nil lgroup nil)
+      (setq centerX (/ centerX (length items))
+            rgroup nil lgroup nil)
       (foreach m items
         (if (>= (car (nth 0 m)) centerX)
           (setq rgroup (cons m rgroup))
@@ -672,12 +671,12 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
             rowLo (- (+ minY margin) (/ maxh 2.0))
             rowHi (+ (- maxY margin) (/ maxh 2.0))
             rowSpan (- rowHi rowLo)
-            rowCap (max 1 (1+ (fix (/ rowSpan rowPitch)))))
-      (setq rgroup (vl-sort rgroup (function (lambda (a b) (< (cadr (nth 0 a)) (cadr (nth 0 b)))))))
-      (setq lgroup (vl-sort lgroup (function (lambda (a b) (< (cadr (nth 0 a)) (cadr (nth 0 b)))))))
-      (setq rCount (length rgroup) lCount (length lgroup))
-      (setq rEdge (+ maxX margin) lEdge (- minX margin))
-      (setq plans nil)
+            rowCap (max 1 (1+ (fix (/ rowSpan rowPitch))))
+            rgroup (vl-sort rgroup (function (lambda (a b) (< (cadr (nth 0 a)) (cadr (nth 0 b))))))
+            lgroup (vl-sort lgroup (function (lambda (a b) (< (cadr (nth 0 a)) (cadr (nth 0 b))))))
+            rCount (length rgroup) lCount (length lgroup)
+            rEdge (+ maxX margin) lEdge (- minX margin)
+            plans nil)
       (if rgroup
         (setq plans (append plans
                             (dim-leader:chip-side-plans
@@ -689,28 +688,28 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
                               lgroup 2 lEdge rowLo rowPitch rowCap
                               colPitch gap))))
       (setq boxes (append boxes
-                          (mapcar (function (lambda (p) (nth 7 p))) plans)))
-      (setq vals nil)
+                          (mapcar (function (lambda (p) (nth 7 p))) plans))
+            vals nil)
       (foreach p plans
         (setq vals (cons (car (nth 8 p)) (cons (car (nth 9 p)) vals))
               vals (cons (car (nth 7 p)) (cons (nth 1 (nth 7 p)) vals))))
       (foreach b boxes
         (setq vals (cons (nth 0 b) (cons (nth 1 b) vals))))
-      (setq xs (dim-leader:thin-nums (dim-leader:expand-nums vals gap) 90))
-      (setq vals nil)
+      (setq xs (dim-leader:thin-nums (dim-leader:expand-nums vals gap) 90)
+            vals nil)
       (foreach p plans
         (setq vals (cons (cadr (nth 8 p)) (cons (cadr (nth 9 p)) vals))
               vals (cons (nth 2 (nth 7 p)) (cons (nth 3 (nth 7 p)) vals))))
       (foreach b boxes
         (setq vals (cons (nth 2 b) (cons (nth 3 b) vals))))
-      (setq ys (dim-leader:thin-nums (dim-leader:expand-nums vals gap) 90))
-      (setq tracks nil k 0)
+      (setq ys (dim-leader:thin-nums (dim-leader:expand-nums vals gap) 90)
+            tracks nil k 0)
       (while (< k 4)
         (setq tracks (cons (- rowLo margin (* k gap)) tracks)
               tracks (cons (+ rowHi margin (* k gap)) tracks)
               k (1+ k)))
-      (setq tracks (dim-leader:unique-nums tracks))
-      (setq orderplans (list plans (reverse plans))
+      (setq tracks (dim-leader:unique-nums tracks)
+            orderplans (list plans (reverse plans))
             clearances (list (/ gap 8.0) (/ gap 20.0) 0.001)
             routed nil)
       (while (and (null routed) clearances)
@@ -804,10 +803,10 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
       (if (null p0) (setq p0 (list 0.0 0.0 0.0)))
       (setq ang (cdr (assoc 50 dat)))
       (if (not (numberp ang)) (setq ang 0.0))
-      (setq sinrot (sin ang) cosrot (cos ang))
-      (setq ext (dim-leader:text-extents dat)
-            t1 (car ext) t2 (cadr ext))
-      (setq x1 (+ (car p0) (- (* (car t1) cosrot) (* (cadr t1) sinrot)))
+      (setq sinrot (sin ang) cosrot (cos ang)
+            ext (dim-leader:text-extents dat)
+            t1 (car ext) t2 (cadr ext)
+            x1 (+ (car p0) (- (* (car t1) cosrot) (* (cadr t1) sinrot)))
             y1 (+ (cadr p0) (+ (* (car t1) sinrot) (* (cadr t1) cosrot)))
             x2 (+ (car p0) (- (* (car t2) cosrot) (* (cadr t1) sinrot)))
             y2 (+ (cadr p0) (+ (* (car t2) sinrot) (* (cadr t1) cosrot)))
@@ -858,17 +857,17 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
   (cond
     ((null sc) nil)
     ((= sc 1)
-     (setq ss (ssget "_X" (list (cons 0 typ) (cons 410 (getvar "CTAB")))))
-     (setq lst (dim-leader:ss-enames ss typ))
-     (setq ss nil))
+     (setq ss (ssget "_X" (list (cons 0 typ) (cons 410 (getvar "CTAB"))))
+           lst (dim-leader:ss-enames ss typ)
+           ss nil))
     ((= sc 2)
-     (setq ss (ssget "_I"))
-     (setq lst (dim-leader:ss-enames ss typ))
-     (setq ss nil))
+     (setq ss (ssget "_I")
+           lst (dim-leader:ss-enames ss typ)
+           ss nil))
     (t
-     (setq ss (ssget "_X" (list (cons 0 typ))))
-     (setq lst (dim-leader:ss-enames ss typ))
-     (setq ss nil)))
+     (setq ss (ssget "_X" (list (cons 0 typ)))
+           lst (dim-leader:ss-enames ss typ)
+           ss nil)))
   lst)
 
 ;; ---------------------------------------------------------------------------
@@ -883,8 +882,8 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
     (setq dat (entget ent))
     (if (and (assoc 10 dat) (assoc 50 dat) (assoc 51 dat))
       (progn
-        (setq cen (cdr (assoc 10 dat)))
-        (setq key (dim-leader:center-key cen))
+        (setq cen (cdr (assoc 10 dat))
+              key (dim-leader:center-key cen))
         (if (setq g (assoc key groups))
           (setq groups (subst (cons key (cons ent (cdr g))) g groups))
           (setq groups (cons (cons key (list ent)) groups))))))
@@ -918,8 +917,8 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
 (defun dim-leader:match-texts-from (centers ents / offset tol ent dat ap texts cands ctr cx cy s ex dist res usedc usedt ck)
   "从文本图元名表 ents 中为圆心表 centers 一对一匹配旁侧文本。"
   (setq offset (dim-leader:cfg-nonneg (@:get-config 'dim-leader:offset) 2.0)
-        tol (dim-leader:cfg-nonneg (@:get-config 'dim-leader:match-tol) 0.5))
-  (setq texts nil)
+        tol (dim-leader:cfg-nonneg (@:get-config 'dim-leader:match-tol) 0.5)
+        texts nil)
   (foreach ent ents
     (setq dat (entget ent))
     (if (= "TEXT" (cdr (assoc 0 dat)))
@@ -937,8 +936,8 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
               dist (distance (list ex cy) ap))
         (if (< dist tol)
           (setq cands (cons (list dist ctr ent s) cands))))))
-  (setq cands (vl-sort cands (function (lambda (a b) (< (car a) (car b))))))
-  (setq res nil usedc nil usedt nil)
+  (setq cands (vl-sort cands (function (lambda (a b) (< (car a) (car b)))))
+        res nil usedc nil usedt nil)
   (foreach c cands
     (setq ctr (nth 1 c) ent (nth 2 c) s (nth 3 c)
           ck (dim-leader:center-key ctr))
@@ -980,18 +979,18 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
     (setq items (cons (list ctr ent (nth 0 tm) (nth 1 tm) w h) items)))
   (setq levelH (+ maxh gap)
         pitch0 (+ maxw gap)
-        pitch90 (+ maxh gap))
+        pitch90 (+ maxh gap)
   ;; 处理顺序：按原始锚点 X，再按 Y
-  (setq items (vl-sort items
+  items (vl-sort items
                 (function
                   (lambda (a b)
                     (if (/= (nth 2 a) (nth 2 b))
                       (< (nth 2 a) (nth 2 b))
                       (if (/= (nth 3 a) (nth 3 b))
                         (< (nth 3 a) (nth 3 b))
-                        (< (nth 4 a) (nth 4 b))))))))
+                        (< (nth 4 a) (nth 4 b)))))))
   ;; 列偏移序列：0, ±1, ±2, ... ±cols
-  (setq klist (list 0) k 1)
+  klist (list 0) k 1)
   (while (<= k cols)
     (setq klist (append klist (list k (- k))))
     (setq k (1+ k)))
@@ -1023,8 +1022,8 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
               (foreach oo2 (if (zerop o) (list 0) (list o (- o)))
                 (if (not found)
                   (progn
-                    (setq oo oo2)
-                    (setq ay (+ base_y (* oo step)))
+                    (setq oo oo2
+                          ay (+ base_y (* oo step)))
                     (if (= rot 0)
                       (setq bl ax br (+ ax w) bb (- ay (/ h 2.0)) bt (+ ay (/ h 2.0)))
                       (setq bl (- ax (/ h 2.0)) br (+ ax (/ h 2.0)) bb (- ay (/ w 2.0)) bt (+ ay (/ w 2.0))))
@@ -1080,8 +1079,8 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
       ;; 绕行走廊后处理：仅 avoid-leader=1 时执行。
       ;; 为每条引线在若干竖向走廊 x 中取穿越文本最少者(允许 3 段折线)；
       ;; 评分时排除本标签自身盒，避免末点在自身盒内导致每条路线恒定 +1。
-      (setq boxes (mapcar (function (lambda (p) (list (nth 0 p) (nth 1 p) (nth 2 p) (nth 3 p)))) placed))
-      (setq rs (reverse res) ownboxes (reverse ownboxes) idx 0)
+      (setq boxes (mapcar (function (lambda (p) (list (nth 0 p) (nth 1 p) (nth 2 p) (nth 3 p)))) placed)
+            rs (reverse res) ownboxes (reverse ownboxes) idx 0)
       (foreach r rs
         (setq ctr (nth 0 r) ent (nth 1 r) ax (nth 2 r) ay (nth 3 r) rot (nth 4 r)
               ex (nth 5 r) cx (car ctr) cy (cadr ctr)
@@ -1124,8 +1123,8 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
     (if (> w maxw) (setq maxw w))
     (if (> h maxh) (setq maxh h))
     (setq items (cons (list ctr ent (nth 0 tm) (nth 1 tm) w h) items)))
-  (setq colPitch (+ maxw gap) rowPitch (+ maxh gap))
-  (setq x0 -1.0e30 yTop -1.0e30 yBottom 1.0e30)
+  (setq colPitch (+ maxw gap) rowPitch (+ maxh gap)
+        x0 -1.0e30 yTop -1.0e30 yBottom 1.0e30)
   (foreach m items
     (setq cx (car (nth 0 m)) cy (cadr (nth 0 m)))
     (if (> cx x0) (setq x0 cx))
@@ -1137,10 +1136,10 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
     (if (< (nth 2 o) yBottom) (setq yBottom (nth 2 o))))
   (setq rows (max 1 (fix (/ (- yTop yBottom) rowPitch)))
         x0 (+ x0 colPitch 5.0)
-        yBottom (- yBottom 2.0))
-  (setq items (vl-sort items (function (lambda (a b) (< (cadr (nth 0 a)) (cadr (nth 0 b)))))))
+        yBottom (- yBottom 2.0)
+        items (vl-sort items (function (lambda (a b) (< (cadr (nth 0 a)) (cadr (nth 0 b))))))
   ;; 排线：为每条引线分配独占的水平轨道（互不重叠）
-  (setq trkPitch (/ (- yTop yBottom) (max 1 (length items))))
+  trkPitch (/ (- yTop yBottom) (max 1 (length items))))
   (if (< trkPitch 0.25) (setq trkPitch 0.25))
   (setq i 0 trk 0 res nil)
   (foreach m items
@@ -1172,8 +1171,8 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
     (if (> w maxw) (setq maxw w))
     (if (> h maxh) (setq maxh h))
     (setq items (cons (list ctr ent (nth 0 tm) (nth 1 tm) w h) items)))
-  (setq colPitch (+ maxw gap) rowPitch (+ maxh gap))
-  (setq yTop -1.0e30 yBottom 1.0e30)
+  (setq colPitch (+ maxw gap) rowPitch (+ maxh gap)
+        yTop -1.0e30 yBottom 1.0e30)
   (foreach m items
     (setq cy (cadr (nth 0 m)))
     (if (> cy yTop) (setq yTop cy))
@@ -1200,11 +1199,11 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
           (if (> cx bmaxx) (setq bmaxx cx)))))
     (if bvals
       (progn
-        (setq bvals (vl-sort bvals (function (lambda (a b) (< (cadr (nth 0 a)) (cadr (nth 0 b)))))))
-        (setq r0 (fix (/ (- b0 yBottom) rowPitch))
+        (setq bvals (vl-sort bvals (function (lambda (a b) (< (cadr (nth 0 a)) (cadr (nth 0 b))))))
+              r0 (fix (/ (- b0 yBottom) rowPitch))
               r1 (max (1+ r0) (fix (/ (- b1 yBottom) rowPitch)))
-              rows (- r1 r0))
-        (setq i 0)
+              rows (- r1 r0)
+              i 0)
         (foreach m bvals
           (setq ctr (nth 0 m) ent (nth 1 m) cx (car ctr) cy (cadr ctr) h (nth 5 m))
           (setq col (fix (/ i rows)) rr (+ r0 (rem i rows)))
@@ -1240,8 +1239,8 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
     (setq boxlist (cons (list rx (+ rx w) (- ry (/ h 2.0)) (+ ry (/ h 2.0))) boxlist)))
   (foreach o obstacles
     (setq boxlist (cons (list (nth 0 o) (nth 1 o) (nth 2 o) (nth 3 o)) boxlist)))
-  (setq colPitch (+ maxw gap) rowPitch (+ maxh gap))
-  (setq minX 1.0e30 maxX -1.0e30 minY 1.0e30 maxY -1.0e30)
+  (setq colPitch (+ maxw gap) rowPitch (+ maxh gap)
+        minX 1.0e30 maxX -1.0e30 minY 1.0e30 maxY -1.0e30)
   (foreach b boxlist
     (if (< (nth 0 b) minX) (setq minX (nth 0 b)))
     (if (> (nth 1 b) maxX) (setq maxX (nth 1 b)))
@@ -1256,9 +1255,9 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
   (setq minX (- minX colPitch) minY (- minY rowPitch)
         maxX (+ maxX colPitch) maxY (+ maxY rowPitch)
         nx (1+ (fix (/ (- maxX minX) colPitch)))
-        ny (1+ (fix (/ (- maxY minY) rowPitch))))
+        ny (1+ (fix (/ (- maxY minY) rowPitch)))
   ;; 占用网格
-  (setq grid nil j 0)
+  grid nil j 0)
   (while (< j ny) (setq grid (cons (dim-leader:list-nil nx) grid)) (setq j (1+ j)))
   (setq grid (reverse grid))
   (foreach b boxlist
@@ -1274,8 +1273,8 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
         (setq j (1+ j)))
       (setq i (1+ i))))
   ;; 第一步：分区、找空白矩形、确定所有标签位置（先不改图元）
-  (setq zoneW (/ (- maxX minX) nz) zoneH (/ (- maxY minY) nz))
-  (setq allLab nil z 0)
+  (setq zoneW (/ (- maxX minX) nz) zoneH (/ (- maxY minY) nz)
+        allLab nil z 0)
   (while (< z (* nz nz))
     (setq cxz (+ minX (* (rem z nz) zoneW))
           cyz (+ minY (* (fix (/ z nz)) zoneH))
@@ -1288,8 +1287,8 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
       (progn
         (setq nLab (length labList)
               tabRows (max 1 (fix (/ zoneH rowPitch)))
-              tabCols (max 1 (1+ (fix (/ (1- nLab) tabRows)))))
-        (setq best nil bestd nil j0 0)
+              tabCols (max 1 (1+ (fix (/ (1- nLab) tabRows))))
+              best nil bestd nil j0 0)
         (while (<= j0 (- ny tabRows))
           (setq i0 0)
           (while (<= i0 (- nx tabCols))
@@ -1302,8 +1301,8 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
               (setq ii (1+ ii)))
             (if ok
               (progn
-                (setq c (list (+ minX (* i0 colPitch)) (+ minY (* j0 rowPitch))))
-                (setq d (distance c (list cxz (/ (+ cyz (+ cyz zoneH)) 2.0))))
+                (setq c (list (+ minX (* i0 colPitch)) (+ minY (* j0 rowPitch)))
+                      d (distance c (list cxz (/ (+ cyz (+ cyz zoneH)) 2.0))))
                 (if (or (null bestd) (< d bestd)) (setq bestd d best (list i0 j0)))))
             (setq i0 (1+ i0)))
           (setq j0 (1+ j0)))
@@ -1374,14 +1373,14 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
     (if (> w maxw) (setq maxw w))
     (if (> h maxh) (setq maxh h))
     (setq items (cons (list ctr ent (nth 0 tm) (nth 1 tm) w h) items)))
-  (setq levelH (+ maxh gap))
+  (setq levelH (+ maxh gap)
   ;; 重心（用于按方位分组，形成四向排线束）
-  (setq Cx 0.0 Cy 0.0 n 0)
+  Cx 0.0 Cy 0.0 n 0)
   (foreach m items
     (setq Cx (+ Cx (car (nth 0 m))) Cy (+ Cy (cadr (nth 0 m))) n (1+ n)))
-  (setq Cx (/ Cx (max 1 n)) Cy (/ Cy (max 1 n)))
-  (setq items (vl-sort items (function (lambda (a b) (< (cadr (nth 0 a)) (cadr (nth 0 b)))))))
-  (setq placed obstacles res nil
+  (setq Cx (/ Cx (max 1 n)) Cy (/ Cy (max 1 n))
+        items (vl-sort items (function (lambda (a b) (< (cadr (nth 0 a)) (cadr (nth 0 b))))))
+        placed obstacles res nil
         grid (dim-leader:make-grid placed (+ maxw gap) (+ maxh gap)))
   (foreach m items
     (setq ctr (nth 0 m) ent (nth 1 m) cx (car ctr) cy (cadr ctr) w (nth 4 m) h (nth 5 m))
@@ -1437,19 +1436,19 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
     (if (< cy minY) (setq minY cy)) (if (> cy maxY) (setq maxY cy))
     (setq Cx (+ Cx cx) Cy (+ Cy cy) n (1+ n))
     (setq items (cons (list ctr ent (nth 0 tm) (nth 1 tm) w h) items)))
-  (setq Cx (/ Cx (max 1 n)) Cy (/ Cy (max 1 n)) levelH (+ maxh gap))
-  (setq XR (+ maxX (+ maxw gap) 5.0) XL (- minX (+ maxw gap) 5.0)
-        YU (+ maxY (+ maxh gap) 5.0) YD (- minY (+ maxh gap) 5.0))
-  (setq groups (list nil nil nil nil))
+  (setq Cx (/ Cx (max 1 n)) Cy (/ Cy (max 1 n)) levelH (+ maxh gap)
+        XR (+ maxX (+ maxw gap) 5.0) XL (- minX (+ maxw gap) 5.0)
+        YU (+ maxY (+ maxh gap) 5.0) YD (- minY (+ maxh gap) 5.0)
+        groups (list nil nil nil nil))
   (foreach m items
     (setq cx (car (nth 0 m)) cy (cadr (nth 0 m)))
     (if (>= (abs (- cx Cx)) (abs (- cy Cy)))
       (if (>= cx Cx) (setq dd 1) (setq dd 2))
       (if (>= cy Cy) (setq dd 3) (setq dd 4)))
     (setq groups (dim-leader:setnth groups (1- dd) (cons m (nth (1- dd) groups)))))
-  (setq rows (max 1 (fix (/ (- maxY minY) (+ maxh gap)))) res nil)
+  (setq rows (max 1 (fix (/ (- maxY minY) (+ maxh gap)))) res nil
   ;; ---- 右 (R): 竖轨道 ----
-  (setq g (vl-sort (nth 0 groups) (function (lambda (a b) (< (cadr (nth 0 a)) (cadr (nth 0 b)))))) i 0)
+  g (vl-sort (nth 0 groups) (function (lambda (a b) (< (cadr (nth 0 a)) (cadr (nth 0 b)))))) i 0)
   (foreach m g
     (setq ctr (nth 0 m) ent (nth 1 m) cx (car ctr) cy (cadr ctr) h (nth 5 m))
     (setq col (fix (/ i rows)) row (rem i rows)
@@ -1494,27 +1493,27 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
 ;; 4. 放置文本：把锚点(10/11) 移到 (ax ay)，并设置旋转角 rot
 ;; ---------------------------------------------------------------------------
 (defun dim-leader:place-text (ent ax ay rot / dat z rad)
-  (setq dat (entget ent))
-  (setq z (caddr (cdr (assoc 10 dat))))
+  (setq dat (entget ent)
+        z (caddr (cdr (assoc 10 dat))))
   (if (null z) (setq z 0.0))
   ;; 该 CAD 的角度组码以弧度计，90° 需写 pi/2
-  (setq rad (if (= rot 90) (/ pi 2.0) 0.0))
-  (setq dat (dim-leader:setd dat 10 (list ax ay z)))
-  (setq dat (dim-leader:setd dat 11 (list ax ay z)))
-  (setq dat (dim-leader:setd dat 50 rad))
+  (setq rad (if (= rot 90) (/ pi 2.0) 0.0)
+        dat (dim-leader:setd dat 10 (list ax ay z))
+        dat (dim-leader:setd dat 11 (list ax ay z))
+        dat (dim-leader:setd dat 50 rad))
   (if (entmod dat) ent))
 
 ;; 放置文本并指定水平/垂直对齐(72/73)，用于四向布局
 (defun dim-leader:place-text-j (ent ax ay rot hj vj / dat z rad)
-  (setq dat (entget ent))
-  (setq z (caddr (cdr (assoc 10 dat))))
+  (setq dat (entget ent)
+        z (caddr (cdr (assoc 10 dat))))
   (if (null z) (setq z 0.0))
-  (setq rad (if (= rot 90) (/ pi 2.0) 0.0))
-  (setq dat (dim-leader:setd dat 10 (list ax ay z)))
-  (setq dat (dim-leader:setd dat 11 (list ax ay z)))
-  (setq dat (dim-leader:setd dat 50 rad))
-  (setq dat (dim-leader:setd dat 72 hj))
-  (setq dat (dim-leader:setd dat 73 vj))
+  (setq rad (if (= rot 90) (/ pi 2.0) 0.0)
+        dat (dim-leader:setd dat 10 (list ax ay z))
+        dat (dim-leader:setd dat 11 (list ax ay z))
+        dat (dim-leader:setd dat 50 rad)
+        dat (dim-leader:setd dat 72 hj)
+        dat (dim-leader:setd dat 73 vj))
   (if (entmod dat) ent))
 
 ;; ---------------------------------------------------------------------------
@@ -1633,8 +1632,8 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
   "写入一条 8 元素布局记录 r：移动文字、创建引线并按调色板着色。
 layout 为布局编号（0-8），用于显式分派 place-text / place-text-j。
 返回 (T . 引线图元名) 或 (nil . 错误说明)。"
-  (setq ent (nth 1 r))
-  (setq res (vl-catch-all-apply
+  (setq ent (nth 1 r)
+        res (vl-catch-all-apply
               (function
                 (lambda ()
                   (if (dim-leader:layout-align-p layout)
@@ -1705,10 +1704,10 @@ layout 为布局编号（0-8），传递给 write-item 做显式写图分派。�
        (dim-leader:restore-text ent snap)
        (setq nfail (1+ nfail)))
       (t
-       (setq pl (cdr res))
-       (setq nlead (1+ nlead))
-       (setq dim-leader:*txn-entries* (cons (cons ent snap) dim-leader:*txn-entries*))
-       (setq dim-leader:*txn-polys* (cons pl dim-leader:*txn-polys*)))))
+       (setq pl (cdr res)
+             nlead (1+ nlead)
+             dim-leader:*txn-entries* (cons (cons ent snap) dim-leader:*txn-entries*)
+             dim-leader:*txn-polys* (cons pl dim-leader:*txn-polys*)))))
   (dim-leader:undo-end)
   (setq dim-leader:*txn-active* nil
         dim-leader:*txn-entries* nil
@@ -1726,14 +1725,13 @@ layout 为布局编号（0-8），传递给 write-item 做显式写图分派。�
         obstacles nil)
   (foreach e ents
     (if (not (member e matchedef))
-      (progn
-        (setq bx (dim-leader:text-box e)
-              occx (/ (+ (nth 0 bx) (nth 2 bx)) 2.0)
-              occy (/ (+ (nth 1 bx) (nth 3 bx)) 2.0))
-        (setq obstacles
-              (cons (dim-leader:mk-placed (nth 0 bx) (nth 1 bx) (nth 2 bx) (nth 3 bx)
-                                          occx occy occx occy occx occy occx occy)
-                    obstacles)))))
+      (setq bx (dim-leader:text-box e)
+            occx (/ (+ (nth 0 bx) (nth 2 bx)) 2.0)
+            occy (/ (+ (nth 1 bx) (nth 3 bx)) 2.0)
+            obstacles
+            (cons (dim-leader:mk-placed (nth 0 bx) (nth 1 bx) (nth 2 bx) (nth 3 bx)
+                                        occx occy occx occy occx occy occx occy)
+                  obstacles))))
   obstacles)
 
 (defun dim-leader:compute (scope / sc ss arcents textents centers matched obstacles
@@ -1895,9 +1893,9 @@ palette/unplaced/chip-error），scope 非法返回 nil。
   ;; 每次运行前一次性重置跨函数状态，布局函数只写不回零
   (setq dim-leader:*chip-error* nil
         dim-leader:*unplaced* nil
-        dim-leader:*saved-error* *error*)
-  (setq *error* dim-leader:error-handler)
-  (setq res (vl-catch-all-apply 'dim-leader:run-options (list scope dry)))
+        dim-leader:*saved-error* *error*
+        *error* dim-leader:error-handler
+        res (vl-catch-all-apply 'dim-leader:run-options (list scope dry)))
   (if (vl-catch-all-error-p res)
     (progn (dim-leader:txn-cleanup (vl-catch-all-error-message res)) nil)
     (progn
@@ -2078,8 +2076,8 @@ matched 为 match-texts 结果；不弹模态框，失败只 princ 原因。"
     ((null (dim-leader:ensure-table-lib))
      (princ "\n错误: 缺少 @lisp 表格库 table (table:make)。") nil)
     (t
-     (setq pt3 (if (caddr pt) pt (list (car pt) (cadr pt) 0.0)))
-     (setq res (vl-catch-all-apply
+     (setq pt3 (if (caddr pt) pt (list (car pt) (cadr pt) 0.0))
+           res (vl-catch-all-apply
                  'table:make
                  (list pt3 "圆心引线标注表"
                        (dim-leader:annotation-header)

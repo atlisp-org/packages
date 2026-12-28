@@ -77,8 +77,8 @@
             (setq cols (append cols (list (list (+ xcur (/ pitch 2.0)) b))))
             (setq xcur (+ xcur pitch) c (1+ c)))
           (if (< b (1- blocks))
-            (progn (setq gapleft (append gapleft (list xcur)))
-                   (setq xcur (+ xcur (nth b gw)))))
+            (setq gapleft (append gapleft (list xcur))
+                  xcur (+ xcur (nth b gw))))
           (setq b (1+ b)))
         ;; 沿带方向错开(上右/下左/右下/左上), 使角部相邻带文字盒错开
         (setq b (if horizontal
@@ -119,8 +119,8 @@
           (setq outer 8)
           (setq gw ngw outer (1+ outer))))
       ;; 缝内独占通道(按列序)
-      (setq tracks (dim-leader:list-nil (length grid)) riser (dim-leader:list-nil (length grid)))
-      (setq gi 0)
+      (setq tracks (dim-leader:list-nil (length grid)) riser (dim-leader:list-nil (length grid))
+            gi 0)
       (while (< gi (length gapleft))
         (setq idxs nil k 0)
         (foreach it grid
@@ -139,8 +139,8 @@
           (setq riser (dim-leader:setnth riser k (nth k tracks))))
         (setq k (1+ k)))
       ;; 每行水平段泳道
-      (setq lanet (dim-leader:list-nil rows) lane_t (dim-leader:list-nil (length grid)))
-      (setq r 0)
+      (setq lanet (dim-leader:list-nil rows) lane_t (dim-leader:list-nil (length grid))
+            r 0)
       (while (< r rows)
         (setq idxs nil k 0)
         (foreach it grid (if (= (cadr it) r) (setq idxs (append idxs (list k)))) (setq k (1+ k)))
@@ -166,8 +166,8 @@
         (setq cursor (+ e (* sgn (+ depth gap))))
         (setq r (1+ r)))
       ;; 去重起点坐标, 避免共线
-      (setq seen nil)
-      (setq k 0)
+      (setq seen nil
+            k 0)
       (foreach it grid
         (setq key (rtos (nth oidx (nth 0 (car it))) 2 4))
         (setq cnt 0)
@@ -187,18 +187,16 @@
                        (* sgn (* (+ (car (nth k lane_t)) 0.5) lane)))
               rx (nth k riser))
         (if horizontal
-          (progn
-            (setq sy (+ cy (* j lane))
-                  route (dim-leader:dedupe-pts
-                          (list (list cx cy) (list cx sy) (list rx sy)
-                                (list rx lanev) (list u lanev) (list u (nth r edge)))))
-            (setq res (cons (list (nth 0 z) (nth 1 z) u (+ (nth r edge) (/ w 2.0)) 90 1 2 route) res)))
-          (progn
-            (setq sx (+ cx (* j lane))
-                  route (dim-leader:dedupe-pts
-                          (list (list cx cy) (list sx cy) (list sx rx)
-                                (list lanev rx) (list lanev u) (list (nth r edge) u))))
-            (setq res (cons (list (nth 0 z) (nth 1 z) (nth r edge) u 0 (if positive 0 2) 2 route) res))))
+          (setq sy (+ cy (* j lane))
+                route (dim-leader:dedupe-pts
+                        (list (list cx cy) (list cx sy) (list rx sy)
+                              (list rx lanev) (list u lanev) (list u (nth r edge))))
+                res (cons (list (nth 0 z) (nth 1 z) u (+ (nth r edge) (/ w 2.0)) 90 1 2 route) res))
+          (setq sx (+ cx (* j lane))
+                route (dim-leader:dedupe-pts
+                        (list (list cx cy) (list sx cy) (list sx rx)
+                              (list lanev rx) (list lanev u) (list (nth r edge) u)))
+                res (cons (list (nth 0 z) (nth 1 z) (nth r edge) u 0 (if positive 0 2) 2 route) res)))
         (setq k (1+ k)))
       (reverse res))))
 
@@ -243,8 +241,8 @@
                   (and (not (< (car b) (car a)))
                        (< (cadr a) (cadr b)))
                   (and (not (< (car b) (car a))) (not (< (cadr b) (cadr a)))
-                       (< (caddr a) (caddr b))))))))
-  (setq ends nil assign (dim-leader:list-nil n))
+                       (< (caddr a) (caddr b)))))))
+        ends nil assign (dim-leader:list-nil n))
   (foreach it lst
     (setq s (car it) e (cadr it) idx (caddr it) found nil tr 0)
     (while (and (null found) (< tr (length ends)))
@@ -288,8 +286,8 @@
   "水平带(上/下)不分块布线, 返回 8 元素布局记录表。"
   (if g
     (progn
-      (setq gs (dim-leader:ch-sort-order 0 g))
-      (setq pitch (+ maxh gap))
+      (setq gs (dim-leader:ch-sort-order 0 g)
+            pitch (+ maxh gap))
       (if (> lines 0)
         (setq per (max 1 (fix (/ (+ (length gs) lines -1) lines))))
         (setq per (max 1 (fix (/ (- maxX minX) pitch)))))
@@ -305,10 +303,10 @@
         (if (and (= cols 1) (= lines 0))
           (progn
             (setq us (dim-leader:ch-isotonic
-                       (mapcar (function (lambda (z) (car (nth 0 z)))) line) pitch))
+                       (mapcar (function (lambda (z) (car (nth 0 z)))) line) pitch)
             ;; 同 ch-band-v: 夹到本行自己的 x 范围, 避免标签被摊到整条带上
             ;; (原来这里完全没有夹取, PAVA 结果可能整体飘到远离本行的位置)
-            (setq xl 1.0e30 xh -1.0e30)
+            xl 1.0e30 xh -1.0e30)
             (foreach z line
               (setq cx (car (nth 0 z)))
               (if (< cx xl) (setq xl cx))
@@ -355,8 +353,8 @@
   "竖直带(左/右)不分块布线, 返回 8 元素布局记录表。"
   (if g
     (progn
-      (setq gs (dim-leader:ch-sort-order 1 g))
-      (setq pitch (+ maxh gap))
+      (setq gs (dim-leader:ch-sort-order 1 g)
+            pitch (+ maxh gap))
       (if (> lines 0)
         (setq per (max 1 (fix (/ (+ (length gs) lines -1) lines))))
         (setq per (max 1 (fix (/ (- maxY minY) pitch)))))
@@ -372,12 +370,12 @@
         (if (and (= cols 1) (= lines 0))
           (progn
             (setq us (dim-leader:ch-isotonic
-                       (mapcar (function (lambda (z) (cadr (nth 0 z)))) line) pitch))
+                       (mapcar (function (lambda (z) (cadr (nth 0 z)))) line) pitch)
             ;; 夹到"本行自己的" y 范围, 而不是整条带的 minY/maxY。
             ;; 整带夹取会把一行 44 个点的标签摊到全带 176 单位上(PAVA 最小跨度 172 > 本行跨度 39),
             ;; 于是这行标签的引线要纵穿 130+ 单位, 横切其余各行的泳道 —— 这是引线交叉的主因。
             ;; 夹取是整体平移, 不破坏 PAVA 的保序性与最小行距。
-            (setq yl 1.0e30 yh -1.0e30)
+            yl 1.0e30 yh -1.0e30)
             (foreach z line
               (setq cy (cadr (nth 0 z)))
               (if (< cy yl) (setq yl cy))
@@ -429,8 +427,8 @@
         lane (dim-leader:cfg-positive (@:get-config 'dim-leader:lane-gap) gap)
         lines (dim-leader:cfg-int (@:get-config 'dim-leader:channels-lines) 0 0 nil)
         cols (dim-leader:cfg-int (@:get-config 'dim-leader:channels-columns) 1 0 1)
-        blocks (dim-leader:cfg-int (@:get-config 'dim-leader:channels-blocks) 0 0 nil))
-  (setq maxh 0.0 maxw 0.0
+        blocks (dim-leader:cfg-int (@:get-config 'dim-leader:channels-blocks) 0 0 nil)
+        maxh 0.0 maxw 0.0
         minX 1.0e30 maxX -1.0e30 minY 1.0e30 maxY -1.0e30
         items nil)
   (foreach m matched
@@ -459,14 +457,12 @@
         (setq groups (dim-leader:setnth groups side (cons z (nth side groups)))))
       (setq res nil)
       (if (>= blocks 2)
-        (progn
-          (setq res (append res (dim-leader:ch-band-blocks (nth 0 groups) t t gap lane blocks maxh minX maxX minY maxY)))
-          (setq res (append res (dim-leader:ch-band-blocks (nth 1 groups) t nil gap lane blocks maxh minX maxX minY maxY)))
-          (setq res (append res (dim-leader:ch-band-blocks (nth 3 groups) nil t gap lane blocks maxh minX maxX minY maxY)))
-          (setq res (append res (dim-leader:ch-band-blocks (nth 2 groups) nil nil gap lane blocks maxh minX maxX minY maxY))))
-        (progn
-          (setq res (append res (dim-leader:ch-band-h (nth 0 groups) t gap lane maxh minX maxX minY maxY lines cols)))
-          (setq res (append res (dim-leader:ch-band-h (nth 1 groups) nil gap lane maxh minX maxX minY maxY lines cols)))
-          (setq res (append res (dim-leader:ch-band-v (nth 3 groups) t gap lane maxh minX maxX minY maxY lines cols)))
-          (setq res (append res (dim-leader:ch-band-v (nth 2 groups) nil gap lane maxh minX maxX minY maxY lines cols)))))
+        (setq res (append res (dim-leader:ch-band-blocks (nth 0 groups) t t gap lane blocks maxh minX maxX minY maxY))
+              res (append res (dim-leader:ch-band-blocks (nth 1 groups) t nil gap lane blocks maxh minX maxX minY maxY))
+              res (append res (dim-leader:ch-band-blocks (nth 3 groups) nil t gap lane blocks maxh minX maxX minY maxY))
+              res (append res (dim-leader:ch-band-blocks (nth 2 groups) nil nil gap lane blocks maxh minX maxX minY maxY)))
+        (setq res (append res (dim-leader:ch-band-h (nth 0 groups) t gap lane maxh minX maxX minY maxY lines cols))
+              res (append res (dim-leader:ch-band-h (nth 1 groups) nil gap lane maxh minX maxX minY maxY lines cols))
+              res (append res (dim-leader:ch-band-v (nth 3 groups) t gap lane maxh minX maxX minY maxY lines cols))
+              res (append res (dim-leader:ch-band-v (nth 2 groups) nil gap lane maxh minX maxX minY maxY lines cols))))
       res)))

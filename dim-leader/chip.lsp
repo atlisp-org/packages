@@ -28,8 +28,8 @@
   (foreach mm g
     (if (> (nth 3 mm) maxh) (setq maxh (nth 3 mm)))
     (if (> (nth 2 mm) maxw) (setq maxw (nth 2 mm))))
-  (setq rowPitch (+ maxh gap) colPitch (+ maxw gap))
-  (setq pairs nil r 0)
+  (setq rowPitch (+ maxh gap) colPitch (+ maxw gap)
+        pairs nil r 0)
   (foreach mm g
     (setq pairs (cons (cons (cadr (nth 0 mm)) r) pairs))
     (setq r (1+ r)))
@@ -68,9 +68,9 @@
                                     n nl srt i left right grp gs med up dn side
                                     minX maxX minY maxY yc res)
   (setq gap (dim-leader:cfg-gap)
-        D (dim-leader:cfg-positive (@:get-config 'dim-leader:side-distance) 10.0))
-  (setq K 3)
-  (setq items nil maxw 0.0 maxh 0.0)
+        D (dim-leader:cfg-positive (@:get-config 'dim-leader:side-distance) 10.0)
+        K 3
+        items nil maxw 0.0 maxh 0.0)
   (foreach m matched
     (setq ctr (nth 0 m) ent (nth 1 m)
           tm (dim-leader:text-metrics ent)
@@ -90,27 +90,27 @@
         (if (> (car m) maxX) (setq maxX (car m)))
         (if (< (cadr m) minY) (setq minY (cadr m)))
         (if (> (cadr m) maxY) (setq maxY (cadr m))))
-      (setq yc (/ (+ minY maxY) 2.0))
-      (setq srt (vl-sort items (function (lambda (a b) (< (car (nth 0 a)) (car (nth 0 b)))))))
-      (setq n (length srt) nl (fix (/ n 2)))
-      (setq i 0 left nil right nil)
+      (setq yc (/ (+ minY maxY) 2.0)
+            srt (vl-sort items (function (lambda (a b) (< (car (nth 0 a)) (car (nth 0 b))))))
+            n (length srt) nl (fix (/ n 2))
+            i 0 left nil right nil)
       (foreach it srt
         (if (< i nl) (setq left (cons it left)) (setq right (cons it right)))
         (setq i (1+ i)))
-      (setq left (reverse left) right (reverse right))
-      (setq res nil)
+      (setq left (reverse left) right (reverse right)
+            res nil)
       (foreach pair (list (list left 2) (list right 1))
         (setq grp (car pair) side (cadr pair))
         (if grp
           (progn
-            (setq gs (vl-sort grp (function (lambda (a b) (< (cadr (nth 0 a)) (cadr (nth 0 b)))))))
-            (setq med (cadr (nth 0 (nth (fix (/ (length gs) 2)) gs))))
-            (setq up nil dn nil)
+            (setq gs (vl-sort grp (function (lambda (a b) (< (cadr (nth 0 a)) (cadr (nth 0 b))))))
+                  med (cadr (nth 0 (nth (fix (/ (length gs) 2)) gs)))
+                  up nil dn nil)
             (foreach it gs
               (if (>= (cadr (nth 0 it)) med)
                 (setq up (cons it up))
                 (setq dn (cons it dn))))
-            (setq dn (reverse dn))
-            (setq res (append res (dim-leader:compact-side up side T gap D K minX maxX yc)))
-            (setq res (append res (dim-leader:compact-side dn side nil gap D K minX maxX yc))))))
+            (setq dn (reverse dn)
+                  res (append res (dim-leader:compact-side up side T gap D K minX maxX yc))
+                  res (append res (dim-leader:compact-side dn side nil gap D K minX maxX yc))))))
       res)))

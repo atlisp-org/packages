@@ -77,7 +77,8 @@
 
 | 函数/命令 | 参数 | 说明 |
 |---|---|---|
-| `at-scale:panel` / `C:HTPANEL` | — | DCL 面板：输入比例、常用比例、专业画法 |
+| `at-scale:panel` / `C:HTPANEL` | — | DCL 面板：比例输入框（支持 `100`/`1:100`）+ 字高/填充预览 + 常用比例单选 + 专业画法单选 |
+| `at-scale:panel-dcl` | — | 返回面板 DCL 行表（供测试/定制，无交互） |
 | `at-scale:ai-dims` | `dims scale` | 批量改已有标注 ScaleFactor，返回修改数 |
 | `at-scale:ai-viewport` | `vp scale` | 设置视口 CustomScale=1/scale（nil=当前视口） |
 | `at-scale:ai-vp-get` | `vp` | 读取布局视口比例 N（1:N；nil=当前活动视口） |

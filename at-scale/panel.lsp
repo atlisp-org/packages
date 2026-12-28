@@ -126,51 +126,152 @@ frames: 图框表/选择集/nil（nil 取全图 INSERT，需 at-pm 的 @pm:get-a
              (reverse res))
       (progn (princ "\n图框比例一致。") nil)))
 
-(defun at-scale:panel (/ dcl-tmp fp dclid re sc)
-  "DCL 比例面板：输入比例/常用比例/专业画法。"
+(defun at-scale:panel-common ()
+  "内部：比例面板常用比例表，元素为 (单选键 . 比例值)。"
+  "list"
+  "(at-scale:panel-common)"
+  '(("s1" . 1) ("s10" . 10) ("s20" . 20) ("s50" . 50)
+    ("s100" . 100) ("s150" . 150) ("s200" . 200) ("s500" . 500)))
+
+(defun at-scale:panel-prof-cur (/ b)
+  "内部：按当前 DIMBLK 推断专业画法（arch/mech/note）。"
+  "字符串"
+  "(at-scale:panel-prof-cur)"
+  (setq b (getvar "DIMBLK"))
+  (cond
+    ((and (= 'str (type b)) (= (strcase b) "ARCHTICK")) "arch")
+    ((and (= 'str (type b)) (= (strcase b) "DIMDOT")) "note")
+    (t "mech")))
+
+(defun at-scale:panel-preview (s / mm hb)
+  "内部：比例 s 对应的图面字高与填充基准预览文本。"
+  "字符串"
+  "(at-scale:panel-preview 100)"
+  (if (and (numberp s) (> s 0.0))
+      (progn
+        (setq mm (@::get-config '@scale:dim-text)
+              hb (@::get-config '@scale:hatch-base))
+        (strcat "图面字高 "
+                (at-scale:fmt (* 1.0 (if (numberp mm) mm 2.5) s))
+                "  填充基准 "
+                (at-scale:fmt (* 1.0 (if (numberp hb) hb 1.0) s))))
+      "比例无效"))
+
+(defun at-scale:panel-dcl (/ lines p)
+  "内部：生成比例面板 DCL 行表（输入框 + 常用比例单选 + 专业画法单选）。"
+  "list"
+  "(at-scale:panel-dcl)"
+  (setq lines
+        '("scale : dialog {"
+          "  label = \"@lisp 绘图比例\";"
+          "  : boxed_column {"
+          "    label = \"绘图比例 1:N\";"
+          "    : edit_box { key = \"scale\"; label = \"1:\"; edit_width = 12; allow_accept = true; }"
+          "    : text { key = \"preview\"; label = \"\"; width = 34; }"
+          "  }"
+          "  : boxed_column {"
+          "    label = \"常用比例\";"
+          "    : radio_column {"))
+  (foreach p (at-scale:panel-common)
+    (setq lines
+          (append lines
+                  (list (strcat "      : radio_button { key = \"" (car p)
+                                "\"; label = \"1:" (itoa (cdr p)) "\"; }")))))
+  (setq lines
+        (append
+         lines
+         '("    }"
+           "  }"
+           "  : boxed_column {"
+           "    label = \"专业画法\";"
+           "    : radio_row {"
+           "      : radio_button { key = \"prof-arch\"; label = \"建筑(短斜线)\"; }"
+           "      : radio_button { key = \"prof-mech\"; label = \"机械(箭头)\"; }"
+           "      : radio_button { key = \"prof-note\"; label = \"说明(点标记)\"; }"
+           "    }"
+           "  }"
+           "  ok_cancel;"
+           "}")))
+  lines)
+
+(defun at-scale:panel-sync-radio (s / hit)
+  "内部：按比例值同步常用比例单选按钮；无匹配时全部不选中。"
+  "T 或 nil"
+  "(at-scale:panel-sync-radio 100)"
+  (foreach p (at-scale:panel-common)
+    (set_tile (car p) "0"))
+  (foreach p (at-scale:panel-common)
+    (if (and (numberp s) (equal (* 1.0 s) (* 1.0 (cdr p)) 1e-6))
+        (progn
+          (set_tile (car p) "1")
+          (setq hit T))))
+  hit)
+
+(defun at-scale:panel (/ dcl-tmp fp dclid re sc prof pmode p k v)
+  "DCL 比例面板：输入框 + 常用比例单选 + 专业画法单选，确定后应用比例。"
   "T 或 nil"
   "(at-scale:panel)"
   (setq dcl-tmp (vl-filename-mktemp "scale" nil ".dcl")
         fp (open dcl-tmp "w"))
-  (foreach l
-           '("scale : dialog {"
-             " label = \"@lisp 绘图比例\";"
-             " :edit_box { key=\"scale\"; label=\"1:\"; width=12; }"
-             " :row { :button{key=\"s1\";label=\"1:1\";}"
-             "         :button{key=\"s50\";label=\"1:50\";}"
-             "         :button{key=\"s100\";label=\"1:100\";}"
-             "         :button{key=\"s200\";label=\"1:200\";} }"
-             " :row { :button{key=\"arch\";label=\"建筑\";}"
-             "         :button{key=\"mech\";label=\"机械\";}"
-             "         :button{key=\"note\";label=\"说明\";} }"
-             " ok_cancel;"
-             "}")
-    (write-line l fp))
-  (close fp)
-  (setq dclid (load_dialog dcl-tmp))
-  (if (not (new_dialog "scale" dclid))
-      (progn (unload_dialog dclid) (vl-file-delete dcl-tmp) nil)
+  (if (null fp)
+      (progn (princ "\nat-scale: 无法创建 DCL 临时文件。") nil)
       (progn
-        (set_tile "scale" (at-scale:fmt (@:get-config '@::draw-scale)))
-        (foreach p '(("s1" . "1") ("s50" . "50")
-                     ("s100" . "100") ("s200" . "200"))
-          (action_tile (car p)
-                       (strcat "(set_tile \"scale\" \"" (cdr p) "\")")))
-        (action_tile "arch" "(at-scale:ai-prof \"arch\") (done_dialog 0)")
-        (action_tile "mech" "(at-scale:ai-prof \"mech\") (done_dialog 0)")
-        (action_tile "note" "(at-scale:ai-prof \"note\") (done_dialog 0)")
-        (action_tile "accept"
-                     "(setq sc (atof (get_tile \"scale\"))) (done_dialog 1)")
-        (action_tile "cancel" "(done_dialog 0)")
-        (setq re (start_dialog))
-        (unload_dialog dclid)
-        (vl-file-delete dcl-tmp)
-        (if (and (= re 1) (numberp sc) (> sc 0.0))
-            (progn
-              (at-scale:ai-set (fix sc))
-              (at-scale:ai-apply (fix sc) "all")
-              t)
-            nil))))
+        (foreach l (at-scale:panel-dcl) (write-line l fp))
+        (close fp)
+        (setq dclid (load_dialog dcl-tmp))
+        (if (or (null dclid) (<= dclid 0))
+            (progn (princ "\nat-scale: DCL 加载失败。")
+                   (vl-file-delete dcl-tmp) nil)
+            (if (not (new_dialog "scale" dclid))
+                (progn (princ "\nat-scale: 无法打开比例面板。")
+                       (unload_dialog dclid) (vl-file-delete dcl-tmp) nil)
+                (progn
+                  (setq sc (at-scale:get)
+                        prof nil
+                        pmode (at-scale:panel-prof-cur))
+                  (set_tile "scale" (at-scale:fmt sc))
+                  (set_tile "preview" (at-scale:panel-preview sc))
+                  (at-scale:panel-sync-radio sc)
+                  (foreach p '(("prof-arch" . "arch")
+                               ("prof-mech" . "mech")
+                               ("prof-note" . "note"))
+                    (set_tile (car p) (if (= (cdr p) pmode) "1" "0")))
+                  ;; 常用比例单选：联动输入框与预览
+                  (foreach p (at-scale:panel-common)
+                    (setq k (car p) v (itoa (cdr p)))
+                    (action_tile
+                     k
+                     (strcat "(set_tile \"scale\" \"" v "\")"
+                             "(at-scale:panel-sync-radio " v ")"
+                             "(set_tile \"preview\" (at-scale:panel-preview " v "))")))
+                  ;; 输入框：同步单选与预览（支持 100 / 1:100）
+                  (action_tile
+                   "scale"
+                   (strcat "(setq sc (at-scale:parse-scale (get_tile \"scale\")))"
+                           "(at-scale:panel-sync-radio sc)"
+                           "(set_tile \"preview\" (if sc (at-scale:panel-preview sc) \"比例无效\"))"))
+                  ;; 专业画法单选：仅记录选择，确定后应用
+                  (foreach p '(("prof-arch" . "arch")
+                               ("prof-mech" . "mech")
+                               ("prof-note" . "note"))
+                    (action_tile (car p)
+                                 (strcat "(setq prof \"" (cdr p) "\")")))
+                  (action_tile
+                   "accept"
+                   (strcat "(setq sc (at-scale:parse-scale (get_tile \"scale\")))"
+                           "(if (and (numberp sc) (> sc 0.0))"
+                           "(done_dialog 1)"
+                           "(set_tile \"preview\" \"比例无效，请输入大于 0 的数值\"))"))
+                  (action_tile "cancel" "(done_dialog 0)")
+                  (setq re (start_dialog))
+                  (unload_dialog dclid)
+                  (vl-file-delete dcl-tmp)
+                  (if (and (= re 1) (numberp sc) (> sc 0.0))
+                      (progn
+                        (at-scale:ai-apply sc "all")
+                        (if prof (at-scale:ai-prof prof))
+                        t)
+                      nil)))))))
 
 (defun c:htpanel ()
   "命令入口：比例面板。"

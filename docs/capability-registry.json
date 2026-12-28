@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T21:37:16+08:00",
+    "generated": "2026-12-28T21:41:20+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1107
+    "entry_count": 1119
   },
   "packages": [
     {
@@ -34,7 +34,7 @@
       "version": "0.1.6",
       "category": "Common",
       "description": "根据描述的条件生成内容,AIGC,生成式人工智能(测试版)",
-      "ai_entries": 0
+      "ai_entries": 12
     },
     {
       "name": "al-plate",
@@ -708,6 +708,210 @@
       "write": true,
       "origin": "pkg-files",
       "doc": "AI 入口：批量生成\"算式=结果\"对照表（ACAD_TABLE），无交互、不弹框。\nlst: 图元列表 / 选择集 / 算式字符串列表；pt: 表格插入点（WCS）。\n成功返回表格图元 ename，无有效算式或未指定插入点返回 nil。\n示例: (agan-cal:ai-report (ssget '((0 . \"*TEXT\"))) '(0 0 0))"
+    },
+    {
+      "name": "aigc:ai-ask",
+      "package": "aigc",
+      "namespace": "aigc",
+      "local_name": "ai-ask",
+      "params": [
+        "task",
+        "text"
+      ],
+      "source_file": "aigc/aigc.lsp",
+      "line": 194,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "无交互调用 AI：按任务拼接提示词模板后请求 @:aigc，自动记录历史，返回响应文本或 nil。",
+      "returns": "字符串或 nil",
+      "example": "(aigc:ai-ask \"translate\" \"Hello\")"
+    },
+    {
+      "name": "aigc:ai-build-prompt",
+      "package": "aigc",
+      "namespace": "aigc",
+      "local_name": "ai-build-prompt",
+      "params": [
+        "task",
+        "text"
+      ],
+      "source_file": "aigc/aigc.lsp",
+      "line": 163,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "按任务读取系统提示词模板并与用户输入拼接，返回最终提示词。",
+      "returns": "字符串",
+      "example": "(aigc:ai-build-prompt \"translate\" \"Hello\")"
+    },
+    {
+      "name": "aigc:ai-current-model",
+      "package": "aigc",
+      "namespace": "aigc",
+      "local_name": "ai-current-model",
+      "params": [],
+      "source_file": "aigc/aigc.lsp",
+      "line": 549,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "返回当前配置的 Ollama 模型名，未配置时返回默认模型 qwen2.5:1.5b。",
+      "returns": "字符串",
+      "example": "(aigc:ai-current-model)"
+    },
+    {
+      "name": "aigc:ai-history",
+      "package": "aigc",
+      "namespace": "aigc",
+      "local_name": "ai-history",
+      "params": [
+        "n"
+      ],
+      "source_file": "aigc/aigc.lsp",
+      "line": 415,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "无交互读取最近 N 条生成历史（最新在前），返回记录 alist 列表；无记录返回 nil。",
+      "returns": "list 或 nil",
+      "example": "(aigc:ai-history 5)"
+    },
+    {
+      "name": "aigc:ai-history-add",
+      "package": "aigc",
+      "namespace": "aigc",
+      "local_name": "ai-history-add",
+      "params": [
+        "prompt",
+        "result",
+        "task"
+      ],
+      "source_file": "aigc/aigc.lsp",
+      "line": 395,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "无交互记录一条生成结果到历史 JSON（按时间倒序，超过上限自动截断），成功返回记录 alist。",
+      "returns": "alist 或 nil",
+      "example": "(aigc:ai-history-add \"写一段说明\" \"生成结果\" \"gen\")"
+    },
+    {
+      "name": "aigc:ai-history-insert",
+      "package": "aigc",
+      "namespace": "aigc",
+      "local_name": "ai-history-insert",
+      "params": [
+        "index",
+        "pt"
+      ],
+      "source_file": "aigc/aigc.lsp",
+      "line": 448,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "无交互把第 index 条（1 起，最新为 1）历史结果以 MTEXT 插入到 pt，返回 ename 或 nil。",
+      "returns": "ename 或 nil",
+      "example": "(aigc:ai-history-insert 1 '(0 0 0))"
+    },
+    {
+      "name": "aigc:ai-list-models",
+      "package": "aigc",
+      "namespace": "aigc",
+      "local_name": "ai-list-models",
+      "params": [],
+      "source_file": "aigc/aigc.lsp",
+      "line": 598,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "查询本地已下载的 Ollama 模型名列表（ollama list）；未运行或无模型返回 nil。",
+      "returns": "list 或 nil",
+      "example": "(aigc:ai-list-models)"
+    },
+    {
+      "name": "aigc:ai-model-hint",
+      "package": "aigc",
+      "namespace": "aigc",
+      "local_name": "ai-model-hint",
+      "params": [
+        "model"
+      ],
+      "source_file": "aigc/aigc.lsp",
+      "line": 585,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "根据模型名中的参数量返回显存/速度提示；model 为 nil 时使用当前模型。",
+      "returns": "字符串",
+      "example": "(aigc:ai-model-hint \"qwen2.5:1.5b\")"
+    },
+    {
+      "name": "aigc:ai-prompt-template",
+      "package": "aigc",
+      "namespace": "aigc",
+      "local_name": "ai-prompt-template",
+      "params": [
+        "task"
+      ],
+      "source_file": "aigc/aigc.lsp",
+      "line": 142,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "读取指定任务（review/summary/translate/gen，或其别名）的系统提示词模板；未知任务返回 nil。",
+      "returns": "字符串或 nil",
+      "example": "(aigc:ai-prompt-template \"review\")"
+    },
+    {
+      "name": "aigc:ai-running-models",
+      "package": "aigc",
+      "namespace": "aigc",
+      "local_name": "ai-running-models",
+      "params": [],
+      "source_file": "aigc/aigc.lsp",
+      "line": 608,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "查询当前已加载的 Ollama 模型名列表（ollama ps）；未运行或无模型返回 nil。",
+      "returns": "list 或 nil",
+      "example": "(aigc:ai-running-models)"
+    },
+    {
+      "name": "aigc:ai-set-model",
+      "package": "aigc",
+      "namespace": "aigc",
+      "local_name": "ai-set-model",
+      "params": [
+        "model"
+      ],
+      "source_file": "aigc/aigc.lsp",
+      "line": 556,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "设置当前 Ollama 模型（写入配置 aigc:current-model），成功返回模型名，失败返回 nil。",
+      "returns": "字符串或 nil",
+      "example": "(aigc:ai-set-model \"qwen2.5:3b\")"
+    },
+    {
+      "name": "aigc:ai-set-prompt-template",
+      "package": "aigc",
+      "namespace": "aigc",
+      "local_name": "ai-set-prompt-template",
+      "params": [
+        "task",
+        "template"
+      ],
+      "source_file": "aigc/aigc.lsp",
+      "line": 153,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "写入指定任务的系统提示词模板到配置，成功返回模板内容，失败返回 nil。",
+      "returns": "字符串或 nil",
+      "example": "(aigc:ai-set-prompt-template \"summary\" \"请生成设计说明\")"
     },
     {
       "name": "al-plate:ai-cone-unfold",

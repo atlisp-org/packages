@@ -20,9 +20,9 @@
 - **F1 图纸审查落地（P0，核心卖点）**：`aigc:check-drawing` 实现——收集图纸文本（图名/说明/表头）+ 图框标题栏属性 + 块/图元统计摘要，拼结构化 prompt（"引用标准是否过期、图纸深度、漏项检查"），LLM 返回 markdown → 生成审查报告 MTEXT/表格。接口 `(aigc:check-drawing / scope)`，实现要点：`ssget "x" '((0 . "*TEXT,ATTDEF,ACAD_TABLE"))` 采样 + `stat:*` 汇总 + `@:aigc`。
 - **F2 图纸摘要/说明生成（P1）**：`aigc:describe` —— 对选中图块/区域生成设计说明文字（工程量、图元构成）。
 - **F3 批量生成（P1）**：`aigc:gen-batch` —— 选多个文本逐个生成，结果统一排布（复用 at-text 排版思路）。
-- **F4 模型管理面板（P2）**：`aigc:models` —— `ollama list/ps` 状态查询、当前模型切换（config 存储）、显存/速度提示。
-- **F5 提示词模板（P2）**：按任务（审查/摘要/翻译）存系统提示词模板到 config，`@:aigc` 调用时拼接。
-- **F6 结果历史（P2）**：生成结果按时间存包内 JSON（`json:*`），支持查看/重新插入。
+- **F4 模型管理面板（P2）✅ 2026-12-28**：`aigc:models` —— `ollama list/ps` 状态查询、当前模型切换（config `aigc:current-model` 存储）、显存/速度提示；配套无交互入口 `aigc:ai-list-models` / `aigc:ai-running-models` / `aigc:ai-current-model` / `aigc:ai-set-model` / `aigc:ai-model-hint`。
+- **F5 提示词模板（P2）✅ 2026-12-28**：按任务（审查/摘要/翻译/生成）存系统提示词模板到 config（`aigc:prompt-review` 等），`aigc:ai-build-prompt` 拼接后供 `aigc:ai-ask` / `aigc:gen-content` 调用 `@:aigc`；`aigc:prompts` 提供查看/编辑面板，配套 `aigc:ai-prompt-template` / `aigc:ai-set-prompt-template`。
+- **F6 结果历史（P2）✅ 2026-12-28**：生成结果按时间存包内 JSON（`aigc:history-file`，默认包目录 `history.json`，使用 `json:*` 解析 + 内置编码），`aigc:history` 支持查看最近 N 条并输入序号重新插入（markdown 渲染为 MTEXT）；配套 `aigc:ai-history` / `aigc:ai-history-add` / `aigc:ai-history-insert`。
 
 ## 4. 改进（IMPROVE）
 - **I1 生成过程反馈（P1）**：`@:aigc` 阻塞无进度；加超时（`timer:*`）与"可中断"说明；失败（模型未拉取/服务未起）给出可操作提示（"请先 aigc:pull-models 下载 qwen2.5:1.5b"）。
@@ -49,5 +49,5 @@
 | R2/R3 | P1 | 1h | — |
 | F2 摘要生成 | P1 | 2h | — |
 | F3 批量 | P1 | 2h | — |
-| F4/F5/F6 | P2 | 各 1.5-2h | — |
+| F4/F5/F6 ✅ | P2 | 各 1.5-2h | 已完成 2026-12-28：模型管理面板、提示词模板、JSON 生成历史 |
 | I3/I4 | P2 | 0.5h | — |

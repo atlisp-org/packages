@@ -8,7 +8,7 @@
 |------|----|
 | 标识名 | `at-dim` |
 | 显示名 | @lisp标注 |
-| 版本 | 0.0.40 |
+| 版本 | 0.0.41 |
 | 分类 | 标注 |
 | 语言 | CHS |
 | 作者 | VitalGG |
@@ -26,11 +26,12 @@
 | 选线标斜率 | `at-dim:menu-dim-slope` | 选择直线或多段线，自动标注斜率（1:N格式） |
 | 坐标标注 | `at-dim:menu-zbbz` | 标注选定点的坐标及标高，支持多重引线或文本+多段线两种模式 |
 | 设置比例 | `at-dim:set-scale` | 快速设置当前标注比例 |
-| 标等分弧长 | `at-dim:menu-dimarc-div` | 选择圆弧并输入等分数，自动标注每段弧长 |
+| 标等分弧长 | `at-dim:menu-dimarc-div` | 选择圆弧并输入等分数与标注距离，自动标注每段弧长 |
 | 剖切符号 | `at-dim:cutting-symbol` | 绘制剖切符号，支持向视和剖视两种模式，自动编号 |
 | 表面粗糙度 | `at-dim:roughness` | 动态放置 GB/T 131 表面粗糙度符号，支持基本/去除材料/不去除材料三种模式，可旋转、缩放、切换模式与改 Ra |
 | 批量标注 | `at-dim:batch-dim` | 框选直线/多段线/圆弧/圆，批量出线性/对齐/半径/直径标注，统一偏移并一次 UNDO |
 | 标注求和 | `@dim:sum-dim` | 选择多个标注，计算并显示标注值之和 |
+| 标注求和落图 | `at-dim:sum-dim-draw` | 选择标注，可按图层/块分组求和，输出为文字或表格 |
 | 标注面积 | `at-dim:area` | 选择闭合多段线，标注面积值（m²） |
 | 尺寸偏差 | `at-dim:make-deviation` | 对选中尺寸统一增减指定偏差值 |
 | 尺寸原值 | `at-dim:true-value` | 清除尺寸文字覆盖，显示标注的实际测量值 |
@@ -88,6 +89,7 @@ Agent / MCP 可直接调用下列**无交互**入口（全部走形参，失败�
 | `at-dim:ai-roughness-edit` | `ins ra` | t/nil | 按 `RA` 标签修改已有粗糙度块的 Ra 值 |
 | `at-dim:ai-node-length-dims` | `ents opts` | DIMENSION ename 列表/nil | 为带长度属性的节点块创建真实尺寸（端点坐标优先，否则包围盒较长边） |
 | `at-dim:ai-node-dim-audit` | `ents opts` | alist | 核对节点长度属性与实际标注/几何跨度，返回 total/missing/mismatch/ok |
+| `at-dim:ai-sum-dim` | `ents opts` | alist | 标注求和；`opts` 支持按图层/块分组（`group`）与输出文字/表格（`mode`/`pt`），返回 count/total/groups/entity |
 
 ```lisp
 ;; 示例：放置“去除材料”粗糙度符号，并读取块内 RA 属性
@@ -144,6 +146,7 @@ Agent / MCP 可直接调用下列**无交互**入口（全部走形参，失败�
 | `@dim:scale` | `100.0` | 标注比例 |
 | `@dim:textheight` | `2.5` | 标注文字高度 |
 | `@dim:coordinate-position` | `0` | 坐标标注位置，`0`=自动，`1`=手动 |
+| `@dim:coordinate-quadrant` | `0` | 自动方位：`0`=按坐标点象限，`1`=右上，`2`=左上，`3`=左下，`4`=右下 |
 | `@dim:coordinate-type` | `0` | 坐标标注图元类型，`0`=多重引线，`1`=文本和多段线 |
 | `@dim:prefix` | `"XY"` | 坐标前缀，可选 `XY`、`AB`、`NE` |
 | `@dim:elevation` | `1` | 是否标注标高，`0`=不标注，`1`=标注 |
@@ -154,6 +157,11 @@ Agent / MCP 可直接调用下列**无交互**入口（全部走形参，失败�
 | `@dim:auto-layer` | `""` | 自动换层目标层；非空优先使用，不存在自动创建 |
 | `@dim:auto-layer-suffix` | `"-DIM"` | 未设显式目标层时从当前层派生：`当前层+后缀`；当前层已带该后缀则不追加 |
 | `@dim:auto-layer-enabled` | `nil` | 自动换层开关默认关闭；启用为 `T`，关闭写 `""`（`@:set-config` 不能存 `nil`） |
+| `@dim:slope-layer` | `"坡度标注"` | 选线标斜率环境图层名 |
+| `@dim:slope-style` | `"坡度标注"` | 选线标斜率文字样式名 |
+| `@dim:slope-font` | `"complex"` | 选线标斜率文字样式字体 |
+| `@dim:slope-dimstyle` | `"坡度标注"` | 选线标斜率标注样式名 |
+| `@dim:slope-dimstyle-template` | 默认组码字符串 | 标注样式模板（DXF 组码 alist 字符串），供样式库复用 |
 
 ## 函数列表
 
@@ -162,7 +170,10 @@ Agent / MCP 可直接调用下列**无交互**入口（全部走形参，失败�
 | 函数 | 文件 | 说明 |
 |------|------|------|
 | `@dim:setup` | `at-dim.lsp` | 打开标注配置对话框 |
-| `at-dim:set-env` | `at-dim.lsp` | 设置标注环境（图层、文字样式、标注样式） |
+| `at-dim:set-env` | `at-dim.lsp` | 按配置创建坡度标注图层、文字样式与标注样式（`@dim:slope-*` 配置数据化） |
+| `at-dim:dimstyle-template` | `at-dim.lsp` | 读取并校验标注样式模板配置，失败回退默认模板 |
+| `at-dim:ensure-dimstyle` | `at-dim.lsp` | 按模板 alist 创建不存在的标注样式 |
+| `at-dim:setup` | `at-dim.lsp` | `@dim:setup` 的 `at-dim:` 前缀别名 |
 | `at-dim:menu-dim-slope` | `at-dim.lsp` | 菜单入口：选线标斜率 |
 | `at-dim:dim-slope` | `at-dim.lsp` | 对单条线标注斜率 |
 | `at-dim:set-scale` | `at-dim.lsp` | 交互设置标注比例 |
@@ -190,6 +201,10 @@ Agent / MCP 可直接调用下列**无交互**入口（全部走形参，失败�
 | `at-dim:ai-roughness` | `roughness.lsp` | AI 入口：插入粗糙度块，返回 INSERT ename |
 | `at-dim:ai-roughness-edit` | `roughness.lsp` | AI 入口：按 `RA` 标签修改块属性，返回 t/nil |
 
+> 双前缀兼容：`@dim:` 交互入口均提供 `at-dim:` 同名别名
+> （`setup/fixdims/dimext/sum-dim/elevation/station/coord-*/auto-layer-*`）；
+> 中心线命令入口为 `at-dim:centerline`（保留 `c:centerline` 与 `@dim:centerline` 兼容别名）。
+
 三种模式对应的块名与块内实体：
 
 | 模式 | 参数值 | 块名 | 块内实体 |
@@ -206,7 +221,7 @@ Agent / MCP 可直接调用下列**无交互**入口（全部走形参，失败�
 | 函数 | 文件 | 说明 |
 |------|------|------|
 | `at-dim:dimarc` | `dimarc.lsp` | 标注指定圆弧的弧长 |
-| `at-dim:menu-dimarc-div` | `dimarc.lsp` | 等分标注圆弧，输入等分数后自动标注每段弧长 |
+| `at-dim:menu-dimarc-div` | `dimarc.lsp` | 等分标注圆弧，输入等分数与标注距离（回车用 `@dim:dimarc-gap`）后自动标注每段弧长 |
 
 ### 批量标注（批量尺寸 + 弧半径）
 
@@ -233,7 +248,14 @@ Agent / MCP 可直接调用下列**无交互**入口（全部走形参，失败�
 
 | 函数 | 文件 | 说明 |
 |------|------|------|
-| `@dim:sum-dim` | `sum-dim.lsp` | 选择多个标注，求和并显示结果 |
+| `@dim:sum-dim` | `sum-dim.lsp` | 选择多个标注，求和并显示结果（保持原有行为） |
+| `at-dim:sum-dim-draw` | `sum-dim.lsp` | 交互：选标注、分组方式（不分组/按图层/按块）、输出方式（文字/表格）、插入点 |
+| `at-dim:ai-sum-dim` | `sum-dim.lsp` | AI 无交互：对 `ents` 求和，`opts` 支持 `group`/`mode`/`pt`/`height`/`layer`/`decimals`/`title`，返回 `count/total/groups/entity` |
+| `at-dim:sum-collect` / `at-dim:sum-group-rows` | `sum-dim.lsp` | 内部：收集标注求和行、按图层/块分组（可离线单测） |
+
+`group` 取值：`nil`（不分组）、`"layer"`（按标注所在图层）、`"block"`（按标注所属块定义；模型/图纸空间归为「模型空间/图纸空间」）。
+`mode` 取值：`nil`（只计算并打印）、`"text"`（MTEXT）、`"table"`（`table:make`，缺表格库时提示并返回 nil）。
+表格/文字生成失败只 `princ` 提示，不弹模态框；AI 入口不改变既有标注。
 
 ### 尺寸偏差
 
@@ -279,7 +301,7 @@ Agent / MCP 可直接调用下列**无交互**入口（全部走形参，失败�
 | `cutting-symbol.lsp` | 391 | 剖切符号：交互式绘制，支持向视/剖视、自动编号、正交切换、DCL设置对话框 |
 | `dimarc.lsp` | 47 | 弧长标注：弧长标注及等分弧长标注 |
 | `area.lsp` | 16 | 面积标注：选择闭合多段线标注面积 |
-| `sum-dim.lsp` | 14 | 标注求和：选择标注计算值之和 |
+| `sum-dim.lsp` | 379 | 标注求和：命令行汇总、按图层/块分组、文字/表格落图、AI 无交互入口 |
 | `deviation.lsp` | 19 | 尺寸偏差与原值：增减偏差或恢复实际测量值 |
 | `merge-dim.lsp` | 71 | 标注合并（未注册菜单）：合并连续标注，内部辅助用 |
 | `revcloud.lsp` | 165 | 云线批注：沿闭合多段线/圆生成修订云线 |

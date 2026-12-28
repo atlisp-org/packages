@@ -38,6 +38,64 @@ CAD 曲线生成 G 代码，用于 CNC 数控机床加工 CAM。
 | `@cnc::candle` | "" | Candle exe 文件路径 |
 | `@cnc::nc-files` | CNC | 生成的 NC 文件路径 |
 | `@cnc::syntek` | 0 | SYNTEK CE 系统（U 轴最大行程 2.0） |
+| `@cnc::post` | auto | 后处理器：`auto`（自动：`syntek=1`→SYNTEK，否则通用）/ `syntek` / `generic` / `candle` |
+| `@cnc::preview` | 1 | 生成 NC 前用 `ui:dyndraw` 动态预览刀路并显示估算加工时长（0 关闭） |
+| `@cnc::surface-samples` | 24 | 斜面/鼓面轮廓采样分段数（曲面刀路沿轮廓的采样段数） |
+| `@cnc::surface-height` | 5.0 | 斜面/鼓面相对基准面的高度差（mm） |
+
+## 后处理器（F3）
+
+`@cnc::post` 选择后处理器，按后处理器分发 G 代码头部、抬刀/退刀高度与 U 轴进刀方式；
+`auto`（默认）保持旧配置兼容：`@cnc::syntek=1` 时用 SYNTEK，否则用通用。
+
+| post | 头部初始化（`@cnc::init=1`） | 初始抬刀 | 退刀 | U 轴方式 | 冲程 M100/M101 |
+|---|---|---|---|---|---|
+| `syntek` | `G71G94G80G90G40G49G50G69` | `Z0.0` | `Z0.0` | 子程序 `M98P1111L` + M00 对刀 | 支持 |
+| `generic` | `G71G94G80G90G40G49G50G69` | `Z30.0` | `Z10.0` | `G01 U...` 逐次进刀 | 支持 |
+| `candle` | `G21 G90 G17` | `Z30.0` | `Z10.0` | `G01 U...`（GRBL 兼容头部） | 不支持（忽略） |
+
+- 纯逻辑解析：`(at-cnc::post-resolve "candle" 0)` → `"CANDLE"`；`(at-cnc::post-name)` / `(at-cnc::post-spec)` 读取当前配置。
+- 新增后处理器可在 `at-cnc:*posts*` 注册（字符串键 alist）。
+
+## 加工预览（F4）
+
+生成 NC 前先写入临时文件，按 G 代码估算切削路径长度与加工时长，再用
+`ui:dyndraw` 动态显示刀路；确认后才落盘带时间戳的 NC 与 `@cnc.nc`，
+取消（Esc/右键）则放弃生成。`@cnc::preview=0` 可关闭交互预览（仍输出估算信息）。
+
+- 估算逻辑（纯函数，可离线自测）：`at-cnc::gcode-stats` 解析 `G00/G01/G02/G03`
+  与 `X/Y/I/J/R/F`，返回字符串键 alist `length`（mm，不含 G00）/ `seconds` / `moves`；
+  `at-cnc::format-duration` 输出 `HH:MM:SS`。
+- 预览图元：`at-cnc::gcode-preview-ents` 将 G01/G02/G03 切削段转为临时 LINE/ARC/CIRCLE，
+  `at-cnc::preview-gcode` 交给 `ui:dyndraw` 拖动预览并在结束后清理临时图元。
+- 路径估算按各段 `F` 进给（mm/min）累加，Z/U 轴位移和 G00 快速移动不计入切削路径/时长。
+
+## 曲面 U 轴加工（F5）
+
+在既有圆孔 U 轴展开（`circle2gcode` 的 `kthickness`/`u` 半径递增）基础上，补齐
+**斜面（SLOPE）** 与 **鼓面（DOME）** 的曲面刀路生成：
+- `at-cnc::surface-z` / `at-cnc::surface-samples`：纯逻辑计算斜面线性高度、鼓面半椭圆高度，
+  按 `@cnc::surface-samples` 采样为三维轮廓点 `(x y z)`。
+- `at-cnc::surface-resample`：把 `at-3d` 生成的 3D 多段线/任意三维轮廓点表按水平投影长度
+  等距重采样（配合 `at-3d:z-by-length` 做斜面/曲面轮廓）。
+- `at-cnc::surface-entity-points` / `at-cnc::surface-sample`：读取 LINE / 3D POLYLINE /
+  LWPOLYLINE / CIRCLE / ARC 并采样为轮廓点表，失败返回 nil。
+- `at-cnc::surface-path-lines` / `at-cnc::surface-profile-gcode`：生成 `G01` 刀路行；
+  `@cnc::U-axis=1` 时输出 `X/Y/Z/U`（Z 为切削深度、U 跟随曲面高度），
+  否则输出 `X/Y/Z`（高度折算到 Z）。
+- `at-cnc::surface-default-gcode`：按当前配置（`surface-samples` / `surface-height` /
+  `thickness` / `f` / `U-axis`）直接生成斜面/鼓面刀路行表。
+- `at-cnc::surface2gcode`：非交互入口，把点表或三维轮廓图元写入当前 G 代码缓冲区
+  （配合 `at-cnc::gc-reset` / `gc-lines` / `emit` 使用），返回切削行数，失败返回 nil。
+
+```lisp
+;; 斜面：长 100、4 段、高差 0→10，U 轴四轴刀路行表
+(at-cnc::surface-profile-gcode "SLOPE" 100.0 4 0.0 10.0 '(0 0 0) 10.0 50 T)
+;; 鼓面：把三维轮廓图元写入缓冲
+(at-cnc::gc-reset)
+(at-cnc::surface2gcode (car (entsel)) '(0 0 0))
+(at-cnc::gc-lines)
+```
 
 ## 核心函数
 
@@ -51,17 +109,42 @@ CAD 曲线生成 G 代码，用于 CNC 数控机床加工 CAM。
 | `at-cnc::open-candle` | 调用 Candle 打开 NC 文件 |
 | `at-cnc::explorer` | 资源管理器打开 NC 目录 |
 | `at-cnc::n2s` | 数字转字符串（确保有小数点） |
+| `at-cnc::post-resolve` | 解析后处理器名（`auto` 兼容旧 `syntek` 开关） |
+| `at-cnc::post-get` | 读取当前后处理器配置项 |
+| `at-cnc::gcode-stats` | 估算 G 代码路径长度与加工时长（纯逻辑） |
+| `at-cnc::format-duration` | 秒数格式化为 `HH:MM:SS` |
+| `at-cnc::gcode-preview-ents` | 由 G 代码生成临时刀路预览图元 |
+| `at-cnc::preview-gcode` | `ui:dyndraw` 动态预览刀路（取消返回 nil） |
+| `at-cnc::surface-samples` | 斜面/鼓面轮廓采样（纯逻辑，返回三维点表） |
+| `at-cnc::surface-resample` | 三维轮廓点表按水平长度等距重采样 |
+| `at-cnc::surface-entity-points` | 读取三维轮廓图元点表（LINE/3D POLYLINE/LWPOLYLINE 等） |
+| `at-cnc::surface-path-lines` | 由曲面采样点生成 U 轴/Z 轴 G01 刀路行表（纯逻辑） |
+| `at-cnc::surface-profile-gcode` | 按斜面/鼓面参数直接生成刀路行表（纯逻辑） |
+| `at-cnc::surface-default-gcode` | 按配置生成斜面/鼓面刀路行表（纯逻辑） |
+| `at-cnc::surface2gcode` | 把曲面点表/图元写入 G 代码缓冲区 |
+| `at-cnc::gc` / `at-cnc::gc-reset` | 向内部 G 代码缓冲区追加一行 / 清空缓冲区 |
+| `at-cnc::gc-lines` | 返回按输出顺序排列的 G 代码行列表 |
+| `at-cnc::emit` | 将缓冲区一次性写入指定 NC 文件（返回写入行数） |
+
+## 代码构建器（R2）
+
+G 代码生成不再逐行写文件，而是先通过 `at-cnc::gc` 追加到内部缓冲区
+（`at-cnc:*gcode-buf*`），生成完成后由 `at-cnc::emit` 一次性写盘。
+`at-cnc::gc-lines` 返回缓冲区行列表，`at-cnc::gc-reset` 清空缓冲区；
+预览（F4）直接读取缓冲行，后续多文件输出（F6）可按组重置/分别 emit。
 
 ## 使用流程
 
 1. 在图中绘制要加工的闭合轮廓（LWPOLYLINE 或 CIRCLE）
 2. 执行 `@CNC → 生成G代码`，选择曲线
-3. 在生成的 NC 文件中查看 G 代码
-4. 用 Candle 打开 NC 文件进行 CAM 仿真
+3. 查看命令行估算的路径长度/加工时长，用 `ui:dyndraw` 预览刀路并放置确认（取消则不生成）
+4. 在生成的 NC 文件中查看 G 代码
+5. 用 Candle 打开 NC 文件进行 CAM 仿真
 
 ## 依赖
 
 - `base`
+- `at-3d`（曲面三维轮廓可用 `at-3d` 的 3D 多段线/AI 采样结果）
 
 ## 安装
 
@@ -103,7 +186,8 @@ CAD 曲线生成 G 代码，用于 CNC 数控机床加工 CAM。
 (at-cnc:test-run)   ; 返回 T 全部通过
 ```
 
-覆盖 `inv(20°)`、采样半径首尾、齿廓点半径范围；不需要选择曲线或生成实体。
+覆盖 `inv(20°)`、采样半径首尾、齿廓点半径范围、后处理器解析、F4 G 代码路径/时长估算，
+以及 F5 斜面/鼓面高度、轮廓重采样、U 轴与 Z 轴刀路生成；不需要选择曲线或生成实体。
 
 ## 作者
 

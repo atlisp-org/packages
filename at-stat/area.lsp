@@ -229,43 +229,105 @@
 
 ;; ---------- 标准层面积分摊表 ----------
 
-(defun at-stat:area-analyze-data (pts shared-area
-                                    / res i pt ent a total rows row)
-  "标准层面积分摊数据：每点识别一个封闭区域（最内层边界），
-  分摊面积(shared-area)按各区域面积占总面积比例分配。
-  pts: 点列表（每个区域取一点）；shared-area: 分摊面积合计（nil = 0）。
-  返回: 二维矩阵 ((编号 面积 分摊面积) ... 合计行)；未找到区域返回 nil。"
-  "二维矩阵"
-  "示例: (at-stat:area-analyze-data '((5000 4000) (9000 6000)) 20.0)"
+(defun at-stat:area-mode-normalize (mode / s)
+  "归一化面积分摊方式：area 按面积比 / households 按户数比 / custom 自定义系数。
+  mode: 字符串或符号，支持中文别名（面积比/户数比/自定义系数），nil/未知按 area。"
+  "字符串 \"area\"/\"households\"/\"custom\""
+  "示例: (at-stat:area-mode-normalize \"户数比\") => \"households\""
+  (setq s (cond ((null mode) "")
+                ((eq 'str (type mode)) (strcase (at-stat:trim mode)))
+                ((eq 'sym (type mode)) (strcase (vl-symbol-name mode)))
+                (t "")))
+  (cond
+    ((member s '("HOUSEHOLDS" "HOUSEHOLD" "HOUSE" "HH"
+                 "户数" "户数比" "按户数比"))
+     "households")
+    ((member s '("CUSTOM" "COEFF" "COEFFICIENT" "COEF"
+                 "系数" "自定义系数" "按系数"))
+     "custom")
+    (t "area")))
+
+(defun at-stat:area-weight (weights idx / w)
+  "取分摊基数列表 weights 的第 idx 项（缺省/非数/负数按 1.0）。"
+  "数值"
+  "示例: (at-stat:area-weight '(2 3) 1) => 3"
+  (setq w (nth idx weights))
+  (if (and (numberp w) (>= w 0.0)) w 1.0))
+
+(defun at-stat:area-alloc-rows (areas shared-area mode weights
+                                 / mode2 res total wsum i row w rows)
+  "纯计算：对 ((名称 面积) ...) 按分摊方式计算分摊结果矩阵。
+  shared-area: 分摊面积合计；mode: area/households/custom（见 area-mode-normalize）；
+  weights: 与 areas 对齐的户数/系数列表（缺省按 1，area 模式忽略）。
+  分摊面积 = 原面积 + 分摊面积合计 × (本区域基数 / 基数合计)。
+  返回: ((名称 面积 分摊面积) ... 合计行)；空输入、面积合计为 0 或基数合计为 0 返回 nil。"
+  "二维矩阵或 nil"
+  "示例: (at-stat:area-alloc-rows '(("A" 100.0) ("B" 300.0)) 40.0 \"households\" '(1 3))"
   (if (null shared-area) (setq shared-area 0.0))
-  (setq res nil i 1)
+  (if (null areas)
+      nil
+      (progn
+        (setq mode2 (at-stat:area-mode-normalize mode)
+              res nil i 0 total 0.0 wsum 0.0)
+        (foreach r areas
+          (setq w (if (= mode2 "area")
+                      (cadr r)
+                      (at-stat:area-weight weights i)))
+          (setq res (cons (list (car r) (cadr r) w) res)
+                total (+ total (cadr r))
+                wsum (+ wsum w)
+                i (1+ i)))
+        (if (or (= 0.0 total) (= 0.0 wsum))
+            nil
+            (progn
+              (setq rows
+                    (mapcar (function (lambda (r)
+                                        (list (car r) (cadr r)
+                                              (+ (cadr r)
+                                                 (* shared-area
+                                                    (/ (caddr r) wsum))))))
+                            (reverse res)))
+              (append rows (list (list "合计" total (+ total shared-area)))))))))
+
+(defun at-stat:area-allocate-data (pts shared-area mode weights
+                                    / res wres i idx pt ent a rows w)
+  "面积分摊多方案数据：每点识别一个封闭区域（最内层边界），
+  支持按面积比/户数比/自定义系数分摊 shared-area。
+  pts: 点列表（每个区域取一点）；shared-area: 分摊面积合计（nil = 0）；
+  mode: \"area\"（默认）/\"households\"/\"custom\"（见 area-mode-normalize）；
+  weights: 与 pts 对齐的户数或系数列表（custom/households 模式使用，缺省按 1）。
+  返回: 二维矩阵 ((编号 面积 分摊面积) ... 合计行)；未找到区域或基数合计 0 返回 nil。"
+  "二维矩阵"
+  "示例: (at-stat:area-allocate-data '((5000 4000) (9000 6000)) 20.0 \"custom\" '(1 2))"
+  (if (null shared-area) (setq shared-area 0.0))
+  (setq res nil wres nil i 1 idx 0)
   (foreach pt pts
     (if (and (setq ent (at-stat:find-boundary pt nil))
              (setq a (at-stat:ent-area ent)))
         (progn
-          (setq res (cons (list (strcat "区域 " (itoa i)) a) res))
-          (setq i (1+ i)))))
+          (setq res (cons (list (strcat "区域 " (itoa i)) a) res)
+                w (at-stat:area-weight weights idx)
+                wres (cons w wres)
+                i (1+ i))))
+    (setq idx (1+ idx)))
   (if (= 0 (length res))
       nil
-      (progn
-        (setq res (reverse res)
-              total 0.0)
-        (foreach row res
-          (setq total (+ total (cadr row))))
-        (if (= 0.0 total)
-            nil
-            (progn
-              (setq rows
-                   (mapcar (function (lambda (r)
-                                       (list (car r) (cadr r)
-                                             (+ (cadr r)
-                                                (* shared-area
-                                                   (/ (cadr r) total))))))
-                                     res))
-              (append rows (list (list "合计" total (+ total shared-area)))))))))
+      (setq rows (at-stat:area-alloc-rows (reverse res) shared-area mode
+                                           (reverse wres)))))
 
-(defun at-stat:area-analyze (/ pts shared data p)
-  "标准层面积分摊表：逐点选各区域，计算各区域面积与分摊面积，绘制表格。"
+(defun at-stat:area-analyze-data (pts shared-area / )
+  "标准层面积分摊数据：每点识别一个封闭区域（最内层边界），
+  分摊面积(shared-area)按各区域面积占总面积比例分配（旧签名，保持兼容；
+  多方案请用 at-stat:area-allocate-data）。
+  pts: 点列表（每个区域取一点）；shared-area: 分摊面积合计（nil = 0）。
+  返回: 二维矩阵 ((编号 面积 分摊面积) ... 合计行)；未找到区域返回 nil。"
+  "二维矩阵"
+  "示例: (at-stat:area-analyze-data '((5000 4000) (9000 6000)) 20.0)"
+  (at-stat:area-allocate-data pts shared-area "area" nil))
+
+(defun at-stat:area-analyze (/ pts shared mode weights i p w data pt title)
+  "标准层面积分摊表：逐点选各区域，选择分摊方式（面积比/户数比/自定义系数），
+  计算各区域面积与分摊面积，绘制表格。"
   ""
   ""
   (setq pts nil)
@@ -274,9 +336,35 @@
   (if pts
       (progn
         (setq shared (getreal "\n需分摊的面积合计(0=无)<0>: "))
-        (setq data (at-stat:area-analyze-data (reverse pts) (if shared shared 0.0)))
+        (initget "A H C")
+        (setq mode (getkword "\n分摊方式 [按面积比(A)/按户数比(H)/自定义系数(C)]<A>: "))
+        (if (null mode) (setq mode "A"))
+        (setq weights nil i 1)
+        (if (= "H" mode)
+            (progn
+              (foreach p (reverse pts)
+                (setq w (getreal (strcat "\n第 " (itoa i) " 个区域户数<1>: ")))
+                (setq weights (cons (if (and (numberp w) (>= w 0.0)) w 1.0) weights)
+                      i (1+ i)))
+              (setq weights (reverse weights)))
+            (if (= "C" mode)
+                (progn
+                  (foreach p (reverse pts)
+                    (setq w (getreal (strcat "\n第 " (itoa i) " 个区域分摊系数<1>: ")))
+                    (setq weights (cons (if (and (numberp w) (>= w 0.0)) w 1.0) weights)
+                          i (1+ i)))
+                  (setq weights (reverse weights)))))
+        (setq title (cond ((= "H" mode) "标准层面积分摊表(按户数比)")
+                          ((= "C" mode) "标准层面积分摊表(自定义系数)")
+                          (t "标准层面积分摊表")))
+        (setq data (at-stat:area-allocate-data
+                       (reverse pts) (if shared shared 0.0)
+                       (cond ((= "H" mode) "households")
+                             ((= "C" mode) "custom")
+                             (t "area"))
+                       weights))
         (if (and data (setq pt (getpoint "\n指定表格插入点: ")))
-            (at-stat:make-table "标准层面积分摊表"
+            (at-stat:make-table title
                                   '("区域" "面积" "分摊面积")
                                   data pt))))
   (princ))
@@ -301,27 +389,193 @@
       nil)
   (if data data nil))
 
+(defun at-stat:ai-area-allocate (zones shared-area opts
+                                  / mode weights table data mx my p)
+  "AI 调用入口：标准层面积分摊表（多方案），无交互、不弹窗。
+  zones: 点列表（每点位于一个封闭区域内）；shared-area: 分摊面积合计（nil = 0）；
+  opts: alist（可 nil），支持 mode（\"area\" 默认按面积比 / \"households\" 按户数比 /
+        \"custom\" 按自定义系数，也接受中文别名）、weights（与 zones 对齐的
+        户数或系数列表，缺省按 1）、table（t = 在图纸左下角附近额外绘制表格）。
+  return: 二维矩阵 ((编号 面积 分摊面积) ... 合计行)；未找到区域或基数合计为 0 返回 nil。
+  示例: (at-stat:ai-area-allocate '((5000 4000) (9000 6000)) 20.0
+          '((mode . \"households\") (weights . (2 3))))"
+  (setq mode (at-stat:--ap-opt opts 'mode "area")
+        weights (at-stat:--ap-opt opts 'weights nil)
+        table (at-stat:--ap-opt opts 'table nil))
+  (setq data (at-stat:area-allocate-data zones shared-area mode weights))
+  (if (and table data)
+      (progn
+        (setq mx 1e9 my 1e9)
+        (foreach p zones
+          (if (< (car p) mx) (setq mx (car p)))
+          (if (< (cadr p) my) (setq my (cadr p))))
+        (at-stat:make-table "标准层面积分摊表"
+                              '("区域" "面积" "分摊面积")
+                              data
+                              (list mx (- my (* 2.0 (@:scale 3.5))))))
+      nil)
+  (if data data nil))
+
 ;; ---------- 苗木统计表 ----------
 
-(defun at-stat:mmtj-data (names / res ent name rec)
-  "苗木统计数据：全图 INSERT 按名称计数。
-  names: 块名列表，nil = 全部块。"
-  "二维矩阵: ((名称 数量) ...)，按数量降序"
-  "示例: (at-stat:mmtj-data '(\"香樟\" \"银杏\"))"
-  (if (null block:get-effectivename) (require 'block:*))
+(defun at-stat:mmtj-str-cmp (a b / i n ca cb res sa sb)
+  "字典序比较两字符串：a<b 返回 -1，相等 0，a>b 返回 1。"
+  "整数 -1/0/1"
+  "示例: (at-stat:mmtj-str-cmp \"A\" \"B\") => -1"
+  (setq sa (if (and a (= 'str (type a))) a "")
+        sb (if (and b (= 'str (type b))) b "")
+        n (min (strlen sa) (strlen sb))
+        i 1
+        res nil)
+  (while (and (<= i n) (null res))
+    (setq ca (ascii (substr sa i 1))
+          cb (ascii (substr sb i 1)))
+    (cond ((< ca cb) (setq res -1))
+          ((> ca cb) (setq res 1))
+          (t (setq i (1+ i)))))
+  (cond (res res)
+        ((< (strlen sa) (strlen sb)) -1)
+        ((> (strlen sa) (strlen sb)) 1)
+        (t 0)))
+
+(defun at-stat:mmtj-tags-normalize (tags / res)
+  "归一化苗木属性标签参数：nil→nil；字符串→单标签列表；
+  符号 all/t→'all（自动收集块上出现的全部属性）；列表→字符串标签列表（去空）。"
+  "标签列表 / 'all / nil"
+  "示例: (at-stat:mmtj-tags-normalize \"规格\") => (\"规格\")"
+  (cond
+   ((null tags) nil)
+   ((eq tags t) 'all)
+   ((and (eq 'sym (type tags)) (= "ALL" (strcase (vl-symbol-name tags)))) 'all)
+   ((eq 'str (type tags))
+    (if (= "" (at-stat:trim tags)) nil (list (at-stat:trim tags))))
+   ((listp tags)
+    (progn
+      (setq res nil)
+      (foreach x tags
+        (cond
+         ((eq 'str (type x))
+          (if (/= "" (at-stat:trim x)) (setq res (cons (at-stat:trim x) res))))
+         ((eq 'sym (type x))
+          (setq res (cons (vl-symbol-name x) res)))))
+      (reverse res)))
+   (t nil)))
+
+(defun at-stat:mmtj-attr-val (attrs tag / tn cn found)
+  "从属性 alist 按标签取属性值（标签大小写不敏感，值去两端空白）；无此属性返回 \"\"。"
+  "字符串"
+  "示例: (at-stat:mmtj-attr-val '((\"规格\" . \"Φ15\")) \"规格\") => \"Φ15\""
+  (setq tn (strcase (if (and tag (= 'str (type tag))) tag "")))
+  (foreach p attrs
+    (if (and (consp p) (null found))
+        (progn
+          (setq cn (strcase (if (and (car p) (= 'str (type (car p)))) (car p) "")))
+          (if (= tn cn)
+              (setq found (if (and (cdr p) (= 'str (type (cdr p))))
+                               (at-stat:trim (cdr p))
+                               ""))))))
+  (if found found ""))
+
+(defun at-stat:mmtj-collect-tags (rows / res dup tag)
+  "收集行数据中出现的全部属性标签（去重、保持首次出现顺序）。"
+  "字符串列表"
+  "示例: (at-stat:mmtj-collect-tags '((\"香樟\" ((\"规格\" . \"Φ15\")))))"
   (setq res nil)
+  (foreach r rows
+    (foreach p (cadr r)
+      (if (and (consp p) (car p))
+          (progn
+            (setq tag (if (= 'str (type (car p)))
+                          (car p)
+                          (vl-princ-to-string (car p)))
+                  dup nil)
+            (foreach s res
+              (if (= (strcase s) (strcase tag)) (setq dup t)))
+            (if (null dup) (setq res (cons tag res)))))))
+  (reverse res))
+
+(defun at-stat:mmtj-group (rows tags / real-tags res rec key vals attrs name out)
+  "纯函数：按块名 + 属性值分组计数。
+  rows: ((块名 属性alist) ...)；tags: 属性标签列表，nil=仅按块名，'all/t=自动收集所有属性。
+  返回：tags 为 nil 时 ((名称 数量) ...)（按数量降序）；
+        否则 ((名称 值1 ... 值n 数量) ...)（按块名+属性值字典序）。"
+  "二维矩阵或 nil"
+  "示例: (at-stat:mmtj-group '((\"香樟\" ((\"规格\" . \"Φ15\")))) '(\"规格\"))"
+  (setq real-tags (at-stat:mmtj-tags-normalize tags))
+  (if (eq real-tags 'all)
+      (setq real-tags (at-stat:mmtj-collect-tags rows)))
+  (setq res nil)
+  (foreach r rows
+    (setq name (car r)
+          attrs (cadr r)
+          vals (if real-tags
+                   (mapcar (function (lambda (tg) (at-stat:mmtj-attr-val attrs tg)))
+                           real-tags)
+                   nil)
+          key (if (and name (= 'str (type name))) name (if name (vl-princ-to-string name) "")))
+    (foreach v vals (setq key (strcat key "\t" v)))
+    (if (setq rec (assoc key res))
+        (setq res (subst (list key name vals (1+ (nth 3 rec))) rec res))
+        (setq res (cons (list key name vals 1) res))))
+  (if res
+      (progn
+        (if real-tags
+            (setq res (sort res (function (lambda (a b) (< (at-stat:mmtj-str-cmp (car a) (car b)) 0)))))
+            (setq res (sort res (function (lambda (a b) (> (nth 3 a) (nth 3 b)))))))
+        (setq out nil)
+        (foreach rec res
+          (setq out (cons (if real-tags
+                              (append (list (nth 1 rec)) (nth 2 rec) (list (nth 3 rec)))
+                              (list (nth 1 rec) (nth 3 rec)))
+                          out)))
+        (reverse out))
+      nil))
+
+(defun at-stat:mmtj-attrs (ent / e d res tag val)
+  "读取 INSERT 的属性 alist（((标签 . 值) ...)），无属性或非 INSERT 返回 nil。"
+  "属性 alist 或 nil"
+  "示例: (at-stat:mmtj-attrs (car (entsel)))"
+  (if (= "INSERT" (entity:getdxf ent 0))
+      (progn
+        (setq e (entnext ent))
+        (while (and e (= "ATTRIB" (entity:getdxf e 0)))
+          (setq d (entget e)
+                tag (cdr (assoc 2 d))
+                val (cdr (assoc 1 d)))
+          (if tag
+              (setq res (cons (cons tag
+                                    (at-stat:trim (if (= 'str (type val)) val "")))
+                              res)))
+          (setq e (entnext e)))))
+  (if res (reverse res) nil))
+
+(defun at-stat:mmtj-area-row (label a ncol / blank i)
+  "构造苗木表的面积追加行：首列 label、末列 a，中间以空串补足到 ncol 列。"
+  "行列表"
+  "示例: (at-stat:mmtj-area-row \"指定面积\" 100.0 4) => (\"指定面积\" \"\" \"\" 100.0)"
+  (if (or (null ncol) (< ncol 2)) (setq ncol 2))
+  (setq blank nil i 2)
+  (while (< i ncol)
+    (setq blank (cons "" blank) i (1+ i)))
+  (append (list label) blank (list a)))
+
+(defun at-stat:mmtj-data (names tags / rows ent name)
+  "苗木统计数据：全图 INSERT 按名称（可选按块属性分组）计数。
+  names: 块名列表，nil = 全部块；
+  tags: 属性标签列表（如 '(\"规格\" \"胸径\")，nil = 仅按块名，'all/t = 所有属性）。"
+  "二维矩阵: 仅按名称时 ((名称 数量) ...)（数量降序）；
+  按属性分组时 ((名称 规格... 数量) ...)（名称+属性字典序）"
+  "示例: (at-stat:mmtj-data '(\"香樟\" \"银杏\")) / (at-stat:mmtj-data nil '(\"规格\" \"胸径\"))"
+  (if (null block:get-effectivename) (require 'block:*))
+  (setq rows nil)
   (foreach ent (at-stat:ss-ents (ssget "x" '((0 . "INSERT"))))
     (setq name (block:get-effectivename ent))
     (if (or (null names) (member name names))
-        (if (setq rec (assoc name res))
-            (setq res (subst (list name (1+ (cadr rec))) rec res))
-            (setq res (cons (list name 1) res)))))
-  (if res
-      (sort res (function (lambda (a b) (> (cadr a) (cadr b)))))
-      nil))
+        (setq rows (cons (list name (at-stat:mmtj-attrs ent)) rows))))
+  (at-stat:mmtj-group rows tags))
 
-(defun at-stat:mmtj (/ mode all names area-ent data pt ent a)
-  "苗木统计表：全图按名称（或全部）统计苗木数量，可加指定面积行，绘制表格。"
+(defun at-stat:mmtj (/ mode all names tags attrmode area-ent data header pt ent a ncol)
+  "苗木统计表：全图按名称（或全部）统计苗木数量，可按块属性（规格/胸径）分组，可加指定面积行，绘制表格。"
   ""
   ""
   (setq mode (getkword "\n统计范围 [全部块(A)/按名称(N)]<A>: " "A N"))
@@ -335,28 +589,48 @@
       nil)
   (if (or all (not (null names)))
       (progn
+        (setq attrmode (getkword "\n按块属性分组 [不分组(N)/规格+胸径(S)/自定义(C)]<N>: " "N S C")
+              tags nil)
+        (cond
+         ((= "S" attrmode) (setq tags '("规格" "胸径")))
+         ((= "C" attrmode)
+          (setq tags (at-stat:mmtj-tags-normalize
+                      (at-stat:split-str
+                       (getstring t "\n输入属性标签(逗号分隔): ") ",")))))
         (if (setq ent
                  (cadr (entsel "\n指定面积的封闭实体(Esc跳过): "
                           '((0 . "LWPOLYLINE,POLYLINE,HATCH,SOLID,3DFACE,REGION,SPLINE,ELLIPSE")))))
             (setq area-ent ent))
-        (setq data (at-stat:mmtj-data (if all nil names)))
+        (setq header (append '("名称") (if (listp tags) tags nil) '("数量"))
+              ncol (length header)
+              data (at-stat:mmtj-data (if all nil names) tags))
         (if (and area-ent (at-stat:closed-p area-ent)
                  (setq a (at-stat:ent-area area-ent)))
-            (setq data (append data (list (list "指定面积" a)))))
+            (setq data (append data (list (at-stat:mmtj-area-row "指定面积" a ncol)))))
         (if (and data (setq pt (getpoint "\n指定表格插入点: ")))
-            (at-stat:make-table "苗木统计表" '("名称" "数量") data pt))))
+            (at-stat:make-table "苗木统计表" header data pt))))
   (princ))
 
-(defun at-stat:ai-mmtj (blk-names area-ent / data a)
-  "AI 调用入口：苗木统计表（全图按名称计数），无交互、不弹窗。
+(defun at-stat:ai-mmtj (blk-names area-ent opts / tags data a ncol)
+  "AI 调用入口：苗木统计表（全图按名称计数，可按块属性分组），无交互、不弹窗。
   blk-names: 苗木块名列表（nil = 全部块）；
-  area-ent: 指定面积的封闭实体（追加\"指定面积\"行，nil = 不追加）。
-  return: 二维矩阵 ((名称 数量) ... [+ 指定面积行])；无数据返回 nil。
-  示例: (at-stat:ai-mmtj '(\"香樟\" \"银杏\") nil)"
-  (setq data (at-stat:mmtj-data blk-names))
+  area-ent: 指定面积的封闭实体（追加\"指定面积\"行，nil = 不追加）；
+  opts: 选项 alist（可 nil），键 attrs = 属性标签列表（如 '(\"规格\" \"胸径\")）/
+        单个标签字符串 / 'all 或 t（自动收集块上全部属性）；nil = 仅按块名（旧行为）。
+  return: 二维矩阵；仅按名称时 ((名称 数量) ...)；按属性分组时
+          ((名称 规格... 数量) ...)；追加指定面积行时首列\"指定面积\"、末列面积；
+          无数据返回 nil。
+  示例: (at-stat:ai-mmtj '(\"香樟\" \"银杏\") nil)
+        (at-stat:ai-mmtj nil nil '((attrs . (\"规格\" \"胸径\"))))"
+  (setq tags (at-stat:mmtj-tags-normalize (at-stat:--ap-opt opts 'attrs nil))
+        data (at-stat:mmtj-data blk-names tags))
   (if (and area-ent (at-stat:closed-p area-ent)
            (setq a (at-stat:ent-area area-ent)))
-      (setq data (append data (list (list "指定面积" a)))))
+      (progn
+        (setq ncol (if (and data (car data))
+                       (length (car data))
+                       (if (listp tags) (+ 2 (length tags)) 2)))
+        (setq data (append data (list (at-stat:mmtj-area-row "指定面积" a ncol))))))
   (if data data nil))
 
 ;; ---------- 闭合多段线批量面积+周长标注 ----------

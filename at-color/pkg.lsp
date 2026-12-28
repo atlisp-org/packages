@@ -11,4 +11,5 @@
         (:FREE . T)
         (:DESCRIPTION . "modify color of entity or layer, remove true color")
         (:URL . "http://atlisp.cn")
-        (:FILES "at-color" "color-change" "color-mode")))
+        (:FILES "at-color" "color-change" "color-mode"
+            "at-color-chs.lang" "at-color-cht.lang")))

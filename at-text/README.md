@@ -148,6 +148,8 @@
 | `painter.lsp` | 文字刷：格式复制、块内文字递归、天正文字尽力而为 |
 | `fanjian.lsp` | 简繁一键切换：离线单字简繁转换（数据 `fanjian.txt`） |
 
+| `exedit.lsp` | 动态菜单编辑单选：点选文字弹出词库 DCL 菜单，选择或输入后写回 |
+
 ## 文字避让（2026-11-30）
 
 `TXT-AVOID` / `@text:ai-text-avoid` 的方向参数新增更聪明的 `"auto"`：
@@ -187,6 +189,8 @@
 | 刷新外框 | `@text:ai-tbox-refresh ent` / `@text:ai-tbox-refresh-all ents` | 文字改动后更新框大小 |
 | 输出到剪贴板 | `@text:ai-text2clipboard ents [sep]` | 文字内容写入系统剪贴板 |
 | 词库输入 | `@text:ai-text-lib word pt [style] [height]` | 从词库取词插入为文字 |
+| 外部编辑器书写 | `@text:ai-shell-text pt content [height] [width] [layer] [style]` | 多行文本写成 MTEXT；交互命令 `@text:shell-text` 走外部编辑器临时文件回读 |
+| 动态菜单编辑 | `@text:ai-exedit ent content` | 修改单个文字内容；交互命令 `@text:exedit` 弹出词库单选动态菜单 |
 | 多文件查找替换 | `@text:ai-find find replace [files]` | 在当前活动 dwg 中查找替换（其他图纸切换后分别执行） |
 | 多字符串查找替换 | `@text:ai-find-multi pairs [files] [dry-run]` | 一次执行多组查找→替换，逐组计数，支持预演和防级联（当前活动 dwg） |
 | 替换缺失字库 | `@text:ai-fix-fonts [repl-font] [dry-run]` | 字体文件缺失的样式改为替代字体 |
@@ -445,3 +449,42 @@ TCH_TEXT（不进 `@text:ents-to-infos`）不参与。
 复用 `@text:paint-ents` / `@text:def-ents` 的块遍历去重；只替换映射表中的汉字，
 数字、英文、MTEXT 格式码（`\P`、`{\f...;}` 等）原样保留；长 MTEXT 按组码 1/3
 重排写回，不截断内容。方向非法或空集返回 `nil` 并提示。
+
+## 外部编辑器书写（shell-text.lsp，2026-12-28）
+
+复现 iMini `mini_shell_text`：把多行文字写入临时 txt，用外部编辑器编辑，
+保存后回读为 MTEXT（或更新已选文字）。
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `@text:ai-shell-text` | `pt content height width layer style` | AI 无交互入口：把多行文本（`\n` 换行）写成 MTEXT 插入 pt，返回 ename |
+| `@text:shell-text` / `C:SHELLTEXT` | — | 交互入口：选择已有文字（回车新建）→ 外部编辑器编辑 → 回车回读 |
+| `@text:shell-edit-external` | `content` | 写临时文件、启动外部编辑器并等待确认后回读内容 |
+| `@text:shell-read-file` / `@text:shell-write-file` | `file [content]` | 文本文件读写（保留多行） |
+
+配置：`@text:shell-editor`（默认 `notepad`，可填完整路径）、
+`@text:shell-editor-args`（附加参数，默认空）、`@text:shell-height`（默认 3.5）、
+`@text:shell-width`（默认 0，不限宽度）。
+
+```lisp
+(@text:ai-shell-text '(0 0) "第一行\n第二行" 3.5 0 nil nil)
+(@text:shell-text)   ;; 菜单「文字工具 → 外部编辑器书写」
+```
+
+## 动态菜单编辑单选（exedit.lsp，2026-12-28）
+
+复现 iMini `mini_exedit`：点选单个文字，弹出「动态菜单编辑单选」DCL，
+词库列表单选点选后实时更新编辑框，也可手工输入新内容，确定后写回原文字。
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `@text:ai-exedit` | `ent content` | AI 无交互：修改单个文字内容，返回 ename 或 nil |
+| `@text:exedit` / `C:EXEDIT` | — | 交互：点选单个文字 → 动态菜单选择词条或输入新内容 |
+| `@text:exedit-word-files` / `@text:exedit-words` | — | 合并内置词库 `floor.txt`/`room.txt` 与附加词库去重 |
+
+配置：`@text:exedit-dict`（附加词库文件路径，UTF-8，一行一词，默认空）。
+
+```lisp
+(@text:ai-exedit (car (entsel)) "三层")
+(@text:exedit)   ;; 菜单「文字工具 → 动态菜单编辑」
+```

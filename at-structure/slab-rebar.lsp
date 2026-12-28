@@ -59,7 +59,7 @@
     ((< (distance p1 p2) 1e-9) (princ "at-structure: 板筋 - 两点重合") nil)
     (t
      (setq ang (angle p1 p2)
-           nang (if (and (eq 'str (type kind)) (= (strcase kind) "TOP"))
+           nang (if (= "top" (at-structure:slab-kind* kind))
                     (- ang (/ pi 2.0))
                     (+ ang (/ pi 2.0)))
            lay (at-structure:rebar-layer* layer)
@@ -149,5 +149,14 @@
 
 (defun c:ban-zj () "命令入口：板正筋。" (at-structure:slab-rebar-bottom) (princ))
 (defun c:ban-fj () "命令入口：板负筋。" (at-structure:slab-rebar-top) (princ))
+
+(defun at-structure:slab-kind* (kind / k)
+  "内部：归一块筋类型，兼容正/负筋及 SLdesign 命令名，返回 \"bottom\" 或 \"top\"。"
+  "字符串"
+  "(at-structure:slab-kind* \"ban-fj\") => \"top\""
+  (setq k (strcase (if (stringp kind) kind "")))
+  (cond
+    ((or (= k "TOP") (= k "负筋") (= k "BAN-FJ")) "top")
+    (t "bottom")))
 
 (princ)

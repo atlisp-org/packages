@@ -54,7 +54,7 @@ CAD 实测（AutoCAD 24.1s，192.168.1.55）：y=0 与 y=10 两条多段线（�
 - **F1 多线连续连接（P1）**：join 仅限 2 条；支持按最近端点贪心链式连接 N 条线（含方向自动翻转 + 属性继承）。
 - **F2 倒角/反倒角（P1）**：de-chamfer 桩落地——直线倒角（chamfer 距离参数）与"反倒角"（内角外扩），复用 curve:3pt2bulge 几何。
 - **F3 缺口类型完善（P2）**：notch 现仅楔形（notch-type 配置了 0/1 但圆弧分支未实现）；补圆弧缺口 + 颜色/图层/线型/宽度继承原线（notch.lsp:6 已有 TODO）。
-- **F4 曲线长度表（P2）**：per-length 标注 → 可选项落 at-stat 表格（段号/长度/累计长），支持按块/图层分组。
+- **F4 曲线长度表（P2，✅ 已完成 2026-12-28）**：新增 `at-curve:ai-length-table` 无交互入口（参数 curves/pt/group-by，返回表格 ename）与 `at-curve:length-table` 交互命令（菜单「长度表格」）；表格列为 段号/长度/累计长，`group-by` 为 `"layer"`/`"block"` 时增加「分组」列并输出每组小计行。新增配置 `@curve:per-length-table`（0 仅标注，1 落表不分组，2 按图层分组，3 按块分组），per-length 标注后可按配置落表；原 per-length 默认行为不变。
 - **F5 路口圆角双幅道路（P2）**：fillet-road 目前单线；支持双线（已用 at-curve:dualline 生成的双幅）同步圆角。
 - **F6 曲线拆分/分割（P1）**：按交点/点/段长把 lwpolyline 打断（curve:subsegment-points 已有取点能力，缺落图元）。
 
@@ -65,18 +65,18 @@ CAD 实测（AutoCAD 24.1s，192.168.1.55）：y=0 与 y=10 两条多段线（�
 - **I4 spline2lwpl 顶点数不匹配（P1，✅ 已修 2026-11-28）**：`(cons 90 (1+ count))` 声明 count+1 个顶点，实际只写 1+segcount=count 个（sp2pl.lsp:27-31），entmake 顶点数错乱；闭口曲线还缺闭合点。已按开口/闭口分别计算 90，闭口不再重复起点。
 - **I5 join 健壮性（P1）**：仅取 car/cadr（选 1 条报 nil、选 3+ 条静默丢弃）；新线丢失原图层/颜色/线型（make-lwpline-bold 默认值）；`curves` 全局泄漏。
 - **I6 fillet-road 颜色过滤硬编码（P1）**：`(62 . 1)` 只处理红色道路线（fillet-road.lsp:276）；改为过滤器配置（默认不过滤）。
-- **I7 闭口分支条件重复（P2）**：fillet-road 闭口 repeat-3 首 cond 中 n2-n3 长度条件写了两次，第二次应为 n3-n4（fillet-road.lsp:204-210）。
-- **I8 文字样式硬编码（P2）**：area/length/per-length 固定 "mm"/"mb" 样式，样式缺失即 entmake 失败；改 `@::text-style` 配置或跟随当前样式。
-- **I9 stat 调试残留（P2）**：`stat.lsp:12` `(print dxfno)` 残留；MLINE 分支（per-length:112-133）对 MLINE 取 curve:get-points 不可靠，建议删分支。
+- **I7 闭口分支条件重复（P2，✅ 已修 2026-12-28）**：fillet-road 闭口 repeat-3 首 cond 中重复的 n2-n3 长度条件已改为 n3-n4（与主循环一致）。
+- **I8 文字样式硬编码（P2，✅ 已修 2026-12-28）**：新增 `@curve:text-style` 配置（默认空=跟随当前样式），area/length/per-length 统一通过 `at-curve::apply-text-style` 套用（样式不存在时不写组码 7）；原 "mm"/"mb" 实为 `entity:make-text` 的对齐参数，语义保留。
+- **I9 stat 调试残留（P2，✅ 已修 2026-12-28）**：删除 `stat.lsp` 中 `(print dxfno)` 调试输出，并将 `lst-class` 收敛为局部变量；删除 per-length 的 MLINE 分支（改走通用 `t` 分支按 curve:length 标注）。
 - **I10 join-by-number 性能（P1）**：vl-sort 比较函数内对每对点做 2 次 ssget（O(n²) 选择集查询），大点数极慢；改预扫描一次建 点→号 映射再排序。
-- **I11 dualline 可疑调用（P2）**：`(car (vla:get-value (vla-offset ...)))`（at-curve.lsp:205-206）对 SAFEARRAY 取元素非标准写法，需实测验证；封口半圆 bulge -1 方向需按端点相对位置取 ±（at-curve.lsp:224-231）。
-- **I12 dualline 原线被改写（P2）**：原线被改成 DASHDOT+颜色 1，应保留原线属性或提供"原线保留"选项。
+- **I11 dualline 可疑调用（P2，✅ 已修 2026-12-28）**：新增 `at-curve::offset-one`，改用标准 `vlax-safearray->list` + `vlax-variant-value` 取偏移结果并做异常保护；封口端点按原线起/终点配对；半圆封口凸度由 `at-curve::cap-bulge` 按端部切向向外方向计算 ±1。
+- **I12 dualline 原线被改写（P2，✅ 已修 2026-12-28）**：新增 `@curve:dualline-keep-original` 配置（默认 0 保持原行为，1 保留原线属性不动原线 DASHDOT/颜色）。
 
 ## 5. 重构（REFACTOR）
 - **R1 fillet 去重（P1）**：fillet-road.lsp 三段几乎相同的圆角判定（初段/中段/闭口）→ 提取 `(at-curve::can-fillet n1 n2 n3)` + `(at-curve::apply-fillet ...)`，270 行 → 约 100 行；局部 defun 上提为包级 `at-curve::` 函数。
-- **R2 标注函数模板（P2）**：area/length/per-length 的 `rtos+make-text+putdxf 62 1` 三连重复 5 处 → 提取 `(at-curve::label curve-str pt rotation)`。
-- **R3 前缀统一（P2）**：`@curve:` / `at-curve:` 双前缀并存 + `@curve:left-points` 等全局辅助 → 统一 `at-curve:` 命令 + `at-curve::` 内部。
-- **R4 link-obj 全局闭包（P2）**：obj-to-centerline 依赖外层 `pt-center`/`n-less` 全局（link-obj.lsp:126-151）→ 改为显式传参。
+- **R2 标注函数模板（P2，✅ 已完成 2026-12-28）**：新增 `(at-curve::label curve-str pt rotation alignment)`，统一处理数值 `rtos`（`at-curve::precision`）、`entity:make-text`、颜色 1 与 `@curve:text-style`；`area`/`length`/`per-length`（LWPOLYLINE 与通用分支）全部改走该原语，行为与原对齐参数（"mm"/"mb"）一致。
+- **R3 前缀统一（P2，✅ 已完成 2026-12-28）**：命令统一为 `at-curve:` 前缀（setup/inters-number/link-obj/spline2lwpl/menu-lw2pl/lw-to-3d），内部辅助统一为 `at-curve::`（left-points/right-points/endpoints/midline-*）；菜单与 README 同步更新，旧 `@curve:` 函数名保留为转发兼容别名，`@curve:*` 配置键名不变以兼容已有配置。
+- **R4 link-obj 全局闭包（P2，✅ 已完成 2026-12-28）**：`obj-to-centerline` 上提为 `at-curve::obj-to-centerline`，`pt-center`/`n-less`/`obj-src`/`obj-target`/`gap` 全部显式传参；`at-curve:link-obj` 补齐 `ss-src`/`box-src` 等局部变量声明，不再泄漏全局。
 
 ## 6. lib 协同
 - 复用（已用）：`curve:pline-3dpoints`/`pline-convexity`/`subsegment-*`/`o2bulge`/`inters`/`optimize-lwpl`、`line:get-lwpoints`、`stat:classify`、`ui:input`/`ui:select`/`table:make`
@@ -100,10 +100,10 @@ CAD 实测（AutoCAD 24.1s，192.168.1.55）：y=0 与 y=10 两条多段线（�
 | F2 倒角 | P1 | 3h | — |
 | F6 曲线拆分 | P1 | 3h | 依赖 lib 提取 |
 | F3 缺口完善 | P2 | 2h | — |
-| F4 长度表 | P2 | 1.5h | — |
+| F4 长度表 | P2 | 1.5h | ✅ 已完成 2026-12-28 |
 | F5 双幅圆角 | P2 | 3h | — |
-| R2/R3/R4 | P2 | 2h | — |
-| I7-I9/I11/I12 | P2 | 2h | — |
+| R2/R3/R4 | P2 | 2h | ✅ 已完成 2026-12-28 |
+| I7-I9/I11/I12 | P2 | 2h | ✅ 已修 2026-12-28 |
 
 合计 ≈32h
 

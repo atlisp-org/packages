@@ -68,26 +68,26 @@ INSERT/ELLIPSE/SPLINE，其余类型跳过并计入 `skipped`。
 | 优先级 | iMini 命令 | 说明 | 建议实现 |
 |---|---|---|---|
 | P1 | mini_patrial_stretch | 局部动态拉伸 | 用 grread 动态拖拽，AI 入口可用 mstretch 替代 |
-| P1 | mini_patrial_offset | 局部动态偏移 | 同上，可用 dy-offset 替代 |
+| P1 | mini_patrial_offset | 局部动态偏移 | ✅ 已实现 `at-edit:ai-partial-offset` / `at-edit:partial-offset`（点选多段线子段沿段法向平移该段两端点，相邻段自动连接；保留凸度/宽度/闭合/图层，交互入口取方向与距离） |
 | P1 | mini_patrial_ortho | 局部正交 | 选中多段线局部段强制水平/垂直 |
 | P1 | mini_bo_inter | 内轮廓内偏移 | 内轮廓 + 指定偏移距离生成环 |
 | P1 | mini_path | 最短路径描边 | 图论最短路（iMini 为 C++），LISP 可用 Dijkstra 近似 |
 | P1 | mini_pline_divide | 按面积分封闭多段线 | 二分法求分割线位置 |
 | P1 | mini_curve_div / mini_divide_sp | 加线等分 / 等弦长均分曲线 | 与 curve:* 库结合 |
-| P1 | mini_trans_reg | 四边形变形 | 四点透视变换矩阵 |
-| P1 | mini_CopyAlongCurve | 沿路径无缝复制 | 按弧长等距复制 |
+| P1 | mini_trans_reg | 四边形变形 | ✅ 已实现 `at-edit:ai-trans-reg` / `at-edit:trans-reg` / `C:TRANSREG`（trans-reg.lsp：四点射影矩阵求解+图元几何点变换，支持 LINE/LWPOLYLINE/POLYLINE/POINT/TEXT/MTEXT/ATTRIB/ATTDEF/SOLID/TRACE/3DFACE；可选保留源图元） |
+| P1 | mini_CopyAlongCurve | 沿路径无缝复制 | ✅ 已实现 `at-edit:ai-copy-along-curve` / `at-edit:copy-along-curve` / `C:COPYALONGCURVE`（按弧长等距复制，支持份数/间距与路径切线对齐） |
 | P2 | mini_freehand | 手绘抖动效果 | 线段加随机扰动 |
-| P2 | mini_mpolyout | 带宽度多段线变线框 | 宽度轮廓展开 |
-| P2 | mini_chk_open | 检查闭合画圆 | 开口位置检测 |
-| P2 | mini_BlockWipeouts | 给块添加遮罩 | 块内边界生成遮罩 |
+| P2 | mini_mpolyout | 带宽度多段线变线框 | ✅ 已实现 `at-edit:ai-polyout` / `at-edit:polyout` / `C:MPOLYOUT`（edit-extra.lsp：按全局/逐段宽度偏移展开，开放多段线生成 1 条闭合轮廓、闭合多段线生成内外 2 条环；直线斜接、等宽弧保留凸度、变宽弧分段近似；支持删除原件） |
+| P2 | mini_chk_open | 检查闭合画圆 | ✅ 已实现 `at-edit:ai-chk-open` / `at-edit:chk-open` / `C:CHKOPEN`（chk-open.lsp：端点聚类检测开口，LINE/ARC/多段线/SPLINE 均支持，在开口端点画圆标记，可指定容差/半径/图层） |
+| P2 | mini_BlockWipeouts | 给块添加遮罩 | ✅ 已实现 `at-edit:ai-block-wipeout` / `at-edit:block-wipeout` / `C:BLOCKWIPEOUT`（按块定义内闭合边界生成 WIPEOUT 并写入块定义，所有块参照共享遮罩且置于块绘制顺序底层） |
 | P2 | mini_blk2lay0 | 块内实体到 0 层 | 块定义内实体改层 |
 | P2 | mini_exptoblay | 炸开到块层 | 炸开后继承块所在层 |
 | P2 | mini_group_creat / explode | 快速建组 / 炸组 | `(command "_.GROUP")` 封装 |
-| P2 | mini_wipeout_Frames | 遮罩外框开关 | WIPEOUTFRAME 系统变量 |
-| P2 | mini_3p_rectang | 全能矩形（三点/倒角/圆角） | 参数化矩形 |
+| P2 | mini_wipeout_Frames | 遮罩外框开关 | ✅ 已实现 `at-edit:ai-wipeout-frame` / `at-edit:wipeout-frame` / `C:WIPEOUTFRAME`（查询/设置/切换 WIPEOUTFRAME 系统变量，菜单「遮罩外框开关」） |
+| P2 | mini_3p_rectang | 全能矩形（三点/倒角/圆角） | ✅ 已实现 `at-edit:ai-rectang` / `at-edit:rectang` / `C:3PRECT`（rect.lsp：三点定矩形，支持任意方向/负宽度、四角等距或 (d1 d2) 倒角、圆角半径，尺寸超最短边自动收缩；保留斜矩形与三点矩形既有入口） |
 | P2 | mini_mfillet | 两组平行线倒角 | 平行线间生成半圆/倒角 |
 | P2 | mini_sxcj | 批量双线裁剪 | 双线交叉处按墙厚裁剪 |
-| P2 | mini_line_union / mini_multimerge | 合并重线 / 合并图层字样线型 | 与 at-purge 的 `ai-union-lines` 功能重叠，择一实现 |
+| P2 | mini_line_union / mini_multimerge | 合并重线 / 合并图层字样线型 | ✅ 已实现 `at-edit:ai-line-union` / `at-edit:line-union` / `C:LINEUNION`（重叠/相接共线线段合并 + 多段线冗余共线顶点清理，支持 same/first/longest 属性策略）；`at-edit:ai-multimerge` / `at-edit:multimerge` / `C:MULTIMERGE`（合并图层/字样/线型，显式源→目标或同属性自动合并，改写全图与块定义内引用并删除源定义） |
 | P2 | mini_line_clean | 清理短线点空字 | 已由 at-purge 的 `ai-clean-lines` 覆盖 |
 
 ## 已知限制
@@ -238,3 +238,39 @@ INSERT/ELLIPSE/SPLINE，其余类型跳过并计入 `skipped`。
   空选区、选中集含参考图元 `(list A B) "above" B` 均返回 `nil` 且不修改图形；
   `c:zcdo` / `at-edit:draworder` 已定义，加载无报错，全程未触发 DRAWORDER 等待。
 - 验证：`cd packages && ./validate-all.sh at-edit --no-audit` → 0 error（STATUS: PASSED）。
+
+## 补充十一（2026-12-28）
+
+- 新增 `trans-reg.lsp`：`at-edit:trans-reg-solve`（4 组对应点高斯消元求 3×3 射影矩阵）、`at-edit:trans-reg-apply`、`at-edit:ai-trans-reg`、`at-edit:trans-reg`、`C:TRANSREG`，菜单「编辑扩展6 > 四边形变形」。
+- 支持 LINE/LWPOLYLINE/POLYLINE/POINT/TEXT/MTEXT/ATTRIB/ATTDEF/SOLID/TRACE/3DFACE 的几何点变换；`copy` 非 nil 时保留源图元，退化/共线四点返回 nil。
+- CAD 实测（AutoCAD 2022）：单位方形→梯形四角回代全部吻合，LINE/LWPOLYLINE 顶点变换正确，copy 模式保留源件，共线四点返回 nil。
+
+## 补充十二（2026-12-28）
+
+- 落实 P2 `mini_mpolyout`（带宽度多段线变线框）：新增 `at-edit:ai-polyout`、`at-edit:polyout`、`C:MPOLYOUT`，菜单「迷你编辑 > 带宽度多段线变线框」。
+- 读取 LWPOLYLINE/POLYLINE 的 43 全局宽度或 40/41 逐段宽度，按左右两侧偏移生成闭合 LWPOLYLINE 线框：开放多段线 1 条闭合轮廓（含端头封口），闭合多段线内外 2 条闭合环；直线段斜接，等宽弧段保留凸度，变宽弧段分段近似，变宽直线线性偏移；无宽度或弧内偏退化时跳过并提示。
+- `atlisp-lint` 0 error。
+
+## 补充十三（2026-12-28）
+
+- 落实 P2 `mini_line_union` / `mini_multimerge`：新增 `merge.lsp`，菜单「编辑扩展7」。
+- `mini_line_union`：`at-edit:ai-line-union` / `at-edit:line-union` / `C:LINEUNION`。合并共线且重叠/相接的 LINE，清理 LWPOLYLINE/POLYLINE 冗余共线顶点；`policy` 支持 `same`（默认，同层同色同线型）、`first`（保留最左/首条属性）、`longest`（保留最长线段属性）；变宽多段线跳过清理避免丢宽度。
+- `mini_multimerge`：`at-edit:ai-multimerge` / `at-edit:multimerge` / `C:MULTIMERGE`。支持 `layer` / `ltype` / `style` / `all`，显式 `((源 . 目标) ...)` 或 nil 自动按相同属性合并；改写所有布局与块定义内图元引用（另处理图层表线型引用、标注样式文字样式句柄），可选删除源表项，保护 0/Defpoints/Continuous/Standard 等内置定义。
+- `atlisp-lint` 0 error；CAD 真机环境冷却不可用，离线静态验证完成，待真机回归。
+
+## 补充十四（2026-12-28）
+
+- 落实 P2 `mini_chk_open`（检查闭合画圆）：新增 `chk-open.lsp`，`at-edit:ai-chk-open`、`at-edit:chk-open`、`C:CHKOPEN`，菜单「编辑扩展8 > 检查闭合画圆」。
+- 支持 LINE/ARC/LWPOLYLINE/POLYLINE/SPLINE：端点按容差聚类，未与其他端点相连的端点判为开口并在该处画圆标记；已闭合（含首尾重合）多段线、圆、椭圆计为闭合不标记；同位置只画一个圆。返回 alist 含 `open`/`closed`/`points`/`circles`。
+- `atlisp-lint` 0 error。
+
+## 补充十六（2026-12-29）
+
+- 落实 P2 `mini_3p_rectang`（全能矩形）：在 `rect.lsp` 新增 `at-edit:ai-rectang`、`at-edit:rectang`、`C:3PRECT`，菜单「迷你编辑 > 全能矩形」。
+- 三点确定任意方向矩形（第三点取到一边垂线的投影，也可直接传带符号数字宽度），可选倒角（数字等距或 `(d1 d2)` 两距离）或圆角半径（>0 时优先），倒角/圆角过大自动收缩到最短边以内；返回闭合 LWPOLYLINE，支持指定图层；保留 `ai-rect-3pt` / `ai-rect-angled` 既有接口。
+
+## 补充十五（2026-12-28）
+
+- 落实 P2 `mini_BlockWipeouts`（给块添加遮罩）：在 `pline.lsp` 新增 `at-edit:ai-block-wipeout`、`at-edit:block-wipeout`、`C:BLOCKWIPEOUT`，菜单「迷你编辑 > 块内边界生成遮罩」。
+- 输入支持块名 / 块参照图元 / 选择集 / 列表；遍历块定义内闭合 LWPOLYLINE/POLYLINE/CIRCLE/ELLIPSE/SPLINE 边界，临时复制到模型空间用 WIPEOUT 命令生成遮罩后写回块定义，并把遮罩置于块绘制顺序底层；可选删除原边界，跳过外部参照块与无闭合边界的块。
+- `atlisp-lint` 0 error。

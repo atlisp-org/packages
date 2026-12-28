@@ -3,7 +3,7 @@
         (:FULL-NAME . "@lisp选择工具")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.1.17")
+        (:VERSION . "0.1.20")
         (:LOCALE . "CHS")
         (:CATEGORY . "Common")
         (:REQUIRED . "base")

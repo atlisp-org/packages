@@ -21,6 +21,7 @@
 
 (@:add-menu "实体" "一键清理" "(c:purge-quick)")
 (@:add-menu "实体" "清理短线点空字" "(c:clean-lines)")
+(@:add-menu "实体" "打断删短线" "(c:break-erase)")
 (@:add-menu "实体" "删除常规词典" "(c:del-dicts)")
 (@:add-menu "实体" "合并重线" "(c:union-lines)")
 
@@ -425,6 +426,565 @@
       (princ (strcat "\n已清理：" (vl-princ-to-string res))))
   (princ))
 
+;;--------------------------=={ 打断并删除短线 }==---------------------------;;
+;; 对应 iMini: mini_break_erase（框选打断并删除短线）：
+;;   先在图元相交处打断（保留断点），再删除短于阈值的线段；
+;;   与 ai-clean-lines 的区别：ai-clean-lines 只删不拦，本功能会先打断。
+
+(defun @purge:tan (x)
+  "正切函数（AutoLISP 无全局 tan）"
+  "实数"
+  "(@purge:tan 0.5)"
+  (/ (sin x) (cos x)))
+
+(defun @purge:ang-diff (a1 a2 / d)
+  "从角 a1 到 a2 的逆时针角差，归一化到 [0,2pi)"
+  "实数（弧度）"
+  "(@purge:ang-diff 0.0 1.5708)"
+  (setq d (- a2 a1))
+  (while (< d 0.0)
+    (setq d (+ d (* 2.0 pi))))
+  (while (>= d (* 2.0 pi))
+    (setq d (- d (* 2.0 pi))))
+  d)
+
+(defun @purge:bulge2o (p1 p2 bulge / b x1 y1 x2 y2)
+  "由凸度 bulge 与两点 p1 p2 求圆弧圆心（二维）"
+  "二维点"
+  "(@purge:bulge2o '(0 0) '(2 0) 1.0)"
+  (setq b (* 0.5 (- (/ 1.0 bulge) bulge))
+        x1 (car p1)
+        y1 (cadr p1)
+        x2 (car p2)
+        y2 (cadr p2))
+  (list (* 0.5 (- (+ x1 x2) (* b (- y2 y1))))
+        (* 0.5 (+ (+ y1 y2) (* b (- x2 x1))))))
+
+(defun @purge:seg-sweep (p1 p2 bulge / o a1 a2)
+  "返回带符号的圆弧段扫角（正=逆时针，负=顺时针），直线返回 0"
+  "实数（弧度）"
+  "(@purge:seg-sweep '(0 0) '(2 0) 0.0)"
+  (if (equal bulge 0.0 1e-12)
+      0.0
+      (progn
+        (setq o (@purge:bulge2o p1 p2 bulge)
+              a1 (angle o p1)
+              a2 (angle o p2))
+        (if (> bulge 0.0)
+            (@purge:ang-diff a1 a2)
+            (- (@purge:ang-diff a2 a1))))))
+
+(defun @purge:lw-parse (d / pts bulges)
+  "解析 LWPOLYLINE entget 列表为 (顶点表 凸度表)"
+  "(顶点表 凸度表)"
+  "(@purge:lw-parse (entget en))"
+  (foreach x d
+    (cond
+      ((= (car x) 10)
+       (setq pts (cons (list (car (cdr x)) (cadr (cdr x))) pts)
+             bulges (cons 0.0 bulges)))
+      ((= (car x) 42)
+       (if bulges
+           (setq bulges (cons (cdr x) (cdr bulges)))))))
+  (list (reverse pts) (reverse bulges)))
+
+(defun @purge:lw-seg-pt (p1 p2 bulge frac / o r a1 a2 sweep ang)
+  "取线段/弧段（p1 p2 bulge）上参数 frac（0~1）处的点"
+  "二维点"
+  "(@purge:lw-seg-pt '(0 0) '(2 0) 0.0 0.5)"
+  (if (equal bulge 0.0 1e-12)
+      (list (+ (car p1) (* (- (car p2) (car p1)) frac))
+            (+ (cadr p1) (* (- (cadr p2) (cadr p1)) frac)))
+      (progn
+        (setq o (@purge:bulge2o p1 p2 bulge)
+              r (distance o p1)
+              a1 (angle o p1)
+              a2 (angle o p2)
+              sweep (if (> bulge 0.0)
+                        (@purge:ang-diff a1 a2)
+                        (- (@purge:ang-diff a2 a1)))
+              ang (+ a1 (* sweep frac)))
+        (list (+ (car o) (* r (cos ang)))
+              (+ (cadr o) (* r (sin ang)))))))
+
+(defun @purge:lw-pt-at (pts bulges closed p / n i frac p1 p2 bulge)
+  "取多段线参数 p 处的点；closed 时参数按顶点数循环"
+  "二维点"
+  "(@purge:lw-pt-at pts bulges nil 0.5)"
+  (setq n (length pts))
+  (if closed
+      (progn
+        (while (>= p n)
+          (setq p (- p n)))
+        (while (< p 0.0)
+          (setq p (+ p n))))
+      (progn
+        (if (<= p 0.0)
+            (setq p 0.0))
+        (if (>= p (1- n))
+            (setq p (- n 1.0)))))
+  (setq i (fix (+ p 1e-9)))
+  (if closed
+      (if (>= i n)
+          (setq i 0))
+      (if (>= i (1- n))
+          (setq i (- n 2))))
+  (if (< i 0)
+      (setq i 0))
+  (setq frac (- p i))
+  (if (<= frac 1e-9)
+      (nth i pts)
+      (progn
+        (setq p1 (nth i pts)
+              p2 (if closed
+                     (if (= i (1- n)) (car pts) (nth (1+ i) pts))
+                     (nth (1+ i) pts))
+              bulge (nth i bulges))
+        (if (>= frac (- 1.0 1e-9))
+            p2
+            (@purge:lw-seg-pt p1 p2 bulge frac)))))
+
+(defun @purge:lw-pt-param (pts bulges closed pt tol / n nseg i res p1 p2 b
+                                                       vx vy l2 tt qx qy d
+                                                       o r a1 a2 ap sweep raw frac)
+  "求点 pt 在多段线上的参数，返回 (参数 点) 或 nil"
+  "(参数 点) 或 nil"
+  "(@purge:lw-pt-param pts bulges nil '(1 0) 0.001)"
+  (setq pt (list (car pt) (cadr pt))
+        n (length pts)
+        nseg (if closed n (1- n))
+        i 0)
+  (while (and (< i nseg) (null res))
+    (setq p1 (nth i pts)
+          p2 (if closed
+                 (if (= i (1- n)) (car pts) (nth (1+ i) pts))
+                 (nth (1+ i) pts))
+          b (nth i bulges))
+    (cond
+      ((equal b 0.0 1e-12)
+       (setq vx (- (car p2) (car p1))
+             vy (- (cadr p2) (cadr p1))
+             l2 (+ (* vx vx) (* vy vy)))
+       (if (> l2 1e-20)
+           (progn
+             (setq tt (/ (+ (* (- (car pt) (car p1)) vx)
+                            (* (- (cadr pt) (cadr p1)) vy))
+                         l2))
+             (if (and (>= tt -1e-9) (<= tt (+ 1.0 1e-9)))
+                 (progn
+                   (setq qx (+ (car p1) (* vx tt))
+                         qy (+ (cadr p1) (* vy tt))
+                         d (sqrt (+ (expt (- (car pt) qx) 2)
+                                    (expt (- (cadr pt) qy) 2))))
+                   (if (<= d tol)
+                       (setq res (list (+ i (max 0.0 (min 1.0 tt))) pt))))))))
+      (t
+       (setq o (@purge:bulge2o p1 p2 b)
+             r (distance o p1))
+       (if (and (> r 1e-9)
+                (<= (abs (- (distance o pt) r)) tol))
+           (progn
+             (setq a1 (angle o p1)
+                   a2 (angle o p2)
+                   ap (angle o pt))
+             (if (> b 0.0)
+                 (setq sweep (@purge:ang-diff a1 a2)
+                       raw (@purge:ang-diff a1 ap))
+                 (setq sweep (@purge:ang-diff a2 a1)
+                       raw (@purge:ang-diff ap a1)))
+             (if (> sweep 1e-12)
+                 (progn
+                   (setq frac (/ raw sweep))
+                   (if (and (>= frac -1e-7) (<= frac (+ 1.0 1e-7)))
+                       (progn
+                         (setq frac (max 0.0 (min 1.0 frac)))
+                         (setq res (list (+ i frac) pt))))))))))
+    (setq i (1+ i)))
+  res)
+
+(defun @purge:lw-sub (pts bulges closed a b / n k params respts resbgs pstart pend
+                                                   idx ni f1 f2 bulge sweep bseg p1 p2)
+  "截取多段线参数区间 [a b] 的子段，返回 (顶点表 凸度表)"
+  "(顶点表 凸度表)"
+  "内部调用"
+  (setq n (length pts)
+        params (list a)
+        k (1+ (fix (+ a 1e-9))))
+  (while (< k (- b 1e-9))
+    (setq params (append params (list k))
+          k (1+ k)))
+  (setq params (append params (list b))
+        respts (list (@purge:lw-pt-at pts bulges closed a))
+        resbgs nil)
+  (while (cdr params)
+    (setq pstart (car params)
+          pend (cadr params)
+          idx (fix (+ pstart 1e-9)))
+    (if closed
+        (setq ni (mod idx n))
+        (progn
+          (if (>= idx (1- n))
+              (setq idx (- n 2)))
+          (setq ni idx)))
+    (if (< ni 0)
+        (setq ni 0))
+    (setq p1 (nth ni pts)
+          p2 (if closed
+                 (if (= ni (1- n)) (car pts) (nth (1+ ni) pts))
+                 (nth (1+ ni) pts))
+          bulge (nth ni bulges)
+          f1 (- pstart idx)
+          f2 (- pend idx))
+    (if (equal bulge 0.0 1e-12)
+        (setq bseg 0.0)
+        (progn
+          (setq sweep (@purge:seg-sweep p1 p2 bulge)
+                bseg (@purge:tan (/ (* sweep (- f2 f1)) 4.0)))))
+    (setq respts (append respts (list (@purge:lw-pt-at pts bulges closed pend)))
+          resbgs (append resbgs (list bseg))
+          params (cdr params)))
+  (list respts resbgs))
+
+(defun @purge:make-line-like (base p1 p2 / d)
+  "按 base 实体的属性创建 LINE（p1 p2），返回新图元名"
+  "新图元名或 nil"
+  "内部调用"
+  (setq d (entget base))
+  (entmakex
+   (vl-remove nil
+              (list '(0 . "LINE")
+                    '(100 . "AcDbEntity")
+                    (assoc 8 d)
+                    (assoc 62 d)
+                    (assoc 6 d)
+                    (assoc 48 d)
+                    (assoc 370 d)
+                    '(100 . "AcDbLine")
+                    (cons 10 p1)
+                    (cons 11 p2)))))
+
+(defun @purge:make-lwpoly-like (base pts bulges / d head body i n p b)
+  "按 base 实体的属性创建开放 LWPOLYLINE（pts bulges），返回新图元名"
+  "新图元名或 nil"
+  "内部调用"
+  (setq d (entget base)
+        head (vl-remove nil
+                        (list '(0 . "LWPOLYLINE")
+                              '(100 . "AcDbEntity")
+                              (assoc 8 d)
+                              (assoc 62 d)
+                              (assoc 6 d)
+                              (assoc 48 d)
+                              (assoc 370 d)
+                              '(100 . "AcDbPolyline")
+                              (cons 90 (length pts))
+                              '(70 . 0)
+                              (assoc 38 d)
+                              (assoc 43 d)))
+        body nil
+        i 0
+        n (length pts))
+  (while (< i n)
+    (setq p (nth i pts)
+          b (if (nth i bulges) (nth i bulges) 0.0)
+          body (append body
+                       (list (cons 10 (list (car p) (cadr p))))
+                       (if (equal b 0.0 1e-12)
+                           nil
+                           (list (cons 42 b)))))
+    (setq i (1+ i)))
+  (entmakex (append head body)))
+
+(defun @purge:dedup-pts (pts tol / res p)
+  "点表去重（距离小于 tol 的视为同一点）"
+  "点表"
+  "(@purge:dedup-pts '((0 0) (0 0) (1 0)) 0.001)"
+  (foreach p pts
+    (if (null (vl-some '(lambda (q) (< (distance p q) tol)) res))
+        (setq res (append res (list p)))))
+  res)
+
+(defun @purge:cuts-add (cuts en pts / res x)
+  "向打断点表 cuts 中图元 en 的记录追加 pts"
+  "更新后的 cuts"
+  "内部调用"
+  (foreach x cuts
+    (setq res (cons (if (eq (car x) en)
+                        (cons en (append (cdr x) pts))
+                        x)
+                    res)))
+  (reverse res))
+
+(defun @purge:cuts-get (cuts en / x p)
+  "从打断点表 cuts 中取图元 en 的打断点表"
+  "点列表或 nil"
+  "内部调用"
+  (foreach x cuts
+    (if (eq (car x) en)
+        (setq p (cdr x))))
+  p)
+
+(defun @purge:split-line-at (en pts tol / d p1 p2 len vx vy vz ts
+                                             p t1 q1 q2 new res)
+  "在 pts 处打断 LINE，删除原图元并返回新线段表；无有效打断点返回 nil"
+  "新图元列表或 nil"
+  "内部调用"
+  (setq d (entget en)
+        p1 (cdr (assoc 10 d))
+        p2 (cdr (assoc 11 d))
+        len (distance p1 p2))
+  (if (< len 1e-12)
+      nil
+      (progn
+        (setq vx (- (car p2) (car p1))
+              vy (- (cadr p2) (cadr p1))
+              vz (- (caddr p2) (caddr p1))
+              q1 nil
+              ts nil)
+        (foreach p pts
+          (setq t1 (/ (+ (* (- (car p) (car p1)) vx)
+                          (* (- (cadr p) (cadr p1)) vy))
+                       (* len len)))
+          (if (and (> t1 (/ tol len))
+                   (< t1 (- 1.0 (/ tol len))))
+              (if (null (vl-some '(lambda (q) (< (abs (- q t1)) (/ tol len))) ts))
+                  (setq ts (append ts (list t1))))))
+        (setq ts (reverse (vl-sort ts '>))
+              q1 p1)
+        (foreach t1 ts
+          (setq q2 (list (+ (car p1) (* vx t1))
+                         (+ (cadr p1) (* vy t1))
+                         (+ (caddr p1) (* vz t1))))
+          (if (> (distance q1 q2) tol)
+              (progn
+                (if (setq new (@purge:make-line-like en q1 q2))
+                    (setq res (append res (list new))))
+                (setq q1 q2))))
+        (if (and ts (> (distance q1 p2) tol))
+            (if (setq new (@purge:make-line-like en q1 p2))
+                (setq res (append res (list new)))))
+        (if res
+            (progn
+              (entdel en)
+              res)
+            nil))))
+
+(defun @purge:split-lwpoly-at (en pts tol / d data pts0 bulges closed n nseg endp
+                                             cuts p r tp sorted prev a b pairs res
+                                             sub new first-param)
+  "在 pts 处打断 LWPOLYLINE，删除原图元并返回新多段线表；无有效打断点返回 nil"
+  "新图元列表或 nil"
+  "内部调用"
+  (setq d (entget en)
+        data (@purge:lw-parse d)
+        pts0 (car data)
+        bulges (cadr data)
+        closed (and (cdr (assoc 70 d)) (= 1 (logand 1 (cdr (assoc 70 d)))))
+        n (length pts0)
+        nseg (if closed n (1- n))
+        endp nseg)
+  (if (< n 2)
+      nil
+      (progn
+        (setq cuts nil)
+        (foreach p pts
+          (if (setq r (@purge:lw-pt-param pts0 bulges closed p tol))
+              (progn
+                (setq tp (car r))
+                (if (and closed (>= tp (- n 1e-6)))
+                    (setq tp 0.0))
+                (if (and (not closed)
+                         (or (<= tp 1e-6) (>= tp (- endp 1e-6))))
+                    nil
+                    (setq cuts (cons (cons tp p) cuts))))))
+        (if (null cuts)
+            nil
+            (progn
+              (setq sorted (vl-sort cuts '(lambda (x y) (< (car x) (car y)))))
+              ;; 参数去重
+              (setq cuts nil prev nil)
+              (foreach c sorted
+                (if (or (null prev) (> (- (car c) prev) 1e-6))
+                    (setq cuts (append cuts (list c))
+                          prev (car c))))
+              (if (null cuts)
+                  nil
+                  (progn
+                    (if closed
+                        (progn
+                          (setq a (car cuts)
+                                first-param (car (car cuts))
+                                cuts (cdr cuts))
+                          (while cuts
+                            (setq pairs (cons (list (car a) (car (car cuts))) pairs)
+                                  a (car cuts)
+                                  cuts (cdr cuts)))
+                          (setq pairs (cons (list (car a) (+ first-param n)) pairs)
+                                pairs (reverse pairs)))
+                        (progn
+                          (setq prev 0.0)
+                          (foreach c cuts
+                            (setq pairs (cons (list prev (car c)) pairs)
+                                  prev (car c)))
+                          (setq pairs (cons (list prev endp) pairs))
+                          (setq pairs (reverse pairs))))
+                    (foreach pr pairs
+                      (setq sub (@purge:lw-sub pts0 bulges closed (car pr) (cadr pr)))
+                      (if (>= (length (car sub)) 2)
+                          (if (setq new (@purge:make-lwpoly-like en (car sub) (cadr sub)))
+                              (setq res (append res (list new))))))
+                    (if res
+                        (progn
+                          (entdel en)
+                          res)
+                        nil))))))))
+
+(defun @purge:ent-length (en / d ty data pts bulges n nseg i total p1 p2 b)
+  "计算 LINE/LWPOLYLINE 长度（含弧段）"
+  "实数，失败返回 0.0"
+  "内部调用"
+  (if (setq d (entget en))
+      (progn
+        (setq ty (cdr (assoc 0 d)))
+        (cond
+          ((= ty "LINE")
+           (distance (cdr (assoc 10 d)) (cdr (assoc 11 d))))
+          ((= ty "LWPOLYLINE")
+           (setq data (@purge:lw-parse d)
+                 pts (car data)
+                 bulges (cadr data)
+                 n (length pts)
+                 nseg (if (and (cdr (assoc 70 d))
+                               (= 1 (logand 1 (cdr (assoc 70 d)))))
+                          n
+                          (1- n))
+                 i 0
+                 total 0.0)
+           (while (< i nseg)
+             (setq p1 (nth i pts)
+                   p2 (if (= 1 (logand 1 (if (cdr (assoc 70 d)) (cdr (assoc 70 d)) 0)))
+                          (if (= i (1- n)) (car pts) (nth (1+ i) pts))
+                          (nth (1+ i) pts))
+                   b (nth i bulges))
+             (if (equal b 0.0 1e-12)
+                 (setq total (+ total (distance p1 p2)))
+                 (setq total (+ total (* (distance (@purge:bulge2o p1 p2 b) p1)
+                                         (abs (@purge:seg-sweep p1 p2 b))))))
+             (setq i (1+ i)))
+           total)
+          (t 0.0)))
+      0.0))
+
+(defun @purge:inters-pts (e1 e2 / o1 o2 r pts lst)
+  "求两图元不延伸交点表（三维点），失败返回 nil"
+  "点列表或 nil"
+  "内部调用"
+  (setq o1 (vlax-ename->vla-object e1)
+        o2 (vlax-ename->vla-object e2))
+  (setq r (vl-catch-all-apply 'vla-intersectwith (list o1 o2 0)))
+  (if (not (vl-catch-all-error-p r))
+      (progn
+        (setq r (vl-catch-all-apply 'vlax-safearray->list
+                                    (list (vlax-variant-value r))))
+        (if (not (vl-catch-all-error-p r))
+            (while (and r (cdr r) (cddr r))
+              (setq lst (cons (list (car r) (cadr r) (caddr r)) lst)
+                    r (cdddr r))))))
+  lst)
+
+;; AI 入口：打断并删除短线
+
+(defun at-purge:ai-break-erase (ss min-len tol / ents i en d lst n e1 e2 ip
+                                                        cuts x res broken work ndel e
+                                                        p pieces)
+  "AI 入口：框选打断并删除短线：先在图元交点处打断（保留断点），再删除短于阈值的线段
+   ss：选择集或图元列表，nil=全图；min-len：短线阈值（nil/0 只打断不删）；tol：交点容差（nil 用 0.001）
+   \"((:broken n) (:deleted n))，无图元返回 nil\"
+   \"(at-purge:ai-break-erase nil 10 0.001)\""
+  (if (or (null min-len) (< min-len 0))
+      (setq min-len 0.0))
+  (if (or (null tol) (<= tol 0))
+      (setq tol 0.001))
+  (if (null ss)
+      (setq ss (ssget "_X"))
+      (if (listp ss)
+          (setq ss (pickset:from-list ss))))
+  (if (null ss)
+      (progn
+        (princ "at-purge:ai-break-erase: 无图元")
+        nil)
+      (progn
+        (setq ents nil
+              i 0)
+        (repeat (sslength ss)
+          (setq en (ssname ss i)
+                i (1+ i))
+          (if (and en
+                   (setq d (entget en))
+                   (member (cdr (assoc 0 d)) '("LINE" "LWPOLYLINE")))
+              (setq ents (append ents (list en)))))
+        (if (null ents)
+            (progn
+              (princ "at-purge:ai-break-erase: 无 LINE/LWPOLYLINE 图元")
+              nil)
+            (progn
+              (command "_.UNDO" "Begin")
+              ;; 1. 先全部求交，记录到每个图元的打断点
+              (setq cuts (mapcar '(lambda (e) (cons e nil)) ents)
+                    lst ents)
+              (while lst
+                (setq e1 (car lst))
+                (foreach e2 (cdr lst)
+                  (if (setq ip (@purge:inters-pts e1 e2))
+                      (progn
+                        (setq cuts (@purge:cuts-add cuts e1 ip))
+                        (setq cuts (@purge:cuts-add cuts e2 ip)))))
+                (setq lst (cdr lst)))
+              ;; 2. 逐个图元打断（先打断落点，保留断点）
+              (setq broken 0
+                    work nil)
+              (foreach en ents
+                (setq p (@purge:cuts-get cuts en))
+                (if p
+                    (setq p (@purge:dedup-pts p tol)))
+                (if p
+                    (progn
+                      (if (= "LINE" (cdr (assoc 0 (entget en))))
+                          (setq pieces (@purge:split-line-at en p tol))
+                          (setq pieces (@purge:split-lwpoly-at en p tol)))
+                      (if pieces
+                          (setq broken (1+ broken)
+                                work (append work pieces))
+                          (setq work (append work (list en)))))
+                    (setq work (append work (list en)))))
+              ;; 3. 再删除短段
+              (setq ndel 0)
+              (if (> min-len 0.0)
+                  (foreach en work
+                    (if (and (entget en)
+                             (< (@purge:ent-length en) min-len))
+                        (progn
+                          (entdel en)
+                          (setq ndel (1+ ndel))))))
+              (command "_.UNDO" "End")
+              (list (cons '(:broken) broken)
+                    (cons '(:deleted) ndel)))))))
+
+;; 交互命令：框选打断并删除短线
+
+(defun c:break-erase (/ min-len ss res)
+  "框选打断并删除短线：先在图元相交处打断，再删除短于阈值的线段（保留断点）"
+  "无返回值（交互命令，结果输出到命令行）"
+  "(c:break-erase)"
+  (setq min-len (getreal "\n短线阈值（回车默认 10.0）："))
+  (if (or (null min-len) (< min-len 0))
+      (setq min-len 10.0))
+  (princ "\n选择要打断的图元（可框选，回车全图）：")
+  (setq ss (ssget))
+  (if (setq res (at-purge:ai-break-erase ss min-len 0.001))
+      (princ (strcat "\n打断删除完成：" (vl-princ-to-string res))))
+  (princ))
+
 ;;--------------------------=={ 删除常规词典 }==-----------------------------;;
 
 ;; 从词典中删除一个词条
@@ -660,16 +1220,46 @@
                        (princ (car (car g)))))))
   (reverse res))
 
+;; 按策略从合并组的线段中选取保留属性的源图元
+
+(defun @purge:pick-attr-ent (ents policy / best bl fd d len)
+  "按属性保留策略从线段图元列表 ents 中选取提供属性的源图元
+   policy：\"first\"=首条；\"longest\"=最长；其他=首条"
+  "图元名或 nil"
+  "(@purge:pick-attr-ent (list en1 en2) \"longest\")"
+  (if (equal (strcase (if (p:stringp policy) policy "first")) "LONGEST")
+      (progn
+        (setq best nil bl -1.0)
+        (foreach e ents
+          (if (and e (setq fd (entget e)))
+              (progn
+                (setq d (distance (cdr (assoc 10 fd)) (cdr (assoc 11 fd))))
+                (if (> d bl)
+                    (setq bl d best e)))))
+        (if best best (car ents)))
+      (car ents)))
+
 ;; AI 入口：合并重线
 
 (defun at-purge:ai-union-lines
-  (ss / tol i en d r lines key group rv first-ent fd del n-merged n-verts n-del)
+  (ss tol policy / tol i en d r lines key group rv first-ent fd del n-merged n-verts n-del
+                            cross same-key ent-key src)
   "AI 入口：合并重线：重叠共线的线段合并为一条 + 多段线删除冗余共线顶点
    ss：选择集或图元列表，nil=全图；tol：容差（nil 用 0.001）
+   policy：属性差异保留策略：
+     nil/\"same\"=仅合并同层同色同线型（默认，兼容原行为）
+     \"first\"=忽略属性差异合并，保留合并组首条线段的属性
+     \"longest\"=忽略属性差异合并，保留合并组最长线段的属性
    \"((:merged n) (:verts n) (:deleted n))，失败返回 nil\"
-   \"(at-purge:ai-union-lines nil 0.001)\""
+   \"(at-purge:ai-union-lines nil 0.001 \\\"longest\\\")\""
   (if (or (null tol) (< tol 0))
       (setq tol 0.001))
+  (if (null policy)
+      (setq policy "same")
+      (if (not (p:stringp policy))
+          (setq policy (symbol-name policy))))
+  (setq policy (strcase (vl-string-trim " \t" policy)))
+  (setq cross (member policy '("FIRST" "LONGEST")))
   (if (null ss)
       (setq ss (ssget "_X"))
       (if (listp ss)
@@ -691,28 +1281,40 @@
                   (setq n-del (1+ n-del))
                   (if (and r (> r 0))
                       (setq n-verts (1+ n-verts))))))
-        ;; 2. 合并重叠共线的 LINE（同层同色同线型）
+        ;; 2. 合并重叠共线的 LINE
+        ;;    policy=first/longest 时不按属性分组（全部归入同一组），
+        ;;    合并后按策略从组内线段选取属性源图元。
         (setq lines nil)
         (repeat (setq i (sslength ss))
           (setq i (1- i))
           (if (and (setq en (ssname ss i))
                    (setq d (entget en))
                    (wcmatch (cdr (assoc 0 d)) "LINE"))
-              (setq lines (cons
-                           (cons (list (cdr (assoc 8 d))
-                                       (cdr (assoc 62 d))
-                                       (cdr (assoc 6 d)))
-                                 (list (cdr (assoc 10 d))
-                                       (cdr (assoc 11 d))
-                                       en))
-                           lines))))
+              (progn
+                (setq ent-key (list (cdr (assoc 8 d))
+                                    (cdr (assoc 62 d))
+                                    (cdr (assoc 6 d)))
+                      key (if cross '("__ALL__") ent-key))
+                (setq lines (cons
+                             (cons key
+                                   (list ent-key
+                                         (cdr (assoc 10 d))
+                                         (cdr (assoc 11 d))
+                                         en))
+                             lines)))))
         (foreach key (at-purge:uniq (mapcar 'car lines))
           (setq group (vl-remove-if-not '(lambda (x) (equal (car x) key)) lines))
-          (foreach rv (@purge:union-line-group (mapcar 'cdr group) tol)
+          ;; group 元素：(key ent-key p1 p2 en)，传给 union-line-group 用 (p1 p2 en)
+          (foreach rv (@purge:union-line-group
+                       (mapcar '(lambda (x) (list (caddr x) (cadddr x) (nth 4 x))) group)
+                       tol)
             (if (caddr rv)
                 nil
                 (progn
-                  (setq first-ent (car (cadddr rv))
+                  (if cross
+                      (setq src (@purge:pick-attr-ent (cadddr rv) policy))
+                      (setq src (car (cadddr rv))))
+                  (setq first-ent (if src src (car (cadddr rv)))
                         fd (entget first-ent))
                   (foreach del (cadddr rv)
                     (entdel del))
@@ -727,7 +1329,8 @@
                                              (assoc 62 fd)
                                              (assoc 6 fd)
                                              (assoc 48 fd)
-                                             (assoc 49 fd))))
+                                             (assoc 49 fd)
+                                             (assoc 370 fd))))
                   (setq n-merged (1+ n-merged))))))
         (command "_.UNDO" "End")
         (list (cons '(:merged) n-merged)
@@ -736,13 +1339,24 @@
 
 ;; 交互命令：合并重线
 
-(defun c:union-lines (/ ss res)
-  "合并重线：重叠/相接共线线段合并为一条 + 多段线删除冗余共线顶点"
+(defun c:union-lines (/ ss policy res)
+  "合并重线：重叠/相接共线线段合并为一条 + 多段线删除冗余共线顶点
+   选择线段后可选属性差异合并策略（仅同属性/保留首条/保留最长）；
+   回车空选 = 全图忽略属性差异合并（保留合并组首条线段属性）"
   "无返回值（交互命令，结果输出到命令行）"
   "(c:union-lines)"
-  (prompt "\n选择要合并的线段（回车=全图）：")
+  (prompt "\n选择要合并的线段（回车=全图并忽略属性差异）：")
   (setq ss (ssget))
-  (if (setq res (at-purge:ai-union-lines ss))
+  (if (null ss)
+      (setq policy "first")
+      (progn
+        (setq policy (getkword "\n不同属性线段 [仅同属性(s)/保留首条(f)/保留最长(l)] <仅同属性>："))
+        (setq policy (cond
+                       ((null policy) "same")
+                       ((= (strcase policy) "F") "first")
+                       ((= (strcase policy) "L") "longest")
+                       (t "same")))))
+  (if (setq res (at-purge:ai-union-lines ss nil policy))
       (princ (strcat "\n合并完成：" (vl-princ-to-string res))))
   (princ))
 

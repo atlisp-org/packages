@@ -860,7 +860,21 @@ at-bim 写出的是 `IfcStyledItem`（线性 RGB），两边调色板一致。
 - ✅ 联动 DXF：6 个（建筑 TCH、建筑 T3、结构、给排水、暖通、电气）
 - ✅ 3d-viewer 模型及 `.gz` 同步 s1/s3 并校验 SHA256
 - ✅ 279 个竖向墙 TCH 洞口已补齐门窗/洞口（见 M10-22）
-- ⬜ `W-Lx-SE45` 5 面斜墙无源句柄、1 个 `1-建筑.dwg` handle 不在 DXFOUT、联动 DXF 转 DWG
+- ✅ `W-Lx-SE45` 5 面斜墙无源句柄、1 个 `1-建筑.dwg` handle 不在 DXFOUT、联动 DXF 转 DWG：
+  - `scripts/backfill_se45_handles.py`：按墙实体凸包长边匹配 T3 斜向墙线
+    （`WALL`/`PUB_WALL`/`DOOR_FIRE`/`CURTWALL`），回填 `DWGFile=1-建筑_t3.dwg` /
+    `DWGHandle` / `DWGHandles` / `DWGLayer` / `DWGType=T3_WALL_LINE`，保留
+    `Source=SE45Corner`；`--check` 只读核对缺失句柄。
+  - `scripts/handle_utils.py` + `scripts/enrich_ifc_from_dwg.py`：回填当前 DXFOUT 句柄
+    时把旧句柄保留到 `LegacyHandle`（`W-L1-6662`：旧 `41B6` → 当前 `5175`），
+    `ifc_dwg_bridge.py` 映射/联动标注改用当前句柄，不再缺标注。
+  - `scripts/linked_dxf_to_dwg.py`：联动 DXF 清洗（网格 `POLYLINE`→`3DFACE`、
+    `TCH_*`→保留 XDATA 的 `ACAD_PROXY_ENTITY`、ATTDEF/HATCH/OBJECTS 兼容处理）+
+    LibreDWG `dxf2dwg` + `dwg2dxf` 回读校验 XDATA `IFC_GLOBALID`；9.8 MB `arch.dxf`
+    副本注入 12 条 XDATA 实测转换成功且 12/12 保留（rc=0，DWG 2.27 MB）。
+  - 单测：`scripts/test_handle_backfill.py` 4 项、`scripts/test_linked_dxf_to_dwg.py`
+    2 项通过；外部项目目录 `IFC_互通/linked/` 与当前 T3 DXF 不在本机，未原地改写外部
+    文件，按 README 命令批量重跑即可。
 
 ## M10-21 楼地面重建（2026-12-18）
 

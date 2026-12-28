@@ -301,4 +301,18 @@
   (if n (princ (strcat "\n已导入 " (itoa (length n)) " 个图元。")))
   (princ))
 
+
+;;; at-dim: 前缀别名（双前缀并存）
+(defun at-dim:coord-label ()
+  "坐标标注交互入口（@dim:coord-label 别名）。"
+  (@dim:coord-label))
+
+(defun at-dim:coord-export ()
+  "坐标导出交互入口（@dim:coord-export 别名）。"
+  (@dim:coord-export))
+
+(defun at-dim:coord-import ()
+  "坐标导入交互入口（@dim:coord-import 别名）。"
+  (@dim:coord-import))
+
 (princ)

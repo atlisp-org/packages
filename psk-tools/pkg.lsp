@@ -34,4 +34,5 @@
             "util.lsp"
             "var.lsp"
             "psk-extra"
-            "psk-graph")))
+            "psk-graph"
+            "psk-layer")))

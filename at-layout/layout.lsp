@@ -153,47 +153,77 @@ mode \"order\"=倒序。成功返回新顺序布局名列表，失败返回 nil�
         sorted)
       nil))
 
-(defun @layout:tab-sort (/ opt pattern start n mode)
-  "布局改名增减排序（交互）：选项菜单 重命名/增加/删除/排序"
+(defun @layout:tab-sort (/ opt pattern start n mode dlg op)
+  "布局改名增减排序（交互）：参数对话框选择 重命名/增加/删除/排序"
   "t"
   "示例: (@layout:tab-sort)"
-  (setq opt (getkword "\n选择操作 [重命名(R)/增加(A)/删除(D)/排序(S)]: R"))
-  (cond
-   ((= opt "R")
-    (setq pattern (getstring 1 "\n输入重命名模式(如 图纸%s 或 A-{}, 回车取消): "))
-    (if (/= "" pattern)
-        (progn
-          (setq start (getint 1 "\n起始序号 <1>: "))
+  (setq dlg (@layout:dcl-form
+             "布局改名增减排序"
+             '(("popup" "op" "操作"
+                ("重命名" "增加布局" "删除布局" "排序") 0)
+               ("edit" "pattern" "重命名模式(如 图纸%s 或 A-{})" "" 30)
+               ("edit" "start" "起始序号" "1" 10)
+               ("edit" "n" "布局个数" "1" 10)
+               ("popup" "mode" "排序方式" ("按名" "倒序") 0))))
+  (if (not (eq dlg 'cancel))
+      (progn
+        (if (null dlg)
+            (setq opt (getkword
+                       "\n选择操作 [重命名(R)/增加(A)/删除(D)/排序(S)]: R"))
+            (setq op (@layout:dcl-str dlg "op" "重命名")
+                  opt (cond
+                        ((= op "增加布局") "A")
+                        ((= op "删除布局") "D")
+                        ((= op "排序") "S")
+                        (t "R"))))
+        (cond
+         ((= opt "R")
+          (if dlg
+              (setq pattern (@layout:dcl-str dlg "pattern" "")
+                    start (@layout:dcl-int dlg "start" 1))
+              (setq pattern (getstring 1
+                                       "\n输入重命名模式(如 图纸%s 或 A-{}, 回车取消): ")
+                    start (if (/= "" pattern)
+                              (getint 1 "\n起始序号 <1>: ")
+                              1)))
+          (if (/= "" pattern)
+              (progn
+                (command "_.UNDO" "Begin")
+                (@layout:ai-tab-rename pattern (if start start 1))
+                (command "_.UNDO" "End"))))
+         ((= opt "A")
+          (if dlg
+              (setq n (@layout:dcl-int dlg "n" 1))
+              (setq n (getint 1 "\n增加布局个数 <1>: ")))
+          (if n
+              (progn
+                (command "_.UNDO" "Begin")
+                (@layout:ai-tab-add n)
+                (command "_.UNDO" "End"))))
+         ((= opt "D")
+          (if dlg
+              (setq n (@layout:dcl-int dlg "n" 1))
+              (setq n (getint 1 "\n删除布局个数 <1>: ")))
+          (if n
+              (progn
+                (command "_.UNDO" "Begin")
+                (@layout:ai-tab-del n)
+                (command "_.UNDO" "End"))))
+         ((= opt "S")
+          (if dlg
+              (setq mode (if (= (@layout:dcl-str dlg "mode" "按名") "倒序")
+                             "order" "name"))
+              (progn
+                (setq mode (getkword "\n排序方式 [按名(N)/倒序(O)]: N"))
+                (setq mode (if (= mode "O") "order" "name"))))
           (command "_.UNDO" "Begin")
-          (@layout:ai-tab-rename pattern (if start start 1))
-          (command "_.UNDO" "End"))))
-   ((= opt "A")
-    (setq n (getint 1 "\n增加布局个数 <1>: "))
-    (if n
-        (progn
-          (command "_.UNDO" "Begin")
-          (@layout:ai-tab-add n)
-          (command "_.UNDO" "End"))))
-   ((= opt "D")
-    (setq n (getint 1 "\n删除布局个数 <1>: "))
-    (if n
-        (progn
-          (command "_.UNDO" "Begin")
-          (@layout:ai-tab-del n)
-          (command "_.UNDO" "End"))))
-   ((= opt "S")
-    (setq mode (getkword "\n排序方式 [按名(N)/倒序(O)]: N"))
-    (progn
-      (command "_.UNDO" "Begin")
-      (@layout:ai-tab-sort (if (= mode "O") "order" "name"))
-      (command "_.UNDO" "End"))))
+          (@layout:ai-tab-sort mode)
+          (command "_.UNDO" "End")))))
   (princ))
 
 ;; ===================== 2. 布局合并 layout-merge =====================
 
-(defun @layout:ai-layout-merge (layouts target / lst views srcs gap maxw
-                                   maxh i cols src vps2 v vw best bestarea
-                                   w h c r vps pv)
+(defun @layout:ai-layout-merge (layouts target / lst)
   "AI 调用入口：把多个布局合并为一个布局。
 每个源布局取其主视口（图纸面积最大的）的模型视图，在目标布局中按网格排布
 （自动避让不重叠），完成后删除源布局。
@@ -202,92 +232,45 @@ layouts 为布局名列表，target 为目标布局名（不存在则创建）�
 示例: (@layout:ai-layout-merge '(\"布局1\" \"布局2\") \"合并布局\")"
   "目标布局名 / nil"
   "示例: (@layout:ai-layout-merge '(\"布局1\" \"布局2\") \"合并布局\")"
-  (setq lst (if (listp layouts) layouts (list layouts))
-        views nil
-        srcs nil
-        gap 500.0
-        maxw 0.0
-        maxh 0.0
-        i 0
-        cols 1)
-  (setq lst (vl-remove target lst))
+  (setq lst (if (listp layouts) layouts (list layouts)))
   (if (null lst)
       (progn (princ "\n错误: 没有可合并的源布局") nil)
-      (progn
-        ;; 收集每个源布局主视口的模型视图
-        (foreach src lst
-          (setq vps2 (@layout:vp-list src)
-                best nil
-                bestarea 0.0)
-          (foreach v vps2
-            (setq vw (@layout:vp-view v))
-            (if (> (* (nth 2 vw) (nth 3 vw)) bestarea)
-                (progn
-                  (setq best vw)
-                  (setq bestarea (* (nth 2 vw) (nth 3 vw))))))
-          (if best
-              (progn
-                (setq views (cons (list src best) views))
-                (setq srcs (cons src srcs))
-                (if (> (nth 2 best) maxw) (setq maxw (nth 2 best)))
-                (if (> (nth 3 best) maxh) (setq maxh (nth 3 best))))
-              (progn
-                (princ (strcat "\n警告: 布局 [" src "] 没有视口，跳过")))))
-        (if (null views)
-            (progn (princ "\n错误: 源布局都没有视口，无法合并") nil)
-            (progn
-              (setq views (reverse views))
-              ;; 目标布局（不存在则创建），并清掉其中已有视口
-              (@layout:ensure-layout target)
-              (setq vps (@layout:vp-list target))
-              (if vps (@layout:erase-ents vps))
-              ;; 网格排布
-              (setq cols (fix (sqrt (float (length views)))))
-              (if (< cols 1) (setq cols 1))
-              (foreach pv views
-                (setq vw (cadr pv)
-                      w (nth 2 vw)
-                      h (nth 3 vw)
-                      c (mod i cols)
-                      r (fix (/ i cols)))
-                (@layout:make-vp target
-                                      (list (* (+ 1 c) (+ maxw gap))
-                                            (* (+ 1 r) (+ maxh gap))
-                                            0.0)
-                                      w h
-                                      (car vw) (cadr vw)
-                                      (nth 4 vw))
-                (setq i (1+ i)))
-              (princ (strcat "\n已把 " (itoa (length views))
-                             " 个布局合并到 [" target "]"))
-              ;; 删除源布局（先切到目标布局）
-              (setvar "ctab" target)
-              (foreach src srcs
-                (@layout:del-layout src))
-              (princ (strcat "\n合并完成: " target))
-              target)))))
+      (@layout:merge-core "view" target lst)))
 
-(defun @layout:layout-merge (/ target srcs src-str all)
+(defun @layout:layout-merge (/ target srcs src-str all dlg)
   "布局合并（交互）：把多个布局合并到一个布局，每个源布局变成目标布局里一个视口"
   "t"
   "示例: (@layout:layout-merge)"
-  (setq all (layout:list))
-  (setq target (getstring 1 (strcat "\n目标布局名 <"
-                                    (@layout:unique-name "合并布局")
-                                    ">: ")))
-  (setq target (if (= "" target)
-                   (@layout:unique-name "合并布局")
-                   (@layout:sanitize-name target)))
-  (setq src-str (getstring 1
-                           (strcat "\n要合并的布局名,逗号分隔,回车=除目标外全部: ")))
-  (setq srcs (if (= "" src-str)
-                 (vl-remove target all)
-                 (@layout:sanitize-lst src-str)))
-  (if srcs
+  (setq all (layout:list)
+        dlg (@layout:dcl-form
+             "布局合并"
+             (list (list "edit" "target" "目标布局名"
+                         (@layout:unique-name "合并布局") 30)
+                   (list "edit" "srcs"
+                         "源布局(逗号分隔,留空=除目标外全部)" "" 44))))
+  (if (not (eq dlg 'cancel))
       (progn
-        (command "_.UNDO" "Begin")
-        (@layout:ai-layout-merge srcs target)
-        (command "_.UNDO" "End")))
+        (if (null dlg)
+            (setq target (getstring 1 (strcat "\n目标布局名 <"
+                                              (@layout:unique-name "合并布局")
+                                              ">: "))
+                  src-str (getstring 1 (strcat
+                                        "\n要合并的布局名,逗号分隔,"
+                                        "回车=除目标外全部: ")))
+            (setq target (@layout:dcl-str dlg "target"
+                                          (@layout:unique-name "合并布局"))
+                  src-str (@layout:dcl-str dlg "srcs" "")))
+        (setq target (if (= "" target)
+                         (@layout:unique-name "合并布局")
+                         (@layout:sanitize-name target)))
+        (setq srcs (if (= "" src-str)
+                       (vl-remove target all)
+                       (@layout:sanitize-lst src-str)))
+        (if srcs
+            (progn
+              (command "_.UNDO" "Begin")
+              (@layout:ai-layout-merge srcs target)
+              (command "_.UNDO" "End")))))
   (princ))
 
 ;; ===================== 3. 布局分图 layout-isolate =====================
@@ -328,21 +311,29 @@ layouts 为布局名列表，target 为目标布局名（不存在则创建）�
                        (itoa (length newnames)) " 个布局"))
         newnames)))
 
-(defun @layout:layout-isolate ()
+(defun @layout:layout-isolate (/ layout dlg)
   "布局分图（交互）：一个布局里的多个视口拆成多个布局"
   "t"
   "示例: (@layout:layout-isolate)"
-  (setq layout (getstring 1
-                          (strcat "\n要拆分的布局名 <当前 " (getvar "ctab") ">: ")))
-  (setq layout (if (= "" layout)
-                   (getvar "ctab")
-                   (@layout:sanitize-name layout)))
-  (if (@layout:layout-p layout)
+  (setq dlg (@layout:dcl-form
+             "布局分图"
+             (list (list "edit" "layout" "要拆分的布局名"
+                         (getvar "ctab") 30))))
+  (if (not (eq dlg 'cancel))
       (progn
-        (command "_.UNDO" "Begin")
-        (@layout:ai-layout-isolate layout)
-        (command "_.UNDO" "End"))
-      (princ (strcat "\n错误: 布局 [" layout "] 不存在")))
+        (if (null dlg)
+            (setq layout (getstring 1 (strcat "\n要拆分的布局名 <当前 "
+                                              (getvar "ctab") ">: ")))
+            (setq layout (@layout:dcl-str dlg "layout" (getvar "ctab"))))
+        (setq layout (if (= "" layout)
+                         (getvar "ctab")
+                         (@layout:sanitize-name layout)))
+        (if (@layout:layout-p layout)
+            (progn
+              (command "_.UNDO" "Begin")
+              (@layout:ai-layout-isolate layout)
+              (command "_.UNDO" "End"))
+            (princ (strcat "\n错误: 布局 [" layout "] 不存在")))))
   (princ))
 
 ;; ===================== 4. 布局选字重命名 layout-rename =====================
@@ -428,7 +419,7 @@ layout-name 为布局名（nil=自动 局部图N）。
                              (car center) (cadr center)
                              (/ 1.0 n)))))
 
-(defun @layout:jbqt ()
+(defun @layout:jbqt (/ p1 p2 n name dlg)
   "局部取图（交互）：模型空间框选区域→生成新布局（视口对准该区域+指定比例）"
   "t"
   "示例: (@layout:jbqt)"
@@ -438,14 +429,23 @@ layout-name 为布局名（nil=自动 局部图N）。
         (setq p2 (getpoint p1 "\n模型空间第二角点: "))
         (if p2
             (progn
-              (setq n (getint 1 "\n出图比例 1:<50>: "))
-              (setq name (getstring 1 "\n布局名(回车=自动): "))
-              (command "_.UNDO" "Begin")
-              (@layout:ai-jbqt p1 p2
-                                   (if n (float n) 50.0)
-                                   (if (= "" name) nil name))
-              (command "_.UNDO" "End"))))))
-  (princ)
+              (setq dlg (@layout:dcl-form
+                         "局部取图"
+                         '(("edit" "scale" "出图比例 1:N" "50" 12)
+                           ("edit" "name" "布局名(留空=自动)" "" 30))))
+              (if (not (eq dlg 'cancel))
+                  (progn
+                    (if (null dlg)
+                        (setq n (getint 1 "\n出图比例 1:<50>: ")
+                              name (getstring 1 "\n布局名(回车=自动): "))
+                        (setq n (@layout:dcl-num dlg "scale" 50.0)
+                              name (@layout:dcl-str dlg "name" "")))
+                    (command "_.UNDO" "Begin")
+                    (@layout:ai-jbqt p1 p2
+                                     (if n (float n) 50.0)
+                                     (if (= "" name) nil name))
+                    (command "_.UNDO" "End")))))))
+  (princ))
 
 (princ)
 

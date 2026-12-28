@@ -69,3 +69,9 @@
         (entmod wxf)
         (while xx (entdel (car xx)) (setq xx (cdr xx))))))
   (princ))
+
+
+;;; at-dim: 前缀别名（双前缀并存）
+(defun at-dim:merge-dim ()
+  "合并连续标注旧实现（@dim:merge-dim 别名）。"
+  (@dim:merge-dim))

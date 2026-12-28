@@ -23,10 +23,12 @@ CAD 命令行：`@I at-edit` 或 `(@:package-install "at-edit")`。
 | `at-edit:excopy` | 复制增强（支持块内实体、多次复制） |
 | `at-edit:exmirror` | 镜像增强（保留原件可选） |
 | `at-edit:four-param` / `C:4PARAM` | 四参数坐标转换（转点/选中集/全图） |
+| `at-edit:trans-reg` / `C:TRANSREG` | 四边形变形（源四边形 4 角点 → 目标四边形 4 角点，射影变换） |
 | `at-edit:exerase` | 删除增强（支持块内实体） |
 | `at-edit:mstretch` | 多窗口拉伸 |
 | `at-edit:rotate-center` | 批量中心旋转（绕各自形心） |
 | `at-edit:dy-offset` | 单选动态偏移 |
+| `at-edit:partial-offset` | 多段线局部偏移（点选一段沿法向平移） |
 | `at-edit:multi-offset` | 多选多重偏移（多个距离批量） |
 | `at-edit:extrim` | 全能修剪（多边界） |
 | `at-edit:clip-window` | 框选矩形裁剪（保留框内/框外，文字块填充不炸开） |
@@ -42,6 +44,7 @@ CAD 命令行：`@I at-edit` 或 `(@:package-install "at-edit")`。
 |---|---|
 | `at-edit:pljoin` | 连接多段线（按容差串接线/弧） |
 | `at-edit:pwidth` | 多段线宽度批量修改 |
+| `at-edit:polyout` / `C:MPOLYOUT` | 带宽度多段线变线框（展开宽度轮廓） |
 | `at-edit:add-vertex` | 边上增加顶点 |
 | `at-edit:delete-vertex` | 删除顶点 |
 | `at-edit:lw-arc` | 线弧转换（弧变直 / 直变弧） |
@@ -55,7 +58,9 @@ CAD 命令行：`@I at-edit` 或 `(@:package-install "at-edit")`。
 | `at-edit:quick-block` | 快速作块 |
 | `at-edit:explode-block` | 全能炸块（递归嵌套） |
 | `at-edit:wipeout` | 由边界生成遮罩 |
+| `at-edit:block-wipeout` / `C:BLOCKWIPEOUT` | 给图块添加遮罩（块内闭合边界生成遮罩） |
 | `at-edit:erase-wipeout` | 删除遮罩 |
+| `at-edit:wipeout-frame` / `C:WIPEOUTFRAME` | 遮罩外框开关（切换 WIPEOUTFRAME） |
 
 ## AI 调用
 
@@ -71,10 +76,12 @@ CAD 命令行：`@I at-edit` 或 `(@:package-install "at-edit")`。
 | `at-edit:ai-excopy` | ents p1 p2 [n] | 复制，n 缺省 1 |
 | `at-edit:ai-exmirror` | ents mp1 mp2 [copy] | 镜像，copy 缺省 T 保留原件 |
 | `at-edit:ai-four-param` | ents src dst [mode] | 四参数转换；mode=`POINT`/`SELECT`/`ALL`，返回点或 `(处理数 跳过数)` |
+| `at-edit:ai-trans-reg` | ents src dst [copy] | 四边形变形：src/dst 为四角点表（或 4 顶点多段线图元名），copy 非 nil 保留源件 |
 | `at-edit:ai-exerase` | ents | 删除（含块内实体） |
 | `at-edit:ai-mstretch` | ents windows disp | windows 为 `((p1 p2) ...)` 窗口对角点 |
 | `at-edit:ai-rotate-center` | ents ang | 绕各实体形心旋转，角度制 |
 | `at-edit:ai-dy-offset` | ent dirpt dist [side] | 向 dirpt 方向偏移 dist |
+| `at-edit:ai-partial-offset` | ent pt dist [side] | 多段线点选子段局部偏移；side=1 左侧/-1 右侧，缺省按 dist 符号 |
 | `at-edit:ai-multi-offset` | ents dists [side] | dists 为距离列表 |
 | `at-edit:ai-extrim` | targets boundaries [extend] | 修剪目标到边界 |
 | `at-edit:ai-clip-window` | ents pt1 pt2 keep-inside | 矩形框裁剪，保留框内/框外 |
@@ -86,6 +93,7 @@ CAD 命令行：`@I at-edit` 或 `(@:package-install "at-edit")`。
 | `at-edit:ai-scale-xy` | ents basept sx sy | X/Y 非等比缩放（块/线/多段线/点/文字等） |
 | `at-edit:ai-rect-angled` | p1 p2 ang [layer] | 按参考角度生成斜矩形 |
 | `at-edit:ai-rect-3pt` | p1 p2 width [layer] | 三点自由矩形，width 为带符号垂直宽度 |
+| `at-edit:ai-rectang` | p1 p2 p3 chamfer fillet [layer] | 全能矩形（三点定宽），支持倒角/圆角 |
 
 ### 多段线、转换与块
 
@@ -93,6 +101,7 @@ CAD 命令行：`@I at-edit` 或 `(@:package-install "at-edit")`。
 |---|---|---|
 | `at-edit:ai-pljoin` | ents [tol] [del] | 连接首尾相接的线弧为多段线 |
 | `at-edit:ai-pwidth` | ents width [head-tail] | head-tail 为 `(头宽 尾宽)` |
+| `at-edit:ai-polyout` | ents [del] [layer] | 带宽度多段线展开为闭合线框（开放 1 条、闭合 2 条），del 非 nil 删除原件 |
 | `at-edit:ai-add-vertex` | ent pt | 在最接近 pt 的边上插入顶点 |
 | `at-edit:ai-divide-vertex` | ent n make-3d | 每条子段等分插点（保凸度/变宽），可生成 3D 多段线 |
 | `at-edit:divide-vertex` | 无 | 等分插点交互入口 |
@@ -108,7 +117,9 @@ CAD 命令行：`@I at-edit` 或 `(@:package-install "at-edit")`。
 | `at-edit:ai-quick-block` | ents name basept [del-src] | 快速作块 |
 | `at-edit:ai-explode-block` | ents [depth] | 递归炸块，depth 缺省 10 |
 | `at-edit:ai-wipeout` | ent [del] | 封闭边界生成遮罩 |
+| `at-edit:ai-block-wipeout` | blocks [del] | 给图块添加遮罩：`blocks` 为块名/INSERT/选择集/列表，按块定义内闭合边界生成遮罩并写入块定义，`del` 非 nil 删除原边界；返回新遮罩列表 |
 | `at-edit:ai-erase-wipeout` | [ents] | 省略则删除全部遮罩 |
+| `at-edit:ai-wipeout-frame` | [state] | 查询/设置 WIPEOUTFRAME：nil 查询，0 关，1 显示并打印，2 仅显示，T/`"ON"`/`"OFF"`/`"TOGGLE"` 切换 |
 
 ### 局部放大（详图）
 
@@ -291,7 +302,7 @@ LWPOLYLINE / POLYLINE / INSERT / ELLIPSE / SPLINE；其余类型（HATCH、DIMEN
 | 多段线 | `ai-pl-reverse` `ai-extrude-vertex` `ai-distort-line` `ai-vertex-circles` |
 | 双线/边界 | `ai-width-line` `ai-doubleline-divide` `ai-double-line-trim` `ai-boundary-grid` `ai-sharp-corners` `ai-chamfer-corner` `ai-frame-trim` `ai-circle-clean` |
 | 符号/花样 | `ai-angle-line` `ai-arc-corner` `ai-pattern-line` `ai-line-with-circles` `ai-callout` `ai-solid-circle` `ai-mline` |
-| 复制 | `ai-trace-copy` `ai-direction-copy` `ai-angle-copy` `ai-inter-copy` `ai-self-break` |
+| 复制 | `ai-trace-copy` `ai-direction-copy` `ai-angle-copy` `ai-inter-copy` `ai-self-break` `ai-copy-along-curve` |
 | 系统/视图 | `ai-osnap` `ai-draw-angle` `ai-view-twist` `ai-start-point` |
 
 ```lisp
@@ -315,6 +326,23 @@ LWPOLYLINE 逐段裁剪，`双框内剪` 已按内框矩形裁剪直线/多段�
 
 ```lisp
 (at-edit:ai-connect-same (car (entsel)) (car (entsel)) nil)
+```
+
+## AI 调用：沿曲线等距复制（2026-12-28）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-edit:ai-copy-along-curve` | `obj curve count spacing layer align` | 沿路径曲线按弧长等距复制源图元；`spacing` 优先于 `count`，`align` 非 nil 按切线旋转 |
+| `at-edit:copy-along-curve` / `C:COPYALONGCURVE` | — | 交互入口：选对象 → 选路径曲线 → 间距（或回车改份数）→ 是否切线对齐 |
+
+- 路径支持 LINE/ARC/CIRCLE/ELLIPSE/SPLINE/LWPOLYLINE/POLYLINE/HELIX。
+- `count` 模式按整条路径等分，副本位于 `len/count .. len`；`spacing` 模式自路径起点
+  每 `spacing` 复制一份，直到不超过路径长度。
+- 源图元组以第一个图元的 10 组码为定位基点，整组平移；`align` 时以源图元方向为基准旋转。
+
+```lisp
+(at-edit:ai-copy-along-curve (car (entsel)) (car (entsel)) nil 100.0 nil T)
+(at-edit:ai-copy-along-curve (ssget) (car (entsel)) 5 nil nil nil)
 ```
 
 ## AI 调用：旋转视图（2026-12-08）
@@ -345,4 +373,90 @@ LWPOLYLINE 逐段裁剪，`双框内剪` 已按内框矩形裁剪直线/多段�
 (at-edit:ai-draworder (list a) "front" nil)
 (at-edit:ai-draworder (list a) "above" b)   ; 命令行提示「已置于对象 B 之上」
 (at-edit:ai-draworder (list a) "below" b)   ; 命令行提示「已置于对象 B 之下」
+```
+
+## 多段线局部偏移（pline.lsp，2026-12-28）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-edit:ai-partial-offset` | `ent pt dist side` | 点选多段线子段并沿该段法向平移局部段两端点；返回图元名 |
+| `at-edit:partial-offset` | — | 交互入口：选多段线并点取线段 → 指定偏移方向 → 偏移距离 |
+
+- `pt` 用于命中最近的子段（直线/圆弧段均可）；`dist` 非 0；`side` 为 `1`
+  （段方向左侧）或 `-1`（右侧），省略时按 `dist` 的正负号。
+- 只移动该段两个端点，相邻段随之连接；保留凸度、宽度、闭合状态与图层不变。
+
+```lisp
+(at-edit:ai-partial-offset (car (entsel)) '(5 0) 2.0 1)
+```
+
+
+## 带宽度多段线变线框（mini_mpolyout，edit-extra.lsp）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-edit:ai-polyout` | `ents del layer` | 把带全局宽度或逐段变宽的 LWPOLYLINE/POLYLINE 展开为闭合线框多段线；`del` 非 nil 删除源多段线，`layer` 为 nil 沿用源图层；返回新线框图元列表 |
+| `at-edit:polyout` / `C:MPOLYOUT` | — | 交互入口：选择带宽多段线 → 是否删除原件（默认是）→ 生成线框 |
+
+- 开放多段线生成 1 条闭合轮廓（左右偏移 + 端头封口），闭合多段线生成内外 2 条闭合环。
+- 直线段斜接；等宽弧段保留真实圆弧凸度；变宽直线按首尾宽度线性偏移；变宽弧段分段近似。
+- 无宽度的多段线自动跳过；弧段内偏半径小于半宽时跳过并提示。
+
+```lisp
+(at-edit:ai-polyout (ssget '((0 . "LWPOLYLINE"))) T nil)
+```
+
+
+## 合并重线 / 合并图层字样线型（mini_line_union / mini_multimerge，merge.lsp）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-edit:ai-line-union` | `ents tol policy` | 合并共线且重叠/相接的 LINE，并清理 LWPOLYLINE/POLYLINE 冗余共线顶点；`ents` 为 nil 时处理全图；`tol` 缺省 0.001；`policy`=`same`（默认，同层同色同线型）/`first`（保留最左首条属性）/`longest`（保留最长线段属性）；返回 alist `(("merged" . n) ("verts" . n) ("polylines" . n) ("deleted" . n))` |
+| `at-edit:line-union` / `C:LINEUNION` | — | 交互入口：选择线段/多段线（回车=全图忽略属性差异）→ 选择属性保留策略 |
+| `at-edit:ai-multimerge` | `kind pairs del` | `kind`=`layer`/`ltype`/`style`/`all`；`pairs` 为显式合并对 `((源 . 目标) ...)`，nil 按相同属性自动合并；`del` 非 nil 删除源表项定义；返回 alist `(("rewritten" . n) ("deleted" . n) ("merged" . n))` |
+| `at-edit:multimerge` / `C:MULTIMERGE` | — | 交互入口：选择合并类型 → 自动同属性合并或输入源/目标名称 |
+
+- 合并重线按属性分组；跨属性合并时按 `policy` 从合并组中挑选属性源图元，保留图层/颜色/线型/线型比例/线宽/真彩色。
+- 合并定义会改写所有布局与块定义内图元引用；合并线型同步改写图层表线型引用，合并文字样式同步改写标注样式文字样式句柄；删除源表项前会切换当前图层/线型/文字样式。
+- 0 / Defpoints / ByLayer / ByBlock / Continuous / Standard 等内置定义不会被删除（只改写引用）。
+
+```lisp
+(at-edit:ai-line-union (ssget) 0.001 "longest")
+(at-edit:ai-line-union nil 0.001 "same")
+(at-edit:ai-multimerge "layer" '(("WALL-A" . "WALL")) T)
+(at-edit:ai-multimerge "ltype" nil T)
+(at-edit:ai-multimerge "all" nil T)
+```
+
+
+## 检查闭合画圆（mini_chk_open，chk-open.lsp）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-edit:ai-chk-open` | `ents tol radius layer` | 检查 LINE/ARC/LWPOLYLINE/POLYLINE/SPLINE 闭合情况，在开口端点画圆标记；`tol` 缺省 0.001；`radius` 为 nil 时按开口点包围盒对角线 1% 自动取值；`layer` 为 nil 沿用源曲线图层；返回 alist `(("open" . n) ("closed" . n) ("points" . pts) ("circles" . ents))` |
+| `at-edit:chk-open` / `C:CHKOPEN` | — | 交互入口：选择曲线 → 检查开口并在开口端点画圆 |
+
+- 端点按距离容差聚类，未与其它端点相连的端点判为开口；同一位置只画一个标记圆。
+- 已闭合多段线（含未勾选闭合但首尾重合）、圆和椭圆计入 `closed`，不画圆；没有可检查曲线返回 nil。
+
+```lisp
+(at-edit:ai-chk-open (ssget) 0.001 nil nil)
+(at-edit:ai-chk-open (ssget '((0 . "LWPOLYLINE,LINE"))) 0.01 5.0 "MARK")
+```
+
+
+## 全能矩形（mini_3p_rectang，rect.lsp）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-edit:ai-rectang` | `p1 p2 p3 chamfer fillet layer` | 三点定矩形：`p1`/`p2` 为一边两端，`p3` 为第三点（宽度取到该边垂线的投影），也可直接传带符号数字宽度；`chamfer` 为倒角距离（数字或 `(d1 d2)`），`fillet` 为圆角半径（>0 优先于倒角）；返回闭合 LWPOLYLINE 图元，失败 nil |
+| `at-edit:rectang` / `C:3PRECT` | — | 交互入口：依次拾取一边两点与第三点 → 输入圆角半径或倒角距离（回车跳过） |
+
+- 支持任意角度与负宽度方向，倒角和圆角尺寸超过最短边时自动收缩，避免退化或自交。
+- 圆角以多段线凸度表示真实圆弧；倒角以直线段切角。
+- 保留原有 `at-edit:ai-rect-3pt`（三点自由矩形）与 `at-edit:ai-rect-angled`（斜矩形）。
+
+```lisp
+(at-edit:ai-rectang '(0 0) '(10 0) '(10 5) nil 1.0 "rectangle")
+(at-edit:ai-rectang '(0 0) '(10 0) 5 1.0 nil nil)
 ```

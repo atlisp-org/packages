@@ -3,7 +3,7 @@
         (:FULL-NAME . "@材料设备")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.0.2")
+        (:VERSION . "0.0.3")
         (:LOCALE . "CHS")
         (:CATEGORY . "建筑工程")
         (:REQUIRED . "base")
@@ -12,4 +12,5 @@
         (:URL . "http://atlisp.cn")
         (:FILES "material"
             "catalog-extra"
+            "material-draw"
             "catalog-sample.csv")))

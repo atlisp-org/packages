@@ -24,6 +24,7 @@
 | `prop.csv` | 属性数据 |
 | `psk-extra.lsp` | 管道图形补强（PL转管道/剖管符/跨越弯头） |
 | `psk-graph.lsp` | 管网图算法：连通分量检查、悬空端点/孤立线段、起终点路径 |
+| `psk-layer.lsp` | 图层/线型模板：按介质（冷冻水/冷凝水/冷媒等）自动取层与线型 |
 
 ## 依赖
 
@@ -88,3 +89,24 @@
 
 `lines` 参数接受单个线图元 ename、ename 列表、折线点表 `((x y) ...)` 或线段表
 `(((x y) (x y)) ...)`；支持 LINE / LWPOLYLINE / POLYLINE（闭合多段线自动补首尾段）。
+
+## 图层/线型模板（psk-layer.lsp）
+
+按管道介质自动获取图层与线型。图层索引（如 `CS-PIPE`）复用 `psk-get-customlayername`
+解析为配置图层名（未配置时退回索引名）；线型用内置标准定义自动创建（不依赖 `acad.lin`），
+已存在的图层保持原属性不变。内置介质：冷冻水供/回水（CS/CR）、热水供/回水（HS/HR）、
+冷热水供/回水（CHS/CHR）、冷却水供/回水（CTS/CTR）、冷媒（REF）、冷凝水（CD）。
+
+| 菜单 | 交互命令 | AI 入口 | 说明 |
+|---|---|---|---|
+| 管道2 → 按介质归层 | `(psk:layer-apply-medium)` | `psk:ai-layer-apply medium enames` | 图元归入模板图层、线型 ByLayer，返回数量 |
+| 管道2 → 介质图层预设 | `(psk:layer-preset)` | `psk:ai-layer-ensure medium` | 确保图层存在并返回图层名（交互同时设为当前层） |
+| — | — | `psk:ai-layer-template-get medium` | 查询介质模板（layer/color/linetype/lineweight） |
+| — | — | `psk:ai-pl-to-pipe-medium pl width medium` | 按介质 PL 转管道并归层 |
+
+```lisp
+(psk:ai-layer-template-get "CS")
+(psk:ai-layer-ensure "冷冻水")
+(psk:ai-layer-apply "冷凝水" (pickset:to-list (ssget)))
+(psk:ai-pl-to-pipe-medium (car (entsel)) 200 "冷媒")
+```

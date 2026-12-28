@@ -3,7 +3,7 @@
 酒店室内装修设计工具包：房型登记、房间复制/镜像/批量排房、饰面管理、FF&E 布置、
 房间饰面表、FF&E 清单、房号面积标注、饰面/天花平面表达（图案/颜色/图例）、
 墙面立面展开（含门窗洞口）、门窗块标记/自动推断/识别与门窗表、自定义 FF&E 目录、
-饰面工程量、房间检查、CSV 和 Excel 多工作表工作簿导出。
+饰面工程量、门窗门套与五金表、房间检查、CSV 和 Excel 多工作表工作簿导出。
 
 - 包名：`at-hotel`（分类：建筑工程，依赖 `base`）
 - 版本：0.7.0
@@ -70,6 +70,8 @@ CAD 命令行：`@I at-hotel`，或
 | 自动识别门窗 | `at-hotel:door-window-autotag` | 框选门窗块，自动推断房间/墙号/偏移/宽度并写入洞口 |
 | 洞口/门窗列表 | `at-hotel:opening-list` | 在命令行列出房间洞口/门窗 |
 | 门窗表 | `at-hotel:opening-schedule` | 导出洞口/门窗表 CSV |
+| 门套五金表 | `at-hotel:door-schedule` | 导出门套/门扇尺寸/五金配置表 CSV |
+| 五金汇总 | `at-hotel:hardware-summary` | 导出五金数量汇总 CSV |
 | FF&E 目录 | `at-hotel:ffe-catalog-show` | 查看内置+已加载 FF&E 目录 |
 | 加载 FF&E 目录 | `at-hotel:ffe-catalog-load` | 从 CSV 加载自定义 FF&E 目录并保存路径到图形 |
 | 重载 FF&E 目录 | `at-hotel:ffe-catalog-autoload` | 按图形保存路径重新加载自定义目录 |
@@ -77,7 +79,7 @@ CAD 命令行：`@I at-hotel`，或
 | FF&E 清单 | `at-hotel:ffe-schedule` | 导出 FF&E 清单 CSV |
 | 房间检查 | `at-hotel:room-check` | 检查缺房型/缺楼层/缺饰面/重复房号 |
 | 检查报告 | `at-hotel:check-report` | 导出检查报告 CSV |
-| 导出 Excel 工作簿 | `at-hotel:export-workbook` | 导出多工作表 Excel XML 工作簿（7 个 Sheet） |
+| 导出 Excel 工作簿 | `at-hotel:export-workbook` | 导出多工作表 Excel XML 工作簿（9 个 Sheet） |
 
 ## 数据约定
 
@@ -141,7 +143,24 @@ CAD 命令行：`@I at-hotel`，或
 
 - `at-hotel:ai-opening-list` 保持返回基本 5 元组；
 - `at-hotel:ai-opening-detail-list` 返回 7 元组（含编号、类型）；
-- `at-hotel:ai-opening-schedule` 导出完整门窗/洞口表。
+- `at-hotel:ai-opening-schedule` 导出完整门窗/洞口表；
+- `at-hotel:ai-door-schedule` 导出含分类/门套/门扇/五金的门套五金表；
+- `at-hotel:ai-hardware-summary` 汇总全部五金数量。
+
+### 门套与五金规则
+
+`at-hotel:ai-door-schedule` 按洞口类型与编号自动分类并推算门套/五金：
+
+| 分类 | 识别关键字（编号/类型） | 门套宽 | 门扇尺寸 | 五金配置 |
+|---|---|---|---|---|
+| 房门 | `DOOR`、`D-` | 60mm | 洞宽−120 × 洞高−60 | 房门锁+合页x3+门吸 |
+| 卫生间门 | `BATH`、`WC`、`卫生间`、`浴室` | 50mm | 洞宽−100 × 洞高−50 | 卫浴门锁+合页x3+门吸 |
+| 防火门 | `FIRE`、`FHM`、`FM`、`FD-`、`防火` | 60mm | 洞宽−120 × 洞高−60 | 防火门锁+闭门器+防火合页x3+门吸+顺序器 |
+| 窗 | `WINDOW`、`WIN` | — | 洞口尺寸 | 窗执手x2+滑撑x2+窗锁 |
+| 洞口 | 其他 | — | 洞口尺寸 | — |
+
+`at-hotel:ai-hardware-summary` 按 `+` 拆分五金配置并解析 `xN` 数量，
+按五金名称累加数量与门窗数。
 
 ### 门窗块自动推断
 
@@ -270,6 +289,8 @@ CUSTOM-BED,定制大床,活动家具,2000x2000,2000,2000,AH-BED-K
 | `at-hotel:ai-door-window-list` | `room-no` | 同 `ai-opening-detail-list` |
 | `at-hotel:ai-opening-clear` | `room-no` | 清除房间全部洞口，返回清除数量 |
 | `at-hotel:ai-opening-schedule` | `file` | 导出门窗/洞口表 CSV |
+| `at-hotel:ai-door-schedule` | `file` | 导出门套/门扇/五金配置表 CSV（含分类） |
+| `at-hotel:ai-hardware-summary` | `file` | 导出五金名称/数量/门窗数汇总 CSV |
 | `at-hotel:ai-door-window-tag` | `ent room-no wall-index offset width height sill code kind` | 给块参照写门窗标记 XDATA |
 | `at-hotel:ai-door-window-scan` | — | 扫描已标记块/匹配属性，写入洞口并去重 |
 | `at-hotel:ai-door-window-autotag` | `ent room-no code kind height sill` | 自动推断房间/墙/偏移/宽度并写入块标记；后 5 项可传 nil |
@@ -308,6 +329,8 @@ CUSTOM-BED,定制大床,活动家具,2000x2000,2000,2000,AH-BED-K
 (at-hotel:ai-opening-add "L1-101" 1 500 900 2100 0)
 (at-hotel:ai-door-window-add "L1-101" 1 300 900 2100 0 "D-01" "DOOR")
 (at-hotel:ai-opening-schedule "d:/hotel-openings.csv")
+(at-hotel:ai-door-schedule "d:/hotel-doors.csv")
+(at-hotel:ai-hardware-summary "d:/hotel-hardware.csv")
 (at-hotel:ai-wall-elevation "L1-101" '(6000 0) 3000 1200)
 (at-hotel:ai-ceiling-plans)
 (at-hotel:ai-finish-summary "d:/hotel-qty-summary.csv" 3000)
@@ -315,12 +338,14 @@ CUSTOM-BED,定制大床,活动家具,2000x2000,2000,2000,AH-BED-K
 (at-hotel:ai-export-workbook "d:/hotel-workbook.xml" 3000)
 ```
 
-Excel 工作簿包含 7 个工作表：
+Excel 工作簿包含 9 个工作表：
 
 - 房间表
 - 饰面表
 - FF&E 清单
 - 门窗表
+- 门套五金表
+- 五金汇总
 - 逐间工程量
 - 饰面汇总
 - 检查报告
@@ -344,7 +369,7 @@ Excel 工作簿包含 7 个工作表：
 
 ```lisp
 (load "w:/atlisp/packages/at-hotel/test.lsp")
-(at-hotel:test-run)   ;; 返回 T 表示全部通过
+(at-hotel:test-run)   ;; 返回 T 表示全部通过（54 项）
 ```
 
 ## CAD 实测记录（2026-12-17）

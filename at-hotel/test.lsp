@@ -149,6 +149,28 @@
            (at-hotel:opening-parse "1|500|900|2100|0|D-01|DOOR")))
   (at-hotel:test-check "洞口解析非法返回 nil"
     (null (at-hotel:opening-parse "bad")))
+  (at-hotel:test-check "门窗分类防火门"
+    (= "FIRE" (at-hotel:door-kind-classify "DOOR" "FHM-01")))
+  (at-hotel:test-check "门窗分类卫生间门"
+    (= "BATH" (at-hotel:door-kind-classify "DOOR" "BATH-01")))
+  (at-hotel:test-check "门窗分类房门"
+    (= "ROOM" (at-hotel:door-kind-classify "DOOR" "D-01")))
+  (at-hotel:test-check "门窗分类窗"
+    (= "WINDOW" (at-hotel:door-kind-classify "WINDOW" "W-01")))
+  (at-hotel:test-check "防火门含闭门器"
+    (at-hotel:str-has (nth 5 (at-hotel:door-spec "DOOR" "FHM-01" 1000 2100))
+                      "闭门器"))
+  (at-hotel:test-near "房门门扇宽"
+    (nth 3 (at-hotel:door-spec "DOOR" "D-01" 900 2100)) 780.0 1e-6)
+  (at-hotel:test-near "房门门扇高"
+    (nth 4 (at-hotel:door-spec "DOOR" "D-01" 900 2100)) 2040.0 1e-6)
+  (at-hotel:test-check "五金解析数量"
+    (equal '(("房门锁" 1) ("合页" 3))
+           (at-hotel:hardware-parse "房门锁+合页x3")))
+  (at-hotel:test-check "五金汇总累加"
+    (equal '(("合页" 6 2))
+           (at-hotel:hardware-upsert
+             (at-hotel:hardware-upsert nil "合页" 3) "合页" 3)))
   (at-hotel:test-check "CSV 拆分"
     (equal '("a" "b,c") (at-hotel:csv-split "a,\"b,c\"" ",")))
 

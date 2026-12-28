@@ -26,8 +26,12 @@ CAD 命令行：`@I at-interior`，或
 | 柜体平面 | `at-interior:cabinet` | 底边 + 深度 + 抽屉数 + 门数：外轮廓、抽屉区（p1 端 0.4W）、门区开放格 + 拉手 |
 | 柜体立面 | `at-interior:cabinet-elev` | 底边 + 柜高 + 门数：轮廓、门分格线、顶部拉手短线 |
 | 柜体剖面 | `at-interior:cabinet-sec` | 底边 + 柜高 + 搁板数 + 背板厚：轮廓、18 厚搁板均布、背板（靠 p2 端） |
+| 装修面板 | `at-interior:panel` | 底边 + 高 + 分格宽 + 收口宽 + 柜体高：外轮廓、收口内框、背板 STITCH 填充、竖向分格、底部柜体门/拉手 |
+| 高低柜 | `at-interior:gdgpm` | 底边 + 类型(平面/剖面) + 低/高柜高 + 低柜宽 + 深度 + 门数：平面画外轮廓/分界/门分格/拉手，剖面画高低轮廓/对齐线/搁板 |
 | 窗帘盒 | `at-interior:curtain` | 窗线 + 盒深 + 间隙 + 拉绳：盒体矩形、窗帘线、可选拉绳（0.8W 处） |
 | 玻璃隔断 | `at-interior:glass-wall` | 隔墙线 + 厚 + 门宽 + 门洞位置：双线、门洞断开斜纹玻璃带、门扇 + 开启弧 |
+| 门窗平面 | `at-interior:mfpm` | 洞口两点 + 类型(门/窗/组合) + 墙厚 + 开启侧：窗外框/内框/双玻璃线，门门垛线/门扇/开启弧，组合门+侧窗 |
+| 门窗剖面 | `at-interior:mfdb` | 洞口底边 + 类型(门/窗/组合) + 高度 + 窗台高：窗外框/内框/中梃/分格线，门外框/门扇/拉手，组合门+侧窗 |
 | 天花轮廓框 | `at-interior:elev-frame` | 选闭合折线 + 偏出高度 + 方向 + 方柱边长：各边立面矩形 + 角部方柱 + H= 文本 |
 | 天花平面线 | `at-interior:jianxian-plan` | 对角点 + 内缩 + 标高：轴对齐外框、内缩线、灯槽环带（宽 50）、中心标高符号 |
 | 天花线立面 | `at-interior:jianxian-elev` | 地线 + 主顶标高 + 槽距 + 下吊 + 板厚：地/墙/主顶/灯槽/副顶/板厚线 + 下吊灯 + 标高 |
@@ -56,8 +60,12 @@ CAD 命令行：`@I at-interior`，或
 | `at-interior:ai-cabinet` | `p1 p2 depth drawers doors side` | 柜体平面。depth 缺省 550，drawers/doors 缺省 0（doors=0 时门区均分 3 开放格）。`(at-interior:ai-cabinet '(0 0) '(3000 0) 550 2 2 0)` |
 | `at-interior:ai-cabinet-elev` | `p1 p2 height doors` | 柜体立面。height 缺省 800，doors 缺省 2（1=不分格）。`(at-interior:ai-cabinet-elev '(0 0) '(1200 0) 800 2)` |
 | `at-interior:ai-cabinet-sec` | `p1 p2 height shelves back-thk` | 柜体剖面。height 缺省 800，shelves 缺省 3（搁板厚 18），back-thk 缺省 9（0=不画）。`(at-interior:ai-cabinet-sec '(0 0) '(500 0) 800 3 9)` |
+| `at-interior:ai-panel` | `p1 p2 height panel-w trim cab-h` | 装修面板（柜体+背板+收口组合）。height 缺省 2400，panel-w 分格宽缺省 600，trim 收口宽缺省 50，cab-h 柜体高缺省 800（0=不画柜体）。`(at-interior:ai-panel '(0 0) '(2400 0) 2400 600 50 800)` |
+| `at-interior:ai-gdgpm` | `p1 p2 low-h high-h low-w depth doors typ` | 高低柜组合。低柜在 p1 端；low-h 缺省800、high-h 缺省2100（需>low-h）、low-w 缺省总宽40%、depth 缺省600（平面用）、doors 缺省2、typ `"sec"` 剖面（缺省）/ `"plan"` 平面。`(at-interior:ai-gdgpm '(0 0) '(2400 0) 800 2100 900 600 2 "sec")` |
 | `at-interior:ai-curtain` | `p1 p2 box-depth gap cord` | 窗帘盒。box-depth 缺省 200，gap 缺省 100，cord 1=画拉绳（缺省 0）。`(at-interior:ai-curtain '(0 0) '(1800 0) 200 100 1)` |
 | `at-interior:ai-glass-wall` | `p1 p2 thickness door-w door-pos` | 玻璃隔断。thickness 缺省 100，door-w 缺省 900（0=无门），door-pos 门洞中心比例 0~1 缺省 0.5。`(at-interior:ai-glass-wall '(0 0) '(4000 0) 100 900 0.5)` |
+| `at-interior:ai-mfpm` | `p1 p2 typ wall-thk side` | 门窗平面符号。typ `door`/`window`（缺省）/`combo`；wall-thk 墙厚缺省 200；side 门开启侧 0/1 缺省 0。`(at-interior:ai-mfpm '(0 0) '(1500 0) "window" 200 0)` |
+| `at-interior:ai-mfdb` | `p1 p2 typ height sill` | 门窗剖面/立面符号。typ 同上；height 窗缺省 1500、门/组合缺省 2100；sill 窗缺省 900、门/组合缺省 0。`(at-interior:ai-mfdb '(0 0) '(1500 0) "window" 1500 900)` |
 | `at-interior:ai-elev-frame` | `pline-ent height side thk` | 天花轮廓框。`pline-ent` 闭合折线 ename；height 缺省 3600，side 0=外扩（按质心判定）/1=内收，thk 方柱边长缺省 200。`(at-interior:ai-elev-frame (car (entsel "选折线: ")) 3600 0 200)` |
 | `at-interior:ai-jianxian-plan` | `p1 p2 offset elev` | 天花平面线。对角点；offset 内缩缺省 500（灯槽宽固定 50），elev 缺省 3000。`(at-interior:ai-jianxian-plan '(0 0) '(6000 4000) 500 3000)` |
 | `at-interior:ai-jianxian-elev` | `p1 p2 h1 dist drop thk` | 天花线立面。h1 主顶标高缺省 3600，dist 灯槽距墙缺省 300，drop 下吊缺省 400，thk 板厚缺省 12。`(at-interior:ai-jianxian-elev '(0 0) '(5000 0) 3600 300 400 12)` |
@@ -87,6 +95,7 @@ CAD 命令行：`@I at-interior`，或
 | `mi-weld` | 8 | 焊缝 |
 | `mi-tube` | 8 | 软管/管线（软管线用 DASHED） |
 | `mi-hole` | 8 | 背板开孔 |
+| `mi-mf` | 8 | 门窗平面/剖面符号 |
 
 图层由 `mi-ensure-layer` 按需创建（缺失的 DASHED 线型会自动加载，失败回退 CONTINUOUS）。
 
@@ -154,3 +163,34 @@ CAD 命令行：`@I at-interior`，或
 ```lisp
 (at-interior:ai-pipe-single '((0 0) (3000 0) (3000 2000)) 100 nil)
 ```
+
+## 圆管剖断线（2026-12-28）
+
+| 函数 / 命令 | 参数 | 说明 |
+|---|---|---|
+| `at-interior:ai-pipe-break` | `p1 p2 amp gap` | 无交互：沿 p1→p2 画双 S 形波浪剖断线；amp 波幅缺省 线长/12，gap 双线间距缺省 线长/8 |
+| `at-interior:pipe-break` / `C:pipe-break` | — | 交互：依次指定起点、终点、波幅、双线间距（菜单「圆管剖断线」） |
+
+```lisp
+(at-interior:ai-pipe-break '(0 0) '(100 0) 8 12)
+```
+
+成功返回两条 LWPOLYLINE 图元表，失败返回 `nil` 并 `princ` 提示；图层 `mi-tube`。
+
+## 门窗平面与剖面（doorwin.lsp，2026-12-28）
+
+| 函数 / 命令 | 参数 | 说明 |
+|---|---|---|
+| `at-interior:ai-mfpm` | `p1 p2 typ wall-thk side` | 无交互：门窗平面符号；typ `door`/`window`/`combo`，wall-thk 缺省 200，side 0/1 |
+| `at-interior:mfpm` / `C:mfpm` | — | 交互：菜单「门窗平面」（洞口两点→类型→墙厚→开启侧） |
+| `at-interior:ai-mfdb` | `p1 p2 typ height sill` | 无交互：门窗剖面/立面符号；height/sill 按类型取缺省值 |
+| `at-interior:mfdb` / `C:mfdb` | — | 交互：菜单「门窗剖面」（洞口底边→类型→高度→窗台高） |
+
+```lisp
+(at-interior:ai-mfpm '(0 0) '(1500 0) "window" 200 0)
+(at-interior:ai-mfdb '(0 0) '(900 0) "door")
+(at-interior:ai-mfpm '(0 0) '(1800 0) "combo" 200 0)
+```
+
+`combo` 为门+侧窗组合（门宽取 900 与总宽一半的较小值），mini_znmf 合并到此入口。
+成功返回图元表，尺寸无效返回 `nil` 并 `princ` 提示；图层 `mi-mf`。

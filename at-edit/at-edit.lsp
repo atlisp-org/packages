@@ -23,6 +23,7 @@
     ("复制到当前图层" "(at-edit:copy-to-clayer)")
     ("--" "--")
     ("单选动态偏移" "(at-edit:dy-offset)")
+    ("多段线局部偏移" "(at-edit:partial-offset)")
     ("多选多重偏移" "(at-edit:multi-offset)")
     ("--" "--")
     ("全能修剪" "(at-edit:extrim)")
@@ -38,6 +39,7 @@
     ("智能绘线" "(at-edit:smart-line)")
     ("连接多段线" "(at-edit:pljoin)")
     ("宽度批量修改" "(at-edit:pwidth)")
+    ("带宽度多段线变线框" "(at-edit:polyout)")
     ("增加顶点" "(at-edit:add-vertex)")
     ("等分插点" "(at-edit:divide-vertex)")
     ("删除顶点" "(at-edit:delete-vertex)")
@@ -57,7 +59,9 @@
     ("快速作块" "(at-edit:quick-block)")
     ("全能炸块" "(at-edit:explode-block)")
     ("由边界生成遮罩" "(at-edit:wipeout)")
-    ("删除遮罩" "(at-edit:erase-wipeout)"))))
+    ("块内边界生成遮罩" "(at-edit:block-wipeout)")
+    ("删除遮罩" "(at-edit:erase-wipeout)")
+    ("遮罩外框开关" "(at-edit:wipeout-frame)"))))
 
 ;; 按需加载函数库
 (defun at-edit:ensure-libs ()

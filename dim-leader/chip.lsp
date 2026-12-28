@@ -4,14 +4,22 @@
 (@:define-config 'dim-leader:side-distance 10.0 "布局7: 文字带距点群边界的距离")
 (@:define-config 'dim-leader:leader-colors "1 3 5 2 4 6 30 40" "引线循环颜色(ACI 空格分隔, 如 1 3 5 2 4 6), 空为不配色")
 
-(defun dim-leader:parse-colors (s / r)
-  (setq r nil)
-  (if (and s (= (type s) 'STR) (/= s ""))
-    (setq r (vl-catch-all-apply 'read (list (strcat "(" s ")")))))
-  (if (and (listp r) (vl-catch-all-error-p r))
-    (setq r nil))
-  (if (not (listp r)) (setq r nil))
-  r)
+(defun dim-leader:parse-colors (s / raw r c)
+  "解析 ACI 颜色表：接受空格分隔字符串（如 \"1 3 5\"）或整数表；
+仅保留 1..255 的整数，空串/非法串/越界值返回 nil（或过滤掉非法项）。"
+  (setq raw nil r nil)
+  (cond
+    ((stringp s)
+     (if (/= "" (vl-string-trim " \t\r\n" s))
+       (progn
+         (setq raw (vl-catch-all-apply 'read (list (strcat "(" s ")"))))
+         (if (vl-catch-all-error-p raw) (setq raw nil)))))
+    ((listp s) (setq raw s)))
+  (if (listp raw)
+    (foreach c raw
+      (if (and (numberp c) (= c (fix c)) (>= c 1) (<= c 255))
+        (setq r (cons (fix c) r)))))
+  (reverse r))
 
 (defun dim-leader:compact-side (g side up gap D K minX maxX yc
                                 / m maxh maxw rowPitch colPitch pairs order lo hi
@@ -20,8 +28,8 @@
   (foreach mm g
     (if (> (nth 3 mm) maxh) (setq maxh (nth 3 mm)))
     (if (> (nth 2 mm) maxw) (setq maxw (nth 2 mm))))
-  (setq rowPitch (+ maxh gap) colPitch (+ maxw gap))
-  (setq pairs nil r 0)
+  (setq rowPitch (+ maxh gap) colPitch (+ maxw gap)
+        pairs nil r 0)
   (foreach mm g
     (setq pairs (cons (cons (cadr (nth 0 mm)) r) pairs))
     (setq r (1+ r)))
@@ -59,12 +67,10 @@
                                   / gap D K items m ctr ent tm w h maxw maxh
                                     n nl srt i left right grp gs med up dn side
                                     minX maxX minY maxY yc res)
-  (setq gap (@:get-config 'dim-leader:gap))
-  (if (not (and (numberp gap) (> gap 0.0))) (setq gap 1.0))
-  (setq D (@:get-config 'dim-leader:side-distance))
-  (if (not (and (numberp D) (> D 0.0))) (setq D 10.0))
-  (setq K 3)
-  (setq items nil maxw 0.0 maxh 0.0)
+  (setq gap (dim-leader:cfg-gap)
+        D (dim-leader:cfg-positive (@:get-config 'dim-leader:side-distance) 10.0)
+        K 3
+        items nil maxw 0.0 maxh 0.0)
   (foreach m matched
     (setq ctr (nth 0 m) ent (nth 1 m)
           tm (dim-leader:text-metrics ent)
@@ -84,27 +90,27 @@
         (if (> (car m) maxX) (setq maxX (car m)))
         (if (< (cadr m) minY) (setq minY (cadr m)))
         (if (> (cadr m) maxY) (setq maxY (cadr m))))
-      (setq yc (/ (+ minY maxY) 2.0))
-      (setq srt (vl-sort items (function (lambda (a b) (< (car (nth 0 a)) (car (nth 0 b)))))))
-      (setq n (length srt) nl (fix (/ n 2)))
-      (setq i 0 left nil right nil)
+      (setq yc (/ (+ minY maxY) 2.0)
+            srt (vl-sort items (function (lambda (a b) (< (car (nth 0 a)) (car (nth 0 b))))))
+            n (length srt) nl (fix (/ n 2))
+            i 0 left nil right nil)
       (foreach it srt
         (if (< i nl) (setq left (cons it left)) (setq right (cons it right)))
         (setq i (1+ i)))
-      (setq left (reverse left) right (reverse right))
-      (setq res nil)
+      (setq left (reverse left) right (reverse right)
+            res nil)
       (foreach pair (list (list left 2) (list right 1))
         (setq grp (car pair) side (cadr pair))
         (if grp
           (progn
-            (setq gs (vl-sort grp (function (lambda (a b) (< (cadr (nth 0 a)) (cadr (nth 0 b)))))))
-            (setq med (cadr (nth 0 (nth (fix (/ (length gs) 2)) gs))))
-            (setq up nil dn nil)
+            (setq gs (vl-sort grp (function (lambda (a b) (< (cadr (nth 0 a)) (cadr (nth 0 b))))))
+                  med (cadr (nth 0 (nth (fix (/ (length gs) 2)) gs)))
+                  up nil dn nil)
             (foreach it gs
               (if (>= (cadr (nth 0 it)) med)
                 (setq up (cons it up))
                 (setq dn (cons it dn))))
-            (setq dn (reverse dn))
-            (setq res (append res (dim-leader:compact-side up side T gap D K minX maxX yc)))
-            (setq res (append res (dim-leader:compact-side dn side nil gap D K minX maxX yc))))))
+            (setq dn (reverse dn)
+                  res (append res (dim-leader:compact-side up side T gap D K minX maxX yc))
+                  res (append res (dim-leader:compact-side dn side nil gap D K minX maxX yc))))))
       res)))

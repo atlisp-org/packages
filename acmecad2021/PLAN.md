@@ -10,7 +10,7 @@
 ## 2. 现状功能清单
 | 函数 | 位置 | 功能 | 入口 |
 |---|---|---|---|
-| acmecad2021:open | acmecad2021.lsp:7 | 检查/下载 AcmeCAD2021.exe 后 `start-bg` 启动 | 菜单"外部程序>acmecad2021"（:5，菜单名 GBK 乱码） |
+| acmecad2021:open | acmecad2021.lsp:7 | 检测进程（已运行则提示）→ 检查/下载 AcmeCAD2021.exe → `start-bg` 启动 | 菜单"外部程序>acmecad2021"（:5） |
 
 ## 3. 新功能（NEW）
 - **F1 参数化批量转换（P2）**：在 CAD 内选择文件夹/文件列表，拼 AcmeCAD2021 命令行参数（`-i in.dwg -o out.pdf` 类）实现"框选 dwg → 批量转 PDF"，不离开 CAD。接口：`(acmecad2021:convert src-list dst-fmt /dst-dir)`，实现要点：`file:glob` 收集 + `startapp` 带参启动 + 完成后提示。
@@ -20,7 +20,7 @@
 ## 4. 改进（IMPROVE）
 - **I1 菜单乱码（P0）**：acmecad2021.lsp:5 `(@:add-menu "澶栭儴绋嬪簭" ...)` 是"外部程序"的 GBK 二次转码乱码，改为正确的 `"外部程序"`（与 alt-run 一致）。
 - **I2 下载失败反馈（P1）**：`@:down-and-unzip` 失败/断网时无提示，`findfile` 为 nil 时静默退出。补 `(@:prompt "下载失败...")`。
-- **I3 启动前进程检测（P2）**：已启动时避免重复拉起（`sys:list-process-name` 判断 AcmeCAD2021.exe）。
+- **I3 启动前进程检测（P2）✅ 2026-12-28**：`acmecad2021:open` 启动前用 `sys:list-process-name` 检查 AcmeCAD2021.exe（大小写不敏感，`vl-catch-all-apply` 容错）；已运行时 `(@:prompt ...)` 提示并跳过下载/启动，不重复拉起。
 
 ## 5. 重构（REFACTOR）
 - **R1 抽取外部程序启动器到 lib（P1）**：`findfile → @:down-and-unzip archives/X.zip bin → command "start-bg"` 模式在 acmecad2021 / alt-run / autohotkey / everything / pdftk / youyun-plot / doslib / opendcl ≥2 包复用。提取 `lib/src/ext/launch.lsp`：`(ext:launch 'app-name archive-relpath exe-relpath /args)`，各包 3 行调用。
@@ -36,7 +36,7 @@
 | R1 ext:launch 提取 | P1 | 2h（含 8 包改造） | lib 提交 |
 | I2 下载反馈 | P1 | 0.5h | — |
 | F1 批量转换 | P2 | 3h | 需确认 AcmeCAD2021 支持 CLI 参数 |
-| I3 进程检测 | P2 | 0.3h | — |
+| I3 进程检测 | P2 ✅ | 0.3h | 已完成 2026-12-28 |
 | F2/F3 | P3 | 各 2h | — |
 
 > 第三方软件封装，功能扩展受 AcmeCAD2021 自身能力限制；P0/P1 均为 LISP 层小改。

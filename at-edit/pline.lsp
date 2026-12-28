@@ -19,6 +19,7 @@
 ;;   quick-block / ai-quick-block    快速作块
 ;;   explode-block / ai-explode-block 递归炸块
 ;;   wipeout / ai-wipeout            由边界生成遮罩
+;;   block-wipeout / ai-block-wipeout 给块内闭合边界生成遮罩
 ;;   erase-wipeout / ai-erase-wipeout 删除遮罩
 ;; ============================================================
 
@@ -1785,6 +1786,265 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
       res)))
 
 ;; ------------------------------------------------------------
+;; 15b. 给图块添加遮罩（块内闭合边界生成 WIPEOUT）
+;; ------------------------------------------------------------
+
+(defun at-edit:bw-name-of (x / ty d name)
+  "内部：把块名/块引用/块表头图元转为块名字符串，失败返回 nil。"
+  "string 或 nil"
+  "(at-edit:bw-name-of (car (entsel)))"
+  (cond
+    ((= 'STR (type x)) x)
+    ((and (= 'ENAME (type x)) (entget x))
+     (setq ty (at-edit:ent-type x)
+           d (entget x))
+     (cond
+       ((= ty "INSERT") (entity:getdxf x 2))
+       ((= ty "BLOCK")
+        (if (assoc 2 d) (cdr (assoc 2 d)) nil))
+       (t nil)))
+    (t nil)))
+
+(defun at-edit:bw-block-ok-p (name / rec flags)
+  "内部：判断块定义是否存在且不是外部参照。"
+  "T 或 nil"
+  "(at-edit:bw-block-ok-p \"MYBLK\")"
+  (setq rec (tblsearch "BLOCK" name))
+  (if (null rec)
+    nil
+    (progn
+      (setq flags (if (assoc 70 rec) (cdr (assoc 70 rec)) 0))
+      (if (logand 4 flags) nil T))))
+
+(defun at-edit:bw-block-ents (name / b v d res)
+  "内部：取块定义内的图元名列表（不含 ENDBLK）。"
+  "图元名列表"
+  "(at-edit:bw-block-ents \"MYBLK\")"
+  (setq b (tblobjname "BLOCK" name))
+  (if b
+    (progn
+      (setq v (entnext b))
+      (while (and v
+                  (setq d (entget v))
+                  (not (member (cdr (assoc 0 d))
+                               '("ENDBLK" "ENDSEQ"))))
+        (setq res (append res (list v)))
+        (setq v (entnext v))))
+    nil)
+  res)
+
+(defun at-edit:bw-closed-p (ent / ty data pts closed d)
+  "内部：判断图元是否可作为遮罩边界（闭合曲线）。"
+  "T 或 nil"
+  "(at-edit:bw-closed-p (car (entsel)))"
+  (setq ty (at-edit:ent-type ent))
+  (cond
+    ((member ty '("LWPOLYLINE" "POLYLINE"))
+     (setq data (at-edit:pline-data ent))
+     (if data
+       (progn
+         (setq pts (car data)
+               closed (nth 5 data))
+         (if (and (>= (length pts) 3)
+                  (or closed
+                      (< (at-edit:2d-dist (car pts) (car (reverse pts)))
+                         1e-6)))
+           T nil))
+       nil))
+    ((member ty '("CIRCLE" "ELLIPSE")) T)
+    ((= ty "SPLINE")
+     (setq d (entget ent))
+     (if (= 1 (logand 1 (if (assoc 70 d) (cdr (assoc 70 d)) 0))) T nil))
+    (t nil)))
+
+(defun at-edit:bw-copy-obj (obj owner / doc arr res lst)
+  "内部：用 CopyObjects 把 VLA 对象复制到指定 owner，返回新 ename 或 nil。"
+  "ename 或 nil"
+  "(at-edit:bw-copy-obj obj mspace)"
+  (if (or (null obj) (null owner))
+    nil
+    (progn
+      (setq doc (vla-get-activedocument (vlax-get-acad-object)))
+      (setq arr (vlax-make-safearray vlax-vbObject '(0 . 0)))
+      (vlax-safearray-put-element arr 0 obj)
+      (setq res (vl-catch-all-apply
+                 'vla-CopyObjects
+                 (list doc arr owner)))
+      (if (or (null res) (vl-catch-all-error-p res))
+        nil
+        (progn
+          (setq lst (vl-catch-all-apply
+                     'vlax-safearray->list (list res)))
+          (if (and lst (listp lst) (car lst)
+                   (not (vl-catch-all-error-p lst)))
+            (progn
+              (setq lst (vl-catch-all-apply
+                         'vlax-vla-object->ename (list (car lst))))
+              (if (or (null lst) (vl-catch-all-error-p lst))
+                nil
+                lst))
+            nil))))))
+
+(defun at-edit:bw-send-back (blkobj ent / dict st obj arr res)
+  "内部：把块定义内图元移到块绘制顺序最底层（失败静默）。"
+  "T 或 nil"
+  "(at-edit:bw-send-back blkobj ent)"
+  (setq res nil)
+  (if (and blkobj ent)
+    (progn
+      (setq dict (vl-catch-all-apply
+                  'vla-GetExtensionDictionary (list blkobj)))
+      (if (vl-catch-all-error-p dict) (setq dict nil))
+      (if dict
+        (setq st (vl-catch-all-apply
+                  'vla-GetObject (list dict "ACAD_SORTENTS")))
+        (setq st nil))
+      (if (or (null st) (vl-catch-all-error-p st))
+        (if dict
+          (setq st (vl-catch-all-apply
+                    'vla-AddObject
+                    (list dict "AcDbSortentsTable" "ACAD_SORTENTS")))
+          nil)
+        nil)
+      (if (and st (not (vl-catch-all-error-p st)))
+        (progn
+          (setq obj (vl-catch-all-apply
+                     'vlax-ename->vla-object (list ent)))
+          (if (and obj (not (vl-catch-all-error-p obj)))
+            (progn
+              (setq arr (vlax-make-safearray
+                         vlax-vbObject '(0 . 0)))
+              (vlax-safearray-put-element arr 0 obj)
+              (setq res (vl-catch-all-apply
+                         'vla-MoveToBottom (list st arr)))
+              (if (vl-catch-all-error-p res)
+                (setq res nil)
+                (setq res T))))))))
+  res)
+
+(defun at-edit:bw-boundary->wipeout (e blkobj mspace del
+                                       / temp last-ent w wblk layer)
+  "内部：把块内一条闭合边界转为遮罩并写回块定义，返回新遮罩或 nil。"
+  "ename 或 nil"
+  "(at-edit:bw-boundary->wipeout e blkobj mspace nil)"
+  (setq temp (at-edit:bw-copy-obj (vlax-ename->vla-object e) mspace)
+        wblk nil)
+  (if (null temp)
+    nil
+    (progn
+      (setq last-ent (entlast))
+      (vl-catch-all-apply
+       (function (lambda () (command "_.WIPEOUT" "_P" temp)))
+       nil)
+      (setq w (entlast))
+      (if (and w (not (equal w last-ent))
+               (= "WIPEOUT" (at-edit:ent-type w)))
+        (progn
+          (setq wblk (at-edit:bw-copy-obj
+                      (vlax-ename->vla-object w) blkobj))
+          (if wblk
+            (progn
+              (setq layer (entity:getdxf e 8))
+              (if layer
+                (vl-catch-all-apply
+                 'vla-put-Layer
+                 (list (vlax-ename->vla-object wblk) layer)))
+              (at-edit:bw-send-back blkobj wblk)
+              (if del
+                (vl-catch-all-apply
+                 'vla-delete (list (vlax-ename->vla-object e))))))
+          (if (and w (entget w))
+            (vl-catch-all-apply 'entdel (list w))))
+        (progn
+          (princ "\n边界无法生成遮罩。")
+          nil))
+      (if (and temp (entget temp))
+        (vl-catch-all-apply 'entdel (list temp)))
+      wblk)))
+
+(defun at-edit:ai-block-wipeout (blocks del
+                                 / lst x name names ents blkobj doc
+                                   mspace e wblk res)
+  "AI 调用：给图块添加遮罩——按块定义内闭合边界生成遮罩(WIPEOUT)。
+参数: blocks 块名 / INSERT 图元 / 选择集 / 图元或块名列表；
+      del 非 nil 时生成后删除块内原边界（默认保留边界）。
+支持块内闭合 LWPOLYLINE/POLYLINE/CIRCLE/ELLIPSE/SPLINE 边界；
+遮罩写入块定义（被同一块的所有参照共享），置于块绘制顺序底层，
+跳过外部参照块与无闭合边界的块。
+返回: 新生成的 WIPEOUT 图元列表，未生成返回 nil。
+示例: (at-edit:ai-block-wipeout (ssget '((0 . \"INSERT\"))) nil)
+      (at-edit:ai-block-wipeout \"MYBLK\" T)"
+  "图元列表或 nil"
+  "(at-edit:ai-block-wipeout (ssget '((0 . \"INSERT\"))) nil)"
+  (if (= 'PICKSET (type blocks))
+    (setq lst (pickset:to-list blocks))
+    (if (listp blocks)
+      (setq lst blocks)
+      (setq lst (list blocks))))
+  (setq names nil)
+  (foreach x lst
+    (setq name (at-edit:bw-name-of x))
+    (if (and name
+             (at-edit:bw-block-ok-p name)
+             (not (member name names)))
+      (setq names (append names (list name)))))
+  (if (null names)
+    (progn
+      (princ "\nat-edit:ai-block-wipeout: 没有有效的块定义。")
+      nil)
+    (progn
+      (setq doc (vla-get-activedocument (vlax-get-acad-object))
+            mspace (vla-get-ModelSpace doc)
+            res nil)
+      (foreach name names
+        (setq blkobj (vl-catch-all-apply
+                      'vla-item (list (vla-get-Blocks doc) name)))
+        (if (vl-catch-all-error-p blkobj) (setq blkobj nil))
+        (setq ents (if blkobj (at-edit:bw-block-ents name) nil))
+        (cond
+          ((null blkobj)
+           (princ (strcat "\n块 " name " 不存在或无法访问。")))
+          ((null ents)
+           (princ (strcat "\n块 " name " 内没有图元。")))
+          (t
+           (setq wblk nil)
+           (foreach e ents
+             (if (at-edit:bw-closed-p e)
+               (progn
+                 (setq wblk (at-edit:bw-boundary->wipeout
+                             e blkobj mspace del))
+                 (if wblk
+                   (setq res (append res (list wblk)))))))
+           (if (null wblk)
+             (princ (strcat "\n块 " name " 内未找到闭合边界。"))))))
+      (if res
+        (progn
+          (vl-catch-all-apply 'vla-Regen (list doc 1))
+          res)
+        nil))))
+
+(defun at-edit:block-wipeout (/ ents res)
+  "给图块添加遮罩（选择块参照，按块内闭合边界生成遮罩）"
+  "新生成的遮罩图元列表或 nil"
+  "(at-edit:block-wipeout)"
+  (setq ents (at-edit:pl-ssget "\n选择要添加遮罩的图块: " "INSERT"))
+  (if (null ents)
+    (progn (princ "\n未选择图块。") nil)
+    (progn
+      (at-edit:pl-undo-begin)
+      (setq res (at-edit:ai-block-wipeout ents nil))
+      (at-edit:pl-undo-end)
+      (princ (strcat "\n已在块内生成 "
+                     (itoa (if res (length res) 0))
+                     " 个遮罩。"))
+      res)))
+
+(defun c:BLOCKWIPEOUT ()
+  "给图块添加遮罩命令"
+  (at-edit:block-wipeout)
+  (princ))
+
+;; ------------------------------------------------------------
 ;; 16. 删除遮罩
 ;; ------------------------------------------------------------
 
@@ -1816,6 +2076,66 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
   (at-edit:pl-undo-end)
   (princ (strcat "\n已删除 " (itoa (if res (length res) 0)) " 个遮罩。"))
   res)
+
+;; ------------------------------------------------------------
+;; 17. 遮罩外框开关（WIPEOUTFRAME）
+;; ------------------------------------------------------------
+
+(defun at-edit:ai-wipeout-frame (state / cur res r)
+  "AI 调用：查询或设置遮罩外框显示状态(WIPEOUTFRAME)
+参数: state=nil 查询当前值；0 关闭；1 显示并打印；2 仅显示不打印；
+      T 开启；字符串 ON/OFF/TOGGLE 切换开关
+返回: 设置后的整数值，变量不可用/设置失败返回 nil
+示例: (at-edit:ai-wipeout-frame nil) => 1
+      (at-edit:ai-wipeout-frame 0) => 0
+      (at-edit:ai-wipeout-frame \"TOGGLE\") => 1"
+  (setq cur (vl-catch-all-apply 'getvar (list "WIPEOUTFRAME")))
+  (if (or (null cur) (vl-catch-all-error-p cur))
+    (progn (princ "\n当前 CAD 不支持 WIPEOUTFRAME 系统变量。") nil)
+    (if (null state)
+      cur
+      (progn
+        (setq res
+          (cond
+            ((eq state t) 1)
+            ((and (stringp state)
+                  (member (strcase state) '("ON" "1")))
+             (if (< cur 1) 1 cur))
+            ((and (stringp state)
+                  (member (strcase state) '("OFF" "0")))
+             0)
+            ((and (stringp state)
+                  (member (strcase state) '("TOGGLE")))
+             (if (= cur 0) 1 0))
+            ((numberp state)
+             (if (= state 0) 0 (if (= state 2) 2 1)))
+            (t nil)))
+        (if (null res)
+          (progn (princ "\n无效的 WIPEOUTFRAME 状态值。") nil)
+          (progn
+            (setq r (vl-catch-all-apply 'setvar (list "WIPEOUTFRAME" res)))
+            (if (or (null r) (vl-catch-all-error-p r))
+              (progn (princ "\n设置 WIPEOUTFRAME 失败。") nil)
+              (at-edit:ai-wipeout-frame nil))))))))
+
+(defun at-edit:wipeout-frame (/ cur res)
+  "遮罩外框开关（切换 WIPEOUTFRAME 显示状态）"
+  "切换后的整数值或 nil"
+  "(at-edit:wipeout-frame)"
+  (setq cur (at-edit:ai-wipeout-frame nil))
+  (if (null cur)
+    nil
+    (progn
+      (setq res (at-edit:ai-wipeout-frame (if (= cur 0) 1 0)))
+      (if res
+        (princ (strcat "\n遮罩外框已" (if (= res 0) "关闭" "开启") "。"))
+        (princ "\n遮罩外框切换失败。"))
+      res)))
+
+(defun c:WIPEOUTFRAME ()
+  "遮罩外框开关命令"
+  (at-edit:wipeout-frame)
+  (princ))
 
 ;; ------------------------------------------------------------
 ;; 满铺 / 局部变虚 / 挖路（复现 iMini 多段线处理）
@@ -2101,3 +2421,165 @@ ent: 多段线；rad: 半径；pts: 点表；tol: 拾取容差（nil 不校验�
               (setq p (at-edit:ai-fillet-vertex ent rad pts tol))
               (command "_.UNDO" "End")
               p)))))
+
+;; ------------------------------------------------------------
+;; 局部偏移（mini_patrial_offset）
+;; ------------------------------------------------------------
+
+(defun at-edit:pl-seg-pick (ent pt / data pts bulges closed n m i p1 p2 b
+                                  q d best bi b1 b2 dx dy dl)
+  "在多段线上找离 pt 最近的子段，返回 (段号 起点 终点 左法向 段长) 或 nil。
+左法向为段方向 (起点->终点) 逆时针旋转 90° 的单位向量。"
+  "list 或 nil"
+  "(at-edit:pl-seg-pick (car (entsel)) '(5 0))"
+  (if (and ent pt)
+    (progn
+      (setq data (at-edit:pline-data ent))
+      (if (null data)
+        nil
+        (progn
+          (setq pts (car data)
+                bulges (cadr data)
+                closed (nth 5 data)
+                n (length pts)
+                m (if closed n (1- n))
+                pt (at-edit:2d pt)
+                i 0
+                best nil
+                bi nil
+                b1 nil
+                b2 nil)
+          (while (< i m)
+            (setq p1 (nth i pts)
+                  p2 (if (< (1+ i) n) (nth (1+ i) pts) (car pts))
+                  b (if (and bulges (nth i bulges)) (nth i bulges) 0.0)
+                  q (at-edit:pl-closest-on-seg pt (list p1 p2 b)))
+            (if q
+              (progn
+                (setq d (at-edit:2d-dist pt q))
+                (if (or (null best) (< d best))
+                  (setq best d
+                        bi i
+                        b1 p1
+                        b2 p2))))
+            (setq i (1+ i)))
+          (if (null bi)
+            nil
+            (progn
+              (setq dx (- (car b2) (car b1))
+                    dy (- (cadr b2) (cadr b1))
+                    dl (sqrt (+ (* dx dx) (* dy dy))))
+              (if (<= dl 1e-12)
+                nil
+                (list bi b1 b2
+                      (list (- (/ dy dl)) (/ dx dl))
+                      dl)))))))
+    nil))
+
+(defun at-edit:ai-partial-offset (ent pt dist side
+                                  / ty data pts bulges w1s w2s gw closed
+                                  n hit idx nrm signed v idx2 newpts lw)
+  "AI 入口：多段线局部偏移（mini_patrial_offset）。
+   ent: 多段线(POLYLINE/LWPOLYLINE)；pt: 点选位置，取离它最近的子段；
+   dist: 偏移距离（非 0）；side: 1 = 段方向左侧，-1 = 右侧，
+   缺省按 dist 符号（正=左侧，负=右侧）。
+   只沿该段法向平移该段两端点，相邻段随之连接；保留凸度、宽度、
+   图层与闭合标志。返回修改后的图元名，失败返回 nil。
+  示例: (at-edit:ai-partial-offset (car (entsel)) '(5 0) 2.0 1)"
+  "图元名或 nil"
+  "(at-edit:ai-partial-offset (car (entsel)) '(5 0) 2.0 1)"
+  (setq ty (at-edit:ent-type ent))
+  (if (and (member ty '("LWPOLYLINE" "POLYLINE"))
+           pt
+           (numberp dist)
+           (/= (float dist) 0.0))
+    (progn
+      (setq data (at-edit:pline-data ent))
+      (if (null data)
+        nil
+        (progn
+          (setq pts (car data)
+                bulges (cadr data)
+                w1s (caddr data)
+                w2s (cadddr data)
+                gw (nth 4 data)
+                closed (nth 5 data)
+                n (length pts))
+          (if (>= n 3)
+            (progn
+              (setq hit (at-edit:pl-seg-pick ent pt))
+              (if (null hit)
+                nil
+                (progn
+                  (setq idx (car hit)
+                        nrm (nth 3 hit)
+                        signed (if (and (numberp side) (/= side 0.0))
+                                 (* (abs (float dist))
+                                    (if (< side 0.0) -1.0 1.0))
+                                 (float dist))
+                        v (at-edit:v2scale nrm signed)
+                        idx2 (if closed
+                               (if (= idx (1- n)) 0 (1+ idx))
+                               (1+ idx)))
+                  (setq newpts (at-edit:pl-set-nth
+                                pts idx
+                                (at-edit:v2add (nth idx pts) v)))
+                  (setq newpts (at-edit:pl-set-nth
+                                newpts idx2
+                                (at-edit:v2add (nth idx2 newpts) v)))
+                  (setq lw (if (= ty "LWPOLYLINE")
+                             ent
+                             (at-edit:pl-to-lw ent)))
+                  (if lw
+                    (at-edit:pl-put-verts lw newpts bulges
+                                          w1s w2s closed gw)
+                    nil)))))
+            (progn
+              (princ "\nat-edit:ai-partial-offset: 多段线至少需要 3 个顶点。")
+              nil))))
+    (progn
+      (if (not (member ty '("LWPOLYLINE" "POLYLINE")))
+        (princ "\nat-edit:ai-partial-offset: 只支持 LWPOLYLINE/POLYLINE。"))
+      nil)))
+
+(defun at-edit:partial-offset (/ sel ent pt dp dist hit side res)
+  "交互入口：选择多段线并点取要偏移的线段，指定方向与距离后局部偏移。"
+  "图元名或 nil"
+  "(at-edit:partial-offset)"
+  (at-edit:ensure-libs)
+  (setq sel (entsel "\n选择多段线(点取要偏移的线段): "))
+  (if (null sel)
+    (progn (princ "\n未选择多段线。") nil)
+    (progn
+      (setq ent (car sel)
+            pt (cadr sel))
+      (if (not (member (at-edit:ent-type ent) '("LWPOLYLINE" "POLYLINE")))
+        (progn (princ "\n不是多段线。") nil)
+        (progn
+          (setq dp (getpoint "\n指定偏移方向: "))
+          (if (null dp)
+            nil
+            (progn
+              (setq dist (getdist "\n偏移距离 <10>: "))
+              (if (null dist) (setq dist 10.0))
+              (setq hit (at-edit:pl-seg-pick ent pt))
+              (if (or (null hit) (<= (abs dist) 0.0))
+                (progn
+                  (princ "\n点未落在多段线段上或距离无效。")
+                  nil)
+                (progn
+                  (setq side
+                        (if (>= (at-edit:v2dot
+                                 (at-edit:v2sub (at-edit:2d dp)
+                                                (at-edit:2d pt))
+                                 (nth 3 hit))
+                                0.0)
+                          1
+                          -1))
+                  (command "_.UNDO" "Begin")
+                  (setq res (at-edit:ai-partial-offset
+                             ent pt (abs dist) side))
+                  (command "_.UNDO" "End")
+                  (if res
+                    (progn (princ "\n已局部偏移多段线。") res)
+                    nil))))))))))

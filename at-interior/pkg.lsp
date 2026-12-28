@@ -10,5 +10,5 @@
     (:OPENSOURCE . 0)
     (:DESCRIPTION . "装修设计工具：柜类平面剖面、天花角线、灯具布置、玻璃隔断、板材截面、焊缝管线等，复现 iMini 装修类命令。")
     (:URL . "http://atlisp.cn")
-    (:FILES "at-interior" "furniture" "ceiling" "sec" "detail" "detail2" "pipe"
+    (:FILES "at-interior" "furniture" "ceiling" "sec" "detail" "detail2" "doorwin" "pipe"
             "interior-extra")))

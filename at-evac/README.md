@@ -132,8 +132,11 @@ AutoCAD 2021-2024（net48），2025+ / ZWCAD / GStarCAD / BricsCAD 走回退路�
 | `at-evac:draw-agents` | `result t opts` | 画时间 t 的人员标记 |
 | `at-evac:draw-grid` | `result opts` | 网格距离场采样点 |
 | `at-evac:from-fire` | `fire-params exits sources` | 消防参数 → 网络模式 params |
-| `at-evac:fire-simulate` | `fire-params exits sources` | 消防参数 → 仿真 |
-| `at-evac:fire-simulate-csv` | `fire-params exits sources file` | 消防参数 → CSV |
+| `at-evac:ensure-validate` | — | 按需加载 at-validate（可选依赖），可用返回 T |
+| `at-evac:fire-auto-check` | `fire-params` | 自动调用 at-validate:ai-fire-check，返回检查结果/nil |
+| `at-evac:fire-simulate` | `fire-params exits sources` | 消防参数 → 仿真（自动调用 at-validate，结果附 `fire-check`） |
+| `at-evac:fire-eval` | `fire-params exits sources` | 自动组合消防检查 + 仿真，返回检查结果并附 `evac-time`/`evac` |
+| `at-evac:fire-simulate-csv` | `fire-params exits sources file` | 消防参数 → CSV（自动调用 at-validate，不改 CSV 格式） |
 | `at-evac:smoke-at-point` | `zones pt t` | 矩形烟区取值 |
 | `at-evac:smoke-cell` | `grid smoke zones t idx` | 网格单元烟雾值 |
 | `at-evac:smoke-blocked-p` | `sm` | 是否因烟不可用 |
@@ -277,6 +280,9 @@ AutoCAD 2021-2024（net48），2025+ / ZWCAD / GStarCAD / BricsCAD 走回退路�
   完整隔墙 → unreachable 5；带缺口隔墙路径绕行且不穿障碍；
   网格距离场采样 200 点。
 - E5：消防 corridors + 出口/人员源 → 事件模式仿真（2 人 → 93.34s，默认预动作 60s）。
+- E5 自动联动：`fire-simulate`/`fire-simulate-csv` 按需加载并自动调用
+  `at-validate:ai-fire-check`；`fire-eval` 返回检查结果 + `evac-time`/`evac`；
+  未安装/加载 at-validate 时保持原仿真行为（不产生硬依赖）。
 - 烟雾耦合：出口区 temp=80 → 0 疏散/1 未完成/1 暴露/1 烟封锁；
   全走廊能见度 3m → 17.0s 增至 55.0s、min-visibility 3.0；
   全走廊 CO 1000ppm → 1 人失能、max-co 1000。

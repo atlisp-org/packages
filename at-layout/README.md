@@ -30,6 +30,7 @@
 | `add-mapsheet.lsp` | |
 | `lock-vp.lsp` | |
 | `purge.lsp` | |
+| `layout-dcl.lsp` | 通用 DCL 参数对话框（交互入口参数表单） |
 | `detail.lsp` | 模型空间局部放大（详图） |
 
 ## 作者
@@ -70,6 +71,9 @@
 | 同步对齐视口 | `@layout:vp-sync` | 把一组视口按网格对齐排布（行列、间距可设，自动列数） |
 | 在模型空间绘制视口外框 | `@layout:vp-outline` | 在模型空间为每个视口画带编号的外框（线+文字，可指定图层） |
 | 视口锁定或解锁 | `@layout:vport-lock` | 锁定/解锁视口（DXF 70 bit 16） |
+| 关闭视口显示 | `@layout:vplayer-off` | 关闭所选视口显示（Display=False，不删除视口） |
+| 打开视口显示 | `@layout:vplayer-on` | 打开所选视口显示（Display=True） |
+| 视口分离 | `@layout:vplayer-iso` | 打开所选视口、关闭同布局其余视口 |
 | 视口图层状态编辑 | `@layout:vplayer` | 逐个视口设置 `图层=状态|...`（on/off/freeze/thaw），保存到视口 xdata 并应用 |
 | 视口选层变灰 | `@layout:vport-grey` | 把视口内（或指定）图层置灰，原颜色记在 xdata 供还原 |
 | 还原视口颜色 | `@layout:vport-ungrey` | 还原被置灰的图层颜色 |
@@ -94,6 +98,9 @@
 | `@layout:ai-vp-sync` | 一组视口按网格对齐（rows/cols=0 自动，gap 缺省 500），返回已移动视口列表 | `(@layout:ai-vp-sync (@layout:vports) 2 3 500)` |
 | `@layout:ai-vp-outline` | 在模型空间为布局内视口画带编号外框（layer nil=ML_OUTLINE），返回实体列表 | `(@layout:ai-vp-outline nil nil)` |
 | `@layout:ai-vport-lock` | 锁定/解锁一组视口（DXF 70 bit 16），返回已改视口列表 | `(@layout:ai-vport-lock (@layout:vports) t)` |
+| `@layout:ai-vplayer-off` | 关闭一组视口显示（Display=False，跳过主视口），返回已关闭视口列表 | `(@layout:ai-vplayer-off (@layout:vports))` |
+| `@layout:ai-vplayer-on` | 打开一组视口显示（Display=True，跳过主视口），返回已打开视口列表 | `(@layout:ai-vplayer-on (@layout:vports))` |
+| `@layout:ai-vplayer-iso` | 视口分离：打开所选视口并关闭同布局其余视口，返回已打开所选视口列表 | `(@layout:ai-vplayer-iso (list vp))` |
 | `@layout:ai-vplayer` | 设置视口图层状态并保存 xdata + 立即应用，返回已应用对列表 | `(@layout:ai-vplayer vp '(("A" . "off") ("B" . "freeze")))` |
 | `@layout:ai-vplayer-query` | 读取视口上已保存的图层状态，返回对列表 | `(@layout:ai-vplayer-query vp)` |
 | `@layout:ai-vplayer-apply` | 把视口上已保存的图层状态应用到图层表，返回已应用对列表 | `(@layout:ai-vplayer-apply vp)` |
@@ -141,6 +148,24 @@
   (list "circle" '(0 0 0) 50.0))
 ```
 
+## 入口收敛（F7，2026-12-28）
+
+合并/分图交互入口已收敛，旧函数名保持兼容（薄封装）：
+
+| 场景 | 规范入口 | 兼容入口 |
+|------|----------|----------|
+| 布局合并（主视口网格排布，删源布局） | `@layout:layout-merge` / `@layout:ai-layout-merge` | — |
+| 复制布局图纸内容到首个布局（源布局保留） | — | `@layout:merge` / `@layout:merge-selelected` / `@layout:merge-next` |
+| 布局分图（一个布局多视口→多个布局） | `@layout:layout-isolate` / `@layout:ai-layout-isolate` | — |
+| 模型空间图元分图到布局视口 | `@layout:divide-map` / `divide-cluster` / `divide-rectangle` / `divide-insert` | — |
+
+- 合并内核统一为 `@layout:merge-core`（`mode` = `"view"` / `"copy"`），
+  位于 `merge.lsp`；旧入口委托同一内核，不再各自重复实现。
+- `divide-map.lsp` 的公共放置逻辑提取为 `@layout:divide-prepare` /
+  `@layout:divide-place`。
+- 菜单「布局」只保留规范合并入口 `@layout:layout-merge`，旧合并函数仍可在
+  LISP 中直接调用。
+
 ## 新增源文件
 
 | 文件 | 说明 |
@@ -150,6 +175,34 @@
 | `vport.lsp` | 视口工具：比例/同步对齐/外框/锁定/图层状态/变灰还原 |
 | `plot.lsp` | 布图工具：图纸空间1:1/做块布图/炸开/局部重生成 |
 | `detail.lsp` | 模型空间局部放大（详图）：复制/放大/平移 + 边界/XCLIP + 比例标注 |
+
+## DCL 参数对话框（I3，2026-12-28）
+
+交互入口的参数输入改为 DCL 表单（`layout-dcl.lsp`，按需生成临时 .dcl 并自动清理），
+点选/框选仍在命令行完成；AI 入口不变。
+
+| 命令 | DCL 中可设置 |
+|---|---|
+| `@layout:tab-sort` | 操作（重命名/增加/删除/排序）、模式、起始序号、个数、排序方式 |
+| `@layout:layout-merge` | 目标布局名、源布局列表 |
+| `@layout:layout-isolate` | 要拆分的布局名 |
+| `@layout:jbqt` | 出图比例 1:N、布局名 |
+| `@layout:vp-scale` | 视口比例 1:N |
+| `@layout:vp-sync` | 每列视口个数、间距 |
+| `@layout:vp-outline` | 布局名、外框图层 |
+| `@layout:vport-lock` | 锁定/解锁 |
+| `@layout:vplayer` | 每个视口的图层状态串 |
+| `@layout:vport-grey` / `vport-ungrey` | 图层名、灰色号 |
+| `@layout:vplayer-invert` | 反转范围（全部/开关/冻结） |
+| `@layout:ms-scale` | 源布局名、布图比例 |
+| `@layout:detail` | 放大比例、边界形式 |
+| `@layout:vports-grid` | 行列数、间距、单视口宽高 |
+| `@layout:vport-split` | 拆分方式（2/4） |
+| `@layout:vport-twist` | 视图旋转角 |
+| `@layout:vport-size` | 视口宽高 |
+| `@layout:align-drawing` | 图框块名 |
+
+取消对话框不会执行命令；当前 CAD 无法加载 DCL 时自动回退到原来的命令行提示。
 
 ## 视口图层状态反转（vp-extra.lsp，2026-12-08）
 

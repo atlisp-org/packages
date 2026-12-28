@@ -33,6 +33,7 @@
 |---|---|
 | `material.lsp` | 目录导入、块扫描、检查报告、材料表、CSV 导出、菜单 |
 | `catalog-extra.lsp` | 结构化目录增强：字段别名/规范化、匹配评分、适配范围、目录版本、属性自动填充、流水线材料表 |
+| `material-draw.lsp` | 材料表/二维表出图：at-stat:make-table / table:make / 内置 entmake 兜底 |
 | `catalog-sample.csv` | 目录格式示例（8 行虚构数据，使用前替换） |
 
 ## 目录 CSV 格式
@@ -62,6 +63,9 @@ UTF-8，首行表头。必需列：`名称`；可选列：`类别`、`规格`、
 | `at-material:check` | — | 交互：选目录 → 选块 → 打印报告 → 按配置写 CSV |
 | `at-material:bom` | `ss catalog`（省略=交互） | 统计已登记项数量；无交互时返回二维表 |
 | `at-material:catalog-show` | `catalog` | 显示目录；省略参数时按配置/交互加载 |
+| `at-material:table-draw` | `rows pt opts` | 二维表（首行表头）出图到图面，返回表格 ename/ename 表 |
+| `at-material:ai-bom-table` | `ss catalog pt opts` | AI 入口：检查→材料表汇总→出图（无交互） |
+| `at-material:bom-draw-interactive` | — | 菜单「材料表出图」：选块 + 插入点后绘制材料表 |
 
 ```lisp
 (setq cat (at-material:catalog-load "catalog-sample.csv"))
@@ -79,6 +83,17 @@ UTF-8，首行表头。必需列：`名称`；可选列：`类别`、`规格`、
 ```
 
 无交互、不弹框；目录为空或文件缺失返回 `nil` 并 `princ` 原因。
+
+```lisp
+;; 材料表出图（R4.4）：pt 为表格左上角；opts 可选 (("title" . "材料表") ("layer" . "0") ("height" . 2.5))
+(at-material:ai-bom-table (ssget "_X" '((0 . "INSERT"))) cat '(0 0 0) nil)
+;; 通用二维表出图（如 report-rows / bom-rows）
+(at-material:table-draw (at-material:bom-rows rep) '(0 0 0) '(("title" . "材料表")))
+```
+
+出图依赖均为可选懒加载：优先 `at-stat:make-table`，回退 `table:make`（表格库），
+最后使用内置 entmake 线框+单行文字兜底；仓库中不存在 `at-table` 包，`at-text` 仅作
+文字工具参考，不写死为 `:REQUIRED` 依赖。
 
 ## 配置
 
@@ -122,3 +137,4 @@ UTF-8，首行表头。必需列：`名称`；可选列：`类别`、`规格`、
 报告 CSV 379 字节；`ai-report` 别名与 `bom (ss catalog)` 非交互入口同样通过。
 目录示例值与厂商信息未经专业校核，使用前必须替换。
 2026-12-19 增强 `catalog-extra.lsp`（结构化目录/适配/规则流水线），静态 lint 0 error。版本 0.0.2。
+2026-12-28 新增 `material-draw.lsp`（R4.4 材料表出图），版本 0.0.3，静态 lint 0 error。

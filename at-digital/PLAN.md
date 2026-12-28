@@ -20,6 +20,7 @@
 | 交互命令 | `at-digital:export` / `at-digital:push` / `at-digital:summary` | ✅ |
 | 深度抽取（图层/块/Xref/图签/标注/文字） | `at-digital:ai-extract` / `ai-export-rich`（extract.lsp） | ✅ 2026-12-25 |
 | 数据质量评分 | `at-digital:quality-summary` / `ai-quality-summary` / `quality-check`（quality.lsp） | ✅ 2026-12-25 |
+| 数据质量检查（含重复块） | `at-digital:--duplicate-block-issues` / `quality-summary`（quality.lsp） | ✅ 2026-12-28 |
 | 目录批量导出 | `at-digital:ai-export-dir` / `batch-export`（batch.lsp） | ✅ 2026-12-25 |
 | UTF-8 JSON 输出 | `at-digital:open-write`（digital.lsp） | ✅ 2026-12-25 |
 | 数字化竣工交付包 + 校验 | `at-digital:ai-handover-build` / `ai-handover-verify`（handover.lsp） | ✅ 2026-12-25 |
@@ -90,9 +91,15 @@
 | P1 | 二维码/条码标识 | 复用 `qrencode` 生成设备/构件标识并写入 XData |
 | P1 | 统一编码 | 项目/图纸/设备/构件位号规则（D2） |
 | P2 | IFC / CSV 导出 | 复用 `at-bim`、`lib/table` |
-| P2 | 数据质量检查 | 空属性/重复块/图层规范检查与评分 |
+| P2 | 数据质量检查 ✅ | 空属性/重复块/图层规范检查与评分（2026-12-28：补 `DUPLICATE-BLOCK` 重复块检查与权重 `duplicate-block=3`） |
 
 ## 0.4.0（2026-12-25，Part B/C 初版）
 - 新增 `privacy.lsp`（分级/脱敏导出，默认不启用，旧输出兼容）；交付包 security 字段与
   bms/site/twin 可选附件。
 - 待补：全量双 CAD 冒烟、10k 图元基准回填、外部 AccoreConsole 启动器验证（见 docs/batch-export-notes.md）。
+
+## 数据质量检查补全（2026-12-28，backlog P2）
+- `quality.lsp` 补 `DUPLICATE-BLOCK` 检查：同块名在同一插入点重复插入
+  （坐标按 `@digital:quality-dup-tol`（默认 `1e-4`）取整比较），每条重复插入记一条 issue，
+  默认权重 `duplicate-block=3`，旧有 `LAYER-NAME`/`EMPTY-ATTR`/`UNKNOWN-BLOCK`/`PROXY`
+  及评分公式/返回结构保持不变。

@@ -214,6 +214,114 @@
               (< (strcase (cdr (assoc "rel" a)) T)
                  (strcase (cdr (assoc "rel" b)) T))))))
 
+(defun at-library:local-scan-multi-all (roots depth / dirs res tmp)
+  "内部：扫描多个本地图库根目录下的全部 .dwg（不按 rel 去重）。
+   每个条目带 \"root\" 字段；用于查找同 rel 在其他根目录中的副本。
+   结果顺序：按根目录配置顺序，每个根内按 rel 排序。"
+  "条目列表，全部目录都不存在返回 nil"
+  "(at-library:local-scan-multi-all (list \"D:/libA\" \"D:/libB\") 6)"
+  (setq dirs (at-library:local-norm-roots roots))
+  (foreach dir dirs
+    (setq tmp nil)
+    (foreach it (at-library:local-scan dir depth)
+      (setq tmp (cons (append it (list (cons "root" dir))) tmp)))
+    (setq res (append res (reverse tmp))))
+  res)
+
+(defun at-library:local-rel-key (rel / s)
+  "内部：把相对路径规范成跨根比较键（统一 /、去首尾 /、转大写）。"
+  "字符串"
+  "(at-library:local-rel-key \"门\\双开门.dwg\") => \"门/双开门.DWG\""
+  (setq s (vl-string-translate "\\" "/" (at-library:local-trim rel)))
+  (setq s (vl-string-left-trim "/" s))
+  (setq s (vl-string-right-trim "/" s))
+  (strcase s T))
+
+(defun at-library:local-same-root-p (a b)
+  "内部：判断两个根目录是否相同（忽略大小写与末尾分隔符差异）。"
+  "T / nil"
+  "(at-library:local-same-root-p \"D:/libA\" \"D:/libA/\") => T"
+  (and a b
+       (= (strcase (at-library:local-norm a))
+          (strcase (at-library:local-norm b)))))
+
+(defun at-library:local-variants-in (rel rows / key res)
+  "内部：从条目表中筛出指定 rel 的全部副本（保持 rows 顺序）。"
+  "条目列表"
+  "(at-library:local-variants-in \"门/双开门.dwg\" rows)"
+  (setq key (at-library:local-rel-key rel))
+  (if (/= key "")
+      (foreach it rows
+        (if (= (at-library:local-rel-key (cdr (assoc "rel" it))) key)
+            (setq res (append res (list it))))))
+  res)
+
+(defun at-library:local-variants (rel roots / all)
+  "返回指定相对路径 rel 在所有本地图库根目录中的全部副本条目（含 \"root\"）。
+   rel 可带或不带路径分隔符，比较忽略大小写及 / \\ 差异；条目按根目录顺序。
+   local-scan-multi 仍按 rel 去重保留第一个根，本函数用于手动查看/切换副本。"
+  "条目列表，无匹配返回 nil"
+  "(at-library:local-variants \"门/双开门.dwg\" (list \"D:/libA\" \"D:/libB\"))"
+  (setq all (at-library:local-scan-multi-all roots 6))
+  (at-library:local-variants-in rel all))
+
+(defun at-library:local-annotate-variants (labels allrows roots / als res pair it lbl vars names v alias)
+  "内部：给 local-labels 的显示名追加「其他根的副本」标注。
+   labels: local-labels 返回的点对表；allrows: local-scan-multi-all 的全量条目；
+   roots: 根目录表（用于别名）。同一 rel 在其他根存在时在名称末尾标注其他根别名。"
+  "点对表（条目 . 显示名）"
+  "(at-library:local-annotate-variants labels allrows roots)"
+  (setq als (at-library:local-aliases roots))
+  (foreach pair labels
+    (setq it (car pair) lbl (cdr pair))
+    (setq vars (at-library:local-variants-in (cdr (assoc "rel" it)) allrows))
+    (setq names nil)
+    (foreach v vars
+      (setq alias (cdr (assoc (at-library:local-norm (cdr (assoc "root" v))) als)))
+      (if (null alias)
+          (setq alias (at-library:local-base (cdr (assoc "root" v)))))
+      (if (and (not (at-library:local-same-root-p (cdr (assoc "root" v))
+                                                   (cdr (assoc "root" it))))
+               (not (member alias names)))
+          (setq names (append names (list alias)))))
+    (setq res
+          (append res
+                  (list (cons it
+                              (if names
+                                  (strcat lbl "  [其他根的副本: "
+                                          (at-library:local-join names ", ") "]")
+                                lbl))))))
+  res)
+
+(defun at-library:local-choose-variant (item variants roots / als i alias sel v chosen)
+  "内部：交互选择同 rel 的多根副本序号；回车或无效输入保留当前条目。"
+  "选中的条目 alist"
+  "(at-library:local-choose-variant item variants roots)"
+  (if (or (null variants) (null (cdr variants)))
+      item
+    (progn
+      (setq als (at-library:local-aliases roots))
+      (princ (strcat "\n" (cdr (assoc "rel" item))
+                     " 在多个根目录中存在副本（选择要使用的根目录）:"))
+      (setq i 0)
+      (foreach v variants
+        (setq i (1+ i))
+        (setq alias (cdr (assoc (at-library:local-norm (cdr (assoc "root" v))) als)))
+        (if (null alias)
+            (setq alias (at-library:local-base (cdr (assoc "root" v)))))
+        (princ (strcat "\n  " (itoa i) ". " alias " | "
+                       (cdr (assoc "file" v))
+                       (if (at-library:local-same-root-p
+                            (cdr (assoc "root" v))
+                            (cdr (assoc "root" item)))
+                           " (当前)"
+                         ""))))
+      (setq sel (getint "\n选择根目录序号 <1=当前>: "))
+      (if (and sel (> sel 0) (<= sel (length variants)))
+          (setq chosen (nth (1- sel) variants))
+        (setq chosen item))
+      chosen)))
+
 (defun at-library:local-search-multi (kw limit roots / rows q lim pref rest idl)
   "跨多个本地图库根目录检索，合并结果并去重。
    参数：kw 关键字（空 = 全部）；limit 最多返回条数（缺省 30）；
@@ -401,10 +509,11 @@
   (princ (strcat "\n已插入 " (itoa (length refs)) " 个符号。"))
   refs)
 
-(defun at-library:local-browse (/ roots rows labels sel items pt refs)
+(defun at-library:local-browse (/ roots rows allrows labels sel items items2 pt refs it2 vars)
   "本地图库：跨多个根目录浏览、多选、一次插入。
-   显示「根目录别名 | 相对路径」（最多 50 条），多选后给一个基点，
-   选中的符号按包围盒从左到右排开插入（比例 1、旋转 0）。
+   显示「根目录别名 | 相对路径」（最多 50 条），同 rel 在其他根目录有副本时
+   标注「[其他根的副本: 别名...]」，选中后可逐个选择要使用的根目录副本。
+   多选后给一个基点，选中的符号按包围盒从左到右排开插入（比例 1、旋转 0）。
    根目录来自配置 at-library:local-roots；未配置时提示输入单个目录。"
   "插入的块参照 ename 表，取消返回 nil"
   "(at-library:local-browse)"
@@ -420,7 +529,9 @@
     (princ (strcat "\n本地图库目录中没有 dwg 文件: "
                    (at-library:local-join roots ";"))))
    (t
-    (setq labels (at-library:local-labels rows roots))
+    (setq allrows (at-library:local-scan-multi-all roots 6))
+    (setq labels (at-library:local-annotate-variants
+                  (at-library:local-labels rows roots) allrows roots))
     (setq sel (ui:select-multi
                "本地图库（多选，插入后按包围盒从左到右排列）"
                (mapcar (function (lambda (x) (cdr x))) labels)))
@@ -429,8 +540,13 @@
       (progn
         (foreach pair labels
           (if (member (cdr pair) sel)
-              (setq items (cons (car pair) items))))
-        (setq items (reverse items))
+              (progn
+                (setq it2 (car pair))
+                (setq vars (at-library:local-variants-in
+                            (cdr (assoc "rel" it2)) allrows))
+                (if (cdr vars)
+                    (setq it2 (at-library:local-choose-variant it2 vars roots)))
+                (setq items (append items (list it2))))))
         (if (null items)
             (princ "\n没有选中任何符号。")
           (progn
@@ -518,6 +634,18 @@
   (if (cdr roots)
       (at-library:local-search-multi kw limit roots)
     (if roots (at-library:local-search kw limit (car roots)))))
+
+(defun at-library:ai-local-variants (rel roots / rs)
+  "AI 调用入口：列出指定相对路径 rel 在所有根目录中的全部副本（不交互）。
+   rel: 相对根目录的路径（如 \"门/双开门.dwg\"）；roots: 根目录，字符串（多个用 ;
+   分隔）、字符串表，或 nil（用配置 at-library:local-roots）。
+   返回条目表（含 root/file/rel），顺序同根目录配置顺序；无匹配返回 nil。
+   示例: (at-library:ai-local-variants \"门/双开门.dwg\" (list \"D:/libA\" \"D:/libB\"))"
+  "条目列表，无匹配返回 nil"
+  "(at-library:ai-local-variants \"门/双开门.dwg\" (list \"D:/libA\" \"D:/libB\"))"
+  (setq rs (at-library:local-norm-roots roots))
+  (if (and rel rs)
+      (at-library:local-variants rel rs)))
 
 (defun at-library:ai-local-insert (name pt root scale rot / file roots rows)
   "AI 调用入口：按名称或 dwg 全路径插入本地图库符号。

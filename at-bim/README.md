@@ -792,6 +792,36 @@ python3 scripts/build_multidiscipline_ifc.py --detail \
   已同步到 s1/s3 并通过 SHA256 校验。
 - 分析报告：`PROJECT-ANALYSIS-2026-12-17.md`。
 
+### M10-20 补充：SE45 斜墙句柄、旧句柄保留与联动 DXF 转 DWG（✅）
+
+- `scripts/backfill_se45_handles.py`：对 L1-L5 程序生成的 `W-Lx-SE45` 45° 斜墙，
+  用墙实体世界坐标凸包提取两条墙面长边，在 `1-建筑_t3.dxf` 中按平行度/垂距/投影重合
+  匹配斜向 `WALL` 双线（兼容原轴对齐墙），写 `DWGFile=1-建筑_t3.dwg`、
+  `DWGLayer=WALL`、`DWGType=T3_WALL_LINE`；`--check` 只读核对 5 面墙是否缺句柄。
+  外部模型 5 面墙已有 T3 句柄（每面 6 条源线），脚本可幂等重放。
+- `scripts/handle_utils.py` + `scripts/enrich_ifc_from_dwg.py`：TCH 墙回填时把当前
+  DXFOUT 句柄更新为 `TianzhengHandle`，旧句柄（如 `W-L1-6662` 的 `41B6`）
+  仅写入 `LegacyHandle`；当前句柄为 `1-建筑.dwg` 实际存在的 `5175`，
+  `ifc_dwg_bridge.py export-map/annotate-dxf` 优先取当前句柄，联动 DXF 不再缺该标注。
+- `scripts/linked_dxf_to_dwg.py`：联动 DXF → DWG 批量转换。清洗 LibreDWG 不兼容内容：
+  网格 `POLYLINE/VERTEX` → `3DFACE`、天正 `TCH_*` → 保留原句柄/图层/XDATA 的
+  `ACAD_PROXY_ENTITY`、`ATTDEF/ATTRIB` Embedded Object 与中文 tag、`HATCH` 关联边界
+  额外 `330`、置空 `OBJECTS`/`ACDSDATA`（动态块 EVALUATION_GRAPH/SORTENTSTABLE 等）；
+  随后调用 `dxf2dwg`，默认用 `dwg2dxf` 回读比对 `AT_BIM_IFC` XDATA 的 `IFC_GLOBALID`
+  集合，写 `at-bim-linked-dxf-to-dwg-v1` JSON 报告。命令：
+
+  ```bash
+  python3 scripts/linked_dxf_to_dwg.py \
+    ~/广诚商务广场商业综合楼项目/IFC_互通/linked/*.dxf \
+    --out-dir ~/广诚商务广场商业综合楼项目/IFC_互通/linked_dwg \
+    --report /tmp/linked-dxf-to-dwg-report.json
+  python3 scripts/test_linked_dxf_to_dwg.py
+  python3 scripts/test_handle_backfill.py
+  ```
+
+  已用 9.8 MB `arch.dxf` 副本（注入 `AT_BIM_IFC` XDATA）实测转换成功，
+  XDATA GlobalId 回读 12/12 保留；夹具 `test_linked_dxf_to_dwg` 2 项通过。
+
 ## 已实现（M10-21：按墙/柱外轮廓重建楼地面）
 
 旧 `IfcSlab` 由 TCH_SPACE 面积/周长反算成 344 个轴对齐矩形，房间一不规则就互相
@@ -1148,6 +1178,10 @@ python3 at-bim/scripts/release_preflight.py
 | `scripts/cut_wall_openings.py` | 在 IFC 墙实体几何上做真实布尔开洞（扣 IfcOpeningElement，幂等/`--check`） |
 | `scripts/attach_tch_openings.py` | 补齐竖向 T3 墙 TCH 洞口/门窗（IfcOpeningElement + Door/Window） |
 | `scripts/test_cut_wall_openings.py` | 墙实体布尔开洞 4 项单测（临时 IFC 夹具） |
+| `scripts/backfill_se45_handles.py` | 为 5 面 `W-Lx-SE45` 45° 斜墙匹配回填 T3 双线句柄（`--check` 只读核对） |
+| `scripts/linked_dxf_to_dwg.py` | 联动 DXF 清洗 + LibreDWG `dxf2dwg` 转 DWG + `dwg2dxf` XDATA 回读校验 |
+| `scripts/test_linked_dxf_to_dwg.py` | 联动 DXF 转 DWG 清洗/转换/XDATA 保留 2 项单测 |
+| `scripts/test_handle_backfill.py` | SE45 斜墙句柄匹配与 LegacyHandle 保留 4 项纯逻辑单测 |
 | `dwg.lsp` | 当前/外部 DWG → DXFOUT/AccoreConsole → TCH/T3 自动导入 → IFC 一键流程 |
 | `progress.lsp` | 构件进度/4D 元数据（phase/status/percent/start/end）与进度汇总 |
 | `clash-report.lsp` | 碰撞结构化报告（JSON/CSV，`atlisp.bim-clash.v1`） |

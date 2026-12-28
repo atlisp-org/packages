@@ -110,13 +110,110 @@ spec 可为：图框外框四点、图框序号（1 起，按左上角排序）�
      (@plot:pts->box (car spec)))
     (t nil)))
 
-(defun @plot:ai-screenshot (out-file region / doc fmt ext w h pw ph win res)
+(defun @plot:parse-resolution (resolution / s u p sep a b)
+  "把分辨率参数解析为 (宽 高)；只给宽度时高为 nil，未指定或无效返回 nil。
+resolution 支持：正整数像素宽度、两位表 (宽 高)、字符串 \"1920x1080\" / \"1920*1080\" / \"1920,1080\"
+或纯数字字符串；宽度或高度 <= 0 视为未指定。"
+  "list - (宽 [高]) 或 nil"
+  "示例: (@plot:parse-resolution \"1920x1080\")"
+  (cond
+    ((numberp resolution)
+     (if (> resolution 0) (list resolution nil)))
+    ((and (listp resolution) (= (length resolution) 2)
+          (numberp (car resolution)) (numberp (cadr resolution))
+          (> (car resolution) 0) (> (cadr resolution) 0))
+     (list (car resolution) (cadr resolution)))
+    ((= (type resolution) 'STR)
+     (setq s (vl-string-trim " \t" resolution))
+     (if (= s "")
+         nil
+       (progn
+         (setq u (strcase s))
+         (setq sep (cond
+                     ((vl-string-search "X" u) "X")
+                     ((vl-string-search "*" u) "*")
+                     ((vl-string-search "," u) ",")
+                     (t nil)))
+         (if sep
+             (progn
+               (setq p (vl-string-search sep u)
+                     a (atof (substr u 1 p))
+                     b (atof (substr u (+ p 2))))
+               (if (and (> a 0) (> b 0)) (list a b)))
+           (if (> (atof u) 0) (list (atof u) nil))))))
+    (t nil)))
+
+(defun @plot:units-per-inch (/ u)
+  "当前图纸 INSUNITS 下，1 英寸等于多少图纸单位；无单位(0)按毫米处理。"
+  "number - 每英寸图纸单位数"
+  "示例: (@plot:units-per-inch)"
+  (setq u (getvar "INSUNITS"))
+  (cond
+    ((null u) 25.4)
+    ((= u 1) 1.0)
+    ((= u 2) 12.0)
+    ((= u 3) 63360.0)
+    ((= u 4) 25.4)
+    ((= u 5) 2.54)
+    ((= u 6) 0.0254)
+    ((= u 7) 0.0000254)
+    ((= u 8) 1000000.0)
+    ((= u 9) 1000.0)
+    ((= u 10) 36.0)
+    ((= u 11) 254000000.0)
+    ((= u 12) 25400000.0)
+    ((= u 13) 25400.0)
+    ((= u 14) 2.54)
+    (t 25.4)))
+
+(defun @plot:image-size (w h resolution dpi / parsed pw ph upi maxdim)
+  "按区域尺寸和分辨率/DPI 计算截图像素尺寸 (宽 高)。
+优先使用 resolution（宽度或宽高），否则 dpi>0 时按区域实际尺寸 × dpi 计算，
+否则默认宽度 1024px；结果限制在 1~20000 像素。"
+  "list - (整数宽 整数高)"
+  "示例: (@plot:image-size 420.0 297.0 1920 nil) => (1920 1358)"
+  (if (= (type dpi) 'STR) (setq dpi (atof dpi)))
+  (if (or (not (numberp w)) (<= w 0.0)) (setq w 1.0))
+  (if (or (not (numberp h)) (<= h 0.0)) (setq h 1.0))
+  (setq parsed (@plot:parse-resolution resolution))
+  (cond
+    ((and parsed (cadr parsed))
+     (setq pw (car parsed) ph (cadr parsed)))
+    ((and parsed (car parsed))
+     (setq pw (car parsed)
+           ph (* pw (/ h w))))
+    ((and (numberp dpi) (> dpi 0.0))
+     (setq upi (@plot:units-per-inch))
+     (if (and (numberp upi) (> upi 0.0))
+         (setq pw (* (/ w upi) dpi)
+               ph (* (/ h upi) dpi))
+       (setq pw 1024.0
+             ph (* pw (/ h w)))))
+    (t
+     (setq pw 1024.0
+           ph (* pw (/ h w)))))
+  (setq pw (max 1.0 (fix (+ pw 0.5)))
+        ph (max 1.0 (fix (+ ph 0.5))))
+  (setq maxdim 20000.0)
+  (if (> pw maxdim)
+      (setq ph (max 1.0 (fix (+ (* ph (/ maxdim pw)) 0.5)))
+            pw maxdim))
+  (if (> ph maxdim)
+      (setq pw (max 1.0 (fix (+ (* pw (/ maxdim ph)) 0.5)))
+            ph maxdim))
+  (list (fix pw) (fix ph)))
+
+(defun @plot:ai-screenshot (out-file region resolution dpi / doc fmt ext w h size pw ph win res)
   "AI 调用入口：视图截图保存为图片，成功返回 t，失败返回 nil。
 out-file: 输出图片完整路径（.png/.jpg/.bmp）
 region: 截图窗口 (左下点 右上点) 模型坐标、图框外框 (xmin ymin xmax ymax)
-        或图框记录；nil 用当前视图"
+        或图框记录；nil 用当前视图
+resolution: 可选，分辨率：像素宽度（如 1920）、(宽 高) 或 \"1920x1080\"；
+            nil/0 时按 dpi 或默认宽度 1024px
+dpi: 可选，每英寸点数；resolution 未指定且 dpi>0 时按区域实际尺寸和 INSUNITS 换算像素"
   "T 或 nil"
-  "示例: (@plot:ai-screenshot \"D:/shot.png\" nil)"
+  "示例: (@plot:ai-screenshot \"D:/shot.png\" nil 1920 nil)
+         (@plot:ai-screenshot \"D:/shot.png\" nil nil 300)"
   (if (null out-file)
       (progn (princ "\n[at-plot] 截图：未指定输出文件。") nil)
       (progn
@@ -136,8 +233,9 @@ region: 截图窗口 (左下点 右上点) 模型坐标、图框外框 (xmin ymi
               (setq h (- (cadr (cadr region)) (cadr (car region))))
               (if (<= w 0.0)
                   (setq w 1.0))
-              (setq pw 1024.0)
-              (setq ph (max 1.0 (round (* pw (/ h w)))))
+              (setq size (@plot:image-size w h resolution dpi))
+              (setq pw (car size)
+                    ph (cadr size))
               (setq win (vlax-make-variant
                          (vlax-safearray-fill
                           (vlax-make-safearray vlax-vbDouble '(0 . 3))
@@ -145,7 +243,7 @@ region: 截图窗口 (左下点 右上点) 模型坐标、图框外框 (xmin ymi
                                 (car (cadr region)) (cadr (cadr region))))))
               (setq res (vl-catch-all-apply
                          'vlax-invoke
-                         (list doc 'GetImage out-file fmt (fix pw) (fix ph) win)))
+                         (list doc 'GetImage out-file fmt pw ph win)))
               (if (vl-catch-all-error-p res)
                   (progn
                     (princ (strcat "\n[at-plot] 截图失败（此 CAD 可能不支持 GetImage 方法）: "
@@ -153,13 +251,15 @@ region: 截图窗口 (左下点 右上点) 模型坐标、图框外框 (xmin ymi
                     nil)
                 t))))))
 
-(defun @plot:ai-screenshot-frame (out-file frame / boxes box region)
+(defun @plot:ai-screenshot-frame (out-file frame resolution dpi / boxes box region)
   "AI 调用入口：按图框边界裁切截图区域并保存为图片，成功返回 t，失败返回 nil。
 out-file: 输出图片完整路径（.png/.jpg/.bmp）
 frame: 图框定位：图框外框 (xmin ymin xmax ymax)、图框序号（1 起，按左上角排序）、
-       图框内一点 (x y) 或图框记录；nil 取第一个图框"
+       图框内一点 (x y) 或图框记录；nil 取第一个图框
+resolution: 可选，像素宽度 / (宽 高) / \"1920x1080\"，nil 按 dpi 或默认 1024px
+dpi: 可选，每英寸点数（resolution 未指定时按图框实际尺寸和 INSUNITS 换算像素）"
   "T 或 nil"
-  "示例: (@plot:ai-screenshot-frame \"D:/shot.png\" 1)"
+  "示例: (@plot:ai-screenshot-frame \"D:/shot.png\" 1 1920 nil)"
   (if (null out-file)
       (progn (princ "\n[at-plot] 截图：未指定输出文件。") nil)
       (progn
@@ -174,10 +274,10 @@ frame: 图框定位：图框外框 (xmin ymin xmax ymax)、图框序号（1 起�
                     nil)
                   (progn
                     (setq region (@plot:box->region box))
-                    (@plot:ai-screenshot out-file region))))))))
+                    (@plot:ai-screenshot out-file region resolution dpi))))))))
 
 (defun @plot:screenshot (/ file res)
-  "交互：把当前视图保存为图片。"
+  "交互：把当前视图保存为图片（分辨率/DPI 取配置项）。"
   "T 或 nil"
   "示例: (@plot:screenshot)"
   (@:help "将当前视图截图保存为 PNG/JPG 图片。")
@@ -185,12 +285,15 @@ frame: 图框定位：图框外框 (xmin ymin xmax ymax)、图框序号（1 起�
                        (system:dir (@:get-config '@plot:export-path))
                        "png" 8))
   (if file
-      (setq res (@plot:ai-screenshot file nil)))
+      (setq res (@plot:ai-screenshot
+                  file nil
+                  (@:get-config '@plot:screenshot-resolution)
+                  (@:get-config '@plot:screenshot-dpi))))
   (princ)
   res)
 
 (defun @plot:screenshot-frame (/ file boxes pt spec res)
-  "交互：按图框边界裁切并保存截图。"
+  "交互：按图框边界裁切并保存截图（分辨率/DPI 取配置项）。"
   "T 或 nil"
   "示例: (@plot:screenshot-frame)"
   (@:help "选择图框，按图框边界裁切截图并保存为 PNG/JPG 图片。")
@@ -210,6 +313,9 @@ frame: 图框定位：图框外框 (xmin ymin xmax ymax)、图框序号（1 起�
                              (system:dir (@:get-config '@plot:export-path))
                              "png" 8))
         (if file
-            (setq res (@plot:ai-screenshot-frame file spec)))
+            (setq res (@plot:ai-screenshot-frame
+                        file spec
+                        (@:get-config '@plot:screenshot-resolution)
+                        (@:get-config '@plot:screenshot-dpi))))
         (princ)
         res)))

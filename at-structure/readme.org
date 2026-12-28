@@ -4,7 +4,8 @@
 * 门式刚架构件表
 | 命令 | 说明 |
 |------+------|
-| PORTAL-FRAME-TABLE | 选择构件文字，生成门钢构件表 |
+| PORTAL-FRAME-TABLE / MGGL | 选择构件文字，生成门钢构件表 |
+| TLCP / BHTLCP | 提料表 / 区隔提料重排（按区隔分组 + 序号重排） |
 表列为：编号 / 类别（柱·梁·檩条·支撑）/ 规格 / 材质 / 长度 / 数量 / 单重 / 总重 / 备注，末行自动合计。
 * AI 调用（无交互）
 | 函数 | 参数 | 说明 |
@@ -15,6 +16,9 @@
 | at-structure:ai-steel-profile-double | name gap axis | 双拼截面组合特性 |
 | at-structure:ai-steel-profile-draw | name pt ang layer | 按型号画截面 |
 | at-structure:ai-takeoff / ai-takeoff-table | ents … | 提料汇总 / 提料表 |
+| at-structure:takeoff-zone | str | 提取区隔号（区隔1 / 1区 / A区） |
+| at-structure:takeoff-reorder-rows / ai-takeoff-zoned | texts / ents | 按区隔分组重排提料行 |
+| at-structure:ai-takeoff-reorder-table | ents pt layer | 按区隔重排画提料表 |
 * 型材型号库（529 条）
 - 工字钢 40、槽钢 41、等边/不等边角钢 189、H 型钢 118（HW/HM/HN/HT）：
   尺寸、截面面积 A、理论重量 g 取 GB/T 706-2016、GB/T 11263 表值；H 型钢另带 Ix/Iy/ix/iy/Wx/Wy 真值。
@@ -32,4 +36,4 @@
 ;; => A=8337mm2  g=65.4  Ix=2.2775e8  source=table
 #+end_src
 * 其它命令
-- SLHHF / XTH：焊接符号；GANGJIND / GJTH：钢筋点与标注；HGUJ / GUJIN：箍筋；BAN-ZJ / BAN-FJ：板筋；TLCP：提料表；XCSEL：型材选型面板（DCL）。
+- SLHHF / XTH：焊接符号；GANGJIND / GJTH：钢筋点与标注；HGUJ / GUJIN：箍筋；BAN-ZJ / BAN-FJ：板筋；TLCP：提料表；BHTLCP：区隔提料重排；MGGL：门钢构件表；XCSEL：型材选型面板（DCL）。

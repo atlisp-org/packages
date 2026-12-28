@@ -28,8 +28,8 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 3,
-      "defuns": 35,
-      "ai_entries": 0,
+      "defuns": 56,
+      "ai_entries": 3,
       "menus": 1,
       "namespaces": [
         "GL",
@@ -68,8 +68,8 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 2,
-      "defuns": 4,
-      "ai_entries": 0,
+      "defuns": 40,
+      "ai_entries": 12,
       "menus": 1,
       "namespaces": [
         "aigc"
@@ -106,9 +106,9 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 2,
-      "defuns": 1,
-      "ai_entries": 0,
-      "menus": 1,
+      "defuns": 11,
+      "ai_entries": 1,
+      "menus": 2,
       "namespaces": [
         "align-all"
       ],
@@ -144,7 +144,7 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 2,
-      "defuns": 1,
+      "defuns": 2,
       "ai_entries": 0,
       "menus": 1,
       "namespaces": [
@@ -163,8 +163,8 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 3,
-      "defuns": 26,
-      "ai_entries": 3,
+      "defuns": 47,
+      "ai_entries": 5,
       "menus": 4,
       "namespaces": [
         "@3d",
@@ -183,8 +183,8 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 16,
-      "defuns": 304,
-      "ai_entries": 61,
+      "defuns": 308,
+      "ai_entries": 62,
       "menus": 6,
       "namespaces": [
         "@arch",
@@ -221,13 +221,14 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 25,
-      "defuns": 354,
+      "files": 26,
+      "defuns": 363,
       "ai_entries": 60,
       "menus": 14,
       "namespaces": [
         "@block",
-        "at-block"
+        "at-block",
+        "block"
       ],
       "has_plan": true,
       "has_test": false,
@@ -257,11 +258,11 @@
       "tier": "core",
       "version": "0.2.2",
       "category": "机械",
-      "required": "base",
+      "required": "at-3d",
       "locale": "CHS",
       "opensource": "0",
       "files": 7,
-      "defuns": 33,
+      "defuns": 61,
       "ai_entries": 3,
       "menus": 2,
       "namespaces": [
@@ -281,12 +282,11 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 4,
-      "defuns": 53,
+      "defuns": 74,
       "ai_entries": 3,
-      "menus": 6,
+      "menus": 7,
       "namespaces": [
         "@color",
-        "GL",
         "at-color"
       ],
       "has_plan": true,
@@ -302,8 +302,8 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 17,
-      "defuns": 47,
-      "ai_entries": 4,
+      "defuns": 69,
+      "ai_entries": 5,
       "menus": 2,
       "namespaces": [
         "@curve",
@@ -322,7 +322,7 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 8,
-      "defuns": 93,
+      "defuns": 95,
       "ai_entries": 11,
       "menus": 3,
       "namespaces": [
@@ -335,15 +335,15 @@
     {
       "name": "at-dim",
       "tier": "core",
-      "version": "0.0.40",
+      "version": "0.0.41",
       "category": "标注",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
       "files": 26,
-      "defuns": 332,
-      "ai_entries": 75,
-      "menus": 34,
+      "defuns": 370,
+      "ai_entries": 76,
+      "menus": 35,
       "namespaces": [
         "@dim",
         "at-dim"
@@ -361,8 +361,8 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 2,
-      "defuns": 6,
-      "ai_entries": 0,
+      "defuns": 21,
+      "ai_entries": 2,
       "menus": 0,
       "namespaces": [
         "@doc",
@@ -380,10 +380,10 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 14,
-      "defuns": 474,
-      "ai_entries": 135,
-      "menus": 23,
+      "files": 17,
+      "defuns": 568,
+      "ai_entries": 145,
+      "menus": 27,
       "namespaces": [
         "at-edit"
       ],
@@ -394,14 +394,14 @@
     {
       "name": "at-elec",
       "tier": "core",
-      "version": "0.1.4",
+      "version": "0.1.8",
       "category": "电气",
       "required": "at-pm",
       "locale": "CHS",
       "opensource": "0",
       "files": 5,
-      "defuns": 72,
-      "ai_entries": 13,
+      "defuns": 101,
+      "ai_entries": 15,
       "menus": 2,
       "namespaces": [
         "@elec"
@@ -419,7 +419,7 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 12,
-      "defuns": 136,
+      "defuns": 139,
       "ai_entries": 4,
       "menus": 1,
       "namespaces": [
@@ -476,8 +476,8 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 10,
-      "defuns": 187,
-      "ai_entries": 53,
+      "defuns": 196,
+      "ai_entries": 55,
       "menus": 1,
       "namespaces": [
         "at-hotel"
@@ -495,8 +495,8 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 7,
-      "defuns": 53,
-      "ai_entries": 9,
+      "defuns": 64,
+      "ai_entries": 12,
       "menus": 1,
       "namespaces": [
         "@hvac",
@@ -514,10 +514,10 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 9,
-      "defuns": 136,
-      "ai_entries": 28,
-      "menus": 4,
+      "files": 10,
+      "defuns": 153,
+      "ai_entries": 33,
+      "menus": 5,
       "namespaces": [
         "@interior",
         "at-interior"
@@ -534,8 +534,8 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 19,
-      "defuns": 29,
+      "files": 20,
+      "defuns": 39,
       "ai_entries": 0,
       "menus": 7,
       "namespaces": [
@@ -543,7 +543,7 @@
         "at-lab"
       ],
       "has_plan": true,
-      "has_test": false,
+      "has_test": true,
       "dcl": 0
     },
     {
@@ -574,10 +574,10 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 9,
-      "defuns": 145,
-      "ai_entries": 44,
-      "menus": 8,
+      "files": 10,
+      "defuns": 184,
+      "ai_entries": 52,
+      "menus": 9,
       "namespaces": [
         "@layer"
       ],
@@ -593,9 +593,9 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 16,
-      "defuns": 147,
-      "ai_entries": 33,
+      "files": 17,
+      "defuns": 170,
+      "ai_entries": 36,
       "menus": 3,
       "namespaces": [
         "@layout",
@@ -608,14 +608,14 @@
     {
       "name": "at-library",
       "tier": "core",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "category": "图块相关",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
       "files": 13,
-      "defuns": 185,
-      "ai_entries": 20,
+      "defuns": 193,
+      "ai_entries": 21,
       "menus": 20,
       "namespaces": [
         "at-library"
@@ -646,14 +646,14 @@
     {
       "name": "at-material",
       "tier": "core",
-      "version": "0.0.2",
+      "version": "0.0.3",
       "category": "建筑工程",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 3,
-      "defuns": 51,
-      "ai_entries": 3,
+      "files": 4,
+      "defuns": 60,
+      "ai_entries": 4,
       "menus": 1,
       "namespaces": [
         "at-material"
@@ -748,14 +748,14 @@
     {
       "name": "at-plot",
       "tier": "core",
-      "version": "0.0.19",
+      "version": "0.0.21",
       "category": "打印输出",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
       "files": 9,
-      "defuns": 78,
-      "ai_entries": 8,
+      "defuns": 94,
+      "ai_entries": 9,
       "menus": 14,
       "namespaces": [
         "@",
@@ -814,9 +814,9 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 4,
-      "defuns": 64,
-      "ai_entries": 4,
-      "menus": 6,
+      "defuns": 85,
+      "ai_entries": 5,
+      "menus": 7,
       "namespaces": [
         "@",
         "@purge",
@@ -835,7 +835,7 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 3,
-      "defuns": 38,
+      "defuns": 39,
       "ai_entries": 1,
       "menus": 2,
       "namespaces": [
@@ -855,8 +855,8 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 3,
-      "defuns": 28,
-      "ai_entries": 9,
+      "defuns": 41,
+      "ai_entries": 12,
       "menus": 1,
       "namespaces": [
         "at-scale"
@@ -868,14 +868,14 @@
     {
       "name": "at-select",
       "tier": "core",
-      "version": "0.1.17",
+      "version": "0.1.20",
       "category": "Common",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
       "files": 14,
-      "defuns": 136,
-      "ai_entries": 25,
+      "defuns": 172,
+      "ai_entries": 26,
       "menus": 8,
       "namespaces": [
         "@select",
@@ -946,14 +946,14 @@
     {
       "name": "at-stat",
       "tier": "core",
-      "version": "0.0.13",
+      "version": "0.0.16",
       "category": "Common",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 12,
-      "defuns": 200,
-      "ai_entries": 30,
+      "files": 13,
+      "defuns": 226,
+      "ai_entries": 32,
       "menus": 9,
       "namespaces": [
         "at-stat"
@@ -971,8 +971,8 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 28,
-      "defuns": 232,
-      "ai_entries": 44,
+      "defuns": 255,
+      "ai_entries": 47,
       "menus": 29,
       "namespaces": [
         "@",
@@ -996,9 +996,9 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 36,
-      "defuns": 385,
-      "ai_entries": 72,
+      "files": 38,
+      "defuns": 402,
+      "ai_entries": 74,
       "menus": 15,
       "namespaces": [
         "@",
@@ -1089,14 +1089,14 @@
     {
       "name": "at-xdata",
       "tier": "core",
-      "version": "0.0.6",
+      "version": "0.0.7",
       "category": "Common",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 3,
-      "defuns": 20,
-      "ai_entries": 5,
+      "files": 4,
+      "defuns": 37,
+      "ai_entries": 7,
       "menus": 1,
       "namespaces": [
         "at-xdata"
@@ -1236,8 +1236,8 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 4,
-      "defuns": 16,
-      "ai_entries": 2,
+      "defuns": 26,
+      "ai_entries": 3,
       "menus": 7,
       "namespaces": [
         "composing"
@@ -1275,15 +1275,15 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 4,
-      "defuns": 87,
-      "ai_entries": 0,
+      "files": 5,
+      "defuns": 160,
+      "ai_entries": 3,
       "menus": 2,
       "namespaces": [
         "dim-leader"
       ],
       "has_plan": true,
-      "has_test": false,
+      "has_test": true,
       "dcl": 0
     },
     {
@@ -1598,9 +1598,9 @@
       "required": "",
       "locale": "CHS",
       "opensource": "0",
-      "files": 33,
-      "defuns": 529,
-      "ai_entries": 7,
+      "files": 34,
+      "defuns": 543,
+      "ai_entries": 11,
       "menus": 2,
       "namespaces": [
         "psk"

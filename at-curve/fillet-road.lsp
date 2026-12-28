@@ -205,8 +205,8 @@
 	   (> (distance (car n2)
 		      (car n3))
 	    (* 2 maxlength-corner))
-	 (> (distance (car n2)
-		      (car n3))
+	 (> (distance (car n3)
+		      (car n4))
 	    (* 2 maxlength-corner))
 	 (< min-angle
 	    (progn(setq ang

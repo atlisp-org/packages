@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Net.Http;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -122,7 +123,13 @@ namespace AtRuntime
         private static bool registered;
         private static bool savedOverruling;
         private static Document overlayDoc;
+        private static Document tickDoc;
+        private static Document bgDoc;
         private static bool docHooked;
+        private static bool modalActive;
+        private static long modalSkips;
+        private static int cleanupCount;
+        private static string lastCleanupReason = "";
         private static long overlayFrames;
         private static long lastFrameMs = -1;
         private static long maxFrameGapMs;
@@ -155,6 +162,7 @@ namespace AtRuntime
         {
             try
             {
+                if (RefreshModalState(true)) return Text("modal");
                 return Text(EnsureStarted() ? "ok" : "rejected");
             }
             catch (System.Exception ex)
@@ -168,6 +176,7 @@ namespace AtRuntime
         {
             try
             {
+                if (RefreshModalState(true)) return Text("modal");
                 if (!EnsureStarted()) return Text("not-started");
                 List<double> values = ReadNumbers(args);
                 ApplyFrame(ParseCircles(values, 0));
@@ -184,6 +193,7 @@ namespace AtRuntime
         {
             try
             {
+                if (RefreshModalState(true)) return Text("modal");
                 List<TypedValue> items = new List<TypedValue>();
                 foreach (TypedValue tv in args) items.Add(tv);
                 if (items.Count < 2) return Text("no-frames");
@@ -268,6 +278,8 @@ namespace AtRuntime
                 int interval = (int)Math.Max(20.0,
                     Math.Round(ToDouble(items[0].Value)));
                 StopTick();
+                EnsureLifecycleHooks();
+                tickDoc = AcadApp.DocumentManager.MdiActiveDocument;
                 tickCallback = callback;
                 tickError = null;
                 tickTicks = 0;
@@ -451,17 +463,28 @@ namespace AtRuntime
         [LispFunction("at-runtime-bg-cancel")]
         public static ResultBuffer BgCancel(ResultBuffer args)
         {
-            Interlocked.Increment(ref bgGeneration);
-            BgDone done;
-            while (BgDoneQueue.TryDequeue(out done)) { }
-            StopBg();
+            CancelBgWork();
             bgStatus = "cancelled";
             return Text("ok");
         }
 
+        private static void CancelBgWork()
+        {
+            Interlocked.Increment(ref bgGeneration);
+            BgDone done;
+            while (BgDoneQueue.TryDequeue(out done)) { }
+            StopBg();
+            bgDoc = null;
+        }
+
+
+
         private static int BgBegin()
         {
             int id = Interlocked.Increment(ref bgNextId);
+            EnsureLifecycleHooks();
+            if (bgDoc == null)
+                bgDoc = AcadApp.DocumentManager.MdiActiveDocument;
             Interlocked.Increment(ref bgActive);
             bgStatus = "running";
             EnsureBgPump();
@@ -486,6 +509,12 @@ namespace AtRuntime
 
         private static void BgPumpTick(object sender, EventArgs args)
         {
+            if (RefreshModalState(false))
+            {
+                if (Volatile.Read(ref bgActive) == 0 && BgDoneQueue.IsEmpty)
+                    StopBg();
+                return;
+            }
             BgDone done;
             if (!BgDoneQueue.TryDequeue(out done))
             {
@@ -528,6 +557,7 @@ namespace AtRuntime
         {
             try
             {
+                if (RefreshModalState(true)) return Text("modal");
                 if (!EnsureStarted()) return Text("not-started");
                 List<double> values = ReadNumbers(args);
                 painter.Lines.Clear();
@@ -551,6 +581,7 @@ namespace AtRuntime
         {
             try
             {
+                if (RefreshModalState(true)) return Text("modal");
                 if (!EnsureStarted()) return Text("not-started");
                 List<TypedValue> items = new List<TypedValue>();
                 foreach (TypedValue tv in args) items.Add(tv);
@@ -580,11 +611,45 @@ namespace AtRuntime
         [LispFunction("at-runtime-overlay-stats")]
         public static ResultBuffer Stats(ResultBuffer args)
         {
+            RefreshModalState(true);
             return Text("frames=" + overlayFrames +
                         ";max-gap=" + maxFrameGapMs +
                         ";ticks=" + tickTicks +
                         ";bg-active=" + Volatile.Read(ref bgActive) +
-                        ";status=" + StatusText());
+                        ";status=" + StatusText() +
+                        ";cleanups=" + cleanupCount +
+                        ";last-cleanup=" + lastCleanupReason +
+                        ";modal=" + (modalActive ? 1 : 0) +
+                        ";modal-skips=" + modalSkips);
+        }
+
+        [LispFunction("at-runtime-cleanup")]
+        public static ResultBuffer Cleanup(ResultBuffer args)
+        {
+            try
+            {
+                string reason = FirstText(args, 0);
+                if (string.IsNullOrEmpty(reason)) reason = "manual";
+                bool hadOverlay = (timer != null || added || anchor != null);
+                bool hadTick = (tickTimer != null || tickCallback != null);
+                bool hadBg = (bgActive > 0 || bgPump != null);
+                StopTimer();
+                CloseOverlay();
+                StopTick();
+                tickDoc = null;
+                CancelBgWork();
+                bgDoc = null;
+                if (hadBg) bgStatus = "cancelled";
+                modalActive = IsModalWindowActive();
+                if (hadOverlay || hadTick || hadBg)
+                    RecordCleanup(reason);
+                ReleaseLifecycleHooks();
+                return Text("ok");
+            }
+            catch (System.Exception ex)
+            {
+                return Text("error: " + ex.Message);
+            }
         }
 
         [LispFunction("at-runtime-overlay-end")]
@@ -615,6 +680,7 @@ namespace AtRuntime
             inTick = true;
             try
             {
+                if (RefreshModalState(true)) return;
                 if (frames == null || paused || finished)
                     return;
                 if (overlayDoc != null &&
@@ -622,6 +688,7 @@ namespace AtRuntime
                 {
                     StopTimer();
                     CloseOverlay();
+                    RecordCleanup("doc-switch");
                     finished = true;
                     return;
                 }
@@ -667,13 +734,62 @@ namespace AtRuntime
             added = TransientManager.CurrentTransientManager.AddTransient(
                 anchor, TransientDrawingMode.DirectShortTerm, 129, Viewports);
             overlayDoc = AcadApp.DocumentManager.MdiActiveDocument;
-            if (!docHooked)
-            {
-                AcadApp.DocumentManager.DocumentToBeDestroyed += OnDocumentToBeDestroyed;
-                AcadApp.DocumentManager.DocumentActivated += OnDocumentActivated;
-                docHooked = true;
-            }
+            EnsureLifecycleHooks();
             return added;
+        }
+
+        private static void EnsureLifecycleHooks()
+        {
+            if (docHooked) return;
+            AcadApp.DocumentManager.DocumentToBeDestroyed += OnDocumentToBeDestroyed;
+            AcadApp.DocumentManager.DocumentActivated += OnDocumentActivated;
+            docHooked = true;
+        }
+
+        private static void ReleaseLifecycleHooks()
+        {
+            if (!docHooked) return;
+            try
+            {
+                AcadApp.DocumentManager.DocumentToBeDestroyed -= OnDocumentToBeDestroyed;
+                AcadApp.DocumentManager.DocumentActivated -= OnDocumentActivated;
+            }
+            catch { }
+            docHooked = false;
+        }
+
+        private static bool IsModalWindowActive()
+        {
+            try
+            {
+                IntPtr hwnd = AcadApp.MainWindow.Handle;
+                if (hwnd != IntPtr.Zero && !IsWindowEnabled(hwnd)) return true;
+            }
+            catch { }
+            return false;
+        }
+
+        [DllImport("user32.dll")]
+        private static extern bool IsWindowEnabled(IntPtr hWnd);
+
+        private static bool RefreshModalState(bool allowCleanup)
+        {
+            bool modal = IsModalWindowActive();
+            if (modal && allowCleanup &&
+                (timer != null || added || anchor != null))
+            {
+                StopTimer();
+                CloseOverlay();
+                RecordCleanup("modal");
+            }
+            modalActive = modal;
+            return modal;
+        }
+
+        private static void RecordCleanup(string reason)
+        {
+            cleanupCount++;
+            if (!string.IsNullOrEmpty(reason)) lastCleanupReason = reason;
         }
 
         private static void UpdateTransient()
@@ -793,6 +909,19 @@ namespace AtRuntime
         private static void TickHandler(object sender, EventArgs args)
         {
             if (tickInTick || tickCallback == null) return;
+            if (RefreshModalState(false))
+            {
+                modalSkips++;
+                return;
+            }
+            if (tickDoc != null &&
+                AcadApp.DocumentManager.MdiActiveDocument != tickDoc)
+            {
+                StopTick();
+                tickDoc = null;
+                RecordCleanup("doc-switch");
+                return;
+            }
             tickInTick = true;
             tickTicks++;
             try
@@ -812,7 +941,12 @@ namespace AtRuntime
 
         private static void StopTick()
         {
-            if (tickTimer == null) return;
+            tickDoc = null;
+            if (tickTimer == null)
+            {
+                tickCallback = null;
+                return;
+            }
             tickTimer.Stop();
             tickTimer.Tick -= TickHandler;
             tickTimer.Dispose();
@@ -827,6 +961,7 @@ namespace AtRuntime
             bgPump.Tick -= BgPumpTick;
             bgPump.Dispose();
             bgPump = null;
+            if (Volatile.Read(ref bgActive) == 0) bgDoc = null;
         }
 
         private static void CloseOverlay()
@@ -860,32 +995,42 @@ namespace AtRuntime
             }
             if (!savedOverruling) Overrule.Overruling = false;
             overlayDoc = null;
-            if (docHooked)
-            {
-                AcadApp.DocumentManager.DocumentToBeDestroyed -= OnDocumentToBeDestroyed;
-                AcadApp.DocumentManager.DocumentActivated -= OnDocumentActivated;
-                docHooked = false;
-            }
         }
 
         private static void OnDocumentToBeDestroyed(object sender,
                                                     DocumentCollectionEventArgs e)
         {
+            bool did = false;
             if (overlayDoc != null && e.Document == overlayDoc)
             {
                 StopTimer();
                 CloseOverlay();
-                StopTick();
+                did = true;
             }
+            if (tickDoc != null && e.Document == tickDoc)
+            {
+                StopTick();
+                tickDoc = null;
+                did = true;
+            }
+            if (bgDoc != null && e.Document == bgDoc)
+            {
+                CancelBgWork();
+                bgStatus = "cancelled";
+                did = true;
+            }
+            if (did) RecordCleanup("doc-close");
         }
 
         private static void OnDocumentActivated(object sender,
                                                 DocumentCollectionEventArgs e)
         {
-            if (overlayDoc != null && e.Document != overlayDoc && added)
+            if (overlayDoc != null && e.Document != overlayDoc &&
+                (added || timer != null))
             {
                 StopTimer();
                 CloseOverlay();
+                RecordCleanup("doc-switch");
             }
         }
 
@@ -900,10 +1045,13 @@ namespace AtRuntime
 
         private static string StatusText()
         {
+            RefreshModalState(true);
             if (overlayDoc != null &&
                 AcadApp.DocumentManager.MdiActiveDocument != overlayDoc)
             {
+                StopTimer();
                 CloseOverlay();
+                RecordCleanup("doc-switch");
                 return "inactive";
             }
             if (timer != null && timer.Enabled) return "running";

@@ -14,13 +14,13 @@
 (if (null p:enamep) (require 'p:*))
 
 (@:add-menus
- '(("块内文字"
-    ("属性字高" "(@block:attrib-height)")
-    ("属性字宽" "(@block:attrib-width)")
-    ("属性加减" "(@block:attrib-addsub)")
-    ("块内字高" "(@block:deftext-height)")
-    ("块内字宽" "(@block:deftext-width)")
-    ("块内加减" "(@block:deftext-addsub)"))))
+ '((_ "Block Text")
+    ((_ "Attribute height") "(@block:attrib-height)")
+    ((_ "Attribute width") "(@block:attrib-width)")
+    ((_ "Attribute add/sub") "(@block:attrib-addsub)")
+    ((_ "Block text height") "(@block:deftext-height)")
+    ((_ "Block text width") "(@block:deftext-width)")
+    ((_ "Block text add/sub") "(@block:deftext-addsub)")))
 
 ;; ============ 公共辅助 ============
 

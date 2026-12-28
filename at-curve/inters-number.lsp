@@ -1,4 +1,4 @@
-(defun @curve:inters-number ()
+(defun at-curve:inters-number ()
   (@::prompt "一条曲线上与其他多段线的交点进行递增编号")
   (@:prompt "请选择一条曲线:")
   (if (setq lwpl (ssname (ssget ":S" '((0 . "*line"))) 0))
@@ -27,5 +27,6 @@
 		  62 1)
 		  )
 	)))
-  
-  
+(defun @curve:inters-number ()
+  "兼容别名：等同于 at-curve:inters-number。"
+  (at-curve:inters-number))

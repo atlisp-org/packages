@@ -30,6 +30,13 @@
 | `tukuang.lsp` | 插图框（`chatukuang`/`chatukuang_tuzhong`） |
 | `detect.lsp` | 自动识别图框（`zidongshibie_WL`/`maketukuangxian`）及包围盒/去重辅助 |
 
+## 配置
+
+| 配置项 | 默认值 | 说明 |
+|--------|--------|------|
+| `@align-array:frame` | `A2图框MR.dwg` | 默认图框文件名（相对当前图纸目录） |
+| `@align-array:auto-max` | `5000` | 自动识别图框的候选对象上限，超过则中止并提示；0 表示不限制 |
+
 ## 依赖
 
 - `base`

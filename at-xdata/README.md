@@ -18,6 +18,8 @@
 | `at-xdata:ai-remove ent appid` | 删除指定 APPID，返回剩余数据 |
 | `at-xdata:ai-remove-all ent` | 删除全部扩展数据，返回 T |
 | `at-xdata:ai-appids ent` | 返回 APPID 字符串列表 |
+| `at-xdata:ai-export-csv ents filename` | 导出扩展数据为 CSV；`ents` 可为 ename/选择集/ename 列表/nil（全图），`filename` 为 nil 时返回 CSV 字符串，否则写文件并返回路径 |
+| `at-xdata:ai-export-json ents filename` | 导出扩展数据为 JSON 数组；参数与返回同 `ai-export-csv` |
 
 `ai-set` 的 `values` 既支持原有的单值/值列表（按值类型自动推断组码），也支持显式组码对，例如：
 
@@ -71,10 +73,12 @@
 |------|------|
 | `pkg.lsp` | 包清单定义 |
 | `at-xdata.lsp` | 主程序源码（浏览器对话框、过滤器配置） |
+| `ai.lsp` | 无交互 AI 入口（读取/写入/删除扩展数据） |
+| `export.lsp` | 扩展数据导出（CSV/JSON） |
 
 ## 作者
 
 - **VitalGG** - vitalgg@gmail.com
-- 版本: 0.0.5
+- 版本: 0.0.7
 - 分类: Common
 - 网站: http://atlisp.cn

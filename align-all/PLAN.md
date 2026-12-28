@@ -16,8 +16,8 @@
 - **F1 列对齐（P1）**：X 方向对齐（按 X 升序，列距 config `align-all:liangju`）。接口：`(align-all:entity 'col)`，现函数加方向参数。
 - **F2 自动行距（P1）**：不输入时按现有间距中位数/最小间距×1.2 自动推断，`getdist` 提示默认值。
 - **F3 网格对齐（P2）**：行列双向对齐（行距+列距），适合说明文字排表。
-- **F4 MTEXT 锚点修正（P2）**：多行文字用组码 10 基准点排序/移动，顶对齐时错位；按 `text:get-insert`（含对齐点）统一基准。
-- **F5 相对保持（P2）**：对齐后保留与首行的相对 X 偏移选项（现在全部对齐到 x0，会破坏缩进结构）。
+- **F4 MTEXT 锚点修正（P2）✅ 2026-12-28**：新增 `align-all:get-insert` 统一基准点——TEXT/ATTDEF/ATTRIB 有对齐点时优先取组码 11（`text:get-insert` 同款逻辑），MTEXT 的组码 11 是方向矢量不是对齐点、固定取 10，其余图元取 10；排序与移动均以该基准计算，避免 MTEXT 顶对齐错位。
+- **F5 相对保持（P2）✅ 2026-12-28**：`align-all:entity` 增加可选参数 `keep-rel`（`t` 保留 / `'no` 全部对齐 / `nil` 交互询问），新增配置 `align-all:keep-indent` 记忆默认选择；开启后各行保持原 X 偏移、只按新行距改 Y，关闭时保持原行为全部对齐到首行 x0。
 
 ## 4. 改进（IMPROVE）
 - **I1 排序算法（P1）**：align-all.lsp 的 O(n²) 冒泡（双层 while + subst 交换）大选择集下慢；改 `(vl-sort all '(lambda (a b) (> (cadr (cdr (assoc 10 a))) (cadr (cdr (assoc 10 b))))))`。
@@ -43,5 +43,5 @@
 | F2 自动行距 | P1 | 1h | — |
 | R1/R2 | P1 | 1h | — |
 | F3 网格 | P2 | 1.5h | — |
-| F4/F5 | P2 | 各 1h | 需 at-text 锚点支持 |
+| F4/F5 ✅ | P2 | 各 1h | 已完成 2026-12-28：统一锚点基准（含 MTEXT 10/11 区分）、保留相对 X 缩进选项 |
 | I5 对象扩展 | P2 | 0.5h | — |

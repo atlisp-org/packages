@@ -176,8 +176,9 @@ def build_rules():
         keys=["patterns", "required", "format"],
         thresholds={"sample_patterns": quoted_list(s_title_patterns.group(1)),
                     "sample_required": quoted_list(s_title_required.group(1))},
-        status="example-not-verified", needs_mapping=True,
-        source="at-validate/rules.lsp title-block 规则；示例阈值来自 rules-sample.lsp")
+        status="example-not-verified", needs_mapping=False,
+        source="at-validate/rules.lsp title-block 规则；示例阈值来自 rules-sample.lsp；规范原则/格式依据：GB/T 50001-2017《房屋建筑制图统一标准》3.2 标题栏 3.2.1 及其条文说明（需专业复核）",
+        notes="示例值，待专业校核：sample_patterns 与 sample_required 来自 rules-sample.lsp，属示例清单。候选 GB/T 50001-2017 3.2.1 规定图纸中应有标题栏、图框线、幅面线、装订边线和对中标志，并给出横式/立式图纸的标题栏及装订边位置图式布置要求（国家标准只给原则/格式依据）；其条文说明指出标题栏内容划分仅为示意，给各设计单位以灵活性。候选条款未规定图框/标题栏块的具体命名模式 patterns（如 *图框*/TK-*/A0-* 等）或块内属性清单，具体命名通配与必填字段需结合院标/项目标准与专业出图要求复核确认（candidate-needs-professional-review）。")
     add(id="TB-EMPTY", package="at-validate", source_file="at-validate/rules.lsp",
         symbol="at-validate:check-rules", line=line_of("at-validate/rules.lsp", '"TB-EMPTY"'),
         rule_type="title-block", code="TB-EMPTY",

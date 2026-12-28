@@ -136,6 +136,29 @@
                                      "（已发起下载但文件未出现，请检查目录/网络）")))
                   nil)))))))
 
+(defun @elec:insert-equip-dyndraw (choice path / base fn res ent)
+  "动态插入设备图块（I2）：兼容按“绘制函数”与按实体两种 ui:dyndraw 契约。
+  当前内核 ui:dyndraw 接收已插入的图元（ename/列表）与基点，随光标移动；
+  若将来/另一内核接受绘制函数 (lambda (pt) ...)，则按光标点延迟插入。
+  成功返回插入的块 ename（或 dyndraw 返回值），失败返回 nil。
+  choice: 图块名（不含扩展名）；path: 图块文件所在目录。
+  示例: (@elec:insert-equip-dyndraw \"开关\" (@::package-path \"at-elec\"))"
+  (setq base '(0 0 0))
+  ;; 1) 绘制函数契约：直接传 lambda(pt) 延迟到光标处插入。
+  (setq fn (lambda (pt) (block:insert choice path pt 0 1)))
+  (setq res (vl-catch-all-apply 'ui:dyndraw (list fn base)))
+  (if (and res (not (vl-catch-all-error-p res)))
+      res
+    ;; 2) 实体契约（当前实现）：先在基点插入，再由 dyndraw 随光标移动；
+    ;;    右键取消时 dyndraw 会删除临时块。
+    (progn
+      (setq ent (block:insert choice path base 0 1))
+      (if ent
+          (progn
+            (setq res (vl-catch-all-apply 'ui:dyndraw (list ent base)))
+            (if (vl-catch-all-error-p res) nil res))
+        nil))))
+
 (defun @elec:menu-insert-equip (/ equip-list choice downfile fullfile)
   (@:help '("插入电气设备图块"))
   (@:prompt "请选择要插入的设备类型:")
@@ -151,12 +174,7 @@
               (@:alert (strcat "正在下载所需的dwg文件, 请稍候。"))
               (@elec:down-dwg downfile)))
         (if (findfile fullfile)
-            (progn
-              (ui:dyndraw
-               (block:insert choice
-                             (@::package-path "at-elec")
-                             '(0 0 0) 0 1)
-               '(0 0 0)))
+            (@elec:insert-equip-dyndraw choice (@::package-path "at-elec"))
           (@:alert (strcat "未找到设备文件: " choice ".dwg"))))
     (@:prompt "未选择设备。"))
   (princ))

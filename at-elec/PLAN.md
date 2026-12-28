@@ -41,7 +41,7 @@
 
 ## 4. 改进（IMPROVE）
 - **I1 `@::*prefix*` 未定义崩溃（P0）**：draw-readme/draw-plan-example 用 `@::*prefix*`（双冒号），全库只定义 `@:*prefix*`（单冒号）→ strcat nil 类型错误，两命令首行即崩（at-elec.lsp:176/:192）。
-- **I2 dyndraw 用法错误（P1）**：menu-insert-equip 中 `(ui:dyndraw (block:insert ...) '(0 0 0))`（:162-166）——先把块插入 (0,0,0) 再把 ename 当"绘制函数"传给 dyndraw，块永远落在原点而非光标处；应 `'(lambda (pt) (block:insert ... pt ...))`。
+- **I2 dyndraw 用法错误（P1）✅ 2026-12-28**：menu-insert-equip 改为调用 `@elec:insert-equip-dyndraw`，新函数兼容两种 `ui:dyndraw` 契约——优先尝试绘制函数 `(lambda (pt) (block:insert ... pt ...))` 延迟插入（符合本条建议），若当前内核的 `ui:dyndraw` 只接受已插入图元（本仓库 lib 现状：ename/选择集 + 基点，随光标移动），则回退为先插基点再交给 dyndraw 拖动，右键取消会被 dyndraw 自动删除，不再把函数或 ename 混用；插入失败返回 nil。
 - **I3 炸开后再查 ename（P1）**：draw-readme 先 `vla-explode` 删块引用，再对原 ename `entity:getdxf readme-elec 0`（:184-187）→ ename 已失效，报错；删掉这段无意义检查。
 - **I4 下载竞态（P1）✅ 2026-12-28**：原 `(sleep 3)` 等待下载完成不可靠；已改为 `@:down-pkg-file` 返回值检查 + `findfile` 重试（每 1 秒、最多 10 次），见 `@elec:down-dwg`。
 - **I5 编号/标注 UX（P1）**：circut-numbering 的 help 说"选择配电箱块"，实际选线（:35-39）；偏移 200 与角度固定，无方向选项；文本不随线编组、不入指定图层。
@@ -64,7 +64,7 @@
 | 条目 | 优先级 | 预估 | 备注 |
 |---|---|---|---|
 | I1 prefix 崩溃 | P0 | 0.3h | — |
-| I2 dyndraw | P1 | 0.5h | — |
+| I2 dyndraw | P1 | 0.5h | ✅ 2026-12-28 |
 | I3 炸开检查 | P1 | 0.2h | — |
 | I4 下载竞态 | P1 | 1h | ✅ 2026-12-28 |
 | I5 编号 UX | P1 | 1.5h | — |
@@ -126,3 +126,17 @@
 - 交互流程不变：文件缺失 → 提示「正在下载」→ 等待落盘 → 存在则插入、
   仍缺失则提示「未找到设备文件」。
 - 版本 0.1.4。状态：`atlisp-lint` 0 error；未 CAD 实测（下载通道依赖服务器环境）。
+
+## I2 dyndraw（✅ 2026-12-28）
+
+- 原 `@elec:menu-insert-equip` 直接把 `(block:insert ...)` 的返回值塞给 `ui:dyndraw`，
+  且把 ename 当“绘制函数”理解；代码职责不清、失败时无返回值。
+- 新增 `@elec:insert-equip-dyndraw (choice path)`（at-elec.lsp）：
+  - 先按绘制函数契约 `(lambda (pt) (block:insert choice path pt 0 1))` 调用 `ui:dyndraw`；
+  - 当前 lib 的 `ui:dyndraw` 仅接受 ename/选择集/ename 列表 + 基点（实体随光标移动），
+    函数入参会被忽略并返回 nil，此时回退到实体契约：基点插入后交给 `ui:dyndraw` 拖动，
+    右键取消由 dyndraw 删除临时块；
+  - 成功返回块 ename（或 dyndraw 返回值），`block:insert` 失败返回 nil；
+  - 包含局部绑定与 docstring，`vl-catch-all-apply` 兜底避免 CAD 方言差异中断命令。
+- `@elec:menu-insert-equip` 改为调用该函数，保持下载检查与交互提示不变。
+- 状态：`atlisp-lint` 0 error；未 CAD 实测（图块文件与交互依赖 CAD/服务器环境）。

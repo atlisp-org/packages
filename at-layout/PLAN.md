@@ -77,8 +77,14 @@
   xdata 自动应用 + 离开时还原（需事件钩子，复杂度高）。
 - **I2 ms-scale 块内视口框样式（P2）**：布图块中视口目前画为 0 图层 4 条线，
   可支持按原视口框颜色/线型输出。
-- **I3 交互入口统一 DCL 化（P2）**：新并入的交互入口用 `getstring`/`getkword`/`getint`
-  串接，可改为 DCL 对话框。
+- **I3 交互入口统一 DCL 化（P2，✅ 已完成）**：新增 `layout-dcl.lsp` 通用参数对话框
+  （`@layout:dcl-form`，支持 edit_box / popup_list / toggle，返回 alist；取消返回
+  `'cancel`，DCL 不可用返回 nil）。新并入交互入口的参数输入已改为 DCL 对话框：
+  布局改名增减排序/布局合并/布局分图/局部取图、编辑视口比例/同步对齐/视口外框/
+  视口锁定/视口图层状态/选层变灰/还原颜色、模型空间做块布图、局部放大（详图）、
+  批量视口网格/视口拆分/视口旋转/视口尺寸/对齐图纸、视口内反冻。全部保留命令行
+  `getstring`/`getkword`/`getint` 回退（DCL 不可用时自动降级），AI 入口不变。
+  2026-12-28 完成，静态检查 0 error。
 - **I4 已知限制（P3）**：`layout-merge`/`layout-isolate` 基于“主视口”（图纸面积最大者）
   搬运模型视图，多视口布局的次要视口内容不保留；merge 前会清空目标布局已有视口。
 - **I5 文档（已完成）**：README 顶部标题/包全名字段与 `pkg.lsp` 的 `:FULL-NAME`/
@@ -110,13 +116,29 @@
 | I1 vplayer 冻结作用域 | P1 | 2h（事件钩子需验证） | — |
 | F4 vplayer_match | P2 | 0.5h | F1/F3 |
 | I2 块内视口框样式 | P2 | 0.5h | — |
-| I3 DCL 交互 | P2 | 3h | — |
+| I3 DCL 交互 | P2 ✅ | 3h | — |
 | R1 make-vp 校验 | P2 ✅ | 0.2h | — |
 | F5 lman | P2 | 不实现（ET 依赖） | — |
 | F6 iMini 其余布局选项 | P2 | 按需 | — |
 | I4/I5 文档化限制与文案 | P3 | 0.2h | — |
 
 > P0 无；P1 为视口开关分离系列（iMini 高频命令）、vplayer 作用域改进、重复入口收敛。
+
+## 2026-12-28 DCL 交互（I3，已完成）
+
+- 新增 `layout-dcl.lsp`：`@layout:dcl-form` 通用表单对话框 + `dcl-get/dcl-str/dcl-num/dcl-int`
+  取值辅助；edit_box / popup_list / toggle 三种控件；用户取消返回 `cancel`，
+  无法创建/加载 DCL 返回 nil，调用方回退到命令行提示。
+- DCL 化交互入口：
+  - 布局：`@layout:tab-sort`、`@layout:layout-merge`、`@layout:layout-isolate`、`@layout:jbqt`
+  - 视口：`@layout:vp-scale`、`@layout:vp-sync`、`@layout:vp-outline`、`@layout:vport-lock`、
+    `@layout:vplayer`、`@layout:vport-grey`、`@layout:vport-ungrey`、`@layout:vplayer-invert`
+  - 布图/详图：`@layout:ms-scale`、`@layout:detail`
+  - 布局补强：`@layout:vports-grid`、`@layout:vport-split`、`@layout:vport-twist`、
+    `@layout:vport-size`、`@layout:align-drawing`
+- 点选/框选（`getpoint`/`getcorner`/`entsel`/`ssget`）仍走命令行，符合 CAD 交互习惯；
+  所有 `@layout:ai-*` 无交互入口保持不变。
+- `atlisp-lint --only-errors` 0 error；`git diff --check` 通过。
 
 ## 2026-12 视口内反冻（vp-extra.lsp，已完成）
 

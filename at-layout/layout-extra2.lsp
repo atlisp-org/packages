@@ -75,22 +75,37 @@
   (setq res (@layout:ai-vports-grid-ex rows cols gap size 0.0 0.0 1.0))
   res)
 
-(defun @layout:vports-grid (/ rows cols gap w h res)
+(defun @layout:vports-grid (/ rows cols gap w h res dlg)
   "批量视口网格（交互）：按行列数与单个视口尺寸创建视口网格。"
   "视口 ename 表 / nil"
   "(@layout:vports-grid)"
-  (setq rows (getint "\n行数 <2>: ")
-        cols (getint "\n列数 <2>: ")
-        gap (getdist "\n视口间距 <20>: ")
-        w (getdist "\n单个视口宽 <200>: ")
-        h (getdist "\n单个视口高 <150>: "))
-  (command "_.UNDO" "Begin")
-  (setq res (@layout:ai-vports-grid (if rows rows 2)
-                                    (if cols cols 2)
-                                    (if gap gap 20.0)
-                                    (list (if w w 200.0)
-                                          (if h h 150.0))))
-  (command "_.UNDO" "End")
+  (setq dlg (@layout:dcl-form
+             "批量视口网格"
+             '(("edit" "rows" "行数" "2" 8)
+               ("edit" "cols" "列数" "2" 8)
+               ("edit" "gap" "视口间距" "20" 10)
+               ("edit" "w" "单个视口宽" "200" 10)
+               ("edit" "h" "单个视口高" "150" 10))))
+  (if (not (eq dlg 'cancel))
+      (progn
+        (if dlg
+            (setq rows (@layout:dcl-int dlg "rows" 2)
+                  cols (@layout:dcl-int dlg "cols" 2)
+                  gap (@layout:dcl-num dlg "gap" 20.0)
+                  w (@layout:dcl-num dlg "w" 200.0)
+                  h (@layout:dcl-num dlg "h" 150.0))
+            (setq rows (getint "\n行数 <2>: ")
+                  cols (getint "\n列数 <2>: ")
+                  gap (getdist "\n视口间距 <20>: ")
+                  w (getdist "\n单个视口宽 <200>: ")
+                  h (getdist "\n单个视口高 <150>: ")))
+        (command "_.UNDO" "Begin")
+        (setq res (@layout:ai-vports-grid (if rows rows 2)
+                                          (if cols cols 2)
+                                          (if gap gap 20.0)
+                                          (list (if w w 200.0)
+                                                (if h h 150.0))))
+        (command "_.UNDO" "End")))
   res)
 
 ;; ============ 2. 视口拆分 ============
@@ -162,7 +177,7 @@
                             (princ "\n@layout:ai-vport-split: 创建子视口失败")
                             nil)))))))))
 
-(defun @layout:vport-split (/ ent n res)
+(defun @layout:vport-split (/ ent n res dlg op)
   "视口拆分（交互）：选择视口，指定拆分数(2/4)后拆分。"
   "新视口 ename 表 / nil"
   "(@layout:vport-split)"
@@ -170,11 +185,20 @@
   (if (null ent)
       (progn (princ "\n未选择。") nil)
       (progn
-        (setq n (getint "\n拆分数 2=左右 4=田字 <2>: "))
-        (command "_.UNDO" "Begin")
-        (setq res (@layout:ai-vport-split ent (if n n 2)))
-        (command "_.UNDO" "End")
-        res)))
+        (setq dlg (@layout:dcl-form
+                   "视口拆分"
+                   '(("popup" "n" "拆分方式"
+                      ("2 个（左右）" "4 个（田字）") 0))))
+        (if (not (eq dlg 'cancel))
+            (progn
+              (if dlg
+                  (setq op (@layout:dcl-str dlg "n" "2 个（左右）")
+                        n (if (= op "4 个（田字）") 4 2))
+                  (setq n (getint "\n拆分数 2=左右 4=田字 <2>: ")))
+              (command "_.UNDO" "Begin")
+              (setq res (@layout:ai-vport-split ent (if n n 2)))
+              (command "_.UNDO" "End")
+              res)))))
 
 ;; ============ 3. 视口旋转 ============
 
@@ -204,7 +228,7 @@
                   (princ (strcat "\n视口旋转已设为 " (rtos a 2 1) " 度"))
                   a))))))
 
-(defun @layout:vport-twist (/ ent ang res)
+(defun @layout:vport-twist (/ ent ang res dlg s)
   "视口旋转（交互）：选择视口，输入视图旋转角。"
   "角度 / nil"
   "(@layout:vport-twist)"
@@ -212,9 +236,18 @@
   (if (null ent)
       (progn (princ "\n未选择。") nil)
       (progn
-        (setq ang (getreal "\n视图旋转角(度) <0>: "))
-        (setq res (@layout:ai-vport-twist ent (if ang ang 0.0)))
-        res)))
+        (setq dlg (@layout:dcl-form
+                   "视口旋转"
+                   '(("edit" "angle" "视图旋转角(度)" "0" 12))))
+        (if (not (eq dlg 'cancel))
+            (progn
+              (if dlg
+                  (progn
+                    (setq s (@layout:dcl-str dlg "angle" "0"))
+                    (setq ang (if (/= s "") (atof s) 0.0)))
+                  (setq ang (getreal "\n视图旋转角(度) <0>: ")))
+              (setq res (@layout:ai-vport-twist ent (if ang ang 0.0)))
+              res)))))
 
 ;; ============ 4. 视口尺寸 ============
 
@@ -251,7 +284,7 @@
               (reverse res))
             (progn (princ "\n@layout:ai-vport-size: 列表中没有视口") nil)))))
 
-(defun @layout:vport-size (/ ss w h)
+(defun @layout:vport-size (/ ss w h dlg res)
   "视口尺寸（交互）：选择视口，输入新宽高。"
   "已修改视口 ename 表 / nil"
   "(@layout:vport-size)"
@@ -259,13 +292,23 @@
   (if (null ss)
       (progn (princ "\n未选择视口。") nil)
       (progn
-        (setq w (getdist "\n视口宽 <200>: ")
-              h (getdist "\n视口高 <150>: "))
-        (command "_.UNDO" "Begin")
-        (@layout:ai-vport-size (@layout:ss-to-list ss)
-                               (if w w 200.0)
-                               (if h h 150.0))
-        (command "_.UNDO" "End"))))
+        (setq dlg (@layout:dcl-form
+                   "视口尺寸"
+                   '(("edit" "w" "视口宽" "200" 12)
+                     ("edit" "h" "视口高" "150" 12))))
+        (if (not (eq dlg 'cancel))
+            (progn
+              (if dlg
+                  (setq w (@layout:dcl-num dlg "w" 200.0)
+                        h (@layout:dcl-num dlg "h" 150.0))
+                  (setq w (getdist "\n视口宽 <200>: ")
+                        h (getdist "\n视口高 <150>: ")))
+              (command "_.UNDO" "Begin")
+              (setq res (@layout:ai-vport-size (@layout:ss-to-list ss)
+                                               (if w w 200.0)
+                                               (if h h 150.0)))
+              (command "_.UNDO" "End")))
+        res)))
 
 ;; ============ 5. 关闭视口 ============
 
@@ -363,21 +406,28 @@
                     (princ "\n@layout:ai-align-drawing: 没有可移动的 INSERT")
                     nil)))))))
 
-(defun @layout:align-drawing (/ ref pt res)
+(defun @layout:align-drawing (/ ref pt res dlg)
   "对齐图纸（交互）：输入块名（回车=全部块参照）与目标点后平移图框。"
   "已移动 INSERT ename 表 / nil"
   "(@layout:align-drawing)"
-  (setq ref (getstring t "\n图框块名 <全部块参照>: "))
-  (setq pt (getpoint "\n目标插入点: "))
-  (if (null pt)
-      (progn (princ "\n未指定点。") nil)
+  (setq dlg (@layout:dcl-form
+             "对齐图纸"
+             '(("edit" "ref" "图框块名(留空=全部块参照)" "" 30))))
+  (if (not (eq dlg 'cancel))
       (progn
-        (command "_.UNDO" "Begin")
-        (setq res (@layout:ai-align-drawing
-                   (if (= "" ref) nil ref)
-                   pt))
-        (command "_.UNDO" "End")
-        res)))
+        (setq ref (if dlg
+                      (@layout:dcl-str dlg "ref" "")
+                      (getstring t "\n图框块名 <全部块参照>: ")))
+        (setq pt (getpoint "\n目标插入点: "))
+        (if (null pt)
+            (progn (princ "\n未指定点。") nil)
+            (progn
+              (command "_.UNDO" "Begin")
+              (setq res (@layout:ai-align-drawing
+                         (if (= "" ref) nil ref)
+                         pt))
+              (command "_.UNDO" "End")
+              res)))))
 
 (princ)
 

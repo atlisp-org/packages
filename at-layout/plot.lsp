@@ -156,20 +156,31 @@ scale 为块插入比例（nil=自动，取主视口 1:N 的 N，放大后打印
                     (o2e ins))
                   (progn (princ "\n插入块失败") nil)))))))
 
-(defun @layout:ms-scale (/ lay s pt)
+(defun @layout:ms-scale (/ lay s pt dlg)
   "模型空间做块布图（交互）：当前布局图纸空间实体打块插入模型空间"
   "t"
   "示例: (@layout:ms-scale)"
-  (setq lay (getstring 1
-                       (strcat "\n源布局名 <当前 " (getvar "ctab") ">: ")))
-  (setq s (getreal "\n布图比例(回车=按主视口1:N自动): "))
-  (@layout:switch-space "model")
-  (setq pt (getpoint "\n模型空间插入点(回车=0,0): "))
-  (command "_.UNDO" "Begin")
-  (@layout:ai-ms-scale (if (= "" lay) nil lay)
-                           pt
-                           (if s s nil))
-  (command "_.UNDO" "End")
+  (setq dlg (@layout:dcl-form
+             "模型空间做块布图"
+             (list (list "edit" "layout" "源布局名(留空=当前)"
+                         (getvar "ctab") 30)
+                   (list "edit" "scale" "布图比例(留空=按主视口自动)"
+                         "" 14))))
+  (if (not (eq dlg 'cancel))
+      (progn
+        (if dlg
+            (setq lay (@layout:dcl-str dlg "layout" (getvar "ctab"))
+                  s (@layout:dcl-num dlg "scale" nil))
+            (setq lay (getstring 1 (strcat "\n源布局名 <当前 "
+                                           (getvar "ctab") ">: "))
+                  s (getreal "\n布图比例(回车=按主视口1:N自动): ")))
+        (@layout:switch-space "model")
+        (setq pt (getpoint "\n模型空间插入点(回车=0,0): "))
+        (command "_.UNDO" "Begin")
+        (@layout:ai-ms-scale (if (= "" lay) nil lay)
+                             pt
+                             (if s s nil))
+        (command "_.UNDO" "End")))
   (princ))
 
 ;; ===================== 3. 还原炸开布图块 ms-exp =====================

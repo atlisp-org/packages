@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-28T22:44:37+08:00",
+    "generated": "2026-12-28T22:48:34+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -13120,7 +13120,7 @@
         "pt"
       ],
       "source_file": "at-layout/layout-extra2.lsp",
-      "line": 310,
+      "line": 353,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -13183,7 +13183,7 @@
         "layer"
       ],
       "source_file": "at-layout/layout-extra2.lsp",
-      "line": 397,
+      "line": 447,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -13203,7 +13203,7 @@
         "layout-name"
       ],
       "source_file": "at-layout/layout.lsp",
-      "line": 342,
+      "line": 395,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -13220,7 +13220,7 @@
         "layout"
       ],
       "source_file": "at-layout/layout.lsp",
-      "line": 233,
+      "line": 278,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -13238,7 +13238,7 @@
         "target"
       ],
       "source_file": "at-layout/layout.lsp",
-      "line": 194,
+      "line": 226,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -13256,7 +13256,7 @@
         "filter"
       ],
       "source_file": "at-layout/layout.lsp",
-      "line": 288,
+      "line": 341,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -13273,7 +13273,7 @@
         "ents"
       ],
       "source_file": "at-layout/plot.lsp",
-      "line": 177,
+      "line": 188,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -13329,7 +13329,7 @@
         "corner2"
       ],
       "source_file": "at-layout/plot.lsp",
-      "line": 217,
+      "line": 228,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -13346,7 +13346,7 @@
         "mode"
       ],
       "source_file": "at-layout/layout-extra2.lsp",
-      "line": 386,
+      "line": 436,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -13433,7 +13433,7 @@
         "layer"
       ],
       "source_file": "at-layout/vport.lsp",
-      "line": 123,
+      "line": 139,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -13471,7 +13471,7 @@
         "gap"
       ],
       "source_file": "at-layout/vport.lsp",
-      "line": 55,
+      "line": 62,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -13489,7 +13489,7 @@
         "layers-state"
       ],
       "source_file": "at-layout/vport.lsp",
-      "line": 348,
+      "line": 384,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -13506,7 +13506,7 @@
         "vport"
       ],
       "source_file": "at-layout/vport.lsp",
-      "line": 417,
+      "line": 453,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -13541,7 +13541,7 @@
         "vports"
       ],
       "source_file": "at-layout/vport.lsp",
-      "line": 706,
+      "line": 774,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -13558,7 +13558,7 @@
         "vports"
       ],
       "source_file": "at-layout/vport.lsp",
-      "line": 636,
+      "line": 704,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -13575,7 +13575,7 @@
         "vports"
       ],
       "source_file": "at-layout/vport.lsp",
-      "line": 671,
+      "line": 739,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -13592,7 +13592,7 @@
         "vport"
       ],
       "source_file": "at-layout/vport.lsp",
-      "line": 394,
+      "line": 430,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -13609,7 +13609,7 @@
         "vports"
       ],
       "source_file": "at-layout/layout-extra2.lsp",
-      "line": 272,
+      "line": 315,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -13628,7 +13628,7 @@
         "gray"
       ],
       "source_file": "at-layout/vport.lsp",
-      "line": 485,
+      "line": 534,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -13646,7 +13646,7 @@
         "lock"
       ],
       "source_file": "at-layout/vport.lsp",
-      "line": 203,
+      "line": 229,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -13665,7 +13665,7 @@
         "h"
       ],
       "source_file": "at-layout/layout-extra2.lsp",
-      "line": 221,
+      "line": 254,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -13683,7 +13683,7 @@
         "n"
       ],
       "source_file": "at-layout/layout-extra2.lsp",
-      "line": 98,
+      "line": 113,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -13701,7 +13701,7 @@
         "ang"
       ],
       "source_file": "at-layout/layout-extra2.lsp",
-      "line": 181,
+      "line": 205,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -13718,7 +13718,7 @@
         "layers"
       ],
       "source_file": "at-layout/vport.lsp",
-      "line": 545,
+      "line": 605,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",

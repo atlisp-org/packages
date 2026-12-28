@@ -30,6 +30,7 @@
 | `add-mapsheet.lsp` | |
 | `lock-vp.lsp` | |
 | `purge.lsp` | |
+| `layout-dcl.lsp` | 通用 DCL 参数对话框（交互入口参数表单） |
 | `detail.lsp` | 模型空间局部放大（详图） |
 
 ## 作者
@@ -174,6 +175,34 @@
 | `vport.lsp` | 视口工具：比例/同步对齐/外框/锁定/图层状态/变灰还原 |
 | `plot.lsp` | 布图工具：图纸空间1:1/做块布图/炸开/局部重生成 |
 | `detail.lsp` | 模型空间局部放大（详图）：复制/放大/平移 + 边界/XCLIP + 比例标注 |
+
+## DCL 参数对话框（I3，2026-12-28）
+
+交互入口的参数输入改为 DCL 表单（`layout-dcl.lsp`，按需生成临时 .dcl 并自动清理），
+点选/框选仍在命令行完成；AI 入口不变。
+
+| 命令 | DCL 中可设置 |
+|---|---|
+| `@layout:tab-sort` | 操作（重命名/增加/删除/排序）、模式、起始序号、个数、排序方式 |
+| `@layout:layout-merge` | 目标布局名、源布局列表 |
+| `@layout:layout-isolate` | 要拆分的布局名 |
+| `@layout:jbqt` | 出图比例 1:N、布局名 |
+| `@layout:vp-scale` | 视口比例 1:N |
+| `@layout:vp-sync` | 每列视口个数、间距 |
+| `@layout:vp-outline` | 布局名、外框图层 |
+| `@layout:vport-lock` | 锁定/解锁 |
+| `@layout:vplayer` | 每个视口的图层状态串 |
+| `@layout:vport-grey` / `vport-ungrey` | 图层名、灰色号 |
+| `@layout:vplayer-invert` | 反转范围（全部/开关/冻结） |
+| `@layout:ms-scale` | 源布局名、布图比例 |
+| `@layout:detail` | 放大比例、边界形式 |
+| `@layout:vports-grid` | 行列数、间距、单视口宽高 |
+| `@layout:vport-split` | 拆分方式（2/4） |
+| `@layout:vport-twist` | 视图旋转角 |
+| `@layout:vport-size` | 视口宽高 |
+| `@layout:align-drawing` | 图框块名 |
+
+取消对话框不会执行命令；当前 CAD 无法加载 DCL 时自动回退到原来的命令行提示。
 
 ## 视口图层状态反转（vp-extra.lsp，2026-12-08）
 

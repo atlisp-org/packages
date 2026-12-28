@@ -41,7 +41,7 @@
   (dim-leader:test-check name ok))
 
 (defun dim-leader:test-run (/ ok p1 p2 g g2 placed boxes cands c res1 res2
-                              r1 plan recs le route hs vs crow ext dt txt)
+                              r1 plan recs le route hs vs crow ext dt txt ln)
   "运行 dim-leader 纯核心单测，返回 T 全部通过 / nil 有失败。"
   (setq dim-leader:*test-pass* 0
         dim-leader:*test-fail* 0
@@ -625,6 +625,87 @@
         (setq ok nil))
       (setq c (1+ c))))
   (dim-leader:test-check "ch-band-h/v 折线全正交" ok)
+
+  ;; ------------------------------------------------------------------
+  ;; 配置对话框（F3）：布局联动显隐 / 取值解析 / DCL 生成
+  ;; ------------------------------------------------------------------
+  (setq le (mapcar 'car (dim-leader:layout-config-keys 0)))
+  (dim-leader:test-check "config-dialog 布局0 显隐"
+    (and (member 'dim-leader:layout le)
+         (member 'dim-leader:gap le)
+         (member 'dim-leader:layer le)
+         (member 'dim-leader:columns le)
+         (member 'dim-leader:rotate le)
+         (member 'dim-leader:avoid-leader le)
+         (not (member 'dim-leader:zones le))
+         (not (member 'dim-leader:side-distance le))
+         (not (member 'dim-leader:lane-gap le))
+         (not (member 'dim-leader:channels-lines le))))
+  (setq le (mapcar 'car (dim-leader:layout-config-keys 1)))
+  (dim-leader:test-check "config-dialog 布局1 仅通用项"
+    (and (member 'dim-leader:gap le)
+         (not (member 'dim-leader:columns le))
+         (not (member 'dim-leader:zones le))
+         (not (member 'dim-leader:side-distance le))
+         (not (member 'dim-leader:lane-gap le))))
+  (setq le (mapcar 'car (dim-leader:layout-config-keys 2)))
+  (dim-leader:test-check "config-dialog 布局2 显隐 zones"
+    (and (member 'dim-leader:zones le)
+         (not (member 'dim-leader:columns le))
+         (not (member 'dim-leader:lane-gap le))))
+  (setq le (mapcar 'car (dim-leader:layout-config-keys 7)))
+  (dim-leader:test-check "config-dialog 布局7 显隐 side-distance"
+    (and (member 'dim-leader:side-distance le)
+         (not (member 'dim-leader:columns le))
+         (not (member 'dim-leader:zones le))
+         (not (member 'dim-leader:lane-gap le))))
+  (setq le (mapcar 'car (dim-leader:layout-config-keys 8)))
+  (dim-leader:test-check "config-dialog 布局8 显隐 channels-*"
+    (and (member 'dim-leader:lane-gap le)
+         (member 'dim-leader:channels-lines le)
+         (member 'dim-leader:channels-columns le)
+         (member 'dim-leader:channels-blocks le)
+         (not (member 'dim-leader:columns le))
+         (not (member 'dim-leader:zones le))
+         (not (member 'dim-leader:side-distance le))))
+  (dim-leader:test-check "config-tile-key 规范化"
+    (and (equal "cfg_layer" (dim-leader:config-tile-key 'dim-leader:layer))
+         (equal "cfg_lane_gap" (dim-leader:config-tile-key 'dim-leader:lane-gap))))
+  (dim-leader:test-check "config-format-value nil/串/整/实"
+    (and (equal "" (dim-leader:config-format-value nil))
+         (equal "点图2" (dim-leader:config-format-value "点图2"))
+         (equal "4" (dim-leader:config-format-value 4))
+         (equal "2.5" (dim-leader:config-format-value 2.5))))
+  (dim-leader:test-check "config-parse-value 数值校验"
+    (and (= 3.5 (dim-leader:config-parse-value 'dim-leader:offset "3.5"))
+         (= 2.0 (dim-leader:config-parse-value 'dim-leader:offset "abc"))
+         (= 1.0 (dim-leader:config-parse-value 'dim-leader:gap "0"))
+         (= 100 (dim-leader:config-parse-value 'dim-leader:columns "999"))
+         (= 4 (dim-leader:config-parse-value 'dim-leader:columns "x"))
+         (= 1 (dim-leader:config-parse-value 'dim-leader:zones "0"))
+         (= 8 (dim-leader:config-parse-value 'dim-leader:layout "8"))
+         (= 8 (dim-leader:config-parse-value 'dim-leader:layout "99"))
+         (= 0 (dim-leader:config-parse-value 'dim-leader:layout "x"))
+         (= 0 (dim-leader:config-parse-value 'dim-leader:rotate "0"))
+         (= 2 (dim-leader:config-parse-value 'dim-leader:scope "5"))
+         (= 0 (dim-leader:config-parse-value 'dim-leader:channels-columns "0"))
+         (null (dim-leader:config-parse-value 'dim-leader:leader-width ""))
+         (= 0.5 (dim-leader:config-parse-value 'dim-leader:leader-width "0.5"))
+         (equal "点图2" (dim-leader:config-parse-value 'dim-leader:layer "点图2"))
+         (equal "1 3" (dim-leader:config-parse-value 'dim-leader:leader-colors " 1 3 "))))
+  (setq le (dim-leader:config-dialog-dcl-lines 0) ok nil)
+  (foreach ln le
+    (if (vl-string-search "cfg_columns" ln) (setq ok T)))
+  (dim-leader:test-check "config-dialog DCL 布局0 含 columns 不含 zones"
+    (and ok
+         (not (vl-string-search "cfg_zones" (apply 'strcat le)))))
+  (setq le (dim-leader:config-dialog-dcl-lines 8) ok nil)
+  (foreach ln le
+    (if (vl-string-search "cfg_lane_gap" ln) (setq ok T)))
+  (dim-leader:test-check "config-dialog DCL 布局8 含 lane_gap 不含 columns"
+    (and ok
+         (not (vl-string-search "cfg_columns" (apply 'strcat le)))
+         (not (vl-string-search "cfg_zones" (apply 'strcat le)))))
 
   (pop-var)
   (setq ok (zerop dim-leader:*test-fail*))

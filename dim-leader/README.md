@@ -48,7 +48,7 @@
 | 6 芯片式左右分区 | `(dim-leader:run-layout 6)` | 左右分区 + 正交通道搜索，**大图慎用，见已知限制** |
 | 7 紧凑双侧 | `(dim-leader:run-layout 7)` | 左右均衡、文字带绕点群居中、3 列交错、引线循环配色 |
 | 8 通道布线 | `(dim-leader:run-layout 8)` | 四带 + 每带独占泳道，**引线零共线重叠**（推荐） |
-| 参数设置… | `(@::edit-config-dialog)` | 打开配置对话框改下面的配置项 |
+| 参数设置… | `(dim-leader:setup)` | 打开按布局联动显隐的配置对话框改下面的配置项 |
 
 命令行等价写法：`(dim-leader:run-layout 8)`；不带参数则用当前配置跑
 `(dim-leader:run)` / `DL`。
@@ -151,6 +151,25 @@
 (dim-leader:ai-export 0 '(0 0 0) "C:/tmp/dim-leader.csv")
 ```
 
+## 配置对话框（F3）
+
+菜单"参数设置…"或 `(dim-leader:setup)` 打开配置对话框：确定后写回 `dim-leader:*` 配置并保存，
+取消不修改。对话框顶部可选择布局，**按布局联动显示/隐藏专属配置项**（切换布局时保留尚未保存的编辑）：
+
+| 显示条件 | 配置项 |
+|----------|--------|
+| 始终显示（通用） | `layout`、`layer`、`offset`、`match-tol`、`gap`、`leader-width`、`leader-colors`、`scope`、`dry-run` |
+| 仅布局 0（本地错开） | `columns`、`rotate`、`avoid-leader` |
+| 仅布局 2（分区表格） | `zones` |
+| 仅布局 7（紧凑双侧） | `side-distance` |
+| 仅布局 8（通道布线） | `lane-gap`、`channels-lines`、`channels-columns`、`channels-blocks` |
+
+输入值走与运行时一致的校验/钳制规则（非法值回退默认、整数钳到合法范围），
+也可用 `(dim-leader:setup-kernel)`（预过滤到 `dim-leader`）退回内核通用配置对话框
+查看全部配置项；对话框创建失败时也会自动退回该入口。
+纯函数 `dim-leader:config-fields` / `dim-leader:layout-config-keys` / `dim-leader:config-parse-value` /
+`dim-leader:config-dialog-dcl-lines` 便于离线自测。
+
 ## 函数列表
 
 | 函数 | 文件:行 | 说明 |
@@ -177,6 +196,8 @@
 | `dim-leader:export-csv` | dim-leader.lsp | 导出 `(圆心, 文本)` 配对结果为 CSV 文件（转义逗号/引号/换行） |
 | `dim-leader:export-table` | dim-leader.lsp | 导出 `(圆心, 文本)` 配对结果为 CAD 表格（`table:make`） |
 | `dim-leader:ai-export` | dim-leader.lsp | AI 无交互入口：导出表格和/或 CSV，返回结果 alist |
+| `dim-leader:setup` | dim-leader.lsp | 打开按布局联动显隐的参数设置对话框（F3） |
+| `dim-leader:setup-kernel` | dim-leader.lsp | 打开内核通用配置对话框（预过滤到 dim-leader） |
 | `dim-leader:run-layout` | dim-leader.lsp:1267 | 按布局编号执行（菜单项调用） |
 | `dim-leader:menu-items` | dim-leader.lsp:1275 | 生成菜单项表 |
 | `dim-leader:add-menu` | dim-leader.lsp:1284 | 注册菜单项 |
@@ -284,7 +305,7 @@
 | MTEXT 包围盒为估算 | 含复杂格式码/自动换行的 MTEXT 盒可能有偏差 | 已支持 MTEXT 匹配与落图（锚点取 10、附着点 71、方向 72、多行 `\\P`）；盒优先取组码 42/43，缺失时按行宽/行数估算（PLAN.md F5） |
 | 角度组码按弧度 | 换 CAD 可能要改 | 本 CAD 的组码 50/51 以弧度计，`place-text` 按此写入 |
 
-`PLAN.md` 里回滚、UNDO 组与失败计数已在 I5 实现，选择范围与试运行已在 F1 实现；配置对话框等条目尚未实现。
+`PLAN.md` 里回滚、UNDO 组与失败计数已在 I5 实现，选择范围与试运行已在 F1 实现，配置对话框已在 F3 实现。
 
 ## 基准测试
 

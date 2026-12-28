@@ -2334,6 +2334,275 @@ pt 为 CAD 表格插入点 (x y [z])，nil 不画表格；csv-file 为 CSV 路�
 (defun c:dl () (dim-leader:run))
 
 ;; ---------------------------------------------------------------------------
+;; 配置对话框（F3）：按当前布局联动显隐专属配置项
+;; ---------------------------------------------------------------------------
+
+;; 配置项规格：(配置键 标签 说明 适用布局表)；适用布局表为 nil 表示通用项
+(setq dim-leader:*config-specs*
+  '((dim-leader:layer "layer 图层" "为空时用图元原图层" nil)
+    (dim-leader:offset "offset 匹配距离" "文本相对圆心的水平距离" nil)
+    (dim-leader:match-tol "match-tol 匹配容差" "文本匹配容差" nil)
+    (dim-leader:gap "gap 间隙" "文字分层/分列的间隙" nil)
+    (dim-leader:leader-width "leader-width 引线宽" "空为默认细线" nil)
+    (dim-leader:leader-colors "leader-colors 颜色" "ACI 空格分隔，空=不配色" nil)
+    (dim-leader:scope "scope 选择范围" "0全图 1当前空间 2选择集" nil)
+    (dim-leader:dry-run "dry-run 试运行" "1=只计算高亮，不修改图形" nil)
+    (dim-leader:columns "columns 最大列数" "横向错开的最大列数(布局0)" (0))
+    (dim-leader:rotate "rotate 允许旋转" "90°竖排 1允许 0不允许(布局0)" (0))
+    (dim-leader:avoid-leader "avoid-leader 避引线" "文字避引线 1开较慢(布局0)" (0))
+    (dim-leader:zones "zones 分带数" "分区表格的分带数(布局2)" (2))
+    (dim-leader:side-distance "side-distance 文字带距" "文字带距点群边界(布局7)" (7))
+    (dim-leader:lane-gap "lane-gap 通道间距" "相邻平行引线间距(布局8)" (8))
+    (dim-leader:channels-lines "channels-lines 行列数" "每带行列数 0=自动(布局8)" (8))
+    (dim-leader:channels-columns "channels-columns 列位" "1保序最短 0等距(布局8)" (8))
+    (dim-leader:channels-blocks "channels-blocks 分块" "分块数 0/1=不分块(布局8)" (8)))
+      dim-leader:*cfg-dlg-vals* nil
+      dim-leader:*cfg-dlg-keys* nil
+      dim-leader:*cfg-dlg-layout* 0)
+
+(defun dim-leader:config-tile-key (key / nm p)
+  "把配置键符号转成 DCL 控件 key（如 cfg_layer）。"
+  (setq nm (vl-symbol-name key)
+        p (vl-string-search ":" nm)
+        nm (if p (substr nm (+ p 2)) nm))
+  (strcat "cfg_" (vl-string-translate "-" "_" nm)))
+
+(defun dim-leader:config-fields (layout / lay res spec)
+  "返回布局 layout 适用的配置项规格表（配置键 标签 说明），用于配置对话框按布局联动显隐。"
+  (setq lay (dim-leader:cfg-int layout 0 0 8) res nil)
+  (foreach spec dim-leader:*config-specs*
+    (if (or (null (nth 3 spec)) (member lay (nth 3 spec)))
+      (setq res (cons spec res))))
+  (reverse res))
+
+(defun dim-leader:layout-config-keys (layout / keys)
+  "返回布局 layout 下配置对话框显示的配置键表（含 dim-leader:layout）。"
+  (setq keys (list 'dim-leader:layout))
+  (foreach spec (dim-leader:config-fields layout)
+    (setq keys (append keys (list (car spec)))))
+  keys)
+
+(defun dim-leader:config-format-value (val)
+  "把配置值 val 转为对话框字符串；nil 显示为空串。"
+  (cond
+    ((null val) "")
+    ((stringp val) val)
+    ((eq 'int (type val)) (itoa val))
+    ((numberp val) (vl-princ-to-string val))
+    (t (vl-princ-to-string val))))
+
+(defun dim-leader:config-parse-number (s / v)
+  "解析字符串为数字，空串或非法返回 nil。"
+  (if (or (not (stringp s)) (= "" (vl-string-trim " \t\r\n" s)))
+    nil
+    (progn
+      (setq v (vl-catch-all-apply 'distof (list s 2)))
+      (if (vl-catch-all-error-p v) nil v))))
+
+(defun dim-leader:config-parse-value (key str / s n)
+  "按配置键 key 解析并校验对话框输入 str，返回写入配置的值。"
+  (setq s (if (stringp str) (vl-string-trim " \t\r\n" str) ""))
+  (cond
+    ((eq key 'dim-leader:layer) (if (stringp str) str ""))
+    ((eq key 'dim-leader:leader-colors) s)
+    ((eq key 'dim-leader:leader-width)
+     (if (= s "")
+       nil
+       (progn
+         (setq n (dim-leader:config-parse-number s))
+         (if (and n (> n 0.0)) n))))
+    ((member key '(dim-leader:offset dim-leader:match-tol))
+     (setq n (dim-leader:config-parse-number s))
+     (dim-leader:cfg-nonneg n (if (eq key 'dim-leader:offset) 2.0 0.5)))
+    ((member key '(dim-leader:gap dim-leader:side-distance dim-leader:lane-gap))
+     (setq n (dim-leader:config-parse-number s))
+     (dim-leader:cfg-positive n
+       (if (eq key 'dim-leader:gap)
+         1.0
+         (if (eq key 'dim-leader:side-distance) 10.0 1.0))))
+    ((eq key 'dim-leader:layout)
+     (dim-leader:cfg-int (dim-leader:config-parse-number s) 0 0 8))
+    ((eq key 'dim-leader:columns)
+     (dim-leader:cfg-int (dim-leader:config-parse-number s) 4 0 100))
+    ((eq key 'dim-leader:zones)
+     (dim-leader:cfg-int (dim-leader:config-parse-number s) 8 1 100))
+    ((eq key 'dim-leader:rotate)
+     (dim-leader:cfg-int (dim-leader:config-parse-number s) 1 0 1))
+    ((eq key 'dim-leader:avoid-leader)
+     (dim-leader:cfg-int (dim-leader:config-parse-number s) 0 0 1))
+    ((eq key 'dim-leader:scope)
+     (dim-leader:cfg-int (dim-leader:config-parse-number s) 0 0 2))
+    ((eq key 'dim-leader:dry-run)
+     (dim-leader:cfg-int (dim-leader:config-parse-number s) 0 0 1))
+    ((member key '(dim-leader:channels-lines dim-leader:channels-blocks))
+     (dim-leader:cfg-int (dim-leader:config-parse-number s) 0 0 nil))
+    ((eq key 'dim-leader:channels-columns)
+     (dim-leader:cfg-int (dim-leader:config-parse-number s) 1 0 1))
+    (t (if (stringp str) str ""))))
+
+(defun dim-leader:config-dialog-dcl-lines (layout / lines spec key label desc row)
+  "生成布局 layout 适用配置项的 DCL 文本行表；只包含该布局可见的字段。"
+  (setq lines
+    (list "dimleaderconfig : dialog {"
+          "  label = \"圆心引线标注 - 参数设置\";"
+          "  :row {"
+          "    :popup_list { key = \"layout\"; label = \"当前布局\"; edit_width = 42; }"
+          "  }"
+          "  :text { label = \"切换布局会联动显示/隐藏该布局的专属配置项\"; }"
+          "  :boxed_column {"
+          "    label = \"参数\";"))
+  (foreach spec (dim-leader:config-fields layout)
+    (setq key (car spec)
+          label (cadr spec)
+          desc (caddr spec)
+          row (strcat "    :row { :edit_box { key = \""
+                      (dim-leader:config-tile-key key)
+                      "\"; label = \"" label "\"; edit_width = 26; }"
+                      " :text { label = \"" desc "\"; width = 36; } }"))
+    (setq lines (append lines (list row))))
+  (append lines (list "  }" "  ok_cancel;" "}")))
+
+(defun dim-leader:config-dialog-write-dcl (file layout / fp ln)
+  "把布局 layout 适用的配置表单写入 DCL 文件 file；成功返回 T。"
+  (setq fp (open file "w"))
+  (if (null fp)
+    nil
+    (progn
+      (foreach ln (dim-leader:config-dialog-dcl-lines layout)
+        (write-line ln fp))
+      (close fp)
+      T)))
+
+(defun dim-leader:config-dialog-initial (key / p)
+  "取配置键 key 在对话框中的初始显示字符串（优先保留用户尚未保存的编辑）。"
+  (setq p (assoc key dim-leader:*cfg-dlg-vals*))
+  (if p
+    (cdr p)
+    (dim-leader:config-format-value (@:get-config key))))
+
+(defun dim-leader:config-dialog-collect (/ keys vals key str lay)
+  "收集配置对话框当前可见字段的值到 dim-leader:*cfg-dlg-vals*。"
+  (setq keys dim-leader:*cfg-dlg-keys*
+        vals dim-leader:*cfg-dlg-vals*
+        lay (get_tile "layout"))
+  (if (stringp lay)
+    (setq dim-leader:*cfg-dlg-layout* (dim-leader:cfg-int (atoi lay) 0 0 8)))
+  (foreach key keys
+    (if (not (eq key 'dim-leader:layout))
+      (setq str (get_tile (dim-leader:config-tile-key key))
+            str (if (stringp str) str "")
+            vals (if (assoc key vals)
+                   (subst (cons key str) (assoc key vals) vals)
+                   (append vals (list (cons key str)))))))
+  (setq dim-leader:*cfg-dlg-vals* vals)
+  vals)
+
+(defun dim-leader:config-dialog-save (vals layout / pair key str val ok)
+  "把对话框收集的 vals 与布局编号 layout 写回配置并保存。"
+  (setq ok T)
+  (@::set-config 'dim-leader:layout (dim-leader:cfg-int layout 0 0 8))
+  (foreach pair vals
+    (setq key (car pair)
+          str (cdr pair)
+          val (dim-leader:config-parse-value key str))
+    (if (and (eq key 'dim-leader:leader-width) (null val))
+      (setq val ""))
+    (@::set-config key val))
+  (vl-catch-all-apply '@::save-config nil)
+  ok)
+
+(defun dim-leader:setup-kernel ()
+  "用内核通用配置对话框查看/编辑 dim-leader 全部配置（预过滤配置项）。"
+  (setq @::tmp-search-str "dim-leader") ; atlisp-lint: disable=unused_variable
+  (if @::edit-config-dialog
+    (@::edit-config-dialog)
+    (princ "\n当前内核不支持配置对话框。"))
+  nil)
+
+(defun dim-leader:config-dialog (/ saved-error dcl-tmp dcl-id code continue fallback
+                                 keys key nm result)
+  "显示按布局联动显隐的参数设置对话框；确定后保存，取消不修改。返回 T/nil。"
+  (setq saved-error *error*
+        dim-leader:*cfg-dlg-vals* nil
+        dim-leader:*cfg-dlg-keys* nil
+        dim-leader:*cfg-dlg-layout* (dim-leader:cfg-layout)
+        code 0
+        continue T
+        fallback nil
+        dcl-id nil
+        dcl-tmp nil)
+  (defun *error* (msg)
+    "配置对话框异常退出时清理临时 DCL 并恢复 *error*。"
+    (if (and dcl-id (> dcl-id 0))
+      (vl-catch-all-apply 'unload_dialog (list dcl-id)))
+    (if (and (stringp dcl-tmp) (findfile dcl-tmp))
+      (vl-catch-all-apply 'vl-file-delete (list dcl-tmp)))
+    (setq *error* saved-error)
+    (if (and (stringp msg) (/= msg ""))
+      (princ (strcat "\n配置对话框中断: " msg))))
+  (while continue
+    (setq dcl-tmp (vl-filename-mktemp nil nil ".dcl"))
+    (if (null dcl-tmp)
+      (progn
+        (princ "\n无法创建临时对话框文件，改用内核配置对话框。")
+        (setq fallback T continue nil))
+      (progn
+        (dim-leader:config-dialog-write-dcl dcl-tmp dim-leader:*cfg-dlg-layout*)
+        (setq dcl-id (load_dialog dcl-tmp))
+        (if (or (null dcl-id) (<= dcl-id 0)
+                (not (new_dialog "dimleaderconfig" dcl-id)))
+          (progn
+            (if (and dcl-id (> dcl-id 0)) (unload_dialog dcl-id))
+            (if (findfile dcl-tmp) (vl-file-delete dcl-tmp))
+            (princ "\n无法打开参数设置对话框，改用内核配置对话框。")
+            (setq dcl-id nil dcl-tmp nil fallback T continue nil))
+          (progn
+            (start_list "layout")
+            (foreach nm dim-leader:*layout-names* (add_list nm))
+            (end_list)
+            (set_tile "layout" (itoa dim-leader:*cfg-dlg-layout*))
+            (setq keys (dim-leader:layout-config-keys dim-leader:*cfg-dlg-layout*)
+                  dim-leader:*cfg-dlg-keys* keys)
+            (foreach key keys
+              (if (not (eq key 'dim-leader:layout))
+                (set_tile (dim-leader:config-tile-key key)
+                          (dim-leader:config-dialog-initial key))))
+            (action_tile "accept"
+              "(dim-leader:config-dialog-collect) (done_dialog 1)")
+            (action_tile "cancel" "(done_dialog 0)")
+            (action_tile "layout"
+              "(dim-leader:config-dialog-collect) (setq dim-leader:*cfg-dlg-layout* (atoi (get_tile \"layout\"))) (done_dialog 2)")
+            (setq code (start_dialog))
+            (unload_dialog dcl-id)
+            (if (findfile dcl-tmp) (vl-file-delete dcl-tmp))
+            (setq dcl-id nil dcl-tmp nil)
+            (cond
+              ((= code 2) (setq continue T))
+              ((= code 1) (setq continue nil))
+              (t (setq continue nil code 0))))))))
+  (setq *error* saved-error)
+  (cond
+    (fallback
+     (dim-leader:setup-kernel)
+     nil)
+    ((= code 1)
+     (setq result (dim-leader:config-dialog-save dim-leader:*cfg-dlg-vals*
+                                                  dim-leader:*cfg-dlg-layout*)
+           dim-leader:*cfg-dlg-vals* nil
+           dim-leader:*cfg-dlg-keys* nil)
+     (if result (princ "\n参数已保存。"))
+     result)
+    (t
+     (setq dim-leader:*cfg-dlg-vals* nil
+           dim-leader:*cfg-dlg-keys* nil)
+     (princ "\n已取消，配置未修改。")
+     nil)))
+
+(defun dim-leader:setup ()
+  "打开圆心引线标注参数设置对话框；按当前布局联动显示/隐藏专属配置项，确定后保存。"
+  (dim-leader:config-dialog))
+
+;; ---------------------------------------------------------------------------
 ;; 菜单：按布局编号分项，免去手工改 dim-leader:layout
 ;; ---------------------------------------------------------------------------
 
@@ -2362,7 +2631,7 @@ pt 为 CAD 表格插入点 (x y [z])，nil 不画表格；csv-file 为 CSV 路�
       (cons "圆心引线标注"
             (append lst
                     (list (list "--" "--")
-                          (list "参数设置…" "(@::edit-config-dialog)"))))))
+                          (list "参数设置…" "(dim-leader:setup)"))))))
   (length lst))
 
 (dim-leader:add-menu)

@@ -29,6 +29,8 @@
 | `at-layer.lsp` | 主源码，菜单注册与原有函数实现 |
 | `layers-ext.lsp` | 图层扩展函数（iMini 图层增强命令复现） |
 | `layer-create.lsp` | 由 TXT / 文字内容批量建层 + AI 入口 |
+| `layer-extra2.lsp` | 关块内层 / 前缀关闭 / 自动换层 |
+| `layer-vplayer.lsp` | 视口级图层状态（VPLAYER 视口冻结/解冻、保存/恢复/刷状态） |
 
 ## 安装
 
@@ -335,3 +337,29 @@ AI 入口（无交互）：`@layer:ai-freeze` `@layer:ai-thaw` `@layer:ai-layer-
 
 > 说明：`blks`/`ents` 传 nil 时取当前隐含选择集（`ssget "_I"`），
 > agent 调用请显式传 ename/选择集。以上入口**未 CAD 实测**（仅静态 lint）。
+
+## 视口图层状态（layer-vplayer.lsp，2026-12-28）
+
+按视口冻结/解冻图层（VPLAYER，只影响所选视口，不改变图层表整体冻结状态），
+并可把视口图层状态保存到视口 xdata，之后查询、恢复或复制到其它视口。
+菜单新增「视口图层」组 4 项。
+
+| 命令 / 函数 | 参数 | 说明 |
+|---|---|---|
+| `@layer:ai-vp-freeze` | `vport layers` | 在指定视口内冻结图层，返回成功视口表 |
+| `@layer:ai-vp-thaw` | `vport layers` | 在指定视口内解冻图层 |
+| `@layer:ai-vplayer` | `vport layers-state` | 应用并保存视口图层状态，状态取 on/off/freeze/thaw |
+| `@layer:ai-vplayer-query` | `vport` | 查询视口已保存的图层状态对列表 |
+| `@layer:ai-vplayer-apply` | `vport` | 恢复视口已保存的图层状态 |
+| `@layer:ai-vplayer-match` | `src dst-vports` | 把源视口状态复制并应用到目标视口 |
+| `@layer:vplayer-freeze/thaw` | — | 交互：选视口、输入逗号分隔图层名 |
+| `@layer:vplayer` | — | 交互：选视口、输入 `A=freeze|B=thaw` |
+| `@layer:vplayer-match` | — | 交互：点源视口，再框选目标视口 |
+
+```lisp
+(@layer:ai-vp-freeze vport '("WALL"))
+(@layer:ai-vplayer vport '(("WALL" . "freeze") ("TEXT" . "thaw")))
+(@layer:ai-vplayer-query vport)
+(@layer:ai-vplayer-apply vport)
+(@layer:ai-vplayer-match src-vport dst-vports)
+```

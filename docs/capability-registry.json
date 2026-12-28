@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T23:46:33+08:00",
+    "generated": "2026-12-28T23:49:08+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1141
+    "entry_count": 1147
   },
   "packages": [
     {
@@ -216,7 +216,7 @@
       "version": "1.2.23",
       "category": "通用",
       "description": "@lisp图层工具：功能包括图层的开关，锁定/解锁、冻结/解冻之类的。",
-      "ai_entries": 45
+      "ai_entries": 51
     },
     {
       "name": "at-layout",
@@ -13205,6 +13205,112 @@
       "doc": "AI 入口：移除图中所有实体的 LAYERLOCK 标记",
       "returns": "被移除标记的实体数量",
       "example": "(@layer:ai-unlock-all)"
+    },
+    {
+      "name": "@layer:ai-vp-freeze",
+      "package": "at-layer",
+      "namespace": "@layer",
+      "local_name": "ai-vp-freeze",
+      "params": [
+        "vport",
+        "layers"
+      ],
+      "source_file": "at-layer/layer-vplayer.lsp",
+      "line": 255,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：在指定视口内冻结图层（VPLAYER，只影响该视口）",
+      "returns": "处理成功的视口 ename 表，失败返回 nil",
+      "example": "(@layer:ai-vp-freeze vport '(\"WALL\"))"
+    },
+    {
+      "name": "@layer:ai-vp-thaw",
+      "package": "at-layer",
+      "namespace": "@layer",
+      "local_name": "ai-vp-thaw",
+      "params": [
+        "vport",
+        "layers"
+      ],
+      "source_file": "at-layer/layer-vplayer.lsp",
+      "line": 271,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：在指定视口内解冻图层（VPLAYER，只影响该视口）",
+      "returns": "处理成功的视口 ename 表，失败返回 nil",
+      "example": "(@layer:ai-vp-thaw vport '(\"WALL\"))"
+    },
+    {
+      "name": "@layer:ai-vplayer",
+      "package": "at-layer",
+      "namespace": "@layer",
+      "local_name": "ai-vplayer",
+      "params": [
+        "vport",
+        "layers-state"
+      ],
+      "source_file": "at-layer/layer-vplayer.lsp",
+      "line": 337,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：设置视口图层状态并保存到视口 xdata(APPID LAYERVP)，同时立即应用。\n   vport 为视口 ename（或 ename 表/选择集）；layers-state 为 (图层名 . 状态) 对列表\n   或 (\"图层\" \"状态\") 两元素表，状态取 on/off/freeze/thaw。\n   freeze/thaw 通过 VPLAYER 只作用于该视口；on/off 作用于图层表。\n   返回已应用 (图层名 . 状态) 对列表，失败返回 nil。\n   示例: (@layer:ai-vplayer vport '((\"WALL\" . \"freeze\")))",
+      "returns": "已应用 (图层名 . 状态) 对列表 / nil",
+      "example": "(@layer:ai-vplayer vport '((\"WALL\" . \"freeze\")))"
+    },
+    {
+      "name": "@layer:ai-vplayer-apply",
+      "package": "at-layer",
+      "namespace": "@layer",
+      "local_name": "ai-vplayer-apply",
+      "params": [
+        "vport"
+      ],
+      "source_file": "at-layer/layer-vplayer.lsp",
+      "line": 395,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：把视口上已保存的图层状态应用到该视口",
+      "returns": "已应用 (图层名 . 状态) 对列表 / nil",
+      "example": "(@layer:ai-vplayer-apply vport)"
+    },
+    {
+      "name": "@layer:ai-vplayer-match",
+      "package": "at-layer",
+      "namespace": "@layer",
+      "local_name": "ai-vplayer-match",
+      "params": [
+        "src-vport",
+        "dst-vports"
+      ],
+      "source_file": "at-layer/layer-vplayer.lsp",
+      "line": 412,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：把源视口的图层状态复制到目标视口并应用",
+      "returns": "目标视口套用成功列表，失败返回 nil",
+      "example": "(@layer:ai-vplayer-match src dst)"
+    },
+    {
+      "name": "@layer:ai-vplayer-query",
+      "package": "at-layer",
+      "namespace": "@layer",
+      "local_name": "ai-vplayer-query",
+      "params": [
+        "vport"
+      ],
+      "source_file": "at-layer/layer-vplayer.lsp",
+      "line": 381,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：读取视口上已保存的图层状态",
+      "returns": "(图层名 . 状态) 对列表 / nil",
+      "example": "(@layer:ai-vplayer-query vport)"
     },
     {
       "name": "@layout:ai-align-drawing",

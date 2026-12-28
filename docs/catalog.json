@@ -574,10 +574,10 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 9,
-      "defuns": 148,
-      "ai_entries": 45,
-      "menus": 8,
+      "files": 10,
+      "defuns": 174,
+      "ai_entries": 51,
+      "menus": 9,
       "namespaces": [
         "@layer"
       ],

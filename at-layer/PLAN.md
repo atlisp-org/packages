@@ -57,7 +57,7 @@ CAD 实测：TXT 含 `WALL`、`A/B`、`COLUMN` → `X-WALL`、`X-A_B`、`X-COLUM
 | lman 图层管理器（依赖 ET 电子表格控件） | P2 | 依赖 ActiveX 电子表格控件（ET），本环境不可用，明确不实现 |
 | 锁定实体反应器（vlr-command-end 拦截编辑） | P2 | iMini 的 mini_lockobjects 用反应器拦截修改；本实现交付 xdata 标记 + 查询函数（@layer:is-locked? / @layer:locked-list），反应器在 MCP/agent 环境下易出问题，如需可基于标记二次开发 |
 | 图层状态管理-切换（lxx_laman 式一键切换两份状态） ✅ 2026-12-28 | P2 | 已实现 `@layer:ai-toggle-state` / `@layer:toggle-state`（缺省 A/B 两份状态，自动判断当前状态并切换，缺失槽位自动用当前状态填充），菜单「图层状态」新增「切换两份状态」 |
-| 视口级图层状态（mini_vplayers 等） | P2 | 视口冻结属 vport 域，超出本包范围 |
+| 视口级图层状态（mini_vplayers 等） ✅ 2026-12-28 | P2 | 已实现 `layer-vplayer.lsp`：`@layer:ai-vp-freeze/thaw` 用 VPLAYER 按视口冻结/解冻，`@layer:ai-vplayer` / `ai-vplayer-query` / `ai-vplayer-apply` / `ai-vplayer-match` 保存与恢复视口图层状态（xdata APPID LAYERVP + 内存兜底），含交互入口与菜单「视口图层」 |
 
 ## 5. 验证记录
 - 2026-10-29：atlisp-lint 0 错误（at-layer.lsp 60 警告/7 信息、layers-ext.lsp 12 警告/29 信息，均为风格类）；dialect 陷阱脚本通过。
@@ -139,3 +139,15 @@ CSV 首次导入返回 nil 是 Windows 端 SMB 目录缓存未刷新（`findfile
 - ✅ 图层状态管理-切换（lxx_laman 式一键切换两份状态）：新增 `@layer:ai-toggle-state` / `@layer:toggle-state`
   与辅助 `@layer:states-equal-p`；缺省 A/B 两份状态，自动比较当前状态并切到另一份，缺失槽位自动用当前状态填充；
   菜单「图层状态」新增「切换两份状态」。
+
+## 补充十一（2026-12-28）
+
+- ✅ 视口级图层状态（mini_vplayers 等）：新增 `layer-vplayer.lsp`
+  - `@layer:ai-vp-freeze` / `@layer:ai-vp-thaw`：调用 `VPLAYER` 在指定视口内冻结/解冻图层，
+    只影响该视口，不改图层表全局冻结状态。
+  - `@layer:ai-vplayer`：设置视口图层状态并保存到视口 xdata（APPID `LAYERVP`，分批 1000 组码）
+    及会话内存表，立即应用；`@layer:ai-vplayer-query` 查询、`@layer:ai-vplayer-apply` 恢复、
+    `@layer:ai-vplayer-match` 源视口状态刷到其它视口。
+  - 交互入口 `@layer:vplayer-freeze` / `@layer:vplayer-thaw` / `@layer:vplayer` /
+    `@layer:vplayer-match`，菜单新增「视口图层」组 4 项。
+  - `pkg.lsp` 增加文件与 AI 命令声明，README 增加「视口图层状态」说明。

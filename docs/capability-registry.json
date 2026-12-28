@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:38:01+08:00",
+    "generated": "2026-12-29T07:39:09+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -2218,7 +2218,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：门窗编号。在每个选中门窗实体的中心放置编号文字。\nents: ename 列表或选择集（门窗实体）。\nlabel: 编号字符串（如 \"M1\"）；nil 时按图层自动编号：\n       DOOR 层=>M1...，WINDOW 层=>C1...，其他=>N1...。\nreturn: 文字 ename 列表；未选择实体返回 nil。\n示例: (at-arch:ai-win-text (ssget) nil)"
+      "doc": "AI 入口：门窗编号。在每个选中门窗实体的中心放置编号文字。\nents: ename 列表或选择集（门窗实体）。\nlabel: 编号字符串（如 \"M1\"）；nil 时按图层自动编号：\n       DOOR 层=>M1...，WINDOW 层=>C1...，其他=>N1...。",
+      "returns": "文字 ename 列表；未选择实体或没有有效门窗实体返回 nil。",
+      "example": "(at-arch:ai-win-text (ssget \"_X\" '((8 . \"DOOR,WINDOW\"))) nil)"
     },
     {
       "name": "at-arch:ai-window-floor-report",

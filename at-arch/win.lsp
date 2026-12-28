@@ -278,9 +278,9 @@ return: 图元 ename 列表（新墙线+门）；无有效墙线返回 nil。
   "AI 入口：门窗编号。在每个选中门窗实体的中心放置编号文字。
 ents: ename 列表或选择集（门窗实体）。
 label: 编号字符串（如 \"M1\"）；nil 时按图层自动编号：
-       DOOR 层=>M1...，WINDOW 层=>C1...，其他=>N1...。
-return: 文字 ename 列表；未选择实体返回 nil。
-示例: (at-arch:ai-win-text (ssget) nil)"
+       DOOR 层=>M1...，WINDOW 层=>C1...，其他=>N1...。"
+  "文字 ename 列表；未选择实体或没有有效门窗实体返回 nil。"
+  "(at-arch:ai-win-text (ssget \"_X\" '((8 . \"DOOR,WINDOW\"))) nil)"
   (if (null ents)
       (progn (princ "ai-win-text: 未选择实体。") nil)
       (progn

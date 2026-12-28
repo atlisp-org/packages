@@ -44,7 +44,7 @@
 | | @block:explode-all / explode-chain / explode-loop | 一炸到底 / 链式 / 循环爆炸 |
 | | @block:count-inblk / count-nested | 块内统计 / 嵌套块统计 |
 | numbering-by-route.lsp | @block:numbering-by-route / find-on-curve / sort-by-curve / curve-fence-points / number-blocks / ai-number-by-route | 沿曲线路径编号；按距离采样围栏(支持弧段/圆/样条)、按投影距离排序、无交互 AI 入口 |
-| auto-block-break.lsp (552) | c:auto-block-break 等 17 函数 | 第三方"自动断块"（mxv/trp/mxm 矩阵 + VLA） |
+| auto-block-break.lsp (552) | c:auto-block-break 等 17 函数 | 第三方"自动断块"（@block:abb:mxv/trp/mxm 矩阵 + VLA） |
 | copy-to-drawings.lsp (637) | c:copy-to-drawings 等 19 函数 | 跨图纸复制（文件多选改用 lib `ui:select-files`，COM 浏览失败时手输目录或回退 `getfiled` 取目录） |
 | xref.lsp (207) | @block:xref-layer / xref-to-insert / help-xref-hk | xref 转插块 / xref 层管理 |
 | overkill.lsp | @block:overblocks / overblocks2 / box-overlap? / overlap-pairs | 重叠块定位（size 阈值）/任意重叠；包围盒正面积重叠判定（overlap-tol 容差，并排块边线相接不算重叠） |
@@ -75,12 +75,12 @@
 - **I2 硬编码库路径（P1）**：`@block:lib "D:/Design/standard/lib/"` 默认值写死 D 盘；改为相对包路径或首次使用时 getfiled 设定。
 - **I3 sort-order 容错（P1，✅ 已完成 2026-12-27）**：新增 `@block:sort-order-p`（校验 `xyXY` 不重复两轴组合或 `snake`/`S`/`蛇形`）与 `@block:normalize-sort-order`（非法值回退默认 `"xY"` 并在命令行 `princ` 提示，不再静默错序），`@block:set-number` 排序前统一走校验；新增交互入口 `@block:set-sort-order`，用 `initget` 限定 8 种两轴方向组合与蛇形，写入 `@block:sort-order`。原问题：配置 "xY" 任意两两组合，无输入校验；非法值（如 "xx"）静默错序；补 initget 校验。
 - **I4 copy-to-drawings 的 COM 依赖（P1，✅ 已完成 2026-12-27）**：`@block:copy:browseforfolder` 优先用 Shell COM 选目录，COM 不可用/调用出错时自动回退 `@block:copy:getfiled-dir`（用 `getfiled` 选目标文件夹内任一图纸，取其所在目录并 `fixdir`），取消仍返回 nil；释放 COM 对象前校验类型。文件多选走 lib `ui:select-files`，COM 浏览失败时仍可在目录框手输路径。
-- **I5 auto-block-break 第三方代码（P2）**：mxv/trp/mxm/c: 前缀无包名，污染全局；与原作者确认授权后加前缀或独立成包。
+- **I5 auto-block-break 第三方代码（P2，✅ 已完成 2026-12-28）**：内部矩阵函数 `mxv`/`trp`/`mxm` 已改名为 `@block:abb:mxv`/`@block:abb:trp`/`@block:abb:mxm` 并同步全部调用点，不再定义无前缀全局函数；保留原文件头 Lee Mac AutoBlockBreak 版权/来源标注与 Vladimir Nesterovsky、Doug Wilson 的算法署名。原作者授权确认属非代码流程项，建议维护者留存授权记录。
 
 ## 5. 重构（REFACTOR）
 - **R1 at-block.lsp 拆分（P1）**：575 行 19 函数 → `numbering.lsp`（set-number/setup/config/numbering-by-route）、`subst.lsp`、`explode.lsp`（并入现有）、`basepoint.lsp`（change/align-base）。
 - **R2 排序逻辑提取（P2，✅ 已完成 2026-12-28）**：新增 `at-block/sort.lsp`，把 set-number 的 sort-order+fuzz 排序（xyXY 4 组合）抽为纯函数 `block:sort-by-order (lst order fuzz)` 及包内入口 `@block:sort-by-order`：支持块参照 ename（取 DXF 10 插入点）与点列表，大小写表示升/降序，容差可为数值或按排序键的列表，采用稳定归并排序（坐标在容差内相同保持输入顺序、不丢元素）；`@block:set-number` 已改为调用 `@block:sort-by-order`。受 packages 仓库改动范围限制未直接修改根仓库 `lib/src/block/`，函数已按 lib 候选独立成文件，lib 同步后可直接移除该文件、调用方无需改动。
-- **R3 菜单语言混杂（P2）**：`_Block` 英文菜单 + `_Block2` 中文菜单并存；统一按 locale 走 `(_ "…")` 本地化（at-color 有 -chs/-cht lang 文件先例）。
+- **R3 菜单语言混杂（P2，✅ 已完成 2026-12-28）**：at-block 全部菜单注册（at-block.lsp / blk-manage.lsp / block-extra2.lsp / block-text.lsp / group.lsp / xref.lsp / xref-tools.lsp / embed.lsp / source-export.lsp）统一改为英文键 + `(_ "…")`，不再混用中文/英文字面量；新增 `at-block-chs.lang` / `at-block-cht.lang`（GBK，99 条键值，覆盖全部菜单组名与菜单项）并登记进 pkg.lsp `:FILES`，`_Block`/`Block2` 及工具分组在简繁 locale 下均显示对应中文、英文 locale 回退英文键名；菜单命令与分组结构保持兼容。
 
 ## 6. lib 协同
 - 复用：`pickset:sort`、`block:get-attributes`/`block:set-attributes`、`list:*`、`table:make`（F3）
@@ -101,7 +101,7 @@
 | I4 COM 回退 | P1 | 1h | ✅ 2026-12-27（browseforfolder COM 失败回退 getfiled 取目录） |
 | R2 排序入 lib | P2 | 1.5h | ✅ 2026-12-28（`block:sort-by-order`/`@block:sort-by-order` 纯函数 + set-number 改用 + 稳定排序；lib 侧待根仓库同步） |
 | F4/F5/F6 | P2 | 各 2-3h | — |
-| I5/R3 | P2 | 1.5h | 需作者确认 |
+| I5/R3 | P2 | 1.5h | ✅ 2026-12-28（I5：mxv/trp/mxm 加 `@block:abb:` 前缀；R3：全部菜单 `(_ "…")` 统一 + chs/cht `.lang`；原作者授权确认待维护者留存） |
 
 ## 8. iMini 复现补充（blk-manage.lsp / xref-tools.lsp）
 

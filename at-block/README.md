@@ -54,6 +54,8 @@
 
 ## 菜单
 
+菜单名统一用 `(_ "English")` 定义，按当前 locale 通过 `at-block-chs.lang`（简体）/ `at-block-cht.lang`（繁体）本地化显示；未命中翻译或英文 locale 下显示英文键名。
+
 ### Block 菜单
 
 | 菜单项 | 函数 | 说明 |

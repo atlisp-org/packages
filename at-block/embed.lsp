@@ -4,7 +4,7 @@
 ;; 打包进 Lisp 程序。支持常见图元；不支持的图元会跳过并在结果中列出。
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-(@:add-menu "Block2" "块转Lisp源码" "(@block:block->lisp)")
+(@:add-menu (strcat (_ "Block") "2") (_ "Block to Lisp source") "(@block:block->lisp)")
 
 ;; 可以安全 entmake 的块内图元类型
 (setq @block:*embed-types*

@@ -422,7 +422,7 @@
     (apply
         (function
             (lambda ( m v )
-                (mapcar (function (lambda ( p ) (mapcar '+ (mxv m p) v))) lst)
+                (mapcar (function (lambda ( p ) (mapcar '+ (@block:abb:mxv m p) v))) lst)
             )
         )
         (refgeom (vlax-vla-object->ename blk))
@@ -439,7 +439,7 @@
     )
     (list
         (setq mat
-            (mxm
+            (@block:abb:mxm
                 (mapcar '(lambda ( v ) (trans v 0 ocs t))
                    '(
                         (1.0 0.0 0.0)
@@ -447,7 +447,7 @@
                         (0.0 0.0 1.0)
                     )
                 )
-                (mxm
+                (@block:abb:mxm
                     (list
                         (list (cos ang) (- (sin ang)) 0.0)
                         (list (sin ang) (cos ang)     0.0)
@@ -462,27 +462,27 @@
             )
         )
         (mapcar '- (trans (cdr (assoc 10 enx)) ocs 0)
-            (mxv mat (cdr (assoc 10 (tblsearch "block" (cdr (assoc 2 enx))))))
+            (@block:abb:mxv mat (cdr (assoc 10 (tblsearch "block" (cdr (assoc 2 enx))))))
         )
     )
 )
 
-;;; 矩阵×向量 - Vladimir Nesterovsky
+;;; 矩阵×向量 - Vladimir Nesterovsky（改用 @block:abb: 前缀避免污染全局）
 
-(defun mxv ( m v )
+(defun @block:abb:mxv ( m v )
     (mapcar '(lambda ( r ) (apply '+ (mapcar '* r v))) m)
 )
 
 ;;; 矩阵转置 - Doug Wilson
 
-(defun trp ( m )
+(defun @block:abb:trp ( m )
     (apply 'mapcar (cons 'list m))
 )
 
 ;;; 矩阵×矩阵 - Vladimir Nesterovsky
 
-(defun mxm ( m n )
-    ((lambda ( a ) (mapcar '(lambda ( r ) (mxv a r)) m)) (trp n))
+(defun @block:abb:mxm ( m n )
+    ((lambda ( a ) (mapcar '(lambda ( r ) (@block:abb:mxv a r)) m)) (@block:abb:trp n))
 )
 
 ;;; 块名称 - Lee Mac

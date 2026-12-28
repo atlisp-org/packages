@@ -8,11 +8,11 @@
 (if (null pickset:to-list) (require 'pickset:*))
 
 (@:add-menus
- '(("块操作"
-    ("建组" "(@block:group-make)")
-    ("组改名" "(@block:group-rename)")
-    ("删组" "(@block:group-delete)")
-    ("组列表" "(@block:group-list)"))))
+ '((_ "Block Operations")
+    ((_ "Create group") "(@block:group-make)")
+    ((_ "Rename group") "(@block:group-rename)")
+    ((_ "Delete group") "(@block:group-delete)")
+    ((_ "List groups") "(@block:group-list)")))
 
 ;;; ---------------------------------------------------------------
 ;;; 内部

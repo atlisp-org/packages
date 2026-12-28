@@ -676,12 +676,12 @@ out-dir: 输出目录,默认当前图形目录;prefix: 文件名前缀,默认 xr
 ;;; ===== 菜单 =====
 
 (@:add-menus
- '((_"外部参照与翻转")
-   ((_"批量翻转块") (@block:block-flipm))
-   ((_"自由翻转实体") (@block:block-flips))
-   ((_"参照改相对路径") (@block:xref-repath))
-   ((_"XRef复制为块") (@block:xref2blk))
-   ((_"批量条件图") (@block:batch-xref))))
+ '((_ "Xref and Flip")
+   ((_ "Batch flip blocks") (@block:block-flipm))
+   ((_ "Free flip entities") (@block:block-flips))
+   ((_ "Xref to relative path") (@block:xref-repath))
+   ((_ "Copy xref as block") (@block:xref2blk))
+   ((_ "Batch xref") (@block:batch-xref))))
 
 ;;; 命令名(可直接在命令行输入)
 (defun c:block-flipm () (@block:block-flipm) (princ))

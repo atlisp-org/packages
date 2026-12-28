@@ -35,4 +35,6 @@
             "group"
             "annotate"
             "block-text"
-            "block-extra2")))
+            "block-extra2"
+            "at-block-chs.lang"
+            "at-block-cht.lang")))

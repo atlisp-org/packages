@@ -454,8 +454,11 @@ lst: 图元列表 / 选择集 / 算式字符串列表；交互指定表格插入
     nil))
 
 (defun agan-cal:ai-history (n / lst)
-  "AI 入口：读取最近 n 条历史记录并返回列表（默认 20），不弹框、不等待输入。
-示例: (agan-cal:ai-history 5)"
+  "AI 入口：读取最近 n 条计算历史记录（默认 20），不弹框、不等待输入。
+参数:
+  n: 读取最近记录条数；nil、非数值或 <=0 时按 20 处理"
+  "返回历史记录字符串列表（从旧到新顺序，最多 n 条）；无记录或历史文件无法读取时返回 nil。"
+  "(agan-cal:ai-history 5)"
   (if (or (null n) (not (numberp n)) (<= n 0))
     (setq n 20))
   (setq lst (agan-cal:history-read n))

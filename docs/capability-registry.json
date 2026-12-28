@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T06:33:32+08:00",
+    "generated": "2026-12-29T06:34:27+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -672,7 +672,7 @@
         "to"
       ],
       "source_file": "agan-cal/agancal.lsp",
-      "line": 556,
+      "line": 559,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -693,7 +693,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 入口：读取最近 n 条历史记录并返回列表（默认 20），不弹框、不等待输入。\n示例: (agan-cal:ai-history 5)"
+      "doc": "AI 入口：读取最近 n 条计算历史记录（默认 20），不弹框、不等待输入。\n参数:\n  n: 读取最近记录条数；nil、非数值或 <=0 时按 20 处理",
+      "returns": "返回历史记录字符串列表（从旧到新顺序，最多 n 条）；无记录或历史文件无法读取时返回 nil。",
+      "example": "(agan-cal:ai-history 5)"
     },
     {
       "name": "agan-cal:ai-report",

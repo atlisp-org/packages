@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T21:07:13+08:00",
+    "generated": "2026-12-28T21:08:48+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1097
+    "entry_count": 1098
   },
   "packages": [
     {
@@ -118,7 +118,7 @@
       "version": "0.1.39",
       "category": "Common",
       "description": "Toolset related to curves.",
-      "ai_entries": 4
+      "ai_entries": 5
     },
     {
       "name": "at-digital",
@@ -4769,6 +4769,23 @@
       "doc": "最近连线：连接两条曲线最近的两个端点。返回线表。",
       "returns": "ename 列表或 nil",
       "example": "(at-curve:ai-connect-nearest (car (entsel)) (car (entsel)) nil)"
+    },
+    {
+      "name": "at-curve:ai-length-table",
+      "package": "at-curve",
+      "namespace": "at-curve",
+      "local_name": "ai-length-table",
+      "params": [
+        "curves",
+        "pt",
+        "group-by"
+      ],
+      "source_file": "at-curve/at-curve.lsp",
+      "line": 230,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：根据所选曲线生成段号/长度/累计长表格，支持按图层或块分组。\ncurves: 选择集、单个 ename 或 ename 列表；pt: 表格插入点；\ngroup-by: nil 不分组，\"layer\" 按图层，\"block\" 按块。\n返回表格 ename，失败返回 nil。\n示例: (at-curve:ai-length-table (ssget '((0 . \"LWPOLYLINE\"))) '(0 0 0) \"layer\")"
     },
     {
       "name": "at-curve:ai-midline",

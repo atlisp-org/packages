@@ -15,6 +15,7 @@
 | 曲线面积 | 标注闭合曲线的面积 |
 | 曲线长度 | 在曲线中点标注曲线的长度 |
 | 每段长度 | 标注曲线的每段长度 |
+| 长度表格 | 生成曲线段号/长度/累计长表格，可按图层或块分组 |
 | 垂线缺口 | 在丁字线交点处生成缺口 |
 | 45° 斜接 | 在两条直线/多段线直段的交点处生成二维斜接缝，支持批量 |
 | 连线端点 | 连接线端点 |
@@ -42,7 +43,9 @@
 | `at-curve:join` | 选择两条线，从最近端点连接成一条 |
 | `at-curve:area` | 标注闭合曲线的面积 |
 | `at-curve:length` | 在曲线中点标注曲线的长度 |
-| `at-curve:per-length` | 标注曲线的每段长度 |
+| `at-curve:per-length` | 标注曲线的每段长度，可选落长度表 |
+| `at-curve:length-table` | 交互生成长度表（段号/长度/累计长，可按图层或块分组） |
+| `at-curve:ai-length-table` | 无交互生成长度表，返回表格 ename |
 | `at-curve:notch` | 在丁字线交点处生成缺口 |
 | `at-curve:miter` | 交互生成 45° 二维斜接，支持成对选择和框选批量 |
 | `at-curve:ai-miter` | 无交互斜接入口，返回接缝线图元名 |
@@ -69,6 +72,7 @@
 | `@curve:dualline-closed` | `0` | 单线变双线后封口形式，0:不封口，1:直线，2:半圆 |
 | `@curve:dualline-keep-original` | `0` | 单线变双后保留原线属性，0:原线改 DASHDOT 红色，1:保留原线属性 |
 | `@curve:text-style` | `""` | 面积/长度标注文字样式，空=跟随当前样式 |
+| `@curve:per-length-table` | `0` | 每段长度标注后是否输出长度表：0 仅标注，1 落表不分组，2 按图层分组，3 按块分组 |
 | `@curve:midline-tol` | `0.001` | 中线共线中间点剔除容差 |
 | `@curve:midline-layer` | `""` | 中线图层，空=当前图层 |
 | `@curve:notch-type` | `0` | 生成缺口的默认类型，0 楔形，1 圆弧 |
@@ -129,6 +133,7 @@
 |------|------|
 | `at-curve:ai-miter` | 在两条 LINE/LWPOLYLINE 直段交点处生成斜接缝，返回接缝线 ename，失败 nil |
 | `at-curve:ai-midline` | `e1 e2 [samples]` 两条近似平行曲线 → 按归一化弧长采样取中点，返回开放 LWPOLYLINE ename；闭合曲线返回 nil |
+| `at-curve:ai-length-table` | `curves pt [group-by]` 生成段号/长度/累计长表格（group-by 可为 `"layer"`/`"block"`），返回表格 ename，失败 nil |
 
 ```lisp
 ;; 两条 90° 直线，退距 100，裁剪原线

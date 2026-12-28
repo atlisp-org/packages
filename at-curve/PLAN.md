@@ -54,7 +54,7 @@ CAD 实测（AutoCAD 24.1s，192.168.1.55）：y=0 与 y=10 两条多段线（�
 - **F1 多线连续连接（P1）**：join 仅限 2 条；支持按最近端点贪心链式连接 N 条线（含方向自动翻转 + 属性继承）。
 - **F2 倒角/反倒角（P1）**：de-chamfer 桩落地——直线倒角（chamfer 距离参数）与"反倒角"（内角外扩），复用 curve:3pt2bulge 几何。
 - **F3 缺口类型完善（P2）**：notch 现仅楔形（notch-type 配置了 0/1 但圆弧分支未实现）；补圆弧缺口 + 颜色/图层/线型/宽度继承原线（notch.lsp:6 已有 TODO）。
-- **F4 曲线长度表（P2）**：per-length 标注 → 可选项落 at-stat 表格（段号/长度/累计长），支持按块/图层分组。
+- **F4 曲线长度表（P2，✅ 已完成 2026-12-28）**：新增 `at-curve:ai-length-table` 无交互入口（参数 curves/pt/group-by，返回表格 ename）与 `at-curve:length-table` 交互命令（菜单「长度表格」）；表格列为 段号/长度/累计长，`group-by` 为 `"layer"`/`"block"` 时增加「分组」列并输出每组小计行。新增配置 `@curve:per-length-table`（0 仅标注，1 落表不分组，2 按图层分组，3 按块分组），per-length 标注后可按配置落表；原 per-length 默认行为不变。
 - **F5 路口圆角双幅道路（P2）**：fillet-road 目前单线；支持双线（已用 at-curve:dualline 生成的双幅）同步圆角。
 - **F6 曲线拆分/分割（P1）**：按交点/点/段长把 lwpolyline 打断（curve:subsegment-points 已有取点能力，缺落图元）。
 
@@ -100,7 +100,7 @@ CAD 实测（AutoCAD 24.1s，192.168.1.55）：y=0 与 y=10 两条多段线（�
 | F2 倒角 | P1 | 3h | — |
 | F6 曲线拆分 | P1 | 3h | 依赖 lib 提取 |
 | F3 缺口完善 | P2 | 2h | — |
-| F4 长度表 | P2 | 1.5h | — |
+| F4 长度表 | P2 | 1.5h | ✅ 已完成 2026-12-28 |
 | F5 双幅圆角 | P2 | 3h | — |
 | R2/R3/R4 | P2 | 2h | — |
 | I7-I9/I11/I12 | P2 | 2h | ✅ 已修 2026-12-28 |

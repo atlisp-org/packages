@@ -10,6 +10,7 @@
    ("曲线面积" (at-curve:area))
    ("曲线长度" (at-curve:length))
    ("每段长度" (at-curve:per-length))
+   ("长度表格" (at-curve:length-table))
    ("垂线缺口" (at-curve:notch))
    ("45° 斜接" (at-curve:miter))
    ("连线端点" (at-curve:link-end))
@@ -35,6 +36,7 @@
 (@:define-config '@curve:dualline-closed 0 "单线变双线后封口形式，0:不封口，1:直线，2:半圆")
 (@:define-config '@curve:dualline-keep-original 0 "单线变双后是否保留原线属性，0:原线改为 DASHDOT 红色，1:保留原线属性")
 (@:define-config '@curve:text-style "" "面积/长度标注文字样式，空=跟随当前样式")
+(@:define-config '@curve:per-length-table 0 "每段长度标注后是否输出长度表：0 仅标注，1 落表不分组，2 按图层分组，3 按块分组")
 
 (defun @curve:setup (/ res)
   (setq @::tmp-search-str "@curve")
@@ -118,7 +120,165 @@
              62
              1)))
   (princ))
-(defun at-curve:per-length (/ lst-curve pts)
+(defun at-curve::precision ()
+  "返回数值精度配置，未配置时默认 3。"
+  (if (@::get-config '@::num-precision)
+      (@::get-config '@::num-precision)
+      3))
+
+(defun at-curve::round-num (v prec)
+  "把数值按 prec 位小数取整为数值。"
+  (atof (rtos v 2 prec)))
+
+(defun at-curve::ename-list (sel / res)
+  "把选择集 / 单个 ename / ename 列表规整为 ename 列表。"
+  (cond
+    ((null sel) nil)
+    ((= 'PICKSET (type sel)) (pickset:to-list sel))
+    ((= 'ENAME (type sel)) (list sel))
+    ((= 'LIST (type sel))
+     (foreach x sel
+       (if (= 'ENAME (type x)) (setq res (append res (list x)))))
+     res)
+    (t nil)))
+
+(defun at-curve::segment-lengths (ent / n i res)
+  "返回曲线各子段长度列表；LWPOLYLINE 逐段，其它曲线取整体长度。"
+  (if (= "LWPOLYLINE" (entity:getdxf ent 0))
+      (progn
+        (setq n (curve:subsegments ent)
+              i 0
+              res nil)
+        (repeat n
+          (setq res (append res
+                            (list (curve:subsegment-length
+                                   ent
+                                   (car (curve:subsegment-points ent i))
+                                   (cadr (curve:subsegment-points ent i))))))
+          (setq i (1+ i)))
+        res)
+      (list (curve:length ent))))
+
+(defun at-curve::group-name (ent mode / owner rec nm)
+  "返回曲线的分组名；mode 为 \"layer\" 按图层，\"block\" 按所在块/空间。"
+  (cond
+    ((= mode "layer") (entity:get-layer ent))
+    ((= mode "block")
+     (setq owner (cdr (assoc 330 (entget ent))))
+     (if owner
+         (progn
+           (setq rec (vl-catch-all-apply 'entget (list owner)))
+           (if (or (vl-catch-all-error-p rec) (null rec))
+               "模型空间"
+               (progn
+                 (setq nm (cdr (assoc 2 rec)))
+                 (cond
+                   ((member nm '("*Model_Space" "*MODEL_SPACE")) "模型空间")
+                   ((member nm '("*Paper_Space" "*PAPER_SPACE")) "图纸空间")
+                   ((and nm (/= "" nm)) nm)
+                   (t "未知")))))
+         "模型空间"))
+    (t "")))
+
+(defun at-curve::length-table-data (curves group-by prec / headers groups g rows
+                                    idx cum segs seglen gname subtotal)
+  "构造长度表数据，返回 (headers rows)。
+rows 列：不分组为 (段号 长度 累计长)；分组为 (分组 段号 长度 累计长) 且每组后带小计行。"
+  (setq groups nil)
+  (if group-by
+      (progn
+        (foreach c curves
+          (setq g (at-curve::group-name c group-by))
+          (if (not (member g groups))
+              (setq groups (append groups (list g))))))
+      (setq groups (list nil)))
+  (setq headers (if group-by
+                    (list "分组" "段号" "长度" "累计长")
+                    (list "段号" "长度" "累计长"))
+        rows nil
+        idx 0
+        cum 0.0)
+  (foreach gname groups
+    (setq subtotal 0.0)
+    (foreach c curves
+      (if (or (null gname)
+              (equal gname (at-curve::group-name c group-by)))
+          (progn
+            (setq segs (at-curve::segment-lengths c))
+            (foreach seglen segs
+              (setq idx (1+ idx)
+                    cum (+ cum seglen)
+                    subtotal (+ subtotal seglen))
+              (if group-by
+                  (setq rows (append rows
+                                     (list (list gname
+                                                 idx
+                                                 (at-curve::round-num seglen prec)
+                                                 (at-curve::round-num cum prec)))))
+                  (setq rows (append rows
+                                     (list (list idx
+                                                 (at-curve::round-num seglen prec)
+                                                 (at-curve::round-num cum prec))))))))))
+    (if group-by
+        (setq rows (append rows
+                           (list (list gname
+                                       "小计"
+                                       (at-curve::round-num subtotal prec)
+                                       (at-curve::round-num cum prec)))))))
+  (list headers rows))
+
+(defun at-curve:ai-length-table (curves pt group-by / lst data headers rows ent)
+  "AI 调用入口：根据所选曲线生成段号/长度/累计长表格，支持按图层或块分组。
+curves: 选择集、单个 ename 或 ename 列表；pt: 表格插入点；
+group-by: nil 不分组，\"layer\" 按图层，\"block\" 按块。
+返回表格 ename，失败返回 nil。
+示例: (at-curve:ai-length-table (ssget '((0 . \"LWPOLYLINE\"))) '(0 0 0) \"layer\")"
+  (setq lst (at-curve::ename-list curves))
+  (if (null lst)
+      (progn (princ "\nat-curve: 未选择有效曲线，未生成长度表。") nil)
+      (progn
+        (setq group-by (cond
+                         ((null group-by) nil)
+                         ((= (strcase (if (stringp group-by) group-by "")) "LAYER") "layer")
+                         ((= (strcase (if (stringp group-by) group-by "")) "BLOCK") "block")
+                         (t nil)))
+        (setq data (at-curve::length-table-data lst group-by (at-curve::precision))
+              headers (car data)
+              rows (cadr data))
+        (if (null table:make)
+            (vl-catch-all-apply 'require (list 'table:*)))
+        (if (null table:make)
+            (progn (princ "\nat-curve: 表格模块 table 未加载，未生成长度表。") nil)
+            (progn
+              (setq ent (vl-catch-all-apply 'table:make
+                                            (list pt "曲线长度表" headers rows)))
+              (if (vl-catch-all-error-p ent)
+                  (progn
+                    (princ (strcat "\nat-curve: 生成长度表失败: "
+                                   (vl-catch-all-error-message ent)))
+                    nil)
+                  ent))))))
+
+(defun at-curve:length-table (/ curves mode pt)
+  (@::prompt '("生成曲线长度表格"))
+  (@:prompt "请选择曲线:")
+  (setq curves (pickset:to-list
+                (ssget (list (cons 0 (@:get-config '@curve:types))))))
+  (if curves
+      (progn
+        (setq mode (ui:select "分组方式" '("不分组" "按图层" "按块")))
+        (if mode
+            (progn
+              (setq pt (getpoint (@:speak "请点击表格插入点:")))
+              (if pt
+                  (at-curve:ai-length-table
+                   curves pt
+                   (cond ((= mode "按图层") "layer")
+                         ((= mode "按块") "block")
+                         (t nil))))))))
+  (princ))
+
+(defun at-curve:per-length (/ lst-curve pts i bulges lt-pt)
   (@::prompt '("标注曲线的每段长度"))
   (@:prompt "请选择曲线:")
   (setq lst-curve (pickset:to-list
@@ -188,6 +348,15 @@
                 1))
 
 	     )))
+  (if (and lst-curve (> (@:get-config '@curve:per-length-table) 0))
+      (progn
+        (setq lt-pt (getpoint (@:speak "请点击长度表插入点:")))
+        (if lt-pt
+            (at-curve:ai-length-table
+             lst-curve lt-pt
+             (cond ((= 2 (@:get-config '@curve:per-length-table)) "layer")
+                   ((= 3 (@:get-config '@curve:per-length-table)) "block")
+                   (t nil))))))
   (princ))
 (defun at-curve::offset-one (obj dist / res val)
   "对 VLA 对象做单次偏移，返回偏移得到的新图元；失败返回 nil。"

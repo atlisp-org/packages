@@ -27,6 +27,7 @@
 | Excel表格 → 导入CAD表格 | `(at-stat:excel2table)` | 读 Excel/CSV 已用区域绘制表格（线+文字，支持合并单元格） |
 | 统计表格 → 文字计算 | `(at-stat:cale-txt)` | 求文字中数值表达式的和/积 |
 | 统计表格 → 苗木统计表 | `(at-stat:mmtj)` | 苗木名称/规格/数量统计表 |
+| 统计表格 → 字段联动统计表 | `(at-stat:field-table)` | 每图元一行，图层/面积/长度单元格用 FIELD 引用源对象，改图后更新 |
 
 ## 函数
 
@@ -83,6 +84,7 @@
 | `at-stat:ai-excel2table` | `(file pt sheet col-widths row-height text-height layer)` Excel/CSV 文件 / 插入点(左上角) / 工作表名（nil=第一张）/ 列宽表（nil=自动）/ 行高（nil=2×字高）/ 字高（nil=`@::scale 3.5`）/ 图层（nil=当前） | 表格图元 ename 表（线+文字）；失败 nil |
 | `at-stat:ai-rows2table` | `(rows headers title pt)` 行 alist 表 / 表头 / 标题 / 插入点 | 表格 ename；失败 nil |
 | `at-stat:ai-clipboard2table` | `(pt opts)` 插入点 / 选项 alist（header/text-height/row-height/layer/col-widths） | 表格图元 ename 表；剪贴板无数据失败 nil |
+| `at-stat:ai-field-table` | `(ents pt opts)` 选择集或图元列表 / 插入点 / 选项 alist（title/area-factor/len-factor/area-prec/len-prec） | 字段联动统计表 ename；失败 nil |
 
 示例：
 
@@ -159,6 +161,7 @@
 | `stat-tools.lsp` | 统计工具主文件：菜单注册（统计表格）+ 公共辅助（表格绘制/格式/文件输出） |
 | `count.lsp` | 计数统计（块/文字/同形状/长度分层/面积分层）+ AI 入口 |
 | `area.lsp` | 面积统计（面积标注/点选标面积/墙面面积/面积分摊/苗木统计）+ AI 入口 |
+| `field.lsp` | 字段联动统计表（FIELD 表达式构造/字段表绘制/属性映射）+ AI 入口 |
 | `misc.lsp` | 杂项（标注线段长度/文字输出 Excel/文字计算）+ AI 入口 |
 | `hatch-area.lsp` | 填充面积统计（按图案汇总面积/数量 + 表格）+ AI 入口 |
 | `excel-import.lsp` | Excel→CAD 表格导入（读已用区域/合并单元格 + 绘制表格 + CSV 回退）+ AI 入口 |
@@ -226,6 +229,31 @@
                        (cons "agg-spec" '(("合计" . "sum:数量")))))))
 (at-stat:ai-rows2table res '("名称" "合计") "汇总" '(0 0 0))
 (at-stat:ai-clipboard2table '(0 0) '(("layer" . "TABLE")))
+```
+
+## 字段联动统计表（field.lsp，2026-12-28）
+
+统计表列「编号 / 类型 / 图层 / 面积 / 长度」；图层、面积、长度单元格通过
+FIELD 表达式引用源对象（`Object(%<\_ObjId ...>)`），修改源图元后执行
+`UPDATEFIELD`/`REGEN` 即可自动刷新，无需重新统计。
+
+| 函数 | 说明 |
+|---|---|
+| `at-stat:field-build` | 纯函数：由 ObjectID + 属性名 + 格式码拼接 FIELD 表达式 |
+| `at-stat:field-fmt` | 纯函数：构造 `%lu2%pr<prec>%ct8[<factor>]` 格式码 |
+| `at-stat:field-objid` | 取图元 ObjectID 字符串（64 位优先 `GetObjectIdString`，回退 `vla-get-ObjectID`） |
+| `at-stat:field-kind-normalize` / `field-prop-name` | 字段类别归一化（支持中文别名）/ 按图元类型选属性名 |
+| `at-stat:field-expr` | 生成引用图元指定属性（area/length/layer/text/name/radius/custom）的 FIELD 表达式 |
+| `at-stat:field-table-data` | 生成展示矩阵 + 字段单元格表（提前算好静态数值用于列宽/回退） |
+| `at-stat:field-table-draw` | 用 `at-stat:make-table` 绘表后用 `vla-SetText` 写入 FIELD 表达式并刷新 |
+| `at-stat:ai-field-table` | AI 入口：`(ents pt opts)` → 表格 ename；无交互 |
+| `at-stat:field-table` | 交互命令（菜单「统计表格 → 字段联动统计表」） |
+
+```lisp
+(at-stat:ai-field-table
+  (at-stat:all-closed-ents) '(0 0 0)
+  '((title . "房间面积表") (area-factor . 0.0001) (area-prec . 2)))
+(at-stat:field-expr (car (entsel)) "area" '((area-prec . 2)))
 ```
 
 ## 三角网数据交换（stat-extra.lsp，2026-12-08）

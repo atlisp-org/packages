@@ -86,7 +86,7 @@
 | P2 | 3DSOLID 面积/体积 | 需 `vla-get-Volume` / `vla-get-Area`，各 CAD 兼容性待测 |
 | P2 | 面积分摊多方案 | ✅ 已支持按面积比、按户数比、自定义系数分摊（2026-12-28，见下方「P2 面积分摊多方案」） |
 | P2 | 苗木统计规格分组 | 按块属性（规格/胸径）分组统计，现仅按块名计数 |
-| P2 | 字段联动 | 统计表用 FIELD 关联源对象，改图后自动更新 |
+| P2 | 字段联动 | ✅ 已实现 FIELD 字段联动统计表（2026-12-28，见下方「P2 字段联动」） |
 
 ## 三领设计（SLdesign）复现 ✅ 2026-11-17
 
@@ -190,3 +190,28 @@
   `mode`/`weights`/`table`；返回矩阵仍为 `((编号 面积 分摊面积) ... 合计行)`。
 - `test.lsp` 补充纯逻辑自测（面积比/户数比/中文别名/自定义系数/零基数/归一化）；
   `pkg.lsp` 版本 0.0.13 → 0.0.14，README 补充说明与示例。
+
+## P2 字段联动（field.lsp，2026-12-28）✅
+
+- 新增 `field.lsp`（已加入 `pkg.lsp` `:FILES`，版本 0.0.14 → 0.0.15）：
+  - `at-stat:field-fmt (prec factor)` 纯函数构造字段格式码
+    `%lu2%pr<prec>%ct8[<factor>]`；`at-stat:field-build (id prop fmt)` 纯函数拼接
+    `%<\AcObjProp Object(%<\_ObjId ID>%).Prop \f "FMT">%`。
+  - `at-stat:field-objid (ent)` 取图元 ObjectID（64 位优先 `GetObjectIdString`，
+    回退 `vla-get-ObjectID`）；`at-stat:field-kind-normalize` 归一化字段类别
+    （area/length/layer/text/name/radius/custom，支持中文别名）；
+    `at-stat:field-prop-name` 按图元类型选属性（Area/Length/ArcLength/
+    Circumference/Radius/TextString/Layer/Name）。
+  - `at-stat:field-expr (ent kind opts)` 生成引用源对象的 FIELD 表达式，
+    opts 支持 area-factor(0.0001)/len-factor(1.0)/area-prec(4)/len-prec(3)/
+    radius-prec/radius-factor/prop/format。
+  - `at-stat:field-table-data (ents opts)` 生成 5 列（编号/类型/图层/面积/长度）
+    展示矩阵与字段单元格表；`at-stat:field-table-draw` 先用 `at-stat:make-table`
+    绘表，再用 `vla-SetText` 把图层/面积/长度单元格改写为 FIELD 表达式并
+    `vla-regen`（写入失败保留静态数值）。
+  - AI 入口 `at-stat:ai-field-table (ents pt opts)`（无交互返回表格 ename）；
+    交互命令 `at-stat:field-table`（菜单「统计表格 → 字段联动统计表」）。
+  - `test.lsp` 补充格式码/表达式拼接/类别归一化/属性映射纯逻辑自测；
+    `README.md` 补充 AI 调用表与「字段联动统计表」示例。
+- 状态：静态 lint 0 error（含 `--project`）；CAD 真机测试因 MCP `new_document`
+  返回 `RPC_E_SERVERCALL_RETRYLATER`（应用忙）未能执行，字段实际刷新待真机补测。

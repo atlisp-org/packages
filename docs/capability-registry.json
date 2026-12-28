@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T21:22:00+08:00",
+    "generated": "2026-12-28T21:25:32+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1101
+    "entry_count": 1102
   },
   "packages": [
     {
@@ -346,10 +346,10 @@
     },
     {
       "name": "at-stat",
-      "version": "0.0.14",
+      "version": "0.0.15",
       "category": "Common",
-      "description": "统计图元并绘制表格；支持闭合多段线批量面积周长标注与面积分摊多方案。",
-      "ai_entries": 31
+      "description": "统计图元并绘制表格；支持闭合多段线批量面积周长标注、面积分摊多方案与 FIELD 字段联动统计表。",
+      "ai_entries": 32
     },
     {
       "name": "at-structure",
@@ -16473,6 +16473,23 @@
       "doc": "AI 调用入口：把点表与三角面索引表导出为 CSV（点号+面 两段）。\n  pts: ((x y z) ...)；faces: ((i1 i2 i3) ...)，索引从 1 开始；\n  file: 输出 CSV 路径。成功返回文件路径，参数无效或无法写入返回 nil。\n  示例: (at-stat:ai-export-tri '((0 0 0) (10 0 0) (0 10 0))\n                               '((1 2 3)) \"d:/tri.csv\")",
       "returns": "文件路径 / nil",
       "example": "示例: (at-stat:ai-export-tri pts faces \"d:/tri.csv\")"
+    },
+    {
+      "name": "at-stat:ai-field-table",
+      "package": "at-stat",
+      "namespace": "at-stat",
+      "local_name": "ai-field-table",
+      "params": [
+        "ents",
+        "pt",
+        "opts"
+      ],
+      "source_file": "at-stat/field.lsp",
+      "line": 280,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：绘制字段联动统计表（FIELD 引用源对象），无交互、不弹窗。\n  ents: 选择集或 ename 列表；pt: 表格插入点；opts: alist（可 nil），支持\n  title（默认 \"字段联动统计表\"）、area-factor(0.0001)、len-factor(1.0)、\n  area-prec(4)、len-prec(3)。\n  表格列：编号/类型/图层/面积/长度；图层/面积/长度列为 FIELD 表达式，\n  修改源对象后执行 UPDATEFIELD/REGEN 自动刷新。\n  return: 表格 ename；无有效图元/未给插入点/绘制失败返回 nil。\n  示例: (at-stat:ai-field-table (at-stat:all-closed-ents) '(0 0 0) nil)"
     },
     {
       "name": "at-stat:ai-hatch-area",

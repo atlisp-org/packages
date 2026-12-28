@@ -54,6 +54,30 @@
                            (equal "custom" (at-stat:area-mode-normalize 'custom))
                            (equal "area" (at-stat:area-mode-normalize nil))))
 
+  ;; 字段联动纯函数
+  (at-stat:test-check "field fmt area"
+                      (equal "%lu2%pr4%ct8[0.0001]"
+                             (at-stat:field-fmt 4 0.0001)))
+  (at-stat:test-check "field fmt default"
+                      (equal "%lu2%pr2" (at-stat:field-fmt nil nil)))
+  (at-stat:test-check "field build area"
+                      (equal "%<\\AcObjProp Object(%<\\_ObjId 12345>%).Area \\f \"%lu2%pr4%ct8[0.0001]\">%"
+                             (at-stat:field-build "12345" "Area"
+                                                  "%lu2%pr4%ct8[0.0001]")))
+  (at-stat:test-check "field build no fmt"
+                      (equal "%<\\AcObjProp Object(%<\\_ObjId 77>%).Layer>%"
+                             (at-stat:field-build 77 "Layer" nil)))
+  (at-stat:test-check "field build invalid"
+                      (null (at-stat:field-build "" "Area" nil)))
+  (at-stat:test-check "field kind normalize"
+                      (and (equal "area" (at-stat:field-kind-normalize "面积"))
+                           (equal "length" (at-stat:field-kind-normalize 'LEN))
+                           (equal "layer" (at-stat:field-kind-normalize "图层"))))
+  (at-stat:test-check "field prop name"
+                      (and (equal "Area" (at-stat:field-prop-name "LWPOLYLINE" "area"))
+                           (equal "Circumference" (at-stat:field-prop-name "CIRCLE" "length"))
+                           (null (at-stat:field-prop-name "LINE" "area"))))
+
   (princ (strcat "\n结果: " (itoa at-stat:*test-pass*) " 通过 / "
                  (itoa at-stat:*test-fail*) " 失败"))
   (zerop at-stat:*test-fail*))

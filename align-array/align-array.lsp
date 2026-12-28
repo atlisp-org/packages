@@ -44,44 +44,44 @@
   (setq DCL (load_dialog (make-dcl-pl))) 
   (new_dialog "rect01" DCL) 
 
-  (if (not cp_xx) (setq cp_xx 0))
-  (if (not cp_dx) (setq cp_dx 100))
-  (if (not YMK_TMP) (setq YMK_TMP 0))
-  (if (not BGX_TMP) (setq BGX_TMP 0))
-  (if (not CKB_TMP) (setq CKB_TMP 0))
-  (if (not SX_TMP) (setq SX_TMP 0))
-  (if (not zdSX_TMP) (setq zdSX_TMP 0))
-  (if (not LB_TMP) (setq LB_TMP 1))
+  (if (not align-array:cp_xx) (setq align-array:cp_xx 0))
+  (if (not align-array:cp_dx) (setq align-array:cp_dx 100))
+  (if (not align-array:ymk_tmp) (setq align-array:ymk_tmp 0))
+  (if (not align-array:bgx_tmp) (setq align-array:bgx_tmp 0))
+  (if (not align-array:ckb_tmp) (setq align-array:ckb_tmp 0))
+  (if (not align-array:sx_tmp) (setq align-array:sx_tmp 0))
+  (if (not align-array:zdsx_tmp) (setq align-array:zdsx_tmp 0))
+  (if (not align-array:lb_tmp) (setq align-array:lb_tmp 1))
   
-  (if (not tukuang_TMP) (setq tukuang_TMP 1) ) 	
-  (if (not t_lujing) (setq t_lujing (strcat (getvar "dwgprefix") (@:get-config '@align-array:frame))))
+  (if (not align-array:tukuang_tmp) (setq align-array:tukuang_tmp 1) )
+  (if (not align-array:t_lujing) (setq align-array:t_lujing (strcat (getvar "dwgprefix") (@:get-config '@align-array:frame))))
   
-  (if cp_dx1 (setq cp_xx 1 cp_dx cp_dx1 cp_dx1 nil) );判断手动点距离是否有
-  (if tk_BLfile  (setq t_lujing tk_BLfile))
+  (if align-array:cp_dx1 (setq align-array:cp_xx 1 align-array:cp_dx align-array:cp_dx1 align-array:cp_dx1 nil) );判断手动点距离是否有
+  (if align-array:tk_blfile  (setq align-array:t_lujing align-array:tk_blfile))
   
-  (if (not RB_zhenlieFS) (progn (SETQ RB_zhenlieFS 1)));阵列方式默认
+  (if (not align-array:rb_zhenliefs) (progn (SETQ align-array:rb_zhenliefs 1)));阵列方式默认
   
 					;变灰判断
-  (if (or (= cp_xx 1) (/= LB_TMP 1)) (mode_tile "row_sxdq" 1))
-  (if  (= cp_xx 0)  (mode_tile "cp_d" 1))
-  (if  (or (= tukuang_TMP 1) (= tukuang_TMP 2))  (progn (mode_tile "k_lujing" 1) (mode_tile "k_liulan" 1)) )
+  (if (or (= align-array:cp_xx 1) (/= align-array:lb_tmp 1)) (mode_tile "row_sxdq" 1))
+  (if  (= align-array:cp_xx 0)  (mode_tile "cp_d" 1))
+  (if  (or (= align-array:tukuang_tmp 1) (= align-array:tukuang_tmp 2))  (progn (mode_tile "k_lujing" 1) (mode_tile "k_liulan" 1)) )
   
-  (if (= RB_zhenlieFS 1) (progn (mode_tile "k_shushu" 1)  (mode_tile "k_tog_zhongdian" 0)) (progn (fuzhizhenlie) (mode_tile "k_shushu" 0)  (mode_tile "k_tog_zhongdian" 1)))
+  (if (= align-array:rb_zhenliefs 1) (progn (mode_tile "k_shushu" 1)  (mode_tile "k_tog_zhongdian" 0)) (progn (fuzhizhenlie) (mode_tile "k_shushu" 0)  (mode_tile "k_tog_zhongdian" 1)))
   
   
   
-  (if (not t_hengju) (setq t_hengju 100))
-  (if (not t_hengshu) (setq t_hengshu 3))
-  (if (not t_shuju) (setq t_shuju 100))
-  (if (not t_shushu) (setq t_shushu 3))
-  (if (not RB_zhenliejianju) (setq RB_zhenliejianju 1))
+  (if (not align-array:t_hengju) (setq align-array:t_hengju 100))
+  (if (not align-array:t_hengshu) (setq align-array:t_hengshu 3))
+  (if (not align-array:t_shuju) (setq align-array:t_shuju 100))
+  (if (not align-array:t_shushu) (setq align-array:t_shushu 3))
+  (if (not align-array:rb_zhenliejianju) (setq align-array:rb_zhenliejianju 1))
   
-  (if t_hengju_dx (setq t_hengju t_hengju_dx t_hengju_dx nil));手动选间距赋值函数变量，自清空
-  (if t_shuju_dx (setq t_shuju t_shuju_dx t_shuju_dx nil))
+  (if align-array:t_hengju_dx (setq align-array:t_hengju align-array:t_hengju_dx align-array:t_hengju_dx nil));手动选间距赋值函数变量，自清空
+  (if align-array:t_shuju_dx (setq align-array:t_shuju align-array:t_shuju_dx align-array:t_shuju_dx nil))
   
-  (if (not RB_paixuFS) (setq RB_paixuFS 1));排序方式  
+  (if (not align-array:rb_paixufs) (setq align-array:rb_paixufs 1));排序方式
   
-  (if (not t_tog_zhongdian) (setq t_tog_zhongdian 0));阵列基点默认0-左下角
+  (if (not align-array:t_tog_zhongdian) (setq align-array:t_tog_zhongdian 0));阵列基点默认0-左下角
   
   
   (setdate)
@@ -105,10 +105,10 @@
   (action_tile "dtpl15" "(S_RECT) (S_PGON) (S_toggle) (done_dialog 15)")
   ;;重排	
   (action_tile "dxjj" "(S_RECT) (S_PGON) (S_toggle) (done_dialog 16)"); 排列点选距离
-  (action_tile "k_liulan" "(S_RECT) (S_PGON) (S_toggle) (setq t_moren 0) (done_dialog 17)");浏览
+  (action_tile "k_liulan" "(S_RECT) (S_PGON) (S_toggle) (setq align-array:t_moren 0) (done_dialog 17)");浏览
   (action_tile "k_ctk" "(S_RECT) (S_PGON) (S_toggle) (done_dialog 18)");插图框确认键
   
-  (action_tile "k_zlqueding" "(S_RECT) (S_PGON) (S_toggle) (if  (or (= t_hengshu 0) (= t_shushu 0)) (alert \"输入数据有误！\")  (done_dialog 19))");阵列确定按键 
+  (action_tile "k_zlqueding" "(S_RECT) (S_PGON) (S_toggle) (if  (or (= align-array:t_hengshu 0) (= align-array:t_shushu 0)) (alert \"输入数据有误！\")  (done_dialog 19))");阵列确定按键
   
   (action_tile "k_bt_dianxuan" "(S_RECT) (S_PGON) (S_toggle) (done_dialog 20)");阵列点选距离
   
@@ -117,8 +117,8 @@
   (ACTION_TILE "xlb3" "(MODE_TILE \"row_sxdq\" 1)");变灰
   (ACTION_TILE "xlb4" "(MODE_TILE \"row_sxdq\" 1)");变灰
   (ACTION_TILE "xlb5" "(MODE_TILE \"row_sxdq\" 1)");变灰
-  (ACTION_TILE "xlb1" "(S_RECT) (if (= cp_xx 0) (MODE_TILE \"row_sxdq\" 0))");恢复	
-  (action_tile "cp_x" "(S_RECT) (if (= cp_xx 1) (progn (mode_tile \"cp_d\" 0) (mode_tile \"row_sxdq\" 1)) (progn (mode_tile \"cp_d\" 1) (if (= xlb1 1) (mode_tile \"row_sxdq\" 0))))")
+  (ACTION_TILE "xlb1" "(S_RECT) (if (= align-array:cp_xx 0) (MODE_TILE \"row_sxdq\" 0))");恢复
+  (action_tile "cp_x" "(S_RECT) (if (= align-array:cp_xx 1) (progn (mode_tile \"cp_d\" 0) (mode_tile \"row_sxdq\" 1)) (progn (mode_tile \"cp_d\" 1) (if (= align-array:xlb1 1) (mode_tile \"row_sxdq\" 0))))")
   (action_tile "k_moren" "(S_RECT) (mode_tile \"k_lujing\" 1) (mode_tile \"k_liulan\" 1)")
   (action_tile "k_tuzhong" "(S_RECT) (mode_tile \"k_lujing\" 1) (mode_tile \"k_liulan\" 1)")
   (action_tile "k_chawenjian" "(S_RECT) (mode_tile \"k_lujing\" 0) (mode_tile \"k_liulan\" 0)")
@@ -130,47 +130,47 @@
   (setq dd (start_dialog ))
   (cond
     
-    ((= dd 1) (cond ((= LB_TMP 1) (if (= cp_xx 1) (S_PLcx 0 7 9 0) (S_DQcx 0 9)));单体
-		    ((= LB_TMP 2) (if (= cp_xx 1) (tukuang_BK 0 x 7 9 0) (tukuang_BK 0 9 x x x)));图框块
-		    ((= LB_TMP 3) (if (= cp_xx 1) (juxing_WL 0 x 7 9 0) (juxing_WL 0 9 x x x)));矩形框
-		    ((= LB_TMP 4) (if (= cp_xx 1) (select_SG 0 x 7 9 0) (select_SG 0 9 x x x)));手工选
-		    ((= LB_TMP 5) (if (= cp_xx 1) (zidongshibie_WL 0 x 7 9 0) (zidongshibie_WL 0 9 x x x)));自动识别
+    ((= dd 1) (cond ((= align-array:lb_tmp 1) (if (= align-array:cp_xx 1) (S_PLcx 0 7 9 0) (S_DQcx 0 9)));单体
+		    ((= align-array:lb_tmp 2) (if (= align-array:cp_xx 1) (tukuang_BK 0 x 7 9 0) (tukuang_BK 0 9 x x x)));图框块
+		    ((= align-array:lb_tmp 3) (if (= align-array:cp_xx 1) (juxing_WL 0 x 7 9 0) (juxing_WL 0 9 x x x)));矩形框
+		    ((= align-array:lb_tmp 4) (if (= align-array:cp_xx 1) (select_SG 0 x 7 9 0) (select_SG 0 9 x x x)));手工选
+		    ((= align-array:lb_tmp 5) (if (= align-array:cp_xx 1) (zidongshibie_WL 0 x 7 9 0) (zidongshibie_WL 0 9 x x x)));自动识别
 		    )) 		
-    ((= dd 2) (cond ((= LB_TMP 1) (if (= cp_xx 1) (S_PLcx 0 4 6 0) (S_DQcx 0 5)));单体
-		    ((= LB_TMP 2) (if (= cp_xx 1) (tukuang_BK 0 x 4 6 0) (tukuang_BK 0 5 x x x)));图框块
-		    ((= LB_TMP 3) (if (= cp_xx 1) (juxing_WL 0 x 4 6 0) (juxing_WL 0 5 x x x)));矩形框
-		    ((= LB_TMP 4) (if (= cp_xx 1) (select_SG 0 x 4 6 0) (select_SG 0 5 x x x)));手工选
-		    ((= LB_TMP 5) (if (= cp_xx 1) (zidongshibie_WL 0 x 4 6 0) (zidongshibie_WL 0 5 x x x)));自动识别
+    ((= dd 2) (cond ((= align-array:lb_tmp 1) (if (= align-array:cp_xx 1) (S_PLcx 0 4 6 0) (S_DQcx 0 5)));单体
+		    ((= align-array:lb_tmp 2) (if (= align-array:cp_xx 1) (tukuang_BK 0 x 4 6 0) (tukuang_BK 0 5 x x x)));图框块
+		    ((= align-array:lb_tmp 3) (if (= align-array:cp_xx 1) (juxing_WL 0 x 4 6 0) (juxing_WL 0 5 x x x)));矩形框
+		    ((= align-array:lb_tmp 4) (if (= align-array:cp_xx 1) (select_SG 0 x 4 6 0) (select_SG 0 5 x x x)));手工选
+		    ((= align-array:lb_tmp 5) (if (= align-array:cp_xx 1) (zidongshibie_WL 0 x 4 6 0) (zidongshibie_WL 0 5 x x x)));自动识别
 		    ))
     
-    ((= dd 3) (cond ((= LB_TMP 1) (if (= cp_xx 1) (S_PLcx 0 1 3 0) (S_DQcx 0 1)));单体
-		    ((= LB_TMP 2) (if (= cp_xx 1) (tukuang_BK 0 x 1 3 0) (tukuang_BK 0 1 x x x)));图框块
-		    ((= LB_TMP 3) (if (= cp_xx 1) (juxing_WL 0 x 1 3 0) (juxing_WL 0 1 x x x)));矩形框
-		    ((= LB_TMP 4) (if (= cp_xx 1) (select_SG 0 x 1 3 0) (select_SG 0 1 x x x)));手工选
-		    ((= LB_TMP 5) (if (= cp_xx 1) (zidongshibie_WL 0 x 1 3 0) (zidongshibie_WL 0 1 x x x)));自动识别
+    ((= dd 3) (cond ((= align-array:lb_tmp 1) (if (= align-array:cp_xx 1) (S_PLcx 0 1 3 0) (S_DQcx 0 1)));单体
+		    ((= align-array:lb_tmp 2) (if (= align-array:cp_xx 1) (tukuang_BK 0 x 1 3 0) (tukuang_BK 0 1 x x x)));图框块
+		    ((= align-array:lb_tmp 3) (if (= align-array:cp_xx 1) (juxing_WL 0 x 1 3 0) (juxing_WL 0 1 x x x)));矩形框
+		    ((= align-array:lb_tmp 4) (if (= align-array:cp_xx 1) (select_SG 0 x 1 3 0) (select_SG 0 1 x x x)));手工选
+		    ((= align-array:lb_tmp 5) (if (= align-array:cp_xx 1) (zidongshibie_WL 0 x 1 3 0) (zidongshibie_WL 0 1 x x x)));自动识别
 		    ))
     
     
     
-    ((= dd 4) (cond ((= LB_TMP 1) (if (= cp_xx 1) (S_PLcx 1 1 7 (* 0.5 pi)) (S_DQcx 1 1)));单体
-		    ((= LB_TMP 2) (if (= cp_xx 1) (tukuang_BK 1 x 1 7 (* 0.5 pi)) (tukuang_BK 1 1 x x x)));图框块
-		    ((= LB_TMP 3) (if (= cp_xx 1) (juxing_WL 1 x 1 7 (* 0.5 pi)) (juxing_WL 1 1 x x x)));矩形框
-		    ((= LB_TMP 4) (if (= cp_xx 1) (select_SG 1 x 1 7 (* 0.5 pi)) (select_SG 1 1 x x x)));手工选
-		    ((= LB_TMP 5) (if (= cp_xx 1) (zidongshibie_WL 1 x 1 7 (* 0.5 pi)) (zidongshibie_WL 1 1 x x x)));自动识别
+    ((= dd 4) (cond ((= align-array:lb_tmp 1) (if (= align-array:cp_xx 1) (S_PLcx 1 1 7 (* 0.5 pi)) (S_DQcx 1 1)));单体
+		    ((= align-array:lb_tmp 2) (if (= align-array:cp_xx 1) (tukuang_BK 1 x 1 7 (* 0.5 pi)) (tukuang_BK 1 1 x x x)));图框块
+		    ((= align-array:lb_tmp 3) (if (= align-array:cp_xx 1) (juxing_WL 1 x 1 7 (* 0.5 pi)) (juxing_WL 1 1 x x x)));矩形框
+		    ((= align-array:lb_tmp 4) (if (= align-array:cp_xx 1) (select_SG 1 x 1 7 (* 0.5 pi)) (select_SG 1 1 x x x)));手工选
+		    ((= align-array:lb_tmp 5) (if (= align-array:cp_xx 1) (zidongshibie_WL 1 x 1 7 (* 0.5 pi)) (zidongshibie_WL 1 1 x x x)));自动识别
 		    ))
     
-    ((= dd 5) (cond ((= LB_TMP 1) (if (= cp_xx 1) (S_PLcx 1 2 8 (* 0.5 pi)) (S_DQcx 1 5)));单体
-		    ((= LB_TMP 2) (if (= cp_xx 1) (tukuang_BK 1 x 2 8 (* 0.5 pi)) (tukuang_BK 1 5 x x x)));图框块
-		    ((= LB_TMP 3) (if (= cp_xx 1) (juxing_WL 1 x 2 8 (* 0.5 pi)) (juxing_WL 1 5 x x x)));矩形框
-		    ((= LB_TMP 4) (if (= cp_xx 1) (select_SG 1 x 2 8 (* 0.5 pi)) (select_SG 1 5 x x x)));手工选	
-		    ((= LB_TMP 5) (if (= cp_xx 1) (zidongshibie_WL 1 x 2 8 (* 0.5 pi)) (zidongshibie_WL 1 5 x x x)));自动识别	
+    ((= dd 5) (cond ((= align-array:lb_tmp 1) (if (= align-array:cp_xx 1) (S_PLcx 1 2 8 (* 0.5 pi)) (S_DQcx 1 5)));单体
+		    ((= align-array:lb_tmp 2) (if (= align-array:cp_xx 1) (tukuang_BK 1 x 2 8 (* 0.5 pi)) (tukuang_BK 1 5 x x x)));图框块
+		    ((= align-array:lb_tmp 3) (if (= align-array:cp_xx 1) (juxing_WL 1 x 2 8 (* 0.5 pi)) (juxing_WL 1 5 x x x)));矩形框
+		    ((= align-array:lb_tmp 4) (if (= align-array:cp_xx 1) (select_SG 1 x 2 8 (* 0.5 pi)) (select_SG 1 5 x x x)));手工选
+		    ((= align-array:lb_tmp 5) (if (= align-array:cp_xx 1) (zidongshibie_WL 1 x 2 8 (* 0.5 pi)) (zidongshibie_WL 1 5 x x x)));自动识别
 		    ))
     
-    ((= dd 6) (cond ((= LB_TMP 1) (if (= cp_xx 1) (S_PLcx 1 3 9 (* 0.5 pi)) (S_DQcx 1 9)));单体
-		    ((= LB_TMP 2) (if (= cp_xx 1) (tukuang_BK 1 x 3 9 (* 0.5 pi)) (tukuang_BK 1 9 x x x)));图框块
-		    ((= LB_TMP 3) (if (= cp_xx 1) (juxing_WL 1 x 3 9 (* 0.5 pi)) (juxing_WL 1 9 x x x)));矩形框
-		    ((= LB_TMP 4) (if (= cp_xx 1) (select_SG 1 x 3 9 (* 0.5 pi)) (select_SG 1 9 x x x)));手工选	
-		    ((= LB_TMP 5) (if (= cp_xx 1) (zidongshibie_WL 1 x 3 9 (* 0.5 pi)) (zidongshibie_WL 1 9 x x x)));自动识别
+    ((= dd 6) (cond ((= align-array:lb_tmp 1) (if (= align-array:cp_xx 1) (S_PLcx 1 3 9 (* 0.5 pi)) (S_DQcx 1 9)));单体
+		    ((= align-array:lb_tmp 2) (if (= align-array:cp_xx 1) (tukuang_BK 1 x 3 9 (* 0.5 pi)) (tukuang_BK 1 9 x x x)));图框块
+		    ((= align-array:lb_tmp 3) (if (= align-array:cp_xx 1) (juxing_WL 1 x 3 9 (* 0.5 pi)) (juxing_WL 1 9 x x x)));矩形框
+		    ((= align-array:lb_tmp 4) (if (= align-array:cp_xx 1) (select_SG 1 x 3 9 (* 0.5 pi)) (select_SG 1 9 x x x)));手工选
+		    ((= align-array:lb_tmp 5) (if (= align-array:cp_xx 1) (zidongshibie_WL 1 x 3 9 (* 0.5 pi)) (zidongshibie_WL 1 9 x x x)));自动识别
 		    ))	
     
     ((= dd 7) (S_DQcx 2 7))
@@ -184,21 +184,21 @@
     ((= dd 15) (S_DQcx 2 3))
     
     ((= dd 16) (S_RECT2)) ;;排列点选间距
-    ((= dd 17) (setq tk_BLfile (getfiled "选择图框文件" (getvar "dwgprefix") "dwg" 16))
-                (if tk_BLfile (setq t_lujing tk_BLfile) (princ "\n未选择图框文件。")))
-    ((= dd 18) (cond  ((= tukuang_TMP 1)
-		       (if (findfile t_lujing)
-			   (chatukuang t_lujing)
-			   (princ (strcat "\n默认图框不存在: " t_lujing "，请用浏览选择。"))))
-		      ((= tukuang_TMP 2) (chatukuang_tuzhong))
-		      ((= tukuang_TMP 3) (chatukuang t_lujing))))
+    ((= dd 17) (setq align-array:tk_blfile (getfiled "选择图框文件" (getvar "dwgprefix") "dwg" 16))
+                (if align-array:tk_blfile (setq align-array:t_lujing align-array:tk_blfile) (princ "\n未选择图框文件。")))
+    ((= dd 18) (cond  ((= align-array:tukuang_tmp 1)
+		       (if (findfile align-array:t_lujing)
+			   (chatukuang align-array:t_lujing)
+			   (princ (strcat "\n默认图框不存在: " align-array:t_lujing "，请用浏览选择。"))))
+		      ((= align-array:tukuang_tmp 2) (chatukuang_tuzhong))
+		      ((= align-array:tukuang_tmp 3) (chatukuang align-array:t_lujing))))
     
-    ((= dd 19)  (if (= RB_zhenlieFS 1) (if (= LB_TMP 1) (cond  ((= RB_zhenliejianju 1) ( zhenlie_DT t_hengju t_shuju t_hengshu 1))
-							       ((= RB_zhenliejianju 2) ( zhenlie_DT t_hengju t_shuju t_hengshu 2)))
-					   (cond  ((= RB_zhenliejianju 1) ( zhenlie_SS t_hengju t_shuju t_hengshu 1))
-						  ((= RB_zhenliejianju 2) ( zhenlie_SS t_hengju t_shuju t_hengshu 3)))
+    ((= dd 19)  (if (= align-array:rb_zhenliefs 1) (if (= align-array:lb_tmp 1) (cond  ((= align-array:rb_zhenliejianju 1) ( zhenlie_DT align-array:t_hengju align-array:t_shuju align-array:t_hengshu 1))
+							       ((= align-array:rb_zhenliejianju 2) ( zhenlie_DT align-array:t_hengju align-array:t_shuju align-array:t_hengshu 2)))
+					   (cond  ((= align-array:rb_zhenliejianju 1) ( zhenlie_SS align-array:t_hengju align-array:t_shuju align-array:t_hengshu 1))
+						  ((= align-array:rb_zhenliejianju 2) ( zhenlie_SS align-array:t_hengju align-array:t_shuju align-array:t_hengshu 3)))
 					   );if1
-		    (zhenlie_FUZHI t_shushu  t_hengshu  t_shuju  t_hengju)
+		    (zhenlie_FUZHI align-array:t_shushu  align-array:t_hengshu  align-array:t_shuju  align-array:t_hengju)
 		    );if2
      
      
@@ -213,42 +213,42 @@
 ;;==========================================================================辅助函数
 ;;提取勾选键、排距数值
 (DEFUN S_RECT()
-  (SETQ cp_dx (ABS (ATOF (GET_TILE "cp_d"))) ;间距值
-	cp_xx (atoi (GET_TILE "cp_x")) ;重排开关值
-	xlb1  (atoi (GET_TILE "xlb1")));类别开关值
+  (SETQ align-array:cp_dx (ABS (ATOF (GET_TILE "cp_d"))) ;间距值
+	align-array:cp_xx (atoi (GET_TILE "cp_x")) ;重排开关值
+	align-array:xlb1  (atoi (GET_TILE "xlb1")));类别开关值
 					;t_moren  (atoi (GET_TILE "k_moren"));默认图框开关值
-  (COND ((= (GET_TILE "k_moren") "1") (SETQ tukuang_TMP 1))
-        ((= (GET_TILE "k_tuzhong") "1") (SETQ tukuang_TMP 2))
-	((= (GET_TILE "k_chawenjian") "1") (SETQ tukuang_TMP 3))
+  (COND ((= (GET_TILE "k_moren") "1") (SETQ align-array:tukuang_tmp 1))
+        ((= (GET_TILE "k_tuzhong") "1") (SETQ align-array:tukuang_tmp 2))
+	((= (GET_TILE "k_chawenjian") "1") (SETQ align-array:tukuang_tmp 3))
 	);图框类别     
-  (setq t_hengju (ATOF (GET_TILE "k_hengju")) 
-	t_hengshu (atoi (GET_TILE "k_hengshu"))
-        t_shuju (ATOF (GET_TILE "k_shuju"))
-	t_shushu (atoi (GET_TILE "k_shushu"))
+  (setq align-array:t_hengju (ATOF (GET_TILE "k_hengju"))
+	align-array:t_hengshu (atoi (GET_TILE "k_hengshu"))
+        align-array:t_shuju (ATOF (GET_TILE "k_shuju"))
+	align-array:t_shushu (atoi (GET_TILE "k_shushu"))
 	)
-  (COND ((= (GET_TILE "k_rb_zhongzhong") "1") (SETQ RB_zhenliejianju 1))
-        ((= (GET_TILE "k_rb_bianbian") "1") (SETQ RB_zhenliejianju 2))
+  (COND ((= (GET_TILE "k_rb_zhongzhong") "1") (SETQ align-array:rb_zhenliejianju 1))
+        ((= (GET_TILE "k_rb_bianbian") "1") (SETQ align-array:rb_zhenliejianju 2))
 	
 	);阵列间距方式 
-  (COND ((= (GET_TILE "k_rb_zidong") "1") (SETQ RB_paixuFS 1))
-        ((= (GET_TILE "k_rb_xuanxu") "1") (SETQ RB_paixuFS 2))
+  (COND ((= (GET_TILE "k_rb_zidong") "1") (SETQ align-array:rb_paixufs 1))
+        ((= (GET_TILE "k_rb_xuanxu") "1") (SETQ align-array:rb_paixufs 2))
 	
 	);排序方式
-  (COND ((= (GET_TILE "k_rb_chongpaizhenlie") "1") (SETQ RB_zhenlieFS 1))
-        ((= (GET_TILE "k_rb_fuzhizhenlie") "1") (SETQ RB_zhenlieFS 2))
+  (COND ((= (GET_TILE "k_rb_chongpaizhenlie") "1") (SETQ align-array:rb_zhenliefs 1))
+        ((= (GET_TILE "k_rb_fuzhizhenlie") "1") (SETQ align-array:rb_zhenliefs 2))
 	
 	);阵列方式 t_tog_zhongdian
   
-  (setq t_tog_zhongdian (atoi (GET_TILE "k_tog_zhongdian")));阵列对齐基点
+  (setq align-array:t_tog_zhongdian (atoi (GET_TILE "k_tog_zhongdian")));阵列对齐基点
   
   )
 (defun S_RECT2 (/ pdx1);;选点定距函数(排列)
-  (setq cp_dx1 (distance (setq pdx1(getpoint)) (getpoint pdx1)))
+  (setq align-array:cp_dx1 (distance (setq pdx1(getpoint)) (getpoint pdx1)))
   (c:ent_DQPL)
   )
-(defun S_RECT3 (/ pdx1);;选点定距函数(阵列); 
+(defun S_RECT3 (/ pdx1 p1 p2);;选点定距函数(阵列);
   (setq p1(getpoint "\n选取1点：") p2 (getcorner p1"\n选取2点(X差=横距，Y差=竖距)："))
-  (setq t_hengju_dx (abs (- (car p1) (car p2))) t_shuju_dx (abs (- (cadr p1) (cadr p2))))
+  (setq align-array:t_hengju_dx (abs (- (car p1) (car p2))) align-array:t_shuju_dx (abs (- (cadr p1) (cadr p2))))
   (c:ent_DQPL)
   )
 ;; 院长函数 / 外包盒9点坐标；在此程序中发挥关键作用
@@ -287,40 +287,40 @@
   )
 
 (defun setdate ();;设置dcl各个值 
-  (set_tile "cp_x" (rtos cp_xx 2 2))
-  (set_tile "cp_d" (rtos cp_dx 2 2))
-  (set_tile "toggle_ymk" (rtos YMK_TMP 2 2))
-  (set_tile "toggle_bgx" (rtos BGX_TMP 2 2))
-  (set_tile "toggle_ckb" (rtos CKB_TMP 2 2)) 
-  (set_tile "toggle_sx" (rtos SX_TMP 2 2))
-  (set_tile "toggle_sx2" (rtos zdSX_TMP 2 2))
+  (set_tile "cp_x" (rtos align-array:cp_xx 2 2))
+  (set_tile "cp_d" (rtos align-array:cp_dx 2 2))
+  (set_tile "toggle_ymk" (rtos align-array:ymk_tmp 2 2))
+  (set_tile "toggle_bgx" (rtos align-array:bgx_tmp 2 2))
+  (set_tile "toggle_ckb" (rtos align-array:ckb_tmp 2 2))
+  (set_tile "toggle_sx" (rtos align-array:sx_tmp 2 2))
+  (set_tile "toggle_sx2" (rtos align-array:zdsx_tmp 2 2))
   
-  (cond  ((= LB_TMP 1) (set_tile "xlb1" "1"))
-	 ((= LB_TMP 2) (set_tile "xlb2" "1"))
-	 ((= LB_TMP 3) (set_tile "xlb3" "1"))
-	 ((= LB_TMP 4) (set_tile "xlb4" "1"))
-	 ((= LB_TMP 5) (set_tile "xlb5" "1"))
+  (cond  ((= align-array:lb_tmp 1) (set_tile "xlb1" "1"))
+	 ((= align-array:lb_tmp 2) (set_tile "xlb2" "1"))
+	 ((= align-array:lb_tmp 3) (set_tile "xlb3" "1"))
+	 ((= align-array:lb_tmp 4) (set_tile "xlb4" "1"))
+	 ((= align-array:lb_tmp 5) (set_tile "xlb5" "1"))
 	 )
-  (cond  ((= tukuang_TMP 1) (set_tile "k_moren" "1"))
-	 ((= tukuang_TMP 2) (set_tile "k_tuzhong" "1"))
-	 ((= tukuang_TMP 3) (set_tile "k_chawenjian" "1"))		     
+  (cond  ((= align-array:tukuang_tmp 1) (set_tile "k_moren" "1"))
+	 ((= align-array:tukuang_tmp 2) (set_tile "k_tuzhong" "1"))
+	 ((= align-array:tukuang_tmp 3) (set_tile "k_chawenjian" "1"))
 	 )
-  (set_tile "k_lujing" t_lujing)
+  (set_tile "k_lujing" align-array:t_lujing)
 
-  (set_tile "k_hengju" (rtos t_hengju 2 2))
-  (set_tile "k_hengshu" (rtos t_hengshu 2 0))
-  (set_tile "k_shuju" (rtos t_shuju 2 2))
-  (set_tile "k_shushu" (rtos t_shushu 2 0))
-  (cond  ((= RB_zhenliejianju 1) (set_tile "k_rb_zhongzhong" "1"))
-	 ((= RB_zhenliejianju 2) (set_tile "k_rb_bianbian" "1"))		    
+  (set_tile "k_hengju" (rtos align-array:t_hengju 2 2))
+  (set_tile "k_hengshu" (rtos align-array:t_hengshu 2 0))
+  (set_tile "k_shuju" (rtos align-array:t_shuju 2 2))
+  (set_tile "k_shushu" (rtos align-array:t_shushu 2 0))
+  (cond  ((= align-array:rb_zhenliejianju 1) (set_tile "k_rb_zhongzhong" "1"))
+	 ((= align-array:rb_zhenliejianju 2) (set_tile "k_rb_bianbian" "1"))
 	 );阵列间距方式
-  (cond  ((= RB_paixuFS 1) (set_tile "k_rb_zidong" "1"))
-	 ((= RB_paixuFS 2) (set_tile "k_rb_xuanxu" "1"))		    
+  (cond  ((= align-array:rb_paixufs 1) (set_tile "k_rb_zidong" "1"))
+	 ((= align-array:rb_paixufs 2) (set_tile "k_rb_xuanxu" "1"))
 	 );排序方式
-  (cond  ((= RB_zhenlieFS 1) (set_tile "k_rb_chongpaizhenlie" "1"))
-	 ((= RB_zhenlieFS 2) (set_tile "k_rb_fuzhizhenlie" "1"))		    
+  (cond  ((= align-array:rb_zhenliefs 1) (set_tile "k_rb_chongpaizhenlie" "1"))
+	 ((= align-array:rb_zhenliefs 2) (set_tile "k_rb_fuzhizhenlie" "1"))
 	 );阵列方式
-  (set_tile "k_tog_zhongdian" (rtos t_tog_zhongdian 2 2));阵列对齐基点-默认左下角
+  (set_tile "k_tog_zhongdian" (rtos align-array:t_tog_zhongdian 2 2));阵列对齐基点-默认左下角
   
   )
 
@@ -341,7 +341,7 @@
   (mode_tile "k_chuizhiduiqi" 0)
   (mode_tile "k_dengju,dianxuan" 0)	
 					;(mode_tile "k_zlqueding" 0)
-  (if (and (= LB_TMP 1) (= cp_xx 0)) (mode_tile "row_sxdq" 0))
+  (if (and (= align-array:lb_tmp 1) (= align-array:cp_xx 0)) (mode_tile "row_sxdq" 0))
   )
 ;;==========================================================================主处理函数
 ;;单体对齐主程序,/ H-S=0：水平 / H-S=1：垂直 / H-S=2:双向 / 9NB:移动基点 /
@@ -350,7 +350,7 @@
   (prompt "\n选择对象:"); ssget 后面不能带操作说明，在其前可以用 prompt 先行提示。
 
   
-  (if (= SX_TMP 1)
+  (if (= align-array:sx_tmp 1)
       (progn (setq  pick_date (entget (car (entsel "\n点选源对象:"))) GX_list '())
 	     
 	     (if (= (cdr (assoc 0 pick_date)) "INSERT")  
@@ -422,10 +422,10 @@
   );结束
 ;;==========================================================================
 ;;单体排列主程序,/ H-S=0：水平 / H-S=1：垂直 / ang:水平0，垂直90° / NB:对象移动基点 / NB0: 移动目标点(选取合适的9点之一来计算)
-(defun S_PLcx (H-S NB NB0 ang / entname i p0 p1a ss sslst sslst_px ss-9)
+(defun S_PLcx (H-S NB NB0 ang / entdate entname gpname gpname_lst gpss_lst gx_list i p0 p1a pick_date ss ss_gp ss_gp_temp ssall sslst sslst_px ss-9)
   (command "undo" "be");同上
   
-  (if (= SX_TMP 1)
+  (if (= align-array:sx_tmp 1)
       (progn (setq  pick_date (entget (car (entsel "\n点选源对象:"))) GX_list '())
 	     
 	     (if (= (cdr (assoc 0 pick_date)) "INSERT")  
@@ -458,7 +458,7 @@
 					;等距排列其实跟上面对齐操作原理一样，但是要对选集对象排序一下，不然会乱，因为这里的移动终点是根据前对象计算的，而对齐只要根据自己点位计算就行。
   
   ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
-  (if (= RB_paixuFS 1) (cond ((= H-S 0) (setq sslst_px (vl-sort sslst '(lambda (a b) (< (car (car (enbox a))) (car (car (enbox b))))))));;横排时按对象1点的x值小到大排序，得到新表
+  (if (= align-array:rb_paixufs 1) (cond ((= H-S 0) (setq sslst_px (vl-sort sslst '(lambda (a b) (< (car (car (enbox a))) (car (car (enbox b))))))));;横排时按对象1点的x值小到大排序，得到新表
 		             ((= H-S 1) (setq sslst_px (vl-sort sslst '(lambda (a b) (< (cadr (car (enbox a))) (cadr (car (enbox b))))))));;竖排时按对象1点的y值小到大排序，得到新表
 	                     );cond  自动排列
       
@@ -476,7 +476,7 @@
 	  (command "MOVE" entname "" "non" p1a "non" p0);移动命令
 					;(if (not cp_dx1) (setq cp_dx1 cp_dx));这是对话框的一些代码
 	  
-	  (setq p0 (polar (ss9pt ss-9 NB0) ang cp_dx) i (1+ i))	;这里是计算下一个对象的移动终点(p0重新赋值，循环使用)
+	  (setq p0 (polar (ss9pt ss-9 NB0) ang align-array:cp_dx) i (1+ i))	;这里是计算下一个对象的移动终点(p0重新赋值，循环使用)
 	  );repeat
 					;▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼
   ;;群组对象处理：
@@ -501,7 +501,7 @@
 		      (if (/= (sslength entname) 0)      
 			  (progn (setq  p1a (ss9pt entname NB)) 		
 		                 (command "MOVE" entname "" "non" p1a "non" p0) 
-				 (setq p0 (polar (ss9pt entname NB0) ang cp_dx)));progn
+				 (setq p0 (polar (ss9pt entname NB0) ang align-array:cp_dx)));progn
 			  );if
 		      (setq i (1+ i))
 		      );repeat														
@@ -518,30 +518,30 @@
 
 ;;==========================================================================辅助函数
 (DEFUN S_PGON () ;;类别选择函数
-  (COND ((= (GET_TILE "xlb1") "1") (SETQ LB_TMP 1))
-	((= (GET_TILE "xlb2") "1") (SETQ LB_TMP 2))
-	((= (GET_TILE "xlb3") "1") (SETQ LB_TMP 3))
-	((= (GET_TILE "xlb4") "1") (SETQ LB_TMP 4))
-	((= (GET_TILE "xlb5") "1") (SETQ LB_TMP 5))
+  (COND ((= (GET_TILE "xlb1") "1") (SETQ align-array:lb_tmp 1))
+	((= (GET_TILE "xlb2") "1") (SETQ align-array:lb_tmp 2))
+	((= (GET_TILE "xlb3") "1") (SETQ align-array:lb_tmp 3))
+	((= (GET_TILE "xlb4") "1") (SETQ align-array:lb_tmp 4))
+	((= (GET_TILE "xlb5") "1") (SETQ align-array:lb_tmp 5))
 	)	
   )
 
 (DEFUN S_toggle () ;;速选、异名块、不共性、长宽比 勾选开关函数 
-  (COND ((= (GET_TILE "toggle_ymk") "1") (SETQ YMK_TMP 1))
-	((= (GET_TILE "toggle_ymk") "0") (SETQ YMK_TMP 0))
+  (COND ((= (GET_TILE "toggle_ymk") "1") (SETQ align-array:ymk_tmp 1))
+	((= (GET_TILE "toggle_ymk") "0") (SETQ align-array:ymk_tmp 0))
 	
 	) 
-  (COND ((= (GET_TILE "toggle_bgx") "1") (SETQ BGX_TMP 1))
-	((= (GET_TILE "toggle_bgx") "0") (SETQ BGX_TMP 0))
+  (COND ((= (GET_TILE "toggle_bgx") "1") (SETQ align-array:bgx_tmp 1))
+	((= (GET_TILE "toggle_bgx") "0") (SETQ align-array:bgx_tmp 0))
 	)
-  (COND ((= (GET_TILE "toggle_ckb") "1") (SETQ CKB_TMP 1))
-	((= (GET_TILE "toggle_ckb") "0") (SETQ CKB_TMP 0))
+  (COND ((= (GET_TILE "toggle_ckb") "1") (SETQ align-array:ckb_tmp 1))
+	((= (GET_TILE "toggle_ckb") "0") (SETQ align-array:ckb_tmp 0))
 	)
-  (COND ((= (GET_TILE "toggle_sx") "1") (SETQ SX_TMP 1))
-	((= (GET_TILE "toggle_sx") "0") (SETQ SX_TMP 0))
+  (COND ((= (GET_TILE "toggle_sx") "1") (SETQ align-array:sx_tmp 1))
+	((= (GET_TILE "toggle_sx") "0") (SETQ align-array:sx_tmp 0))
 	)
-  (COND ((= (GET_TILE "toggle_sx2") "1") (SETQ zdSX_TMP 1))
-	((= (GET_TILE "toggle_sx2") "0") (SETQ zdSX_TMP 0))
+  (COND ((= (GET_TILE "toggle_sx2") "1") (SETQ align-array:zdsx_tmp 1))
+	((= (GET_TILE "toggle_sx2") "0") (SETQ align-array:zdsx_tmp 0))
 	)
   )
 
@@ -549,7 +549,7 @@
   (vla-getboundingbox (vlax-ename->vla-object ename) 'll 'ur)
   (mapcar 'vlax-safearray->list (list ll ur)))
 
-(defun DQ_BK (SS_lst H-S 9NB / i p0 p1 p2 ss-name ss-9);选集类别-对齐函数
+(defun DQ_BK (SS_lst H-S 9NB / i p0 p1 p2 ss-name ss-9 suo_str);选集类别-对齐函数
   (setq p0 (getpoint "\n选择对齐基点<退出>: "))
   (command "-layer" "u" (setq suo_str (layer_suo_str)) "");开锁
   (setq i -1)	
@@ -565,7 +565,7 @@
   (command "-layer" "lo"  suo_str  "");回上锁	
   )
 
-(defun PL_BK (SS_lst H-S NB NB0 ang / i p0 p1a ss-name ss-9);选集类别-排列函数
+(defun PL_BK (SS_lst H-S NB NB0 ang / i p0 p1a ss-name ss-9 suo_str);选集类别-排列函数
   (setq p0 (getpoint "\n选择对齐基点<退出>: "))
   (command "-layer" "u" (setq suo_str (layer_suo_str)) "");开锁	
   (setq i -1)	
@@ -577,7 +577,7 @@
     
 					;(if (not cp_dx1) (setq cp_dx1 cp_dx));这是对话框的一些代码
     
-    (setq p0 (polar (ss9pt ss-9 NB0) ang cp_dx))	;这里是计算下一个对象的移动终点(p0重新赋值，循环使用)
+    (setq p0 (polar (ss9pt ss-9 NB0) ang align-array:cp_dx))	;这里是计算下一个对象的移动终点(p0重新赋值，循环使用)
     );while 
   (command "-layer" "lo"  suo_str  "");回上锁	
   (princ)	
@@ -625,7 +625,7 @@
   (while (setq entname (ssname ss_tk (setq i (1+ i))))
     (setq ss-9 (ssadd) ss-9 (ssadd entname ss-9) pt (ss9pt ss-9 1))
     (if (<= (/ (distance (ss9pt ss-9 1) (ss9pt ss-9 3)) (distance (ss9pt ss-9 1) (ss9pt ss-9 7))) (/ 594. 420)) (setq scale (/ (distance (ss9pt ss-9 1) (ss9pt ss-9 7)) 420.))  (setq scale (/ (distance (ss9pt ss-9 1) (ss9pt ss-9 3)) 594.)));if
-    (command "INSERT" tk_BLfile "non" pt scale "" 0  "move" (setq ss-9a (ssadd) ss-9a (ssadd (entlast) ss-9a)) "" "non" (ss9pt ss-9a 5) "non" (ss9pt ss-9 5))
+    (command "INSERT" tk_blfile "non" pt scale "" 0  "move" (setq ss-9a (ssadd) ss-9a (ssadd (entlast) ss-9a)) "" "non" (ss9pt ss-9a 5) "non" (ss9pt ss-9 5))
     (entdel entname)
     );while	
   (command "undo" "e")
@@ -661,7 +661,7 @@
 ;;块图框处理主程序
 (defun tukuang_BK (H-S 9NB NB NB0 ang / all_lst all_lst_px entname i ss_tk suo_str tk+tz tk+tz+jdpt_lst tkname) 
   (command "undo" "be")
-  (if (= YMK_TMP 0)
+  (if (= align-array:ymk_tmp 0)
       (progn (setq tkname (cdr (assoc 2 (entget (setq entname (car (entsel "\n点选图框块:")))))))
 	     (prompt "\n选择要处理对象 / 全选<空格>：")
 	     (if (not (setq ss_tk (ssget (list (cons 0 "INSERT") (cons 2 tkname))))) (setq ss_tk (ssget"x"  (list (cons 0 "INSERT") (cons 2 tkname)))));;图框块选集(同名块)
@@ -678,13 +678,13 @@
     
     );while
   ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■	
-  (if (= RB_paixuFS 1) (cond ((= H-S 0) (setq ALL_lst_px (vl-sort ALL_lst '(lambda (a b) (< (car (cadr a)) (car (cadr b)))))));;横排时按对象1点的x值小到大排序，得到新表
+  (if (= align-array:rb_paixufs 1) (cond ((= H-S 0) (setq ALL_lst_px (vl-sort ALL_lst '(lambda (a b) (< (car (cadr a)) (car (cadr b)))))));;横排时按对象1点的x值小到大排序，得到新表
 		             ((= H-S 1) (setq ALL_lst_px (vl-sort ALL_lst '(lambda (a b) (< (cadr (cadr a)) (cadr (cadr b)))))));;竖排时按对象1点的y值小到大排序，得到新表
 	                     );cond
       (setq ALL_lst_px (reverse ALL_lst));选择顺序排列
       );if
   ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■	
-  (if (= cp_xx 0) (DQ_BK ALL_lst_px H-S 9NB) (PL_BK ALL_lst_px H-S NB NB0 ang))	
+  (if (= align-array:cp_xx 0) (DQ_BK ALL_lst_px H-S 9NB) (PL_BK ALL_lst_px H-S NB NB0 ang))
   (command "undo" "e")
   (princ)	
   )
@@ -693,7 +693,7 @@
 ;;矩形框处理主程序
 (defun juxing_WL (H-S 9NB NB NB0 ang / all_lst all_lst_px entname gx_list i pick_date ss_tk suo_str tk+tz tk+tz+jdpt_lst) 
   (command "undo" "be")
-  (if (= BGX_TMP 0)
+  (if (= align-array:bgx_tmp 0)
       (progn (setq  pick_date (entget (car (entsel "\n点选矩形框:"))) GX_list '() GX_list (list (assoc 0 pick_date) (assoc 8 pick_date) (assoc 70 pick_date))) (if (assoc 62 pick_date) (setq GX_list (cons  (assoc 62 pick_date) GX_list)))
 	     (prompt "\n选择要处理对象 / 全选<空格>：")
 	     (if (not (setq ss_tk (ssget GX_list))) (setq ss_tk (ssget "x"  GX_list)));;矩形框选集(同层、同色)
@@ -711,13 +711,13 @@
     
     );while
   ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
-  (if (= RB_paixuFS 1) (cond ((= H-S 0) (setq ALL_lst_px (vl-sort ALL_lst '(lambda (a b) (< (car (cadr a)) (car (cadr b)))))));;横排时按对象1点的x值小到大排序，得到新表
+  (if (= align-array:rb_paixufs 1) (cond ((= H-S 0) (setq ALL_lst_px (vl-sort ALL_lst '(lambda (a b) (< (car (cadr a)) (car (cadr b)))))));;横排时按对象1点的x值小到大排序，得到新表
 		             ((= H-S 1) (setq ALL_lst_px (vl-sort ALL_lst '(lambda (a b) (< (cadr (cadr a)) (cadr (cadr b)))))));;竖排时按对象1点的y值小到大排序，得到新表
 	                     );cond
       (setq ALL_lst_px (reverse ALL_lst));选择顺序排列
       );if
   ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
-  (if (= cp_xx 0) (DQ_BK ALL_lst_px H-S 9NB) (PL_BK ALL_lst_px H-S NB NB0 ang))	
+  (if (= align-array:cp_xx 0) (DQ_BK ALL_lst_px H-S 9NB) (PL_BK ALL_lst_px H-S NB NB0 ang))
   (command "undo" "e")
   (princ)	
   )
@@ -728,7 +728,7 @@
   (command "undo" "be")
   (setq ss_tk (ssadd))
   (prompt "\n每框选一次为一张图，右键结束选择：")	
-  (if (= CKB_TMP 0)
+  (if (= align-array:ckb_tmp 0)
       (while (setq p1 (getpoint "\n点1："))
 	(setq p2 (getcorner p1 "\n点2："))
 	(command "RECTANG" "non" p1 "non" p2 "CHANGE" (setq rec (entlast)) "" "p" "c" 224 "")
@@ -750,13 +750,13 @@
     
     );while
   ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
-  (if (= RB_paixuFS 1) (cond ((= H-S 0) (setq ALL_lst_px (vl-sort ALL_lst '(lambda (a b) (< (car (cadr a)) (car (cadr b)))))));;横排时按对象1点的x值小到大排序，得到新表
+  (if (= align-array:rb_paixufs 1) (cond ((= H-S 0) (setq ALL_lst_px (vl-sort ALL_lst '(lambda (a b) (< (car (cadr a)) (car (cadr b)))))));;横排时按对象1点的x值小到大排序，得到新表
 		             ((= H-S 1) (setq ALL_lst_px (vl-sort ALL_lst '(lambda (a b) (< (cadr (cadr a)) (cadr (cadr b)))))));;竖排时按对象1点的y值小到大排序，得到新表
 	                     );cond
       (setq ALL_lst_px (reverse ALL_lst));选择顺序排列
       );if
   ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■	
-  (if (= cp_xx 0) (DQ_BK ALL_lst_px H-S 9NB) (PL_BK ALL_lst_px H-S NB NB0 ang))		
+  (if (= align-array:cp_xx 0) (DQ_BK ALL_lst_px H-S 9NB) (PL_BK ALL_lst_px H-S NB NB0 ang))
   (command "undo" "e")
   (princ)	
   )
@@ -778,15 +778,15 @@
     
     );while
   ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
-  (if (= RB_paixuFS 1) (cond ((= H-S 0) (setq ALL_lst_px (vl-sort ALL_lst '(lambda (a b) (< (car (cadr a)) (car (cadr b)))))));;横排时按对象1点的x值小到大排序，得到新表
+  (if (= align-array:rb_paixufs 1) (cond ((= H-S 0) (setq ALL_lst_px (vl-sort ALL_lst '(lambda (a b) (< (car (cadr a)) (car (cadr b)))))));;横排时按对象1点的x值小到大排序，得到新表
 		             ((= H-S 1) (setq ALL_lst_px (vl-sort ALL_lst '(lambda (a b) (< (cadr (cadr a)) (cadr (cadr b)))))));;竖排时按对象1点的y值小到大排序，得到新表
 	                     );cond
       (setq ALL_lst_px (reverse ALL_lst));选择顺序排列
       );if
   ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
-  (if (= cp_xx 0) (DQ_BK ALL_lst_px H-S 9NB) (PL_BK ALL_lst_px H-S NB NB0 ang))	
+  (if (= align-array:cp_xx 0) (DQ_BK ALL_lst_px H-S 9NB) (PL_BK ALL_lst_px H-S NB NB0 ang))
   (command "undo" "e")
-  (if (= LB_TMP 5) (command "ERASE" ss_tk ""))
+  (if (= align-array:lb_tmp 5) (command "ERASE" ss_tk ""))
   (princ)	
   )
 
@@ -823,13 +823,13 @@
   (command "undo" "e") 
   )
 
-(defun zhenlie_DT (ZL_w ZL_h ZL_nb JJ_x / all_lst all_lst_px entname entname+jdpt_lst enx gx_list i ii iii p0 pick_date ss ssall x_lst);;单体阵列主程序
+(defun zhenlie_DT (ZL_w ZL_h ZL_nb JJ_x / H0 all_lst all_lst_px entname entname+jdpt_lst enx gx_list i ii iii p0 pick_date ss ssall ss-9 x_lst);;单体阵列主程序
 
   (command "undo" "be") 
 					;==========================================================================
 					;单体选择方式处理
-  (cond   ((= LB_TMP 1)
-	   (if (= SX_TMP 1)		    
+  (cond   ((= align-array:lb_tmp 1)
+	   (if (= align-array:sx_tmp 1)
 	       (progn (setq  pick_date (entget (car (entsel "\n点选源对象:"))) GX_list '())
 		      
 		      (if (= (cdr (assoc 0 pick_date)) "INSERT")  
@@ -850,12 +850,12 @@
 					;==========================================================================		
 					;(setq ss (ssget))
   (setq i -1 entname+jdpt_lst '() ALL_lst '()) 
-  (if (= t_tog_zhongdian 0)
+  (if (= align-array:t_tog_zhongdian 0)
       (progn (while (setq entname (ssname ss (setq i (1+ i))))			  
 	       (setq entname+jdpt_lst	(list entname (car (enbox entname))));;单对象名+左下角点 的小表
 	       (setq ALL_lst (cons entname+jdpt_lst ALL_lst));;各自小表合并做大表      		
 	       );while
-	     (if (= RB_paixuFS 1) 
+	     (if (= align-array:rb_paixufs 1)
 		 (setq ALL_lst_px (zhenlie_PX ALL_lst));;自动排序后的总表
 		 (setq ALL_lst_px (reverse ALL_lst));选择顺序排序
 		 );if	
@@ -884,7 +884,7 @@
 	       (setq entname+jdpt_lst	(list entname (ss9pt ss-9 5)));;单对象名+中心点 的小表
 	       (setq ALL_lst (cons entname+jdpt_lst ALL_lst));;各自小表合并做大表      		
 	       );while
-	     (if (= RB_paixuFS 1) 
+	     (if (= align-array:rb_paixufs 1)
 		 (setq ALL_lst_px (zhenlie_PX ALL_lst));;自动排序后的总表
 		 (setq ALL_lst_px (reverse ALL_lst));选择顺序排序
 		 );if	
@@ -912,12 +912,12 @@
   (princ)		
   )
 
-(defun zhenlie_SS (ZL_w ZL_h ZL_nb JJ_x / all_lst all_lst_px entname enx gx_list i ii iii p0 p1 p2 pick_date rec ss ss_tk tk+tz tk+tz+jdpt_lst tkname x_lst);;选集阵列主程序
+(defun zhenlie_SS (ZL_w ZL_h ZL_nb JJ_x / all_lst all_lst_px entname enx gx_list i ii iii p0 p1 p2 pick_date rec ss ss_tk suo_str tk+tz tk+tz+jdpt_lst tkname x_lst);;选集阵列主程序
   (command "undo" "be") 
 					;==========================================================================
 					;分类别选择处理
-  (cond   ((= LB_TMP 2)
-	   (if (= YMK_TMP 0)
+  (cond   ((= align-array:lb_tmp 2)
+	   (if (= align-array:ymk_tmp 0)
 	       (progn (setq tkname (cdr (assoc 2 (entget (setq entname (car (entsel "\n点选图框块:")))))))
 		      (prompt "\n选择要处理对象 / 全选<空格>：")
 		      (if (not (setq ss_tk (ssget (list (cons 0 "INSERT") (cons 2 tkname))))) (setq ss_tk (ssget"x"  (list (cons 0 "INSERT") (cons 2 tkname)))));;图框块选集(同名块)
@@ -928,8 +928,8 @@
 	   (sssetfirst nil ss)											
 	   );图块类别
 	  
-	  ((= LB_TMP 3)   
-	   (if (= BGX_TMP 0)
+	  ((= align-array:lb_tmp 3)
+	   (if (= align-array:bgx_tmp 0)
 	       (progn (setq  pick_date (entget (car (entsel "\n点选矩形框:"))) GX_list '() GX_list (list (assoc 0 pick_date) (assoc 8 pick_date) (assoc 70 pick_date))) (if (assoc 62 pick_date) (setq GX_list (cons  (assoc 62 pick_date) GX_list)))
 		      (prompt "\n选择要处理对象 / 全选<空格>：")
 		      (if (not (setq ss_tk (ssget GX_list))) (setq ss_tk (ssget "x"  GX_list)));;矩形框选集(同层、同色)
@@ -940,10 +940,10 @@
 	   (sssetfirst nil ss)	
 	   );矩形框类别
 	  
-	  ((= LB_TMP 4)    
+	  ((= align-array:lb_tmp 4)
 	   (setq ss_tk (ssadd))
 	   (prompt "\n每框选一次为一张图，右键结束选择：")	
-	   (if (= CKB_TMP 0)
+	   (if (= align-array:ckb_tmp 0)
 	       (while (setq p1 (getpoint "\n点1："))
 		 (setq p2 (getcorner p1 "\n点2："))
 		 (command "RECTANG" "non" p1 "non" p2 "CHANGE" (setq rec (entlast)) "" "p" "c" 224 "")
@@ -958,7 +958,7 @@
 	   (sssetfirst nil ss)	
 	   );手工框选类别	
 	  
-	  ((= LB_TMP 5)   
+	  ((= align-array:lb_tmp 5)
 					;(maketukuangxian)
 	   (setq ss (maketukuangxian) ss (quchongfu ss))
 	   (sssetfirst nil ss)	
@@ -974,7 +974,7 @@
     (setq ALL_lst (cons tk+tz+jdpt_lst ALL_lst));;各自小表合并做大表      		
     );while
   
-  (if (= RB_paixuFS 1) 
+  (if (= align-array:rb_paixufs 1)
       (setq ALL_lst_px (zhenlie_PX ALL_lst));;自动排序后的总表
       (setq ALL_lst_px (reverse ALL_lst));选择顺序排序
       );if
@@ -995,14 +995,14 @@
 	  );repeat2	
   (command "undo" "e")
   (command "-layer" "lo"  suo_str  "")
-  (if (= LB_TMP 5) (command "ERASE" ss "")) 
+  (if (= align-array:lb_tmp 5) (command "ERASE" ss ""))
   (princ)		
   )
 
 (defun zhenlie_FUZHI (ZL_nby ZL_nbx ZL_h ZL_w / lastent pt0 pt1 ss);;复制阵列主程序
   (command "undo" "be")	
   (setq ss (ssget) pt0 (ss9pt ss 5) pt1 (getpoint "\n选取阵列起点/原位<空格>："))
-  (if (= RB_zhenliejianju 2) (setq ZL_h (if (>= ZL_h 0) (+ ZL_h (distance (ss9pt ss 1) (ss9pt ss 7))) (- ZL_h (distance (ss9pt ss 1) (ss9pt ss 7)))) ZL_w (if (>= ZL_w 0) (+ ZL_w (distance (ss9pt ss 1) (ss9pt ss 3))) (- ZL_w (distance (ss9pt ss 1) (ss9pt ss 3)))))) 	 
+  (if (= align-array:rb_zhenliejianju 2) (setq ZL_h (if (>= ZL_h 0) (+ ZL_h (distance (ss9pt ss 1) (ss9pt ss 7))) (- ZL_h (distance (ss9pt ss 1) (ss9pt ss 7)))) ZL_w (if (>= ZL_w 0) (+ ZL_w (distance (ss9pt ss 1) (ss9pt ss 3))) (- ZL_w (distance (ss9pt ss 1) (ss9pt ss 3))))))
   (if pt1 (command "move" ss "" "non" pt0 "non" pt1))	
   (command "ARRAY" ss "" "r" ZL_nby ZL_nbx ZL_h ZL_w)
   (command "undo" "e")
@@ -1012,7 +1012,7 @@
 
 (defun maketukuangxian (/ bound e entx gx_list i lastent lst pick_date rects ss ss_last);;自动识别图框画矩形框子函数
 
-  (if (= zdSX_TMP 0) (progn (setq  pick_date (entget (car (entsel "\n点选图框最外边框:"))) GX_list '() GX_list (list (assoc 0 pick_date) (assoc 8 pick_date) ))
+  (if (= align-array:zdsx_tmp 0) (progn (setq  pick_date (entget (car (entsel "\n点选图框最外边框:"))) GX_list '() GX_list (list (assoc 0 pick_date) (assoc 8 pick_date) ))
 			    (setq ss (ssget GX_list)));progn
       (setq ss (ssget '((0 . "LWPOLYLINE,INSERT"))))
       );if
@@ -1058,7 +1058,7 @@
 	 )
   ) ;_点是否在凸多边形内（角度法）
 
-(defun quchongfu (ss / ent ent1 i ii pt pt1) 
+(defun quchongfu (ss / DJ_lst DJ_lst1 ent ent1 i ii pt pt1 ss1)
   (setq i -1 ss1 (ssadd)) 
   (while (setq ent (ssname ss (setq i (1+ i))))		
     (setq DJ_lst (ebox ent))	  

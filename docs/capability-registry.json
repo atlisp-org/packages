@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:32:40+08:00",
+    "generated": "2026-12-29T07:33:56+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -2011,7 +2011,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：剖面符号。生成粗实线剖切线、垂直视线箭头与剖面编号。\np1: 剖切线起点（视线箭头一侧，list x y [z]）。\np2: 剖切线终点（list x y [z]）。\nnum: 剖面编号字符串（如 \"1-1\"）；nil 取 1-1。\nreturn: 创建实体 ename 列表；缺参或两点重合返回 nil。\n示例: (at-arch:ai-sec-symbol '(0 0) '(6000 0) \"1-1\")"
+      "doc": "AI 入口：剖面符号。生成粗实线剖切线、垂直视线箭头与剖面编号。\np1: 剖切线起点（视线箭头一侧，list x y [z]）。\np2: 剖切线终点（list x y [z]）。\nnum: 剖面编号字符串（如 \"1-1\"）；nil 取 1-1。",
+      "returns": "创建实体 ename 列表；缺参或两点重合返回 nil。",
+      "example": "(at-arch:ai-sec-symbol '(0 0) '(6000 0) \"1-1\")"
     },
     {
       "name": "at-arch:ai-section-cut",

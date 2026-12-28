@@ -87,8 +87,10 @@
 
 ## 4. 重构（REFACTOR）
 
-- **R1 make-vp 参数校验（P2）**：`@layout:make-vp` 对 w/h 未做正数校验
-  （<=0 时 `vla-addpviewport` 行为未定义），补 guard。
+- **R1 make-vp 参数校验（P2，✅ 已完成）**：`@layout:make-vp` 增加参数 guard，
+  w/h 必须为正数、pt-corner 必须为含 x/y 数值的点表，校验失败直接 `princ` 提示并返回
+  nil（不创建布局/不调用 `vla-addpviewport`）；mx/my 非数值回退 0.0，scale 非正数仍回退 1.0。
+  2026-12-28 完成，静态检查 0 error。
 - **R2 提取视口矩形计算（P2）**：`vp-model-rect` 已被 vp-outline/regen/vp-grey-layers
   三处使用，`vp-view` 的 12/40/41 解析逻辑集中于此，保持单一数据源。
 
@@ -109,7 +111,7 @@
 | F4 vplayer_match | P2 | 0.5h | F1/F3 |
 | I2 块内视口框样式 | P2 | 0.5h | — |
 | I3 DCL 交互 | P2 | 3h | — |
-| R1 make-vp 校验 | P2 | 0.2h | — |
+| R1 make-vp 校验 | P2 ✅ | 0.2h | — |
 | F5 lman | P2 | 不实现（ET 依赖） | — |
 | F6 iMini 其余布局选项 | P2 | 按需 | — |
 | I4/I5 文档化限制与文案 | P3 | 0.2h | — |

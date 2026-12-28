@@ -266,46 +266,62 @@
 
 (defun @layout:make-vp (layout pt-corner w h mx my scale / ps vp dat ob)
   "在布局中创建视口。
-pt-corner 为图纸空间左下角，w/h 为图纸空间宽/高，
+pt-corner 为图纸空间左下角，w/h 为图纸空间宽/高（必须为正数），
 mx/my 为模型目标中心，scale 为 customscale（1/N 即 1/N）。"
   "视口 ename / nil"
   "示例: (@layout:make-vp \"布局1\" '(0 0 0) 100 70 0 0 0.02)"
-  (if (and layout (not (@layout:layout-p layout)))
+  (if (not (and (listp pt-corner)
+                (numberp (car pt-corner))
+                (numberp (cadr pt-corner))))
       (progn
-        (vla-add *layouts* layout)
-        (setvar "ctab" layout)))
-  (if (and layout (/= layout (getvar "ctab")))
-      (setvar "ctab" layout))
-  (if (not (and (numberp scale) (> scale 0.0)))
-      (setq scale 1.0))
-  (setq ps (vla-get-paperspace *doc*)
-        vp (vla-addpviewport ps
-                             (vlax-3d-point (list (float (car pt-corner))
-                                                  (float (cadr pt-corner))
-                                                  0.0))
-                             (float w)
-                             (float h)))
-  (if vp
-      (progn
-        (setq vp (o2e vp)
-              ob (e2o vp))
-        ;; 用 VLA 设比例与模型中心（直接改 12/15 会被 CAD 重算）
-        (vl-catch-all-apply 'vla-put-customscale (list ob scale))
-        (vl-catch-all-apply 'vla-put-target
-                            (list ob (vlax-3d-point (list (float mx)
-                                                          (float my) 0.0))))
-        (setq dat (entget vp))
-        ;; 清除激活位（DXF 70 bit 32），避免新视口带框
-        (setq dat (entget vp))
-        (setq dat (@layout:set-dxf
-                   dat 70
-                   (logand (if (assoc 70 dat) (cdr (assoc 70 dat)) 0)
-                           (@layout:bit-not 32))))
-        (entmod dat)
-        vp)
-      (progn
-        (princ "\n创建视口失败")
-        nil)))
+        (princ "\n@layout:make-vp: 角点无效，需要含 x/y 数值的点表")
+        nil)
+      (if (not (and (numberp w) (numberp h)
+                    (> w 0.0) (> h 0.0)))
+          (progn
+            (princ "\n@layout:make-vp: 宽高必须为正数")
+            nil)
+          (progn
+            (if (and layout (not (@layout:layout-p layout)))
+                (progn
+                  (vla-add *layouts* layout)
+                  (setvar "ctab" layout)))
+            (if (and layout (/= layout (getvar "ctab")))
+                (setvar "ctab" layout))
+            (if (not (and (numberp scale) (> scale 0.0)))
+                (setq scale 1.0))
+            (setq mx (if (numberp mx) (float mx) 0.0)
+                  my (if (numberp my) (float my) 0.0))
+            (setq ps (vla-get-paperspace *doc*)
+                  vp (vla-addpviewport ps
+                                       (vlax-3d-point
+                                        (list (float (car pt-corner))
+                                              (float (cadr pt-corner))
+                                              0.0))
+                                       (float w)
+                                       (float h)))
+            (if vp
+                (progn
+                  (setq vp (o2e vp)
+                        ob (e2o vp))
+                  ;; 用 VLA 设比例与模型中心（直接改 12/15 会被 CAD 重算）
+                  (vl-catch-all-apply 'vla-put-customscale (list ob scale))
+                  (vl-catch-all-apply 'vla-put-target
+                                      (list ob (vlax-3d-point
+                                                (list mx my 0.0))))
+                  (setq dat (entget vp))
+                  ;; 清除激活位（DXF 70 bit 32），避免新视口带框
+                  (setq dat (@layout:set-dxf
+                             dat 70
+                             (logand (if (assoc 70 dat)
+                                         (cdr (assoc 70 dat))
+                                         0)
+                                     (@layout:bit-not 32))))
+                  (entmod dat)
+                  vp)
+                (progn
+                  (princ "\n创建视口失败")
+                  nil))))))
 
 (defun @layout:switch-space (space)
   "切换空间：\"model\" 到模型空间，\"paper\" 到图纸空间"

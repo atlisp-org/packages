@@ -6,14 +6,14 @@
 
 ## 1. 概览
 
-- 版本 0.1.4 / 分类 通用 / 依赖 base
-- 规模：5 个 .lsp 共约 2700 行；16 个交互命令 + 15 个 AI 入口 + 60 余个公共辅助函数
-- 2 个菜单组：「填充工具」（12 项）+「图案预览」（3 项）；8 个内置 `.pat` 资源
+- 版本 0.1.9 / 分类 通用 / 依赖 base
+- 规模：5 个 .lsp 共约 2900 行；17 个交互命令 + 16 个 AI 入口 + 60 余个公共辅助函数
+- 2 个菜单组：「填充工具」（16 项）+「图案预览」（3 项）；8 个内置 `.pat` 资源
   （ASCII 文件名 + 中文图案名映射）
 - 填充创建统一走 `entmake`（多段线路径 + 凸度），不产生临时边界图元；自定义图案把定义行写进填充，
   不依赖支持路径
 
-## 2. 已实现（15 项）
+## 2. 已实现（16 项）
 
 | # | 命令 | 交互入口 | AI 入口 | 说明 |
 |---|---|---|---|---|
@@ -32,6 +32,7 @@
 | 13 | 图案预览表 | `at-hatch:pattern-table` | `at-hatch:ai-pattern-table` | 内置 + 标准图案各画一个样块（边框/填充/名称），不依赖 DCL；图案不可用时画红线提示 |
 | 14 | PAT 文件预览 | `at-hatch:pat-preview` / `at-hatch:pat-erase` | `at-hatch:ai-pat-preview` | 任意 `.pat` 全部图案列表 → 选序号 → 两角点/比例/角度实尺绘制到 `PAT-PREVIEW` 层；`pat-erase` 一键清除 |
 | 15 | 预设填充 H | `at-hatch:preset-hatch` | `at-hatch:ai-preset-hatch` | 29 种常用预设 → 生成填充后实时切图层/颜色/角度/比例/图案/原点；Enter 保留、Esc 删除预览，UNDO 整体包住 |
+| 16 | 收录填充到用户图案库 | `at-hatch:hatch-capture` / `HATC` | `at-hatch:ai-hatch-capture` | 选当前填充 → 命名 → 合并写入持久用户 `.pat`（按名去重、同名覆盖更新），自动加载目录；用户图案可被 `ensure-pattern`/`ai-hatch`/预设选择读取 |
 
 修复记录（相对 mini-hatch）：
 
@@ -132,3 +133,42 @@
 ## 补充六（2026-12-08）
 
 - 新增检查填充（无边界 91=0 / 未关联 71=0）。CAD 实测：健康填充返回 nil，把 71 改成 0 后返回「未关联」。
+
+## 论坛需求：任意填充收录到用户图案库（✅ 2026-12-28）
+
+来源：`reports/forum-insights-20261227.md` Top 3（论坛「CAD任意填充收录成自己的」）。
+
+- 新增 `at-hatch:ai-hatch-capture hatch-ent name`：校验 HATCH / 非 SOLID / 名称非空，
+  复用 `at-hatch:src-pdefs`（回退 `at-hatch:dxf-pattern-lines`）提取完整定义行，
+  复用 `at-hatch:parse-pat-all` / `at-hatch:write-pat-multi` 按图案名合并去重、
+  同名覆盖更新写回，`at-hatch:load-pat` 把目录加入支持路径，返回用户 `.pat` 全路径。
+- 新增交互入口 `at-hatch:hatch-capture` 与命令 `C:HATC`，菜单「填充工具」新增
+  「收录填充到用户图案库」。
+- 新增配置 `@hatch:user-pat`（默认空 → `@::*prefix*user/hatch/patterns.pat`，目录自动逐级创建）；
+  `at-hatch:user-pat-file` / `at-hatch:user-pattern-entries` / `at-hatch:user-pattern-defs`。
+- `at-hatch:pattern-file` 支持用户图案库，`at-hatch:pattern-defs` 优先读用户库，
+  `at-hatch:ensure-pattern` 可定位用户图案；`at-hatch:ai-hatch` 生成新填充时嵌入完整定义行。
+- 预设回归保护：29 项静态 `at-hatch:*presets*` / `at-hatch:preset-labels` 数量和行为不变；
+  新增 `at-hatch:preset-user-patterns` / `preset-user-labels` / `preset-labels-with-user` /
+  `preset-resolve-display` / `preset-ask-any`，预设填充 `P` 键选择时列出用户图案。
+- 顺带修复两处影响定义行完整性的旧缺陷：
+  1. `at-hatch:num->str` 原先会裁掉整数末尾的 0（`10 → 1`、`90 → 9`），改为仅裁剪小数部分尾随 0；
+  2. `at-hatch:pat-line-dxf` 的 `dashes` 误把偏移 Y 组码（`46`）当作第一段线型写入 `49`，
+     改为从第 6 个元素起取线型。
+- 验证：`cd packages && ./validate-all.sh at-hatch --no-audit` → 0 error。
+
+### CAD 实测（2026-12-28，AutoCAD 24.1s / MCP）
+
+- 图中创建带自定义定义行 `(0,0,0,0,10,2,-1)` / `(90,0,0,0,10,2,-1)` 的 HATCH，
+  执行 `(at-hatch:ai-hatch-capture ent "我的图案")` 返回
+  `C:\Users\vitalgg\@lisp\user\hatch\patterns.pat`，文件可被 `parse-pat-all` 读回：
+  1 个图案、名称 `我的图案`、2 条定义行，数值与源定义完全一致。
+- 重复调用同名收录后 `parse-pat-all` 仍为 1 条（无重复条目）。
+- 新建边界调用 `(at-hatch:ai-hatch ent2 "我的图案" 1.0 0.0 nil nil)` 成功：
+  DXF 组码 `2` = `我的图案`，`78` = 2，`dxf-pattern-lines` 读回 2 条完整定义行。
+- `at-hatch:ensure-pattern` 返回 T；用户图案目录已出现在 CAD 支持路径中。
+- 第二图案 `SECOND` 合并后条目数 2；再次以 `second` 收录新定义后覆盖为 `(30,1,2,3,7,2,-2)` 且无重复。
+- 失败分支：非 HATCH、SOLID 填充、空白名称均返回 nil。
+- 预设回归：`(length (at-hatch:preset-labels))` = 29；有 2 个用户图案时
+  `preset-labels-with-user` = 31，`preset-resolve-display` 可解析用户图案行。
+- 测试产生的 `patterns.pat` 测试数据已清理，未遗留测试图案。

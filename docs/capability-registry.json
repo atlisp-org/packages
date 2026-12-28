@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-26T16:56:44+08:00",
+    "generated": "2026-12-28T18:57:43+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1067
+    "entry_count": 1069
   },
   "packages": [
     {
@@ -171,10 +171,10 @@
     },
     {
       "name": "at-hatch",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "category": "通用",
-      "description": "填充工具：预设填充 H（29 种常用样式，实时切图层/颜色/角度/比例/图案/原点）、快捷填充、超级填充、图案提取、填充移动对齐、边界生成、批量分离、全能裁刀、SOLID 转换等，复现 iMini 填充类命令。",
-      "ai_entries": 24
+      "description": "填充工具：预设填充 H（29 种常用样式，实时切图层/颜色/角度/比例/图案/原点）、快捷填充、超级填充、图案提取、任意填充一键收录到用户图案库（HATC）、填充移动对齐、边界生成、批量分离、全能裁刀、SOLID 转换等，复现 iMini 填充类命令。",
+      "ai_entries": 25
     },
     {
       "name": "at-hotel",
@@ -363,7 +363,7 @@
       "version": "1.2.6",
       "category": "文本",
       "description": "@lisp常用文本操作工具。功能有文字对齐、加前后缀、多个单选文本的排版等。",
-      "ai_entries": 71
+      "ai_entries": 72
     },
     {
       "name": "at-validate",
@@ -6798,7 +6798,7 @@
         "layer"
       ],
       "source_file": "at-edit/edit-extra.lsp",
-      "line": 2374,
+      "line": 2532,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -7131,16 +7131,17 @@
       "local_name": "ai-draworder",
       "params": [
         "ents",
-        "mode"
+        "mode",
+        "ref-ent"
       ],
       "source_file": "at-edit/edit-extra.lsp",
-      "line": 2357,
+      "line": 2408,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "前后置：mode=\"front\" 置顶 / \"back\" 置底（lib compat:move-entities）。\n   返回处理数量，失败返回 nil。",
+      "doc": "前后置：mode=\"front\" 置顶 / \"back\" 置底 /\n   \"above\" 置于参考图元之上 / \"below\" 置于参考图元之下。\n   above/below 需传 ref-ent 参考图元 ename，front/back 传 nil。\n   使用 AcDbSortentsTable，不调用 DRAWORDER 命令（避免 ZWCAD 等待输入卡死）。\n   AutoLISP 不支持省略形参，调用时三个参数都要给。返回处理数量，失败返回 nil。",
       "returns": "整数或 nil",
-      "example": "(at-edit:ai-draworder (ssget) \"front\")"
+      "example": "(at-edit:ai-draworder (ssget) \"front\" nil)\n   (at-edit:ai-draworder (list a) \"above\" b)\n   (at-edit:ai-draworder (list a) \"below\" b)"
     },
     {
       "name": "at-edit:ai-dy-offset",
@@ -8624,7 +8625,7 @@
         "layer"
       ],
       "source_file": "at-edit/draft.lsp",
-      "line": 626,
+      "line": 699,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8789,11 +8790,11 @@
         "ents"
       ],
       "source_file": "at-edit/draft.lsp",
-      "line": 605,
+      "line": 677,
       "interactive": false,
-      "write": true,
+      "write": false,
       "origin": "pkg-files",
-      "doc": "AI 入口：把图元的 Z 坐标全部归零（含多段线标高与顶点），返回处理个数。\n  ents: 图元名/图元列表/选择集；传字符串 \"ALL\" 处理全图。\n  示例: (at-edit:ai-z0 (ssget)) / (at-edit:ai-z0 \"ALL\")",
+      "doc": "AI 入口：把图元的 Z 坐标全部归零（含多段线标高/顶点、INSERT 块定义递归与\n  嵌套块、ATTRIB/ATTDEF 属性文字），返回处理个数。\n  ents: 图元名/图元列表/选择集；传字符串 \"ALL\" 处理全图。\n  示例: (at-edit:ai-z0 (ssget)) / (at-edit:ai-z0 \"ALL\")",
       "returns": "Int 或 nil",
       "example": "(at-edit:ai-z0 (ssget))"
     },
@@ -8804,11 +8805,11 @@
       "local_name": "ai-z0-all",
       "params": [],
       "source_file": "at-edit/draft.lsp",
-      "line": 619,
+      "line": 692,
       "interactive": false,
-      "write": true,
+      "write": false,
       "origin": "pkg-files",
-      "doc": "AI 入口：全图 Z 坐标归零（含块内图元之外的所有空间），返回处理个数。\n  示例: (at-edit:ai-z0-all)",
+      "doc": "AI 入口：全图 Z 坐标归零（递归块定义、嵌套块与属性文字），返回处理个数。\n  示例: (at-edit:ai-z0-all)",
       "returns": "Int",
       "example": "(at-edit:ai-z0-all)"
     },
@@ -9209,7 +9210,7 @@
         "pat-file"
       ],
       "source_file": "at-hatch/pattern.lsp",
-      "line": 96,
+      "line": 187,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9353,6 +9354,24 @@
       "doc": "AI 入口：由填充边界生成闭合多段线，返回多段线图元表。\nlayer 为 nil 时用当前图层",
       "returns": "多段线图元名表或 nil",
       "example": "(at-hatch:ai-hatch-boundary (car (entsel)) nil)"
+    },
+    {
+      "name": "at-hatch:ai-hatch-capture",
+      "package": "at-hatch",
+      "namespace": "at-hatch",
+      "local_name": "ai-hatch-capture",
+      "params": [
+        "hatch-ent",
+        "name"
+      ],
+      "source_file": "at-hatch/pattern.lsp",
+      "line": 91,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：把当前填充的图案定义收录到用户图案库 .pat（按图案名合并去重，同名覆盖更新）。\nhatch-ent: 源 HATCH 图元；name: 保存到的图案名（非空字符串）。\n收录成功后自动把用户图案目录加入 CAD 支持路径，返回用户 .pat 全路径；失败返回 nil。\n示例: (at-hatch:ai-hatch-capture (car (entsel)) \"我的图案\")",
+      "returns": "用户 .pat 文件全路径或 nil",
+      "example": "(at-hatch:ai-hatch-capture (car (entsel)) \"我的图案\")"
     },
     {
       "name": "at-hatch:ai-hatch-isolate",
@@ -9573,7 +9592,7 @@
         "ang"
       ],
       "source_file": "at-hatch/preset.lsp",
-      "line": 365,
+      "line": 415,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -17391,6 +17410,24 @@
       "origin": "pkg-files",
       "doc": "文字打断（AI 入口，无交互）。\n  在 pt 处把一个 TEXT/MTEXT 打断成两个。\n  ent: 文字 ename；pt: 打断点 (x y)。\n  返回两个文字 ename 列表（第一个为原图元），失败返回 nil。",
       "returns": "list 或 nil"
+    },
+    {
+      "name": "@text:ai-fanjian",
+      "package": "at-text",
+      "namespace": "@text",
+      "local_name": "ai-fanjian",
+      "params": [
+        "ents",
+        "dir"
+      ],
+      "source_file": "at-text/fanjian.lsp",
+      "line": 154,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "简繁一键切换（AI 入口，无交互）。\n   ents: 文字 ename；ename 列表；或选择集（可含 INSERT，递归块定义）；\n   dir: \"s2t\" 简转繁 / \"t2s\" 繁转简。\n   只替换映射表中的汉字，保留数字/英文/MTEXT 格式码与属性归属；\n   共享块定义只处理一次，重复执行幂等。\n   返回被修改的文字 ename 列表，方向非法或空集返回 nil。",
+      "returns": "list 或 nil",
+      "example": "(@text:ai-fanjian (ssget) \"s2t\")"
     },
     {
       "name": "@text:ai-find",

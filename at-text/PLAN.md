@@ -185,3 +185,40 @@ TCH_TEXT 不参与（`@text:ents-to-infos` 只认 TEXT/MTEXT/ATTRIB）。
 ## 补充八（2026-12-08）
 
 - 新增 `@text:ai-vertical-text`（字符串逐字竖排，字头朝上），菜单「文本8」；CAD 实测「竖向文字」4 字，y 依次 -42250/-42875/-43500/-44125。
+
+## 论坛需求：简繁一键切换（fanjian.lsp，2026-12-28）
+
+论坛主题「繁简切换一键搞定，不用再复制出去转了」落地为离线单字简繁转换：
+
+- 新增 `fanjian.lsp`：`@text:ai-fanjian`（无交互）、`@text:fanjian`（交互）、
+  命令 `C:FANJIAN`、`@text:fanjian-convert`（单字符串转换）、
+  `@text:fanjian-path` / `fanjian-load`（映射表加载与缓存）。
+- 新增 `fanjian.txt`：UTF-8，每行 `繁体=简体`，由 pinyin4js
+  `chinese.dict.js` 离线生成（2533 组单字），运行时不联网；`t2s` 直接读表，
+  `s2t` 由表反推。
+- 复用 `painter.lsp` 的 `@text:paint-ents` / `@text:def-ents` /
+  `@text:paint-text-type-p` 收集文字（TEXT/MTEXT/ATTRIB/ATTDEF/TCH_TEXT/
+  TCH_MTEXT，递归嵌套块、已访问块名去重）；普通文字用 `@text:set-content`
+  写回，MTEXT 用 `@text:paint-content-of` / `paint-content-groups` /
+  `paint-content-merge` 重排组码 1/3；MTEXT 的 `\P`、`\f...;` 等转义
+  序列原样保留，只替换映射表中的汉字。
+- `pkg.lsp` 的 `:FILES` 注册 `fanjian` 与 `fanjian.txt`；
+  `text-tools.lsp` 的「文字工具」菜单新增「简繁切换」；README 已补充说明。
+
+CAD 实测（2026-12-28，AutoCAD 24.1s，Drawing 空白图）：
+
+- 准备 TEXT「简体中文ABC123」、带 `{\fArial|b0|i0;...}\P...` 格式码的
+  MTEXT、325 字长 MTEXT（160×「汉字」+「结尾END」）、共享块 `FJ_MAIN`
+  （块内 TEXT、ATTDEF、嵌套块 `FJ_NEST` 文字）及其两个 INSERT（各带一个
+  ATTRIB）。
+- `(@text:ai-fanjian ss "s2t")` 返回修改 8 个文字：TEXT→「簡體中文ABC123」，
+  MTEXT→`{\fArial|b0|i0;簡體漢字}\P第二行123`（格式码与 `\P` 不变），
+  两个 ATTRIB→「屬性簡體一/二」且仍可通过 `@text:attr-ents` 取出（归属原块
+  参照不变），块定义与 ATTDEF/嵌套块文字均转换，共享块定义只计一次。
+- 325 字 MTEXT 转换后仍为 325 字、末尾「字結尾END」完整；CAD 将长内容
+  存为组码 1（75 字）+ 组码 3（1 段 250 字），未截断丢字。
+- 重复执行 `s2t` 返回 nil（无修改，幂等）；随后执行 `t2s` 返回 8 个文字，
+  全部内容与转换前逐一还原。
+- 非法方向 `"bad"`、空 `ents` nil、空选择集 `(ssadd)` 均返回 nil 并给出提示；
+  `C:FANJIAN` 命令已注册（`boundp 'c:fanjian` 为 T）。
+- `cd packages && ./validate-all.sh at-text --no-audit` 通过：0 errors。

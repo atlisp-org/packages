@@ -88,12 +88,64 @@
   res)
 
 (defun at-hatch:preset-ask-preset (msg / sel idx)
-  "用 ui:select 选择预设，返回序号（1 起）；取消返回 nil"
+  "用 ui:select 选择 29 项静态预设，返回序号（1 起）；取消返回 nil"
   "整数序号或 nil"
   "(at-hatch:preset-ask-preset \"选择填充预设\")"
   (setq sel (ui:select (if msg msg "选择填充预设") (at-hatch:preset-labels)))
   (if sel (setq idx (at-hatch:preset-index-by-display sel)) nil)
   idx)
+
+(defun at-hatch:preset-user-patterns (/ entries res)
+  "读取用户图案库条目并转成预设格式行 (key label pattern scale angle layer color)。
+不改动 29 项静态预设 at-hatch:*presets*。"
+  "预设行表或 nil"
+  "(at-hatch:preset-user-patterns)"
+  (setq res nil)
+  (foreach e (at-hatch:user-pattern-entries)
+    (if (and (car e) (/= (at-hatch:str-trim (car e)) ""))
+      (setq res (append res
+                        (list (list "USER" (car e) (car e) 1.0 0.0 nil nil))))))
+  res)
+
+(defun at-hatch:preset-user-labels (/ i res)
+  "用户图案的选择显示文字表（编号接在 29 项静态预设之后）"
+  "字符串表"
+  "(at-hatch:preset-user-labels)"
+  (setq i (length at-hatch:*presets*) res nil)
+  (foreach p (at-hatch:preset-user-patterns)
+    (setq i (1+ i))
+    (setq res (append res (list (at-hatch:preset-display i p)))))
+  res)
+
+(defun at-hatch:preset-labels-with-user (/ res)
+  "29 项静态预设 + 用户图案库的全部选择显示文字（at-hatch:preset-labels 仍只含 29 项）"
+  "字符串表"
+  "(at-hatch:preset-labels-with-user)"
+  (append (at-hatch:preset-labels)
+          (at-hatch:preset-user-labels)))
+
+(defun at-hatch:preset-resolve-display (s / idx i res)
+  "按选择显示文字反查预设行（先 29 项静态预设，再用户图案），找不到返回 nil"
+  "预设行或 nil"
+  "(at-hatch:preset-resolve-display \"02 钢/铁 [ANSI31]\")"
+  (setq idx (at-hatch:preset-index-by-display s))
+  (if idx
+    (at-hatch:preset-get idx)
+    (progn
+      (setq i (length at-hatch:*presets*) res nil)
+      (foreach p (at-hatch:preset-user-patterns)
+        (setq i (1+ i))
+        (if (and (null res) (equal (at-hatch:preset-display i p) s))
+          (setq res p)))
+      res)))
+
+(defun at-hatch:preset-ask-any (msg / sel)
+  "用 ui:select 从 29 项预设 + 用户图案库选择，返回预设行；取消返回 nil"
+  "预设行或 nil"
+  "(at-hatch:preset-ask-any \"选择填充预设或用户图案\")"
+  (setq sel (ui:select (if msg msg "选择填充预设或用户图案")
+                       (at-hatch:preset-labels-with-user)))
+  (if sel (at-hatch:preset-resolve-display sel) nil))
 
 (defun at-hatch:preset-color (color)
   "把颜色输入归一为 DXF 颜色号；nil、0、256 均表示随层"
@@ -345,11 +397,9 @@
           (setq sc (at-hatch:preset-ask-scale sc))
           (at-hatch:preset-update ent pat sc ang lay col org))
          ((= (strcase key) "P")
-          (setq idx (at-hatch:preset-ask-preset "选择新图案预设"))
-          (if idx
+          (if (setq p (at-hatch:preset-ask-any "选择新图案预设或用户图案"))
             (progn
-              (setq p (at-hatch:preset-get idx)
-                    pat (nth 2 p) sc (nth 3 p) ang (nth 4 p))
+              (setq pat (nth 2 p) sc (nth 3 p) ang (nth 4 p))
               (at-hatch:preset-update ent pat sc ang lay col org))))
          ((= (strcase key) "R")
           (setq org (at-hatch:preset-ask-origin org))

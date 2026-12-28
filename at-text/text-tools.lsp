@@ -19,6 +19,7 @@
     ("输出文字到粘贴板" "(@text:text2clipboard)")
     ("多文件查找替换" "(@text:find)")
     ("多字符串查找替换" "(@text:find-multi)")
+    ("简繁切换" "(@text:fanjian)")
     ("自动替换缺失的字库" "(@text:fix-fonts)")
     ("全部字体用我的字库" "(@text:use-myfonts)")
     ("块属性转文字" "(@text:att2text)")

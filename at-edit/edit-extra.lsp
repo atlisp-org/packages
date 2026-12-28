@@ -2354,19 +2354,177 @@
                           (mapcar '(lambda (p) (cons 11 (list (car p) (cadr p) 0.0))) pts)))
         (entmakex dxf))))
 
-(defun at-edit:ai-draworder (ents mode / lst)
-  "前后置：mode=\"front\" 置顶 / \"back\" 置底（lib compat:move-entities）。
-   返回处理数量，失败返回 nil。"
-  "整数或 nil"
-  "(at-edit:ai-draworder (ssget) \"front\")"
-  (setq lst (at-edit:pt-list (if (eq 'pickset (type ents))
-                                 (pickset:to-list ents)
-                                 ents)))
-  (if (null lst)
-      (progn (princ "at-edit:ai-draworder: 没有图元") nil)
+(defun at-edit:draworder-owner (ent / obj doc r)
+  "内部：取图元所属容器对象（模型/图纸空间或块定义），失败 nil。"
+  "VLA 对象或 nil"
+  "(at-edit:draworder-owner (car (entsel)))"
+  (setq obj (vl-catch-all-apply 'vlax-ename->vla-object (list ent)))
+  (if (or (null obj) (vl-catch-all-error-p obj))
+      nil
       (progn
-        (if (null compat:move-entities) (require 'compat:*))
-        (compat:move-entities lst mode))))
+        (setq doc (vla-get-activedocument (vlax-get-acad-object)))
+        (if (vlax-method-applicable-p obj 'ownerid32)
+            (setq r (vl-catch-all-apply
+                     'vla-objectidtoobject32 (list doc (vla-get-ownerid32 obj))))
+            (setq r (vl-catch-all-apply
+                     'vla-objectidtoobject (list doc (vla-get-ownerid obj)))))
+        (if (or (null r) (vl-catch-all-error-p r)) nil r))))
+
+(defun at-edit:draworder-table (owner / dict tab)
+  "内部：取容器扩展字典里的 AcDbSortentsTable，不存在则创建；失败 nil。"
+  "VLA 对象或 nil"
+  "(at-edit:draworder-table (at-edit:draworder-owner (car (entsel))))"
+  (setq dict (vl-catch-all-apply 'vla-getextensiondictionary (list owner)))
+  (if (or (null dict) (vl-catch-all-error-p dict))
+      nil
+      (progn
+        (setq tab (vl-catch-all-apply 'vla-item (list dict "ACAD_SORTENTS")))
+        (if (or (null tab) (vl-catch-all-error-p tab))
+            (setq tab (vl-catch-all-apply
+                       'vla-addobject
+                       (list dict "ACAD_SORTENTS" "AcDbSortentsTable"))))
+        (if (or (null tab) (vl-catch-all-error-p tab)) nil tab))))
+
+(defun at-edit:draworder-array (objs / arr)
+  "内部：把 VLA 对象表打包成 ActiveX 对象数组变体。"
+  "variant"
+  "(at-edit:draworder-array (mapcar 'vlax-ename->vla-object (list (car (entsel)))))"
+  (setq arr (vlax-make-safearray vlax-vbObject (cons 0 (1- (length objs)))))
+  (vlax-safearray-fill arr objs)
+  (vlax-make-variant arr))
+
+(defun at-edit:draworder-label (ent / d typ h)
+  "内部：参考图元显示名，如 LINE(28A)。"
+  "字符串"
+  "(at-edit:draworder-label (car (entsel)))"
+  (setq d (entget ent)
+        typ (if d (cdr (assoc 0 d)) nil)
+        h (if d (cdr (assoc 5 d)) nil))
+  (cond
+    ((and typ h) (strcat typ "(" h ")"))
+    (typ typ)
+    (t "参考对象")))
+
+(defun at-edit:ai-draworder (ents mode ref-ent / lst m objs owner owner2
+                                                 tab var obj refobj ok n)
+  "前后置：mode=\"front\" 置顶 / \"back\" 置底 /
+   \"above\" 置于参考图元之上 / \"below\" 置于参考图元之下。
+   above/below 需传 ref-ent 参考图元 ename，front/back 传 nil。
+   使用 AcDbSortentsTable，不调用 DRAWORDER 命令（避免 ZWCAD 等待输入卡死）。
+   AutoLISP 不支持省略形参，调用时三个参数都要给。返回处理数量，失败返回 nil。"
+  "整数或 nil"
+  "(at-edit:ai-draworder (ssget) \"front\" nil)
+   (at-edit:ai-draworder (list a) \"above\" b)
+   (at-edit:ai-draworder (list a) \"below\" b)"
+  (setq m (cond ((null mode) "FRONT")
+                ((stringp mode) (strcase mode))
+                (t "")))
+  (setq lst nil)
+  (foreach e (at-edit:pt-list (if (eq 'pickset (type ents))
+                                  (pickset:to-list ents)
+                                  ents))
+    (if (entget e) (setq lst (cons e lst))))
+  (setq lst (reverse lst))
+  (cond
+    ((not (member m '("FRONT" "BACK" "ABOVE" "BELOW")))
+     (princ "at-edit:ai-draworder: 模式无效（支持 front/back/above/below）")
+     nil)
+    ((null lst)
+     (princ "at-edit:ai-draworder: 选区为空（没有图元）")
+     nil)
+    ((and (member m '("ABOVE" "BELOW"))
+          (or (null ref-ent)
+              (/= 'ename (type ref-ent))
+              (null (entget ref-ent))))
+     (princ "at-edit:ai-draworder: 参考图元无效")
+     nil)
+    (t
+     (setq ok T)
+     (if (member m '("ABOVE" "BELOW"))
+         (progn
+           (setq refobj (vl-catch-all-apply
+                         'vlax-ename->vla-object (list ref-ent)))
+           (if (or (null refobj) (vl-catch-all-error-p refobj))
+               (setq ok nil)))
+         (setq refobj nil))
+     (foreach e lst
+       (if (and ref-ent (equal e ref-ent)) (setq ok nil)))
+     (if (null ok)
+         (progn
+           (princ "at-edit:ai-draworder: 参考图元无效或选区包含参考图元")
+           nil)
+         (progn
+           (setq owner (at-edit:draworder-owner (car lst)))
+           (setq objs (mapcar 'vlax-ename->vla-object lst))
+           (if (null owner)
+               (progn (princ "at-edit:ai-draworder: 无法获取图元所有者") nil)
+               (progn
+                 ;; 选中图元必须同属一个空间/块
+                 (foreach e (cdr lst)
+                   (setq owner2 (at-edit:draworder-owner e))
+                   (if (or (null owner2)
+                           (not (equal (vla-get-handle owner)
+                                       (vla-get-handle owner2))))
+                       (setq ok nil)))
+                 (if (and (member m '("ABOVE" "BELOW")) ref-ent)
+                     (progn
+                       (setq owner2 (at-edit:draworder-owner ref-ent))
+                       (if (or (null owner2)
+                               (not (equal (vla-get-handle owner)
+                                           (vla-get-handle owner2))))
+                           (setq ok nil))))
+                 (if (null ok)
+                     (progn
+                       (princ "at-edit:ai-draworder: 图元不在同一空间或块")
+                       nil)
+                     (progn
+                       (setq tab (at-edit:draworder-table owner))
+                       (if (null tab)
+                           (progn
+                             (princ "at-edit:ai-draworder: 无法获取排序表")
+                             nil)
+                           (progn
+                             (setq var (at-edit:draworder-array objs)
+                                   obj (if (member m '("ABOVE" "BELOW"))
+                                           refobj nil)
+                                   n (length objs))
+                             (setq ok
+                                   (cond
+                                     ((= m "FRONT")
+                                      (vl-catch-all-apply
+                                       'vla-MoveToTop (list tab var)))
+                                     ((= m "BACK")
+                                      (vl-catch-all-apply
+                                       'vla-MoveToBottom (list tab var)))
+                                     ((= m "ABOVE")
+                                      (vl-catch-all-apply
+                                       'vla-MoveAbove (list tab var obj)))
+                                     (t
+                                      (vl-catch-all-apply
+                                       'vla-MoveBelow (list tab var obj)))))
+                             (if (vl-catch-all-error-p ok)
+                                 (progn
+                                   (princ "at-edit:ai-draworder: 设置绘图顺序失败")
+                                   nil)
+                                 (progn
+                                   (cond
+                                     ((= m "FRONT")
+                                      (princ (strcat "\n已置顶（"
+                                                     (itoa n) " 个图元）")))
+                                     ((= m "BACK")
+                                      (princ (strcat "\n已置底（"
+                                                     (itoa n) " 个图元）")))
+                                     ((= m "ABOVE")
+                                      (princ
+                                       (strcat "\n已置于对象 "
+                                               (at-edit:draworder-label ref-ent)
+                                               " 之上（" (itoa n) " 个图元）")))
+                                     (t
+                                      (princ
+                                       (strcat "\n已置于对象 "
+                                               (at-edit:draworder-label ref-ent)
+                                               " 之下（" (itoa n) " 个图元）"))))
+                                   n)))))))))))))
 
 
 ;; ============ 相同连线（对应顶点连线，补充） ============
@@ -2394,7 +2552,8 @@
 
 (@:add-menus
  '(("编辑扩展5"
-    ("相同连线" "(at-edit:connect-same)"))))
+    ("相同连线" "(at-edit:connect-same)")
+    ("前后置" "(at-edit:draworder)"))))
 
 (defun at-edit:connect-same (/ e1 e2 r)
   (setq e1 (car (entsel "\n第一条折线: ")))
@@ -2405,4 +2564,35 @@
             (progn
               (setq r (at-edit:ai-connect-same e1 e2 nil))
               (princ (strcat "\n已连接 " (itoa (if r (length r) 0)) " 条"))))))
+  (princ))
+
+(defun at-edit:draworder (/ ss kw ref r)
+  "交互入口：图元前后置（置顶/置底/置于参考对象之上/之下）。
+   执行后在命令行打印当前状态；失败返回 nil。"
+  "整数或 nil"
+  "(at-edit:draworder)"
+  (setq ss (ssget))
+  (if (null ss)
+      (progn (princ "\nat-edit:draworder: 选区为空") nil)
+      (progn
+        (initget "Top Bottom Above Below")
+        (setq kw (getkword
+                  "\n方式 [置顶(T)/置底(B)/对象之上(A)/对象之下(L)] <置顶>: "))
+        (if kw (setq kw (strcase kw)))
+        (cond
+          ((or (null kw) (= "TOP" kw))
+           (setq r (at-edit:ai-draworder ss "front" nil)))
+          ((= "BOTTOM" kw)
+           (setq r (at-edit:ai-draworder ss "back" nil)))
+          ((= "ABOVE" kw)
+           (setq ref (car (entsel "\n选择参考对象（置于其之上）: ")))
+           (setq r (at-edit:ai-draworder ss "above" ref)))
+          (t
+           (setq ref (car (entsel "\n选择参考对象（置于其之下）: ")))
+           (setq r (at-edit:ai-draworder ss "below" ref))))
+        r)))
+
+(defun c:zcdo ()
+  "命令入口：图元前后置。"
+  (at-edit:draworder)
   (princ))

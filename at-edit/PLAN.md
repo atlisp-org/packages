@@ -199,3 +199,42 @@ INSERT/ELLIPSE/SPLINE，其余类型跳过并计入 `skipped`。
 ## 补充十（2026-12-08）
 
 - 旋转视图改为 `UCS Z + PLAN C + UCS W`（VIEWTWIST 只读、直接 setvar 会被拒绝）；CAD 实测 0.5 → VIEWTWIST 0.5，重置 0。
+
+## 论坛需求：Z 轴归零增强（✅ 2026-12-28）
+
+- 来源：`reports/forum-insights-20261227.md` Top 1「Z 轴归零递归覆盖块定义与属性」。
+- 修改 `draft.lsp`：将 Z 归零拆为 `at-edit:z0-put`（仅修改坐标组码 Z，保留 X/Y 与其它组码）、
+  `at-edit:z0-next`（跳过 POLYLINE 顶点/SEQEND 与 INSERT 属性，避免重复处理）、
+  `at-edit:z0-one`（单实体处理）。新增 `ATTRIB`/`ATTDEF` 支持；`INSERT` 除组码 10 插入点
+  归零外，还处理图面 `ATTRIB` 子实体，并递归进入块定义（`entnext` 至 `ENDBLK`）与嵌套块；
+  用 `*at-edit:z0-blocks*` 记录已访问块名，避免循环引用和共享块重复处理，调用后恢复原值；
+  无效图元捕获跳过，不删除图元。`c:zzz0` / `at-edit:ai-z0` / `at-edit:ai-z0-all` 接口与
+  顶层图元计数语义保持兼容，README `ZZZ0` 条目同步更新。
+- CAD 实测（2026-12-28，AutoCAD 24.1s）：块 `Z0T27C`（LINE Z=10、ATTDEF Z=5）嵌套于
+  `Z0T27P`（LINE Z=10、嵌套 INSERT Z=3、ATTDEF Z=5），在 Z=3 插入并带 ATTRIB Z=5；
+  执行 `(at-edit:ai-z0 (ssget "_X" '((8 . "Z0T27"))))` 返回 9：顶层 LINE/INSERT、块内
+  LINE/INSERT/ATTDEF、嵌套块 LINE/ATTDEF 及 ATTRIB 的 Z 全部归 0，X/Y、图层与文字
+  （`hello`/`parentdef`/`childdef`）不变；共享同一块定义的第二个 INSERT 不重复处理块定义；
+  重复执行仍返回 9、无报错且坐标不变；`at-edit:ai-z0 "ALL"` 与 `at-edit:ai-z0-all` 均能
+  将新增测试线 Z（6/8）归 0，`c:zzz0` 命令定义可用。
+- 验证：`cd packages && ./validate-all.sh at-edit --no-audit` → 0 error（STATUS: PASSED）。
+
+## 论坛需求：图元前后置相对对象与状态反馈（✅ 2026-12-28）
+
+- 来源：`reports/forum-insights-20261227.md`「图元置于对象之上/之下与状态反馈」。
+- 修改 `edit-extra.lsp`：`at-edit:ai-draworder` 扩展为 `(ents mode ref-ent)`，
+  在 `front`/`back` 基础上新增 `above`/`below`（参考图元参数），通过
+  `AcDbSortentsTable` 的 `vla-MoveAbove` / `vla-MoveBelow` 实现；仍全程不发
+  `DRAWORDER` 命令，避免 ZWCAD 等待输入卡死。新增 `at-edit:draworder` / `C:ZCDO`
+  交互入口（选择图元 → 选择置顶/置底/对象之上/对象之下 → 选择参考对象），执行后
+  命令行 `princ` 输出状态（「已置顶/已置底/已置于对象 XXX 之上/之下」）；
+  菜单「编辑扩展5」新增「前后置」。
+- 校验：参考图元无效、选区为空、选中集包含参考图元、图元不在同一空间/块时提示并
+  返回 `nil`，不修改图形；`front`/`back` 行为与返回处理数量保持一致。
+- CAD 实测（2026-12-28，AutoCAD 24.1s）：建立 A/B/C 三条重叠 LINE，
+  `(at-edit:ai-draworder (list A) "front" nil)` / `"back"` 均返回 1；
+  `(at-edit:ai-draworder (list A) "above" B)` 返回 1 并打印「已置于对象 LINE(handle) 之上」，
+  `"below"` 返回 1 并打印「已置于对象 LINE(handle) 之下」；无效参考 `nil`、
+  空选区、选中集含参考图元 `(list A B) "above" B` 均返回 `nil` 且不修改图形；
+  `c:zcdo` / `at-edit:draworder` 已定义，加载无报错，全程未触发 DRAWORDER 等待。
+- 验证：`cd packages && ./validate-all.sh at-edit --no-audit` → 0 error（STATUS: PASSED）。

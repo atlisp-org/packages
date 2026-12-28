@@ -2,11 +2,12 @@
 
 填充工具包：预设填充 H（29 种常用样式，创建后实时切图层/颜色/角度/比例/图案/原点）、
 快捷填充、超级填充、填充参数修改、填充移动对齐、由填充生成边界、
-批量分离填充、全能裁刀裁填充、SOLID 与填充互转、图案提取与自定义图案、修复填充不显示。
+批量分离填充、全能裁刀裁填充、SOLID 与填充互转、图案提取与自定义图案、
+一键收录当前填充到用户图案库、修复填充不显示。
 复现 iMini 填充类命令。
 
 - 包名：`at-hatch`（菜单组「填充工具」，分类：通用，依赖 `base`）
-- 版本：0.1.4
+- 版本：0.1.9
 
 ## 安装
 
@@ -16,7 +17,7 @@ CAD 命令行：`@I at-hatch`，或
 (@:package-install "at-hatch")
 ```
 
-菜单：`填充工具`（13 项）+ `图案预览`（3 项），与下表命令一一对应。
+菜单：`填充工具`（16 项）+ `图案预览`（3 项），与下表命令一一对应。
 
 ## 命令
 
@@ -34,6 +35,7 @@ CAD 命令行：`@I at-hatch`，或
 | SOLID 变填充 | `at-hatch:solid2hatch` | SOLID 实体转成图案填充（保留图层与颜色） |
 | SOLID 满铺多段线 | `at-hatch:pline2solid` | 闭合多段线范围满铺 SOLID（耳切三角化） |
 | 填充图案提取输出 | `at-hatch:hatch-out` | 扫描图中填充的图案名，把图案定义写成 `.pat` |
+| 收录填充到用户图案库 | `at-hatch:hatch-capture` / `HATC` | 选当前填充 → 输入名称 → 合并写入用户图案库 `.pat`（同名覆盖去重），自动加入支持路径，后续可直接按图案名填充 |
 | 自定义填充 | `at-hatch:custom-pattern` | 输入图案名与定义行，生成 `.pat` 并可直接用于填充 |
 | 修复填充显示 | `at-hatch:fix-pattern` | 修复图案未载入、比例为零、图案名为空导致的不显示 |
 | 图案预览表 | `at-hatch:pattern-table` | 把内置/标准图案各画一个样块并标名称，直接在当前图预览 |
@@ -58,6 +60,25 @@ CAD 命令行：`@I at-hatch`，或
 
 标准图案（`SOLID`/`ANSI31`~`ANSI38`/`BRICK`/`CONCRETE`/`GRID`/`LINES`/`DOTS`/
 `GRASS`/`CROSS`/`DENSE`/`DASHED`/`STEEL`/`INSUL`/`SAND`）无需 `.pat` 文件，可直接使用。
+
+## 用户图案库（收录当前填充）
+
+把图中任意带图案定义的填充一键收录成自己的图案，后续可直接按图案名使用：
+
+- 配置 `@hatch:user-pat`：用户图案库 `.pat` 路径；留空默认
+  `@::*prefix*user/hatch/patterns.pat`，目录不存在时自动逐级创建。
+- 命令 `HATC` / 菜单「收录填充到用户图案库」 / `at-hatch:hatch-capture`：
+  选择当前填充并输入名称（回车沿用原名）。
+- AI 入口 `at-hatch:ai-hatch-capture hatch-ent name`：校验 HATCH、非 SOLID、名称非空，
+  从源填充提取完整定义行；读取现有用户 `.pat`，按图案名（不区分大小写）合并去重、
+  同名覆盖更新后写回，自动把目录加入 CAD 支持路径，返回用户 `.pat` 全路径。
+- 收录后 `at-hatch:ensure-pattern` 可定位该图案；`at-hatch:pattern-defs` 优先读用户库，
+  `at-hatch:ai-hatch` 在新边界上按图案名生成会把定义行（组码 `78` 等）嵌入填充，
+  不依赖手工把图纸目录加入支持路径。
+- 预设选择：29 项静态预设 `at-hatch:*presets*` 与 `at-hatch:preset-labels` 保持不变；
+  用户图案另提供 `at-hatch:preset-user-patterns` / `at-hatch:preset-user-labels` /
+  `at-hatch:preset-labels-with-user` / `at-hatch:preset-resolve-display` /
+  `at-hatch:preset-ask-any`，预设填充中按 `P` 换图案时也会列出用户图案。
 
 ## 预设填充（29 种）
 
@@ -106,6 +127,7 @@ CAD 命令行：`@I at-hatch`，或
 | `at-hatch:ai-solid2hatch` | `solids pattern scale` | SOLID 转图案填充（保留图层/颜色，原 SOLID 删除）。`(at-hatch:ai-solid2hatch (pickset:to-list (ssget '((0 . "SOLID")))) "ANSI31" 1.0)` |
 | `at-hatch:ai-pline2solid` | `pline-ent` | 闭合多段线满铺 SOLID（耳切三角化，弧段按弦处理，保留原边界）。`(at-hatch:ai-pline2solid (car (entsel)))` |
 | `at-hatch:ai-hatch-out` | `out-file` | 扫描图中填充图案名，写出 `.pat`，返回文件全路径。`(at-hatch:ai-hatch-out "C:/tmp/patterns.pat")` |
+| `at-hatch:ai-hatch-capture` | `hatch-ent name` | 把当前填充的图案定义收录到用户图案库（合并去重、同名覆盖更新），返回用户 `.pat` 全路径。`(at-hatch:ai-hatch-capture (car (entsel)) "我的图案")` |
 | `at-hatch:ai-custom-pattern` | `name lines / pat-file` | 生成并载入自定义图案 `.pat`；`lines` 为定义行字符串表或数值表。`(at-hatch:ai-custom-pattern "斜线" '("0,0,0,0,10,1,-1" "90,0,0,0,10,1,-1") nil)` |
 | `at-hatch:ai-fix-pattern` | `hatch-ent / min-scale` | 修复不显示的填充（补图案定义行/改比例/改实体），返回修复后的填充表。`(at-hatch:ai-fix-pattern (car (entsel)) 1.0)` |
 | `at-hatch:ai-pattern-table` | `names pt cell-w cell-h cols scale` | 图案样块表（边框 + 填充 + 名称），不弹 DCL。`names` 为 nil 时画全部内置 + 标准图案。`(at-hatch:ai-pattern-table nil '(0 0) 90 60 6 20)` |
@@ -135,9 +157,9 @@ CAD 命令行：`@I at-hatch`，或
 | `at-hatch.lsp` | 菜单注册 + 公共辅助（图案解析、填充 DXF 构建/读取、几何） |
 | `create.lsp` | 快捷填充、超级填充、SOLID 变填充、SOLID 满铺多段线 |
 | `edit.lsp` | 改填充参数、填充移动、生成边界、批量分离、裁切、修复显示 |
-| `pattern.lsp` | 图案提取输出、自定义图案 |
+| `pattern.lsp` | 图案提取输出、收录当前填充到用户图案库（`HATC`）、自定义图案 |
 | `preview.lsp` | 图案预览表、任意 `.pat` 实尺预览与清除 |
-| `preset.lsp` | 29 种常用填充预设、`H` 连续交互、预设 AI 入口 |
+| `preset.lsp` | 29 种常用填充预设、`H` 连续交互、预设 AI 入口、用户图案选择入口 |
 | `*.pat` | 内置图案资源 |
 
 ## 继承填充与涂黑（inherit.lsp）

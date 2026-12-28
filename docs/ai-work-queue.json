@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 253,
+      "total": 251,
       "by_kind": {
         "compliance-mapping": 27,
         "docstring-missing": 1,
-        "example-missing": 122,
-        "returns-missing": 103
+        "example-missing": 121,
+        "returns-missing": 102
       },
       "registry_entries": 1153,
       "compliance_rules": 48,
@@ -2014,19 +2014,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:dim-leader:ai-run",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 dim-leader:ai-run 补可执行的调用示例",
-      "evidence": {
-        "entry": "dim-leader:ai-run",
-        "package": "dim-leader",
-        "source_file": "dim-leader/dim-leader.lsp",
-        "line": 2152
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "returns:@block:ai-batch-xref",
       "kind": "returns-missing",
       "priority": "P2",
@@ -3349,19 +3336,6 @@
         "package": "composing",
         "source_file": "composing/nest-composing.lsp",
         "line": 320
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:dim-leader:ai-run",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 dim-leader:ai-run 明确返回值说明",
-      "evidence": {
-        "entry": "dim-leader:ai-run",
-        "package": "dim-leader",
-        "source_file": "dim-leader/dim-leader.lsp",
-        "line": 2152
       },
       "acceptance": "returns 非空；doc 与实现一致"
     }

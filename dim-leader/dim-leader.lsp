@@ -2150,12 +2150,12 @@ palette/unplaced/chip-error），scope 非法返回 nil。
   nil)
 
 (defun dim-leader:ai-run (scope dry / plan)
-  "AI 调用入口：执行圆心引线标注。scope 0=全图/1=当前空间/2=当前选择集
-（也接受 \"all\"/\"space\"/\"selection\"），nil 取配置；dry 非空为试运行（只计算+高亮，不写图），nil 取配置。
-有匹配布局结果返回计划 alist（字符串键 scope/centers/matched/obstacles/laid/layer/
-leader-width/palette/unplaced/chip-error），否则 nil。
-示例: (dim-leader:ai-run 1 T)        ; 当前空间试运行
-      (dim-leader:ai-run \"selection\" nil)  ; 对当前选择集正式标注"
+  "AI 调用入口：执行圆心引线标注，按范围识别圆心与旁侧文本并生成引线（不弹模态框）。
+参数:
+  scope: 选择范围，0=全图/1=当前空间/2=当前选择集（也接受 \"all\"/\"space\"/\"selection\"），nil 时取配置
+  dry: 试运行开关，非空（T/非 0 数字）为试运行（只计算+高亮，不写图），nil 时取配置"
+  "存在可放置布局结果（laid 非空）时返回计划 alist（字符串键 scope/centers/matched/obstacles/layout/laid/layer/leader-width/palette/unplaced/chip-error），试运行与正式运行返回结构相同；scope 非法、无圆心/文本匹配或 laid 为空时返回 nil。"
+  "(dim-leader:ai-run 1 T)"
   (setq plan (dim-leader:execute scope dry))
   (if (and plan (cdr (assoc "laid" plan))) plan nil))
 

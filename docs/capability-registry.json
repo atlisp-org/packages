@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:16:41+08:00",
+    "generated": "2026-12-29T07:17:40+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -18801,7 +18801,7 @@
         "match"
       ],
       "source_file": "at-text/text-edit.lsp",
-      "line": 138,
+      "line": 140,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -18859,7 +18859,7 @@
         "pt"
       ],
       "source_file": "at-text/text-edit.lsp",
-      "line": 406,
+      "line": 408,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -19027,7 +19027,7 @@
         "height"
       ],
       "source_file": "at-text/text-edit.lsp",
-      "line": 341,
+      "line": 343,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -19342,8 +19342,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "全能文字编辑（AI 入口，无交互）。\n  ents: 文字图元 ename 列表；opt: prefix/suffix/replace/uc/lc/del/del-last；\n  arg1: 前缀/后缀串、替换旧串或删除字符数；arg2: replace 的新串。\n  返回修改过的 ename 列表，失败返回 nil。",
-      "returns": "list 或 nil"
+      "doc": "全能文字编辑（AI 入口，无交互）。\n  ents: 文字图元 ename 列表；opt: prefix/suffix/replace/uc/lc/del/del-last；\n  arg1: 前缀/后缀串、替换旧串或删除字符数；arg2: replace 的新串。\n  返回修改过的 ename 列表，失败返回 nil。\n  示例: (@text:ai-sedit (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) \"prefix\" \"【终】\" nil)",
+      "returns": "list 或 nil",
+      "example": "(@text:ai-sedit (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) \"prefix\" \"【终】\" nil)"
     },
     {
       "name": "@text:ai-shell-text",
@@ -19477,7 +19478,7 @@
         "layer"
       ],
       "source_file": "at-text/text-edit.lsp",
-      "line": 561,
+      "line": 563,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -19493,7 +19494,7 @@
         "box-ent"
       ],
       "source_file": "at-text/text-edit.lsp",
-      "line": 598,
+      "line": 600,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -19507,7 +19508,7 @@
       "local_name": "ai-tbox-refresh-all",
       "params": [],
       "source_file": "at-text/text-edit.lsp",
-      "line": 617,
+      "line": 619,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -19737,7 +19738,7 @@
         "max-width"
       ],
       "source_file": "at-text/text-edit.lsp",
-      "line": 215,
+      "line": 217,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -19867,7 +19868,7 @@
         "height"
       ],
       "source_file": "at-text/text-edit.lsp",
-      "line": 374,
+      "line": 376,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",

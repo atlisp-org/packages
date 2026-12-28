@@ -69,8 +69,10 @@
   "全能文字编辑（AI 入口，无交互）。
   ents: 文字图元 ename 列表；opt: prefix/suffix/replace/uc/lc/del/del-last；
   arg1: 前缀/后缀串、替换旧串或删除字符数；arg2: replace 的新串。
-  返回修改过的 ename 列表，失败返回 nil。"
+  返回修改过的 ename 列表，失败返回 nil。
+  示例: (@text:ai-sedit (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) \"prefix\" \"【终】\" nil)"
   "list 或 nil"
+  "(@text:ai-sedit (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) \"prefix\" \"【终】\" nil)"
   (if (null ents)
     (progn (princ "@text:ai-sedit: ents 为空") nil)
     (progn

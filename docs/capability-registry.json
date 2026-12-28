@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-28T22:48:34+08:00",
+    "generated": "2026-12-28T22:49:44+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -15563,14 +15563,16 @@
       "namespace": "at-purge",
       "local_name": "ai-union-lines",
       "params": [
-        "ss"
+        "ss",
+        "tol",
+        "policy"
       ],
       "source_file": "at-purge/purge-extra.lsp",
-      "line": 665,
+      "line": 684,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：合并重线：重叠共线的线段合并为一条 + 多段线删除冗余共线顶点\n   ss：选择集或图元列表，nil=全图；tol：容差（nil 用 0.001）\n   \"((:merged n) (:verts n) (:deleted n))，失败返回 nil\"\n   \"(at-purge:ai-union-lines nil 0.001)\""
+      "doc": "AI 入口：合并重线：重叠共线的线段合并为一条 + 多段线删除冗余共线顶点\n   ss：选择集或图元列表，nil=全图；tol：容差（nil 用 0.001）\n   policy：属性差异保留策略：\n     nil/\"same\"=仅合并同层同色同线型（默认，兼容原行为）\n     \"first\"=忽略属性差异合并，保留合并组首条线段的属性\n     \"longest\"=忽略属性差异合并，保留合并组最长线段的属性\n   \"((:merged n) (:verts n) (:deleted n))，失败返回 nil\"\n   \"(at-purge:ai-union-lines nil 0.001 \\\"longest\\\")\""
     },
     {
       "name": "@runtime:ai-sysvars",

@@ -36,7 +36,7 @@
 - **一键清理**：全部=全量 purge + 清空块 + 合并重复块；按类（图层/块/样式/线型）用纯表操作清理，自动保护 0/当前层、`*_`/`ACAD_*`、Standard、BYLAYER/BYBLOCK/Continuous
 - **清理短线点空字**：设定长度阈值，短于它的线段/多段线边、孤立点、空文字被删除
 - **删除常规词典**：默认删 ACAD_MTRANS/ACAD_LAYER_STATES/ACAD_MLEADERSTYLE；删 ACAD_GROUP 会丢失组，需显式指定
-- **合并重线**：同层同色同线型、共线且重叠/相接的线段合并为一条；多段线顺带删除冗余共线顶点
+- **合并重线**：同层同色同线型、共线且重叠/相接的线段合并为一条；多段线顺带删除冗余共线顶点。可选属性差异合并策略：仅同属性（默认）、保留首条线段属性、保留最长线段属性
 
 ## AI 调用
 
@@ -47,7 +47,7 @@
 | `at-purge:ai-quick` | what："layer"/"blk"/"style"/"ltype"，nil=全部类型 | `((:layers n) (:blks n) (:styles n) (:ltypes n) (:empties n) (:dups n))`，失败 nil | `(at-purge:ai-quick nil)` |
 | `at-purge:ai-clean-lines` | min-len：短线阈值（<它的线/多段线边被删）；ss：选择集或图元列表，nil=全图 | `((:lines n) (:polylines n) (:points n) (:texts n))`，失败 nil | `(at-purge:ai-clean-lines 10)` |
 | `at-purge:ai-del-dicts` | names：词典名列表（字符串）或逗号分隔字符串；nil=默认清单（ACAD_GROUP 需显式指定） | 已删除的词典名列表，失败 nil | `(at-purge:ai-del-dicts nil)` |
-| `at-purge:ai-union-lines` | ss：选择集或图元列表，nil=全图；tol：容差（nil 用 0.001） | `((:merged n) (:verts n) (:deleted n))`，失败 nil | `(at-purge:ai-union-lines nil 0.001)` |
+| `at-purge:ai-union-lines` | ss：选择集或图元列表，nil=全图；tol：容差（nil 用 0.001）；policy：`nil`/`"same"`=仅同层同色同线型（默认）、`"first"`=不同属性合并保留首条线段属性、`"longest"`=不同属性合并保留最长线段属性 | `((:merged n) (:verts n) (:deleted n))`，失败 nil | `(at-purge:ai-union-lines nil 0.001 "longest")` |
 
 ## 依赖
 

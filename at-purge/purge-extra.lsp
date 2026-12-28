@@ -660,16 +660,46 @@
                        (princ (car (car g)))))))
   (reverse res))
 
+;; 按策略从合并组的线段中选取保留属性的源图元
+
+(defun @purge:pick-attr-ent (ents policy / best bl fd d len)
+  "按属性保留策略从线段图元列表 ents 中选取提供属性的源图元
+   policy：\"first\"=首条；\"longest\"=最长；其他=首条"
+  "图元名或 nil"
+  "(@purge:pick-attr-ent (list en1 en2) \"longest\")"
+  (if (equal (strcase (if (p:stringp policy) policy "first")) "LONGEST")
+      (progn
+        (setq best nil bl -1.0)
+        (foreach e ents
+          (if (and e (setq fd (entget e)))
+              (progn
+                (setq d (distance (cdr (assoc 10 fd)) (cdr (assoc 11 fd))))
+                (if (> d bl)
+                    (setq bl d best e)))))
+        (if best best (car ents)))
+      (car ents)))
+
 ;; AI 入口：合并重线
 
 (defun at-purge:ai-union-lines
-  (ss / tol i en d r lines key group rv first-ent fd del n-merged n-verts n-del)
+  (ss tol policy / tol i en d r lines key group rv first-ent fd del n-merged n-verts n-del
+                            cross same-key ent-key src)
   "AI 入口：合并重线：重叠共线的线段合并为一条 + 多段线删除冗余共线顶点
    ss：选择集或图元列表，nil=全图；tol：容差（nil 用 0.001）
+   policy：属性差异保留策略：
+     nil/\"same\"=仅合并同层同色同线型（默认，兼容原行为）
+     \"first\"=忽略属性差异合并，保留合并组首条线段的属性
+     \"longest\"=忽略属性差异合并，保留合并组最长线段的属性
    \"((:merged n) (:verts n) (:deleted n))，失败返回 nil\"
-   \"(at-purge:ai-union-lines nil 0.001)\""
+   \"(at-purge:ai-union-lines nil 0.001 \\\"longest\\\")\""
   (if (or (null tol) (< tol 0))
       (setq tol 0.001))
+  (if (null policy)
+      (setq policy "same")
+      (if (not (p:stringp policy))
+          (setq policy (symbol-name policy))))
+  (setq policy (strcase (vl-string-trim " \t" policy)))
+  (setq cross (member policy '("FIRST" "LONGEST")))
   (if (null ss)
       (setq ss (ssget "_X"))
       (if (listp ss)
@@ -691,28 +721,40 @@
                   (setq n-del (1+ n-del))
                   (if (and r (> r 0))
                       (setq n-verts (1+ n-verts))))))
-        ;; 2. 合并重叠共线的 LINE（同层同色同线型）
+        ;; 2. 合并重叠共线的 LINE
+        ;;    policy=first/longest 时不按属性分组（全部归入同一组），
+        ;;    合并后按策略从组内线段选取属性源图元。
         (setq lines nil)
         (repeat (setq i (sslength ss))
           (setq i (1- i))
           (if (and (setq en (ssname ss i))
                    (setq d (entget en))
                    (wcmatch (cdr (assoc 0 d)) "LINE"))
-              (setq lines (cons
-                           (cons (list (cdr (assoc 8 d))
-                                       (cdr (assoc 62 d))
-                                       (cdr (assoc 6 d)))
-                                 (list (cdr (assoc 10 d))
-                                       (cdr (assoc 11 d))
-                                       en))
-                           lines))))
+              (progn
+                (setq ent-key (list (cdr (assoc 8 d))
+                                    (cdr (assoc 62 d))
+                                    (cdr (assoc 6 d)))
+                      key (if cross '("__ALL__") ent-key))
+                (setq lines (cons
+                             (cons key
+                                   (list ent-key
+                                         (cdr (assoc 10 d))
+                                         (cdr (assoc 11 d))
+                                         en))
+                             lines)))))
         (foreach key (at-purge:uniq (mapcar 'car lines))
           (setq group (vl-remove-if-not '(lambda (x) (equal (car x) key)) lines))
-          (foreach rv (@purge:union-line-group (mapcar 'cdr group) tol)
+          ;; group 元素：(key ent-key p1 p2 en)，传给 union-line-group 用 (p1 p2 en)
+          (foreach rv (@purge:union-line-group
+                       (mapcar '(lambda (x) (list (caddr x) (cadddr x) (nth 4 x))) group)
+                       tol)
             (if (caddr rv)
                 nil
                 (progn
-                  (setq first-ent (car (cadddr rv))
+                  (if cross
+                      (setq src (@purge:pick-attr-ent (cadddr rv) policy))
+                      (setq src (car (cadddr rv))))
+                  (setq first-ent (if src src (car (cadddr rv)))
                         fd (entget first-ent))
                   (foreach del (cadddr rv)
                     (entdel del))
@@ -727,7 +769,8 @@
                                              (assoc 62 fd)
                                              (assoc 6 fd)
                                              (assoc 48 fd)
-                                             (assoc 49 fd))))
+                                             (assoc 49 fd)
+                                             (assoc 370 fd))))
                   (setq n-merged (1+ n-merged))))))
         (command "_.UNDO" "End")
         (list (cons '(:merged) n-merged)
@@ -736,13 +779,20 @@
 
 ;; 交互命令：合并重线
 
-(defun c:union-lines (/ ss res)
-  "合并重线：重叠/相接共线线段合并为一条 + 多段线删除冗余共线顶点"
+(defun c:union-lines (/ ss policy res)
+  "合并重线：重叠/相接共线线段合并为一条 + 多段线删除冗余共线顶点
+   可选择属性差异合并时的属性保留策略（仅同属性/保留首条/保留最长）"
   "无返回值（交互命令，结果输出到命令行）"
   "(c:union-lines)"
   (prompt "\n选择要合并的线段（回车=全图）：")
   (setq ss (ssget))
-  (if (setq res (at-purge:ai-union-lines ss))
+  (setq policy (getkword "\n不同属性线段 [仅同属性(s)/保留首条(f)/保留最长(l)] <仅同属性>："))
+  (setq policy (cond
+                 ((null policy) "same")
+                 ((= (strcase policy) "F") "first")
+                 ((= (strcase policy) "L") "longest")
+                 (t "same")))
+  (if (setq res (at-purge:ai-union-lines ss nil policy))
       (princ (strcat "\n合并完成：" (vl-princ-to-string res))))
   (princ))
 

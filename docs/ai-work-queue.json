@@ -1879,7 +1879,7 @@
         "entry": "at-purge:ai-union-lines",
         "package": "at-purge",
         "source_file": "at-purge/purge-extra.lsp",
-        "line": 665
+        "line": 684
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -3387,7 +3387,7 @@
         "entry": "at-purge:ai-union-lines",
         "package": "at-purge",
         "source_file": "at-purge/purge-extra.lsp",
-        "line": 665
+        "line": 684
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

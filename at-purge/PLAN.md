@@ -25,7 +25,7 @@
 | c:purge-quick / c:clean-lines / c:del-dicts / c:union-lines | purge-extra.lsp | 交互命令（菜单「实体」组） |
 
 ## 3. 新功能（NEW，iMini 未实现项）
-- **F1 不同属性合并重线（P2）**：iMini `mini_line_union2`（Lineunion_l）清理属性不相同的叠加线条；ai-union-lines 目前仅同层/同色/同线型组内合并。
+- **F1 不同属性合并重线（P2）** ✅：iMini `mini_line_union2`（Lineunion_l）清理属性不相同的叠加线条；已在 `at-purge:ai-union-lines` 增加 `policy` 参数：`nil/"same"` 默认仅同层同色同线型组内合并（兼容原行为）、`"first"` 忽略属性差异并保留合并组首条线段属性、`"longest"` 保留合并组最长线段属性；`c:union-lines` 同步增加交互选项。属性复制含图层/颜色/线型/线型比例/线宽。
 - **F2 空选忽略属性合并（P2）**：iMini `mini_line_union`（2015-07-26）回车空选 = 忽略属性合并线条；c:union-lines 目前无此模式。
 - **F3 打断并删除短线（P2）**：iMini `mini_break_erase` 框选打断并删除短线（先打断落点再删短段，保留断点）；ai-clean-lines 只删不拦。
 - **F4 词典删除对话框（P2）**：iMini `mini_dicts`（2016-01-16）带勾选对话框；c:del-dicts 目前 getstring 输入 + 默认清单。
@@ -43,7 +43,7 @@
 ## 6. 优先级与工作量
 | 条目 | 优先级 | 预估 | 备注 |
 |---|---|---|---|
-| F1 不同属性合并 | P2 | 2h | 需属性差异保留策略 |
+| F1 不同属性合并 | P2 | 2h | ✅ 已实现：same/first/longest 属性保留策略 |
 | F2 空选忽略属性 | P2 | 1h | — |
 | F3 打断删短线 | P2 | 3h | 打断逻辑可借 at-curve |
 | F4 词典对话框 | P2 | 1.5h | DCL 勾选列表 |

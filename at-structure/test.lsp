@@ -56,6 +56,27 @@
   (at-structure:test-near "L100x10 A"
     (cdr (assoc "A" c)) 1900.0 1.0)
 
+  (at-structure:test-check "takeoff-zone 1区"
+    (= (at-structure:takeoff-zone "1区 GJ-1 H400x200x8x13 L=6000 x2") "1"))
+  (at-structure:test-check "takeoff-zone 区隔A"
+    (= (at-structure:takeoff-zone "区隔A C20a L=3000") "A"))
+  (at-structure:test-check "takeoff-zone 区隔 空格"
+    (= (at-structure:takeoff-zone "区隔 2 I16 L=6000") "2"))
+  (at-structure:test-check "takeoff-zone none"
+    (null (at-structure:takeoff-zone "GJ-1 H400x200x8x13 L=6000 x2")))
+  (setq pr (at-structure:takeoff-reorder-rows
+            '("2区 C20a L=3000 x1"
+              "1区 GJ-1 H400x200x8x13 L=6000 x2"
+              "1区 GJ-2 H400x200x8x13 L=6000 x1"
+              "H400x200x8x13 L=4000 x1")))
+  (at-structure:test-check "takeoff-reorder count" (= (length pr) 3))
+  (at-structure:test-check "takeoff-reorder first zone"
+    (and pr (= (car (car pr)) "1")))
+  (at-structure:test-check "takeoff-reorder qty merged"
+    (and pr (= (nth 3 (car pr)) 3.0)))
+  (at-structure:test-check "takeoff-reorder last no zone"
+    (and pr (= (car (car (reverse pr))) "未分区")))
+
   (princ)
   (princ (strcat "\n结果: " (itoa at-structure:*test-pass*) " 通过 / "
                  (itoa at-structure:*test-fail*) " 失败"))

@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T20:19:53+08:00",
+    "generated": "2026-12-28T20:21:55+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1089
+    "entry_count": 1091
   },
   "packages": [
     {
@@ -356,7 +356,7 @@
       "version": "0.0.28",
       "category": "结构",
       "description": "结构绘图工具，查钢筋面积等。",
-      "ai_entries": 44
+      "ai_entries": 46
     },
     {
       "name": "at-text",
@@ -16875,7 +16875,7 @@
         "layer"
       ],
       "source_file": "at-structure/takeoff.lsp",
-      "line": 167,
+      "line": 253,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -17480,13 +17480,32 @@
         "ents"
       ],
       "source_file": "at-structure/takeoff.lsp",
-      "line": 112,
+      "line": 154,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
       "doc": "AI 入口：从图中构件文字汇总提料数据，返回行表；无可用文字返回 nil。\n  ents: 文字或选择集（nil 取全图 TEXT/MTEXT）；\n  每行: (规格 长度mm或nil 数量 单重kg或nil 总重kg或nil)。\n  说明: 规格按型材型号库解析（H/I/C/L/PL 等）；有 L=长度时按 gxL/1000 计单重，\n        无长度时单重按 kg/m 计（总重为 kg/mx数量）。\n  示例: (at-structure:ai-takeoff (ssget))",
       "returns": "列表或 nil",
       "example": "(at-structure:ai-takeoff (ssget))"
+    },
+    {
+      "name": "at-structure:ai-takeoff-reorder-table",
+      "package": "at-structure",
+      "namespace": "at-structure",
+      "local_name": "ai-takeoff-reorder-table",
+      "params": [
+        "ents",
+        "pt",
+        "layer"
+      ],
+      "source_file": "at-structure/takeoff.lsp",
+      "line": 358,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：按区隔分组重排并画出提料表，返回表格图元列表。\n  ents: 文字或选择集；pt: 表格左上角；layer: 表格图层（nil 用当前层）。\n  列: 序号 | 区隔 | 规格 | 长度(mm) | 数量 | 单重(kg) | 总重(kg)，\n  序号按区隔/规格重排后连续编号（1..N），末行合计总重。\n  示例: (at-structure:ai-takeoff-reorder-table (ssget) '(0 0) nil)",
+      "returns": "ename 列表或 nil",
+      "example": "(at-structure:ai-takeoff-reorder-table (ssget) '(0 0) nil)"
     },
     {
       "name": "at-structure:ai-takeoff-table",
@@ -17499,13 +17518,30 @@
         "layer"
       ],
       "source_file": "at-structure/takeoff.lsp",
-      "line": 244,
+      "line": 330,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
       "doc": "AI 入口：汇总构件文字并画出提料表，返回表格图元列表。\n  ents: 文字或选择集；pt: 表格左上角；layer: 表格图层（nil 用当前层）。\n  列: 序号 | 规格 | 长度(mm) | 数量 | 单重(kg) | 总重(kg)。\n  示例: (at-structure:ai-takeoff-table (ssget) '(0 0) nil)",
       "returns": "ename 列表或 nil",
       "example": "(at-structure:ai-takeoff-table (ssget) '(0 0) nil)"
+    },
+    {
+      "name": "at-structure:ai-takeoff-zoned",
+      "package": "at-structure",
+      "namespace": "at-structure",
+      "local_name": "ai-takeoff-zoned",
+      "params": [
+        "ents"
+      ],
+      "source_file": "at-structure/takeoff.lsp",
+      "line": 233,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：从图中构件文字按区隔分组汇总提料，返回行表；无数据返回 nil。\n  ents: 文字或选择集（nil 取全图 TEXT/MTEXT）；\n  每行: (区隔 规格 长度mm或nil 数量 单重kg或nil 总重kg或nil)，\n  按区隔与规格排序，可直接用于重排后的提料表。\n  示例: (at-structure:ai-takeoff-zoned (ssget))",
+      "returns": "列表或 nil",
+      "example": "(at-structure:ai-takeoff-zoned (ssget))"
     },
     {
       "name": "at-structure:ai-weld",

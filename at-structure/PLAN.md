@@ -16,7 +16,7 @@
 
 - ⬜ 箍筋绘制/改写（`hguj` / `gujin`）：带 135 度弯钩的矩形箍筋
 - ✅ 板负筋/正筋（`ban-fj` / `ban-zj`）：`slab-rebar.lsp` 提供 `at-structure:ai-slab-rebar` / `ai-slab-rebar-text` 与命令 `BAN-ZJ`/`BAN-FJ`（两端弯钩 + 标注，kind 支持 `bottom`/`top` 及 `正筋`/`负筋`/`ban-zj`/`ban-fj` 别名），已补纯逻辑自测
-- ⬜ 门钢构件表（`mggl`）、区隔提料重排（`bhtlcp`）
+- ✅ 门钢构件表（`mggl`）、区隔提料重排（`bhtlcp`）：`portal-frame.lsp` 保留门钢专用列（编号/类别/规格/材质/长度/数量/单重/总重/备注 + 合计），补命令别名 `MGGL`；`takeoff.lsp` 新增区隔解析 `takeoff-zone`（`区隔1`/`区隔 A`/`1区`/`A区`）、按区隔分组重排 `takeoff-reorder-rows` / `ai-takeoff-zoned`、重排提料表 `ai-takeoff-reorder-table`（序号/区隔/规格/长度/数量/单重/总重 + 合计）、交互 `takeoff-reorder` 与命令 `BHTLCP`，并补纯逻辑自测
 - ✅ 型材型号库扩充（不等边角钢、方矩管、冷弯型钢、圆管/圆钢，525 条）2026-11-17
 
 ## 第二轮新增 ✅ 2026-11-17

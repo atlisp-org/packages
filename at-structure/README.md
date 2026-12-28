@@ -176,6 +176,10 @@
 | `at-structure:ai-takeoff` | `ents` | 从构件文字汇总提料：`(规格 长度 数量 单重 总重)` |
 | `at-structure:takeoff-parse` | `str` | 解析单条构件文字（规格 / `L=` 长度 / `x2` 数量） |
 | `at-structure:ai-takeoff-table` | `ents pt layer` | 汇总并画提料表（序号/规格/长度/数量/单重/总重/合计） |
+| `at-structure:takeoff-zone` | `str` | 提取区隔号（`区隔1`/`区隔 A`/`1区`/`A区`），无则 nil |
+| `at-structure:takeoff-reorder-rows` | `texts` | 按区隔分组重排提料行（区隔/规格/长度/数量/单重/总重） |
+| `at-structure:ai-takeoff-zoned` | `ents` | 从图中文字按区隔汇总提料，返回行表 |
+| `at-structure:ai-takeoff-reorder-table` | `ents pt layer` | 按区隔重排画提料表（序号/区隔/规格/长度/数量/单重/总重/合计） |
 | `at-structure:ai-member-table` | `rows pt col-w row-h h layer` | 通用构件表绘制 |
 
 ```lisp
@@ -184,9 +188,12 @@
 (at-structure:ai-slab-rebar '(0 0) '(3000 0) "bottom" 3 8 nil 200 nil nil)
 (at-structure:ai-takeoff (ssget))          ;; => (("H400x200x8x13" 6000 2 385.84 771.69) ...)
 (at-structure:ai-takeoff-table (ssget) '(0 0) nil)
+(at-structure:takeoff-zone "1区 GJ-1 H400x200x8x13 L=6000 x2")  ;; => "1"
+(at-structure:takeoff-reorder-rows '("2区 I16 L=6000 x1" "1区 C20a L=3000 x2"))
+(at-structure:ai-takeoff-reorder-table (ssget) '(0 0) nil)
 ```
 
-命令 `HGUJ`（箍筋）、`GUJIN`（改写箍筋）、`BAN-ZJ`/`BAN-FJ`（板正筋/负筋）、`TLCP`（提料表）。
+命令 `HGUJ`（箍筋）、`GUJIN`（改写箍筋）、`BAN-ZJ`/`BAN-FJ`（板正筋/负筋）、`TLCP`（提料表）、`BHTLCP`（区隔提料重排）。
 提料解析支持型材型号库（`I16`/`C20a`/`HW200x200`/`H400x200x8x13`/`L100x10`/`PL10x300`），
 长度取文字中的 `L=xxxx`（mm），数量取 `x2`/`2件`，单重 = g×L/1000。
 
@@ -196,6 +203,7 @@
 |---|---|---|
 | `at-structure:ai-portal-frame-table` / `门钢构件表` | `items pt layer` | 专用列：编号/类别（柱·梁·檩条·支撑）/规格/材质/长度/数量/单重/总重/备注 + 合计 |
 | `at-structure:ai-portal-frame-from-texts` | `ents pt layer` | 从构件文字自动识别类别与材质后出表 |
+| `C:MGGL` | — | 门钢构件表命令别名（同 `PORTAL-FRAME-TABLE`） |
 | 型材库新增 | — | 钢轨 `QU70/QU80/QU100/QU120`（A/g 表值，Ix 未录真值） |
 
 ```lisp

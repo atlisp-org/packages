@@ -1,6 +1,6 @@
 {
   "schema": "atlisp.compliance-rule.v1",
-  "generated": "2026-12-26T16:58:52+08:00",
+  "generated": "2026-12-29T06:09:38+08:00",
   "source": {
     "description": "从 packages 源码抽取的合规/治理规则资产：违规码、阈值、出处与校核状态；示例值不冒充规范强条。",
     "packages": [
@@ -754,7 +754,8 @@
       },
       "status": "example-not-verified",
       "needs_mapping": true,
-      "source": "at-validate/profiles.lsp（建筑专业示例包（待专业校核））"
+      "source": "at-validate/profiles.lsp 专业示例规则包（profile-aggregate，非规范结论；图层名称候选依据 GBT50001-2017 附录B B.0.3 建筑专业图层名称列表、B.0.1 通用图层名称列表，需专业复核）",
+      "notes": "专业示例规则包由多条规则组合而成，应拆分为具体子规则分别映射到对应专业制图标准：6 项规则含 layer-pattern 图层命名、entity-in-layer 实体图层、dim-style 标注样式、title-version 图签版本、block-library 块库；仅图层命名可关联 GBT50001-2017 附录B B.0.3/B.0.1 的推荐性图层名称列表（原文为“宜符合”，非强制），其余子规则（实体图层/标注样式/图签版本/块库及其阈值）无候选条文，均为示例值，待专业校核。"
     },
     {
       "id": "PROFILE-STRUCT",

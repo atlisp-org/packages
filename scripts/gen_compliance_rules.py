@@ -408,6 +408,18 @@ def build_rules():
                                        branch, f"{key} styles").group(1))
         src_quote = must_regex(r'"([^"]*专业示例包[^"]*)"', branch, f"{key} source label").group(1)
         rule_count = len(re.findall(r'\(list\s+\(cons "type"', branch))
+        rule_source = f"at-validate/profiles.lsp（{src_quote}）"
+        rule_notes = None
+        if rid == "PROFILE-ARCH":
+            rule_source = ("at-validate/profiles.lsp 专业示例规则包（profile-aggregate，"
+                           "非规范结论；图层名称候选依据 GBT50001-2017 附录B B.0.3 建筑专业图层名称列表、"
+                           "B.0.1 通用图层名称列表，需专业复核）")
+            rule_notes = ("专业示例规则包由多条规则组合而成，应拆分为具体子规则分别映射到对应专业制图标准："
+                          "6 项规则含 layer-pattern 图层命名、entity-in-layer 实体图层、dim-style 标注样式、"
+                          "title-version 图签版本、block-library 块库；仅图层命名可关联 GBT50001-2017 附录B "
+                          "B.0.3/B.0.1 的推荐性图层名称列表（原文为“宜符合”，非强制），"
+                          "其余子规则（实体图层/标注样式/图签版本/块库及其阈值）无候选条文，"
+                          "均为示例值，待专业校核。")
         add(id=rid, package="at-validate", source_file="at-validate/profiles.lsp",
             symbol="at-validate:governance-profile-rules",
             line=line_of("at-validate/profiles.lsp", marker),
@@ -421,7 +433,8 @@ def build_rules():
                         "dim_styles": styles,
                         "entity_layers": layer_lists},
             status="example-not-verified", needs_mapping=True,
-            source=f"at-validate/profiles.lsp（{src_quote}）")
+            source=rule_source,
+            **({"notes": rule_notes} if rule_notes else {}))
 
     # ---------------- at-proxy/risk.lsp ----------------
     proxy_text = read("at-proxy/risk.lsp")

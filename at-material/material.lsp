@@ -19,6 +19,7 @@
  '(("材料设备"
     ("目录检查" "(at-material:check)")
     ("材料表统计" "(at-material:bom)")
+    ("材料表出图" "(at-material:bom-draw-interactive)")
     ("显示目录" "(at-material:catalog-show)")
     ("目录版本" "(at-material:catalog-version-show)")
     ("自动填写属性" "(at-material:auto-fill-interactive)")

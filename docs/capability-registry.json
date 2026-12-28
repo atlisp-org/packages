@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T20:39:07+08:00",
+    "generated": "2026-12-28T20:41:04+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1092
+    "entry_count": 1093
   },
   "packages": [
     {
@@ -241,10 +241,10 @@
     },
     {
       "name": "at-material",
-      "version": "0.0.2",
+      "version": "0.0.3",
       "category": "建筑工程",
       "description": "材料设备目录导入、合规检查与材料表统计（自检辅助）。",
-      "ai_entries": 3
+      "ai_entries": 4
     },
     {
       "name": "at-math",
@@ -13914,6 +13914,26 @@
       "example": "(at-material:ai-bom-pipeline (ssget '((0 . \"INSERT\"))) catalog)"
     },
     {
+      "name": "at-material:ai-bom-table",
+      "package": "at-material",
+      "namespace": "at-material",
+      "local_name": "ai-bom-table",
+      "params": [
+        "ss",
+        "catalog",
+        "pt",
+        "opts"
+      ],
+      "source_file": "at-material/material-draw.lsp",
+      "line": 194,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：材料表出图（目录检查 → 汇总材料表 → 绘制到图面），无交互。\nss: 选择集/ename 表；catalog: at-material:catalog-load 行表；\npt: 插入点（nil 用 (0 0 0)）；opts: 同 at-material:table-draw（\"title\"\n缺省 \"材料表\"）。优先 at-stat:make-table，回退 table:make / 内置绘制。\n返回：表格 ename 或 ename 表；无已登记材料/失败返回 nil。",
+      "returns": "ename / ename 表 / nil",
+      "example": "(at-material:ai-bom-table (ssget '((0 . \"INSERT\"))) catalog '(0 0 0) nil)"
+    },
+    {
       "name": "at-material:ai-check",
       "package": "at-material",
       "namespace": "at-material",
@@ -13923,7 +13943,7 @@
         "catalog"
       ],
       "source_file": "at-material/material.lsp",
-      "line": 319,
+      "line": 320,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -13941,7 +13961,7 @@
         "catalog"
       ],
       "source_file": "at-material/material.lsp",
-      "line": 354,
+      "line": 355,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

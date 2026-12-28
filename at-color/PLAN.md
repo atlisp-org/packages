@@ -45,7 +45,7 @@
 
 ## 5. 重构（REFACTOR）
 - **R1 24 个一行包装函数收敛（P1）**：`GL:gs1..11`/`GL:gcs1..11` 各 12 个一行函数 → 色表 `((1 . 1)(2 . 2)...(10 . 190)(11 . 15))` + 统一入口，defun 数 33→约 13。
-- **R2 DCL 运行时解析（P2）**：change-color 写临时 dcl 再逐行 `vl-string-left-trim` 解析（:80-94）极脆弱；改数据表 + 程序化生成对话框，或 DCL 模板资源文件入 `:FILES`。
+- **R2 DCL 运行时解析（P2，✅ 已完成 2026-12-28）**：原 change-color 写临时 dcl 后再读回逐行 `vl-string-left-trim` 解析对话框名；现改为数据表（`at-color:dcl-obj-colors` / `at-color:dcl-layer-colors` 及 special 键标签表）+ `at-color:dcl-lines` 程序化生成完整 DCL，`new_dialog` 直接使用固定对话框名 `ksgs`，`action_tile` 按键表自动注册；保留原有对象色 1–9/10/11/12 与图层色 51–59/60 键位契约，并补充临时文件创建/加载/对话框创建失败的清理分支。
 - **R3 VLA 对象比较（P2）**：GL:gtcys 用 `(= (equal vlay vlay1) nil)` 比较两个 VLA 图层对象（:218）；改图层名列表 `vl-position` 去重。
 - **R4 前缀统一（P2）**：`GL:`/`C:` 遗留全局前缀 → `at-color::`，`C:shf` 提为菜单命令"恢复当前颜色"。
 
@@ -67,7 +67,7 @@
 | F3 图层色同步 | P2 | 2h | — |
 | F4 色库 | P2 | 2h | — |
 | F5 预览 | P2 | 1.5h | 依赖 I5 |
-| R2 DCL 重构 | P2 | 2h | — |
+| R2 DCL 重构 | P2 | 2h | ✅ 已完成 2026-12-28，数据表+程序化生成 |
 | R3/R4/I6-I8 | P2 | 2h | — |
 
 合计 ≈21h

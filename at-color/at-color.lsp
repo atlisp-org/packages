@@ -37,118 +37,146 @@
   (@::prompt "框选要去除真彩色的图元,用索引色替换。")
   (prompt "请框选要去除真彩色的图元:")
   (entity:deldxf (ssget '((-4 . ">") (420 . 0))) 420))
-(defun at-color:change-color (/ fname fn x dclid lin)
+;; R2: DCL 对话框数据表与生成器（不再写临时 dcl 后逐行解析）
+(defun at-color:dcl-obj-colors ()
+  "内部：快速改色对话框对象色按钮数据表（键字符串 . ACI 颜色号）。"
+  "((key . color) ...)"
+  "(at-color:dcl-obj-colors)"
+  '(("1" . 1) ("2" . 2) ("3" . 3)
+    ("4" . 4) ("5" . 5) ("6" . 6)
+    ("7" . 7) ("8" . 8) ("9" . 9)))
+
+(defun at-color:dcl-layer-colors ()
+  "内部：快速改色对话框图层色按钮数据表（键字符串 . ACI 颜色号）。"
+  "((key . color) ...)"
+  "(at-color:dcl-layer-colors)"
+  '(("51" . 1) ("52" . 2) ("53" . 3)
+    ("54" . 4) ("55" . 5) ("56" . 6)
+    ("57" . 7) ("58" . 8) ("59" . 9)))
+
+(defun at-color:dcl-color-rows (buttons width / rows row n tile)
+  "内部：把颜色按钮数据表按每行 3 个生成 :row DCL 行（width 为字符串）。"
+  "DCL 行字符串列表"
+  "(at-color:dcl-color-rows (at-color:dcl-obj-colors) \"5\")"
+  (setq rows nil row "" n 0)
+  (foreach b buttons
+    (setq tile (strcat "      :image_button{key=\"" (car b)
+                       "\";color=" (itoa (cdr b))
+                       ";width=" width
+                       ";height=1.6;horizontal_margin=none;}"))
+    (setq row (strcat row tile)
+          n (1+ n))
+    (if (= (rem n 3) 0)
+        (setq rows (append rows (list (strcat "     :row{" row "}")))
+              row "")))
+  (if (/= row "")
+      (setq rows (append rows (list (strcat "     :row{" row "}")))))
+  rows)
+
+(defun at-color:dcl-button-row (buttons width / row tile)
+  "内部：生成标签按钮（:buttonGL）:row DCL 行，buttons 为 ((key label) ...)。"
+  "DCL 行字符串"
+  "(at-color:dcl-button-row '((\"60\" \"其它\")) \"4\")"
+  (setq row "")
+  (foreach b buttons
+    (setq tile (strcat "      :buttonGL{key=\"" (car b)
+                       "\";label=\"" (cadr b)
+                       "\";width=" width
+                       ";height=1.6;horizontal_margin=none;}"))
+    (setq row (strcat row tile)))
+  (strcat "     :row{" row "}"))
+
+(defun at-color:dcl-lines (/ lines x)
+  "内部：由数据表程序化生成快速改色对话框 DCL 全部行。"
+  "DCL 行字符串列表（首行为自定义 buttonGL 控件定义）"
+  "(at-color:dcl-lines)"
+  (setq lines
+        (list
+          "buttonGL:button{horizontal_margin=none;vertical_margin=none;} //自定义按钮"
+          "  ksgs : dialog{"
+          "  label=\"快速改色\";"
+          "     :column{"
+          "      :boxed_column{label=\"改对象颜色\";"))
+  (foreach x (at-color:dcl-color-rows (at-color:dcl-obj-colors) "5")
+    (setq lines (append lines (list x))))
+  (setq lines (append lines
+                      (list
+                        (at-color:dcl-button-row
+                          '(("11" "随层") ("12" "随块") ("10" "其它")) "5")
+                        "    }"
+                        "     :column{"
+                        "      :boxed_column{label=\"改图层颜色\";")))
+  (foreach x (at-color:dcl-color-rows (at-color:dcl-layer-colors) "4")
+    (setq lines (append lines (list x))))
+  (setq lines (append lines
+                      (list
+                        (at-color:dcl-button-row '(("60" "其它")) "4")
+                        "    }"
+                        "     cancel_button;"
+                        "    }"
+                        "  }"
+                        "}")))
+  lines)
+
+(defun at-color:change-color (/ fname fn x dclid re)
   (setvar "cmdecho" 0)
   (vl-load-com)
   (setq fname (vl-filename-mktemp nil nil ".dcl"))
   (setq fn (open fname "w"))
-  (foreach x
-    '("buttonGL:button{horizontal_margin=none;vertical_margin=none;} //自定义按钮"
-      "  ksgs : dialog{" "  label=\"快速改色\";" "     :column{"
-      ":boxed_column{label=\"改对象颜色\";" "     :row{"
-      "      :image_button{key=\"1\";color=1;width=5;height=1.6;horizontal_margin=none;}"
-      "      :image_button{key=\"2\";color=2;width=5;height=1.6;horizontal_margin=none;}"
-      "      :image_button{key=\"3\";color=3;width=5;height=1.6;horizontal_margin=none;}"
-      "  }" "     :row{"
-      "      :image_button{key=\"4\";color=4;width=5;height=1.6;horizontal_margin=none;}"
-      "      :image_button{key=\"5\";color=5;width=5;height=1.6;horizontal_margin=none;}"
-      "      :image_button{key=\"6\";color=6;width=5;height=1.6;horizontal_margin=none;}"
-      "  }" "     :row{"
-      "      :image_button{key=\"7\";color=7;width=5;height=1.6;horizontal_margin=none;}"
-      "      :image_button{key=\"8\";color=8;width=5;height=1.6;horizontal_margin=none;}"
-      "      :image_button{key=\"9\";color=9;width=5;height=1.6;horizontal_margin=none;}"
-      "  }" "     :row{"
-      "      :buttonGL{key=\"11\";label=\"随层\";width=5;height=1.6;horizontal_margin=none;}"
-      "      :buttonGL{key=\"12\";label=\"随块\";width=5;height=1.6;horizontal_margin=none;}"
-      "      :buttonGL{key=\"10\";label=\"其它\";width=5;height=1.6;horizontal_margin=none;}"
-      "     }" "    }" "     :column{" ":boxed_column{label=\"改图层颜色\";" "     :row{"
-      "      :image_button{key=\"51\";color=1;width=4;height=1.6;horizontal_margin=none;}"
-      "      :image_button{key=\"52\";color=2;width=4;height=1.6;horizontal_margin=none;}"
-      "      :image_button{key=\"53\";color=3;width=4;height=1.6;horizontal_margin=none;}"
-      "  }" "     :row{"
-      "      :image_button{key=\"54\";color=4;width=4;height=1.6;horizontal_margin=none;}"
-      "      :image_button{key=\"55\";color=5;width=4;height=1.6;horizontal_margin=none;}"
-      "      :image_button{key=\"56\";color=6;width=4;height=1.6;horizontal_margin=none;}"
-      "  }" "     :row{"
-      "      :image_button{key=\"57\";color=7;width=4;height=1.6;horizontal_margin=none;}"
-      "      :image_button{key=\"58\";color=8;width=4;height=1.6;horizontal_margin=none;}"
-      "      :image_button{key=\"59\";color=9;width=4;height=1.6;horizontal_margin=none;}"
-      "  }" "     :row{"
-      "      :buttonGL{key=\"60\";label=\"其它\";width=4;height=1.6;horizontal_margin=none;}"
-      "    }" "     }" "     cancel_button;" "    }" "  }" "  }")
-    (princ x fn)
-    (write-line "" fn))
-  (close fn)
-  (setq fn (open fname "r"))
-  (setq dclid (load_dialog fname))
-  (while
-    (or
-      (eq
-        (substr
-          (setq lin (vl-string-right-trim
-                      "\" fn)"
-                      (vl-string-left-trim "(write-line \"" (read-line fn))))
-          1
-          2)
-        "//")
-      (eq (substr lin 1 (vl-string-search " " lin)) "")
-      (not (eq (substr lin (+ (vl-string-search " " lin) 1) 9) " : dialog"))))
-  (new_dialog (substr lin 1 (vl-string-search " " lin)) dclid)
-  (action_tile "1" "(done_dialog 1)")
-  (action_tile "2" "(done_dialog 2)")
-  (action_tile "3" "(done_dialog 3)")
-  (action_tile "4" "(done_dialog 4)")
-  (action_tile "5" "(done_dialog 5)")
-  (action_tile "6" "(done_dialog 6)")
-  (action_tile "7" "(done_dialog 7)")
-  (action_tile "8" "(done_dialog 8)")
-  (action_tile "9" "(done_dialog 9)")
-  (action_tile "10" "(done_dialog 10)")
-  (action_tile "11" "(done_dialog 11)")
-  (action_tile "12" "(done_dialog 12)")
-  (action_tile "13" "(done_dialog 13)")
-  (action_tile "51" "(done_dialog 51)")
-  (action_tile "52" "(done_dialog 52)")
-  (action_tile "53" "(done_dialog 53)")
-  (action_tile "54" "(done_dialog 54)")
-  (action_tile "55" "(done_dialog 55)")
-  (action_tile "56" "(done_dialog 56)")
-  (action_tile "57" "(done_dialog 57)")
-  (action_tile "58" "(done_dialog 58)")
-  (action_tile "59" "(done_dialog 59)")
-  (action_tile "60" "(done_dialog 60)")
-  (action_tile "61" "(done_dialog 61)")
-  (action_tile "62" "(done_dialog 62)")
-  (action_tile "63" "(done_dialog 63)")
-  (action_tile "cancel" "(done_dialog 0)")
-  (setq re (start_dialog))
-  (cond
-    ((= re 1) (GL:gs1))
-    ((= re 2) (GL:gs2))
-    ((= re 3) (GL:gs3))
-    ((= re 4) (GL:gs4))
-    ((= re 5) (GL:gs5))
-    ((= re 6) (GL:gs6))
-    ((= re 7) (GL:gs7))
-    ((= re 8) (GL:gs8))
-    ((= re 9) (GL:gs9))
-    ((= re 10) (GL:gsqt))
-    ((= re 11) (GL:gssc))
-    ((= re 12) (GL:gbyblock))
-    ((= re 51) (GL:gcs1))
-    ((= re 52) (GL:gcs2))
-    ((= re 53) (GL:gcs3))
-    ((= re 54) (GL:gcs4))
-    ((= re 55) (GL:gcs5))
-    ((= re 56) (GL:gcs6))
-    ((= re 57) (GL:gcs7))
-    ((= re 58) (GL:gcs8))
-    ((= re 59) (GL:gcs9))
-    ((= re 60) (GL:gcsqt)))
-  (unload_dialog dclid)
-  (close fn)
-  (vl-file-delete fname)
-  (princ))
+  (if (null fn)
+      (progn
+        (princ "\nat-color: 无法创建临时 DCL 文件。")
+        nil)
+      (progn
+        (foreach x (at-color:dcl-lines)
+          (write-line x fn))
+        (close fn)
+        (setq dclid (load_dialog fname))
+        (if (or (null dclid) (< dclid 0))
+            (progn
+              (vl-file-delete fname)
+              (princ "\nat-color: DCL 对话框加载失败。")
+              nil)
+            (if (not (new_dialog "ksgs" dclid))
+                (progn
+                  (unload_dialog dclid)
+                  (vl-file-delete fname)
+                  (princ "\nat-color: DCL 对话框创建失败。")
+                  nil)
+                (progn
+                  (foreach x (append (mapcar 'car (at-color:dcl-obj-colors))
+                                     '("10" "11" "12")
+                                     (mapcar 'car (at-color:dcl-layer-colors))
+                                     '("60"))
+                    (action_tile x (strcat "(done_dialog " x ")")))
+                  (action_tile "cancel" "(done_dialog 0)")
+                  (setq re (start_dialog))
+                  (unload_dialog dclid)
+                  (vl-file-delete fname)
+                  (cond
+                    ((= re 1) (GL:gs1))
+                    ((= re 2) (GL:gs2))
+                    ((= re 3) (GL:gs3))
+                    ((= re 4) (GL:gs4))
+                    ((= re 5) (GL:gs5))
+                    ((= re 6) (GL:gs6))
+                    ((= re 7) (GL:gs7))
+                    ((= re 8) (GL:gs8))
+                    ((= re 9) (GL:gs9))
+                    ((= re 10) (GL:gsqt))
+                    ((= re 11) (GL:gssc))
+                    ((= re 12) (GL:gbyblock))
+                    ((= re 51) (GL:gcs1))
+                    ((= re 52) (GL:gcs2))
+                    ((= re 53) (GL:gcs3))
+                    ((= re 54) (GL:gcs4))
+                    ((= re 55) (GL:gcs5))
+                    ((= re 56) (GL:gcs6))
+                    ((= re 57) (GL:gcs7))
+                    ((= re 58) (GL:gcs8))
+                    ((= re 59) (GL:gcs9))
+                    ((= re 60) (GL:gcsqt)))
+                  (princ)))))))
 
 ;;-----------------------------------------------------------------
 					;改对象颜色

@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T23:31:13+08:00",
+    "generated": "2026-12-28T23:34:02+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1136
+    "entry_count": 1137
   },
   "packages": [
     {
@@ -363,7 +363,7 @@
       "version": "1.2.6",
       "category": "文本",
       "description": "@lisp常用文本操作工具。功能有文字对齐、加前后缀、多个单选文本的排版等。",
-      "ai_entries": 72
+      "ai_entries": 73
     },
     {
       "name": "at-validate",
@@ -18392,6 +18392,24 @@
       "doc": "复制并改：复制文字，数字内容加 step，非数字追加 suffix。\n   ents: 文字表；dx/dy: 复制偏移；step: 数字增量（nil=1）；suffix: 非数字后缀。\n   返回复制出的新文字表。",
       "returns": "ename 列表或 nil",
       "example": "(@text:ai-copy-modify ents 100 0 1 \"-copy\")"
+    },
+    {
+      "name": "@text:ai-exedit",
+      "package": "at-text",
+      "namespace": "@text",
+      "local_name": "ai-exedit",
+      "params": [
+        "ent",
+        "content"
+      ],
+      "source_file": "at-text/exedit.lsp",
+      "line": 45,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "动态菜单编辑单选（AI 入口，无交互）：把单个文字的内容改为 content。\n   ent: 单个文字图元 ename（TEXT/MTEXT/ATTRIB/TCH_TEXT）；\n   content: 新内容字符串（不能为空）。\n   返回被编辑的 ename，参数无效或失败返回 nil。\n   示例: (@text:ai-exedit (car (entsel)) \"新文字内容\")",
+      "returns": "ename 或 nil",
+      "example": "(@text:ai-exedit (car (entsel)) \"新文字内容\")"
     },
     {
       "name": "@text:ai-exp-text",

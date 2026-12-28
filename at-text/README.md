@@ -146,6 +146,7 @@
 | `box.lsp` | 文本加框和删框功能 |
 | `translate.lsp` | 文本翻译功能 |
 | `painter.lsp` | 文字刷：格式复制、块内文字递归、天正文字尽力而为 |
+| `exedit.lsp` | 动态菜单编辑单选：点选文字弹出词库 DCL 菜单，选择或输入后写回 |
 
 ## 文字避让（2026-11-30）
 
@@ -187,6 +188,7 @@
 | 输出到剪贴板 | `@text:ai-text2clipboard ents [sep]` | 文字内容写入系统剪贴板 |
 | 词库输入 | `@text:ai-text-lib word pt [style] [height]` | 从词库取词插入为文字 |
 | 外部编辑器书写 | `@text:ai-shell-text pt content [height] [width] [layer] [style]` | 多行文本写成 MTEXT；交互命令 `@text:shell-text` 走外部编辑器临时文件回读 |
+| 动态菜单编辑 | `@text:ai-exedit ent content` | 修改单个文字内容；交互命令 `@text:exedit` 弹出词库单选动态菜单 |
 | 多文件查找替换 | `@text:ai-find find replace [files]` | 在当前活动 dwg 中查找替换（其他图纸切换后分别执行） |
 | 多字符串查找替换 | `@text:ai-find-multi pairs [files] [dry-run]` | 一次执行多组查找→替换，逐组计数，支持预演和防级联（当前活动 dwg） |
 | 替换缺失字库 | `@text:ai-fix-fonts [repl-font] [dry-run]` | 字体文件缺失的样式改为替代字体 |
@@ -440,4 +442,22 @@ TCH_TEXT（不进 `@text:ents-to-infos`）不参与。
 ```lisp
 (@text:ai-shell-text '(0 0) "第一行\n第二行" 3.5 0 nil nil)
 (@text:shell-text)   ;; 菜单「文字工具 → 外部编辑器书写」
+```
+
+## 动态菜单编辑单选（exedit.lsp，2026-12-28）
+
+复现 iMini `mini_exedit`：点选单个文字，弹出「动态菜单编辑单选」DCL，
+词库列表单选点选后实时更新编辑框，也可手工输入新内容，确定后写回原文字。
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `@text:ai-exedit` | `ent content` | AI 无交互：修改单个文字内容，返回 ename 或 nil |
+| `@text:exedit` / `C:EXEDIT` | — | 交互：点选单个文字 → 动态菜单选择词条或输入新内容 |
+| `@text:exedit-word-files` / `@text:exedit-words` | — | 合并内置词库 `floor.txt`/`room.txt` 与附加词库去重 |
+
+配置：`@text:exedit-dict`（附加词库文件路径，UTF-8，一行一词，默认空）。
+
+```lisp
+(@text:ai-exedit (car (entsel)) "三层")
+(@text:exedit)   ;; 菜单「文字工具 → 动态菜单编辑」
 ```

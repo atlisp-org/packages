@@ -64,7 +64,7 @@ CAD 实测（AutoCAD 24.1s）：`QQ甲QQ乙` + `QQA` 经四组映射后得到
 |---|---|---|
 | P1 | mini_text2pl（文字变线） | 需要 TrueType 字形轮廓提取，LISP 层只能近似，且 iMini 用外部 text2svg |
 | P1 | mini_shell_text（外部编辑器书写） | ✅ 2026-12-28 已完成：`shell-text.lsp` 实现 `@text:ai-shell-text` / `@text:shell-text`，外部编辑器临时文件回读为 MTEXT（详见文末）。 |
-| P2 | mini_exedit（动态菜单编辑） | 依赖 iMini 自有数字面板机制 |
+| P2 | mini_exedit（动态菜单编辑） | ✅ 2026-12-28 已完成：`exedit.lsp` 实现 `@text:ai-exedit` / `@text:exedit` / `C:EXEDIT`，动态 DCL 菜单词库单选联动编辑框（详见文末）。 |
 | P2 | mini_style_any/hz/khz | 已由 fonts 包 `fonts:ai-style*` 覆盖 |
 
 ### 已知限制
@@ -197,3 +197,21 @@ TCH_TEXT 不参与（`@text:ents-to-infos` 只认 TEXT/MTEXT/ATTRIB）。
   `@text:shell-height`、`@text:shell-width`。
 - 菜单「文字工具 → 外部编辑器书写」；MTEXT 直接改内容，TEXT 多行时替换为 MTEXT，
   ATTRIB/TCH 等多行压平为空格；临时文件用后删除。
+
+## 2026-12-28 动态菜单编辑单选（exedit.lsp）✅
+
+复现 iMini `mini_exedit`（Autoload「动态菜单编辑文字」），用本包 DCL + 词库机制
+替代 iMini 自有数字面板：
+
+- 新增 `exedit.lsp`：
+  - `@text:ai-exedit`（AI 无交互）：`(ent content)` 把单个文字内容改为 content，
+    支持 TEXT/MTEXT/ATTRIB/TCH_TEXT，返回 ename，无效/失败返回 nil。
+  - `@text:exedit` / `C:EXEDIT`：点选单个文字 → 弹出「动态菜单编辑单选」DCL，
+    词库列表（单选）点选词条实时联动「当前文字」编辑框，也可手工修改，
+    确定后写回原文字；取消/空内容不改动。
+  - `@text:exedit-word-files` / `@text:exedit-words`：合并内置词库
+    `floor.txt`、`room.txt` 与配置 `@text:exedit-dict` 指定附加词库并去重。
+- 配置：`@text:exedit-dict`（附加词库路径，默认空）。
+- 菜单「文字工具 → 动态菜单编辑」；`pkg.lsp` 已加入 `exedit`。
+- `atlisp-lint` 0 error；真机 AutoCAD 端点当时繁忙未能新建临时文档，DCL 交互与
+  `@text:ai-exedit` / 词表读取待 CAD 实测。

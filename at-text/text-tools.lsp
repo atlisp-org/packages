@@ -9,6 +9,7 @@
  '(("文字工具"
     ("词库输入" "(@text:text-lib)")
     ("外部编辑器书写" "(@text:shell-text)")
+    ("动态菜单编辑" "(@text:exedit)")
     ("全能文字编辑" "(@text:sedit)")
     ("文字批量更改Cht" "(@text:cht)")
     ("文字重排版" "(@text:text-order)")

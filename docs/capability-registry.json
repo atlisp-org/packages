@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T06:18:34+08:00",
+    "generated": "2026-12-29T06:19:23+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -5104,9 +5104,7 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：根据所选曲线生成段号/长度/累计长表格，支持按图层或块分组。\ncurves: 选择集、单个 ename 或 ename 列表；pt: 表格插入点；\ngroup-by: nil 不分组，\"layer\" 按图层，\"block\" 按块。",
-      "returns": "返回表格 ename，失败返回 nil。",
-      "example": "(at-curve:ai-length-table (ssget \"_X\" '((0 . \"LWPOLYLINE\"))) '(0 0 0) \"layer\")"
+      "doc": "AI 调用入口：根据所选曲线生成段号/长度/累计长表格，支持按图层或块分组。\n参数：curves 为选择集、单个 ename 或 ename 列表；pt 为表格插入点；\ngroup-by 为 nil 不分组、\"layer\" 按图层、\"block\" 按块。\n返回：成功返回生成的表格 ename，失败（未选择有效曲线、表格模块未加载或生成失败）返回 nil。\n示例：(at-curve:ai-length-table (ssget \"_X\" '((0 . \"LWPOLYLINE\"))) '(0 0 0) \"layer\")"
     },
     {
       "name": "at-curve:ai-midline",

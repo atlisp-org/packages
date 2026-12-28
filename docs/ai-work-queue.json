@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 273,
+      "total": 275,
       "by_kind": {
         "compliance-mapping": 27,
         "docstring-missing": 1,
-        "example-missing": 132,
-        "returns-missing": 113
+        "example-missing": 133,
+        "returns-missing": 114
       },
       "registry_entries": 1153,
       "compliance_rules": 48,
@@ -1412,6 +1412,19 @@
         "package": "at-color",
         "source_file": "at-color/color-change.lsp",
         "line": 63
+      },
+      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
+    },
+    {
+      "id": "example:at-curve:ai-length-table",
+      "kind": "example-missing",
+      "priority": "P2",
+      "title": "为 at-curve:ai-length-table 补可执行的调用示例",
+      "evidence": {
+        "entry": "at-curve:ai-length-table",
+        "package": "at-curve",
+        "source_file": "at-curve/at-curve.lsp",
+        "line": 227
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -2881,6 +2894,19 @@
         "package": "at-color",
         "source_file": "at-color/color-change.lsp",
         "line": 63
+      },
+      "acceptance": "returns 非空；doc 与实现一致"
+    },
+    {
+      "id": "returns:at-curve:ai-length-table",
+      "kind": "returns-missing",
+      "priority": "P2",
+      "title": "为 at-curve:ai-length-table 明确返回值说明",
+      "evidence": {
+        "entry": "at-curve:ai-length-table",
+        "package": "at-curve",
+        "source_file": "at-curve/at-curve.lsp",
+        "line": 227
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

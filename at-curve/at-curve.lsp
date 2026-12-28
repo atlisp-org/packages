@@ -226,10 +226,10 @@ rows 列：不分组为 (段号 长度 累计长)；分组为 (分组 段号 长
 
 (defun at-curve:ai-length-table (curves pt group-by / lst data headers rows ent)
   "AI 调用入口：根据所选曲线生成段号/长度/累计长表格，支持按图层或块分组。
-curves: 选择集、单个 ename 或 ename 列表；pt: 表格插入点；
-group-by: nil 不分组，\"layer\" 按图层，\"block\" 按块。"
-  "返回表格 ename，失败返回 nil。"
-  "(at-curve:ai-length-table (ssget \"_X\" '((0 . \"LWPOLYLINE\"))) '(0 0 0) \"layer\")"
+参数：curves 为选择集、单个 ename 或 ename 列表；pt 为表格插入点；
+group-by 为 nil 不分组、\"layer\" 按图层、\"block\" 按块。
+返回：成功返回生成的表格 ename，失败（未选择有效曲线、表格模块未加载或生成失败）返回 nil。
+示例：(at-curve:ai-length-table (ssget \"_X\" '((0 . \"LWPOLYLINE\"))) '(0 0 0) \"layer\")"
   (setq lst (at-curve::ename-list curves))
   (if (null lst)
       (progn (princ "\nat-curve: 未选择有效曲线，未生成长度表。") nil)

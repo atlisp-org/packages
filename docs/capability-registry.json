@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:41:20+08:00",
+    "generated": "2026-12-29T07:42:34+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -7057,7 +7057,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1967,
+      "line": 1968,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -7076,7 +7076,7 @@
         "layer"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1550,
+      "line": 1551,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -7326,7 +7326,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1292,
+      "line": 1293,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -7566,7 +7566,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用：曲线(线/弧/圆/样条/椭圆/多段线)转多段线，返回新多段线列表\n参数: ents 图元或列表, tol 弦高(nil=1.0, 0=保留弧段), del 删除原对象\n示例: (at-edit:ai-curve2pline (ssget) 0.5 T)"
+      "doc": "AI 调用：曲线(线/弧/圆/样条/椭圆/多段线)转多段线\n参数: ents 图元或列表, tol 弦高(nil=1.0, 0=保留弧段), del 删除原对象",
+      "returns": "新多段线列表或 nil",
+      "example": "(at-edit:ai-curve2pline (ssget) 0.5 T)"
     },
     {
       "name": "at-edit:ai-cut-distance",
@@ -7691,7 +7693,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1355,
+      "line": 1356,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -7802,7 +7804,7 @@
         "ents"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2053,
+      "line": 2054,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -7894,7 +7896,7 @@
         "depth"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1721,
+      "line": 1722,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8066,7 +8068,7 @@
         "tol"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2378,
+      "line": 2379,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8581,7 +8583,7 @@
         "side"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2480,
+      "line": 2481,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8749,7 +8751,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1446,
+      "line": 1447,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8765,7 +8767,7 @@
         "inners"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2222,
+      "line": 2223,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8785,7 +8787,7 @@
         "ltype"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2191,
+      "line": 2192,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8804,7 +8806,7 @@
         "layer"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2156,
+      "line": 2157,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -8877,7 +8879,7 @@
         "del-src"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1614,
+      "line": 1615,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9029,7 +9031,7 @@
         "tol"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1237,
+      "line": 1238,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9524,7 +9526,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1751,
+      "line": 1752,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9539,7 +9541,7 @@
         "state"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2086,
+      "line": 2087,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

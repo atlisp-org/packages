@@ -1170,9 +1170,10 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
 
 (defun at-edit:ai-curve2pline (ents tol del / ents2 res e segs ty pl lay
                                  used)
-  "AI 调用：曲线(线/弧/圆/样条/椭圆/多段线)转多段线，返回新多段线列表
-参数: ents 图元或列表, tol 弦高(nil=1.0, 0=保留弧段), del 删除原对象
-示例: (at-edit:ai-curve2pline (ssget) 0.5 T)"
+  "AI 调用：曲线(线/弧/圆/样条/椭圆/多段线)转多段线
+参数: ents 图元或列表, tol 弦高(nil=1.0, 0=保留弧段), del 删除原对象"
+  "新多段线列表或 nil"
+  "(at-edit:ai-curve2pline (ssget) 0.5 T)"
   (setq ents2 (at-edit:pl-ents ents))
   (if (null ents2)
     nil

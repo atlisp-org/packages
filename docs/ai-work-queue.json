@@ -2022,7 +2022,7 @@
         "entry": "composing:ai-nest",
         "package": "composing",
         "source_file": "composing/nest-composing.lsp",
-        "line": 141
+        "line": 287
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -2035,7 +2035,7 @@
         "entry": "composing:ai-nest-draw",
         "package": "composing",
         "source_file": "composing/nest-composing.lsp",
-        "line": 174
+        "line": 320
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -3374,7 +3374,7 @@
         "entry": "composing:ai-nest",
         "package": "composing",
         "source_file": "composing/nest-composing.lsp",
-        "line": 141
+        "line": 287
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -3387,7 +3387,7 @@
         "entry": "composing:ai-nest-draw",
         "package": "composing",
         "source_file": "composing/nest-composing.lsp",
-        "line": 174
+        "line": 320
       },
       "acceptance": "returns 非空；doc 与实现一致"
     }

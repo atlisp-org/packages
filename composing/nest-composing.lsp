@@ -1,5 +1,6 @@
 ;;; nest-composing.lsp — 全能材料排版（矩形嵌套）
-;;; FFD（First-Fit Decreasing）算法：把一组矩形件排入多张板材，输出每件摆放坐标。
+;;; FFD（First-Fit Decreasing）+ MaxRects（Best Short Side Fit）算法：
+;;; 把一组矩形件排入多张板材，输出每件摆放坐标。
 ;;; 复现 iMini 的 mini_unest 核心功能（本包为纯 LISP 实现，iMini 为 C++ exe）。
 ;;; 注：部分 CAD（如 ZWCAD）无 startundo/endundo，统一用 UNDO Begin/End 命令实现。
 
@@ -85,12 +86,146 @@
                         (setq done T)))))))))
   p)
 
+;;; ---------------------------------------------------------------------------
+;;; MaxRects 剩余空间管理（FFD + Best Short Side Fit）
+;;; 用「加了间隙的矩形」在 (板宽+gap, 板高+gap) 的容器内排布：
+;;; 每个已放件向右/向上扩展 gap，既保证件间距不小于 gap，又允许件贴板边。
+;;; ---------------------------------------------------------------------------
+
+(defun composing:maxrects-intersects-p (a b / ax ay aw ah bx by bw bh)
+  "判断两个矩形 (x y 宽 高) 是否相交（容差 1e-6）。"
+  (setq ax (car a) ay (cadr a) aw (caddr a) ah (cadddr a)
+        bx (car b) by (cadr b) bw (caddr b) bh (cadddr b))
+  (and (< ax (+ bx bw -1e-6))
+       (< bx (+ ax aw -1e-6))
+       (< ay (+ by bh -1e-6))
+       (< by (+ ay ah -1e-6))))
+
+(defun composing:maxrects-contained-p (a b / ax ay aw ah bx by bw bh)
+  "判断矩形 a 是否完全包含于矩形 b（容差 1e-6）。"
+  (setq ax (car a) ay (cadr a) aw (caddr a) ah (cadddr a)
+        bx (car b) by (cadr b) bw (caddr b) bh (cadddr b))
+  (and (>= (+ ax 1e-6) bx)
+       (>= (+ ay 1e-6) by)
+       (<= (+ ax aw) (+ bx bw 1e-6))
+       (<= (+ ay ah) (+ by bh 1e-6))))
+
+(defun composing:maxrects-prune (rects / kept newkept r k bad)
+  "去掉被其他空闲矩形完全包含的矩形，返回精简后的空闲矩形列表。"
+  (setq kept nil)
+  (foreach r rects
+    (setq bad nil
+          newkept nil)
+    (foreach k kept
+      (cond
+        ((composing:maxrects-contained-p r k)
+         (setq bad T)
+         (setq newkept (cons k newkept)))
+        ((composing:maxrects-contained-p k r)
+         (setq newkept newkept))
+        (t
+         (setq newkept (cons k newkept)))))
+    (if bad
+        (setq kept newkept)
+      (setq kept (cons r newkept))))
+  (reverse kept))
+
+(defun composing:maxrects-split (free used / ux uy uw uh out f fx fy fw fh)
+  "把已占用矩形 used 从空闲矩形列表 free 中切分出来，返回新的空闲矩形列表。"
+  (setq ux (car used)
+        uy (cadr used)
+        uw (caddr used)
+        uh (cadddr used)
+        out nil)
+  (foreach f free
+    (setq fx (car f)
+          fy (cadr f)
+          fw (caddr f)
+          fh (cadddr f))
+    (if (composing:maxrects-intersects-p f used)
+        (progn
+          (if (> (- ux fx) 1e-6)
+              (setq out (cons (list fx fy (- ux fx) fh) out)))
+          (if (> (- (+ fx fw) (+ ux uw)) 1e-6)
+              (setq out (cons (list (+ ux uw) fy (- (+ fx fw) (+ ux uw)) fh) out)))
+          (if (> (- uy fy) 1e-6)
+              (setq out (cons (list fx fy fw (- uy fy)) out)))
+          (if (> (- (+ fy fh) (+ uy uh)) 1e-6)
+              (setq out (cons (list fx (+ uy uh) fw (- (+ fy fh) (+ uy uh))) out))))
+      (setq out (cons f out))))
+  (composing:maxrects-prune out))
+
+(defun composing:maxrects-find (free w h gap rotate
+                                / orients best o ow oh i f fx fy fw fh
+                                uw uh lw lh short long area ok
+                                best-short best-long best-area best-y best-x
+                                best-rot)
+  "在空闲矩形列表中为件 (w h) 找最优位置（Best Short Side Fit）。
+返回 (x y 宽 高)，失败返回 nil；rotate 非 nil 时允许旋转 90°。"
+  (setq orients (list (list w h)))
+  (if rotate
+      (setq orients (append orients (list (list h w)))))
+  (setq best nil
+        best-short nil
+        best-long nil
+        best-area nil
+        best-y nil
+        best-x nil
+        best-rot nil
+        i 0)
+  (foreach o orients
+    (setq ow (car o)
+          oh (cadr o)
+          uw (+ ow gap)
+          uh (+ oh gap))
+    (foreach f free
+      (setq fx (car f)
+            fy (cadr f)
+            fw (caddr f)
+            fh (cadddr f))
+      (if (and (>= (+ fw 1e-9) uw)
+               (>= (+ fh 1e-9) uh))
+          (progn
+            (setq lw (- fw uw)
+                  lh (- fh uh)
+                  short (min lw lh)
+                  long (max lw lh)
+                  area (- (* fw fh) (* uw uh)))
+            (if (null best)
+                (setq ok T)
+              (cond
+                ((< short (- best-short 1e-6)) (setq ok T))
+                ((> short (+ best-short 1e-6)) (setq ok nil))
+                ((< long (- best-long 1e-6)) (setq ok T))
+                ((> long (+ best-long 1e-6)) (setq ok nil))
+                ((< area (- best-area 1e-6)) (setq ok T))
+                ((> area (+ best-area 1e-6)) (setq ok nil))
+                ((< fy (- best-y 1e-6)) (setq ok T))
+                ((> fy (+ best-y 1e-6)) (setq ok nil))
+                ((< fx (- best-x 1e-6)) (setq ok T))
+                ((> fx (+ best-x 1e-6)) (setq ok nil))
+                ((< i best-rot) (setq ok T))
+                (t (setq ok nil))))
+            (if ok
+                (setq best (list fx fy ow oh)
+                      best-short short
+                      best-long long
+                      best-area area
+                      best-y fy
+                      best-x fx
+                      best-rot i)))))
+    (setq i (1+ i)))
+  best)
+
 (defun composing:nest-rects (items sheet-w sheet-h gap rotate
-                             / rects rec w h n i placed sheet-items sheets p
-                             x y pw ph rot)
-  "FFD 矩形嵌套：把 items ((宽 高 数量)...) 排入多张板材。"
+                             / rects rec w h n i seq placed sheet-items sheets p
+                             x y pw ph rot free cw ch used)
+  "FFD + MaxRects 矩形嵌套：把 items ((宽 高 数量)...) 排入多张板材。"
   "返回 ((版次 (件号 x y 宽 高 旋转) ...) ...)，件号从 1 连续编号，旋转 1 表示旋转 90°。"
-  (setq rects nil)
+  "先按面积降序（FFD），每件用 MaxRects 空闲矩形 Best Short Side Fit 选位，"
+  "当前板放不下时换新板继续排。"
+  (setq rects nil
+        seq 0)
   (foreach rec items
     (setq w (car rec)
           h (cadr rec)
@@ -99,28 +234,37 @@
         (setq n 1))
     (setq i 0)
     (while (< i n)
-      (setq rects (cons (list w h) rects))
+      (setq rects (cons (list w h seq) rects)
+            seq (1+ seq))
       (setq i (1+ i))))
+  ;; 用序号打破面积相同件的并列，避免 vl-sort 去重导致同尺寸件丢失
   (setq rects
         (vl-sort rects
                  (function
                   (lambda (a b)
-                    (> (* (car a) (cadr a)) (* (car b) (cadr b)))))))
+                    (if (equal (* (car a) (cadr a)) (* (car b) (cadr b)) 1e-9)
+                        (< (caddr a) (caddr b))
+                      (> (* (car a) (cadr a)) (* (car b) (cadr b))))))))
   (setq placed nil
         sheet-items nil
         sheets nil
-        i 1)
+        i 1
+        cw (+ sheet-w gap)
+        ch (+ sheet-h gap)
+        free (list (list 0.0 0.0 cw ch)))
   (foreach rec rects
     (setq w (car rec)
           h (cadr rec))
-    (setq p (composing:nest-place w h placed gap sheet-w sheet-h rotate))
+    (setq p (composing:maxrects-find free w h gap rotate))
     (if (null p)
         (progn
           (if sheet-items
-              (setq sheets (append sheets (list sheet-items))))
-          (setq placed nil
-                sheet-items nil)
-          (setq p (composing:nest-place w h nil gap sheet-w sheet-h rotate))))
+              (progn
+                (setq sheets (append sheets (list sheet-items)))
+                (setq placed nil
+                      sheet-items nil
+                      free (list (list 0.0 0.0 cw ch)))
+                (setq p (composing:maxrects-find free w h gap rotate))))))
     (if p
         (progn
           (setq x (car p)
@@ -129,6 +273,8 @@
                 ph (cadddr p))
           (setq rot (if (equal pw w 1e-6) 0 1))
           (setq placed (append placed (list (list x y pw ph))))
+          (setq used (list x y (+ pw gap) (+ ph gap)))
+          (setq free (composing:maxrects-split free used))
           (setq sheet-items
                 (append sheet-items (list (list i x y pw ph rot))))
           (setq i (1+ i)))
@@ -139,7 +285,7 @@
   sheets)
 
 (defun composing:ai-nest (items sheet-w sheet-h gap rotate)
-  "AI 调用入口：FFD 矩形嵌套排版，无交互，失败返回 nil。
+  "AI 调用入口：FFD + MaxRects 矩形嵌套排版，无交互，失败返回 nil。
 参数: items ((宽 高 数量)...)、sheet-w/sheet-h 板尺寸、gap 件间距、
       rotate T 允许旋转 90° / nil 不允许。
 示例: (composing:ai-nest '((400 300 5) (600 200 3)) 1220 2440 10 T)"
@@ -288,9 +434,9 @@
 
 (defun composing:unest (/ sheet-w sheet-h gap rotate ans items ss ent nums w h n
                           txt result st)
-  "交互入口：矩形嵌套排版（FFD 算法）。输入板尺寸、间距、旋转选项与件清单。
+  "交互入口：矩形嵌套排版（FFD + MaxRects 算法）。输入板尺寸、间距、旋转选项与件清单。
 件清单可从选中文字读取（每字含 \"宽 高 数量\" 三个数），也可手输 \"宽 高 数量\"。"
-  (@::prompt "矩形嵌套排版（FFD）：把一组矩形件排入多张板材。")
+  (@::prompt "矩形嵌套排版（FFD + MaxRects）：把一组矩形件排入多张板材。")
   (setq sheet-w (getdist "\n板材宽度:"))
   (setq sheet-h (getdist "\n板材高度:"))
   (if (not (and sheet-w sheet-h (> sheet-w 0) (> sheet-h 0)))

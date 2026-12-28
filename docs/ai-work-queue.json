@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 220,
+      "total": 218,
       "by_kind": {
         "compliance-mapping": 26,
         "docstring-missing": 1,
-        "example-missing": 100,
-        "returns-missing": 93
+        "example-missing": 99,
+        "returns-missing": 92
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -799,19 +799,6 @@
         "package": "at-arch",
         "source_file": "at-arch/win.lsp",
         "line": 65
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:at-arch:ai-elev",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-elev 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-arch:ai-elev",
-        "package": "at-arch",
-        "source_file": "at-arch/symbol.lsp",
-        "line": 12
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -2008,19 +1995,6 @@
         "package": "at-arch",
         "source_file": "at-arch/win.lsp",
         "line": 65
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-arch:ai-elev",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-elev 明确返回值说明",
-      "evidence": {
-        "entry": "at-arch:ai-elev",
-        "package": "at-arch",
-        "source_file": "at-arch/symbol.lsp",
-        "line": 12
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

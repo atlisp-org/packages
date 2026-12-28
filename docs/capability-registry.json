@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:28:29+08:00",
+    "generated": "2026-12-29T07:29:30+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -1669,7 +1669,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：建筑标高。在 pt 画倒三角标高符号与标高值文字。\npt: 标高基准点（符号最低点，list x y [z]）。\nvalue: 标高值字符串（如 \"±0.000\"）；nil 取 0.000。\nreturn: 创建实体 ename 列表；缺参返回 nil。\n示例: (at-arch:ai-elev '(0 0) \"±0.000\")"
+      "doc": "AI 入口：建筑标高。在 pt 画倒三角标高符号与标高值文字。\npt: 标高基准点（符号最低点，list x y [z]）。\nvalue: 标高值字符串（如 \"±0.000\"）；nil 取 0.000。",
+      "returns": "创建实体 ename 列表；缺参返回 nil。",
+      "example": "(at-arch:ai-elev '(0 0) \"±0.000\")"
     },
     {
       "name": "at-arch:ai-elevator",

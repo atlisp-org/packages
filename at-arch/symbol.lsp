@@ -12,9 +12,9 @@
 (defun at-arch:ai-elev (pt value / layer res h w c1 c2)
   "AI 入口：建筑标高。在 pt 画倒三角标高符号与标高值文字。
 pt: 标高基准点（符号最低点，list x y [z]）。
-value: 标高值字符串（如 \"±0.000\"）；nil 取 0.000。
-return: 创建实体 ename 列表；缺参返回 nil。
-示例: (at-arch:ai-elev '(0 0) \"±0.000\")"
+value: 标高值字符串（如 \"±0.000\"）；nil 取 0.000。"
+  "创建实体 ename 列表；缺参返回 nil。"
+  "(at-arch:ai-elev '(0 0) \"±0.000\")"
   (if (null pt)
       (progn (princ "ai-elev: pt 缺失。") nil)
       (progn

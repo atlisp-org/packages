@@ -14,7 +14,7 @@
 | 优先级 | 项目 | 说明 |
 |---|---|---|
 | P1 | 截图带图框裁切 | ✅ 2026-12-27 `@plot:ai-screenshot-frame` / `@plot:screenshot-frame`：按图框外框、序号（按左上角排序）或图框内一点定位图框，以图框边界裁切截图区域；`@plot:ai-screenshot` 亦兼容图框外框/记录 |
-| P2 | 拆图后批量打印队列 | 拆完统一打印，支持每布局不同页面设置（文件夹批打已落地：`@plot:ai-plot-dir`） |
+| P2 | 拆图后批量打印队列 | ✅ 2026-12-28 `@plot:ai-split-by-layout` 拆图后先收集打印任务、再统一走 `@plot:run-plot-queue` 顺序队列（逐项失败隔离）；`@plot:layout-page-setup` 按每个布局纸幅生成独立页面设置（竖版自动横向 media + 90° 旋转），支持 `setups` 按布局名覆盖；新增 AI 入口 `@plot:ai-plot-queue` |
 | P2 | 截图分辨率/DPI 参数 | 当前用视口像素尺寸 |
 
 ## 已知限制

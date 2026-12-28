@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T20:46:33+08:00",
+    "generated": "2026-12-28T20:50:00+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1095
+    "entry_count": 1096
   },
   "packages": [
     {
@@ -276,10 +276,10 @@
     },
     {
       "name": "at-plot",
-      "version": "0.0.19",
+      "version": "0.0.20",
       "category": "打印输出",
       "description": "@lisp 打印输出辅助工具，含批量打印、多图打印、智能识别图框。",
-      "ai_entries": 6
+      "ai_entries": 7
     },
     {
       "name": "at-pm",
@@ -14493,6 +14493,23 @@
       "returns": "string 或 nil"
     },
     {
+      "name": "@plot:ai-plot-queue",
+      "package": "at-plot",
+      "namespace": "@plot",
+      "local_name": "ai-plot-queue",
+      "params": [
+        "jobs"
+      ],
+      "source_file": "at-plot/split-layout.lsp",
+      "line": 366,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：顺序执行批量打印队列，逐项失败隔离，每项支持独立页面设置。\njobs: 任务表，每项 alist：((\"dwg\" . 文件) (\"pdf\" . 输出) (\"setup\" . 页面设置))；\nsetup 可用 @plot:layout-page-setup 生成，nil 时按该 dwg 布局尺寸自动推导，\n也可只给 ((\"media\" . canonical 名) (\"rotation\" . 角度)) 覆盖。",
+      "returns": "list - ((成功 PDF...) (失败 (文件 . 原因)...))；空队列返回 nil",
+      "example": "示例: (@plot:ai-plot-queue (list (@plot:plot-job \"D:/a.dwg\" \"D:/a.pdf\" nil)))"
+    },
+    {
       "name": "@plot:ai-screenshot",
       "package": "at-plot",
       "namespace": "@plot",
@@ -14542,7 +14559,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：按布局把当前图形拆分为独立 dwg，返回生成的文件列表，失败返回 nil。\nout-dir: 输出目录（不存在则创建）\nto-pdf: T 时同时把每个布局整幅打印为 PDF（尽力而为）\n示例: (@plot:ai-split-by-layout \"D:/Layouts\" nil)"
+      "doc": "AI 调用入口：按布局把当前图形拆分为独立 dwg，返回生成的文件列表，失败返回 nil。\nout-dir: 输出目录（不存在则创建）\nto-pdf: T 时拆完后按打印队列统一输出 PDF（每个布局独立页面设置）；\n        也可传 alist：((\"print\" . T)\n                        (\"setups\" . ((\"布局名\" . ((\"media\" . 名)) ...))))\n示例: (@plot:ai-split-by-layout \"D:/Layouts\" nil)",
+      "returns": "list - 生成的 dwg 路径表；失败 nil",
+      "example": "示例: (@plot:ai-split-by-layout \"D:/Layouts\" T)"
     },
     {
       "name": "@pm:ai-atom-name",

@@ -9,14 +9,14 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 259,
+      "total": 257,
       "by_kind": {
         "compliance-mapping": 27,
         "docstring-missing": 1,
-        "example-missing": 125,
-        "returns-missing": 106
+        "example-missing": 124,
+        "returns-missing": 105
       },
-      "registry_entries": 1095,
+      "registry_entries": 1096,
       "compliance_rules": 48,
       "benchmark_cases": 12
     }
@@ -619,19 +619,6 @@
         "package": "at-plot",
         "source_file": "at-plot/export.lsp",
         "line": 266
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:@plot:ai-split-by-layout",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @plot:ai-split-by-layout 补可执行的调用示例",
-      "evidence": {
-        "entry": "@plot:ai-split-by-layout",
-        "package": "at-plot",
-        "source_file": "at-plot/split-layout.lsp",
-        "line": 79
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -2231,19 +2218,6 @@
         "package": "at-plot",
         "source_file": "at-plot/batch.lsp",
         "line": 118
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:@plot:ai-split-by-layout",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 @plot:ai-split-by-layout 明确返回值说明",
-      "evidence": {
-        "entry": "@plot:ai-split-by-layout",
-        "package": "at-plot",
-        "source_file": "at-plot/split-layout.lsp",
-        "line": 79
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

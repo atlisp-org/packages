@@ -108,7 +108,35 @@
 ;;; ============================================================
 ;;; 设备插入
 ;;; ============================================================
-(defun @elec:menu-insert-equip (/ equip-list choice downfile)
+(defun @elec:down-dwg (downfile / fullfile ret tries)
+  "下载设备 dwg 并确认落盘（I4：替代固定 sleep 3 的下载竞态等待）。
+  downfile 为 packages/ 下的相对路径（如 \"at-elec/开关.dwg\"）。
+  流程：调用 @:down-pkg-file 后检查返回值，再每 1 秒重试 findfile，最多 10 次。
+  成功返回本地完整路径，失败返回 nil（princ 提示原因）。
+示例: (@elec:down-dwg \"at-elec/开关.dwg\")"
+  (setq fullfile (strcat "packages/" downfile))
+  (if (findfile fullfile)
+      fullfile
+      (progn
+        (@:load-module 'pkgman)
+        (setq ret (@:down-pkg-file (@:uri) downfile "stable"))
+        (if (findfile fullfile)
+            fullfile
+            (progn
+              (setq tries 0)
+              (while (and (null (findfile fullfile)) (< tries 10))
+                (sleep 1)
+                (setq tries (1+ tries)))
+              (if (findfile fullfile)
+                  fullfile
+                (progn
+                  (princ (strcat "\n设备文件下载失败: " downfile
+                                 (if (null ret)
+                                     "（服务器返回 nil，请检查网络）"
+                                     "（已发起下载但文件未出现，请检查目录/网络）")))
+                  nil)))))))
+
+(defun @elec:menu-insert-equip (/ equip-list choice downfile fullfile)
   (@:help '("插入电气设备图块"))
   (@:prompt "请选择要插入的设备类型:")
   (setq equip-list
@@ -117,13 +145,12 @@
   (if choice
       (progn
         (setq downfile (strcat "at-elec/" choice ".dwg"))
-        (if (null (findfile (strcat "packages/" downfile)))
+        (setq fullfile (strcat "packages/" downfile))
+        (if (null (findfile fullfile))
             (progn
-              (@:load-module 'pkgman)
-              (@:down-pkg-file (@:uri) downfile "stable")
               (@:alert (strcat "正在下载所需的dwg文件, 请稍候。"))
-              (sleep 3)))
-        (if (findfile (strcat "packages/" downfile))
+              (@elec:down-dwg downfile)))
+        (if (findfile fullfile)
             (progn
               (ui:dyndraw
                (block:insert choice

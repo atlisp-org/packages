@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-28T20:05:53+08:00",
+    "generated": "2026-12-28T20:07:35+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -15083,11 +15083,11 @@
         "frames"
       ],
       "source_file": "at-scale/panel.lsp",
-      "line": 97,
+      "line": 166,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 入口：检查图框比例是否与当前绘图比例一致。\nframes: 图框表/选择集/nil（nil 取全图 INSERT，需 at-pm 的 @pm:get-all-frames）。\n返回 ((图框 实际 期望) ...)，无图框/全部一致返回 nil。",
+      "doc": "AI 入口：出图前检查图框比例是否与当前绘图比例一致。\nframes: 图框表/选择集/单个 ename/nil。nil 时优先按 at-pm 配置的图框块\n(@pm:tukuang) 过滤 INSERT，未配置或未加载 at-pm 时检查全图 INSERT。\n返回 ((图框 实际比例 期望比例) ...)；无图框或全部一致返回 nil。\n示例: (at-scale:ai-check-frame nil)",
       "returns": "list 或 nil",
       "example": "(at-scale:ai-check-frame nil)"
     },
@@ -15101,11 +15101,11 @@
         "scale"
       ],
       "source_file": "at-scale/panel.lsp",
-      "line": 4,
+      "line": 37,
       "interactive": false,
-      "write": false,
+      "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：批量改写已有标注的 DIMSCALE（ScaleFactor），返回修改数。\ndims: 标注表/选择集；scale: 比例（nil 取当前 @::draw-scale）。",
+      "doc": "AI 入口：批量改写已有标注的 DIMSCALE（ScaleFactor，DXF 144），返回修改数。\ndims: 标注 ename 表/选择集/单个 ename；scale: 比例（nil 取当前 @::draw-scale）。\n说明: 逐个标注写 ScaleFactor，VLA 失败时以 DXF 144 兜底；不修改当前 DIMSCALE 变量。\n返回整数（修改成功的标注数），参数无效返回 0。\n示例: (at-scale:ai-dims (pickset:to-list (ssget)) 100)",
       "returns": "整数",
       "example": "(at-scale:ai-dims (pickset:to-list (ssget)) 100)"
     },
@@ -15204,7 +15204,7 @@
         "scale"
       ],
       "source_file": "at-scale/panel.lsp",
-      "line": 32,
+      "line": 60,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -15222,7 +15222,7 @@
         "scope"
       ],
       "source_file": "at-scale/panel.lsp",
-      "line": 86,
+      "line": 114,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -15239,7 +15239,7 @@
         "vp"
       ],
       "source_file": "at-scale/panel.lsp",
-      "line": 54,
+      "line": 82,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -15257,7 +15257,7 @@
         "vp"
       ],
       "source_file": "at-scale/panel.lsp",
-      "line": 71,
+      "line": 99,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

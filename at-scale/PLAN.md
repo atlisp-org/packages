@@ -18,8 +18,8 @@
 - ✅ 比例面板（DCL）：输入框 + 常用比例单选 + 专业画法，对齐 SLdesign
   `比例系统-模型空间.jpg` 的布局。
 - ✅ 视口比例联动：布局视口内按视口比例自动换算字高（与 `at-layout` 合并）。
-- ⬜ 图框比例：与 `at-pm` 图框自适应结合，出图前校验比例是否一致。
-- ⬜ 已有标注批量改写 DIMSCALE（当前只改当前样式变量）。
+- ✅ 图框比例：与 `at-pm` 图框自适应结合，出图前校验比例是否一致。
+- ✅ 已有标注批量改写 DIMSCALE（当前只改当前样式变量）。
 
 ## 补全 4 项（✅ 2026-11-30）
 
@@ -51,3 +51,17 @@
     模型空间/图纸空间行为不变，保持既有契约。
   - `at-scale:ai-vp-get` / `at-scale:ai-vp-h` / `at-scale:ai-vp-apply`（`panel.lsp`）：
     查询视口比例、按视口比例换算字高、把视口比例联动设为绘图比例并应用到图面。
+
+## 图框比例校验 / 已有标注批量 DIMSCALE（✅ 2026-12-28）
+
+- P1「图框比例：与 at-pm 图框自适应结合，出图前校验比例是否一致」落地：
+  - 新增 `at-scale:frame-scale`（`panel.lsp`）：优先读块属性「比例」（支持 `1:100`/`100`），
+    无属性时用插入比例 41 组码 ×100 兜底，与 `@pm:frame-modify-scale` 口径一致。
+  - 新增 `at-scale:frame-candidates`：已加载 at-pm 且配置了 `@pm:tukuang` 时复用
+    `@pm:get-frames-backend` 只校验图框块，未加载/未配置时回退全图 INSERT。
+  - `at-scale:ai-check-frame`：出图前按当前绘图比例校验，返回不一致项
+    `((图框 实际 期望) ...)`，一致时返回 `nil`。
+- P1「已有标注批量改写 DIMSCALE（当前只改当前样式变量）」落地：
+  - 新增 `at-scale:dim-set-scale`（`panel.lsp`）：对单个 DIMENSION 写 VLA
+    `ScaleFactor`（DXF 144），VLA 失败时用 `entmod` 写 144 组码兜底；跳过非标注图元。
+  - `at-scale:ai-dims` 改为逐个调用上述 helper，返回实际改写数，不修改当前 DIMSCALE 变量。

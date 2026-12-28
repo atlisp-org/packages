@@ -79,12 +79,12 @@
 |---|---|---|
 | `at-scale:panel` / `C:HTPANEL` | — | DCL 面板：比例输入框（支持 `100`/`1:100`）+ 字高/填充预览 + 常用比例单选 + 专业画法单选 |
 | `at-scale:panel-dcl` | — | 返回面板 DCL 行表（供测试/定制，无交互） |
-| `at-scale:ai-dims` | `dims scale` | 批量改已有标注 ScaleFactor，返回修改数 |
+| `at-scale:ai-dims` | `dims scale` | 批量改已有标注 ScaleFactor（VLA + DXF 144 兜底），返回修改数；单标注入口 `at-scale:dim-set-scale` |
 | `at-scale:ai-viewport` | `vp scale` | 设置视口 CustomScale=1/scale（nil=当前视口） |
 | `at-scale:ai-vp-get` | `vp` | 读取布局视口比例 N（1:N；nil=当前活动视口） |
 | `at-scale:ai-vp-h` | `mm vp` | 按布局视口比例换算字高；无活动视口时回退全局比例 |
 | `at-scale:ai-vp-apply` | `vp scope` | 视口比例联动：读取视口比例设为绘图比例并应用 `scope` |
-| `at-scale:ai-check-frame` | `frames` | 比较图框「比例」属性/ScaleFactor 与当前比例 |
+| `at-scale:ai-check-frame` | `frames` | 比较图框「比例」属性/ScaleFactor 与当前比例；`frames=nil` 时已配 at-pm 则只查 `@pm:tukuang` 图框块 |
 
 ### 视口比例联动（与 at-layout 协作）
 
@@ -96,3 +96,12 @@
   主视口（DXF 69=1）视为非布局视口。
 - 显式传视口 ename 可用 `(at-scale:ai-vp-get vp)` 查询比例、`(at-scale:ai-vp-h 2.5 vp)`
   换算字高；`(at-scale:ai-vp-apply nil "dim")` 把当前视口比例设为绘图比例并应用到图面。
+
+### 图框比例校验与批量 DIMSCALE
+
+- `at-scale:ai-check-frame` 的图框比例读取走 `at-scale:frame-scale`：优先块属性「比例」，
+  无属性时按插入比例 41 组码 ×100；`frames` 传 `nil` 时若已加载 at-pm 且配置了
+  `@pm:tukuang`，仅检查该图框块，否则检查全图 INSERT。返回不一致图框的
+  `(ename 实际 期望)` 列表，全部一致返回 `nil`。
+- `at-scale:ai-dims` 逐个标注写 ScaleFactor（DXF 144），VLA 写入失败时用 `entmod`
+  兜底，返回成功改写的标注数量，不影响当前 `DIMSCALE` 系统变量。

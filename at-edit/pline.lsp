@@ -1105,10 +1105,11 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
       (at-edit:pl-put-verts ent out-pts (cadr st) nil nil closed gw))))
 
 (defun at-edit:ai-pline-batch (ents op arg / ents2 res e tol rad)
-  "AI 调用：多段线批处理，返回处理后的图元列表
+  "AI 调用：多段线批处理，支持连接/闭合/反转/清理共线点/圆角
 参数: ents 图元或列表, op \"join\"/\"close\"/\"reverse\"/\"clean\"/\"fillet\",
-      arg join=容差 clean=共线容差 fillet=圆角半径
-示例: (at-edit:ai-pline-batch (ssget) \"fillet\" 5.0)"
+      arg join=容差 clean=共线容差 fillet=圆角半径"
+  "处理后的图元列表或 nil"
+  "(at-edit:ai-pline-batch (ssget) \"fillet\" 5.0)"
   (setq ents2 (at-edit:pl-ents ents))
   (if (or (null ents2) (null op))
     nil

@@ -1,6 +1,6 @@
 {
   "schema": "atlisp.compliance-rule.v1",
-  "generated": "2026-12-29T06:11:17+08:00",
+  "generated": "2026-12-29T06:45:06+08:00",
   "source": {
     "description": "从 packages 源码抽取的合规/治理规则资产：违规码、阈值、出处与校核状态；示例值不冒充规范强条。",
     "packages": [
@@ -368,8 +368,8 @@
       },
       "status": "example-not-verified",
       "needs_mapping": true,
-      "source": "at-validate/fire.lsp at-validate:fire-rules（示例-待校核）",
-      "notes": "fire-rules source 字段为 '示例-待校核'，须按现行消防规范与地方细则校核"
+      "source": "at-validate/fire.lsp at-validate:fire-rules（示例值，待专业校核）；候选规范：GB50016-2014（2018年版）5.3.1 表5.3.1",
+      "notes": "示例值，待专业校核：内置阈值 住宅2500/公共2500/地下1000 m² 为示例，待专业复核。候选 GB50016-2014（2018年版）5.3.1 表5.3.1 按耐火等级、建筑高度/层数规定不同防火分区最大允许建筑面积（注：设自动灭火系统可增加1.0倍，局部设置按局部面积1.0倍计；裙房与高层主体间设防火墙时裙房可按单、多层确定），候选未给出表内具体数值，需按适用建筑类别/耐火等级/工程条件核对后再写入阈值；其余候选 GB50987-2014 5.1.2、GB50630-2010 3.0.8、DBJ52-062-2013 3.4.2、GB50565-2010 6.3.1 属特定工程或地方条文，不直接替代本表。"
     },
     {
       "id": "FIRE-EGRESS",

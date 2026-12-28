@@ -91,9 +91,9 @@
   "AI 入口：批量修改墙宽。选中墙双线，按新墙厚重新生成。
   ents: ename 列表或选择集（墙的两侧线，可多组）。
   tnew: 新墙厚（数字）。
-  配对规则：同顶点数且逐点距离近似相等的两条线视为一对墙。
-  return: 新墙 ename 列表；没有可配对的线返回 nil。
-  示例: (at-arch:ai-wall-width (ssget) 200)"
+  配对规则：同顶点数且逐点距离近似相等的两条线视为一对墙。"
+  "新墙 ename 列表；没有可配对的线返回 nil。"
+  "(at-arch:ai-wall-width (list (entlast)) 200)"
   (if (or (null ents) (null tnew))
       (progn (princ "ai-wall-width: 参数缺失。") nil)
       (progn

@@ -671,10 +671,10 @@ root: 图库根目录（nil 时取 at-library:local-roots 第一个）；
 meta: 字符串键 alist（可含 类别 子目录及 编码/规格/型号/供应商/适配孔径/
       最小外径/最大外径/最小线径/最大线径/描述 等字段）。
 生成 root/<类别?>/<清理后名称>.dwg，写入元数据，返回 alist：
-(("file" . 导出路径) ("name" . 名称) ("meta-file" . 元数据文件路径))；
+((\"file\" . 导出路径) (\"name\" . 名称) (\"meta-file\" . 元数据文件路径))；
 导出或写元数据失败返回 nil 并 princ。"
   "alist 或 nil"
-  "(at-library:ai-collect-symbol (ssget) \"双开门\" \"D:/lib\" '((\"类别\" . \"门\")))"
+  "(at-library:ai-collect-symbol (ssget \"_X\") \"双开门\" \"D:/lib\" '((\"类别\" . \"门\")))"
   (setq r (at-library:collect-root root))
   (cond
    ((= r "")

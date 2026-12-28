@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:56:50+08:00",
+    "generated": "2026-12-29T07:58:01+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -14256,7 +14256,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：把图元/块参照采集为本地图库符号（导出 DWG + 写元数据）。\nents: 选择集/块参照/块定义/图元 ename 表（同 ai-export-symbol）；\nname: 符号名（nil 时取块名，取不到用时间戳）；非法文件名字符替换为 _；\nroot: 图库根目录（nil 时取 at-library:local-roots 第一个）；\nmeta: 字符串键 alist（可含 类别 子目录及 编码/规格/型号/供应商/适配孔径/\n      最小外径/最大外径/最小线径/最大线径/描述 等字段）。\n生成 root/<类别?>/<清理后名称>.dwg，写入元数据，返回 alist：\n(("
+      "doc": "AI 调用入口：把图元/块参照采集为本地图库符号（导出 DWG + 写元数据）。\nents: 选择集/块参照/块定义/图元 ename 表（同 ai-export-symbol）；\nname: 符号名（nil 时取块名，取不到用时间戳）；非法文件名字符替换为 _；\nroot: 图库根目录（nil 时取 at-library:local-roots 第一个）；\nmeta: 字符串键 alist（可含 类别 子目录及 编码/规格/型号/供应商/适配孔径/\n      最小外径/最大外径/最小线径/最大线径/描述 等字段）。\n生成 root/<类别?>/<清理后名称>.dwg，写入元数据，返回 alist：\n((\"file\" . 导出路径) (\"name\" . 名称) (\"meta-file\" . 元数据文件路径))；\n导出或写元数据失败返回 nil 并 princ。",
+      "returns": "alist 或 nil",
+      "example": "(at-library:ai-collect-symbol (ssget \"_X\") \"双开门\" \"D:/lib\" '((\"类别\" . \"门\")))"
     },
     {
       "name": "at-library:ai-duplicate-blocks",

@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 273,
+      "total": 271,
       "by_kind": {
         "compliance-mapping": 27,
         "docstring-missing": 1,
-        "example-missing": 132,
-        "returns-missing": 113
+        "example-missing": 131,
+        "returns-missing": 112
       },
       "registry_entries": 1153,
       "compliance_rules": 48,
@@ -554,19 +554,6 @@
         "package": "at-block",
         "source_file": "at-block/xref-tools.lsp",
         "line": 490
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:@hvac:ai-floor-heating-config",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @hvac:ai-floor-heating-config 补可执行的调用示例",
-      "evidence": {
-        "entry": "@hvac:ai-floor-heating-config",
-        "package": "at-hvac",
-        "source_file": "at-hvac/floor-heating.lsp",
-        "line": 396
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -2270,19 +2257,6 @@
         "package": "at-block",
         "source_file": "at-block/xref-tools.lsp",
         "line": 490
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:@hvac:ai-floor-heating-config",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 @hvac:ai-floor-heating-config 明确返回值说明",
-      "evidence": {
-        "entry": "@hvac:ai-floor-heating-config",
-        "package": "at-hvac",
-        "source_file": "at-hvac/floor-heating.lsp",
-        "line": 396
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

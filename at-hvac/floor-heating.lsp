@@ -395,9 +395,9 @@
 
 (defun @hvac:ai-floor-heating-config (spacing diameter / cfg)
   "AI 入口：读取或设置地暖盘管默认间距/管径配置。
-spacing/diameter 均为 nil 时只读取；传入正数则写入配置。
-返回 ((\"spacing\" . 间距) (\"diameter\" . 管径))。
-示例: (@hvac:ai-floor-heating-config 200 20)"
+spacing/diameter 均为 nil 时只读取；传入正数则写入配置。"
+  "返回 ((\"spacing\" . 间距) (\"diameter\" . 管径))。"
+  "(@hvac:ai-floor-heating-config 200 20)"
   (if (or spacing diameter)
       (setq cfg (hvac:floor-heating-config-set spacing diameter))
       (setq cfg (hvac:floor-heating-config-get)))

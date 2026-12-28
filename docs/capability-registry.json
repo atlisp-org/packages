@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T06:23:32+08:00",
+    "generated": "2026-12-29T06:24:33+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -11511,7 +11511,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：读取或设置地暖盘管默认间距/管径配置。\nspacing/diameter 均为 nil 时只读取；传入正数则写入配置。\n返回 ((\"spacing\" . 间距) (\"diameter\" . 管径))。\n示例: (@hvac:ai-floor-heating-config 200 20)"
+      "doc": "AI 入口：读取或设置地暖盘管默认间距/管径配置。\nspacing/diameter 均为 nil 时只读取；传入正数则写入配置。",
+      "returns": "返回 ((\"spacing\" . 间距) (\"diameter\" . 管径))。",
+      "example": "(@hvac:ai-floor-heating-config 200 20)"
     },
     {
       "name": "@hvac:ai-floor-heating-spiral",

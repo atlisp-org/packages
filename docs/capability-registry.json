@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:46:25+08:00",
+    "generated": "2026-12-29T07:47:30+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -7057,7 +7057,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1970,
+      "line": 1971,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -7076,7 +7076,7 @@
         "layer"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1552,
+      "line": 1553,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -7326,7 +7326,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1294,
+      "line": 1295,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -7562,7 +7562,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1172,
+      "line": 1173,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -7695,7 +7695,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1357,
+      "line": 1358,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -7806,7 +7806,7 @@
         "ents"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2056,
+      "line": 2057,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -7900,7 +7900,7 @@
         "depth"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1723,
+      "line": 1724,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8074,7 +8074,7 @@
         "tol"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2382,
+      "line": 2383,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8324,7 +8324,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用：多段线线弧转换，返回图元名\n参数: ent 多段线图元, mode \"a2l\" 弧段改直段 / \"l2a\" 直段改切向弧\n示例: (at-edit:ai-lw-arc (car (entsel)) \"l2a\")"
+      "doc": "AI 调用：多段线线弧转换，返回图元名\n参数: ent 多段线图元, mode \"a2l\" 弧段改直段 / \"l2a\" 直段改切向弧",
+      "returns": "修改后的多段线图元名，失败返回 nil",
+      "example": "(at-edit:ai-lw-arc (entlast) \"l2a\")"
     },
     {
       "name": "at-edit:ai-match-props",
@@ -8589,7 +8591,7 @@
         "side"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2484,
+      "line": 2485,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8740,7 +8742,7 @@
         "arg"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1106,
+      "line": 1107,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8757,7 +8759,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1448,
+      "line": 1449,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8773,7 +8775,7 @@
         "inners"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2226,
+      "line": 2227,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8793,7 +8795,7 @@
         "ltype"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2195,
+      "line": 2196,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8812,7 +8814,7 @@
         "layer"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2160,
+      "line": 2161,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -8885,7 +8887,7 @@
         "del-src"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1616,
+      "line": 1617,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9037,7 +9039,7 @@
         "tol"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1239,
+      "line": 1240,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9532,7 +9534,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1754,
+      "line": 1755,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9547,7 +9549,7 @@
         "state"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2090,
+      "line": 2091,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

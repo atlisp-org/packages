@@ -57,22 +57,185 @@
           (t nil)))
       nil))
 
-(defun @elec:stat-load (ents / total count watt k)
-  "统计设备块负荷，返回 ((\"count\" . n) (\"total\" . w) (\"demand\" . w) (\"factor\" . k))。"
+(defun @elec:load-num (v default lo hi / n)
+  "内部：校验负荷系数配置值，非法返回 default，并按 lo/hi 夹取范围。"
+  "实数"
+  "(@elec:load-num 0.8 0.7 0.0 1.0)"
+  (setq n (if (numberp v) (float v) default))
+  (if (and (numberp lo) (< n lo)) (setq n lo))
+  (if (and (numberp hi) (> n hi)) (setq n hi))
+  n)
+
+(defun @elec:load-tan (cosphi / c)
+  "内部：由功率因数 cosφ 计算 tanφ，非法值按 0.85 处理。"
+  "实数"
+  "(@elec:load-tan 0.85)"
+  (setq c (@elec:load-num cosphi 0.85 0.01 1.0))
+  (if (>= c 1.0)
+      0.0
+    (/ (sqrt (- 1.0 (* c c))) c)))
+
+(defun @elec:load-attr (blk tags / att hit tag val)
+  "内部：按标签候选表读取块属性（大小写不敏感），返回首个非空字符串或 nil。"
+  "字符串或 nil"
+  "(@elec:load-attr (car (entsel)) '(\"类型\" \"TYPE\"))"
+  (setq att (entnext blk))
+  (while (and att (= "ATTRIB" (entity:getdxf att 0)))
+    (setq tag (strcase (entity:getdxf att 2)))
+    (if (and (null hit) (member tag (mapcar 'strcase tags)))
+        (progn
+          (setq val (entity:getdxf att 1))
+          (if (and (stringp val) (/= (vl-string-trim " \t" val) ""))
+              (setq hit (vl-string-trim " \t" val)))))
+    (setq att (entnext att)))
+  hit)
+
+(defun @elec:load-group (blk / parts v bn txt)
+  "内部：按属性/块名把设备归入 照明/插座/动力/其他 负荷分组。"
+  "字符串"
+  "(@elec:load-group (car (entsel)))"
+  (setq parts nil)
+  (foreach tag '("设备类型" "类型" "类别" "系统" "LOADTYPE" "TYPE")
+    (if (setq v (@elec:load-attr blk (list tag)))
+        (setq parts (cons v parts))))
+  (foreach tag '("设备" "名称" "NAME" "型号" "MODEL")
+    (if (setq v (@elec:load-attr blk (list tag)))
+        (setq parts (cons v parts))))
+  (setq bn (vl-catch-all-apply 'block:get-effectivename (list blk)))
+  (if (or (vl-catch-all-error-p bn) (null bn) (not (stringp bn)))
+      (setq bn (entity:getdxf blk 2)))
+  (if (and (stringp bn) (/= bn ""))
+      (setq parts (cons bn parts)))
+  (setq txt (strcase
+             (vl-string-trim
+              " |"
+              (if parts
+                  (apply 'strcat
+                         (mapcar '(lambda (s)
+                                    (if (stringp s) (strcat "|" s) ""))
+                                 parts))
+                ""))))
+  (cond
+    ((or (vl-string-search "插座" txt)
+         (vl-string-search "SOCKET" txt)
+         (vl-string-search "PLUG" txt)) "插座")
+    ((or (vl-string-search "照明" txt)
+         (vl-string-search "灯具" txt)
+         (vl-string-search "灯" txt)
+         (vl-string-search "LAMP" txt)
+         (vl-string-search "LIGHT" txt)) "照明")
+    ((or (vl-string-search "动力" txt)
+         (vl-string-search "风机" txt)
+         (vl-string-search "水泵" txt)
+         (vl-string-search "泵" txt)
+         (vl-string-search "电机" txt)
+         (vl-string-search "空调" txt)
+         (vl-string-search "电梯" txt)
+         (vl-string-search "MOTOR" txt)
+         (vl-string-search "PUMP" txt)
+         (vl-string-search "FAN" txt)
+         (vl-string-search "HVAC" txt)
+         (vl-string-search "POWER" txt)) "动力")
+    (t "其他")))
+
+(defun @elec:load-coeff (group / kd pj pf)
+  "内部：返回负荷分组的系数 alist ((\"Kd\" . k) (\"Pj\" . p) (\"cos\" . c))。"
+  "点对表"
+  "(@elec:load-coeff \"照明\")"
+  (cond
+    ((= group "照明")
+     (setq kd (@elec:load-num (@:get-config '@elec:kd-lighting) 0.9 0.0 1.0)
+           pj (@elec:load-num (@:get-config '@elec:pj-lighting) 1.0 0.0 100.0)
+           pf (@elec:load-num (@:get-config '@elec:cos-lighting) 0.9 0.01 1.0)))
+    ((= group "插座")
+     (setq kd (@elec:load-num (@:get-config '@elec:kd-socket) 0.8 0.0 1.0)
+           pj (@elec:load-num (@:get-config '@elec:pj-socket) 1.0 0.0 100.0)
+           pf (@elec:load-num (@:get-config '@elec:cos-socket) 0.85 0.01 1.0)))
+    ((= group "动力")
+     (setq kd (@elec:load-num (@:get-config '@elec:kd-power) 0.7 0.0 1.0)
+           pj (@elec:load-num (@:get-config '@elec:pj-power) 1.0 0.0 100.0)
+           pf (@elec:load-num (@:get-config '@elec:cos-power) 0.8 0.01 1.0)))
+    (t
+     (setq kd (@elec:load-num (@:get-config '@elec:demand-factor) 0.7 0.0 1.0)
+           pj (@elec:load-num (@:get-config '@elec:calc-factor) 1.0 0.0 100.0)
+           pf (@elec:load-num (@:get-config '@elec:power-factor) 0.85 0.01 1.0))))
+  (list (cons "Kd" kd) (cons "Pj" pj) (cons "cos" pf)))
+
+(defun @elec:load-group-stats (group count pe u / coeff kd pj pf tang pjs qjs sjs ijs)
+  "内部：计算单个负荷分组的 Pjs/Qjs/Sjs/Ijs 明细 alist。"
+  "alist"
+  "(@elec:load-group-stats \"照明\" 2 200.0 380.0)"
+  (setq coeff (@elec:load-coeff group)
+        kd (cdr (assoc "Kd" coeff))
+        pj (cdr (assoc "Pj" coeff))
+        pf (cdr (assoc "cos" coeff))
+        tang (@elec:load-tan pf)
+        pjs (* pe kd pj)
+        qjs (* pjs tang)
+        sjs (if (> pf 0.0) (/ pjs pf) 0.0)
+        ijs (if (> u 0.0) (/ sjs (* (sqrt 3.0) u)) 0.0))
+  (list (cons "group" group)
+        (cons "count" count)
+        (cons "total" pe)
+        (cons "Kd" kd)
+        (cons "Pj" pj)
+        (cons "cos" pf)
+        (cons "Pjs" pjs)
+        (cons "Qjs" qjs)
+        (cons "Sjs" sjs)
+        (cons "Ijs" ijs)))
+
+(defun @elec:stat-load (ents / total count watt blk grp groups gv rows u pjs qjs
+                        sjs ijs pf k)
+  "统计设备块负荷，按设备类型（照明/插座/动力/其他）分组系数计算。
+  返回点对表：保留 count/total/demand/factor，并新增 Pjs（有功计算负荷）、
+  Qjs（无功计算负荷）、Sjs（视在计算负荷）、Ijs（计算电流）、cos（综合功率因数）、
+  U（计算电压）与 groups（各分组明细列表）。系数取 @elec:kd-* / pj-* / cos-* 配置。"
   "点对表"
   "(at-elec:stat-load (pickset:to-list (ssget '((0 . \"INSERT\")))))"
-  (setq k (@:get-config '@elec:demand-factor))
-  (if (or (null k) (not (numberp k))) (setq k 0.7))
-  (setq total 0.0 count 0)
+  (setq u (@elec:load-num (@:get-config '@elec:load-voltage) 380.0 1.0 1000000.0))
+  (setq total 0.0 count 0 groups nil)
   (foreach blk (if (p:ename-listp ents) ents nil)
     (if (setq watt (@elec:block-watt blk))
         (progn
-          (setq total (+ total watt))
-          (setq count (1+ count)))))
+          (setq total (+ total watt)
+                count (1+ count)
+                grp (@elec:load-group blk)
+                gv (cdr (assoc grp groups)))
+          (if gv
+              (setq groups (subst (cons grp (cons (1+ (car gv)) (+ (cdr gv) watt)))
+                                  (assoc grp groups)
+                                  groups))
+            (setq groups (cons (cons grp (cons 1 watt)) groups))))))
+  (setq rows nil)
+  (foreach g (vl-sort groups '(lambda (a b) (< (car a) (car b))))
+    (setq gv (cdr g)
+          rows (cons (@elec:load-group-stats (car g) (car gv) (cdr gv) u) rows)))
+  (setq rows (reverse rows)
+        pjs 0.0
+        qjs 0.0)
+  (foreach r rows
+    (setq pjs (+ pjs (cdr (assoc "Pjs" r)))
+          qjs (+ qjs (cdr (assoc "Qjs" r)))))
+  (setq sjs (sqrt (+ (* pjs pjs) (* qjs qjs)))
+        ijs (if (> u 0.0) (/ sjs (* (sqrt 3.0) u)) 0.0)
+        pf (if (> sjs 0.0)
+               (/ pjs sjs)
+             (@elec:load-num (@:get-config '@elec:power-factor) 0.85 0.01 1.0))
+        k (if (> total 0.0)
+              (/ pjs total)
+            (@elec:load-num (@:get-config '@elec:demand-factor) 0.7 0.0 1.0)))
   (list (cons "count" count)
         (cons "total" total)
-        (cons "demand" (* total k))
-        (cons "factor" k)))
+        (cons "demand" pjs)
+        (cons "factor" k)
+        (cons "Pjs" pjs)
+        (cons "Qjs" qjs)
+        (cons "Sjs" sjs)
+        (cons "Ijs" ijs)
+        (cons "cos" pf)
+        (cons "U" u)
+        (cons "groups" rows)))
 
 (defun @elec:stat-equip (ents / names)
   "按块真实名称统计设备数量，返回 ((名称 . 数量) ...)，按名称排序。"

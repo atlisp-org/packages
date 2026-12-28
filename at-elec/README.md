@@ -22,7 +22,7 @@
 
 | 函数 | 说明 |
 |------|------|
-| `@elec:ai-load-stat sel` | 统计设备负荷，返回 `(("count" . n) ("total" . w) ("demand" . w) ("factor" . k))`；`sel` 为 nil 时统计全图 INSERT |
+| `@elec:ai-load-stat sel` | 统计设备负荷，返回 `(("count" . n) ("total" . w) ("demand" . w) ("factor" . k) ("Pjs" . w) ("Qjs" . var) ("Sjs" . va) ("Ijs" . a) ("cos" . c) ("U" . v) ("groups" . (...)))`；`sel` 为 nil 时统计全图 INSERT |
 | `@elec:ai-equip-stat sel` | 按块名统计设备数量，返回 `((名称 . 数量) ...)` |
 | `@elec:ai-circut-numbering sel prefix start` | 给曲线回路编号，返回编号数量 |
 | `@elec:ai-cable-label ent cable-type` | 给曲线标注电缆型号，返回文字 ename |
@@ -74,7 +74,7 @@
 
 ## 版本
 
-- 0.1.6
+- 0.1.7
 
 ## 许可证
 
@@ -178,3 +178,25 @@ CAD 真机 MCP 实测（AutoCAD 24.1s，`new_document` 临时文档，未保存�
 
 CAD 真机 MCP 验证（AutoCAD 24.1s 临时文档，未保存）：炸开 `readme-elec`
 块后 `entget` 原 ename 返回 nil、无错误，确认 `vla-explode` 已自动删除块引用。
+
+## 负荷计算深化（F5，2026-12-28，0.1.7）
+
+负荷统计按设备类型（照明/插座/动力/其他）分组计算，输出完整 Pjs/Qjs/Sjs/Ijs：
+
+- 设备分组由块属性（设备类型/类型/类别/系统/LOADTYPE/TYPE、设备/名称/型号）与块名综合判定：
+  含“插座/SOCKET/PLUG”→插座，含“照明/灯/LAMP/LIGHT”→照明，
+  含“动力/风机/水泵/电机/空调/电梯/MOTOR/PUMP/FAN/HVAC/POWER”→动力，其余→其他。
+- 计算式：`Pjs = Pe × Kd × Pj`，`Qjs = Pjs × tanφ`，`Sjs = √(Pjs² + Qjs²)`，
+  `Ijs = Sjs / (√3 × U)`；综合功率因数 `cos = Pjs / Sjs`。
+- `@elec:stat-load` / `@elec:ai-load-stat` 保留既有 `count/total/demand/factor`
+  键（`demand = Pjs`，`factor = Pjs/total` 等效 Kd），并新增 `Pjs/Qjs/Sjs/Ijs/cos/U/groups`；
+  `groups` 每项含 `group/count/total/Kd/Pj/cos/Pjs/Qjs/Sjs/Ijs` 明细。
+- `@elec:load-stat` 交互命令列出全套结果与各分组明细。
+
+| 配置 | 默认 | 说明 |
+|---|---|---|
+| `@elec:load-voltage` | `380.0` | 计算电压 U(V) |
+| `@elec:demand-factor` / `@elec:calc-factor` / `@elec:power-factor` | `0.7` / `1.0` / `0.85` | 其他/未分组设备的 Kd / Pj / cosφ |
+| `@elec:kd-lighting` / `@elec:pj-lighting` / `@elec:cos-lighting` | `0.9` / `1.0` / `0.9` | 照明分组 Kd / Pj / cosφ |
+| `@elec:kd-socket` / `@elec:pj-socket` / `@elec:cos-socket` | `0.8` / `1.0` / `0.85` | 插座分组 Kd / Pj / cosφ |
+| `@elec:kd-power` / `@elec:pj-power` / `@elec:cos-power` | `0.7` / `1.0` / `0.8` | 动力分组 Kd / Pj / cosφ |

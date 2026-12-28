@@ -35,7 +35,7 @@
 - **F2 配电箱回路自动统计（P1）**：以配电箱块为中心，收集关联回路线（按块属性/图层/几何距离）→ 自动出该箱回路清单（现"回路编号"与"配电箱"完全脱节，`@elec:panel-blkname` 配置形同虚设）。
 - **F3 设备块库本地化（P1）✅ 2026-12-28**：6 类设备 dwg（开关/插座/灯具/配电箱/断路器/电表）最小库入包 `:FILES`，插入时优先本地 `@elec:equip-file`，缺失才回退服务器下载（详见文末「F3 设备库本地化」）。
 - **F4 相线/回路颜色（P2）**：回路按相别（L1/L2/L3）自动着色（图层 ELEC-L1…），配合 F2 的回路清单。
-- **F5 负荷计算深化（P2）**：Kd（需要系数）/Pj（计算系数）配置化，按设备类型（照明/插座/动力）分组系数，输出 Pjs/Qjs/Sjs/Ijs 全套。
+- **F5 负荷计算深化（P2）✅ 2026-12-28**：Kd（需要系数）/Pj（计算系数）/cosφ 与电压 U 配置化，按设备类型（照明/插座/动力/其他）分组系数，输出 Pjs/Qjs/Sjs/Ijs 全套，保留既有 `count/total/demand/factor` 契约（详见文末「F5 负荷计算深化」）。
 - **F6 设备属性模板（P2）**：插入设备时自动带"功率/回路号"动态属性（现 load-stat 依赖属性存在，但插入流程不保证），ui:input 填参数。
 - **F7 系统图生成（P2）**：由 F2 的配电箱-回路树自动生成电气系统图（框+线+标注，模板块）。
 
@@ -72,7 +72,7 @@
 | F2 配电箱统计 | P1 | 4h | 核心功能补全 |
 | F3 设备库本地化 | P1 | 2h | ✅ 2026-12-28 |
 | F4 相线着色 | P2 | 1.5h | — |
-| F5 负荷深化 | P2 | 3h | — |
+| F5 负荷深化 | P2 | 3h | ✅ 2026-12-28：分组 Kd/Pj/cosφ 配置 + Pjs/Qjs/Sjs/Ijs 全套输出 |
 | F6 属性模板 | P2 | 2h | — |
 | F7 系统图 | P2 | 4h | 依赖 F2 |
 | R1-R3 + I6-I10 | P2 | 4h | — |
@@ -190,3 +190,23 @@
 - 版本 0.1.6。状态：`atlisp-lint` 0 error；CAD 真机 MCP 在临时文档中验证
   `vla-explode` 炸开 readme-elec 块后原块引用被自动删除（`entget` 返回 nil、无错误），
   完整 `@elec:draw-readme` 交互流程（getpoint 点取位置）未走真机交互。
+
+## F5 负荷计算深化（✅ 2026-12-28）
+
+- 改造 `@elec:stat-load` / `@elec:ai-load-stat`：保留既有返回键
+  `count/total/demand/factor`（`demand = Pjs`，`factor = Pjs/total` 等效 Kd），
+  新增 `Pjs`（有功计算负荷 W）、`Qjs`（无功计算负荷 var）、`Sjs`（视在计算负荷 VA）、
+  `Ijs`（计算电流 A）、`cos`（综合功率因数）、`U`（计算电压 V）与
+  `groups`（各负荷分组明细列表）。
+- 分组规则 `@elec:load-group (blk)`：综合块属性（设备类型/类型/类别/系统/LOADTYPE/TYPE、
+  设备/名称/型号）与块名，识别 照明（照明/灯/LAMP/LIGHT）、插座（插座/SOCKET/PLUG）、
+  动力（动力/风机/水泵/电机/空调/电梯/MOTOR/PUMP/FAN/HVAC/POWER），其余归入其他。
+- 系数配置（`at-elec.lsp`）：
+  - 全局/其他：`@elec:demand-factor`(0.7) / `@elec:calc-factor`(1.0) / `@elec:power-factor`(0.85)；
+  - 分组：`@elec:kd-{lighting,socket,power}`、`@elec:pj-{lighting,socket,power}`、
+    `@elec:cos-{lighting,socket,power}`；电压 `@elec:load-voltage`(380.0)。
+  - 照明默认 Kd=0.9/Pj=1.0/cosφ=0.9；插座 0.8/1.0/0.85；动力 0.7/1.0/0.8。
+- 计算：`Pjs = Pe × Kd × Pj`，`Qjs = Pjs × tanφ`（按 cosφ 用勾股公式，不依赖全局 tan），
+  `Sjs = √(Pjs² + Qjs²)`，`Ijs = Sjs / (√3 × U)`，`cos = Pjs / Sjs`。
+- `@elec:load-stat` 交互输出改为全套结果与各分组明细。
+- 版本 0.1.7。状态：`atlisp-lint` 0 error；离线逻辑与 CAD 真机验证结果见任务报告/README。

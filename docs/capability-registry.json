@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-28T22:14:45+08:00",
+    "generated": "2026-12-28T22:17:59+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -150,7 +150,7 @@
     },
     {
       "name": "at-elec",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "category": "电气",
       "description": "建筑电气设计工具：回路编号、电缆标注、负荷统计、设备统计与插入等。",
       "ai_entries": 13
@@ -9446,7 +9446,7 @@
         "cable-type"
       ],
       "source_file": "at-elec/ai.lsp",
-      "line": 284,
+      "line": 447,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9500,7 +9500,7 @@
         "start"
       ],
       "source_file": "at-elec/ai.lsp",
-      "line": 274,
+      "line": 437,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9532,7 +9532,7 @@
         "sel"
       ],
       "source_file": "at-elec/ai.lsp",
-      "line": 100,
+      "line": 263,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -9566,7 +9566,7 @@
         "sel"
       ],
       "source_file": "at-elec/ai.lsp",
-      "line": 88,
+      "line": 251,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

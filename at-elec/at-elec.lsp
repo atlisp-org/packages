@@ -11,7 +11,19 @@
 (@:define-config '@elec:circut-group T "回路编号文字是否与回路线编组")
 (@:define-config '@elec:cable-layer "ELEC-CABLE" "电缆标注图层")
 (@:define-config '@elec:panel-blkname "配电箱" "配电箱图块名")
-(@:define-config '@elec:demand-factor 0.7 "负荷计算需要系数 Kd")
+(@:define-config '@elec:demand-factor 0.7 "默认负荷需要系数 Kd（未匹配分组时）")
+(@:define-config '@elec:calc-factor 1.0 "默认计算系数 Pj")
+(@:define-config '@elec:power-factor 0.85 "默认功率因数 cosφ")
+(@:define-config '@elec:load-voltage 380.0 "负荷计算电压 U(V)")
+(@:define-config '@elec:kd-lighting 0.9 "照明需要系数 Kd")
+(@:define-config '@elec:pj-lighting 1.0 "照明计算系数 Pj")
+(@:define-config '@elec:cos-lighting 0.9 "照明功率因数 cosφ")
+(@:define-config '@elec:kd-socket 0.8 "插座需要系数 Kd")
+(@:define-config '@elec:pj-socket 1.0 "插座计算系数 Pj")
+(@:define-config '@elec:cos-socket 0.85 "插座功率因数 cosφ")
+(@:define-config '@elec:kd-power 0.7 "动力需要系数 Kd")
+(@:define-config '@elec:pj-power 1.0 "动力计算系数 Pj")
+(@:define-config '@elec:cos-power 0.8 "动力功率因数 cosφ")
 
 (@:add-menus
  '("@电气"
@@ -91,21 +103,42 @@
 ;;; ============================================================
 ;;; 负荷统计
 ;;; ============================================================
-(defun @elec:load-stat (/ ss res)
-  "统计选中设备块的总负荷功率"
-  (@:help '("选择设备块，统计其总安装功率。"
-            "块属性中需包含“功率”属性。"))
+(defun @elec:load-stat (/ ss res r)
+  "统计选中设备块负荷，按设备类型分组计算并输出 Pjs/Qjs/Sjs/Ijs"
+  (@:help '("选择设备块，按设备类型（照明/插座/动力）分组统计负荷。"
+            "块属性中需包含“功率”属性。"
+            "输出: Pjs 有功、Qjs 无功、Sjs 视在、Ijs 计算电流。"
+            "Kd/Pj/cosφ/电压可在电气设置中配置。"))
   (@:prompt "请选择需要统计的设备块:")
   (setq ss (ssget '((0 . "INSERT"))))
   (if ss
       (progn
         (setq res (@elec:stat-load (pickset:to-list ss)))
         (princ (strcat "\n共 " (itoa (cdr (assoc "count" res))) " 个设备"))
-        (princ (strcat "\n总安装功率: "
+        (princ (strcat "\n总安装功率 Pe: "
                        (rtos (cdr (assoc "total" res)) 2 1) " W"))
-        (princ (strcat "\n计算负荷: "
-                       (rtos (cdr (assoc "demand" res)) 2 1) " W (Kd="
-                       (rtos (cdr (assoc "factor" res)) 2 2) ")")))
+        (princ (strcat "\n计算负荷 Pjs: "
+                       (rtos (cdr (assoc "Pjs" res)) 2 1) " W (等效 Kd="
+                       (rtos (cdr (assoc "factor" res)) 2 2) ")"))
+        (princ (strcat "\n无功计算负荷 Qjs: "
+                       (rtos (cdr (assoc "Qjs" res)) 2 1) " var"))
+        (princ (strcat "\n视在计算负荷 Sjs: "
+                       (rtos (cdr (assoc "Sjs" res)) 2 1) " VA"))
+        (princ (strcat "\n计算电流 Ijs: "
+                       (rtos (cdr (assoc "Ijs" res)) 2 2) " A (U="
+                       (rtos (cdr (assoc "U" res)) 2 0) "V, cosφ="
+                       (rtos (cdr (assoc "cos" res)) 2 2) ")"))
+        (foreach r (cdr (assoc "groups" res))
+          (princ (strcat "\n  [" (cdr (assoc "group" r)) "] "
+                         (itoa (cdr (assoc "count" r))) " 个, Pe="
+                         (rtos (cdr (assoc "total" r)) 2 1) "W, Kd="
+                         (rtos (cdr (assoc "Kd" r)) 2 2) ", Pj="
+                         (rtos (cdr (assoc "Pj" r)) 2 2) ", cosφ="
+                         (rtos (cdr (assoc "cos" r)) 2 2) " -> Pjs="
+                         (rtos (cdr (assoc "Pjs" r)) 2 1) "W Qjs="
+                         (rtos (cdr (assoc "Qjs" r)) 2 1) "var Sjs="
+                         (rtos (cdr (assoc "Sjs" r)) 2 1) "VA Ijs="
+                         (rtos (cdr (assoc "Ijs" r)) 2 2) "A"))))
     (@:prompt "未选中任何块。"))
   (princ))
 

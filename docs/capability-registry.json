@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T19:55:09+08:00",
+    "generated": "2026-12-28T19:56:28+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1081
+    "entry_count": 1084
   },
   "packages": [
     {
@@ -223,7 +223,7 @@
       "version": "1.0.14",
       "category": "布局",
       "description": "布局工具",
-      "ai_entries": 33
+      "ai_entries": 36
     },
     {
       "name": "at-library",
@@ -13058,6 +13058,57 @@
       "doc": "反转视口的图层状态并保存+应用（AI 入口，无交互）。\n   vport: 视口 ename；what: on(只反开关)/freeze(只反冻结)/nil(全部)。\n   视口没有保存过状态时，以当前图层表状态为基准取反。\n   返回已应用的 (图层名 . 状态) 对列表，失败返回 nil。",
       "returns": "对列表或 nil",
       "example": "(@layout:ai-vplayer-invert (car (@layout:vports)) nil)"
+    },
+    {
+      "name": "@layout:ai-vplayer-iso",
+      "package": "at-layout",
+      "namespace": "@layout",
+      "local_name": "ai-vplayer-iso",
+      "params": [
+        "vports"
+      ],
+      "source_file": "at-layout/vport.lsp",
+      "line": 706,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：视口分离——打开所选视口，关闭同布局其余视口（组合 F1+F2）。\nvports: 视口 ename 表 / 选择集（同一布局），主视口(id=1)始终跳过。\n成功返回已打开的所选视口 ename 列表，失败返回 nil。\n示例: (@layout:ai-vplayer-iso (@layout:vports))",
+      "returns": "已打开视口 ename 列表 / nil",
+      "example": "示例: (@layout:ai-vplayer-iso (list (car (@layout:vports))))"
+    },
+    {
+      "name": "@layout:ai-vplayer-off",
+      "package": "at-layout",
+      "namespace": "@layout",
+      "local_name": "ai-vplayer-off",
+      "params": [
+        "vports"
+      ],
+      "source_file": "at-layout/vport.lsp",
+      "line": 636,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：关闭一组视口的显示（Display=False，不删除视口，提升显示速度）。\nvports: 视口 ename 表 / 选择集。图纸空间主视口(id=1)自动跳过。\n成功返回已关闭视口 ename 列表，失败返回 nil（无有效视口或 VLA 不支持）。\n示例: (@layout:ai-vplayer-off (cdr (@layout:vports)))",
+      "returns": "已关闭视口 ename 列表 / nil",
+      "example": "示例: (@layout:ai-vplayer-off (@layout:vports))"
+    },
+    {
+      "name": "@layout:ai-vplayer-on",
+      "package": "at-layout",
+      "namespace": "@layout",
+      "local_name": "ai-vplayer-on",
+      "params": [
+        "vports"
+      ],
+      "source_file": "at-layout/vport.lsp",
+      "line": 671,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：打开一组已关闭视口的显示（Display=True）。\nvports: 视口 ename 表 / 选择集。图纸空间主视口(id=1)自动跳过。\n成功返回已打开视口 ename 列表，失败返回 nil（无有效视口或 VLA 不支持）。\n示例: (@layout:ai-vplayer-on (@layout:vports))",
+      "returns": "已打开视口 ename 列表 / nil",
+      "example": "示例: (@layout:ai-vplayer-on (@layout:vports))"
     },
     {
       "name": "@layout:ai-vplayer-query",

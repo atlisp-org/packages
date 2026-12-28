@@ -600,5 +600,163 @@ layers 为图层名列表；nil = 还原所有带 MINILAYOUT-GRAY 标记的图�
   (command "_.UNDO" "End")
   (princ))
 
+;; ===================== 8. 视口开关分离 vplayer-off/on/iso =====================
+
+(defun @layout:vp-display-set (vport on / obj r)
+  "设置单个视口的显示开关（VLA Display 属性）。
+vport 为视口 ename，on 为 t(打开)/nil(关闭)。
+成功返回 t，失败（非视口或 VLA 不支持）返回 nil。"
+  "t / nil"
+  "(@layout:vp-display-set (car (@layout:vports)) nil)"
+  (if (not (@layout:vp-p vport))
+      nil
+      (progn
+        (setq obj (e2o vport))
+        (setq r (vl-catch-all-apply
+                 'vla-put-display
+                 (list obj (if on :vlax-true :vlax-false))))
+        (if (vl-catch-all-error-p r)
+            (progn
+              (princ (strcat "\n@layout:vp-display-set: "
+                             (vl-catch-all-error-message r)))
+              nil)
+            (progn
+              (vl-catch-all-apply 'vla-update (list obj))
+              t)))))
+
+(defun @layout:vp-main-p (vport / id)
+  "判断视口是否为图纸空间主视口（组码 69 = 1）。"
+  "t / nil"
+  "(@layout:vp-main-p (car (@layout:vports)))"
+  (setq id (if (@layout:vp-p vport)
+               (cdr (assoc 69 (entget vport)))
+               nil))
+  (if (and (numberp id) (= 1 (fix id))) t nil))
+
+(defun @layout:ai-vplayer-off (vports / lst e ok)
+  "AI 调用入口：关闭一组视口的显示（Display=False，不删除视口，提升显示速度）。
+vports: 视口 ename 表 / 选择集。图纸空间主视口(id=1)自动跳过。
+成功返回已关闭视口 ename 列表，失败返回 nil（无有效视口或 VLA 不支持）。
+示例: (@layout:ai-vplayer-off (cdr (@layout:vports)))"
+  "已关闭视口 ename 列表 / nil"
+  "示例: (@layout:ai-vplayer-off (@layout:vports))"
+  (setq lst (@layout:entlist vports))
+  (setq ok nil)
+  (foreach e lst
+    (if (and (@layout:vp-p e)
+             (not (@layout:vp-main-p e))
+             (@layout:vp-display-set e nil))
+        (setq ok (cons e ok))))
+  (if ok
+      (progn
+        (princ (strcat "\n已关闭 " (itoa (length ok)) " 个视口显示"))
+        (reverse ok))
+      (progn
+        (princ "\n@layout:ai-vplayer-off: 没有可关闭的视口")
+        nil)))
+
+(defun @layout:vplayer-off (/ ss res)
+  "视口关闭显示（交互）：选择视口并关闭其显示(Display=False)。"
+  "已关闭视口 ename 列表 / nil"
+  "(@layout:vplayer-off)"
+  (setq ss (ssget (list (cons 0 "VIEWPORT"))))
+  (if (null ss)
+      (progn (princ "\n未选择视口。") nil)
+      (progn
+        (command "_.UNDO" "Begin")
+        (setq res (@layout:ai-vplayer-off (@layout:ss-to-list ss)))
+        (command "_.UNDO" "End")
+        res)))
+
+(defun @layout:ai-vplayer-on (vports / lst e ok)
+  "AI 调用入口：打开一组已关闭视口的显示（Display=True）。
+vports: 视口 ename 表 / 选择集。图纸空间主视口(id=1)自动跳过。
+成功返回已打开视口 ename 列表，失败返回 nil（无有效视口或 VLA 不支持）。
+示例: (@layout:ai-vplayer-on (@layout:vports))"
+  "已打开视口 ename 列表 / nil"
+  "示例: (@layout:ai-vplayer-on (@layout:vports))"
+  (setq lst (@layout:entlist vports))
+  (setq ok nil)
+  (foreach e lst
+    (if (and (@layout:vp-p e)
+             (not (@layout:vp-main-p e))
+             (@layout:vp-display-set e t))
+        (setq ok (cons e ok))))
+  (if ok
+      (progn
+        (princ (strcat "\n已打开 " (itoa (length ok)) " 个视口显示"))
+        (reverse ok))
+      (progn
+        (princ "\n@layout:ai-vplayer-on: 没有可打开的视口")
+        nil)))
+
+(defun @layout:vplayer-on (/ ss res)
+  "视口打开显示（交互）：选择视口并打开其显示(Display=True)。"
+  "已打开视口 ename 列表 / nil"
+  "(@layout:vplayer-on)"
+  (setq ss (ssget (list (cons 0 "VIEWPORT"))))
+  (if (null ss)
+      (progn (princ "\n未选择视口。") nil)
+      (progn
+        (command "_.UNDO" "Begin")
+        (setq res (@layout:ai-vplayer-on (@layout:ss-to-list ss)))
+        (command "_.UNDO" "End")
+        res)))
+
+(defun @layout:ai-vplayer-iso (vports / lst sel e lay all closed ok)
+  "AI 调用入口：视口分离——打开所选视口，关闭同布局其余视口（组合 F1+F2）。
+vports: 视口 ename 表 / 选择集（同一布局），主视口(id=1)始终跳过。
+成功返回已打开的所选视口 ename 列表，失败返回 nil。
+示例: (@layout:ai-vplayer-iso (@layout:vports))"
+  "已打开视口 ename 列表 / nil"
+  "示例: (@layout:ai-vplayer-iso (list (car (@layout:vports))))"
+  (setq lst (@layout:entlist vports))
+  (setq sel nil)
+  (foreach e lst
+    (if (and (@layout:vp-p e) (not (@layout:vp-main-p e)))
+        (setq sel (cons e sel))))
+  (if (null sel)
+      (progn
+        (princ "\n@layout:ai-vplayer-iso: 没有有效视口")
+        nil)
+      (progn
+        (setq lay (cdr (assoc 410 (entget (car sel)))))
+        (if (or (null lay) (= "" lay))
+            (setq lay (getvar "ctab")))
+        (setq all (@layout:vp-list lay)
+              ok nil
+              closed 0)
+        ;; 先打开所选视口
+        (foreach e sel
+          (if (@layout:vp-display-set e t)
+              (setq ok (cons e ok))))
+        ;; 再关闭同布局其余视口（主视口跳过）
+        (foreach e all
+          (if (and (not (@layout:vp-main-p e))
+                   (not (member e sel)))
+              (if (@layout:vp-display-set e nil)
+                  (setq closed (1+ closed)))))
+        (if ok
+            (progn
+              (princ (strcat "\n已分离视口：打开 " (itoa (length ok))
+                             " 个，关闭其余 " (itoa closed) " 个"))
+              (reverse ok))
+            (progn
+              (princ "\n@layout:ai-vplayer-iso: 打开所选视口失败")
+              nil)))))
+
+(defun @layout:vplayer-iso (/ ss res)
+  "视口分离（交互）：选择保留显示的视口，打开它们并关闭同布局其余视口。"
+  "已打开视口 ename 列表 / nil"
+  "(@layout:vplayer-iso)"
+  (setq ss (ssget (list (cons 0 "VIEWPORT"))))
+  (if (null ss)
+      (progn (princ "\n未选择视口。") nil)
+      (progn
+        (command "_.UNDO" "Begin")
+        (setq res (@layout:ai-vplayer-iso (@layout:ss-to-list ss)))
+        (command "_.UNDO" "End")
+        res)))
+
 (princ)
 

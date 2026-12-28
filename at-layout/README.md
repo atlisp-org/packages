@@ -70,6 +70,9 @@
 | 同步对齐视口 | `@layout:vp-sync` | 把一组视口按网格对齐排布（行列、间距可设，自动列数） |
 | 在模型空间绘制视口外框 | `@layout:vp-outline` | 在模型空间为每个视口画带编号的外框（线+文字，可指定图层） |
 | 视口锁定或解锁 | `@layout:vport-lock` | 锁定/解锁视口（DXF 70 bit 16） |
+| 关闭视口显示 | `@layout:vplayer-off` | 关闭所选视口显示（Display=False，不删除视口） |
+| 打开视口显示 | `@layout:vplayer-on` | 打开所选视口显示（Display=True） |
+| 视口分离 | `@layout:vplayer-iso` | 打开所选视口、关闭同布局其余视口 |
 | 视口图层状态编辑 | `@layout:vplayer` | 逐个视口设置 `图层=状态|...`（on/off/freeze/thaw），保存到视口 xdata 并应用 |
 | 视口选层变灰 | `@layout:vport-grey` | 把视口内（或指定）图层置灰，原颜色记在 xdata 供还原 |
 | 还原视口颜色 | `@layout:vport-ungrey` | 还原被置灰的图层颜色 |
@@ -94,6 +97,9 @@
 | `@layout:ai-vp-sync` | 一组视口按网格对齐（rows/cols=0 自动，gap 缺省 500），返回已移动视口列表 | `(@layout:ai-vp-sync (@layout:vports) 2 3 500)` |
 | `@layout:ai-vp-outline` | 在模型空间为布局内视口画带编号外框（layer nil=ML_OUTLINE），返回实体列表 | `(@layout:ai-vp-outline nil nil)` |
 | `@layout:ai-vport-lock` | 锁定/解锁一组视口（DXF 70 bit 16），返回已改视口列表 | `(@layout:ai-vport-lock (@layout:vports) t)` |
+| `@layout:ai-vplayer-off` | 关闭一组视口显示（Display=False，跳过主视口），返回已关闭视口列表 | `(@layout:ai-vplayer-off (@layout:vports))` |
+| `@layout:ai-vplayer-on` | 打开一组视口显示（Display=True，跳过主视口），返回已打开视口列表 | `(@layout:ai-vplayer-on (@layout:vports))` |
+| `@layout:ai-vplayer-iso` | 视口分离：打开所选视口并关闭同布局其余视口，返回已打开所选视口列表 | `(@layout:ai-vplayer-iso (list vp))` |
 | `@layout:ai-vplayer` | 设置视口图层状态并保存 xdata + 立即应用，返回已应用对列表 | `(@layout:ai-vplayer vp '(("A" . "off") ("B" . "freeze")))` |
 | `@layout:ai-vplayer-query` | 读取视口上已保存的图层状态，返回对列表 | `(@layout:ai-vplayer-query vp)` |
 | `@layout:ai-vplayer-apply` | 把视口上已保存的图层状态应用到图层表，返回已应用对列表 | `(@layout:ai-vplayer-apply vp)` |

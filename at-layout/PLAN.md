@@ -43,12 +43,14 @@
 
 ## 2. 新增功能（NEW，来自原 mini-layout PLAN）
 
-- **F1 视口关闭 `mini_vplayer_off`（P1）**：选择布局上部分视口，`putdisplay false`
-  关闭以提升显示速度。接口：`(@layout:ai-vplayer-off vports)`，返回已关闭视口列表。
-- **F2 视口打开 `mini_vplayer_on`（P1）**：与 F1 配对，`putdisplay true`
-  打开已关闭视口。接口：`(@layout:ai-vplayer-on vports)`。
-- **F3 视口分离 `mini_vplayer_iso`（P1）**：打开所选视口、关闭同布局其余视口
-  （组合 F1+F2）。接口：`(@layout:ai-vplayer-iso vports)`。
+- **F1 视口关闭 `mini_vplayer_off`（P1，✅ 已完成）**：选择布局上部分视口，
+  `vla-put-display false` 关闭以提升显示速度（不删除视口，主视口 id=1 跳过）。
+  接口：`(@layout:ai-vplayer-off vports)`，返回已关闭视口列表；交互 `@layout:vplayer-off`，菜单「关闭视口显示」。
+- **F2 视口打开 `mini_vplayer_on`（P1，✅ 已完成）**：与 F1 配对，`vla-put-display true`
+  打开已关闭视口。接口：`(@layout:ai-vplayer-on vports)`，返回已打开视口列表；交互 `@layout:vplayer-on`，菜单「打开视口显示」。
+- **F3 视口分离 `mini_vplayer_iso`（P1，✅ 已完成）**：打开所选视口、关闭同布局其余视口
+  （组合 F1+F2，主视口跳过）。接口：`(@layout:ai-vplayer-iso vports)`，返回已打开的所选视口列表；交互 `@layout:vplayer-iso`，菜单「视口分离」。
+  实现位于 `vport.lsp`（`@layout:vp-display-set` / `@layout:vp-main-p` 辅助），2026-12-28 完成，静态检查 0 error。
 - **F4 刷视口图层状态 `mini_vplayer_match`（P2）**：把源视口的图层状态 xdata
   复制到目标视口（复用 vplayer xdata + `ai-vplayer-apply`）。接口：
   `(@layout:ai-vplayer-match src-vp dst-vp)`。
@@ -97,7 +99,7 @@
 
 | 条目 | 优先级 | 预估 | 依赖 |
 |---|---|---|---|
-| F1/F2/F3 视口开关分离系列 | P1 | 1h | — |
+| F1/F2/F3 视口开关分离系列 | P1 ✅ | 1h | — |
 | F7 收敛重复合并/分图入口 | P1 | 1h | — |
 | I1 vplayer 冻结作用域 | P1 | 2h（事件钩子需验证） | — |
 | F4 vplayer_match | P2 | 0.5h | F1/F3 |

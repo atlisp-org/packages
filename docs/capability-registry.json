@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T22:58:16+08:00",
+    "generated": "2026-12-28T23:09:18+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1130
+    "entry_count": 1131
   },
   "packages": [
     {
@@ -300,7 +300,7 @@
       "version": "0.0.8",
       "category": "文件",
       "description": "图面清理-DGN，分解多重块，炸多重块",
-      "ai_entries": 4
+      "ai_entries": 5
     },
     {
       "name": "at-runtime",
@@ -15512,6 +15512,23 @@
       "example": "(at-proxy:ai-risk-report nil nil)"
     },
     {
+      "name": "at-purge:ai-break-erase",
+      "package": "at-purge",
+      "namespace": "at-purge",
+      "local_name": "ai-break-erase",
+      "params": [
+        "ss",
+        "min-len",
+        "tol"
+      ],
+      "source_file": "at-purge/purge-extra.lsp",
+      "line": 897,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：框选打断并删除短线：先在图元交点处打断（保留断点），再删除短于阈值的线段\n   ss：选择集或图元列表，nil=全图；min-len：短线阈值（nil/0 只打断不删）；tol：交点容差（nil 用 0.001）\n   \"((:broken n) (:deleted n))，无图元返回 nil\"\n   \"(at-purge:ai-break-erase nil 10 0.001)\""
+    },
+    {
       "name": "at-purge:ai-clean-lines",
       "package": "at-purge",
       "namespace": "at-purge",
@@ -15521,7 +15538,7 @@
         "ss"
       ],
       "source_file": "at-purge/purge-extra.lsp",
-      "line": 361,
+      "line": 362,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -15536,7 +15553,7 @@
         "names"
       ],
       "source_file": "at-purge/purge-extra.lsp",
-      "line": 444,
+      "line": 1004,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -15551,7 +15568,7 @@
         "what"
       ],
       "source_file": "at-purge/purge-extra.lsp",
-      "line": 214,
+      "line": 215,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -15568,7 +15585,7 @@
         "policy"
       ],
       "source_file": "at-purge/purge-extra.lsp",
-      "line": 684,
+      "line": 1244,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",

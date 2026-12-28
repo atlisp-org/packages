@@ -9,14 +9,14 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 279,
+      "total": 281,
       "by_kind": {
         "compliance-mapping": 27,
         "docstring-missing": 1,
-        "example-missing": 135,
-        "returns-missing": 116
+        "example-missing": 136,
+        "returns-missing": 117
       },
-      "registry_entries": 1130,
+      "registry_entries": 1131,
       "compliance_rules": 48,
       "benchmark_cases": 12
     }
@@ -1832,6 +1832,19 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
+      "id": "example:at-purge:ai-break-erase",
+      "kind": "example-missing",
+      "priority": "P2",
+      "title": "为 at-purge:ai-break-erase 补可执行的调用示例",
+      "evidence": {
+        "entry": "at-purge:ai-break-erase",
+        "package": "at-purge",
+        "source_file": "at-purge/purge-extra.lsp",
+        "line": 897
+      },
+      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
+    },
+    {
       "id": "example:at-purge:ai-clean-lines",
       "kind": "example-missing",
       "priority": "P2",
@@ -1840,7 +1853,7 @@
         "entry": "at-purge:ai-clean-lines",
         "package": "at-purge",
         "source_file": "at-purge/purge-extra.lsp",
-        "line": 361
+        "line": 362
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1853,7 +1866,7 @@
         "entry": "at-purge:ai-del-dicts",
         "package": "at-purge",
         "source_file": "at-purge/purge-extra.lsp",
-        "line": 444
+        "line": 1004
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1866,7 +1879,7 @@
         "entry": "at-purge:ai-quick",
         "package": "at-purge",
         "source_file": "at-purge/purge-extra.lsp",
-        "line": 214
+        "line": 215
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1879,7 +1892,7 @@
         "entry": "at-purge:ai-union-lines",
         "package": "at-purge",
         "source_file": "at-purge/purge-extra.lsp",
-        "line": 684
+        "line": 1244
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -3340,6 +3353,19 @@
       "acceptance": "returns 非空；doc 与实现一致"
     },
     {
+      "id": "returns:at-purge:ai-break-erase",
+      "kind": "returns-missing",
+      "priority": "P2",
+      "title": "为 at-purge:ai-break-erase 明确返回值说明",
+      "evidence": {
+        "entry": "at-purge:ai-break-erase",
+        "package": "at-purge",
+        "source_file": "at-purge/purge-extra.lsp",
+        "line": 897
+      },
+      "acceptance": "returns 非空；doc 与实现一致"
+    },
+    {
       "id": "returns:at-purge:ai-clean-lines",
       "kind": "returns-missing",
       "priority": "P2",
@@ -3348,7 +3374,7 @@
         "entry": "at-purge:ai-clean-lines",
         "package": "at-purge",
         "source_file": "at-purge/purge-extra.lsp",
-        "line": 361
+        "line": 362
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -3361,7 +3387,7 @@
         "entry": "at-purge:ai-del-dicts",
         "package": "at-purge",
         "source_file": "at-purge/purge-extra.lsp",
-        "line": 444
+        "line": 1004
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -3374,7 +3400,7 @@
         "entry": "at-purge:ai-quick",
         "package": "at-purge",
         "source_file": "at-purge/purge-extra.lsp",
-        "line": 214
+        "line": 215
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -3387,7 +3413,7 @@
         "entry": "at-purge:ai-union-lines",
         "package": "at-purge",
         "source_file": "at-purge/purge-extra.lsp",
-        "line": 684
+        "line": 1244
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

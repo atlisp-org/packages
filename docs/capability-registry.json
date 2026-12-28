@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T19:07:07+08:00",
+    "generated": "2026-12-28T19:09:35+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1073
+    "entry_count": 1074
   },
   "packages": [
     {
@@ -146,7 +146,7 @@
       "version": "0.2.10",
       "category": "通用",
       "description": "全能编辑工具：缩放/移动/复制/镜像增强、动态偏移、全能修剪、打断、多段线编辑、布尔运算、轮廓提取、变形、遮罩等，复现 iMini 编辑类命令。",
-      "ai_entries": 136
+      "ai_entries": 137
     },
     {
       "name": "at-elec",
@@ -8043,6 +8043,26 @@
       "doc": "AI 入口：以 p1->p2 为基准线，绘制 num 条平行线，返回直线图元列表。\n  p1/p2: 基准线两端点；num: 条数（>=1）；\n  gap: 间距（图面单位）；side: 1 = 左侧（p1->p2 逆时针方向），-1 = 右侧；\n  layer: 图层名，nil/空串用当前图层。\n  示例: (at-edit:ai-parallel-line '(0 0) '(100 0) 3 500 -1 nil)",
       "returns": "ename 列表或 nil",
       "example": "(at-edit:ai-parallel-line (getpoint) (getpoint) 3 500 1 nil)"
+    },
+    {
+      "name": "at-edit:ai-partial-offset",
+      "package": "at-edit",
+      "namespace": "at-edit",
+      "local_name": "ai-partial-offset",
+      "params": [
+        "ent",
+        "pt",
+        "dist",
+        "side"
+      ],
+      "source_file": "at-edit/pline.lsp",
+      "line": 2159,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：多段线局部偏移（mini_patrial_offset）。\n   ent: 多段线(POLYLINE/LWPOLYLINE)；pt: 点选位置，取离它最近的子段；\n   dist: 偏移距离（非 0）；side: 1 = 段方向左侧，-1 = 右侧，\n   缺省按 dist 符号（正=左侧，负=右侧）。\n   只沿该段法向平移该段两端点，相邻段随之连接；保留凸度、宽度、\n   图层与闭合标志。返回修改后的图元名，失败返回 nil。\n  示例: (at-edit:ai-partial-offset (car (entsel)) '(5 0) 2.0 1)",
+      "returns": "图元名或 nil",
+      "example": "(at-edit:ai-partial-offset (car (entsel)) '(5 0) 2.0 1)"
     },
     {
       "name": "at-edit:ai-paste-block",

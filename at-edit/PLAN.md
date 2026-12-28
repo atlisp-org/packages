@@ -68,7 +68,7 @@ INSERT/ELLIPSE/SPLINE，其余类型跳过并计入 `skipped`。
 | 优先级 | iMini 命令 | 说明 | 建议实现 |
 |---|---|---|---|
 | P1 | mini_patrial_stretch | 局部动态拉伸 | 用 grread 动态拖拽，AI 入口可用 mstretch 替代 |
-| P1 | mini_patrial_offset | 局部动态偏移 | 同上，可用 dy-offset 替代 |
+| P1 | mini_patrial_offset | 局部动态偏移 | ✅ 已实现 `at-edit:ai-partial-offset` / `at-edit:partial-offset`（点选多段线子段沿段法向平移该段两端点，相邻段自动连接；保留凸度/宽度/闭合/图层，交互入口取方向与距离） |
 | P1 | mini_patrial_ortho | 局部正交 | 选中多段线局部段强制水平/垂直 |
 | P1 | mini_bo_inter | 内轮廓内偏移 | 内轮廓 + 指定偏移距离生成环 |
 | P1 | mini_path | 最短路径描边 | 图论最短路（iMini 为 C++），LISP 可用 Dijkstra 近似 |

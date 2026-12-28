@@ -2101,3 +2101,165 @@ ent: 多段线；rad: 半径；pts: 点表；tol: 拾取容差（nil 不校验�
               (setq p (at-edit:ai-fillet-vertex ent rad pts tol))
               (command "_.UNDO" "End")
               p)))))
+
+;; ------------------------------------------------------------
+;; 局部偏移（mini_patrial_offset）
+;; ------------------------------------------------------------
+
+(defun at-edit:pl-seg-pick (ent pt / data pts bulges closed n m i p1 p2 b
+                                  q d best bi b1 b2 dx dy dl)
+  "在多段线上找离 pt 最近的子段，返回 (段号 起点 终点 左法向 段长) 或 nil。
+左法向为段方向 (起点->终点) 逆时针旋转 90° 的单位向量。"
+  "list 或 nil"
+  "(at-edit:pl-seg-pick (car (entsel)) '(5 0))"
+  (if (and ent pt)
+    (progn
+      (setq data (at-edit:pline-data ent))
+      (if (null data)
+        nil
+        (progn
+          (setq pts (car data)
+                bulges (cadr data)
+                closed (nth 5 data)
+                n (length pts)
+                m (if closed n (1- n))
+                pt (at-edit:2d pt)
+                i 0
+                best nil
+                bi nil
+                b1 nil
+                b2 nil)
+          (while (< i m)
+            (setq p1 (nth i pts)
+                  p2 (if (< (1+ i) n) (nth (1+ i) pts) (car pts))
+                  b (if (and bulges (nth i bulges)) (nth i bulges) 0.0)
+                  q (at-edit:pl-closest-on-seg pt (list p1 p2 b)))
+            (if q
+              (progn
+                (setq d (at-edit:2d-dist pt q))
+                (if (or (null best) (< d best))
+                  (setq best d
+                        bi i
+                        b1 p1
+                        b2 p2))))
+            (setq i (1+ i)))
+          (if (null bi)
+            nil
+            (progn
+              (setq dx (- (car b2) (car b1))
+                    dy (- (cadr b2) (cadr b1))
+                    dl (sqrt (+ (* dx dx) (* dy dy))))
+              (if (<= dl 1e-12)
+                nil
+                (list bi b1 b2
+                      (list (- (/ dy dl)) (/ dx dl))
+                      dl)))))))
+    nil))
+
+(defun at-edit:ai-partial-offset (ent pt dist side
+                                  / ty data pts bulges w1s w2s gw closed
+                                  n hit idx nrm signed v idx2 newpts lw)
+  "AI 入口：多段线局部偏移（mini_patrial_offset）。
+   ent: 多段线(POLYLINE/LWPOLYLINE)；pt: 点选位置，取离它最近的子段；
+   dist: 偏移距离（非 0）；side: 1 = 段方向左侧，-1 = 右侧，
+   缺省按 dist 符号（正=左侧，负=右侧）。
+   只沿该段法向平移该段两端点，相邻段随之连接；保留凸度、宽度、
+   图层与闭合标志。返回修改后的图元名，失败返回 nil。
+  示例: (at-edit:ai-partial-offset (car (entsel)) '(5 0) 2.0 1)"
+  "图元名或 nil"
+  "(at-edit:ai-partial-offset (car (entsel)) '(5 0) 2.0 1)"
+  (setq ty (at-edit:ent-type ent))
+  (if (and (member ty '("LWPOLYLINE" "POLYLINE"))
+           pt
+           (numberp dist)
+           (/= (float dist) 0.0))
+    (progn
+      (setq data (at-edit:pline-data ent))
+      (if (null data)
+        nil
+        (progn
+          (setq pts (car data)
+                bulges (cadr data)
+                w1s (caddr data)
+                w2s (cadddr data)
+                gw (nth 4 data)
+                closed (nth 5 data)
+                n (length pts))
+          (if (>= n 3)
+            (progn
+              (setq hit (at-edit:pl-seg-pick ent pt))
+              (if (null hit)
+                nil
+                (progn
+                  (setq idx (car hit)
+                        nrm (nth 3 hit)
+                        signed (if (and (numberp side) (/= side 0.0))
+                                 (* (abs (float dist))
+                                    (if (< side 0.0) -1.0 1.0))
+                                 (float dist))
+                        v (at-edit:v2scale nrm signed)
+                        idx2 (if closed
+                               (if (= idx (1- n)) 0 (1+ idx))
+                               (1+ idx)))
+                  (setq newpts (at-edit:pl-set-nth
+                                pts idx
+                                (at-edit:v2add (nth idx pts) v)))
+                  (setq newpts (at-edit:pl-set-nth
+                                newpts idx2
+                                (at-edit:v2add (nth idx2 newpts) v)))
+                  (setq lw (if (= ty "LWPOLYLINE")
+                             ent
+                             (at-edit:pl-to-lw ent)))
+                  (if lw
+                    (at-edit:pl-put-verts lw newpts bulges
+                                          w1s w2s closed gw)
+                    nil)))))
+            (progn
+              (princ "\nat-edit:ai-partial-offset: 多段线至少需要 3 个顶点。")
+              nil))))
+    (progn
+      (if (not (member ty '("LWPOLYLINE" "POLYLINE")))
+        (princ "\nat-edit:ai-partial-offset: 只支持 LWPOLYLINE/POLYLINE。"))
+      nil)))
+
+(defun at-edit:partial-offset (/ sel ent pt dp dist hit side res)
+  "交互入口：选择多段线并点取要偏移的线段，指定方向与距离后局部偏移。"
+  "图元名或 nil"
+  "(at-edit:partial-offset)"
+  (at-edit:ensure-libs)
+  (setq sel (entsel "\n选择多段线(点取要偏移的线段): "))
+  (if (null sel)
+    (progn (princ "\n未选择多段线。") nil)
+    (progn
+      (setq ent (car sel)
+            pt (cadr sel))
+      (if (not (member (at-edit:ent-type ent) '("LWPOLYLINE" "POLYLINE")))
+        (progn (princ "\n不是多段线。") nil)
+        (progn
+          (setq dp (getpoint "\n指定偏移方向: "))
+          (if (null dp)
+            nil
+            (progn
+              (setq dist (getdist "\n偏移距离 <10>: "))
+              (if (null dist) (setq dist 10.0))
+              (setq hit (at-edit:pl-seg-pick ent pt))
+              (if (or (null hit) (<= (abs dist) 0.0))
+                (progn
+                  (princ "\n点未落在多段线段上或距离无效。")
+                  nil)
+                (progn
+                  (setq side
+                        (if (>= (at-edit:v2dot
+                                 (at-edit:v2sub (at-edit:2d dp)
+                                                (at-edit:2d pt))
+                                 (nth 3 hit))
+                                0.0)
+                          1
+                          -1))
+                  (command "_.UNDO" "Begin")
+                  (setq res (at-edit:ai-partial-offset
+                             ent pt (abs dist) side))
+                  (command "_.UNDO" "End")
+                  (if res
+                    (progn (princ "\n已局部偏移多段线。") res)
+                    nil))))))))))

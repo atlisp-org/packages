@@ -124,8 +124,8 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 2,
-      "defuns": 36,
+      "files": 7,
+      "defuns": 34,
       "ai_entries": 0,
       "menus": 1,
       "namespaces": [
@@ -183,7 +183,7 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 16,
-      "defuns": 296,
+      "defuns": 304,
       "ai_entries": 61,
       "menus": 6,
       "namespaces": [
@@ -203,9 +203,9 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 29,
-      "defuns": 497,
+      "defuns": 506,
       "ai_entries": 81,
-      "menus": 47,
+      "menus": 49,
       "namespaces": [
         "at-bim"
       ],
@@ -222,7 +222,7 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 25,
-      "defuns": 353,
+      "defuns": 354,
       "ai_entries": 60,
       "menus": 14,
       "namespaces": [
@@ -381,8 +381,8 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 14,
-      "defuns": 465,
-      "ai_entries": 135,
+      "defuns": 476,
+      "ai_entries": 137,
       "menus": 23,
       "namespaces": [
         "at-edit"
@@ -394,13 +394,13 @@
     {
       "name": "at-elec",
       "tier": "core",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "category": "电气",
       "required": "at-pm",
       "locale": "CHS",
       "opensource": "0",
       "files": 5,
-      "defuns": 71,
+      "defuns": 72,
       "ai_entries": 13,
       "menus": 2,
       "namespaces": [

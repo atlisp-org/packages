@@ -10,12 +10,12 @@
 | aigc | lab | 0.1.6 | 2 | 4 | 0 | 1 | aigc | ✓ | — |
 | al-plate | vendor | 0.0.5 | 4 | 14 | 1 | 0 | al-plate | ✓ | ✓ |
 | align-all | vendor | 0.0.6 | 2 | 1 | 0 | 1 | align-all | ✓ | — |
-| align-array | vendor | 0.0.4 | 2 | 36 | 0 | 1 | align-array | ✓ | — |
+| align-array | vendor | 0.0.4 | 7 | 34 | 0 | 1 | align-array | ✓ | — |
 | alt-run | vendor | 0.0.3 | 2 | 1 | 0 | 1 | alt-run | ✓ | — |
 | at-3d | core | 0.0.8 | 3 | 26 | 3 | 4 | @3d, at-3d | ✓ | — |
-| at-arch | core | 0.1.7 | 16 | 296 | 61 | 6 | @arch, at-arch | ✓ | ✓ |
-| at-bim | core | 0.8.0 | 29 | 497 | 81 | 47 | at-bim | ✓ | — |
-| at-block | core | 1.1.22 | 25 | 353 | 60 | 14 | @block, at-block | ✓ | — |
+| at-arch | core | 0.1.7 | 16 | 304 | 61 | 6 | @arch, at-arch | ✓ | ✓ |
+| at-bim | core | 0.8.0 | 29 | 506 | 81 | 49 | at-bim | ✓ | — |
+| at-block | core | 1.1.22 | 25 | 354 | 60 | 14 | @block, at-block | ✓ | — |
 | at-bms | core | 0.1.0 | 9 | 38 | 10 | 4 | at-bms | ✓ | — |
 | at-cnc | core | 0.2.2 | 7 | 33 | 3 | 2 | @cnc, at-cnc | ✓ | ✓ |
 | at-color | core | 0.1.3 | 4 | 53 | 3 | 6 | @color, GL, at-color | ✓ | — |
@@ -23,8 +23,8 @@
 | at-digital | core | 0.4.0 | 8 | 93 | 11 | 3 | at-digital | ✓ | — |
 | at-dim | core | 0.0.40 | 26 | 332 | 75 | 34 | @dim, at-dim | ✓ | — |
 | at-documents | core | 0.6.42 | 2 | 6 | 0 | 0 | @doc, at-documents | ✓ | — |
-| at-edit | core | 0.2.10 | 14 | 465 | 135 | 23 | at-edit | ✓ | — |
-| at-elec | core | 0.1.3 | 5 | 71 | 13 | 2 | @elec | ✓ | — |
+| at-edit | core | 0.2.10 | 14 | 476 | 137 | 23 | at-edit | ✓ | — |
+| at-elec | core | 0.1.4 | 5 | 72 | 13 | 2 | @elec | ✓ | — |
 | at-evac | core | 0.2.0 | 12 | 136 | 4 | 1 | at-evac | ✓ | ✓ |
 | at-green | core | 0.0.1 | 2 | 22 | 2 | 1 | at-green | ✓ | — |
 | at-hatch | core | 0.1.8 | 11 | 181 | 24 | 5 | at-hatch | ✓ | — |

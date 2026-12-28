@@ -23,6 +23,7 @@
     ("复制到当前图层" "(at-edit:copy-to-clayer)")
     ("--" "--")
     ("单选动态偏移" "(at-edit:dy-offset)")
+    ("多段线局部偏移" "(at-edit:partial-offset)")
     ("多选多重偏移" "(at-edit:multi-offset)")
     ("--" "--")
     ("全能修剪" "(at-edit:extrim)")

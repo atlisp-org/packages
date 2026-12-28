@@ -27,6 +27,7 @@ CAD 命令行：`@I at-edit` 或 `(@:package-install "at-edit")`。
 | `at-edit:mstretch` | 多窗口拉伸 |
 | `at-edit:rotate-center` | 批量中心旋转（绕各自形心） |
 | `at-edit:dy-offset` | 单选动态偏移 |
+| `at-edit:partial-offset` | 多段线局部偏移（点选一段沿法向平移） |
 | `at-edit:multi-offset` | 多选多重偏移（多个距离批量） |
 | `at-edit:extrim` | 全能修剪（多边界） |
 | `at-edit:clip-window` | 框选矩形裁剪（保留框内/框外，文字块填充不炸开） |
@@ -75,6 +76,7 @@ CAD 命令行：`@I at-edit` 或 `(@:package-install "at-edit")`。
 | `at-edit:ai-mstretch` | ents windows disp | windows 为 `((p1 p2) ...)` 窗口对角点 |
 | `at-edit:ai-rotate-center` | ents ang | 绕各实体形心旋转，角度制 |
 | `at-edit:ai-dy-offset` | ent dirpt dist [side] | 向 dirpt 方向偏移 dist |
+| `at-edit:ai-partial-offset` | ent pt dist [side] | 多段线点选子段局部偏移；side=1 左侧/-1 右侧，缺省按 dist 符号 |
 | `at-edit:ai-multi-offset` | ents dists [side] | dists 为距离列表 |
 | `at-edit:ai-extrim` | targets boundaries [extend] | 修剪目标到边界 |
 | `at-edit:ai-clip-window` | ents pt1 pt2 keep-inside | 矩形框裁剪，保留框内/框外 |
@@ -342,4 +344,19 @@ LWPOLYLINE 逐段裁剪，`双框内剪` 已按内框矩形裁剪直线/多段�
 
 ```lisp
 (at-edit:ai-view-twist 0.7854)   ; 旋转 45°
+```
+
+## 多段线局部偏移（pline.lsp，2026-12-28）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-edit:ai-partial-offset` | `ent pt dist side` | 点选多段线子段并沿该段法向平移局部段两端点；返回图元名 |
+| `at-edit:partial-offset` | — | 交互入口：选多段线并点取线段 → 指定偏移方向 → 偏移距离 |
+
+- `pt` 用于命中最近的子段（直线/圆弧段均可）；`dist` 非 0；`side` 为 `1`
+  （段方向左侧）或 `-1`（右侧），省略时按 `dist` 的正负号。
+- 只移动该段两个端点，相邻段随之连接；保留凸度、宽度、闭合状态与图层不变。
+
+```lisp
+(at-edit:ai-partial-offset (car (entsel)) '(5 0) 2.0 1)
 ```

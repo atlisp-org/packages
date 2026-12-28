@@ -65,12 +65,12 @@ CAD 实测（AutoCAD 24.1s，192.168.1.55）：y=0 与 y=10 两条多段线（�
 - **I4 spline2lwpl 顶点数不匹配（P1，✅ 已修 2026-11-28）**：`(cons 90 (1+ count))` 声明 count+1 个顶点，实际只写 1+segcount=count 个（sp2pl.lsp:27-31），entmake 顶点数错乱；闭口曲线还缺闭合点。已按开口/闭口分别计算 90，闭口不再重复起点。
 - **I5 join 健壮性（P1）**：仅取 car/cadr（选 1 条报 nil、选 3+ 条静默丢弃）；新线丢失原图层/颜色/线型（make-lwpline-bold 默认值）；`curves` 全局泄漏。
 - **I6 fillet-road 颜色过滤硬编码（P1）**：`(62 . 1)` 只处理红色道路线（fillet-road.lsp:276）；改为过滤器配置（默认不过滤）。
-- **I7 闭口分支条件重复（P2）**：fillet-road 闭口 repeat-3 首 cond 中 n2-n3 长度条件写了两次，第二次应为 n3-n4（fillet-road.lsp:204-210）。
-- **I8 文字样式硬编码（P2）**：area/length/per-length 固定 "mm"/"mb" 样式，样式缺失即 entmake 失败；改 `@::text-style` 配置或跟随当前样式。
-- **I9 stat 调试残留（P2）**：`stat.lsp:12` `(print dxfno)` 残留；MLINE 分支（per-length:112-133）对 MLINE 取 curve:get-points 不可靠，建议删分支。
+- **I7 闭口分支条件重复（P2，✅ 已修 2026-12-28）**：fillet-road 闭口 repeat-3 首 cond 中重复的 n2-n3 长度条件已改为 n3-n4（与主循环一致）。
+- **I8 文字样式硬编码（P2，✅ 已修 2026-12-28）**：新增 `@curve:text-style` 配置（默认空=跟随当前样式），area/length/per-length 统一通过 `at-curve::apply-text-style` 套用（样式不存在时不写组码 7）；原 "mm"/"mb" 实为 `entity:make-text` 的对齐参数，语义保留。
+- **I9 stat 调试残留（P2，✅ 已修 2026-12-28）**：删除 `stat.lsp` 中 `(print dxfno)` 调试输出，并将 `lst-class` 收敛为局部变量；删除 per-length 的 MLINE 分支（改走通用 `t` 分支按 curve:length 标注）。
 - **I10 join-by-number 性能（P1）**：vl-sort 比较函数内对每对点做 2 次 ssget（O(n²) 选择集查询），大点数极慢；改预扫描一次建 点→号 映射再排序。
-- **I11 dualline 可疑调用（P2）**：`(car (vla:get-value (vla-offset ...)))`（at-curve.lsp:205-206）对 SAFEARRAY 取元素非标准写法，需实测验证；封口半圆 bulge -1 方向需按端点相对位置取 ±（at-curve.lsp:224-231）。
-- **I12 dualline 原线被改写（P2）**：原线被改成 DASHDOT+颜色 1，应保留原线属性或提供"原线保留"选项。
+- **I11 dualline 可疑调用（P2，✅ 已修 2026-12-28）**：新增 `at-curve::offset-one`，改用标准 `vlax-safearray->list` + `vlax-variant-value` 取偏移结果并做异常保护；封口端点按原线起/终点配对；半圆封口凸度由 `at-curve::cap-bulge` 按端部切向向外方向计算 ±1。
+- **I12 dualline 原线被改写（P2，✅ 已修 2026-12-28）**：新增 `@curve:dualline-keep-original` 配置（默认 0 保持原行为，1 保留原线属性不动原线 DASHDOT/颜色）。
 
 ## 5. 重构（REFACTOR）
 - **R1 fillet 去重（P1）**：fillet-road.lsp 三段几乎相同的圆角判定（初段/中段/闭口）→ 提取 `(at-curve::can-fillet n1 n2 n3)` + `(at-curve::apply-fillet ...)`，270 行 → 约 100 行；局部 defun 上提为包级 `at-curve::` 函数。
@@ -103,7 +103,7 @@ CAD 实测（AutoCAD 24.1s，192.168.1.55）：y=0 与 y=10 两条多段线（�
 | F4 长度表 | P2 | 1.5h | — |
 | F5 双幅圆角 | P2 | 3h | — |
 | R2/R3/R4 | P2 | 2h | — |
-| I7-I9/I11/I12 | P2 | 2h | — |
+| I7-I9/I11/I12 | P2 | 2h | ✅ 已修 2026-12-28 |
 
 合计 ≈32h
 

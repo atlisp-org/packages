@@ -67,6 +67,8 @@
 | `@curve:types` | `*POLYLINE,circle,arc,ellipse,spline,region` | 可操作的曲线的图元类型 |
 | `@curve:dualline-width` | `120.0` | 单线变双线的默认宽度 |
 | `@curve:dualline-closed` | `0` | 单线变双线后封口形式，0:不封口，1:直线，2:半圆 |
+| `@curve:dualline-keep-original` | `0` | 单线变双后保留原线属性，0:原线改 DASHDOT 红色，1:保留原线属性 |
+| `@curve:text-style` | `""` | 面积/长度标注文字样式，空=跟随当前样式 |
 | `@curve:midline-tol` | `0.001` | 中线共线中间点剔除容差 |
 | `@curve:midline-layer` | `""` | 中线图层，空=当前图层 |
 | `@curve:notch-type` | `0` | 生成缺口的默认类型，0 楔形，1 圆弧 |

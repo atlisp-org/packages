@@ -467,6 +467,22 @@ def build_rules():
                           "未给出图层命名 H-*/H-DUCT 等、标注样式、图签版本或块库阈值；"
                           "本包全部阈值（图层名、允许图层、标注样式列表、图签必填字段等）为示例值，"
                           "待专业校核（candidate-needs-professional-review）。")
+        elif rid == "PROFILE-ELEC":
+            rule_source = ("at-validate/profiles.lsp 专业示例规则包（profile-aggregate，"
+                           "非规范结论；候选条文依据 GBT50786-2012《建筑电气制图标准》"
+                           "1.0.3/1.0.4 总则、3.1.5 图线、3.2.2 比例、5.4.4 系统图，"
+                           "需专业复核）")
+            rule_notes = ("专业示例规则包由多条规则组合而成，应拆分为具体子规则分别映射到对应专业制图标准："
+                          "6 项规则含 layer-pattern 图层命名、entity-in-layer 实体图层、dim-style 标注样式、"
+                          "title-version 图签版本、block-library 块库。候选条文 GBT50786-2012 "
+                          "1.0.3（本标准适用于建筑电气专业计算机制图和手工制图方式绘制的图样）、"
+                          "1.0.4（除本标准外尚应符合国家现行有关标准）、3.1.5（常用制图图线、线型及线宽宜符合表3.1.5）、"
+                          "3.2.2（电气总平面图、电气平面图应按比例制图并标注制图比例）、"
+                          "5.4.4（电气系统图宜标注设备、路由(回路)参照代号/编号并采用系统图形符号）"
+                          "仅为适用范围/原则性/图线图例依据，均未给出图层命名 E-*/E-WIRE 等、"
+                          "实体允许图层清单、标注样式列表、图签必填字段或块库规则等具体阈值；"
+                          "本包全部阈值（图层名、允许图层、标注样式列表、图签必填字段等）均为示例值，"
+                          "待专业校核（candidate-needs-professional-review）。")
         add(id=rid, package="at-validate", source_file="at-validate/profiles.lsp",
             symbol="at-validate:governance-profile-rules",
             line=line_of("at-validate/profiles.lsp", marker),

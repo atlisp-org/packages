@@ -1,6 +1,6 @@
 {
   "schema": "atlisp.compliance-rule.v1",
-  "generated": "2026-12-29T06:53:39+08:00",
+  "generated": "2026-12-29T06:54:33+08:00",
   "source": {
     "description": "从 packages 源码抽取的合规/治理规则资产：违规码、阈值、出处与校核状态；示例值不冒充规范强条。",
     "packages": [
@@ -961,7 +961,8 @@
       },
       "status": "example-not-verified",
       "needs_mapping": true,
-      "source": "at-validate/profiles.lsp（电气专业示例包（待专业校核））"
+      "source": "at-validate/profiles.lsp 专业示例规则包（profile-aggregate，非规范结论；候选条文依据 GBT50786-2012《建筑电气制图标准》1.0.3/1.0.4 总则、3.1.5 图线、3.2.2 比例、5.4.4 系统图，需专业复核）",
+      "notes": "专业示例规则包由多条规则组合而成，应拆分为具体子规则分别映射到对应专业制图标准：6 项规则含 layer-pattern 图层命名、entity-in-layer 实体图层、dim-style 标注样式、title-version 图签版本、block-library 块库。候选条文 GBT50786-2012 1.0.3（本标准适用于建筑电气专业计算机制图和手工制图方式绘制的图样）、1.0.4（除本标准外尚应符合国家现行有关标准）、3.1.5（常用制图图线、线型及线宽宜符合表3.1.5）、3.2.2（电气总平面图、电气平面图应按比例制图并标注制图比例）、5.4.4（电气系统图宜标注设备、路由(回路)参照代号/编号并采用系统图形符号）仅为适用范围/原则性/图线图例依据，均未给出图层命名 E-*/E-WIRE 等、实体允许图层清单、标注样式列表、图签必填字段或块库规则等具体阈值；本包全部阈值（图层名、允许图层、标注样式列表、图签必填字段等）均为示例值，待专业校核（candidate-needs-professional-review）。"
     },
     {
       "id": "PROFILE-PLUMB",

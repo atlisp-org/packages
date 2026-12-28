@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:43:26+08:00",
+    "generated": "2026-12-29T07:44:17+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -7699,7 +7699,7 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用：圆环(带宽度的两顶点闭合多段线)转两个同心圆，返回圆列表\n参数: ents 圆环图元或列表, del 删除原圆环(nil=默认删除)\n示例: (at-edit:ai-donut2circle (ssget))"
+      "doc": "AI 调用：圆环(带宽度的两顶点闭合多段线)转两个同心圆，返回圆列表\n参数: ents 圆环图元或列表, del 删除原圆环(nil=默认删除)\n示例: (at-edit:ai-donut2circle (ssget \"_X\" '((0 . \"LWPOLYLINE\") (70 . 1))) t)"
     },
     {
       "name": "at-edit:ai-double-line-trim",

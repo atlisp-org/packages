@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T21:28:20+08:00",
+    "generated": "2026-12-28T21:30:14+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1102
+    "entry_count": 1104
   },
   "packages": [
     {
@@ -395,10 +395,10 @@
     },
     {
       "name": "at-xdata",
-      "version": "0.0.6",
+      "version": "0.0.7",
       "category": "Common",
       "description": "用于查看和修改 dwg 中的扩展数据。",
-      "ai_entries": 5
+      "ai_entries": 7
     },
     {
       "name": "autohotkey",
@@ -19888,6 +19888,42 @@
       "doc": "AI 入口：返回图元上所有扩展数据 APPID 字符串列表。",
       "returns": "字符串列表或 nil",
       "example": "(at-xdata:ai-appids (car (entsel)))"
+    },
+    {
+      "name": "at-xdata:ai-export-csv",
+      "package": "at-xdata",
+      "namespace": "at-xdata",
+      "local_name": "ai-export-csv",
+      "params": [
+        "ents",
+        "filename"
+      ],
+      "source_file": "at-xdata/export.lsp",
+      "line": 219,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：把图元扩展数据导出为 CSV。\n  ents 可以是 ename、选择集、ename 列表或 nil（图中所有含 XData 的图元）。\n  filename 为 nil 时返回 CSV 文本字符串；否则写入文件并返回文件路径，失败返回 nil。",
+      "returns": "CSV 字符串或文件路径，失败返回 nil",
+      "example": "(at-xdata:ai-export-csv nil \"/tmp/xdata.csv\")"
+    },
+    {
+      "name": "at-xdata:ai-export-json",
+      "package": "at-xdata",
+      "namespace": "at-xdata",
+      "local_name": "ai-export-json",
+      "params": [
+        "ents",
+        "filename"
+      ],
+      "source_file": "at-xdata/export.lsp",
+      "line": 230,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：把图元扩展数据导出为 JSON 数组。\n  ents 可以是 ename、选择集、ename 列表或 nil（图中所有含 XData 的图元）。\n  filename 为 nil 时返回 JSON 文本字符串；否则写入文件并返回文件路径，失败返回 nil。",
+      "returns": "JSON 字符串或文件路径，失败返回 nil",
+      "example": "(at-xdata:ai-export-json nil \"/tmp/xdata.json\")"
     },
     {
       "name": "at-xdata:ai-get",

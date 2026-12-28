@@ -3,7 +3,7 @@
         (:FULL-NAME . "@lisp扩展数据管理")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.0.6")
+        (:VERSION . "0.0.7")
         (:LOCALE . "CHS")
         (:CATEGORY . "Common")
         (:REQUIRED . "base")
@@ -11,4 +11,5 @@
         (:DESCRIPTION . "用于查看和修改 dwg 中的扩展数据。")
         (:URL . "http://atlisp.cn")
         (:FILES "at-xdata"
-            "ai")))
+            "ai"
+            "export")))

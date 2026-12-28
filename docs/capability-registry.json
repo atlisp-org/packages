@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:31:42+08:00",
+    "generated": "2026-12-29T07:32:40+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -1385,7 +1385,7 @@
         "csvfile"
       ],
       "source_file": "at-arch/at-arch.lsp",
-      "line": 1313,
+      "line": 1312,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -1647,7 +1647,7 @@
         "pt"
       ],
       "source_file": "at-arch/at-arch.lsp",
-      "line": 1082,
+      "line": 1081,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -1954,7 +1954,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：车位块按蛇形顺序连续编号，无交互、不弹窗。\n  start: 起始号(缺省 1)。\n  sel: 选择集 / 图元列表；**全图传 nil**（AutoLISP 实参不可省略）。\n  return: 编号后的车位块列表(按编号顺序)；未找到车位返回 nil。\n  说明: 块名规则见 @arch:parking-blk，编号属性见 @arch:parking-number-att，\n        排序见 @arch:parking-number-order（默认 snake）。\n  示例: (at-arch:ai-parking-number 1 nil)\n        (at-arch:ai-parking-number 101 (ssget))"
+      "doc": "AI 调用入口：车位块按蛇形顺序连续编号，无交互、不弹窗。\n  start: 起始号(缺省 1)。\n  sel: 选择集 / 图元列表；**全图传 nil**（AutoLISP 实参不可省略）。\n  说明: 块名规则见 @arch:parking-blk，编号属性见 @arch:parking-number-att，\n        排序见 @arch:parking-number-order（默认 snake）。",
+      "returns": "编号后的车位块列表(按编号顺序)；未找到车位返回 nil。",
+      "example": "(at-arch:ai-parking-number 1 nil)"
     },
     {
       "name": "at-arch:ai-pline2column",
@@ -1986,7 +1988,7 @@
         "width"
       ],
       "source_file": "at-arch/at-arch.lsp",
-      "line": 525,
+      "line": 524,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -2221,7 +2223,7 @@
         "csvfile"
       ],
       "source_file": "at-arch/at-arch.lsp",
-      "line": 923,
+      "line": 922,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

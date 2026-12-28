@@ -30,6 +30,7 @@
 ## 2. 现状功能清单（按文件）
 | 文件 | 函数 | 功能 |
 |---|---|---|
+| sort.lsp | block:sort-by-order / @block:sort-by-order | 排序纯函数（xyXY + fuzz，块参照/点列表，稳定归并；R2 lib 候选） |
 | at-block.lsp (575) | @block:config/setup | 编号配置对话框（块名+属性名+前后缀+覆盖策略） |
 | | @block:set-number | 核心编号：ssget 同名块 → sort-order(xY)+fuzz 排序 → 属性递增，overlay-index 覆盖策略（支持多块名，连续编号） |
 | | @block:set-any-block-number | 任意块编号（不限配置块名） |
@@ -78,12 +79,12 @@
 
 ## 5. 重构（REFACTOR）
 - **R1 at-block.lsp 拆分（P1）**：575 行 19 函数 → `numbering.lsp`（set-number/setup/config/numbering-by-route）、`subst.lsp`、`explode.lsp`（并入现有）、`basepoint.lsp`（change/align-base）。
-- **R2 排序逻辑提取（P2）**：set-number 的 sort-order+fuzz 排序（xyXY 4 组合）抽为 `(block:sort-by-order lst order fuzz)` 纯函数入 lib（at-arch:parking-numbering 也需同类排序 → 跨包复用）。
+- **R2 排序逻辑提取（P2，✅ 已完成 2026-12-28）**：新增 `at-block/sort.lsp`，把 set-number 的 sort-order+fuzz 排序（xyXY 4 组合）抽为纯函数 `block:sort-by-order (lst order fuzz)` 及包内入口 `@block:sort-by-order`：支持块参照 ename（取 DXF 10 插入点）与点列表，大小写表示升/降序，容差可为数值或按排序键的列表，采用稳定归并排序（坐标在容差内相同保持输入顺序、不丢元素）；`@block:set-number` 已改为调用 `@block:sort-by-order`。受 packages 仓库改动范围限制未直接修改根仓库 `lib/src/block/`，函数已按 lib 候选独立成文件，lib 同步后可直接移除该文件、调用方无需改动。
 - **R3 菜单语言混杂（P2）**：`_Block` 英文菜单 + `_Block2` 中文菜单并存；统一按 locale 走 `(_ "…")` 本地化（at-color 有 -chs/-cht lang 文件先例）。
 
 ## 6. lib 协同
 - 复用：`pickset:sort`、`block:get-attributes`/`block:set-attributes`、`list:*`、`table:make`（F3）
-- 候选提取：`block:sort-by-order`（R2，at-arch 复用）；`block:count-nested` 推广为 `block:stat`
+- 候选提取：`block:sort-by-order`（R2，已在 `at-block/sort.lsp` 实现为 lib 候选，at-arch 可复用）；`block:count-nested` 推广为 `block:stat`
 - 跨包：at-pm（图框/图纸目录）、at-arch（车位编号）、mark-order（文本编号）共享"排序+递增编号"内核
 
 ## 7. 优先级与工作量
@@ -98,7 +99,7 @@
 | R1 拆分 | P1 | 2h | — |
 | F3 统计报表 | P1 | 2.5h | — |
 | I4 COM 回退 | P1 | 1h | ✅ 2026-12-27（browseforfolder COM 失败回退 getfiled 取目录） |
-| R2 排序入 lib | P2 | 1.5h | 跨包 |
+| R2 排序入 lib | P2 | 1.5h | ✅ 2026-12-28（`block:sort-by-order`/`@block:sort-by-order` 纯函数 + set-number 改用 + 稳定排序；lib 侧待根仓库同步） |
 | F4/F5/F6 | P2 | 各 2-3h | — |
 | I5/R3 | P2 | 1.5h | 需作者确认 |
 

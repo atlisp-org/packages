@@ -260,7 +260,7 @@
 		  (@block:sort-by-snake ss-list
 					(@:get-config '@block:snake-row-tol)
 					(@:get-config '@block:snake-min-row))
-		  (pickset:sort ss-list order fuzz)))
+		  (@block:sort-by-order ss-list order fuzz)))
 	(setq start (getint "请输入块起始编号<1>:"))
 	(if (null start) (setq start 1))
 	(@block:number-blocks ss-list (@:get-config '@block:attribute-name) start))

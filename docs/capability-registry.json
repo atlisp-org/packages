@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T21:16:33+08:00",
+    "generated": "2026-12-28T21:18:17+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1099
+    "entry_count": 1100
   },
   "packages": [
     {
@@ -227,10 +227,10 @@
     },
     {
       "name": "at-library",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "category": "图块相关",
       "description": "在线图库（2.4 万个专业符号）与本地文件夹图库检索插入，本地库支持多根目录浏览、多选批量插入、选中即预览与图元采集入库（导出 dwg + 元数据 CSV）；自动修正插入点偏移与单位比例；图例生成、标准件明细表、图库文件批量归一化；图块合规审查（ATLIB-CHECK）与一键替换；重复块检测、图块推荐与复用报告（reuse）。",
-      "ai_entries": 20
+      "ai_entries": 21
     },
     {
       "name": "at-linetype",
@@ -13479,7 +13479,7 @@
         "rot"
       ],
       "source_file": "at-library/local.lsp",
-      "line": 522,
+      "line": 650,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -13518,7 +13518,7 @@
         "limit"
       ],
       "source_file": "at-library/local.lsp",
-      "line": 493,
+      "line": 609,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -13555,7 +13555,7 @@
         "root"
       ],
       "source_file": "at-library/local.lsp",
-      "line": 508,
+      "line": 624,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -13582,6 +13582,24 @@
       "doc": "AI 调用入口：在 local-search-multi 结果上叠加元数据匹配/过滤。\n  kw/limit/roots 同 ai-local-search；opts 支持 w/hole/od/type 及\n  \"meta\"（元数据表）/\"meta-file\"。返回条目表（保留原结构并附 \"meta\"\n  与 \"score\"）；元数据不可用时返回原结果。",
       "returns": "条目表或 nil",
       "example": "(at-library:ai-local-search-filter \"门\" 10 nil '((\"w\" . 3.0)))"
+    },
+    {
+      "name": "at-library:ai-local-variants",
+      "package": "at-library",
+      "namespace": "at-library",
+      "local_name": "ai-local-variants",
+      "params": [
+        "rel",
+        "roots"
+      ],
+      "source_file": "at-library/local.lsp",
+      "line": 638,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：列出指定相对路径 rel 在所有根目录中的全部副本（不交互）。\n   rel: 相对根目录的路径（如 \"门/双开门.dwg\"）；roots: 根目录，字符串（多个用 ;\n   分隔）、字符串表，或 nil（用配置 at-library:local-roots）。\n   返回条目表（含 root/file/rel），顺序同根目录配置顺序；无匹配返回 nil。\n   示例: (at-library:ai-local-variants \"门/双开门.dwg\" (list \"D:/libA\" \"D:/libB\"))",
+      "returns": "条目列表，无匹配返回 nil",
+      "example": "(at-library:ai-local-variants \"门/双开门.dwg\" (list \"D:/libA\" \"D:/libB\"))"
     },
     {
       "name": "at-library:ai-make-sld",

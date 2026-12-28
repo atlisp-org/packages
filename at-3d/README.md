@@ -28,6 +28,35 @@
 3. 平行于 ZX 面
 4. 垂直于导向线
 
+## 剖面填充与标注（F4/F5）
+
+剖切完成后自动为每个切面生成图案填充与「序号 + 位置」标注，可在配置中调整或关闭：
+
+| 配置项 | 默认值 | 说明 |
+|---|---|---|
+| `at-3d:hatch-pattern` | `ANSI31` | 填充图案（CAD 标准图案名，支持 `SOLID`） |
+| `at-3d:hatch-scale` | `1.0` | 填充比例 |
+| `at-3d:hatch-angle` | `0.0` | 填充角度（度） |
+| `at-3d:section-half-size` | `100.0` | 切面矩形半边长 |
+| `at-3d:auto-hatch` | `1` | 剖切后自动填充，0 关闭 |
+| `at-3d:auto-label` | `1` | 剖切后自动标注，0 关闭 |
+| `at-3d:label-height` | `2.5` | 标注文字高度 |
+| `at-3d:label-prefix` | `剖面` | 标注前缀 |
+
+无交互入口（适合 AI/MCP 调用）：
+
+| 函数 | 说明 |
+|---|---|
+| `at-3d:ai-hatch-section pt mode route pattern scale ang half` | 在指定切面生成矩形填充，返回 HATCH ename，失败 nil |
+| `at-3d:ai-label-section pt mode route index text height` | 生成序号+位置引线标注，返回图元表，失败 nil |
+
+```lisp
+(at-3d:ai-hatch-section '(0 0 0) 1 nil "ANSI31" 1.0 0.0 100.0)
+(at-3d:ai-label-section '(0 0 0) 1 nil 1 nil nil)
+```
+
+标注优先复用已加载的 `at-dim:ai-leader-note`，未加载 at-dim 时自动降级为内置 LINE+TEXT。
+
 ## 依赖
 
 - `base`

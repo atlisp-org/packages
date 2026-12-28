@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T21:49:47+08:00",
+    "generated": "2026-12-28T21:53:58+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1120
+    "entry_count": 1122
   },
   "packages": [
     {
@@ -69,7 +69,7 @@
       "version": "0.0.8",
       "category": "Common",
       "description": "3D相关，曲面，实体相关工具",
-      "ai_entries": 3
+      "ai_entries": 5
     },
     {
       "name": "at-arch",
@@ -1008,6 +1008,51 @@
       "doc": "AI 调用入口：点表做 Delaunay 三角化（Bowyer-Watson）生成 3DFACE。\n  pts: 点表 ((x y) 或 (x y z) ...)，最多 200 点；z: 所有顶点的 Z（nil=0）。\n  共线/退化时退回质心扇形三角化。\n  成功返回 3DFACE ename 表，失败（点不足 3 个或超过 200）返回 nil。\n  示例: (@3d:ai-triangulate '((0 0) (10 0) (10 10) (0 10)) 0.0)",
       "returns": "3DFACE ename 表 / nil",
       "example": "示例: (@3d:ai-triangulate '((0 0) (10 0) (0 10)) 0.0)"
+    },
+    {
+      "name": "at-3d:ai-hatch-section",
+      "package": "at-3d",
+      "namespace": "at-3d",
+      "local_name": "ai-hatch-section",
+      "params": [
+        "pt",
+        "mode",
+        "route",
+        "pattern",
+        "scale",
+        "ang",
+        "half"
+      ],
+      "source_file": "at-3d/at-3d.lsp",
+      "line": 411,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：在指定切面生成矩形剖面填充，返回 HATCH 图元名，失败 nil。\npt: 切点；mode: 1 平行XY / 2 平行YZ / 3 平行ZX / 4 垂直导向线；\nroute: mode=4 时的导向曲线 ename；pattern/scale/ang/half 为 nil 时取配置。\n示例: (at-3d:ai-hatch-section '(0 0 0) 1 nil \"ANSI31\" 1.0 0.0 100.0)",
+      "returns": "HATCH ename 或 nil",
+      "example": "示例: (at-3d:ai-hatch-section '(0 0 0) 1 nil \"ANSI31\" 1.0 0.0 100.0)"
+    },
+    {
+      "name": "at-3d:ai-label-section",
+      "package": "at-3d",
+      "namespace": "at-3d",
+      "local_name": "ai-label-section",
+      "params": [
+        "pt",
+        "mode",
+        "route",
+        "index",
+        "text",
+        "height"
+      ],
+      "source_file": "at-3d/at-3d.lsp",
+      "line": 423,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：为指定切面生成序号+位置标注，返回图元表，失败 nil。\npt: 切点；mode: 切面方式 1..4；route: mode=4 的导向曲线；\nindex: 序号（nil 当 1）；text: 自定义文字（nil 自动生成）；height: 字高（nil 取配置）。\n示例: (at-3d:ai-label-section '(0 0 0) 1 nil 1 nil nil)",
+      "returns": "图元 ename 表或 nil",
+      "example": "示例: (at-3d:ai-label-section '(0 0 0) 1 nil 1 nil nil)"
     },
     {
       "name": "@arch:ai-bridge",

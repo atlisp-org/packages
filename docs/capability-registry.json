@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T19:49:38+08:00",
+    "generated": "2026-12-28T19:51:43+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1080
+    "entry_count": 1081
   },
   "packages": [
     {
@@ -195,7 +195,7 @@
       "version": "0.1.5",
       "category": "建筑工程",
       "description": "装修设计工具：柜类平面剖面、天花角线、灯具布置、玻璃隔断、板材截面、焊缝管线等，复现 iMini 装修类命令。",
-      "ai_entries": 28
+      "ai_entries": 29
     },
     {
       "name": "at-lab",
@@ -11129,7 +11129,7 @@
         "cord"
       ],
       "source_file": "at-interior/furniture.lsp",
-      "line": 208,
+      "line": 299,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -11228,7 +11228,7 @@
         "door-pos"
       ],
       "source_file": "at-interior/furniture.lsp",
-      "line": 252,
+      "line": 343,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -11316,6 +11316,28 @@
       "doc": "灯具平面：沿闭合曲线按等距布置灯具符号(圆r50+斜十字)，或 INSERT 块。\n  pline-ent 闭合曲线 ename；dist 间距(缺省1000)；blk 灯具块名(可空)。",
       "returns": "成功返回图元名表，失败返回 nil",
       "example": "示例: (at-interior:ai-light-plan (car (entsel \"选曲线: \")) 1000 nil)"
+    },
+    {
+      "name": "at-interior:ai-panel",
+      "package": "at-interior",
+      "namespace": "at-interior",
+      "local_name": "ai-panel",
+      "params": [
+        "p1",
+        "p2",
+        "height",
+        "panel-w",
+        "trim",
+        "cab-h"
+      ],
+      "source_file": "at-interior/furniture.lsp",
+      "line": 208,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "装修面板：外轮廓+收口内框+背板(STITCH 填充)+竖向分格+底部柜体。\n  p1 p2 面板底边起终点；height 面板高(缺省2400)；panel-w 背板分格宽\n  (缺省600)；trim 四周收口线条宽(缺省50)；cab-h 底部柜体高(缺省800，\n    0=不画柜体)。尺寸无效返回 nil。",
+      "returns": "成功返回图元名表，失败返回 nil",
+      "example": "示例: (at-interior:ai-panel '(0 0) '(2400 0) 2400 600 50 800)"
     },
     {
       "name": "at-interior:ai-pipe-double",

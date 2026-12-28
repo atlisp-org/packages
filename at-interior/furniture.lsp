@@ -203,6 +203,97 @@
   (princ)
 )
 
+;; ==================== 装修面板 ====================
+
+(defun at-interior:ai-panel (p1 p2 height panel-w trim cab-h
+    / ents u v w inner-w inner-h p1i p2i
+    inner-rect hf i mod-n a b)
+  "装修面板：外轮廓+收口内框+背板(STITCH 填充)+竖向分格+底部柜体。
+  p1 p2 面板底边起终点；height 面板高(缺省2400)；panel-w 背板分格宽
+  (缺省600)；trim 四周收口线条宽(缺省50)；cab-h 底部柜体高(缺省800，
+    0=不画柜体)。尺寸无效返回 nil。"
+  "成功返回图元名表，失败返回 nil"
+  "示例: (at-interior:ai-panel '(0 0) '(2400 0) 2400 600 50 800)"
+  (if (or (null p1) (null p2))
+    (progn (princ "\n缺少起点或终点") nil)
+    (progn
+      (or height (setq height 2400.0))
+      (or panel-w (setq panel-w 600.0))
+      (or trim (setq trim 50.0))
+      (or cab-h (setq cab-h 800.0))
+      (setq w (mi-len (mi-vec p1 p2))
+            inner-w (- w (* 2.0 trim))
+            inner-h (- height (* 2.0 trim)))
+      (if (or (<= w 0.0) (<= height 0.0)
+          (<= inner-w 0.0) (<= inner-h 0.0)
+          (<= panel-w 0.0) (< trim 0.0) (< cab-h 0.0)
+          (> (+ cab-h (* 2.0 trim)) height))
+        (progn (princ "\n面板尺寸无效：需 2*trim < 宽/高，柜体不超高") nil)
+        (progn
+          (mi-ensure-layer "mi-gj" 8 nil)
+          (setvar "CLAYER" "mi-gj")
+          (setq u (mi-perp (mi-vec p1 p2) 0)
+                v          (mi-norm (mi-vec p1 p2))
+                p1i        (mi-off (mi-off p1 (mi-scale v trim))
+                  (mi-scale u trim))
+                p2i        (mi-off (mi-off p2 (mi-scale v (- trim)))
+                  (mi-scale u (- height trim)))
+                inner-rect (mi-rect p1i p2i inner-h 0)
+                ents       (list (mi-rect p1 p2 height 0) inner-rect))
+          ;; 背板填充
+          (setq hf (vl-catch-all-apply 'mi-hatch
+              (list inner-rect "STITCH" 0.5)))
+          (if (and hf (not (vl-catch-all-error-p hf)))
+            (setq ents (append ents (list hf))))
+          ;; 背板竖向分格线
+          (setq i panel-w)
+          (while (< i (- inner-w 0.001))
+            (setq a (mi-off p1i (mi-scale v i))
+              b (mi-off a (mi-scale u inner-h)))
+            (setq ents (append ents (list (mi-line a b))))
+            (setq i (+ i panel-w)))
+          ;; 底部柜体（顶线 + 门分格 + 拉手短线）
+          (if (> cab-h 0.0)
+            (progn
+              (setq a (mi-off p1i (mi-scale u cab-h))
+                b (mi-off p2i (mi-scale u cab-h)))
+              (setq ents (append ents (list (mi-line a b))))
+              (setq mod-n (fix (/ inner-w panel-w)))
+              (if (< mod-n 1) (setq mod-n 1))
+              (setq i 1)
+              (while (< i mod-n)
+                (setq a (mi-off p1i (mi-scale v
+                      (* inner-w (/ (float i) mod-n)))))
+                (setq b (mi-off a (mi-scale u cab-h)))
+                (setq ents (append ents (list (mi-line a b))))
+                (setq i (1+ i)))
+              (setq i 0)
+              (while (< i mod-n)
+                (setq a (mi-off p1i (mi-scale v
+                      (* inner-w (/ (+ i 0.5) mod-n)))))
+                (setq ents (append ents (list
+                      (mi-line (mi-off a (mi-scale u (* 0.8 cab-h)))
+                        (mi-off a (mi-scale u (* 0.92 cab-h)))))))
+                (setq i (1+ i)))))
+          (vl-remove nil ents))))))
+
+(defun at-interior:panel (/ p1 p2 h pw tr ch)
+  "装修面板：指定底边、高度、分格宽、收口宽、柜体高"
+  (setq p1 (getpoint "\n面板底边起点: "))
+  (if p1
+    (progn
+      (setq p2 (getpoint p1 "\n面板底边终点: "))
+      (if p2
+        (progn
+          (setq h (getreal "\n面板高度 <2400>: ")
+                pw (getreal "\n背板分格宽 <600>: ")
+                tr (getreal "\n收口线条宽 <50>: ")
+                ch (getreal "\n柜体高度 <800> (0=不画): "))
+          (command "_.UNDO" "Begin")
+          (at-interior:ai-panel p1 p2 h pw tr ch)
+          (command "_.UNDO" "End")
+          (princ))))))
+
 ;; ==================== 窗帘盒 ====================
 
 (defun at-interior:ai-curtain (p1 p2 box-depth gap cord / ents u a b)

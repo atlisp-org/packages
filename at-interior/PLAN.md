@@ -57,7 +57,7 @@
 
 | 优先级 | iMini 命令 | 项目 | 说明 |
 |---|---|---|---|
-| P1 | mini_zxmb | 装修面板 `ai-panel` | 参数化装修面板（柜体+背板+收口组合） |
+| ✅ P1 | mini_zxmb | 装修面板 `ai-panel` | ✅ 已完成（2026-12-28）：`at-interior:ai-panel` + 交互 `at-interior:panel`（furniture.lsp，菜单「装修面板」）参数化装修面板（外轮廓+收口内框+背板 STITCH 填充+竖向分格+底部柜体门/拉手） |
 | P1 | cdpm | 层板抽屉剖面 | 抽屉导轨/层板剖切大样 |
 | P1 | mini_gypsumsec_wall | 轻钢龙骨板墙剖面 | 竖龙骨+双面石膏板+隔音棉剖面（mini_gypsumsec_cell 已覆盖吊顶侧） |
 | P2 | mini_xg | 型钢截面面板 `ai-sec-steel-panel` | 型钢库选择面板（常用 H/I/板 一键出图） |
@@ -105,6 +105,15 @@
 ## 补充（2026-12-08）
 
 - 岩棉保温示意 4 个图元 CAD 实测通过（依赖包内 `mi-ensure-layer`，按包加载正常），状态提升为完整实现。
+
+## 装修面板（✅ 2026-12-28）
+
+- 落实 backlog P1 `mini_zxmb`：新增 `at-interior:ai-panel`（无交互）与
+  `at-interior:panel`（交互，UNDO 包裹），菜单「装修工具」新增「装修面板」。
+- 参数：`p1 p2 height panel-w trim cab-h`（缺省 2400 / 600 / 50 / 800，
+  `cab-h=0` 不画柜体）。画法：外轮廓 + 收口内框 + 背板 STITCH 填充 +
+  竖向分格线 + 底部柜体顶线/门分格/拉手短线；尺寸无效返回 nil 并 `princ`。
+- 已验证：`atlisp-lint --only-errors` 0 错误、`--format-check` 通过。
 
 ## 补充九（2026-12-08）
 

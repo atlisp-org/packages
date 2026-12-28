@@ -26,6 +26,7 @@ CAD 命令行：`@I at-interior`，或
 | 柜体平面 | `at-interior:cabinet` | 底边 + 深度 + 抽屉数 + 门数：外轮廓、抽屉区（p1 端 0.4W）、门区开放格 + 拉手 |
 | 柜体立面 | `at-interior:cabinet-elev` | 底边 + 柜高 + 门数：轮廓、门分格线、顶部拉手短线 |
 | 柜体剖面 | `at-interior:cabinet-sec` | 底边 + 柜高 + 搁板数 + 背板厚：轮廓、18 厚搁板均布、背板（靠 p2 端） |
+| 装修面板 | `at-interior:panel` | 底边 + 高 + 分格宽 + 收口宽 + 柜体高：外轮廓、收口内框、背板 STITCH 填充、竖向分格、底部柜体门/拉手 |
 | 窗帘盒 | `at-interior:curtain` | 窗线 + 盒深 + 间隙 + 拉绳：盒体矩形、窗帘线、可选拉绳（0.8W 处） |
 | 玻璃隔断 | `at-interior:glass-wall` | 隔墙线 + 厚 + 门宽 + 门洞位置：双线、门洞断开斜纹玻璃带、门扇 + 开启弧 |
 | 天花轮廓框 | `at-interior:elev-frame` | 选闭合折线 + 偏出高度 + 方向 + 方柱边长：各边立面矩形 + 角部方柱 + H= 文本 |
@@ -56,6 +57,7 @@ CAD 命令行：`@I at-interior`，或
 | `at-interior:ai-cabinet` | `p1 p2 depth drawers doors side` | 柜体平面。depth 缺省 550，drawers/doors 缺省 0（doors=0 时门区均分 3 开放格）。`(at-interior:ai-cabinet '(0 0) '(3000 0) 550 2 2 0)` |
 | `at-interior:ai-cabinet-elev` | `p1 p2 height doors` | 柜体立面。height 缺省 800，doors 缺省 2（1=不分格）。`(at-interior:ai-cabinet-elev '(0 0) '(1200 0) 800 2)` |
 | `at-interior:ai-cabinet-sec` | `p1 p2 height shelves back-thk` | 柜体剖面。height 缺省 800，shelves 缺省 3（搁板厚 18），back-thk 缺省 9（0=不画）。`(at-interior:ai-cabinet-sec '(0 0) '(500 0) 800 3 9)` |
+| `at-interior:ai-panel` | `p1 p2 height panel-w trim cab-h` | 装修面板（柜体+背板+收口组合）。height 缺省 2400，panel-w 分格宽缺省 600，trim 收口宽缺省 50，cab-h 柜体高缺省 800（0=不画柜体）。`(at-interior:ai-panel '(0 0) '(2400 0) 2400 600 50 800)` |
 | `at-interior:ai-curtain` | `p1 p2 box-depth gap cord` | 窗帘盒。box-depth 缺省 200，gap 缺省 100，cord 1=画拉绳（缺省 0）。`(at-interior:ai-curtain '(0 0) '(1800 0) 200 100 1)` |
 | `at-interior:ai-glass-wall` | `p1 p2 thickness door-w door-pos` | 玻璃隔断。thickness 缺省 100，door-w 缺省 900（0=无门），door-pos 门洞中心比例 0~1 缺省 0.5。`(at-interior:ai-glass-wall '(0 0) '(4000 0) 100 900 0.5)` |
 | `at-interior:ai-elev-frame` | `pline-ent height side thk` | 天花轮廓框。`pline-ent` 闭合折线 ename；height 缺省 3600，side 0=外扩（按质心判定）/1=内收，thk 方柱边长缺省 200。`(at-interior:ai-elev-frame (car (entsel "选折线: ")) 3600 0 200)` |

@@ -16,14 +16,15 @@
 ;; ---------------------------------------------------------------------------
 
 (defun at-dim:cutting-symbol (/ *error* code data cscale
-				cutn loopit  
+				cutn loopit cutmode
 				l0
 				cutline1 cuttext1
 				cutline2 cuttext2
 				cutdetail-text
 				cutdetail-l1
 				cutdetail-l2
-				)
+				state0 celtype0 linefile err ss i lst
+				pt0 s gr pt r rr x0 y0 x1 y1 box)
   (defun *error* (msg)
     (mapcar 'entdel
 	    (vl-remove nil
@@ -34,16 +35,30 @@
 			     cutdetail-l1
 			     cutdetail-l2
 			     )))
-    (@:state-restore at-dim:*cut-state*)
+    (@:state-restore state0)
+    (if celtype0
+	(vl-catch-all-apply 'setvar (list "CELTYPE" celtype0)))
     (princ msg)
     )
-  (setq at-dim:*cut-state*
-        (@:state-save '("CELTYPE" "ORTHOMODE" "OSMODE" "CMDECHO")))
+  (setq state0 (@:state-save '("CELTYPE" "ORTHOMODE" "OSMODE" "CMDECHO"))
+        celtype0 (getvar "CELTYPE"))
   (setq cutmode 1 ;;符号模式
 	loopit t)
   (setvar "CELTYPE" "BYLAYER")
+  ;; 局部查找线型文件，不依赖/不修改全局 *linefile*
+  (setq linefile
+	(cond
+	  ((and (boundp '*linefile*) (eq 'str (type *linefile*))
+		(/= *linefile* "") (findfile *linefile*))
+	   (findfile *linefile*))
+	  ((findfile "acadiso.lin"))
+	  ((findfile "acad.lin"))
+	  ((findfile "zwcad.lin"))
+	  ((findfile "gcad.lin"))
+	  ((findfile "default.lin"))
+	  (t "acad.lin")))
   (if (null (tblsearch "ltype" "DASHED"))
-      (setq err (vl-catch-all-apply 'vla-Load (list (vla-get-Linetypes *doc*) "DASHED" *linefile*)))
+      (setq err (vl-catch-all-apply 'vla-Load (list (vla-get-Linetypes *doc*) "DASHED" linefile)))
       )
   (if (setq ss (ssget "X" '((0 . "TEXT") (1 . "[A-Z]")
 			    (-3 ("CUTNUMBER"))
@@ -407,6 +422,8 @@
 	 cutdetail-l1
 	 cutdetail-l2
 	 ))
-  (@:state-restore at-dim:*cut-state*)
+  (@:state-restore state0)
+  (if celtype0
+      (vl-catch-all-apply 'setvar (list "CELTYPE" celtype0)))
   (princ)
   )

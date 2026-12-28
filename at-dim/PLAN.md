@@ -46,19 +46,19 @@
 - **I5 area 单位硬编码（P1，✅ 已修 2026-11-28）**：固定 `* 1e-6`（mm→m²）忽略 `@dim:draw-units`/`@dim:text-units` 配置（area.lsp:10）；已按 `@dim:draw-units` / `@dim:text-units` 换算；文字样式仍待统一。
 - **I6 merge-dim 未打包且多 bug（P1）**：未入 `:FILES`/菜单；`getxx` 接收 entget 列表而非 ename（merge-dim.lsp:47 调用处）、`getmxy` 内 `SA` 未定义（:23）、`Lsort` i=2 永远走 x 排序（:29-32）——修好并入包或整删。
 - **I7 cutting-symbol 拼写 bug（P1，✅ 已修 2026-11-28）**：`curttext1`（:130-131）、`curline1`（:325）、`cuttext11`（:331-332/:357）三处拼错 → 对应分支运行时报未定义符号；结尾清理 `:vlax-false(...)`（:381）缺空格被解析为单一符号必报错。
-- **I8 cutting-symbol 全局状态（P2）**：`setvar "CELTYPE" "BYLAYER"` 不还原；DASHED 线型加载用 `*linefile*` 全局；已按 `@dim:draw-units` / `@dim:text-units` 换算；文字样式仍待统一。
-- **I9 坐标标注 UX（P2）**：menu-zbbz 的 `(ssget pt-b)`（coord.lsp:37）以坐标点为窗角二次选择求相对方位，流程意外；应改为自动按象限或可选方位。
-- **I10 set-scale 精度（P2）**：getint 限制比例只能整数（at-dim.lsp:95），配置默认 100.0 为浮点；改 getreal。
-- **I11 多引线缩放（P2）**：`(vla-put-ScaleFactor ... (* 10 scale))`（coord.lsp:148）×10 系数可疑（scale=100 → 1000）；需实测核对。
-- **I12 数字格式化参数（P2）**：`(string:number-format (rtos ...) 0 3 " 0")`（coord.lsp:84）中 int-n=0 会使内部 `(repeat (- int-n (strlen part-int)) ...)` 为负数（需实测是否报错）；填充 " 0" 语义为"空格前缀+0 后缀"（左对齐整数+补零小数），与 X/Y 同格式应统一。
-- **I13 dimarc 输入健壮性（P2）**：n 为 nil（取消）时 `(/ ang-all nil)` 报错；`@dim:dimarc-gap 1000` 无 UI 只能改配置。
-- **I14 小遗漏（P2）**：dim-slope 的 `i%` 全局泄漏；menu-dim-slope/area 缺 `(princ)`；c:centerline 的 `trans ... 1 0` 在 UCS 偏移布局下位置错误。
+- **I8 cutting-symbol 全局状态（P2，✅ 已完成 2026-12-28）**：CELTYPE 改为局部快照并在正常结束与 `*error*` 两条路径显式恢复；DASHED 线型加载改用局部查找的线型文件（不再直接使用全局 `*linefile*`）；`cutmode/pt0/ss/pt/r` 等状态变量改局部绑定，移除全局 `at-dim:*cut-state*`。
+- **I9 坐标标注 UX（P2，✅ 已完成 2026-12-28）**：menu-zbbz 移除 `(ssget pt-b)` 二次拾取；自动方位改为按坐标点相对原点的象限确定（与旧方向规则一致），新增配置 `@dim:coordinate-quadrant`（0=按象限，1=右上/2=左上/3=左下/4=右下）；补取消保护与边界角判断。
+- **I10 set-scale 精度（P2，✅ 已完成 2026-12-28）**：改 `getreal` 支持浮点比例，提示默认值用 `rtos`，只接受大于 0 的数值并写回 `@dim:scale`。
+- **I11 多引线缩放（P2，✅ 已完成 2026-12-28）**：多引线 `ScaleFactor` 改为直接使用 `@dim:scale`（无效时回退 1.0），去掉 ×10 系数，与文字高度 `@dim:textheight × scale` 一致。
+- **I12 数字格式化参数（P2，✅ 已完成 2026-12-28）**：新增 `at-dim:coord-value-str` 按 `@dim:units` 与 `DIMZIN=0` 统一格式化 X/Y/H 坐标值，去掉 `string:number-format ... 0 3 " 0"` 的 int-n=0 负数 repeat 隐患，三行格式一致。
+- **I13 dimarc 输入健壮性（P2，✅ 已完成 2026-12-28）**：未选弧、等分数 nil 或 <1、弧角 <=0 均安全取消；`menu-dimarc-div` 交互提示“弧长标注到弧线的距离”并回写 `@dim:dimarc-gap`，同时局部化变量并补 `(princ)`。
+- **I14 小遗漏（P2，✅ 已完成 2026-12-28）**：`dim-slope` 的 `i%` 与 `menu-dim-slope` 的 `ss1` 局部化；`menu-dim-slope`/`area` 补 `(princ)`（`area` 仍返回文字实体列表）；`centerline` 改为先在 WCS 取中心点、`getpoint` 转 UCS、方向点转回 WCS 后直接 entmake，规避 UCS 偏移布局偏差。
 
 ## 5. 重构（REFACTOR）
 - **R1 标注文本模板（P1）**：area/dim-slope/coord 三处的 `rtos + make-text + putdxf(8/62)` 模式 → 提取 `(at-dim::label str pt height rot)`，统一样式/图层/精度（吃 `@dim:units`/`@dim:layer`）。
 - **R2 cutting-symbol 状态机（P2）**：grread 大循环 280 行、cutmode 1/2/3 分支嵌套深 → 拆成 3 个模式处理函数 + 事件表分发；*error* 清理表与结尾清理表合一。
-- **R3 set-env 数据化（P2）**：dimstyle 硬编码组码列表（at-dim.lsp:46）→ 配置项 + 默认模板，支持 F7 样式库。
-- **R4 前缀统一（P2）**：`c:centerline` → `at-dim:centerline`；`@dim:`/`at-dim:` 双前缀并存。
+- **R3 set-env 数据化（P2，✅ 已完成 2026-12-28）**：`at-dim:set-env` 改为读取配置 `@dim:slope-layer`/`slope-style`/`slope-font`/`slope-dimstyle`/`slope-dimstyle-template`；新增 `at-dim:default-dimstyle-template`、`at-dim:dimstyle-template`（解析校验配置字符串）、`at-dim:ensure-dimstyle`（按模板建样式），默认值保持旧行为，供 F7 样式库复用。
+- **R4 前缀统一（P2，✅ 已完成 2026-12-28）**：`c:centerline` 收敛为 `at-dim:centerline`（保留 `c:centerline`/`@dim:centerline` 兼容别名）；为全部 `@dim:` 交互入口补齐 `at-dim:` 别名（`setup/fixdims/dimext/sum-dim/elevation/station/coord-label/coord-export/coord-import/auto-layer-*/merge-dim`），双前缀并存。
 
 ## 6. lib 协同
 - 复用（已用）：`text:box`、`group:make`、`xdata:put`、`string:number-format`、`string:from-list`、`m:fix-angle`、`curve:pline-2dpoints`/`put-points`、`point:to-ax`、`ui:input`、`table:make`（F5）
@@ -85,7 +85,7 @@
 | F6 批量标高 | P2 | 2h | — |
 | F7 样式库 | P2 | 2.5h | — |
 | R2 状态机 | P2 | 3h | — |
-| R3/R4 + I8-I14 | P2 | 4h | — |
+| R3/R4 + I8-I14 | P2 | 4h | ✅ 已实现 2026-12-28（set-env 数据化、双前缀别名、I8-I14 修复） |
 
 合计 ≈32h
 

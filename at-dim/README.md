@@ -26,7 +26,7 @@
 | 选线标斜率 | `at-dim:menu-dim-slope` | 选择直线或多段线，自动标注斜率（1:N格式） |
 | 坐标标注 | `at-dim:menu-zbbz` | 标注选定点的坐标及标高，支持多重引线或文本+多段线两种模式 |
 | 设置比例 | `at-dim:set-scale` | 快速设置当前标注比例 |
-| 标等分弧长 | `at-dim:menu-dimarc-div` | 选择圆弧并输入等分数，自动标注每段弧长 |
+| 标等分弧长 | `at-dim:menu-dimarc-div` | 选择圆弧并输入等分数与标注距离，自动标注每段弧长 |
 | 剖切符号 | `at-dim:cutting-symbol` | 绘制剖切符号，支持向视和剖视两种模式，自动编号 |
 | 表面粗糙度 | `at-dim:roughness` | 动态放置 GB/T 131 表面粗糙度符号，支持基本/去除材料/不去除材料三种模式，可旋转、缩放、切换模式与改 Ra |
 | 批量标注 | `at-dim:batch-dim` | 框选直线/多段线/圆弧/圆，批量出线性/对齐/半径/直径标注，统一偏移并一次 UNDO |
@@ -146,6 +146,7 @@ Agent / MCP 可直接调用下列**无交互**入口（全部走形参，失败�
 | `@dim:scale` | `100.0` | 标注比例 |
 | `@dim:textheight` | `2.5` | 标注文字高度 |
 | `@dim:coordinate-position` | `0` | 坐标标注位置，`0`=自动，`1`=手动 |
+| `@dim:coordinate-quadrant` | `0` | 自动方位：`0`=按坐标点象限，`1`=右上，`2`=左上，`3`=左下，`4`=右下 |
 | `@dim:coordinate-type` | `0` | 坐标标注图元类型，`0`=多重引线，`1`=文本和多段线 |
 | `@dim:prefix` | `"XY"` | 坐标前缀，可选 `XY`、`AB`、`NE` |
 | `@dim:elevation` | `1` | 是否标注标高，`0`=不标注，`1`=标注 |
@@ -156,6 +157,11 @@ Agent / MCP 可直接调用下列**无交互**入口（全部走形参，失败�
 | `@dim:auto-layer` | `""` | 自动换层目标层；非空优先使用，不存在自动创建 |
 | `@dim:auto-layer-suffix` | `"-DIM"` | 未设显式目标层时从当前层派生：`当前层+后缀`；当前层已带该后缀则不追加 |
 | `@dim:auto-layer-enabled` | `nil` | 自动换层开关默认关闭；启用为 `T`，关闭写 `""`（`@:set-config` 不能存 `nil`） |
+| `@dim:slope-layer` | `"坡度标注"` | 选线标斜率环境图层名 |
+| `@dim:slope-style` | `"坡度标注"` | 选线标斜率文字样式名 |
+| `@dim:slope-font` | `"complex"` | 选线标斜率文字样式字体 |
+| `@dim:slope-dimstyle` | `"坡度标注"` | 选线标斜率标注样式名 |
+| `@dim:slope-dimstyle-template` | 默认组码字符串 | 标注样式模板（DXF 组码 alist 字符串），供样式库复用 |
 
 ## 函数列表
 
@@ -164,7 +170,10 @@ Agent / MCP 可直接调用下列**无交互**入口（全部走形参，失败�
 | 函数 | 文件 | 说明 |
 |------|------|------|
 | `@dim:setup` | `at-dim.lsp` | 打开标注配置对话框 |
-| `at-dim:set-env` | `at-dim.lsp` | 设置标注环境（图层、文字样式、标注样式） |
+| `at-dim:set-env` | `at-dim.lsp` | 按配置创建坡度标注图层、文字样式与标注样式（`@dim:slope-*` 配置数据化） |
+| `at-dim:dimstyle-template` | `at-dim.lsp` | 读取并校验标注样式模板配置，失败回退默认模板 |
+| `at-dim:ensure-dimstyle` | `at-dim.lsp` | 按模板 alist 创建不存在的标注样式 |
+| `at-dim:setup` | `at-dim.lsp` | `@dim:setup` 的 `at-dim:` 前缀别名 |
 | `at-dim:menu-dim-slope` | `at-dim.lsp` | 菜单入口：选线标斜率 |
 | `at-dim:dim-slope` | `at-dim.lsp` | 对单条线标注斜率 |
 | `at-dim:set-scale` | `at-dim.lsp` | 交互设置标注比例 |
@@ -192,6 +201,10 @@ Agent / MCP 可直接调用下列**无交互**入口（全部走形参，失败�
 | `at-dim:ai-roughness` | `roughness.lsp` | AI 入口：插入粗糙度块，返回 INSERT ename |
 | `at-dim:ai-roughness-edit` | `roughness.lsp` | AI 入口：按 `RA` 标签修改块属性，返回 t/nil |
 
+> 双前缀兼容：`@dim:` 交互入口均提供 `at-dim:` 同名别名
+> （`setup/fixdims/dimext/sum-dim/elevation/station/coord-*/auto-layer-*`）；
+> 中心线命令入口为 `at-dim:centerline`（保留 `c:centerline` 与 `@dim:centerline` 兼容别名）。
+
 三种模式对应的块名与块内实体：
 
 | 模式 | 参数值 | 块名 | 块内实体 |
@@ -208,7 +221,7 @@ Agent / MCP 可直接调用下列**无交互**入口（全部走形参，失败�
 | 函数 | 文件 | 说明 |
 |------|------|------|
 | `at-dim:dimarc` | `dimarc.lsp` | 标注指定圆弧的弧长 |
-| `at-dim:menu-dimarc-div` | `dimarc.lsp` | 等分标注圆弧，输入等分数后自动标注每段弧长 |
+| `at-dim:menu-dimarc-div` | `dimarc.lsp` | 等分标注圆弧，输入等分数与标注距离（回车用 `@dim:dimarc-gap`）后自动标注每段弧长 |
 
 ### 批量标注（批量尺寸 + 弧半径）
 

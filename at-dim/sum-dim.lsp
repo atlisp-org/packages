@@ -376,4 +376,10 @@ opts 为字符串键 alist（均可省略）：
             (princ "\n生成失败或已取消。"))
           res)))))
 
+
+;;; at-dim: 前缀别名（双前缀并存）
+(defun at-dim:sum-dim ()
+  "选择尺寸并求和（@dim:sum-dim 的 at-dim: 前缀别名）。"
+  (@dim:sum-dim))
+
 (princ)

@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 257,
+      "total": 255,
       "by_kind": {
         "compliance-mapping": 27,
         "docstring-missing": 1,
-        "example-missing": 124,
-        "returns-missing": 105
+        "example-missing": 123,
+        "returns-missing": 104
       },
       "registry_entries": 1153,
       "compliance_rules": 48,
@@ -1360,19 +1360,6 @@
         "package": "at-curve",
         "source_file": "at-curve/miter.lsp",
         "line": 152
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:at-documents:ai-gen-doc-site",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-documents:ai-gen-doc-site 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-documents:ai-gen-doc-site",
-        "package": "at-documents",
-        "source_file": "at-documents/at-documents.lsp",
-        "line": 742
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -2725,19 +2712,6 @@
         "package": "at-curve",
         "source_file": "at-curve/miter.lsp",
         "line": 152
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-documents:ai-gen-doc-site",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-documents:ai-gen-doc-site 明确返回值说明",
-      "evidence": {
-        "entry": "at-documents:ai-gen-doc-site",
-        "package": "at-documents",
-        "source_file": "at-documents/at-documents.lsp",
-        "line": 742
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

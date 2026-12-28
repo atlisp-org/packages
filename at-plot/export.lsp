@@ -485,11 +485,9 @@ filename-template / seq-start，单次覆盖包配置。"
 (defun @plot:ai-plot-pdf (pt1 pt2 opts / file w h media)
   "薄封装：调用 base 的 plot:ai-pdf 参数化打印 PDF。
 pt1/pt2: 窗口两个角点；opts: 同 plot:ai-pdf 的 alist（file 必填）。
-未给 paper/media 时按窗口尺寸用 @plot:iso-media 映射 canonical 图幅名。
-返回 PDF 路径；失败 nil。
-示例: (@plot:ai-plot-pdf '(0 0) '(420 297)
-        '((file . \"D:/out/a.pdf\") (scale . 1) (ctb . \"monochrome.ctb\")))"
+未给 paper/media 时按窗口尺寸用 @plot:iso-media 映射 canonical 图幅名。"
   "string 或 nil"
+  "(@plot:ai-plot-pdf '(0 0) '(420 297) '((file . \"D:/out/a.pdf\")))"
   (setq file (cdr (assoc 'file opts)))
   (if (null file)
       (progn (princ "\n@plot:ai-plot-pdf: opts 缺少 file") nil)

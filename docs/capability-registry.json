@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T06:59:29+08:00",
+    "generated": "2026-12-29T07:00:45+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -15426,8 +15426,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "薄封装：调用 base 的 plot:ai-pdf 参数化打印 PDF。\npt1/pt2: 窗口两个角点；opts: 同 plot:ai-pdf 的 alist（file 必填）。\n未给 paper/media 时按窗口尺寸用 @plot:iso-media 映射 canonical 图幅名。\n返回 PDF 路径；失败 nil。\n示例: (@plot:ai-plot-pdf '(0 0) '(420 297)\n        '((file . \"D:/out/a.pdf\") (scale . 1) (ctb . \"monochrome.ctb\")))",
-      "returns": "string 或 nil"
+      "doc": "薄封装：调用 base 的 plot:ai-pdf 参数化打印 PDF。\npt1/pt2: 窗口两个角点；opts: 同 plot:ai-pdf 的 alist（file 必填）。\n未给 paper/media 时按窗口尺寸用 @plot:iso-media 映射 canonical 图幅名。",
+      "returns": "string 或 nil",
+      "example": "(@plot:ai-plot-pdf '(0 0) '(420 297) '((file . \"D:/out/a.pdf\")))"
     },
     {
       "name": "@plot:ai-plot-queue",

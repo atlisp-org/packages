@@ -9,11 +9,11 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 240,
+      "total": 239,
       "by_kind": {
         "compliance-mapping": 26,
         "docstring-missing": 1,
-        "example-missing": 116,
+        "example-missing": 115,
         "returns-missing": 97
       },
       "registry_entries": 1159,
@@ -487,19 +487,6 @@
         "package": "at-block",
         "source_file": "at-block/xref-tools.lsp",
         "line": 490
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:@plot:ai-plot-pdf",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @plot:ai-plot-pdf 补可执行的调用示例",
-      "evidence": {
-        "entry": "@plot:ai-plot-pdf",
-        "package": "at-plot",
-        "source_file": "at-plot/export.lsp",
-        "line": 485
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },

@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 178,
+      "total": 176,
       "by_kind": {
         "compliance-mapping": 26,
         "docstring-missing": 1,
-        "example-missing": 79,
-        "returns-missing": 72
+        "example-missing": 78,
+        "returns-missing": 71
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -967,7 +967,7 @@
         "entry": "at-edit:ai-boundary",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 1557
+        "line": 1558
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -980,20 +980,7 @@
         "entry": "at-edit:ai-donut2circle",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 1361
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:at-edit:ai-region2pline",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-edit:ai-region2pline 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-edit:ai-region2pline",
-        "package": "at-edit",
-        "source_file": "at-edit/pline.lsp",
-        "line": 1243
+        "line": 1362
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1006,7 +993,7 @@
         "entry": "at-edit:ai-wipeout",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 1760
+        "line": 1761
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1903,7 +1890,7 @@
         "entry": "at-edit:ai-boundary",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 1557
+        "line": 1558
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -1916,20 +1903,7 @@
         "entry": "at-edit:ai-donut2circle",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 1361
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-edit:ai-region2pline",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-edit:ai-region2pline 明确返回值说明",
-      "evidence": {
-        "entry": "at-edit:ai-region2pline",
-        "package": "at-edit",
-        "source_file": "at-edit/pline.lsp",
-        "line": 1243
+        "line": 1362
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -1942,7 +1916,7 @@
         "entry": "at-edit:ai-wipeout",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 1760
+        "line": 1761
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

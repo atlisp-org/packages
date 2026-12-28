@@ -1243,8 +1243,9 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
 (defun at-edit:ai-region2pline (ents tol / ents2 res e obj objs sub
                                   segs lay pl ob c)
   "AI 调用：面域炸开并连接为多段线，返回新多段线列表
-参数: ents 面域图元或列表, tol 弦高(nil=1.0)
-示例: (at-edit:ai-region2pline (ssget) 1.0)"
+参数: ents 面域图元或列表, tol 弦高(nil=1.0)"
+  "新多段线列表或 nil"
+  "(at-edit:ai-region2pline (list (entlast)) 1.0)"
   (setq ents2 (at-edit:pl-ents ents))
   (if (null ents2)
     nil

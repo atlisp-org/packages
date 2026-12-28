@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:53:01+08:00",
+    "generated": "2026-12-29T07:53:53+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -7057,7 +7057,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1976,
+      "line": 1977,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -7076,7 +7076,7 @@
         "layer"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1557,
+      "line": 1558,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -7326,7 +7326,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1298,
+      "line": 1299,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -7695,7 +7695,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1361,
+      "line": 1362,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -7806,7 +7806,7 @@
         "ents"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2062,
+      "line": 2063,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -7900,7 +7900,7 @@
         "depth"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1729,
+      "line": 1730,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8074,7 +8074,7 @@
         "tol"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2388,
+      "line": 2389,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8591,7 +8591,7 @@
         "side"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2490,
+      "line": 2491,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8761,7 +8761,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1452,
+      "line": 1453,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8779,7 +8779,7 @@
         "inners"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2232,
+      "line": 2233,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8799,7 +8799,7 @@
         "ltype"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2201,
+      "line": 2202,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8818,7 +8818,7 @@
         "layer"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2166,
+      "line": 2167,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -8895,7 +8895,7 @@
         "del-src"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1621,
+      "line": 1622,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9053,7 +9053,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用：面域炸开并连接为多段线，返回新多段线列表\n参数: ents 面域图元或列表, tol 弦高(nil=1.0)\n示例: (at-edit:ai-region2pline (ssget) 1.0)"
+      "doc": "AI 调用：面域炸开并连接为多段线，返回新多段线列表\n参数: ents 面域图元或列表, tol 弦高(nil=1.0)",
+      "returns": "新多段线列表或 nil",
+      "example": "(at-edit:ai-region2pline (list (entlast)) 1.0)"
     },
     {
       "name": "at-edit:ai-rotate-blocks",
@@ -9544,7 +9546,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1760,
+      "line": 1761,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9559,7 +9561,7 @@
         "state"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2096,
+      "line": 2097,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

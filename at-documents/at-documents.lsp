@@ -107,6 +107,8 @@
   "AI 调用入口：复制指定函数的用法到系统剪贴板，成功返回用法字符串，失败 nil。
 func-name: 函数名字符串，如 \"block:insert\"。
 示例: (at-documents:ai-copy-usage \"block:insert\")"
+  "用法字符串；未找到函数、无用法说明或剪贴板不可用时返回 nil。"
+  "(at-documents:ai-copy-usage \"block:insert\")"
   (if (= 'sym (type func-name)) (setq func-name (vl-symbol-name func-name)))
   (if (not (= 'str (type func-name)))
       (progn

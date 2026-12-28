@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T06:28:44+08:00",
+    "generated": "2026-12-29T06:29:44+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -6795,7 +6795,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：复制指定函数的用法到系统剪贴板，成功返回用法字符串，失败 nil。\nfunc-name: 函数名字符串，如 \"block:insert\"。\n示例: (at-documents:ai-copy-usage \"block:insert\")"
+      "doc": "AI 调用入口：复制指定函数的用法到系统剪贴板，成功返回用法字符串，失败 nil。\nfunc-name: 函数名字符串，如 \"block:insert\"。\n示例: (at-documents:ai-copy-usage \"block:insert\")",
+      "returns": "用法字符串；未找到函数、无用法说明或剪贴板不可用时返回 nil。",
+      "example": "(at-documents:ai-copy-usage \"block:insert\")"
     },
     {
       "name": "at-documents:ai-gen-doc-site",
@@ -6806,7 +6808,7 @@
         "out-dir"
       ],
       "source_file": "at-documents/at-documents.lsp",
-      "line": 740,
+      "line": 742,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",

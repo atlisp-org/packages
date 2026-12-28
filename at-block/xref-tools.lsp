@@ -440,9 +440,9 @@ ents: 图元/选择集/列表;p1 p2: 镜像线两端点;keep-src: 保留源对�
 
 (defun @block:ai-xref-repath (xrefs base-dir / dir lst res e name brec path rel obj cr ok)
   "AI 调用入口:把外部参照路径改为相对基准目录(默认当前图形目录)的相对路径。
-xrefs: 外部参照图元/列表,nil 表示全部;base-dir: 基准目录,nil 用 DWGPREFIX。
-返回 ((参照名 . 新路径) ...) 成功列表,失败 nil。
-示例: (@block:ai-xref-repath nil nil)"
+xrefs: 外部参照图元/列表,nil 表示全部;base-dir: 基准目录,nil 用 DWGPREFIX。"
+  "((参照名 . 新路径) ...) 成功列表,失败 nil"
+  "(@block:ai-xref-repath nil nil)"
   (setq dir (if (and base-dir (/= base-dir "")) base-dir (getvar "DWGPREFIX")))
   (setq dir (vl-string-right-trim "\\/" dir))
   (setq lst (if xrefs (@block:xt:to-ename-list xrefs) (@block:xt:xref-list)))

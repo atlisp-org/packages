@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T06:58:05+08:00",
+    "generated": "2026-12-29T06:59:29+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -4757,7 +4757,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口:把外部参照路径改为相对基准目录(默认当前图形目录)的相对路径。\nxrefs: 外部参照图元/列表,nil 表示全部;base-dir: 基准目录,nil 用 DWGPREFIX。\n返回 ((参照名 . 新路径) ...) 成功列表,失败 nil。\n示例: (@block:ai-xref-repath nil nil)"
+      "doc": "AI 调用入口:把外部参照路径改为相对基准目录(默认当前图形目录)的相对路径。\nxrefs: 外部参照图元/列表,nil 表示全部;base-dir: 基准目录,nil 用 DWGPREFIX。",
+      "returns": "((参照名 . 新路径) ...) 成功列表,失败 nil",
+      "example": "(@block:ai-xref-repath nil nil)"
     },
     {
       "name": "@block:ai-xref-visible",

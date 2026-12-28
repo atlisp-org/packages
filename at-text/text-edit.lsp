@@ -566,8 +566,10 @@
   文字句柄与边距，可用 ai-tbox-refresh 刷新。
   ents: 文字 ename 列表；padding: 框边距 (nil=0.5倍字高)；
   layer: 框图层 (nil=文字所在图层)。
-  返回创建的框 ename 列表，失败返回 nil。"
+  返回创建的框 ename 列表，失败返回 nil。
+  示例: (@text:ai-tbox (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) nil nil)"
   "list 或 nil"
+  "(@text:ai-tbox (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) nil nil)"
   (if (null ents)
     (progn (princ "@text:ai-tbox: ents 为空") nil)
     (progn

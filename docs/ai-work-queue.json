@@ -9,11 +9,11 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 233,
+      "total": 232,
       "by_kind": {
         "compliance-mapping": 26,
         "docstring-missing": 1,
-        "example-missing": 109,
+        "example-missing": 108,
         "returns-missing": 97
       },
       "registry_entries": 1159,
@@ -673,19 +673,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:@text:ai-tbox",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @text:ai-tbox 补可执行的调用示例",
-      "evidence": {
-        "entry": "@text:ai-tbox",
-        "package": "at-text",
-        "source_file": "at-text/text-edit.lsp",
-        "line": 563
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:@text:ai-tbox-refresh",
       "kind": "example-missing",
       "priority": "P2",
@@ -694,7 +681,7 @@
         "entry": "@text:ai-tbox-refresh",
         "package": "at-text",
         "source_file": "at-text/text-edit.lsp",
-        "line": 600
+        "line": 602
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -707,7 +694,7 @@
         "entry": "@text:ai-tbox-refresh-all",
         "package": "at-text",
         "source_file": "at-text/text-edit.lsp",
-        "line": 619
+        "line": 621
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },

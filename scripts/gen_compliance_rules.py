@@ -420,6 +420,20 @@ def build_rules():
                           "B.0.3/B.0.1 的推荐性图层名称列表（原文为“宜符合”，非强制），"
                           "其余子规则（实体图层/标注样式/图签版本/块库及其阈值）无候选条文，"
                           "均为示例值，待专业校核。")
+        elif rid == "PROFILE-MEP":
+            rule_source = ("at-validate/profiles.lsp 专业示例规则包（profile-aggregate，"
+                           "非规范结论；候选条文依据 GBT50114-2010《暖通空调制图标准》"
+                           "2.1.1/2.1.4/2.1.5 图线与线型、4.1.3 图样一致性、3.3.1 设备图例，"
+                           "需专业复核）")
+            rule_notes = ("专业示例规则包由多条规则组合而成，应拆分为具体子规则分别映射到对应专业制图标准："
+                          "6 项规则含 layer-pattern 图层命名、entity-in-layer 实体图层、dim-style 标注样式、"
+                          "title-version 图签版本、block-library 块库。候选条文 GBT50114-2010 "
+                          "2.1.1（线宽 b/线宽组按比例与类别确定）、2.1.4（同图不同线宽组细线可统一）、"
+                          "2.1.5（线型及含义宜符合表2.1.5）、4.1.3（同一套图纸线宽组/图例/符号应一致）、"
+                          "3.3.1（设备图例宜按表3.3.1采用）仅为原则性/图例依据，均为推荐性表述（宜），"
+                          "未给出图层命名 H-*/H-DUCT 等、标注样式、图签版本或块库阈值；"
+                          "本包全部阈值（图层名、允许图层、标注样式列表、图签必填字段等）为示例值，"
+                          "待专业校核（candidate-needs-professional-review）。")
         add(id=rid, package="at-validate", source_file="at-validate/profiles.lsp",
             symbol="at-validate:governance-profile-rules",
             line=line_of("at-validate/profiles.lsp", marker),

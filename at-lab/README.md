@@ -23,6 +23,7 @@
 | `stat-number-inline` | 行内数字统计 |
 | `get-cross-from-2layer` | 获取两图层交叉点 |
 | `center-content` | 内容居中 |
+| `test.lsp` | 纯逻辑自测（`(@lab:test-run)`，覆盖阵列点表/文本拆分/结果表，不绘图） |
 
 ## 依赖
 

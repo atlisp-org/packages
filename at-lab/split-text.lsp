@@ -47,8 +47,33 @@ sepa 中以 &&& 分隔不同的分隔符，trim 为要删除的首尾字符集�
                 summary)))
   (reverse summary))
 
+(defun @lab:split-text-table-data (rows / maxcols cols data)
+  "纯逻辑：根据拆分后的字段行表生成结果表列名与补齐后的数据行，返回 (列名表 数据行表)。
+rows 中不足最大列数的行用空字符串补齐；rows 为空或无字段时返回 (nil nil)。
+示例: (@lab:split-text-table-data '(("A" "B") ("C")))"
+  (setq maxcols 0)
+  (foreach row rows
+    (if (> (length row) maxcols) (setq maxcols (length row))))
+  (if (> maxcols 0)
+    (progn
+      (setq cols (mapcar 'chr
+                         (list:range (ascii "A")
+                                     (+ (ascii "A") maxcols -1)
+                                     1))
+            data
+            (mapcar
+             (function
+              (lambda (row / r j)
+                (setq r nil j 0)
+                (repeat maxcols
+                  (setq r (cons (if (nth j row) (nth j row) "") r)
+                        j (1+ j)))
+                (reverse r)))
+             rows))))
+  (list cols data))
+
 (defun @lab:split-text-run (lst-str sepa trim dry-run pt
-                            / rows summary nfail nwarn maxcols cols data)
+                            / rows summary nfail nwarn tbl)
   "非交互入口：按分隔符解析文本列表，可选绘制结果表并返回拆分结果表。
 lst-str: 原始字符串列表；sepa/trim: 分隔符与删减字符；
 dry-run: T 只预演不绘图；pt: 表格插入点（dry-run 或 nil 时不绘图）。
@@ -77,26 +102,9 @@ dry-run: T 只预演不绘图；pt: 表格插入点（dry-run 或 nil 时不绘�
                      (if (/= "" (nth 4 r))
                        (strcat "：" (nth 4 r))
                        "")))))
-  (setq maxcols 0)
-  (foreach row rows
-    (if (> (length row) maxcols) (setq maxcols (length row))))
-  (if (and (not dry-run) pt (listp pt) (> maxcols 0))
-    (progn
-      (setq cols (mapcar 'chr
-                         (list:range (ascii "A")
-                                     (+ (ascii "A") maxcols -1)
-                                     1)))
-      (setq data
-            (mapcar
-             (function
-              (lambda (row / r j)
-                (setq r nil j 0)
-                (repeat maxcols
-                  (setq r (cons (if (nth j row) (nth j row) "") r)
-                        j (1+ j)))
-                (reverse r)))
-             rows))
-      (table:make pt "分隔结果" cols data)))
+  (setq tbl (@lab:split-text-table-data rows))
+  (if (and (not dry-run) pt (listp pt) (car tbl))
+    (table:make pt "分隔结果" (car tbl) (cadr tbl)))
   summary)
 
 (defun @lab:split-text (/ dcl-fp strs ss lst-str i width dry res pt sepa trim)

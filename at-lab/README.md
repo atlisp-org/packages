@@ -16,12 +16,14 @@
 | `stat` | 统计 |
 | `array` | 阵列 |
 | `z-value` | Z值操作 |
-| `split-text` | 文字拆分 |
+| `split-text` | 文字拆分（支持 dry-run 预演、失败汇总与结果表） |
+| `split-dwg` | 图框拆分 DWG（支持 dry-run 预演与结果表） |
 | `pvp` | PVP工具 |
 | `board` | 板工具 |
 | `stat-number-inline` | 行内数字统计 |
 | `get-cross-from-2layer` | 获取两图层交叉点 |
 | `center-content` | 内容居中 |
+| `test.lsp` | 纯逻辑自测（`(@lab:test-run)`，覆盖阵列点表/文本拆分/结果表，不绘图） |
 
 ## 依赖
 

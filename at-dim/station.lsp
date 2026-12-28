@@ -177,4 +177,14 @@
       (princ "\n未选中有效曲线，命令取消。"))
   (princ))
 
+
+;;; at-dim: 前缀别名（双前缀并存）
+(defun at-dim:elevation ()
+  "标高符号交互入口（@dim:elevation 别名）。"
+  (@dim:elevation))
+
+(defun at-dim:station ()
+  "里程桩号交互入口（@dim:station 别名）。"
+  (@dim:station))
+
 (princ)

@@ -39,14 +39,14 @@
 | 落图 | :1268 / :1281 / :1297 / :1313 | place-text（10/11/50）· place-text-j（+72/73）· make-polyline · run |
 | 菜单 | :1400-1428 | run-layout / menu-items / add-menu（按布局编号分 9 项 + 参数设置） |
 
-### 2.1 布局结果契约（逐个核对 `res (cons ...)` 后订正）
+### 2.1 布局结果契约（R2 已统一为 8 元素）
 
-| 布局 | 记录元素数 | 元素 5 | 元素 6 | 元素 7 |
-|---|---|---|---|---|
-| 0 / 1 / 2 / 3 | **6** | `rot` | `pts` 折线点表 | nil |
-| 4 / 5 / 6 / 7 / 8 | **8** | `rot` | `hj` | `vj` + `pts`（第 7 项） |
-
-`run`(:1379) 用 `(if (nth 7 r) …)` 分派：6 元素记录的第 7 项天然为 nil，故 0/1/2/3 走 `place-text` + `(nth 5 r)` 折线，4-8 走 `place-text-j` + `(nth 7 r)`。**能跑，但靠"短记录的 nil"隐式判别**，见 R2。
+所有 9 种布局统一返回 8 元素记录 `(圆心 图元 锚点X 锚点Y 旋转 水平对齐 垂直对齐 折线点表)`，
+契约写死在 `dim-leader.lsp` 文件头：元素 0 `ctr`、1 `ent`、2/3 `ax/ay`、4 `rot`、
+5 `hj`、6 `vj`、7 `pts` 折线点表。布局 0/1/2/3 补 `hj=0 vj=0`（写图走 `place-text`，
+保留文字原 72/73）；布局 4/5/6/7/8 携带实际 `hj/vj`（写图走 `place-text-j`）。
+`compute` 的计划 alist 带 `layout` 编号，`write-item`/`commit` 按布局编号显式分派
+（`dim-leader:layout-align-p`），不再靠 `(nth 7 r)` 为 nil 判别短记录。
 
 > 旧版 PLAN 写的"布局 0 返回 15 元素"是内部 `best` 中间元组（:789/:834），不是对外契约，已订正。
 
@@ -77,19 +77,21 @@
 
 `--sbcl` 语法校验三文件均 0 错误。`setq_multiple`（65 条）是最大宗，且与 at-dim 等包同规约——建议在仓级 `atlisp-lint.json` 评估是否降级或半自动修（见 I20）。
 
+> **2026-12-28 I20 收口记录**：仓级评估结论——`atlisp-lint` 规则默认本来就是 `off`，仓库 `atlisp-lint.json` 显式设 `warn`；全仓降级（改回 `off`）会掩盖其他包（at-dim 等）同样的可读性问题，且跨包改动需仓级协调，故**不降级、保留 `warn`**，改为包内治理。已将 `dim-leader` 三文件全部 75 条 `setq_multiple` 清零（`dim-leader.lsp` 52、`chip.lsp` 7、`channels.lsp` 16），并清除合并后新产生的 `redundant_progn`；三文件 lint 均为 0 错误，警告由 164 降到 89。
+
 ## 3. 本次分析新增发现（N*）
 
 > N 为本次复查新发现；原 I/F/R 编号全部保留，状态就地更新。
 
-- **N1 `eval-place` 未走网格（P1，0.5h）**：`avoid-leader=1` 时 :786 走 `eval-place`，其内部 :211 仍对 `placed` 全表线性扫（含 obstacles，5000+ 项）。网格已建好却没接上，`avoid=1` 仍是 O(n³)。
+- ~~**N1 `eval-place` 未走网格（P1，0.5h）**~~ **✅ 已完成（2026-12-28）**：新增 `dim-leader:rec-bounds`（已放置记录的联合包围盒=文本盒+两条引线端点）与 `dim-leader:eval-place-grid`（只查候选盒及引线包围盒覆盖的网格格子，去重后按原判据算 `(hit cross)`），`dim-leader:layout` 在 `avoid-leader=1` 时的两处 `eval-place` 调用改走网格版；网格建表/插入 `make-grid`/`grid-put`/`grid-add` 统一按联合包围盒分桶，布局 0/4 的网格初始化直接使用完整记录，确保引线伸入候选区的已放置项不被漏查。离线等价校验：500 组随机候选与全表 `eval-place` 结果 0 差异。原记录：`avoid-leader=1` 时 :786 走 `eval-place`，其内部 :211 仍对 `placed` 全表线性扫（含 obstacles，5000+ 项）。网格已建好却没接上，`avoid=1` 仍是 O(n³)。
 - **N2 走廊后处理是新的性能瓶颈（P1，0.5h）**：:852-866 每个标签试 5 条走廊 × `route-cross` 全量扫 `boxes`。500 标签 ≈ 3.75M 次 `seg-rect-hit`（每次含 2 次 `pt-in-rect` + 4 次 `seg-seg-hit`）≈ 2200 万次浮点比较。网格修完后这一段就是新的主瓶颈。
 - ~~**N3 全局变量在函数体中间裸 setq（P0，0.1h）**~~ **✅ 已完成（2026-12-27）**：`dim-leader:*chip-error*` / `dim-leader:*unplaced*` 改为在 `dim-leader:run` 入口一次性重置，移除 `layout-chip`（原 :593）与 `layout-compact`（`chip.lsp`）函数体中的裸 setq；加载时初始化 `*unplaced*`。同时修掉 `run-inner` 的 `setq` 中 `*unplaced* nil` 排在 `laid` 计算之后导致计数被清零的顺序问题。
 - **N4 `free` 未进私有变量表（P1，0.1h）**：:796/:807 在 `dim-leader:layout` 里 setq `free` 但 `/` 表里没有它 → 泄漏为全局（lint 2 条）。每轮 k 都重置为 nil，功能上侥幸正确，仍是全局污染。
 - **N5 `make-grid` 里 `g` / `row` 未进私有表（P1，0.1h）**：:115-123（lint 4 条）。
 - **N6 契约描述过期**：见 2.1。
 - **N7 布局 5/7/8 不避让既有文字（P1，2h）**：见 2.2。要么接上障碍校验，要么在 README 明确"这三种布局不避让图上文字"并订正表述。
-- **N8 `ssget` 无 `ssset` 释放（P1，0.1h）**：3 处 `ssget "_X"`（:651/:686/:1327）无对应 `ssset`（lint 信息级）。反复跑 `run` 会累积选择集。
-- **N9 配置无取值校验（P1，0.3h）**：`gap` 传 0/负数 → `rowPitch`/`levelH` 变 0 → `fix(/ x 0)` 抛错（:754/:903/:943）。`columns`/`zones` 传 0、`leader-colors` 传非法串同样无保护。
+- ~~**N8 `ssget` 无 `ssset` 释放（P1，0.1h）**~~ **✅ 已完成（2026-12-28）**：AutoLISP 没有 `ssset` 函数，按官方文档正确释法是把选择集变量置 `nil`（CAD 同时最多 128 个选择集，反复跑会耗尽）。`find-centers`、`match-texts`、`run-inner` 三处 `ssget "_X"` 均在遍历结束后显式 `(setq ss nil)` / `(setq sst nil)` 释放；lint 的 `selection_set_leak` 规则按不存在的 `ssset` 调用计数（误报），已在 `dim-leader.lsp` 文件头用 `disable-file=selection_set_leak` 豁免并注明原因。原记录：3 处 `ssget "_X"`（:651/:686/:1327）无对应 `ssset`（lint 信息级）。
+- ~~**N9 配置无取值校验（P1，0.3h）**~~ **✅ 已完成（2026-12-28）**：新增 `dim-leader:cfg-int` / `cfg-positive` / `cfg-nonneg` 及 `cfg-gap` / `cfg-columns` / `cfg-zones` / `cfg-layout` 统一校验入口：`gap` 非数字或 ≤0 回退 1.0，`columns` 钳到整数 0..100，`zones` 钳到整数 1..100，`layout` 钳到 0..8；`offset`/`match-tol`/`side-distance`/`lane-gap`/`leader-width` 同样做正数或非负校验，`channels-lines/columns/blocks` 取整钳制；`parse-colors` 只保留 1..255 的整数项（非法串/符号/浮点/越界项过滤为空表，不再把符号写进 ACI 组码 62）。布局 0-8（`dim-leader.lsp` 的 0-6、`chip.lsp` 的 7、`channels.lsp` 的 8）全部改用校验后的 `cfg-gap`，彻底消除 `gap ≤ 0` 的除零路径。原记录：`gap` 传 0/负数 → `rowPitch`/`levelH` 变 0 → `fix(/ x 0)` 抛错（:754/:903/:943）。`columns`/`zones` 传 0、`leader-colors` 传非法串同样无保护。
 - **N10 版本与描述未跟功能走（P2，0.3h）**：`pkg.lsp` 仍 `0.0.1`，`:DESCRIPTION` 只提"自动分层"，未提 9 种布局 / 16 项配置 / 通道布线零共线重叠。
 - **N13 窄带里堆行必然交叉 —— 要根治得换布局范式（P1，待评估）**：N12 把交叉从 13700 压到 779（N17 订正后的口径），但剩下的 779 是结构性的：一条带宽 W、点 m、行距 p 时，单行最多放 `W/p` 个标签，剩下必须堆 `m·p/W` 行；第 r 行的引线要越过外层 0..r-1 行的泳道，交叉数约 `Σ_r (m/cap)·r`。本图竖臂 46×176 装 256 个标签 → 6 行，这个代价下界与"标签数/带宽"成正比。**可选路子**：(a) 对窄带允许**文字沿圆心局部主方向排布**（不强制带方向），代价是失去正交保证；(b) 把 `lane-gap` 调大、给深层行单独开更外侧的泳道走廊，让穿越发生在空白走廊而非泳道密集区；(c) 接受现状并在文档里给出"交叉数 ≈ f(标签数/带宽)"的经验式，让用户按点密度选布局。三者都需先量化再决定，**不建议现在做**。
 - **N14 `dim-leader:grid-add` 漏插桶 —— 布局 0/4 全面失效（P0，已修）**：未提交的网格索引（I6/R4）里，`grid-add` 的**不越界分支只把新盒 append 到 `all` 扁平表，从未调用 `grid-put` 塞进桶**（`dim-leader.lsp:144`）。后果是 `box-hit-grid` 永远查不到已放置的盒 → 恒判"空位" → 每个标签都选中第一个候选（原始位置）→ 引线退化成 2.00 单位的短 stub、507 个标签几乎全压在一起。507 点实测：布局 0 盒重叠 **2675**、布局 4 **2637**（README 旧记载布局 0 约 203，即明显劣化）。**已修**为 `(dim-leader:lst-set (dim-leader:grid-put g b) 7 (cons b (nth 7 g)))`；修复后布局 0 盒重叠 **2675→39**、布局 4 **2637→0**，平均引线 2.3→51.7 / 2.0→44.0。
@@ -120,41 +122,41 @@
   - **修法已验证**：按 `world = p10 + R(50)·localOffset` 变换。同一样本 `p10=(6978.44,3265.60)`、`local=((0,0),(20.65,3))`、`R(90°)` → 角点 `(6978.44,3265.60)` 与 `(6975.44,3286.25)`，与推导一致。这正是 I4 原定的 TBOX2 公式，现在有实测背书。
 - ~~**I5 无 `*error*` / 无 undo 组 / 无回滚（P0，1.5h）**~~ **✅ 已完成（2026-12-27）**：`dim-leader:run` 外层安装 `*error*` 处理器并在正常/异常退出时恢复；写图集中到 `dim-leader:commit`，以 `(command "_.UNDO" "Begin"/"End")` 包裹；写前用 `dim-leader:layer-error` 预检目标图层（不存在/锁定则整批不落图并报错）；每条文字先用 `snapshot-text` 保存 10/11/50/72/73 原值，`vl-catch-all` 包裹写入，单条失败回滚该条、不可预期异常整批回滚（恢复文字原属性 + `entdel` 已建引线）；`place-text`/`place-text-j`/`make-polyline` 检查 `entmod`/`entmake` 结果，`生成引线: N 条` 只计成功数并另报失败数。原记录：`run` 边算边写；图层锁定/不存在时 `entmod`/`entmake` 静默失败，但 `nlead` 仍自增(:1388) → 提示语虚高。应拆成先算后写 + 保存原始 10/11/50/72/73 供回滚 + `vl-catch-all` 包裹 + 成功/失败分别计数。依赖 R6。
 - ~~**I6 布局热路径无空间预筛**~~ **代码已改（未提交）** —— 网格索引已接，**待实测**。
-- **I7 兜底落位产生退化折线（P1，0.3h）**：布局 6 无路时把锚点设成圆心 → `dedupe-pts` 后只剩 1 顶点，`make-polyline` 的 `(length pts)` 不足 2，`entmake` 返回 nil 但 `nlead` 仍自增。
-- **I8 走廊后处理无条件执行（P1，0.5h）**：:851-868 每标签试 5 条走廊 × 全量 `placed`，应挂到 `avoid-leader` 开关下（与 N2 同处一并改）。
-- **I9 选了 MTEXT 却丢弃（P1，0.1h）**：:686 `ssget "TEXT,MTEXT"`，:692 只留 `"TEXT"` → 白做 entget。过滤串改 `"TEXT"`（F5 再考虑真支持）。
-- **I10 静默丢标签 / 静默回退（P1，0.3h）**：:475 附近 `(>= cy b0) (< cy b1)` 使 cy 恰等 yTop 的项无带可归；:591 回退 (0,0)、:631 回退 `jc`、布局 4 :1174 回退 `(cx cy)`，均可能压图且无提示。统一走 `*unplaced*` 计数。
-- **I11 走廊评分把自己算成穿越（P1，0.2h）**：:364 的 `boxes` 含本标签盒，末点在盒内/边界（`pt-in-rect` 含边界）→ 每条路线恒定 +1，还污染 :377 的段数 tie-break。评分时排除自身。
-- **I12 中心判定静默丢弃 + 键碰撞（P1，0.5h）**：:667 要求恰好 2 条弧；`center-key`(:48) 只留 3 位小数，不同圆心可能撞键并被 :713 `member` 误判同一中心。键改整数对（`fix(* 1e4 x)`）或容差聚类。
-- **I13 数值边界（P1，0.3h）**：见 N9。`gap ≤ 0` → `fix(/ … 0)`；`nth` 访问多元素元组无越界保护（:840 访问到索引 14）。
+- ~~**I7 兜底落位产生退化折线（P1，0.3h）**~~ **✅ 已完成（2026-12-28）**：`dim-leader:make-polyline` 先 `dedupe-pts`，有效顶点少于 2 个直接返回 nil 不创建退化折线；写图事务对单条失败回滚文字并计入失败数，不再虚增 `nlead`。原记录：布局 6 无路时把锚点设成圆心 → `dedupe-pts` 后只剩 1 顶点，`make-polyline` 的 `(length pts)` 不足 2，`entmake` 返回 nil 但 `nlead` 仍自增。
+- ~~**I8 走廊后处理无条件执行（P1，0.5h）**~~ **✅ 已完成（2026-12-28）**：布局 0 的走廊后处理整段挂到 `avoid-leader=1` 下，关闭时跳过 `boxes` 构造与全表 `route-cross` 评分，直接输出默认最短折线。原记录：:851-868 每标签试 5 条走廊 × 全量 `placed`，应挂到 `avoid-leader` 开关下（与 N2 同处一并改）。
+- ~~**I9 选了 MTEXT 却丢弃（P1，0.1h）**~~ **✅ 已完成（2026-12-28）**：`match-texts` 的 `ssget` 过滤串由 `"TEXT,MTEXT"` 改为 `"TEXT"`，不再为最终丢弃的 MTEXT 白做 `entget`（真支持留给 F5）。原记录：:686 `ssget "TEXT,MTEXT"`，:692 只留 `"TEXT"` → 白做 entget。过滤串改 `"TEXT"`（F5 再考虑真支持）。
+- ~~**I10 静默丢标签 / 静默回退（P1，0.3h）**~~ **✅ 已完成（2026-12-28）**：分区表格顶带改为包含上边界（`<= b1` 带浮点容差），`cy = yTop` 的标签不再丢带；布局 3 无空白矩形回退 `(0 0)`、无空闲通道回退 `jc` 行，布局 4 无候选回退 `(cx cy)`，统一通过 `dim-leader:note-unplaced` 计入 `*unplaced*` 并在 `run` 末尾提示。原记录：:475 附近 `(>= cy b0) (< cy b1)` 使 cy 恰等 yTop 的项无带可归；:591 回退 (0,0)、:631 回退 `jc`、布局 4 :1174 回退 `(cx cy)`，均可能压图且无提示。统一走 `*unplaced*` 计数。
+- ~~**I11 走廊评分把自己算成穿越（P1，0.2h）**~~ **✅ 已完成（2026-12-28）**：走廊评分时按与 `res` 对齐的 `ownboxes` 排除当前标签自身盒，避免末点在自身盒内导致每条路线恒定 +1 并污染段数 tie-break。原记录：:364 的 `boxes` 含本标签盒，末点在盒内/边界（`pt-in-rect` 含边界）→ 每条路线恒定 +1，还污染 :377 的段数 tie-break。评分时排除自身。
+- ~~**I12 中心判定静默丢弃 + 键碰撞（P1，0.5h）**~~ **✅ 已完成（2026-12-28）**：`center-key` 改为坐标 ×1e4 四舍五入的整数对字符串，相距 0.001 内的不同圆心不再撞键；`find-centers` 统计并提示因弧数不为 2 或不构成半圆而忽略的圆弧组数，不再静默丢弃。原记录：:667 要求恰好 2 条弧；`center-key`(:48) 只留 3 位小数，不同圆心可能撞键并被 :713 `member` 误判同一中心。键改整数对（`fix(* 1e4 x)`）或容差聚类。
+- ~~**I13 数值边界（P1，0.3h）**~~ **✅ 已完成（2026-12-28，随 N9 合并）**：`gap ≤ 0` 路径随 N9 的 `cfg-gap` 统一消除；布局 0 的 `best` 候选元组读取前检查 `(length best) >= 15`，畸形或缺失时走 `note-unplaced` + 15 元素原位回退，不再对短表取 `(nth 14 best)`；`eval-place`/`eval-place-grid` 的 x 粗筛改用 `rec-bounds`（兼容 4 元盒记录），且仅当 `(length p) >= 12` 时才访问 4..11 组引线坐标；`layout-table-zone` 的 `nbands`、`layout-zone2d` 的 `nz` 入口兜底钳到 1..100，`layout-4dir`/`layout-lanes` 的质心除法防 `n=0`；`test.lsp` 补配置边界、非法颜色、4 元盒 `eval-place` 断言。原记录：见 N9。`gap ≤ 0` → `fix(/ … 0)`；`nth` 访问多元素元组无越界保护（:840 访问到索引 14）。
 
 - **I14 lint 清理（P1，1.5h）**：**missing_doc 52 条**（dim-leader.lsp 49 + chip.lsp 3；channels.lsp 已清零）；undeclared 9 条（N3/N4/N5）；unused 13 条（`x0`、:991 的 `row/cc/zx0/zy0`、`route`、`obstacles`×3）；empty_catch 5 条；`c:dimleader`/`c:dl` 缺 `princ`；局部名首字母大写 `Cx/Cy/XR/XL/YU/YD`。
-- ~~**I15 测试 dwg 混入包目录**~~ **基本完成** —— `.gitignore` 已覆盖 `dim-leader-*.dwg` / `test-L*.dwg` / `*.dwl*` / `Drawing*.dwg` / `backup-*.dwg` / `data*.json` / `result_L*.json`。**残留**：`高程点图_局部.dwg`、`test.dwg`、`test.dwl`、`test.dwl2` 仍在包目录且 .gitignore 注明"保留"——需决定移仓库根 `.tmp/`，还是接受为受管资源（dwg 在本仓库是受管资源，已有 27 个被跟踪）。
+- ~~**I15 测试 dwg 混入包目录**~~ **✅ 已完成（2026-12-28）**：决策采纳 §10 建议 —— `高程点图_局部.dwg`（507 点真实测量底图）与 `test.dwg`（历史基准输入）**保留为受管测试资源并继续入库跟踪**，不移仓库根 `.tmp/`（被 `verify_layouts.py` / `bench_src.py` / `test_run.py` 直接引用，且 dwg 在本仓库是受管资源）。`.gitignore` 已覆盖 `dim-leader-*.dwg` / `test-L*.dwg` / `vltmp-*.dwg` / `*.dwl*` / `Drawing*.dwg` / `backup-*.dwg` / `data*.json` / `result_L*.json` 等实验产物，并用 `!test.dwg` / `!高程点图_局部.dwg` 明确列出保留项；包目录已无残留 `test.dwl` / `test.dwl2`（规则继续忽略）。新增 `check_assets.py` 离线校验：两份底图存在且已跟踪/未被忽略、生成物与锁文件样例命中忽略规则、目录无残留锁文件与多余未忽略 dwg。
 - **I16 未用变量/参数（P2，0.5h）**：并入 I14。
 - **I17 配置说明过期（P2，0.3h）**：:17 的布局列表已覆盖 0-8（已修）；但 `zones` 只作用于布局 2，布局 3 在 :1348 硬编码 3。
 - **I18 命令别名（P2，0.1h）**：`c:dimleader` / `c:dl` 缺 `princ`（lint 2 条）；`dl` 与包名/命名空间不一致。
 - **I19 文档与版本（P2，0.5h）**：README 已补齐（9 布局选型、16 配置、函数表、已知限制、A/B 实测对照）——**主体已完成**；版本号与 `pkg.lsp` 描述待随 N10 一起升，另需按 2.2 订正"布局 8 与既有文字零重叠"这一非保证性表述。
-- **I20 `setq_multiple` 批量治理（P2，2h）**：全包 65 条。两条路：(a) 仓级 `atlisp-lint.json` 降级该规则（影响全仓，需协调）；(b) 本包手工拆 `setq`（约 2h，收益是顺带清掉一批隐式求值顺序依赖）。**建议先评估 (a)。**
+- ~~**I20 `setq_multiple` 批量治理（P2，2h）**~~ **✅ 已完成（2026-12-28）**：先评估仓级降级——lint 默认值本就是 `off`，仓库配置显式 `warn`，降级会掩盖 at-dim 等其他包的可读性问题且需跨包协调，结论是保留 `warn`、包内清理。用脚本把同一顺序父节点下相邻的 `(setq ...)` 兄弟合并为一个多对 `setq`（遵循 `isNonSequentialParent`：不碰 `if/and/or/while/repeat/foreach` 内非顺序位置；保留中间注释与缩进、超 200 列自动换行对齐），并简化合并后只剩单个 `setq` 的 `progn`。`dim-leader.lsp` 52 条、`chip.lsp` 7 条、`channels.lsp` 16 条全部清零（三文件 `setq_multiple` 0 条），无新增警告；lint 0 错误，警告 164→89（77+7+5）。原记录：全包 65 条。两条路：(a) 仓级 `atlisp-lint.json` 降级该规则（影响全仓，需协调）；(b) 本包手工拆 `setq`（约 2h，收益是顺带清掉一批隐式求值顺序依赖）。**建议先评估 (a)。**
 
 ## 5. 新功能（NEW）
 
-- **F1 选择范围 + 试运行（P1，2h）**：当前只能全图跑（3 次 `ssget "_X"`），大图既慢又难控。入口可选 当前选择集 / 当前空间 / 全图；加试运行（只高亮候选，不 entmod/entmake）。依赖 R6。
+- ~~**F1 选择范围 + 试运行（P1，2h）**~~ **✅ 已完成（2026-12-28）**：新增配置 `dim-leader:scope`（0 全图 / 1 当前空间按 `getvar "CTAB"` 过滤组码 410 / 2 当前选择集 `ssget "_I"`）与 `dim-leader:dry-run`；`find-centers`/`match-texts` 拆出 `find-centers-from`/`match-texts-from`/`scope-enames`，障碍物收集也走同一范围；新增 `dim-leader:compute`（只算不写，返回字符串键计划 alist）与 `dim-leader:run-options`/`execute` 的算图→预览→提交流水线；`dim-leader:preview` 仅用 `sssetfirst` 高亮候选文本 + `grvecs` 临时预览引线，不调用 `entmod`/`entmake`；试运行与正式运行共用同一 `compute` 结果保证逐点一致；补 `dim-leader:ai-run`/`ai-compute` 无交互入口与 `normalize-scope` 单测；保留 `find-centers`/`match-texts`/`run` 旧签名与默认全图行为。原记录：当前只能全图跑（3 次 `ssget "_X"`），大图既慢又难控。入口可选 当前选择集 / 当前空间 / 全图；加试运行（只高亮候选，不 entmod/entmake）。依赖 R6。
 - **F2 引线落点规范化（P1，1.5h）**：末端直接落在文字插入点（:373/:430/:493/:633），压字且无水平着陆段。改为停在盒外 gap 处 + 水平着陆段。
-- **F3 配置对话框（P2，0.8h）**：16 项配置只能手改 config。复用 `(@::edit-config-dialog)`（at-dim:33 先例），按布局联动显隐（columns/rotate 仅布局 0，zones 仅布局 2，lane-gap/channels-* 仅布局 8）。
-- **F4 圆心判定放宽（P2，1h）**：:667 硬要求恰好 2 条半圆弧，同心双圆（4 弧）整组丢弃。增加弧数与半径容差配置。
-- **F5 MTEXT 支持（P2，1.5h）**：当前静默丢弃（:692）。需处理 71/72 组码与多行盒。与 I9 配套。
-- **F6 标注表导出（P2，2h）**：把 (圆心, 文本) 成对结果落成表格/CSV（`table:make`）。
+- ~~**F3 配置对话框（P2，0.8h）**~~ **✅ 已完成（2026-12-28）**：新增 `dim-leader:setup`（菜单"参数设置…"改指向它）与自定义 DCL 配置对话框：顶部布局下拉，切换布局时按 `dim-leader:*config-specs*` 联动显示/隐藏专属项（columns/rotate/avoid-leader 仅布局 0，zones 仅布局 2，side-distance 仅布局 7，lane-gap/channels-lines/channels-columns/channels-blocks 仅布局 8，其余通用）；切换布局保留未保存编辑，确定后按运行时同一套校验规则写回并 `@::save-config`，取消不修改，异常清理临时 DCL 并恢复 `*error*`。提供 `dim-leader:setup-kernel` 复用 `(@::edit-config-dialog)` 预过滤查看全部配置（对话框创建失败时自动回退）；纯函数 `config-fields` / `layout-config-keys` / `config-format-value` / `config-parse-value` / `config-dialog-dcl-lines` 已纳入 `test.lsp` 断言。原记录：16 项配置只能手改 config。复用 `(@::edit-config-dialog)`（at-dim:33 先例），按布局联动显隐（columns/rotate 仅布局 0，zones 仅布局 2，lane-gap/channels-* 仅布局 8）。
+- ~~**F4 圆心判定放宽（P2，1h）**~~ **✅ 已完成（2026-12-28）**：新增配置 `dim-leader:arc-count`（每个同半径圆所需半圆弧数，默认 2，`0`=任意 ≥2 条）与 `dim-leader:radius-tol`（同圆心圆弧按半径归组容差，默认 0.01），并接入配置对话框与 `config-parse-value` 校验；新增纯函数 `arc-radius`/`sort-by-radius`/`cluster-radii`/`arc-count-ok-p`/`arc-group-valid-p`，`find-centers-from` 改为按圆心分组后再按半径聚类，每个半径组满足弧数且全为半圆即认可，同心双圆（4 弧、两半径）可识别为同一圆心（去重），非法组仍计入忽略提示；`test.lsp` 补半径聚类/重复项保留/弧数规则/半圆弧组与配置解析断言，README 补配置与函数说明。原记录：:667 硬要求恰好 2 条半圆弧，同心双圆（4 弧）整组丢弃。
+- ~~**F5 MTEXT 支持（P2，1.5h）**~~ **✅ 已完成（2026-12-28）**：TEXT 收集链路（`scope-enames`/`ss-enames`/`match-texts`/`compute`/`match-pairs`）扩展为同时收 `TEXT` 与 `MTEXT`；`match-texts-from` 按类型取锚点（TEXT 用 11/10，MTEXT 用 10，避免误把 MTEXT 方向向量 11 当插入点）；新增 `mtext-p`/`mtext-raw-string`/`mtext-plain-text`/`split-lines`/`text-rotation`/`text-anchor`/`text-attachment`/`mtext-extents`：拼接组码 3/1 并清理格式码、`\P` 转多行、按 71 附着点与 72 绘制方向（3/4 交换宽高）及 41/42/43 构造多行局部盒；`text-extents`/`text-metrics`/`text-box` 统一支持 MTEXT；落图 `place-text` 对 MTEXT 写 10/50 并同步方向向量 11、不改 72/73，`place-text-j` 将 hj/vj 映射为附着点 71；写图快照/回滚增加 71 组码；`text-string` 支持 MTEXT 纯文本（CSV/表格导出）。`test.lsp` 补 MTEXT 类型/锚点/旋转/附着点/格式清理/单行多行/附着点/方向盒单测，README 更新说明。原记录：当前静默丢弃（:692）。需处理 71/72 组码与多行盒。与 I9 配套。
+- ~~**F6 标注表导出（P2，2h）**~~ **✅ 已完成（2026-12-28）**：新增 `dim-leader:annotation-header` / `coord-str` / `text-string` / `pair-row` / `annotation-rows` 生成 `(序号 圆心X 圆心Y 文本)` 行表；`dim-leader:csv-escape` / `csv-line` / `csv-lines` / `write-csv-file` 实现 CSV 导出（含逗号/引号/换行转义，`dim-leader:export-csv` 返回文件路径）；`dim-leader:matched->table` / `export-table` 懒加载 `table:*` 并调用 `table:make` 生成 CAD 表格（返回表格 ename，缺库或失败只 `princ` 返回 nil）；新增无交互 AI 入口 `dim-leader:ai-export`（`scope` + 插入点 `pt` + CSV 路径，至少给一个，返回 `count/rows/csv/table` 字符串键 alist）；导出经 `dim-leader:match-pairs` 只识别匹配，不计算布局、不写已有图形、不弹模态框。`test.lsp` 补行构造/坐标格式/CSV 转义/表头等纯函数断言，README 补导出说明与 AI 调用表。原记录：把 (圆心, 文本) 成对结果落成表格/CSV（`table:make`）。
 - ~~**F7 L 形通道布线器（引线零重叠）**~~ **已实现为布局 8**（`channels.lsp`，配置 `layout=8`）：四带 + 每带 left-edge 独占泳道。验收项已达成：共线重叠 0、文字盒重叠 0、正交、507 点 3.4 s。**2026-09 补测引线交叉数并修掉主因（N12）**：13700 → 779。
 - **F8 布局结果导出/复用（P2，1.5h，与 R6 同批做）**：把 `laid` 序列化成 alist 表（可存文件），支持"只算不画 → 人工微调 → 再提交"。`apply.py` 已在做 Python 侧等价物，可作格式参考。
 
 ## 6. 重构（REFACTOR）
 
 - ~~**R1 抽 `dim-leader:text-metrics`（P0，1h）**~~ **✅ 已完成（2026-12-27）**：新增 `dim-leader:text-extents`（唯一 `textbox` 兜底局部盒入口，`text-box` 也改为复用）与 `dim-leader:text-metrics ent` → `(rx ry w h layer rot)`，9 种布局（`dim-leader.lsp` 的 0/1/2/3/4/5/6、`chip.lsp` 的 7、`channels.lsp` 的 8）全部改为调用该函数，删掉逐布局复制的 11/10 + 40 + 41 + `textbox` 兜底片段；`text-box` 的 TBOX2 与 I1 兜底由此收敛到 `text-extents`/`text-metrics`，外部返回值契约不变。原记录：取 11/10 + 40 + 41 + `textbox` 兜底的同一段逻辑在 :626-643、:736-753、:875-891、:927-942、:991-1010、:1129-1148、:1191-1210 共 7 处复制。抽 `(dim-leader:text-metrics ent)` → `(rx ry w h layer rot ...)`，6 个布局各减约 15 行，并把 I1 兜底与 I4 的 TBOX2 修正收敛到唯一一处。**这是 I4 的前置。**
-- **R2 统一布局结果契约（P1，1.5h）**：6/8 两种记录统一为 8 元素（0/1/2/3 补 `hj=0 vj=0`），在文件头写死契约，`run` 改为显式分派，消除"靠短记录的 nil"隐式判别。
+- ~~**R2 统一布局结果契约（P1，1.5h）**~~ **✅ 已完成（2026-12-28）**：9 种布局输出统一为 8 元素 `(圆心 图元 锚点X 锚点Y 旋转 水平对齐 垂直对齐 折线点表)`，布局 0/1/2/3 补 `hj=0 vj=0`；契约写死在 `dim-leader.lsp` 文件头；`compute` 计划 alist 增加 `layout` 键，`write-item`/`commit`/`run-options` 按布局编号显式分派 `place-text` / `place-text-j`（新增 `dim-leader:layout-align-p`），去掉 `(if (nth 7 r) …)` 与 `(if (nth 7 r) (nth 7 r) (nth 5 r))` 隐式判别；`preview` 直接从第 7 项取折线；`test.lsp` 补 `layout-align-p` 单测，README 补契约说明。既有写图行为兼容：0-3 仍保留文字原 72/73。
 - **R3 布局拆分 + 名称注册表（P2，2.5h）**：9 种布局散在 3 个文件靠魔数 0-8 选择。拆为 `dim-leader-layout-N.lsp`（同步改 pkg.lsp `:FILES`），配置改填名字，`*layout-names*` 与分派表合一。
-- ~~**R4 障碍集空间索引**~~ **代码已改（未提交）** —— 均匀网格已实现于 :67-173；**N1/N2 是同一索引的剩余两处接入点**。
-- **R5 纯几何核心可测化（P1，3h）**：纯函数（box/seg/route/grid/ch-*）补单测，参照 `base/test.lsp` 的 `push-var`/`pop-var` 写法；语法层用 `atlisp-lint --sbcl`。**先补测试再动布局**——这是后续所有几何改动的安全网。
-- **R6 算图与写图分离（P1，1.5h）**：`run` 拆成 计算布局 → 预览/确认 → 提交写图。为 F1 试运行、F8 导出、I5 回滚提供落点。
+- ~~**R4 障碍集空间索引**~~ **代码已改（未提交）** —— 均匀网格已实现于 :67-173；N1 已接入（`eval-place-grid`），N2 是同一索引剩余的一处接入点。
+- ~~**R5 纯几何核心可测化（P1，3h）**~~ **✅ 已完成（2026-12-28）**：新增 `dim-leader/test.lsp`（CAD 内 `(load ".../test.lsp")` 后执行 `(dim-leader:test-run)`），覆盖 box / seg / route / grid / chip / ch-* 及 `eval-place` 与 `eval-place-grid` 等价性等 100+ 条断言；参照 `base/test.lsp` 用 `push-var`/`pop-var` 保存恢复系统变量，不 `entmod`/`entmake`、不读写图形数据库；真机 AutoCAD 临时文档实测返回 `T`（全部通过），`atlisp-lint --only-errors` 0 错误。原记录：纯函数（box/seg/route/grid/ch-*）补单测，参照 `base/test.lsp` 的 `push-var`/`pop-var` 写法；语法层用 `atlisp-lint --sbcl`。**先补测试再动布局**——这是后续所有几何改动的安全网。
+- ~~**R6 算图与写图分离（P1，1.5h）**~~ **✅ 已完成（2026-12-28，随 F1 落地）**：`run-options`/`execute` 拆成 `compute`（纯计算返回计划 alist）→ `preview`（试运行/预览）→ `commit`（写图事务，含 I5 回滚）；`run` 保留旧入口与返回 nil 契约。原记录：`run` 拆成 计算布局 → 预览/确认 → 提交写图。为 F1 试运行、F8 导出、I5 回滚提供落点。
 
 ## 7. 验证
 
@@ -252,19 +254,19 @@ node ../atlisp-lint/bin/atlisp-lint --file dim-leader.lsp   # 逐文件
 
 ### 阶段 3 · 性能收尾（P1，≈4.5h）
 
-R5（3h 里先做 grid/box/seg 三组单测）→ N1（0.5h `eval-place` 走网格）→ N2 + I8（0.5h `route-cross` 走网格 + 挂 `avoid-leader` 开关）→ 补测 9 布局规模曲线（n = 200/500/1000/2000）→ 更新 README 基准表。
+~~R5（3h 里先做 grid/box/seg 三组单测）~~ **✅ 已完成（`dim-leader/test.lsp` + `(dim-leader:test-run)`）** → N1（0.5h `eval-place` 走网格）→ N2 + I8（0.5h `route-cross` 走网格 + 挂 `avoid-leader` 开关）→ 补测 9 布局规模曲线（n = 200/500/1000/2000）→ 更新 README 基准表。
 
 **验收**：9 种布局在 1000 点下全部 < 2 s；曲线斜率 ≤ n^1.5。
 
 ### 阶段 4 · 能力扩展（P1，≈7h）
 
-R6 已完成 → F1（2h 选择范围 + 试运行）、F2（1.5h 引线着陆段）、N7（2h 布局 5/7/8 接 obstacles 或明确文档化）。
+R6 ✅ 已完成 → F1 ✅ 已完成（选择范围 + 试运行）、F2（1.5h 引线着陆段）、N7（2h 布局 5/7/8 接 obstacles 或明确文档化）。
 
 **验收**：试运行不产生任何 `entmod`/`entmake`；试运行结果与正式运行逐点一致；布局 5/7/8 在含既有文字的图上重叠数有明确数字并写进 README。
 
 ### 阶段 5 · 结构与文档（P2，≈19h）
 
-R2（1.5h 统一契约）→ R3（2.5h 布局拆分 + 名称注册表）→ I14（1.5h lint 清零）→ I20 评估 → N10 + I19（0.8h 版本/描述/文档）→ I15 残留 dwg 归置决策。
+R2 ✅ 已完成 → R3（2.5h 布局拆分 + 名称注册表）→ I14（1.5h lint 清零）→ I20 评估 → N10 + I19（0.8h 版本/描述/文档）→ I15 残留 dwg 归置决策。
 
 **验收**：lint 0 错误 0 警告（或仅剩已定级的 `setq_multiple`）；`dim-leader:layout` 可填名字；9 个布局各在一个文件里。
 
@@ -278,31 +280,31 @@ R2（1.5h 统一契约）→ R3（2.5h 布局拆分 + 名称注册表）→ I14�
 | R4 障碍集空间索引 | P0 | 2.5h | 0 | 代码已改，待实测 |
 | ~~N3 全局裸 setq~~ | — | — | 已完成 | ✅ `*chip-error*`/`*unplaced*` 重置集中到 `dim-leader:run`，移除函数体裸 setq 并修复 `*unplaced*` 计数顺序 |
 | N4/N5 局部变量未声明 | P1 | 0.2h | 0 | — |
-| R6 算图/写图分离 | P1 | 1.5h | 1 | I5/F1/F8 的前提 |
+| ~~R6 算图/写图分离~~ | — | — | 已完成 | ✅ `compute`/`preview`/`commit` 流水线（随 F1 落地） |
 | ~~I5 error/回滚/失败计数~~ | — | — | 已完成 | ✅ `*error*` + UNDO 组 + 快照回滚 + 图层预检 + 成功/失败计数 |
 | I3 图层语义 + 校验 | P0 | 0.8h | 1 | 需 CAD 实测 |
-| N9+I13 数值边界 | P1 | 0.6h | 1 | 合并做 |
-| N8 ssget 泄漏 | P1 | 0.1h | 1 | — |
+| ~~N9+I13 数值边界~~ | — | — | 已完成 | ✅ 配置校验入口（gap/columns/zones/layout/colors 等）+ 布局元组/nth 越界保护，含单测 |
+| ~~N8 ssget 泄漏~~ | — | — | 已完成 | ✅ 三处 `ssget` 用完 `(setq ss/sst nil)` 释放；lint 误按不存在的 `ssset` 计数，已注明豁免 |
 | ~~R1 text-metrics~~ | — | — | 已完成 | ✅ 抽 `text-extents`/`text-metrics`，9 布局复用、减重复块约 90 行 |
 | ~~I4 盒计算 + 72/73~~ | — | — | 已完成 | ✅ 官方 TBOX2 公式，支持任意旋转与 72/73 |
-| R5 纯核心单测 | P1 | 3.0h | 3 | 后续改动的前提 |
-| N1 eval-place 走网格 | P1 | 0.5h | 3 | — |
+| ~~R5 纯核心单测~~ | — | — | 已完成 | ✅ 新增 `dim-leader/test.lsp`，`(dim-leader:test-run)` 覆盖 box/seg/route/grid/chip/ch-* 及网格/全表 `eval-place` 等价性，CAD 实测全通过 |
+| ~~N1 eval-place 走网格~~ | — | — | 已完成 | ✅ 新增 `eval-place-grid` + 记录联合包围盒分桶，布局 0 `avoid-leader=1` 改走网格，离线 500 组等价校验 0 差异 |
 | N2+I8 route-cross 走网格 | P1 | 1.0h | 3 | — |
-| F1 选择范围+试运行 | P1 | 2.0h | 4 | 依赖 R6 |
+| ~~F1 选择范围+试运行~~ | — | — | 已完成 | ✅ `scope` 0/1/2 + `dry-run`，`compute`/`preview` 不写图，含 AI 入口与单测 |
 | F2 引线着陆段 | P1 | 1.5h | 4 | — |
 | N7 布局 5/7/8 obstacles | P1 | 2.0h | 4 | 含文档化分支 |
-| R2 统一结果契约 | P1 | 1.5h | 5 | — |
+| ~~R2 统一结果契约~~ | — | — | 已完成 | ✅ 9 布局统一 8 元素契约，文件头写死 + `layout` 显式分派，0-3 写图保留原对齐 |
 | I14 lint 清理 | P1 | 1.5h | 5 | 52 missing_doc 为主 |
 | R3 布局拆分/注册表 | P2 | 2.5h | 5 | 同步改 pkg.lsp `:FILES` |
-| I20 setq_multiple 治理 | P2 | 2.0h | 5 | 先评估仓级降级 |
+| ~~I20 setq_multiple 治理~~ | — | — | 已完成 | ✅ 评估结论保留 warn；包内合并相邻 `setq` 清零 75 条并清理新 `redundant_progn`，三文件 `setq_multiple` 0 条、无新增警告 |
 | N10+I19 版本/描述/文档 | P2 | 0.8h | 5 | — |
-| I15 残留 dwg 归置 | P1 | 0.2h | 5 | 需决策 |
-| I7-I12 正确性小修 | P1 | 2.1h | 4/5 | 逐项 0.1-0.5h |
+| ~~I15 残留 dwg 归置~~ | — | — | 已完成 | ✅ 两份真实底图保留为受管资源，`.gitignore` 显式列出 + `check_assets.py` 校验 |
+| ~~I7-I12 正确性小修~~ | — | — | 已完成 | ✅ 退化折线防护/走廊挂开关/MTEXT 过滤/回退计数/评分子盒排除/圆心键精度与忽略提示 |
 | I16-I18 清理 | P2 | 0.9h | 5 | 并入 I14 |
-| F3 配置对话框 | P2 | 0.8h | 5 | — |
-| F4 圆心判定放宽 | P2 | 1.0h | 5 | — |
-| F5 MTEXT 支持 | P2 | 1.5h | 5 | 含 I9 |
-| F6 标注表导出 | P2 | 2.0h | 5 | — |
+| ~~F3 配置对话框~~ | — | — | 已完成 | ✅ `dim-leader:setup` 布局联动显隐 DCL 对话框 + 同规校验保存 + `setup-kernel` 内核对话框回退，含纯函数单测 |
+| ~~F4 圆心判定放宽~~ | — | — | 已完成 | ✅ `arc-count`/`radius-tol` 可配 + 按半径聚类识别同心多圆，含纯函数单测 |
+| ~~F5 MTEXT 支持~~ | — | — | 已完成 | ✅ 含 I9：MTEXT 匹配/多行盒（71/72）/落图/回滚与纯函数单测 |
+| ~~F6 标注表导出~~ | — | — | 已完成 | ✅ CSV（转义/路径校验）+ `table:make` CAD 表格 + `ai-export` 无交互入口，含纯函数单测 |
 | F8 结果导出/复用 | P2 | 1.5h | 4 | 与 R6 同批 |
 | I7 L 形通道布线器 | — | — | 已完成 | 实现为布局 8 |
 
@@ -315,7 +317,7 @@ R2（1.5h 统一契约）→ R3（2.5h 布局拆分 + 名称注册表）→ I14�
 
 - **网格索引的实测风险**：`grid-put` 用 `lst-set` 整体重建桶行（O(nx) 每次），网格较密时 `make-grid` 会有可见开销；`grid-add` 越界时按 50% 余量重建，实测若频繁重建会退化。阶段 0 必须实测确认，必要时改增量桶（桶改可变 list + 头插）。
 - **I4 的正确性依赖 CAD 行为**：`textbox` 返回的局部偏移在不同 CAD（GStarCAD / BricsCAD / ZWCAD）语义可能不同，阶段 2 需至少在主 CAD 验证并在 README 标注适用面。
-- **I15 的 dwg 归置是策略问题**：本仓库 dwg 是受管资源（27 个已跟踪），`高程点图_局部.dwg` / `test.dwg` 既是测试输入也是基准来源，移走会让 `bench_*` 脚本路径失效。建议保留但确保已被 `.gitignore` 明确列出。
+- **I15 的 dwg 归置已决策（2026-12-28）**：本仓库 dwg 是受管资源（27 个已跟踪），`高程点图_局部.dwg` / `test.dwg` 既是测试输入也是基准来源，移走会让 `bench_*` / `test_run.py` / `verify_layouts.py` 的默认路径失效。**决定保留并继续跟踪**，`.gitignore` 明确列出保留项并忽略其余实验产物，`check_assets.py` 作为离线门禁；若日后要瘦身仓库，需同步修改这几个脚本的默认路径。
 - **阶段 5 的 R3 改动面大**：拆文件要同步 `pkg.lsp` `:FILES` 与编译产物，建议单独 commit 并在 `dev-tools` 里跑一次 `@::compile-package` 验证。
 - **阶段 5 的 R3 改动面大**：拆文件要同步 `pkg.lsp` `:FILES` 与编译产物，建议单独 commit 并在 `dev-tools` 里跑一次 `@::compile-package` 验证。
 - **无自动化回归**：本包所有质量门都靠人跑 CAD。若 R5 单测做完，建议再加一个 `verify_dwg.py` 驱动的固定场景（固定 data.json → 跑布局 → 校验 box_overlap/共线/耗时上限），让改动前后可比。

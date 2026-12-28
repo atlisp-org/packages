@@ -24,6 +24,7 @@
     ("文字筛选导出" "(at-stat:text-export)")
     ("文字计算" "(at-stat:cale-txt)")
     ("苗木统计表" "(at-stat:mmtj)")
+    ("字段联动统计表" "(at-stat:field-table)")
     )))
 
 ;; ================= 公共辅助 =================

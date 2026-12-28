@@ -40,6 +40,8 @@
             "word-lab"
             "word-replace"
             "edit-ext"
+            "shell-text"
+            "exedit"
             "painter"
             "match"
             "explode"

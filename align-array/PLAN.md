@@ -53,7 +53,7 @@
 - **I3 UCS hack（P1）**：:37-38/:201 保存/恢复 UCS 用 `command "ucs" "na" ...`，命名 UCS 不存在时恢复失败（ucs_old 已存在但被删的场景）；改 `(getvar "UCSNAME")` 记录 + `setvar` 恢复，或 `vla-put-UCSOrigin`。
 - **I4 群组错位已知 bug（P1）**：头部注释自述"有群组的时候框选类型会错位，未解决"（:20）；实现要点：ssget 后 `group:explode` 临时解组 → 操作 → 重组（lib 有 group 命名空间）。
 - **I5 错误处理（P1）**：主函数无 `*error*`，DCL 异常退出时 UCS/临时 dcl 文件不恢复。
-- **I6 自动识别性能（P2）**：zidongshibie_WL 全对象对比，大图纸卡；加 `getconf` 限制 + 进度提示。
+- **I6 自动识别性能（P2，✅ 已修 2026-12-28）**：`zidongshibie_WL` 全对象对比，大图纸卡。已新增配置 `@align-array:auto-max`（默认 5000 个候选对象，0 表示不限制），`maketukuangxian` 取选集后先校验数量，超限则 `princ` 提示并中止（不弹模态框），同时保留空选集兜底；边界计算、嵌套筛选与图框整理阶段均输出 `princ` 进度提示。另将 `zidongshibie_WL` 中对同一图框重复调用的 3 次 `enbox` 合并为 1 次，`quchongfu` 预先缓存各对象包围盒，避免 O(n²) 重复调用 `ebox`。
 
 ## 5. 重构（REFACTOR）
 - **R1 单文件拆分（P1，✅ 已修 2026-12-28）**：1405 行 → 按功能拆 `align.lsp`（S_DQcx/S_PLcx/DQ_BK/PL_BK）、`array.lsp`（zhenlie_*）、`tukuang.lsp`（chatukuang*）、`detect.lsp`（zidongshibie_WL/maketukuangxian 及 ebox/area/pt4/PtInPoly/quchongfu）、`dcl.lsp`（make-dcl-pl/setdate/S_RECT/S_RECT2/S_RECT3/S_PGON/S_toggle/fuzhizhenlie/chongpaizhenlie），`align-array.lsp` 保留主入口、公共工具与分类调度；`pkg.lsp` :FILES 已同步，README 源文件表已更新。
@@ -75,7 +75,7 @@
 | R1 拆文件 | P1 | 2h | ✅ 已修 2026-12-28：拆为 align-array/dcl/align/tukuang/detect/array 六个源文件，pkg.lsp :FILES 同步 |
 | I5 error | P1 | 0.5h | — |
 | F1 布局空间 | P1 | 3h | 价值最高 |
-| I6 性能 | P2 | 1h | — |
+| I6 性能 | P2 | 1h | ✅ 已修 2026-12-28：`@align-array:auto-max` 数量上限 + 进度提示 + 包围盒缓存优化 |
 | R2/R3 | P2 | 各 1.5h | — |
 | F2-F5 | P2/P3 | 各 2-4h | — |
 

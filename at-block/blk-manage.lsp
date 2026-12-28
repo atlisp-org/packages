@@ -761,13 +761,13 @@
 ;; ============================================================
 
 (@:add-menus
- '((_"块管理")
-   ((_"重命名图块") (@block:blk-rename))
-   ((_"批量重命名图块") (@block:blk-rename-batch))
-   ((_"修改块插入基点") (@block:blk-insertion))
-   ((_"块替换(保留属性)") (@block:blk-replace))
-   ((_"沿路径等距布块") (@block:blk-along-line))
-   ((_"多块基点缩放") (@block:multi-scale))
-   ((_"块比例批量调整") (@block:dtbl))
-   ((_"图块统计(慧眼)") (@block:block-see))
+ '((_ "Block Manager")
+   ((_ "Rename block") (@block:blk-rename))
+   ((_ "Batch rename blocks") (@block:blk-rename-batch))
+   ((_ "Change block insertion base") (@block:blk-insertion))
+   ((_ "Replace block (keep attributes)") (@block:blk-replace))
+   ((_ "Place blocks along path") (@block:blk-along-line))
+   ((_ "Multi-block base scale") (@block:multi-scale))
+   ((_ "Batch adjust block scale") (@block:dtbl))
+   ((_ "Block statistics") (@block:block-see))
    ))

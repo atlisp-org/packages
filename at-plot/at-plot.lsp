@@ -17,3 +17,6 @@
 (@:define-config '@plot:default-orient "L" "图幅识别失败时使用的默认方向（L=横，P=竖）。")
 (@:define-config '@plot:filename-template "[序号]-[图名]" "PDF 文件名模板，支持 [文件名]/[布局名]/[日期]/[序号]/[序号两位]/[序号三位]/[图名]")
 (@:define-config '@plot:seq-start 1 "批量打印 PDF 文件名起始序号。")
+
+(@:define-config '@plot:screenshot-resolution "0" "截图分辨率：像素宽度（如 1920）或 WxH（如 1920x1080）；0 表示自动（按 DPI 或默认宽度 1024px）。")
+(@:define-config '@plot:screenshot-dpi "0" "截图 DPI：>0 且未指定分辨率时按截图区域实际尺寸与 INSUNITS 计算像素尺寸；0 表示关闭。")

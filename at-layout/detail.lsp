@@ -779,7 +779,7 @@ boundary 可为：圆/闭合多段线的 ename、(\"rect\" p1 p2)、
 
 ;; ===================== 交互入口 =====================
 
-(defun @layout:detail (/ p1 p2 ss lst base scale dest btype bnd res)
+(defun @layout:detail (/ p1 p2 ss lst base scale dest btype bnd res dlg)
   "交互入口：模型空间局部放大（详图）。
 框选区域 → 放大基点 → 比例 → 目标点 → 边界形式（矩形/圆/多段线/无）。"
   "新图元表 / nil"
@@ -801,38 +801,53 @@ boundary 可为：圆/闭合多段线的 ename、(\"rect\" p1 p2)、
                           base (getpoint "\n放大基点 <区域中心>: "))
                     (if (null base)
                         (setq base (@layout:detail-box-center p1 p2)))
-                    (setq scale (getreal "\n放大比例 <2>: "))
-                    (if (null scale) (setq scale 2.0))
-                    (if (<= scale 0.0) (setq scale 2.0))
-                    (setq dest (getpoint "\n详图插入点: "))
-                    (if dest
+                    (setq dlg (@layout:dcl-form
+                               "局部放大（详图）"
+                               '(("edit" "scale" "放大比例" "2" 12)
+                                 ("popup" "btype" "边界形式"
+                                  ("矩形" "圆" "多段线" "无") 0))))
+                    (if (not (eq dlg 'cancel))
                         (progn
-                          (setq btype (getstring
-                                       "\n边界 [矩形(R)/圆(C)/多段线(P)/无(N)] <矩形>: "))
-                          (cond
-                           ((and (stringp btype)
-                                 (= (strcase btype) "N"))
-                            (setq bnd nil))
-                           ((and (stringp btype)
-                                 (= (strcase btype) "C"))
-                            (setq bnd (list "circle"
-                                            (@layout:detail-box-center p1 p2)
-                                            (* 0.5 (distance p1 p2)))))
-                           ((and (stringp btype)
-                                 (= (strcase btype) "P"))
-                            (setq bnd (car (entsel
-                                            "\n选择闭合边界(圆/多段线): "))))
-                           (t
-                            (setq bnd (list "rect" p1 p2))))
-                          (command "_.UNDO" "Begin")
-                          (setq res
-                                (if bnd
-                                    (@layout:ai-detail-clip
-                                     lst base scale dest nil bnd)
-                                    (@layout:ai-detail
-                                     lst base scale dest nil)))
-                          (command "_.UNDO" "End")
-                          (if res
-                              (princ "\n局部放大完成")
-                              (princ "\n局部放大失败"))))))))))
+                          (if dlg
+                              (setq scale (@layout:dcl-num dlg "scale" 2.0)
+                                    btype (@layout:dcl-str dlg "btype" "矩形"))
+                              (progn
+                                (setq scale (getreal "\n放大比例 <2>: "))
+                                (if (null scale) (setq scale 2.0))
+                                (if (<= scale 0.0) (setq scale 2.0))))
+                          (setq dest (getpoint "\n详图插入点: "))
+                          (if dest
+                              (progn
+                                (if (null dlg)
+                                    (setq btype (getstring
+                                                 "\n边界 [矩形(R)/圆(C)/多段线(P)/无(N)] <矩形>: ")))
+                                (cond
+                                 ((or (and (stringp btype)
+                                           (= (strcase btype) "N"))
+                                      (= btype "无"))
+                                  (setq bnd nil))
+                                 ((or (and (stringp btype)
+                                           (= (strcase btype) "C"))
+                                      (= btype "圆"))
+                                  (setq bnd (list "circle"
+                                                  (@layout:detail-box-center p1 p2)
+                                                  (* 0.5 (distance p1 p2)))))
+                                 ((or (and (stringp btype)
+                                           (= (strcase btype) "P"))
+                                      (= btype "多段线"))
+                                  (setq bnd (car (entsel
+                                                  "\n选择闭合边界(圆/多段线): "))))
+                                 (t
+                                  (setq bnd (list "rect" p1 p2))))
+                                (command "_.UNDO" "Begin")
+                                (setq res
+                                      (if bnd
+                                          (@layout:ai-detail-clip
+                                           lst base scale dest nil bnd)
+                                          (@layout:ai-detail
+                                           lst base scale dest nil)))
+                                (command "_.UNDO" "End")
+                                (if res
+                                    (princ "\n局部放大完成")
+                                    (princ "\n局部放大失败"))))))))))))
   (princ))

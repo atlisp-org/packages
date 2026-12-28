@@ -139,6 +139,19 @@
     (and (null (cdr (assoc "shape-ok" r)))
          (= 1 (length (cdr (assoc "violations" r))))))
 
+  ;; I4 门窗统计表改用 table:make
+  (setq rows (at-arch:door-window-matrix '(("C1" . 2) ("M1" . 1))))
+  (at-arch:test-check "door-window-matrix 数据+总计行"
+    (and (= 3 (length rows))
+         (equal '("1" "C1" "2") (car rows))
+         (equal '("" "总计" "3") (car (reverse rows)))))
+  (at-arch:test-check "door-window-matrix 空统计返回 nil"
+    (null (at-arch:door-window-matrix nil)))
+  (at-arch:test-check "door-window-table 空统计返回 nil"
+    (null (at-arch:door-window-table nil '(0 0 0))))
+  (at-arch:test-check "ai-door-window-table 无门窗返回 nil"
+    (null (at-arch:ai-door-window-table '() '(0 0 0))))
+
   ;; F2 面积汇总报告
   (at-arch:test-check "floor-label 从编号 3-07 取层"
     (= "3" (at-arch:floor-label "办公室03" "3-07" 0.0)))

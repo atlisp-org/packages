@@ -201,4 +201,18 @@
       (princ "\n标注自动换层已关闭。"))
   (princ))
 
+
+;;; at-dim: 前缀别名（双前缀并存）
+(defun at-dim:auto-layer-enable ()
+  "开启标注命令自动换层（@dim:auto-layer-enable 别名）。"
+  (@dim:auto-layer-enable))
+
+(defun at-dim:auto-layer-disable ()
+  "关闭标注命令自动换层（@dim:auto-layer-disable 别名）。"
+  (@dim:auto-layer-disable))
+
+(defun at-dim:auto-layer-toggle ()
+  "切换标注命令自动换层开关（@dim:auto-layer-toggle 别名）。"
+  (@dim:auto-layer-toggle))
+
 (princ)

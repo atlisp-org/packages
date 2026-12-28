@@ -33,9 +33,9 @@
 ## 3. 新功能（NEW）
 - **F1 更多运算符（P1）**：幂 `^`、开方、百分数、`pi`。接口：`GL:GetNumber` 的 ope 参数扩展 + `GL:Galculate` 中 `cal` 表达式预处理（`^` → 嵌套乘或 vlax 计算）。实现要点：`cal` 不支持 `^`，先字符串展开或改用 `(eval)` 安全求值。
 - **F2 距离/面积直接计算（P1）**：`c:dist`（两点距离）、`c:area`（闭合区域面积，复用 TCH_SPACE 组码 41 或 `boundary` 包思路），结果同样动态插入。
-- **F3 结果转多行文字/表格（P2）**：批量拾取后生成"算式=结果"对照表（ACAD_TABLE），供设计说明引用。接口 `(agan-cal:report lst)`。
-- **F4 历史记录面板（P2）**：历史现写 历史记录.txt 无查看入口；加命令读取最近 N 条，支持重新插入/复制。
-- **F5 单位换算（P2）**：mm/inch/尺/米 换算，`c:hd`。
+- **F3 结果转多行文字/表格（P2）✅ 2026-12-28**：批量拾取后生成"算式=结果"对照表（ACAD_TABLE），供设计说明引用。接口 `(agan-cal:report lst)` 与无交互入口 `(agan-cal:ai-report lst pt)`；`table:make` 不可用时降级用多行 TEXT 输出。
+- **F4 历史记录面板（P2）✅ 2026-12-28**：新增 `c:agls` 读取最近 N 条历史记录并打印编号，支持输入序号重新插入文字、`C+序号` 复制到剪贴板；配套 `(agan-cal:ai-history n)` 无交互读取入口。
+- **F5 单位换算（P2）✅ 2026-12-28**：新增 `c:hd` 命令与 `(agan-cal:convert val from to)` / `(agan-cal:ai-convert val from to)`，支持 mm/inch/尺/米之间换算。
 
 ## 4. 改进（IMPROVE）
 - **I1 配置化硬编码（P1）**：`GL-precision`(行2)、`GL-texthight`(行3) 为全局 setq，改 `@:define-config` + `(@:get-config)`；历史记录路径（行33）改包内相对路径常量。
@@ -45,12 +45,12 @@
 
 ## 5. 重构（REFACTOR）
 - **R1 正则引擎替换（P1）**：4 处 `Vbscript.RegExp` COM 对象（行100/142/180/247）→ `lib/re`（lib 已有 re 命名空间），消除 COM 依赖与创建/释放开销。
-- **R2 工具函数提取（P1）**：`ss->lst`→`pickset:to-list`、`MJ:delsame`→`list:uniq`、`HighLight/UnHighLight`→`entity:highlight` 批量、`mtext2text`→`text:remove-fmt`（aigc 包已用 `text:remove-fmt`，语义重叠，统一到一个实现）。
+- **R2 工具函数提取（P1）✅ 2026-12-28**：内部改用 lib 实现：`ss->lst`→`pickset:to-list`、`MJ:delsame`→`list:remove-duplicates`（lib 无 `list:uniq`，等价去重）、`mtext2text`→`text:remove-fmt`（与 aigc 统一）；`HighLight/UnHighLight` 合并为批量 `HighLight`（可选 status=3/4，lib 当前无 `entity:highlight`，故留在包内）。旧函数名保留为兼容委托入口，调用方接口不变。
 - **R3 命名空间（P2）**：`GL:*`/`c:*`/`MJ:*` 全局无包前缀，污染环境；第三方代码，**需原作者确认**后再加 `agan-cal:` 前缀（C# DLL 回调名 c:GL-* 是硬约定，不能动）。
 
 ## 6. lib 协同
-- 复用：`re:*`、`pickset:to-list`、`list:uniq`、`text:remove-fmt`、`entity:highlight`
-- 候选提取：`mtext2text`（与 at-* 中 MTEXT 剥离逻辑比对后统一入 `lib/src/text/`）
+- 复用：`re:*`、`pickset:to-list`、`list:remove-duplicates`、`text:remove-fmt`（lib 当前无 `list:uniq`/`entity:highlight`）
+- 候选提取：`HighLight` 批量亮显（待 lib 提供 `entity:highlight` 后可改为直接委托）
 
 ## 7. 优先级与工作量
 | 条目 | 优先级 | 预估 | 备注 |
@@ -60,6 +60,6 @@
 | R1 正则替换 | P1 | 1.5h | 需 re 命名空间覆盖全部 13 步 |
 | F1 运算符 | P1 | 2h | — |
 | F2 距离/面积 | P1 | 1.5h | — |
-| R2 函数提取 | P2 | 1h | — |
-| F3/F4/F5 | P2 | 各 2h | — |
+| R2 函数提取 | P2 ✅ | 1h | 已完成 2026-12-28：委托 pickset:to-list / list:remove-duplicates / text:remove-fmt + 批量 HighLight |
+| F3/F4/F5 | P2 ✅ | 各 2h | 已完成 2026-12-28：report/ai-report 对照表、c:agls 历史面板 + c:hd 单位换算 |
 | R3 命名空间 | P2 | 2h | **需原作者确认** |

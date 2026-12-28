@@ -15,10 +15,10 @@
 | 范围选图层 | 窗选或交叉选范围，一次选中范围内指定图层的图元 |
 | 绘线指引 | 绘制指向选择集的线 |
 | 链式选择 | 从一条线出发，沿首尾相接递归选出整条链 |
-| 快速选择 | 按过滤表达式（图层=墙,块=门*,颜色=1,3）快速选择 |
+| 快速选择 | 按过滤表达式（图层=墙,块=门*,颜色=1,3,线型=Continuous,半径=>=10；支持 OR 与取反）快速选择 |
 | 按多色选择 | 输入多个颜色号，选择后可拷贝/移动/删除/仅选择 |
 | 获得选择集 | 按过滤表达式获得选择集，另支持 类型=LINE |
-| 触碰选择 | 选中实体，自动选中与其相交或端点相接的所有实体（递归） |
+| 触碰选择 | 选中实体，自动选中与其相交或端点相接的所有实体（递归），可选沿线触碰 F / 触碰及范围内 CP / 范围内 WP |
 | 曲线对齐 | 曲线对齐 |
 | ss1 | 记录当前已选择的图形为ss1。如果没有选择且高亮的图形，则高亮ss1 |
 | ss2 | 记录当前已选择的图形为ss2 |
@@ -68,15 +68,16 @@
 | `at-select:select-similar` | 选择相似曲线 |
 | `at-select:select-samelens-lines` | 选择定长线，即给定的固定长度的线 |
 | `at-select:cluster-box` | 将所选图形进行分堆，并为每个堆群加包围矩形框 |
-| `c:quick-sel` | 快速选择：按过滤表达式（图层=墙,块=门*,颜色=1，AND，通配符）选择匹配图元 |
+| `c:quick-sel` | 快速选择：按过滤表达式（图层/块/颜色/类型/线型/线宽/半径/直径/样式，AND/OR/取反，通配符）选择匹配图元 |
 | `c:getsel` | 获得选择集：同快速选择，另支持 类型=LINE,ARC 等 |
 | `c:quick-colors` | 按多色选择：颜色号如 `1,3,5` → 选范围 → 拷贝/移动/删除/仅选择 |
-| `c:touch-sel` | 触碰选择：选中实体，自动选中与其相交或端点相接的所有实体（递归扩展） |
+| `c:touch-sel` | 触碰选择：选中实体后可选 递归触碰(T) / 沿线触碰(F) / 沿线触碰及范围内(CP) / 范围内(WP) |
 | `at-select:ai-quick` | AI 入口：按过滤表达式快速选择，返回 ename 列表 |
 | `at-select:ai-getsel` | AI 入口：按表达式获得选择集（支持 类型=），返回 ename 列表 |
 | `at-select:ai-quick-colors` | AI 入口：按一个或多个颜色号选择（随层色按图层色解析） |
 | `at-select:ai-chain` | AI 入口：从给定曲线出发沿首尾相接的链选出整条链 |
 | `at-select:ai-touch` | AI 入口：选中与给定实体相交或端点相接的所有实体（递归） |
+| `at-select:ai-fastsel` | AI 入口：fastsel 边界选择：沿线触碰 F / 沿线触碰及范围内 CP / 范围内 WP（XY 投影判定） |
 
 ## AI 调用
 
@@ -84,10 +85,11 @@
 
 | 函数 | 参数 | 返回值 | 示例 |
 |------|------|--------|------|
-| `at-select:ai-quick` | filter：过滤表达式（图层=/块=/颜色=，多条件 AND，通配符；颜色支持多值 `1,3,5` 与 bylayer/随层），nil=全图 | ename 列表，失败 nil | `(at-select:ai-quick "图层=墙,颜色=1,3")` |
+| `at-select:ai-quick` | filter：过滤表达式（键：图层/块/颜色/类型/线型/线宽(宽度)/半径/直径/样式；多条件 AND，值内 `\|` OR，顶层 `;` OR，`!=`/`<>` 取反，通配符；颜色支持多值 `1,3,5` 与 bylayer/随层），nil=全图 | ename 列表，失败 nil | `(at-select:ai-quick "图层=墙,线型=Continuous,半径=>=10")` |
 | `at-select:ai-getsel` | filter：同 quick 语法，另支持 类型=LINE,ARC（值可含多个逗号分隔类型） | ename 列表，失败 nil | `(at-select:ai-getsel "类型=LINE,图层=墙")` |
 | `at-select:ai-chain` | start-ent：起始曲线实体；tol：端点容差（nil 用 1e-6） | 链上 ename 列表（含起始实体），失败 nil | `(at-select:ai-chain (car (entsel)) 0.001)` |
 | `at-select:ai-touch` | ent：曲线实体；tol：容差（nil 用 0.001） | ename 列表（含 ent），失败 nil | `(at-select:ai-touch (car (entsel)) 0.001)` |
+| `at-select:ai-fastsel` | curve：边界曲线 ename 或点列表；mode：`"F"` 沿线触碰 / `"CP"` 触碰及范围内 / `"WP"` 范围内（默认 F）；tol：投影触碰容差（nil 用 0.001）；filter：额外 ssget 过滤表或 nil | ename 列表（不含边界），失败 nil | `(at-select:ai-fastsel (car (entsel)) "CP" 0.001 nil)` |
 | `at-select:ai-quick-colors` | colors：整数表或 `"1,3,5"`；sel：nil=全图，选择集或 ename 列表 | ename 列表，失败 nil | `(at-select:ai-quick-colors "1,3,5" nil)` |
 | `at-select:ai-select-region` | p1/p2：两角点；layers：图层名列表（nil=全部）；mode：`"W"` 窗选 / `"C"` 交叉（默认 C） | ename 列表，失败 nil | `(at-select:ai-select-region '(0 0) '(100 100) '("A" "B") "W")` |
 
@@ -122,7 +124,7 @@
 | `cluster-box.lsp` | 分堆加框功能：将所选图形进行分堆并加包围矩形框 |
 | `chain-sel.lsp` | 链式选择 |
 | `object-align.lsp` | 曲线对齐 |
-| `quick-sel.lsp` | 快速选择/获得选择集/多色选择/触碰选择：过滤引擎（图层=/块=/颜色=/类型=）、链式选择、触碰选择 |
+| `quick-sel.lsp` | 快速选择/获得选择集/多色选择/触碰选择：过滤引擎（图层/块/颜色/类型/线型/线宽/半径/直径/样式，OR/取反）、链式选择、触碰选择 |
 | `region-sel.lsp` | 范围选图层：窗选/交叉 + 图层清单，图层名通配符自动转义 |
 | `select-dyn.lsp` | 动态块特性/块属性值/标注替代文字选择（`ai-by-dynprop`/`ai-by-attribute`/`ai-by-dimtext`） |
 | `menus.lsp` | 菜单注册：选择菜单和选择1菜单 |
@@ -131,7 +133,7 @@
 - **VitalGG** - vitalgg@gmail.com
 
 ## 版本
-- 0.1.17
+- 0.1.19
 
 ## 网站
 - http://atlisp.cn

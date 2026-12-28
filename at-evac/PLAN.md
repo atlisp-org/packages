@@ -58,7 +58,11 @@
   ⬜ 后续：随机冲突、障碍物半格精度；逐时历史动画已支持。
 - ✅ **E5 消防联动**：`fire.lsp` — 消防检查 `corridors` + 出口/人员源 →
   网络模式仿真/CSV；CAD 实测 2 人 → 93.34s（默认预动作 60s）。
-  ⬜ 尚未自动调用 at-validate；由调用方显式组合。
+  ✅ **自动调用 at-validate**：`at-evac:ensure-validate` 按需加载 at-validate
+  （可选依赖，缺失不报错）；`fire-auto-check` 自动调用
+  `at-validate:ai-fire-check`；`fire-simulate`/`fire-simulate-csv` 自动触发检查
+  （仿真结果附 `fire-check`，原契约不变）；`fire-eval` 自动组合并给检查结果追加
+  `evac-time`/`evac-unreachable`/`evac`。
 - ✅ **烟雾耦合（首版，单向烟→人）**：`smoke.lsp` — `smoke-zones`（时间区间+矩形+
   能见度/CO/温度）或 `smoke`（时间片+二维行表）；影响速度、出口可用性、CO 剂量/失能。
   CAD 实测：出口区 temp=80 → 0 疏散/1 未完成/1 暴露/1 烟封锁；

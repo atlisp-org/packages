@@ -84,6 +84,12 @@ CAD 命令行：`@I at-landscape` 或 `(@:package-install "at-landscape")`。
 
 - `shrub-names.txt` / `tree-names.txt`：灌木、乔木名称词库（每行一词），供苗木标注与统计时取用。
 
+## 与 landscape-plants 包的关系
+
+两包保持独立、不合并（评估见 `EVAL-landscape-plants.md`）：`landscape-plants` 是 vendor 分层
+的第三方 XXLH 植物图块插件，本包是 core 分层的景观绘图命令集。两者命名空间与菜单互不冲突，
+可同时安装；本包的苗木标注、统计表和沿线布树按块名/图元工作，可直接处理 XXLH 插入的图块。
+
 ## 说明
 
 - 面积换算默认按图纸单位为毫米（系数 1e-6），按米绘制的图纸请传 `1e0`。

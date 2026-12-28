@@ -70,3 +70,13 @@
            (vlax-put-property obj 'ExtLine2Suppress 0)))))
     (princ "\n未选中有效标注。"))
   (princ))
+
+
+;;; at-dim: 前缀别名（双前缀并存）
+(defun at-dim:fixdims ()
+  "全图 DIMENSION/LEADER/LINE 的 Z 坐标压平到 0（@dim:fixdims 别名）。"
+  (@dim:fixdims))
+
+(defun at-dim:dimext ()
+  "标注延伸线显隐切换（@dim:dimext 别名）。"
+  (@dim:dimext))

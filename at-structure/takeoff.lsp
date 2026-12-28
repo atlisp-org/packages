@@ -2,7 +2,8 @@
 ;;; at-structure/takeoff.lsp — 钢构件提料表 / 构件表（复现 `mggl` 门钢构件表、`bhtlcp` 提料重排）
 ;;; 从图中的构件文字解析型材规格与长度，汇总数量/单重/总重并画出提料表。
 ;;; AI 入口：at-structure:takeoff-parse / ai-takeoff / ai-takeoff-table / ai-member-table
-;;; 命令：C:TLCP
+;;;          at-structure:takeoff-zone / ai-takeoff-zoned / ai-takeoff-reorder-table
+;;; 命令：C:TLCP（提料表）、C:BHTLCP（区隔提料重排）
 ;;; ============================================================
 (vl-load-com)
 (if (null entity:make-line) (require 'entity:*))
@@ -13,7 +14,8 @@
 
 (@:add-menus
  '(("结构工具"
-    ("提料表/构件表" "(at-structure:takeoff)"))))
+    ("提料表/构件表" "(at-structure:takeoff)")
+    ("区隔提料重排" "(at-structure:takeoff-reorder)"))))
 
 ;;; ---------------------------------------------------------------
 ;;; 解析
@@ -105,20 +107,37 @@
   (setq qty (at-structure:takeoff-qty toks))
   (if spec (list spec len qty) nil))
 
+(defun at-structure:takeoff-zone (str / toks tk pos s zone pending)
+  "AI 入口：从构件文字提取区隔/分区号（区隔1 / 1区 / A区），无则返回 nil。
+  str: 构件文字；支持 \"区隔1\"、\"区隔 A\"、\"1区\"、\"A区\"。
+  示例: (at-structure:takeoff-zone \"1区 GJ-1 H400x200x8x13 L=6000 x2\") => \"1\""
+  "字符串或 nil"
+  "(at-structure:takeoff-zone \"A区 C20a L=3000\")"
+  (setq toks (at-structure:takeoff-tokens str) zone nil pending nil)
+  (foreach tk toks
+    (cond
+      ((and (null zone) pending)
+       (setq zone tk pending nil))
+      ((and (null zone) (vl-string-search "区隔" tk))
+       (setq pos (vl-string-search "区隔" tk))
+       (setq s (substr tk (+ pos 3)))
+       (if (/= s "") (setq zone s) (setq pending T)))
+      ((and (null zone) (> (strlen tk) 1)
+            (= "区" (substr tk (strlen tk) 1)))
+       (setq zone (substr tk 1 (1- (strlen tk)))))
+      ((and (null zone) (> (strlen tk) 1)
+            (= "区" (substr tk 1 1)))
+       (setq zone (substr tk 2)))))
+  (if (and zone (/= zone "")) zone nil))
+
 ;;; ---------------------------------------------------------------
 ;;; 汇总
 ;;; ---------------------------------------------------------------
 
-(defun at-structure:ai-takeoff (ents / texts e content p key keys row res
-                                spec len qty unit total g)
-  "AI 入口：从图中构件文字汇总提料数据，返回行表；无可用文字返回 nil。
-  ents: 文字或选择集（nil 取全图 TEXT/MTEXT）；
-  每行: (规格 长度mm或nil 数量 单重kg或nil 总重kg或nil)。
-  说明: 规格按型材型号库解析（H/I/C/L/PL 等）；有 L=长度时按 gxL/1000 计单重，
-        无长度时单重按 kg/m 计（总重为 kg/mx数量）。
-  示例: (at-structure:ai-takeoff (ssget))"
-  "列表或 nil"
-  "(at-structure:ai-takeoff (ssget))"
+(defun at-structure:takeoff-texts (ents / e content texts)
+  "内部：从文字图元/选择集提取文字内容列表（MTEXT 去格式）。"
+  "字符串列表"
+  "(at-structure:takeoff-texts (ssget))"
   (setq texts nil)
   (foreach e (cond ((null ents) (pickset:to-list (ssget "_X" '((0 . "TEXT,MTEXT")))))
                    ((eq 'pickset (type ents)) (pickset:to-list ents))
@@ -130,8 +149,20 @@
                         (t nil)))
     (if (and content (stringp content) (/= content ""))
         (setq texts (cons content texts))))
+  (reverse texts))
+
+(defun at-structure:ai-takeoff (ents / content p key keys row res
+                                spec len qty unit total g)
+  "AI 入口：从图中构件文字汇总提料数据，返回行表；无可用文字返回 nil。
+  ents: 文字或选择集（nil 取全图 TEXT/MTEXT）；
+  每行: (规格 长度mm或nil 数量 单重kg或nil 总重kg或nil)。
+  说明: 规格按型材型号库解析（H/I/C/L/PL 等）；有 L=长度时按 gxL/1000 计单重，
+        无长度时单重按 kg/m 计（总重为 kg/mx数量）。
+  示例: (at-structure:ai-takeoff (ssget))"
+  "列表或 nil"
+  "(at-structure:ai-takeoff (ssget))"
   (setq keys nil)
-  (foreach content (reverse texts)
+  (foreach content (at-structure:takeoff-texts ents)
     (setq row (at-structure:takeoff-parse content))
     (if row
         (progn
@@ -157,6 +188,61 @@
       (vl-sort res
                (function (lambda (a b) (< (car a) (car b)))))
       (progn (princ "at-structure: 提料 - 未找到可解析的构件文字") nil)))
+
+(defun at-structure:takeoff-reorder-rows (texts / content p key keys row res
+                                             zone spec len qty unit total g)
+  "AI 入口：按区隔分组并重排提料行（纯逻辑，无图元操作）。
+  texts: 构件文字字符串列表；行格式 (区隔 规格 长度mm 数量 单重kg 总重kg)，
+  先按区隔、再按规格排序；无区隔记号归入 \"未分区\"。
+  示例: (at-structure:takeoff-reorder-rows '("1区 I16 L=6000 x2"))"
+  "列表或 nil"
+  "(at-structure:takeoff-reorder-rows (list \"1区 I16 L=6000 x2\"))"
+  (setq keys nil)
+  (foreach content texts
+    (setq row (at-structure:takeoff-parse content))
+    (if row
+        (progn
+          (setq zone (at-structure:takeoff-zone content))
+          (if (null zone) (setq zone "未分区"))
+          (setq spec (car row) len (cadr row) qty (caddr row))
+          (setq key (list zone spec len))
+          (setq p (assoc key keys))
+          (if p
+              (setq keys (subst (cons key (+ (cdr p) qty)) p keys))
+              (setq keys (append keys (list (cons key qty))))))))
+  (setq res nil)
+  (foreach p keys
+    (setq zone (car (car p))
+          spec (cadr (car p))
+          len (caddr (car p))
+          qty (cdr p))
+    (setq g (at-structure:profile-weight spec))
+    (setq unit (if (and (numberp g) (numberp len))
+                   (/ (* g len) 1000.0)
+                   g))
+    (setq total (if (numberp unit) (* unit qty) nil))
+    (setq res (append res (list (list zone spec len qty unit total)))))
+  (if res
+      (vl-sort res
+               (function (lambda (a b)
+                 (if (= (car a) (car b))
+                     (< (cadr a) (cadr b))
+                     (< (car a) (car b))))))
+      nil))
+
+(defun at-structure:ai-takeoff-zoned (ents / data)
+  "AI 入口：从图中构件文字按区隔分组汇总提料，返回行表；无数据返回 nil。
+  ents: 文字或选择集（nil 取全图 TEXT/MTEXT）；
+  每行: (区隔 规格 长度mm或nil 数量 单重kg或nil 总重kg或nil)，
+  按区隔与规格排序，可直接用于重排后的提料表。
+  示例: (at-structure:ai-takeoff-zoned (ssget))"
+  "列表或 nil"
+  "(at-structure:ai-takeoff-zoned (ssget))"
+  (setq data (at-structure:takeoff-reorder-rows
+              (at-structure:takeoff-texts ents)))
+  (if (null data)
+      (progn (princ "at-structure: 提料重排 - 未找到可解析的构件文字") nil)
+      data))
 
 ;; profile-weight 由 steel-lib.lsp 提供（优先型号库表值），此处不再重复定义。
 
@@ -269,6 +355,37 @@
                                        "" (at-structure:fmt total 2)))))
      (at-structure:ai-member-table rows pt nil nil nil layer))))
 
+(defun at-structure:ai-takeoff-reorder-table (ents pt layer / data rows r i total)
+  "AI 入口：按区隔分组重排并画出提料表，返回表格图元列表。
+  ents: 文字或选择集；pt: 表格左上角；layer: 表格图层（nil 用当前层）。
+  列: 序号 | 区隔 | 规格 | 长度(mm) | 数量 | 单重(kg) | 总重(kg)，
+  序号按区隔/规格重排后连续编号（1..N），末行合计总重。
+  示例: (at-structure:ai-takeoff-reorder-table (ssget) '(0 0) nil)"
+  "ename 列表或 nil"
+  "(at-structure:ai-takeoff-reorder-table (ssget) '(0 0) nil)"
+  (setq data (at-structure:ai-takeoff-zoned ents))
+  (cond
+    ((null data) nil)
+    (t
+     (setq rows (list (list "序号" "区隔" "规格" "长度(mm)" "数量"
+                            "单重(kg)" "总重(kg)"))
+           i 1
+           total 0.0)
+     (foreach r data
+       (if (numberp (nth 5 r)) (setq total (+ total (nth 5 r))))
+       (setq rows (append rows
+                          (list (list (itoa i)
+                                      (nth 0 r)
+                                      (nth 1 r)
+                                      (if (nth 2 r) (at-structure:fmt (nth 2 r) 0) "-")
+                                      (at-structure:fmt (nth 3 r) 0)
+                                      (if (nth 4 r) (at-structure:fmt (nth 4 r) 2) "-")
+                                      (if (nth 5 r) (at-structure:fmt (nth 5 r) 2) "-")))))
+       (setq i (1+ i)))
+     (setq rows (append rows (list (list "合计" "" "" "" ""
+                                       "" (at-structure:fmt total 2)))))
+     (at-structure:ai-member-table rows pt nil nil nil layer))))
+
 ;;; ---------------------------------------------------------------
 ;;; 交互入口
 ;;; ---------------------------------------------------------------
@@ -282,6 +399,16 @@
       (at-structure:ai-takeoff-table ss pt nil)
       (if (null ss) (princ "\n未选择构件文字。"))))
 
+(defun at-structure:takeoff-reorder (/ ss pt)
+  "交互入口：选构件文字，按区隔重排并画提料表。"
+  "ename 列表或 nil"
+  "(at-structure:takeoff-reorder)"
+  (setq ss (ssget '((0 . "TEXT,MTEXT"))))
+  (if (and ss (setq pt (getpoint "\n表格左上角点: ")))
+      (at-structure:ai-takeoff-reorder-table ss pt nil)
+      (if (null ss) (princ "\n未选择构件文字。"))))
+
 (defun c:tlcpt () "命令入口：提料表。" (at-structure:takeoff) (princ))
+(defun c:bhtlcp () "命令入口：区隔提料重排。" (at-structure:takeoff-reorder) (princ))
 
 (princ)

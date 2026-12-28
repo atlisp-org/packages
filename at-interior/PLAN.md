@@ -40,7 +40,7 @@
 | 22 个交互入口用 `startundo`/`endundo`，ZWCAD 24.1s 无此二函数 | 统一改 `(command "_.UNDO" "Begin")` / `(command "_.UNDO" "End")` | P0 |
 | `weld` 交互入口把 getkword 中文（角焊缝/对接焊缝）直接传给 `ai-weld`（期望 `fillet`/`butt`），且回车缺省误画对接焊缝 | 交互函数内映射中文→内部代号（同 sec-wood/sec-steel 模式） | P0 |
 | `ai-elev-frame` 对闭合折线：末顶点重复首顶点 → 零长边生成退化多段线；`side=1`（内收）实际未生效 | 去除重复末顶点；side=1 按质心外侧取反侧 | P1 |
-| `mi-light-symbol` 对空串块名（交互回车）直接 `tblobj ""` | 加 `(not (= blk ""))` 守卫 | P2 |
+| `mi-light-symbol` 对空串块名（交互回车）直接 `tblobj ""` | ✅ 已完成（2026-12-28）：加 `(not (= blk ""))` 守卫，块存在性改用 `tblobjname "BLOCK"` 校验，空/nil/无效块名均走默认灯具符号 | ✅ P2 |
 
 ## CAD 实测记录
 
@@ -57,17 +57,17 @@
 
 | 优先级 | iMini 命令 | 项目 | 说明 |
 |---|---|---|---|
-| P1 | mini_zxmb | 装修面板 `ai-panel` | 参数化装修面板（柜体+背板+收口组合） |
+| ✅ P1 | mini_zxmb | 装修面板 `ai-panel` | ✅ 已完成（2026-12-28）：`at-interior:ai-panel` + 交互 `at-interior:panel`（furniture.lsp，菜单「装修面板」）参数化装修面板（外轮廓+收口内框+背板 STITCH 填充+竖向分格+底部柜体门/拉手） |
 | P1 | cdpm | 层板抽屉剖面 | 抽屉导轨/层板剖切大样 |
 | P1 | mini_gypsumsec_wall | 轻钢龙骨板墙剖面 | 竖龙骨+双面石膏板+隔音棉剖面（mini_gypsumsec_cell 已覆盖吊顶侧） |
 | P2 | mini_xg | 型钢截面面板 `ai-sec-steel-panel` | 型钢库选择面板（常用 H/I/板 一键出图） |
-| P2 | mini_gdgpm | 高低柜 | 高低柜组合平面/剖面 |
-| P2 | mini_mfpm / mfdb | 门窗 | 门/窗平面与剖面符号 |
-| P2 | mini_znmf | 门窗（组合） | 与 mfpm 合并实现 |
+| ✅ P2 | mini_gdgpm | 高低柜 | ✅ 已完成（2026-12-28）：`at-interior:ai-gdgpm` + 交互 `at-interior:gdgpm`（furniture.lsp，菜单「高低柜」）高低柜组合平面（外轮廓+低/高柜分界+门分格+拉手）/剖面（低/高柜轮廓+对齐线+搁板） |
+| ✅ P2 | mini_mfpm / mfdb | 门窗 | ✅ 已完成（2026-12-28）：`at-interior:ai-mfpm` / `at-interior:ai-mfdb` + 交互 `mfpm` / `mfdb`（doorwin.lsp，菜单「门窗平面」「门窗剖面」）门/窗/组合平面与剖面符号 |
+| ✅ P2 | mini_znmf | 门窗（组合） | ✅ 已完成（2026-12-28）：合并入 mfpm/mfdb 的 `combo` 类型（左侧门+右侧窗） |
 | P2 | mqblpm | 幕墙玻璃剖面 | 立柱+横梁+玻璃+胶缝 |
 | P2 | cbj | 车边镜 | 柜侧车边镜/拉手剖切符号 |
 | P2 | wire_cross | 线槽截面 | 线槽/桥架剖面符号 |
-| P2 | ygpx | 圆管剖断线 | 圆管剖切后的断线表达 |
+| ✅ P2 | ygpx | 圆管剖断线 | ✅ 已完成（2026-12-28）：`at-interior:ai-pipe-break` + 交互 `at-interior:pipe-break`（detail2.lsp，菜单「圆管剖断线」）沿 p1→p2 画双 S 形波浪剖断线（波幅/双线间距可调，缺省按线长 1/12、1/8），图层 `mi-tube` |
 
 ## 已知限制
 
@@ -106,6 +106,48 @@
 
 - 岩棉保温示意 4 个图元 CAD 实测通过（依赖包内 `mi-ensure-layer`，按包加载正常），状态提升为完整实现。
 
+## 装修面板（✅ 2026-12-28）
+
+- 落实 backlog P1 `mini_zxmb`：新增 `at-interior:ai-panel`（无交互）与
+  `at-interior:panel`（交互，UNDO 包裹），菜单「装修工具」新增「装修面板」。
+- 参数：`p1 p2 height panel-w trim cab-h`（缺省 2400 / 600 / 50 / 800，
+  `cab-h=0` 不画柜体）。画法：外轮廓 + 收口内框 + 背板 STITCH 填充 +
+  竖向分格线 + 底部柜体顶线/门分格/拉手短线；尺寸无效返回 nil 并 `princ`。
+- 已验证：`atlisp-lint --only-errors` 0 错误、`--format-check` 通过。
+
 ## 补充九（2026-12-08）
 
 - 新增 `at-interior:ai-pipe-single`（点表 + 全局宽度 LWPOLYLINE 的单线管），菜单「管道单线」；CAD 实测 3 点、宽度 150 生成正常。
+
+## 高低柜组合（✅ 2026-12-28）
+
+- 落实 backlog P2 `mini_gdgpm`：新增 `at-interior:ai-gdgpm`
+  `(p1 p2 low-h high-h low-w depth doors typ)`（无交互）与
+  `at-interior:gdgpm`（交互，UNDO 包裹），菜单「装修工具」新增「高低柜」。
+- 参数缺省：low-h 800、high-h 2100、low-w 总宽40%、depth 600、doors 2、
+  typ `"sec"`（可选 `"plan"`）。高低柜并排：低柜在 p1 端，高柜在 p2 端。
+  平面画外轮廓、低/高柜分界、门分格与拉手；剖面画底边、低/高柜轮廓、
+  分界竖线、低柜顶对齐线与搁板。尺寸无效返回 nil 并 `princ` 提示。
+- 已验证：`atlisp-lint --only-errors` 0 错误、`git diff --check` 通过。
+
+## 门窗平面与剖面（✅ 2026-12-28）
+
+- 落实 backlog P2 `mini_mfpm / mfdb`（含 `mini_znmf` 组合）：
+  新增 `at-interior:ai-mfpm` / `at-interior:ai-mfdb`（无交互）与交互入口
+  `at-interior:mfpm` / `at-interior:mfdb`、`C:mfpm` / `C:mfdb`，
+  菜单「装修工具」新增「门窗平面」「门窗剖面」；新文件 `doorwin.lsp` 已加入 `pkg.lsp`。
+- `ai-mfpm` 参数 `(p1 p2 typ wall-thk side)`：typ `door`/`window`/`combo`；
+  窗外框+内框+双玻璃线，门门垛线+门扇+90° 开启弧，组合为门+侧窗。
+- `ai-mfdb` 参数 `(p1 p2 typ height sill)`：typ 同上；窗缺省高 1500/窗台 900，
+  门/组合缺省高 2100；窗外框+内框+中梃+水平分格线，门外框+门扇+拉手。
+- 图层 `mi-mf`；缺端点/零长/非正尺寸或窗台高>=高度返回 nil 并 `princ`。
+- 已验证：`atlisp-lint --only-errors` 0 错误、`git diff --check` 通过。
+
+## 圆管剖断线（✅ 2026-12-28）
+
+- 落实 backlog P2 `ygpx`：新增 `at-interior:ai-pipe-break (p1 p2 amp gap)`（无交互）
+  与 `at-interior:pipe-break`（交互，UNDO 包裹），菜单「装修工具」新增「圆管剖断线」。
+- 参数：p1 p2 剖断线两端点；amp 波幅（缺省 线长/12）；gap 双线间距
+  （缺省 线长/8）。沿 p1→p2 取 12 段正弦起伏，垂直方向 ±gap/2 生成两条平行
+  LWPOLYLINE 折断线；缺点/零长/负参数返回 nil 并 `princ` 提示。图层 `mi-tube`。
+- 已验证：`atlisp-lint --only-errors` 0 错误、`git diff --check` 通过。

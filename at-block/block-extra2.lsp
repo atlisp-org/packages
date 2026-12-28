@@ -23,23 +23,23 @@
 (if (null vla:objarray) (require 'vla:*))
 
 (@:add-menus
- '(("块工具2"
-    ("基点加圆" "(@block:base-circle)")
-    ("参照显示/隐藏" "(@block:xref-visible)")
-    ("清空属性值" "(@block:attrib-clear)")
-    ("查找属性" "(@block:find-attrib)")
-    ("属性颜色" "(@block:attrib-color)")
-    ("属性图层" "(@block:attrib-layer)")
-    ("随机布块" "(@block:random-blocks)")
-    ("递进布块" "(@block:step-blocks)")
-    ("区域布块" "(@block:region-blocks)")
-    ("查找块" "(@block:find-blocks)")
-    ("多块连线" "(@block:blocks-connect)")
-    ("同名块连线" "(@block:block-connect-one)")
-    ("块内删除" "(@block:def-delete)")
-    ("块内添加" "(@block:def-add)")
-    ("块颜色" "(@block:block-color)")
-    ("块图层" "(@block:block-layer)"))))
+ '((_ "Block Tools 2")
+    ((_ "Base point circle") "(@block:base-circle)")
+    ((_ "Xref visible toggle") "(@block:xref-visible)")
+    ((_ "Clear attribute value") "(@block:attrib-clear)")
+    ((_ "Find attribute") "(@block:find-attrib)")
+    ((_ "Attribute color") "(@block:attrib-color)")
+    ((_ "Attribute layer") "(@block:attrib-layer)")
+    ((_ "Random blocks") "(@block:random-blocks)")
+    ((_ "Step blocks") "(@block:step-blocks)")
+    ((_ "Region blocks") "(@block:region-blocks)")
+    ((_ "Find blocks") "(@block:find-blocks)")
+    ((_ "Connect multiple blocks") "(@block:blocks-connect)")
+    ((_ "Connect same blocks") "(@block:block-connect-one)")
+    ((_ "Delete block content") "(@block:def-delete)")
+    ((_ "Add block content") "(@block:def-add)")
+    ((_ "Block color") "(@block:block-color)")
+    ((_ "Block layer") "(@block:block-layer)")))
 
 ;; ============================================================
 ;; 内部辅助
@@ -1157,10 +1157,10 @@
         (if res (reverse res) nil))))
 
 (@:add-menus
- '(("块工具3"
-    ("块对齐线" "(at-block:blocks-align-line)")
-    ("刷块角度" "(at-block:angle-brush)")
-    ("点转块" "(at-block:points-to-blocks)"))))
+ '((_ "Block Tools 3")
+    ((_ "Align blocks to line") "(at-block:blocks-align-line)")
+    ((_ "Brush block angle") "(at-block:angle-brush)")
+    ((_ "Points to blocks") "(at-block:points-to-blocks)")))
 
 (defun at-block:blocks-align-line (/ ss ln)
   (if (setq ss (ssget '((0 . "INSERT"))))
@@ -1404,10 +1404,10 @@
            (if res (reverse res) nil))))))
 
 (@:add-menus
- '(("块工具5"
-    ("属性递增" "(@block:attrib-increment)")
-    ("改属性值" "(@block:attrib-set)")
-    ("沿路径编号" "(@block:number-path)"))))
+ '((_ "Block Tools 5")
+    ((_ "Attribute increment") "(@block:attrib-increment)")
+    ((_ "Set attribute value") "(@block:attrib-set)")
+    ((_ "Number along path") "(@block:number-path)")))
 
 (defun @block:attrib-increment (/ ss tag st step)
   (if (setq ss (ssget '((0 . "INSERT") (66 . 1))))
@@ -1484,9 +1484,9 @@
                     res)))))))
 
 (@:add-menus
- '(("块工具6"
-    ("导出块DWG" "(@block:export-dwg)")
-    ("重定义块" "(@block:redefine)"))))
+ '((_ "Block Tools 6")
+    ((_ "Export block DWG") "(@block:export-dwg)")
+    ((_ "Redefine block") "(@block:redefine)")))
 
 (defun @block:export-dwg (/ ss dir r)
   "导出块（交互）：选择块参照，输入输出目录后导出 DWG。"

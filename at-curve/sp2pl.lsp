@@ -1,11 +1,11 @@
 (vl-load-com)
 
-(defun @curve:spline2lwpl
+(defun at-curve:spline2lwpl
   (/ ent layerName sta obj bisclose param pntcount segcount count subparam
      rblist inp segnpt subcount subrblist vex pl)
   "样条曲线转二维多段线；取消选择或创建失败时返回 nil，不终止 LISP 运行时。"
   "多段线 ename 或 nil"
-  "(@curve:spline2lwpl)"
+  "示例: (at-curve:spline2lwpl)"
   (setq ent (entsel "\n选择一个样条曲线:"))
   (cond
     ((null ent)
@@ -76,3 +76,6 @@
               (princ (strcat "\n已生成多段线，共 "
                              (itoa count) " 个顶点。"))
               pl)))))))
+(defun @curve:spline2lwpl ()
+  "兼容别名：等同于 at-curve:spline2lwpl。"
+  (at-curve:spline2lwpl))

@@ -80,7 +80,16 @@ AI 调用入口：
 ### @门窗统计
 | 菜单项 | 命令 | 说明 |
 |--------|------|------|
-| 门窗统计表 | `(at-arch:door-window-stat)` | 按型号分类统计门窗数量，可生成统计表 |
+| 门窗统计表 | `(at-arch:door-window-stat)` | 按型号分类统计门窗数量，可选插入点后用 `table:make` 生成 ACAD_TABLE（列宽自适应） |
+
+AI 无交互入口：`(at-arch:ai-door-window-table sel pt)`，`sel` 可为选择集/图元列表/nil（全图 INSERT），
+`pt` 为表格插入点；返回表格图元，无门窗或 `pt` 为 nil 返回 nil。纯逻辑辅助函数
+`at-arch:door-window-data` 返回 `((型号 . 数量) ...)`，`at-arch:door-window-matrix`
+返回含「序号/门窗型号/数量」数据行与「总计」行的矩阵。
+
+```lisp
+(at-arch:ai-door-window-table (ssget '((0 . "INSERT"))) '(0 0 0))
+```
 
 ## 配置项
 

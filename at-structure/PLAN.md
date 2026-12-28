@@ -15,8 +15,8 @@
 ## 待实现
 
 - ⬜ 箍筋绘制/改写（`hguj` / `gujin`）：带 135 度弯钩的矩形箍筋
-- ⬜ 板负筋/正筋（`ban-fj` / `ban-zj`）
-- ⬜ 门钢构件表（`mggl`）、区隔提料重排（`bhtlcp`）
+- ✅ 板负筋/正筋（`ban-fj` / `ban-zj`）：`slab-rebar.lsp` 提供 `at-structure:ai-slab-rebar` / `ai-slab-rebar-text` 与命令 `BAN-ZJ`/`BAN-FJ`（两端弯钩 + 标注，kind 支持 `bottom`/`top` 及 `正筋`/`负筋`/`ban-zj`/`ban-fj` 别名），已补纯逻辑自测
+- ✅ 门钢构件表（`mggl`）、区隔提料重排（`bhtlcp`）：`portal-frame.lsp` 保留门钢专用列（编号/类别/规格/材质/长度/数量/单重/总重/备注 + 合计），补命令别名 `MGGL`；`takeoff.lsp` 新增区隔解析 `takeoff-zone`（`区隔1`/`区隔 A`/`1区`/`A区`）、按区隔分组重排 `takeoff-reorder-rows` / `ai-takeoff-zoned`、重排提料表 `ai-takeoff-reorder-table`（序号/区隔/规格/长度/数量/单重/总重 + 合计）、交互 `takeoff-reorder` 与命令 `BHTLCP`，并补纯逻辑自测
 - ✅ 型材型号库扩充（不等边角钢、方矩管、冷弯型钢、圆管/圆钢，525 条）2026-11-17
 
 ## 第二轮新增 ✅ 2026-11-17
@@ -69,8 +69,13 @@
   （框架 7 度 55/15 场地 II 第一组 → 超限项含「高度」、结论含 amax 0.08 / Tg 0.35s；
   框剪 110/20 → 未超限；`overlimit-csv` 写 CSV 223 字节）。
   ⬜ 未做：`at-pm` 图框 + `at-plot` 出 PDF。
-- ⬜ **R3.3 限值校核**：高度/高宽比表为参考示例；8 度 0.2g/0.3g 现以 8 / 8.5 两档表达，
-  须按 GB50011 / GB55002 与地方超限细则复核。
+- ✅ **R3.3 限值校核（2026-12-28）**：`overlimit.lsp` 限值已复核并更新——
+  A 级高度按 GB50011-2010（2016年版）表6.1.1（修正框架-核心筒 150/130/100/90/70、
+  筒中筒 180/150/120/100/80），高宽比按 JGJ3-2010 表3.3.2，并注明 GB55002-2021；
+  8 度 0.20g/0.30g 新增显式 `accel` 参数（`*-accel` 接口与 `seismic-sheet` 的 `accel` 键），
+  保留 8.5 历史别名兼容；新增 `at-structure:overlimit-limits-valid-p` / `-limits-set`
+  供地方超限细则校核后覆盖限值表，结果新增 `accel`/`liedu-label`/`basis`；README/自测同步更新；
+  `atlisp-lint` 0 error。
 - ⬜ **R3.4 规则性判定**：平面凹凸/长宽比/竖向刚度突变等需模型或人工，先在报告中列为「需人工补充」。
 
 ## 结构辅助简化版（2026-12-08，⬜ 未 CAD 实测）

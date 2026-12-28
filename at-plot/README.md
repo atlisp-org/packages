@@ -16,6 +16,7 @@
 | 批打输出 | `@plot:plot-all` | 按图框实际尺寸自动识别图幅/横竖 |
 | 批打并合并 | `(@plot:ai-plot-all nil T)` | 无交互批打，可选合并为一个 PDF |
 | 文件夹批打 | `@plot:plot-dir` | 选文件夹逐张打开、识别图框、输出 PDF、汇总结果 |
+| 拆图打印队列 | `(@plot:ai-split-by-layout out-dir T)` | 按布局拆图后收集打印任务，再按每布局页面设置统一批量打印 PDF |
 | 训练学习 | `@plot:train` |  |
 
 ## 配置
@@ -29,6 +30,9 @@
 | `@plot:default-orient` | `L` | 图幅识别失败时的默认方向（L=横，P=竖） |
 | `@plot:filename-template` | `[序号]-[图名]` | PDF 文件名模板，支持 `[文件名]`/`[布局名]`/`[日期]`/`[序号]`/`[序号两位]`/`[序号三位]`/`[图名]`，未知变量原样保留 |
 | `@plot:seq-start` | `1` | 批量打印 PDF 文件名起始序号 |
+
+| `@plot:screenshot-resolution` | `0` | 截图分辨率：像素宽度（如 `1920`）或 `WxH`（如 `1920x1080`）；`0` 自动（按 DPI 或默认 1024px） |
+| `@plot:screenshot-dpi` | `0` | 截图 DPI：>0 且未指定分辨率时按区域实际尺寸与 `INSUNITS` 计算像素尺寸 |
 
 ## 图幅识别
 
@@ -68,7 +72,7 @@
 | `export.lsp` | 批量打印输出 |
 | `train.lsp` | 识别训练学习 |
 | `screenshot.lsp` | 视图截图 / 图框裁切（`@plot:ai-screenshot`、`@plot:ai-screenshot-frame`，GetImage 方法） |
-| `split-layout.lsp` | 按布局拆分为独立 dwg，可选打印 PDF（`@plot:ai-split-by-layout`） |
+| `split-layout.lsp` | 按布局拆分为独立 dwg；拆图后批量打印队列（`@plot:ai-split-by-layout`、`@plot:ai-plot-queue`、`@plot:run-plot-queue`） |
 
 ## 作者
 
@@ -77,6 +81,8 @@
 
 ## 版本
 
+- 0.0.21：截图支持分辨率/DPI 参数（`@plot:ai-screenshot` / `@plot:ai-screenshot-frame` 可选参数与配置项）
+- 0.0.20：拆图后批量打印队列（每布局独立页面设置、逐项失败隔离）
 - 0.0.19：截图支持按图框边界裁切（`@plot:ai-screenshot-frame` / `@plot:screenshot-frame`）
 - 0.0.16：块图框识别失败不再中断多段线识别（提示后继续去重/标记）；标记图框连点不叠线
 - 0.0.13：图幅识别歧义修复（A4@1:100 与 A2@1:200 等尺寸相同时按 1:100 优先）
@@ -90,7 +96,7 @@
 
 - `@plot:screenshot`：把当前视图保存为 PNG/JPG 图片。
 - `@plot:screenshot-frame` / `@plot:ai-screenshot-frame`：按图框边界裁切截图区域（可按序号、图框内一点或外框定位）。
-- `@plot:split-layout`：为每个布局生成独立 dwg，可选同时打印 PDF。
+- `@plot:split-layout`：为每个布局生成独立 dwg，可选拆完后走打印队列统一输出 PDF（每布局独立纸幅/旋转设置）。
 
 ## AI 调用
 
@@ -100,9 +106,10 @@
 | `@plot:ai-plot-all-opts` | `@plot:ai-plot-all-opts out-dir merge-p opts` | 同上，opts 可单次覆盖 `filename-template` / `seq-start` |
 | `@plot:ai-plot-dir` | `dir out-root opts` | 文件夹多图纸批打队列：逐张打开 DWG、识别图框、输出 PDF，返回 ((成功 PDF...) (失败...) (跳过...)) |
 | `@plot:plot-dir` | 无 | 文件夹批打交互入口 |
-| `@plot:screenshot` | `@plot:ai-screenshot out-file [region]` | 当前视图或指定窗口截图存图；region 为 `(左下点 右上点)` 模型坐标，也可传图框外框/记录 |
-| `@plot:screenshot-frame` | `@plot:ai-screenshot-frame out-file [frame]` | 按图框边界裁切截图；frame 支持外框 `(xmin ymin xmax ymax)`、序号（1 起，按左上角排序）、图框内一点 `(x y)` 或 nil（第一个图框） |
-| `@plot:split-layout` | `@plot:ai-split-by-layout out-dir [to-pdf]` | 按布局把当前图拆成多个 dwg；to-pdf=T 时同时整幅打印 PDF |
+| `@plot:screenshot` | `@plot:ai-screenshot out-file [region] [resolution] [dpi]` | 当前视图或指定窗口截图存图；region 为 `(左下点 右上点)` 模型坐标，也可传图框外框/记录；resolution 为像素宽度、`(宽 高)` 或 `"1920x1080"`，dpi 在未给分辨率时按区域实际尺寸与 `INSUNITS` 换算像素，默认宽度 1024px |
+| `@plot:screenshot-frame` | `@plot:ai-screenshot-frame out-file [frame] [resolution] [dpi]` | 按图框边界裁切截图；frame 支持外框 `(xmin ymin xmax ymax)`、序号（1 起，按左上角排序）、图框内一点 `(x y)` 或 nil（第一个图框）；resolution/dpi 同 `@plot:ai-screenshot` |
+| `@plot:split-layout` | `@plot:ai-split-by-layout out-dir [to-pdf]` | 按布局把当前图拆成多个 dwg；to-pdf=T 时拆完后按打印队列统一打印 PDF（每布局独立页面设置）；to-pdf 也可传 alist 用 `setups` 按布局名覆盖 media/rotation |
+| `@plot:ai-plot-queue` | `@plot:ai-plot-queue jobs` | 顺序执行打印队列，每项 alist 含 `dwg`/`pdf`/`setup`，逐项失败隔离，返回 ((成功 PDF...) (失败...)) |
 | 参数化 PDF | `@plot:ai-plot-pdf pt1 pt2 opts` | 薄封装 `plot:ai-pdf`，opts 含 file/paper/orient/scale/ctb 等；未给图幅时按窗口尺寸映射 canonical 名 |
 
 示例：
@@ -125,8 +132,22 @@
 ;; 按第一个图框边界裁切截图
 (@plot:ai-screenshot-frame "D:/frame.png" nil)
 
-;; 按布局拆图并打印
+;; 指定分辨率（1920px 宽，按区域宽高比计算高度）或指定 DPI
+(@plot:ai-screenshot "D:/shot-1920.png" nil 1920 nil)
+(@plot:ai-screenshot "D:/shot-300dpi.png" nil nil 300)
+(@plot:ai-screenshot-frame "D:/frame-hd.png" 1 "1920x1080" nil)
+
+;; 按布局拆图并打印（拆完后批量打印队列，每布局按自身纸幅设置）
 (@plot:ai-split-by-layout "D:/layouts" T)
+
+;; 按布局拆图并打印，指定某布局的页面设置覆盖
+(@plot:ai-split-by-layout
+  "D:/layouts"
+  (list (cons "print" T)
+        (cons "setups"
+              (list (cons "布局1"
+                          (list (cons "media" "ANSER-ISO-A4-297.00x210.00-MILLIMETERS")
+                                (cons "rotation" 0)))))))
 ```
 
 说明：
@@ -137,3 +158,4 @@
 - 视图窗口取自 `(getvar "view")`；部分 CAD（如 ZWCAD LMS Tech 24.x）该变量为 nil
   且无 VLA ViewCenter，此时退回整幅范围 `extmin/extmax`。
 - 布局拆图会新建临时文档逐个布局另存，源文档不变；文件名自动避开非法字符。
+- 拆图后批量打印先收集 job 队列再统一执行：每个 job 保存布局的 `media`/`rotation`/`width`/`height` 页面设置（竖版自动换算横向 media 并旋转 90°），单个失败不阻断队列。

@@ -40,6 +40,7 @@
 | `(at-library:ai-local-scan '("D:/libA" "D:/libB") 50)` | 多根扫描，条目额外带 `root` 字段 |
 | `(at-library:ai-local-search "银杏" 5 "D:/lib")` | 本地图库检索，不打印、不交互 |
 | `(at-library:ai-local-search "银杏" 10 "D:/libA;D:/libB")` | 跨库检索（也可传字符串表），按 rel 去重 |
+| `(at-library:ai-local-variants "门/双开门.dwg" '("D:/libA" "D:/libB"))` | 列出同一 rel 在所有根目录下的副本条目（含 root/file），用于手动选择来源根 |
 | `(at-library:ai-local-insert "银杏" '(0 0) "D:/lib" 1.0 0.0)` | 按名称或 dwg 全路径插入，返回块参照 ename |
 | `(at-library:ai-local-preview "门" '(0 0) nil 1.0 0.0)` | 临时插入到 `LIB-PREVIEW` 并缩放到包围盒，返回 `(ename bbox)`，失败 nil |
 | `(at-library:ai-slb-names "D:/lib/old.slb")` | 读取幻灯片库名称列表，不打开图形 |
@@ -77,6 +78,11 @@
 
 只配置一个目录时行为与旧版一致；`*at-library:local-root*` 仍作为兼容的
 「上次使用的单目录」保留。
+
+同一相对路径 `rel` 在多个根目录都存在时，默认去重仍保留配置里靠前的根目录；
+`local-browse` 会在该条显示名后标注 `[其他根的副本: 别名...]`，选中后逐一提示
+选择要使用的根目录副本（回车保留当前）。程序化查询用 `at-library:ai-local-variants`
+列出全部副本，再按条目的 `file` 字段插入即可切换来源根。
 
 ### 浏览与多选插入
 

@@ -16,7 +16,9 @@
     ("PL转管道" "(psk:pl-to-pipe)")
     ("剖管符号" "(psk:pipe-section)")
     ("跨越弯头" "(psk:crossing-elbow)")
-    ("管网连通检查" "(psk:network-check)"))))
+    ("管网连通检查" "(psk:network-check)")
+    ("按介质归层" "(psk:layer-apply-medium)")
+    ("介质图层预设" "(psk:layer-preset)"))))
 
 ;; ============ 公共辅助 ============
 

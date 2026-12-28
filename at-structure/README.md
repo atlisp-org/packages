@@ -171,11 +171,15 @@
 | `at-structure:ai-stirrup` | `p1 p2 dia grade hook size layer` | 矩形箍筋（封闭矩形 + 135 度弯钩 + 标注） |
 | `at-structure:ai-stirrup-label` | `pt grade dia sp1 sp2 legs h layer` | 箍筋标注 `%%1328@100/200(2)` |
 | `at-structure:ai-stirrup-edit` | `ents grade dia sp1 sp2 legs` | 改写箍筋标注（未给的参数保留原值） |
-| `at-structure:ai-slab-rebar` | `p1 p2 kind grade dia hook spacing h layer` | 板筋：`"bottom"` 正筋/`"top"` 负筋，带两端弯钩与标注 |
+| `at-structure:ai-slab-rebar` | `p1 p2 kind grade dia hook spacing h layer` | 板筋：`"bottom"` 正筋/`"top"` 负筋（也支持 `"正筋"`/`"负筋"`/`"ban-zj"`/`"ban-fj"`），带两端弯钩与标注 |
 | `at-structure:ai-slab-rebar-text` | `pt grade dia spacing h layer` | 板筋标注 `%%1328@200` |
 | `at-structure:ai-takeoff` | `ents` | 从构件文字汇总提料：`(规格 长度 数量 单重 总重)` |
 | `at-structure:takeoff-parse` | `str` | 解析单条构件文字（规格 / `L=` 长度 / `x2` 数量） |
 | `at-structure:ai-takeoff-table` | `ents pt layer` | 汇总并画提料表（序号/规格/长度/数量/单重/总重/合计） |
+| `at-structure:takeoff-zone` | `str` | 提取区隔号（`区隔1`/`区隔 A`/`1区`/`A区`），无则 nil |
+| `at-structure:takeoff-reorder-rows` | `texts` | 按区隔分组重排提料行（区隔/规格/长度/数量/单重/总重） |
+| `at-structure:ai-takeoff-zoned` | `ents` | 从图中文字按区隔汇总提料，返回行表 |
+| `at-structure:ai-takeoff-reorder-table` | `ents pt layer` | 按区隔重排画提料表（序号/区隔/规格/长度/数量/单重/总重/合计） |
 | `at-structure:ai-member-table` | `rows pt col-w row-h h layer` | 通用构件表绘制 |
 
 ```lisp
@@ -184,9 +188,12 @@
 (at-structure:ai-slab-rebar '(0 0) '(3000 0) "bottom" 3 8 nil 200 nil nil)
 (at-structure:ai-takeoff (ssget))          ;; => (("H400x200x8x13" 6000 2 385.84 771.69) ...)
 (at-structure:ai-takeoff-table (ssget) '(0 0) nil)
+(at-structure:takeoff-zone "1区 GJ-1 H400x200x8x13 L=6000 x2")  ;; => "1"
+(at-structure:takeoff-reorder-rows '("2区 I16 L=6000 x1" "1区 C20a L=3000 x2"))
+(at-structure:ai-takeoff-reorder-table (ssget) '(0 0) nil)
 ```
 
-命令 `HGUJ`（箍筋）、`GUJIN`（改写箍筋）、`BAN-ZJ`/`BAN-FJ`（板正筋/负筋）、`TLCP`（提料表）。
+命令 `HGUJ`（箍筋）、`GUJIN`（改写箍筋）、`BAN-ZJ`/`BAN-FJ`（板正筋/负筋）、`TLCP`（提料表）、`BHTLCP`（区隔提料重排）。
 提料解析支持型材型号库（`I16`/`C20a`/`HW200x200`/`H400x200x8x13`/`L100x10`/`PL10x300`），
 长度取文字中的 `L=xxxx`（mm），数量取 `x2`/`2件`，单重 = g×L/1000。
 
@@ -196,6 +203,7 @@
 |---|---|---|
 | `at-structure:ai-portal-frame-table` / `门钢构件表` | `items pt layer` | 专用列：编号/类别（柱·梁·檩条·支撑）/规格/材质/长度/数量/单重/总重/备注 + 合计 |
 | `at-structure:ai-portal-frame-from-texts` | `ents pt layer` | 从构件文字自动识别类别与材质后出表 |
+| `C:MGGL` | — | 门钢构件表命令别名（同 `PORTAL-FRAME-TABLE`） |
 | 型材库新增 | — | 钢轨 `QU70/QU80/QU100/QU120`（A/g 表值，Ix 未录真值） |
 
 ```lisp
@@ -234,40 +242,53 @@
 | `at-structure:ai-centroid` | `ents layer` | 闭合多段线/圆/面域形心十字 + C |
 | `C:ANCHOR` / `C:CENTROID` | — | 交互入口 |
 
-## 超限高层判定（overlimit.lsp，2026-12-07）
+## 超限高层判定（overlimit.lsp，2026-12-07 / 限值校核 2026-12-28）
 
-依据 `docs/feature-plan-20261207-zhujianju.md` §4 R3.1；仅判定高度与高宽比，扭转/刚度比需计算模型。
+依据 `docs/feature-plan-20261207-zhujianju.md` §4 R3.1/R3.3；仅判定高度与高宽比，扭转/刚度比需计算模型。
 
 | 函数/命令 | 参数 | 说明 |
 |---|---|---|
 | `at-structure:ai-overlimit` | `type liedu height width` | 返回判定 alist（限值/是否超限/违规说明），无交互 |
+| `at-structure:ai-overlimit-accel` | `type liedu height width accel` | 同上，显式传设计基本地震加速度(g)，区分 8 度 0.20g/0.30g |
 | `at-structure:overlimit` | — | 交互：选结构体系/烈度，输入高度与宽度 |
 | `at-structure:overlimit-check` | `type liedu height width` | 判定核心函数 |
-| `at-structure:overlimit-height-limit` / `-ratio-limit` | `type liedu` | 查表取限值 |
+| `at-structure:overlimit-check-accel` | `type liedu height width accel` | 判定核心函数（显式加速度） |
+| `at-structure:overlimit-height-limit` / `-ratio-limit` | `type liedu` | 查表取限值（`-accel` 版多一个 `accel` 参数） |
+| `at-structure:overlimit-limits-valid-p` / `-limits-set` | `height-table ratio-table` | 校验 / 替换限值表（适配地方超限细则） |
 | `at-structure:overlimit-limits-show` | — | 打印限值表 |
 | `at-structure:ai-seismic-sheet` | `params` | 生成抗震设防审查表（二维表），参数为字符串键 alist |
 | `at-structure:seismic-sheet` | — | 交互：填参数 → 打印审查表 → 可选导出 CSV |
 | `at-structure:seismic-sheet-rows` | `params` | 审查表核心：8 列（烈度/场地/分组/体系/高度/宽度/超限项/结论） |
 | `at-structure:seismic-sheet-save` | `rows file` | 审查表写 CSV |
-| `at-structure:overlimit-csv` | `type liedu height width site group file` | 判定 + 审查表 CSV 一步完成 |
+| `at-structure:overlimit-csv` | `type liedu height width site group file` | 判定 + 审查表 CSV 一步完成（`-accel` 版末尾多 `accel`） |
 
 ```lisp
 (at-structure:ai-overlimit "框架结构" 7 55.0 15.0)
 (at-structure:ai-overlimit "框架-剪力墙结构" 7 110.0 20.0)
+(at-structure:ai-overlimit-accel "框架-核心筒结构" 8 95.0 20.0 0.30)
 (at-structure:ai-seismic-sheet
  '(("type" . "框架结构") ("liedu" . 7) ("height" . 55.0)
    ("width" . 15.0) ("site" . 2) ("group" . 1)))
 ```
 
 `params` 键：`type` 结构体系、`liedu` 设防烈度、`height` 高度(m)、`width` 平面宽度(m)、
-`site` 场地类别（0=I0…4=IV，默认 2）、`group` 设计分组（1~3，默认 1）。
+`site` 场地类别（0=I0…4=IV，默认 2）、`group` 设计分组（1~3，默认 1）、
+`accel` 可选设计基本地震加速度(g)。
 审查表复用 `seismic:amax` / `seismic:period-of-ground-motion`；场地/分组越界自动回退默认。
 
-- 烈度键：6 / 7 / 7.5（与 7 同档）/ 8 / 8.5（8 度 0.30g）/ 9。
-- 限值表 `at-structure:height-limits` / `at-structure:ratio-limits` 可整表 `setq` 覆盖。
-- 数值为参考示例，须按现行标准与地方超限细则校核后再用于正式审查。
+- 烈度键：6 / 7 / 7.5（7 度 0.15g，限值同 7 度档）/ 8 / 8.5（历史兼容别名 = 8 度 0.30g）/ 9。
+- 8 度 `0.20g` 与 `0.30g`：新接口用 `liedu=8` + `accel=0.20/0.30`（也接受 20/30）；
+  旧调用仍可用 `8.5` 表示 8 度 0.30g；无效烈度/加速度组合返回 nil。
+- 限值表校核（2026-12-28）：A 级高度按 GB50011-2010（2016年版）表6.1.1
+  （框架-核心筒 150/130/100/90/70、筒中筒 180/150/120/100/80，修正旧表偏高值）；
+  高宽比按 JGJ3-2010 表3.3.2；GB55002-2021 为全文强制通用规范。
+- 地方超限细则更严时：用 `at-structure:overlimit-limits-set`（校验后替换）或整表 `setq`
+  覆盖 `at-structure:height-limits` / `at-structure:ratio-limits`。
+- 判定结果 alist 新增 `accel` / `liedu-label` / `basis` 键，原有键保持兼容。
 - 状态：2026-12-07 CAD 实测通过（框架 7 度 55/15 → 限高 50 超限；框剪 7 度 110/20 → 双项满足；
   8.5 度 → 35；全角「框架－剪力墙」归一 → 120；7.5 度按 7 度档）。
+- 2026-12-28 限值校核：纯逻辑自测覆盖 8 度 0.20g/0.30g（框架-核心筒 100/90、筒中筒 120/100）、
+  9 度、7.5 别名、限值表校验与非法加速度。
 - 审查表实测：框架 7 度 55/15、场地 II、第一组 → 表头 + 1 行 × 8 列；
   超限项「高度 55 m > A 级限值 50 m」、结论含 `amax=0.08`、`Tg=0.35s`、
   「存在超限项，需按规定进行专项论证」；框剪 7 度 110/20 → 「未发现高度/高宽比超限」；

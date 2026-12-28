@@ -12,7 +12,7 @@
 
 (vl-load-com)
 
-(@:add-menu "Block2" "批量块转Lisp源码" "(@block:blocks->lisp)")
+(@:add-menu (strcat (_ "Block") "2") (_ "Batch blocks to Lisp source") "(@block:blocks->lisp)")
 
 ;; 默认重建函数前缀，可用 @block:ai-blocks->lisp 的 prefix 参数覆盖
 (setq @block:*export-prefix* "MakeBlock-")

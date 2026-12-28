@@ -7,6 +7,18 @@
 | 菜单 | 命令 | 说明 |
 |------|------|------|
 | 阿甘工具 > 阿甘计算器 | `c:ag` | 启动阿甘计算器 |
+| — | `c:agls` | 查看最近 N 条历史记录，输入序号重新插入文字，`C+序号` 复制到剪贴板 |
+| — | `c:hd` | 单位换算（mm/inch/尺/米），如输入 `100mm` 转为 `inch` |
+
+## AI 调用
+
+| 函数 | 说明 |
+|------|------|
+| `(agan-cal:report lst)` | 交互指定插入点，由图元/算式列表生成"算式=结果"对照表（ACAD_TABLE） |
+| `(agan-cal:ai-report lst pt)` | 无交互生成"算式=结果"对照表，返回表格图元 ename |
+| `(agan-cal:ai-history n)` | 读取最近 n 条历史记录（默认 20），返回字符串列表 |
+| `(agan-cal:convert val from to)` | 单位换算，返回数值（支持 mm/inch/尺/米） |
+| `(agan-cal:ai-convert val from to)` | 单位换算，返回格式化结果字符串 |
 
 ## 源文件
 

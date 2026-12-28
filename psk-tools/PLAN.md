@@ -31,8 +31,16 @@ API（懒加载，缺失时返回 nil 并 princ 提示），容差 `@psk:graph-t
 |---|---|---|
 | P2 | 双线管壁弯头 | 当前跨越弯头只有中心线，需按管径生成内外壁圆弧 |
 | P2 | 管件自动打断 | PL转管道与既有管道相交处自动断开/加连接件 |
-| P2 | 图层/线型模板 | 按介质（冷冻水/冷凝水/冷媒）自动取层与线型，复用 `psk-get-customlayername` |
+| P2 | 图层/线型模板 ✅ | 已实现（psk-layer.lsp），按介质自动取层与线型，复用 `psk-get-customlayername` |
 | P2 | 与 psk 零件系统对接 | 生成的管道转成 `psk-comp-*` 组件，参与 BOM 统计 |
+
+## 2b. 已落地：图层/线型模板（psk-layer.lsp）✅
+
+按介质（冷冻水供/回水 CS/CR、热水 HS/HR、冷热水 CHS/CHR、冷却水 CTS/CTR、
+冷媒 REF、冷凝水 CD）自动取层与线型：图层索引复用 `psk-get-customlayername`
+解析配置层名，线型用内置标准定义（Continuous/DASHED/CENTER）自动创建。
+AI 入口：`psk:ai-layer-template-get`、`psk:ai-layer-ensure`、`psk:ai-layer-apply`、
+`psk:ai-pl-to-pipe-medium`；菜单「管道2」增加 `按介质归层` / `介质图层预设`。
 
 ## CAD 实测（2026-12-08）
 

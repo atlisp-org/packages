@@ -15,23 +15,23 @@
 | at-color:del-rgb | :34 | 框选图元删除 420 真彩色，回退索引色 |
 | at-color:change-color | :38 | 运行时生成 DCL 临时文件，弹"快速改色"对话框（对象色 9+随层/随块/其它 × 图层色 9+其它） |
 | chcolor（局部） | :8 | one-color 内部：TCH_* 设 truecolor，其余设 62 |
-| GL:gs1..gs9 | :158 | 对象改色 1–9（change 命令循环选择） |
-| GL:gs10 / gs11 | :167/:168 | 对象改色 190（紫）/ 15（咖） |
-| GL:gsqt | :169 | 调色板选色改对象色 |
-| GL:gssc | :174 | 对象改随层（change P C bylayer） |
-| GL:gdxys | :182 | 改对象色子程序（`change` 命令 + 循环 ssget） |
-| GL:gcs1..gcs9 | :190 | 图层改色 1–9 |
-| GL:gcs10 / gcs11 | :199/:200 | 图层改色 190 / 15 |
-| GL:gcsqt | :201 | 调色板选色改图层色 |
-| GL:gtcys | :205 | 改图层色子程序（VLA 遍历所选图元图层） |
-| C:shf | :224 | cecolor 恢复 bylayer |
+| at-color::gs1..gs9 | :487 | 对象改色 1–9（change 命令循环选择） |
+| at-color::gs10 / gs11 | :496/:497 | 对象改色 190（紫）/ 15（咖） |
+| at-color::gsqt | :498 | 调色板选色改对象色 |
+| at-color::gssc | :503 | 对象改随层（change P C bylayer） |
+| at-color::gdxys | :522 | 改对象色子程序（`change` 命令 + 循环 ssget） |
+| at-color::gcs1..gcs9 | :530 | 图层改色 1–9 |
+| at-color::gcs10 / gcs11 | :539/:540 | 图层改色 190 / 15 |
+| at-color::gcsqt | :541 | 调色板选色改图层色 |
+| at-color::gtcys | :545 | 改图层色子程序（VLA 遍历所选图元图层，图层名 vl-position 去重） |
+| at-color::shf / C:shf | :565/:573 | 恢复当前颜色为随层（cecolor=bylayer，菜单命令 + 旧命令别名） |
 
 ## 3. 新功能（NEW）
 - **F1 真彩色→索引色转换（P1）**：del-rgb 只是删 420；补"真彩色转最近索引色"（AcCmColor 匹配，写 62+67=0），出转换对照表。
 - **F2 颜色统计（P1）**：按颜色（62/420 分组）统计图元数量 + 色块预览条，落 at-stat 表格式；为"改色前评估"服务。
 - **F3 图层色同步（P2）**：把图层颜色批量设为该层图元的主色（众数），一键"图层色跟随内容"。
-- **F4 自定义色库（P2）**：change-color 对话框增加色库行（配置存 `@:get-config`，可存 3 组×9 色），替代固定 1–9。
-- **F5 变单色预览（P2）**：one-color 落色前 dyndraw 预览 + 确认，避免全图误变（配合 I5 撤销）。
+- **F4 自定义色库（P2，✅ 已完成 2026-12-28）**：change-color 对话框增加 3 组×9 色色库行（对象色/图层色各区各 3 行），替代固定 1–9；配置项 `@at-color:color-library` 通过 `@:define-config` / `@:get-config` / `@:set-config` 持久化（字符串序列化 `组1;组2;组3`），提供 `at-color:get-color-library` / `at-color:set-color-library`（含规范化与非法值回退默认），保留旧键位契约 1–9/10–12/51–59/60，新增组 2/3 键位 21–29/31–39 与 61–69/71–79。
+- **F5 变单色预览（P2，✅ 已完成 2026-12-28）**：one-color 落色前用 `ui:dyndraw` 预览目标颜色临时色块（SOLID + 边框 + 提示文字，左键继续/右键取消），并通过 `at-color:confirm-one-color` 二次确认（默认否），避免全图误变；确认后整次变单色以 `_.UNDO Begin/End` 包裹（配合 I5 撤销，一次 U 可回滚）；预览清理覆盖左键/右键/异常分支，`ui:dyndraw` 缺失时降级跳过预览但仍需确认。
 
 ## 4. 改进（IMPROVE）
 - **I1 改色对话框按钮映射错乱（P0，✅ 已修 2026-11-28）**：DCL 对象色区 key 11=随层、12=随块、10=其它，但 cond 映射为 re11→gs11(色15)、re12→gsqt(调色板)、re10→gssc(随层)、re13→gssc（无 13 号 tile，死代码）——即点"随层"变咖色、点"随块"开调色板、点"其它"才变随层，**byblock 完全未实现**；图层色区同理 key 60=其它却映射 gcs10(色190)，gcsqt 死代码（at-color.lsp:59-61 vs 123-149）。已改为 10→调色板、11→随层、12→ByBlock，图层 60→调色板，并新增 `GL:gbyblock`。
@@ -39,15 +39,15 @@
 - **I3 跨平台 ProgID（P1）**：`vlax-create-object "AutoCAD.AcCmColor.<ACADVER>"`（:16）在 ZWCAD/GStarCAD/BricsCAD 下创建失败；改 `"AcCmColor"` 或 `entity:get-truecolor` 同族取色对象。
 - **I4 颜色源标志 67 未处理（P1）**：one-color 设 62、del-rgb 删 420 后，67=1（真彩色源）的图元显示不变；两处均需同步写 67=0。
 - **I5 无撤销事务（P1）**：全部经 `change` 命令逐次执行，无法一次 UNDO 回滚；改 `entity:putdxf`/`vla-put-color` + undo mark/back（base 暂无事务函数，见第 6 节）。
-- **I6 嵌套块未递归（P2）**：one-color 用 `block:ent-list` 单层遍历，块中块图元漏改。
-- **I7 提示重复（P2）**：del-rgb `@::prompt` 与 `prompt` 双重提示（:35-36）。
-- **I8 翻译文件缺失（P2）**：at-color-chs/cht.lang 为 GBK 编码且不在 `:FILES`，`:LOCALE "CHS"` 声明失效；转 UTF-8 并入包或删声明。
+- **I6 嵌套块未递归（P2，✅ 已完成 2026-12-28）**：新增 `at-color:collect-block-names` 递归收集块定义及其嵌套 INSERT 引用块名（`member` 去重防循环引用、跳过 `*_Space*` 布局块），one-color 逐块处理全部嵌套块内图元。
+- **I7 提示重复（P2，✅ 已完成 2026-12-28）**：移除 del-rgb 中重复的 `prompt`，仅保留 `@::prompt` 提示。
+- **I8 翻译文件缺失（P2，✅ 已完成 2026-12-28）**：at-color-chs.lang（GBK）与 at-color-cht.lang（Big5）均转为 UTF-8，并加入 `pkg.lsp` `:FILES`，`:LOCALE "CHS"` 翻译生效。
 
 ## 5. 重构（REFACTOR）
 - **R1 24 个一行包装函数收敛（P1）**：`GL:gs1..11`/`GL:gcs1..11` 各 12 个一行函数 → 色表 `((1 . 1)(2 . 2)...(10 . 190)(11 . 15))` + 统一入口，defun 数 33→约 13。
-- **R2 DCL 运行时解析（P2）**：change-color 写临时 dcl 再逐行 `vl-string-left-trim` 解析（:80-94）极脆弱；改数据表 + 程序化生成对话框，或 DCL 模板资源文件入 `:FILES`。
-- **R3 VLA 对象比较（P2）**：GL:gtcys 用 `(= (equal vlay vlay1) nil)` 比较两个 VLA 图层对象（:218）；改图层名列表 `vl-position` 去重。
-- **R4 前缀统一（P2）**：`GL:`/`C:` 遗留全局前缀 → `at-color::`，`C:shf` 提为菜单命令"恢复当前颜色"。
+- **R2 DCL 运行时解析（P2，✅ 已完成 2026-12-28）**：原 change-color 写临时 dcl 后再读回逐行 `vl-string-left-trim` 解析对话框名；现改为数据表（`at-color:dcl-obj-colors` / `at-color:dcl-layer-colors` 及 special 键标签表）+ `at-color:dcl-lines` 程序化生成完整 DCL，`new_dialog` 直接使用固定对话框名 `ksgs`，`action_tile` 按键表自动注册；保留原有对象色 1–9/10/11/12 与图层色 51–59/60 键位契约，并补充临时文件创建/加载/对话框创建失败的清理分支。
+- **R3 VLA 对象比较（P2，✅ 已完成 2026-12-28）**：`at-color::gtcys` 不再比较 VLA 图层对象，改用 `seen` 图层名列表（`strcase` 归一化）+ `vl-position` 去重，每个图层只改一次颜色。
+- **R4 前缀统一（P2，✅ 已完成 2026-12-28）**：`GL:` 遗留全局前缀全部迁为 `at-color::`（gs1..11/gsqt/gssc/gbyblock/gdxys/gcs1..11/gcsqt/gtcys），`C:shf` 实现迁到 `at-color::shf` 并注册菜单"恢复当前颜色"，保留 `C:shf` 兼容命令别名。
 
 ## 6. lib 协同
 - 复用：`entity:putdxf`/`entity:getdxf`、`entity:get-color`/`entity:get-truecolor`、`block:ent-list`、`pickset:to-list`、`ui:dyndraw`（F5）
@@ -65,10 +65,10 @@
 | F1 真彩转换 | P1 | 3h | — |
 | F2 颜色统计 | P1 | 3h | 配合 at-stat |
 | F3 图层色同步 | P2 | 2h | — |
-| F4 色库 | P2 | 2h | — |
-| F5 预览 | P2 | 1.5h | 依赖 I5 |
-| R2 DCL 重构 | P2 | 2h | — |
-| R3/R4/I6-I8 | P2 | 2h | — |
+| F4 色库 | P2 | 2h | ✅ 已完成 2026-12-28，3 组×9 色配置 + 对话框色库行 |
+| F5 预览 | P2 | 1.5h | ✅ 已完成 2026-12-28，dyndraw 色块预览 + 二次确认 + UNDO 事务包裹 |
+| R2 DCL 重构 | P2 | 2h | ✅ 已完成 2026-12-28，数据表+程序化生成 |
+| R3/R4/I6-I8 | P2 | 2h | ✅ 已完成 2026-12-28，VLA 图层去重 + 前缀统一 + 嵌套块递归 + 提示去重 + 翻译文件 UTF-8 入包 |
 
 合计 ≈21h
 

@@ -43,21 +43,27 @@
 
 ## 2. 新增功能（NEW，来自原 mini-layout PLAN）
 
-- **F1 视口关闭 `mini_vplayer_off`（P1）**：选择布局上部分视口，`putdisplay false`
-  关闭以提升显示速度。接口：`(@layout:ai-vplayer-off vports)`，返回已关闭视口列表。
-- **F2 视口打开 `mini_vplayer_on`（P1）**：与 F1 配对，`putdisplay true`
-  打开已关闭视口。接口：`(@layout:ai-vplayer-on vports)`。
-- **F3 视口分离 `mini_vplayer_iso`（P1）**：打开所选视口、关闭同布局其余视口
-  （组合 F1+F2）。接口：`(@layout:ai-vplayer-iso vports)`。
+- **F1 视口关闭 `mini_vplayer_off`（P1，✅ 已完成）**：选择布局上部分视口，
+  `vla-put-display false` 关闭以提升显示速度（不删除视口，主视口 id=1 跳过）。
+  接口：`(@layout:ai-vplayer-off vports)`，返回已关闭视口列表；交互 `@layout:vplayer-off`，菜单「关闭视口显示」。
+- **F2 视口打开 `mini_vplayer_on`（P1，✅ 已完成）**：与 F1 配对，`vla-put-display true`
+  打开已关闭视口。接口：`(@layout:ai-vplayer-on vports)`，返回已打开视口列表；交互 `@layout:vplayer-on`，菜单「打开视口显示」。
+- **F3 视口分离 `mini_vplayer_iso`（P1，✅ 已完成）**：打开所选视口、关闭同布局其余视口
+  （组合 F1+F2，主视口跳过）。接口：`(@layout:ai-vplayer-iso vports)`，返回已打开的所选视口列表；交互 `@layout:vplayer-iso`，菜单「视口分离」。
+  实现位于 `vport.lsp`（`@layout:vp-display-set` / `@layout:vp-main-p` 辅助），2026-12-28 完成，静态检查 0 error。
 - **F4 刷视口图层状态 `mini_vplayer_match`（P2）**：把源视口的图层状态 xdata
   复制到目标视口（复用 vplayer xdata + `ai-vplayer-apply`）。接口：
   `(@layout:ai-vplayer-match src-vp dst-vp)`。
 - **F5 图层管理 `lman`（P2，依赖 ET 不实现）**：iMini 的 lman 依赖 ET(ExplorTools)
   外挂，本包不实现，仅记录。
 - **F6 iMini 其余布局选项（P2）**：按需求逐个评估。
-- **F7 收敛重复功能（P1）**：本包原有 `@layout:merge` / `divide-map` 与新并入的
-  `@layout:layout-merge` / `layout-isolate` 功能相近（前者按图块/多视口拆图，后者按
-  主视口合并/拆分），后续可合并交互入口，保留一套语义。
+- **F7 收敛重复功能（P1，✅ 已完成）**：合并/分图入口收敛为单一内核 + 兼容封装。
+  合并统一走 `merge.lsp` 的 `@layout:merge-core`：`:view`（主视口网格合并，规范入口
+  `@layout:layout-merge` / `@layout:ai-layout-merge`）与 `:copy`（复制图纸空间内容，
+  旧 `@layout:merge` / `@layout:merge-selelected` / `@layout:merge-next` 保留为薄封装）。
+  分图提取公共辅助 `@layout:divide-prepare` / `@layout:divide-place`（`divide-map.lsp`），
+  布局级拆分规范入口为 `@layout:layout-isolate`，模型空间图元分图入口为
+  `@layout:divide-map` 系列。菜单去掉重复的合并项（只保留规范入口），旧函数名与行为保持兼容。
 - **F8 模型空间局部放大（已完成）**：来自论坛 thread-106891（Gu_xl c:ZoomMap）。
   `detail.lsp` 提供 `@layout:ai-detail`（复制→放大→平移→比例标注）与
   `@layout:ai-detail-clip`（圆/矩形/闭合多段线边界，优先块 + XCLIP，失败时粗线
@@ -71,8 +77,14 @@
   xdata 自动应用 + 离开时还原（需事件钩子，复杂度高）。
 - **I2 ms-scale 块内视口框样式（P2）**：布图块中视口目前画为 0 图层 4 条线，
   可支持按原视口框颜色/线型输出。
-- **I3 交互入口统一 DCL 化（P2）**：新并入的交互入口用 `getstring`/`getkword`/`getint`
-  串接，可改为 DCL 对话框。
+- **I3 交互入口统一 DCL 化（P2，✅ 已完成）**：新增 `layout-dcl.lsp` 通用参数对话框
+  （`@layout:dcl-form`，支持 edit_box / popup_list / toggle，返回 alist；取消返回
+  `'cancel`，DCL 不可用返回 nil）。新并入交互入口的参数输入已改为 DCL 对话框：
+  布局改名增减排序/布局合并/布局分图/局部取图、编辑视口比例/同步对齐/视口外框/
+  视口锁定/视口图层状态/选层变灰/还原颜色、模型空间做块布图、局部放大（详图）、
+  批量视口网格/视口拆分/视口旋转/视口尺寸/对齐图纸、视口内反冻。全部保留命令行
+  `getstring`/`getkword`/`getint` 回退（DCL 不可用时自动降级），AI 入口不变。
+  2026-12-28 完成，静态检查 0 error。
 - **I4 已知限制（P3）**：`layout-merge`/`layout-isolate` 基于“主视口”（图纸面积最大者）
   搬运模型视图，多视口布局的次要视口内容不保留；merge 前会清空目标布局已有视口。
 - **I5 文档（已完成）**：README 顶部标题/包全名字段与 `pkg.lsp` 的 `:FULL-NAME`/
@@ -81,8 +93,10 @@
 
 ## 4. 重构（REFACTOR）
 
-- **R1 make-vp 参数校验（P2）**：`@layout:make-vp` 对 w/h 未做正数校验
-  （<=0 时 `vla-addpviewport` 行为未定义），补 guard。
+- **R1 make-vp 参数校验（P2，✅ 已完成）**：`@layout:make-vp` 增加参数 guard，
+  w/h 必须为正数、pt-corner 必须为含 x/y 数值的点表，校验失败直接 `princ` 提示并返回
+  nil（不创建布局/不调用 `vla-addpviewport`）；mx/my 非数值回退 0.0，scale 非正数仍回退 1.0。
+  2026-12-28 完成，静态检查 0 error。
 - **R2 提取视口矩形计算（P2）**：`vp-model-rect` 已被 vp-outline/regen/vp-grey-layers
   三处使用，`vp-view` 的 12/40/41 解析逻辑集中于此，保持单一数据源。
 
@@ -97,18 +111,34 @@
 
 | 条目 | 优先级 | 预估 | 依赖 |
 |---|---|---|---|
-| F1/F2/F3 视口开关分离系列 | P1 | 1h | — |
-| F7 收敛重复合并/分图入口 | P1 | 1h | — |
+| F1/F2/F3 视口开关分离系列 | P1 ✅ | 1h | — |
+| F7 收敛重复合并/分图入口 | P1 ✅ | 1h | — |
 | I1 vplayer 冻结作用域 | P1 | 2h（事件钩子需验证） | — |
 | F4 vplayer_match | P2 | 0.5h | F1/F3 |
 | I2 块内视口框样式 | P2 | 0.5h | — |
-| I3 DCL 交互 | P2 | 3h | — |
-| R1 make-vp 校验 | P2 | 0.2h | — |
+| I3 DCL 交互 | P2 ✅ | 3h | — |
+| R1 make-vp 校验 | P2 ✅ | 0.2h | — |
 | F5 lman | P2 | 不实现（ET 依赖） | — |
 | F6 iMini 其余布局选项 | P2 | 按需 | — |
 | I4/I5 文档化限制与文案 | P3 | 0.2h | — |
 
 > P0 无；P1 为视口开关分离系列（iMini 高频命令）、vplayer 作用域改进、重复入口收敛。
+
+## 2026-12-28 DCL 交互（I3，已完成）
+
+- 新增 `layout-dcl.lsp`：`@layout:dcl-form` 通用表单对话框 + `dcl-get/dcl-str/dcl-num/dcl-int`
+  取值辅助；edit_box / popup_list / toggle 三种控件；用户取消返回 `cancel`，
+  无法创建/加载 DCL 返回 nil，调用方回退到命令行提示。
+- DCL 化交互入口：
+  - 布局：`@layout:tab-sort`、`@layout:layout-merge`、`@layout:layout-isolate`、`@layout:jbqt`
+  - 视口：`@layout:vp-scale`、`@layout:vp-sync`、`@layout:vp-outline`、`@layout:vport-lock`、
+    `@layout:vplayer`、`@layout:vport-grey`、`@layout:vport-ungrey`、`@layout:vplayer-invert`
+  - 布图/详图：`@layout:ms-scale`、`@layout:detail`
+  - 布局补强：`@layout:vports-grid`、`@layout:vport-split`、`@layout:vport-twist`、
+    `@layout:vport-size`、`@layout:align-drawing`
+- 点选/框选（`getpoint`/`getcorner`/`entsel`/`ssget`）仍走命令行，符合 CAD 交互习惯；
+  所有 `@layout:ai-*` 无交互入口保持不变。
+- `atlisp-lint --only-errors` 0 error；`git diff --check` 通过。
 
 ## 2026-12 视口内反冻（vp-extra.lsp，已完成）
 

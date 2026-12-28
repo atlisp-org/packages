@@ -54,6 +54,7 @@ CAD 实测（AutoCAD 24.1s）：`QQ甲QQ乙` + `QQA` 经四组映射后得到
 | mini_text_2_clipboard | `@text:ai-text2clipboard` | ✅ |
 | mini_text_lib | `@text:ai-text-lib` | ✅ |
 | mini_find | `@text:ai-find` | ✅ |
+| mini_shell_text | `@text:ai-shell-text` / `@text:shell-text` | ✅ |
 | mini_fix_fonts / mini_use_myfonts | `@text:ai-fix-fonts` / `@text:ai-use-myfonts` | ✅ |
 | mini_att2text / mini_text2att / mini_MatchAttribs / mini_attrib_list | `@text:ai-att2text` / `ai-text2att` / `ai-match-att` / `ai-att-list` | ✅ |
 
@@ -62,8 +63,8 @@ CAD 实测（AutoCAD 24.1s）：`QQ甲QQ乙` + `QQA` 经四组映射后得到
 | 优先级 | 项目 | 说明 |
 |---|---|---|
 | P1 | mini_text2pl（文字变线） | 需要 TrueType 字形轮廓提取，LISP 层只能近似，且 iMini 用外部 text2svg |
-| P1 | mini_shell_text（外部编辑器书写） | 依赖外部编辑器 + 临时文件回读 |
-| P2 | mini_exedit（动态菜单编辑） | 依赖 iMini 自有数字面板机制 |
+| P1 | mini_shell_text（外部编辑器书写） | ✅ 2026-12-28 已完成：`shell-text.lsp` 实现 `@text:ai-shell-text` / `@text:shell-text`，外部编辑器临时文件回读为 MTEXT（详见文末）。 |
+| P2 | mini_exedit（动态菜单编辑） | ✅ 2026-12-28 已完成：`exedit.lsp` 实现 `@text:ai-exedit` / `@text:exedit` / `C:EXEDIT`，动态 DCL 菜单词库单选联动编辑框（详见文末）。 |
 | P2 | mini_style_any/hz/khz | 已由 fonts 包 `fonts:ai-style*` 覆盖 |
 
 ### 已知限制
@@ -222,3 +223,32 @@ CAD 实测（2026-12-28，AutoCAD 24.1s，Drawing 空白图）：
 - 非法方向 `"bad"`、空 `ents` nil、空选择集 `(ssadd)` 均返回 nil 并给出提示；
   `C:FANJIAN` 命令已注册（`boundp 'c:fanjian` 为 T）。
 - `cd packages && ./validate-all.sh at-text --no-audit` 通过：0 errors。
+
+## 2026-12-28 外部编辑器书写（shell-text.lsp）✅
+
+- 新增 `shell-text.lsp`：`@text:ai-shell-text`（无交互，多行文本转 `\P` 生成 MTEXT）、
+  `@text:shell-text` / `C:SHELLTEXT`（交互：选择文字或新建 → 写临时 txt →
+  启动外部编辑器 → 回车回读 → 更新/插入）、`@text:shell-edit-external` /
+  `@text:shell-read-file` / `@text:shell-write-file` 辅助函数。
+- 配置：`@text:shell-editor`（默认 notepad）、`@text:shell-editor-args`、
+  `@text:shell-height`、`@text:shell-width`。
+- 菜单「文字工具 → 外部编辑器书写」；MTEXT 直接改内容，TEXT 多行时替换为 MTEXT，
+  ATTRIB/TCH 等多行压平为空格；临时文件用后删除。
+
+## 2026-12-28 动态菜单编辑单选（exedit.lsp）✅
+
+复现 iMini `mini_exedit`（Autoload「动态菜单编辑文字」），用本包 DCL + 词库机制
+替代 iMini 自有数字面板：
+
+- 新增 `exedit.lsp`：
+  - `@text:ai-exedit`（AI 无交互）：`(ent content)` 把单个文字内容改为 content，
+    支持 TEXT/MTEXT/ATTRIB/TCH_TEXT，返回 ename，无效/失败返回 nil。
+  - `@text:exedit` / `C:EXEDIT`：点选单个文字 → 弹出「动态菜单编辑单选」DCL，
+    词库列表（单选）点选词条实时联动「当前文字」编辑框，也可手工修改，
+    确定后写回原文字；取消/空内容不改动。
+  - `@text:exedit-word-files` / `@text:exedit-words`：合并内置词库
+    `floor.txt`、`room.txt` 与配置 `@text:exedit-dict` 指定附加词库并去重。
+- 配置：`@text:exedit-dict`（附加词库路径，默认空）。
+- 菜单「文字工具 → 动态菜单编辑」；`pkg.lsp` 已加入 `exedit`。
+- `atlisp-lint` 0 error；真机 AutoCAD 端点当时繁忙未能新建临时文档，DCL 交互与
+  `@text:ai-exedit` / 词表读取待 CAD 实测。

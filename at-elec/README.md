@@ -22,12 +22,14 @@
 
 | 函数 | 说明 |
 |------|------|
-| `@elec:ai-load-stat sel` | 统计设备负荷，返回 `(("count" . n) ("total" . w) ("demand" . w) ("factor" . k))`；`sel` 为 nil 时统计全图 INSERT |
+| `@elec:ai-load-stat sel` | 统计设备负荷，返回 `(("count" . n) ("total" . w) ("demand" . w) ("factor" . k) ("Pjs" . w) ("Qjs" . var) ("Sjs" . va) ("Ijs" . a) ("cos" . c) ("U" . v) ("groups" . (...)))`；`sel` 为 nil 时统计全图 INSERT |
 | `@elec:ai-equip-stat sel` | 按块名统计设备数量，返回 `((名称 . 数量) ...)` |
 | `@elec:ai-circut-numbering sel prefix start` | 给曲线回路编号，返回编号数量 |
 | `@elec:ai-cable-label ent cable-type` | 给曲线标注电缆型号，返回文字 ename |
 | `@elec:ai-battery-line pts symbol` | 沿折线画电池组连线，每节点长短线电池符号，返回图元表 |
 | `@elec:ai-power-line pts towers` | 折线电杆线，每节点短竖线 + 横担，返回图元表 |
+| `@elec:ai-insert-equip name pt watt circuit` | 按属性模板插入设备块（自动补功率/回路号属性），返回块 ename 或 nil |
+| `@elec:ai-set-equip-attrs ent watt circuit` | 给已有设备块补充/更新功率、回路号属性，返回块 ename 或 nil |
 
 ```lisp
 ;; 全图设备负荷
@@ -65,6 +67,7 @@
 | `elec-table.lsp` | 回路清单 / 配电箱关联 / BOM 汇总 / 表格落图 / 导入校验 |
 | `readme-elec.dwg` | |
 | `example-elec.dwg` | |
+| `开关.dwg` / `插座.dwg` / `灯具.dwg` / `配电箱.dwg` / `断路器.dwg` / `电表.dwg` | 随包内置设备最小图块库（F3） |
 
 ## 作者
 
@@ -73,7 +76,7 @@
 
 ## 版本
 
-- 0.1.4
+- 0.1.8
 
 ## 许可证
 
@@ -125,3 +128,104 @@
 `@:down-pkg-file` 返回值检查 + `findfile` 重试（每 1 秒、最多 10 次），
 由内部函数 `@elec:down-dwg` 完成；成功返回本地路径，失败返回 nil 并提示原因。
 交互行为不变：文件落盘后插入，仍缺失则提示「未找到设备文件」。
+
+## 设备块库本地化（F3，2026-12-28）
+
+6 类设备最小图块随包内置：`开关.dwg`、`插座.dwg`、`灯具.dwg`、`配电箱.dwg`、
+`断路器.dwg`、`电表.dwg`（已加入 `pkg.lsp` 的 `:FILES`）。「插入设备」优先使用
+包内本地文件，不再下载；仅本地缺失时才回退服务器下载（保留原来的下载重试逻辑）。
+
+| 函数 | 说明 |
+|---|---|
+| `@elec:equip-dir` | 返回 at-elec 包目录（优先 `@::package-path`，退回 `@:*prefix*` + `packages/at-elec/`） |
+| `@elec:equip-file name` | 返回本地设备 dwg 完整路径（包目录 / `packages/at-elec/`），缺失返回 nil |
+
+## 回路编号 UX（I5，2026-12-28，0.1.5）
+
+「回路编号」选中回路线后编号，新增方向与偏移选项，编号文字放入指定图层并与回路线编组。
+
+| 配置 | 默认 | 说明 |
+|---|---|---|
+| `@elec:circut-offset` | `200.0` | 文字距回路线的偏移距离 |
+| `@elec:circut-direction` | `"above"` | 方向：`above` 上方 / `below` 下方 / `along` 沿线 |
+| `@elec:circut-layer` | `"ELEC-CIRCUIT"` | 编号文字图层（空串沿用当前层），不存在自动创建 |
+| `@elec:circut-group` | `T` | 编号文字与对应回路线自动编组（组名如 `WL-01`） |
+
+| 函数 | 说明 |
+|---|---|
+| `@elec:circut-numbering-core sel prefix start offset dir lay group-p` | 编号核心：`offset`/`dir`/`lay`/`group-p` 为 nil 时取配置；返回编号数量并更新 `@elec:circut-start` |
+| `@elec:ai-circut-numbering sel prefix start` | 保持原三参契约，方向/偏移/图层/编组取配置，返回编号数量 |
+| `@elec:circut-numbering` | 交互入口：选择方向（上方(A)/下方(B)/沿线(L)）与偏移距离（回车取配置）后选线编号 |
+
+```lisp
+;; 沿线上侧偏移 300，放入 ELEC-CIRCUIT 层并编组
+(@elec:circut-numbering-core (ssget '((0 . "LINE"))) "WL" 1 300 "along" "ELEC-CIRCUIT" T)
+```
+
+CAD 真机 MCP 实测（AutoCAD 24.1s，`new_document` 临时文档，未保存）：
+- 上方偏移 200：`WL-01`，对齐点 `(500.0 200.0 0.0)`，图层 `ELEC-CIRCUIT`；
+- 下方偏移 150：`WL-02`，对齐点 `(500.0 350.0 0.0)`；
+- 沿线偏移 200（45° 线）：`WL-03`，旋转 `0.7854`，对齐点 `(358.579 641.421 0.0)`；
+- `@elec:ai-circut-numbering` 三参入口返回 `1`，`circut-start` 更新为 `11`；
+- 组 `WL-01`/`WL-02`/`WL-03`/`WL-10` 创建成功，组内图元数 `2`（回路线 + 编号文字）。
+
+## 电气说明炸开检查（I3，2026-12-28，0.1.6）
+
+`@elec:draw-readme` 修正炸开顺序与失效 ename 检查：
+
+- 删除 `vla-explode` 之后对原 ename 的 `entity:getdxf` 判断及无条件 `vla-delete`；
+- 插入后先 `(entget readme-elec)` 校验块参照有效，再以 `vl-catch-all-apply`
+  调用 `vla-explode`；成功时块参照由 CAD 自动删除，若仍存在才补删；
+- 炸开失败保留原块引用并在命令行提示原因。
+
+CAD 真机 MCP 验证（AutoCAD 24.1s 临时文档，未保存）：炸开 `readme-elec`
+块后 `entget` 原 ename 返回 nil、无错误，确认 `vla-explode` 已自动删除块引用。
+
+## 负荷计算深化（F5，2026-12-28，0.1.7）
+
+负荷统计按设备类型（照明/插座/动力/其他）分组计算，输出完整 Pjs/Qjs/Sjs/Ijs：
+
+- 设备分组由块属性（设备类型/类型/类别/系统/LOADTYPE/TYPE、设备/名称/型号）与块名综合判定：
+  含“插座/SOCKET/PLUG”→插座，含“照明/灯/LAMP/LIGHT”→照明，
+  含“动力/风机/水泵/电机/空调/电梯/MOTOR/PUMP/FAN/HVAC/POWER”→动力，其余→其他。
+- 计算式：`Pjs = Pe × Kd × Pj`，`Qjs = Pjs × tanφ`，`Sjs = √(Pjs² + Qjs²)`，
+  `Ijs = Sjs / (√3 × U)`；综合功率因数 `cos = Pjs / Sjs`。
+- `@elec:stat-load` / `@elec:ai-load-stat` 保留既有 `count/total/demand/factor`
+  键（`demand = Pjs`，`factor = Pjs/total` 等效 Kd），并新增 `Pjs/Qjs/Sjs/Ijs/cos/U/groups`；
+  `groups` 每项含 `group/count/total/Kd/Pj/cos/Pjs/Qjs/Sjs/Ijs` 明细。
+- `@elec:load-stat` 交互命令列出全套结果与各分组明细。
+
+| 配置 | 默认 | 说明 |
+|---|---|---|
+| `@elec:load-voltage` | `380.0` | 计算电压 U(V) |
+| `@elec:demand-factor` / `@elec:calc-factor` / `@elec:power-factor` | `0.7` / `1.0` / `0.85` | 其他/未分组设备的 Kd / Pj / cosφ |
+| `@elec:kd-lighting` / `@elec:pj-lighting` / `@elec:cos-lighting` | `0.9` / `1.0` / `0.9` | 照明分组 Kd / Pj / cosφ |
+| `@elec:kd-socket` / `@elec:pj-socket` / `@elec:cos-socket` | `0.8` / `1.0` / `0.85` | 插座分组 Kd / Pj / cosφ |
+| `@elec:kd-power` / `@elec:pj-power` / `@elec:cos-power` | `0.7` / `1.0` / `0.8` | 动力分组 Kd / Pj / cosφ |
+
+
+## 设备属性模板（F6，2026-12-28，0.1.8）
+
+插入设备时自动为设备块带「功率」「回路号」属性，供负荷统计与回路表直接读取。
+
+- 交互命令「插入设备」：选择设备类型后弹出属性模板输入框，可填写功率（灯具默认 40、
+  插座默认 100，其余默认 0）与回路号（如 `WL-01`）；确认后动态插入并写入属性，
+  取消不插入。
+- 属性标签可通过配置 `@elec:attr-watt-tag` / `@elec:attr-circuit-tag` 修改。
+- 插入时自动为块定义补充不可见的 `ATTDEF`（属性定义），块参照缺少属性时会自动
+  按原位置/角度/比例重建以生成属性；块内属性用普通 `ATTRIB` 写入，兼容既有统计逻辑。
+
+| 函数 | 说明 |
+|---|---|
+| `@elec:equip-template name` | 返回属性模板 alist `((标签 . 默认值字符串) ...)` |
+| `@elec:equip-ensure-attdefs blkname specs` | 确保块定义含 ATTDEF，返回新增数量 |
+| `@elec:equip-apply-attrs ent specs` | 给块参照补属性并写入值，返回块 ename 或 nil |
+| `@elec:ai-insert-equip name pt watt circuit` | 无交互插入并写入属性，返回块 ename |
+| `@elec:ai-set-equip-attrs ent watt circuit` | 给已有块补/改属性，返回块 ename |
+
+```lisp
+;; 插入灯具，功率 40W，回路 WL-01
+(@elec:ai-insert-equip "灯具" '(0 0 0) 40 "WL-01")
+;; 修改已有设备的功率与回路号
+(@elec:ai-set-equip-attrs (car (entsel)) 60 "WL-02")
+```

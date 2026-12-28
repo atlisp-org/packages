@@ -22,6 +22,7 @@
             "array"
             "z-value"
             "split-text"
+            "split-dwg"
             "pvp"
             "board"
             "stat-number-inline"

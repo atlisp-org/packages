@@ -78,7 +78,37 @@
          (:PARAMS . "")
          (:COMMAND . "(@layer:ai-free-all)")
          (:INTERACTIVE . nil)
-         (:DESCRIPTION . "全部解冻、解锁、打开")))
+         (:DESCRIPTION . "全部解冻、解锁、打开"))
+        ((:NAME . "@layer:ai-vplayer")
+         (:LABEL . "视口图层状态")
+         (:PARAMS . "vport:视口;layers-state:(\"图层\" . \"freeze\") 状态表")
+         (:COMMAND . "(@layer:ai-vplayer ${vport} ${layers-state})")
+         (:INTERACTIVE . nil)
+         (:DESCRIPTION . "设置视口图层状态并保存到视口 xdata，freeze/thaw 只作用于该视口"))
+        ((:NAME . "@layer:ai-vplayer-query")
+         (:LABEL . "查询视口图层状态")
+         (:PARAMS . "vport:视口")
+         (:COMMAND . "(@layer:ai-vplayer-query ${vport})")
+         (:INTERACTIVE . nil)
+         (:DESCRIPTION . "读取视口上已保存的图层状态"))
+        ((:NAME . "@layer:ai-vplayer-apply")
+         (:LABEL . "恢复视口图层状态")
+         (:PARAMS . "vport:视口")
+         (:COMMAND . "(@layer:ai-vplayer-apply ${vport})")
+         (:INTERACTIVE . nil)
+         (:DESCRIPTION . "把视口上已保存的图层状态应用到视口"))
+        ((:NAME . "@layer:ai-vp-freeze")
+         (:LABEL . "冻结视口内图层")
+         (:PARAMS . "vport:视口;layers:图层名或表")
+         (:COMMAND . "(@layer:ai-vp-freeze ${vport} ${layers})")
+         (:INTERACTIVE . nil)
+         (:DESCRIPTION . "用 VPLAYER 在指定视口内冻结图层"))
+        ((:NAME . "@layer:ai-lock-reactor")
+         (:LABEL . "锁定实体保护开关")
+         (:PARAMS . "on:t=启用/nil=关闭")
+         (:COMMAND . "(@layer:ai-lock-reactor ${on})")
+         (:INTERACTIVE . nil)
+         (:DESCRIPTION . "启用/关闭锁定实体反应器：命令修改或删除锁定实体时自动恢复")))
         (:FILES "at-layer"
             "layers-ext"
             "props-table"
@@ -86,4 +116,5 @@
             "layer-create"
             "layer-extra"
             "layer-extra2"
+            "layer-vplayer"
             "merge")))

@@ -1,4 +1,4 @@
-(defun @curve:lw-to-3d (lwpl / closed pl pts points)
+(defun at-curve:lw-to-3d (lwpl / closed pl pts points)
   "LWpolyline 转 3D polyline"
   ;; 取lwpl 顶点
   (setq closed (entity:getdxf lwpl 70))
@@ -11,9 +11,15 @@
 		      :vlax-true))
   pl
   )
-(defun @curve:menu-lw2pl ()
+(defun at-curve:menu-lw2pl ()
   (@::prompt '("将二维多段线转化为三维多段线"
 	     "对于有凸度的二维线将将行拉直"))
-  (mapcar '@curve:lw-to-3d
+  (mapcar 'at-curve:lw-to-3d
 	  (pickset:to-list
 	   (ssget '((0 . "LWpolyline"))))))
+(defun @curve:lw-to-3d (lwpl)
+  "兼容别名：等同于 at-curve:lw-to-3d。"
+  (at-curve:lw-to-3d lwpl))
+(defun @curve:menu-lw2pl ()
+  "兼容别名：等同于 at-curve:menu-lw2pl。"
+  (at-curve:menu-lw2pl))

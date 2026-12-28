@@ -8,10 +8,10 @@
 (if (null pickset:to-list) (require 'pickset:*))
 (vl-load-com)
 
-(defun at-curve:endpoints (e / s p)
+(defun at-curve::endpoints (e / s p)
   "取曲线起终点。"
   "点表或 nil"
-  "(at-curve:endpoints (car (entsel)))"
+  "(at-curve::endpoints (car (entsel)))"
   (setq s (vl-catch-all-apply 'vlax-curve-getStartPoint (list e))
         p (vl-catch-all-apply 'vlax-curve-getEndPoint (list e)))
   (if (or (vl-catch-all-error-p s) (vl-catch-all-error-p p) (null s) (null p))
@@ -22,7 +22,7 @@
   "最近连线：连接两条曲线最近的两个端点。返回线表。"
   "ename 列表或 nil"
   "(at-curve:ai-connect-nearest (car (entsel)) (car (entsel)) nil)"
-  (setq a (at-curve:endpoints e1) b (at-curve:endpoints e2))
+  (setq a (at-curve::endpoints e1) b (at-curve::endpoints e2))
   (if (or (null a) (null b))
       (progn (princ "at-curve:ai-connect-nearest: 参数无效") nil)
       (progn

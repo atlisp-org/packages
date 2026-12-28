@@ -3,7 +3,7 @@
         (:FULL-NAME . "@lisp建筑电气")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.1.4")
+        (:VERSION . "0.1.8")
         (:LOCALE . "CHS")
         (:CATEGORY . "电气")
         (:REQUIRED . "at-pm")
@@ -14,5 +14,11 @@
             "ai"
             "readme-elec.dwg"
             "example-elec.dwg"
+            "开关.dwg"
+            "插座.dwg"
+            "灯具.dwg"
+            "配电箱.dwg"
+            "断路器.dwg"
+            "电表.dwg"
             "elec-extra"
             "elec-table")))

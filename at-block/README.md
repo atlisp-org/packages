@@ -54,6 +54,8 @@
 
 ## 菜单
 
+菜单名统一用 `(_ "English")` 定义，按当前 locale 通过 `at-block-chs.lang`（简体）/ `at-block-cht.lang`（繁体）本地化显示；未命中翻译或英文 locale 下显示英文键名。
+
 ### Block 菜单
 
 | 菜单项 | 函数 | 说明 |
@@ -135,7 +137,7 @@
 
 ### 块自动编号
 1. 先通过 `Block numbering Config` 设置目标块名和属性名
-2. 执行编号，程序自动按坐标排序（排序规则和容差可配置）
+2. 执行编号，程序自动按坐标排序（排序规则和容差可配置，xyXY 排序走纯函数 `@block:sort-by-order` / `block:sort-by-order`，稳定不丢块）
 3. 输入起始编号，自动为所有匹配块填写连续编号
 4. 支持前缀、后缀、覆盖模式等多种编号格式
 
@@ -250,6 +252,7 @@ SPLINE 等常见图元，嵌套块会按依赖顺序一并生成；不支持的�
 | `@block:ai-number-by-route` | 沿曲线按路径顺序给属性块编号，无交互、返回按顺序的块列表；块名可用 `车位,车位-无障碍` 传多个，统一连续编号 | `(@block:ai-number-by-route (car (entsel)) "车位,车位-无障碍" "NUMBER" 1)` |
 | `@block:find-on-curve` | 沿曲线按路径顺序查找指定块名的块（不写属性） | `(@block:find-on-curve (car (entsel)) "车位")` |
 | `@block:sort-by-snake` | 按行列蛇形排序块（成排的走 S 形，零星车位按列排最后），返回排好的 ename 列表 | `(@block:sort-by-snake blks 1200 5)` |
+| `block:sort-by-order` / `@block:sort-by-order` | 按 `xyXY` 排序规则 + fuzz 容差稳定排序块参照或点列表（小写升序/大写降序；坐标相同保持输入顺序、不丢元素）；`block:sort-by-order` 为 lib 候选纯函数 | `(@block:sort-by-order blks "xY" '(10 10))`<br>`(@block:sort-by-order '((30 40) (10 20)) "xy" 0)` => `((10 20) (30 40))` |
 | `@block:ai-number-by-snake` | 按蛇形顺序给属性块连续编号（可全图或限定选择集），无交互、返回按编号顺序的块列表；全图时第 4 参数传 `nil`；没有属性的块会被跳过并提示（`princ` + 写入 `@block:last-hint`） | `(@block:ai-number-by-snake "车位" "NUMBER" 1 nil)`<br>`(@block:ai-number-by-snake "车位,车位-无障碍" "NUMBER" 101 ss)` |
 | `@block:sort-order-p` | 判断排序规则是否合法（`xyXY` 不重复两轴组合或 `snake`/`S`/`蛇形`） | `(@block:sort-order-p "xY")` => T，`(@block:sort-order-p "xx")` => nil |
 | `@block:normalize-sort-order` | 校验排序规则，非法值回退默认 `"xY"` 并 `princ` 提示 | `(@block:normalize-sort-order "xx")` => `"xY"` |
@@ -265,6 +268,7 @@ SPLINE 等常见图元，嵌套块会按依赖顺序一并生成；不支持的�
 |------|------|
 | `pkg.lsp` | 包清单文件 |
 | `at-block.lsp` | 核心功能：配置、块替换、编号、基点操作、分解、嵌套统计等 |
+| `sort.lsp` | 排序纯函数 `block:sort-by-order` / `@block:sort-by-order`（xyXY + fuzz，稳定归并，lib 候选） |
 | `embed.lsp` | 单块定义转 Lisp 源码（clean-room，支持嵌套块） |
 | `source-export.lsp` | dwg 文件/目录批量转 Lisp 源码（临时插入、嵌套块依赖排序、同名去重、UTF-8） |
 | `xref.lsp` | 外部参照管理（重载/卸载/拆离/绑定） |

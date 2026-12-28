@@ -8,11 +8,11 @@
 (@:define-config '@curve:midline-tol 1e-3 "中线共线点剔除容差。")
 (@:define-config '@curve:midline-layer "" "中线图层，空=当前图层。")
 
-(defun at-curve:midline-vcount (e / typ n ed)
+(defun at-curve::midline-vcount (e / typ n ed)
   "取曲线顶点数（用于自动采样密度）。
   e: 曲线 ename。返回整数。"
   "integer"
-  "示例: (at-curve:midline-vcount (car (entsel)))"
+  "示例: (at-curve::midline-vcount (car (entsel)))"
   (setq typ (entity:getdxf e 0))
   (cond
    ((= typ "LINE") 2)
@@ -27,12 +27,12 @@
     n)
    (t 2)))
 
-(defun at-curve:midline-samples (e n / obj total res i dist p)
+(defun at-curve::midline-samples (e n / obj total res i dist p)
   "按归一化弧长把曲线采样为 n 个点。
   e: 曲线 ename；n: 采样点数（>=2）。
   返回点列表，失败返回 nil。"
   "list 或 nil"
-  "示例: (at-curve:midline-samples (car (entsel)) 32)"
+  "示例: (at-curve::midline-samples (car (entsel)) 32)"
   (setq obj (vl-catch-all-apply 'vlax-ename->vla-object (list e)))
   (if (vl-catch-all-error-p obj)
       nil
@@ -53,11 +53,11 @@
                 (setq i (1+ i)))
               (reverse res))))))
 
-(defun at-curve:midline-pt-line-dist (p a b / dx dy len)
+(defun at-curve::midline-pt-line-dist (p a b / dx dy len)
   "点到 a-b 直线的垂直距离。
   p/a/b: 三维点。返回实数。"
   "real"
-  "示例: (at-curve:midline-pt-line-dist '(1 1 0) '(0 0 0) '(2 0 0)) => 1.0"
+  "示例: (at-curve::midline-pt-line-dist '(1 1 0) '(0 0 0) '(2 0 0)) => 1.0"
   (setq dx (- (car b) (car a))
         dy (- (cadr b) (cadr a)))
   (setq len (sqrt (+ (* dx dx) (* dy dy))))
@@ -67,12 +67,12 @@
                  (* dy (- (car p) (car a))))
               len))))
 
-(defun at-curve:midline-simplify (pts tol / res last-kept i p1 p2)
+(defun at-curve::midline-simplify (pts tol / res last-kept i p1 p2)
   "剔除共线中间点（保留首末点）。
   pts: 点列表；tol: 容差（nil=1e-3）。
   返回简化后的点列表。"
   "list"
-  "示例: (at-curve:midline-simplify '((0 0) (1 0) (2 0)) 1e-3)"
+  "示例: (at-curve::midline-simplify '((0 0) (1 0) (2 0)) 1e-3)"
   (if (or (null pts) (< (length pts) 3))
       pts
       (progn
@@ -80,30 +80,30 @@
         (setq res (list (car pts)) last-kept (car pts) i 1)
         (while (< i (1- (length pts)))
           (setq p1 (nth i pts) p2 (nth (1+ i) pts))
-          (if (> (at-curve:midline-pt-line-dist p1 last-kept p2) tol)
+          (if (> (at-curve::midline-pt-line-dist p1 last-kept p2) tol)
               (setq res (cons p1 res) last-kept p1))
           (setq i (1+ i)))
         (setq res (cons (car (reverse pts)) res))
         (reverse res))))
 
-(defun at-curve:midline-points (e1 e2 samples / n1 n2 n p1 p2 d1 d2 a b m d
+(defun at-curve::midline-points (e1 e2 samples / n1 n2 n p1 p2 d1 d2 a b m d
                                              min-d max-d res tol)
   "计算两条曲线的对应点中点。
   e1/e2: 曲线 ename；samples: 采样点数（nil=自动）。
   返回点列表，曲线非法/闭合/采样失败返回 nil。"
   "list 或 nil"
-  "示例: (at-curve:midline-points e1 e2 64)"
+  "示例: (at-curve::midline-points e1 e2 64)"
   (if (or (null e1) (null e2))
       nil
       (progn
-        (setq n1 (at-curve:midline-vcount e1)
-              n2 (at-curve:midline-vcount e2))
+        (setq n1 (at-curve::midline-vcount e1)
+              n2 (at-curve::midline-vcount e2))
         (setq n (if (and samples (numberp samples) (>= samples 2))
                     (fix samples)
                     (max 32 (* 2 (max n1 n2)))))
         (if (> n 2000) (setq n 2000))
-        (setq p1 (at-curve:midline-samples e1 n)
-              p2 (at-curve:midline-samples e2 n))
+        (setq p1 (at-curve::midline-samples e1 n)
+              p2 (at-curve::midline-samples e2 n))
         (if (or (null p1) (null p2) (/= (length p1) (length p2)))
             nil
             (progn
@@ -127,12 +127,12 @@
               (if (and min-d max-d (> min-d 0.0) (> (/ max-d min-d) 4.0))
                   (princ "\nat-curve: 两条曲线不近似平行，中线可能失真。"))
               (setq tol (@:get-config '@curve:midline-tol))
-              (at-curve:midline-simplify res tol))))))
+              (at-curve::midline-simplify res tol))))))
 
-(defun at-curve:midline-layer (/ layer)
+(defun at-curve::midline-layer (/ layer)
   "取中线放置图层：配置 @curve:midline-layer 存在时用它，否则当前层。"
   "string"
-  "示例: (at-curve:midline-layer)"
+  "示例: (at-curve::midline-layer)"
   (setq layer (@:get-config '@curve:midline-layer))
   (if (and layer (/= "" layer) (tblsearch "LAYER" layer))
       layer
@@ -160,9 +160,9 @@
               (if (or (and (not (vl-catch-all-error-p c1)) c1)
                       (and (not (vl-catch-all-error-p c2)) c2))
                   (progn (princ "\nat-curve: 请先断开闭合曲线") nil)
-                  (if (setq pts (at-curve:midline-points e1 e2 samples))
+                  (if (setq pts (at-curve::midline-points e1 e2 samples))
                       (progn
-                        (setq layer (at-curve:midline-layer))
+                        (setq layer (at-curve::midline-layer))
                         (entmakex
                          (append
                           (list '(0 . "LWPOLYLINE")

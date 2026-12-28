@@ -6,7 +6,7 @@
         (:VERSION . "0.2.2")
         (:LOCALE . "CHS")
         (:CATEGORY . "机械")
-        (:REQUIRED . "base")
+        (:REQUIRED . "at-3d")
         (:OPENSOURCE . 0)
         (:DESCRIPTION . "CAD 曲线生成G code,用于CNC数控机床加工CAM")
         (:URL . "http://atlisp.cn")

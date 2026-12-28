@@ -1,6 +1,6 @@
 # dim-leader - 圆心引线标注
 
-对"共圆心的两个半圆弧"的圆心，用多段线引线标注其旁的单行文本；文本自动分层、
+对"共圆心的两个半圆弧"的圆心，用多段线引线标注其旁的文本（TEXT/MTEXT）；文本自动分层、
 可多列横向错开、并可按需旋转 90°，使标注文字互不重叠，同时尽量缩短引线。
 
 典型场景：测量图里成片的高程点标注（`161-1261.63` 这类"点号-高程"）挤在一起，
@@ -24,13 +24,13 @@
 ## 工作原理
 
 ```
-① 找圆心   全图 ARC → 按圆心分组 → 恰好 2 条且各跨 180° 的圆弧 → 取其圆心
-② 配文本   TEXT 的对齐点(组码 11，缺失取 10) 落在 圆心±offset 处 → 一对一贪心匹配
-③ 排布局   按所选布局算法为每个标签选锚点与引线折点
-④ 落图     改写 TEXT 的 10/11/50(/72/73) + 逐条 entmake LWPOLYLINE 引线
+① 找圆心   全图 ARC → 按圆心分组 → 按半径容差聚成各圆 → 每个圆符合配置的弧数且各跨 180° → 取其圆心（同心双圆 4 弧可识别）
+② 配文本   TEXT 取对齐点(组码 11，缺失取 10)，MTEXT 取插入点(组码 10) 落在 圆心±offset 处 → 一对一贪心匹配
+③ 排布局   按所选布局算法为每个标签选锚点与引线折点（MTEXT 按 71 附着点/72 绘制方向/多行估算包围盒）
+④ 落图     改写 TEXT 的 10/11/50(/72/73)；MTEXT 写 10/50/方向向量 11(/71 附着点) + 逐条 entmake LWPOLYLINE 引线
 ```
 
-第 ④ 步会把匹配到的文本**移动**到新位置，原始位置不再保留；未参与标注的 TEXT
+第 ④ 步会把匹配到的文本**移动**到新位置，原始位置不再保留；未参与标注的 TEXT/MTEXT
 会作为障碍物参与避让。
 
 ## 菜单
@@ -48,7 +48,7 @@
 | 6 芯片式左右分区 | `(dim-leader:run-layout 6)` | 左右分区 + 正交通道搜索，**大图慎用，见已知限制** |
 | 7 紧凑双侧 | `(dim-leader:run-layout 7)` | 左右均衡、文字带绕点群居中、3 列交错、引线循环配色 |
 | 8 通道布线 | `(dim-leader:run-layout 8)` | 四带 + 每带独占泳道，**引线零共线重叠**（推荐） |
-| 参数设置… | `(@::edit-config-dialog)` | 打开配置对话框改下面的配置项 |
+| 参数设置… | `(dim-leader:setup)` | 打开按布局联动显隐的配置对话框改下面的配置项 |
 
 命令行等价写法：`(dim-leader:run-layout 8)`；不带参数则用当前配置跑
 `(dim-leader:run)` / `DL`。
@@ -110,6 +110,8 @@
 | `dim-leader:layer` | `""` | 引线所在图层；为空时用文字图元原图层（见已知限制） |
 | `dim-leader:offset` | `2.0` | 文本相对圆心的水平匹配距离 |
 | `dim-leader:match-tol` | `0.5` | 文本匹配容差 |
+| `dim-leader:arc-count` | `2` | 圆心判定：每个圆（同半径）所需半圆弧数；`0` 表示任意 ≥2 条 |
+| `dim-leader:radius-tol` | `0.01` | 圆心判定：同圆心圆弧按半径归为同一圆的容差 |
 | `dim-leader:gap` | `1.0` | 文字分层/分列的间隙 |
 | `dim-leader:columns` | `4` | 布局 0 允许横向错开的最大列数 |
 | `dim-leader:avoid-leader` | `0` | 布局 0 是否让文字避开引线（1 开，明显变慢） |
@@ -122,17 +124,63 @@
 | `dim-leader:channels-lines` | `0` | 布局 8：每带行/列数，0=按范围自动 |
 | `dim-leader:channels-columns` | `1` | 布局 8：列位算法，1=最小位移保序（引线更短），0=等距 |
 | `dim-leader:channels-blocks` | `0` | 布局 8：文本带分块数，>=2 时块间留贯穿缝隙（**不推荐**，见下） |
+| `dim-leader:scope` | `0` | 选择范围：`0` 全图 / `1` 当前空间（当前布局） / `2` 当前选择集（先选中再运行） |
+| `dim-leader:dry-run` | `0` | 试运行：`1` 只计算并高亮候选（不 `entmod`/`entmake`），`0` 正常写图 |
 
 > 布局 8 早期默认 `channels-blocks=10`，靠块间缝隙让深行引线穿缝，以减少"引线穿文字盒"。
 > 现已改为不分块：把每行标签夹到**该行自己**的点范围内之后，不分块路径在这两项上都大幅更优
 > （507 点实测 穿文字盒 497→19、引线交叉 13700→779），分块路径反而被完全支配。
+
+## 标注表导出（F6）
+
+把匹配得到的 `(圆心, 文本)` 成对结果导出为 CAD 表格（`table:make`）或 CSV 文件；
+导出只做圆心识别与文本匹配（`dim-leader:match-pairs`），不计算布局、不移动文字、不生成引线，非交互调用不弹模态框；CSV 表头为 `序号,圆心X,圆心Y,文本`。
+
+| 函数 | 说明 |
+|------|------|
+| `(dim-leader:export-csv file scope)` | 导出 CSV（表头 `序号,圆心X,圆心Y,文本`，含逗号/引号/换行的字段按 CSV 规则转义）；`scope` 同 `dim-leader:compute`；成功返回文件路径 |
+| `(dim-leader:export-table pt scope)` | 在插入点 `pt` 用 `table:make` 创建 CAD 表格；成功返回表格图元 `ename` |
+| `(dim-leader:ai-export scope pt csv-file)` | AI 无交互入口：`pt`/`csv-file` 至少给一个（另一个可 `nil`）；成功返回 `count/rows/csv/table` alist |
+
+```lisp
+;; 只导出 CSV（全图）
+(dim-leader:export-csv "C:/tmp/dim-leader.csv" 0)
+
+;; 在 (0 0 0) 画 CAD 表格（当前空间）
+(dim-leader:export-table '(0 0 0) 1)
+
+;; 同时导出表格和 CSV（AI/MCP 调用）
+(dim-leader:ai-export 0 '(0 0 0) "C:/tmp/dim-leader.csv")
+```
+
+## 配置对话框（F3）
+
+菜单"参数设置…"或 `(dim-leader:setup)` 打开配置对话框：确定后写回 `dim-leader:*` 配置并保存，
+取消不修改。对话框顶部可选择布局，**按布局联动显示/隐藏专属配置项**（切换布局时保留尚未保存的编辑）：
+
+| 显示条件 | 配置项 |
+|----------|--------|
+| 始终显示（通用） | `layout`、`layer`、`offset`、`match-tol`、`gap`、`leader-width`、`leader-colors`、`scope`、`dry-run` |
+| 仅布局 0（本地错开） | `columns`、`rotate`、`avoid-leader` |
+| 仅布局 2（分区表格） | `zones` |
+| 仅布局 7（紧凑双侧） | `side-distance` |
+| 仅布局 8（通道布线） | `lane-gap`、`channels-lines`、`channels-columns`、`channels-blocks` |
+
+输入值走与运行时一致的校验/钳制规则（非法值回退默认、整数钳到合法范围），
+也可用 `(dim-leader:setup-kernel)`（预过滤到 `dim-leader`）退回内核通用配置对话框
+查看全部配置项；对话框创建失败时也会自动退回该入口。
+纯函数 `dim-leader:config-fields` / `dim-leader:layout-config-keys` / `dim-leader:config-parse-value` /
+`dim-leader:config-dialog-dcl-lines` 便于离线自测。
 
 ## 函数列表
 
 | 函数 | 文件:行 | 说明 |
 |------|---------|------|
 | `dim-leader:find-centers` | dim-leader.lsp:537 | 全图 ARC → 共圆心双半圆弧的圆心表 |
-| `dim-leader:match-texts` | dim-leader.lsp:571 | 圆心与旁侧 TEXT 的一对一贪心匹配 |
+| `dim-leader:find-centers-from` | dim-leader.lsp | 从指定圆弧表找圆心：半径聚类 + 可配弧数 + 半圆校验 |
+| `dim-leader:cluster-radii` | dim-leader.lsp | 按半径容差把同圆心圆弧聚类（纯函数） |
+| `dim-leader:arc-count-ok-p` / `arc-group-valid-p` | dim-leader.lsp | 弧数规则与同半径弧组半圆校验（纯函数） |
+| `dim-leader:match-texts` | dim-leader.lsp:571 | 圆心与旁侧 TEXT/MTEXT 的一对一贪心匹配 |
 | `dim-leader:layout` | dim-leader.lsp:613 | 布局 0 本地错开 |
 | `dim-leader:layout-table` | dim-leader.lsp:751 | 布局 1 右侧表格 |
 | `dim-leader:layout-table-zone` | dim-leader.lsp:803 | 布局 2 分区表格 |
@@ -142,21 +190,43 @@
 | `dim-leader:layout-lanes` | dim-leader.lsp:1062 | 布局 5 分向轨道 |
 | `dim-leader:layout-compact` | chip.lsp:58 | 布局 7 紧凑双侧 |
 | `dim-leader:layout-channels` | channels.lsp:402 | 布局 8 通道布线 |
-| `dim-leader:place-text` | dim-leader.lsp:1139 | 移动文本（10/11/50） |
-| `dim-leader:place-text-j` | dim-leader.lsp:1152 | 移动文本并设水平/垂直对齐（加 72/73） |
+| `dim-leader:place-text` | dim-leader.lsp:1139 | 移动文本（TEXT 写 10/11/50；MTEXT 写 10/50/方向向量 11） |
+| `dim-leader:place-text-j` | dim-leader.lsp:1152 | 移动文本并设对齐（TEXT 加 72/73；MTEXT 映射为附着点 71） |
 | `dim-leader:make-polyline` | dim-leader.lsp:1168 | 生成 LWPOLYLINE 引线 |
-| `dim-leader:run` | dim-leader.lsp:1184 | 主命令：识别 → 匹配 → 布局 → 落图 |
+| `dim-leader:compute` | dim-leader.lsp | 只计算布局（选择范围 0/1/2），返回计划 alist，不写图 |
+| `dim-leader:preview` | dim-leader.lsp | 试运行预览：高亮候选文本 + `grvecs` 临时引线，不写图 |
+| `dim-leader:run` | dim-leader.lsp | 主命令：按配置 scope/dry-run 执行；非试运行才提交写图 |
+| `dim-leader:ai-run` | dim-leader.lsp | AI 无交互入口：`(scope dry)`，返回计划 alist |
+| `dim-leader:ai-compute` | dim-leader.lsp | AI 无交互入口：只计算，不写图不高亮 |
+| `dim-leader:export-csv` | dim-leader.lsp | 导出 `(圆心, 文本)` 配对结果为 CSV 文件（转义逗号/引号/换行） |
+| `dim-leader:export-table` | dim-leader.lsp | 导出 `(圆心, 文本)` 配对结果为 CAD 表格（`table:make`） |
+| `dim-leader:ai-export` | dim-leader.lsp | AI 无交互入口：导出表格和/或 CSV，返回结果 alist |
+| `dim-leader:setup` | dim-leader.lsp | 打开按布局联动显隐的参数设置对话框（F3） |
+| `dim-leader:setup-kernel` | dim-leader.lsp | 打开内核通用配置对话框（预过滤到 dim-leader） |
 | `dim-leader:run-layout` | dim-leader.lsp:1267 | 按布局编号执行（菜单项调用） |
 | `dim-leader:menu-items` | dim-leader.lsp:1275 | 生成菜单项表 |
 | `dim-leader:add-menu` | dim-leader.lsp:1284 | 注册菜单项 |
-| `dim-leader:text-box` | dim-leader.lsp:662 | 文本世界包围盒 |
-| `dim-leader:text-metrics` | dim-leader.lsp:641 | 文本度量 `(rx ry w h layer rot)`，各布局共用 |
-| `dim-leader:text-extents` | dim-leader.lsp:620 | 文本局部盒（`textbox` 兜底唯一入口） |
+| `dim-leader:text-box` | dim-leader.lsp:662 | 文本世界包围盒（TEXT/MTEXT） |
+| `dim-leader:text-metrics` | dim-leader.lsp:641 | 文本度量 `(rx ry w h layer rot)`，各布局共用（TEXT/MTEXT） |
+| `dim-leader:text-extents` | dim-leader.lsp:620 | 文本局部盒（MTEXT 多行盒 / `textbox` 兜底唯一入口） |
 | `dim-leader:text-fallback-width` | dim-leader.lsp:605 | `textbox` 不可用时按字符数估算宽度 |
-| `c:dimleader` / `c:dl` | dim-leader.lsp:1260 | 命令行别名 |
+| `c:dimleader` / `c:dl` | dim-leader.lsp | 命令行别名 |
 
 几何与布线工具（`box-hit-p`、`seg-rect-hit`、`eval-place`、`route-*`、`chip-*`、
 `ch-left-edge`、`ch-isotonic` 等）共 40 余个，见源码。
+
+## 纯核心自测
+
+纯几何/布线核心可在 CAD 里离线回归（不点选、不 `entmod`/`entmake`、不修改图纸）：
+
+```lisp
+(load ".../dim-leader/test.lsp")
+(dim-leader:test-run)   ;; 返回 T 全部通过 / nil 有失败，并打印通过/失败统计
+```
+
+覆盖 box / seg / route / grid / chip 与 `ch-*` 纯函数，以及 `eval-place` 与
+`eval-place-grid` 的一致性；用 `push-var` / `pop-var` 保存恢复系统变量。
+源码改动后先跑它，再跑 `verify_layouts.py` 做落盘回归。
 
 ## 依赖
 
@@ -172,6 +242,7 @@
 | `dim-leader.lsp` | 1295 | 配置、几何工具、识别匹配、布局 0-6、落图、菜单 |
 | `chip.lsp` | 118 | 布局 7 紧凑双侧 |
 | `channels.lsp` | 462 | 布局 8 通道布线 |
+| `test.lsp` | 460 | 纯几何核心自测（`(dim-leader:test-run)`，不绘图） |
 | `PLAN.md` | 141 | 功能扩展计划、已知缺陷与优先级 |
 
 ## 使用示例
@@ -189,7 +260,40 @@
 (@:set-config 'dim-leader:channels-blocks 4)
 (@:set-config 'dim-leader:channels-columns 0)
 (dim-leader:run)
+
+;; 只处理当前空间（当前布局），并先试运行看候选高亮：
+(@:set-config 'dim-leader:scope 1)
+(@:set-config 'dim-leader:dry-run 1)
+(dim-leader:run)
+(@:set-config 'dim-leader:dry-run 0)
+(dim-leader:run)
+
+;; 先选中若干圆弧/文本，再只对当前选择集试运行：
+(@:set-config 'dim-leader:scope 2)
+(dim-leader:ai-run "selection" T)
+
+;; 非交互只计算（不写图、不高亮），返回计划 alist：
+(dim-leader:ai-compute 0)
 ```
+
+## AI 调用
+
+| 函数 | 说明 |
+|------|------|
+| `(dim-leader:ai-run scope dry)` | 执行标注；`scope` 为 `0`/`"all"`、`1`/`"space"`、`2`/`"selection"`，`dry` 非空为试运行；返回计划 alist 或 `nil` |
+| `(dim-leader:ai-compute scope)` | 只计算不写图不高亮；返回计划 alist 或 `nil` |
+| `(dim-leader:ai-export scope pt csv-file)` | 导出 `(圆心, 文本)` 标注表；`pt` 为表格插入点（`nil` 不画表），`csv-file` 为 CSV 路径（`nil` 不写文件），至少给一个；返回 `count/rows/csv/table` alist 或 `nil` |
+
+计划 alist 使用字符串键：`scope` / `centers` / `matched` / `obstacles` / `layout` / `laid` /
+`layer` / `leader-width` / `palette` / `unplaced` / `chip-error`。试运行与正式运行共用
+`dim-leader:compute`，因此两者布局结果逐点一致；试运行只做选择集高亮与 `grvecs`
+临时预览，不调用 `entmod`/`entmake`。
+
+`laid` 中每条布局记录统一为 **8 元素**契约：
+`(圆心 图元 锚点X 锚点Y 旋转 水平对齐 垂直对齐 折线点表)`。
+布局 0/1/2/3 的 `水平对齐/垂直对齐` 固定为 `0 0`，写图走 `place-text`（保留文字原 72/73）；
+布局 4/5/6/7/8 携带实际 `hj/vj`，写图走 `place-text-j`。写图分派按计划中的 `layout`
+编号显式判断（`dim-leader:layout-align-p`），不再依赖短记录或 `(nth 7 r)` 为 `nil` 的隐式判别。
 
 ## 已知限制
 
@@ -203,15 +307,26 @@
 | **布局 6 芯片式实际不可用** | **只喂 5 个点也跑不完**，CAD 阻塞约 10 分钟需人工恢复 | 代价是 `标签数 × 通道候选 × (障碍盒+keepout)`，约 n^1.7 且常数极大。菜单里点错一次就要等 CAD 假死，建议先从菜单摘掉（PLAN.md N16） |
 | `layer` 为空时落 CLAYER | 引线没跟着文字原图层走 | 实现里省略了组码 8（PLAN.md I3） |
 | 只支持 0°/90° 旋转 | 竖排居中文字的避让盒偏半个字长 | `text-box` 忽略 72/73；已在 CAD 上实测复现（PLAN.md I4） |
-| MTEXT 被静默丢弃 | 选了 MTEXT 却不做标注 | 匹配阶段只收 TEXT（PLAN.md I9） |
+| MTEXT 包围盒为估算 | 含复杂格式码/自动换行的 MTEXT 盒可能有偏差 | 已支持 MTEXT 匹配与落图（锚点取 10、附着点 71、方向 72、多行 `\\P`）；盒优先取组码 42/43，缺失时按行宽/行数估算（PLAN.md F5） |
 | 角度组码按弧度 | 换 CAD 可能要改 | 本 CAD 的组码 50/51 以弧度计，`place-text` 按此写入 |
 
-`PLAN.md` 里回滚、UNDO 组与失败计数已在 I5 实现；试运行、配置对话框等条目尚未实现。
+`PLAN.md` 里回滚、UNDO 组与失败计数已在 I5 实现，选择范围与试运行已在 F1 实现，配置对话框已在 F3 实现。
 
 ## 基准测试
 
 包内带一套 AutoLISP / Python 对照工具，可在同一份输入上量各布局的执行效率
 （`layouts_py.py` 是 9 种布局的 Python 逐句实现）。
+
+### 测试资源归置（PLAN.md I15）
+
+以下两份 dwg 是**受管测试资源**（已入库跟踪，不要当实验产物删除）：
+
+- `高程点图_局部.dwg` —— 507 点真实测量底图，`verify_layouts.py` / `bench_src.py` 的默认输入；
+- `test.dwg` —— 历史基准输入，`test_run.py` 的默认输入。
+
+其余布局另存图、CAD 锁文件与基准中间产物（`dim-leader-L*.dwg`、`test-L*.dwg`、
+`vltmp-*.dwg`、`*.dwl*`、`data*.json`、`result_L*.json` 等）均由 `.gitignore` 忽略。
+运行 `python3 check_assets.py` 可离线校验该归置策略（退出码 0 为通过）。
 
 | 脚本 | 作用 |
 |------|------|

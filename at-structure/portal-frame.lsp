@@ -97,5 +97,6 @@
 
 
 (defun c:portal-frame-table () "门钢构件表。" (at-structure:portal-frame-table) (princ))
+(defun c:mggl () "命令入口：门钢构件表（mggl）。" (at-structure:portal-frame-table) (princ))
 
 (princ)

@@ -286,7 +286,11 @@
   "由单个设备块参照构造回路清单行。"
   "alist"
   "(@elec:et-insert-row (car (entsel)))"
-  (setq circuit (@elec:et-attr en '("回路号" "回路" "回路编号" "CIRCUIT"))
+  (setq circuit (@elec:et-attr en
+                     (if @elec:attr-tag
+                         (list (@elec:attr-tag "circuit")
+                               "回路号" "回路" "回路编号" "CIRCUIT")
+                       '("回路号" "回路" "回路编号" "CIRCUIT")))
         dev (@elec:et-attr en '("设备" "名称" "NAME"))
         model (@elec:et-attr en '("型号" "MODEL" "规格"))
         qty (@elec:et-num (@elec:et-attr en '("数量" "QTY")))

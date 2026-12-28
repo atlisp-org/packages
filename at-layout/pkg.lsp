@@ -20,6 +20,7 @@
             "lock-vp"
             "purge"
             "layout-draw"
+            "layout-dcl"
             "layout"
             "vport"
             "vp-extra"

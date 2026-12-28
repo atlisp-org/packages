@@ -14,7 +14,13 @@
 - ✅ **R4.2 目录版本与来源**（2026-12-19，`catalog-extra.lsp`）：目录增加版本号/生效日期/来源列（旧 CSV 兼容），新增 `at-material:catalog-version` / `catalog-save`，菜单「目录版本」。
 - ⬜ **R4.3 与图审规则联动**：禁止/限制项直接转成 `at-validate` 的 `block-name` 规则，
   一次扫描同时出图审意见。
-- ⬜ **R4.4 材料表出图**：材料表二维表 → `at-table` / `at-text` 绘制到图面（需确认依赖包）。
+- ✅ **R4.4 材料表出图**（2026-12-28，`material-draw.lsp`）：确认仓库中无 `at-table` 包，
+  表格能力由 `at-stat:make-table` / `table:make` 提供（`at-text` 仅文字工具），因此采用
+  **可选懒加载**（`at-stat:make-table` → `table:make` → 内置 entmake 线+单行文字兜底），
+  不增加 `pkg.lsp :REQUIRED` 硬依赖。新增 `at-material:table-draw (rows pt opts)`（通用二维表
+  出图，支持 `title/height/layer/widths`）、`at-material:ai-bom-table (ss catalog pt opts)`
+  （目录检查→材料表汇总→落图，无交互）、`at-material:bom-draw-interactive`（菜单「材料表出图」）；
+  README 补充接口与示例，静态 lint 0 error。
 
 ## P1-2 结构化目录 / 适配 / 规则流水线（catalog-extra.lsp，2026-12-19）✅
 

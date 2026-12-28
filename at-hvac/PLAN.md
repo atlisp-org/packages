@@ -10,7 +10,7 @@
 ## 2. 已知问题
 - **P0** `dim-pipe.lsp` 无统一 `*error*`/UNDO 回滚；标注失败可能留下半成品。
 - **P0** 设备统计依赖块属性标签，标签缺失时只 `princ`，没有汇总 skipped。
-- **P1** 地暖盘管参数（间距/管径）部分硬编码，未走配置。
+- ✅ **P1** 地暖盘管参数（间距/管径）部分硬编码，未走配置。（2026-12-28 已完成：`@hvac:floor-heating-spacing` / `@hvac:floor-heating-pipe-diameter` 配置项 + `hvac:floor-heating-config-get/set`，绘制函数支持可选 `diameter` 并把参数写入 XData）
 - **P1** `at-hvac.lsp` 与 `readme-hvac.dwg` 的版本/说明未同步。
 - **P2** 设备表只输出到命令行，未接 at-stat 表格/Excel。
 
@@ -19,7 +19,7 @@
 |---|---|---|
 | P0 | 管道标注写图安全（先算后写 + UNDO + `*error*`） | `dim-pipe.lsp` |
 | P1 | 设备 BOM 出 CAD 表格/CSV | `ai.lsp` + at-stat |
-| P1 | 地暖盘管间距/管径配置化 | `floor-heating.lsp` |
+| ✅ P1 | 地暖盘管间距/管径配置化 | `floor-heating.lsp` |
 | P2 | 风管/水管水力计算接口 | 新文件 |
 
 ## 3b. 已落地：管网连通检查与 BOM 行流水线（hvac-extra.lsp，2026-12-19）
@@ -37,6 +37,20 @@
   字段 type/name/model/qty/unit/remark）、`@hvac:ai-bom-table sel pt`
   （at-stat:make-table → table:make → 自绘文字表兜底）、
   `@hvac:ai-bom-pipeline sel`（优先 `at-stat:group-sum`，否则内部合并累加）。
+
+## 3c. 已落地：地暖盘管间距/管径配置化（floor-heating.lsp，2026-12-28）
+
+- 新增配置项 `@hvac:floor-heating-spacing`（默认 150.0mm）与
+  `@hvac:floor-heating-pipe-diameter`（默认 20.0mm），通过 `@:define-config` 注册。
+- 新增 `hvac:floor-heating-config-get` / `hvac:floor-heating-config-set`
+  （正数生效、nil 保留当前值）及无交互入口 `@hvac:ai-floor-heating-config`。
+- `hvac:floor-heating` / `hvac:floor-heating-spiral` /
+  `hvac:floor-heating-auto` / `hvac:floor-heating-auto-snake` 均支持可选
+  `diameter` 参数（既有调用签名兼容），间距/管径缺省时从配置读取；
+  交互提示默认值同步读取配置，并新增管径提示 `hvac:read-diameter`。
+- 生成的多段线写入 XData（应用名 `AT_HVAC_FH`，`spacing=...` / `diameter=...`），
+  可由 `hvac:floor-heating-params` 回读。
+- 新增无交互入口 `@hvac:ai-floor-heating` / `@hvac:ai-floor-heating-spiral`。
 
 ## 4. 验证
 - `atlisp-lint` 0 error；CAD 内跑 `@hvac:ai-fengji-stat`/`ai-equip-bom`；ESC/错误后系统变量与图元可回滚。

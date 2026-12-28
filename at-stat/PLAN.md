@@ -84,9 +84,9 @@
 | P1 | 统计表模板化 | 表头/列宽/文字高度可配置（现为固定 `at-stat:make-table`） |
 | P1 | 结果回写图纸 | 统计结果写回为表格实体（ACAD_TABLE）而非纯文字/线 |
 | P2 | 3DSOLID 面积/体积 | 需 `vla-get-Volume` / `vla-get-Area`，各 CAD 兼容性待测 |
-| P2 | 面积分摊多方案 | 支持按面积比、按户数比、自定义系数分摊 |
-| P2 | 苗木统计规格分组 | 按块属性（规格/胸径）分组统计，现仅按块名计数 |
-| P2 | 字段联动 | 统计表用 FIELD 关联源对象，改图后自动更新 |
+| P2 | 面积分摊多方案 | ✅ 已支持按面积比、按户数比、自定义系数分摊（2026-12-28，见下方「P2 面积分摊多方案」） |
+| P2 | 苗木统计规格分组 | ✅ 已支持按块属性（规格/胸径/自定义/全部属性）分组统计（2026-12-28，见下方「P2 苗木统计规格分组」） |
+| P2 | 字段联动 | ✅ 已实现 FIELD 字段联动统计表（2026-12-28，见下方「P2 字段联动」） |
 
 ## 三领设计（SLdesign）复现 ✅ 2026-11-17
 
@@ -173,3 +173,65 @@
   - 注：CAD 缓存导致同路径 `stat-tools.lsp` 加载旧的 buggy `pline-verts`，测试时以
     当前源码函数覆盖后验证；当前 repo 源码 `at-stat:pline-verts` 正常，`atlisp-lint` 0 error。
   - 测试实体已清理（Drawing1 0 实体）；`./validate-all.sh at-stat --no-audit` 0 error。
+
+## P2 面积分摊多方案（area.lsp，2026-12-28）✅
+
+- 新增 `at-stat:area-mode-normalize`（分摊方式归一化，支持 `area`/`households`/`custom`
+  及中文别名 `面积比`/`户数比`/`自定义系数`）、`at-stat:area-weight`（基数取值，
+  缺省/非法按 1）、`at-stat:area-alloc-rows`（纯计算分配矩阵）、
+  `at-stat:area-allocate-data (pts shared-area mode weights)`（按点识别区域 + 多方案分摊）。
+- 分摊公式：`分摊面积 = 原面积 + 分摊面积合计 × (本区域基数 / 基数合计)`；
+  按面积比时基数=面积（与旧版一致），按户数比时基数=`weights` 户数，自定义系数时基数=`weights` 系数；
+  未找到区域、面积合计 0 或基数合计 0 返回 nil。
+- `at-stat:area-analyze-data (pts shared-area)` 旧签名保留并转调按面积比方案，既有契约不变。
+- 交互 `at-stat:area-analyze` 新增分摊方式提示（A 按面积比 / H 按户数比 / C 自定义系数），
+  按户数/系数逐个输入区域值，表格标题标注所用方案。
+- 新增 AI 入口 `at-stat:ai-area-allocate (zones shared-area opts)`，`opts` 支持
+  `mode`/`weights`/`table`；返回矩阵仍为 `((编号 面积 分摊面积) ... 合计行)`。
+- `test.lsp` 补充纯逻辑自测（面积比/户数比/中文别名/自定义系数/零基数/归一化）；
+  `pkg.lsp` 版本 0.0.13 → 0.0.14，README 补充说明与示例。
+
+## P2 字段联动（field.lsp，2026-12-28）✅
+
+- 新增 `field.lsp`（已加入 `pkg.lsp` `:FILES`，版本 0.0.14 → 0.0.15）：
+  - `at-stat:field-fmt (prec factor)` 纯函数构造字段格式码
+    `%lu2%pr<prec>%ct8[<factor>]`；`at-stat:field-build (id prop fmt)` 纯函数拼接
+    `%<\AcObjProp Object(%<\_ObjId ID>%).Prop \f "FMT">%`。
+  - `at-stat:field-objid (ent)` 取图元 ObjectID（64 位优先 `GetObjectIdString`，
+    回退 `vla-get-ObjectID`）；`at-stat:field-kind-normalize` 归一化字段类别
+    （area/length/layer/text/name/radius/custom，支持中文别名）；
+    `at-stat:field-prop-name` 按图元类型选属性（Area/Length/ArcLength/
+    Circumference/Radius/TextString/Layer/Name）。
+  - `at-stat:field-expr (ent kind opts)` 生成引用源对象的 FIELD 表达式，
+    opts 支持 area-factor(0.0001)/len-factor(1.0)/area-prec(4)/len-prec(3)/
+    radius-prec/radius-factor/prop/format。
+  - `at-stat:field-table-data (ents opts)` 生成 5 列（编号/类型/图层/面积/长度）
+    展示矩阵与字段单元格表；`at-stat:field-table-draw` 先用 `at-stat:make-table`
+    绘表，再用 `vla-SetText` 把图层/面积/长度单元格改写为 FIELD 表达式并
+    `vla-regen`（写入失败保留静态数值）。
+  - AI 入口 `at-stat:ai-field-table (ents pt opts)`（无交互返回表格 ename）；
+    交互命令 `at-stat:field-table`（菜单「统计表格 → 字段联动统计表」）。
+  - `test.lsp` 补充格式码/表达式拼接/类别归一化/属性映射纯逻辑自测；
+    `README.md` 补充 AI 调用表与「字段联动统计表」示例。
+- 状态：静态 lint 0 error（含 `--project`）；CAD 真机测试因 MCP `new_document`
+  返回 `RPC_E_SERVERCALL_RETRYLATER`（应用忙）未能执行，字段实际刷新待真机补测。
+
+## P2 苗木统计规格分组（area.lsp，2026-12-28）✅
+
+- 新增纯函数 `at-stat:mmtj-str-cmp`（字典序比较）、`at-stat:mmtj-tags-normalize`
+  （标签参数归一化：nil / 单标签字符串 / 标签列表 / `'all` 或 `t` 自动收集全部属性）、
+  `at-stat:mmtj-attr-val`（按标签取属性值，大小写不敏感、去空白、缺失返回 `""`）、
+  `at-stat:mmtj-collect-tags`（收集全部属性标签）、`at-stat:mmtj-group`
+  （按块名+属性值分组计数）、`at-stat:mmtj-area-row`（面积追加行按列数补齐）。
+- 新增 `at-stat:mmtj-attrs`：沿 `entnext` 遍历 INSERT 的 ATTRIB 子图元读取
+  `((标签 . 值) ...)`，不依赖 VLA，无属性返回 nil。
+- `at-stat:mmtj-data (names tags)` 兼容旧一参调用：`tags=nil` 仍返回
+  `((名称 数量) ...)`（数量降序）；`tags` 指定标签（如 `'("规格" "胸径")`）返回
+  `((名称 规格... 数量) ...)`（按块名+属性值字典序）；`tags='all`/t 自动收集全部属性。
+- 交互 `at-stat:mmtj` 新增提示 `按块属性分组 [不分组(N)/规格+胸径(S)/自定义(C)]<N>`，
+  表头按属性列动态生成，指定面积追加行自动补齐列；`at-stat:ai-mmtj (blk-names area-ent opts)`
+  新增第三参 `opts`（键 `attrs`），旧两参数调用行为不变。
+- `test.lsp` 补充字典序/标签归一化/属性取值/分组/缺失属性/全属性收集/面积行补齐等
+  纯逻辑自测；`pkg.lsp` 版本 0.0.15 → 0.0.16，README 补充说明与示例。
+- 状态：`atlisp-lint --only-errors` 0 error；CAD 真机 `new_document` 返回
+  `RPC_E_SERVERCALL_RETRYLATER`（应用忙），未执行 CAD 真机测试。

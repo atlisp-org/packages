@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T19:01:03+08:00",
+    "generated": "2026-12-29T05:59:57+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1078
+    "entry_count": 1159
   },
   "packages": [
     {
@@ -20,7 +20,7 @@
       "version": "0.0.5",
       "category": "其它",
       "description": "阿甘计算器",
-      "ai_entries": 0
+      "ai_entries": 3
     },
     {
       "name": "agan-vport-syn",
@@ -34,7 +34,7 @@
       "version": "0.1.6",
       "category": "Common",
       "description": "根据描述的条件生成内容,AIGC,生成式人工智能(测试版)",
-      "ai_entries": 0
+      "ai_entries": 12
     },
     {
       "name": "al-plate",
@@ -47,8 +47,8 @@
       "name": "align-all",
       "version": "0.0.6",
       "category": "通用",
-      "description": "源自 print1985 。对选中的图素调整行距。支持CAD文字、天正单行和多行文字、图块、属性字、天正标高、cad表格、cad尺寸",
-      "ai_entries": 0
+      "description": "源自 print1985 。对选中的图素调整行距。支持CAD文字、天正单行和多行文字、图块、属性字、天正标高、天正面积、CAD多重引线、cad表格、cad尺寸",
+      "ai_entries": 1
     },
     {
       "name": "align-array",
@@ -69,14 +69,14 @@
       "version": "0.0.8",
       "category": "Common",
       "description": "3D相关，曲面，实体相关工具",
-      "ai_entries": 3
+      "ai_entries": 5
     },
     {
       "name": "at-arch",
       "version": "0.1.7",
       "category": "建筑工程",
       "description": "建筑设计工具：房间定位、窗地比检查、车位编号、门窗统计、面积汇总等。",
-      "ai_entries": 61
+      "ai_entries": 62
     },
     {
       "name": "at-bim",
@@ -118,7 +118,7 @@
       "version": "0.1.39",
       "category": "Common",
       "description": "Toolset related to curves.",
-      "ai_entries": 4
+      "ai_entries": 5
     },
     {
       "name": "at-digital",
@@ -129,31 +129,31 @@
     },
     {
       "name": "at-dim",
-      "version": "0.0.40",
+      "version": "0.0.41",
       "category": "标注",
       "description": "标注斜率，线长，坐标标注等；标注增强（合并/对齐/分段/房间/图名）；表面粗糙度；批量标注",
-      "ai_entries": 75
+      "ai_entries": 76
     },
     {
       "name": "at-documents",
       "version": "0.6.42",
       "category": "DevelopTools",
       "description": "通用函数库文档及搜索工具.",
-      "ai_entries": 0
+      "ai_entries": 2
     },
     {
       "name": "at-edit",
       "version": "0.2.10",
       "category": "通用",
       "description": "全能编辑工具：缩放/移动/复制/镜像增强、动态偏移、全能修剪、打断、多段线编辑、布尔运算、轮廓提取、变形、遮罩等，复现 iMini 编辑类命令。",
-      "ai_entries": 135
+      "ai_entries": 145
     },
     {
       "name": "at-elec",
-      "version": "0.1.4",
+      "version": "0.1.8",
       "category": "电气",
       "description": "建筑电气设计工具：回路编号、电缆标注、负荷统计、设备统计与插入等。",
-      "ai_entries": 13
+      "ai_entries": 15
     },
     {
       "name": "at-evac",
@@ -181,21 +181,21 @@
       "version": "0.7.0",
       "category": "建筑工程",
       "description": "酒店室内装修设计：房型登记、饰面管理、FF&E 布置、清单导出与检查。",
-      "ai_entries": 53
+      "ai_entries": 55
     },
     {
       "name": "at-hvac",
       "version": "0.0.35",
       "category": "暖通",
       "description": "暖通系统化绘图工具",
-      "ai_entries": 9
+      "ai_entries": 12
     },
     {
       "name": "at-interior",
       "version": "0.1.5",
       "category": "建筑工程",
       "description": "装修设计工具：柜类平面剖面、天花角线、灯具布置、玻璃隔断、板材截面、焊缝管线等，复现 iMini 装修类命令。",
-      "ai_entries": 28
+      "ai_entries": 33
     },
     {
       "name": "at-lab",
@@ -216,21 +216,21 @@
       "version": "1.2.23",
       "category": "通用",
       "description": "@lisp图层工具：功能包括图层的开关，锁定/解锁、冻结/解冻之类的。",
-      "ai_entries": 44
+      "ai_entries": 52
     },
     {
       "name": "at-layout",
       "version": "1.0.14",
       "category": "布局",
       "description": "布局工具",
-      "ai_entries": 33
+      "ai_entries": 36
     },
     {
       "name": "at-library",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "category": "图块相关",
       "description": "在线图库（2.4 万个专业符号）与本地文件夹图库检索插入，本地库支持多根目录浏览、多选批量插入、选中即预览与图元采集入库（导出 dwg + 元数据 CSV）；自动修正插入点偏移与单位比例；图例生成、标准件明细表、图库文件批量归一化；图块合规审查（ATLIB-CHECK）与一键替换；重复块检测、图块推荐与复用报告（reuse）。",
-      "ai_entries": 20
+      "ai_entries": 21
     },
     {
       "name": "at-linetype",
@@ -241,10 +241,10 @@
     },
     {
       "name": "at-material",
-      "version": "0.0.2",
+      "version": "0.0.3",
       "category": "建筑工程",
       "description": "材料设备目录导入、合规检查与材料表统计（自检辅助）。",
-      "ai_entries": 3
+      "ai_entries": 4
     },
     {
       "name": "at-math",
@@ -276,10 +276,10 @@
     },
     {
       "name": "at-plot",
-      "version": "0.0.19",
+      "version": "0.0.21",
       "category": "打印输出",
       "description": "@lisp 打印输出辅助工具，含批量打印、多图打印、智能识别图框。",
-      "ai_entries": 8
+      "ai_entries": 9
     },
     {
       "name": "at-pm",
@@ -300,7 +300,7 @@
       "version": "0.0.8",
       "category": "文件",
       "description": "图面清理-DGN，分解多重块，炸多重块",
-      "ai_entries": 4
+      "ai_entries": 5
     },
     {
       "name": "at-runtime",
@@ -314,14 +314,14 @@
       "version": "0.1.1",
       "category": "通用",
       "description": "绘图比例系统：全图统一比例、打印字高换算、按比例应用到标注/线型/填充/文字、专业画法箭头样式。",
-      "ai_entries": 9
+      "ai_entries": 12
     },
     {
       "name": "at-select",
-      "version": "0.1.17",
+      "version": "0.1.20",
       "category": "Common",
       "description": "@lisp选择工具，如选择填充区中的某类图块等。记录选择集，选择集过滤等。",
-      "ai_entries": 25
+      "ai_entries": 26
     },
     {
       "name": "at-session",
@@ -346,24 +346,24 @@
     },
     {
       "name": "at-stat",
-      "version": "0.0.13",
+      "version": "0.0.16",
       "category": "Common",
-      "description": "统计图元并绘制表格；支持闭合多段线批量面积周长标注。",
-      "ai_entries": 30
+      "description": "统计图元并绘制表格；支持闭合多段线批量面积周长标注、面积分摊多方案、FIELD 字段联动统计表与苗木按属性规格分组统计。",
+      "ai_entries": 32
     },
     {
       "name": "at-structure",
       "version": "0.0.28",
       "category": "结构",
       "description": "结构绘图工具，查钢筋面积等。",
-      "ai_entries": 44
+      "ai_entries": 47
     },
     {
       "name": "at-text",
       "version": "1.2.6",
       "category": "文本",
       "description": "@lisp常用文本操作工具。功能有文字对齐、加前后缀、多个单选文本的排版等。",
-      "ai_entries": 72
+      "ai_entries": 74
     },
     {
       "name": "at-validate",
@@ -395,10 +395,10 @@
     },
     {
       "name": "at-xdata",
-      "version": "0.0.6",
+      "version": "0.0.7",
       "category": "Common",
       "description": "用于查看和修改 dwg 中的扩展数据。",
-      "ai_entries": 5
+      "ai_entries": 7
     },
     {
       "name": "autohotkey",
@@ -447,7 +447,7 @@
       "version": "0.0.7",
       "category": "排版",
       "description": "各种排版",
-      "ai_entries": 2
+      "ai_entries": 3
     },
     {
       "name": "dev-tools",
@@ -461,7 +461,7 @@
       "version": "0.0.1",
       "category": "标注",
       "description": "对共圆心两个半圆弧的中心点，用多折线引线标注其旁的文本，并自动分层避免文字重叠",
-      "ai_entries": 0
+      "ai_entries": 3
     },
     {
       "name": "doslib",
@@ -580,7 +580,7 @@
       "version": "0.3.7",
       "category": "暖通",
       "description": "管道求解工具是一款设计用以取代鸿业ACS10.0的暖通空调绘图插件。",
-      "ai_entries": 7
+      "ai_entries": 11
     },
     {
       "name": "qrencode",
@@ -662,6 +662,258 @@
   ],
   "entries": [
     {
+      "name": "agan-cal:ai-convert",
+      "package": "agan-cal",
+      "namespace": "agan-cal",
+      "local_name": "ai-convert",
+      "params": [
+        "val",
+        "from",
+        "to"
+      ],
+      "source_file": "agan-cal/agancal.lsp",
+      "line": 556,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：单位换算并返回格式化结果字符串；参数无效返回 nil。\n支持 mm/毫米、inch/in/英寸、尺/市尺、m/米。\n示例: (agan-cal:ai-convert 100 \"mm\" \"inch\")"
+    },
+    {
+      "name": "agan-cal:ai-history",
+      "package": "agan-cal",
+      "namespace": "agan-cal",
+      "local_name": "ai-history",
+      "params": [
+        "n"
+      ],
+      "source_file": "agan-cal/agancal.lsp",
+      "line": 456,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：读取最近 n 条历史记录并返回列表（默认 20），不弹框、不等待输入。\n示例: (agan-cal:ai-history 5)"
+    },
+    {
+      "name": "agan-cal:ai-report",
+      "package": "agan-cal",
+      "namespace": "agan-cal",
+      "local_name": "ai-report",
+      "params": [
+        "lst",
+        "pt"
+      ],
+      "source_file": "agan-cal/agancal.lsp",
+      "line": 383,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：批量生成\"算式=结果\"对照表（ACAD_TABLE），无交互、不弹框。\nlst: 图元列表 / 选择集 / 算式字符串列表；pt: 表格插入点（WCS）。\n成功返回表格图元 ename，无有效算式或未指定插入点返回 nil。\n示例: (agan-cal:ai-report (ssget '((0 . \"*TEXT\"))) '(0 0 0))"
+    },
+    {
+      "name": "aigc:ai-ask",
+      "package": "aigc",
+      "namespace": "aigc",
+      "local_name": "ai-ask",
+      "params": [
+        "task",
+        "text"
+      ],
+      "source_file": "aigc/aigc.lsp",
+      "line": 194,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "无交互调用 AI：按任务拼接提示词模板后请求 @:aigc，自动记录历史，返回响应文本或 nil。",
+      "returns": "字符串或 nil",
+      "example": "(aigc:ai-ask \"translate\" \"Hello\")"
+    },
+    {
+      "name": "aigc:ai-build-prompt",
+      "package": "aigc",
+      "namespace": "aigc",
+      "local_name": "ai-build-prompt",
+      "params": [
+        "task",
+        "text"
+      ],
+      "source_file": "aigc/aigc.lsp",
+      "line": 163,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "按任务读取系统提示词模板并与用户输入拼接，返回最终提示词。",
+      "returns": "字符串",
+      "example": "(aigc:ai-build-prompt \"translate\" \"Hello\")"
+    },
+    {
+      "name": "aigc:ai-current-model",
+      "package": "aigc",
+      "namespace": "aigc",
+      "local_name": "ai-current-model",
+      "params": [],
+      "source_file": "aigc/aigc.lsp",
+      "line": 549,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "返回当前配置的 Ollama 模型名，未配置时返回默认模型 qwen2.5:1.5b。",
+      "returns": "字符串",
+      "example": "(aigc:ai-current-model)"
+    },
+    {
+      "name": "aigc:ai-history",
+      "package": "aigc",
+      "namespace": "aigc",
+      "local_name": "ai-history",
+      "params": [
+        "n"
+      ],
+      "source_file": "aigc/aigc.lsp",
+      "line": 415,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "无交互读取最近 N 条生成历史（最新在前），返回记录 alist 列表；无记录返回 nil。",
+      "returns": "list 或 nil",
+      "example": "(aigc:ai-history 5)"
+    },
+    {
+      "name": "aigc:ai-history-add",
+      "package": "aigc",
+      "namespace": "aigc",
+      "local_name": "ai-history-add",
+      "params": [
+        "prompt",
+        "result",
+        "task"
+      ],
+      "source_file": "aigc/aigc.lsp",
+      "line": 395,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "无交互记录一条生成结果到历史 JSON（按时间倒序，超过上限自动截断），成功返回记录 alist。",
+      "returns": "alist 或 nil",
+      "example": "(aigc:ai-history-add \"写一段说明\" \"生成结果\" \"gen\")"
+    },
+    {
+      "name": "aigc:ai-history-insert",
+      "package": "aigc",
+      "namespace": "aigc",
+      "local_name": "ai-history-insert",
+      "params": [
+        "index",
+        "pt"
+      ],
+      "source_file": "aigc/aigc.lsp",
+      "line": 448,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "无交互把第 index 条（1 起，最新为 1）历史结果以 MTEXT 插入到 pt，返回 ename 或 nil。",
+      "returns": "ename 或 nil",
+      "example": "(aigc:ai-history-insert 1 '(0 0 0))"
+    },
+    {
+      "name": "aigc:ai-list-models",
+      "package": "aigc",
+      "namespace": "aigc",
+      "local_name": "ai-list-models",
+      "params": [],
+      "source_file": "aigc/aigc.lsp",
+      "line": 598,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "查询本地已下载的 Ollama 模型名列表（ollama list）；未运行或无模型返回 nil。",
+      "returns": "list 或 nil",
+      "example": "(aigc:ai-list-models)"
+    },
+    {
+      "name": "aigc:ai-model-hint",
+      "package": "aigc",
+      "namespace": "aigc",
+      "local_name": "ai-model-hint",
+      "params": [
+        "model"
+      ],
+      "source_file": "aigc/aigc.lsp",
+      "line": 585,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "根据模型名中的参数量返回显存/速度提示；model 为 nil 时使用当前模型。",
+      "returns": "字符串",
+      "example": "(aigc:ai-model-hint \"qwen2.5:1.5b\")"
+    },
+    {
+      "name": "aigc:ai-prompt-template",
+      "package": "aigc",
+      "namespace": "aigc",
+      "local_name": "ai-prompt-template",
+      "params": [
+        "task"
+      ],
+      "source_file": "aigc/aigc.lsp",
+      "line": 142,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "读取指定任务（review/summary/translate/gen，或其别名）的系统提示词模板；未知任务返回 nil。",
+      "returns": "字符串或 nil",
+      "example": "(aigc:ai-prompt-template \"review\")"
+    },
+    {
+      "name": "aigc:ai-running-models",
+      "package": "aigc",
+      "namespace": "aigc",
+      "local_name": "ai-running-models",
+      "params": [],
+      "source_file": "aigc/aigc.lsp",
+      "line": 608,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "查询当前已加载的 Ollama 模型名列表（ollama ps）；未运行或无模型返回 nil。",
+      "returns": "list 或 nil",
+      "example": "(aigc:ai-running-models)"
+    },
+    {
+      "name": "aigc:ai-set-model",
+      "package": "aigc",
+      "namespace": "aigc",
+      "local_name": "ai-set-model",
+      "params": [
+        "model"
+      ],
+      "source_file": "aigc/aigc.lsp",
+      "line": 556,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "设置当前 Ollama 模型（写入配置 aigc:current-model），成功返回模型名，失败返回 nil。",
+      "returns": "字符串或 nil",
+      "example": "(aigc:ai-set-model \"qwen2.5:3b\")"
+    },
+    {
+      "name": "aigc:ai-set-prompt-template",
+      "package": "aigc",
+      "namespace": "aigc",
+      "local_name": "ai-set-prompt-template",
+      "params": [
+        "task",
+        "template"
+      ],
+      "source_file": "aigc/aigc.lsp",
+      "line": 153,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "写入指定任务的系统提示词模板到配置，成功返回模板内容，失败返回 nil。",
+      "returns": "字符串或 nil",
+      "example": "(aigc:ai-set-prompt-template \"summary\" \"请生成设计说明\")"
+    },
+    {
       "name": "al-plate:ai-cone-unfold",
       "package": "al-plate",
       "namespace": "al-plate",
@@ -682,6 +934,24 @@
       "doc": "AI 入口：生成圆台/圆锥展开图，返回闭合多段线 ename；参数非法返回 nil。\nr1/r2: 下/上半径；h: 高；pt: 插入点；ang: 旋转角(弧度，nil=0)；layer: 图层(nil=A-展开线)。\n示例: (al-plate:ai-cone-unfold 100 50 100 '(0 0) 0.0 nil)",
       "returns": "ename 或 nil",
       "example": "(al-plate:ai-cone-unfold 100 50 100 '(0 0) 0.0 nil)"
+    },
+    {
+      "name": "align-all:ai-grid",
+      "package": "align-all",
+      "namespace": "align-all",
+      "local_name": "ai-grid",
+      "params": [
+        "ss",
+        "rowgap",
+        "colgap",
+        "cols"
+      ],
+      "source_file": "align-all/align-all.lsp",
+      "line": 304,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：无交互网格对齐，返回移动图素数量，失败 nil。\nss 为选择集或图元 ename 列表；rowgap/colgap 缺省用配置值；cols 为 0/nil 时保留原行列分组。\n示例: (align-all:ai-grid (ssget) 2000.0 3000.0 2)"
     },
     {
       "name": "@3d:ai-axon-depth",
@@ -738,6 +1008,51 @@
       "doc": "AI 调用入口：点表做 Delaunay 三角化（Bowyer-Watson）生成 3DFACE。\n  pts: 点表 ((x y) 或 (x y z) ...)，最多 200 点；z: 所有顶点的 Z（nil=0）。\n  共线/退化时退回质心扇形三角化。\n  成功返回 3DFACE ename 表，失败（点不足 3 个或超过 200）返回 nil。\n  示例: (@3d:ai-triangulate '((0 0) (10 0) (10 10) (0 10)) 0.0)",
       "returns": "3DFACE ename 表 / nil",
       "example": "示例: (@3d:ai-triangulate '((0 0) (10 0) (0 10)) 0.0)"
+    },
+    {
+      "name": "at-3d:ai-hatch-section",
+      "package": "at-3d",
+      "namespace": "at-3d",
+      "local_name": "ai-hatch-section",
+      "params": [
+        "pt",
+        "mode",
+        "route",
+        "pattern",
+        "scale",
+        "ang",
+        "half"
+      ],
+      "source_file": "at-3d/at-3d.lsp",
+      "line": 411,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：在指定切面生成矩形剖面填充，返回 HATCH 图元名，失败 nil。\npt: 切点；mode: 1 平行XY / 2 平行YZ / 3 平行ZX / 4 垂直导向线；\nroute: mode=4 时的导向曲线 ename；pattern/scale/ang/half 为 nil 时取配置。\n示例: (at-3d:ai-hatch-section '(0 0 0) 1 nil \"ANSI31\" 1.0 0.0 100.0)",
+      "returns": "HATCH ename 或 nil",
+      "example": "示例: (at-3d:ai-hatch-section '(0 0 0) 1 nil \"ANSI31\" 1.0 0.0 100.0)"
+    },
+    {
+      "name": "at-3d:ai-label-section",
+      "package": "at-3d",
+      "namespace": "at-3d",
+      "local_name": "ai-label-section",
+      "params": [
+        "pt",
+        "mode",
+        "route",
+        "index",
+        "text",
+        "height"
+      ],
+      "source_file": "at-3d/at-3d.lsp",
+      "line": 423,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：为指定切面生成序号+位置标注，返回图元表，失败 nil。\npt: 切点；mode: 切面方式 1..4；route: mode=4 的导向曲线；\nindex: 序号（nil 当 1）；text: 自定义文字（nil 自动生成）；height: 字高（nil 取配置）。\n示例: (at-3d:ai-label-section '(0 0 0) 1 nil 1 nil nil)",
+      "returns": "图元 ename 表或 nil",
+      "example": "示例: (at-3d:ai-label-section '(0 0 0) 1 nil 1 nil nil)"
     },
     {
       "name": "@arch:ai-bridge",
@@ -1064,7 +1379,7 @@
         "csvfile"
       ],
       "source_file": "at-arch/at-arch.lsp",
-      "line": 1308,
+      "line": 1315,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -1307,6 +1622,22 @@
       "write": true,
       "origin": "pkg-files",
       "doc": "AI 入口：两点画门（门框+门扇+开启弧）。\np1/p2: 门洞两端点。\nt: 墙厚（nil 取 240）。\nside: 1 朝 p1→p2 方向左侧开启 / -1 右侧（nil 取 1）。\nleaves: 1 单扇 / 2 双扇（nil 取 1）。\nreturn: 图元 ename 列表；参数非法返回 nil。\n示例: (at-arch:ai-door '(0 0) '(900 0) 240 1 1)"
+    },
+    {
+      "name": "at-arch:ai-door-window-table",
+      "package": "at-arch",
+      "namespace": "at-arch",
+      "local_name": "ai-door-window-table",
+      "params": [
+        "sel",
+        "pt"
+      ],
+      "source_file": "at-arch/at-arch.lsp",
+      "line": 1083,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：统计所选门窗块型号数量并用 table:make 落表，无交互、不弹框。\n  sel: 选择集 / 图元列表 / nil(全图 INSERT)；pt: 表格插入点。\n  return: 表格图元；无门窗或 pt 为 nil 返回 nil。\n  示例: (at-arch:ai-door-window-table (ssget '((0 . \"INSERT\"))) '(0 0 0))\n        (at-arch:ai-door-window-table nil '(0 0 0))"
     },
     {
       "name": "at-arch:ai-elev",
@@ -4273,7 +4604,7 @@
         "ss"
       ],
       "source_file": "at-block/at-block.lsp",
-      "line": 271,
+      "line": 272,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -4753,6 +5084,23 @@
       "doc": "最近连线：连接两条曲线最近的两个端点。返回线表。",
       "returns": "ename 列表或 nil",
       "example": "(at-curve:ai-connect-nearest (car (entsel)) (car (entsel)) nil)"
+    },
+    {
+      "name": "at-curve:ai-length-table",
+      "package": "at-curve",
+      "namespace": "at-curve",
+      "local_name": "ai-length-table",
+      "params": [
+        "curves",
+        "pt",
+        "group-by"
+      ],
+      "source_file": "at-curve/at-curve.lsp",
+      "line": 227,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：根据所选曲线生成段号/长度/累计长表格，支持按图层或块分组。\ncurves: 选择集、单个 ename 或 ename 列表；pt: 表格插入点；\ngroup-by: nil 不分组，\"layer\" 按图层，\"block\" 按块。\n返回表格 ename，失败返回 nil。\n示例: (at-curve:ai-length-table (ssget '((0 . \"LWPOLYLINE\"))) '(0 0 0) \"layer\")"
     },
     {
       "name": "at-curve:ai-midline",
@@ -6313,6 +6661,24 @@
       "example": "(at-dim:ai-station (car (entsel)) 20.0 2.0 nil 0.0)"
     },
     {
+      "name": "at-dim:ai-sum-dim",
+      "package": "at-dim",
+      "namespace": "at-dim",
+      "local_name": "ai-sum-dim",
+      "params": [
+        "ents",
+        "opts"
+      ],
+      "source_file": "at-dim/sum-dim.lsp",
+      "line": 249,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：对所选标注求和，可按图层/块分组并落为文字或表格。\nents 可为选择集/图元列表/nil（全图 DIMENSION）。\nopts 为字符串键 alist（均可省略）：\n  (\"group\" . nil/\"layer\"/\"block\")  分组方式，缺省不分组\n  (\"mode\" . nil/\"text\"/\"table\")    输出方式，缺省只计算不落图\n  (\"pt\" . (x y z))                    文字/表格插入点（mode 非空时必填）\n  (\"height\" . n)                      文字高度（mode=\"text\" 时可选）\n  (\"layer\" . \"层\")                  输出图元图层（nil=当前层）\n  (\"decimals\" . n)                    小数位数（缺省 @dim:units）\n  (\"title\" . \"标题\")                表格标题（缺省 标注求和）\n返回 ((\"count\" . n) (\"total\" . 数值) (\"groups\" . ((键 数量 合计)...))\n      (\"entity\" . ename/nil))；无有效标注或失败返回 nil，不弹模态框。",
+      "returns": "alist 或 nil",
+      "example": "(at-dim:ai-sum-dim (ssget '((0 . \"DIMENSION\"))) '((\"group\" . \"layer\") (\"mode\" . \"table\") (\"pt\" . (0 0 0))))"
+    },
+    {
       "name": "at-dim:ai-text-leader",
       "package": "at-dim",
       "namespace": "at-dim",
@@ -6409,6 +6775,36 @@
       "example": "(at-dim:ai-tolerance-text 30 \"H7\")"
     },
     {
+      "name": "at-documents:ai-copy-usage",
+      "package": "at-documents",
+      "namespace": "at-documents",
+      "local_name": "ai-copy-usage",
+      "params": [
+        "func-name"
+      ],
+      "source_file": "at-documents/at-documents.lsp",
+      "line": 106,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：复制指定函数的用法到系统剪贴板，成功返回用法字符串，失败 nil。\nfunc-name: 函数名字符串，如 \"block:insert\"。\n示例: (at-documents:ai-copy-usage \"block:insert\")"
+    },
+    {
+      "name": "at-documents:ai-gen-doc-site",
+      "package": "at-documents",
+      "namespace": "at-documents",
+      "local_name": "ai-gen-doc-site",
+      "params": [
+        "out-dir"
+      ],
+      "source_file": "at-documents/at-documents.lsp",
+      "line": 740,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：由 .libdoc 生成 Markdown 文档站，返回生成的文件路径列表，失败返回 nil。无交互。\nout-dir: 输出目录字符串；nil 时默认输出到 packages/at-documents/site/。\n示例: (at-documents:ai-gen-doc-site \"/tmp/at-documents-site/\")"
+    },
+    {
       "name": "at-edit:ai-add-vertex",
       "package": "at-edit",
       "namespace": "at-edit",
@@ -6418,7 +6814,7 @@
         "pt"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 590,
+      "line": 591,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -6602,6 +6998,24 @@
       "example": "(at-edit:ai-block-brush (car (entsel)) (ssget '((0 . \"INSERT\"))))"
     },
     {
+      "name": "at-edit:ai-block-wipeout",
+      "package": "at-edit",
+      "namespace": "at-edit",
+      "local_name": "ai-block-wipeout",
+      "params": [
+        "blocks",
+        "del"
+      ],
+      "source_file": "at-edit/pline.lsp",
+      "line": 1965,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用：给图块添加遮罩——按块定义内闭合边界生成遮罩(WIPEOUT)。\n参数: blocks 块名 / INSERT 图元 / 选择集 / 图元或块名列表；\n      del 非 nil 时生成后删除块内原边界（默认保留边界）。\n支持块内闭合 LWPOLYLINE/POLYLINE/CIRCLE/ELLIPSE/SPLINE 边界；\n遮罩写入块定义（被同一块的所有参照共享），置于块绘制顺序底层，\n跳过外部参照块与无闭合边界的块。\n返回: 新生成的 WIPEOUT 图元列表，未生成返回 nil。\n示例: (at-edit:ai-block-wipeout (ssget '((0 . \"INSERT\"))) nil)\n      (at-edit:ai-block-wipeout \"MYBLK\" T)",
+      "returns": "图元列表或 nil",
+      "example": "(at-edit:ai-block-wipeout (ssget '((0 . \"INSERT\"))) nil)"
+    },
+    {
       "name": "at-edit:ai-boundary",
       "package": "at-edit",
       "namespace": "at-edit",
@@ -6612,7 +7026,7 @@
         "layer"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1547,
+      "line": 1548,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -6773,6 +7187,26 @@
       "example": "(at-edit:ai-chamfer-corner (car (entsel)) (car (entsel)) 5 nil)"
     },
     {
+      "name": "at-edit:ai-chk-open",
+      "package": "at-edit",
+      "namespace": "at-edit",
+      "local_name": "ai-chk-open",
+      "params": [
+        "ents",
+        "tol",
+        "radius",
+        "layer"
+      ],
+      "source_file": "at-edit/chk-open.lsp",
+      "line": 69,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：检查曲线闭合情况，在开口端点画圆标记（mini_chk_open）。\n   支持 LINE/ARC/LWPOLYLINE/POLYLINE/SPLINE；CIRCLE/ELLIPSE 与已闭合\n   多段线视为闭合。端点距离在 tol 内视为相连，未与其它端点相连的\n   端点即开口位置，每个开口端点画一个圆（同位置只画一个）。\n   ents: 选择集 / ename / ename 列表，nil 返回 nil；\n   tol: 端点连接容差，nil 取 0.001；\n   radius: 标记圆半径，nil 按开口点包围盒对角线的 1% 自动取值；\n   layer: 标记圆图层，nil 沿用所在曲线图层。\n   返回 alist : ((\"open\" . 开口端点数) (\"closed\" . 已闭合曲线数)\n   (\"points\" . 开口点列表) (\"circles\" . 生成的圆图元列表))；\n   无有效曲线返回 nil。\n   示例: (at-edit:ai-chk-open (ssget) 0.001 nil nil)",
+      "returns": "alist 或 nil",
+      "example": "(at-edit:ai-chk-open (ssget) 0.001 nil nil)"
+    },
+    {
       "name": "at-edit:ai-circle-clean",
       "package": "at-edit",
       "namespace": "at-edit",
@@ -6842,7 +7276,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1290,
+      "line": 1291,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -6927,6 +7361,28 @@
       "doc": "相同连线：把两条折线按顶点一一连线（点数不同时取较小值）。\n   返回连线表，失败 nil。",
       "returns": "ename 列表或 nil",
       "example": "(at-edit:ai-connect-same (car (entsel)) (car (entsel)) nil)"
+    },
+    {
+      "name": "at-edit:ai-copy-along-curve",
+      "package": "at-edit",
+      "namespace": "at-edit",
+      "local_name": "ai-copy-along-curve",
+      "params": [
+        "obj",
+        "curve",
+        "count",
+        "spacing",
+        "layer",
+        "align"
+      ],
+      "source_file": "at-edit/edit-extra.lsp",
+      "line": 2665,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：沿路径曲线按弧长等距复制源图元，返回新图元表，失败返回 nil。\nobj: 源图元或图元表；curve: 路径曲线（LINE/ARC/CIRCLE/ELLIPSE/SPLINE/\nLWPOLYLINE/POLYLINE/HELIX）；count: 副本份数，按整条路径等分放在\nlen/count .. len；spacing: 弧长间距，优先于 count，自路径起点每 spacing\n复制一份；layer: 新图元图层（nil 保持源图层）；align: 非 nil 时按路径\n切线方向旋转副本（以源图元自身方向为基准）。\n示例: (at-edit:ai-copy-along-curve (car (entsel)) (car (entsel)) 5 nil nil T)",
+      "returns": "ename 列表或 nil",
+      "example": "(at-edit:ai-copy-along-curve (car (entsel)) (car (entsel)) nil 100.0 nil T)"
     },
     {
       "name": "at-edit:ai-copy-at-vertices",
@@ -7054,7 +7510,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1169,
+      "line": 1170,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -7089,7 +7545,7 @@
         "idx"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 791,
+      "line": 792,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -7165,7 +7621,7 @@
         "make-3d"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 672,
+      "line": 673,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -7183,7 +7639,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1352,
+      "line": 1353,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -7294,7 +7750,7 @@
         "ents"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1791,
+      "line": 2051,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -7386,7 +7842,7 @@
         "depth"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1718,
+      "line": 1719,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -7558,7 +8014,7 @@
         "tol"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2057,
+      "line": 2377,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -7736,6 +8192,25 @@
       "example": "(at-edit:ai-line-to-rect (car (entsel)) nil)"
     },
     {
+      "name": "at-edit:ai-line-union",
+      "package": "at-edit",
+      "namespace": "at-edit",
+      "local_name": "ai-line-union",
+      "params": [
+        "ents",
+        "tol",
+        "policy"
+      ],
+      "source_file": "at-edit/merge.lsp",
+      "line": 307,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：合并重线（mini_line_union）。\n   合并共线且重叠/相接的 LINE，并清理 LWPOLYLINE/POLYLINE 上冗余共线顶点。\n   ents: 选择集 / 图元名 / 图元列表，nil=全图；tol: 容差（nil 用 0.001）；\n   policy: 属性差异保留策略：\n     nil/\"same\"=仅合并同层同色同线型（默认）；\n     \"first\"=忽略属性差异合并，保留合并组最左（首条）线段的属性；\n     \"longest\"=忽略属性差异合并，保留合并组最长线段的属性。\n   返回 alist：((\"merged\" . 合并组数) (\"verts\" . 删除顶点数)\n   (\"polylines\" . 修改多段线数) (\"deleted\" . 删除原图元数))；无图元返回 nil。\n   示例: (at-edit:ai-line-union nil 0.001 \"longest\")",
+      "returns": "alist 或 nil",
+      "example": "(at-edit:ai-line-union (ssget) 0.001 \"same\")"
+    },
+    {
       "name": "at-edit:ai-line-with-circles",
       "package": "at-edit",
       "namespace": "at-edit",
@@ -7785,7 +8260,7 @@
         "mode"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 879,
+      "line": 880,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -7947,6 +8422,25 @@
       "example": "(at-edit:ai-multi-offset (ssget) '(1 2 3) -1)"
     },
     {
+      "name": "at-edit:ai-multimerge",
+      "package": "at-edit",
+      "namespace": "at-edit",
+      "local_name": "ai-multimerge",
+      "params": [
+        "kind",
+        "pairs",
+        "del"
+      ],
+      "source_file": "at-edit/merge.lsp",
+      "line": 710,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：合并图层 / 字样（文字样式）/ 线型（mini_multimerge）。\n   把源表项定义合并到目标表项：改写全图（含块定义内）图元引用，\n   必要时把源定义克隆为已有目标属性，del 非 nil 时删除源表项定义。\n   kind: \"layer\" / \"ltype\" / \"style\" / \"all\"（all 自动合并三类重复定义）；\n   pairs: 显式合并对 alist ((源 . 目标) ...)，nil=自动按相同属性合并；\n   del: 非 nil 删除源表项（内置 0/Defpoints/Continuous/Standard 等只改写不删除）。\n   返回 alist：((\"rewritten\" . 改写引用数) (\"deleted\" . 删除定义数)\n   (\"merged\" . 合并对数))；类型无效返回 nil。\n   示例: (at-edit:ai-multimerge \"layer\" '((\"WALL-A\" . \"WALL\")) T)",
+      "returns": "alist 或 nil",
+      "example": "(at-edit:ai-multimerge \"layer\" nil T)"
+    },
+    {
       "name": "at-edit:ai-object-convert",
       "package": "at-edit",
       "namespace": "at-edit",
@@ -8022,6 +8516,26 @@
       "doc": "AI 入口：以 p1->p2 为基准线，绘制 num 条平行线，返回直线图元列表。\n  p1/p2: 基准线两端点；num: 条数（>=1）；\n  gap: 间距（图面单位）；side: 1 = 左侧（p1->p2 逆时针方向），-1 = 右侧；\n  layer: 图层名，nil/空串用当前图层。\n  示例: (at-edit:ai-parallel-line '(0 0) '(100 0) 3 500 -1 nil)",
       "returns": "ename 列表或 nil",
       "example": "(at-edit:ai-parallel-line (getpoint) (getpoint) 3 500 1 nil)"
+    },
+    {
+      "name": "at-edit:ai-partial-offset",
+      "package": "at-edit",
+      "namespace": "at-edit",
+      "local_name": "ai-partial-offset",
+      "params": [
+        "ent",
+        "pt",
+        "dist",
+        "side"
+      ],
+      "source_file": "at-edit/pline.lsp",
+      "line": 2479,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：多段线局部偏移（mini_patrial_offset）。\n   ent: 多段线(POLYLINE/LWPOLYLINE)；pt: 点选位置，取离它最近的子段；\n   dist: 偏移距离（非 0）；side: 1 = 段方向左侧，-1 = 右侧，\n   缺省按 dist 符号（正=左侧，负=右侧）。\n   只沿该段法向平移该段两端点，相邻段随之连接；保留凸度、宽度、\n   图层与闭合标志。返回修改后的图元名，失败返回 nil。\n  示例: (at-edit:ai-partial-offset (car (entsel)) '(5 0) 2.0 1)",
+      "returns": "图元名或 nil",
+      "example": "(at-edit:ai-partial-offset (car (entsel)) '(5 0) 2.0 1)"
     },
     {
       "name": "at-edit:ai-paste-block",
@@ -8166,7 +8680,7 @@
         "arg"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1103,
+      "line": 1104,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8183,7 +8697,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1443,
+      "line": 1444,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8199,7 +8713,7 @@
         "inners"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1901,
+      "line": 2221,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8219,7 +8733,7 @@
         "ltype"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1870,
+      "line": 2190,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8238,7 +8752,7 @@
         "layer"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1835,
+      "line": 2155,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -8257,11 +8771,30 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 462,
+      "line": 463,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
       "doc": "AI 调用：把首尾相接的线/弧/多段线连接为多段线，返回新多段线列表\n参数: ents 图元或图元列表, tol 容差(nil=1e-6), del 删除原对象(nil=默认删除)\n示例: (at-edit:ai-pljoin (ssget) 0.01)"
+    },
+    {
+      "name": "at-edit:ai-polyout",
+      "package": "at-edit",
+      "namespace": "at-edit",
+      "local_name": "ai-polyout",
+      "params": [
+        "ents",
+        "del",
+        "layer"
+      ],
+      "source_file": "at-edit/edit-extra.lsp",
+      "line": 3075,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：带宽度多段线变线框（mini_mpolyout）。\n   把带全局宽度或逐段变宽的 LWPOLYLINE/POLYLINE 展开为闭合线框多段线：\n   开放多段线生成 1 条闭合轮廓（两侧偏移+端头封口），闭合多段线生成内外\n   2 条闭合环；直线段斜接、等宽弧段保留凸度、变宽弧段分段近似、变宽直线\n   按线性宽度偏移。ents: 图元/选择集/列表；del: 非 nil 且非 0 时删除源\n   多段线；layer: 新线框图层（nil 沿用源图层）。返回新线框图元名列表，\n   失败返回 nil。无宽度的多段线会被跳过。示例:\n   (at-edit:ai-polyout (car (entsel)) nil nil)",
+      "returns": "ename 列表或 nil",
+      "example": "(at-edit:ai-polyout (ssget) T nil)"
     },
     {
       "name": "at-edit:ai-pwidth",
@@ -8274,7 +8807,7 @@
         "head-tail"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 525,
+      "line": 526,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8292,7 +8825,7 @@
         "del-src"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1611,
+      "line": 1612,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8330,7 +8863,7 @@
         "layer"
       ],
       "source_file": "at-edit/rect.lsp",
-      "line": 78,
+      "line": 82,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8350,7 +8883,7 @@
         "layer"
       ],
       "source_file": "at-edit/rect.lsp",
-      "line": 42,
+      "line": 46,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8395,6 +8928,28 @@
       "example": "(at-edit:ai-rect-to-circle (car (entsel)) nil)"
     },
     {
+      "name": "at-edit:ai-rectang",
+      "package": "at-edit",
+      "namespace": "at-edit",
+      "local_name": "ai-rectang",
+      "params": [
+        "p1",
+        "p2",
+        "p3",
+        "chamfer",
+        "fillet",
+        "layer"
+      ],
+      "source_file": "at-edit/rect.lsp",
+      "line": 298,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：全能矩形（mini_3p_rectang），三点定矩形并可倒角或圆角。\n   p1/p2: 矩形一边的两个端点；p3: 第三点（确定另一方向宽度，取到\n   p1→p2 垂线的投影；也可直接给带符号的数字宽度，正值在 p1→p2 左侧）。\n   chamfer: 倒角距离，nil/0 不倒角，数字为四角等距，也支持 (d1 d2)；\n   fillet: 圆角半径，>0 时优先于倒角；layer: 图层名，nil 用当前图层。\n   倒角/圆角尺寸超过最短边时自动收缩以避免退化。返回 LWPOLYLINE 图元，\n   失败返回 nil。\n   示例: (at-edit:ai-rectang '(0 0) '(10 0) '(10 5) nil 1.0 \"rectangle\")",
+      "returns": "LWPOLYLINE 图元或 nil",
+      "example": "(at-edit:ai-rectang '(0 0) '(10 0) '(10 5) 1.0 nil nil)"
+    },
+    {
       "name": "at-edit:ai-region",
       "package": "at-edit",
       "namespace": "at-edit",
@@ -8422,7 +8977,7 @@
         "tol"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1235,
+      "line": 1236,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8776,6 +9331,26 @@
       "example": "(at-edit:ai-trace-copy (pickset:to-list (ssget)) 20 0 nil)"
     },
     {
+      "name": "at-edit:ai-trans-reg",
+      "package": "at-edit",
+      "namespace": "at-edit",
+      "local_name": "ai-trans-reg",
+      "params": [
+        "ents",
+        "src",
+        "dst",
+        "copy"
+      ],
+      "source_file": "at-edit/trans-reg.lsp",
+      "line": 270,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：四边形变形（四点透视变换）。把 src 四边形区域按透视映射变到 dst 四边形，\n   对选中图元几何点应用变换，返回处理后的图元名表，失败返回 nil。\n   ents: 图元（选择集/图元名/列表）；src/dst: 四个对应角点表（或 4 顶点多段线\n   图元名），顺序一一对应；copy: 非 nil 且非 0 时保留源图元、变换副本，缺省原位变换。\n   支持 LINE/LWPOLYLINE/POLYLINE/POINT/TEXT/MTEXT/ATTRIB/ATTDEF/SOLID/TRACE/\n   3DFACE；其余类型跳过。示例:\n   (at-edit:ai-trans-reg (pickset:to-list (ssget))\n     '((0 0) (100 0) (100 100) (0 100))\n     '((0 0) (120 10) (110 90) (-10 100)) nil)",
+      "returns": "图元名列表或 nil",
+      "example": "(at-edit:ai-trans-reg (ssget) '((0 0) (10 0) (10 10) (0 10)) '((0 0) (20 0) (20 5) (0 5)) nil)"
+    },
+    {
       "name": "at-edit:ai-triangle",
       "package": "at-edit",
       "namespace": "at-edit",
@@ -8897,11 +9472,26 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1748,
+      "line": 1749,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
       "doc": "AI 调用：由闭合边界生成遮罩(WIPEOUT)，返回遮罩图元名\n参数: ent 闭合多段线/圆/椭圆/样条, del 删除边界对象(nil=保留)\n示例: (at-edit:ai-wipeout (car (entsel)))"
+    },
+    {
+      "name": "at-edit:ai-wipeout-frame",
+      "package": "at-edit",
+      "namespace": "at-edit",
+      "local_name": "ai-wipeout-frame",
+      "params": [
+        "state"
+      ],
+      "source_file": "at-edit/pline.lsp",
+      "line": 2084,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用：查询或设置遮罩外框显示状态(WIPEOUTFRAME)\n参数: state=nil 查询当前值；0 关闭；1 显示并打印；2 仅显示不打印；\n      T 开启；字符串 ON/OFF/TOGGLE 切换开关\n返回: 设置后的整数值，变量不可用/设置失败返回 nil\n示例: (at-edit:ai-wipeout-frame nil) => 1\n      (at-edit:ai-wipeout-frame 0) => 0\n      (at-edit:ai-wipeout-frame \"TOGGLE\") => 1"
     },
     {
       "name": "at-edit:ai-z0",
@@ -8986,7 +9576,7 @@
         "sel"
       ],
       "source_file": "at-elec/elec-table.lsp",
-      "line": 546,
+      "line": 550,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -9004,7 +9594,7 @@
         "pt"
       ],
       "source_file": "at-elec/elec-table.lsp",
-      "line": 659,
+      "line": 663,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -9022,7 +9612,7 @@
         "cable-type"
       ],
       "source_file": "at-elec/ai.lsp",
-      "line": 139,
+      "line": 449,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9039,7 +9629,7 @@
         "sel"
       ],
       "source_file": "at-elec/elec-table.lsp",
-      "line": 304,
+      "line": 308,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -9057,7 +9647,7 @@
         "pt"
       ],
       "source_file": "at-elec/elec-table.lsp",
-      "line": 648,
+      "line": 652,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -9076,11 +9666,11 @@
         "start"
       ],
       "source_file": "at-elec/ai.lsp",
-      "line": 104,
+      "line": 439,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：给曲线回路编号，返回编号数量。\n  sel 为选择集/ename/ename 列表；prefix 为 nil 时取配置；start 为 nil 时取配置。\n  示例: (@elec:ai-circut-numbering (ssget '((0 . \"*line\"))) \"WL\" 1)",
+      "doc": "AI 入口：给曲线回路编号，返回编号数量（无交互）。\n  sel 为选择集/ename/ename 列表；prefix 为 nil 时取配置；start 为 nil 时取配置。\n  方向/偏移/图层/编组取配置 @elec:circut-direction / offset / layer / group，\n  编号文字自动放入指定图层并与回路线编组；可用 @elec:circut-numbering-core 覆盖。\n  示例: (@elec:ai-circut-numbering (ssget '((0 . \"*line\"))) \"WL\" 1)",
       "returns": "整数",
       "example": "(@elec:ai-circut-numbering (ssget '((0 . \"*line\"))) \"WL\" 1)"
     },
@@ -9091,7 +9681,7 @@
       "local_name": "ai-clipboard-import",
       "params": [],
       "source_file": "at-elec/elec-table.lsp",
-      "line": 819,
+      "line": 823,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -9108,7 +9698,7 @@
         "sel"
       ],
       "source_file": "at-elec/ai.lsp",
-      "line": 93,
+      "line": 265,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -9125,13 +9715,33 @@
         "rows"
       ],
       "source_file": "at-elec/elec-table.lsp",
-      "line": 743,
+      "line": 747,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
       "doc": "AI 入口：校验回路表行数据（行 alist 列表或二维表，二维表首行为表头）。\n   必需列：@elec:table-required-fields（回路号/设备/功率）。\n   检查：缺列（必需列）、重复回路号、功率非数字。\n   返回 ((\"ok\" . 通过行数) (\"errors\" . (\"第 n 行: ...\"...)) (\"rows\" . 规范化行表))。\n   说明：错误行仍保留在 rows 中便于修正；重复回路号报在第 2 条及之后的行。",
       "returns": "alist",
       "example": "(@elec:ai-import-rows '(((\"回路号\" . \"WL-01\") (\"设备\" . \"灯\") (\"功率\" . 10))))"
+    },
+    {
+      "name": "@elec:ai-insert-equip",
+      "package": "at-elec",
+      "namespace": "@elec",
+      "local_name": "ai-insert-equip",
+      "params": [
+        "name",
+        "pt",
+        "watt",
+        "circuit"
+      ],
+      "source_file": "at-elec/ai.lsp",
+      "line": 703,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：按属性模板插入设备图块并写入功率/回路号属性，无交互。\n   name 为设备类型或块名（如 \"灯具\"）；pt 为插入点（nil 取 (0 0 0)）；\n   watt 为功率(W)，nil 取模板默认；circuit 为回路号，nil 为空串。\n   自动为块补充不可见 ATTDEF 并写入属性值，成功返回块 ename，失败 nil。\n   示例: (@elec:ai-insert-equip \"灯具\" '(0 0 0) 40 \"WL-01\")",
+      "returns": "ename 或 nil",
+      "example": "(@elec:ai-insert-equip \"灯具\" '(0 0 0) 40 \"WL-01\")"
     },
     {
       "name": "@elec:ai-load-stat",
@@ -9142,7 +9752,7 @@
         "sel"
       ],
       "source_file": "at-elec/ai.lsp",
-      "line": 81,
+      "line": 253,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -9160,7 +9770,7 @@
         "sel"
       ],
       "source_file": "at-elec/elec-table.lsp",
-      "line": 462,
+      "line": 466,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -9185,6 +9795,25 @@
       "doc": "简化版：折线电杆线（每节点一杆：短竖线 + 横担），返回图元表，失败 nil。\n  pts: 电杆点位表（>=2 点）；towers: 电杆高度（缺省 800，>0），横担长取 0.5 倍杆高。\n  示例: (@elec:ai-power-line '((0 0) (5000 0) (10000 0)) 800)",
       "returns": "ename 列表或 nil",
       "example": "(@elec:ai-power-line '((0 0) (5000 0)) 800)"
+    },
+    {
+      "name": "@elec:ai-set-equip-attrs",
+      "package": "at-elec",
+      "namespace": "@elec",
+      "local_name": "ai-set-equip-attrs",
+      "params": [
+        "ent",
+        "watt",
+        "circuit"
+      ],
+      "source_file": "at-elec/ai.lsp",
+      "line": 737,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：给已有设备块补充/更新功率与回路号属性，返回块 ename，失败 nil。\n   watt/circuit 为 nil 时保留原属性值（无原值时取模板默认/空串），无交互。\n   示例: (@elec:ai-set-equip-attrs (car (entsel)) 100 \"WL-02\")",
+      "returns": "ename 或 nil",
+      "example": "(@elec:ai-set-equip-attrs (car (entsel)) 100 \"WL-02\")"
     },
     {
       "name": "at-evac:ai-cae-demo",
@@ -9842,6 +10471,23 @@
       "example": "(at-hotel:ai-demo '(0 0))"
     },
     {
+      "name": "at-hotel:ai-door-schedule",
+      "package": "at-hotel",
+      "namespace": "at-hotel",
+      "local_name": "ai-door-schedule",
+      "params": [
+        "file"
+      ],
+      "source_file": "at-hotel/opening.lsp",
+      "line": 390,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "导出门套与五金表（在门窗表基础上补充分类、门套宽、门扇尺寸、五金配置）。\n  分类：房门 / 卫生间门 / 防火门 / 窗 / 洞口；file 非空时写 UTF-8 CSV。\n  返回二维表：楼层 房号 编号 类型 分类 洞宽mm 洞高mm 门套宽mm 门扇尺寸mm 五金配置。\n  示例: (at-hotel:ai-door-schedule \"d:/hotel-doors.csv\")",
+      "returns": "二维表或 nil",
+      "example": "(at-hotel:ai-door-schedule \"d:/hotel-doors.csv\")"
+    },
+    {
       "name": "at-hotel:ai-door-window-add",
       "package": "at-hotel",
       "namespace": "at-hotel",
@@ -9879,7 +10525,7 @@
         "sill"
       ],
       "source_file": "at-hotel/opening.lsp",
-      "line": 406,
+      "line": 603,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9911,7 +10557,7 @@
       "local_name": "ai-door-window-scan",
       "params": [],
       "source_file": "at-hotel/opening.lsp",
-      "line": 361,
+      "line": 558,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9936,7 +10582,7 @@
         "kind"
       ],
       "source_file": "at-hotel/opening.lsp",
-      "line": 303,
+      "line": 500,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9958,7 +10604,7 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "把房间/饰面/FF&E/门窗/工程量/检查报告导出为 Excel 多工作表 XML 工作簿。\n  file: 输出 .xml 路径；wall-height: 墙高 mm，缺省 3000。成功返回文件路径。\n  可用 Excel / WPS 直接打开（SpreadsheetML 2003 多 Sheet）。\n  示例: (at-hotel:ai-export-workbook \"d:/hotel-workbook.xml\" 3000)",
+      "doc": "把房间/饰面/FF&E/门窗/门套五金/工程量/检查报告导出为 Excel 多工作表 XML 工作簿。\n  file: 输出 .xml 路径；wall-height: 墙高 mm，缺省 3000。成功返回文件路径。\n  可用 Excel / WPS 直接打开（SpreadsheetML 2003 多 Sheet）。\n  示例: (at-hotel:ai-export-workbook \"d:/hotel-workbook.xml\" 3000)",
       "returns": "字符串或 nil",
       "example": "(at-hotel:ai-export-workbook \"d:/hotel-workbook.xml\" 3000)"
     },
@@ -10334,6 +10980,23 @@
       "doc": "按饰面编号汇总工程量，返回二维表（编号/部位/单位/数量/房间数）。\n  wall-height: 墙高 mm，缺省 3000；file 非空时写 UTF-8 CSV。\n  示例: (at-hotel:ai-finish-summary \"d:/hotel-qty-summary.csv\" 3000)",
       "returns": "二维表或 nil",
       "example": "(at-hotel:ai-finish-summary \"d:/hotel-qty-summary.csv\" 3000)"
+    },
+    {
+      "name": "at-hotel:ai-hardware-summary",
+      "package": "at-hotel",
+      "namespace": "at-hotel",
+      "local_name": "ai-hardware-summary",
+      "params": [
+        "file"
+      ],
+      "source_file": "at-hotel/opening.lsp",
+      "line": 433,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "汇总全部门窗的五金数量，返回二维表（五金名称 数量 门窗数）。\n  file 非空时写 UTF-8 CSV。\n  示例: (at-hotel:ai-hardware-summary \"d:/hotel-hardware.csv\")",
+      "returns": "二维表或 nil",
+      "example": "(at-hotel:ai-hardware-summary \"d:/hotel-hardware.csv\")"
     },
     {
       "name": "at-hotel:ai-opening-add",
@@ -10829,6 +11492,56 @@
       "example": "(@hvac:ai-fengji-stat nil)"
     },
     {
+      "name": "@hvac:ai-floor-heating",
+      "package": "at-hvac",
+      "namespace": "@hvac",
+      "local_name": "ai-floor-heating",
+      "params": [
+        "boundary",
+        "spacing",
+        "diameter"
+      ],
+      "source_file": "at-hvac/floor-heating.lsp",
+      "line": 396,
+      "interactive": true,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：在闭合多段线内绘制蛇形地暖盘管，返回 ename；失败返回 nil。\nspacing/diameter 为 nil 时使用配置默认值（150mm / 20mm）。\n示例: (@hvac:ai-floor-heating (car (entsel)) 150 20)"
+    },
+    {
+      "name": "@hvac:ai-floor-heating-config",
+      "package": "at-hvac",
+      "namespace": "@hvac",
+      "local_name": "ai-floor-heating-config",
+      "params": [
+        "spacing",
+        "diameter"
+      ],
+      "source_file": "at-hvac/floor-heating.lsp",
+      "line": 386,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：读取或设置地暖盘管默认间距/管径配置。\nspacing/diameter 均为 nil 时只读取；传入正数则写入配置。\n返回 ((\"spacing\" . 间距) (\"diameter\" . 管径))。\n示例: (@hvac:ai-floor-heating-config 200 20)"
+    },
+    {
+      "name": "@hvac:ai-floor-heating-spiral",
+      "package": "at-hvac",
+      "namespace": "@hvac",
+      "local_name": "ai-floor-heating-spiral",
+      "params": [
+        "boundary",
+        "spacing",
+        "diameter"
+      ],
+      "source_file": "at-hvac/floor-heating.lsp",
+      "line": 402,
+      "interactive": true,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：在闭合多段线内绘制螺旋形地暖盘管，返回 ename；失败返回 nil。\nspacing/diameter 为 nil 时使用配置默认值（150mm / 20mm）。\n示例: (@hvac:ai-floor-heating-spiral (car (entsel)) 150 20)"
+    },
+    {
       "name": "@hvac:ai-pipe-network-check",
       "package": "at-hvac",
       "namespace": "@hvac",
@@ -10960,7 +11673,7 @@
         "step-drop"
       ],
       "source_file": "at-interior/detail2.lsp",
-      "line": 85,
+      "line": 88,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -11002,7 +11715,7 @@
         "cord"
       ],
       "source_file": "at-interior/furniture.lsp",
-      "line": 208,
+      "line": 299,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -11023,7 +11736,7 @@
         "depth"
       ],
       "source_file": "at-interior/detail2.lsp",
-      "line": 19,
+      "line": 22,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -11089,6 +11802,30 @@
       "example": "示例: (at-interior:ai-flex '(0 0) '(1000 0) 25)"
     },
     {
+      "name": "at-interior:ai-gdgpm",
+      "package": "at-interior",
+      "namespace": "at-interior",
+      "local_name": "ai-gdgpm",
+      "params": [
+        "p1",
+        "p2",
+        "low-h",
+        "high-h",
+        "low-w",
+        "depth",
+        "doors",
+        "typ"
+      ],
+      "source_file": "at-interior/furniture.lsp",
+      "line": 415,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "高低柜组合平面/剖面：低柜(左)+高柜(右)并排，按 typ 切换视图。\n  p1 p2 底边起终点(总宽)；low-h 低柜高(缺省800)；high-h 高柜高\n  (缺省2100，需>low-h)；low-w 低柜宽(缺省总宽40%，需0<low-w<总宽)；\n  depth 平面深度(缺省600，仅 plan 使用)；doors 各柜门扇数(缺省2)；\n  typ \"sec\" 剖面(缺省，高低轮廓+对齐线+搁板) / \"plan\" 平面\n  (外轮廓+低/高柜分界+门分格+拉手)。尺寸无效返回 nil。",
+      "returns": "成功返回图元名表，失败返回 nil",
+      "example": "示例: (at-interior:ai-gdgpm '(0 0) '(2400 0) 800 2100 900 600 2 \"sec\")"
+    },
+    {
       "name": "at-interior:ai-glass-wall",
       "package": "at-interior",
       "namespace": "at-interior",
@@ -11101,7 +11838,7 @@
         "door-pos"
       ],
       "source_file": "at-interior/furniture.lsp",
-      "line": 252,
+      "line": 343,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -11189,6 +11926,90 @@
       "doc": "灯具平面：沿闭合曲线按等距布置灯具符号(圆r50+斜十字)，或 INSERT 块。\n  pline-ent 闭合曲线 ename；dist 间距(缺省1000)；blk 灯具块名(可空)。",
       "returns": "成功返回图元名表，失败返回 nil",
       "example": "示例: (at-interior:ai-light-plan (car (entsel \"选曲线: \")) 1000 nil)"
+    },
+    {
+      "name": "at-interior:ai-mfdb",
+      "package": "at-interior",
+      "namespace": "at-interior",
+      "local_name": "ai-mfdb",
+      "params": [
+        "p1",
+        "p2",
+        "typ",
+        "height",
+        "sill"
+      ],
+      "source_file": "at-interior/doorwin.lsp",
+      "line": 180,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：门窗剖面/立面符号（门/窗/组合），返回图元表。\n  p1 p2: 洞口底边两端点；typ: \"door\" 门 / \"window\" 窗（缺省）/\n  \"combo\" 门+侧窗组合；height: 门窗高度（窗缺省 1500，门/组合\n  缺省 2100）；sill: 窗台高（窗缺省 900，门/组合缺省 0）。\n  画法：窗=外框+内框+中梃+水平分格线；门=外框+门扇+拉手；\n  组合=左侧门+右侧窗（窗顶与门顶齐平）。尺寸无效返回 nil。\n  示例: (at-interior:ai-mfdb '(0 0) '(1500 0) \"window\" 1500 900)",
+      "returns": "图元表或 nil",
+      "example": "(at-interior:ai-mfdb p1 p2 \"window\" 1500 900)"
+    },
+    {
+      "name": "at-interior:ai-mfpm",
+      "package": "at-interior",
+      "namespace": "at-interior",
+      "local_name": "ai-mfpm",
+      "params": [
+        "p1",
+        "p2",
+        "typ",
+        "wall-thk",
+        "side"
+      ],
+      "source_file": "at-interior/doorwin.lsp",
+      "line": 107,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：门窗平面符号（门/窗/组合），返回图元表。\n  p1 p2: 门窗洞口两端点（沿墙线）；typ: \"door\" 门 / \"window\" 窗\n  （缺省）/ \"combo\" 门+侧窗组合；wall-thk: 墙厚（缺省 200）；\n  side: 门开启侧 0 左（缺省）/ 1 右。\n  画法：窗=外框+内框+双玻璃线；门=门垛线+门扇+90° 开启弧；\n  组合=门扇+侧窗（门宽取 900 与总宽一半的较小值）。尺寸无效返回 nil。\n  示例: (at-interior:ai-mfpm '(0 0) '(1500 0) \"window\" 200 0)",
+      "returns": "图元表或 nil",
+      "example": "(at-interior:ai-mfpm p1 p2 \"window\" 200 0)"
+    },
+    {
+      "name": "at-interior:ai-panel",
+      "package": "at-interior",
+      "namespace": "at-interior",
+      "local_name": "ai-panel",
+      "params": [
+        "p1",
+        "p2",
+        "height",
+        "panel-w",
+        "trim",
+        "cab-h"
+      ],
+      "source_file": "at-interior/furniture.lsp",
+      "line": 208,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "装修面板：外轮廓+收口内框+背板(STITCH 填充)+竖向分格+底部柜体。\n  p1 p2 面板底边起终点；height 面板高(缺省2400)；panel-w 背板分格宽\n  (缺省600)；trim 四周收口线条宽(缺省50)；cab-h 底部柜体高(缺省800，\n    0=不画柜体)。尺寸无效返回 nil。",
+      "returns": "成功返回图元名表，失败返回 nil",
+      "example": "示例: (at-interior:ai-panel '(0 0) '(2400 0) 2400 600 50 800)"
+    },
+    {
+      "name": "at-interior:ai-pipe-break",
+      "package": "at-interior",
+      "namespace": "at-interior",
+      "local_name": "ai-pipe-break",
+      "params": [
+        "p1",
+        "p2",
+        "amp",
+        "gap"
+      ],
+      "source_file": "at-interior/detail2.lsp",
+      "line": 217,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：圆管剖断线（沿 p1→p2 的双 S 形波浪断线），返回图元表。\n  p1 p2: 剖断线两端点（通常为圆管直径两端）；\n  amp: 波幅（缺省 线长/12）；gap: 双线间距（缺省 线长/8）。\n  画法：中心线按正弦波起伏，再沿垂直方向对称偏移 ±gap/2 生成两条\n  平行折断线（LWPOLYLINE），用于圆管剖切后的断线表达。\n  示例: (at-interior:ai-pipe-break '(0 0) '(100 0) 8 12)",
+      "returns": "图元表或 nil",
+      "example": "(at-interior:ai-pipe-break p1 p2 nil nil)"
     },
     {
       "name": "at-interior:ai-pipe-double",
@@ -11385,7 +12206,7 @@
         "thick"
       ],
       "source_file": "at-interior/detail2.lsp",
-      "line": 160,
+      "line": 163,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -11767,7 +12588,7 @@
         "prefix"
       ],
       "source_file": "at-layer/layers-ext.lsp",
-      "line": 569,
+      "line": 830,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -11835,7 +12656,7 @@
         "out-file"
       ],
       "source_file": "at-layer/layers-ext.lsp",
-      "line": 672,
+      "line": 933,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -11884,7 +12705,7 @@
         "ents"
       ],
       "source_file": "at-layer/layers-ext.lsp",
-      "line": 189,
+      "line": 268,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -11935,7 +12756,7 @@
         "ents"
       ],
       "source_file": "at-layer/layers-ext.lsp",
-      "line": 259,
+      "line": 338,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -11967,7 +12788,7 @@
         "keep"
       ],
       "source_file": "at-layer/layers-ext.lsp",
-      "line": 457,
+      "line": 718,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -12038,7 +12859,7 @@
         "order"
       ],
       "source_file": "at-layer/layers-ext.lsp",
-      "line": 629,
+      "line": 890,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -12055,7 +12876,7 @@
         "ents"
       ],
       "source_file": "at-layer/layers-ext.lsp",
-      "line": 342,
+      "line": 597,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -12079,6 +12900,23 @@
       "doc": "AI 入口：只解锁实体所在的层，锁定其它所有层，返回层名表。",
       "returns": "层名列表或 nil",
       "example": "(@layer:ai-lock-others (car (entsel)))"
+    },
+    {
+      "name": "@layer:ai-lock-reactor",
+      "package": "at-layer",
+      "namespace": "@layer",
+      "local_name": "ai-lock-reactor",
+      "params": [
+        "on"
+      ],
+      "source_file": "at-layer/layers-ext.lsp",
+      "line": 587,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：启用/关闭锁定实体保护反应器。启用后命令修改/删除带 LAYERLOCK 标记的实体会被自动恢复；on 非 nil 启用，nil 关闭。返回启用状态 t/nil",
+      "returns": "启用返回 t，关闭返回 nil",
+      "example": "(@layer:ai-lock-reactor t)"
     },
     {
       "name": "@layer:ai-make-layers",
@@ -12383,7 +13221,7 @@
       "local_name": "ai-show-hidden",
       "params": [],
       "source_file": "at-layer/layers-ext.lsp",
-      "line": 230,
+      "line": 309,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -12416,7 +13254,7 @@
         "layers"
       ],
       "source_file": "at-layer/layers-ext.lsp",
-      "line": 502,
+      "line": 763,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -12442,13 +13280,31 @@
       "example": "(@layer:ai-thaw '(\"WALL\" \"DIM\"))"
     },
     {
+      "name": "@layer:ai-toggle-state",
+      "package": "at-layer",
+      "namespace": "@layer",
+      "local_name": "ai-toggle-state",
+      "params": [
+        "name-a",
+        "name-b"
+      ],
+      "source_file": "at-layer/layers-ext.lsp",
+      "line": 196,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：一键在两份图层状态间切换(缺省 A/B)。两个状态都未保存时先把当前状态存为第一个；只缺一个时把当前状态存入该槽再切到另一份",
+      "returns": "切换到的状态名，失败返回 nil",
+      "example": "(@layer:ai-toggle-state \"A\" \"B\")"
+    },
+    {
       "name": "@layer:ai-un-isolate",
       "package": "at-layer",
       "namespace": "@layer",
       "local_name": "ai-un-isolate",
       "params": [],
       "source_file": "at-layer/layers-ext.lsp",
-      "line": 300,
+      "line": 379,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -12465,7 +13321,7 @@
         "ents"
       ],
       "source_file": "at-layer/layers-ext.lsp",
-      "line": 396,
+      "line": 657,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -12480,13 +13336,119 @@
       "local_name": "ai-unlock-all",
       "params": [],
       "source_file": "at-layer/layers-ext.lsp",
-      "line": 431,
+      "line": 692,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
       "doc": "AI 入口：移除图中所有实体的 LAYERLOCK 标记",
       "returns": "被移除标记的实体数量",
       "example": "(@layer:ai-unlock-all)"
+    },
+    {
+      "name": "@layer:ai-vp-freeze",
+      "package": "at-layer",
+      "namespace": "@layer",
+      "local_name": "ai-vp-freeze",
+      "params": [
+        "vport",
+        "layers"
+      ],
+      "source_file": "at-layer/layer-vplayer.lsp",
+      "line": 255,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：在指定视口内冻结图层（VPLAYER，只影响该视口）",
+      "returns": "处理成功的视口 ename 表，失败返回 nil",
+      "example": "(@layer:ai-vp-freeze vport '(\"WALL\"))"
+    },
+    {
+      "name": "@layer:ai-vp-thaw",
+      "package": "at-layer",
+      "namespace": "@layer",
+      "local_name": "ai-vp-thaw",
+      "params": [
+        "vport",
+        "layers"
+      ],
+      "source_file": "at-layer/layer-vplayer.lsp",
+      "line": 271,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：在指定视口内解冻图层（VPLAYER，只影响该视口）",
+      "returns": "处理成功的视口 ename 表，失败返回 nil",
+      "example": "(@layer:ai-vp-thaw vport '(\"WALL\"))"
+    },
+    {
+      "name": "@layer:ai-vplayer",
+      "package": "at-layer",
+      "namespace": "@layer",
+      "local_name": "ai-vplayer",
+      "params": [
+        "vport",
+        "layers-state"
+      ],
+      "source_file": "at-layer/layer-vplayer.lsp",
+      "line": 337,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：设置视口图层状态并保存到视口 xdata(APPID LAYERVP)，同时立即应用。\n   vport 为视口 ename（或 ename 表/选择集）；layers-state 为 (图层名 . 状态) 对列表\n   或 (\"图层\" \"状态\") 两元素表，状态取 on/off/freeze/thaw。\n   freeze/thaw 通过 VPLAYER 只作用于该视口；on/off 作用于图层表。\n   返回已应用 (图层名 . 状态) 对列表，失败返回 nil。\n   示例: (@layer:ai-vplayer vport '((\"WALL\" . \"freeze\")))",
+      "returns": "已应用 (图层名 . 状态) 对列表 / nil",
+      "example": "(@layer:ai-vplayer vport '((\"WALL\" . \"freeze\")))"
+    },
+    {
+      "name": "@layer:ai-vplayer-apply",
+      "package": "at-layer",
+      "namespace": "@layer",
+      "local_name": "ai-vplayer-apply",
+      "params": [
+        "vport"
+      ],
+      "source_file": "at-layer/layer-vplayer.lsp",
+      "line": 395,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：把视口上已保存的图层状态应用到该视口",
+      "returns": "已应用 (图层名 . 状态) 对列表 / nil",
+      "example": "(@layer:ai-vplayer-apply vport)"
+    },
+    {
+      "name": "@layer:ai-vplayer-match",
+      "package": "at-layer",
+      "namespace": "@layer",
+      "local_name": "ai-vplayer-match",
+      "params": [
+        "src-vport",
+        "dst-vports"
+      ],
+      "source_file": "at-layer/layer-vplayer.lsp",
+      "line": 412,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：把源视口的图层状态复制到目标视口并应用",
+      "returns": "目标视口套用成功列表，失败返回 nil",
+      "example": "(@layer:ai-vplayer-match src dst)"
+    },
+    {
+      "name": "@layer:ai-vplayer-query",
+      "package": "at-layer",
+      "namespace": "@layer",
+      "local_name": "ai-vplayer-query",
+      "params": [
+        "vport"
+      ],
+      "source_file": "at-layer/layer-vplayer.lsp",
+      "line": 381,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：读取视口上已保存的图层状态",
+      "returns": "(图层名 . 状态) 对列表 / nil",
+      "example": "(@layer:ai-vplayer-query vport)"
     },
     {
       "name": "@layout:ai-align-drawing",
@@ -12498,7 +13460,7 @@
         "pt"
       ],
       "source_file": "at-layout/layout-extra2.lsp",
-      "line": 310,
+      "line": 353,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -12561,7 +13523,7 @@
         "layer"
       ],
       "source_file": "at-layout/layout-extra2.lsp",
-      "line": 397,
+      "line": 447,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -12581,7 +13543,7 @@
         "layout-name"
       ],
       "source_file": "at-layout/layout.lsp",
-      "line": 404,
+      "line": 395,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -12598,7 +13560,7 @@
         "layout"
       ],
       "source_file": "at-layout/layout.lsp",
-      "line": 295,
+      "line": 278,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -12616,7 +13578,7 @@
         "target"
       ],
       "source_file": "at-layout/layout.lsp",
-      "line": 194,
+      "line": 226,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -12634,7 +13596,7 @@
         "filter"
       ],
       "source_file": "at-layout/layout.lsp",
-      "line": 350,
+      "line": 341,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -12651,7 +13613,7 @@
         "ents"
       ],
       "source_file": "at-layout/plot.lsp",
-      "line": 177,
+      "line": 188,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -12707,7 +13669,7 @@
         "corner2"
       ],
       "source_file": "at-layout/plot.lsp",
-      "line": 217,
+      "line": 228,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -12724,7 +13686,7 @@
         "mode"
       ],
       "source_file": "at-layout/layout-extra2.lsp",
-      "line": 386,
+      "line": 436,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -12811,7 +13773,7 @@
         "layer"
       ],
       "source_file": "at-layout/vport.lsp",
-      "line": 123,
+      "line": 139,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -12849,7 +13811,7 @@
         "gap"
       ],
       "source_file": "at-layout/vport.lsp",
-      "line": 55,
+      "line": 62,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -12867,7 +13829,7 @@
         "layers-state"
       ],
       "source_file": "at-layout/vport.lsp",
-      "line": 348,
+      "line": 384,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -12884,7 +13846,7 @@
         "vport"
       ],
       "source_file": "at-layout/vport.lsp",
-      "line": 417,
+      "line": 453,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -12911,6 +13873,57 @@
       "example": "(@layout:ai-vplayer-invert (car (@layout:vports)) nil)"
     },
     {
+      "name": "@layout:ai-vplayer-iso",
+      "package": "at-layout",
+      "namespace": "@layout",
+      "local_name": "ai-vplayer-iso",
+      "params": [
+        "vports"
+      ],
+      "source_file": "at-layout/vport.lsp",
+      "line": 774,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：视口分离——打开所选视口，关闭同布局其余视口（组合 F1+F2）。\nvports: 视口 ename 表 / 选择集（同一布局），主视口(id=1)始终跳过。\n成功返回已打开的所选视口 ename 列表，失败返回 nil。\n示例: (@layout:ai-vplayer-iso (@layout:vports))",
+      "returns": "已打开视口 ename 列表 / nil",
+      "example": "示例: (@layout:ai-vplayer-iso (list (car (@layout:vports))))"
+    },
+    {
+      "name": "@layout:ai-vplayer-off",
+      "package": "at-layout",
+      "namespace": "@layout",
+      "local_name": "ai-vplayer-off",
+      "params": [
+        "vports"
+      ],
+      "source_file": "at-layout/vport.lsp",
+      "line": 704,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：关闭一组视口的显示（Display=False，不删除视口，提升显示速度）。\nvports: 视口 ename 表 / 选择集。图纸空间主视口(id=1)自动跳过。\n成功返回已关闭视口 ename 列表，失败返回 nil（无有效视口或 VLA 不支持）。\n示例: (@layout:ai-vplayer-off (cdr (@layout:vports)))",
+      "returns": "已关闭视口 ename 列表 / nil",
+      "example": "示例: (@layout:ai-vplayer-off (@layout:vports))"
+    },
+    {
+      "name": "@layout:ai-vplayer-on",
+      "package": "at-layout",
+      "namespace": "@layout",
+      "local_name": "ai-vplayer-on",
+      "params": [
+        "vports"
+      ],
+      "source_file": "at-layout/vport.lsp",
+      "line": 739,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：打开一组已关闭视口的显示（Display=True）。\nvports: 视口 ename 表 / 选择集。图纸空间主视口(id=1)自动跳过。\n成功返回已打开视口 ename 列表，失败返回 nil（无有效视口或 VLA 不支持）。\n示例: (@layout:ai-vplayer-on (@layout:vports))",
+      "returns": "已打开视口 ename 列表 / nil",
+      "example": "示例: (@layout:ai-vplayer-on (@layout:vports))"
+    },
+    {
       "name": "@layout:ai-vplayer-query",
       "package": "at-layout",
       "namespace": "@layout",
@@ -12919,7 +13932,7 @@
         "vport"
       ],
       "source_file": "at-layout/vport.lsp",
-      "line": 394,
+      "line": 430,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -12936,7 +13949,7 @@
         "vports"
       ],
       "source_file": "at-layout/layout-extra2.lsp",
-      "line": 272,
+      "line": 315,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -12955,7 +13968,7 @@
         "gray"
       ],
       "source_file": "at-layout/vport.lsp",
-      "line": 485,
+      "line": 534,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -12973,7 +13986,7 @@
         "lock"
       ],
       "source_file": "at-layout/vport.lsp",
-      "line": 203,
+      "line": 229,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -12992,7 +14005,7 @@
         "h"
       ],
       "source_file": "at-layout/layout-extra2.lsp",
-      "line": 221,
+      "line": 254,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -13010,7 +14023,7 @@
         "n"
       ],
       "source_file": "at-layout/layout-extra2.lsp",
-      "line": 98,
+      "line": 113,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -13028,7 +14041,7 @@
         "ang"
       ],
       "source_file": "at-layout/layout-extra2.lsp",
-      "line": 181,
+      "line": 205,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -13045,7 +14058,7 @@
         "layers"
       ],
       "source_file": "at-layout/vport.lsp",
-      "line": 545,
+      "line": 605,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -13246,7 +14259,7 @@
         "rot"
       ],
       "source_file": "at-library/local.lsp",
-      "line": 522,
+      "line": 650,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -13285,7 +14298,7 @@
         "limit"
       ],
       "source_file": "at-library/local.lsp",
-      "line": 493,
+      "line": 609,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -13322,7 +14335,7 @@
         "root"
       ],
       "source_file": "at-library/local.lsp",
-      "line": 508,
+      "line": 624,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -13349,6 +14362,24 @@
       "doc": "AI 调用入口：在 local-search-multi 结果上叠加元数据匹配/过滤。\n  kw/limit/roots 同 ai-local-search；opts 支持 w/hole/od/type 及\n  \"meta\"（元数据表）/\"meta-file\"。返回条目表（保留原结构并附 \"meta\"\n  与 \"score\"）；元数据不可用时返回原结果。",
       "returns": "条目表或 nil",
       "example": "(at-library:ai-local-search-filter \"门\" 10 nil '((\"w\" . 3.0)))"
+    },
+    {
+      "name": "at-library:ai-local-variants",
+      "package": "at-library",
+      "namespace": "at-library",
+      "local_name": "ai-local-variants",
+      "params": [
+        "rel",
+        "roots"
+      ],
+      "source_file": "at-library/local.lsp",
+      "line": 638,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：列出指定相对路径 rel 在所有根目录中的全部副本（不交互）。\n   rel: 相对根目录的路径（如 \"门/双开门.dwg\"）；roots: 根目录，字符串（多个用 ;\n   分隔）、字符串表，或 nil（用配置 at-library:local-roots）。\n   返回条目表（含 root/file/rel），顺序同根目录配置顺序；无匹配返回 nil。\n   示例: (at-library:ai-local-variants \"门/双开门.dwg\" (list \"D:/libA\" \"D:/libB\"))",
+      "returns": "条目列表，无匹配返回 nil",
+      "example": "(at-library:ai-local-variants \"门/双开门.dwg\" (list \"D:/libA\" \"D:/libB\"))"
     },
     {
       "name": "at-library:ai-make-sld",
@@ -13714,6 +14745,26 @@
       "example": "(at-material:ai-bom-pipeline (ssget '((0 . \"INSERT\"))) catalog)"
     },
     {
+      "name": "at-material:ai-bom-table",
+      "package": "at-material",
+      "namespace": "at-material",
+      "local_name": "ai-bom-table",
+      "params": [
+        "ss",
+        "catalog",
+        "pt",
+        "opts"
+      ],
+      "source_file": "at-material/material-draw.lsp",
+      "line": 194,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：材料表出图（目录检查 → 汇总材料表 → 绘制到图面），无交互。\nss: 选择集/ename 表；catalog: at-material:catalog-load 行表；\npt: 插入点（nil 用 (0 0 0)）；opts: 同 at-material:table-draw（\"title\"\n缺省 \"材料表\"）。优先 at-stat:make-table，回退 table:make / 内置绘制。\n返回：表格 ename 或 ename 表；无已登记材料/失败返回 nil。",
+      "returns": "ename / ename 表 / nil",
+      "example": "(at-material:ai-bom-table (ssget '((0 . \"INSERT\"))) catalog '(0 0 0) nil)"
+    },
+    {
       "name": "at-material:ai-check",
       "package": "at-material",
       "namespace": "at-material",
@@ -13723,7 +14774,7 @@
         "catalog"
       ],
       "source_file": "at-material/material.lsp",
-      "line": 319,
+      "line": 320,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -13741,7 +14792,7 @@
         "catalog"
       ],
       "source_file": "at-material/material.lsp",
-      "line": 354,
+      "line": 355,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -14349,22 +15400,41 @@
       "returns": "string 或 nil"
     },
     {
+      "name": "@plot:ai-plot-queue",
+      "package": "at-plot",
+      "namespace": "@plot",
+      "local_name": "ai-plot-queue",
+      "params": [
+        "jobs"
+      ],
+      "source_file": "at-plot/split-layout.lsp",
+      "line": 366,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：顺序执行批量打印队列，逐项失败隔离，每项支持独立页面设置。\njobs: 任务表，每项 alist：((\"dwg\" . 文件) (\"pdf\" . 输出) (\"setup\" . 页面设置))；\nsetup 可用 @plot:layout-page-setup 生成，nil 时按该 dwg 布局尺寸自动推导，\n也可只给 ((\"media\" . canonical 名) (\"rotation\" . 角度)) 覆盖。",
+      "returns": "list - ((成功 PDF...) (失败 (文件 . 原因)...))；空队列返回 nil",
+      "example": "示例: (@plot:ai-plot-queue (list (@plot:plot-job \"D:/a.dwg\" \"D:/a.pdf\" nil)))"
+    },
+    {
       "name": "@plot:ai-screenshot",
       "package": "at-plot",
       "namespace": "@plot",
       "local_name": "ai-screenshot",
       "params": [
         "out-file",
-        "region"
+        "region",
+        "resolution",
+        "dpi"
       ],
       "source_file": "at-plot/screenshot.lsp",
-      "line": 113,
+      "line": 206,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：视图截图保存为图片，成功返回 t，失败返回 nil。\nout-file: 输出图片完整路径（.png/.jpg/.bmp）\nregion: 截图窗口 (左下点 右上点) 模型坐标、图框外框 (xmin ymin xmax ymax)\n        或图框记录；nil 用当前视图",
+      "doc": "AI 调用入口：视图截图保存为图片，成功返回 t，失败返回 nil。\nout-file: 输出图片完整路径（.png/.jpg/.bmp）\nregion: 截图窗口 (左下点 右上点) 模型坐标、图框外框 (xmin ymin xmax ymax)\n        或图框记录；nil 用当前视图\nresolution: 可选，分辨率：像素宽度（如 1920）、(宽 高) 或 \"1920x1080\"；\n            nil/0 时按 dpi 或默认宽度 1024px\ndpi: 可选，每英寸点数；resolution 未指定且 dpi>0 时按区域实际尺寸和 INSUNITS 换算像素",
       "returns": "T 或 nil",
-      "example": "示例: (@plot:ai-screenshot \"D:/shot.png\" nil)"
+      "example": "示例: (@plot:ai-screenshot \"D:/shot.png\" nil 1920 nil)\n         (@plot:ai-screenshot \"D:/shot.png\" nil nil 300)"
     },
     {
       "name": "@plot:ai-screenshot-frame",
@@ -14373,16 +15443,18 @@
       "local_name": "ai-screenshot-frame",
       "params": [
         "out-file",
-        "frame"
+        "frame",
+        "resolution",
+        "dpi"
       ],
       "source_file": "at-plot/screenshot.lsp",
-      "line": 156,
+      "line": 254,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：按图框边界裁切截图区域并保存为图片，成功返回 t，失败返回 nil。\nout-file: 输出图片完整路径（.png/.jpg/.bmp）\nframe: 图框定位：图框外框 (xmin ymin xmax ymax)、图框序号（1 起，按左上角排序）、\n       图框内一点 (x y) 或图框记录；nil 取第一个图框",
+      "doc": "AI 调用入口：按图框边界裁切截图区域并保存为图片，成功返回 t，失败返回 nil。\nout-file: 输出图片完整路径（.png/.jpg/.bmp）\nframe: 图框定位：图框外框 (xmin ymin xmax ymax)、图框序号（1 起，按左上角排序）、\n       图框内一点 (x y) 或图框记录；nil 取第一个图框\nresolution: 可选，像素宽度 / (宽 高) / \"1920x1080\"，nil 按 dpi 或默认 1024px\ndpi: 可选，每英寸点数（resolution 未指定时按图框实际尺寸和 INSUNITS 换算像素）",
       "returns": "T 或 nil",
-      "example": "示例: (@plot:ai-screenshot-frame \"D:/shot.png\" 1)"
+      "example": "示例: (@plot:ai-screenshot-frame \"D:/shot.png\" 1 1920 nil)"
     },
     {
       "name": "@plot:ai-split-by-layout",
@@ -14398,7 +15470,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：按布局把当前图形拆分为独立 dwg，返回生成的文件列表，失败返回 nil。\nout-dir: 输出目录（不存在则创建）\nto-pdf: T 时同时把每个布局整幅打印为 PDF（尽力而为）\n示例: (@plot:ai-split-by-layout \"D:/Layouts\" nil)"
+      "doc": "AI 调用入口：按布局把当前图形拆分为独立 dwg，返回生成的文件列表，失败返回 nil。\nout-dir: 输出目录（不存在则创建）\nto-pdf: T 时拆完后按打印队列统一输出 PDF（每个布局独立页面设置）；\n        也可传 alist：((\"print\" . T)\n                        (\"setups\" . ((\"布局名\" . ((\"media\" . 名)) ...))))\n示例: (@plot:ai-split-by-layout \"D:/Layouts\" nil)",
+      "returns": "list - 生成的 dwg 路径表；失败 nil",
+      "example": "示例: (@plot:ai-split-by-layout \"D:/Layouts\" T)"
     },
     {
       "name": "@pm:ai-atom-name",
@@ -14854,6 +15928,23 @@
       "example": "(at-proxy:ai-risk-report nil nil)"
     },
     {
+      "name": "at-purge:ai-break-erase",
+      "package": "at-purge",
+      "namespace": "at-purge",
+      "local_name": "ai-break-erase",
+      "params": [
+        "ss",
+        "min-len",
+        "tol"
+      ],
+      "source_file": "at-purge/purge-extra.lsp",
+      "line": 897,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：框选打断并删除短线：先在图元交点处打断（保留断点），再删除短于阈值的线段\n   ss：选择集或图元列表，nil=全图；min-len：短线阈值（nil/0 只打断不删）；tol：交点容差（nil 用 0.001）\n   \"((:broken n) (:deleted n))，无图元返回 nil\"\n   \"(at-purge:ai-break-erase nil 10 0.001)\""
+    },
+    {
       "name": "at-purge:ai-clean-lines",
       "package": "at-purge",
       "namespace": "at-purge",
@@ -14863,7 +15954,7 @@
         "ss"
       ],
       "source_file": "at-purge/purge-extra.lsp",
-      "line": 361,
+      "line": 362,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -14878,7 +15969,7 @@
         "names"
       ],
       "source_file": "at-purge/purge-extra.lsp",
-      "line": 444,
+      "line": 1004,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -14893,7 +15984,7 @@
         "what"
       ],
       "source_file": "at-purge/purge-extra.lsp",
-      "line": 214,
+      "line": 215,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -14905,14 +15996,16 @@
       "namespace": "at-purge",
       "local_name": "ai-union-lines",
       "params": [
-        "ss"
+        "ss",
+        "tol",
+        "policy"
       ],
       "source_file": "at-purge/purge-extra.lsp",
-      "line": 665,
+      "line": 1244,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：合并重线：重叠共线的线段合并为一条 + 多段线删除冗余共线顶点\n   ss：选择集或图元列表，nil=全图；tol：容差（nil 用 0.001）\n   \"((:merged n) (:verts n) (:deleted n))，失败返回 nil\"\n   \"(at-purge:ai-union-lines nil 0.001)\""
+      "doc": "AI 入口：合并重线：重叠共线的线段合并为一条 + 多段线删除冗余共线顶点\n   ss：选择集或图元列表，nil=全图；tol：容差（nil 用 0.001）\n   policy：属性差异保留策略：\n     nil/\"same\"=仅合并同层同色同线型（默认，兼容原行为）\n     \"first\"=忽略属性差异合并，保留合并组首条线段的属性\n     \"longest\"=忽略属性差异合并，保留合并组最长线段的属性\n   \"((:merged n) (:verts n) (:deleted n))，失败返回 nil\"\n   \"(at-purge:ai-union-lines nil 0.001 \\\"longest\\\")\""
     },
     {
       "name": "@runtime:ai-sysvars",
@@ -14942,7 +16035,7 @@
         "scope"
       ],
       "source_file": "at-scale/at-scale.lsp",
-      "line": 107,
+      "line": 190,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -14959,11 +16052,11 @@
         "frames"
       ],
       "source_file": "at-scale/panel.lsp",
-      "line": 54,
+      "line": 166,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 入口：检查图框比例是否与当前绘图比例一致。\nframes: 图框表/选择集/nil（nil 取全图 INSERT，需 at-pm 的 @pm:get-all-frames）。\n返回 ((图框 实际 期望) ...)，无图框/全部一致返回 nil。",
+      "doc": "AI 入口：出图前检查图框比例是否与当前绘图比例一致。\nframes: 图框表/选择集/单个 ename/nil。nil 时优先按 at-pm 配置的图框块\n(@pm:tukuang) 过滤 INSERT，未配置或未加载 at-pm 时检查全图 INSERT。\n返回 ((图框 实际比例 期望比例) ...)；无图框或全部一致返回 nil。\n示例: (at-scale:ai-check-frame nil)",
       "returns": "list 或 nil",
       "example": "(at-scale:ai-check-frame nil)"
     },
@@ -14977,11 +16070,11 @@
         "scale"
       ],
       "source_file": "at-scale/panel.lsp",
-      "line": 4,
+      "line": 37,
       "interactive": false,
-      "write": false,
+      "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：批量改写已有标注的 DIMSCALE（ScaleFactor），返回修改数。\ndims: 标注表/选择集；scale: 比例（nil 取当前 @::draw-scale）。",
+      "doc": "AI 入口：批量改写已有标注的 DIMSCALE（ScaleFactor，DXF 144），返回修改数。\ndims: 标注 ename 表/选择集/单个 ename；scale: 比例（nil 取当前 @::draw-scale）。\n说明: 逐个标注写 ScaleFactor，VLA 失败时以 DXF 144 兜底；不修改当前 DIMSCALE 变量。\n返回整数（修改成功的标注数），参数无效返回 0。\n示例: (at-scale:ai-dims (pickset:to-list (ssget)) 100)",
       "returns": "整数",
       "example": "(at-scale:ai-dims (pickset:to-list (ssget)) 100)"
     },
@@ -14994,11 +16087,11 @@
         "mm"
       ],
       "source_file": "at-scale/at-scale.lsp",
-      "line": 70,
+      "line": 145,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 入口：打印高度(mm)换算为图面字高。\n  mm: 打印尺寸(mm)，nil 时取配置 @scale:dim-text。\n  返回值: Real（图面单位）。\n  示例: 1:100 下 (at-scale:ai-h 2.5) => 250.0",
+      "doc": "AI 入口：打印高度(mm)换算为图面字高。\n  mm: 打印尺寸(mm)，nil 时取配置 @scale:dim-text。\n  说明: 位于布局视口内时自动按当前视口比例 1:N 换算；否则用全局 @::draw-scale。\n  返回值: Real（图面单位）。\n  示例: 1:100 下 (at-scale:ai-h 2.5) => 250.0",
       "returns": "Real",
       "example": "(at-scale:ai-h 2.5)"
     },
@@ -15011,11 +16104,11 @@
         "len"
       ],
       "source_file": "at-scale/at-scale.lsp",
-      "line": 80,
+      "line": 159,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 入口：图面长度换算为打印长度(mm)，ai-h 的逆运算。\n  len: 图面长度；nil 时只返回当前比例。\n  返回值: Real。\n  示例: 1:100 下 (at-scale:ai-mm 250) => 2.5",
+      "doc": "AI 入口：图面长度换算为打印长度(mm)，ai-h 的逆运算。\n  len: 图面长度；nil 时只返回当前比例。\n  说明: 位于布局视口内时自动用当前视口比例 1:N；否则用全局 @::draw-scale。\n  返回值: Real。\n  示例: 1:100 下 (at-scale:ai-mm 250) => 2.5",
       "returns": "Real",
       "example": "(at-scale:ai-mm 250)"
     },
@@ -15028,7 +16121,7 @@
         "mode"
       ],
       "source_file": "at-scale/at-scale.lsp",
-      "line": 201,
+      "line": 284,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -15045,7 +16138,7 @@
         "scale"
       ],
       "source_file": "at-scale/at-scale.lsp",
-      "line": 50,
+      "line": 51,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -15062,7 +16155,7 @@
         "ents"
       ],
       "source_file": "at-scale/at-scale.lsp",
-      "line": 156,
+      "line": 239,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -15080,13 +16173,66 @@
         "scale"
       ],
       "source_file": "at-scale/panel.lsp",
-      "line": 32,
+      "line": 60,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
       "doc": "AI 入口：设置布局视口比例（vp=nil 用当前活动视口），返回 T/nil。\nscale=100 表示 1:100（CustomScale=1/100）。",
       "returns": "T 或 nil",
       "example": "(at-scale:ai-viewport nil 100)"
+    },
+    {
+      "name": "at-scale:ai-vp-apply",
+      "package": "at-scale",
+      "namespace": "at-scale",
+      "local_name": "ai-vp-apply",
+      "params": [
+        "vp",
+        "scope"
+      ],
+      "source_file": "at-scale/panel.lsp",
+      "line": 114,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：视口比例联动——读取视口比例 N 并设为绘图比例应用到图面。\nvp: 视口 ename / nil（nil=当前活动布局视口）；scope 同 at-scale:ai-apply。\n返回实际生效比例 N（Real），不在布局视口或应用失败返回 nil。\n示例: (at-scale:ai-vp-apply nil \"dim\")",
+      "returns": "Real 或 nil",
+      "example": "(at-scale:ai-vp-apply nil \"dim\")"
+    },
+    {
+      "name": "at-scale:ai-vp-get",
+      "package": "at-scale",
+      "namespace": "at-scale",
+      "local_name": "ai-vp-get",
+      "params": [
+        "vp"
+      ],
+      "source_file": "at-scale/panel.lsp",
+      "line": 82,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：读取布局视口比例 N（1:N 返回 N，2:1 返回 0.5）。\nvp: 视口 ename / nil（nil=当前活动布局视口）。\n返回 Real，非布局视口或参数无效返回 nil。\n示例: (at-scale:ai-vp-get nil) => 100.0",
+      "returns": "Real 或 nil",
+      "example": "(at-scale:ai-vp-get nil)"
+    },
+    {
+      "name": "at-scale:ai-vp-h",
+      "package": "at-scale",
+      "namespace": "at-scale",
+      "local_name": "ai-vp-h",
+      "params": [
+        "mm",
+        "vp"
+      ],
+      "source_file": "at-scale/panel.lsp",
+      "line": 99,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：在布局视口内按视口比例把打印高度(mm)换算为图面字高。\nmm: 打印尺寸(mm)，nil 时取配置 @scale:dim-text；\nvp: 视口 ename / nil（nil=当前活动视口，不在视口内回退全局比例；显式视口无效返回 nil）。\n返回 Real 或 nil。\n示例: 1:50 视口内 (at-scale:ai-vp-h 2.5 nil) => 125.0",
+      "returns": "Real 或 nil",
+      "example": "(at-scale:ai-vp-h 2.5 nil)"
     },
     {
       "name": "at-select:ai-anonymous-blocks",
@@ -15381,7 +16527,7 @@
         "start-ent"
       ],
       "source_file": "at-select/quick-sel.lsp",
-      "line": 263,
+      "line": 544,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -15405,6 +16551,26 @@
       "example": "(at-select:ai-dynamic-blocks nil)"
     },
     {
+      "name": "at-select:ai-fastsel",
+      "package": "at-select",
+      "namespace": "at-select",
+      "local_name": "ai-fastsel",
+      "params": [
+        "curve",
+        "mode",
+        "tol",
+        "filter"
+      ],
+      "source_file": "at-select/quick-sel.lsp",
+      "line": 1299,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：fastsel 边界选择（沿线触碰 F / 沿线触碰及范围内 CP / 范围内 WP）。\n   curve：边界曲线 ename 或点列表；mode：\"F\" 沿线触碰（栏选）、\n   \"CP\" 交叉多边形（触碰边界或在内）、\"WP\" 窗口多边形（完全在内），\n   默认 \"F\"，CP/WP 的开放边界自动闭合；\n   tol：投影触碰容差（nil 用 0.001）；filter：额外 ssget 过滤表或 nil。\n   几何判定投影到 WCS 的 XY 平面，不受视图缩放影响。\n   返回 ename 列表（不含边界曲线本身），失败或空返回 nil。",
+      "returns": "ename 列表或 nil",
+      "example": "(at-select:ai-fastsel (car (entsel)) \"CP\" 0.001 nil)"
+    },
+    {
       "name": "at-select:ai-getsel",
       "package": "at-select",
       "namespace": "at-select",
@@ -15413,11 +16579,11 @@
         "filter"
       ],
       "source_file": "at-select/quick-sel.lsp",
-      "line": 170,
+      "line": 306,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 入口：按表达式获得选择集（同 quick 语法，另支持 类型=LINE,ARC 等）\n   filter：过滤表达式，nil 表示全图\n   \"ename 列表，失败返回 nil\"\n   \"(at-select:ai-getsel \"类型=LINE,图层=墙\")\""
+      "doc": "AI 入口：按表达式获得选择集（同 quick 语法，类型/颜色值支持逗号续接多值）\n   filter：过滤表达式，nil 表示全图\n   \"ename 列表，失败返回 nil\"\n   \"(at-select:ai-getsel \"类型=LINE,ARC,图层=墙\")\""
     },
     {
       "name": "at-select:ai-in-boundary",
@@ -15464,11 +16630,11 @@
         "filter"
       ],
       "source_file": "at-select/quick-sel.lsp",
-      "line": 157,
+      "line": 291,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 入口：按过滤表达式快速选择（图层=墙,块=门*,颜色=1，多条件 AND，通配符）\n   filter：过滤表达式，nil 表示全图\n   \"ename 列表，失败返回 nil\"\n   \"(at-select:ai-quick \"图层=墙,颜色=1\")\""
+      "doc": "AI 入口：按过滤表达式快速选择。\n   键：图层/块/颜色/类型/线型/线宽(宽度)/半径/直径/样式；多条件 AND，值内 OR 用 |，\n   顶层 OR 用 ;，取反用 != 或 <>；通配符；颜色支持多值 1,3 与 bylayer/随层。\n   filter：过滤表达式，nil 表示全图\n   \"ename 列表，失败返回 nil\"\n   \"(at-select:ai-quick \"图层=墙,颜色=1\")\""
     },
     {
       "name": "at-select:ai-quick-colors",
@@ -15480,7 +16646,7 @@
         "sel"
       ],
       "source_file": "at-select/quick-sel.lsp",
-      "line": 497,
+      "line": 865,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -15534,7 +16700,7 @@
         "ent"
       ],
       "source_file": "at-select/quick-sel.lsp",
-      "line": 441,
+      "line": 799,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -15936,6 +17102,23 @@
       "example": "(at-site:ai-tower-crane '(0 0 0) 50000 '((\"id\" . \"TC-01\")))"
     },
     {
+      "name": "at-stat:ai-area-allocate",
+      "package": "at-stat",
+      "namespace": "at-stat",
+      "local_name": "ai-area-allocate",
+      "params": [
+        "zones",
+        "shared-area",
+        "opts"
+      ],
+      "source_file": "at-stat/area.lsp",
+      "line": 392,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：标准层面积分摊表（多方案），无交互、不弹窗。\n  zones: 点列表（每点位于一个封闭区域内）；shared-area: 分摊面积合计（nil = 0）；\n  opts: alist（可 nil），支持 mode（\"area\" 默认按面积比 / \"households\" 按户数比 /\n        \"custom\" 按自定义系数，也接受中文别名）、weights（与 zones 对齐的\n        户数或系数列表，缺省按 1）、table（t = 在图纸左下角附近额外绘制表格）。\n  return: 二维矩阵 ((编号 面积 分摊面积) ... 合计行)；未找到区域或基数合计为 0 返回 nil。\n  示例: (at-stat:ai-area-allocate '((5000 4000) (9000 6000)) 20.0\n          '((mode . \"households\") (weights . (2 3))))"
+    },
+    {
       "name": "at-stat:ai-area-analyze",
       "package": "at-stat",
       "namespace": "at-stat",
@@ -15946,7 +17129,7 @@
         "table"
       ],
       "source_file": "at-stat/area.lsp",
-      "line": 284,
+      "line": 372,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -15979,7 +17162,7 @@
         "opts"
       ],
       "source_file": "at-stat/area.lsp",
-      "line": 489,
+      "line": 763,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -16187,6 +17370,23 @@
       "example": "示例: (at-stat:ai-export-tri pts faces \"d:/tri.csv\")"
     },
     {
+      "name": "at-stat:ai-field-table",
+      "package": "at-stat",
+      "namespace": "at-stat",
+      "local_name": "ai-field-table",
+      "params": [
+        "ents",
+        "pt",
+        "opts"
+      ],
+      "source_file": "at-stat/field.lsp",
+      "line": 280,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：绘制字段联动统计表（FIELD 引用源对象），无交互、不弹窗。\n  ents: 选择集或 ename 列表；pt: 表格插入点；opts: alist（可 nil），支持\n  title（默认 \"字段联动统计表\"）、area-factor(0.0001)、len-factor(1.0)、\n  area-prec(4)、len-prec(3)。\n  表格列：编号/类型/图层/面积/长度；图层/面积/长度列为 FIELD 表达式，\n  修改源对象后执行 UPDATEFIELD/REGEN 自动刷新。\n  return: 表格 ename；无有效图元/未给插入点/绘制失败返回 nil。\n  示例: (at-stat:ai-field-table (at-stat:all-closed-ents) '(0 0 0) nil)"
+    },
+    {
       "name": "at-stat:ai-hatch-area",
       "package": "at-stat",
       "namespace": "at-stat",
@@ -16283,14 +17483,15 @@
       "local_name": "ai-mmtj",
       "params": [
         "blk-names",
-        "area-ent"
+        "area-ent",
+        "opts"
       ],
       "source_file": "at-stat/area.lsp",
-      "line": 350,
+      "line": 614,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：苗木统计表（全图按名称计数），无交互、不弹窗。\n  blk-names: 苗木块名列表（nil = 全部块）；\n  area-ent: 指定面积的封闭实体（追加\"指定面积\"行，nil = 不追加）。\n  return: 二维矩阵 ((名称 数量) ... [+ 指定面积行])；无数据返回 nil。\n  示例: (at-stat:ai-mmtj '(\"香樟\" \"银杏\") nil)"
+      "doc": "AI 调用入口：苗木统计表（全图按名称计数，可按块属性分组），无交互、不弹窗。\n  blk-names: 苗木块名列表（nil = 全部块）；\n  area-ent: 指定面积的封闭实体（追加\"指定面积\"行，nil = 不追加）；\n  opts: 选项 alist（可 nil），键 attrs = 属性标签列表（如 '(\"规格\" \"胸径\")）/\n        单个标签字符串 / 'all 或 t（自动收集块上全部属性）；nil = 仅按块名（旧行为）。\n  return: 二维矩阵；仅按名称时 ((名称 数量) ...)；按属性分组时\n          ((名称 规格... 数量) ...)；追加指定面积行时首列\"指定面积\"、末列面积；\n          无数据返回 nil。\n  示例: (at-stat:ai-mmtj '(\"香樟\" \"银杏\") nil)\n        (at-stat:ai-mmtj nil nil '((attrs . (\"规格\" \"胸径\"))))"
     },
     {
       "name": "at-stat:ai-number-areas",
@@ -16698,7 +17899,7 @@
         "layer"
       ],
       "source_file": "at-structure/takeoff.lsp",
-      "line": 167,
+      "line": 253,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -16718,13 +17919,34 @@
         "width"
       ],
       "source_file": "at-structure/overlimit.lsp",
-      "line": 138,
+      "line": 303,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 入口：超限高层判定（不取点、不弹框），返回 alist 或 nil。",
+      "doc": "AI 入口：超限高层判定（不取点、不弹框），返回 alist 或 nil。\nliedu 为设防烈度（6/7/7.5/8/8.5/9，8.5=8 度 0.30g）；需要显式传加速度请用\nat-structure:ai-overlimit-accel。",
       "returns": "alist 或 nil",
       "example": "(at-structure:ai-overlimit \"框架-剪力墙结构\" 7 110.0 20.0)"
+    },
+    {
+      "name": "at-structure:ai-overlimit-accel",
+      "package": "at-structure",
+      "namespace": "at-structure",
+      "local_name": "ai-overlimit-accel",
+      "params": [
+        "stype",
+        "liedu",
+        "height",
+        "width",
+        "accel"
+      ],
+      "source_file": "at-structure/overlimit.lsp",
+      "line": 295,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口（显式加速度）：超限高层判定（不取点、不弹框），返回 alist 或 nil。\nliedu 为设防烈度（6/7/7.5/8/8.5/9）；accel 设计基本地震加速度(g)，\n用于显式区分 8 度 0.20g/0.30g（示例：8 + 0.30 等价于历史键 8.5）。",
+      "returns": "alist 或 nil",
+      "example": "(at-structure:ai-overlimit-accel \"框架-核心筒结构\" 8 95.0 20.0 0.30)"
     },
     {
       "name": "at-structure:ai-plate-weight",
@@ -16948,7 +18170,7 @@
         "params"
       ],
       "source_file": "at-structure/overlimit.lsp",
-      "line": 287,
+      "line": 464,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -17303,13 +18525,32 @@
         "ents"
       ],
       "source_file": "at-structure/takeoff.lsp",
-      "line": 112,
+      "line": 154,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
       "doc": "AI 入口：从图中构件文字汇总提料数据，返回行表；无可用文字返回 nil。\n  ents: 文字或选择集（nil 取全图 TEXT/MTEXT）；\n  每行: (规格 长度mm或nil 数量 单重kg或nil 总重kg或nil)。\n  说明: 规格按型材型号库解析（H/I/C/L/PL 等）；有 L=长度时按 gxL/1000 计单重，\n        无长度时单重按 kg/m 计（总重为 kg/mx数量）。\n  示例: (at-structure:ai-takeoff (ssget))",
       "returns": "列表或 nil",
       "example": "(at-structure:ai-takeoff (ssget))"
+    },
+    {
+      "name": "at-structure:ai-takeoff-reorder-table",
+      "package": "at-structure",
+      "namespace": "at-structure",
+      "local_name": "ai-takeoff-reorder-table",
+      "params": [
+        "ents",
+        "pt",
+        "layer"
+      ],
+      "source_file": "at-structure/takeoff.lsp",
+      "line": 358,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：按区隔分组重排并画出提料表，返回表格图元列表。\n  ents: 文字或选择集；pt: 表格左上角；layer: 表格图层（nil 用当前层）。\n  列: 序号 | 区隔 | 规格 | 长度(mm) | 数量 | 单重(kg) | 总重(kg)，\n  序号按区隔/规格重排后连续编号（1..N），末行合计总重。\n  示例: (at-structure:ai-takeoff-reorder-table (ssget) '(0 0) nil)",
+      "returns": "ename 列表或 nil",
+      "example": "(at-structure:ai-takeoff-reorder-table (ssget) '(0 0) nil)"
     },
     {
       "name": "at-structure:ai-takeoff-table",
@@ -17322,13 +18563,30 @@
         "layer"
       ],
       "source_file": "at-structure/takeoff.lsp",
-      "line": 244,
+      "line": 330,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
       "doc": "AI 入口：汇总构件文字并画出提料表，返回表格图元列表。\n  ents: 文字或选择集；pt: 表格左上角；layer: 表格图层（nil 用当前层）。\n  列: 序号 | 规格 | 长度(mm) | 数量 | 单重(kg) | 总重(kg)。\n  示例: (at-structure:ai-takeoff-table (ssget) '(0 0) nil)",
       "returns": "ename 列表或 nil",
       "example": "(at-structure:ai-takeoff-table (ssget) '(0 0) nil)"
+    },
+    {
+      "name": "at-structure:ai-takeoff-zoned",
+      "package": "at-structure",
+      "namespace": "at-structure",
+      "local_name": "ai-takeoff-zoned",
+      "params": [
+        "ents"
+      ],
+      "source_file": "at-structure/takeoff.lsp",
+      "line": 233,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：从图中构件文字按区隔分组汇总提料，返回行表；无数据返回 nil。\n  ents: 文字或选择集（nil 取全图 TEXT/MTEXT）；\n  每行: (区隔 规格 长度mm或nil 数量 单重kg或nil 总重kg或nil)，\n  按区隔与规格排序，可直接用于重排后的提料表。\n  示例: (at-structure:ai-takeoff-zoned (ssget))",
+      "returns": "列表或 nil",
+      "example": "(at-structure:ai-takeoff-zoned (ssget))"
     },
     {
       "name": "at-structure:ai-weld",
@@ -17535,6 +18793,24 @@
       "doc": "复制并改：复制文字，数字内容加 step，非数字追加 suffix。\n   ents: 文字表；dx/dy: 复制偏移；step: 数字增量（nil=1）；suffix: 非数字后缀。\n   返回复制出的新文字表。",
       "returns": "ename 列表或 nil",
       "example": "(@text:ai-copy-modify ents 100 0 1 \"-copy\")"
+    },
+    {
+      "name": "@text:ai-exedit",
+      "package": "at-text",
+      "namespace": "@text",
+      "local_name": "ai-exedit",
+      "params": [
+        "ent",
+        "content"
+      ],
+      "source_file": "at-text/exedit.lsp",
+      "line": 45,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "动态菜单编辑单选（AI 入口，无交互）：把单个文字的内容改为 content。\n   ent: 单个文字图元 ename（TEXT/MTEXT/ATTRIB/TCH_TEXT）；\n   content: 新内容字符串（不能为空）。\n   返回被编辑的 ename，参数无效或失败返回 nil。\n   示例: (@text:ai-exedit (car (entsel)) \"新文字内容\")",
+      "returns": "ename 或 nil",
+      "example": "(@text:ai-exedit (car (entsel)) \"新文字内容\")"
     },
     {
       "name": "@text:ai-exp-text",
@@ -18028,6 +19304,28 @@
       "origin": "pkg-files",
       "doc": "全能文字编辑（AI 入口，无交互）。\n  ents: 文字图元 ename 列表；opt: prefix/suffix/replace/uc/lc/del/del-last；\n  arg1: 前缀/后缀串、替换旧串或删除字符数；arg2: replace 的新串。\n  返回修改过的 ename 列表，失败返回 nil。",
       "returns": "list 或 nil"
+    },
+    {
+      "name": "@text:ai-shell-text",
+      "package": "at-text",
+      "namespace": "@text",
+      "local_name": "ai-shell-text",
+      "params": [
+        "pt",
+        "content",
+        "height",
+        "width",
+        "layer",
+        "style"
+      ],
+      "source_file": "at-text/shell-text.lsp",
+      "line": 149,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "外部编辑器书写（AI 入口，无交互）：把多行文本写成 MTEXT 插入 pt。\n   pt: 插入点 (x y [z])；content: 多行文本（\\n / \\r\\n 换行，也支持已有 \\P）；\n   height: 字高 (nil 用配置 @text:shell-height)；\n   width: MTEXT 宽度 (nil 用配置 @text:shell-width，0=不限)；\n   layer: 图层 (nil=当前层)；style: 文字样式 (nil=当前样式)。\n   返回新 MTEXT 的 ename，参数无效或失败返回 nil。\n   示例: (@text:ai-shell-text '(0 0) \"第一行\\n第二行\" 3.5 0 nil nil)",
+      "returns": "ename 或 nil",
+      "example": "(@text:ai-shell-text '(0 0) \"第一行\\n第二行\" 3.5 0 nil nil)"
     },
     {
       "name": "@text:ai-split",
@@ -19523,6 +20821,42 @@
       "example": "(at-xdata:ai-appids (car (entsel)))"
     },
     {
+      "name": "at-xdata:ai-export-csv",
+      "package": "at-xdata",
+      "namespace": "at-xdata",
+      "local_name": "ai-export-csv",
+      "params": [
+        "ents",
+        "filename"
+      ],
+      "source_file": "at-xdata/export.lsp",
+      "line": 219,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：把图元扩展数据导出为 CSV。\n  ents 可以是 ename、选择集、ename 列表或 nil（图中所有含 XData 的图元）。\n  filename 为 nil 时返回 CSV 文本字符串；否则写入文件并返回文件路径，失败返回 nil。",
+      "returns": "CSV 字符串或文件路径，失败返回 nil",
+      "example": "(at-xdata:ai-export-csv nil \"/tmp/xdata.csv\")"
+    },
+    {
+      "name": "at-xdata:ai-export-json",
+      "package": "at-xdata",
+      "namespace": "at-xdata",
+      "local_name": "ai-export-json",
+      "params": [
+        "ents",
+        "filename"
+      ],
+      "source_file": "at-xdata/export.lsp",
+      "line": 230,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：把图元扩展数据导出为 JSON 数组。\n  ents 可以是 ename、选择集、ename 列表或 nil（图中所有含 XData 的图元）。\n  filename 为 nil 时返回 JSON 文本字符串；否则写入文件并返回文件路径，失败返回 nil。",
+      "returns": "JSON 字符串或文件路径，失败返回 nil",
+      "example": "(at-xdata:ai-export-json nil \"/tmp/xdata.json\")"
+    },
+    {
       "name": "at-xdata:ai-get",
       "package": "at-xdata",
       "namespace": "at-xdata",
@@ -19775,11 +21109,11 @@
         "rotate"
       ],
       "source_file": "composing/nest-composing.lsp",
-      "line": 141,
+      "line": 287,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：FFD 矩形嵌套排版，无交互，失败返回 nil。\n参数: items ((宽 高 数量)...)、sheet-w/sheet-h 板尺寸、gap 件间距、\n      rotate T 允许旋转 90° / nil 不允许。\n示例: (composing:ai-nest '((400 300 5) (600 200 3)) 1220 2440 10 T)"
+      "doc": "AI 调用入口：FFD + MaxRects 矩形嵌套排版，无交互，失败返回 nil。\n参数: items ((宽 高 数量)...)、sheet-w/sheet-h 板尺寸、gap 件间距、\n      rotate T 允许旋转 90° / nil 不允许。\n示例: (composing:ai-nest '((400 300 5) (600 200 3)) 1220 2440 10 T)"
     },
     {
       "name": "composing:ai-nest-draw",
@@ -19791,11 +21125,78 @@
         "gap"
       ],
       "source_file": "composing/nest-composing.lsp",
-      "line": 174,
+      "line": 320,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
       "doc": "AI 调用入口：把 ai-nest 排版结果画到 CAD，返回图元名列表。\n参数: nest 为 ai-nest 返回结构、gap 为件间距；每板一矩形框 + 每件一矩形 + 件号文字。"
+    },
+    {
+      "name": "composing:ai-nest-stats",
+      "package": "composing",
+      "namespace": "composing",
+      "local_name": "ai-nest-stats",
+      "params": [
+        "nest",
+        "sheet-w",
+        "sheet-h"
+      ],
+      "source_file": "composing/nest-composing.lsp",
+      "line": 370,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "板材利用率统计（AI 入口，无交互）：根据 ai-nest 结果计算利用率与剩余面积。\n   nest: ai-nest 返回结构 ((版次 (件号 x y 宽 高 旋转) ...) ...)；\n   sheet-w / sheet-h: 单张板材宽度/高度（正数）。\n   返回 alist：(\"sheets\" . 张数)、(\"sheet-area\" . 单板面积)、\n   (\"total-area\" . 总板面积)、(\"used-area\" . 零件面积)、\n   (\"remaining-area\" . 剩余面积)、(\"utilization\" . 利用率 0~1)、\n   (\"utilization-percent\" . 利用率百分比)、(\"per-sheet\" . 每板明细 alist 列表)；\n   nest 为空或板材尺寸无效返回 nil。\n   示例: (composing:ai-nest-stats (composing:ai-nest '((400 300 5)) 1220 2440 10 T) 1220 2440)",
+      "returns": "alist 或 nil",
+      "example": "(composing:ai-nest-stats (composing:ai-nest '((400 300 5)) 1220 2440 10 T) 1220 2440)"
+    },
+    {
+      "name": "dim-leader:ai-compute",
+      "package": "dim-leader",
+      "namespace": "dim-leader",
+      "local_name": "ai-compute",
+      "params": [
+        "scope"
+      ],
+      "source_file": "dim-leader/dim-leader.lsp",
+      "line": 2162,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：只计算布局，不写图、不高亮、不弹窗。scope 同 dim-leader:ai-run。\n成功返回计划 alist，失败 nil。示例: (dim-leader:ai-compute 0)"
+    },
+    {
+      "name": "dim-leader:ai-export",
+      "package": "dim-leader",
+      "namespace": "dim-leader",
+      "local_name": "ai-export",
+      "params": [
+        "scope",
+        "pt",
+        "csv-file"
+      ],
+      "source_file": "dim-leader/dim-leader.lsp",
+      "line": 2361,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：导出 (圆心,文本) 标注表。scope 同 dim-leader:ai-run（nil 取配置）；\npt 为 CAD 表格插入点 (x y [z])，nil 不画表格；csv-file 为 CSV 路径，nil 不写文件。\n至少指定 pt 或 csv-file 之一。只识别匹配，不计算布局、不修改已有图形；\n不弹模态框；成功返回结果 alist（字符串键 count/rows/csv/table），\n无配对或任一指定输出失败返回 nil。\n示例: (dim-leader:ai-export 0 '(0 0 0) \"C:/tmp/dim.csv\")"
+    },
+    {
+      "name": "dim-leader:ai-run",
+      "package": "dim-leader",
+      "namespace": "dim-leader",
+      "local_name": "ai-run",
+      "params": [
+        "scope",
+        "dry"
+      ],
+      "source_file": "dim-leader/dim-leader.lsp",
+      "line": 2152,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：执行圆心引线标注。scope 0=全图/1=当前空间/2=当前选择集\n（也接受 \"all\"/\"space\"/\"selection\"），nil 取配置；dry 非空为试运行（只计算+高亮，不写图），nil 取配置。\n有匹配布局结果返回计划 alist（字符串键 scope/centers/matched/obstacles/laid/layer/\nleader-width/palette/unplaced/chip-error），否则 nil。\n示例: (dim-leader:ai-run 1 T)        ; 当前空间试运行\n      (dim-leader:ai-run \"selection\" nil)  ; 对当前选择集正式标注"
     },
     {
       "name": "fonts:ai-auto-fix",
@@ -20228,13 +21629,65 @@
         "r"
       ],
       "source_file": "psk-tools/psk-extra.lsp",
-      "line": 252,
+      "line": 254,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
       "doc": "AI 调用入口：绘制 90° 跨越弯头（两段管道 + 圆弧倒角，简化为中心线）。\n  pt1 / pt2 为两段管道的外端点，拐角取 (pt2.x, pt1.y)；\n  r 为弯头半径（nil 或 <=0 时取较短段的 1/4，且不超过短段一半）。\n  成功返回 (第一段 圆弧 第二段) ename 表，失败返回 nil。\n  示例: (psk:ai-crossing-elbow '(0 0 0) '(500 300 0) 80)",
       "returns": "(第一段 圆弧 第二段) / nil",
       "example": "示例: (psk:ai-crossing-elbow '(0 0) '(500 300) 80)"
+    },
+    {
+      "name": "psk:ai-layer-apply",
+      "package": "psk-tools",
+      "namespace": "psk",
+      "local_name": "ai-layer-apply",
+      "params": [
+        "medium",
+        "enames"
+      ],
+      "source_file": "psk-tools/psk-layer.lsp",
+      "line": 198,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：把图元按介质归入模板图层并把线型设为 ByLayer，返回修改数量。\n  enames 可为单个 ename、ename 表或选择集；介质无效或无有效图元返回 nil。\n  示例: (psk:ai-layer-apply \"冷凝水\" (pickset:to-list (ssget)))",
+      "returns": "整数 / nil",
+      "example": "示例: (psk:ai-layer-apply \"CD\" (pickset:to-list (ssget)))"
+    },
+    {
+      "name": "psk:ai-layer-ensure",
+      "package": "psk-tools",
+      "namespace": "psk",
+      "local_name": "ai-layer-ensure",
+      "params": [
+        "medium"
+      ],
+      "source_file": "psk-tools/psk-layer.lsp",
+      "line": 172,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：按介质确保图层存在（含颜色/线型/线宽），返回图层名，失败 nil。\n  图层名优先复用 psk-get-customlayername 的配置；已存在图层保持原属性不变。\n  示例: (psk:ai-layer-ensure \"冷冻水\")",
+      "returns": "图层名 / nil",
+      "example": "示例: (psk:ai-layer-ensure \"CS\")"
+    },
+    {
+      "name": "psk:ai-layer-template-get",
+      "package": "psk-tools",
+      "namespace": "psk",
+      "local_name": "ai-layer-template-get",
+      "params": [
+        "medium"
+      ],
+      "source_file": "psk-tools/psk-layer.lsp",
+      "line": 162,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：按介质返回图层/线型模板信息（字符串键 alist），未匹配返回 nil。\n  medium 可为中文介质名（如 \"冷冻水\" / \"冷凝水\" / \"冷媒\"）或代号\n  （CS/CR/HS/HR/CHS/CHR/CTS/CTR/REF/CD）。\n  返回键：medium id layer color linetype lineweight description。\n  示例: (psk:ai-layer-template-get \"CS\")",
+      "returns": "alist / nil",
+      "example": "示例: (psk:ai-layer-template-get \"冷冻水\")"
     },
     {
       "name": "psk:ai-network-build",
@@ -20317,7 +21770,7 @@
         "width"
       ],
       "source_file": "psk-tools/psk-extra.lsp",
-      "line": 204,
+      "line": 206,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -20336,13 +21789,32 @@
         "layer"
       ],
       "source_file": "psk-tools/psk-extra.lsp",
-      "line": 151,
+      "line": 153,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
       "doc": "AI 调用入口：把多段线转成双线管道（两侧偏移 width/2 + 两端封口，简化版）。\n  pl: LWPOLYLINE / POLYLINE 图元或点表；width: 管宽（缺省 200）；\n  layer: 输出图层名（nil=当前层）。原多段线保留不删。\n  成功返回 (左线 右线 起封口 终封口) ename 表，失败返回 nil。\n  示例: (psk:ai-pl-to-pipe (car (entsel)) 200 \"PIPE\")",
       "returns": "(左线 右线 起封口 终封口) / nil",
       "example": "示例: (psk:ai-pl-to-pipe (car (entsel)) 200 nil)"
+    },
+    {
+      "name": "psk:ai-pl-to-pipe-medium",
+      "package": "psk-tools",
+      "namespace": "psk",
+      "local_name": "ai-pl-to-pipe-medium",
+      "params": [
+        "pl",
+        "width",
+        "medium"
+      ],
+      "source_file": "psk-tools/psk-layer.lsp",
+      "line": 232,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：按介质把多段线转成双线管道（自动取层与线型），返回 4 个图元表。\n  pl: 多段线图元或点表；width: 管宽（缺省 200）；medium: 介质名或代号。\n  示例: (psk:ai-pl-to-pipe-medium (car (entsel)) 200 \"冷冻水\")",
+      "returns": "(左线 右线 起封口 终封口) / nil",
+      "example": "示例: (psk:ai-pl-to-pipe-medium (car (entsel)) 200 \"CS\")"
     },
     {
       "name": "qrencode:ai-ean13",

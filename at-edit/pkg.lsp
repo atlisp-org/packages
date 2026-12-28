@@ -12,6 +12,7 @@
         (:URL . "http://atlisp.cn")
         (:FILES "at-edit"
             "transform"
+            "trans-reg"
             "four-param"
             "edit-ext"
             "array-ext"
@@ -22,4 +23,6 @@
             "pline"
             "extend-both"
             "zoom-detail"
-            "edit-extra")))
+            "edit-extra"
+            "merge"
+            "chk-open")))

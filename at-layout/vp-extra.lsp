@@ -75,7 +75,7 @@
                                   pairs)))
               (@layout:ai-vplayer vport (reverse pairs)))))))
 
-(defun @layout:vplayer-invert (/ ss opt i n e)
+(defun @layout:vplayer-invert (/ ss opt i n e dlg op)
   "视口内反冻（交互）：选择视口，把图层开关或冻结状态整体取反。
    返回 nil。"
   "nil"
@@ -83,17 +83,31 @@
   (setq ss (ssget (list (cons 0 "VIEWPORT"))))
   (if ss
       (progn
-        (initget "On Freeze All")
-        (setq opt (getkword "\n反转 [开关(O)/冻结(F)/全部(A)] <全部>: "))
-        (if (or (null opt) (= opt "All")) (setq opt nil))
-        (command "_.UNDO" "Begin")
-        (setq i 0
-              n (sslength ss))
-        (while (< i n)
-          (setq e (ssname ss i))
-          (@layout:ai-vplayer-invert e opt)
-          (setq i (1+ i)))
-        (command "_.UNDO" "End"))
+        (setq dlg (@layout:dcl-form
+                   "视口内反冻"
+                   '(("popup" "what" "反转范围"
+                      ("全部" "开关(on/off)" "冻结(freeze/thaw)") 0))))
+        (if (not (eq dlg 'cancel))
+            (progn
+              (if dlg
+                  (setq op (@layout:dcl-str dlg "what" "全部")
+                        opt (cond
+                              ((= op "开关(on/off)") "on")
+                              ((= op "冻结(freeze/thaw)") "freeze")
+                              (t nil)))
+                  (progn
+                    (initget "On Freeze All")
+                    (setq opt (getkword
+                               "\n反转 [开关(O)/冻结(F)/全部(A)] <全部>: "))
+                    (if (or (null opt) (= opt "All")) (setq opt nil))))
+              (command "_.UNDO" "Begin")
+              (setq i 0
+                    n (sslength ss))
+              (while (< i n)
+                (setq e (ssname ss i))
+                (@layout:ai-vplayer-invert e opt)
+                (setq i (1+ i)))
+              (command "_.UNDO" "End"))))
       (princ "\n未选择视口，命令取消。"))
   (princ))
 

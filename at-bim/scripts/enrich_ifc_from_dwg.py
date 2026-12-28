@@ -8,11 +8,14 @@
 - 为门/窗/洞口补 PSet_AtBim 的 TypeMark/DWGHandle 等来源字段
 - 保留原有几何/placement，只更新语义与来源属性
 """
-import argparse, base64, json, math, os, collections
+import argparse, base64, json, math, os, collections, sys
 import ifcopenshell
 import ifcopenshell.geom as g
 import ifcopenshell.util.placement as placement
 import ifcopenshell.api.pset as pset_api
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from handle_utils import legacy_handle_props
 
 LEVELS = ['B1', 'L1', 'L2', 'L3', 'L4', 'L5', 'RF']
 TARGET_WORLD = (5144.6325973, -611.9572374)
@@ -238,6 +241,20 @@ def main():
         pset_api.edit_pset(model, pset=ps, properties=props)
         return ps
 
+    def pset_props(prod, name):
+        out = {}
+        for rel in getattr(prod, 'IsDefinedBy', None) or []:
+            if not rel.is_a('IfcRelDefinesByProperties'):
+                continue
+            pd = rel.RelatingPropertyDefinition
+            if not pd.is_a('IfcPropertySet') or pd.Name != name:
+                continue
+            for prop in pd.HasProperties:
+                val = getattr(prop, 'NominalValue', None)
+                if val is not None:
+                    out[prop.Name] = str(val.wrappedValue)
+        return out
+
     for path in args.ifc:
         print('\n处理', path)
         model = ifcopenshell.open(path)
@@ -332,6 +349,7 @@ def main():
 
         # --- 墙（TCH 按几何中心匹配；更新当前 DWG handle，旧 handle 仅保留在 LegacyHandle）---
         n_wall = 0
+        n_legacy = 0
         for lv in LEVELS:
             src = src_walls[lv]
             cand = []
@@ -368,9 +386,14 @@ def main():
                     'TianzhengHandle': w['handle'], 'DWGFile': '1-建筑.dwg',
                     'DWGLayer': w['layer'], 'DWGType': 'TCH_WALL',
                 }
+                legacy = legacy_handle_props(pset_props(best, 'Pset_AtBim'),
+                                             w['handle'])
+                if legacy:
+                    props.update(legacy)
+                    n_legacy += 1
                 ensure_pset(model, best, 'Pset_AtBim', props)
                 n_wall += 1
-        print('  TCH 墙来源更新:', n_wall)
+        print('  TCH 墙来源更新:', n_wall, '旧句柄保留:', n_legacy)
 
         # --- 门窗：按楼层空间位置 + 类型/尺寸匹配 ---
         n_open = 0

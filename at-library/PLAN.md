@@ -131,6 +131,17 @@ ZWCAD 2026（`.55`，Drawing8）实测：
   交互命令 `ATLIB-REUSE`；字符串键 alist，无交互安全。
 - 状态：静态 lint / CAD 实测见执行记录。
 
+## 2.10 多根同 rel 手动切换（0.2.1，2026-12-28）✅
+
+- `at-library:local-scan-multi-all`：跨根扫描全部 dwg（不按 rel 去重，条目带 `root`），
+  供查找同 rel 的其他根副本；既有 `local-scan-multi` 去重契约不变。
+- `at-library:local-variants (rel roots)` / `at-library:ai-local-variants`：按 rel
+  返回所有根目录副本（忽略大小写与路径分隔符差异），无匹配返回 nil。
+- `at-library:local-browse`：在多选列表中给同 rel 有副本的条目追加
+  `[其他根的副本: 别名...]` 标注；选中后调用 `local-choose-variant` 逐项选择根副本
+  （回车/无效输入保留当前根），再按所选根的文件批量插入。
+- 状态：静态 lint 0 error；未做 DCL 真机交互测试（`local-browse` 依赖 DCL）。
+
 ## 3. 未实现（backlog）
 
 | 优先级 | 项目 | 说明 |
@@ -138,7 +149,7 @@ ZWCAD 2026（`.55`，Drawing8）实测：
 | P1 | 缩略图预览 | 读取 dwg 预览图（`vla-GetThumbnail` / DwgThumbnail）显示在选单里；需 DCL 或面板 |
 | P2 | 同名 dwg 处理 | CAD 块表按名称唯一，不同目录同名文件会复用块定义；可加「目录前缀命名」选项 |
 | P2 | 扫描缓存 | 大目录每次全量递归；可按 root + 目录 mtime 缓存索引到 `@::*prefix*/library-local.tsv` |
-| P2 | 多根同 rel 的手动切换 | 同 rel 目前固定保留第一个根；可在 `local-browse` 里标注「其他根的副本」并允许切换 |
+| ✅ P2 | 多根同 rel 的手动切换 | 已实现：`local-scan-multi-all` / `local-variants` / `ai-local-variants` 查副本；`local-browse` 标注「其他根的副本」并逐项选择根副本 |
 | P3 | 目录树导航 | 现在是一屏平铺（最多 50 条）+ 根目录别名，可补按目录逐级下钻 |
 
 ## 4. 已知限制

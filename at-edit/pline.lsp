@@ -1622,8 +1622,9 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
                                  ins)
   "AI 调用：把实体做成块并原地替换，返回块引用图元名
 参数: ents 图元或列表, name 块名, basept 基点(nil=首实体起点),
-      del-src 删除原实体(nil=t)
-示例: (at-edit:ai-quick-block (ssget) \"MYBLK\" '(0.0 0.0 0.0))"
+      del-src 删除原实体(nil=t)"
+  "块引用图元名或 nil"
+  "(at-edit:ai-quick-block (ssget \"_X\" '((0 . \"LINE\"))) \"MYBLK\" '(0.0 0.0 0.0) t)"
   (setq ents2 (at-edit:pl-ents ents))
   (cond
     ((or (null ents2) (null name) (/= 'STR (type name))) nil)

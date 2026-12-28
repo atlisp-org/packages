@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 180,
+      "total": 178,
       "by_kind": {
         "compliance-mapping": 26,
         "docstring-missing": 1,
-        "example-missing": 80,
-        "returns-missing": 73
+        "example-missing": 79,
+        "returns-missing": 72
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -985,19 +985,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:at-edit:ai-quick-block",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-edit:ai-quick-block 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-edit:ai-quick-block",
-        "package": "at-edit",
-        "source_file": "at-edit/pline.lsp",
-        "line": 1621
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:at-edit:ai-region2pline",
       "kind": "example-missing",
       "priority": "P2",
@@ -1019,7 +1006,7 @@
         "entry": "at-edit:ai-wipeout",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 1759
+        "line": 1760
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1934,19 +1921,6 @@
       "acceptance": "returns 非空；doc 与实现一致"
     },
     {
-      "id": "returns:at-edit:ai-quick-block",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-edit:ai-quick-block 明确返回值说明",
-      "evidence": {
-        "entry": "at-edit:ai-quick-block",
-        "package": "at-edit",
-        "source_file": "at-edit/pline.lsp",
-        "line": 1621
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
       "id": "returns:at-edit:ai-region2pline",
       "kind": "returns-missing",
       "priority": "P2",
@@ -1968,7 +1942,7 @@
         "entry": "at-edit:ai-wipeout",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 1759
+        "line": 1760
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

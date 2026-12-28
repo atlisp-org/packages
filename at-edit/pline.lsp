@@ -1292,8 +1292,9 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
 (defun at-edit:ai-circle2donut (ents width del / ents2 res e cen r rc lay
                                   z new)
   "AI 调用：圆改圆环(外径=圆半径, 内径=半径-2*宽度)，返回圆环列表
-参数: ents 圆图元或列表, width 环宽, del 删除原圆(nil=默认删除)
-示例: (at-edit:ai-circle2donut (ssget) 3.0)"
+参数: ents 圆图元或列表, width 环宽, del 删除原圆(nil=默认删除)"
+  "圆环图元列表或 nil"
+  "(at-edit:ai-circle2donut (list (entlast)) 3.0 t)"
   (setq ents2 (at-edit:pl-ents ents))
   (if (or (null ents2) (null width) (<= width 0.0))
     nil

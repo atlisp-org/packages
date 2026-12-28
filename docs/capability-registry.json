@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:40:13+08:00",
+    "generated": "2026-12-29T07:41:20+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -7057,7 +7057,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1966,
+      "line": 1967,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -7076,7 +7076,7 @@
         "layer"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1549,
+      "line": 1550,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -7330,7 +7330,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用：圆改圆环(外径=圆半径, 内径=半径-2*宽度)，返回圆环列表\n参数: ents 圆图元或列表, width 环宽, del 删除原圆(nil=默认删除)\n示例: (at-edit:ai-circle2donut (ssget) 3.0)"
+      "doc": "AI 调用：圆改圆环(外径=圆半径, 内径=半径-2*宽度)，返回圆环列表\n参数: ents 圆图元或列表, width 环宽, del 删除原圆(nil=默认删除)",
+      "returns": "圆环图元列表或 nil",
+      "example": "(at-edit:ai-circle2donut (list (entlast)) 3.0 t)"
     },
     {
       "name": "at-edit:ai-circumcircle",
@@ -7689,7 +7691,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1354,
+      "line": 1355,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -7800,7 +7802,7 @@
         "ents"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2052,
+      "line": 2053,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -7892,7 +7894,7 @@
         "depth"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1720,
+      "line": 1721,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8064,7 +8066,7 @@
         "tol"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2377,
+      "line": 2378,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8579,7 +8581,7 @@
         "side"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2479,
+      "line": 2480,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8747,7 +8749,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1445,
+      "line": 1446,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8763,7 +8765,7 @@
         "inners"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2221,
+      "line": 2222,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8783,7 +8785,7 @@
         "ltype"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2190,
+      "line": 2191,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8802,7 +8804,7 @@
         "layer"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2155,
+      "line": 2156,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -8875,7 +8877,7 @@
         "del-src"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1613,
+      "line": 1614,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9522,7 +9524,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1750,
+      "line": 1751,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9537,7 +9539,7 @@
         "state"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2085,
+      "line": 2086,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

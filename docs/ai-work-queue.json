@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 244,
+      "total": 242,
       "by_kind": {
         "compliance-mapping": 26,
         "docstring-missing": 1,
-        "example-missing": 118,
-        "returns-missing": 99
+        "example-missing": 117,
+        "returns-missing": 98
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -461,19 +461,6 @@
         "package": "at-block",
         "source_file": "at-block/xref-tools.lsp",
         "line": 286
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:@block:ai-number-by-route",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @block:ai-number-by-route 补可执行的调用示例",
-      "evidence": {
-        "entry": "@block:ai-number-by-route",
-        "package": "at-block",
-        "source_file": "at-block/numbering-by-route.lsp",
-        "line": 88
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1995,19 +1982,6 @@
         "package": "at-block",
         "source_file": "at-block/xref-tools.lsp",
         "line": 286
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:@block:ai-number-by-route",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 @block:ai-number-by-route 明确返回值说明",
-      "evidence": {
-        "entry": "@block:ai-number-by-route",
-        "package": "at-block",
-        "source_file": "at-block/numbering-by-route.lsp",
-        "line": 88
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

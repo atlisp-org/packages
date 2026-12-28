@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T06:57:05+08:00",
+    "generated": "2026-12-29T06:58:05+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -4604,7 +4604,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：沿曲线按路径顺序对指定属性块递增编号，无交互、不弹窗。\n  curve: 曲线 ename 或 VLA 对象；\n  blkname: 块名或块名列表(字符串可用逗号/分号/空格分隔，如 \"车位,车位-无障碍\")；\n  attname: 属性名；start: 起始编号(缺省 1)。\n  多块名时统一连续编号(同一条路线、同一个序号序列)。\n  return: 按路径顺序的块 ename 列表；未找到块或参数不合法时返回 nil。\n  示例: (@block:ai-number-by-route (car (entsel)) \"车位\" \"NUMBER\" 1)\n        (@block:ai-number-by-route route-ename \"车位,车位-无障碍\" \"NUMBER\" 1)"
+      "doc": "AI 调用入口：沿曲线按路径顺序对指定属性块递增编号，无交互、不弹窗。\n  curve: 曲线 ename 或 VLA 对象；\n  blkname: 块名或块名列表(字符串可用逗号/分号/空格分隔，如 \"车位,车位-无障碍\")；\n  attname: 属性名；start: 起始编号(缺省 1)。\n  多块名时统一连续编号(同一条路线、同一个序号序列)。\n  return: 按路径顺序的块 ename 列表；未找到块或参数不合法时返回 nil。\n  示例: (@block:ai-number-by-route (car (entsel)) \"车位\" \"NUMBER\" 1)\n        (@block:ai-number-by-route route-ename \"车位,车位-无障碍\" \"NUMBER\" 1)",
+      "returns": "按路径顺序的块 ename 列表；未找到块或参数不合法时返回 nil。",
+      "example": "(@block:ai-number-by-route route-ename \"车位,车位-无障碍\" \"NUMBER\" 1)"
     },
     {
       "name": "@block:ai-number-by-snake",

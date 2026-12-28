@@ -590,9 +590,10 @@
 
 (defun at-edit:ai-add-vertex (ent pt / data pts bulges w1s w2s gw closed
                                  segs hit i np subs nb newpts nw1)
-  "AI 调用：在多段线离 pt 最近的边处插入顶点并保持形状，返回图元名
-参数: ent 多段线图元, pt 参考点(2D/3D)
-示例: (at-edit:ai-add-vertex (car (entsel)) '(1.0 1.0))"
+  "AI 调用：在多段线离 pt 最近的边处插入顶点并保持形状
+参数: ent 多段线图元, pt 参考点(2D/3D)"
+  "修改后的多段线图元名，失败返回 nil"
+  "(at-edit:ai-add-vertex (entlast) '(1.0 1.0))"
   (setq ent (at-edit:pl-to-lw ent)
         data (at-edit:pline-data ent))
   (if (or (null data) (null pt))

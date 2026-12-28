@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T22:43:27+08:00",
+    "generated": "2026-12-28T22:44:37+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1128
+    "entry_count": 1129
   },
   "packages": [
     {
@@ -216,7 +216,7 @@
       "version": "1.2.23",
       "category": "通用",
       "description": "@lisp图层工具：功能包括图层的开关，锁定/解锁、冻结/解冻之类的。",
-      "ai_entries": 44
+      "ai_entries": 45
     },
     {
       "name": "at-layout",
@@ -12371,7 +12371,7 @@
         "prefix"
       ],
       "source_file": "at-layer/layers-ext.lsp",
-      "line": 569,
+      "line": 648,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -12439,7 +12439,7 @@
         "out-file"
       ],
       "source_file": "at-layer/layers-ext.lsp",
-      "line": 672,
+      "line": 751,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -12488,7 +12488,7 @@
         "ents"
       ],
       "source_file": "at-layer/layers-ext.lsp",
-      "line": 189,
+      "line": 268,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -12539,7 +12539,7 @@
         "ents"
       ],
       "source_file": "at-layer/layers-ext.lsp",
-      "line": 259,
+      "line": 338,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -12571,7 +12571,7 @@
         "keep"
       ],
       "source_file": "at-layer/layers-ext.lsp",
-      "line": 457,
+      "line": 536,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -12642,7 +12642,7 @@
         "order"
       ],
       "source_file": "at-layer/layers-ext.lsp",
-      "line": 629,
+      "line": 708,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -12659,7 +12659,7 @@
         "ents"
       ],
       "source_file": "at-layer/layers-ext.lsp",
-      "line": 342,
+      "line": 421,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -12987,7 +12987,7 @@
       "local_name": "ai-show-hidden",
       "params": [],
       "source_file": "at-layer/layers-ext.lsp",
-      "line": 230,
+      "line": 309,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -13020,7 +13020,7 @@
         "layers"
       ],
       "source_file": "at-layer/layers-ext.lsp",
-      "line": 502,
+      "line": 581,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -13046,13 +13046,31 @@
       "example": "(@layer:ai-thaw '(\"WALL\" \"DIM\"))"
     },
     {
+      "name": "@layer:ai-toggle-state",
+      "package": "at-layer",
+      "namespace": "@layer",
+      "local_name": "ai-toggle-state",
+      "params": [
+        "name-a",
+        "name-b"
+      ],
+      "source_file": "at-layer/layers-ext.lsp",
+      "line": 196,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：一键在两份图层状态间切换(缺省 A/B)。两个状态都未保存时先把当前状态存为第一个；只缺一个时把当前状态存入该槽再切到另一份",
+      "returns": "切换到的状态名，失败返回 nil",
+      "example": "(@layer:ai-toggle-state \"A\" \"B\")"
+    },
+    {
       "name": "@layer:ai-un-isolate",
       "package": "at-layer",
       "namespace": "@layer",
       "local_name": "ai-un-isolate",
       "params": [],
       "source_file": "at-layer/layers-ext.lsp",
-      "line": 300,
+      "line": 379,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -13069,7 +13087,7 @@
         "ents"
       ],
       "source_file": "at-layer/layers-ext.lsp",
-      "line": 396,
+      "line": 475,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -13084,7 +13102,7 @@
       "local_name": "ai-unlock-all",
       "params": [],
       "source_file": "at-layer/layers-ext.lsp",
-      "line": 431,
+      "line": 510,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",

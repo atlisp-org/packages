@@ -56,7 +56,7 @@ CAD 实测：TXT 含 `WALL`、`A/B`、`COLUMN` → `X-WALL`、`X-A_B`、`X-COLUM
 | layer_key 数字面板（mini_layer_key 新建图层快捷键面板） | P2 | 需 DCL 界面 + 用户配置，iMini 为独立面板，工作量较大 |
 | lman 图层管理器（依赖 ET 电子表格控件） | P2 | 依赖 ActiveX 电子表格控件（ET），本环境不可用，明确不实现 |
 | 锁定实体反应器（vlr-command-end 拦截编辑） | P2 | iMini 的 mini_lockobjects 用反应器拦截修改；本实现交付 xdata 标记 + 查询函数（@layer:is-locked? / @layer:locked-list），反应器在 MCP/agent 环境下易出问题，如需可基于标记二次开发 |
-| 图层状态管理-切换（lxx_laman 式一键切换两份状态） | P2 | 现有 save/restore 组合可覆盖，暂不单做 |
+| 图层状态管理-切换（lxx_laman 式一键切换两份状态） ✅ 2026-12-28 | P2 | 已实现 `@layer:ai-toggle-state` / `@layer:toggle-state`（缺省 A/B 两份状态，自动判断当前状态并切换，缺失槽位自动用当前状态填充），菜单「图层状态」新增「切换两份状态」 |
 | 视口级图层状态（mini_vplayers 等） | P2 | 视口冻结属 vport 域，超出本包范围 |
 
 ## 5. 验证记录
@@ -133,3 +133,9 @@ CSV 首次导入返回 nil 是 Windows 端 SMB 目录缓存未刷新（`findfile
 
 - 图层顺序 `@layer:ai-ldorder` 改用 AcDbSortentsTable 的 MoveToTop/MoveToBottom（ZWCAD 无 vla-MoveToFront/MoveToBack），CAD 实测 QA/QB 前置、QA 后置均返回图层名。
 - 新增 `@layer:ai-set-current`（按名称设为当前层，不存在则创建），菜单「图层快捷」；实测返回 NEWLAY。
+
+## 补充十（2026-12-28）
+
+- ✅ 图层状态管理-切换（lxx_laman 式一键切换两份状态）：新增 `@layer:ai-toggle-state` / `@layer:toggle-state`
+  与辅助 `@layer:states-equal-p`；缺省 A/B 两份状态，自动比较当前状态并切到另一份，缺失槽位自动用当前状态填充；
+  菜单「图层状态」新增「切换两份状态」。

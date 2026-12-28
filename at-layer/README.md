@@ -159,6 +159,10 @@
 - `@layer:restore-state (name)` — 按名称恢复图层状态（先解锁→设冻结→设开关→再锁定，避免锁定层无法解冻）。
 - `@layer:state-list ()` — 列出已保存的状态名称。
 - `@layer:current-states ()` — 读取当前所有图层的状态表（辅助函数）。
+- `@layer:toggle-state (name-a name-b)` — 一键在两份状态间切换（缺省 `A`/`B`）。
+  两个状态都未保存时先把当前状态存为第一个；只缺一个时把当前状态存入该槽再切到另一份；
+  两份都存在时按当前状态（或上次切换记录）自动切到另一份。
+- `@layer:ai-toggle-state (name-a name-b)` — 无交互入口，返回切换后的状态名，失败返回 nil。
 
 ### 2. 隐藏实体
 
@@ -223,6 +227,7 @@
 | `@layer:ai-save-state` | name（nil=default） | t/nil | `(@layer:ai-save-state "work")` |
 | `@layer:ai-restore-state` | name（nil=default） | t/nil | `(@layer:ai-restore-state "work")` |
 | `@layer:ai-state-list` | 无 | 状态名列表 | `(@layer:ai-state-list)` |
+| `@layer:ai-toggle-state` | name-a（nil=A）, name-b（nil=B） | 切换后的状态名/nil | `(@layer:ai-toggle-state "A" "B")` |
 | `@layer:ai-hide` | ents | 关闭的图层列表 | `(@layer:ai-hide (pickset:to-list (ssget)))` |
 | `@layer:ai-show-hidden` | 无 | 恢复的图层列表 | `(@layer:ai-show-hidden)` |
 | `@layer:ai-isolate` | ents | 关闭的图层列表 | `(@layer:ai-isolate (pickset:to-list (ssget)))` |

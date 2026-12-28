@@ -182,6 +182,85 @@
                      (@layer:join (mapcar 'car *layer-states*) ", "))))
   (mapcar 'car *layer-states*))
 
+(defun @layer:states-equal-p (a b / ok rec)
+  "比较两份图层状态表是否一致(按层名比较开/冻结/锁定)"
+  "t 一致，nil 不一致"
+  "(@layer:states-equal-p (@layer:current-states) (@layer:current-states))"
+  (setq ok (= (length a) (length b)))
+  (if ok
+      (foreach rec a
+        (if (not (equal (cdr rec) (cdr (assoc (car rec) b))))
+            (setq ok nil))))
+  ok)
+
+(defun @layer:ai-toggle-state (name-a name-b / rec-a rec-b cur target)
+  "AI 入口：一键在两份图层状态间切换(缺省 A/B)。两个状态都未保存时先把当前状态存为第一个；只缺一个时把当前状态存入该槽再切到另一份"
+  "切换到的状态名，失败返回 nil"
+  "(@layer:ai-toggle-state \"A\" \"B\")"
+  (or name-a (setq name-a "A"))
+  (or name-b (setq name-b "B"))
+  (if (= name-a name-b)
+      (progn
+        (princ "两个状态名不能相同")
+        nil)
+      (progn
+        (setq rec-a (assoc name-a *layer-states*))
+        (setq rec-b (assoc name-b *layer-states*))
+        (cond
+         ((and (null rec-a) (null rec-b))
+          (@layer:ai-save-state name-a)
+          (setq *layer-toggle-active* name-a)
+          name-a)
+         ((null rec-a)
+          (@layer:ai-save-state name-a)
+          (if (@layer:ai-restore-state name-b)
+              (progn
+                (setq *layer-toggle-active* name-b)
+                name-b)
+              nil))
+         ((null rec-b)
+          (@layer:ai-save-state name-b)
+          (if (@layer:ai-restore-state name-a)
+              (progn
+                (setq *layer-toggle-active* name-a)
+                name-a)
+              nil))
+         (t
+          (setq cur (@layer:current-states))
+          (cond
+           ((@layer:states-equal-p cur (cdr rec-a))
+            (setq target name-b))
+           ((@layer:states-equal-p cur (cdr rec-b))
+            (setq target name-a))
+           ((equal *layer-toggle-active* name-a)
+            (setq target name-b))
+           (t
+            (setq target name-a)))
+          (if (@layer:ai-restore-state target)
+              (progn
+                (setq *layer-toggle-active* target)
+                target)
+              nil))))))
+
+(defun @layer:toggle-state (name-a name-b / na nb res)
+  "一键在两份已保存图层状态间切换(缺省 A/B)，可带 UNDO 边界"
+  "切换后的状态名，失败返回 nil"
+  "(@layer:toggle-state \"A\" \"B\")"
+  (or name-a
+      (progn
+        (setq na (getstring "状态1名称 <A>: "))
+        (if (or (null na) (= na "")) (setq na "A"))))
+  (or name-a (setq name-a na))
+  (or name-b
+      (progn
+        (setq nb (getstring "状态2名称 <B>: "))
+        (if (or (null nb) (= nb "")) (setq nb "B"))))
+  (or name-b (setq name-b nb))
+  (command "_.UNDO" "Begin")
+  (setq res (@layer:ai-toggle-state name-a name-b))
+  (command "_.UNDO" "End")
+  res)
+
 ;; ============================================================
 ;; 2. 隐藏实体(*layer-hidden*)
 ;; ============================================================

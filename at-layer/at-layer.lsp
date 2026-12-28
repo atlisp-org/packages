@@ -24,6 +24,7 @@
      ("保存图层状态" "(@layer:save-state)")
      ("恢复图层状态" "(@layer:restore-state)")
      ("状态列表" "(@layer:state-list)")
+     ("切换两份状态" "(@layer:toggle-state)")
      ("图层提取器" "(@layer:extract)")
      ("图层特性表" "(@layer:props-table)"))
     ("图层编辑"

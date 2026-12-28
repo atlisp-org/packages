@@ -395,10 +395,9 @@
   zones: 点列表（每点位于一个封闭区域内）；shared-area: 分摊面积合计（nil = 0）；
   opts: alist（可 nil），支持 mode（\"area\" 默认按面积比 / \"households\" 按户数比 /
         \"custom\" 按自定义系数，也接受中文别名）、weights（与 zones 对齐的
-        户数或系数列表，缺省按 1）、table（t = 在图纸左下角附近额外绘制表格）。
-  return: 二维矩阵 ((编号 面积 分摊面积) ... 合计行)；未找到区域或基数合计为 0 返回 nil。
-  示例: (at-stat:ai-area-allocate '((5000 4000) (9000 6000)) 20.0
-          '((mode . \"households\") (weights . (2 3))))"
+        户数或系数列表，缺省按 1）、table（t = 在图纸左下角附近额外绘制表格）。"
+  "二维矩阵 ((编号 面积 分摊面积) ... 合计行)；未找到区域或基数合计为 0 返回 nil。"
+  "(at-stat:ai-area-allocate '((5000 4000) (9000 6000)) 20.0 '((mode . \"households\") (weights . (2 3))))"
   (setq mode (at-stat:--ap-opt opts 'mode "area")
         weights (at-stat:--ap-opt opts 'weights nil)
         table (at-stat:--ap-opt opts 'table nil))

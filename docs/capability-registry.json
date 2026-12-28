@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T20:13:22+08:00",
+    "generated": "2026-12-28T20:15:49+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1088
+    "entry_count": 1089
   },
   "packages": [
     {
@@ -447,7 +447,7 @@
       "version": "0.0.7",
       "category": "排版",
       "description": "各种排版",
-      "ai_entries": 2
+      "ai_entries": 3
     },
     {
       "name": "dev-tools",
@@ -19977,6 +19977,25 @@
       "write": true,
       "origin": "pkg-files",
       "doc": "AI 调用入口：把 ai-nest 排版结果画到 CAD，返回图元名列表。\n参数: nest 为 ai-nest 返回结构、gap 为件间距；每板一矩形框 + 每件一矩形 + 件号文字。"
+    },
+    {
+      "name": "composing:ai-nest-stats",
+      "package": "composing",
+      "namespace": "composing",
+      "local_name": "ai-nest-stats",
+      "params": [
+        "nest",
+        "sheet-w",
+        "sheet-h"
+      ],
+      "source_file": "composing/nest-composing.lsp",
+      "line": 224,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "板材利用率统计（AI 入口，无交互）：根据 ai-nest 结果计算利用率与剩余面积。\n   nest: ai-nest 返回结构 ((版次 (件号 x y 宽 高 旋转) ...) ...)；\n   sheet-w / sheet-h: 单张板材宽度/高度（正数）。\n   返回 alist：(\"sheets\" . 张数)、(\"sheet-area\" . 单板面积)、\n   (\"total-area\" . 总板面积)、(\"used-area\" . 零件面积)、\n   (\"remaining-area\" . 剩余面积)、(\"utilization\" . 利用率 0~1)、\n   (\"utilization-percent\" . 利用率百分比)、(\"per-sheet\" . 每板明细 alist 列表)；\n   nest 为空或板材尺寸无效返回 nil。\n   示例: (composing:ai-nest-stats (composing:ai-nest '((400 300 5)) 1220 2440 10 T) 1220 2440)",
+      "returns": "alist 或 nil",
+      "example": "(composing:ai-nest-stats (composing:ai-nest '((400 300 5)) 1220 2440 10 T) 1220 2440)"
     },
     {
       "name": "fonts:ai-auto-fix",

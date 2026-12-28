@@ -207,8 +207,87 @@
     (setq off (+ off sw gap 50.0)))
   (reverse ents))
 
+(defun composing:nest-sheet-usage (sheet / used cnt item w h)
+  "内部：统计单板已放件面积与件数，返回 (件数 已用面积)。"
+  (setq used 0.0
+        cnt 0)
+  (foreach item sheet
+    (if (and (listp item) (>= (length item) 5))
+        (progn
+          (setq w (nth 3 item)
+                h (nth 4 item))
+          (if (and (numberp w) (numberp h) (> w 0) (> h 0))
+              (setq used (+ used (* 1.0 w h))
+                    cnt (1+ cnt))))))
+  (list cnt used))
+
+(defun composing:ai-nest-stats (nest sheet-w sheet-h / sheet-area total-sheets
+                                total-area used-area per-sheet info
+                                cnt s-used s-rem s-util s-util-pct remaining util)
+  "板材利用率统计（AI 入口，无交互）：根据 ai-nest 结果计算利用率与剩余面积。
+   nest: ai-nest 返回结构 ((版次 (件号 x y 宽 高 旋转) ...) ...)；
+   sheet-w / sheet-h: 单张板材宽度/高度（正数）。
+   返回 alist：(\"sheets\" . 张数)、(\"sheet-area\" . 单板面积)、
+   (\"total-area\" . 总板面积)、(\"used-area\" . 零件面积)、
+   (\"remaining-area\" . 剩余面积)、(\"utilization\" . 利用率 0~1)、
+   (\"utilization-percent\" . 利用率百分比)、(\"per-sheet\" . 每板明细 alist 列表)；
+   nest 为空或板材尺寸无效返回 nil。
+   示例: (composing:ai-nest-stats (composing:ai-nest '((400 300 5)) 1220 2440 10 T) 1220 2440)"
+  "alist 或 nil"
+  "(composing:ai-nest-stats (composing:ai-nest '((400 300 5)) 1220 2440 10 T) 1220 2440)"
+  (if (or (not (listp nest))
+          (null nest)
+          (not (numberp sheet-w))
+          (not (numberp sheet-h))
+          (<= sheet-w 0)
+          (<= sheet-h 0))
+      (progn
+        (princ "\ncomposing:ai-nest-stats: nest 为空或板材尺寸无效。")
+        nil)
+      (progn
+        (setq sheet-area (* 1.0 sheet-w sheet-h)
+              total-sheets 0
+              used-area 0.0
+              per-sheet nil)
+        (foreach sheet nest
+          (if (and (listp sheet) sheet)
+              (progn
+                (setq total-sheets (1+ total-sheets)
+                      info (composing:nest-sheet-usage sheet)
+                      cnt (car info)
+                      s-used (cadr info)
+                      s-rem (- sheet-area s-used)
+                      s-util (/ s-used sheet-area)
+                      s-util-pct (* 100.0 s-util)
+                      used-area (+ used-area s-used)
+                      per-sheet
+                      (append per-sheet
+                              (list
+                               (list (cons "sheet" total-sheets)
+                                     (cons "parts" cnt)
+                                     (cons "used-area" s-used)
+                                     (cons "remaining-area" s-rem)
+                                     (cons "utilization" s-util)
+                                     (cons "utilization-percent" s-util-pct))))))))
+        (if (<= total-sheets 0)
+            (progn
+              (princ "\ncomposing:ai-nest-stats: 没有有效板材记录。")
+              nil)
+            (progn
+              (setq total-area (* sheet-area total-sheets)
+                    remaining (- total-area used-area)
+                    util (/ used-area total-area))
+              (list (cons "sheets" total-sheets)
+                    (cons "sheet-area" sheet-area)
+                    (cons "total-area" total-area)
+                    (cons "used-area" used-area)
+                    (cons "remaining-area" remaining)
+                    (cons "utilization" util)
+                    (cons "utilization-percent" (* 100.0 util))
+                    (cons "per-sheet" per-sheet)))))))
+
 (defun composing:unest (/ sheet-w sheet-h gap rotate ans items ss ent nums w h n
-                          txt result)
+                          txt result st)
   "交互入口：矩形嵌套排版（FFD 算法）。输入板尺寸、间距、旋转选项与件清单。
 件清单可从选中文字读取（每字含 \"宽 高 数量\" 三个数），也可手输 \"宽 高 数量\"。"
   (@::prompt "矩形嵌套排版（FFD）：把一组矩形件排入多张板材。")
@@ -261,6 +340,11 @@
           (command "_.UNDO" "Begin")
           (composing:ai-nest-draw result gap)
           (command "_.UNDO" "End")
+          (setq st (composing:ai-nest-stats result sheet-w sheet-h))
           (princ (strcat "\n排版完成：共 " (itoa (length result))
-                         " 张板材，已绘制到模型空间原点。"))
+                         " 张板材，利用率 "
+                         (if st (rtos (cdr (assoc "utilization-percent" st)) 2 2) "0.00")
+                         "%，剩余面积 "
+                         (if st (rtos (cdr (assoc "remaining-area" st)) 2 2) "0.00")
+                         "，已绘制到模型空间原点。"))
           result)))))

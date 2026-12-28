@@ -342,7 +342,9 @@ def build_rules():
         description="标注样式不在允许清单 styles 内",
         keys=["styles", "scale"],
         thresholds={"styles": gov_dim_styles},
-        status="example-not-verified", needs_mapping=True, source=gov_source)
+        status="example-not-verified", needs_mapping=True,
+        source="at-validate/governance.lsp governance-default-rules（示例值，不冒充规范强条）；候选规范原则依据：GB/T 50001-2017《房屋建筑制图统一标准》11.1.1、11.1.2、11.4.5、11.7.3、11.7.5（尺寸标注组成与格式原则）",
+        notes="示例值，待专业校核：允许的标注样式清单 styles=(\"Standard\" \"DIM-*\") 来自 governance-default-rules 示例（governance-sample.lsp 同为示例），属项目/院标治理约定，待专业校核（candidate-needs-professional-review）。候选规范 GB/T 50001-2017 仅给出尺寸标注的原则与格式依据：11.1.1（图样上的尺寸应包括尺寸界线、尺寸线、尺寸起止符号和尺寸数字）、11.1.2（尺寸界线应用细实线绘制、与被注长度垂直、离开图样轮廓线不小于2mm、超出尺寸线2mm～3mm）、11.4.5（较小圆的直径尺寸可标注在圆外）、11.7.3/11.7.5（相同构造要素或相似构配件的简化标注），均未规定标注样式名称白名单或必须使用哪些 DIMSTYLE；因此本规则不能直接冒充国家标准强条，实际允许样式清单需结合院标/项目标准与出图惯例确认，并建议按不同图纸比例/专业分别配置。")
     add(id="GOV-DIM-SCALE", package="at-validate", source_file="at-validate/governance.lsp",
         symbol="at-validate:check-governance-rule", line=line_of("at-validate/governance.lsp", '"GOV-DIM-SCALE"'),
         rule_type="dim-style", code="GOV-DIM-SCALE",

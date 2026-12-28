@@ -9,11 +9,11 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 232,
+      "total": 231,
       "by_kind": {
         "compliance-mapping": 26,
         "docstring-missing": 1,
-        "example-missing": 108,
+        "example-missing": 107,
         "returns-missing": 97
       },
       "registry_entries": 1159,
@@ -682,19 +682,6 @@
         "package": "at-text",
         "source_file": "at-text/text-edit.lsp",
         "line": 602
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:@text:ai-tbox-refresh-all",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @text:ai-tbox-refresh-all 补可执行的调用示例",
-      "evidence": {
-        "entry": "@text:ai-tbox-refresh-all",
-        "package": "at-text",
-        "source_file": "at-text/text-edit.lsp",
-        "line": 621
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },

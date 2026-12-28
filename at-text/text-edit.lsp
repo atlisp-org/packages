@@ -621,8 +621,10 @@
 (defun @text:ai-tbox-refresh-all (/ ss res i n e)
   "刷新全部文字外框（AI 入口，无交互）。
   遍历图中所有带 xdata MINI-TEXT/TBOX 标记的框并刷新。
-  返回刷新过的 ename 列表，没有则 nil。"
+  返回刷新过的 ename 列表，没有则 nil。
+  示例: (@text:ai-tbox-refresh-all)"
   "list 或 nil"
+  "(@text:ai-tbox-refresh-all)"
   (if (setq ss (ssget "X" '((0 . "LWPOLYLINE,POLYLINE"))))
     (progn
       (setq res nil)

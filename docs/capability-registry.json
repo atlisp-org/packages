@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:18:39+08:00",
+    "generated": "2026-12-29T07:19:35+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -19513,8 +19513,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "刷新全部文字外框（AI 入口，无交互）。\n  遍历图中所有带 xdata MINI-TEXT/TBOX 标记的框并刷新。\n  返回刷新过的 ename 列表，没有则 nil。",
-      "returns": "list 或 nil"
+      "doc": "刷新全部文字外框（AI 入口，无交互）。\n  遍历图中所有带 xdata MINI-TEXT/TBOX 标记的框并刷新。\n  返回刷新过的 ename 列表，没有则 nil。\n  示例: (@text:ai-tbox-refresh-all)",
+      "returns": "list 或 nil",
+      "example": "(@text:ai-tbox-refresh-all)"
     },
     {
       "name": "@text:ai-text-along",

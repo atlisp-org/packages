@@ -58,7 +58,8 @@
     ("快速作块" "(at-edit:quick-block)")
     ("全能炸块" "(at-edit:explode-block)")
     ("由边界生成遮罩" "(at-edit:wipeout)")
-    ("删除遮罩" "(at-edit:erase-wipeout)"))))
+    ("删除遮罩" "(at-edit:erase-wipeout)")
+    ("遮罩外框开关" "(at-edit:wipeout-frame)"))))
 
 ;; 按需加载函数库
 (defun at-edit:ensure-libs ()

@@ -83,7 +83,7 @@ INSERT/ELLIPSE/SPLINE，其余类型跳过并计入 `skipped`。
 | P2 | mini_blk2lay0 | 块内实体到 0 层 | 块定义内实体改层 |
 | P2 | mini_exptoblay | 炸开到块层 | 炸开后继承块所在层 |
 | P2 | mini_group_creat / explode | 快速建组 / 炸组 | `(command "_.GROUP")` 封装 |
-| P2 | mini_wipeout_Frames | 遮罩外框开关 | WIPEOUTFRAME 系统变量 |
+| P2 | mini_wipeout_Frames | 遮罩外框开关 | ✅ 已实现 `at-edit:ai-wipeout-frame` / `at-edit:wipeout-frame` / `C:WIPEOUTFRAME`（查询/设置/切换 WIPEOUTFRAME 系统变量，菜单「遮罩外框开关」） |
 | P2 | mini_3p_rectang | 全能矩形（三点/倒角/圆角） | 参数化矩形 |
 | P2 | mini_mfillet | 两组平行线倒角 | 平行线间生成半圆/倒角 |
 | P2 | mini_sxcj | 批量双线裁剪 | 双线交叉处按墙厚裁剪 |

@@ -1818,6 +1818,66 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
   res)
 
 ;; ------------------------------------------------------------
+;; 17. 遮罩外框开关（WIPEOUTFRAME）
+;; ------------------------------------------------------------
+
+(defun at-edit:ai-wipeout-frame (state / cur res r)
+  "AI 调用：查询或设置遮罩外框显示状态(WIPEOUTFRAME)
+参数: state=nil 查询当前值；0 关闭；1 显示并打印；2 仅显示不打印；
+      T 开启；字符串 ON/OFF/TOGGLE 切换开关
+返回: 设置后的整数值，变量不可用/设置失败返回 nil
+示例: (at-edit:ai-wipeout-frame nil) => 1
+      (at-edit:ai-wipeout-frame 0) => 0
+      (at-edit:ai-wipeout-frame \"TOGGLE\") => 1"
+  (setq cur (vl-catch-all-apply 'getvar (list "WIPEOUTFRAME")))
+  (if (or (null cur) (vl-catch-all-error-p cur))
+    (progn (princ "\n当前 CAD 不支持 WIPEOUTFRAME 系统变量。") nil)
+    (if (null state)
+      cur
+      (progn
+        (setq res
+          (cond
+            ((eq state t) 1)
+            ((and (stringp state)
+                  (member (strcase state) '("ON" "1")))
+             (if (< cur 1) 1 cur))
+            ((and (stringp state)
+                  (member (strcase state) '("OFF" "0")))
+             0)
+            ((and (stringp state)
+                  (member (strcase state) '("TOGGLE")))
+             (if (= cur 0) 1 0))
+            ((numberp state)
+             (if (= state 0) 0 (if (= state 2) 2 1)))
+            (t nil)))
+        (if (null res)
+          (progn (princ "\n无效的 WIPEOUTFRAME 状态值。") nil)
+          (progn
+            (setq r (vl-catch-all-apply 'setvar (list "WIPEOUTFRAME" res)))
+            (if (or (null r) (vl-catch-all-error-p r))
+              (progn (princ "\n设置 WIPEOUTFRAME 失败。") nil)
+              (at-edit:ai-wipeout-frame nil))))))))
+
+(defun at-edit:wipeout-frame (/ cur res)
+  "遮罩外框开关（切换 WIPEOUTFRAME 显示状态）"
+  "切换后的整数值或 nil"
+  "(at-edit:wipeout-frame)"
+  (setq cur (at-edit:ai-wipeout-frame nil))
+  (if (null cur)
+    nil
+    (progn
+      (setq res (at-edit:ai-wipeout-frame (if (= cur 0) 1 0)))
+      (if res
+        (princ (strcat "\n遮罩外框已" (if (= res 0) "关闭" "开启") "。"))
+        (princ "\n遮罩外框切换失败。"))
+      res)))
+
+(defun c:WIPEOUTFRAME ()
+  "遮罩外框开关命令"
+  (at-edit:wipeout-frame)
+  (princ))
+
+;; ------------------------------------------------------------
 ;; 满铺 / 局部变虚 / 挖路（复现 iMini 多段线处理）
 ;; ------------------------------------------------------------
 

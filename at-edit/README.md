@@ -58,6 +58,7 @@ CAD 命令行：`@I at-edit` 或 `(@:package-install "at-edit")`。
 | `at-edit:explode-block` | 全能炸块（递归嵌套） |
 | `at-edit:wipeout` | 由边界生成遮罩 |
 | `at-edit:erase-wipeout` | 删除遮罩 |
+| `at-edit:wipeout-frame` / `C:WIPEOUTFRAME` | 遮罩外框开关（切换 WIPEOUTFRAME） |
 
 ## AI 调用
 
@@ -113,6 +114,7 @@ CAD 命令行：`@I at-edit` 或 `(@:package-install "at-edit")`。
 | `at-edit:ai-explode-block` | ents [depth] | 递归炸块，depth 缺省 10 |
 | `at-edit:ai-wipeout` | ent [del] | 封闭边界生成遮罩 |
 | `at-edit:ai-erase-wipeout` | [ents] | 省略则删除全部遮罩 |
+| `at-edit:ai-wipeout-frame` | [state] | 查询/设置 WIPEOUTFRAME：nil 查询，0 关，1 显示并打印，2 仅显示，T/`"ON"`/`"OFF"`/`"TOGGLE"` 切换 |
 
 ### 局部放大（详图）
 

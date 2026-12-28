@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T23:30:11+08:00",
+    "generated": "2026-12-28T23:31:13+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1135
+    "entry_count": 1136
   },
   "packages": [
     {
@@ -146,7 +146,7 @@
       "version": "0.2.10",
       "category": "通用",
       "description": "全能编辑工具：缩放/移动/复制/镜像增强、动态偏移、全能修剪、打断、多段线编辑、布尔运算、轮廓提取、变形、遮罩等，复现 iMini 编辑类命令。",
-      "ai_entries": 138
+      "ai_entries": 139
     },
     {
       "name": "at-elec",
@@ -7975,7 +7975,7 @@
         "tol"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2057,
+      "line": 2117,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8452,7 +8452,7 @@
         "side"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2159,
+      "line": 2219,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8636,7 +8636,7 @@
         "inners"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1901,
+      "line": 1961,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8656,7 +8656,7 @@
         "ltype"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1870,
+      "line": 1930,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8675,7 +8675,7 @@
         "layer"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1835,
+      "line": 1895,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -9359,6 +9359,21 @@
       "write": true,
       "origin": "pkg-files",
       "doc": "AI 调用：由闭合边界生成遮罩(WIPEOUT)，返回遮罩图元名\n参数: ent 闭合多段线/圆/椭圆/样条, del 删除边界对象(nil=保留)\n示例: (at-edit:ai-wipeout (car (entsel)))"
+    },
+    {
+      "name": "at-edit:ai-wipeout-frame",
+      "package": "at-edit",
+      "namespace": "at-edit",
+      "local_name": "ai-wipeout-frame",
+      "params": [
+        "state"
+      ],
+      "source_file": "at-edit/pline.lsp",
+      "line": 1824,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用：查询或设置遮罩外框显示状态(WIPEOUTFRAME)\n参数: state=nil 查询当前值；0 关闭；1 显示并打印；2 仅显示不打印；\n      T 开启；字符串 ON/OFF/TOGGLE 切换开关\n返回: 设置后的整数值，变量不可用/设置失败返回 nil\n示例: (at-edit:ai-wipeout-frame nil) => 1\n      (at-edit:ai-wipeout-frame 0) => 0\n      (at-edit:ai-wipeout-frame \"TOGGLE\") => 1"
     },
     {
       "name": "at-edit:ai-z0",

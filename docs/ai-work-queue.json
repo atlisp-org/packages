@@ -9,14 +9,14 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 281,
+      "total": 283,
       "by_kind": {
         "compliance-mapping": 27,
         "docstring-missing": 1,
-        "example-missing": 136,
-        "returns-missing": 117
+        "example-missing": 137,
+        "returns-missing": 118
       },
-      "registry_entries": 1135,
+      "registry_entries": 1136,
       "compliance_rules": 48,
       "benchmark_cases": 12
     }
@@ -1702,6 +1702,19 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
+      "id": "example:at-edit:ai-wipeout-frame",
+      "kind": "example-missing",
+      "priority": "P2",
+      "title": "为 at-edit:ai-wipeout-frame 补可执行的调用示例",
+      "evidence": {
+        "entry": "at-edit:ai-wipeout-frame",
+        "package": "at-edit",
+        "source_file": "at-edit/pline.lsp",
+        "line": 1824
+      },
+      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
+    },
+    {
       "id": "example:at-evac:ai-cae-demo",
       "kind": "example-missing",
       "priority": "P2",
@@ -3219,6 +3232,19 @@
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
         "line": 1748
+      },
+      "acceptance": "returns 非空；doc 与实现一致"
+    },
+    {
+      "id": "returns:at-edit:ai-wipeout-frame",
+      "kind": "returns-missing",
+      "priority": "P2",
+      "title": "为 at-edit:ai-wipeout-frame 明确返回值说明",
+      "evidence": {
+        "entry": "at-edit:ai-wipeout-frame",
+        "package": "at-edit",
+        "source_file": "at-edit/pline.lsp",
+        "line": 1824
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

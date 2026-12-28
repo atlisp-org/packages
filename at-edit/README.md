@@ -44,6 +44,7 @@ CAD 命令行：`@I at-edit` 或 `(@:package-install "at-edit")`。
 |---|---|
 | `at-edit:pljoin` | 连接多段线（按容差串接线/弧） |
 | `at-edit:pwidth` | 多段线宽度批量修改 |
+| `at-edit:polyout` / `C:MPOLYOUT` | 带宽度多段线变线框（展开宽度轮廓） |
 | `at-edit:add-vertex` | 边上增加顶点 |
 | `at-edit:delete-vertex` | 删除顶点 |
 | `at-edit:lw-arc` | 线弧转换（弧变直 / 直变弧） |
@@ -98,6 +99,7 @@ CAD 命令行：`@I at-edit` 或 `(@:package-install "at-edit")`。
 |---|---|---|
 | `at-edit:ai-pljoin` | ents [tol] [del] | 连接首尾相接的线弧为多段线 |
 | `at-edit:ai-pwidth` | ents width [head-tail] | head-tail 为 `(头宽 尾宽)` |
+| `at-edit:ai-polyout` | ents [del] [layer] | 带宽度多段线展开为闭合线框（开放 1 条、闭合 2 条），del 非 nil 删除原件 |
 | `at-edit:ai-add-vertex` | ent pt | 在最接近 pt 的边上插入顶点 |
 | `at-edit:ai-divide-vertex` | ent n make-3d | 每条子段等分插点（保凸度/变宽），可生成 3D 多段线 |
 | `at-edit:divide-vertex` | 无 | 等分插点交互入口 |
@@ -363,4 +365,20 @@ LWPOLYLINE 逐段裁剪，`双框内剪` 已按内框矩形裁剪直线/多段�
 
 ```lisp
 (at-edit:ai-partial-offset (car (entsel)) '(5 0) 2.0 1)
+```
+
+
+## 带宽度多段线变线框（mini_mpolyout，edit-extra.lsp）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-edit:ai-polyout` | `ents del layer` | 把带全局宽度或逐段变宽的 LWPOLYLINE/POLYLINE 展开为闭合线框多段线；`del` 非 nil 删除源多段线，`layer` 为 nil 沿用源图层；返回新线框图元列表 |
+| `at-edit:polyout` / `C:MPOLYOUT` | — | 交互入口：选择带宽多段线 → 是否删除原件（默认是）→ 生成线框 |
+
+- 开放多段线生成 1 条闭合轮廓（左右偏移 + 端头封口），闭合多段线生成内外 2 条闭合环。
+- 直线段斜接；等宽弧段保留真实圆弧凸度；变宽直线按首尾宽度线性偏移；变宽弧段分段近似。
+- 无宽度的多段线自动跳过；弧段内偏半径小于半宽时跳过并提示。
+
+```lisp
+(at-edit:ai-polyout (ssget '((0 . "LWPOLYLINE"))) T nil)
 ```

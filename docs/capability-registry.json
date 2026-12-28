@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T23:36:08+08:00",
+    "generated": "2026-12-28T23:40:17+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1137
+    "entry_count": 1138
   },
   "packages": [
     {
@@ -146,7 +146,7 @@
       "version": "0.2.10",
       "category": "通用",
       "description": "全能编辑工具：缩放/移动/复制/镜像增强、动态偏移、全能修剪、打断、多段线编辑、布尔运算、轮廓提取、变形、遮罩等，复现 iMini 编辑类命令。",
-      "ai_entries": 139
+      "ai_entries": 140
     },
     {
       "name": "at-elec",
@@ -8699,6 +8699,25 @@
       "write": true,
       "origin": "pkg-files",
       "doc": "AI 调用：把首尾相接的线/弧/多段线连接为多段线，返回新多段线列表\n参数: ents 图元或图元列表, tol 容差(nil=1e-6), del 删除原对象(nil=默认删除)\n示例: (at-edit:ai-pljoin (ssget) 0.01)"
+    },
+    {
+      "name": "at-edit:ai-polyout",
+      "package": "at-edit",
+      "namespace": "at-edit",
+      "local_name": "ai-polyout",
+      "params": [
+        "ents",
+        "del",
+        "layer"
+      ],
+      "source_file": "at-edit/edit-extra.lsp",
+      "line": 2885,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：带宽度多段线变线框（mini_mpolyout）。\n   把带全局宽度或逐段变宽的 LWPOLYLINE/POLYLINE 展开为闭合线框多段线：\n   开放多段线生成 1 条闭合轮廓（两侧偏移+端头封口），闭合多段线生成内外\n   2 条闭合环；直线段斜接、等宽弧段保留凸度、变宽弧段分段近似、变宽直线\n   按线性宽度偏移。ents: 图元/选择集/列表；del: 非 nil 且非 0 时删除源\n   多段线；layer: 新线框图层（nil 沿用源图层）。返回新线框图元名列表，\n   失败返回 nil。无宽度的多段线会被跳过。示例:\n   (at-edit:ai-polyout (car (entsel)) nil nil)",
+      "returns": "ename 列表或 nil",
+      "example": "(at-edit:ai-polyout (ssget) T nil)"
     },
     {
       "name": "at-edit:ai-pwidth",

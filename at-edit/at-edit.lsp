@@ -39,6 +39,7 @@
     ("智能绘线" "(at-edit:smart-line)")
     ("连接多段线" "(at-edit:pljoin)")
     ("宽度批量修改" "(at-edit:pwidth)")
+    ("带宽度多段线变线框" "(at-edit:polyout)")
     ("增加顶点" "(at-edit:add-vertex)")
     ("等分插点" "(at-edit:divide-vertex)")
     ("删除顶点" "(at-edit:delete-vertex)")

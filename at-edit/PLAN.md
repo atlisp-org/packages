@@ -77,7 +77,7 @@ INSERT/ELLIPSE/SPLINE，其余类型跳过并计入 `skipped`。
 | P1 | mini_trans_reg | 四边形变形 | ✅ 已实现 `at-edit:ai-trans-reg` / `at-edit:trans-reg` / `C:TRANSREG`（trans-reg.lsp：四点射影矩阵求解+图元几何点变换，支持 LINE/LWPOLYLINE/POLYLINE/POINT/TEXT/MTEXT/ATTRIB/ATTDEF/SOLID/TRACE/3DFACE；可选保留源图元） |
 | P1 | mini_CopyAlongCurve | 沿路径无缝复制 | ✅ 已实现 `at-edit:ai-copy-along-curve` / `at-edit:copy-along-curve` / `C:COPYALONGCURVE`（按弧长等距复制，支持份数/间距与路径切线对齐） |
 | P2 | mini_freehand | 手绘抖动效果 | 线段加随机扰动 |
-| P2 | mini_mpolyout | 带宽度多段线变线框 | 宽度轮廓展开 |
+| P2 | mini_mpolyout | 带宽度多段线变线框 | ✅ 已实现 `at-edit:ai-polyout` / `at-edit:polyout` / `C:MPOLYOUT`（edit-extra.lsp：按全局/逐段宽度偏移展开，开放多段线生成 1 条闭合轮廓、闭合多段线生成内外 2 条环；直线斜接、等宽弧保留凸度、变宽弧分段近似；支持删除原件） |
 | P2 | mini_chk_open | 检查闭合画圆 | 开口位置检测 |
 | P2 | mini_BlockWipeouts | 给块添加遮罩 | 块内边界生成遮罩 |
 | P2 | mini_blk2lay0 | 块内实体到 0 层 | 块定义内实体改层 |
@@ -205,3 +205,9 @@ INSERT/ELLIPSE/SPLINE，其余类型跳过并计入 `skipped`。
 - 新增 `trans-reg.lsp`：`at-edit:trans-reg-solve`（4 组对应点高斯消元求 3×3 射影矩阵）、`at-edit:trans-reg-apply`、`at-edit:ai-trans-reg`、`at-edit:trans-reg`、`C:TRANSREG`，菜单「编辑扩展6 > 四边形变形」。
 - 支持 LINE/LWPOLYLINE/POLYLINE/POINT/TEXT/MTEXT/ATTRIB/ATTDEF/SOLID/TRACE/3DFACE 的几何点变换；`copy` 非 nil 时保留源图元，退化/共线四点返回 nil。
 - CAD 实测（AutoCAD 2022）：单位方形→梯形四角回代全部吻合，LINE/LWPOLYLINE 顶点变换正确，copy 模式保留源件，共线四点返回 nil。
+
+## 补充十二（2026-12-28）
+
+- 落实 P2 `mini_mpolyout`（带宽度多段线变线框）：新增 `at-edit:ai-polyout`、`at-edit:polyout`、`C:MPOLYOUT`，菜单「迷你编辑 > 带宽度多段线变线框」。
+- 读取 LWPOLYLINE/POLYLINE 的 43 全局宽度或 40/41 逐段宽度，按左右两侧偏移生成闭合 LWPOLYLINE 线框：开放多段线 1 条闭合轮廓（含端头封口），闭合多段线内外 2 条闭合环；直线段斜接，等宽弧段保留凸度，变宽弧段分段近似，变宽直线线性偏移；无宽度或弧内偏退化时跳过并提示。
+- `atlisp-lint` 0 error。

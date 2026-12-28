@@ -2584,3 +2584,396 @@ len/count .. len；spacing: 弧长间距，优先于 count，自路径起点每 
   "命令入口：沿曲线等距复制。"
   (at-edit:copy-along-curve)
   (princ))
+
+;; ============ 带宽度多段线变线框（mini_mpolyout） ============
+
+(defun at-edit:po-near (p1 p2)
+  "内部：二维点近似重合判断。"
+  "T 或 nil"
+  "(at-edit:po-near '(0 0) '(0.0 0.0))"
+  (and p1 p2
+       (< (at-edit:2d-dist (at-edit:2d p1) (at-edit:2d p2)) 1e-7)))
+
+(defun at-edit:po-nthw (lst idx fallback)
+  "内部：取宽度表第 idx 项，缺失或非数字返回 fallback。"
+  "实数"
+  "(at-edit:po-nthw '(1.0 2.0) 1 0.0)"
+  (if (and lst (< idx (length lst)) (numberp (nth idx lst)))
+      (float (nth idx lst))
+      (if (numberp fallback) (float fallback) 0.0)))
+
+(defun at-edit:po-seg-widths (data idx / w1s w2s gw fb w w1 w2)
+  "内部：取多段线第 idx 段的 (首宽 尾宽)。"
+  "二元实数表"
+  "(at-edit:po-seg-widths (at-edit:pline-data (car (entsel))) 0)"
+  (setq w1s (nth 2 data)
+        w2s (nth 3 data)
+        gw (nth 4 data)
+        fb (if (numberp gw) (float gw) 0.0))
+  (cond
+    ((and w1s w2s)
+     (setq w1 (at-edit:po-nthw w1s idx fb)
+           w2 (at-edit:po-nthw w2s idx fb))
+     (if (and (<= w1 1e-12) (> fb 0.0)) (setq w1 fb))
+     (if (and (<= w2 1e-12) (> fb 0.0)) (setq w2 fb))
+     (list w1 w2))
+    (w1s
+     (setq w (at-edit:po-nthw w1s idx fb))
+     (if (and (<= w 1e-12) (> fb 0.0)) (setq w fb))
+     (list w w))
+    (t (list fb fb))))
+
+(defun at-edit:po-ang-vec (ang)
+  "内部：角度转二维单位向量。"
+  "二维点"
+  "(at-edit:po-ang-vec 0.0)"
+  (list (cos ang) (sin ang)))
+
+(defun at-edit:po-arc-params (p1 p2 b / o r a1 sweep sign)
+  "内部：由两点+凸度求弧参数 (圆心 半径 起始角 有符号扫角 方向)。"
+  "五元表"
+  "(at-edit:po-arc-params '(0 0) '(10 0) 1.0)"
+  (setq o (at-edit:2d (curve:bulge2o p1 p2 b))
+        r (at-edit:2d-dist o p1)
+        a1 (angle o p1))
+  (if (> b 0.0)
+      (setq sweep (at-edit:ang-diff a1 (angle o p2))
+            sign 1.0)
+      (setq sweep (- (at-edit:ang-diff (angle o p2) a1))
+            sign -1.0))
+  (list o r a1 sweep sign))
+
+(defun at-edit:po-line-edge (p1 p2 w1 w2 side / d len u n S E)
+  "内部：直线段在指定侧（side=1 左 / -1 右）的偏移边，返回边表或 nil。"
+  "边表或 nil"
+  "(at-edit:po-line-edge '(0 0) '(10 0) 4 4 1)"
+  (setq d (at-edit:v2sub p2 p1)
+        len (at-edit:v2len d))
+  (if (<= len 1e-9)
+      nil
+      (progn
+        (setq u (at-edit:v2scale d (/ 1.0 len))
+              n (list (- (cadr u)) (car u))
+              S (at-edit:v2add p1 (at-edit:v2scale n (* side 0.5 w1)))
+              E (at-edit:v2add p2 (at-edit:v2scale n (* side 0.5 w2))))
+        (list (list S E 0.0 u u)))))
+
+(defun at-edit:po-arc-edges (p1 p2 b w1 w2 side
+                             / ap o r a1 sweep sign roff ang1 ang2 S E
+                               t1 t2 nseg i ok tt ang ww pp prev-p prev-t
+                               res tang)
+  "内部：弧段在指定侧的偏移边表（等宽保弧，变宽分段近似），失败 nil。"
+  "边表或 nil"
+  "(at-edit:po-arc-edges '(0 0) '(10 0) 1.0 2 2 1)"
+  (setq ap (at-edit:po-arc-params p1 p2 b)
+        o (nth 0 ap)
+        r (nth 1 ap)
+        a1 (nth 2 ap)
+        sweep (nth 3 ap)
+        sign (nth 4 ap))
+  (if (< (abs (- w1 w2)) 1e-7)
+      (progn
+        (setq roff (- r (* side sign 0.5 w1)))
+        (if (<= roff 1e-7)
+            nil
+            (progn
+              (setq ang1 a1
+                    ang2 (+ a1 sweep)
+                    S (list (+ (car o) (* roff (cos ang1)))
+                            (+ (cadr o) (* roff (sin ang1))))
+                    E (list (+ (car o) (* roff (cos ang2)))
+                            (+ (cadr o) (* roff (sin ang2))))
+                    t1 (at-edit:po-ang-vec
+                        (+ ang1 (* sign (/ pi 2.0))))
+                    t2 (at-edit:po-ang-vec
+                        (+ ang2 (* sign (/ pi 2.0)))))
+              (list (list S E b t1 t2)))))
+      (progn
+        (setq nseg (fix (1+ (/ (abs sweep) (/ pi 12.0))))
+              nseg (max 4 (min 64 nseg))
+              i 0
+              ok T
+              res '()
+              prev-p nil
+              prev-t nil)
+        (while (and ok (<= i nseg))
+          (setq tt (/ (float i) (float nseg))
+                ang (+ a1 (* sweep tt))
+                ww (+ w1 (* (- w2 w1) tt))
+                roff (- r (* side sign 0.5 ww)))
+          (if (<= roff 1e-7)
+              (setq ok nil)
+              (progn
+                (setq pp (list (+ (car o) (* roff (cos ang)))
+                               (+ (cadr o) (* roff (sin ang))))
+                      tang (at-edit:po-ang-vec
+                            (+ ang (* sign (/ pi 2.0)))))
+                (if prev-p
+                    (if (> (at-edit:2d-dist prev-p pp) 1e-9)
+                        (setq res (append res
+                                      (list (list prev-p pp 0.0
+                                                  prev-t tang))))))
+                (setq prev-p pp
+                      prev-t tang)))
+          (setq i (1+ i)))
+        (if ok res nil))))
+
+(defun at-edit:po-join-edges (edges closed / n lim i j e1 e2 E1 S2 t1 t2 c
+                                    tt ip B1 B2)
+  "内部：对边链相邻直线段做斜接（交点）处理，返回处理后边表。"
+  "边表"
+  "(at-edit:po-join-edges nil nil)"
+  (setq n (length edges)
+        lim (if closed n (1- n))
+        i 0)
+  (while (and (> n 1) (< i lim))
+    (setq j (if (= i (1- n)) 0 (1+ i))
+          e1 (nth i edges)
+          e2 (nth j edges)
+          B1 (nth 2 e1)
+          B2 (nth 2 e2))
+    (if (and (zerop B1) (zerop B2))
+        (progn
+          (setq E1 (nth 1 e1)
+                S2 (nth 0 e2)
+                t1 (nth 4 e1)
+                t2 (nth 3 e2))
+          (if (not (at-edit:po-near E1 S2))
+              (progn
+                (setq c (at-edit:v2cross t1 t2))
+                (if (> (abs c) 0.02)
+                    (progn
+                      (setq tt (/ (at-edit:v2cross
+                                   (at-edit:v2sub S2 E1) t2) c)
+                            ip (at-edit:v2add
+                                E1 (at-edit:v2scale t1 tt)))
+                      (if (and (>= tt -1000.0) (<= tt 1000.0))
+                          (setq edges
+                                (at-edit:set-nth
+                                 edges i
+                                 (list (nth 0 e1) ip B1
+                                       (nth 3 e1) (nth 4 e1)))
+                                edges
+                                (at-edit:set-nth
+                                 edges j
+                                 (list ip (nth 1 e2) B2
+                                       (nth 3 e2) (nth 4 e2)))))))))))
+    (setq i (1+ i)))
+  edges)
+
+(defun at-edit:po-edges-segs (edges closed / segs prev-end first-start e)
+  "内部：边表串成段表 (p1 p2 bulge)，必要时补连接段与闭合段。"
+  "段表"
+  "(at-edit:po-edges-segs nil nil)"
+  (setq segs '()
+        prev-end nil)
+  (foreach e edges
+    (if (and prev-end (not (at-edit:po-near prev-end (nth 0 e))))
+        (setq segs (append segs
+                      (list (list prev-end (nth 0 e) 0.0)))))
+    (if (not (at-edit:po-near (nth 0 e) (nth 1 e)))
+        (setq segs (append segs
+                      (list (list (nth 0 e) (nth 1 e) (nth 2 e))))))
+    (setq prev-end (nth 1 e)))
+  (if (and closed (> (length edges) 0))
+      (progn
+        (setq first-start (nth 0 (car edges)))
+        (if (and prev-end (not (at-edit:po-near prev-end first-start)))
+            (setq segs (append segs
+                          (list (list prev-end first-start 0.0)))))))
+  segs)
+
+(defun at-edit:po-segs-data (segs closed / pts bulges s)
+  "内部：段表转多段线 (点表 凸度表)；closed 时去掉重复终点。"
+  "(点表 凸度表) 或 nil"
+  "(at-edit:po-segs-data nil nil)"
+  (if (or (null segs) (< (length segs) 2))
+      nil
+      (progn
+        (setq pts (list (car (car segs)))
+              bulges '())
+        (foreach s segs
+          (setq pts (append pts (list (cadr s)))
+                bulges (append bulges (list (caddr s)))))
+        (if closed
+            (if (at-edit:po-near (car pts) (car (reverse pts)))
+                (setq pts (reverse (cdr (reverse pts))))
+                (setq pts nil)))
+        (if (and pts (>= (length pts) 2))
+            (list pts bulges)
+            nil))))
+
+(defun at-edit:po-side-edges (data closed side / i n m p1 p2 b ww w1 w2
+                                            elist e res ok)
+  "内部：整条多段线在指定侧生成边表，失败返回 nil。"
+  "边表或 nil"
+  "(at-edit:po-side-edges nil nil 1)"
+  (setq n (length (car data))
+        m (if closed n (1- n))
+        i 0
+        res '()
+        ok T)
+  (while (and ok (< i m))
+    (setq p1 (nth i (car data))
+          p2 (if (< (1+ i) n) (nth (1+ i) (car data)) (car (car data)))
+          b (if (and (cadr data) (numberp (nth i (cadr data))))
+                (float (nth i (cadr data)))
+                0.0)
+          ww (at-edit:po-seg-widths data i)
+          w1 (car ww)
+          w2 (cadr ww))
+    (if (zerop b)
+        (setq elist (at-edit:po-line-edge p1 p2 w1 w2 side))
+        (setq elist (at-edit:po-arc-edges p1 p2 b w1 w2 side)))
+    (if (null elist)
+        (setq ok nil)
+        (foreach e elist
+          (setq res (append res (list e)))))
+    (setq i (1+ i)))
+  (if ok res nil))
+
+(defun at-edit:po-outline-loops (data closed
+                                 / left right lsegs rsegs rrev outline
+                                   lend rend lstart rstart res ldata rdata s)
+  "内部：由多段线数据生成闭合轮廓 (点表 凸度表) 列表。"
+  "(点表 凸度表) 列表或 nil"
+  "(at-edit:po-outline-loops (at-edit:pline-data (car (entsel))) nil)"
+  (setq left (at-edit:po-side-edges data closed 1.0)
+        right (at-edit:po-side-edges data closed -1.0))
+  (if (or (null left) (null right))
+      nil
+      (if closed
+          (progn
+            (setq left (at-edit:po-join-edges left T)
+                  right (at-edit:po-join-edges right T)
+                  lsegs (at-edit:po-edges-segs left T)
+                  rsegs (at-edit:po-edges-segs right T)
+                  ldata (at-edit:po-segs-data lsegs T)
+                  rdata (at-edit:po-segs-data rsegs T)
+                  res '())
+            (if ldata (setq res (append res (list ldata))))
+            (if rdata (setq res (append res (list rdata))))
+            (if res res nil))
+          (progn
+            (setq left (at-edit:po-join-edges left nil)
+                  right (at-edit:po-join-edges right nil)
+                  lsegs (at-edit:po-edges-segs left nil)
+                  rsegs (at-edit:po-edges-segs right nil))
+            (if (or (null lsegs) (null rsegs)
+                    (< (length lsegs) 1) (< (length rsegs) 1))
+                nil
+                (progn
+                  (setq outline (append nil lsegs)
+                        lend (cadr (car (reverse lsegs)))
+                        rend (cadr (car (reverse rsegs)))
+                        lstart (car (car lsegs))
+                        rstart (car (car rsegs)))
+                  (if (not (at-edit:po-near lend rend))
+                      (setq outline (append outline
+                                      (list (list lend rend 0.0)))))
+                  (setq rrev (reverse rsegs))
+                  (foreach s rrev
+                    (setq outline (append outline
+                                      (list (list (cadr s) (car s)
+                                                  (- (caddr s)))))))
+                  (if (not (at-edit:po-near rstart lstart))
+                      (setq outline (append outline
+                                      (list (list rstart lstart 0.0)))))
+                  (setq ldata (at-edit:po-segs-data outline T))
+                  (if ldata (list ldata) nil)))))))
+
+(defun at-edit:ai-polyout (ents del layer
+                           / lst res e ty data closed n i ww maxw
+                             loops lp lyr col dxf z0 ne newe)
+  "AI 入口：带宽度多段线变线框（mini_mpolyout）。
+   把带全局宽度或逐段变宽的 LWPOLYLINE/POLYLINE 展开为闭合线框多段线：
+   开放多段线生成 1 条闭合轮廓（两侧偏移+端头封口），闭合多段线生成内外
+   2 条闭合环；直线段斜接、等宽弧段保留凸度、变宽弧段分段近似、变宽直线
+   按线性宽度偏移。ents: 图元/选择集/列表；del: 非 nil 且非 0 时删除源
+   多段线；layer: 新线框图层（nil 沿用源图层）。返回新线框图元名列表，
+   失败返回 nil。无宽度的多段线会被跳过。示例:
+   (at-edit:ai-polyout (car (entsel)) nil nil)"
+  "ename 列表或 nil"
+  "(at-edit:ai-polyout (ssget) T nil)"
+  (setq lst (at-edit:norm-ents ents))
+  (if (null lst)
+      (progn
+        (princ "\nat-edit:ai-polyout: 没有有效图元。")
+        nil)
+      (progn
+        (setq res '())
+        (foreach e lst
+          (setq ty (at-edit:ent-type e))
+          (if (member ty '("LWPOLYLINE" "POLYLINE"))
+              (progn
+                (setq data (at-edit:pline-data e))
+                (if data
+                    (progn
+                      (setq n (length (car data))
+                            closed (nth 5 data)
+                            maxw 0.0
+                            i 0)
+                      (while (< i (if closed n (1- n)))
+                        (setq ww (at-edit:po-seg-widths data i))
+                        (if (> (car ww) maxw) (setq maxw (car ww)))
+                        (if (> (cadr ww) maxw) (setq maxw (cadr ww)))
+                        (setq i (1+ i)))
+                      (if (or (< n 2) (<= maxw 1e-9))
+                          (princ "\nat-edit:ai-polyout: 跳过无宽度或顶点不足的多段线。")
+                          (progn
+                            (setq loops (at-edit:po-outline-loops data closed))
+                            (if (null loops)
+                                (princ "\nat-edit:ai-polyout: 无法展开轮廓（弧半径小于半宽）。")
+                                (progn
+                                  (setq dxf (entget e)
+                                        lyr (if layer layer (nth 6 data))
+                                        col (nth 7 data)
+                                        z0 (if (numberp (cdr (assoc 38 dxf)))
+                                               (float (cdr (assoc 38 dxf)))
+                                               0.0)
+                                        newe '())
+                                  (foreach lp loops
+                                    (setq ne (at-edit:make-pl
+                                              (car lp) (cadr lp)
+                                              nil nil nil T lyr col z0))
+                                    (if ne
+                                        (setq newe (append newe (list ne)))))
+                                  (if newe
+                                      (progn
+                                        (setq res (append res newe))
+                                        (if (and del (not (equal del 0)))
+                                            (vl-catch-all-apply
+                                             'entdel (list e)))))))))))))
+        (if res
+            (progn
+              (princ (strcat "\n带宽度多段线变线框完成，生成 "
+                             (itoa (length res)) " 条线框。"))
+              res)
+            (progn
+              (princ "\nat-edit:ai-polyout: 未生成线框。")
+              nil))))))
+
+(defun at-edit:polyout (/ sel ans dels res)
+  "交互入口：带宽度多段线变线框（选多条带宽多段线 → 是否删除原件）。"
+  "新线框图元列表或 nil"
+  "(at-edit:polyout)"
+  (at-edit:ensure-libs)
+  (prompt "\n选择带宽度多段线: ")
+  (setq sel (ssget '((0 . "LWPOLYLINE,POLYLINE"))))
+  (if (null sel)
+      (progn (princ "\n未选择多段线。") nil)
+      (progn
+        (initget "Yes No")
+        (setq ans (getkword "\n删除原多段线? [是(Y)/否(N)] <是>: ")
+              dels (not (and ans (or (equal ans "No") (equal ans "N")))))
+        (command "_.UNDO" "Begin")
+        (setq res (at-edit:ai-polyout (pickset:to-list sel) dels nil))
+        (command "_.UNDO" "End")
+        res)))
+
+(defun c:mpolyout ()
+  "命令入口：带宽度多段线变线框。"
+  nil
+  "(c:mpolyout)"
+  (at-edit:polyout)
+  (princ))

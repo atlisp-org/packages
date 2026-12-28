@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T20:54:21+08:00",
+    "generated": "2026-12-28T20:55:54+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1096
+    "entry_count": 1097
   },
   "packages": [
     {
@@ -76,7 +76,7 @@
       "version": "0.1.7",
       "category": "建筑工程",
       "description": "建筑设计工具：房间定位、窗地比检查、车位编号、门窗统计、面积汇总等。",
-      "ai_entries": 61
+      "ai_entries": 62
     },
     {
       "name": "at-bim",
@@ -1064,7 +1064,7 @@
         "csvfile"
       ],
       "source_file": "at-arch/at-arch.lsp",
-      "line": 1308,
+      "line": 1315,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -1307,6 +1307,22 @@
       "write": true,
       "origin": "pkg-files",
       "doc": "AI 入口：两点画门（门框+门扇+开启弧）。\np1/p2: 门洞两端点。\nt: 墙厚（nil 取 240）。\nside: 1 朝 p1→p2 方向左侧开启 / -1 右侧（nil 取 1）。\nleaves: 1 单扇 / 2 双扇（nil 取 1）。\nreturn: 图元 ename 列表；参数非法返回 nil。\n示例: (at-arch:ai-door '(0 0) '(900 0) 240 1 1)"
+    },
+    {
+      "name": "at-arch:ai-door-window-table",
+      "package": "at-arch",
+      "namespace": "at-arch",
+      "local_name": "ai-door-window-table",
+      "params": [
+        "sel",
+        "pt"
+      ],
+      "source_file": "at-arch/at-arch.lsp",
+      "line": 1083,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：统计所选门窗块型号数量并用 table:make 落表，无交互、不弹框。\n  sel: 选择集 / 图元列表 / nil(全图 INSERT)；pt: 表格插入点。\n  return: 表格图元；无门窗或 pt 为 nil 返回 nil。\n  示例: (at-arch:ai-door-window-table (ssget '((0 . \"INSERT\"))) '(0 0 0))\n        (at-arch:ai-door-window-table nil '(0 0 0))"
     },
     {
       "name": "at-arch:ai-elev",

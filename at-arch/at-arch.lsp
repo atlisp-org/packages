@@ -1038,83 +1038,90 @@ pt: 表格插入点(nil 不出表)；csvfile: 不合规清单路径(nil 不写�
 ;;; ============================================================
 ;;; 门窗统计表
 ;;; ============================================================
-(defun at-arch:door-window-stat (/ ss doors windows stats i)
-  "统计所选门窗块的型号和数量，生成统计表"
+(defun at-arch:door-window-data (sel / all stats bname stat)
+  "内部：统计门窗块型号数量，返回按型号排序的 alist ((型号 . 数量) ...)。
+  sel: 选择集 / 图元列表 / nil(全图 INSERT)。
+  示例: (at-arch:door-window-data (ssget '((0 . \"INSERT\"))))"
+  (setq all (cond ((null sel) (pickset:to-list (ssget "x" '((0 . "INSERT")))))
+                  ((p:picksetp sel) (pickset:to-list sel))
+                  ((listp sel) sel)
+                  (t (list sel)))
+        stats nil)
+  (foreach blk all
+    (setq bname (block:get-effectivename blk))
+    (if (and bname (/= bname ""))
+        (if (setq stat (assoc bname stats))
+            (setq stats (subst (cons bname (1+ (cdr stat))) stat stats))
+          (setq stats (cons (cons bname 1) stats)))))
+  (vl-sort stats '(lambda (a b) (< (car a) (car b)))))
+
+(defun at-arch:door-window-matrix (stats / rows i total)
+  "内部：门窗统计 alist 转 table:make 数据矩阵（含序号与总计行）。"
+  "二维表：((序号 型号 数量) ... ("" "总计" 合计))"
+  "(at-arch:door-window-matrix '((\"M1\" . 2) (\"C1\" . 1)))"
+  (setq rows nil
+        i 0
+        total 0)
+  (foreach s stats
+    (setq i (1+ i)
+          total (+ total (cdr s)))
+    (setq rows (cons (list (itoa i) (car s) (itoa (cdr s))) rows)))
+  (if rows
+      (append (reverse rows) (list (list "" "总计" (itoa total))))
+    nil))
+
+(defun at-arch:door-window-table (stats pt / matrix)
+  "内部：用 table:make 落门窗统计表 ACAD_TABLE，列宽由 table:make 按内容自适应。
+  stats: ((型号 . 数量)...)；pt: 插入点。return: 表格图元或 nil。
+  示例: (at-arch:door-window-table '((\"M1\" . 2)) '(0 0 0))"
+  (if (and stats pt)
+      (if (setq matrix (at-arch:door-window-matrix stats))
+          (table:make pt "门窗统计表"
+                      (list "序号" "门窗型号" "数量")
+                      matrix))))
+
+(defun at-arch:ai-door-window-table (sel pt / stats)
+  "AI 入口：统计所选门窗块型号数量并用 table:make 落表，无交互、不弹框。
+  sel: 选择集 / 图元列表 / nil(全图 INSERT)；pt: 表格插入点。
+  return: 表格图元；无门窗或 pt 为 nil 返回 nil。
+  示例: (at-arch:ai-door-window-table (ssget '((0 . \"INSERT\"))) '(0 0 0))
+        (at-arch:ai-door-window-table nil '(0 0 0))"
+  (setq stats (at-arch:door-window-data sel))
+  (if (null stats)
+      (princ "\nai-door-window-table: 没有可统计的门窗块。"))
+  (if (and stats pt)
+      (at-arch:door-window-table stats pt)))
+
+(defun at-arch:door-window-stat (/ ss stats i)
+  "统计所选门窗块的型号和数量，并可用 table:make 生成 ACAD_TABLE 统计表"
   (@:help '("选择门窗块，按型号分类统计数量，生成门窗统计表。"))
-  (@:prompt "请选择需要统计的门窗块:")
+  (@::prompt "请选择需要统计的门窗块:")
   (setq ss (ssget '((0 . "INSERT"))))
   (if ss
       (progn
-        (setq stats nil)
-        (foreach blk (pickset:to-list ss)
-          (setq bname (block:get-effectivename blk))
-          (if bname
-              (if (assoc bname stats)
-                  (setq stats (subst (cons bname (1+ (cdr (assoc bname stats))))
-                                     (assoc bname stats)
-                                     stats))
-                (setq stats (cons (cons bname 1) stats)))))
-        ;; 排序
-        (setq stats (vl-sort stats '(lambda (a b) (< (car a) (car b)))))
-        ;; 输出统计
-        (princ "\n=== 门窗统计 ===")
-        (setq i 0)
-        (foreach s stats
-          (setq i (1+ i))
-          (princ (strcat "\n" (itoa i) ". " (car s) " x " (itoa (cdr s)))))
-        (princ (strcat "\n共 " (itoa (length stats)) " 种门窗"))
-        (princ (strcat "\n总计 " (itoa (apply '+ (mapcar 'cdr stats))) " 樘"))
-        ;; 生成表格
-        (if (ui:confirm1 "是否在图中生成统计表?" "是-否")
-            (at-arch:make-table stats)))
+        (setq stats (at-arch:door-window-data ss))
+        (if stats
+            (progn
+              ;; 输出统计
+              (princ "\n=== 门窗统计 ===")
+              (setq i 0)
+              (foreach s stats
+                (setq i (1+ i))
+                (princ (strcat "\n" (itoa i) ". " (car s) " x " (itoa (cdr s)))))
+              (princ (strcat "\n共 " (itoa (length stats)) " 种门窗"))
+              (princ (strcat "\n总计 " (itoa (apply '+ (mapcar 'cdr stats))) " 樘"))
+              ;; 生成表格
+              (if (ui:confirm1 "是否在图中生成统计表?" "是-否")
+                  (at-arch:make-table stats)))
+          (princ "\n未找到有效门窗块。")))
     (@:prompt "未选中任何块。"))
   (princ))
 
-(defun at-arch:make-table (stats / pt0 row-height col-width i)
-  "生成门窗统计表"
+(defun at-arch:make-table (stats / pt0)
+  "生成门窗统计表（交互选插入点，table:make 自适应列宽）。"
   (setq pt0 (getpoint "\n请选择表格插入点:"))
-  (if pt0
-      (progn
-        (setq row-height (* (@:get-config '@::draw-scale) 8))
-        (setq col-width (* (@:get-config '@::draw-scale) 40))
-        ;; 表头
-        (entity:make-text "序号"
-                          (list (+ (car pt0) (* 0.5 col-width))
-                                (- (cadr pt0) (* 0.5 row-height)) 0)
-                          (* row-height 0.6) 0 0.72 0 "mm")
-        (entity:make-text "门窗型号"
-                          (list (+ (car pt0) (* 1.5 col-width))
-                                (- (cadr pt0) (* 0.5 row-height)) 0)
-                          (* row-height 0.6) 0 0.72 0 "mm")
-        (entity:make-text "数量"
-                          (list (+ (car pt0) (* 2.5 col-width))
-                                (- (cadr pt0) (* 0.5 row-height)) 0)
-                          (* row-height 0.6) 0 0.72 0 "mm")
-        ;; 数据行
-        (setq i 0)
-        (foreach s stats
-          (setq i (1+ i))
-          (entity:make-text (itoa i)
-                            (list (+ (car pt0) (* 0.5 col-width))
-                                  (- (cadr pt0) (* (+ i 0.5) row-height)) 0)
-                            (* row-height 0.6) 0 0.72 0 "mm")
-          (entity:make-text (car s)
-                            (list (+ (car pt0) (* 1.5 col-width))
-                                  (- (cadr pt0) (* (+ i 0.5) row-height)) 0)
-                            (* row-height 0.6) 0 0.72 0 "mm")
-          (entity:make-text (itoa (cdr s))
-                            (list (+ (car pt0) (* 2.5 col-width))
-                                  (- (cadr pt0) (* (+ i 0.5) row-height)) 0)
-                            (* row-height 0.6) 0 0.72 0 "mm"))
-        ;; 总计行
-        (entity:make-text "总计"
-                          (list (+ (car pt0) (* 1.5 col-width))
-                                (- (cadr pt0) (* (+ i 1.5) row-height)) 0)
-                          (* row-height 0.6) 0 0.72 0 "mm")
-        (entity:make-text (itoa (apply '+ (mapcar 'cdr stats)))
-                          (list (+ (car pt0) (* 2.5 col-width))
-                                (- (cadr pt0) (* (+ i 1.5) row-height)) 0)
-                          (* row-height 0.6) 0 0.72 0 "mm"))))
+  (if (and stats pt0)
+      (at-arch:door-window-table stats pt0)))
 
 ;;; ============================================================
 ;;; 房间面积报告导出

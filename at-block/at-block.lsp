@@ -8,7 +8,7 @@
 (@:define-config '@block:attribute-suffix "" "用于排号的块内属性值后缀。")
 (@::define-config '@block:overlay-index 0 "覆盖用于排号的块内属性原值,0全覆盖;n,替换原内容的以-分隔的第n部分。") 
 (@:define-config '@block:xref-layer "xref-lock" "用于放置外部参照的图层名。")
-(@:define-config '@block:sort-order "xY" "排序规则。xyXY任意两两组合,例如yX,y在前表示y坐标优先，大X表示从右到左排序。填 snake(或 S/蛇形) 则按行蛇形排序。")
+(@:define-config '@block:sort-order "xY" "排序规则。xyXY任意两两组合(两个轴不可重复,如 xY/yX),例如yX,y在前表示y坐标优先，大X表示从右到左排序。填 snake(或 S/蛇形) 则按行蛇形排序。非法值回退默认 xY 并提示。")
 (@:define-config '@block:sort-fuzz "10,10" "按位置排序时，坐标的容差。逗号用于分隔不同轴的容差。")
 (@:define-config '@block:snake-row-tol 1200 "蛇形排序(snake)：同一排的 y 容差，取车位深度的一半左右。")
 (@:define-config '@block:snake-min-row 5 "蛇形排序(snake)：一行数量达到该值才换向；墙边单列等零星车位不换向。")
@@ -238,8 +238,7 @@
                             (< (cadr a) (cadr b))
                             (< (car a) (car b))))))
   (append res (mapcar 'caddr tmp)))
-(defun @block:set-number (/ start ss-list ss1 fuzz names)
-  
+(defun @block:set-number (/ start ss-list ss1 fuzz names order)
   (if (null (setq names (@block:block-names)))
       (@block:setup))
   (if (progn
@@ -253,14 +252,15 @@
 	;; 排序
 	(sssetfirst nil (pickset:from-list ss-list))
 	(setq fuzz (mapcar 'atof (string:to-list (@:get-config '@block:sort-fuzz)",")))
+	(setq order (@block:normalize-sort-order (@:get-config '@block:sort-order)))
 	;; 排序：snake/S/蛇形 走行列蛇形，否则按 sort-order 的 xyXY 组合排序
 	(setq ss-list
-	      (if (member (strcase (@:get-config '@block:sort-order))
+	      (if (member (strcase order)
 			  '("SNAKE" "S" "蛇形"))
 		  (@block:sort-by-snake ss-list
 					(@:get-config '@block:snake-row-tol)
 					(@:get-config '@block:snake-min-row))
-		  (pickset:sort ss-list (@:get-config '@block:sort-order) fuzz)))
+		  (pickset:sort ss-list order fuzz)))
 	(setq start (getint "请输入块起始编号<1>:"))
 	(if (null start) (setq start 1))
 	(@block:number-blocks ss-list (@:get-config '@block:attribute-name) start))
@@ -726,3 +726,59 @@
   (if lst-contrib-ss
       (sssetfirst nil (pickset:from-entlist lst-contrib-ss)))
   (list (cons "total" n-total) (cons "direct" dir-n) lst-di))
+(defun @block:sort-order-p (order / s c1 c2)
+  "判断排序规则字符串是否合法。
+  order: 排序规则，如 \"xY\"、\"yX\"、\"snake\"、\"S\"、\"蛇形\"。
+  return: 合法返回 T，否则 nil。
+  说明: 两轴组合必须是 x/X/y/Y 中不重复的两个字母(大小写表示方向)，或 snake/S/蛇形。
+  示例: (@block:sort-order-p \"xY\") => T
+        (@block:sort-order-p \"xx\") => nil"
+  (if (= 'str (type order))
+      (progn
+        (setq s (vl-string-trim " \t" order))
+        (if (member (strcase s) '("SNAKE" "S" "蛇形"))
+            T
+            (if (= 2 (strlen s))
+                (progn
+                  (setq c1 (strcase (substr s 1 1))
+                        c2 (strcase (substr s 2 1)))
+                  (and (member c1 '("X" "Y"))
+                       (member c2 '("X" "Y"))
+                       (/= c1 c2))))))))
+(defun @block:normalize-sort-order (order / s)
+  "校验并规范化排序规则；非法值回退为默认 \"xY\" 并在命令行提示。
+  order: 排序规则(字符串，如 \"xY\"、\"snake\")。
+  return: 合法规则(去除首尾空白)；非法返回 \"xY\"。
+  示例: (@block:normalize-sort-order \"xx\") => \"xY\""
+  (setq s (if (= 'str (type order)) (vl-string-trim " \t" order) ""))
+  (if (@block:sort-order-p s)
+      s
+      (progn
+        (princ (strcat "\n[编号] 排序规则 \""
+                       (if (= 'str (type order)) order "nil")
+                       "\" 无效，已回退为默认 \"xY\"。"
+                       "合法值：xyXY 中不重复的两个字母(如 xY/yX)或 snake/S/蛇形。"))
+        "xY")))
+(defun @block:set-sort-order (/ cur kw res)
+  "交互设置排序规则(@block:sort-order)，用 initget 限定为合法组合。
+  return: 设置后的排序规则字符串；取消返回 nil。
+  示例: (@block:set-sort-order)"
+  (setq cur (@:get-config '@block:sort-order)
+        cur (if (@block:sort-order-p cur) (vl-string-trim " \t" cur) "xY"))
+  (initget "x升y升 x升y降 x降y升 x降y降 y升x升 y升x降 y降x升 y降x降 蛇形")
+  (setq kw (getkword
+            (strcat "排序规则 [x升y升/x升y降/x降y升/x降y降/"
+                    "y升x升/y升x降/y降x升/y降x降/蛇形] <" cur ">: ")))
+  (if kw
+      (progn
+        (setq res (cdr (assoc kw
+                              '(("x升y升" . "xy") ("x升y降" . "xY")
+                                ("x降y升" . "Xy") ("x降y降" . "XY")
+                                ("y升x升" . "yx") ("y升x降" . "yX")
+                                ("y降x升" . "Yx") ("y降x降" . "YX")
+                                ("蛇形" . "snake")))))
+        (if (and res (@block:sort-order-p res))
+            (progn
+              (@:set-config '@block:sort-order res)
+              (princ (strcat "\n[编号] 排序规则已设为 \"" res "\"。")))
+        res))))

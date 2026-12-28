@@ -422,7 +422,7 @@
 ;; 返回 8 元素记录表; 无数据时返回 nil。
 (defun dim-leader:layout-channels (matched obstacles
                                    / gap lane lines cols blocks maxh maxw minX maxX minY maxY
-                                     items groups m ctr ent dat ref w h tb
+                                     items groups m ctr ent tm w h
                                      cx cy d side res)
   "布局 8: 四带通道布线, 返回 8 元素布局记录表; 无数据时返回 nil。"
   (setq gap (@:get-config 'dim-leader:gap))
@@ -439,15 +439,9 @@
         minX 1.0e30 maxX -1.0e30 minY 1.0e30 maxY -1.0e30
         items nil)
   (foreach m matched
-    (setq ctr (nth 0 m) ent (nth 1 m) dat (entget ent))
-    (setq ref (cdr (assoc 11 dat)))
-    (if (null ref) (setq ref (cdr (assoc 10 dat))))
-    (setq h (cdr (assoc 40 dat)))
-    (if (not (and (numberp h) (> h 0.0))) (setq h 2.5))
-    (setq w (dim-leader:text-fallback-width dat))
-    (setq tb (vl-catch-all-apply 'textbox (list dat)))
-    (if (and (listp tb) (car tb) (cadr tb) (listp (car tb)) (listp (cadr tb)))
-      (setq w (abs (- (car (cadr tb)) (caar tb)))))
+    (setq ctr (nth 0 m) ent (nth 1 m)
+          tm (dim-leader:text-metrics ent)
+          w (nth 2 tm) h (nth 3 tm))
     (if (not (and (numberp w) (> w 0.0))) (setq w (* h 4.0)))
     (if (> w maxw) (setq maxw w))
     (if (> h maxh) (setq maxh h))

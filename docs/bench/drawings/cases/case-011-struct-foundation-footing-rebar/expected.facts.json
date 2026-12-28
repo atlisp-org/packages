@@ -1,0 +1,414 @@
+{
+  "schema": "atlisp.drawing-facts.v1",
+  "generated": "2026-12-27T16:30:00+08:00",
+  "source": {
+    "drawing": "synthetic-struct-foundation-footing-rebar.dwg",
+    "path": null,
+    "units": "mm",
+    "scale": "1:100",
+    "cad_platform": "AutoCAD",
+    "cad_version": "24.1s",
+    "extractor": "synthetic",
+    "extractor_version": "1.0.0",
+    "privacy": {}
+  },
+  "summary": {
+    "entity_count": 21,
+    "layer_count": 7,
+    "block_count": 2,
+    "frame_count": 1,
+    "text_count": 7,
+    "dimension_count": 2,
+    "table_count": 1,
+    "issue_count": 3
+  },
+  "frames": [
+    {
+      "name": "A3-01",
+      "handle": "11A0",
+      "layout": "Model",
+      "bbox": [0, 0, 420, 297],
+      "scale": "1:100",
+      "titleblock": {
+        "工程名称": "示例办公楼",
+        "图号": "S-101",
+        "图名": "基础平面布置图",
+        "比例": "1:100",
+        "版次": "1"
+      },
+      "confidence": 1.0
+    }
+  ],
+  "layers": [
+    {
+      "name": "ST-TITLE",
+      "color": 7,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 1
+    },
+    {
+      "name": "ST-FOOTING",
+      "color": 1,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 3
+    },
+    {
+      "name": "ST-FBEAM",
+      "color": 6,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 4
+    },
+    {
+      "name": "ST-AXIS",
+      "color": 8,
+      "linetype": "CENTER",
+      "frozen": false,
+      "off": false,
+      "count": 3
+    },
+    {
+      "name": "ST-TEXT",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 7
+    },
+    {
+      "name": "ST-DIM",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 2
+    },
+    {
+      "name": "ST-TABLE",
+      "color": 3,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 1
+    }
+  ],
+  "entities": [
+    {
+      "type": "INSERT",
+      "handle": "11A0",
+      "layer": "ST-TITLE",
+      "block": "TK-A3",
+      "attribs": {
+        "工程名称": "示例办公楼",
+        "图号": "S-101",
+        "图名": "基础平面布置图",
+        "比例": "1:100",
+        "版次": "1"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "11B0",
+      "layer": "ST-FOOTING",
+      "block": "FOOTING",
+      "attribs": {"编号": "J-1", "尺寸": "1800x1800", "配筋": "C12@150"}
+    },
+    {
+      "type": "INSERT",
+      "handle": "11B1",
+      "layer": "ST-FOOTING",
+      "block": "FOOTING",
+      "attribs": {"编号": "J-2", "尺寸": "2200x2200", "配筋": "C14@150"}
+    },
+    {
+      "type": "INSERT",
+      "handle": "11B2",
+      "layer": "ST-FOOTING",
+      "block": "FOOTING",
+      "attribs": {"编号": "J-3", "尺寸": "2000x2000"}
+    },
+    {
+      "type": "LINE",
+      "handle": "11C0",
+      "layer": "ST-FBEAM"
+    },
+    {
+      "type": "LINE",
+      "handle": "11C1",
+      "layer": "ST-FBEAM"
+    },
+    {
+      "type": "LINE",
+      "handle": "11C2",
+      "layer": "ST-FBEAM"
+    },
+    {
+      "type": "LINE",
+      "handle": "11C3",
+      "layer": "ST-FBEAM"
+    },
+    {
+      "type": "LINE",
+      "handle": "11G0",
+      "layer": "ST-AXIS"
+    },
+    {
+      "type": "LINE",
+      "handle": "11G1",
+      "layer": "ST-AXIS"
+    },
+    {
+      "type": "LINE",
+      "handle": "11G2",
+      "layer": "ST-AXIS"
+    },
+    {
+      "type": "TEXT",
+      "handle": "11D0",
+      "layer": "ST-TEXT",
+      "text": "J-1 1800x1800"
+    },
+    {
+      "type": "TEXT",
+      "handle": "11D1",
+      "layer": "ST-TEXT",
+      "text": "J-2 2200x2200"
+    },
+    {
+      "type": "TEXT",
+      "handle": "11D2",
+      "layer": "ST-TEXT",
+      "text": "JLL-1 300x600"
+    },
+    {
+      "type": "TEXT",
+      "handle": "11D3",
+      "layer": "ST-TEXT",
+      "text": "DL-1 250x500"
+    },
+    {
+      "type": "TEXT",
+      "handle": "11D4",
+      "layer": "ST-TEXT",
+      "text": "S-101"
+    },
+    {
+      "type": "TEXT",
+      "handle": "11D5",
+      "layer": "ST-TEXT",
+      "text": "基础平面布置图"
+    },
+    {
+      "type": "TEXT",
+      "handle": "11D6",
+      "layer": "ST-TEXT",
+      "text": "基础持力层粉质黏土"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "11E0",
+      "layer": "ST-DIM"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "11E1",
+      "layer": "ST-DIM"
+    },
+    {
+      "type": "ACAD_TABLE",
+      "handle": "11F0",
+      "layer": "ST-TABLE"
+    }
+  ],
+  "blocks": [
+    {
+      "name": "TK-A3",
+      "count": 1,
+      "layer": "ST-TITLE",
+      "has_attributes": true,
+      "attrib_tags": ["工程名称", "图号", "图名", "比例", "版次"]
+    },
+    {
+      "name": "FOOTING",
+      "count": 3,
+      "layer": "ST-FOOTING",
+      "has_attributes": true,
+      "attrib_tags": ["编号", "尺寸", "配筋"]
+    }
+  ],
+  "texts": [
+    {
+      "handle": "11D0",
+      "layer": "ST-TEXT",
+      "type": "TEXT",
+      "content": "J-1 1800x1800",
+      "x": 0,
+      "y": -300,
+      "height": 3.0
+    },
+    {
+      "handle": "11D1",
+      "layer": "ST-TEXT",
+      "type": "TEXT",
+      "content": "J-2 2200x2200",
+      "x": 6000,
+      "y": -300,
+      "height": 3.0
+    },
+    {
+      "handle": "11D2",
+      "layer": "ST-TEXT",
+      "type": "TEXT",
+      "content": "JLL-1 300x600",
+      "x": 2400,
+      "y": -600,
+      "height": 3.0
+    },
+    {
+      "handle": "11D3",
+      "layer": "ST-TEXT",
+      "type": "TEXT",
+      "content": "DL-1 250x500",
+      "x": 2400,
+      "y": 3300,
+      "height": 3.0
+    },
+    {
+      "handle": "11D4",
+      "layer": "ST-TEXT",
+      "type": "TEXT",
+      "content": "S-101",
+      "x": 100,
+      "y": 10,
+      "height": 5.0
+    },
+    {
+      "handle": "11D5",
+      "layer": "ST-TEXT",
+      "type": "TEXT",
+      "content": "基础平面布置图",
+      "x": 100,
+      "y": 20,
+      "height": 5.0
+    },
+    {
+      "handle": "11D6",
+      "layer": "ST-TEXT",
+      "type": "TEXT",
+      "content": "基础持力层粉质黏土",
+      "x": 500,
+      "y": 5200,
+      "height": 2.0
+    }
+  ],
+  "tables": [
+    {
+      "handle": "11F0",
+      "layer": "ST-TABLE",
+      "name": "基础表",
+      "row_count": 5,
+      "col_count": 4,
+      "rows": [
+        ["编号", "类型", "尺寸", "配筋"],
+        ["J-1", "独立基础", "1800x1800", "C12@150"],
+        ["J-2", "独立基础", "2200x2200", "C14@150"],
+        ["J-3", "独立基础", "2000x2000", "C14@150"],
+        ["JLL-1", "基础梁", "300x600", "4C18"]
+      ],
+      "source": "ACAD_TABLE"
+    }
+  ],
+  "dimensions": [
+    {
+      "handle": "11E0",
+      "layer": "ST-DIM",
+      "type": "RotatedDimension",
+      "text": "6000",
+      "measured": 6000,
+      "x": 3000,
+      "y": -1200
+    },
+    {
+      "handle": "11E1",
+      "layer": "ST-DIM",
+      "type": "RotatedDimension",
+      "text": "6000",
+      "measured": 6000,
+      "x": -1200,
+      "y": 3000
+    }
+  ],
+  "grids": [
+    {
+      "name": "1",
+      "direction": "vertical",
+      "coordinate": 0,
+      "handle": "11G0"
+    },
+    {
+      "name": "2",
+      "direction": "vertical",
+      "coordinate": 6000,
+      "handle": "11G1"
+    },
+    {
+      "name": "A",
+      "direction": "horizontal",
+      "coordinate": 0,
+      "handle": "11G2"
+    }
+  ],
+  "issues": [
+    {
+      "rule_id": "GOV-TITLE-MISSING",
+      "severity": "warning",
+      "message": "图签缺少必填字段 日期",
+      "evidence": {
+        "handles": ["11A0"],
+        "value": "日期"
+      },
+      "source": "at-validate:governance.lsp GOV-TITLE-MISSING",
+      "confidence": 0.98,
+      "suggestion": "补充图签必填字段 日期（YYYY-MM-DD/YYYYMMDD）",
+      "category": "titleblock"
+    },
+    {
+      "rule_id": "ATTR-REQUIRED",
+      "severity": "error",
+      "message": "独立基础块 FOOTING 缺少必填属性 配筋",
+      "evidence": {
+        "handles": ["11B2"],
+        "tag": "配筋"
+      },
+      "source": "at-validate:relation.lsp ATTR-REQUIRED",
+      "confidence": 0.96,
+      "suggestion": "补充独立基础块属性 配筋",
+      "category": "attribute"
+    },
+    {
+      "rule_id": "TEXT-MIN",
+      "severity": "warning",
+      "message": "持力层说明『基础持力层粉质黏土』字高 2.0 小于示例下限 2.5",
+      "evidence": {
+        "handles": ["11D6"],
+        "height": 2.0
+      },
+      "source": "at-validate:rules.lsp TEXT-MIN（示例规则）",
+      "confidence": 0.9,
+      "suggestion": "调整文字高度不小于 2.5（示例值，按项目规则校核）",
+      "category": "annotation"
+    }
+  ],
+  "provenance": {
+    "pipeline": "synthetic-case",
+    "vision_used": false,
+    "model": "",
+    "extractor_version": "1.0.0",
+    "note": "合成结构（struct）基准用例，自检结果，不替代专业审查"
+  }
+}

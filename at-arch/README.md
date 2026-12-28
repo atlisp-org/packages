@@ -25,12 +25,13 @@
 | 建筑设置 | `(at-arch:setup)` | 打开配置对话框 |
 | 未命名房间 | `(at-arch:locate-unnamed-space)` | 定位未命名房间并缩放视图 |
 | 定位房间 | `(at-arch:menu-locate-space)` | 按编号或名称定位房间（支持通配符） |
-| 检查窗地比 | `(at-arch:w/space)` | 核查窗地比，不合规房间标红并生成核查表 |
+| 房间批量命名 | `(at-arch:room-rename)` | 按规则批量写 TCH_SPACE 名称(组码1)/编号(组码2) |
+| 检查窗地比 | `(at-arch:w/space)` | 核查窗地比，不合规房间标红并生成核查表与不合规 CSV |
 | 选择同形房间 | `(at-arch:sel-same-space)` | 选择面积相同的房间 |
 | 选择同名房间 | `(at-arch:sel-same-name)` | 选择名称相同的房间 |
 | 显隐房间面积 | `(at-arch:onoff-spacearea)` | 切换房间面积标注的显示/隐藏 |
 | 总建筑面积 | `(at-arch:sum-spacearea)` | 求各单块建筑面积之和 |
-| 面积汇总 | `(at-arch:area-summary)` | 按房间名称分类统计建筑面积 |
+| 面积汇总 | `(at-arch:area-summary)` | 按名称/楼层统计建筑面积，生成汇总表与 CSV |
 | 导出面积CSV | `(at-arch:export-space-csv)` | 将房间面积导出为CSV文件 |
 
 ### @建筑说明
@@ -44,9 +45,9 @@
 ### @建筑车库
 | 菜单项 | 命令 | 说明 |
 |--------|------|------|
-| 插入车位 | `(at-arch:insert-parking)` | 插入标准车位图块 |
-| 插入无障碍车位 | `(at-arch:insert-accparking)` | 插入无障碍车位图块 |
-| 插入机械车位 | `(at-arch:insert-machineparking)` | 插入机械车位图块 |
+| 插入车位 | `(at-arch:insert-parking)` | 插入标准车位图块（参数化入口 `(at-arch:insert-parking-block nil)`） |
+| 插入无障碍车位 | `(at-arch:insert-accparking)` | 插入无障碍车位图块（等价 `(at-arch:insert-parking-block "车位-无障碍")`） |
+| 插入机械车位 | `(at-arch:insert-machineparking)` | 插入机械车位图块（等价 `(at-arch:insert-parking-block "机械车位")`） |
 | 选择车位 | `(at-arch:parking-select)` | 按规则选中全部车位，并打印普通/无障碍/机械车位数量 |
 | 车位编号 | `(at-arch:parking-numbering)` | 框选车位后按蛇形顺序连续编号（不选=全图） |
 
@@ -92,8 +93,85 @@ AI 调用入口：
 | `@arch:parking-number-att` | `*NUMBER*,*编号*,*车位号*` | 编号属性名规则（支持通配符） |
 | `@arch:parking-row-tol` | `1200` | 蛇形排序：同一排的 y 容差 |
 | `@arch:parking-min-row` | `5` | 蛇形排序：一行数量达到该值才换向 |
+| `@arch:room-name-rule` | `prefix` | 房间批量命名规则：`prefix` 前缀+序号，`floor` 层号-房间号 |
+| `@arch:room-name-prefix` | `房间` | 房间批量命名默认名称前缀 |
+| `@arch:room-name-floor` | `1` | 房间批量命名默认层号 |
+| `@arch:room-name-width` | `2` | 房间批量命名序号位数（不足补 0） |
+| `@arch:daylight-transmittance` | `0.6` | 采光系数估算：窗玻璃透射比 τ |
+| `@arch:daylight-obstruction` | `0.8` | 采光系数估算：室外遮挡折减系数 θ |
+| `@arch:daylight-utilization` | `0.35` | 采光系数估算：采光利用系数 η（含室内反射/维护折减） |
+| `@arch:daylight-mark` | `12` | 采光系数不合规房间标记颜色（ACI），0=不标记 |
+| `@arch:w/ua` | `卧室,起居*,厨房=1/7;...` | 窗地比最小限值标准表：房间通配符=限值，分号分隔；限值写 `1/7` 或 `0.2`，地方标准可整串替换 |
+
+## 房间数据访问层（R1，2026-12-27）
+
+`TCH_SPACE` 的编号 / 名称 / 使用面积 / 外窗面积统一由 `at-arch:space-info` 读取，
+集中处理 ActiveX 属性与 DXF 组码回退、异常捕获，避免各业务函数重复 VLA 读取：
+
+| 函数 | 说明 |
+|------|------|
+| `at-arch:space-info` | 返回 alist：`("code" . 编号) ("name" . 名称) ("useArea" . 面积) ("ExtWinArea" . 外窗面积)`；非 ename 返回 nil，单字段失败为 nil |
+| `at-arch:space-prop` | 安全读取单个 VLA 属性（`'name/'code/'useArea/'ExtWinArea`），失败 nil |
+| `at-arch:space-dxf` | 安全读取 DXF 组码，失败 nil |
+| `at-arch:space-get` / `space-use-area` / `space-put` | 既有接口保留，内部委托 `space-info`（`useArea` 缺失回退组码 41） |
+| `at-arch:daylight-area` / `daylight-space-text` | 采光/窗地比既有接口保留，内部委托 `space-info` |
+
+```lisp
+(at-arch:space-info (car (at-arch:space-list nil)))
+;; => (("code" . "01") ("name" . "办公室") ("useArea" . 15.0) ("ExtWinArea" . 3.0))
+```
+
+## 房间批量命名（F1）
+
+对天正 `TCH_SPACE` 批量写组码 1（名称）与组码 2（编号），配合 `at-arch:locate-space`
+形成「命名 → 定位」闭环：
+
+- `prefix`（前缀+序号）：名称=`前缀` + 补零序号，编号=补零序号（如 `办公室03` / `03`）。
+- `floor`（层号-房间号）：编号=`层号-房间号`（如 `3-07`），名称默认 `前缀+序号`，
+  前缀为空时名称与编号相同。
+- 名称含「建筑面积」的面积统计对象会自动跳过；写入优先 ActiveX 属性，失败回退 `entmod`。
+
+```lisp
+;; AI 无交互入口
+(at-arch:ai-room-rename nil "prefix" "办公室" 1 nil 2)  ; 全图，办公室01..，名称/编号
+(at-arch:ai-room-rename nil "floor" "" 1 "3" 2)         ; 全图，3-01、3-02...
+;; 交互入口：C 菜单「房间批量命名」或 (at-arch:room-rename)
+```
+
+`locate-space` 对数字优先查组码 2（编号），未命中回退组码 1；非数字优先查组码 1（名称），
+未命中回退组码 2，因此名称/编号任一关键字都能定位。
+
+## 面积汇总与窗地比报告（F2/F3）
+
+- **F2 面积汇总表**：`at-arch:area-summary` 保留命令行按房间名称汇总，并增加按楼层分组
+  （优先 Z 坐标，否则从编号/名称提取 `3-07` / `3层` / `3F`，均无归「未分层」）。
+  新增 `at-arch:ai-area-summary (sel pt csvfile)` 无交互入口：`pt` 非 nil 时用
+  `table:make` 落 ACAD_TABLE，`csvfile` 非 nil 时经公共 `at-arch:write-csv` 导出 CSV
+  （与 `at-arch:export-space-csv` 同一通道）。
+- **F3 窗地比报告**：`at-arch:w/space` 不再只用 `ui:dyndraw` 预览，改为提示插入点后
+  `table:make` 落图，并导出不合规房间清单 CSV；房间标红规则保持 `@arch` 原标准表。
+  新增 `at-arch:ai-window-floor-report (sel pt csvfile)` 无交互入口，`at-arch:w/ua-result`
+  可单独计算单房间 ratio/limit/ok/verdict。
+
+```lisp
+(at-arch:ai-area-summary nil '(0 0 0) "/tmp/area-summary.csv")
+(at-arch:ai-window-floor-report nil '(0 0 0) "/tmp/w-space-bad.csv")
+```
 
 ## 窗地比限值规则
+
+标准表由配置项 `@arch:w/ua` 提供（默认值如下），地方标准可整串替换，例如：
+
+```lisp
+(at-arch:w/ua-set "卧室,起居*,厨房=1/7;办公*,会议*=1/5;走廊,走道=1/12")
+;; 或写入配置后生效（分号/换行分隔，限值支持 1/7 与 0.2 两种写法）
+(@:set-config '@arch:w/ua "办公*,会议*=0.2;走廊,走道*=0.1")
+```
+
+`at-arch:w/ua-parse` 解析标准表字符串/alist，`at-arch:w/ua-format` 序列化回配置串，
+`at-arch:w/ua-rules` 读取当前生效表（配置非法时回退默认表，仍兼容直接改写全局
+`at-arch:w/ua` 的旧用法）；`at-arch:check-w/ua`、`at-arch:w/ua-limit` 与窗地比报告
+均使用该配置表。
 
 | 房间类型（通配符） | 最小窗地比 |
 |-------------------|-----------|
@@ -105,7 +183,8 @@ AI 调用入口：
 
 ## 依赖文件
 
-以下 dwg 资源文件随包分发，首次使用时自动从远程下载：
+以下 dwg 资源文件随包分发，首次使用时自动从远程下载（`at-arch:ensure-block-file` 下载后
+轮询 `findfile` 等待文件就绪，间隔 0.5 秒、超时 60 秒，不再固定 `sleep 5`）：
 
 | 文件 | 用途 |
 |------|------|
@@ -124,7 +203,7 @@ AI 调用入口：
 | `pkg.lsp` | 包清单定义 |
 | `at-arch.lsp` | 主程序（菜单注册、全部功能实现） |
 | `lib.lsp` | 辅助函数（图块插入通用逻辑） |
-| `窗地比.lsp` | 窗地比最小限值数据定义 |
+| `窗地比.lsp` | 窗地比最小限值兼容入口（标准表已迁移到配置 `@arch:w/ua`） |
 | `arch-draw.lsp` | 建筑绘图公共辅助（几何/图层/表格）与菜单 |
 | `axis.lsp` | 轴网/轴线编号（iMini 复现） |
 | `beam.lsp` | 梁（iMini 复现） |
@@ -133,7 +212,7 @@ AI 调用入口：
 | `win.lsp` | 门窗（iMini 复现） |
 | `stair.lsp` | 楼梯/电梯（iMini 复现） |
 | `symbol.lsp` | 标高/坐标/折断线/剖面符号/指北针（iMini 复现） |
-| `energy.lsp` | 节能检查：窗墙比/体形系数/地区限值导入（住建局 R1.1） |
+| `energy.lsp` | 节能检查：窗墙比/体形系数/地区限值导入（住建局 R1.1）；采光系数估算（R1.4） |
 
 ## 安装
 
@@ -237,7 +316,8 @@ AI 调用入口：
 
 ## 节能检查：窗墙比 / 体形系数（energy.lsp，2026-12-07）
 
-依据 `docs/feature-plan-20261207-zhujianju.md` §4 R1.1；限值表为参考示例，转 stable 前须校核。
+依据 `docs/feature-plan-20261207-zhujianju.md` §4 R1.1；限值表已按
+GB 55015-2021 / 河北 DB13(J)185-2020（节能 75%）/ 天津 DB29-1-2013 校核（2026-12-27）。
 
 | 函数/命令 | 参数 | 说明 |
 |---|---|---|
@@ -255,6 +335,11 @@ AI 调用入口：
 | `at-arch:ai-energy-brochure` | `res` | 生成节能专篇文本行（不落图） |
 | `at-arch:energy-brochure-write` | `lines pt h` | 文本行写成单行 TEXT，返回 ename 表 |
 | `at-arch:energy-form` / `energy-brochure` | — | 用最近一次检查结果填表 / 落图 |
+| `at-arch:daylight-coefficient` | `win floor` | 按配置估算采光系数 C(%) |
+| `at-arch:daylight-limit` | `name` | 按房间用途取采光系数限值 C_min(%)，未匹配 nil |
+| `at-arch:daylight-room-result` | `name win floor` | 单房间结果 alist（窗地比/采光系数/限值/判定） |
+| `at-arch:ai-daylight-check` | `sel` | 按 TCH_SPACE 估算采光系数并判定，无交互 |
+| `at-arch:daylight-check` | — | 交互：选房间，打印结果并把不合规房间标红 |
 
 ```lisp
 (at-arch:shape-coefficient 60.0 200.0 3.0)          ; => 0.6333
@@ -268,7 +353,18 @@ AI 调用入口：
 - 配置：`@arch:energy-region`（gb55015/hebei/tianjin）、`@arch:energy-mark`（超限外窗颜色，0=不改色）。
 - 限值可整表替换或用 `at-arch:energy-limits-file` 导入；校核清单见
   `docs/energy-limits-checklist.md`（逐项填条文来源与结论）。
-- 已知限制：异形/圆弧平面朝向可能误判；限值表需按项目适用标准校核。
+- 已校核限值（居住建筑，寒冷地区；`shape` 按层数上限档取第一个满足项）：
+
+| 地区代号 | 依据 | 体形系数限值 | 窗墙比限值（南/北/东/西） |
+|---|---|---|---|
+| `gb55015` | GB 55015-2021 表 3.1.2/3.1.4 | ≤3 层 0.57；>3 层 0.33 | 0.50 / 0.30 / 0.35 / 0.35 |
+| `hebei` | DB13(J)185-2020 表 4.1.3/4.1.4（河北 75%） | ≤3 层 0.57；>3 层 0.33 | 0.50 / 0.30 / 0.35 / 0.35 |
+| `tianjin` | DB29-1-2013 表 4.1.3/4.1.4 | ≤3 层 0.52；4~8 层 0.33；9~13 层 0.30；≥14 层 0.26 | 0.70 / 0.30 / 0.35 / 0.35（南向另有 ≥0.30 要求，当前仅判上限） |
+
+- 已知限制：异形/圆弧平面朝向可能误判；上表仅覆盖居住建筑寒冷地区档，
+  严寒/夏热冬冷等其他气候区或公共建筑请用 `at-arch:energy-limits-file` 覆盖；
+  天津新版 DB/T29-1-2026 自 2026-09-01 实施，项目应按其正式文本复核；
+  体形系数/窗墙比超限时可按当地标准权衡判断，本工具仅作自检提示。
 - 状态：2026-12-07 CAD 实测通过（20×10 闭合外墙 + 4×6 窗：体形系数 0.633333、
   东向窗墙比 0.4、2 条违规、超限窗上色 1 个；限值文件导入 demo 地区返回 1）。
 - 登记表/专篇实测：9 个字段全部写入（地区/层数/体形系数/限值/四向窗墙比/结论，
@@ -280,6 +376,43 @@ AI 调用入口：
 (at-arch:energy-limits-file "d:/limits-demo.lsp")   ; => 1
 (at-arch:energy-limits-import)                       ; 交互选择文件
 ```
+
+### 采光系数（R1.4，2026-12-27）
+
+依据住建局职责 2「建筑节能」补采光系数估算，数据同窗地比：`TCH_SPACE` 的
+`ExtWinArea` / `useArea`。采用按窗地面积比估算的工程近似公式（非逐点采光计算）：
+
+```
+C(%) = (A窗 / A地) × τ × θ × η × 100
+```
+
+- `τ` 窗玻璃透射比（`@arch:daylight-transmittance`，默认 0.6）
+- `θ` 室外遮挡折减系数（`@arch:daylight-obstruction`，默认 0.8）
+- `η` 采光利用系数，含室内反射/维护折减（`@arch:daylight-utilization`，默认 0.35）
+- 例：3 m² 窗 / 15 m² 地面 ⇒ 窗地比 0.2，C ≈ 3.36%
+
+采光系数最低要求 `at-arch:*daylight-limits*`（参考 GB 50033-2013 常用档，**示例值，按项目标准校核**）：
+
+| 房间类型（通配符） | C_min(%) |
+|-------------------|----------|
+| 卧室, 起居* | 2.0 |
+| 厨房 | 1.0 |
+| 设计*, 绘图* | 3.0 |
+| 办公*, 会议* | 2.0 |
+| 复印*, 档案*, *包间* | 1.0 |
+| 走廊, 走道, 楼梯*, 卫* | 0.5 |
+
+```lisp
+(at-arch:daylight-coefficient 3.0 15.0)                ; => 3.36
+(at-arch:daylight-limit "办公室")                      ; => 2.0
+(at-arch:ai-daylight-check nil)                        ; 全图 TCH_SPACE，无交互
+(at-arch:ai-daylight-check (ssget))                    ; 限定选择集
+```
+
+- 返回每房间 alist：`code/name/window/floor/ratio/coefficient/limit/ok/verdict/entity`。
+- 无有效面积返回 `verdict="无数据"`，房间名未匹配限值返回 `"未匹配"`，均不判不合规。
+- 交互入口 `at-arch:daylight-check` 打印估算结果并按 `@arch:daylight-mark` 标红不合规房间。
+- 已知限制：面积来自天正房间属性，不含窗高/进深/朝向/遮挡几何；仅作方案自检。
 
 ## 建筑辅助（arch-extra.lsp，简化版，未 CAD 实测）
 

@@ -1,9 +1,12 @@
 ;;; 自动生成里程文件.lsp
 ;;; 作者：wosyuwu（优化版使用 at-lib）
 ;;; 功能：从CASS生成里程文件
-;;; 使用方法：在CAD中输入 SS4 使用
+;;; 使用方法：在CAD中执行 (@lab:gen-mileage) 使用
 
-(defun c:ss4 (/ poly ss data i si ins_pt param filename f sn elevations avg-elevation)
+(defun @lab:gen-mileage
+       (/ poly ss data i si ins_pt param filename f sn elevations
+          avg-elevation item)
+  "交互入口：选择多段线与 GC200 图块，导出 CASS 里程文件（HDM）。"
   (vl-load-com)
 
   (prompt "\n** 自动生成里程文件")

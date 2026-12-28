@@ -557,53 +557,126 @@
 ;;; Z 坐标归零 / 细线矩形
 ;;; ---------------------------------------------------------------
 
-(defun at-edit:z0-ents (ents / n e typ d codes v)
-  "内部：逐个图元把 Z 坐标归零，返回处理个数。"
+(defun at-edit:z0-put (e codes / d)
+  "内部：把图元指定坐标组码的 Z 归零，成功返回 T。"
+  "T 或 nil"
+  "(at-edit:z0-put (car (entsel)) '(10 11))"
+  (if (setq d (entget e))
+      (progn
+        (setq d (mapcar
+                 (function
+                  (lambda (x)
+                    (if (and (member (car x) codes)
+                             (listp (cdr x))
+                             (>= (length (cdr x)) 2))
+                        (list (car x) (car (cdr x)) (cadr (cdr x)) 0.0)
+                        x)))
+                 d))
+        (if (entmod d)
+            (progn (entupd e) T)))))
+
+(defun at-edit:z0-next (e / typ v)
+  "内部：跳过 POLYLINE 顶点/SEQEND 与 INSERT 属性，返回块内下一兄弟图元。"
+  "ename 或 nil"
+  "(at-edit:z0-next (car (entsel)))"
+  (setq typ (entity:getdxf e 0)
+        v (entnext e))
+  (cond
+    ((= typ "POLYLINE")
+     (while (and v (= "VERTEX" (entity:getdxf v 0)))
+       (setq v (entnext v)))
+     (if (and v (= "SEQEND" (entity:getdxf v 0)))
+         (setq v (entnext v)))
+     v)
+    ((member typ '("INSERT" "MINSERT"))
+     (while (and v (= "ATTRIB" (entity:getdxf v 0)))
+       (setq v (entnext v)))
+     (if (and v (= "SEQEND" (entity:getdxf v 0)))
+         (setq v (entnext v)))
+     v)
+    (t v)))
+
+(defun at-edit:z0-one (e / n typ codes v nm blk sub r)
+  "内部：处理单个图元（含 INSERT 属性与块定义递归），返回处理个数。"
+  "Int"
+  "(at-edit:z0-one (car (entsel)))"
+  (setq n 0)
+  (if (and e (entget e))
+      (progn
+        (setq typ (entity:getdxf e 0))
+        (setq codes (cond
+                      ((= typ "LINE") '(10 11))
+                      ((member typ '("CIRCLE" "ARC" "POINT" "MTEXT"
+                                     "INSERT" "MINSERT"))
+                       '(10))
+                      ((member typ '("TEXT" "ATTRIB" "ATTDEF"
+                                     "ELLIPSE" "3DFACE" "SOLID"))
+                       '(10 11 12 13))
+                      ((= typ "SPLINE") '(10 11))
+                      ((= typ "LWPOLYLINE") nil)
+                      ((= typ "POLYLINE") '(10))
+                      ((= typ "VERTEX") '(10))
+                      ((= typ "HATCH") '(10))
+                      (t nil)))
+        (cond
+          ((= typ "LWPOLYLINE")
+           (if (not (equal 0.0 (entity:getdxf e 38)))
+               (entity:putdxf e 38 0.0))
+           (setq n (1+ n)))
+          ((= typ "POLYLINE")
+           (entity:putdxf e 10 '(0.0 0.0 0.0))
+           (setq v (entnext e))
+           (while (and v (= "VERTEX" (entity:getdxf v 0)))
+             (entity:putdxf v 10 (list (car (entity:getdxf v 10))
+                                       (cadr (entity:getdxf v 10)) 0.0))
+             (setq n (1+ n))
+             (setq v (entnext v)))
+           (entupd e))
+          (codes
+           (if (at-edit:z0-put e codes)
+               (setq n (1+ n)))))
+        (if (member typ '("INSERT" "MINSERT"))
+            (progn
+              ;; 图面块参照的 ATTRIB 子实体
+              (setq sub (entnext e))
+              (while (and sub (= "ATTRIB" (entity:getdxf sub 0)))
+                (setq r (vl-catch-all-apply 'at-edit:z0-one (list sub)))
+                (if (and r (not (vl-catch-all-error-p r)) (numberp r))
+                    (setq n (+ n r)))
+                (setq sub (entnext sub)))
+              ;; 块定义内图元（含嵌套块，每个块名只处理一次）
+              (setq nm (entity:getdxf e 2))
+              (if (and (stringp nm) (/= nm "")
+                       (not (member (strcase nm) *at-edit:z0-blocks*))
+                       (setq blk (tblobjname "BLOCK" nm)))
+                  (progn
+                    (setq *at-edit:z0-blocks*
+                          (cons (strcase nm) *at-edit:z0-blocks*))
+                    (setq v (entnext blk))
+                    (while (and v (/= "ENDBLK" (entity:getdxf v 0)))
+                      (setq r (vl-catch-all-apply 'at-edit:z0-one (list v)))
+                      (if (and r (not (vl-catch-all-error-p r)) (numberp r))
+                          (setq n (+ n r)))
+                      (setq v (at-edit:z0-next v)))))))))
+  n)
+
+(defun at-edit:z0-ents (ents / n old e r)
+  "内部：逐个图元把 Z 坐标归零（递归块定义/嵌套块/属性），返回处理个数。"
   "Int"
   "(at-edit:z0-ents (pickset:to-list (ssget)))"
-  (setq n 0)
+  (setq n 0
+        old *at-edit:z0-blocks*
+        *at-edit:z0-blocks* nil)
   (foreach e ents
-    (setq typ (entity:getdxf e 0))
-    (setq codes (cond
-                  ((= typ "LINE") '(10 11))
-                  ((member typ '("CIRCLE" "ARC" "POINT" "MTEXT" "INSERT")) '(10))
-                  ((member typ '("TEXT" "ELLIPSE" "3DFACE" "SOLID"))
-                   '(10 11 12 13))
-                  ((= typ "SPLINE") '(10 11))
-                  ((= typ "LWPOLYLINE") nil)
-                  ((= typ "POLYLINE") '(10))
-                  ((= typ "VERTEX") '(10))
-                  ((= typ "HATCH") '(10))
-                  (t nil)))
-    (cond
-      ((= typ "LWPOLYLINE")
-       (if (not (equal 0.0 (entity:getdxf e 38)))
-           (entity:putdxf e 38 0.0))
-       (setq n (1+ n)))
-      ((= typ "POLYLINE")
-       (entity:putdxf e 10 '(0.0 0.0 0.0))
-       (setq v (entnext e))
-       (while (and v (= "VERTEX" (entity:getdxf v 0)))
-         (entity:putdxf v 10 (list (car (entity:getdxf v 10))
-                                   (cadr (entity:getdxf v 10)) 0.0))
-         (setq n (1+ n))
-         (setq v (entnext v)))
-       (entupd e))
-      (codes
-       (setq d (entget e))
-       (setq d (mapcar
-                (function
-                 (lambda (x)
-                   (if (and (member (car x) codes) (listp (cdr x)))
-                       (list (car x) (car (cdr x)) (cadr (cdr x)) 0.0)
-                       x)))
-                d))
-       (if (entmod d)
-           (progn (entupd e) (setq n (1+ n)))))))
+    (setq r (vl-catch-all-apply 'at-edit:z0-one (list e)))
+    (if (and r (not (vl-catch-all-error-p r)) (numberp r))
+        (setq n (+ n r))))
+  (setq *at-edit:z0-blocks* old)
   n)
 
 (defun at-edit:ai-z0 (ents)
-  "AI 入口：把图元的 Z 坐标全部归零（含多段线标高与顶点），返回处理个数。
+  "AI 入口：把图元的 Z 坐标全部归零（含多段线标高/顶点、INSERT 块定义递归与
+  嵌套块、ATTRIB/ATTDEF 属性文字），返回处理个数。
   ents: 图元名/图元列表/选择集；传字符串 \"ALL\" 处理全图。
   示例: (at-edit:ai-z0 (ssget)) / (at-edit:ai-z0 \"ALL\")"
   "Int 或 nil"
@@ -617,7 +690,7 @@
     (t (at-edit:z0-ents (at-edit:draft-ents ents)))))
 
 (defun at-edit:ai-z0-all (/)
-  "AI 入口：全图 Z 坐标归零（含块内图元之外的所有空间），返回处理个数。
+  "AI 入口：全图 Z 坐标归零（递归块定义、嵌套块与属性文字），返回处理个数。
   示例: (at-edit:ai-z0-all)"
   "Int"
   "(at-edit:ai-z0-all)"

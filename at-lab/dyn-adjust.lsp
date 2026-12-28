@@ -1,6 +1,10 @@
 ;;;duotu007 ver1.0 2012/9/6(原著)
 ;;;1028695446   ver2.0 2019/4/4(修改)
-(defun @lab:dyn-adjust (/ bl_update bl_update_time_batch boolean_typeofss ent error_do main_process main_process_batch ss_first text_update color text textent)
+(defun @lab:dyn-adjust
+       (/ @lab:dyn-bl-update @lab:dyn-bl-update-batch @lab:dyn-boolean-type-of-ss
+          ent @lab:dyn-error @lab:dyn-main-process @lab:dyn-main-process-batch
+          ss_first @lab:dyn-text-update color text textent)
+  "交互入口：动态或批量调整图元比例（线型比例/块比例/填充比例/字高/标注比例）。"
   ;;智能加载子函数库
   ;; (if (/= (TYPE test_load ) 'SUBR) 	;判断testload函数是否已被加载，如果是，表示已经加载了子函数文件夹
   ;;     (PROGN
@@ -8,13 +12,13 @@
   ;;      )
   ;;   )
   ;;启用错误处理之后，导致无法先选择后执行，具体原因还不得而知。
-  ;;(error_init 'error_do 1)
-  (defun error_do()
+  ;;(error_init '@lab:dyn-error 1)
+  (defun @lab:dyn-error()
     (redraw)
     (if text (entdel text));删除临时文字
     (princ)
     )
-  (defun bl_update(oba bl);;子函数,更新比例为绝对值bl
+  (defun @lab:dyn-bl-update(oba bl);;子函数,更新比例为绝对值bl
     (cond
      ((or (= oba "REGION") (= oba "LWPOLYLINE") (= oba "LINE") (= oba "CIRCLE") (= oba "ARC"))
       (vla-put-LinetypeScale obj bl);;设定线型比例
@@ -35,7 +39,7 @@
       )
      )
     )
-  (defun bl_update_time_batch(list_ent list_bl bl / oba);;子函数,对选择集内的图元，批量更新比例为原始比例的bl倍
+  (defun @lab:dyn-bl-update-batch(list_ent list_bl bl / oba);;子函数,对选择集内的图元，批量更新比例为原始比例的bl倍
     (setq oba (cdr (assoc 0 (entget (nth 0 list_ent)))))
     (cond
      ((or (= oba "REGION") (= oba "LWPOLYLINE") (= oba "LINE") (= oba "CIRCLE") (= oba "ARC"))
@@ -62,7 +66,7 @@
       )
      )
     )
-  (defun text_update(str / );;子函数,更新临时文字
+  (defun @lab:dyn-text-update(str / );;子函数,更新临时文字
     (if color(princ)(setq color 1))
     
 					;(setq str (rtos bl))
@@ -93,7 +97,7 @@
       )
     )
 					;判断选择集是否均为同一图元类型
-  (defun boolean_typeOfSs(ss str_type / ent flag index oba)
+  (defun @lab:dyn-boolean-type-of-ss(ss str_type / ent flag index oba)
     (setq flag T)
     (setq index 0)
     (while (and flag (setq ent (ssname ss index)))
@@ -111,7 +115,9 @@
     flag
     )
 					;针对单一图元的处理流程
-  (defun main_process(ent pt0 / a aa bl color elist flag_circulate flag_dynamic flag_secondclick mouse oba obj point_base)
+  (defun @lab:dyn-main-process
+         (ent pt0 / a aa bl color elist flag_circulate flag_dynamic
+          flag_secondClick mouse oba obj point_base)
     (setq elist (entget ent))
     (setq oba (cdr (assoc 0 elist)))
     (setq obj (vlax-ename->vla-object ent))
@@ -145,9 +151,9 @@
 	      (setq flag_dynamic nil);;关闭动态比例
 	      (setq bl (* bl 2))
 	      
-	      (bl_update oba bl)
+	      (@lab:dyn-bl-update oba bl)
 	      
-	      (text_update (rtos bl));;更新文字
+	      (@lab:dyn-text-update (rtos bl));;更新文字
 	      
 	      )
 					;按键w或者W字高缩小一倍
@@ -156,15 +162,15 @@
 	      (setq bl (/ bl 2))
 					;(if(= oba "INSERT")(if (< 0 (1- bl))(setq bl (1- bl)))(setq bl (/ bl 2)));;块单独区分,加减更适用
 					;(if (< bL 0.01)(setq bL 0.01));;防止比例为太杂****************************************
-	      (bl_update oba bl)
-	      (text_update (rtos bl));;更新文字
+	      (@lab:dyn-bl-update oba bl)
+	      (@lab:dyn-text-update (rtos bl));;更新文字
 	      )
 					;按键e或者E指定比例
 	     ((and (= 2 a) (or (= 101 aa) (= 69 aa)))
 	      (setq flag_dynamic nil);;关闭动态比例
 	      (setq bl (getreal "\n指定缩放比例:"))
-	      (bl_update oba bl)
-	      (text_update (rtos bl));;更新文字
+	      (@lab:dyn-bl-update oba bl)
+	      (@lab:dyn-text-update (rtos bl));;更新文字
 	      )
 	     ((and(= a 5) flag_dynamic);鼠标移动和启用动态比例
 	      (redraw)
@@ -194,14 +200,16 @@
 					;(if (/= bl_last bl);;当比例有变化
 					;	(progn
 					;		(setq bl_last bl)
-					;		(bl_update oba bl);;更新比例
+					;		(@lab:dyn-bl-update oba bl);;更新比例
 					;	)
 					;)
-	      (bl_update oba bl);;更新比例
-	      (text_update (rtos bl));;更新文字
+	      (@lab:dyn-bl-update oba bl);;更新比例
+	      (@lab:dyn-text-update (rtos bl));;更新文字
 	      )
 	     ((and(= a 5) (not flag_dynamic));鼠标移动,不启用动态比例
-	      (text_update (strcat "当前比例：" (rtos bl 2 2) "\n【放大(D)/缩小(X)/指定(E)/动态(左键)/退出(空格)】"));;更新文字
+	      (@lab:dyn-text-update
+	       (strcat "当前比例：" (rtos bl 2 2)
+	               "\n【放大(D)/缩小(X)/指定(E)/动态(左键)/退出(空格)】"));;更新文字
 	      )
 	     ((= a 3)	;鼠标左键,启用动态比例
 	      (setq flag_dynamic T)
@@ -228,7 +236,9 @@
     (princ)
     )
 					;对选择集的批量处理，以相对的缩放倍数为基准
-  (defun main_process_batch(ss pt0 / a aa bl color flag_circulate flag_dynamic flag_secondclick list_bl list_ent mouse oba point_base)
+  (defun @lab:dyn-main-process-batch
+         (ss pt0 / a aa bl color flag_circulate flag_dynamic
+          flag_secondClick list_bl list_ent mouse oba point_base)
     (setq list_ent (pickset_2list ss))
     
     (setq oba (cdr (assoc 0 (entget (nth 0 list_ent)))))
@@ -275,8 +285,8 @@
 	(setq flag_dynamic nil);;关闭动态比例
 	(setq bl (* bl 2))
 	
-	(bl_update_time_batch list_ent list_bl bl)
-	(text_update (rtos bl));;更新文字
+	(@lab:dyn-bl-update-batch list_ent list_bl bl)
+	(@lab:dyn-text-update (rtos bl));;更新文字
 	)
 					;按键w或者W字高缩小一倍
        ((and (= 2 a) (or (= 120 aa) (= 88 aa)))	;2表示键盘输入,'(2 120)表示x键,'(2 88)表示X键
@@ -284,15 +294,15 @@
 	(setq bl (/ bl 2))
 					;(if(= oba "INSERT")(if (< 0 (1- bl))(setq bl (1- bl)))(setq bl (/ bl 2)));;块单独区分,加减更适用
 					;(if (< bL 0.01)(setq bL 0.01));;防止比例为太杂****************************************
-	(bl_update_time_batch list_ent list_bl bl)
-	(text_update (rtos bl));;更新文字
+	(@lab:dyn-bl-update-batch list_ent list_bl bl)
+	(@lab:dyn-text-update (rtos bl));;更新文字
 	)
 					;按键e或者E指定比例
        ((and (= 2 a) (or (= 101 aa) (= 69 aa)))
 	(setq flag_dynamic nil);;关闭动态比例
 	(setq bl (getreal "\n指定缩放比例:"))
-	(bl_update_time_batch list_ent list_bl bl)
-	(text_update (rtos bl));;更新文字
+	(@lab:dyn-bl-update-batch list_ent list_bl bl)
+	(@lab:dyn-text-update (rtos bl));;更新文字
 	)
        ((and(= a 5) flag_dynamic);鼠标移动和启用动态比例
 	(redraw)
@@ -319,11 +329,11 @@
 	  )
 	 ((= 0 bl) (setq bl 1 color 6))
 	 )
-	(bl_update_time_batch list_ent list_bl bl);;更新比例
-	(text_update (rtos bl));;更新文字
+	(@lab:dyn-bl-update-batch list_ent list_bl bl);;更新比例
+	(@lab:dyn-text-update (rtos bl));;更新文字
 	)
        ((and(= a 5) (not flag_dynamic));鼠标移动,不启用动态比例
-	(text_update (strcat "当前变化倍数：" (rtos bl 2 2) "\n【放大(D)/缩小(X)/指定(E)/动态(左键)/退出(空格)】"));;更新文字
+	(@lab:dyn-text-update (strcat "当前变化倍数：" (rtos bl 2 2) "\n【放大(D)/缩小(X)/指定(E)/动态(左键)/退出(空格)】"));;更新文字
 	)
        ((= a 3)	;鼠标左键,启用动态比例
 	(setq flag_dynamic T)
@@ -355,23 +365,23 @@
 	(sssetfirst nil)
 	(if (= 1 (sslength ss_first))
 	    (progn
-	      (main_process (ssname ss_first 0) '(0 0 0))
+	      (@lab:dyn-main-process (ssname ss_first 0) '(0 0 0))
 	      )
 	  (progn
 	    (if (or
-		 (boolean_typeOfSs ss_first "*DIMENSION")
-		 (boolean_typeOfSs ss_first "TEXT")
-		 (boolean_typeOfSs ss_first "MTEXT")
-		 (boolean_typeOfSs ss_first "REGION")
-		 (boolean_typeOfSs ss_first "LWPOLYLINE")
-		 (boolean_typeOfSs ss_first "LINE")
-		 (boolean_typeOfSs ss_first "CIRCLE")
-		 (boolean_typeOfSs ss_first "ARC")
-		 (boolean_typeOfSs ss_first "HATCH")
-		 (boolean_typeOfSs ss_first "INSERT")
+		 (@lab:dyn-boolean-type-of-ss ss_first "*DIMENSION")
+		 (@lab:dyn-boolean-type-of-ss ss_first "TEXT")
+		 (@lab:dyn-boolean-type-of-ss ss_first "MTEXT")
+		 (@lab:dyn-boolean-type-of-ss ss_first "REGION")
+		 (@lab:dyn-boolean-type-of-ss ss_first "LWPOLYLINE")
+		 (@lab:dyn-boolean-type-of-ss ss_first "LINE")
+		 (@lab:dyn-boolean-type-of-ss ss_first "CIRCLE")
+		 (@lab:dyn-boolean-type-of-ss ss_first "ARC")
+		 (@lab:dyn-boolean-type-of-ss ss_first "HATCH")
+		 (@lab:dyn-boolean-type-of-ss ss_first "INSERT")
 		 )
-		(main_process_batch ss_first '(0 0 0))
-	      (main_process (ssname ss_first 0) '(0 0 0))
+		(@lab:dyn-main-process-batch ss_first '(0 0 0))
+	      (@lab:dyn-main-process (ssname ss_first 0) '(0 0 0))
 	      )
 	    )
 	  )
@@ -381,7 +391,7 @@
       (if (setq ent (entsel "\n选择要修改比例的图元[线型比例][块插入比例][填充比例]/<退出>..."))
 	  (progn
 					;第一个参数为图元名，第二个参数为鼠标的选择坐标位置
-	    (main_process (car ent) (cadr ent))
+	    (@lab:dyn-main-process (car ent) (cadr ent))
 	    )
 	)
       )

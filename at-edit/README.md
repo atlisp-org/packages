@@ -176,7 +176,7 @@ LWPOLYLINE / POLYLINE / INSERT / ELLIPSE / SPLINE；其余类型（HATCH、DIMEN
 | `MOVEBY` | `at-edit:ai-move-by ents ang dist` | 定距移动 |
 | `COPYBY` | `at-edit:ai-copy-by ents ang dist` | 定距复制 |
 | `SLJF` | `at-edit:ai-join ents fuzz` | 首尾相接的线/弧连成多段线 |
-| `ZZZ0` | `at-edit:ai-z0 ents` / `ai-z0-all` | Z 坐标归零（含多段线标高/顶点），传 `"ALL"` 处理全图 |
+| `ZZZ0` | `at-edit:ai-z0 ents` / `ai-z0-all` | Z 坐标归零（含多段线标高/顶点、递归块定义与嵌套块、ATTRIB/ATTDEF 属性文字），传 `"ALL"` 处理全图 |
 | `KUA00` / `GJK` | `at-edit:ai-thin-rect p1 p2 width layer` | 带宽度的细线矩形（默认 0.45mm×比例） |
 
 ```lisp
@@ -325,4 +325,24 @@ LWPOLYLINE 逐段裁剪，`双框内剪` 已按内框矩形裁剪直线/多段�
 
 ```lisp
 (at-edit:ai-view-twist 0.7854)   ; 旋转 45°
+```
+
+## 图元前后置（edit-extra.lsp，2026-12-28）
+
+| 函数/命令 | 参数 | 说明 |
+|------|------|------|
+| `at-edit:ai-draworder` | `ents mode ref-ent` | `mode`=`front` 置顶 / `back` 置底 / `above` 置于参考图元之上 / `below` 置于参考图元之下；`above`/`below` 传参考图元 ename，`front`/`back` 第三参传 `nil`；返回处理数量，失败返回 `nil` |
+| `at-edit:draworder` / `C:ZCDO` | — | 交互选择图元、模式与参考对象，执行后在命令行打印当前状态 |
+
+菜单「编辑扩展5」→「前后置」。
+
+- 使用 `AcDbSortentsTable` 的 `MoveToTop` / `MoveToBottom` / `MoveAbove` / `MoveBelow`，不调用
+  `DRAWORDER` 命令，避免 ZWCAD 下该命令等待输入导致卡死。
+- 参考图元无效、选区为空、选中集包含参考图元或图元不在同一空间/块时提示并返回 `nil`，不修改图形。
+- 注意：AutoLISP 不支持省略形参，`front`/`back` 直接调用时第三个参数必须显式传 `nil`。
+
+```lisp
+(at-edit:ai-draworder (list a) "front" nil)
+(at-edit:ai-draworder (list a) "above" b)   ; 命令行提示「已置于对象 B 之上」
+(at-edit:ai-draworder (list a) "below" b)   ; 命令行提示「已置于对象 B 之下」
 ```

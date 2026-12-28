@@ -1,0 +1,24 @@
+{
+  "id": "case-004-elec-lighting-circuits",
+  "name": "合成：一层照明配电平面图（配电箱/回路/灯具/负荷表）识图",
+  "discipline": "elec",
+  "description": "单张 A3 电气图（E-101 一层照明平面图）：配电箱 AL1、照明回路 WL-01 与插座回路 WL-02/备用 WL-03、灯具与插座设备块属性、电缆标注及照明回路负荷表；问题清单覆盖图签缺日期、灯具块缺必填属性、房间标注字高不足。",
+  "drawing": "input.dwg（本地合成样本，不入库）",
+  "expected_facts": "expected.facts.json",
+  "design_spec": "design-spec.json",
+  "thresholds": {
+    "summary_exact": true,
+    "layers_recall": 1.0,
+    "texts_recall": 1.0,
+    "titleblock_recall": 1.0,
+    "tables_recall": 1.0,
+    "issues_precision": 1.0,
+    "issues_recall": 1.0,
+    "issues_f1": 1.0
+  },
+  "notes": [
+    "期望事实为合成/脱敏数据，仅用于电气专业识图契约与评测脚本自检",
+    "图层命名对齐 PROFILE-ELEC 示例（E-WIRE/E-LIGHT/E-EQUIP/E-TEXT/E-DIM）",
+    "issues rule_id 与 docs/compliance-rules.json 一致（示例规则，不替代专业审查）"
+  ]
+}

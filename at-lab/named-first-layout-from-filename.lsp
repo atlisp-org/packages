@@ -1,4 +1,6 @@
-(defun @lab:named-first-layout-from-filename(/ *error* dir% dwgs)
+(defun @lab:named-first-layout-from-filename
+       (/ *error* dir% dwgs acadapp dwgdocs% doc% file%)
+  "交互入口：批量把指定文件夹下 dwg 文件的第一个布局名改为文件名并保存。"
   (@::prompt "批量修改某一文件夹下的 dwg 文件的第一个布局名称为文件名。")
   (defun *error* (msg)
     (if (and

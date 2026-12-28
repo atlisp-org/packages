@@ -146,6 +146,7 @@
 | `box.lsp` | 文本加框和删框功能 |
 | `translate.lsp` | 文本翻译功能 |
 | `painter.lsp` | 文字刷：格式复制、块内文字递归、天正文字尽力而为 |
+| `fanjian.lsp` | 简繁一键切换：离线单字简繁转换（数据 `fanjian.txt`） |
 
 ## 文字避让（2026-11-30）
 
@@ -419,3 +420,28 @@ TCH_TEXT（不进 `@text:ents-to-infos`）不参与。
 ```lisp
 (@text:ai-vertical-text '(0 0) "竖向文字" 5 nil)
 ```
+
+## 简繁一键切换（fanjian.lsp，2026-12-28）
+
+菜单「文字工具 → 简繁切换」，交互入口 `@text:fanjian` / 命令 `C:FANJIAN`，
+无交互 AI 入口 `@text:ai-fanjian`。映射表 `fanjian.txt` 随包内置（UTF-8，
+每行 `繁体=简体`，约 2500 个常用单字），运行时本地读取，不联网。
+
+| 函数 | 参数 | 说明 |
+|------|------|------|
+| `@text:ai-fanjian` | `ents dir` | 批量转换，`dir` 为 `"s2t"` 简转繁 / `"t2s"` 繁转简；`ents` 支持 ename、列表或选择集；返回被修改的文字 ename 列表 |
+| `@text:fanjian` | — | 交互入口：选方向后选择文字（支持块内文字） |
+| `@text:fanjian-convert` | `str dir mtext-p` | 单字符串离线转换；`mtext-p` 为真时保留 MTEXT 转义序列 |
+
+```lisp
+;; 选中文字简转繁，返回修改过的文字 ename 列表
+(@text:ai-fanjian (ssget) "s2t")
+
+;; 再转回简体
+(@text:ai-fanjian (ssget) "t2s")
+```
+
+覆盖 TEXT/MTEXT/ATTRIB/ATTDEF 与嵌套块内文字（含 `TCH_TEXT`/`TCH_MTEXT`），
+复用 `@text:paint-ents` / `@text:def-ents` 的块遍历去重；只替换映射表中的汉字，
+数字、英文、MTEXT 格式码（`\P`、`{\f...;}` 等）原样保留；长 MTEXT 按组码 1/3
+重排写回，不截断内容。方向非法或空集返回 `nil` 并提示。

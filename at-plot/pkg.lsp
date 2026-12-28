@@ -3,7 +3,7 @@
         (:FULL-NAME . "@打印输出-测试版")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.0.18")
+        (:VERSION . "0.0.19")
         (:LOCALE . "CHS")
         (:CATEGORY . "打印输出")
         (:REQUIRED . "base")

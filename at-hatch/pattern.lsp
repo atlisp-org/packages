@@ -76,6 +76,97 @@
   res)
 
 ;; ---------------------------------------------------------------------------
+;; 10b. 收录当前填充到用户图案库
+;; ---------------------------------------------------------------------------
+
+(defun at-hatch:capture-defs (hatch-ent / defs)
+  "内部：从源 HATCH 提取图案定义行（复用 src-pdefs，失败回退 dxf-pattern-lines）"
+  "定义行表或 nil"
+  "(at-hatch:capture-defs (car (entsel)))"
+  (setq defs (if at-hatch:src-pdefs (at-hatch:src-pdefs hatch-ent) nil))
+  (if (null defs)
+    (setq defs (at-hatch:dxf-pattern-lines (entget hatch-ent))))
+  defs)
+
+(defun at-hatch:ai-hatch-capture (hatch-ent name / d nm defs entries file found res)
+  "AI 入口：把当前填充的图案定义收录到用户图案库 .pat（按图案名合并去重，同名覆盖更新）。
+hatch-ent: 源 HATCH 图元；name: 保存到的图案名（非空字符串）。
+收录成功后自动把用户图案目录加入 CAD 支持路径，返回用户 .pat 全路径；失败返回 nil。
+示例: (at-hatch:ai-hatch-capture (car (entsel)) \"我的图案\")"
+  "用户 .pat 文件全路径或 nil"
+  "(at-hatch:ai-hatch-capture (car (entsel)) \"我的图案\")"
+  (cond
+    ((not (at-hatch:valid-ent hatch-ent))
+     (princ "\n源图元无效。") nil)
+    ((/= "HATCH" (cdr (assoc 0 (setq d (entget hatch-ent)))))
+     (princ "\n源对象不是填充（HATCH）。") nil)
+    ((or (= 1 (cdr (assoc 70 d)))
+         (= (strcase (if (cdr (assoc 2 d)) (cdr (assoc 2 d)) "")) "SOLID"))
+     (princ "\n实体填充（SOLID）没有图案定义，无法收录。") nil)
+    ((or (null name) (/= (type name) 'STR) (= (at-hatch:str-trim name) ""))
+     (princ "\n图案名不能为空。") nil)
+    (t
+     (setq nm (at-hatch:str-trim name))
+     (setq defs (at-hatch:capture-defs hatch-ent))
+     (if (null defs)
+       (progn (princ "\n源填充缺少图案定义行，无法收录。") nil)
+       (progn
+         (setq file (at-hatch:user-pat-file))
+         (if (null file)
+           (progn (princ "\n无法确定用户图案库路径（目录不可写）。") nil)
+           (progn
+             (setq entries nil found nil)
+             (foreach e (at-hatch:user-pattern-entries)
+               (if (= (strcase (car e) t) (strcase nm t))
+                 (if (not found)
+                   (progn
+                     (setq entries (append entries (list (list nm defs)))
+                           found t)))
+                 (setq entries (append entries
+                                       (list (list (car e) (cdr e)))))))
+             (if (not found)
+               (setq entries (append entries (list (list nm defs)))))
+             (setq res (at-hatch:write-pat-multi file entries))
+             (if res
+               (progn
+                 (at-hatch:load-pat res)
+                 (princ (strcat "\n已收录图案 " nm " 到用户图案库: " res))
+                 res)
+               (progn (princ "\n写入用户图案库失败。") nil)))))))))
+
+(defun at-hatch:hatch-capture (/ ent d old nm res)
+  "交互入口：选择当前填充并输入名称，把其图案定义收录到用户图案库"
+  "用户 .pat 文件全路径或 nil"
+  "(at-hatch:hatch-capture)"
+  (setq ent (car (entsel "\n选择要收录图案的填充: ")))
+  (cond
+    ((null ent) (princ "\n已取消。") nil)
+    ((not (at-hatch:valid-ent ent)) (princ "\n无效图元。") nil)
+    ((/= "HATCH" (cdr (assoc 0 (setq d (entget ent)))))
+     (princ "\n所选对象不是填充（HATCH）。") nil)
+    ((or (= 1 (cdr (assoc 70 d)))
+         (= (strcase (if (cdr (assoc 2 d)) (cdr (assoc 2 d)) "")) "SOLID"))
+     (princ "\n实体填充（SOLID）没有图案定义，无法收录。") nil)
+    ((null (at-hatch:capture-defs ent))
+     (princ "\n该填充缺少图案定义行，无法收录。") nil)
+    (t
+     (setq old (at-hatch:str-trim
+                 (if (cdr (assoc 2 d)) (cdr (assoc 2 d)) "")))
+     (if (= old "") (setq old "我的图案"))
+     (setq nm (at-hatch:str-trim
+                (getstring T (strcat "\n保存为图案名 <" old ">: "))))
+     (if (= nm "") (setq nm old))
+     (setq res (at-hatch:ai-hatch-capture ent nm))
+     res)))
+
+(defun c:hatc ()
+  "命令入口：收录当前填充图案到用户图案库。"
+  "用户 .pat 文件全路径或 nil"
+  "(c:hatc)"
+  (at-hatch:hatch-capture)
+  (princ))
+
+;; ---------------------------------------------------------------------------
 ;; 11. 自定义填充图案
 ;; ---------------------------------------------------------------------------
 

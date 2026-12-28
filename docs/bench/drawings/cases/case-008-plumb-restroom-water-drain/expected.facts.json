@@ -1,0 +1,450 @@
+{
+  "schema": "atlisp.drawing-facts.v1",
+  "generated": "2026-12-27T15:00:00+08:00",
+  "source": {
+    "drawing": "synthetic-plumb-restroom-water-drain.dwg",
+    "path": null,
+    "units": "mm",
+    "scale": "1:100",
+    "cad_platform": "AutoCAD",
+    "cad_version": "24.1s",
+    "extractor": "synthetic",
+    "extractor_version": "1.0.0",
+    "privacy": {}
+  },
+  "summary": {
+    "entity_count": 24,
+    "layer_count": 7,
+    "block_count": 5,
+    "frame_count": 1,
+    "text_count": 7,
+    "dimension_count": 2,
+    "table_count": 1,
+    "issue_count": 3
+  },
+  "frames": [
+    {
+      "name": "A3-01",
+      "handle": "8A0",
+      "layout": "Model",
+      "bbox": [0, 0, 420, 297],
+      "scale": "1:100",
+      "titleblock": {
+        "工程名称": "示例办公楼",
+        "图号": "P-202",
+        "图名": "一层公共卫生间给排水平面图",
+        "比例": "1:100",
+        "版次": "1"
+      },
+      "confidence": 1.0
+    }
+  ],
+  "layers": [
+    {
+      "name": "PL-TITLE",
+      "color": 7,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 2
+    },
+    {
+      "name": "PL-FIXTURE",
+      "color": 4,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 5
+    },
+    {
+      "name": "PL-WATER",
+      "color": 1,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 3
+    },
+    {
+      "name": "PL-DRAIN",
+      "color": 6,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 3
+    },
+    {
+      "name": "PL-AXIS",
+      "color": 8,
+      "linetype": "CENTER",
+      "frozen": false,
+      "off": false,
+      "count": 2
+    },
+    {
+      "name": "PL-TEXT",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 7
+    },
+    {
+      "name": "PL-DIM",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 2
+    }
+  ],
+  "entities": [
+    {
+      "type": "INSERT",
+      "handle": "8A0",
+      "layer": "PL-TITLE",
+      "block": "TK-A3",
+      "attribs": {
+        "工程名称": "示例办公楼",
+        "图号": "P-202",
+        "图名": "一层公共卫生间给排水平面图",
+        "比例": "1:100",
+        "版次": "1"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "8B0",
+      "layer": "PL-FIXTURE",
+      "block": "SQUAT-WC",
+      "attribs": {"编号": "WC-01", "型号": "W1"}
+    },
+    {
+      "type": "INSERT",
+      "handle": "8B1",
+      "layer": "PL-FIXTURE",
+      "block": "SQUAT-WC",
+      "attribs": {"编号": "WC-02", "型号": "W1"}
+    },
+    {
+      "type": "INSERT",
+      "handle": "8B2",
+      "layer": "PL-FIXTURE",
+      "block": "URINAL",
+      "attribs": {"编号": "UR-01", "型号": "U1"}
+    },
+    {
+      "type": "INSERT",
+      "handle": "8B3",
+      "layer": "PL-FIXTURE",
+      "block": "BASIN",
+      "attribs": {"编号": "BAS-01", "型号": "P1"}
+    },
+    {
+      "type": "INSERT",
+      "handle": "8B4",
+      "layer": "PL-FIXTURE",
+      "block": "FLOOR-DRAIN",
+      "attribs": {"编号": "FD-01"}
+    },
+    {
+      "type": "LINE",
+      "handle": "8C0",
+      "layer": "PL-WATER"
+    },
+    {
+      "type": "LINE",
+      "handle": "8C1",
+      "layer": "PL-WATER"
+    },
+    {
+      "type": "LINE",
+      "handle": "8C2",
+      "layer": "PL-WATER"
+    },
+    {
+      "type": "LINE",
+      "handle": "8C3",
+      "layer": "PL-DRAIN"
+    },
+    {
+      "type": "LINE",
+      "handle": "8C4",
+      "layer": "PL-DRAIN"
+    },
+    {
+      "type": "LINE",
+      "handle": "8C5",
+      "layer": "PL-DRAIN"
+    },
+    {
+      "type": "LINE",
+      "handle": "8G0",
+      "layer": "PL-AXIS"
+    },
+    {
+      "type": "LINE",
+      "handle": "8G1",
+      "layer": "PL-AXIS"
+    },
+    {
+      "type": "TEXT",
+      "handle": "8D0",
+      "layer": "PL-TEXT",
+      "text": "给水管 DN32"
+    },
+    {
+      "type": "TEXT",
+      "handle": "8D1",
+      "layer": "PL-TEXT",
+      "text": "排水管 DN100"
+    },
+    {
+      "type": "TEXT",
+      "handle": "8D2",
+      "layer": "PL-TEXT",
+      "text": "公共卫生间"
+    },
+    {
+      "type": "TEXT",
+      "handle": "8D3",
+      "layer": "PL-TEXT",
+      "text": "P-202"
+    },
+    {
+      "type": "TEXT",
+      "handle": "8D4",
+      "layer": "PL-TEXT",
+      "text": "一层公共卫生间给排水平面图"
+    },
+    {
+      "type": "TEXT",
+      "handle": "8D5",
+      "layer": "PL-TEXT",
+      "text": "JL-1 给水立管 DN50"
+    },
+    {
+      "type": "TEXT",
+      "handle": "8D6",
+      "layer": "PL-TEXT",
+      "text": "WL-1 排水立管 DN100"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "8E0",
+      "layer": "PL-DIM"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "8E1",
+      "layer": "PL-DIM"
+    },
+    {
+      "type": "ACAD_TABLE",
+      "handle": "8F0",
+      "layer": "PL-TITLE"
+    }
+  ],
+  "blocks": [
+    {
+      "name": "TK-A3",
+      "count": 1,
+      "layer": "PL-TITLE",
+      "has_attributes": true,
+      "attrib_tags": ["工程名称", "图号", "图名", "比例", "版次"]
+    },
+    {
+      "name": "SQUAT-WC",
+      "count": 2,
+      "layer": "PL-FIXTURE",
+      "has_attributes": true,
+      "attrib_tags": ["编号", "型号"]
+    },
+    {
+      "name": "URINAL",
+      "count": 1,
+      "layer": "PL-FIXTURE",
+      "has_attributes": true,
+      "attrib_tags": ["编号", "型号"]
+    },
+    {
+      "name": "BASIN",
+      "count": 1,
+      "layer": "PL-FIXTURE",
+      "has_attributes": true,
+      "attrib_tags": ["编号", "型号"]
+    },
+    {
+      "name": "FLOOR-DRAIN",
+      "count": 1,
+      "layer": "PL-FIXTURE",
+      "has_attributes": true,
+      "attrib_tags": ["编号", "水封深度"]
+    }
+  ],
+  "texts": [
+    {
+      "handle": "8D0",
+      "layer": "PL-TEXT",
+      "type": "TEXT",
+      "content": "给水管 DN32",
+      "x": 500,
+      "y": 900,
+      "height": 3.0
+    },
+    {
+      "handle": "8D1",
+      "layer": "PL-TEXT",
+      "type": "TEXT",
+      "content": "排水管 DN100",
+      "x": 1600,
+      "y": 900,
+      "height": 3.0
+    },
+    {
+      "handle": "8D2",
+      "layer": "PL-TEXT",
+      "type": "TEXT",
+      "content": "公共卫生间",
+      "x": 1500,
+      "y": 2000,
+      "height": 2.0
+    },
+    {
+      "handle": "8D3",
+      "layer": "PL-TEXT",
+      "type": "TEXT",
+      "content": "P-202",
+      "x": 100,
+      "y": 10,
+      "height": 5.0
+    },
+    {
+      "handle": "8D4",
+      "layer": "PL-TEXT",
+      "type": "TEXT",
+      "content": "一层公共卫生间给排水平面图",
+      "x": 100,
+      "y": 20,
+      "height": 5.0
+    },
+    {
+      "handle": "8D5",
+      "layer": "PL-TEXT",
+      "type": "TEXT",
+      "content": "JL-1 给水立管 DN50",
+      "x": 300,
+      "y": 1900,
+      "height": 3.0
+    },
+    {
+      "handle": "8D6",
+      "layer": "PL-TEXT",
+      "type": "TEXT",
+      "content": "WL-1 排水立管 DN100",
+      "x": 2100,
+      "y": 1900,
+      "height": 3.0
+    }
+  ],
+  "tables": [
+    {
+      "handle": "8F0",
+      "layer": "PL-TITLE",
+      "name": "卫生器具表",
+      "row_count": 6,
+      "col_count": 4,
+      "rows": [
+        ["编号", "名称", "型号", "数量"],
+        ["WC-01", "蹲便器", "W1", "1"],
+        ["WC-02", "蹲便器", "W1", "1"],
+        ["UR-01", "小便器", "U1", "1"],
+        ["BAS-01", "洗手盆", "P1", "1"],
+        ["FD-01", "地漏", "DN50", "1"]
+      ],
+      "source": "ACAD_TABLE"
+    }
+  ],
+  "dimensions": [
+    {
+      "handle": "8E0",
+      "layer": "PL-DIM",
+      "type": "RotatedDimension",
+      "text": "3600",
+      "measured": 3600,
+      "x": 1800,
+      "y": -500
+    },
+    {
+      "handle": "8E1",
+      "layer": "PL-DIM",
+      "type": "RotatedDimension",
+      "text": "2400",
+      "measured": 2400,
+      "x": -500,
+      "y": 1200
+    }
+  ],
+  "grids": [
+    {
+      "name": "1",
+      "direction": "vertical",
+      "coordinate": 0,
+      "handle": "8G0"
+    },
+    {
+      "name": "A",
+      "direction": "horizontal",
+      "coordinate": 0,
+      "handle": "8G1"
+    }
+  ],
+  "issues": [
+    {
+      "rule_id": "GOV-TITLE-MISSING",
+      "severity": "warning",
+      "message": "图纸 P-202 图签缺少必填字段 日期",
+      "evidence": {
+        "handles": ["8A0"],
+        "text": "P-202",
+        "tag": "日期"
+      },
+      "source": "at-validate:governance.lsp GOV-TITLE-MISSING（示例）",
+      "confidence": 1.0,
+      "suggestion": "补充图签设计日期",
+      "category": "titleblock"
+    },
+    {
+      "rule_id": "ATTR-REQUIRED",
+      "severity": "error",
+      "message": "地漏块 FLOOR-DRAIN 缺少必填属性 水封深度",
+      "evidence": {
+        "handles": ["8B4"],
+        "tag": "水封深度"
+      },
+      "source": "at-validate:relation.lsp ATTR-REQUIRED",
+      "confidence": 0.96,
+      "suggestion": "补充地漏块属性 水封深度",
+      "category": "attribute"
+    },
+    {
+      "rule_id": "TEXT-MIN",
+      "severity": "warning",
+      "message": "房间标注『公共卫生间』字高 2.0 小于示例下限 2.5",
+      "evidence": {
+        "handles": ["8D2"],
+        "height": 2.0
+      },
+      "source": "at-validate:rules.lsp TEXT-MIN（示例规则）",
+      "confidence": 0.9,
+      "suggestion": "调整文字高度不小于 2.5（示例值，按项目规则校核）",
+      "category": "annotation"
+    }
+  ],
+  "provenance": {
+    "pipeline": "synthetic-case",
+    "vision_used": false,
+    "model": "",
+    "extractor_version": "1.0.0",
+    "note": "合成给排水（plumb）基准用例，自检结果，不替代专业审查"
+  }
+}

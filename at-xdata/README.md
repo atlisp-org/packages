@@ -14,10 +14,18 @@
 | 函数 | 说明 |
 |---|---|
 | `at-xdata:ai-get ent` | 读取全部扩展数据，返回 `((APPID . ((码 . 值) ...)) ...)` |
-| `at-xdata:ai-set ent appid values` | 写入/追加扩展数据，返回写入后的结果 |
+| `at-xdata:ai-set ent appid values` | 写入/追加扩展数据，返回写入后的结果；值可用 `(组码 . 值)` / `(组码 值)` 显式指定 1000/1040/1070/1071 并自动转换类型 |
 | `at-xdata:ai-remove ent appid` | 删除指定 APPID，返回剩余数据 |
 | `at-xdata:ai-remove-all ent` | 删除全部扩展数据，返回 T |
 | `at-xdata:ai-appids ent` | 返回 APPID 字符串列表 |
+
+`ai-set` 的 `values` 既支持原有的单值/值列表（按值类型自动推断组码），也支持显式组码对，例如：
+
+```lisp
+(at-xdata:ai-set ent "MYAPP" '((1070 . "42") (1071 . "70000") (1040 . "3.5") (1000 . "hi")))
+```
+
+转换按 DXF 组码进行：1000 转字符串、1040 转实数、1070 转 16 位短整数、1071 转 32 位长整数；超出范围或无法转换时返回 nil 且不修改图元。
 
 ## 配置项
 

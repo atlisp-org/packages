@@ -1,7 +1,7 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; at-bim / recog.lsp — M2-1 由双线识别墙
 ;; 从成对平行线识别墙中心线与厚度，批量生成 3D 墙。只做"直线对"，
-;; 弧段/多段线留待 M2-1 的后续增量（PLAN 已标注）。
+;; 输入可为 ename 列表或选择集；弧段/多段线仍留待后续增量（PLAN 已标注）。
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (defun at-bim:line-info (en / p1 p2 dx dy len)
@@ -89,7 +89,7 @@ ents: LINE 的 ename 列表或选择集；h: 墙高；z: 底标高；opts 同 ai
   "ename 列表"
   "示例: (at-bim:ai-wall-from-lines (ssget) 3000.0 0.0 nil)"
   (setq infos nil)
-  (foreach e ents
+  (foreach e (at-bim:ss-to-list ents)
     (setq a (at-bim:line-info e))
     (if a (setq infos (append infos (list (cons e a))))))
   (setq n (length infos)

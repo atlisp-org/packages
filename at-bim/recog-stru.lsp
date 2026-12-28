@@ -2,7 +2,7 @@
 ;; at-bim / recognize.lsp — M2-2 柱/梁/轴网识别 + M2-3 门窗块识别
 ;; 算法移植自 private-packages/tg306/tg306-stru.lsp（平行线对、文字就近、尺寸解析），
 ;; 去掉 22TG306 的块名耦合，输出统一走 at-bim:ai-column / ai-beam / ai-opening。
-;; 共线梁段合并暂未移植（见 PLAN M2-2 备注）。
+;; 已含共线梁段合并、角度分组缓存（line-cache）与重线去重；识别高亮见本文件末尾。
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (@:add-menu "BIM" "识别柱" "(at-bim:recognize-columns-ui)")
@@ -327,9 +327,7 @@ sel: 选择集/ename 列表/nil（全图）；level: 楼层 ID；h: 柱高；z: 
     (setq out (cons cur out)))
   (reverse out))
 
-(defun at-bim:ai-recognize-beams (sel level z-def
-                                  / ents infos n i j a b pair perp mid lv
-                                  label dims bw bh made used e z raw)
+(defun at-bim:ai-recognize-beams (sel level z-def / ents infos raw lv made e z b)
   "AI 入口：识别梁（平行线对 + 梁号文字）并生成 3D 梁，返回 ename 列表。
 共线且首尾相接的梁段会先合并再出构件。
 sel: 选择集/ename 列表/nil（全图）；level: 楼层 ID；
@@ -339,66 +337,68 @@ z-def: 梁底标高（nil 时按层顶 - 梁高自动算）。"
   (setq *at-bim:text-index* nil)
   (setq ents (at-bim:ss-to-list sel))
   (if (null ents) (setq ents (at-bim:ss-to-list (ssget "X" '((0 . "LINE"))))))
-  (setq infos nil)
+  (setq ents (at-bim:unique-lines ents 1.0) infos nil)
   (foreach e ents
     (if (and (equal (cdr (assoc 0 (entget e))) "LINE")
              (at-bim:ent-layer-ok e (at-bim:cfg "BEAM-LAYER")))
         (progn
-          (setq a (at-bim:line-info-stru e))
-          (if a (setq infos (append infos (list (cons e a))))))))
-  (setq n (length infos)
-        i 0
-        raw nil
-        used nil
-        lv (at-bim:level-frame level))
-  (while (< i n)
-    (if (member (car (nth i infos)) used)
-        (setq i (1+ i))
-        (progn
-          (setq j (1+ i))
-          (setq pair nil)
-          (while (and (< j n) (null pair))
-            (setq a (cdr (nth i infos))
-                  b (cdr (nth j infos)))
-            (if (and (not (member (car (nth j infos)) used))
-                     (at-bim:ang-eq (nth 2 a) (nth 2 b) (at-bim:cfg "ANG-TOL"))
-                     (>= (at-bim:perp-dist a b) (at-bim:cfg "BEAM-MIN-W"))
-                     (<= (at-bim:perp-dist a b) (at-bim:cfg "BEAM-MAX-W"))
-                     (> (at-bim:overlap-ratio a b) 0.5))
-                (setq pair (list a b)))
-            (if (null pair) (setq j (1+ j))))
-          (if pair
-              (progn
-                (setq a (car pair)
-                      b (cadr pair)
-                      perp (at-bim:perp-dist a b))
-                (setq mid (at-bim:pair->beam a b))
-                (setq label (at-bim:text-nearby
-                             (list (/ (+ (car (car mid)) (car (cadr mid))) 2.0)
-                                   (/ (+ (cadr (car mid)) (cadr (cadr mid))) 2.0))
-                             (at-bim:cfg "SEARCH-DIST") nil))
-                (setq dims (if label (at-bim:parse-dim label) nil))
-                (setq bw perp
-                      bh (if dims (float (cadr dims)) (at-bim:cfg "BEAM-DEF-H")))
-                (if dims (setq bw (max bw (float (car dims)))))
-                (setq raw (cons (list (car mid) (cadr mid) bw bh label) raw))
-                (setq used (append used (list (car (nth i infos))
-                                              (car (nth j infos))))))
-              (setq used (append used (list (car (nth i infos))))))
-          (setq i (1+ i)))))
+          (setq b (at-bim:line-info-stru e))
+          (if b (setq infos (append infos (list (cons e b))))))))
+  (setq raw (car (at-bim:beam-scan infos)) lv (at-bim:level-frame level))
   ;; 合并共线梁段
-  (setq raw (at-bim:merge-beams (reverse raw) 60.0))
-  (setq made nil)
+  (setq raw (at-bim:merge-beams raw 60.0) made nil)
   (foreach b raw
-    (if z-def
-        (setq z z-def)
-        (setq z (- (+ (car lv) (cadr lv)) (nth 3 b))))
+    (if z-def (setq z z-def) (setq z (- (+ (car lv) (cadr lv)) (nth 3 b))))
     (setq e (at-bim:ai-beam (car b) (cadr b) (nth 2 b) (nth 3 b) z
                             (list (cons "LEVEL" level)
                                   (cons "TYPE" (if (nth 4 b) (nth 4 b) "BEAM")))))
     (if e (setq made (append made (list e)))))
   (princ (strcat "\n识别梁：生成 " (itoa (length made)) " 根。"))
   made)
+(defun at-bim:beam-scan (infos / groups used raw paired g n i j a b pair mid label dims perp bw bh)
+  "扫描梁平行线对（按角度分组后只在同角度组内配对），返回 (梁段表 已配对实体表)。
+梁段表元素：(起点 终点 宽 高 梁号文字)；已配对实体表为 ename 列表。"
+  "list"
+  "示例: (at-bim:beam-scan nil)"
+  (setq groups (at-bim:group-line-infos infos (at-bim:cfg "ANG-TOL"))
+        used nil raw nil paired nil)
+  (foreach g groups
+    (setq g (if (numberp (car g)) (cdr g) g) n (length g) i 0)
+    (while (< i n)
+      (if (member (car (nth i g)) used)
+          (setq i (1+ i))
+          (progn
+            (setq j (1+ i) pair nil)
+            (while (and (< j n) (null pair))
+              (setq a (cdr (nth i g)) b (cdr (nth j g)))
+              (if (and (not (member (car (nth j g)) used))
+                       (>= (at-bim:perp-dist a b) (at-bim:cfg "BEAM-MIN-W"))
+                       (<= (at-bim:perp-dist a b) (at-bim:cfg "BEAM-MAX-W"))
+                       (> (at-bim:overlap-ratio a b) 0.5))
+                  (setq pair (list a b)))
+              (if (null pair) (setq j (1+ j))))
+            (setq mid (if pair (at-bim:pair->beam (car pair) (cadr pair)) nil))
+            (if mid
+                (progn
+                  (setq a (car pair) b (cadr pair) perp (at-bim:perp-dist a b))
+                  (setq label (at-bim:text-nearby
+                               (list (/ (+ (caar mid) (car (cadr mid))) 2.0)
+                                     (/ (+ (cadr (car mid)) (cadr (cadr mid))) 2.0))
+                               (at-bim:cfg "SEARCH-DIST") nil))
+                  (setq dims (if label (at-bim:parse-dim label)))
+                  (setq bw perp bh (if dims (float (cadr dims)) (at-bim:cfg "BEAM-DEF-H")))
+                  (if dims (setq bw (max bw (float (car dims)))))
+                  (setq raw (cons (list (car mid) (cadr mid) bw bh label) raw))
+                  (setq paired (append paired (list (car (nth i g)) (car (nth j g)))))
+                  (setq used (append used (list (car (nth i g)) (car (nth j g))))))
+                (setq used (append used (list (car (nth i g))))))
+            (setq i (1+ i))))))
+  (list (reverse raw) paired))
+;; tg306 识别内核移植（PLAN M2-2 / §2.4）：
+;; - beam-scan 按方向角分组后配对，避免跨角度 O(n^2) 比较；
+;; - unique-lines 去除重复线，merge-beams 合并共线首尾相接梁段；
+;; - 角度分组缓存 at-bim:line-cache 与识别高亮 at-bim:recognize-highlight 在文件末尾。
+
 
 ;;; ---------------------------------------------------------------- 轴网
 
@@ -570,5 +570,141 @@ sel: 选择集/ename 列表/nil（全图）；level: 楼层 ID。"
         (if (null h) (setq h 3000.0))
         (princ (strcat "\n" (at-bim:ai-recognize-all (at-bim:ss-to-list ss) level h)))))
   (princ))
+
+
+;;; ---------------------------------------------------------------- 识别内核（tg306 移植）
+
+(defun at-bim:unique-lines (ents tol / out p1 p2 q1 q2 dup)
+  "按端点重合去重 LINE 实体（忽略方向），保留先出现的实体。"
+  "ename 列表"
+  "示例: (at-bim:unique-lines (at-bim:ss-to-list (ssget \"_X\" '((0 . \"LINE\")))) 1.0)"
+  (setq out nil)
+  (foreach e ents
+    (if (equal (cdr (assoc 0 (entget e))) "LINE")
+        (progn
+          (setq p1 (cdr (assoc 10 (entget e)))
+                p2 (cdr (assoc 11 (entget e)))
+                dup nil)
+          (foreach o out
+            (if (not dup)
+                (progn
+                  (setq q1 (cdr (assoc 10 (entget o)))
+                        q2 (cdr (assoc 11 (entget o))))
+                  (if (or (and (equal p1 q1 tol) (equal p2 q2 tol))
+                          (and (equal p1 q2 tol) (equal p2 q1 tol)))
+                      (setq dup T)))))
+          (if (not dup) (setq out (append out (list e)))))))
+  out)
+
+(defun at-bim:group-line-infos (infos angle-tol / groups ang placed newg g)
+  "按方向角分组线信息表 ((ename . 信息)...)；返回 ((基准角 项...)...)。"
+  "分组列表"
+  "示例: (at-bim:group-line-infos nil 0.05)"
+  (setq groups nil)
+  (foreach item infos
+    (setq ang (nth 2 (cdr item)) placed nil newg nil)
+    (foreach g groups
+      (if (and (not placed) (at-bim:ang-eq ang (car g) angle-tol))
+          (setq newg (append newg (list (append g (list item))))
+                placed T)
+          (setq newg (append newg (list g)))))
+    (if (not placed)
+        (setq newg (append newg (list (list ang item)))))
+    (setq groups newg))
+  groups)
+
+(defun at-bim:line-cache (ents angle-tol / infos e a)
+  "提取 LINE 实体信息并按方向角分组（移植 tg306 bim:line-cache 内核）。
+返回 ((角度 (ename . 线信息) ...)...)，线信息同 at-bim:line-info-stru。"
+  "分组列表"
+  "示例: (at-bim:line-cache (at-bim:ss-to-list (ssget \"_X\" '((0 . \"LINE\")))) 0.05)"
+  (setq infos nil)
+  (foreach e ents
+    (if (equal (cdr (assoc 0 (entget e))) "LINE")
+        (progn
+          (setq a (at-bim:line-info-stru e))
+          (if a (setq infos (append infos (list (cons e a))))))))
+  (at-bim:group-line-infos infos angle-tol))
+
+(defun at-bim:set-entity-color (ent color / ed old)
+  "设置图元颜色号（62 组码，256=随层）；成功返回 T。"
+  "T 或 nil"
+  "示例: (at-bim:set-entity-color (car (entsel)) 3)"
+  (if (null (setq ed (entget ent)))
+      nil
+      (progn
+        (setq old (assoc 62 ed))
+        (if (entmod (if old
+                        (subst (cons 62 color) old ed)
+                        (append ed (list (cons 62 color)))))
+            T))))
+
+(defun at-bim:recognize-highlight (sel / ents lines e a infos scan paired green red)
+  "识别结果高亮：已配对的梁线→绿色(3)，未配对→红色(1)，不改图层只改颜色。
+sel 同 ai-recognize-beams；返回 (配对 未配对 总计)。"
+  "list"
+  "示例: (at-bim:recognize-highlight nil)"
+  (setq *at-bim:text-index* nil)
+  (setq ents (at-bim:ss-to-list sel))
+  (if (null ents) (setq ents (at-bim:ss-to-list (ssget "X" '((0 . "LINE"))))))
+  (setq lines nil)
+  (foreach e ents
+    (if (and (equal (cdr (assoc 0 (entget e))) "LINE")
+             (at-bim:ent-layer-ok e (at-bim:cfg "BEAM-LAYER")))
+        (setq lines (append lines (list e)))))
+  (setq lines (at-bim:unique-lines lines 1.0)
+        infos nil)
+  (foreach e lines
+    (setq a (at-bim:line-info-stru e))
+    (if a (setq infos (append infos (list (cons e a))))))
+  (setq scan (at-bim:beam-scan infos)
+        paired (cadr scan)
+        green 0
+        red 0)
+  (foreach e lines
+    (if (member e paired)
+        (progn (at-bim:set-entity-color e 3) (setq green (1+ green)))
+        (progn (at-bim:set-entity-color e 1) (setq red (1+ red)))))
+  (princ (strcat "\n识别高亮：绿色(配对)=" (itoa green)
+                 " 红色(未配对)=" (itoa red)
+                 " 总计=" (itoa (length lines))))
+  (list green red (length lines)))
+
+(defun at-bim:recognize-highlight-reset (sel / ents n e)
+  "清除识别高亮：把梁线颜色恢复为随层(256)，返回恢复条数。"
+  "整数"
+  "示例: (at-bim:recognize-highlight-reset nil)"
+  (setq ents (at-bim:ss-to-list sel))
+  (if (null ents) (setq ents (at-bim:ss-to-list (ssget "X" '((0 . "LINE"))))))
+  (setq n 0)
+  (foreach e ents
+    (if (and (equal (cdr (assoc 0 (entget e))) "LINE")
+             (at-bim:ent-layer-ok e (at-bim:cfg "BEAM-LAYER")))
+        (if (at-bim:set-entity-color e 256)
+            (setq n (1+ n)))))
+  (princ (strcat "\n识别高亮已清除 " (itoa n) " 条梁线。"))
+  n)
+
+(defun at-bim:recognize-highlight-ui (/ ss)
+  "交互：框选梁线，按识别配对结果高亮（绿=配对，红=未配对）。"
+  "nil"
+  "示例: (at-bim:recognize-highlight-ui)"
+  (@:help '("框选梁线：绿=已配对，红=未配对"))
+  (setq ss (ssget '((0 . "LINE"))))
+  (if ss
+      (at-bim:recognize-highlight (at-bim:ss-to-list ss)))
+  (princ))
+
+(defun at-bim:recognize-highlight-reset-ui (/ ss)
+  "交互：框选梁线，清除识别高亮（颜色恢复随层）。"
+  "nil"
+  "示例: (at-bim:recognize-highlight-reset-ui)"
+  (setq ss (ssget '((0 . "LINE"))))
+  (if ss
+      (at-bim:recognize-highlight-reset (at-bim:ss-to-list ss)))
+  (princ))
+
+(@:add-menu "BIM" "高亮识别结果" "(at-bim:recognize-highlight-ui)")
+(@:add-menu "BIM" "清除识别高亮" "(at-bim:recognize-highlight-reset-ui)")
 
 (princ)

@@ -23,7 +23,12 @@
 
 | 文件 | 说明 |
 |------|------|
-| `align-array.lsp` | 主程序（约 1000 行），包含完整对齐排列功能 |
+| `align-array.lsp` | 主入口、公共工具与分类调度（图框块/矩形框/手工选择） |
+| `dcl.lsp` | DCL 对话框生成（`make-dcl-pl`）、控件读写与状态刷新（`setdate`/`S_RECT`/`S_PGON`/`S_toggle` 等） |
+| `align.lsp` | 单体对齐/等距排列核心（`S_DQcx`/`S_PLcx`/`DQ_BK`/`PL_BK`） |
+| `array.lsp` | 阵列核心（`zhenlie_PX`/`zhenlie_DT`/`zhenlie_SS`/`zhenlie_FUZHI`） |
+| `tukuang.lsp` | 插图框（`chatukuang`/`chatukuang_tuzhong`） |
+| `detect.lsp` | 自动识别图框（`zidongshibie_WL`/`maketukuangxian`）及包围盒/去重辅助 |
 
 ## 依赖
 

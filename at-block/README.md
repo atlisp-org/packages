@@ -44,7 +44,7 @@
 | `@block:attribute-suffix` | `""` | 用于排号的块内属性值后缀 |
 | `@block:overlay-index` | `0` | 覆盖用于排号的块内属性原值；0=全覆盖；n=替换原内容以-分隔的第n部分 |
 | `@block:xref-layer` | `xref-lock` | 用于放置外部参照的图层名 |
-| `@block:sort-order` | `xY` | 排序规则；xyXY任意两两组合，y在前表示y坐标优先，大X表示从右到左排序；填 `snake`（或 `S`/`蛇形`）按行蛇形排序 |
+| `@block:sort-order` | `xY` | 排序规则；xyXY任意两两组合（两个轴不可重复，如 `xY`/`yX`），y在前表示y坐标优先，大X表示从右到左排序；填 `snake`（或 `S`/`蛇形`）按行蛇形排序；非法值回退默认 `xY` 并提示 |
 | `@block:sort-fuzz` | `10,10` | 按位置排序时坐标的容差，逗号分隔不同轴容差 |
 | `@block:snake-row-tol` | `1200` | 蛇形排序：同一排的 y 容差（取车位深度的一半左右） |
 | `@block:snake-min-row` | `5` | 蛇形排序：一排数量达到该值才参与换向；不足的零星车位（墙边单列等）排在最后 |
@@ -251,6 +251,9 @@ SPLINE 等常见图元，嵌套块会按依赖顺序一并生成；不支持的�
 | `@block:find-on-curve` | 沿曲线按路径顺序查找指定块名的块（不写属性） | `(@block:find-on-curve (car (entsel)) "车位")` |
 | `@block:sort-by-snake` | 按行列蛇形排序块（成排的走 S 形，零星车位按列排最后），返回排好的 ename 列表 | `(@block:sort-by-snake blks 1200 5)` |
 | `@block:ai-number-by-snake` | 按蛇形顺序给属性块连续编号（可全图或限定选择集），无交互、返回按编号顺序的块列表；全图时第 4 参数传 `nil`；没有属性的块会被跳过并提示（`princ` + 写入 `@block:last-hint`） | `(@block:ai-number-by-snake "车位" "NUMBER" 1 nil)`<br>`(@block:ai-number-by-snake "车位,车位-无障碍" "NUMBER" 101 ss)` |
+| `@block:sort-order-p` | 判断排序规则是否合法（`xyXY` 不重复两轴组合或 `snake`/`S`/`蛇形`） | `(@block:sort-order-p "xY")` => T，`(@block:sort-order-p "xx")` => nil |
+| `@block:normalize-sort-order` | 校验排序规则，非法值回退默认 `"xY"` 并 `princ` 提示 | `(@block:normalize-sort-order "xx")` => `"xY"` |
+| `@block:set-sort-order` | 交互设置 `@block:sort-order`，用 `initget` 限定合法组合 | `(@block:set-sort-order)` |
 | `@block:has-attribute-p` | 判断块是否含指定属性（标签不区分大小写） | `(@block:has-attribute-p blkref "NUMBER")` |
 | `@block:missing-attribute-hint` | 对缺少属性的块打印提示并写入 `@block:last-hint`，返回跳过数量 | `(@block:missing-attribute-hint blks "NUMBER")` |
 | `@block:ai-block->lisp` | 把块定义生成可重建的 Lisp 源码，支持嵌套块；返回文件路径/块数/跳过类型 | `(@block:ai-block->lisp "MYBLOCK" "C:/tmp/myblock.lsp")` |

@@ -20,6 +20,7 @@
    ("SOLID 变填充" "(at-hatch:solid2hatch)")
    ("SOLID 满铺多段线" "(at-hatch:pline2solid)")
    ("填充图案提取输出" "(at-hatch:hatch-out)")
+   ("收录填充到用户图案库" "(at-hatch:hatch-capture)")
    ("自定义填充" "(at-hatch:custom-pattern)")
    ("修复填充显示" "(at-hatch:fix-pattern)")
    ("动态填充比例" "(at-hatch:hatch-scale)")
@@ -29,6 +30,8 @@
   "快捷填充是否创建关联填充：1 关联（随夹点拉伸），0 非关联。")
 (@:define-config '@hatch:retain-boundary 1
   "点内部生成填充时是否保留边界：1 保留并关联，0 删除边界并退回非关联。")
+(@:define-config '@hatch:user-pat ""
+  "用户填充图案库 .pat 文件路径；留空时用 @::*prefix*user/hatch/patterns.pat，目录自动创建。")
 
 ;; ---------------------------------------------------------------------------
 ;; 基础工具
@@ -292,8 +295,107 @@ pattern 为 nil 时取第一个图案"
       res)
     nil))
 
+(defun at-hatch:str-trim (s)
+  "去掉字符串首尾空白（空格/制表/回车换行）"
+  "字符串"
+  "(at-hatch:str-trim \"  我的图案 \") => \"我的图案\""
+  (if (= (type s) 'STR) (vl-string-trim " \t\r\n" s) ""))
+
+(defun at-hatch:dir-exists-p (dir / res)
+  "判断目录是否存在（findfile 对目录恒返回 nil，用 vl-file-directory-p）"
+  "T 或 nil"
+  "(at-hatch:dir-exists-p \"C:/temp\")"
+  (if dir
+    (progn
+      (setq res (vl-catch-all-apply 'vl-file-directory-p (list dir)))
+      (if (vl-catch-all-error-p res)
+        (progn
+          (setq res (vl-catch-all-apply 'vl-directory-files (list dir nil -1)))
+          (if (vl-catch-all-error-p res) nil (not (null res))))
+        (not (null res))))
+    nil))
+
+(defun at-hatch:ensure-dir (dir / parent)
+  "确保目录存在，不存在时逐级创建；成功返回 T"
+  "T 或 nil"
+  "(at-hatch:ensure-dir \"/tmp/hatch-user\")"
+  (if (and dir (/= dir ""))
+    (if (at-hatch:dir-exists-p dir)
+      t
+      (progn
+        (setq parent (vl-filename-directory dir))
+        (if (and parent (/= parent "") (/= parent dir))
+          (at-hatch:ensure-dir parent))
+        (vl-catch-all-apply 'vl-mkdir (list dir))
+        (if (at-hatch:dir-exists-p dir) t nil)))
+    nil))
+
+(defun at-hatch:user-pat-dir (/ cfg prefix)
+  "用户图案库默认目录（不创建目录）"
+  "目录字符串"
+  "(at-hatch:user-pat-dir)"
+  (setq cfg (at-hatch:str-trim
+              (if (@:get-config '@hatch:user-pat)
+                (@:get-config '@hatch:user-pat)
+                "")))
+  (cond
+    ((/= cfg "")
+     (setq prefix (vl-filename-directory cfg))
+     (cond
+       ((and prefix (/= prefix "")) prefix)
+       ((boundp '@::*prefix*)
+        (strcat (vl-string-right-trim "\\/" @::*prefix*) "/user/hatch"))
+       (t (if (= (getvar "DWGPREFIX") "") "." (getvar "DWGPREFIX")))))
+    ((boundp '@::*prefix*)
+     (strcat (vl-string-right-trim "\\/" @::*prefix*) "/user/hatch"))
+    (t
+     (strcat (if (= (getvar "DWGPREFIX") "") "." (getvar "DWGPREFIX"))
+             "hatch-user"))))
+
+(defun at-hatch:user-pat-file (/ cfg prefix dir file)
+  "用户图案库 .pat 文件全路径（按配置 @hatch:user-pat，缺省 @::*prefix*user/hatch/patterns.pat）
+自动创建所在目录，失败返回 nil"
+  "字符串（文件全路径）或 nil"
+  "(at-hatch:user-pat-file)"
+  (setq cfg (at-hatch:str-trim
+              (if (@:get-config '@hatch:user-pat)
+                (@:get-config '@hatch:user-pat)
+                "")))
+  (cond
+    ((/= cfg "")
+     (setq file cfg)
+     (if (null (vl-filename-directory file))
+       (setq file (strcat (at-hatch:user-pat-dir) "/" file))))
+    (t
+     (setq prefix (at-hatch:user-pat-dir))
+     (setq file (strcat prefix "/patterns.pat"))))
+  (setq cfg (strcase (if (vl-filename-extension file)
+                       (vl-filename-extension file)
+                       "")))
+  (if (/= cfg ".PAT") (setq file (strcat file ".pat")))
+  (setq dir (vl-filename-directory file))
+  (if (and dir (/= dir "")) (at-hatch:ensure-dir dir))
+  (if (at-hatch:dir-exists-p dir) file nil))
+
+(defun at-hatch:user-pattern-entries (/ f)
+  "读取用户图案库的全部图案定义，返回 ((图案名 . 定义行表) ...)；无文件返回 nil"
+  "点对表或 nil"
+  "(at-hatch:user-pattern-entries)"
+  (setq f (at-hatch:user-pat-file))
+  (if f (at-hatch:parse-pat-all f) nil))
+
+(defun at-hatch:user-pattern-defs (name / entries)
+  "按图案名从用户图案库取定义行（不区分大小写），未找到返回 nil"
+  "定义行表或 nil"
+  "(at-hatch:user-pattern-defs \"我的图案\")"
+  (if (and name (= (type name) 'STR) (/= name ""))
+    (progn
+      (setq entries (at-hatch:user-pattern-entries))
+      (at-hatch:pat-all-defs entries name))
+    nil))
+
 (defun at-hatch:pattern-file (name / res f files)
-  "按图案名查找内置 .pat 文件，找不到返回 nil"
+  "按图案名查找 .pat 文件（内置资源，其次用户图案库），找不到返回 nil"
   "文件全路径或 nil"
   "(at-hatch:pattern-file \"PARQUET\")"
   (if name
@@ -305,19 +407,25 @@ pattern 为 nil 时取第一个图案"
       (foreach f (list (strcat name ".pat") (strcat name ".PAT"))
         (if (and (null res) (at-hatch:pkg-file f))
           (setq res (at-hatch:pkg-file f))))
+      (if (and (null res) (at-hatch:user-pattern-defs name))
+        (setq res (at-hatch:user-pat-file)))
       res)
     nil))
 
-(defun at-hatch:pattern-defs (name / f r)
-  "取图案的定义行（查内置 .pat 资源）"
+(defun at-hatch:pattern-defs (name / f r ud)
+  "取图案的定义行（优先用户图案库，其次内置 .pat 资源）"
   "定义行表或 nil"
   "(at-hatch:pattern-defs \"PARQUET\")"
-  (setq f (at-hatch:pattern-file name))
-  (if f
+  (setq ud (at-hatch:user-pattern-defs name))
+  (if ud
+    ud
     (progn
-      (setq r (at-hatch:parse-pat f))
-      (if r (cadr r) nil))
-    nil))
+      (setq f (at-hatch:pattern-file name))
+      (if f
+        (progn
+          (setq r (at-hatch:parse-pat f))
+          (if r (cadr r) nil))
+        nil))))
 
 (defun at-hatch:load-pat (file / dir prefs sp)
   "把 .pat 所在目录加入支持搜索路径（便于 CAD 直接识别图案名）"
@@ -338,7 +446,7 @@ pattern 为 nil 时取第一个图案"
     nil))
 
 (defun at-hatch:ensure-pattern (name)
-  "确保图案可用：标准图案或包内 .pat 资源"
+  "确保图案可用：标准图案、用户图案库或包内 .pat 资源，并把所在目录加入支持路径"
   "T 或 nil"
   "(at-hatch:ensure-pattern \"ANSI31\")"
   (if (at-hatch:std-pattern-p name)
@@ -348,17 +456,19 @@ pattern 为 nil 时取第一个图案"
       nil)))
 
 (defun at-hatch:num->str (x / s)
-  "数值转 .pat 用的紧凑字符串（去掉多余的 0）"
+  "数值转 .pat 用的紧凑字符串（只去掉小数部分的尾随 0，保留 10/90 等整数末尾的 0）"
   "字符串"
   "(at-hatch:num->str 1.5) => \"1.5\""
   (if (not (numberp x))
     "0"
     (progn
       (setq s (rtos x 2 8))
-      (while (and (> (strlen s) 1) (= (substr s (strlen s)) "0"))
-        (setq s (substr s 1 (1- (strlen s)))))
-      (if (and (> (strlen s) 0) (= (substr s (strlen s)) "."))
-        (setq s (substr s 1 (1- (strlen s)))))
+      (if (vl-string-search "." s)
+        (progn
+          (while (and (> (strlen s) 1) (= (substr s (strlen s)) "0"))
+            (setq s (substr s 1 (1- (strlen s)))))
+          (if (and (> (strlen s) 0) (= (substr s (strlen s)) "."))
+            (setq s (substr s 1 (1- (strlen s)))))))
       (if (= s "") "0" s))))
 
 (defun at-hatch:pat-line->str (d / s x)
@@ -403,7 +513,7 @@ pattern 为 nil 时取第一个图案"
   (if (< (length d) 5)
     nil
     (progn
-      (setq dashes (cddddr d))
+      (setq dashes (cdr (cddddr d)))
       (append (list (cons 53 (at-hatch:d2r (car d)))
                     (cons 43 (at-hatch:nth-real d 1))
                     (cons 44 (at-hatch:nth-real d 2))

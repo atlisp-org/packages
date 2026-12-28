@@ -3,13 +3,14 @@
 BIM 三维建模：由二维图生成带语义的墙 / 柱 / 梁 / 板 / 门窗 / 楼梯，支持楼层、
 属性集、工程量与 IFC 导出。
 
-> **状态：M0-M4 完成，M5 先行版 + M6 天正 DXF 导入 + 楼地面/楼层对齐 + DWG 一键转 IFC（v0.6.0）**
+> **状态：M0-M4 完成，M5 本地预检通过（先行版待上传、三平台矩阵待实测）+ M6 天正 DXF 导入 + 楼地面/楼层对齐 + DWG 一键转 IFC（v0.8.0）**
 > 完整开发计划见 [PLAN.md](PLAN.md)，IFC 专项计划见 [IFC-PLAN.md](IFC-PLAN.md)，
 > 真实图纸分析见 [ARCH-DXF-ANALYSIS.md](ARCH-DXF-ANALYSIS.md)，
 > .51 多专业 DWG 分析见 [ANALYSIS-51-2026-12-11.md](ANALYSIS-51-2026-12-11.md)。
 > 已打通「画构件 / 天正 DXF 导入 → 楼层 → 明细表/JSON → IFC4」闭环，
 > IFC 用 IfcOpenShell 的 schema + EXPRESS 规则双校验 0 error。
 > 已在 ZWCAD 24.1s 双机实测；AutoCAD / GStarCAD / BricsCAD 矩阵待补，故先发先行版。
+> 三平台可用 `(at-bim:ai-compat)` 一键跑核心链路自测并回填 PLAN.md §7.1。
 >
 > **已定方向**：包名 `at-bim`；IFC 由 LISP 直写（移植 `tg306` 的 IFC4 导出器）；
 > 内部单位 mm、导出转 m；对 `at-arch` 软依赖；tg306 只复用通用部分
@@ -21,7 +22,7 @@ BIM 三维建模：由二维图生成带语义的墙 / 柱 / 梁 / 板 / 门窗 
 |------|-----|
 | 包名 | `at-bim` |
 | 全名 | @lisp BIM |
-| 版本 | 0.6.0 |
+| 版本 | 0.8.0 |
 | 作者 | VitalGG |
 | 分类 | 建筑工程 |
 | 依赖 | `base` |
@@ -49,6 +50,7 @@ BIM 三维建模：由二维图生成带语义的墙 / 柱 / 梁 / 板 / 门窗 
 (at-bim:level-add "L2" "二层" 3600.0 3000.0)                        ; 加楼层
 (at-bim:ai-level-copy "L1" "L2" 3600.0)                             ; 标准层复制
 (princ (at-bim:ai-schedule))                                        ; 工程量
+(princ (at-bim:ai-bom))                                             ; BOM 工程量清单
 (at-bim:ai-export-ifc "C:/tmp/model.ifc")                           ; 导出 IFC4
 
 ;; 当前已打开的 DWG 一键转 IFC（自动 TCH/T3 + 楼地面）
@@ -141,7 +143,7 @@ BIM 三维建模：由二维图生成带语义的墙 / 柱 / 梁 / 板 / 门窗 
 
 | 函数 | 说明 |
 |------|------|
-| `at-bim:ai-wall-from-lines ents h z opts` | 成对平行线 → 墙：自动取公共重叠段、间距作墙厚 |
+| `at-bim:ai-wall-from-lines ents h z opts` | 成对平行线 → 墙：自动取公共重叠段、间距作墙厚（`ents` 支持 ename 列表或选择集） |
 | `at-bim:wall-from-lines-ui` | 交互：框选双线墙批量识别（菜单「BIM → 双线识别墙」） |
 | `at-bim:ai-plan level` | 按参数重绘该层轮廓到 `BIM-PLAN` 图层（不依赖 ACIS 投影） |
 | `at-bim:level-add` / `ai-level-list` | 楼层增改与查看（ID/名称/标高/层高） |
@@ -295,11 +297,15 @@ PredefinedType 分别为 TEMPERATURESENSOR/CO2SENSOR/SMOKESENSOR；
 | 函数 | 说明 |
 |------|------|
 | `at-bim:ai-recognize-columns sel level h z` | 柱：SOLID/闭合多段线 + 柱号文字（`KZ1 400x400` 解析截面） |
-| `at-bim:ai-recognize-beams sel level z` | 梁：平行线对（间距=梁宽）+ 梁号文字（`KL1(1) 300x600` 解析截面） |
+| `at-bim:ai-recognize-beams sel level z` | 梁：平行线对（间距=梁宽，按角度分组配对，先去重线再合并共线梁段）+ 梁号文字（`KL1(1) 300x600` 解析截面） |
 | `at-bim:ai-recognize-grids sel` | 轴网：长直线按角度分水平/垂直，返回 `(水平线表 垂直线表)` |
 | `at-bim:ai-recognize-openings sel level` | 门窗块：按块包围盒取宽高，找最近的墙开洞 |
 | `at-bim:ai-recognize-all sel level h` | 一键识别四类，返回汇总 |
-| `at-bim:recognize-*-ui` | 交互入口（菜单「BIM → 识别柱/梁/轴网/门窗/一键识别」） |
+| `at-bim:line-cache ents angle-tol` | 提取 LINE 信息并按方向角分组缓存（移植 tg306 `bim:line-cache` 内核） |
+| `at-bim:unique-lines ents tol` | LINE 端点去重（忽略方向），避免重复线重复配对 |
+| `at-bim:recognize-highlight sel` | 识别结果高亮：已配对梁线→绿(3)，未配对→红(1)，返回 `(配对 未配对 总计)` |
+| `at-bim:recognize-highlight-reset sel` | 清除高亮：梁线颜色恢复随层(256)，返回恢复条数 |
+| `at-bim:recognize-*-ui` | 交互入口（菜单「BIM → 识别柱/梁/轴网/门窗/一键识别/高亮识别结果/清除识别高亮」） |
 
 识别配置集中在 `at-bim:recog-config`（图层通配符、文字匹配、尺寸范围、搜索半径），
 需要适配别的出图习惯时改这一处。
@@ -318,6 +324,7 @@ PredefinedType 分别为 TEMPERATURESENSOR/CO2SENSOR/SMOKESENSOR；
 | `at-bim:ai-export-ifc [path]` | 全模型 → IFC4：多楼层、墙环（带内环）、洞口、门窗填充、PSet、材料 |
 | `at-bim:ai-export-json [path]` | 全模型 → JSON（纯 ASCII，非 ASCII 转 `\uXXXX`） |
 | `at-bim:ai-schedule` / `ai-schedule-csv path` | 工程量汇总（类型/数量/体积 m³/面积 m²）+ CSV |
+| `at-bim:ai-bom` / `ai-bom-csv path` | BOM 工程量清单（楼层/类别/规格/截面/数量/单量/总量，TSV/CSV；tg306 BOM 模板移植） |
 | `at-bim:ifc-stair-entity` | 楼梯用真实踏步侧面轮廓沿梯段宽拉伸（不是包围盒） |
 | `at-bim:ifc-qto` / `ifc-relqto` | 真正的 `IfcElementQuantity` + `IfcQuantityLength/Area/Volume/Weight` |
 | `at-bim:ifc-door-window-type` | 按 `TypeMark` 生成 `IfcDoorType` / `IfcWindowType`，并挂 `IfcRelDefinesByType` |
@@ -842,8 +849,19 @@ IfcOpenShell schema 0 error，`npm run test:ifc` 通过（9 块 IfcSlab / 10,171
   （缺 `41B6`），6 个联动副本共 33,987 个图元带 XDATA；既有 GlobalId/expressID 未变；
 - 三模型及 `.gz` 已同步 s1/s3 校验 SHA256，详见 `PROJECT-ANALYSIS-2026-12-17.md` 第 8 节。
 
-说明：墙实体几何未做布尔开洞，与旧 479 处做法一致（门窗盒厚墙厚+20mm 覆盖墙面；
-T3 竖墙片本身已按洞口断开）。房间 `IfcSpace` 仍为矩形占位。
+墙实体布尔开洞：新增 `scripts/cut_wall_openings.py`，按洞口 Z 边界分带用 shapely
+平面差集重建墙 Body 拉伸体（任意闭合轮廓 / `W-Lx-SE45` 网格墙均支持），保留
+`IfcOpeningElement` / `IfcRelVoidsElement` / GlobalId 且重复执行幂等；
+`arch.ifc` 副本实测 611 墙 / 646 洞口，墙实体体积 3669.19→3113.41 m³（扣 555.78 m³），
+`--check` 未开洞 0，schema 校验与质量审查通过。用法：
+
+```bash
+python3 scripts/cut_wall_openings.py --ifc /path/models/arch.ifc --backup-dir /tmp/backup
+python3 scripts/cut_wall_openings.py --ifc /path/models/arch.ifc --check   # 未开洞退出码 1
+python3 scripts/test_cut_wall_openings.py                             # 4 项单测
+```
+
+房间 `IfcSpace` 仍为矩形占位；21 个蹲位小门仍为最近隔墙近似。
 
 ## 已实现（M10-23：AI 辅助设计确定性能力与 IFC 质量审查）
 
@@ -890,6 +908,25 @@ Space 344、Door 158 / Window 600 / Opening 758；arch-mep 快速模式约 21s�
 - 测试：agent `package-capabilities` + `intent-classifier` 121 例通过、路由回归 143/143；
   mcp-server `bim-handlers`/profile/mcp-tools 等 161+ 例通过；Python 审查在
   `arch.ifc` / `arch-mep.ifc` 实测全 PASS。
+
+### 接入 drawing-analyst 深度审查报告与 manifest（2026-12-27）
+
+`scripts/ifc_quality_audit.py` 提供确定性的报告/manifest 接入入口（只读 IFC，不改图）：
+
+- `--manifest <path>`：写入施工图 manifest；文件已存在时原子合并、保留原有图审字段，
+  幂等替换/追加 IFC-* `checks` / `issues` / `unknown`、顶层 `ifcAudit`（含规则、证据、
+  findings、可读报告）；顶层 `ok` 与 `auditStatus` 综合原图审和 IFC 审查结果，
+  任一方未通过都不会冒充通过；
+- `--report-section <path>`：输出可并入 drawing-analyst 深度审查报告的 Markdown 片段
+  （IFC 规则报告 + 问题清单/修复建议 + manifest 路径说明）；
+- 同时保留旧 `--json` / `--strict` 输出契约，`bim_ifc_audit` MCP 调用不受影响。
+
+```bash
+python3 scripts/ifc_quality_audit.py models/arch.ifc \
+  --manifest ~/.atlisp/manifests/latest-首层平面图.json \
+  --report-section /tmp/ifc-audit-section.md
+python3 -m unittest scripts/test_ifc_quality_audit_manifest.py
+```
 
 ## 已实现（M10：多专业 MEP DXF 导入）
 
@@ -957,6 +994,7 @@ Space 344、Door 158 / Window 600 / Opening 758；arch-mep 快速模式约 21s�
 | `at-bim:dxf-export-current path` | 当前 DWG 导出临时/指定 DXF |
 | `at-bim:ai-export-json [path]` | 导出 JSON |
 | `at-bim:ai-schedule` / `ai-schedule-csv path` | 工程量汇总 / CSV |
+| `at-bim:ai-bom` / `ai-bom-csv path` | BOM 工程量清单（按楼层/类别/规格/截面聚合）/ CSV |
 | `at-bim:ai-plan level` | 重绘平面轮廓 |
 | `at-bim:ai-level-list` / `ai-level-visibility level` | 楼层查看 / 显隐 |
 | `at-bim:ai-sync` / `ai-clash level` | 自检 / 碰撞粗检 |
@@ -967,6 +1005,7 @@ Space 344、Door 158 / Window 600 / Opening 758；arch-mep 快速模式约 21s�
 | `at-bim:ai-import-dxf-t3 path opts` | T3 DXF 双线 → 3D 墙（补齐南北向） |
 | `at-bim:ai-import-dxf-mep path opts` | 给排水/暖通/电气 MEP → PIPE/DUCT/CABLE/TRAY/设备/灯具 |
 | `at-bim:ai-probe` | 返回当前 CAD 的 3D 能力报告（单行字符串） |
+| `at-bim:ai-compat` | 多 CAD 兼容性自测：探测/柱/墙/开洞/JSON/IFC/明细表 + 自动清理，返回单行报告 |
 | `at-bim:ai-ifc-selftest` | 写一个最小 IFC 文件并自检，返回 `file/header/entities/footer/ascii` 报告 |
 | `at-bim:ai-ifc-demo [path]` | 导出两层小楼完整 IFC（墙/板/柱/梁/门洞/PSet/材料），返回校验报告 |
 
@@ -980,12 +1019,28 @@ Space 344、Door 158 / Window 600 / Opening 758；arch-mep 快速模式约 21s�
 (at-bim:ai-export-ifc nil)
 (at-bim:ai-schedule)
 (at-bim:ai-probe)
+(at-bim:ai-compat)
 (at-bim:ai-ifc-selftest nil)
 (at-bim:ai-ifc-demo nil)
 ```
 
 示例输出：`file=…atbim-demo.ifc header=OK entities=344 footer=OK ascii=OK defs=344 dangling=0`，
 IfcOpenShell 0.9 的 schema 与 EXPRESS 规则校验均为 0 error。
+
+### 多 CAD 兼容性自测（`compat.lsp`）
+
+在目标 CAD（AutoCAD 2024 / GStarCAD 2025 / BricsCAD V24 / ZWCAD 24.1s）的**空图形**中执行：
+
+```lisp
+(at-bim:ai-compat)
+```
+
+返回单行报告，例如：
+`compat=1 platform=autocad cad=acad 24.2s ... pass=9 fail=0 | probe=OK column=OK wall=OK opening=OK json-out=OK json-in=OK ifc=OK schedule=OK cleanup=OK`
+
+覆盖能力探测/布尔操作码、柱（AddBox）、墙（region+extrude）、门洞差集、JSON 导出与导入、
+IFC 导出校验、明细表；结束后恢复系统变量/项目 LData，并删除测试实体和临时文件。
+把各平台输出回填 PLAN.md §7.1 CAD 矩阵即可。
 
 ## 菜单
 
@@ -1010,6 +1065,7 @@ IfcOpenShell 0.9 的 schema 与 EXPRESS 规则校验均为 0 error。
 | BIM → 墙上开洞(门) | `(at-bim:opening-ui "DOOR")` | 选墙开 1000×2100 门洞 |
 | BIM → 墙上开洞(窗) | `(at-bim:opening-ui "WINDOW")` | 选墙开窗洞（默认 1500×1500、窗台 900） |
 | BIM → 能力探测 | `(at-bim:ai-probe)` | 打印当前 CAD 的 3D 能力 |
+| BIM → 兼容性自测 | `(at-bim:ai-compat)` | 跑核心链路自测并自动清理 |
 | BIM → 楼地面(自动) | `(at-bim:floor-ui)` | 按本层墙/柱/房间包围盒生成楼地面 |
 | BIM → 按房间楼地面 | `(at-bim:floor-rooms-ui)` | 每个房间轮廓生成一块楼地面 |
 | BIM → 复制到楼层 | `(at-bim:level-copy-ui)` | 标准层复制（抬高 `dz`） |
@@ -1051,6 +1107,14 @@ IfcOpenShell 0.9 的 schema 与 EXPRESS 规则校验均为 0 error。
 @I at-bim
 ```
 
+发布前（不联网）先跑本地预检，确认清单、版本、lint、注册表/契约与编译 --dry-run 全部就绪：
+
+```bash
+python3 at-bim/scripts/release_preflight.py
+```
+
+需要时用 `--lint-bin` / `ATLISP_LINT_BIN` 指定 atlisp-lint，`ATLISPCC_DIR` 指定 atlispcc。
+
 ## 源文件
 
 | 文件 | 说明 |
@@ -1062,7 +1126,7 @@ IfcOpenShell 0.9 的 schema 与 EXPRESS 规则校验均为 0 error。
 | `opening.lsp` | M1-5 门窗洞口 |
 | `elem.lsp` | M1-2/3/4/7 柱/梁/板/楼梯 + 楼地面（FLOOR） |
 | `recog-wall.lsp` | M2-1 双线识别墙 |
-| `recog-stru.lsp` | M2-2/3 柱梁轴网与门窗块识别 |
+| `recog-stru.lsp` | M2-2/3 柱梁轴网与门窗块识别 + tg306 识别内核（line-cache/去重/共线合并/高亮） |
 | `pset.lsp` | M3-1/2 属性集与类型模板 |
 | `json-in.lsp` | M3-4 JSON 导入 |
 | `elev.lsp` | M2-5 立面/剖面 |
@@ -1073,6 +1137,7 @@ IfcOpenShell 0.9 的 schema 与 EXPRESS 规则校验均为 0 error。
 | `level.lsp` | M2-5 楼层 + M4-1 显隐 + 楼层对齐点 |
 | `check.lsp` | M2-7 自检 + M4-3 碰撞 |
 | `io.lsp` | M2-3 平面重绘 + M3-3/4/6 明细表/JSON/IFC |
+| `schedule.lsp` | M3-3 BOM 工程量清单（tg306:bom-estimate 模板，TSV/CSV） |
 | `ifc-write.lsp` | IFC4 写出基座：值格式化 / 实体行 / 文件头尾 / GUID / 转义 |
 | `ifc-core.lsp` | IFC4 模型结构：单位 / 上下文 / 多楼层 / placement / 轮廓 / 构件 / 洞口 / 空间 / PSet |
 | `dxf.lsp` | M6 天正 DXF 扫描、TCH_* 解析、自动楼层、墙/柱/洞/房间导入 |
@@ -1080,9 +1145,15 @@ IfcOpenShell 0.9 的 schema 与 EXPRESS 规则校验均为 0 error。
 | `dxf-mep.lsp` | MEP DXF 导入：管道/风管/电缆/桥架/设备/灯具 |
 | `scripts/build_multidiscipline_ifc.py` | 建筑+结构+水暖电合并 IFC 生成器 |
 | `scripts/ifc_quality_audit.py` | IFC 设计质量确定性审查（P0/P1/P2 + JSON） |
+| `scripts/cut_wall_openings.py` | 在 IFC 墙实体几何上做真实布尔开洞（扣 IfcOpeningElement，幂等/`--check`） |
+| `scripts/attach_tch_openings.py` | 补齐竖向 T3 墙 TCH 洞口/门窗（IfcOpeningElement + Door/Window） |
+| `scripts/test_cut_wall_openings.py` | 墙实体布尔开洞 4 项单测（临时 IFC 夹具） |
 | `dwg.lsp` | 当前/外部 DWG → DXFOUT/AccoreConsole → TCH/T3 自动导入 → IFC 一键流程 |
 | `progress.lsp` | 构件进度/4D 元数据（phase/status/percent/start/end）与进度汇总 |
 | `clash-report.lsp` | 碰撞结构化报告（JSON/CSV，`atlisp.bim-clash.v1`） |
+| `model-diff.lsp` | 两版模型 JSON 差异比对（`atlisp.bim-diff.v1`） |
+| `compat.lsp` | 多 CAD 兼容性自测入口 `at-bim:ai-compat`（自动清理） |
+| `scripts/release_preflight.py` | 发布前本地预检（FILES/版本/lint/registry/契约/compile dry-run） |
 | `PLAN.md` | 开发计划（里程碑、功能清单、风险、排期） |
 | `IFC-PLAN.md` | IFC 生成专项计划（数据流 / 映射 / 验收 / P0-P2） |
 | `ARCH-DXF-ANALYSIS.md` | 真实图纸 `arch.dxf` 分析报告与导入结果 |
@@ -1090,7 +1161,7 @@ IfcOpenShell 0.9 的 schema 与 EXPRESS 规则校验均为 0 error。
 ## 作者
 
 - **VitalGG** - vitalgg@gmail.com
-- 版本: 0.7.0
+- 版本: 0.8.0
 - 分类: 建筑工程
 - 网站: http://atlisp.cn
 

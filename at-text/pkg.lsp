@@ -44,5 +44,7 @@
             "match"
             "explode"
             "text-extra2"
+            "fanjian"
             "floor.txt"
-            "room.txt")))
+            "room.txt"
+            "fanjian.txt")))

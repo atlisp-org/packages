@@ -1,0 +1,183 @@
+{
+  "schema": "atlisp.design-spec.v1",
+  "generated": "2026-12-27T15:00:00+08:00",
+  "intent": "生成污废水排水立管系统图 P-301：排水立管 WL-1/WL-2、通气立管 TL-1、检查口、清扫口、排出管、室外检查井及排水管道表",
+  "mode": "create",
+  "discipline": "plumb",
+  "units": "mm",
+  "scale": "1:100",
+  "sheet": {
+    "size": "A3",
+    "orientation": "landscape",
+    "titleblock": {
+      "工程名称": "示例办公楼",
+      "图号": "P-301",
+      "图名": "污废水排水系统图",
+      "比例": "1:100",
+      "日期": "2026-02-30",
+      "版次": "1"
+    },
+    "layer_map": {
+      "riser": "PL-RISER",
+      "drain": "PL-DRAIN",
+      "vent": "PL-VENT",
+      "access": "PL-ACCESS",
+      "text": "PL-TEXT",
+      "dimension": "PL-DIM",
+      "title": "PL-TITLE"
+    }
+  },
+  "coordinate_system": {
+    "origin": [0, 0],
+    "rotation": 0
+  },
+  "layers": [
+    {"name": "PL-RISER", "color": 6, "linetype": "Continuous", "category": "plumbing"},
+    {"name": "PL-DRAIN", "color": 1, "linetype": "Continuous", "category": "plumbing"},
+    {"name": "PL-VENT", "color": 3, "linetype": "Continuous", "category": "plumbing"},
+    {"name": "PL-ACCESS", "color": 4, "linetype": "Continuous", "category": "plumbing"},
+    {"name": "PL-TEXT", "color": 2, "linetype": "Continuous", "category": "annotation"},
+    {"name": "PL-DIM", "color": 2, "linetype": "Continuous", "category": "annotation"},
+    {"name": "PL-TITLE", "color": 7, "linetype": "Continuous", "category": "annotation"}
+  ],
+  "elements": [
+    {
+      "id": "frame-1",
+      "type": "frame",
+      "layer": "PL-TITLE",
+      "params": {"name": "A3-01", "bbox": [0, 0, 420, 297]},
+      "geometry": {"position": [0, 0]}
+    },
+    {
+      "id": "riser-1",
+      "type": "pipe",
+      "layer": "PL-RISER",
+      "params": {"系统": "污水", "编号": "WL-1", "规格": "DN100"},
+      "geometry": {"points": [[600, 300], [600, 4800]]}
+    },
+    {
+      "id": "riser-2",
+      "type": "pipe",
+      "layer": "PL-RISER",
+      "params": {"系统": "废水", "编号": "WL-2", "规格": "DN100"},
+      "geometry": {"points": [[1200, 300], [1200, 4800]]}
+    },
+    {
+      "id": "drain-1",
+      "type": "drain",
+      "layer": "PL-DRAIN",
+      "params": {"系统": "污水", "规格": "DN100"},
+      "geometry": {"points": [[600, 1200], [600, 300], [2000, 300]]}
+    },
+    {
+      "id": "drain-2",
+      "type": "drain",
+      "layer": "PL-DRAIN",
+      "params": {"系统": "废水", "规格": "DN100"},
+      "geometry": {"points": [[1200, 1200], [1200, 300]]}
+    },
+    {
+      "id": "drain-3",
+      "type": "drain",
+      "layer": "PL-DRAIN",
+      "params": {"系统": "排水", "规格": "DN150"},
+      "geometry": {"points": [[2000, 300], [2600, 300]]}
+    },
+    {
+      "id": "vent-1",
+      "type": "pipe",
+      "layer": "PL-VENT",
+      "params": {"系统": "通气", "编号": "TL-1", "规格": "DN75"},
+      "geometry": {"points": [[900, 300], [900, 4800]]}
+    },
+    {
+      "id": "vent-2",
+      "type": "pipe",
+      "layer": "PL-VENT",
+      "params": {"系统": "通气", "规格": "DN75"},
+      "geometry": {"points": [[900, 4200], [1200, 4200]]}
+    },
+    {
+      "id": "co-1",
+      "type": "equipment",
+      "layer": "PL-ACCESS",
+      "params": {"block": "ACCESS-COVER", "编号": "CO-1", "标高": "H+1.000"},
+      "geometry": {"position": [600, 1800]}
+    },
+    {
+      "id": "sco-1",
+      "type": "equipment",
+      "layer": "PL-ACCESS",
+      "params": {"block": "CLEANOUT", "编号": "SCO-1"},
+      "geometry": {"position": [600, 300]}
+    },
+    {
+      "id": "mh-1",
+      "type": "equipment",
+      "layer": "PL-ACCESS",
+      "params": {"block": "MANHOLE", "编号": "MH-1", "井径": "Φ1000"},
+      "geometry": {"position": [2600, 300]}
+    },
+    {
+      "id": "table-1",
+      "type": "table",
+      "layer": "PL-TITLE",
+      "params": {"name": "排水管道表", "rows": 6, "cols": 5}
+    },
+    {
+      "id": "text-1",
+      "type": "text",
+      "layer": "PL-TEXT",
+      "text": "WL-1 污水立管 DN100",
+      "params": {"height": 3.0}
+    }
+  ],
+  "constraints": [
+    {
+      "id": "c1",
+      "type": "attr_required",
+      "target": ["sco-1"],
+      "value": ["编号", "管径"],
+      "description": "清扫口块 CLEANOUT 应包含编号/管径属性"
+    },
+    {
+      "id": "c2",
+      "type": "titleblock_required",
+      "target": ["frame-1"],
+      "value": ["工程名称", "图号", "图名", "比例", "日期", "版次"],
+      "description": "图签必填字段完整且日期合法"
+    }
+  ],
+  "checks": [
+    {
+      "id": "k1",
+      "kind": "entity_count",
+      "params": {"layer": "PL-RISER", "type": "LINE", "min": 2, "max": 2},
+      "required": true
+    },
+    {
+      "id": "k2",
+      "kind": "table_rows",
+      "params": {"names": ["排水管道表"]},
+      "required": true
+    },
+    {
+      "id": "k3",
+      "kind": "rule_set",
+      "params": {"profile": "plumb"},
+      "required": true
+    },
+    {
+      "id": "k4",
+      "kind": "screenshot",
+      "params": {"prompt": "图中应包含排水立管 WL-1/WL-2、通气立管 TL-1、检查口 CO-1、清扫口 SCO-1、检查井 MH-1 及排水管道表"},
+      "required": false
+    }
+  ],
+  "provenance": {
+    "generated_by": "cad-designer",
+    "model": "deepseek/deepseek-flash",
+    "prompt_version": "design-spec-v1",
+    "source_request": "画污废水排水立管系统图，含排水/通气立管、检查口、清扫口、排出管、检查井及排水管道表"
+  }
+}

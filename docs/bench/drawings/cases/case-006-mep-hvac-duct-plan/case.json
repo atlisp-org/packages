@@ -1,0 +1,24 @@
+{
+  "id": "case-006-mep-hvac-duct-plan",
+  "name": "合成：一层空调风管平面图（空调机组/风机盘管/风管/风口/冷凝水管）识图",
+  "discipline": "mep",
+  "description": "单张 A3 暖通图（M-101 一层空调风管平面图）：组合式空调机组 AHU-01、风机盘管 FCU-01、方形散流器 DIFF-300（2 只）、送/回风管与冷凝水管、轴网及空调设备表；问题清单覆盖图签缺日期、风口块缺必填属性、房间标注字高不足。",
+  "drawing": "input.dwg（本地合成样本，不入库）",
+  "expected_facts": "expected.facts.json",
+  "design_spec": "design-spec.json",
+  "thresholds": {
+    "summary_exact": true,
+    "layers_recall": 1.0,
+    "texts_recall": 1.0,
+    "titleblock_recall": 1.0,
+    "tables_recall": 1.0,
+    "issues_precision": 1.0,
+    "issues_recall": 1.0,
+    "issues_f1": 1.0
+  },
+  "notes": [
+    "期望事实为合成/脱敏数据，仅用于暖通/MEP 专业识图契约与评测脚本自检",
+    "图层命名对齐 PROFILE-MEP 示例（H-DUCT/H-PIPE/H-EQUIP/H-TEXT/H-DIM）",
+    "issues rule_id 与 docs/compliance-rules.json 一致（示例规则，不替代专业审查）"
+  ]
+}

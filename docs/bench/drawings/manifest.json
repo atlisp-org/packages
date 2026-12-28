@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-26",
+  "generated": "2026-12-27",
   "description": "@lisp AI 识图/绘图基准集清单；私有真实图纸不入库，case 记录输入引用与期望事实。",
   "cases": [
     {
@@ -25,11 +25,67 @@
       "fixture_kind": "synthetic_sample"
     },
     {
+      "id": "case-004-elec-lighting-circuits",
+      "path": "cases/case-004-elec-lighting-circuits",
+      "name": "合成：一层照明配电平面图（配电箱/回路/灯具/负荷表）识图",
+      "discipline": "elec",
+      "fixture_kind": "synthetic_sample"
+    },
+    {
       "id": "case-004-real-autocad-frames",
       "path": "cases/case-004-real-autocad-frames",
       "name": "真机样例：AutoCAD 24.1s 多图框(temp-frames) + 轴网/图层基线",
       "discipline": "arch",
       "fixture_kind": "real_cad_snapshot_anonymized"
+    },
+    {
+      "id": "case-005-elec-load-bom",
+      "path": "cases/case-005-elec-load-bom",
+      "name": "合成：配电箱 AP1 系统图/负荷统计与设备材料 BOM 表识图",
+      "discipline": "elec",
+      "fixture_kind": "synthetic_sample"
+    },
+    {
+      "id": "case-006-mep-hvac-duct-plan",
+      "path": "cases/case-006-mep-hvac-duct-plan",
+      "name": "合成：一层空调风管平面图（空调机组/风机盘管/风管/风口/冷凝水管）识图",
+      "discipline": "mep",
+      "fixture_kind": "synthetic_sample"
+    },
+    {
+      "id": "case-007-mep-plumbing-water-drain",
+      "path": "cases/case-007-mep-plumbing-water-drain",
+      "name": "合成：一层给排水平面图（生活水泵/阀门/洁具/给水管/排水管）识图",
+      "discipline": "mep",
+      "fixture_kind": "synthetic_sample"
+    },
+    {
+      "id": "case-008-plumb-restroom-water-drain",
+      "path": "cases/case-008-plumb-restroom-water-drain",
+      "name": "合成：公共卫生间给排水平面图（蹲便器/小便器/洗手盆/地漏/给排水立管）识图",
+      "discipline": "plumb",
+      "fixture_kind": "synthetic_sample"
+    },
+    {
+      "id": "case-009-plumb-drainage-riser-system",
+      "path": "cases/case-009-plumb-drainage-riser-system",
+      "name": "合成：污废水排水立管系统图（排水立管/通气立管/检查口/清扫口/排放管/检查井）识图",
+      "discipline": "plumb",
+      "fixture_kind": "synthetic_sample"
+    },
+    {
+      "id": "case-010-struct-beam-column-framing",
+      "path": "cases/case-010-struct-beam-column-framing",
+      "name": "合成：二层结构梁柱平面布置图（框架柱/主次梁/梁柱编号截面/轴网/构件表）识图",
+      "discipline": "struct",
+      "fixture_kind": "synthetic_sample"
+    },
+    {
+      "id": "case-011-struct-foundation-footing-rebar",
+      "path": "cases/case-011-struct-foundation-footing-rebar",
+      "name": "合成：基础平面布置图（独立基础 J-1~J-3/基础梁 JLL/地梁 DL/轴网/基础表）识图",
+      "discipline": "struct",
+      "fixture_kind": "synthetic_sample"
     }
   ]
 }

@@ -1,0 +1,416 @@
+{
+  "schema": "atlisp.drawing-facts.v1",
+  "generated": "2026-12-27T16:00:00+08:00",
+  "source": {
+    "drawing": "synthetic-struct-beam-column-framing.dwg",
+    "path": null,
+    "units": "mm",
+    "scale": "1:100",
+    "cad_platform": "AutoCAD",
+    "cad_version": "24.1s",
+    "extractor": "synthetic",
+    "extractor_version": "1.0.0",
+    "privacy": {}
+  },
+  "summary": {
+    "entity_count": 21,
+    "layer_count": 7,
+    "block_count": 2,
+    "frame_count": 1,
+    "text_count": 7,
+    "dimension_count": 2,
+    "table_count": 1,
+    "issue_count": 3
+  },
+  "frames": [
+    {
+      "name": "A3-01",
+      "handle": "10A0",
+      "layout": "Model",
+      "bbox": [0, 0, 420, 297],
+      "scale": "1:100",
+      "titleblock": {
+        "工程名称": "示例办公楼",
+        "图号": "S-201",
+        "图名": "二层结构梁柱平面图",
+        "比例": "1:100",
+        "日期": "2027-02-30",
+        "版次": "1"
+      },
+      "confidence": 1.0
+    }
+  ],
+  "layers": [
+    {
+      "name": "ST-TITLE",
+      "color": 7,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 1
+    },
+    {
+      "name": "ST-COLUMN",
+      "color": 1,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 3
+    },
+    {
+      "name": "ST-BEAM",
+      "color": 6,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 4
+    },
+    {
+      "name": "ST-AXIS",
+      "color": 8,
+      "linetype": "CENTER",
+      "frozen": false,
+      "off": false,
+      "count": 3
+    },
+    {
+      "name": "ST-TEXT",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 7
+    },
+    {
+      "name": "ST-DIM",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 2
+    },
+    {
+      "name": "ST-TABLE",
+      "color": 3,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 1
+    }
+  ],
+  "entities": [
+    {
+      "type": "INSERT",
+      "handle": "10A0",
+      "layer": "ST-TITLE",
+      "block": "TK-A3",
+      "attribs": {
+        "工程名称": "示例办公楼",
+        "图号": "S-201",
+        "图名": "二层结构梁柱平面图",
+        "比例": "1:100",
+        "日期": "2027-02-30",
+        "版次": "1"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "10B0",
+      "layer": "ST-COLUMN",
+      "block": "COLUMN",
+      "attribs": {"编号": "KZ1", "截面": "500x500"}
+    },
+    {
+      "type": "INSERT",
+      "handle": "10B1",
+      "layer": "ST-COLUMN",
+      "block": "COLUMN",
+      "attribs": {"编号": "KZ2", "截面": "500x500"}
+    },
+    {
+      "type": "INSERT",
+      "handle": "10B2",
+      "layer": "ST-COLUMN",
+      "block": "COLUMN",
+      "attribs": {"编号": "KZ3"}
+    },
+    {
+      "type": "LINE",
+      "handle": "10C0",
+      "layer": "ST-BEAM"
+    },
+    {
+      "type": "LINE",
+      "handle": "10C1",
+      "layer": "ST-BEAM"
+    },
+    {
+      "type": "LINE",
+      "handle": "10C2",
+      "layer": "ST-BEAM"
+    },
+    {
+      "type": "LINE",
+      "handle": "10C3",
+      "layer": "ST-BEAM"
+    },
+    {
+      "type": "LINE",
+      "handle": "10G0",
+      "layer": "ST-AXIS"
+    },
+    {
+      "type": "LINE",
+      "handle": "10G1",
+      "layer": "ST-AXIS"
+    },
+    {
+      "type": "LINE",
+      "handle": "10G2",
+      "layer": "ST-AXIS"
+    },
+    {
+      "type": "TEXT",
+      "handle": "10D0",
+      "layer": "ST-TEXT",
+      "text": "KZ1 500x500"
+    },
+    {
+      "type": "TEXT",
+      "handle": "10D1",
+      "layer": "ST-TEXT",
+      "text": "KL1(2) 300x600"
+    },
+    {
+      "type": "TEXT",
+      "handle": "10D2",
+      "layer": "ST-TEXT",
+      "text": "KL2(2) 300x600"
+    },
+    {
+      "type": "TEXT",
+      "handle": "10D3",
+      "layer": "ST-TEXT",
+      "text": "L1(1) 250x450"
+    },
+    {
+      "type": "TEXT",
+      "handle": "10D4",
+      "layer": "ST-TEXT",
+      "text": "S-201"
+    },
+    {
+      "type": "TEXT",
+      "handle": "10D5",
+      "layer": "ST-TEXT",
+      "text": "二层结构梁柱平面图"
+    },
+    {
+      "type": "TEXT",
+      "handle": "10D6",
+      "layer": "ST-TEXT",
+      "text": "梁柱混凝土 C30"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "10E0",
+      "layer": "ST-DIM"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "10E1",
+      "layer": "ST-DIM"
+    },
+    {
+      "type": "ACAD_TABLE",
+      "handle": "10F0",
+      "layer": "ST-TABLE"
+    }
+  ],
+  "blocks": [
+    {
+      "name": "TK-A3",
+      "count": 1,
+      "layer": "ST-TITLE",
+      "has_attributes": true,
+      "attrib_tags": ["工程名称", "图号", "图名", "比例", "日期", "版次"]
+    },
+    {
+      "name": "COLUMN",
+      "count": 3,
+      "layer": "ST-COLUMN",
+      "has_attributes": true,
+      "attrib_tags": ["编号", "截面"]
+    }
+  ],
+  "texts": [
+    {
+      "handle": "10D0",
+      "layer": "ST-TEXT",
+      "type": "TEXT",
+      "content": "KZ1 500x500",
+      "x": 0,
+      "y": -300,
+      "height": 3.0
+    },
+    {
+      "handle": "10D1",
+      "layer": "ST-TEXT",
+      "type": "TEXT",
+      "content": "KL1(2) 300x600",
+      "x": 2400,
+      "y": -600,
+      "height": 3.0
+    },
+    {
+      "handle": "10D2",
+      "layer": "ST-TEXT",
+      "type": "TEXT",
+      "content": "KL2(2) 300x600",
+      "x": 6300,
+      "y": 2400,
+      "height": 3.0
+    },
+    {
+      "handle": "10D3",
+      "layer": "ST-TEXT",
+      "type": "TEXT",
+      "content": "L1(1) 250x450",
+      "x": 2400,
+      "y": 3300,
+      "height": 3.0
+    },
+    {
+      "handle": "10D4",
+      "layer": "ST-TEXT",
+      "type": "TEXT",
+      "content": "S-201",
+      "x": 100,
+      "y": 10,
+      "height": 5.0
+    },
+    {
+      "handle": "10D5",
+      "layer": "ST-TEXT",
+      "type": "TEXT",
+      "content": "二层结构梁柱平面图",
+      "x": 100,
+      "y": 20,
+      "height": 5.0
+    },
+    {
+      "handle": "10D6",
+      "layer": "ST-TEXT",
+      "type": "TEXT",
+      "content": "梁柱混凝土 C30",
+      "x": 500,
+      "y": 5200,
+      "height": 2.0
+    }
+  ],
+  "tables": [
+    {
+      "handle": "10F0",
+      "layer": "ST-TABLE",
+      "name": "梁柱构件表",
+      "row_count": 5,
+      "col_count": 4,
+      "rows": [
+        ["编号", "类型", "截面", "混凝土"],
+        ["KZ1", "框架柱", "500x500", "C30"],
+        ["KZ2", "框架柱", "500x500", "C30"],
+        ["KL1", "框架梁", "300x600", "C30"],
+        ["L1", "次梁", "250x450", "C30"]
+      ],
+      "source": "ACAD_TABLE"
+    }
+  ],
+  "dimensions": [
+    {
+      "handle": "10E0",
+      "layer": "ST-DIM",
+      "type": "RotatedDimension",
+      "text": "6000",
+      "measured": 6000,
+      "x": 3000,
+      "y": -1200
+    },
+    {
+      "handle": "10E1",
+      "layer": "ST-DIM",
+      "type": "RotatedDimension",
+      "text": "6000",
+      "measured": 6000,
+      "x": -1200,
+      "y": 3000
+    }
+  ],
+  "grids": [
+    {
+      "name": "1",
+      "direction": "vertical",
+      "coordinate": 0,
+      "handle": "10G0"
+    },
+    {
+      "name": "2",
+      "direction": "vertical",
+      "coordinate": 6000,
+      "handle": "10G1"
+    },
+    {
+      "name": "A",
+      "direction": "horizontal",
+      "coordinate": 0,
+      "handle": "10G2"
+    }
+  ],
+  "issues": [
+    {
+      "rule_id": "GOV-TITLE-DATE",
+      "severity": "warning",
+      "message": "图签日期 2027-02-30 格式/日期非法（需 YYYY-MM-DD/YYYYMMDD）",
+      "evidence": {
+        "handles": ["10A0"],
+        "value": "2027-02-30"
+      },
+      "source": "at-validate:governance.lsp GOV-TITLE-DATE",
+      "confidence": 0.98,
+      "suggestion": "修正图签日期为合法格式",
+      "category": "titleblock"
+    },
+    {
+      "rule_id": "ATTR-REQUIRED",
+      "severity": "error",
+      "message": "框架柱块 COLUMN 缺少必填属性 截面",
+      "evidence": {
+        "handles": ["10B2"],
+        "tag": "截面"
+      },
+      "source": "at-validate:relation.lsp ATTR-REQUIRED",
+      "confidence": 0.96,
+      "suggestion": "补充框架柱块属性 截面",
+      "category": "attribute"
+    },
+    {
+      "rule_id": "TEXT-MIN",
+      "severity": "warning",
+      "message": "结构说明标注『梁柱混凝土 C30』字高 2.0 小于示例下限 2.5",
+      "evidence": {
+        "handles": ["10D6"],
+        "height": 2.0
+      },
+      "source": "at-validate:rules.lsp TEXT-MIN（示例规则）",
+      "confidence": 0.9,
+      "suggestion": "调整文字高度不小于 2.5（示例值，按项目规则校核）",
+      "category": "annotation"
+    }
+  ],
+  "provenance": {
+    "pipeline": "synthetic-case",
+    "vision_used": false,
+    "model": "",
+    "extractor_version": "1.0.0",
+    "note": "合成结构（struct）基准用例，自检结果，不替代专业审查"
+  }
+}

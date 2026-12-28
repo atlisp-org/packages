@@ -1,0 +1,391 @@
+{
+  "schema": "atlisp.design-spec.v1",
+  "generated": "2026-12-27T10:30:00+08:00",
+  "intent": "生成配电箱 AP1 系统图 E-102：4 条回路 WL-01~WL-04、设备块属性、配电回路负荷表与设备材料 BOM 表",
+  "mode": "create",
+  "discipline": "elec",
+  "units": "mm",
+  "scale": "1:50",
+  "sheet": {
+    "size": "A3",
+    "orientation": "landscape",
+    "titleblock": {
+      "工程名称": "示例办公楼",
+      "图号": "E-102",
+      "图名": "配电箱系统图",
+      "比例": "1:50",
+      "日期": "2026-12-26",
+      "版次": "2"
+    },
+    "layer_map": {
+      "wire": "E-WIRE",
+      "equip": "E-EQUIP",
+      "light": "E-LIGHT",
+      "cable": "E-CABLE",
+      "text": "E-TEXT",
+      "dimension": "E-DIM",
+      "title": "E-TITLE"
+    }
+  },
+  "coordinate_system": {
+    "origin": [
+      0,
+      0
+    ],
+    "rotation": 0,
+    "grid_x_spacing": 4000,
+    "grid_y_spacing": 3500
+  },
+  "layers": [
+    {
+      "name": "E-WIRE",
+      "color": 1,
+      "linetype": "Continuous",
+      "category": "elec"
+    },
+    {
+      "name": "E-EQUIP",
+      "color": 4,
+      "linetype": "Continuous",
+      "category": "elec"
+    },
+    {
+      "name": "E-LIGHT",
+      "color": 3,
+      "linetype": "Continuous",
+      "category": "elec"
+    },
+    {
+      "name": "E-CABLE",
+      "color": 6,
+      "linetype": "Continuous",
+      "category": "elec"
+    },
+    {
+      "name": "E-TEXT",
+      "color": 2,
+      "linetype": "Continuous",
+      "category": "annotation"
+    },
+    {
+      "name": "E-DIM",
+      "color": 2,
+      "linetype": "Continuous",
+      "category": "annotation"
+    },
+    {
+      "name": "E-TITLE",
+      "color": 7,
+      "linetype": "Continuous",
+      "category": "annotation"
+    }
+  ],
+  "elements": [
+    {
+      "id": "frame-1",
+      "type": "frame",
+      "layer": "E-TITLE",
+      "params": {
+        "name": "A3-01",
+        "bbox": [
+          0,
+          0,
+          420,
+          297
+        ]
+      },
+      "geometry": {
+        "position": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "panel-1",
+      "type": "panel",
+      "layer": "E-EQUIP",
+      "params": {
+        "编号": "AP1",
+        "额定功率": "12.0",
+        "block": "PANEL-AP1"
+      },
+      "geometry": {
+        "position": [
+          500,
+          3000
+        ]
+      }
+    },
+    {
+      "id": "lamp-1",
+      "type": "light",
+      "layer": "E-LIGHT",
+      "params": {
+        "block": "LAMP-LED-18W",
+        "功率": 18,
+        "回路号": "WL-01",
+        "型号": "LED-18"
+      },
+      "geometry": {
+        "position": [
+          2000,
+          1800
+        ]
+      }
+    },
+    {
+      "id": "lamp-2",
+      "type": "light",
+      "layer": "E-LIGHT",
+      "params": {
+        "block": "LAMP-LED-18W",
+        "功率": 18,
+        "回路号": "WL-01",
+        "型号": "LED-18"
+      },
+      "geometry": {
+        "position": [
+          3000,
+          1800
+        ]
+      }
+    },
+    {
+      "id": "socket-1",
+      "type": "socket",
+      "layer": "E-EQUIP",
+      "params": {
+        "block": "SOCKET-16A",
+        "功率": 2000,
+        "回路号": "WL-02",
+        "型号": "CZ-16"
+      },
+      "geometry": {
+        "position": [
+          2000,
+          1400
+        ]
+      }
+    },
+    {
+      "id": "ac-1",
+      "type": "equipment",
+      "layer": "E-EQUIP",
+      "params": {
+        "block": "AC-3P",
+        "功率": 3500,
+        "回路号": "WL-03",
+        "型号": "KT-3P"
+      },
+      "geometry": {
+        "position": [
+          2000,
+          1000
+        ]
+      }
+    },
+    {
+      "id": "em-light-1",
+      "type": "light",
+      "layer": "E-LIGHT",
+      "params": {
+        "block": "EM-LIGHT",
+        "功率": 20,
+        "回路号": "WL-04",
+        "型号": "YJ-20"
+      },
+      "geometry": {
+        "position": [
+          2000,
+          600
+        ]
+      }
+    },
+    {
+      "id": "wire-1",
+      "type": "wire",
+      "layer": "E-WIRE",
+      "params": {
+        "回路号": "WL-01",
+        "电缆": "BV-3x2.5"
+      },
+      "geometry": {
+        "points": [
+          [
+            500,
+            3000
+          ],
+          [
+            2000,
+            1800
+          ],
+          [
+            3000,
+            1800
+          ]
+        ]
+      }
+    },
+    {
+      "id": "wire-2",
+      "type": "wire",
+      "layer": "E-WIRE",
+      "params": {
+        "回路号": "WL-02",
+        "电缆": "BV-3x4"
+      },
+      "geometry": {
+        "points": [
+          [
+            500,
+            3000
+          ],
+          [
+            2000,
+            1400
+          ]
+        ]
+      }
+    },
+    {
+      "id": "wire-3",
+      "type": "wire",
+      "layer": "E-WIRE",
+      "params": {
+        "回路号": "WL-03",
+        "电缆": "YJV-3x4"
+      },
+      "geometry": {
+        "points": [
+          [
+            500,
+            3000
+          ],
+          [
+            2000,
+            1000
+          ]
+        ]
+      }
+    },
+    {
+      "id": "wire-4",
+      "type": "wire",
+      "layer": "E-WIRE",
+      "params": {
+        "回路号": "WL-04",
+        "电缆": "NH-BV-3x2.5"
+      },
+      "geometry": {
+        "points": [
+          [
+            500,
+            3000
+          ],
+          [
+            2000,
+            600
+          ]
+        ]
+      }
+    },
+    {
+      "id": "table-1",
+      "type": "table",
+      "layer": "E-TITLE",
+      "params": {
+        "name": "配电回路负荷表",
+        "rows": 6,
+        "cols": 7
+      }
+    },
+    {
+      "id": "table-2",
+      "type": "table",
+      "layer": "E-TITLE",
+      "params": {
+        "name": "设备材料表",
+        "rows": 5,
+        "cols": 4
+      }
+    }
+  ],
+  "constraints": [
+    {
+      "id": "c1",
+      "type": "attr_required",
+      "target": [
+        "socket-1"
+      ],
+      "value": [
+        "功率",
+        "回路号",
+        "型号"
+      ],
+      "description": "插座块 SOCKET-16A 应包含功率/回路号/型号属性"
+    },
+    {
+      "id": "c2",
+      "type": "titleblock_required",
+      "target": [
+        "frame-1"
+      ],
+      "value": [
+        "工程名称",
+        "图号",
+        "图名",
+        "比例",
+        "日期",
+        "版次"
+      ],
+      "description": "图签必填字段完整"
+    }
+  ],
+  "checks": [
+    {
+      "id": "k1",
+      "kind": "entity_count",
+      "params": {
+        "layer": "E-WIRE",
+        "type": "LINE",
+        "min": 4,
+        "max": 4
+      },
+      "required": true
+    },
+    {
+      "id": "k2",
+      "kind": "table_rows",
+      "params": {
+        "names": [
+          "配电回路负荷表",
+          "设备材料表"
+        ]
+      },
+      "required": true
+    },
+    {
+      "id": "k3",
+      "kind": "rule_set",
+      "params": {
+        "profile": "elec"
+      },
+      "required": true
+    },
+    {
+      "id": "k4",
+      "kind": "screenshot",
+      "params": {
+        "prompt": "图中应包含配电箱 AP1、WL-01~WL-04 回路、配电回路负荷表与设备材料表"
+      },
+      "required": false
+    }
+  ],
+  "provenance": {
+    "generated_by": "cad-designer",
+    "model": "deepseek/deepseek-flash",
+    "prompt_version": "design-spec-v1",
+    "source_request": "画配电箱 AP1 系统图，统计回路负荷并生成设备材料 BOM 表"
+  }
+}

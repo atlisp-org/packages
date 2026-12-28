@@ -17,7 +17,7 @@
 
 ## 4. 改进（IMPROVE）
 - **I1 下载失败提示（P1）**：`@:down-and-unzip` 失败时静默；补 `(@:prompt "ALTRun 下载失败，请检查网络")`。
-- **I2 进程复用（P2）**：已运行时不重复启动（`sys:list-process-name` 含 ALTRun.exe 则提示已启动）。
+- **I2 进程复用（P2）** ✅：`alt-run:running-p` 通过 `sys:list-process-name` 检测 `ALTRUN.EXE`（大小写不敏感，接口不可用时降级为未运行），已运行则 `@:prompt "ALTRun 已在运行中。"` 并不重复启动。
 
 ## 5. 重构（REFACTOR）
 - **R1 并入 ext:launch（P1）**：与 acmecad2021/autohotkey/everything/pdftk/youyun-plot 同模式，改用 `lib/src/ext/launch.lsp` 的 `(ext:launch 'alt-run "archives/ALTRun.zip" "bin\\ALTRun\\ALTRun.exe")`，本包缩减到 3 行（见 acmecad2021/PLAN.md R1）。
@@ -31,5 +31,5 @@
 | I1 下载提示 | P1 | 0.2h | — |
 | R1 ext:launch | P1 | 0.2h | 依赖 lib 落地 |
 | F1 带参启动 | P2 | 1h | 需 ALTRun 支持 CLI |
-| I2 进程复用 | P2 | 0.3h | — |
+| I2 进程复用 | P2 | 0.3h | ✅ 已实现 |
 | F2 | P3 | 0.5h | — |

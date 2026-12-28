@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:26:13+08:00",
+    "generated": "2026-12-29T07:27:19+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -1536,7 +1536,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：批量修改梁宽。选中梁双线，按新梁宽重新生成。\nents: ename 列表或选择集（梁的两侧线，可多组）。\nwnew: 新梁宽（数字）。\n配对规则：同顶点数且逐点距离近似相等的两条线视为一对梁。\nreturn: 新梁图元 ename 列表；没有可配对的线返回 nil。\n示例: (at-arch:ai-beam-width (ssget) 400)"
+      "doc": "AI 入口：批量修改梁宽。选中梁双线，按新梁宽重新生成。\nents: ename 列表或选择集（梁的两侧线，可多组）。\nwnew: 新梁宽（数字）。\n配对规则：同顶点数且逐点距离近似相等的两条线视为一对梁。",
+      "returns": "新梁图元 ename 列表；没有可配对的线返回 nil。",
+      "example": "(at-arch:ai-beam-width (ssget '((0 . \"LINE LWPOLYLINE\"))) 400)"
     },
     {
       "name": "at-arch:ai-break-line",

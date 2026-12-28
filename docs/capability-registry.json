@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:27:19+08:00",
+    "generated": "2026-12-29T07:28:29+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -1576,7 +1576,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：在 pt 画柱截面。\npt: 柱中心 (x y)。\nshape: \"r\"方柱 / \"o\"圆柱 / \"c\"十字柱 / \"l\"L型柱 / \"t\"T型柱。\nw: 宽（圆柱为直径）。h: 高（圆柱忽略）。\nlabel: 柱编号文字（如 \"KZ1\"），nil 不画文字。\nreturn: 图元 ename 列表（截面+文字）；参数非法返回 nil。\n示例: (at-arch:ai-column '(0 0) \"r\" 400 600 \"KZ1\")"
+      "doc": "AI 入口：在 pt 画柱截面。\npt: 柱中心 (x y)。\nshape: \"r\"方柱 / \"o\"圆柱 / \"c\"十字柱 / \"l\"L型柱 / \"t\"T型柱。\nw: 宽（圆柱为直径）。h: 高（圆柱忽略）。\nlabel: 柱编号文字（如 \"KZ1\"），nil 不画文字。",
+      "returns": "图元 ename 列表（截面+文字）；参数非法返回 nil。",
+      "example": "(at-arch:ai-column '(0 0) \"r\" 400 600 \"KZ1\")"
     },
     {
       "name": "at-arch:ai-cyl-break",

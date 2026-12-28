@@ -1,6 +1,6 @@
 {
   "schema": "atlisp.compliance-rule.v1",
-  "generated": "2026-12-29T06:10:27+08:00",
+  "generated": "2026-12-29T06:11:17+08:00",
   "source": {
     "description": "从 packages 源码抽取的合规/治理规则资产：违规码、阈值、出处与校核状态；示例值不冒充规范强条。",
     "packages": [
@@ -821,7 +821,8 @@
       },
       "status": "example-not-verified",
       "needs_mapping": true,
-      "source": "at-validate/profiles.lsp（结构专业示例包（待专业校核））"
+      "source": "at-validate/profiles.lsp 专业示例规则包（profile-aggregate，非规范结论；候选条文依据 GBT50105-2010《建筑结构制图标准》2.0.3 图线、1.0.5 总则、1.0.2 适用范围、附录A 常用构件代号，需专业复核）",
+      "notes": "专业示例规则包由多条规则组合而成，应拆分为具体子规则分别映射到对应专业制图标准：6 项规则含 layer-pattern 图层命名、entity-in-layer 实体图层、dim-style 标注样式、title-version 图签版本、block-library 块库。候选条文 GBT50105-2010 2.0.3（建筑结构专业制图应选用表2.0.3所示图线）、1.0.5（除本标准外尚应符合国家现行有关标准）、1.0.2（适用于手工制图和计算机制图）、附录A（常用构件代号）仅为原则性/制图范围/构件代号依据，未给出图层名 S-*/S-WALL 等、标注样式列表、图签必填字段或块库阈值；候选中的 CJJT67-2015 4.1.3（风景园林图纸图签栏布局）属其他专业，仅供图签栏格式参考。本包全部阈值（图层名、允许图层、标注样式列表、图签必填字段、块库规则等）均为示例值，待专业校核（candidate-needs-professional-review）。"
     },
     {
       "id": "PROFILE-MEP",

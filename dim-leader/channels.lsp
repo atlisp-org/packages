@@ -425,16 +425,11 @@
                                      items groups m ctr ent tm w h
                                      cx cy d side res)
   "布局 8: 四带通道布线, 返回 8 元素布局记录表; 无数据时返回 nil。"
-  (setq gap (@:get-config 'dim-leader:gap))
-  (if (not (and (numberp gap) (> gap 0.0))) (setq gap 1.0))
-  (setq lane (@:get-config 'dim-leader:lane-gap))
-  (if (not (and (numberp lane) (> lane 0.0))) (setq lane gap))
-  (setq lines (@:get-config 'dim-leader:channels-lines))
-  (if (not (and (numberp lines) (>= lines 0))) (setq lines 0))
-  (setq cols (@:get-config 'dim-leader:channels-columns))
-  (if (not (member cols '(0 1))) (setq cols 1))
-  (setq blocks (@:get-config 'dim-leader:channels-blocks))
-  (if (not (and (numberp blocks) (>= blocks 0))) (setq blocks 0))
+  (setq gap (dim-leader:cfg-gap)
+        lane (dim-leader:cfg-positive (@:get-config 'dim-leader:lane-gap) gap)
+        lines (dim-leader:cfg-int (@:get-config 'dim-leader:channels-lines) 0 0 nil)
+        cols (dim-leader:cfg-int (@:get-config 'dim-leader:channels-columns) 1 0 1)
+        blocks (dim-leader:cfg-int (@:get-config 'dim-leader:channels-blocks) 0 0 nil))
   (setq maxh 0.0 maxw 0.0
         minX 1.0e30 maxX -1.0e30 minY 1.0e30 maxY -1.0e30
         items nil)

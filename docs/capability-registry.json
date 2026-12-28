@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-28T20:51:28+08:00",
+    "generated": "2026-12-28T20:54:21+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -20102,7 +20102,7 @@
         "scope"
       ],
       "source_file": "dim-leader/dim-leader.lsp",
-      "line": 1854,
+      "line": 1904,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -20118,7 +20118,7 @@
         "dry"
       ],
       "source_file": "dim-leader/dim-leader.lsp",
-      "line": 1844,
+      "line": 1894,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

@@ -104,6 +104,24 @@
          (null (dim-leader:normalize-scope -1))))
 
   ;; ------------------------------------------------------------------
+  ;; 配置数值边界（N9/I13）
+  ;; ------------------------------------------------------------------
+  (dim-leader:test-check "cfg-int 非数字回退默认/越界钳制"
+    (and (= 4 (dim-leader:cfg-int "x" 4 0 100))
+         (= 0 (dim-leader:cfg-int -3 4 0 100))
+         (= 100 (dim-leader:cfg-int 999 4 0 100))
+         (= 8 (dim-leader:cfg-int 8.9 4 1 100))
+         (= 1 (dim-leader:cfg-int 0 8 1 100))))
+  (dim-leader:test-check "cfg-positive/cfg-nonneg 边界"
+    (and (= 1.0 (dim-leader:cfg-positive 0 1.0))
+         (= 1.0 (dim-leader:cfg-positive -2 1.0))
+         (= 1.0 (dim-leader:cfg-positive "2" 1.0))
+         (= 2.5 (dim-leader:cfg-positive 2.5 1.0))
+         (= 0.5 (dim-leader:cfg-nonneg -1 0.5))
+         (= 0.0 (dim-leader:cfg-nonneg 0 0.5))
+         (= 2.0 (dim-leader:cfg-nonneg 2.0 0.5))))
+
+  ;; ------------------------------------------------------------------
   ;; box 组：box-hit-p / pt-in-rect / mk-placed / eval-place
   ;; ------------------------------------------------------------------
   (setq placed '((0.0 10.0 0.0 10.0)))
@@ -228,6 +246,15 @@
     (if (not (equal res1 res2))
       (setq ok nil)))
   (dim-leader:test-check "eval-place-grid 与 eval-place 全部一致" ok)
+  (dim-leader:test-check "eval-place 容忍 4 元盒记录(不越界)"
+    (and (equal '(T 0) (dim-leader:eval-place
+                          '((0.0 10.0 0.0 10.0))
+                          5.0 15.0 5.0 15.0
+                          5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0))
+         (equal '(nil 0) (dim-leader:eval-place
+                            '((0.0 10.0 0.0 10.0))
+                            20.0 30.0 20.0 30.0
+                            20.0 20.0 20.0 20.0 20.0 20.0 20.0 20.0))))
 
   ;; ------------------------------------------------------------------
   ;; route 组：折线/走廊/数值工具/chip 简单通路
@@ -372,6 +399,9 @@
          (null (dim-leader:parse-colors ""))
          (null (dim-leader:parse-colors nil))
          (null (dim-leader:parse-colors "("))))
+  (dim-leader:test-check "parse-colors 过滤符号/浮点/越界/负值"
+    (and (equal '(3 255) (dim-leader:parse-colors "1.5 foo 300 0 -2 3 255"))
+         (equal '(2 4) (dim-leader:parse-colors (list 2 "x" 4 999)))))
 
   ;; ------------------------------------------------------------------
   ;; channels 组：ch-* 纯函数与确定性带布线辅助

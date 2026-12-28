@@ -64,6 +64,45 @@
           ","
           (itoa (fix (if (>= ky 0.0) (+ ky 0.5) (- ky 0.5))))))
 
+;; ---------------------------------------------------------------------------
+;; 配置取值校验（N9）：非数字/越界值回退默认，避免除零、类型错误与失控循环
+;; ---------------------------------------------------------------------------
+(defun dim-leader:cfg-int (v default lo hi)
+  "把 v 取整并钳到 [lo, hi]（hi 可为 nil）；v 非数字时用 default。"
+  (if (not (numberp v)) (setq v default))
+  (setq v (fix v))
+  (if (< v lo) (setq v lo))
+  (if (and hi (> v hi)) (setq v hi))
+  v)
+
+(defun dim-leader:cfg-positive (v default)
+  "v 为 >0 的数时返回 v，否则返回 default。"
+  (if (and (numberp v) (> v 0.0)) v default))
+
+(defun dim-leader:cfg-nonneg (v default)
+  "v 为 >=0 的数时返回 v，否则返回 default。"
+  (if (and (numberp v) (>= v 0.0)) v default))
+
+(defun dim-leader:cfg-gap (/ v)
+  "读取并校验 dim-leader:gap：非数字或 <=0 回退 1.0。"
+  (setq v (@:get-config 'dim-leader:gap))
+  (dim-leader:cfg-positive v 1.0))
+
+(defun dim-leader:cfg-columns (/ v)
+  "读取并校验 dim-leader:columns：整数 0..100，非法回退 4。"
+  (setq v (@:get-config 'dim-leader:columns))
+  (dim-leader:cfg-int v 4 0 100))
+
+(defun dim-leader:cfg-zones (/ v)
+  "读取并校验 dim-leader:zones：整数 1..100，非法回退 8。"
+  (setq v (@:get-config 'dim-leader:zones))
+  (dim-leader:cfg-int v 8 1 100))
+
+(defun dim-leader:cfg-layout (/ v)
+  "读取并校验 dim-leader:layout：整数 0..8，非法回退 0。"
+  (setq v (@:get-config 'dim-leader:layout))
+  (dim-leader:cfg-int v 0 0 8))
+
 ;; 修改或新增 DXF 组码
 (defun dim-leader:setd (dat code val)
   (if (assoc code dat)
@@ -240,19 +279,21 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
 ;; 评估候选放置，返回 (hit cross)：
 ;;   hit   = 文本盒与已放文本盒相交（硬约束，必须为 nil）
 ;;   cross = 候选引线穿过已放文本 或 已放引线穿过候选文本 的次数（软约束，计入代价）
-(defun dim-leader:eval-place (placed bl br bb bt s1x1 s1y1 s1x2 s1y2 s2x1 s2y1 s2x2 s2y2 / hit cross p minx maxx)
+(defun dim-leader:eval-place (placed bl br bb bt s1x1 s1y1 s1x2 s1y2 s2x1 s2y1 s2x2 s2y2 / hit cross p minx maxx rb)
   (setq minx (min bl s1x1 s1x2 s2x1 s2x2)
         maxx (max br s1x1 s1x2 s2x1 s2x2)
         hit nil
         cross 0)
   (foreach p placed
-    (if (and (> (nth 13 p) minx) (< (nth 12 p) maxx))
+    (setq rb (dim-leader:rec-bounds p))
+    (if (and (> (nth 2 rb) minx) (< (nth 0 rb) maxx))
       (if (and (> (nth 1 p) bl) (< (nth 0 p) br) (> (nth 3 p) bb) (< (nth 2 p) bt))
         (setq hit t)
-        (if (or (dim-leader:seg-rect-hit s1x1 s1y1 s1x2 s1y2 (nth 0 p) (nth 1 p) (nth 2 p) (nth 3 p))
-                (dim-leader:seg-rect-hit s2x1 s2y1 s2x2 s2y2 (nth 0 p) (nth 1 p) (nth 2 p) (nth 3 p))
-                (dim-leader:seg-rect-hit (nth 4 p) (nth 5 p) (nth 6 p) (nth 7 p) bl br bb bt)
-                (dim-leader:seg-rect-hit (nth 8 p) (nth 9 p) (nth 10 p) (nth 11 p) bl br bb bt))
+        (if (and (>= (length p) 12)
+                 (or (dim-leader:seg-rect-hit s1x1 s1y1 s1x2 s1y2 (nth 0 p) (nth 1 p) (nth 2 p) (nth 3 p))
+                     (dim-leader:seg-rect-hit s2x1 s2y1 s2x2 s2y2 (nth 0 p) (nth 1 p) (nth 2 p) (nth 3 p))
+                     (dim-leader:seg-rect-hit (nth 4 p) (nth 5 p) (nth 6 p) (nth 7 p) bl br bb bt)
+                     (dim-leader:seg-rect-hit (nth 8 p) (nth 9 p) (nth 10 p) (nth 11 p) bl br bb bt)))
           (setq cross (1+ cross))))))
   (list hit cross))
 
@@ -260,7 +301,7 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
 ;; 逐一去重后按与原函数相同的判据计算 (hit cross)。
 ;; 网格按记录联合包围盒(文本盒+引线端点)分桶，故引线伸入候选区的项不会被漏掉。
 (defun dim-leader:eval-place-grid (grid bl br bb bt s1x1 s1y1 s1x2 s1y2 s2x1 s2y1 s2x2 s2y2
-                                   / hit cross p minx miny maxx maxy i0 i1 j0 j1 i j seen)
+                                   / hit cross p minx miny maxx maxy i0 i1 j0 j1 i j seen rb)
   "网格版评估候选放置，返回 (hit cross)，语义与 dim-leader:eval-place 一致。"
   (setq minx (min bl s1x1 s1x2 s2x1 s2x2)
         maxx (max br s1x1 s1x2 s2x1 s2x2)
@@ -280,14 +321,17 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
       (foreach p (nth i (nth j (nth 6 grid)))
         (if (not (member p seen))
           (progn
-            (setq seen (cons p seen))
-            (if (and (> (nth 13 p) minx) (< (nth 12 p) maxx))
+            (setq seen (cons p seen)
+                  rb (dim-leader:rec-bounds p))
+            (if (and (numberp (nth 2 rb)) (numberp (nth 0 rb))
+                     (> (nth 2 rb) minx) (< (nth 0 rb) maxx))
               (if (and (> (nth 1 p) bl) (< (nth 0 p) br) (> (nth 3 p) bb) (< (nth 2 p) bt))
                 (setq hit t)
-                (if (or (dim-leader:seg-rect-hit s1x1 s1y1 s1x2 s1y2 (nth 0 p) (nth 1 p) (nth 2 p) (nth 3 p))
-                        (dim-leader:seg-rect-hit s2x1 s2y1 s2x2 s2y2 (nth 0 p) (nth 1 p) (nth 2 p) (nth 3 p))
-                        (dim-leader:seg-rect-hit (nth 4 p) (nth 5 p) (nth 6 p) (nth 7 p) bl br bb bt)
-                        (dim-leader:seg-rect-hit (nth 8 p) (nth 9 p) (nth 10 p) (nth 11 p) bl br bb bt))
+                (if (and (>= (length p) 12)
+                         (or (dim-leader:seg-rect-hit s1x1 s1y1 s1x2 s1y2 (nth 0 p) (nth 1 p) (nth 2 p) (nth 3 p))
+                             (dim-leader:seg-rect-hit s2x1 s2y1 s2x2 s2y2 (nth 0 p) (nth 1 p) (nth 2 p) (nth 3 p))
+                             (dim-leader:seg-rect-hit (nth 4 p) (nth 5 p) (nth 6 p) (nth 7 p) bl br bb bt)
+                             (dim-leader:seg-rect-hit (nth 8 p) (nth 9 p) (nth 10 p) (nth 11 p) bl br bb bt)))
                   (setq cross (1+ cross))))))))
       (setq j (1+ j)))
     (setq i (1+ i)))
@@ -570,8 +614,7 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
                                  rCount lCount rEdge lEdge vals xs ys tracks plans
                                  orderplans clearances clearance order routed routeplans
                                  results result k)
-  (setq gap (@:get-config 'dim-leader:gap))
-  (if (not (and (numberp gap) (> gap 0.0))) (setq gap 1.0))
+  (setq gap (dim-leader:cfg-gap))
   (setq maxw 0.0 maxh 0.0 items nil)
   (foreach m matched
     (setq ctr (nth 0 m) ent (nth 1 m)
@@ -861,8 +904,8 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
 ;; ---------------------------------------------------------------------------
 (defun dim-leader:match-texts-from (centers ents / offset tol ent dat ap texts cands ctr cx cy s ex dist res usedc usedt ck)
   "从文本图元名表 ents 中为圆心表 centers 一对一匹配旁侧文本。"
-  (setq offset (@:get-config 'dim-leader:offset)
-        tol (@:get-config 'dim-leader:match-tol))
+  (setq offset (dim-leader:cfg-nonneg (@:get-config 'dim-leader:offset) 2.0)
+        tol (dim-leader:cfg-nonneg (@:get-config 'dim-leader:match-tol) 0.5))
   (setq texts nil)
   (foreach ent ents
     (setq dat (entget ent))
@@ -910,10 +953,10 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
                           boxes newres xms xm pl nx bestnx ex
                           ownboxes rs idx own others
                           grid free)
-  (setq gap (@:get-config 'dim-leader:gap)
+  (setq gap (dim-leader:cfg-gap)
         rotallow (= 1 (@:get-config 'dim-leader:rotate))
         avoid (= 1 (@:get-config 'dim-leader:avoid-leader))
-        cols (@:get-config 'dim-leader:columns)
+        cols (dim-leader:cfg-columns)
         maxw 0.0 maxh 0.0 items nil)
   (foreach m matched
     (setq ctr (nth 0 m) ent (nth 1 m)
@@ -996,8 +1039,8 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
             (if (and oo free (or (null bestcost) (< cand-cost bestcost)))
               (setq bestcost cand-cost
                     best (list rot ax ay bl br bb bt s1x1 s1y1 s1x2 s1y2 s2x1 s2y1 s2x2 s2y2)))))))
-    ;; 附近没有可用空位：保留原位不动，计数上报（不再静默压字）
-    (if (null best)
+    ;; 附近没有可用空位（或候选元组畸形）：保留原位不动，计数上报（不再静默压字）
+    (if (or (null best) (not (listp best)) (< (length best) 15))
       (progn
         (dim-leader:note-unplaced 1)
         (setq best (list 0 base_x base_y
@@ -1060,7 +1103,7 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
 (defun dim-leader:layout-table (matched obstacles / gap maxw maxh colPitch rowPitch
                                 items m ctr ent tm w h
                                  x0 yTop yBottom rows i o col row lx ly gy route res cx cy trk trkPitch)
-  (setq gap (@:get-config 'dim-leader:gap) maxw 0.0 maxh 0.0 items nil)
+  (setq gap (dim-leader:cfg-gap) maxw 0.0 maxh 0.0 items nil)
   (foreach m matched
     (setq ctr (nth 0 m) ent (nth 1 m)
           tm (dim-leader:text-metrics ent)
@@ -1106,7 +1149,9 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
 (defun dim-leader:layout-table-zone (matched obstacles nbands
                                      / gap maxw maxh colPitch rowPitch items m ctr ent tm w h
                                      yTop yBottom x0 bandH band b0 b1 bvals bmaxx i col rr lx ly gy route res cx cy rows r0 r1)
-  (setq gap (@:get-config 'dim-leader:gap) maxw 0.0 maxh 0.0 items nil)
+  (setq gap (dim-leader:cfg-gap)
+        nbands (dim-leader:cfg-int nbands 8 1 100)
+        maxw 0.0 maxh 0.0 items nil)
   (foreach m matched
     (setq ctr (nth 0 m) ent (nth 1 m)
           tm (dim-leader:text-metrics ent)
@@ -1169,7 +1214,9 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
                                  boxlist b minX maxX minY maxY nx ny grid i j row
                                  zx0 zy0 zoneW zoneH labList nLab tabRows tabCols
                                  i0 j0 i1 j1 best bestd ii jj ok c k rr cc lx ly gy route res cx cy z cxz cyz ci1 ci2 jc kk allLab d)
-  (setq gap (@:get-config 'dim-leader:gap) maxw 0.0 maxh 0.0 items nil boxlist nil)
+  (setq gap (dim-leader:cfg-gap)
+        nz (dim-leader:cfg-int nz 3 1 100)
+        maxw 0.0 maxh 0.0 items nil boxlist nil)
   (foreach m matched
     (setq ctr (nth 0 m) ent (nth 1 m)
           tm (dim-leader:text-metrics ent)
@@ -1306,7 +1353,7 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
 (defun dim-leader:layout-4dir (matched obstacles / gap levelH maxw maxh items m ctr ent tm w h
                                placed res cx cy off d d0 bl br bb bt best ax ay hj vj route Cx Cy n dlist
                                grid)
-  (setq gap (@:get-config 'dim-leader:gap) maxw 0.0 maxh 0.0 items nil)
+  (setq gap (dim-leader:cfg-gap) maxw 0.0 maxh 0.0 items nil)
   (foreach m matched
     (setq ctr (nth 0 m) ent (nth 1 m)
           tm (dim-leader:text-metrics ent)
@@ -1319,7 +1366,7 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
   (setq Cx 0.0 Cy 0.0 n 0)
   (foreach m items
     (setq Cx (+ Cx (car (nth 0 m))) Cy (+ Cy (cadr (nth 0 m))) n (1+ n)))
-  (setq Cx (/ Cx n) Cy (/ Cy n))
+  (setq Cx (/ Cx (max 1 n)) Cy (/ Cy (max 1 n)))
   (setq items (vl-sort items (function (lambda (a b) (< (cadr (nth 0 a)) (cadr (nth 0 b)))))))
   (setq placed obstacles res nil
         grid (dim-leader:make-grid placed (+ maxw gap) (+ maxh gap)))
@@ -1364,7 +1411,7 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
 (defun dim-leader:layout-lanes (matched obstacles / gap levelH maxw maxh items m ctr ent tm w h
                                 Cx Cy n cx cy minX maxX minY maxY XR XL YU YD
                                 groups dd g rows col row lx ly lane glx gly gy route res i)
-  (setq gap (@:get-config 'dim-leader:gap) maxw 0.0 maxh 0.0 items nil
+  (setq gap (dim-leader:cfg-gap) maxw 0.0 maxh 0.0 items nil
         minX 1.0e30 maxX -1.0e30 minY 1.0e30 maxY -1.0e30 Cx 0.0 Cy 0.0 n 0)
   (foreach m matched
     (setq ctr (nth 0 m) ent (nth 1 m)
@@ -1377,7 +1424,7 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
     (if (< cy minY) (setq minY cy)) (if (> cy maxY) (setq maxY cy))
     (setq Cx (+ Cx cx) Cy (+ Cy cy) n (1+ n))
     (setq items (cons (list ctr ent (nth 0 tm) (nth 1 tm) w h) items)))
-  (setq Cx (/ Cx n) Cy (/ Cy n) levelH (+ maxh gap))
+  (setq Cx (/ Cx (max 1 n)) Cy (/ Cy (max 1 n)) levelH (+ maxh gap))
   (setq XR (+ maxX (+ maxw gap) 5.0) XL (- minX (+ maxw gap) 5.0)
         YU (+ maxY (+ maxh gap) 5.0) YD (- minY (+ maxh gap) 5.0))
   (setq groups (list nil nil nil nil))
@@ -1670,7 +1717,7 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
   obstacles)
 
 (defun dim-leader:compute (scope / sc ss arcents textents centers matched obstacles
-                           laid layer lw pal)
+                           laid layer lw pal layout zones)
   "只计算布局、不写图。scope 0=全图 1=当前空间 2=当前选择集；nil 时取配置 dim-leader:scope。
 成功返回结果 alist（字符串键：scope/centers/matched/obstacles/laid/layer/leader-width/
 palette/unplaced/chip-error），scope 非法返回 nil。
@@ -1696,28 +1743,30 @@ palette/unplaced/chip-error），scope 非法返回 nil。
       (setq centers (dim-leader:find-centers-from arcents)
             matched (if centers (dim-leader:match-texts-from centers textents) nil)
             obstacles (if matched (dim-leader:obstacles-from matched textents) nil)
+            layout (dim-leader:cfg-layout)
+            zones (dim-leader:cfg-zones)
             laid (if matched
                    (cond
-                     ((= 1 (@:get-config 'dim-leader:layout))
+                     ((= 1 layout)
                       (dim-leader:layout-table matched obstacles))
-                     ((= 2 (@:get-config 'dim-leader:layout))
-                      (dim-leader:layout-table-zone matched obstacles (@:get-config 'dim-leader:zones)))
-                     ((= 3 (@:get-config 'dim-leader:layout))
+                     ((= 2 layout)
+                      (dim-leader:layout-table-zone matched obstacles zones))
+                     ((= 3 layout)
                       (dim-leader:layout-zone2d matched obstacles 3))
-                     ((= 4 (@:get-config 'dim-leader:layout))
+                     ((= 4 layout)
                       (dim-leader:layout-4dir matched obstacles))
-                     ((= 5 (@:get-config 'dim-leader:layout))
+                     ((= 5 layout)
                       (dim-leader:layout-lanes matched obstacles))
-                     ((= 6 (@:get-config 'dim-leader:layout))
+                     ((= 6 layout)
                       (dim-leader:layout-chip matched obstacles))
-                     ((= 7 (@:get-config 'dim-leader:layout))
+                     ((= 7 layout)
                       (dim-leader:layout-compact matched obstacles))
-                     ((= 8 (@:get-config 'dim-leader:layout))
+                     ((= 8 layout)
                       (dim-leader:layout-channels matched obstacles))
                      (t (dim-leader:layout matched obstacles)))
                    nil)
             layer (@:get-config 'dim-leader:layer)
-            lw (@:get-config 'dim-leader:leader-width)
+            lw (dim-leader:cfg-positive (@:get-config 'dim-leader:leader-width) nil)
             pal (dim-leader:parse-colors (@:get-config 'dim-leader:leader-colors)))
       (list (cons "scope" sc)
             (cons "centers" centers)
@@ -1764,7 +1813,7 @@ palette/unplaced/chip-error），scope 非法返回 nil。
           (vl-catch-all-apply 'grvecs (list vlst))))
       T)))
 
-(defun dim-leader:run-options (scope dry / plan centers matched laid layer lw pal
+(defun dim-leader:run-options (scope dry / plan centers matched laid layer lw pal layout
                                lerr nres nlead nfail dryrun)
   "执行一次标注：scope/dry 为 nil 时取配置。dry 非空为试运行（只计算+高亮，不写图）。
 返回计划 alist 或 nil。"
@@ -1778,6 +1827,7 @@ palette/unplaced/chip-error），scope 非法返回 nil。
             layer (cdr (assoc "layer" plan))
             lw (cdr (assoc "leader-width" plan))
             pal (cdr (assoc "palette" plan))
+            layout (dim-leader:cfg-layout)
             dryrun (cond
                      ((null dry) (= 1 (@:get-config 'dim-leader:dry-run)))
                      ((numberp dry) (/= 0 dry))
@@ -1790,7 +1840,7 @@ palette/unplaced/chip-error），scope 非法返回 nil。
         (t
          (princ (strcat "\n中心点: " (itoa (length centers))
                         "  匹配文本: " (itoa (length matched))))
-         (if (and (= 6 (@:get-config 'dim-leader:layout)) (null laid))
+         (if (and (= 6 layout) (null laid))
            (princ (strcat "\n芯片式布局: "
                           (if dim-leader:*chip-error*
                             dim-leader:*chip-error*

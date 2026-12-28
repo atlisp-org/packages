@@ -171,7 +171,7 @@
 | `at-structure:ai-stirrup` | `p1 p2 dia grade hook size layer` | 矩形箍筋（封闭矩形 + 135 度弯钩 + 标注） |
 | `at-structure:ai-stirrup-label` | `pt grade dia sp1 sp2 legs h layer` | 箍筋标注 `%%1328@100/200(2)` |
 | `at-structure:ai-stirrup-edit` | `ents grade dia sp1 sp2 legs` | 改写箍筋标注（未给的参数保留原值） |
-| `at-structure:ai-slab-rebar` | `p1 p2 kind grade dia hook spacing h layer` | 板筋：`"bottom"` 正筋/`"top"` 负筋，带两端弯钩与标注 |
+| `at-structure:ai-slab-rebar` | `p1 p2 kind grade dia hook spacing h layer` | 板筋：`"bottom"` 正筋/`"top"` 负筋（也支持 `"正筋"`/`"负筋"`/`"ban-zj"`/`"ban-fj"`），带两端弯钩与标注 |
 | `at-structure:ai-slab-rebar-text` | `pt grade dia spacing h layer` | 板筋标注 `%%1328@200` |
 | `at-structure:ai-takeoff` | `ents` | 从构件文字汇总提料：`(规格 长度 数量 单重 总重)` |
 | `at-structure:takeoff-parse` | `str` | 解析单条构件文字（规格 / `L=` 长度 / `x2` 数量） |

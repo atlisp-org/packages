@@ -15,7 +15,7 @@
 ## 待实现
 
 - ⬜ 箍筋绘制/改写（`hguj` / `gujin`）：带 135 度弯钩的矩形箍筋
-- ⬜ 板负筋/正筋（`ban-fj` / `ban-zj`）
+- ✅ 板负筋/正筋（`ban-fj` / `ban-zj`）：`slab-rebar.lsp` 提供 `at-structure:ai-slab-rebar` / `ai-slab-rebar-text` 与命令 `BAN-ZJ`/`BAN-FJ`（两端弯钩 + 标注，kind 支持 `bottom`/`top` 及 `正筋`/`负筋`/`ban-zj`/`ban-fj` 别名），已补纯逻辑自测
 - ⬜ 门钢构件表（`mggl`）、区隔提料重排（`bhtlcp`）
 - ✅ 型材型号库扩充（不等边角钢、方矩管、冷弯型钢、圆管/圆钢，525 条）2026-11-17
 

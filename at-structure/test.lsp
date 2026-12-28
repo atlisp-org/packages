@@ -27,6 +27,21 @@
   (at-structure:test-near "poly-centroid X" (car c) 5.0 1e-9)
   (at-structure:test-near "poly-centroid Y" (cadr c) 5.0 1e-9)
 
+  (at-structure:test-check "slab-kind bottom"
+    (= (at-structure:slab-kind* "bottom") "bottom"))
+  (at-structure:test-check "slab-kind TOP"
+    (= (at-structure:slab-kind* "TOP") "top"))
+  (at-structure:test-check "slab-kind ban-fj"
+    (= (at-structure:slab-kind* "ban-fj") "top"))
+  (at-structure:test-check "slab-kind 负筋"
+    (= (at-structure:slab-kind* "负筋") "top"))
+  (at-structure:test-check "slab-kind nil"
+    (= (at-structure:slab-kind* nil) "bottom"))
+  (at-structure:test-check "slab-text-str"
+    (= (at-structure:slab-text-str 3 8 200) "%%1328@200"))
+  (at-structure:test-check "slab-text-str no spacing"
+    (= (at-structure:slab-text-str 3 8 nil) "%%1328"))
+
   (setq pr (at-structure:anchor-parse "M12x100"))
   (at-structure:test-check "anchor-parse M12x100"
     (equal pr '(12 100)))

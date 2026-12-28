@@ -1,6 +1,6 @@
 {
   "schema": "atlisp.compliance-rule.v1",
-  "generated": "2026-12-29T06:48:28+08:00",
+  "generated": "2026-12-29T06:49:13+08:00",
   "source": {
     "description": "从 packages 源码抽取的合规/治理规则资产：违规码、阈值、出处与校核状态；示例值不冒充规范强条。",
     "packages": [
@@ -482,8 +482,9 @@
         ]
       },
       "status": "example-not-verified",
-      "needs_mapping": true,
-      "source": "at-validate/governance.lsp governance-default-rules（示例值，不冒充规范强条）"
+      "needs_mapping": false,
+      "source": "at-validate/governance.lsp governance-default-rules（示例值，不冒充规范强条）；候选规范原则依据：GB/T 50001-2017《房屋建筑制图统一标准》13.0.1（图层命名组织原则与字符组合规定）、附录B B.0.1/B.0.3（通用/建筑专业图层名称列表，宜符合表列规定）、术语2.0.17（图层定义）、术语2.0.19（图层级协同）",
+      "notes": "示例值，待专业校核：patterns=(\"0\" \"A-*\" \"DIM-*\" \"TEXT-*\" \"*\") 与 required=(\"0\") 来自 governance-default-rules 示例（governance-sample.lsp 同为示例），属项目/院标治理约定，且其中通配符 \"*\" 实际匹配任意图层名，示例清单本身不构成严格命名约束，待专业校核（candidate-needs-professional-review）。候选 GB/T 50001-2017 仅给出图层命名的原则与格式依据：13.0.1 规定图层宜按用途/设计阶段/专业属性和使用对象组织、名称宜使用汉字/英文字母/数字和连字符“-”组合但汉字与英文字母不得混用、同一工程使用统一命名格式且不应同时使用汉字和英文字母命名；附录B B.0.1、B.0.3 仅以“宜符合表列规定”给出通用及建筑专业常用图层名称列表；术语2.0.17、2.0.19 为图层与图层级协同定义。上述条款未强制规定必须使用 A-*/DIM-*/TEXT-* 前缀或给出可机器校验的命名模式清单，因此本规则不能直接冒充国家标准强条，具体 patterns/required 需结合院标/项目标准与专业出图惯例确认。"
     },
     {
       "id": "GOV-LAYER-MISSING",

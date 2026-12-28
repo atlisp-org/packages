@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:48:31+08:00",
+    "generated": "2026-12-29T07:49:39+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -7057,7 +7057,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1972,
+      "line": 1973,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -7076,7 +7076,7 @@
         "layer"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1554,
+      "line": 1555,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -7806,7 +7806,7 @@
         "ents"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2058,
+      "line": 2059,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -7900,7 +7900,7 @@
         "depth"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1725,
+      "line": 1726,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8074,7 +8074,7 @@
         "tol"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2384,
+      "line": 2385,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8591,7 +8591,7 @@
         "side"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2486,
+      "line": 2487,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8765,7 +8765,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用：封闭曲线 union/subtract/intersect，返回结果多段线列表\n参数: ents 闭合曲线列表(第一个为被减对象), mode union/subtract/intersect,\n      del 删除原对象(nil=默认删除)\n示例: (at-edit:ai-pline-bool (ssget) \"union\")"
+      "doc": "AI 调用：封闭曲线 union/subtract/intersect，返回结果多段线列表\n参数: ents 闭合曲线列表(第一个为被减对象), mode union/subtract/intersect,\n      del 删除原对象(nil=默认删除)",
+      "returns": "结果多段线列表或 nil",
+      "example": "(at-edit:ai-pline-bool (ssget \"_X\" '((0 . \"LWPOLYLINE,POLYLINE,CIRCLE\"))) \"union\" t)"
     },
     {
       "name": "at-edit:ai-pline-excavate",
@@ -8777,7 +8779,7 @@
         "inners"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2228,
+      "line": 2229,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8797,7 +8799,7 @@
         "ltype"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2197,
+      "line": 2198,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8816,7 +8818,7 @@
         "layer"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2162,
+      "line": 2163,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -8889,7 +8891,7 @@
         "del-src"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1618,
+      "line": 1619,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9536,7 +9538,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1756,
+      "line": 1757,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9551,7 +9553,7 @@
         "state"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2092,
+      "line": 2093,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

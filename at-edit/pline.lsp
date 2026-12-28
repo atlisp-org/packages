@@ -1451,8 +1451,9 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
                                 lay pl res op e ob c)
   "AI 调用：封闭曲线 union/subtract/intersect，返回结果多段线列表
 参数: ents 闭合曲线列表(第一个为被减对象), mode union/subtract/intersect,
-      del 删除原对象(nil=默认删除)
-示例: (at-edit:ai-pline-bool (ssget) \"union\")"
+      del 删除原对象(nil=默认删除)"
+  "结果多段线列表或 nil"
+  "(at-edit:ai-pline-bool (ssget \"_X\" '((0 . \"LWPOLYLINE,POLYLINE,CIRCLE\"))) \"union\" t)"
   (setq ents2 (at-edit:pl-ents ents))
   (if (or (null ents2) (null mode))
     nil

@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T22:21:52+08:00",
+    "generated": "2026-12-28T22:24:40+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1123
+    "entry_count": 1124
   },
   "packages": [
     {
@@ -129,10 +129,10 @@
     },
     {
       "name": "at-dim",
-      "version": "0.0.40",
+      "version": "0.0.41",
       "category": "标注",
       "description": "标注斜率，线长，坐标标注等；标注增强（合并/对齐/分段/房间/图名）；表面粗糙度；批量标注",
-      "ai_entries": 75
+      "ai_entries": 76
     },
     {
       "name": "at-documents",
@@ -6659,6 +6659,24 @@
       "doc": "沿曲线按里程等距标注桩号（AI 入口，无交互）。\n   curve: 曲线 ename（LINE/LWPOLYLINE/ARC/SPLINE 等）；\n   interval: 桩号间距；height: 字高；layer: 图层（nil=当前层）；\n   start: 起始里程（nil=0）。\n   每个桩号画一条垂直短线并写 K{km}+{m} 文字，文字沿线方向。\n   返回 ((桩号 文字ename) ...)，失败返回 nil。",
       "returns": "list 或 nil",
       "example": "(at-dim:ai-station (car (entsel)) 20.0 2.0 nil 0.0)"
+    },
+    {
+      "name": "at-dim:ai-sum-dim",
+      "package": "at-dim",
+      "namespace": "at-dim",
+      "local_name": "ai-sum-dim",
+      "params": [
+        "ents",
+        "opts"
+      ],
+      "source_file": "at-dim/sum-dim.lsp",
+      "line": 249,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：对所选标注求和，可按图层/块分组并落为文字或表格。\nents 可为选择集/图元列表/nil（全图 DIMENSION）。\nopts 为字符串键 alist（均可省略）：\n  (\"group\" . nil/\"layer\"/\"block\")  分组方式，缺省不分组\n  (\"mode\" . nil/\"text\"/\"table\")    输出方式，缺省只计算不落图\n  (\"pt\" . (x y z))                    文字/表格插入点（mode 非空时必填）\n  (\"height\" . n)                      文字高度（mode=\"text\" 时可选）\n  (\"layer\" . \"层\")                  输出图元图层（nil=当前层）\n  (\"decimals\" . n)                    小数位数（缺省 @dim:units）\n  (\"title\" . \"标题\")                表格标题（缺省 标注求和）\n返回 ((\"count\" . n) (\"total\" . 数值) (\"groups\" . ((键 数量 合计)...))\n      (\"entity\" . ename/nil))；无有效标注或失败返回 nil，不弹模态框。",
+      "returns": "alist 或 nil",
+      "example": "(at-dim:ai-sum-dim (ssget '((0 . \"DIMENSION\"))) '((\"group\" . \"layer\") (\"mode\" . \"table\") (\"pt\" . (0 0 0))))"
     },
     {
       "name": "at-dim:ai-text-leader",

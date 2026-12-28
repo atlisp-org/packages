@@ -34,7 +34,7 @@
 - **F2 对齐标注批量（P1）**：选一组平行线 → 批量对齐标注（DIMALIGN 等价，等距分布），工程图高频需求。
 - **F3 弧长标注扩展（P2）**：menu-dimarc-div 仅限 ARC；扩展到圆（整圆弧长）、椭圆弧、lwpolyline 弧段（bulge 段）。
 - **F4 中心线完善（P2）**：c:centerline 入菜单 + 改 at-dim: 命名空间；支持批量（ssget）+ 长度/方向可配（现每次手动 getpoint）。
-- **F5 标注求和落图（P2）**：sum-dim 结果可写为文本/表格（table:make），支持按图层/块分组求和。
+- **F5 标注求和落图（P2，✅ 已完成 2026-12-28）**：sum-dim 结果可写为文字/表格（table:make），支持按图层/块分组求和。新增 `at-dim:sum-collect`（收集 DIMENSION 所属图层/块与实测值）、`at-dim:sum-group-rows`（不分组/按图层/按块分组，保持首次出现顺序）、`at-dim:sum-table-rows`/`at-dim:sum-text-lines`（表格行与文字行）、`at-dim:sum-draw-text`/`at-dim:sum-draw-table`（MTEXT / table:make 落图，懒加载表格库，失败只 princ 返回 nil）；AI 入口 `at-dim:ai-sum-dim (ents opts)`，opts 支持 group/mode/pt/height/layer/decimals/title，返回 `(count/total/groups/entity)`；保留 `@dim:sum-dim` 原命令行求和行为并加空选保护；新增交互命令 `at-dim:sum-dim-draw` 与菜单「标注求和落图」。
 - **F6 标高批量（P2）**：坐标标注的单点标高 → 批量点标高（选点集 + 前缀 ± 相对标高基准），土方图场景。
 - **F7 标注样式库（P2）**：dimstyle 模板保存/应用（现 set-env 只建"坡度标注"一种，硬编码组码）。
 
@@ -81,7 +81,7 @@
 | F2 批量对齐 | P1 | 3h | — |
 | F3 弧长扩展 | P2 | 2h | — |
 | F4 中心线 | P2 | 1.5h | — |
-| F5 求和落图 | P2 | 1.5h | — |
+| F5 求和落图 | P2 | 1.5h | ✅ 已实现 2026-12-28（文字/表格落图、按图层/块分组、AI 入口） |
 | F6 批量标高 | P2 | 2h | — |
 | F7 样式库 | P2 | 2.5h | — |
 | R2 状态机 | P2 | 3h | — |

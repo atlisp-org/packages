@@ -8,7 +8,7 @@
 |------|----|
 | 标识名 | `at-dim` |
 | 显示名 | @lisp标注 |
-| 版本 | 0.0.40 |
+| 版本 | 0.0.41 |
 | 分类 | 标注 |
 | 语言 | CHS |
 | 作者 | VitalGG |
@@ -31,6 +31,7 @@
 | 表面粗糙度 | `at-dim:roughness` | 动态放置 GB/T 131 表面粗糙度符号，支持基本/去除材料/不去除材料三种模式，可旋转、缩放、切换模式与改 Ra |
 | 批量标注 | `at-dim:batch-dim` | 框选直线/多段线/圆弧/圆，批量出线性/对齐/半径/直径标注，统一偏移并一次 UNDO |
 | 标注求和 | `@dim:sum-dim` | 选择多个标注，计算并显示标注值之和 |
+| 标注求和落图 | `at-dim:sum-dim-draw` | 选择标注，可按图层/块分组求和，输出为文字或表格 |
 | 标注面积 | `at-dim:area` | 选择闭合多段线，标注面积值（m²） |
 | 尺寸偏差 | `at-dim:make-deviation` | 对选中尺寸统一增减指定偏差值 |
 | 尺寸原值 | `at-dim:true-value` | 清除尺寸文字覆盖，显示标注的实际测量值 |
@@ -88,6 +89,7 @@ Agent / MCP 可直接调用下列**无交互**入口（全部走形参，失败�
 | `at-dim:ai-roughness-edit` | `ins ra` | t/nil | 按 `RA` 标签修改已有粗糙度块的 Ra 值 |
 | `at-dim:ai-node-length-dims` | `ents opts` | DIMENSION ename 列表/nil | 为带长度属性的节点块创建真实尺寸（端点坐标优先，否则包围盒较长边） |
 | `at-dim:ai-node-dim-audit` | `ents opts` | alist | 核对节点长度属性与实际标注/几何跨度，返回 total/missing/mismatch/ok |
+| `at-dim:ai-sum-dim` | `ents opts` | alist | 标注求和；`opts` 支持按图层/块分组（`group`）与输出文字/表格（`mode`/`pt`），返回 count/total/groups/entity |
 
 ```lisp
 ;; 示例：放置“去除材料”粗糙度符号，并读取块内 RA 属性
@@ -233,7 +235,14 @@ Agent / MCP 可直接调用下列**无交互**入口（全部走形参，失败�
 
 | 函数 | 文件 | 说明 |
 |------|------|------|
-| `@dim:sum-dim` | `sum-dim.lsp` | 选择多个标注，求和并显示结果 |
+| `@dim:sum-dim` | `sum-dim.lsp` | 选择多个标注，求和并显示结果（保持原有行为） |
+| `at-dim:sum-dim-draw` | `sum-dim.lsp` | 交互：选标注、分组方式（不分组/按图层/按块）、输出方式（文字/表格）、插入点 |
+| `at-dim:ai-sum-dim` | `sum-dim.lsp` | AI 无交互：对 `ents` 求和，`opts` 支持 `group`/`mode`/`pt`/`height`/`layer`/`decimals`/`title`，返回 `count/total/groups/entity` |
+| `at-dim:sum-collect` / `at-dim:sum-group-rows` | `sum-dim.lsp` | 内部：收集标注求和行、按图层/块分组（可离线单测） |
+
+`group` 取值：`nil`（不分组）、`"layer"`（按标注所在图层）、`"block"`（按标注所属块定义；模型/图纸空间归为「模型空间/图纸空间」）。
+`mode` 取值：`nil`（只计算并打印）、`"text"`（MTEXT）、`"table"`（`table:make`，缺表格库时提示并返回 nil）。
+表格/文字生成失败只 `princ` 提示，不弹模态框；AI 入口不改变既有标注。
 
 ### 尺寸偏差
 
@@ -279,7 +288,7 @@ Agent / MCP 可直接调用下列**无交互**入口（全部走形参，失败�
 | `cutting-symbol.lsp` | 391 | 剖切符号：交互式绘制，支持向视/剖视、自动编号、正交切换、DCL设置对话框 |
 | `dimarc.lsp` | 47 | 弧长标注：弧长标注及等分弧长标注 |
 | `area.lsp` | 16 | 面积标注：选择闭合多段线标注面积 |
-| `sum-dim.lsp` | 14 | 标注求和：选择标注计算值之和 |
+| `sum-dim.lsp` | 379 | 标注求和：命令行汇总、按图层/块分组、文字/表格落图、AI 无交互入口 |
 | `deviation.lsp` | 19 | 尺寸偏差与原值：增减偏差或恢复实际测量值 |
 | `merge-dim.lsp` | 71 | 标注合并（未注册菜单）：合并连续标注，内部辅助用 |
 | `revcloud.lsp` | 165 | 云线批注：沿闭合多段线/圆生成修订云线 |

@@ -259,6 +259,17 @@
 包内带一套 AutoLISP / Python 对照工具，可在同一份输入上量各布局的执行效率
 （`layouts_py.py` 是 9 种布局的 Python 逐句实现）。
 
+### 测试资源归置（PLAN.md I15）
+
+以下两份 dwg 是**受管测试资源**（已入库跟踪，不要当实验产物删除）：
+
+- `高程点图_局部.dwg` —— 507 点真实测量底图，`verify_layouts.py` / `bench_src.py` 的默认输入；
+- `test.dwg` —— 历史基准输入，`test_run.py` 的默认输入。
+
+其余布局另存图、CAD 锁文件与基准中间产物（`dim-leader-L*.dwg`、`test-L*.dwg`、
+`vltmp-*.dwg`、`*.dwl*`、`data*.json`、`result_L*.json` 等）均由 `.gitignore` 忽略。
+运行 `python3 check_assets.py` 可离线校验该归置策略（退出码 0 为通过）。
+
 | 脚本 | 作用 |
 |------|------|
 | `bench_src.py` | 用 `dwg2dxf`+`ezdxf` 从真实图纸抽圆心/文本，产出 `bench_src.json` |

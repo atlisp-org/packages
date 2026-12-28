@@ -129,7 +129,7 @@
 - **I13 数值边界（P1，0.3h）**：见 N9。`gap ≤ 0` → `fix(/ … 0)`；`nth` 访问多元素元组无越界保护（:840 访问到索引 14）。
 
 - **I14 lint 清理（P1，1.5h）**：**missing_doc 52 条**（dim-leader.lsp 49 + chip.lsp 3；channels.lsp 已清零）；undeclared 9 条（N3/N4/N5）；unused 13 条（`x0`、:991 的 `row/cc/zx0/zy0`、`route`、`obstacles`×3）；empty_catch 5 条；`c:dimleader`/`c:dl` 缺 `princ`；局部名首字母大写 `Cx/Cy/XR/XL/YU/YD`。
-- ~~**I15 测试 dwg 混入包目录**~~ **基本完成** —— `.gitignore` 已覆盖 `dim-leader-*.dwg` / `test-L*.dwg` / `*.dwl*` / `Drawing*.dwg` / `backup-*.dwg` / `data*.json` / `result_L*.json`。**残留**：`高程点图_局部.dwg`、`test.dwg`、`test.dwl`、`test.dwl2` 仍在包目录且 .gitignore 注明"保留"——需决定移仓库根 `.tmp/`，还是接受为受管资源（dwg 在本仓库是受管资源，已有 27 个被跟踪）。
+- ~~**I15 测试 dwg 混入包目录**~~ **✅ 已完成（2026-12-28）**：决策采纳 §10 建议 —— `高程点图_局部.dwg`（507 点真实测量底图）与 `test.dwg`（历史基准输入）**保留为受管测试资源并继续入库跟踪**，不移仓库根 `.tmp/`（被 `verify_layouts.py` / `bench_src.py` / `test_run.py` 直接引用，且 dwg 在本仓库是受管资源）。`.gitignore` 已覆盖 `dim-leader-*.dwg` / `test-L*.dwg` / `vltmp-*.dwg` / `*.dwl*` / `Drawing*.dwg` / `backup-*.dwg` / `data*.json` / `result_L*.json` 等实验产物，并用 `!test.dwg` / `!高程点图_局部.dwg` 明确列出保留项；包目录已无残留 `test.dwl` / `test.dwl2`（规则继续忽略）。新增 `check_assets.py` 离线校验：两份底图存在且已跟踪/未被忽略、生成物与锁文件样例命中忽略规则、目录无残留锁文件与多余未忽略 dwg。
 - **I16 未用变量/参数（P2，0.5h）**：并入 I14。
 - **I17 配置说明过期（P2，0.3h）**：:17 的布局列表已覆盖 0-8（已修）；但 `zones` 只作用于布局 2，布局 3 在 :1348 硬编码 3。
 - **I18 命令别名（P2，0.1h）**：`c:dimleader` / `c:dl` 缺 `princ`（lint 2 条）；`dl` 与包名/命名空间不一致。
@@ -296,7 +296,7 @@ R2（1.5h 统一契约）→ R3（2.5h 布局拆分 + 名称注册表）→ I14�
 | R3 布局拆分/注册表 | P2 | 2.5h | 5 | 同步改 pkg.lsp `:FILES` |
 | I20 setq_multiple 治理 | P2 | 2.0h | 5 | 先评估仓级降级 |
 | N10+I19 版本/描述/文档 | P2 | 0.8h | 5 | — |
-| I15 残留 dwg 归置 | P1 | 0.2h | 5 | 需决策 |
+| ~~I15 残留 dwg 归置~~ | — | — | 已完成 | ✅ 两份真实底图保留为受管资源，`.gitignore` 显式列出 + `check_assets.py` 校验 |
 | ~~I7-I12 正确性小修~~ | — | — | 已完成 | ✅ 退化折线防护/走廊挂开关/MTEXT 过滤/回退计数/评分子盒排除/圆心键精度与忽略提示 |
 | I16-I18 清理 | P2 | 0.9h | 5 | 并入 I14 |
 | F3 配置对话框 | P2 | 0.8h | 5 | — |
@@ -315,7 +315,7 @@ R2（1.5h 统一契约）→ R3（2.5h 布局拆分 + 名称注册表）→ I14�
 
 - **网格索引的实测风险**：`grid-put` 用 `lst-set` 整体重建桶行（O(nx) 每次），网格较密时 `make-grid` 会有可见开销；`grid-add` 越界时按 50% 余量重建，实测若频繁重建会退化。阶段 0 必须实测确认，必要时改增量桶（桶改可变 list + 头插）。
 - **I4 的正确性依赖 CAD 行为**：`textbox` 返回的局部偏移在不同 CAD（GStarCAD / BricsCAD / ZWCAD）语义可能不同，阶段 2 需至少在主 CAD 验证并在 README 标注适用面。
-- **I15 的 dwg 归置是策略问题**：本仓库 dwg 是受管资源（27 个已跟踪），`高程点图_局部.dwg` / `test.dwg` 既是测试输入也是基准来源，移走会让 `bench_*` 脚本路径失效。建议保留但确保已被 `.gitignore` 明确列出。
+- **I15 的 dwg 归置已决策（2026-12-28）**：本仓库 dwg 是受管资源（27 个已跟踪），`高程点图_局部.dwg` / `test.dwg` 既是测试输入也是基准来源，移走会让 `bench_*` / `test_run.py` / `verify_layouts.py` 的默认路径失效。**决定保留并继续跟踪**，`.gitignore` 明确列出保留项并忽略其余实验产物，`check_assets.py` 作为离线门禁；若日后要瘦身仓库，需同步修改这几个脚本的默认路径。
 - **阶段 5 的 R3 改动面大**：拆文件要同步 `pkg.lsp` `:FILES` 与编译产物，建议单独 commit 并在 `dev-tools` 里跑一次 `@::compile-package` 验证。
 - **阶段 5 的 R3 改动面大**：拆文件要同步 `pkg.lsp` `:FILES` 与编译产物，建议单独 commit 并在 `dev-tools` 里跑一次 `@::compile-package` 验证。
 - **无自动化回归**：本包所有质量门都靠人跑 CAD。若 R5 单测做完，建议再加一个 `verify_dwg.py` 驱动的固定场景（固定 data.json → 跑布局 → 校验 box_overlap/共线/耗时上限），让改动前后可比。

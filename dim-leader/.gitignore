@@ -1,5 +1,10 @@
 # 本包的实验产物不入库（PLAN.md I15）。
-# 保留：高程点图_局部.dwg / test.dwg（真实输入数据）、*.lsp / *.py（源码与工具）
+# I15 决策（2026-12-28）：保留为受管测试资源并入库跟踪——
+#   高程点图_局部.dwg（507 点真实测量底图，verify_layouts.py/bench_src.py 默认输入）
+#   test.dwg（历史基准输入，test_run.py 默认输入）
+# 其余 CAD 生成物/锁文件/中间产物按下列规则忽略；*.lsp / *.py 为源码与工具。
+!test.dwg
+!高程点图_局部.dwg
 
 # 各布局的试跑结果、另存图
 dim-leader-*.dwg

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T06:26:31+08:00",
+    "generated": "2026-12-29T06:28:44+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -953,7 +953,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：无交互网格对齐，返回移动图素数量，失败 nil。\nss 为选择集或图元 ename 列表；rowgap/colgap 缺省用配置值；cols 为 0/nil 时保留原行列分组。\n示例: (align-all:ai-grid (ssget) 2000.0 3000.0 2)"
+      "doc": "AI 调用入口：无交互网格对齐，返回移动图素数量，失败 nil。\n参数:\n  ss: 选择集或图元 ename 列表\n  rowgap: 行距，nil 或非正数时取配置 align-all:hangju\n  colgap: 列距，nil 或非正数时取配置 align-all:liangju\n  cols: 每行列数，0 或 nil 时保留原行列分组",
+      "returns": "移动的图素数量（整数）；无有效图素或计算失败返回 nil。",
+      "example": "(align-all:ai-grid (ssget \"_X\" '((0 . \"TEXT\"))) 2000.0 3000.0 2)"
     },
     {
       "name": "@3d:ai-axon-depth",

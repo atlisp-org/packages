@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 283,
+      "total": 281,
       "by_kind": {
         "compliance-mapping": 27,
         "docstring-missing": 1,
-        "example-missing": 137,
-        "returns-missing": 118
+        "example-missing": 136,
+        "returns-missing": 117
       },
       "registry_entries": 1153,
       "compliance_rules": 48,
@@ -1177,7 +1177,7 @@
         "entry": "at-arch:ai-door-window-table",
         "package": "at-arch",
         "source_file": "at-arch/at-arch.lsp",
-        "line": 1083
+        "line": 1082
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1295,19 +1295,6 @@
         "package": "at-arch",
         "source_file": "at-arch/column.lsp",
         "line": 110
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:at-arch:ai-room-rename",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-room-rename 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-arch:ai-room-rename",
-        "package": "at-arch",
-        "source_file": "at-arch/at-arch.lsp",
-        "line": 525
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -2711,7 +2698,7 @@
         "entry": "at-arch:ai-door-window-table",
         "package": "at-arch",
         "source_file": "at-arch/at-arch.lsp",
-        "line": 1083
+        "line": 1082
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -2829,19 +2816,6 @@
         "package": "at-arch",
         "source_file": "at-arch/column.lsp",
         "line": 110
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-arch:ai-room-rename",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-room-rename 明确返回值说明",
-      "evidence": {
-        "entry": "at-arch:ai-room-rename",
-        "package": "at-arch",
-        "source_file": "at-arch/at-arch.lsp",
-        "line": 525
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

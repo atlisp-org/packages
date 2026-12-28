@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T06:11:24+08:00",
+    "generated": "2026-12-29T06:12:20+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -1379,7 +1379,7 @@
         "csvfile"
       ],
       "source_file": "at-arch/at-arch.lsp",
-      "line": 1315,
+      "line": 1314,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -1633,7 +1633,7 @@
         "pt"
       ],
       "source_file": "at-arch/at-arch.lsp",
-      "line": 1083,
+      "line": 1082,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -1968,7 +1968,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：批量命名 TCH_SPACE 房间(组码1名称/组码2编号)，无交互、不弹窗。\n  sel: 选择集/图元列表；全图传 nil。rule: \"prefix\"/\"floor\"，nil 取配置。\n  prefix/start/floor/width: 缺省传 nil 取默认。\n  return: 已命名房间图元列表；无房间或规则错误返回 nil。\n  示例: (at-arch:ai-room-rename nil \"prefix\" \"办公室\" 1 nil 2)\n        (at-arch:ai-room-rename nil \"floor\" \"\" 1 \"3\" 2)"
+      "doc": "AI 调用入口：批量命名 TCH_SPACE 房间(组码1名称/组码2编号)，无交互、不弹窗。\n  sel: 选择集/图元列表；全图传 nil。rule: \"prefix\"/\"floor\"，nil 取配置。\n  prefix/start/floor/width: 缺省传 nil 取默认。",
+      "returns": "已命名房间图元列表；无房间或规则错误返回 nil。",
+      "example": "(at-arch:ai-room-rename nil \"prefix\" \"办公室\" 1 nil 2)"
     },
     {
       "name": "at-arch:ai-sec-symbol",
@@ -2197,7 +2199,7 @@
         "csvfile"
       ],
       "source_file": "at-arch/at-arch.lsp",
-      "line": 924,
+      "line": 923,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

@@ -51,8 +51,8 @@ CAD 实测（AutoCAD 24.1s）：A/B 两图层矩形范围内，`W` 只选中完�
 - **F4 快速选择设置（P2）**：iMini 快速选择易带设置对话框；可记忆常用过滤表达式（配置存 base 包 `@:get-config` 族）。
 
 ## 4. 改进（IMPROVE）
-- **I1 候选实体缓存（P2）**：`@select:chain-from` / `@select:touch-from` 每次调用都经 `@select:curve-entlist` 全图 ssget 一次并取端点；大图中多次调用应缓存候选端点表（会话级变量）。
-- **I2 触碰选择性能（P2）**：`@select:touch-from` 对 frontier 每轮线性扫全部候选端点 O(n²)；端点哈希（按容差分格）可提速。
+- **I1 候选实体缓存（P2）** ✅：`@select:chain-from` / `@select:touch-from` 改用会话级缓存 `*select:curve-cache*`（`@select:curve-cache`），一次性缓存曲线表、链式端点表与触碰点列表/包围盒；以图纸名+`entlast`+`HANDSEED`+图元数量签名自动失效，并提供 `@select:clear-curve-cache` 手动清空。
+- **I2 触碰选择性能（P2）** ✅：链式选择用端点空间哈希格（按容差分格 + 二叉查找树桶，查询 27 个相邻格）替代逐点线性扫描；触碰选择用候选 XY 包围盒空间哈希格（自适应格宽，超大包围盒走 big 兜底表）只检查包围盒相交候选，消除每轮 O(n²) 全量扫描。
 - **I3 README 菜单表补全（P2）**：README「选择菜单」表缺 链式选择(c:chain-sel) / 曲线对齐(c:obj-align) 两行（2026-10 已补）。
 
 ## 5. lib 协同
@@ -66,7 +66,7 @@ CAD 实测（AutoCAD 24.1s）：A/B 两图层矩形范围内，`W` 只选中完�
 | F2 链式扩类型 | P2 | 2h | DIMENSION 需取端点逻辑 |
 | F3 过滤扩展 | P2 ✅ | 2h | 已实现线型/线宽/半径/直径/样式键、OR 与取反 |
 | F4 设置记忆 | P2 | 1.5h | 依赖 base 配置 |
-| I1/I2 性能 | P2 | 2h | 大图才明显 |
+| I1/I2 性能 | P2 ✅ | 2h | 已实现会话级候选缓存 + 端点/包围盒空间哈希格 |
 
 合计 ≈10h
 
@@ -212,3 +212,24 @@ CAD 实测（2026-12-25，AutoCAD 24.1s，MCP eval_lisp_with_result，空白 Dra
 - `atlisp-lint --file quick-sel.lsp --only-errors` 0 error、`--project` 0 error；
   本次 MCP 真机 AutoCAD 处于命令/RPC 繁忙状态（`new_document` 返回
   `RPC_E_SERVERCALL_RETRYLATER`），**尚未 CAD 真机实测**。
+
+## I1/I2 性能改进（quick-sel.lsp，2026-12-28 ✅）
+
+- 候选缓存：新增 `@select:curve-cache` / `@select:clear-curve-cache` / `*select:curve-cache*`，
+  缓存曲线清单、链式端点表、触碰点列与 XY 包围盒；用 `@select:drawing-sig`
+  （图纸名+路径+`entlast`+`HANDSEED`+全图图元数量）判断缓存失效，增删图元或切换
+  图纸会自动重建；几何被修改后如需立即生效可手动调用 `@select:clear-curve-cache`。
+  `@select:chain-from` / `@select:touch-from` 均改为复用缓存，不再每次全图 ssget +
+  取端点/entget。
+- 链式选择空间哈希：新增 `@select:pt-cell` / `@select:cell-hash` / `@select:tree-add`
+  / `@select:tree-get` / `@select:grid-add-pt` / `@select:grid-near`，端点按
+  `max(tol,1.0)` 分格并放入 2048 桶的不可变二叉查找树，frontier 点只查相邻 27 格；
+  `@select:chain-from` 从 O(n²) 降为接近 O(n)。
+- 触碰选择空间哈希：新增 `@select:touch-index` / `@select:touch-query`，按候选包围盒
+  分格（格宽 `max(tol, 跨度/32)`，包围盒超过 16 格的大图元进 big 兜底表），
+  `@select:touch-from` 每轮只对与 frontier 包围盒相交的候选做精确折线相交判定。
+- 既有接口与返回值契约保持不变（`@select:chain-from` / `@select:touch-from` /
+  `at-select:ai-chain` / `at-select:ai-touch`）；`pkg.lsp` 版本 0.1.19 → 0.1.20。
+- 离线验证：`atlisp-lint --file quick-sel.lsp --only-errors` 0 error；本次 MCP 真机
+  AutoCAD 处于繁忙状态（`new_document` 返回 `RPC_E_SERVERCALL_RETRYLATER`），
+  **尚未 CAD 真机实测**。

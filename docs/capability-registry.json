@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-28T23:09:18+08:00",
+    "generated": "2026-12-28T23:12:19+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -318,7 +318,7 @@
     },
     {
       "name": "at-select",
-      "version": "0.1.19",
+      "version": "0.1.20",
       "category": "Common",
       "description": "@lisp选择工具，如选择填充区中的某类图块等。记录选择集，选择集过滤等。",
       "ai_entries": 26
@@ -16111,7 +16111,7 @@
         "start-ent"
       ],
       "source_file": "at-select/quick-sel.lsp",
-      "line": 399,
+      "line": 544,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -16146,7 +16146,7 @@
         "filter"
       ],
       "source_file": "at-select/quick-sel.lsp",
-      "line": 1077,
+      "line": 1299,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -16230,7 +16230,7 @@
         "sel"
       ],
       "source_file": "at-select/quick-sel.lsp",
-      "line": 643,
+      "line": 865,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -16284,7 +16284,7 @@
         "ent"
       ],
       "source_file": "at-select/quick-sel.lsp",
-      "line": 577,
+      "line": 799,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

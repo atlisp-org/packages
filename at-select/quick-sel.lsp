@@ -349,47 +349,192 @@
             (princ "\n没有匹配的图元"))))
   (princ))
 
+;--------------------------=={ 候选缓存与空间索引 }==---------------------;;
+
+(setq *select:curve-cache* nil)
+
+(defun @select:clear-curve-cache ()
+  "清空会话级曲线候选缓存（图元修改后如需立即生效可手动调用）"
+  "nil"
+  "(@select:clear-curve-cache)"
+  (setq *select:curve-cache* nil))
+
+(defun @select:drawing-sig (/ ss)
+  "生成图形身份与图元数量签名，用于判断候选缓存是否失效（增删图元/切换图纸会变化）"
+  "签名列表"
+  "(@select:drawing-sig)"
+  (list (getvar "DWGNAME")
+        (getvar "DWGPREFIX")
+        (entlast)
+        (getvar "HANDSEED")
+        (if (setq ss (ssget "_X")) (sslength ss) 0)))
+
+(defun @select:pts-bbox (pts / p x y mnx mny mxx mxy)
+  "计算点列表的 XY 包围盒"
+  "(minx miny maxx maxy)，空表返回 nil"
+  "(@select:pts-bbox '((0 0 0) (1 2 0)))"
+  (foreach p pts
+    (setq x (car p) y (cadr p))
+    (if mnx
+        (setq mnx (min mnx x) mny (min mny y)
+              mxx (max mxx x) mxy (max mxy y))
+        (setq mnx x mny y mxx x mxy y)))
+  (if mnx (list mnx mny mxx mxy) nil))
+
+(defun @select:curve-cache (/ sig curves chain touch pts)
+  "获取当前图形曲线候选缓存：曲线表、链式端点表、触碰点列表；签名变化时重建"
+  "列表 (曲线表 链式端点表 触碰点表)"
+  "(@select:curve-cache)"
+  (setq sig (@select:drawing-sig))
+  (if (and *select:curve-cache*
+           (equal sig (car *select:curve-cache*)))
+      (cdr *select:curve-cache*)
+      (progn
+        (setq curves (@select:curve-entlist))
+        (foreach en curves
+          (setq chain (cons (list (vlax-curve-getstartpoint en)
+                                  (vlax-curve-getendpoint en)
+                                  en)
+                            chain)))
+        (foreach en curves
+          (setq pts (@select:ent-to-pts en))
+          (if pts
+              (setq touch (cons (list en pts (@select:pts-bbox pts)) touch))))
+        (setq *select:curve-cache*
+              (list sig curves (reverse chain) (reverse touch)))
+        (cdr *select:curve-cache*))))
+
+(defun @select:mod-pos (n m / r)
+  "整数非负取模"
+  "0..m-1"
+  "(@select:mod-pos -1 8)"
+  (setq r (rem n m))
+  (if (< r 0) (+ r m) r))
+
+(defun @select:cell-hash (ix iy iz / h)
+  "空间分格坐标哈希到 2048 个桶之一"
+  "0..2047"
+  "(@select:cell-hash 1 2 0)"
+  (setq h (+ (* 31 (@select:mod-pos ix 2048))
+             (* 37 (@select:mod-pos iy 2048))
+             (* 41 (@select:mod-pos iz 2048))))
+  (@select:mod-pos h 2048))
+
+(defun @select:pt-cell (pt cell / z)
+  "把点映射到指定格宽的三维整数格坐标"
+  "列表 (ix iy iz)"
+  "(@select:pt-cell '(1.2 2.3 0) 1.0)"
+  (setq z (if (caddr pt) (caddr pt) 0.0))
+  (list (fix (/ (car pt) cell))
+        (fix (/ (cadr pt) cell))
+        (fix (/ z cell))))
+
+(defun @select:tree-add (tree key item / k it l r)
+  "空间哈希桶树插入（不可变二叉查找树，避免长表线性查找）"
+  "更新后的树"
+  "(@select:tree-add nil 3 'x)"
+  (if (null tree)
+      (list key (list item) nil nil)
+      (progn
+        (setq k (car tree)
+              it (cadr tree)
+              l (caddr tree)
+              r (cadddr tree))
+        (cond
+          ((= key k) (list k (cons item it) l r))
+          ((< key k) (list k it (@select:tree-add l key item) r))
+          (t (list k it l (@select:tree-add r key item)))))))
+
+(defun @select:tree-get (tree key / k)
+  "取空间哈希某桶图元项列表"
+  "图元项列表或 nil"
+  "(@select:tree-get nil 3)"
+  (if tree
+      (progn
+        (setq k (car tree))
+        (cond
+          ((= key k) (cadr tree))
+          ((< key k) (@select:tree-get (caddr tree) key))
+          (t (@select:tree-get (cadddr tree) key))))
+      nil))
+
+(defun @select:tree-items (tree)
+  "收集空间哈希树中全部图元项"
+  "图元项列表"
+  "(@select:tree-items nil)"
+  (if tree
+      (append (cadr tree)
+              (@select:tree-items (caddr tree))
+              (@select:tree-items (cadddr tree)))
+      nil))
+
+(defun @select:grid-add-cell (grid ix iy iz item)
+  "向哈希格树插入图元项"
+  "更新后的格树"
+  "(@select:grid-add-cell nil 0 0 0 'x)"
+  (@select:tree-add grid (@select:cell-hash ix iy iz) item))
+
+(defun @select:grid-add-pt (grid pt item cell / c)
+  "把点所在格插入图元项"
+  "更新后的格树"
+  "(@select:grid-add-pt nil '(0 0 0) 'x 1.0)"
+  (setq c (@select:pt-cell pt cell))
+  (@select:grid-add-cell grid (car c) (cadr c) (caddr c) item))
+
+(defun @select:grid-near (grid pt cell / c res)
+  "取点容差邻域内（27 个相邻格）的全部图元项（按项去重）"
+  "图元项列表"
+  "(@select:grid-near nil '(0 0 0) 1.0)"
+  (setq c (@select:pt-cell pt cell))
+  (foreach dx '(-1 0 1)
+    (foreach dy '(-1 0 1)
+      (foreach dz '(-1 0 1)
+        (foreach item (@select:tree-get
+                       grid
+                       (@select:cell-hash (+ (car c) dx)
+                                          (+ (cadr c) dy)
+                                          (+ (caddr c) dz)))
+          (if (not (member item res))
+              (setq res (cons item res)))))))
+  res)
+
 ;;--------------------------=={ 链式选择 }==---------------------------------;;
 
-(defun @select:chain-from (start-ent tol / cands res frontier p c matched next new-ents en)
+(defun @select:chain-from (start-ent tol / data cands grid cell res done frontier
+                           p c en other next new-ents)
   "链式选择核心：从 start-ent 两端点出发，沿端点相接（容差 tol）递归扩展整条链
-   候选实体为图中全部曲线（排除关闭/冻结/锁定图层）
+   候选实体使用会话级缓存与端点空间哈希格加速（排除关闭/冻结/锁定图层）
    \"链上 ename 列表（含 start-ent），无效时 nil\"
    \"(@select:chain-from (car (entsel)) 0.001)\""
   (if (vlax-curve-is-curve start-ent)
       (progn
-        (setq cands nil)
-        (foreach en (@select:curve-entlist)
-          (if (not (eq en start-ent))
-              (setq cands (cons
-                           (list (vlax-curve-getstartpoint en)
-                                 (vlax-curve-getendpoint en)
-                                 en)
-                           cands))))
+        (setq data (@select:curve-cache)
+              cands (cadr data)
+              cell (max tol 1.0)
+              grid nil)
+        (foreach c cands
+          (setq grid (@select:grid-add-pt grid (car c) c cell))
+          (setq grid (@select:grid-add-pt grid (cadr c) c cell)))
         (setq res (list start-ent)
-              frontier (list (vlax-curve-getstartpoint start-ent)
-                             (vlax-curve-getendpoint start-ent)))
+              done (list start-ent)
+              frontier (at-select:uniq
+                        (list (vlax-curve-getstartpoint start-ent)
+                              (vlax-curve-getendpoint start-ent))))
         (while frontier
           (setq next nil new-ents nil)
           (foreach p frontier
-            (setq matched
-                  (vl-remove-if-not
-                   '(lambda (x)
-                      (if (equal (car x) p tol) (equal (car x) p tol) (equal (cadr x) p tol)))
-                   cands))
-            (foreach c matched
-              (setq next (cons
-                          (if (equal (car c) p tol) (cadr c) (car c))
-                          next))
-                    new-ents (cons (caddr c) new-ents))
-            (setq cands (vl-remove-if
-                         '(lambda (x) (member (caddr x) new-ents))
-                         cands)))
+            (foreach c (@select:grid-near grid p cell)
+              (setq en (caddr c))
+              (if (and (not (member en done))
+                       (or (equal (car c) p tol) (equal (cadr c) p tol)))
+                  (progn
+                    (setq other (if (equal (car c) p tol) (cadr c) (car c)))
+                    (setq done (cons en done))
+                    (setq new-ents (cons en new-ents))
+                    (setq next (cons other next))))))
           (if new-ents
-              (progn
-                (setq res (append res new-ents)
-                      frontier (at-select:uniq next))
-              )
+              (setq res (append res new-ents)
+                    frontier (at-select:uniq next))
               (setq frontier nil)))
         res)
       nil))
@@ -537,39 +682,116 @@
      res)
     (t nil)))
 
+;; 触碰候选空间哈希格：按 XY 包围盒把候选图元散列到格中
+
+(defun @select:touch-index (maps tol / grid big cell mnx mny mxx mxy bb w h span
+                            entry ix1 iy1 ix2 iy2 ix iy)
+  "为触碰候选（含点列与包围盒）建立 XY 空间哈希格，超大包围盒图元放入 big 兜底表"
+  "列表 (格树 big表 格宽)"
+  "(@select:touch-index nil 0.001)"
+  (setq grid nil big nil)
+  (foreach entry maps
+    (setq bb (caddr entry))
+    (if bb
+        (if mnx
+            (setq mnx (min mnx (car bb)) mny (min mny (cadr bb))
+                  mxx (max mxx (caddr bb)) mxy (max mxy (cadddr bb)))
+            (setq mnx (car bb) mny (cadr bb)
+                  mxx (caddr bb) mxy (cadddr bb)))))
+  (if (null mnx)
+      (list nil nil (max tol 1.0))
+      (progn
+        (setq w (- mxx mnx)
+              h (- mxy mny)
+              span (max w h 1e-6)
+              cell (max tol (/ span 32.0) 1e-6))
+        (foreach entry maps
+          (setq bb (caddr entry))
+          (if bb
+              (progn
+                (setq ix1 (fix (/ (car bb) cell))
+                      iy1 (fix (/ (cadr bb) cell))
+                      ix2 (fix (/ (caddr bb) cell))
+                      iy2 (fix (/ (cadddr bb) cell)))
+                (if (<= (* (1+ (- ix2 ix1)) (1+ (- iy2 iy1))) 16)
+                    (progn
+                      (setq ix ix1)
+                      (while (<= ix ix2)
+                        (setq iy iy1)
+                        (while (<= iy iy2)
+                          (setq grid (@select:grid-add-cell grid ix iy 0 entry))
+                          (setq iy (1+ iy)))
+                        (setq ix (1+ ix))))
+                    (setq big (cons entry big))))))
+        (list grid big cell))))
+
+(defun @select:touch-query (index pts / grid big cell bb ix1 iy1 ix2 iy2
+                            res seen item ix iy n)
+  "查询与点列包围盒相交的触碰候选（去重）"
+  "候选条目列表 (en 点列 包围盒)"
+  "(@select:touch-query nil '((0 0 0) (1 0 0)))"
+  (setq grid (car index)
+        big (cadr index)
+        cell (caddr index)
+        res nil
+        seen nil)
+  (foreach item big
+    (if (not (member (car item) seen))
+        (setq seen (cons (car item) seen)
+              res (cons item res))))
+  (if grid
+      (if (setq bb (@select:pts-bbox pts))
+          (progn
+            (setq ix1 (fix (/ (car bb) cell))
+                  iy1 (fix (/ (cadr bb) cell))
+                  ix2 (fix (/ (caddr bb) cell))
+                  iy2 (fix (/ (cadddr bb) cell))
+                  n (* (1+ (- ix2 ix1)) (1+ (- iy2 iy1))))
+            (if (> n 256)
+                (foreach item (@select:tree-items grid)
+                  (if (not (member (car item) seen))
+                      (setq seen (cons (car item) seen)
+                            res (cons item res))))
+                (progn
+                  (setq ix ix1)
+                  (while (<= ix ix2)
+                    (setq iy iy1)
+                    (while (<= iy iy2)
+                      (foreach item (@select:tree-get
+                                     grid (@select:cell-hash ix iy 0))
+                        (if (not (member (car item) seen))
+                            (setq seen (cons (car item) seen)
+                                  res (cons item res))))
+                      (setq iy (1+ iy)))
+                    (setq ix (1+ ix))))))))
+  res)
+
 ;; 触碰选择核心：递归扩展
 
-(defun @select:touch-from (ent tol / pts-map res done frontier next fp cm e pts)
-  "触碰选择核心：从 ent 出发，递归选中与其相交或端点相接（容差 tol）的所有曲线实体"
+(defun @select:touch-from (ent tol / data maps index res done frontier next fp cm)
+  "触碰选择核心：从 ent 出发，递归选中与其相交或端点相接（容差 tol）的所有曲线实体
+   候选实体使用会话级缓存与包围盒空间哈希格加速"
   "ename 列表（含 ent），无效实体返回 nil"
   "(@select:touch-from (car (entsel)) 0.001)"
   (if (vlax-curve-is-curve ent)
       (progn
-        (setq pts-map nil)
-        (foreach e (@select:curve-entlist)
-          (if (not (eq e ent))
-              (if (setq pts (@select:ent-to-pts e))
-                  (setq pts-map (cons (list e pts) pts-map)))))
-        (if pts-map
-            (progn
-              (setq res (list ent)
-                    done (list ent)
-                    frontier (list (list ent (@select:ent-to-pts ent))))
-              (while frontier
-                (setq next nil)
-                (foreach fp frontier
-                  (foreach cm pts-map
-                    (if (and (not (member (car cm) done))
-                             (@select:plines-intersect (cadr fp) (cadr cm) tol))
-                        (progn
-                          (setq done (cons (car cm) done))
-                          (setq next (cons cm next))))))
-                (setq pts-map (vl-remove-if
-                               '(lambda (x) (member (car x) done))
-                               pts-map))
-                (setq frontier next))
-              (reverse done))
-            (list ent)))
+        (setq data (@select:curve-cache)
+              maps (caddr data)
+              index (@select:touch-index maps tol)
+              res (list ent)
+              done (list ent)
+              frontier (list (list ent (@select:ent-to-pts ent))))
+        (while frontier
+          (setq next nil)
+          (foreach fp frontier
+            (foreach cm (@select:touch-query index (cadr fp))
+              (if (and (not (member (car cm) done))
+                       (@select:plines-intersect (cadr fp) (cadr cm) tol))
+                  (progn
+                    (setq done (cons (car cm) done))
+                    (setq next (cons cm next))))))
+          (setq frontier next))
+        (reverse done))
       nil))
 
 ;; AI 入口：触碰选择

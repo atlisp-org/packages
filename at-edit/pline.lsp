@@ -792,9 +792,10 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
 
 (defun at-edit:ai-delete-vertex (ent pt idx / data pts bulges w1s w2s gw
                                    closed n segs m a b p1 p2 nb k news data2)
-  "AI 调用：删除多段线离 pt 最近的顶点（或指定索引 idx），返回图元名
-参数: ent 多段线图元, pt 参考点, idx 顶点索引(0 基, 给 idx 时忽略 pt)
-示例: (at-edit:ai-delete-vertex (car (entsel)) '(0.0 0.0)) 或 idx=2"
+  "AI 调用：删除多段线离 pt 最近的顶点（或指定索引 idx）
+参数: ent 多段线图元, pt 参考点, idx 顶点索引(0 基, 给 idx 时忽略 pt)"
+  "修改后的多段线图元名，失败返回 nil"
+  "(at-edit:ai-delete-vertex (entlast) '(0.0 0.0) nil)"
   (setq ent (at-edit:pl-to-lw ent)
         data (at-edit:pline-data ent))
   (cond

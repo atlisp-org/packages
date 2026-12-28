@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 196,
+      "total": 194,
       "by_kind": {
         "compliance-mapping": 26,
         "docstring-missing": 1,
-        "example-missing": 88,
-        "returns-missing": 81
+        "example-missing": 87,
+        "returns-missing": 80
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -967,20 +967,7 @@
         "entry": "at-edit:ai-boundary",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 1551
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:at-edit:ai-delete-vertex",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-edit:ai-delete-vertex 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-edit:ai-delete-vertex",
-        "package": "at-edit",
-        "source_file": "at-edit/pline.lsp",
-        "line": 793
+        "line": 1552
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -993,7 +980,7 @@
         "entry": "at-edit:ai-donut2circle",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 1356
+        "line": 1357
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1006,7 +993,7 @@
         "entry": "at-edit:ai-erase-wipeout",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 2054
+        "line": 2055
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1019,7 +1006,7 @@
         "entry": "at-edit:ai-explode-block",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 1722
+        "line": 1723
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1032,7 +1019,7 @@
         "entry": "at-edit:ai-lw-arc",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 881
+        "line": 882
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1045,7 +1032,7 @@
         "entry": "at-edit:ai-pline-batch",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 1105
+        "line": 1106
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1058,7 +1045,7 @@
         "entry": "at-edit:ai-pline-bool",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 1447
+        "line": 1448
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1097,7 +1084,7 @@
         "entry": "at-edit:ai-quick-block",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 1615
+        "line": 1616
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1110,7 +1097,7 @@
         "entry": "at-edit:ai-region2pline",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 1238
+        "line": 1239
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1123,7 +1110,7 @@
         "entry": "at-edit:ai-wipeout",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 1752
+        "line": 1753
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -2020,20 +2007,7 @@
         "entry": "at-edit:ai-boundary",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 1551
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-edit:ai-delete-vertex",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-edit:ai-delete-vertex 明确返回值说明",
-      "evidence": {
-        "entry": "at-edit:ai-delete-vertex",
-        "package": "at-edit",
-        "source_file": "at-edit/pline.lsp",
-        "line": 793
+        "line": 1552
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -2046,7 +2020,7 @@
         "entry": "at-edit:ai-donut2circle",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 1356
+        "line": 1357
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -2059,7 +2033,7 @@
         "entry": "at-edit:ai-erase-wipeout",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 2054
+        "line": 2055
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -2072,7 +2046,7 @@
         "entry": "at-edit:ai-explode-block",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 1722
+        "line": 1723
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -2085,7 +2059,7 @@
         "entry": "at-edit:ai-lw-arc",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 881
+        "line": 882
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -2098,7 +2072,7 @@
         "entry": "at-edit:ai-pline-batch",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 1105
+        "line": 1106
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -2111,7 +2085,7 @@
         "entry": "at-edit:ai-pline-bool",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 1447
+        "line": 1448
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -2150,7 +2124,7 @@
         "entry": "at-edit:ai-quick-block",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 1615
+        "line": 1616
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -2163,7 +2137,7 @@
         "entry": "at-edit:ai-region2pline",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 1238
+        "line": 1239
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -2176,7 +2150,7 @@
         "entry": "at-edit:ai-wipeout",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 1752
+        "line": 1753
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

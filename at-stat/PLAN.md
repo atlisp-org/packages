@@ -85,7 +85,7 @@
 | P1 | 结果回写图纸 | 统计结果写回为表格实体（ACAD_TABLE）而非纯文字/线 |
 | P2 | 3DSOLID 面积/体积 | 需 `vla-get-Volume` / `vla-get-Area`，各 CAD 兼容性待测 |
 | P2 | 面积分摊多方案 | ✅ 已支持按面积比、按户数比、自定义系数分摊（2026-12-28，见下方「P2 面积分摊多方案」） |
-| P2 | 苗木统计规格分组 | 按块属性（规格/胸径）分组统计，现仅按块名计数 |
+| P2 | 苗木统计规格分组 | ✅ 已支持按块属性（规格/胸径/自定义/全部属性）分组统计（2026-12-28，见下方「P2 苗木统计规格分组」） |
 | P2 | 字段联动 | ✅ 已实现 FIELD 字段联动统计表（2026-12-28，见下方「P2 字段联动」） |
 
 ## 三领设计（SLdesign）复现 ✅ 2026-11-17
@@ -215,3 +215,23 @@
     `README.md` 补充 AI 调用表与「字段联动统计表」示例。
 - 状态：静态 lint 0 error（含 `--project`）；CAD 真机测试因 MCP `new_document`
   返回 `RPC_E_SERVERCALL_RETRYLATER`（应用忙）未能执行，字段实际刷新待真机补测。
+
+## P2 苗木统计规格分组（area.lsp，2026-12-28）✅
+
+- 新增纯函数 `at-stat:mmtj-str-cmp`（字典序比较）、`at-stat:mmtj-tags-normalize`
+  （标签参数归一化：nil / 单标签字符串 / 标签列表 / `'all` 或 `t` 自动收集全部属性）、
+  `at-stat:mmtj-attr-val`（按标签取属性值，大小写不敏感、去空白、缺失返回 `""`）、
+  `at-stat:mmtj-collect-tags`（收集全部属性标签）、`at-stat:mmtj-group`
+  （按块名+属性值分组计数）、`at-stat:mmtj-area-row`（面积追加行按列数补齐）。
+- 新增 `at-stat:mmtj-attrs`：沿 `entnext` 遍历 INSERT 的 ATTRIB 子图元读取
+  `((标签 . 值) ...)`，不依赖 VLA，无属性返回 nil。
+- `at-stat:mmtj-data (names tags)` 兼容旧一参调用：`tags=nil` 仍返回
+  `((名称 数量) ...)`（数量降序）；`tags` 指定标签（如 `'("规格" "胸径")`）返回
+  `((名称 规格... 数量) ...)`（按块名+属性值字典序）；`tags='all`/t 自动收集全部属性。
+- 交互 `at-stat:mmtj` 新增提示 `按块属性分组 [不分组(N)/规格+胸径(S)/自定义(C)]<N>`，
+  表头按属性列动态生成，指定面积追加行自动补齐列；`at-stat:ai-mmtj (blk-names area-ent opts)`
+  新增第三参 `opts`（键 `attrs`），旧两参数调用行为不变。
+- `test.lsp` 补充字典序/标签归一化/属性取值/分组/缺失属性/全属性收集/面积行补齐等
+  纯逻辑自测；`pkg.lsp` 版本 0.0.15 → 0.0.16，README 补充说明与示例。
+- 状态：`atlisp-lint --only-errors` 0 error；CAD 真机 `new_document` 返回
+  `RPC_E_SERVERCALL_RETRYLATER`（应用忙），未执行 CAD 真机测试。

@@ -54,6 +54,53 @@
                            (equal "custom" (at-stat:area-mode-normalize 'custom))
                            (equal "area" (at-stat:area-mode-normalize nil))))
 
+  ;; 苗木规格分组纯函数
+  (at-stat:test-check "mmtj str-cmp lt"
+                      (= -1 (at-stat:mmtj-str-cmp "A" "B")))
+  (at-stat:test-check "mmtj str-cmp eq"
+                      (= 0 (at-stat:mmtj-str-cmp "香樟" "香樟")))
+  (at-stat:test-check "mmtj str-cmp gt"
+                      (= 1 (at-stat:mmtj-str-cmp "B" "A")))
+  (at-stat:test-check "mmtj tags normalize"
+                      (and (null (at-stat:mmtj-tags-normalize nil))
+                           (equal '("规格") (at-stat:mmtj-tags-normalize "规格"))
+                           (equal 'all (at-stat:mmtj-tags-normalize 'all))
+                           (equal 'all (at-stat:mmtj-tags-normalize t))
+                           (equal '("规格" "胸径") (at-stat:mmtj-tags-normalize '(" 规格 " "胸径" "")))))
+  (at-stat:test-check "mmtj attr val"
+                      (and (equal "Φ15" (at-stat:mmtj-attr-val '(("规格" . " Φ15 ")) "规格"))
+                           (equal "" (at-stat:mmtj-attr-val '(("规格" . "Φ15")) "胸径"))
+                           (equal "" (at-stat:mmtj-attr-val nil "规格"))))
+  (setq rows '(("香樟" (("规格" . "Φ15") ("胸径" . "15")))
+               ("银杏" (("规格" . "Φ10") ("胸径" . "10")))
+               ("香樟" (("规格" . "Φ15") ("胸径" . "15")))
+               ("香樟" (("规格" . "Φ10") ("胸径" . "10")))))
+  (at-stat:test-check "mmtj group by name"
+                      (equal '(("香樟" 2) ("银杏" 1))
+                             (at-stat:mmtj-group rows nil)))
+  (at-stat:test-check "mmtj group by spec"
+                      (equal '(("香樟" "Φ10" "10" 1)
+                               ("香樟" "Φ15" "15" 2)
+                               ("银杏" "Φ10" "10" 1))
+                             (at-stat:mmtj-group rows '("规格" "胸径"))))
+  (at-stat:test-check "mmtj group missing attr"
+                      (equal '(("香樟" "Φ15" "" 1))
+                             (at-stat:mmtj-group
+                              '(("香樟" (("规格" . "Φ15"))))
+                              '("规格" "胸径"))))
+  (at-stat:test-check "mmtj group all tags"
+                      (equal '(("香樟" "Φ15" "15" 2))
+                             (at-stat:mmtj-group
+                              '(("香樟" (("规格" . "Φ15") ("胸径" . "15")))
+                                ("香樟" (("胸径" . "15") ("规格" . "Φ15"))))
+                              'all)))
+  (at-stat:test-check "mmtj area row pad"
+                      (equal '("指定面积" "" "" 1.5)
+                             (at-stat:mmtj-area-row "指定面积" 1.5 4)))
+  (at-stat:test-check "mmtj area row 2col"
+                      (equal '("指定面积" 1.5)
+                             (at-stat:mmtj-area-row "指定面积" 1.5 2)))
+
   ;; 字段联动纯函数
   (at-stat:test-check "field fmt area"
                       (equal "%lu2%pr4%ct8[0.0001]"

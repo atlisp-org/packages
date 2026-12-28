@@ -26,7 +26,7 @@
 | 统计表格 → 文字筛选导出 | `(at-stat:text-export)` | 按图层/关键字筛选文字，导出内容/图层/样式/字高/坐标 |
 | Excel表格 → 导入CAD表格 | `(at-stat:excel2table)` | 读 Excel/CSV 已用区域绘制表格（线+文字，支持合并单元格） |
 | 统计表格 → 文字计算 | `(at-stat:cale-txt)` | 求文字中数值表达式的和/积 |
-| 统计表格 → 苗木统计表 | `(at-stat:mmtj)` | 苗木名称/规格/数量统计表 |
+| 统计表格 → 苗木统计表 | `(at-stat:mmtj)` | 苗木名称/规格/数量统计表（可按块属性规格/胸径分组） |
 | 统计表格 → 字段联动统计表 | `(at-stat:field-table)` | 每图元一行，图层/面积/长度单元格用 FIELD 引用源对象，改图后更新 |
 
 ## 函数
@@ -54,7 +54,8 @@
 | `at-stat:mark-lengths` / `at-stat:text-length` | 线段长度标注 |
 | `at-stat:text2excel-data` / `at-stat:text2excel` | 文字矩阵提取 / 输出 CSV-XLSX |
 | `at-stat:eval-txt-num` / `at-stat:cale-txt` | 文字表达式安全求值 / 批量文字计算 |
-| `at-stat:mmtj-data` / `at-stat:mmtj` | 苗木统计数据 / 苗木统计表 |
+| `at-stat:mmtj-data` / `at-stat:mmtj` | 苗木统计数据（`(names tags)`，`tags` 指定属性标签按规格分组，nil 仅按块名）/ 苗木统计表（交互可选规格+胸径/自定义属性分组） |
+| `at-stat:mmtj-group` / `at-stat:mmtj-attrs` / `at-stat:mmtj-area-row` | 纯函数按块名+属性值分组计数 / 读取 INSERT 属性 alist / 面积追加行按列数补齐 |
 | `at-stat:excel2table-data` / `at-stat:excel-draw` / `at-stat:excel2table` | Excel/CSV 数据读取 / 表格绘制 / 交互导入 |
 
 ## AI 调用
@@ -78,7 +79,7 @@
 | `at-stat:ai-text2excel` | `(ents out-file rows cols)` 文字 / 输出文件 / 行列数 | 二维矩阵 |
 | `at-stat:ai-text-export` | `(ss out-file layers keywords mode)` 选择集或文字列表 / 输出文件 / 图层列表 / 关键字列表 / `"include"`或`"exclude"` | 二维矩阵（内容/图层/样式/字高/X/Y） |
 | `at-stat:ai-cale-txt` | `(ents op result-pt)` 文字 / `"sum"`/`"prod"` / 结果放置点 | 数值 |
-| `at-stat:ai-mmtj` | `(blk-names area-ent)` 苗木块名列表（nil=全部）/ 面积边界（nil=不追加） | `((名称 数量) ...)` |
+| `at-stat:ai-mmtj` | `(blk-names area-ent opts)` 苗木块名列表（nil=全部）/ 面积边界（nil=不追加）/ 选项 alist（`attrs`=属性标签列表、单标签字符串或 `'all`/`t` 自动收集全部属性；nil=仅按块名） | 仅按名称 `((名称 数量) ...)`；按属性分组 `((名称 规格... 数量) ...)` |
 | `at-stat:ai-hatch-area` | `(ents factor)` 填充表 / 换算系数（nil=1e-6） | `((图案 面积 数量) ...)` |
 | `at-stat:ai-hatch-area-table` | `(ents pt factor)` 填充表 / 表格插入点 / 换算系数 | 表格 ename |
 | `at-stat:ai-excel2table` | `(file pt sheet col-widths row-height text-height layer)` Excel/CSV 文件 / 插入点(左上角) / 工作表名（nil=第一张）/ 列宽表（nil=自动）/ 行高（nil=2×字高）/ 字高（nil=`@::scale 3.5`）/ 图层（nil=当前） | 表格图元 ename 表（线+文字）；失败 nil |
@@ -170,7 +171,7 @@
 ## 作者
 
 - **VitalGG** - vitalgg@gmail.com
-- 版本: 0.0.12
+- 版本: 0.0.16
 - 分类: Common
 - 网站: http://atlisp.cn
 
@@ -255,6 +256,30 @@ FIELD 表达式引用源对象（`Object(%<\_ObjId ...>)`），修改源图元�
   '((title . "房间面积表") (area-factor . 0.0001) (area-prec . 2)))
 (at-stat:field-expr (car (entsel)) "area" '((area-prec . 2)))
 ```
+
+## 苗木统计规格分组（area.lsp，2026-12-28）
+
+在原有按块名计数基础上，支持按块属性（默认 `规格` / `胸径`，也可自定义标签或自动收集全部属性）分组统计。
+
+| 函数 | 说明 |
+|---|---|
+| `at-stat:mmtj-attrs` | 读取 INSERT 属性 alist `((标签 . 值) ...)`（沿 `entnext` 遍历 ATTRIB，无属性返回 nil） |
+| `at-stat:mmtj-tags-normalize` | 归一化标签参数：nil / 单标签字符串 / 标签列表 / `'all` 或 `t` |
+| `at-stat:mmtj-attr-val` | 按标签取属性值（大小写不敏感、去空白，缺失返回 `""`） |
+| `at-stat:mmtj-group` | 纯函数：行数据 `((块名 属性alist) ...)` 按块名+所选属性值分组计数 |
+| `at-stat:mmtj-area-row` | 面积追加行按实际列数补齐（首列“指定面积”、中间空串、末列面积） |
+| `at-stat:mmtj-data` | `(names tags)`；`tags=nil` 保持旧输出 `((名称 数量) ...)`（数量降序）；指定标签输出 `((名称 规格... 数量) ...)`（按块名+属性值字典序） |
+| `at-stat:ai-mmtj` | `(blk-names area-ent opts)`；`opts` 键 `attrs` 指定分组属性，旧两参数调用行为不变 |
+
+```lisp
+(at-stat:mmtj-data nil '("规格" "胸径"))
+;; => (("香樟" "Φ10" "10" 1) ("香樟" "Φ15" "15" 2) ...)
+(at-stat:ai-mmtj nil nil '((attrs . ("规格" "胸径"))))
+(at-stat:ai-mmtj nil nil '((attrs . all)))   ;; 自动收集块上全部属性标签
+```
+
+交互 `at-stat:mmtj` 在统计范围选择后新增提示 `按块属性分组 [不分组(N)/规格+胸径(S)/自定义(C)]<N>`；
+表头随属性列动态生成（名称 + 属性标签 + 数量）。
 
 ## 三角网数据交换（stat-extra.lsp，2026-12-08）
 

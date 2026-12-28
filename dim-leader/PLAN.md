@@ -81,7 +81,7 @@
 
 > N 为本次复查新发现；原 I/F/R 编号全部保留，状态就地更新。
 
-- **N1 `eval-place` 未走网格（P1，0.5h）**：`avoid-leader=1` 时 :786 走 `eval-place`，其内部 :211 仍对 `placed` 全表线性扫（含 obstacles，5000+ 项）。网格已建好却没接上，`avoid=1` 仍是 O(n³)。
+- ~~**N1 `eval-place` 未走网格（P1，0.5h）**~~ **✅ 已完成（2026-12-28）**：新增 `dim-leader:rec-bounds`（已放置记录的联合包围盒=文本盒+两条引线端点）与 `dim-leader:eval-place-grid`（只查候选盒及引线包围盒覆盖的网格格子，去重后按原判据算 `(hit cross)`），`dim-leader:layout` 在 `avoid-leader=1` 时的两处 `eval-place` 调用改走网格版；网格建表/插入 `make-grid`/`grid-put`/`grid-add` 统一按联合包围盒分桶，布局 0/4 的网格初始化直接使用完整记录，确保引线伸入候选区的已放置项不被漏查。离线等价校验：500 组随机候选与全表 `eval-place` 结果 0 差异。原记录：`avoid-leader=1` 时 :786 走 `eval-place`，其内部 :211 仍对 `placed` 全表线性扫（含 obstacles，5000+ 项）。网格已建好却没接上，`avoid=1` 仍是 O(n³)。
 - **N2 走廊后处理是新的性能瓶颈（P1，0.5h）**：:852-866 每个标签试 5 条走廊 × `route-cross` 全量扫 `boxes`。500 标签 ≈ 3.75M 次 `seg-rect-hit`（每次含 2 次 `pt-in-rect` + 4 次 `seg-seg-hit`）≈ 2200 万次浮点比较。网格修完后这一段就是新的主瓶颈。
 - ~~**N3 全局变量在函数体中间裸 setq（P0，0.1h）**~~ **✅ 已完成（2026-12-27）**：`dim-leader:*chip-error*` / `dim-leader:*unplaced*` 改为在 `dim-leader:run` 入口一次性重置，移除 `layout-chip`（原 :593）与 `layout-compact`（`chip.lsp`）函数体中的裸 setq；加载时初始化 `*unplaced*`。同时修掉 `run-inner` 的 `setq` 中 `*unplaced* nil` 排在 `laid` 计算之后导致计数被清零的顺序问题。
 - **N4 `free` 未进私有变量表（P1，0.1h）**：:796/:807 在 `dim-leader:layout` 里 setq `free` 但 `/` 表里没有它 → 泄漏为全局（lint 2 条）。每轮 k 都重置为 nil，功能上侥幸正确，仍是全局污染。
@@ -152,7 +152,7 @@
 - ~~**R1 抽 `dim-leader:text-metrics`（P0，1h）**~~ **✅ 已完成（2026-12-27）**：新增 `dim-leader:text-extents`（唯一 `textbox` 兜底局部盒入口，`text-box` 也改为复用）与 `dim-leader:text-metrics ent` → `(rx ry w h layer rot)`，9 种布局（`dim-leader.lsp` 的 0/1/2/3/4/5/6、`chip.lsp` 的 7、`channels.lsp` 的 8）全部改为调用该函数，删掉逐布局复制的 11/10 + 40 + 41 + `textbox` 兜底片段；`text-box` 的 TBOX2 与 I1 兜底由此收敛到 `text-extents`/`text-metrics`，外部返回值契约不变。原记录：取 11/10 + 40 + 41 + `textbox` 兜底的同一段逻辑在 :626-643、:736-753、:875-891、:927-942、:991-1010、:1129-1148、:1191-1210 共 7 处复制。抽 `(dim-leader:text-metrics ent)` → `(rx ry w h layer rot ...)`，6 个布局各减约 15 行，并把 I1 兜底与 I4 的 TBOX2 修正收敛到唯一一处。**这是 I4 的前置。**
 - **R2 统一布局结果契约（P1，1.5h）**：6/8 两种记录统一为 8 元素（0/1/2/3 补 `hj=0 vj=0`），在文件头写死契约，`run` 改为显式分派，消除"靠短记录的 nil"隐式判别。
 - **R3 布局拆分 + 名称注册表（P2，2.5h）**：9 种布局散在 3 个文件靠魔数 0-8 选择。拆为 `dim-leader-layout-N.lsp`（同步改 pkg.lsp `:FILES`），配置改填名字，`*layout-names*` 与分派表合一。
-- ~~**R4 障碍集空间索引**~~ **代码已改（未提交）** —— 均匀网格已实现于 :67-173；**N1/N2 是同一索引的剩余两处接入点**。
+- ~~**R4 障碍集空间索引**~~ **代码已改（未提交）** —— 均匀网格已实现于 :67-173；N1 已接入（`eval-place-grid`），N2 是同一索引剩余的一处接入点。
 - **R5 纯几何核心可测化（P1，3h）**：纯函数（box/seg/route/grid/ch-*）补单测，参照 `base/test.lsp` 的 `push-var`/`pop-var` 写法；语法层用 `atlisp-lint --sbcl`。**先补测试再动布局**——这是后续所有几何改动的安全网。
 - **R6 算图与写图分离（P1，1.5h）**：`run` 拆成 计算布局 → 预览/确认 → 提交写图。为 F1 试运行、F8 导出、I5 回滚提供落点。
 
@@ -286,7 +286,7 @@ R2（1.5h 统一契约）→ R3（2.5h 布局拆分 + 名称注册表）→ I14�
 | ~~R1 text-metrics~~ | — | — | 已完成 | ✅ 抽 `text-extents`/`text-metrics`，9 布局复用、减重复块约 90 行 |
 | ~~I4 盒计算 + 72/73~~ | — | — | 已完成 | ✅ 官方 TBOX2 公式，支持任意旋转与 72/73 |
 | R5 纯核心单测 | P1 | 3.0h | 3 | 后续改动的前提 |
-| N1 eval-place 走网格 | P1 | 0.5h | 3 | — |
+| ~~N1 eval-place 走网格~~ | — | — | 已完成 | ✅ 新增 `eval-place-grid` + 记录联合包围盒分桶，布局 0 `avoid-leader=1` 改走网格，离线 500 组等价校验 0 差异 |
 | N2+I8 route-cross 走网格 | P1 | 1.0h | 3 | — |
 | F1 选择范围+试运行 | P1 | 2.0h | 4 | 依赖 R6 |
 | F2 引线着陆段 | P1 | 1.5h | 4 | — |

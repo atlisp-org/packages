@@ -98,19 +98,36 @@
     (setq k (1- k)))
   out)
 
-(defun dim-leader:make-grid (items cw ch / gminx gminy maxx maxy spanx spany nx ny rows j i b g row)
-  "用盒表 items 建 cw x ch 的均匀网格索引，返回 (gminx gminy nx ny cw ch rows all)。
-items 会被装入桶中(all 即 items)，之后新增的盒用 dim-leader:grid-add 插入。"
+(defun dim-leader:rec-bounds (p / x0 y0 x1 y1 k x y)
+  "返回已放置记录 p 的联合包围盒 (minx miny maxx maxy)：文本盒 + 两条引线端点。
+p 为 4 元盒表时直接返回盒范围。网格按联合盒分桶，eval-place 才能找到
+文本盒在外但引线伸入候选区的已放置项。"
+  (setq x0 (nth 0 p) y0 (nth 2 p) x1 (nth 1 p) y1 (nth 3 p) k 4)
+  (while (<= k 10)
+    (setq x (nth k p) y (nth (1+ k) p))
+    (if (and (numberp x) (numberp y))
+      (progn
+        (if (< x x0) (setq x0 x))
+        (if (> x x1) (setq x1 x))
+        (if (< y y0) (setq y0 y))
+        (if (> y y1) (setq y1 y))))
+    (setq k (+ k 2)))
+  (list x0 y0 x1 y1))
+
+(defun dim-leader:make-grid (items cw ch / gminx gminy maxx maxy spanx spany nx ny rows j i b g row rb)
+  "用盒表/已放置记录表 items 建 cw x ch 的均匀网格索引，返回 (gminx gminy nx ny cw ch rows all)。
+items 会被装入桶中(all 即 items)，之后新增的项用 dim-leader:grid-add 插入。"
   (setq cw (max 1.0e-6 cw) ch (max 1.0e-6 ch))
   (if (null items)
     (setq gminx 0.0 gminy 0.0 nx 2 ny 2)
     (progn
       (setq gminx 1.0e30 gminy 1.0e30 maxx -1.0e30 maxy -1.0e30)
       (foreach b items
-        (if (< (nth 0 b) gminx) (setq gminx (nth 0 b)))
-        (if (> (nth 1 b) maxx) (setq maxx (nth 1 b)))
-        (if (< (nth 2 b) gminy) (setq gminy (nth 2 b)))
-        (if (> (nth 3 b) maxy) (setq maxy (nth 3 b))))
+        (setq rb (dim-leader:rec-bounds b))
+        (if (< (nth 0 rb) gminx) (setq gminx (nth 0 rb)))
+        (if (> (nth 2 rb) maxx) (setq maxx (nth 2 rb)))
+        (if (< (nth 1 rb) gminy) (setq gminy (nth 1 rb)))
+        (if (> (nth 3 rb) maxy) (setq maxy (nth 3 rb))))
       ;; 两侧各留 50% 余量，使后续插入多数不必重建
       (setq spanx (+ (- maxx gminx) cw)
             spany (+ (- maxy gminy) ch)
@@ -133,13 +150,14 @@ items 会被装入桶中(all 即 items)，之后新增的盒用 dim-leader:grid-
   (setq g (dim-leader:lst-set g 7 items))
   g)
 
-(defun dim-leader:grid-put (g b / cw ch i0 i1 j0 j1 i j rows newrow)
-  "把盒 b 插入索引 g 的桶中（假定 b 在范围内），返回新索引。不维护 all。"
-  (setq cw (nth 4 g) ch (nth 5 g) rows (nth 6 g)
-        i0 (dim-leader:grid-clamp (fix (/ (- (nth 0 b) (nth 0 g)) cw)) 0 (1- (nth 2 g)))
-        i1 (dim-leader:grid-clamp (fix (/ (- (nth 1 b) (nth 0 g)) cw)) 0 (1- (nth 2 g)))
-        j0 (dim-leader:grid-clamp (fix (/ (- (nth 2 b) (nth 1 g)) ch)) 0 (1- (nth 3 g)))
-        j1 (dim-leader:grid-clamp (fix (/ (- (nth 3 b) (nth 1 g)) ch)) 0 (1- (nth 3 g)))
+(defun dim-leader:grid-put (g b / cw ch i0 i1 j0 j1 i j rows newrow rb)
+  "把盒/记录 b 插入索引 g 的桶中（假定 b 在范围内），返回新索引。不维护 all。"
+  (setq rb (dim-leader:rec-bounds b)
+        cw (nth 4 g) ch (nth 5 g) rows (nth 6 g)
+        i0 (dim-leader:grid-clamp (fix (/ (- (nth 0 rb) (nth 0 g)) cw)) 0 (1- (nth 2 g)))
+        i1 (dim-leader:grid-clamp (fix (/ (- (nth 2 rb) (nth 0 g)) cw)) 0 (1- (nth 2 g)))
+        j0 (dim-leader:grid-clamp (fix (/ (- (nth 1 rb) (nth 1 g)) ch)) 0 (1- (nth 3 g)))
+        j1 (dim-leader:grid-clamp (fix (/ (- (nth 3 rb) (nth 1 g)) ch)) 0 (1- (nth 3 g)))
         j j0)
   (while (<= j j1)
     (setq newrow (nth j rows)
@@ -151,15 +169,16 @@ items 会被装入桶中(all 即 items)，之后新增的盒用 dim-leader:grid-
     (setq j (1+ j)))
   (list (nth 0 g) (nth 1 g) (nth 2 g) (nth 3 g) cw ch rows (nth 7 g)))
 
-(defun dim-leader:grid-add (g b)
-  "把盒 b 插入索引 g；超出网格范围时按新范围重建（等比增长，只重建 O(log) 次）。
-b 越界的判据是它超出了 [gminx, gminx+nx*cw] x [gminy, gminy+ny*ch]。
+(defun dim-leader:grid-add (g b / rb)
+  "把盒/记录 b 插入索引 g；超出网格范围时按新范围重建（等比增长，只重建 O(log) 次）。
+b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, gminy+ny*ch]。
 不越界时必须走 grid-put 真的塞进桶里，只 append 到 all 是不够的——
 那样后续 box-hit-grid 查不到新盒，会误判成空位，布局 0/4 就会让每个标签原地落位。"
-  (if (or (< (nth 0 b) (nth 0 g))
-          (> (nth 1 b) (+ (nth 0 g) (* (nth 2 g) (nth 4 g))))
-          (< (nth 2 b) (nth 1 g))
-          (> (nth 3 b) (+ (nth 1 g) (* (nth 3 g) (nth 5 g)))))
+  (setq rb (dim-leader:rec-bounds b))
+  (if (or (< (nth 0 rb) (nth 0 g))
+          (> (nth 2 rb) (+ (nth 0 g) (* (nth 2 g) (nth 4 g))))
+          (< (nth 1 rb) (nth 1 g))
+          (> (nth 3 rb) (+ (nth 1 g) (* (nth 3 g) (nth 5 g)))))
     (dim-leader:make-grid (append (nth 7 g) (list b)) (nth 4 g) (nth 5 g))
     (dim-leader:lst-set (dim-leader:grid-put g b) 7 (cons b (nth 7 g)))))
 
@@ -228,6 +247,43 @@ b 越界的判据是它超出了 [gminx, gminx+nx*cw] x [gminy, gminy+ny*ch]。
                 (dim-leader:seg-rect-hit (nth 4 p) (nth 5 p) (nth 6 p) (nth 7 p) bl br bb bt)
                 (dim-leader:seg-rect-hit (nth 8 p) (nth 9 p) (nth 10 p) (nth 11 p) bl br bb bt))
           (setq cross (1+ cross))))))
+  (list hit cross))
+
+;; 网格版 eval-place：只扫描候选盒及其引线包围盒覆盖到的格子，
+;; 逐一去重后按与原函数相同的判据计算 (hit cross)。
+;; 网格按记录联合包围盒(文本盒+引线端点)分桶，故引线伸入候选区的项不会被漏掉。
+(defun dim-leader:eval-place-grid (grid bl br bb bt s1x1 s1y1 s1x2 s1y2 s2x1 s2y1 s2x2 s2y2
+                                   / hit cross p minx miny maxx maxy i0 i1 j0 j1 i j seen)
+  "网格版评估候选放置，返回 (hit cross)，语义与 dim-leader:eval-place 一致。"
+  (setq minx (min bl s1x1 s1x2 s2x1 s2x2)
+        maxx (max br s1x1 s1x2 s2x1 s2x2)
+        miny (min bb s1y1 s1y2 s2y1 s2y2)
+        maxy (max bt s1y1 s1y2 s2y1 s2y2)
+        hit nil
+        cross 0
+        seen nil
+        i0 (dim-leader:grid-clamp (fix (/ (- minx (nth 0 grid)) (nth 4 grid))) 0 (1- (nth 2 grid)))
+        i1 (dim-leader:grid-clamp (fix (/ (- maxx (nth 0 grid)) (nth 4 grid))) 0 (1- (nth 2 grid)))
+        j0 (dim-leader:grid-clamp (fix (/ (- miny (nth 1 grid)) (nth 5 grid))) 0 (1- (nth 3 grid)))
+        j1 (dim-leader:grid-clamp (fix (/ (- maxy (nth 1 grid)) (nth 5 grid))) 0 (1- (nth 3 grid)))
+        i i0)
+  (while (<= i i1)
+    (setq j j0)
+    (while (<= j j1)
+      (foreach p (nth i (nth j (nth 6 grid)))
+        (if (not (member p seen))
+          (progn
+            (setq seen (cons p seen))
+            (if (and (> (nth 13 p) minx) (< (nth 12 p) maxx))
+              (if (and (> (nth 1 p) bl) (< (nth 0 p) br) (> (nth 3 p) bb) (< (nth 2 p) bt))
+                (setq hit t)
+                (if (or (dim-leader:seg-rect-hit s1x1 s1y1 s1x2 s1y2 (nth 0 p) (nth 1 p) (nth 2 p) (nth 3 p))
+                        (dim-leader:seg-rect-hit s2x1 s2y1 s2x2 s2y2 (nth 0 p) (nth 1 p) (nth 2 p) (nth 3 p))
+                        (dim-leader:seg-rect-hit (nth 4 p) (nth 5 p) (nth 6 p) (nth 7 p) bl br bb bt)
+                        (dim-leader:seg-rect-hit (nth 8 p) (nth 9 p) (nth 10 p) (nth 11 p) bl br bb bt))
+                  (setq cross (1+ cross))))))))
+      (setq j (1+ j)))
+    (setq i (1+ i)))
   (list hit cross))
 
 ;; 列表第 idx 位置设为 val
@@ -781,7 +837,7 @@ b 越界的判据是它超出了 [gminx, gminx+nx*cw] x [gminy, gminy+ny*ch]。
                           cand-cost by elbow_x attach_y anchor_x anchor_y cx cy ev cross0 avoid
                           s1x1 s1y1 s1x2 s1y2 s2x1 s2y1 s2x2 s2y2
                           boxes newres xms xm pl nx bestnx ex
-                          grid gbox free)
+                          grid free)
   (setq gap (@:get-config 'dim-leader:gap)
         rotallow (= 1 (@:get-config 'dim-leader:rotate))
         avoid (= 1 (@:get-config 'dim-leader:avoid-leader))
@@ -812,9 +868,7 @@ b 越界的判据是它超出了 [gminx, gminx+nx*cw] x [gminy, gminy+ny*ch]。
     (setq klist (append klist (list k (- k))))
     (setq k (1+ k)))
   (setq placed obstacles res nil
-        gbox (mapcar (function (lambda (p) (list (nth 0 p) (nth 1 p) (nth 2 p) (nth 3 p))))
-                     placed)
-        grid (dim-leader:make-grid gbox (+ maxw gap) (+ maxh gap)))
+        grid (dim-leader:make-grid placed (+ maxw gap) (+ maxh gap)))
   (foreach it items
     (setq ctr (nth 0 it) ent (nth 1 it)
           base_x (nth 2 it) base_y (nth 3 it)
@@ -826,7 +880,7 @@ b 越界的判据是它超出了 [gminx, gminx+nx*cw] x [gminy, gminy+ny*ch]。
           s2x1 cx s2y1 base_y s2x2 base_x s2y2 base_y
           best nil bestcost nil)
     (setq ev (if avoid
-               (dim-leader:eval-place placed bl br bb bt s1x1 s1y1 s1x2 s1y2 s2x1 s2y1 s2x2 s2y2)
+               (dim-leader:eval-place-grid grid bl br bb bt s1x1 s1y1 s1x2 s1y2 s2x1 s2y1 s2x2 s2y2)
                (list (dim-leader:box-hit-grid grid bl br bb bt) 0)))
     (if (and (not (car ev)) (zerop (cadr ev)))
       (setq best (list 0 base_x base_y bl br bb bt s1x1 s1y1 s1x2 s1y2 s2x1 s2y1 s2x2 s2y2)))
@@ -859,7 +913,7 @@ b 越界的判据是它超出了 [gminx, gminx+nx*cw] x [gminy, gminy+ny*ch]。
                       (setq s1x1 cx s1y1 cy s1x2 cx s1y2 ay s2x1 cx s2y1 ay s2x2 ax s2y2 ay)
                       (setq s1x1 cx s1y1 cy s1x2 cx s1y2 ay
                             s2x1 cx s2y1 ay s2x2 (- ax (/ h 2.0)) s2y2 ay))
-                    (setq ev (dim-leader:eval-place placed bl br bb bt s1x1 s1y1 s1x2 s1y2 s2x1 s2y1 s2x2 s2y2)
+                    (setq ev (dim-leader:eval-place-grid grid bl br bb bt s1x1 s1y1 s1x2 s1y2 s2x1 s2y1 s2x2 s2y2)
                           cross0 (cadr ev))))
                 (setq cand-cost (+ (abs (* k (if (= rot 90) pitch90 pitch0)))
                                    (abs (* oo step))
@@ -1155,7 +1209,7 @@ b 越界的判据是它超出了 [gminx, gminx+nx*cw] x [gminy, gminy+ny*ch]。
 ;; ---------------------------------------------------------------------------
 (defun dim-leader:layout-4dir (matched obstacles / gap levelH maxw maxh items m ctr ent tm w h
                                placed res cx cy off d d0 bl br bb bt best ax ay hj vj route Cx Cy n dlist
-                               grid gbox)
+                               grid)
   (setq gap (@:get-config 'dim-leader:gap) maxw 0.0 maxh 0.0 items nil)
   (foreach m matched
     (setq ctr (nth 0 m) ent (nth 1 m)
@@ -1172,9 +1226,7 @@ b 越界的判据是它超出了 [gminx, gminx+nx*cw] x [gminy, gminy+ny*ch]。
   (setq Cx (/ Cx n) Cy (/ Cy n))
   (setq items (vl-sort items (function (lambda (a b) (< (cadr (nth 0 a)) (cadr (nth 0 b)))))))
   (setq placed obstacles res nil
-        gbox (mapcar (function (lambda (p) (list (nth 0 p) (nth 1 p) (nth 2 p) (nth 3 p))))
-                     placed)
-        grid (dim-leader:make-grid gbox (+ maxw gap) (+ maxh gap)))
+        grid (dim-leader:make-grid placed (+ maxw gap) (+ maxh gap)))
   (foreach m items
     (setq ctr (nth 0 m) ent (nth 1 m) cx (car ctr) cy (cadr ctr) w (nth 4 m) h (nth 5 m))
     ;; 主方向：按相对重心的方位

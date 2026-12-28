@@ -259,6 +259,203 @@
   rows
 )
 
+(defun at-hotel:str-has (s sub / up)
+  "判断字符串 s 是否包含子串 sub（忽略 ASCII 大小写）。"
+  "T 或 nil"
+  "(at-hotel:str-has \"D-01\" \"d-\")"
+  (setq up (strcase (at-hotel:str s)))
+  (if (vl-string-search (strcase (at-hotel:str sub)) up) T nil)
+)
+
+(defun at-hotel:door-kind-classify (kind code / k c)
+  "按类型/编号分类门窗：返回 FIRE / BATH / ROOM / WINDOW / OPEN。
+  编号关键字：FM/FHM/FD/防火=防火门，BATH/WC/卫生间/浴室=卫生间门，
+  WINDOW/W- 开头或 KIND=WINDOW 为窗，DOOR/D- 为房门。
+  示例: (at-hotel:door-kind-classify \"DOOR\" \"FM-01\") => \"FIRE\""
+  "字符串"
+  "(at-hotel:door-kind-classify \"DOOR\" \"FHM-01\")"
+  (setq k (strcase (at-hotel:trim (at-hotel:str kind)))
+        c (strcase (at-hotel:trim (at-hotel:str code))))
+  (cond
+    ((or (= k "WINDOW") (= k "WIN") (= k "窗")
+         (at-hotel:str-has c "WINDOW"))
+      "WINDOW")
+    ((or (= k "FIRE") (= k "FD") (= k "防火门")
+         (at-hotel:str-has k "FIRE")
+         (at-hotel:str-has c "FHM") (at-hotel:str-has c "FM")
+         (at-hotel:str-has c "FD-") (at-hotel:str-has c "防火"))
+      "FIRE")
+    ((or (= k "BATH") (= k "WC") (= k "卫生间门")
+         (at-hotel:str-has k "BATH")
+         (at-hotel:str-has c "BATH") (at-hotel:str-has c "WC")
+         (at-hotel:str-has c "卫生间") (at-hotel:str-has c "浴室"))
+      "BATH")
+    ((or (= k "DOOR") (= k "D") (= k "门")
+         (at-hotel:str-has c "DOOR"))
+      "ROOM")
+    (t "OPEN")
+  )
+)
+
+(defun at-hotel:door-spec (kind code width height /
+                           cls fw leaf-w leaf-h hw label)
+  "返回门窗门套与五金配置规格列表：
+  (分类名称 分类码 门套宽mm 门扇宽mm 门扇高mm 五金配置)。
+  房门/防火门套宽 60mm，卫生间门套宽 50mm，窗与普通洞口无门套；
+  门扇尺寸 = 洞宽-2*门套宽 × 洞高-门套宽，窗取洞口尺寸。
+  示例: (at-hotel:door-spec \"DOOR\" \"D-01\" 900 2100)"
+  "6 元列表"
+  "(at-hotel:door-spec \"DOOR\" \"D-01\" 900 2100)"
+  (setq cls (at-hotel:door-kind-classify kind code))
+  (cond
+    ((= cls "FIRE")
+      (setq label "防火门" fw 60.0
+            hw "防火门锁+闭门器+防火合页x3+门吸+顺序器"))
+    ((= cls "BATH")
+      (setq label "卫生间门" fw 50.0
+            hw "卫浴门锁+合页x3+门吸"))
+    ((= cls "ROOM")
+      (setq label "房门" fw 60.0
+            hw "房门锁+合页x3+门吸"))
+    ((= cls "WINDOW")
+      (setq label "窗" fw 0.0
+            hw "窗执手x2+滑撑x2+窗锁"))
+    (t
+      (setq label "洞口" fw 0.0 hw "—"))
+  )
+  (if (and (numberp width) (> width 0.0)
+           (numberp height) (> height 0.0))
+    (if (> fw 0.0)
+      (setq leaf-w (max 0.0 (- width (* 2.0 fw)))
+            leaf-h (max 0.0 (- height fw)))
+      (setq leaf-w width leaf-h height))
+    (setq leaf-w 0.0 leaf-h 0.0)
+  )
+  (list label cls fw leaf-w leaf-h hw)
+)
+
+(defun at-hotel:hardware-parse (s / out tok pos p qty name)
+  "解析五金配置字符串（用 + 分隔，单项可用 xN 表示数量），
+  返回 ((五金名称 数量) ...)。空串/— 返回 nil。
+  示例: (at-hotel:hardware-parse \"门锁+合页x3\")"
+  "二元列表或 nil"
+  "(at-hotel:hardware-parse \"房门锁+合页x3\")"
+  (setq out nil)
+  (foreach tok (at-hotel:split (at-hotel:str s) "+")
+    (setq tok (at-hotel:trim tok))
+    (if (and (/= tok "") (/= tok "—"))
+      (progn
+        (setq pos nil)
+        (foreach m '("x" "X")
+          (if (null pos)
+            (progn
+              (setq p (vl-string-search m tok))
+              (if p (setq pos p))
+            )
+          )
+        )
+        (if (and pos (> pos 0))
+          (setq name (at-hotel:trim (substr tok 1 pos))
+                qty (atoi (substr tok (+ pos 2))))
+          (setq name tok qty 1)
+        )
+        (if (<= qty 0) (setq qty 1))
+        (if (/= name "")
+          (setq out (append out (list (list name qty))))
+        )
+      )
+    )
+  )
+  out
+)
+
+(defun at-hotel:hardware-upsert (rows name qty / out hit row)
+  "把一条五金数量合并进汇总行表（行格式：名称 数量 门窗数）。"
+  "二维表"
+  "(at-hotel:hardware-upsert nil \"合页\" 3)"
+  (setq out nil hit nil)
+  (foreach row rows
+    (if (and (not hit) (= (car row) name))
+      (setq out (cons (list name (+ (nth 1 row) qty) (1+ (nth 2 row))) out)
+            hit T)
+      (setq out (cons row out))
+    )
+  )
+  (if hit
+    (reverse out)
+    (append rows (list (list name qty 1)))
+  )
+)
+
+(defun at-hotel:ai-door-schedule (file /
+                                  rooms rec items it spec code kind rows)
+  "导出门套与五金表（在门窗表基础上补充分类、门套宽、门扇尺寸、五金配置）。
+  分类：房门 / 卫生间门 / 防火门 / 窗 / 洞口；file 非空时写 UTF-8 CSV。
+  返回二维表：楼层 房号 编号 类型 分类 洞宽mm 洞高mm 门套宽mm 门扇尺寸mm 五金配置。
+  示例: (at-hotel:ai-door-schedule \"d:/hotel-doors.csv\")"
+  "二维表或 nil"
+  "(at-hotel:ai-door-schedule \"d:/hotel-doors.csv\")"
+  (setq rooms (at-hotel:room-list)
+        rows (list
+               (list "楼层" "房号" "编号" "类型" "分类"
+                     "洞宽mm" "洞高mm" "门套宽mm" "门扇尺寸mm" "五金配置")))
+  (foreach rec rooms
+    (setq items (at-hotel:ai-opening-detail-list (at-hotel:record-get rec "NO")))
+    (foreach it items
+      (setq code (nth 5 it)
+            kind (nth 6 it)
+            spec (at-hotel:door-spec kind code (nth 2 it) (nth 3 it)))
+      (if (= (at-hotel:trim code) "") (setq code "—"))
+      (setq rows
+        (append rows
+          (list
+            (list
+              (at-hotel:record-get rec "FLOOR")
+              (at-hotel:record-get rec "NO")
+              code
+              kind
+              (nth 0 spec)
+              (rtos (nth 2 it) 2 0)
+              (rtos (nth 3 it) 2 0)
+              (rtos (nth 2 spec) 2 0)
+              (if (> (nth 3 spec) 0.0)
+                (strcat (rtos (nth 3 spec) 2 0) "x" (rtos (nth 4 spec) 2 0))
+                "—")
+              (nth 5 spec)))))
+    )
+  )
+  (if (and file (/= (at-hotel:str file) ""))
+    (at-hotel:csv-write rows file)
+  )
+  rows
+)
+
+(defun at-hotel:ai-hardware-summary (file /
+                                     rooms rec items it spec rows hw pair)
+  "汇总全部门窗的五金数量，返回二维表（五金名称 数量 门窗数）。
+  file 非空时写 UTF-8 CSV。
+  示例: (at-hotel:ai-hardware-summary \"d:/hotel-hardware.csv\")"
+  "二维表或 nil"
+  "(at-hotel:ai-hardware-summary \"d:/hotel-hardware.csv\")"
+  (setq rows nil)
+  (foreach rec (at-hotel:room-list)
+    (setq items (at-hotel:ai-opening-detail-list (at-hotel:record-get rec "NO")))
+    (foreach it items
+      (setq spec (at-hotel:door-spec (nth 6 it) (nth 5 it)
+                                     (nth 2 it) (nth 3 it))
+            hw (at-hotel:hardware-parse (nth 5 spec)))
+      (foreach pair hw
+        (setq rows (at-hotel:hardware-upsert rows (nth 0 pair) (nth 1 pair)))
+      )
+    )
+  )
+  (setq rows (append (list (list "五金名称" "数量" "门窗数")) rows))
+  (if (and file (/= (at-hotel:str file) ""))
+    (at-hotel:csv-write rows file)
+  )
+  rows
+)
+
 (defun at-hotel:doorwin-data (ent / vals room wall off wid hgt sill code kind)
   "从块参照读取门窗标记数据（XDATA AT_HOTEL_DOORWIN 优先，其次 ATTRIB）。
   返回 (房号 墙序号 偏移 洞宽 洞高 窗台 编号 类型) 或 nil。"
@@ -698,6 +895,32 @@
   (if file
     (princ (strcat "\nat-hotel: 已导出 "
                    (itoa (max 0 (1- (length rows)))) " 条门窗洞口。"))
+  )
+  rows
+)
+
+(defun at-hotel:door-schedule (/ file rows)
+  "交互命令：导出门套与五金表 CSV。"
+  "二维表或 nil"
+  "(at-hotel:door-schedule)"
+  (setq file (getfiled "导出门套与五金表" "hotel-door-hardware" "csv" 1))
+  (setq rows (at-hotel:ai-door-schedule file))
+  (if file
+    (princ (strcat "\nat-hotel: 已导出 "
+                   (itoa (max 0 (1- (length rows)))) " 条门窗门套/五金。"))
+  )
+  rows
+)
+
+(defun at-hotel:hardware-summary (/ file rows)
+  "交互命令：导出五金汇总表 CSV。"
+  "二维表或 nil"
+  "(at-hotel:hardware-summary)"
+  (setq file (getfiled "导出五金汇总表" "hotel-hardware-summary" "csv" 1))
+  (setq rows (at-hotel:ai-hardware-summary file))
+  (if file
+    (princ (strcat "\nat-hotel: 已导出 "
+                   (itoa (max 0 (1- (length rows)))) " 类五金汇总。"))
   )
   rows
 )

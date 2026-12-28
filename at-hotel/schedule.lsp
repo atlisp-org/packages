@@ -289,7 +289,7 @@
 )
 
 (defun at-hotel:ai-export-workbook (file wall-height / fp rows)
-  "把房间/饰面/FF&E/门窗/工程量/检查报告导出为 Excel 多工作表 XML 工作簿。
+  "把房间/饰面/FF&E/门窗/门套五金/工程量/检查报告导出为 Excel 多工作表 XML 工作簿。
   file: 输出 .xml 路径；wall-height: 墙高 mm，缺省 3000。成功返回文件路径。
   可用 Excel / WPS 直接打开（SpreadsheetML 2003 多 Sheet）。
   示例: (at-hotel:ai-export-workbook \"d:/hotel-workbook.xml\" 3000)"
@@ -316,6 +316,8 @@
           (at-hotel:xml-write-sheet fp "饰面表" (at-hotel:ai-finish-schedule nil))
           (at-hotel:xml-write-sheet fp "FF&E清单" (at-hotel:ai-ffe-schedule nil))
           (at-hotel:xml-write-sheet fp "门窗表" (at-hotel:ai-opening-schedule nil))
+          (at-hotel:xml-write-sheet fp "门套五金表" (at-hotel:ai-door-schedule nil))
+          (at-hotel:xml-write-sheet fp "五金汇总" (at-hotel:ai-hardware-summary nil))
           (at-hotel:xml-write-sheet fp "逐间工程量" (at-hotel:ai-finish-quantity nil wall-height))
           (at-hotel:xml-write-sheet fp "饰面汇总" (at-hotel:ai-finish-summary nil wall-height))
           (at-hotel:xml-write-sheet fp "检查报告" (at-hotel:ai-check-report nil))

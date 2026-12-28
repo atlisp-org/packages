@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T19:39:49+08:00",
+    "generated": "2026-12-28T19:42:14+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1075
+    "entry_count": 1077
   },
   "packages": [
     {
@@ -181,7 +181,7 @@
       "version": "0.7.0",
       "category": "建筑工程",
       "description": "酒店室内装修设计：房型登记、饰面管理、FF&E 布置、清单导出与检查。",
-      "ai_entries": 53
+      "ai_entries": 55
     },
     {
       "name": "at-hvac",
@@ -9885,6 +9885,23 @@
       "example": "(at-hotel:ai-demo '(0 0))"
     },
     {
+      "name": "at-hotel:ai-door-schedule",
+      "package": "at-hotel",
+      "namespace": "at-hotel",
+      "local_name": "ai-door-schedule",
+      "params": [
+        "file"
+      ],
+      "source_file": "at-hotel/opening.lsp",
+      "line": 390,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "导出门套与五金表（在门窗表基础上补充分类、门套宽、门扇尺寸、五金配置）。\n  分类：房门 / 卫生间门 / 防火门 / 窗 / 洞口；file 非空时写 UTF-8 CSV。\n  返回二维表：楼层 房号 编号 类型 分类 洞宽mm 洞高mm 门套宽mm 门扇尺寸mm 五金配置。\n  示例: (at-hotel:ai-door-schedule \"d:/hotel-doors.csv\")",
+      "returns": "二维表或 nil",
+      "example": "(at-hotel:ai-door-schedule \"d:/hotel-doors.csv\")"
+    },
+    {
       "name": "at-hotel:ai-door-window-add",
       "package": "at-hotel",
       "namespace": "at-hotel",
@@ -9922,7 +9939,7 @@
         "sill"
       ],
       "source_file": "at-hotel/opening.lsp",
-      "line": 406,
+      "line": 603,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9954,7 +9971,7 @@
       "local_name": "ai-door-window-scan",
       "params": [],
       "source_file": "at-hotel/opening.lsp",
-      "line": 361,
+      "line": 558,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9979,7 +9996,7 @@
         "kind"
       ],
       "source_file": "at-hotel/opening.lsp",
-      "line": 303,
+      "line": 500,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -10001,7 +10018,7 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "把房间/饰面/FF&E/门窗/工程量/检查报告导出为 Excel 多工作表 XML 工作簿。\n  file: 输出 .xml 路径；wall-height: 墙高 mm，缺省 3000。成功返回文件路径。\n  可用 Excel / WPS 直接打开（SpreadsheetML 2003 多 Sheet）。\n  示例: (at-hotel:ai-export-workbook \"d:/hotel-workbook.xml\" 3000)",
+      "doc": "把房间/饰面/FF&E/门窗/门套五金/工程量/检查报告导出为 Excel 多工作表 XML 工作簿。\n  file: 输出 .xml 路径；wall-height: 墙高 mm，缺省 3000。成功返回文件路径。\n  可用 Excel / WPS 直接打开（SpreadsheetML 2003 多 Sheet）。\n  示例: (at-hotel:ai-export-workbook \"d:/hotel-workbook.xml\" 3000)",
       "returns": "字符串或 nil",
       "example": "(at-hotel:ai-export-workbook \"d:/hotel-workbook.xml\" 3000)"
     },
@@ -10377,6 +10394,23 @@
       "doc": "按饰面编号汇总工程量，返回二维表（编号/部位/单位/数量/房间数）。\n  wall-height: 墙高 mm，缺省 3000；file 非空时写 UTF-8 CSV。\n  示例: (at-hotel:ai-finish-summary \"d:/hotel-qty-summary.csv\" 3000)",
       "returns": "二维表或 nil",
       "example": "(at-hotel:ai-finish-summary \"d:/hotel-qty-summary.csv\" 3000)"
+    },
+    {
+      "name": "at-hotel:ai-hardware-summary",
+      "package": "at-hotel",
+      "namespace": "at-hotel",
+      "local_name": "ai-hardware-summary",
+      "params": [
+        "file"
+      ],
+      "source_file": "at-hotel/opening.lsp",
+      "line": 433,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "汇总全部门窗的五金数量，返回二维表（五金名称 数量 门窗数）。\n  file 非空时写 UTF-8 CSV。\n  示例: (at-hotel:ai-hardware-summary \"d:/hotel-hardware.csv\")",
+      "returns": "二维表或 nil",
+      "example": "(at-hotel:ai-hardware-summary \"d:/hotel-hardware.csv\")"
     },
     {
       "name": "at-hotel:ai-opening-add",

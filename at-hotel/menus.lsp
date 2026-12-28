@@ -33,6 +33,8 @@
     ("自动识别门窗" "(at-hotel:door-window-autotag)")
     ("洞口/门窗列表" "(at-hotel:opening-list)")
     ("门窗表" "(at-hotel:opening-schedule)")
+    ("门套五金表" "(at-hotel:door-schedule)")
+    ("五金汇总" "(at-hotel:hardware-summary)")
     ("--" "--")
     ("FF&E 目录" "(at-hotel:ffe-catalog-show)")
     ("加载 FF&E 目录" "(at-hotel:ffe-catalog-load)")

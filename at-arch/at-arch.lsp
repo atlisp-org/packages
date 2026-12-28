@@ -307,11 +307,10 @@
   "AI 调用入口：车位块按蛇形顺序连续编号，无交互、不弹窗。
   start: 起始号(缺省 1)。
   sel: 选择集 / 图元列表；**全图传 nil**（AutoLISP 实参不可省略）。
-  return: 编号后的车位块列表(按编号顺序)；未找到车位返回 nil。
   说明: 块名规则见 @arch:parking-blk，编号属性见 @arch:parking-number-att，
-        排序见 @arch:parking-number-order（默认 snake）。
-  示例: (at-arch:ai-parking-number 1 nil)
-        (at-arch:ai-parking-number 101 (ssget))"
+        排序见 @arch:parking-number-order（默认 snake）。"
+  "编号后的车位块列表(按编号顺序)；未找到车位返回 nil。"
+  "(at-arch:ai-parking-number 1 nil)"
   (at-arch:parking-number sel start))
 (defun at-arch:parking-numbering (/ sel pl start res end)
   "车位编号：框选车位后按蛇形顺序连续编号（不选则全图）。"

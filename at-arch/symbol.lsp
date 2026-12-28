@@ -12,9 +12,9 @@
 (defun at-arch:ai-elev (pt value / layer res h w c1 c2)
   "AI 入口：建筑标高。在 pt 画倒三角标高符号与标高值文字。
 pt: 标高基准点（符号最低点，list x y [z]）。
-value: 标高值字符串（如 \"±0.000\"）；nil 取 0.000。
-return: 创建实体 ename 列表；缺参返回 nil。
-示例: (at-arch:ai-elev '(0 0) \"±0.000\")"
+value: 标高值字符串（如 \"±0.000\"）；nil 取 0.000。"
+  "创建实体 ename 列表；缺参返回 nil。"
+  "(at-arch:ai-elev '(0 0) \"±0.000\")"
   (if (null pt)
       (progn (princ "ai-elev: pt 缺失。") nil)
       (progn
@@ -232,9 +232,9 @@ return: 创建实体 ename 列表；缺参或两点重合返回 nil。
   "AI 入口：剖面符号。生成粗实线剖切线、垂直视线箭头与剖面编号。
 p1: 剖切线起点（视线箭头一侧，list x y [z]）。
 p2: 剖切线终点（list x y [z]）。
-num: 剖面编号字符串（如 \"1-1\"）；nil 取 1-1。
-return: 创建实体 ename 列表；缺参或两点重合返回 nil。
-示例: (at-arch:ai-sec-symbol '(0 0) '(6000 0) \"1-1\")"
+num: 剖面编号字符串（如 \"1-1\"）；nil 取 1-1。"
+  "创建实体 ename 列表；缺参或两点重合返回 nil。"
+  "(at-arch:ai-sec-symbol '(0 0) '(6000 0) \"1-1\")"
   (if (or (null p1) (null p2))
       (progn (princ "ai-sec-symbol: p1/p2 缺失。") nil)
       (progn

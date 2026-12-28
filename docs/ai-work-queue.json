@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 249,
+      "total": 208,
       "by_kind": {
-        "compliance-mapping": 27,
+        "compliance-mapping": 26,
         "docstring-missing": 1,
-        "example-missing": 120,
-        "returns-missing": 101
+        "example-missing": 94,
+        "returns-missing": 87
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -68,21 +68,6 @@
       "acceptance": "映射到带来源的规范条文/公式或标为示例；更新 registry 后 --check 通过"
     },
     {
-      "id": "compliance:FIRE-ROAD-H",
-      "kind": "compliance-mapping",
-      "priority": "P1",
-      "title": "核对合规规则 FIRE-ROAD-H：消防车道净高小于下限（m）",
-      "evidence": {
-        "rule_id": "FIRE-ROAD-H",
-        "package": "at-validate",
-        "source_file": "at-validate/fire.lsp",
-        "line": 299,
-        "status": "example-not-verified",
-        "needs_mapping": true
-      },
-      "acceptance": "映射到带来源的规范条文/公式或标为示例；更新 registry 后 --check 通过"
-    },
-    {
       "id": "compliance:FIRE-ROAD-W",
       "kind": "compliance-mapping",
       "priority": "P1",
@@ -123,7 +108,7 @@
         "source_file": "at-validate/governance.lsp",
         "line": 124,
         "status": "example-not-verified",
-        "needs_mapping": true
+        "needs_mapping": false
       },
       "acceptance": "映射到带来源的规范条文/公式或标为示例；更新 registry 后 --check 通过"
     },
@@ -168,7 +153,7 @@
         "source_file": "at-validate/governance.lsp",
         "line": 197,
         "status": "example-not-verified",
-        "needs_mapping": true
+        "needs_mapping": false
       },
       "acceptance": "映射到带来源的规范条文/公式或标为示例；更新 registry 后 --check 通过"
     },
@@ -198,7 +183,7 @@
         "source_file": "at-validate/governance.lsp",
         "line": 93,
         "status": "example-not-verified",
-        "needs_mapping": true
+        "needs_mapping": false
       },
       "acceptance": "映射到带来源的规范条文/公式或标为示例；更新 registry 后 --check 通过"
     },
@@ -243,7 +228,7 @@
         "source_file": "at-validate/governance.lsp",
         "line": 174,
         "status": "example-not-verified",
-        "needs_mapping": true
+        "needs_mapping": false
       },
       "acceptance": "映射到带来源的规范条文/公式或标为示例；更新 registry 后 --check 通过"
     },
@@ -348,7 +333,7 @@
         "source_file": "at-validate/rules.lsp",
         "line": 196,
         "status": "example-not-verified",
-        "needs_mapping": true
+        "needs_mapping": false
       },
       "acceptance": "映射到带来源的规范条文/公式或标为示例；更新 registry 后 --check 通过"
     },
@@ -378,7 +363,7 @@
         "source_file": "at-validate/rules.lsp",
         "line": 211,
         "status": "example-not-verified",
-        "needs_mapping": true
+        "needs_mapping": false
       },
       "acceptance": "映射到带来源的规范条文/公式或标为示例；更新 registry 后 --check 通过"
     },
@@ -454,19 +439,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:@block:ai-block-cluster",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @block:ai-block-cluster 补可执行的调用示例",
-      "evidence": {
-        "entry": "@block:ai-block-cluster",
-        "package": "at-block",
-        "source_file": "at-block/block-cluster.lsp",
-        "line": 10
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:@block:ai-block-flipm",
       "kind": "example-missing",
       "priority": "P2",
@@ -476,19 +448,6 @@
         "package": "at-block",
         "source_file": "at-block/xref-tools.lsp",
         "line": 217
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:@block:ai-block-flipm-line",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @block:ai-block-flipm-line 补可执行的调用示例",
-      "evidence": {
-        "entry": "@block:ai-block-flipm-line",
-        "package": "at-block",
-        "source_file": "at-block/xref-tools.lsp",
-        "line": 240
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -506,19 +465,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:@block:ai-number-by-route",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @block:ai-number-by-route 补可执行的调用示例",
-      "evidence": {
-        "entry": "@block:ai-number-by-route",
-        "package": "at-block",
-        "source_file": "at-block/numbering-by-route.lsp",
-        "line": 88
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:@block:ai-number-by-snake",
       "kind": "example-missing",
       "priority": "P2",
@@ -532,19 +478,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:@block:ai-xref-repath",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @block:ai-xref-repath 补可执行的调用示例",
-      "evidence": {
-        "entry": "@block:ai-xref-repath",
-        "package": "at-block",
-        "source_file": "at-block/xref-tools.lsp",
-        "line": 441
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:@block:ai-xref2blk",
       "kind": "example-missing",
       "priority": "P2",
@@ -554,19 +487,6 @@
         "package": "at-block",
         "source_file": "at-block/xref-tools.lsp",
         "line": 490
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:@plot:ai-plot-pdf",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @plot:ai-plot-pdf 补可执行的调用示例",
-      "evidence": {
-        "entry": "@plot:ai-plot-pdf",
-        "package": "at-plot",
-        "source_file": "at-plot/export.lsp",
-        "line": 485
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -714,19 +634,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:@text:ai-att-list",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @text:ai-att-list 补可执行的调用示例",
-      "evidence": {
-        "entry": "@text:ai-att-list",
-        "package": "at-text",
-        "source_file": "at-text/att-ext.lsp",
-        "line": 286
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:@text:ai-att2text",
       "kind": "example-missing",
       "priority": "P2",
@@ -740,19 +647,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:@text:ai-cht",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @text:ai-cht 补可执行的调用示例",
-      "evidence": {
-        "entry": "@text:ai-cht",
-        "package": "at-text",
-        "source_file": "at-text/text-edit.lsp",
-        "line": 138
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:@text:ai-exp-text",
       "kind": "example-missing",
       "priority": "P2",
@@ -761,20 +655,7 @@
         "entry": "@text:ai-exp-text",
         "package": "at-text",
         "source_file": "at-text/text-edit.lsp",
-        "line": 402
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:@text:ai-find",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @text:ai-find 补可执行的调用示例",
-      "evidence": {
-        "entry": "@text:ai-find",
-        "package": "at-text",
-        "source_file": "at-text/misc-ext.lsp",
-        "line": 165
+        "line": 410
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -792,58 +673,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:@text:ai-join-text",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @text:ai-join-text 补可执行的调用示例",
-      "evidence": {
-        "entry": "@text:ai-join-text",
-        "package": "at-text",
-        "source_file": "at-text/text-edit.lsp",
-        "line": 339
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:@text:ai-match-att",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @text:ai-match-att 补可执行的调用示例",
-      "evidence": {
-        "entry": "@text:ai-match-att",
-        "package": "at-text",
-        "source_file": "at-text/att-ext.lsp",
-        "line": 181
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:@text:ai-sedit",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @text:ai-sedit 补可执行的调用示例",
-      "evidence": {
-        "entry": "@text:ai-sedit",
-        "package": "at-text",
-        "source_file": "at-text/text-edit.lsp",
-        "line": 68
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:@text:ai-tbox",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @text:ai-tbox 补可执行的调用示例",
-      "evidence": {
-        "entry": "@text:ai-tbox",
-        "package": "at-text",
-        "source_file": "at-text/text-edit.lsp",
-        "line": 557
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:@text:ai-tbox-refresh",
       "kind": "example-missing",
       "priority": "P2",
@@ -852,20 +681,7 @@
         "entry": "@text:ai-tbox-refresh",
         "package": "at-text",
         "source_file": "at-text/text-edit.lsp",
-        "line": 594
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:@text:ai-tbox-refresh-all",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @text:ai-tbox-refresh-all 补可执行的调用示例",
-      "evidence": {
-        "entry": "@text:ai-tbox-refresh-all",
-        "package": "at-text",
-        "source_file": "at-text/text-edit.lsp",
-        "line": 613
+        "line": 604
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -879,19 +695,6 @@
         "package": "at-text",
         "source_file": "at-text/misc-ext.lsp",
         "line": 84
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:@text:ai-text-order",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @text:ai-text-order 补可执行的调用示例",
-      "evidence": {
-        "entry": "@text:ai-text-order",
-        "package": "at-text",
-        "source_file": "at-text/text-edit.lsp",
-        "line": 213
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -922,32 +725,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:@text:ai-text2mtext",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @text:ai-text2mtext 补可执行的调用示例",
-      "evidence": {
-        "entry": "@text:ai-text2mtext",
-        "package": "at-text",
-        "source_file": "at-text/text-edit.lsp",
-        "line": 370
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:@text:ai-use-myfonts",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @text:ai-use-myfonts 补可执行的调用示例",
-      "evidence": {
-        "entry": "@text:ai-use-myfonts",
-        "package": "at-text",
-        "source_file": "at-text/font-ext.lsp",
-        "line": 77
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:agan-cal:ai-report",
       "kind": "example-missing",
       "priority": "P2",
@@ -974,19 +751,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:at-arch:ai-axis-line",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-axis-line 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-arch:ai-axis-line",
-        "package": "at-arch",
-        "source_file": "at-arch/axis.lsp",
-        "line": 6
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:at-arch:ai-axis-text",
       "kind": "example-missing",
       "priority": "P2",
@@ -996,19 +760,6 @@
         "package": "at-arch",
         "source_file": "at-arch/axis.lsp",
         "line": 82
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:at-arch:ai-axis-update",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-axis-update 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-arch:ai-axis-update",
-        "package": "at-arch",
-        "source_file": "at-arch/axis.lsp",
-        "line": 166
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1026,19 +777,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:at-arch:ai-beam-width",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-beam-width 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-arch:ai-beam-width",
-        "package": "at-arch",
-        "source_file": "at-arch/beam.lsp",
-        "line": 108
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:at-arch:ai-break-line",
       "kind": "example-missing",
       "priority": "P2",
@@ -1048,19 +786,6 @@
         "package": "at-arch",
         "source_file": "at-arch/symbol.lsp",
         "line": 137
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:at-arch:ai-column",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-column 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-arch:ai-column",
-        "package": "at-arch",
-        "source_file": "at-arch/column.lsp",
-        "line": 51
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1078,19 +803,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:at-arch:ai-elev",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-elev 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-arch:ai-elev",
-        "package": "at-arch",
-        "source_file": "at-arch/symbol.lsp",
-        "line": 12
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:at-arch:ai-elevator",
       "kind": "example-missing",
       "priority": "P2",
@@ -1104,19 +816,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:at-arch:ai-erase-wall",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-erase-wall 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-arch:ai-erase-wall",
-        "package": "at-arch",
-        "source_file": "at-arch/wall.lsp",
-        "line": 198
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:at-arch:ai-hole-door",
       "kind": "example-missing",
       "priority": "P2",
@@ -1126,19 +825,6 @@
         "package": "at-arch",
         "source_file": "at-arch/win.lsp",
         "line": 158
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:at-arch:ai-line2beam",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-line2beam 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-arch:ai-line2beam",
-        "package": "at-arch",
-        "source_file": "at-arch/beam.lsp",
-        "line": 66
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1169,19 +855,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:at-arch:ai-parking-number",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-parking-number 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-arch:ai-parking-number",
-        "package": "at-arch",
-        "source_file": "at-arch/at-arch.lsp",
-        "line": 306
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:at-arch:ai-pline2column",
       "kind": "example-missing",
       "priority": "P2",
@@ -1191,32 +864,6 @@
         "package": "at-arch",
         "source_file": "at-arch/column.lsp",
         "line": 110
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:at-arch:ai-sec-symbol",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-sec-symbol 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-arch:ai-sec-symbol",
-        "package": "at-arch",
-        "source_file": "at-arch/symbol.lsp",
-        "line": 231
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:at-arch:ai-stair-plan",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-stair-plan 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-arch:ai-stair-plan",
-        "package": "at-arch",
-        "source_file": "at-arch/stair.lsp",
-        "line": 7
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -2014,19 +1661,6 @@
       "acceptance": "returns 非空；doc 与实现一致"
     },
     {
-      "id": "returns:@block:ai-block-cluster",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 @block:ai-block-cluster 明确返回值说明",
-      "evidence": {
-        "entry": "@block:ai-block-cluster",
-        "package": "at-block",
-        "source_file": "at-block/block-cluster.lsp",
-        "line": 10
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
       "id": "returns:@block:ai-block-flipm",
       "kind": "returns-missing",
       "priority": "P2",
@@ -2036,19 +1670,6 @@
         "package": "at-block",
         "source_file": "at-block/xref-tools.lsp",
         "line": 217
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:@block:ai-block-flipm-line",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 @block:ai-block-flipm-line 明确返回值说明",
-      "evidence": {
-        "entry": "@block:ai-block-flipm-line",
-        "package": "at-block",
-        "source_file": "at-block/xref-tools.lsp",
-        "line": 240
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -2066,19 +1687,6 @@
       "acceptance": "returns 非空；doc 与实现一致"
     },
     {
-      "id": "returns:@block:ai-number-by-route",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 @block:ai-number-by-route 明确返回值说明",
-      "evidence": {
-        "entry": "@block:ai-number-by-route",
-        "package": "at-block",
-        "source_file": "at-block/numbering-by-route.lsp",
-        "line": 88
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
       "id": "returns:@block:ai-number-by-snake",
       "kind": "returns-missing",
       "priority": "P2",
@@ -2088,19 +1696,6 @@
         "package": "at-block",
         "source_file": "at-block/at-block.lsp",
         "line": 272
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:@block:ai-xref-repath",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 @block:ai-xref-repath 明确返回值说明",
-      "evidence": {
-        "entry": "@block:ai-xref-repath",
-        "package": "at-block",
-        "source_file": "at-block/xref-tools.lsp",
-        "line": 441
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -2287,19 +1882,6 @@
       "acceptance": "returns 非空；doc 与实现一致"
     },
     {
-      "id": "returns:at-arch:ai-axis-line",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-axis-line 明确返回值说明",
-      "evidence": {
-        "entry": "at-arch:ai-axis-line",
-        "package": "at-arch",
-        "source_file": "at-arch/axis.lsp",
-        "line": 6
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
       "id": "returns:at-arch:ai-axis-text",
       "kind": "returns-missing",
       "priority": "P2",
@@ -2309,19 +1891,6 @@
         "package": "at-arch",
         "source_file": "at-arch/axis.lsp",
         "line": 82
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-arch:ai-axis-update",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-axis-update 明确返回值说明",
-      "evidence": {
-        "entry": "at-arch:ai-axis-update",
-        "package": "at-arch",
-        "source_file": "at-arch/axis.lsp",
-        "line": 166
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -2339,19 +1908,6 @@
       "acceptance": "returns 非空；doc 与实现一致"
     },
     {
-      "id": "returns:at-arch:ai-beam-width",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-beam-width 明确返回值说明",
-      "evidence": {
-        "entry": "at-arch:ai-beam-width",
-        "package": "at-arch",
-        "source_file": "at-arch/beam.lsp",
-        "line": 108
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
       "id": "returns:at-arch:ai-break-line",
       "kind": "returns-missing",
       "priority": "P2",
@@ -2361,19 +1917,6 @@
         "package": "at-arch",
         "source_file": "at-arch/symbol.lsp",
         "line": 137
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-arch:ai-column",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-column 明确返回值说明",
-      "evidence": {
-        "entry": "at-arch:ai-column",
-        "package": "at-arch",
-        "source_file": "at-arch/column.lsp",
-        "line": 51
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -2391,19 +1934,6 @@
       "acceptance": "returns 非空；doc 与实现一致"
     },
     {
-      "id": "returns:at-arch:ai-elev",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-elev 明确返回值说明",
-      "evidence": {
-        "entry": "at-arch:ai-elev",
-        "package": "at-arch",
-        "source_file": "at-arch/symbol.lsp",
-        "line": 12
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
       "id": "returns:at-arch:ai-elevator",
       "kind": "returns-missing",
       "priority": "P2",
@@ -2417,19 +1947,6 @@
       "acceptance": "returns 非空；doc 与实现一致"
     },
     {
-      "id": "returns:at-arch:ai-erase-wall",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-erase-wall 明确返回值说明",
-      "evidence": {
-        "entry": "at-arch:ai-erase-wall",
-        "package": "at-arch",
-        "source_file": "at-arch/wall.lsp",
-        "line": 198
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
       "id": "returns:at-arch:ai-hole-door",
       "kind": "returns-missing",
       "priority": "P2",
@@ -2439,19 +1956,6 @@
         "package": "at-arch",
         "source_file": "at-arch/win.lsp",
         "line": 158
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-arch:ai-line2beam",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-line2beam 明确返回值说明",
-      "evidence": {
-        "entry": "at-arch:ai-line2beam",
-        "package": "at-arch",
-        "source_file": "at-arch/beam.lsp",
-        "line": 66
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -2482,19 +1986,6 @@
       "acceptance": "returns 非空；doc 与实现一致"
     },
     {
-      "id": "returns:at-arch:ai-parking-number",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-parking-number 明确返回值说明",
-      "evidence": {
-        "entry": "at-arch:ai-parking-number",
-        "package": "at-arch",
-        "source_file": "at-arch/at-arch.lsp",
-        "line": 306
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
       "id": "returns:at-arch:ai-pline2column",
       "kind": "returns-missing",
       "priority": "P2",
@@ -2504,32 +1995,6 @@
         "package": "at-arch",
         "source_file": "at-arch/column.lsp",
         "line": 110
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-arch:ai-sec-symbol",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-sec-symbol 明确返回值说明",
-      "evidence": {
-        "entry": "at-arch:ai-sec-symbol",
-        "package": "at-arch",
-        "source_file": "at-arch/symbol.lsp",
-        "line": 231
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-arch:ai-stair-plan",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-stair-plan 明确返回值说明",
-      "evidence": {
-        "entry": "at-arch:ai-stair-plan",
-        "package": "at-arch",
-        "source_file": "at-arch/stair.lsp",
-        "line": 7
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

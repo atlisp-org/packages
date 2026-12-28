@@ -79,8 +79,10 @@
   把所有文字样式的字体替换为指定字体。
   font: 字体文件名 (nil=simplex.shx)；
   big-font: 大字体文件名 (nil=保持原大字体)。
-  返回 (样式名 . 旧字体) 列表（空列表表示无需修改）。"
+  返回 (样式名 . 旧字体) 列表（空列表表示无需修改）。
+  示例: (@text:ai-use-myfonts \"simplex.shx\" nil)"
   "list"
+  "(@text:ai-use-myfonts \"simplex.shx\" nil)"
   (if (null font) (setq font "simplex.shx"))
   (setq res nil)
   (setq st (tblnext "style" t))

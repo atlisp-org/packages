@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T06:38:21+08:00",
+    "generated": "2026-12-29T07:35:08+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -1385,7 +1385,7 @@
         "csvfile"
       ],
       "source_file": "at-arch/at-arch.lsp",
-      "line": 1313,
+      "line": 1312,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -1429,7 +1429,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：生成直线轴网（轴线+轴号圆圈+编号）。\n  origin: 起点 (x y) 或 (x y z)。\n  x-spacings: X 向轴线间距表（竖轴线之间的间距，数字表）；nil 不画竖轴。\n  y-spacings: Y 向轴线间距表（横轴线之间的间距，数字表）；nil 不画横轴。\n  竖轴编号 A,B,C...（顶部）；横轴编号 1,2,3...（左侧）。\n  return: ename 列表（轴线+圆圈+文字）；两方向均为空返回 nil。\n  示例: (at-arch:ai-axis-line '(0 0) '(3600 3600 4200) '(3300 3900 3300))"
+      "doc": "AI 入口：生成直线轴网（轴线+轴号圆圈+编号）。\n  origin: 起点 (x y) 或 (x y z)。\n  x-spacings: X 向轴线间距表（竖轴线之间的间距，数字表）；nil 不画竖轴。\n  y-spacings: Y 向轴线间距表（横轴线之间的间距，数字表）；nil 不画横轴。\n  竖轴编号 A,B,C...（顶部）；横轴编号 1,2,3...（左侧）。",
+      "returns": "ename 列表（轴线+圆圈+文字）；两方向均为空返回 nil。",
+      "example": "(at-arch:ai-axis-line '(0 0) '(3600 3600 4200) '(3300 3900 3300))"
     },
     {
       "name": "at-arch:ai-axis-text",
@@ -1460,7 +1462,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 入口：修改已有轴号文字的编号（从 start 开始连续编号）。\n  texts: 轴号文字 ename 列表或选择集。\n  start: 起始编号字符串，数字(如 \"3\")或字母(如 \"C\")；\n         数字只重编数字轴号，字母只重编字母轴号。\n  数字轴号按 Y 从下到上排序；字母轴号按 X 从左到右排序。\n  return: 被修改的文字 ename 列表；没有可修改的文字返回 nil。\n  示例: (at-arch:ai-axis-update (ssget '((0 . \"TEXT\"))) \"3\")"
+      "doc": "AI 入口：修改已有轴号文字的编号（从 start 开始连续编号）。\n  texts: 轴号文字 ename 列表或选择集。\n  start: 起始编号字符串，数字(如 \"3\")或字母(如 \"C\")；\n         数字只重编数字轴号，字母只重编字母轴号。\n  数字轴号按 Y 从下到上排序；字母轴号按 X 从左到右排序。",
+      "returns": "被修改的文字 ename 列表；没有可修改的文字返回 nil。",
+      "example": "(at-arch:ai-axis-update (ssget '((0 . \"TEXT\"))) \"3\")"
     },
     {
       "name": "at-arch:ai-balloon",
@@ -1532,7 +1536,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：批量修改梁宽。选中梁双线，按新梁宽重新生成。\nents: ename 列表或选择集（梁的两侧线，可多组）。\nwnew: 新梁宽（数字）。\n配对规则：同顶点数且逐点距离近似相等的两条线视为一对梁。\nreturn: 新梁图元 ename 列表；没有可配对的线返回 nil。\n示例: (at-arch:ai-beam-width (ssget) 400)"
+      "doc": "AI 入口：批量修改梁宽。选中梁双线，按新梁宽重新生成。\nents: ename 列表或选择集（梁的两侧线，可多组）。\nwnew: 新梁宽（数字）。\n配对规则：同顶点数且逐点距离近似相等的两条线视为一对梁。",
+      "returns": "新梁图元 ename 列表；没有可配对的线返回 nil。",
+      "example": "(at-arch:ai-beam-width (ssget '((0 . \"LINE LWPOLYLINE\"))) 400)"
     },
     {
       "name": "at-arch:ai-break-line",
@@ -1570,7 +1576,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：在 pt 画柱截面。\npt: 柱中心 (x y)。\nshape: \"r\"方柱 / \"o\"圆柱 / \"c\"十字柱 / \"l\"L型柱 / \"t\"T型柱。\nw: 宽（圆柱为直径）。h: 高（圆柱忽略）。\nlabel: 柱编号文字（如 \"KZ1\"），nil 不画文字。\nreturn: 图元 ename 列表（截面+文字）；参数非法返回 nil。\n示例: (at-arch:ai-column '(0 0) \"r\" 400 600 \"KZ1\")"
+      "doc": "AI 入口：在 pt 画柱截面。\npt: 柱中心 (x y)。\nshape: \"r\"方柱 / \"o\"圆柱 / \"c\"十字柱 / \"l\"L型柱 / \"t\"T型柱。\nw: 宽（圆柱为直径）。h: 高（圆柱忽略）。\nlabel: 柱编号文字（如 \"KZ1\"），nil 不画文字。",
+      "returns": "图元 ename 列表（截面+文字）；参数非法返回 nil。",
+      "example": "(at-arch:ai-column '(0 0) \"r\" 400 600 \"KZ1\")"
     },
     {
       "name": "at-arch:ai-cyl-break",
@@ -1639,7 +1647,7 @@
         "pt"
       ],
       "source_file": "at-arch/at-arch.lsp",
-      "line": 1082,
+      "line": 1081,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -1661,7 +1669,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：建筑标高。在 pt 画倒三角标高符号与标高值文字。\npt: 标高基准点（符号最低点，list x y [z]）。\nvalue: 标高值字符串（如 \"±0.000\"）；nil 取 0.000。\nreturn: 创建实体 ename 列表；缺参返回 nil。\n示例: (at-arch:ai-elev '(0 0) \"±0.000\")"
+      "doc": "AI 入口：建筑标高。在 pt 画倒三角标高符号与标高值文字。\npt: 标高基准点（符号最低点，list x y [z]）。\nvalue: 标高值字符串（如 \"±0.000\"）；nil 取 0.000。",
+      "returns": "创建实体 ename 列表；缺参返回 nil。",
+      "example": "(at-arch:ai-elev '(0 0) \"±0.000\")"
     },
     {
       "name": "at-arch:ai-elevator",
@@ -1750,7 +1760,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：按图层关键字批量删除墙柱门窗实体。\n  ents: ename 列表或选择集。\n  types: 类型表，元素 \"wall\"/\"column\"/\"door\"/\"window\"/\"all\"。\n  图层匹配: wall=>WALL/墙*，column=>COLUMN/柱*，door=>DOOR/门*，\n  window=>WINDOW/窗*（不区分大小写）。\n  return: 被删除的 ename 列表；没有可删实体返回 nil。\n  示例: (at-arch:ai-erase-wall (ssget) '(\"all\"))"
+      "doc": "AI 入口：按图层关键字批量删除墙柱门窗实体。\n  ents: ename 列表或选择集。\n  types: 类型表，元素 \"wall\"/\"column\"/\"door\"/\"window\"/\"all\"。\n  图层匹配: wall=>WALL/墙*，column=>COLUMN/柱*，door=>DOOR/门*，\n  window=>WINDOW/窗*（不区分大小写）。",
+      "returns": "被删除的 ename 列表；没有可删实体返回 nil。",
+      "example": "(at-arch:ai-erase-wall (ssget) '(\"all\"))"
     },
     {
       "name": "at-arch:ai-hole",
@@ -1891,7 +1903,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：单线变梁。选中折线/多段线，按梁宽生成双线+中线。\nents: ename 列表或选择集（LINE/LWPOLYLINE）。\nw: 梁宽（数字）。\ndel: t 删除原线（默认 nil 保留）。\nreturn: 新梁图元 ename 列表；无有效线返回 nil。\n示例: (at-arch:ai-line2beam (ssget) 300 nil)"
+      "doc": "AI 入口：单线变梁。选中折线/多段线，按梁宽生成双线+中线。\nents: ename 列表或选择集（LINE/LWPOLYLINE）。\nw: 梁宽（数字）。\ndel: t 删除原线（默认 nil 保留）。",
+      "returns": "新梁图元 ename 列表；无有效线返回 nil。",
+      "example": "(at-arch:ai-line2beam (list (entlast)) 300 nil)"
     },
     {
       "name": "at-arch:ai-line2wall",
@@ -1940,7 +1954,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：车位块按蛇形顺序连续编号，无交互、不弹窗。\n  start: 起始号(缺省 1)。\n  sel: 选择集 / 图元列表；**全图传 nil**（AutoLISP 实参不可省略）。\n  return: 编号后的车位块列表(按编号顺序)；未找到车位返回 nil。\n  说明: 块名规则见 @arch:parking-blk，编号属性见 @arch:parking-number-att，\n        排序见 @arch:parking-number-order（默认 snake）。\n  示例: (at-arch:ai-parking-number 1 nil)\n        (at-arch:ai-parking-number 101 (ssget))"
+      "doc": "AI 调用入口：车位块按蛇形顺序连续编号，无交互、不弹窗。\n  start: 起始号(缺省 1)。\n  sel: 选择集 / 图元列表；**全图传 nil**（AutoLISP 实参不可省略）。\n  说明: 块名规则见 @arch:parking-blk，编号属性见 @arch:parking-number-att，\n        排序见 @arch:parking-number-order（默认 snake）。",
+      "returns": "编号后的车位块列表(按编号顺序)；未找到车位返回 nil。",
+      "example": "(at-arch:ai-parking-number 1 nil)"
     },
     {
       "name": "at-arch:ai-pline2column",
@@ -1972,7 +1988,7 @@
         "width"
       ],
       "source_file": "at-arch/at-arch.lsp",
-      "line": 525,
+      "line": 524,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -1995,7 +2011,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：剖面符号。生成粗实线剖切线、垂直视线箭头与剖面编号。\np1: 剖切线起点（视线箭头一侧，list x y [z]）。\np2: 剖切线终点（list x y [z]）。\nnum: 剖面编号字符串（如 \"1-1\"）；nil 取 1-1。\nreturn: 创建实体 ename 列表；缺参或两点重合返回 nil。\n示例: (at-arch:ai-sec-symbol '(0 0) '(6000 0) \"1-1\")"
+      "doc": "AI 入口：剖面符号。生成粗实线剖切线、垂直视线箭头与剖面编号。\np1: 剖切线起点（视线箭头一侧，list x y [z]）。\np2: 剖切线终点（list x y [z]）。\nnum: 剖面编号字符串（如 \"1-1\"）；nil 取 1-1。",
+      "returns": "创建实体 ename 列表；缺参或两点重合返回 nil。",
+      "example": "(at-arch:ai-sec-symbol '(0 0) '(6000 0) \"1-1\")"
     },
     {
       "name": "at-arch:ai-section-cut",
@@ -2077,7 +2095,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：普通楼梯平面。按中心线 p1→p2 生成梯段双线轮廓、\n踏步分格线与上行箭头。\np1: 梯段中心线起点（list x y [z]）。\np2: 梯段中心线终点（list x y [z]）。\ntreads: 踏步数（整数，nil 取 10）。\nwidth: 梯段宽度（mm，nil 取 1000）。\nreturn: 创建实体 ename 列表；缺参或两点重合返回 nil。\n示例: (at-arch:ai-stair-plan '(0 0) '(6000 0) 10 1000)"
+      "doc": "AI 入口：普通楼梯平面。按中心线 p1→p2 生成梯段双线轮廓、\n踏步分格线与上行箭头。\np1: 梯段中心线起点（list x y [z]）。\np2: 梯段中心线终点（list x y [z]）。\ntreads: 踏步数（整数，nil 取 10）。\nwidth: 梯段宽度（mm，nil 取 1000）。",
+      "returns": "创建实体 ename 列表；缺参或两点重合返回 nil。",
+      "example": "(at-arch:ai-stair-plan '(0 0) '(6000 0) 10 1000)"
     },
     {
       "name": "at-arch:ai-symmetry",
@@ -2207,7 +2227,7 @@
         "csvfile"
       ],
       "source_file": "at-arch/at-arch.lsp",
-      "line": 923,
+      "line": 922,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -4074,7 +4094,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：按间隙将图元分堆，每堆建一个块并原位插入。\nss 可为选择集、图元名、图元名列表或 nil（当前空间全部图元）；\ngap 为分堆间隙，缺省 1。返回新建块参照图元名列表，失败返回 nil。\n示例: (@block:ai-block-cluster (ssget) 1000)"
+      "doc": "AI 调用入口：按间隙将图元分堆，每堆建一个块并原位插入。\nss 可为选择集、图元名、图元名列表或 nil（当前空间全部图元）；\ngap 为分堆间隙，缺省 1。",
+      "returns": "新建块参照图元名列表，失败返回 nil",
+      "example": "(@block:ai-block-cluster (ssget) 1000)"
     },
     {
       "name": "@block:ai-block-color",
@@ -4163,7 +4185,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口:按给定镜像线批量翻转图块。\nblks: 图元/选择集/列表;p1 p2: 镜像线两端点;strategy 同 @block:ai-block-flipm。\n返回翻转后的图元 ename 列表,失败 nil。\n示例: (@block:ai-block-flipm-line (ssget) '(0 0 0) '(0 1 0) \"auto\")"
+      "doc": "AI 调用入口:按给定镜像线批量翻转图块。\nblks: 图元/选择集/列表;p1 p2: 镜像线两端点;strategy 同 @block:ai-block-flipm。",
+      "returns": "翻转后的图元 ename 列表,失败 nil",
+      "example": "(@block:ai-block-flipm-line (ssget) '(0 0 0) '(0 1 0) \"auto\")"
     },
     {
       "name": "@block:ai-block-flips",
@@ -4600,7 +4624,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：沿曲线按路径顺序对指定属性块递增编号，无交互、不弹窗。\n  curve: 曲线 ename 或 VLA 对象；\n  blkname: 块名或块名列表(字符串可用逗号/分号/空格分隔，如 \"车位,车位-无障碍\")；\n  attname: 属性名；start: 起始编号(缺省 1)。\n  多块名时统一连续编号(同一条路线、同一个序号序列)。\n  return: 按路径顺序的块 ename 列表；未找到块或参数不合法时返回 nil。\n  示例: (@block:ai-number-by-route (car (entsel)) \"车位\" \"NUMBER\" 1)\n        (@block:ai-number-by-route route-ename \"车位,车位-无障碍\" \"NUMBER\" 1)"
+      "doc": "AI 调用入口：沿曲线按路径顺序对指定属性块递增编号，无交互、不弹窗。\n  curve: 曲线 ename 或 VLA 对象；\n  blkname: 块名或块名列表(字符串可用逗号/分号/空格分隔，如 \"车位,车位-无障碍\")；\n  attname: 属性名；start: 起始编号(缺省 1)。\n  多块名时统一连续编号(同一条路线、同一个序号序列)。\n  return: 按路径顺序的块 ename 列表；未找到块或参数不合法时返回 nil。\n  示例: (@block:ai-number-by-route (car (entsel)) \"车位\" \"NUMBER\" 1)\n        (@block:ai-number-by-route route-ename \"车位,车位-无障碍\" \"NUMBER\" 1)",
+      "returns": "按路径顺序的块 ename 列表；未找到块或参数不合法时返回 nil。",
+      "example": "(@block:ai-number-by-route route-ename \"车位,车位-无障碍\" \"NUMBER\" 1)"
     },
     {
       "name": "@block:ai-number-by-snake",
@@ -4751,7 +4777,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口:把外部参照路径改为相对基准目录(默认当前图形目录)的相对路径。\nxrefs: 外部参照图元/列表,nil 表示全部;base-dir: 基准目录,nil 用 DWGPREFIX。\n返回 ((参照名 . 新路径) ...) 成功列表,失败 nil。\n示例: (@block:ai-xref-repath nil nil)"
+      "doc": "AI 调用入口:把外部参照路径改为相对基准目录(默认当前图形目录)的相对路径。\nxrefs: 外部参照图元/列表,nil 表示全部;base-dir: 基准目录,nil 用 DWGPREFIX。",
+      "returns": "((参照名 . 新路径) ...) 成功列表,失败 nil",
+      "example": "(@block:ai-xref-repath nil nil)"
     },
     {
       "name": "@block:ai-xref-visible",
@@ -15418,8 +15446,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "薄封装：调用 base 的 plot:ai-pdf 参数化打印 PDF。\npt1/pt2: 窗口两个角点；opts: 同 plot:ai-pdf 的 alist（file 必填）。\n未给 paper/media 时按窗口尺寸用 @plot:iso-media 映射 canonical 图幅名。\n返回 PDF 路径；失败 nil。\n示例: (@plot:ai-plot-pdf '(0 0) '(420 297)\n        '((file . \"D:/out/a.pdf\") (scale . 1) (ctb . \"monochrome.ctb\")))",
-      "returns": "string 或 nil"
+      "doc": "薄封装：调用 base 的 plot:ai-pdf 参数化打印 PDF。\npt1/pt2: 窗口两个角点；opts: 同 plot:ai-pdf 的 alist（file 必填）。\n未给 paper/media 时按窗口尺寸用 @plot:iso-media 映射 canonical 图幅名。",
+      "returns": "string 或 nil",
+      "example": "(@plot:ai-plot-pdf '(0 0) '(420 297) '((file . \"D:/out/a.pdf\")))"
     },
     {
       "name": "@plot:ai-plot-queue",
@@ -18685,12 +18714,13 @@
         "out-file"
       ],
       "source_file": "at-text/att-ext.lsp",
-      "line": 286,
+      "line": 288,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "块属性统计表（AI 入口，无交互）。\n  统计图中某类块的属性值分布。\n  blk-name: 块名 (nil=全部块)；\n  out-file: CSV 输出文件路径 (nil=在图中画文字表格)。\n  返回 CSV 时为文件路径，画图为文字 ename 列表，失败返回 nil。",
-      "returns": "string 或 list 或 nil"
+      "doc": "块属性统计表（AI 入口，无交互）。\n  统计图中某类块的属性值分布。\n  blk-name: 块名 (nil=全部块)；\n  out-file: CSV 输出文件路径 (nil=在图中画文字表格)。\n  返回 CSV 时为文件路径，画图为文字 ename 列表，失败返回 nil。\n  示例: (@text:ai-att-list nil nil)",
+      "returns": "string 或 list 或 nil",
+      "example": "(@text:ai-att-list nil nil)"
     },
     {
       "name": "@text:ai-att2text",
@@ -18791,12 +18821,13 @@
         "match"
       ],
       "source_file": "at-text/text-edit.lsp",
-      "line": 138,
+      "line": 140,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "文字批量更改（AI 入口，无交互）。\n  ents: 文字 ename 列表；findstr: 查找串 (nil=匹配全部)；\n  repl: 替换串 (nil=不改内容)；style: 目标样式 (nil=不改)；\n  height: 目标字高 (nil=不改)；\n  match: exact(整词)/like(包含,默认)/regex(正则)。\n  返回修改过的 ename 列表，失败返回 nil。",
-      "returns": "list 或 nil"
+      "doc": "文字批量更改（AI 入口，无交互）。\n  ents: 文字 ename 列表；findstr: 查找串 (nil=匹配全部)；\n  repl: 替换串 (nil=不改内容)；style: 目标样式 (nil=不改)；\n  height: 目标字高 (nil=不改)；\n  match: exact(整词)/like(包含,默认)/regex(正则)。\n  返回修改过的 ename 列表，失败返回 nil。\n  示例: (@text:ai-cht (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) \"旧\" \"新\" nil 300 \"like\")",
+      "returns": "list 或 nil",
+      "example": "(@text:ai-cht (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) \"旧\" \"新\" nil 300 \"like\")"
     },
     {
       "name": "@text:ai-copy-modify",
@@ -18848,7 +18879,7 @@
         "pt"
       ],
       "source_file": "at-text/text-edit.lsp",
-      "line": 402,
+      "line": 410,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -18888,8 +18919,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "多文件查找替换（AI 入口，无交互，仅处理当前活动图纸）。\n  findstr: 查找串（区分大小写，不能为空）；repl: 替换串 (nil/空=删除)；\n  files: 文件名过滤列表（不区分大小写，支持通配符，匹配完整路径），\n  nil=当前图纸；当前图纸不在过滤列表时返回 nil。\n  返回 (文件名 . 替换数量) 列表，无匹配返回 nil。\n  其他已打开图纸需切换为当前图纸后分别执行。",
-      "returns": "list 或 nil"
+      "doc": "多文件查找替换（AI 入口，无交互，仅处理当前活动图纸）。\n  findstr: 查找串（区分大小写，不能为空）；repl: 替换串 (nil/空=删除)；\n  files: 文件名过滤列表（不区分大小写，支持通配符，匹配完整路径），\n  nil=当前图纸；当前图纸不在过滤列表时返回 nil。\n  返回 (文件名 . 替换数量) 列表，无匹配返回 nil。\n  其他已打开图纸需切换为当前图纸后分别执行。\n  示例: (@text:ai-find \"甲\" \"A\" nil)",
+      "returns": "list 或 nil",
+      "example": "(@text:ai-find \"甲\" \"A\" nil)"
     },
     {
       "name": "@text:ai-find-multi",
@@ -18902,7 +18934,7 @@
         "dry-run"
       ],
       "source_file": "at-text/misc-ext.lsp",
-      "line": 312,
+      "line": 314,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -19015,12 +19047,13 @@
         "height"
       ],
       "source_file": "at-text/text-edit.lsp",
-      "line": 339,
+      "line": 345,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "智能连接多行文字（AI 入口，无交互）。\n  将多个文字（含 MTEXT 多行）连接为一个 MTEXT，按位置排序，\n  按原始文字最大宽度自动换行。\n  ents: 文字 ename 列表；style: 目标样式 (nil=用第一个文字的样式)；\n  height: 目标字高 (nil=用第一个文字的字高)。\n  返回新 MTEXT 的 ename，失败返回 nil。",
-      "returns": "ename 或 nil"
+      "doc": "智能连接多行文字（AI 入口，无交互）。\n  将多个文字（含 MTEXT 多行）连接为一个 MTEXT，按位置排序，\n  按原始文字最大宽度自动换行。\n  ents: 文字 ename 列表；style: 目标样式 (nil=用第一个文字的样式)；\n  height: 目标字高 (nil=用第一个文字的字高)。\n  返回新 MTEXT 的 ename，失败返回 nil。\n  示例: (@text:ai-join-text (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) nil nil)",
+      "returns": "ename 或 nil",
+      "example": "(@text:ai-join-text (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) nil nil)"
     },
     {
       "name": "@text:ai-justify",
@@ -19092,8 +19125,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "刷块属性（AI 入口，无交互）。\n  把源块的属性值刷到同块名的其他块（按属性标签匹配）。\n  src: 源块 ename；targets: 目标块 ename 列表；\n  attrs: 属性标签列表 (nil=源块全部属性)。\n  返回修改过的目标块 ename 列表，失败返回 nil。",
-      "returns": "list 或 nil"
+      "doc": "刷块属性（AI 入口，无交互）。\n  把源块的属性值刷到同块名的其他块（按属性标签匹配）。\n  src: 源块 ename；targets: 目标块 ename 列表；\n  attrs: 属性标签列表 (nil=源块全部属性)。\n  返回修改过的目标块 ename 列表，失败返回 nil。\n  示例: (@text:ai-match-att src (list ent) nil)",
+      "returns": "list 或 nil",
+      "example": "(@text:ai-match-att src (list ent) nil)"
     },
     {
       "name": "@text:ai-match-content",
@@ -19328,8 +19362,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "全能文字编辑（AI 入口，无交互）。\n  ents: 文字图元 ename 列表；opt: prefix/suffix/replace/uc/lc/del/del-last；\n  arg1: 前缀/后缀串、替换旧串或删除字符数；arg2: replace 的新串。\n  返回修改过的 ename 列表，失败返回 nil。",
-      "returns": "list 或 nil"
+      "doc": "全能文字编辑（AI 入口，无交互）。\n  ents: 文字图元 ename 列表；opt: prefix/suffix/replace/uc/lc/del/del-last；\n  arg1: 前缀/后缀串、替换旧串或删除字符数；arg2: replace 的新串。\n  返回修改过的 ename 列表，失败返回 nil。\n  示例: (@text:ai-sedit (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) \"prefix\" \"【终】\" nil)",
+      "returns": "list 或 nil",
+      "example": "(@text:ai-sedit (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) \"prefix\" \"【终】\" nil)"
     },
     {
       "name": "@text:ai-shell-text",
@@ -19463,12 +19498,13 @@
         "layer"
       ],
       "source_file": "at-text/text-edit.lsp",
-      "line": 557,
+      "line": 565,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "文字加外框并关联（AI 入口，无交互）。\n  为每个文字外围画矩形框，xdata 标记 MINI-TEXT/TBOX 并记录\n  文字句柄与边距，可用 ai-tbox-refresh 刷新。\n  ents: 文字 ename 列表；padding: 框边距 (nil=0.5倍字高)；\n  layer: 框图层 (nil=文字所在图层)。\n  返回创建的框 ename 列表，失败返回 nil。",
-      "returns": "list 或 nil"
+      "doc": "文字加外框并关联（AI 入口，无交互）。\n  为每个文字外围画矩形框，xdata 标记 MINI-TEXT/TBOX 并记录\n  文字句柄与边距，可用 ai-tbox-refresh 刷新。\n  ents: 文字 ename 列表；padding: 框边距 (nil=0.5倍字高)；\n  layer: 框图层 (nil=文字所在图层)。\n  返回创建的框 ename 列表，失败返回 nil。\n  示例: (@text:ai-tbox (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) nil nil)",
+      "returns": "list 或 nil",
+      "example": "(@text:ai-tbox (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) nil nil)"
     },
     {
       "name": "@text:ai-tbox-refresh",
@@ -19479,7 +19515,7 @@
         "box-ent"
       ],
       "source_file": "at-text/text-edit.lsp",
-      "line": 594,
+      "line": 604,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -19493,12 +19529,13 @@
       "local_name": "ai-tbox-refresh-all",
       "params": [],
       "source_file": "at-text/text-edit.lsp",
-      "line": 613,
+      "line": 623,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "刷新全部文字外框（AI 入口，无交互）。\n  遍历图中所有带 xdata MINI-TEXT/TBOX 标记的框并刷新。\n  返回刷新过的 ename 列表，没有则 nil。",
-      "returns": "list 或 nil"
+      "doc": "刷新全部文字外框（AI 入口，无交互）。\n  遍历图中所有带 xdata MINI-TEXT/TBOX 标记的框并刷新。\n  返回刷新过的 ename 列表，没有则 nil。\n  示例: (@text:ai-tbox-refresh-all)",
+      "returns": "list 或 nil",
+      "example": "(@text:ai-tbox-refresh-all)"
     },
     {
       "name": "@text:ai-text-along",
@@ -19723,12 +19760,13 @@
         "max-width"
       ],
       "source_file": "at-text/text-edit.lsp",
-      "line": 213,
+      "line": 217,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "文字重排版（AI 入口，无交互）。\n  ents: 文字 ename 列表；cols: 每行个数 (nil=按宽度断行)；\n  row-gap: 行距 (nil=最大字高1.5倍)；x-gap: 水平间距 (nil=最大字高0.5倍)；\n  max-width: 每行最大宽度 (cols 为 nil 时生效，两者皆 nil 则排成一行)。\n  返回移动过的 ename 列表，失败返回 nil。",
-      "returns": "list 或 nil"
+      "doc": "文字重排版（AI 入口，无交互）。\n  ents: 文字 ename 列表；cols: 每行个数 (nil=按宽度断行)；\n  row-gap: 行距 (nil=最大字高1.5倍)；x-gap: 水平间距 (nil=最大字高0.5倍)；\n  max-width: 每行最大宽度 (cols 为 nil 时生效，两者皆 nil 则排成一行)。\n  返回移动过的 ename 列表，失败返回 nil。\n  示例: (@text:ai-text-order (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) 3 nil nil nil)",
+      "returns": "list 或 nil",
+      "example": "(@text:ai-text-order (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) 3 nil nil nil)"
     },
     {
       "name": "@text:ai-text-props",
@@ -19853,12 +19891,13 @@
         "height"
       ],
       "source_file": "at-text/text-edit.lsp",
-      "line": 370,
+      "line": 378,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
       "doc": "智能一组文字变多重文字（AI 入口，无交互）。\n  将多个文字转为一个 MTEXT，每个文字独占一行，不自动换行。\n  ents: 文字 ename 列表；style: 目标样式 (nil=用第一个文字的样式)；\n  height: 目标字高 (nil=用第一个文字的字高)。\n  返回新 MTEXT 的 ename，失败返回 nil。",
-      "returns": "ename 或 nil"
+      "returns": "ename 或 nil",
+      "example": "(@text:ai-text2mtext (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) nil nil)"
     },
     {
       "name": "@text:ai-title-line",
@@ -19931,8 +19970,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "全部字体用我的字库（AI 入口，无交互）。\n  把所有文字样式的字体替换为指定字体。\n  font: 字体文件名 (nil=simplex.shx)；\n  big-font: 大字体文件名 (nil=保持原大字体)。\n  返回 (样式名 . 旧字体) 列表（空列表表示无需修改）。",
-      "returns": "list"
+      "doc": "全部字体用我的字库（AI 入口，无交互）。\n  把所有文字样式的字体替换为指定字体。\n  font: 字体文件名 (nil=simplex.shx)；\n  big-font: 大字体文件名 (nil=保持原大字体)。\n  返回 (样式名 . 旧字体) 列表（空列表表示无需修改）。\n  示例: (@text:ai-use-myfonts \"simplex.shx\" nil)",
+      "returns": "list",
+      "example": "(@text:ai-use-myfonts \"simplex.shx\" nil)"
     },
     {
       "name": "@text:ai-vertical",

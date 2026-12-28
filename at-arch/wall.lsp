@@ -200,9 +200,9 @@
   ents: ename 列表或选择集。
   types: 类型表，元素 \"wall\"/\"column\"/\"door\"/\"window\"/\"all\"。
   图层匹配: wall=>WALL/墙*，column=>COLUMN/柱*，door=>DOOR/门*，
-  window=>WINDOW/窗*（不区分大小写）。
-  return: 被删除的 ename 列表；没有可删实体返回 nil。
-  示例: (at-arch:ai-erase-wall (ssget) '(\"all\"))"
+  window=>WINDOW/窗*（不区分大小写）。"
+  "被删除的 ename 列表；没有可删实体返回 nil。"
+  "(at-arch:ai-erase-wall (ssget) '(\"all\"))"
   (if (null ents)
       (progn (princ "ai-erase-wall: 未选择实体。") nil)
       (progn

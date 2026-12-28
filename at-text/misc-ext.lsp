@@ -168,8 +168,10 @@
   files: 文件名过滤列表（不区分大小写，支持通配符，匹配完整路径），
   nil=当前图纸；当前图纸不在过滤列表时返回 nil。
   返回 (文件名 . 替换数量) 列表，无匹配返回 nil。
-  其他已打开图纸需切换为当前图纸后分别执行。"
+  其他已打开图纸需切换为当前图纸后分别执行。
+  示例: (@text:ai-find \"甲\" \"A\" nil)"
   "list 或 nil"
+  "(@text:ai-find \"甲\" \"A\" nil)"
   (if (or (null findstr) (= "" findstr))
       (progn (princ "@text:ai-find: 查找串不能为空") nil)
       (progn

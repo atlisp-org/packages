@@ -127,7 +127,8 @@ def build_rules():
         thresholds={"min": float(s_th.group(1)), "max": float(s_th.group(2)),
                     "layers": quoted_list(th_layers.group(1))},
         status="example-not-verified", needs_mapping=True,
-        source="at-validate/rules.lsp 规则引擎；阈值取 rules-sample.lsp 示例（2.5/10.0）")
+        source="at-validate/rules.lsp at-validate:default-rules 规则引擎；阈值 max=10.0 取自 rules-sample.lsp（示例值，待专业校核）；候选规范：GB/T 50001-2017 5.0.2 表5.0.2（文字字高系列）",
+        notes="示例值，待专业校核：内置上限 max=10.0 来自 rules-sample.lsp，不是规范规定的绝对上限。候选 GB/T 50001-2017 5.0.2 表5.0.2 给出可选字高系列：汉字矢量字体 3.5、5、7、10、14、20mm，TrueType 字体及非汉字矢量字体 3、4、6、8、10、14、20mm，并规定字高大于 10mm 的文字宜采用 TrueType 字体、如需更大字高按倍数递增；该条并未将 10mm 规定为上限，14/20mm 亦在表列系列内。故内置 10.0 与候选条文不存在直接的最大值映射，若将本规则用于“不允许超过某字高”的场景，需按图纸比例与字体种类由专业人员复核后再确定阈值或改用“字高不在允许系列内”的校验。")
     add(id="BLOCK-DENY", package="at-validate", source_file="at-validate/rules.lsp",
         symbol="at-validate:default-rules", line=line_of("at-validate/rules.lsp", '"BLOCK-DENY"'),
         rule_type="block-name", code="BLOCK-DENY",
@@ -175,16 +176,18 @@ def build_rules():
         keys=["patterns", "required", "format"],
         thresholds={"sample_patterns": quoted_list(s_title_patterns.group(1)),
                     "sample_required": quoted_list(s_title_required.group(1))},
-        status="example-not-verified", needs_mapping=True,
-        source="at-validate/rules.lsp title-block 规则；示例阈值来自 rules-sample.lsp")
+        status="example-not-verified", needs_mapping=False,
+        source="at-validate/rules.lsp title-block 规则；示例阈值来自 rules-sample.lsp；规范原则/格式依据：GB/T 50001-2017《房屋建筑制图统一标准》3.2 标题栏 3.2.1 及其条文说明（需专业复核）",
+        notes="示例值，待专业校核：sample_patterns 与 sample_required 来自 rules-sample.lsp，属示例清单。候选 GB/T 50001-2017 3.2.1 规定图纸中应有标题栏、图框线、幅面线、装订边线和对中标志，并给出横式/立式图纸的标题栏及装订边位置图式布置要求（国家标准只给原则/格式依据）；其条文说明指出标题栏内容划分仅为示意，给各设计单位以灵活性。候选条款未规定图框/标题栏块的具体命名模式 patterns（如 *图框*/TK-*/A0-* 等）或块内属性清单，具体命名通配与必填字段需结合院标/项目标准与专业出图要求复核确认（candidate-needs-professional-review）。")
     add(id="TB-EMPTY", package="at-validate", source_file="at-validate/rules.lsp",
         symbol="at-validate:check-rules", line=line_of("at-validate/rules.lsp", '"TB-EMPTY"'),
         rule_type="title-block", code="TB-EMPTY",
         description="标题栏/图框必填属性为空或缺失",
         keys=["patterns", "required", "format"],
         thresholds={"sample_required": quoted_list(s_title_required.group(1))},
-        status="example-not-verified", needs_mapping=True,
-        source="at-validate/rules.lsp title-block 规则；示例阈值来自 rules-sample.lsp")
+        status="example-not-verified", needs_mapping=False,
+        source="at-validate/rules.lsp title-block 规则；示例阈值来自 rules-sample.lsp；规范原则/格式依据：GB/T 50001-2017《房屋建筑制图统一标准》3.2 标题栏 3.2.1 及其条文说明（需专业复核）",
+        notes="示例值，待专业校核：sample_required 来自 rules-sample.lsp，属示例清单。候选 GB/T 50001-2017 3.2.1 仅规定图纸中应有标题栏、图框线、幅面线、装订边线和对中标志，并给出标题栏及装订边位置的图式布置要求（国家标准只给原则/格式依据）；其条文说明指出标题栏内容的划分仅为示意，给各设计单位以灵活性。候选条款未规定标题栏/图框内具体必填属性 tag 清单或“为空/缺失”的校验阈值，具体必填字段需结合院标/项目标准与专业出图要求复核确认（candidate-needs-professional-review）。")
     add(id="TB-FORMAT", package="at-validate", source_file="at-validate/rules.lsp",
         symbol="at-validate:check-rules", line=line_of("at-validate/rules.lsp", '"TB-FORMAT"'),
         rule_type="title-block", code="TB-FORMAT",
@@ -240,8 +243,9 @@ def build_rules():
         description="防火分区面积超过分建筑类别的上限（m²）",
         keys=["category", "fire-areas"],
         thresholds={"unit": "m2", "by_category": {k: v[0] for k, v in cats.items()}},
-        status="example-not-verified", needs_mapping=True, source=fire_source,
-        notes="fire-rules source 字段为 '示例-待校核'，须按现行消防规范与地方细则校核")
+        status="example-not-verified", needs_mapping=True,
+        source="at-validate/fire.lsp at-validate:fire-rules（示例值，待专业校核）；候选规范：GB50016-2014（2018年版）5.3.1 表5.3.1",
+        notes="示例值，待专业校核：内置阈值 住宅2500/公共2500/地下1000 m² 为示例，待专业复核。候选 GB50016-2014（2018年版）5.3.1 表5.3.1 按耐火等级、建筑高度/层数规定不同防火分区最大允许建筑面积（注：设自动灭火系统可增加1.0倍，局部设置按局部面积1.0倍计；裙房与高层主体间设防火墙时裙房可按单、多层确定），候选未给出表内具体数值，需按适用建筑类别/耐火等级/工程条件核对后再写入阈值；其余候选 GB50987-2014 5.1.2、GB50630-2010 3.0.8、DBJ52-062-2013 3.4.2、GB50565-2010 6.3.1 属特定工程或地方条文，不直接替代本表。")
     add(id="FIRE-EGRESS", package="at-validate", source_file="at-validate/fire.lsp",
         symbol="at-validate:ai-fire-check", line=line_of("at-validate/fire.lsp", '"FIRE-EGRESS"'),
         rule_type="fire-egress", code="FIRE-EGRESS",
@@ -260,13 +264,17 @@ def build_rules():
         rule_type="fire-road", code="FIRE-ROAD-H",
         description="消防车道净高小于下限（m）",
         keys=["roads"], thresholds={"min_height_m": road_h},
-        status="example-not-verified", needs_mapping=True, source=fire_source)
+        status="implemented", needs_mapping=False,
+        source="at-validate/fire.lsp at-validate:fire-rules 阈值 4.0m；候选规范：GB50016-2014（2018年版）7.1.8 第1款（消防车道净空高度不应小于4.0m）、GB50067-2014 4.3.3（穿过汽车库/修车库/停车场的消防车道净空高度不应小于4m）",
+        notes="候选规范阈值映射，需专业复核：内置阈值 4.0m 与候选 GB50016-2014（2018年版）7.1.8 第1款、GB50067-2014 4.3.3 的 4.0m/4m 下限一致。适用条件待核对：GB50565-2010 4.3.4 对供大型消防车使用的消防车道要求净空高度不低于5m，特定工程类别（如纺织工程大型消防车、汽车库穿越车道等）需按实际建筑类别/工程条件复核后采用；其余候选 7.1.7、7.1.5 未规定净高数值。")
     add(id="FIRE-TURN", package="at-validate", source_file="at-validate/fire.lsp",
         symbol="at-validate:ai-fire-check", line=line_of("at-validate/fire.lsp", '"FIRE-TURN"'),
         rule_type="fire-road", code="FIRE-TURN",
         description="消防车道转弯半径小于下限（m，可由多段线 bulge 反算）",
         keys=["roads"], thresholds={"min_radius_m": road_r},
-        status="example-not-verified", needs_mapping=True, source=fire_source)
+        status="example-not-verified", needs_mapping=True,
+        source="at-validate/fire.lsp at-validate:fire-rules 阈值 12.0m；候选规范：GB50016-2014（2018年版）7.1.8 第2款（转弯半径应满足消防车转弯的要求）、南宁市建筑工程消防技术难点问题解答（南住建〔2022〕839号）1.8.1（高层≥12m、多层≥9m）、大连市建设工程消防设计审查验收技术指南（2023年版）1.1.8（多层/高层/超高层分别≥9m/12m/18m）",
+        notes="示例值，待专业校核：内置单一下限 12.0m 为示例，与候选条文的数值/适用条件不完全一致。GB50016-2014（2018年版）7.1.8 第2款仅规定“转弯半径应满足消防车转弯的要求”，未给出具体数值（同条另有净宽/净高≥4.0m、距外墙不宜小于5m、坡度不宜大于8%，7.1.9 仅规定回车场面积 12m×12m/15m×15m/18m×18m）；地方技术指南给出按建筑高度/类别区分的下限（南宁 1.8.1：高层≥12m、多层≥9m；大连 1.1.8：多层/高层/超高层分别≥9m/12m/18m），并非全国统一强条。内置 12.0m 仅对应高层建筑情形的候选下限，用于多层/超高层或其他工程类别时需按适用条件由专业人员复核后再确定阈值。")
 
     # ---------------- at-validate/governance.lsp ----------------
     gov_text = read("at-validate/governance.lsp")
@@ -315,7 +323,9 @@ def build_rules():
         description="图层名不符合命名模式 patterns",
         keys=["patterns", "required"],
         thresholds={"patterns": gov_layer_patterns, "required": gov_layer_required},
-        status="example-not-verified", needs_mapping=True, source=gov_source)
+        status="example-not-verified", needs_mapping=False,
+        source="at-validate/governance.lsp governance-default-rules（示例值，不冒充规范强条）；候选规范原则依据：GB/T 50001-2017《房屋建筑制图统一标准》13.0.1（图层命名组织原则与字符组合规定）、附录B B.0.1/B.0.3（通用/建筑专业图层名称列表，宜符合表列规定）、术语2.0.17（图层定义）、术语2.0.19（图层级协同）",
+        notes="示例值，待专业校核：patterns=(\"0\" \"A-*\" \"DIM-*\" \"TEXT-*\" \"*\") 与 required=(\"0\") 来自 governance-default-rules 示例（governance-sample.lsp 同为示例），属项目/院标治理约定，且其中通配符 \"*\" 实际匹配任意图层名，示例清单本身不构成严格命名约束，待专业校核（candidate-needs-professional-review）。候选 GB/T 50001-2017 仅给出图层命名的原则与格式依据：13.0.1 规定图层宜按用途/设计阶段/专业属性和使用对象组织、名称宜使用汉字/英文字母/数字和连字符“-”组合但汉字与英文字母不得混用、同一工程使用统一命名格式且不应同时使用汉字和英文字母命名；附录B B.0.1、B.0.3 仅以“宜符合表列规定”给出通用及建筑专业常用图层名称列表；术语2.0.17、2.0.19 为图层与图层级协同定义。上述条款未强制规定必须使用 A-*/DIM-*/TEXT-* 前缀或给出可机器校验的命名模式清单，因此本规则不能直接冒充国家标准强条，具体 patterns/required 需结合院标/项目标准与专业出图惯例确认。")
     add(id="GOV-LAYER-MISSING", package="at-validate", source_file="at-validate/governance.lsp",
         symbol="at-validate:check-governance-rule", line=line_of("at-validate/governance.lsp", '"GOV-LAYER-MISSING"'),
         rule_type="layer-pattern", code="GOV-LAYER-MISSING",
@@ -329,14 +339,18 @@ def build_rules():
         description="块名不在 allow / at-library 图库 / 标准节点清单",
         keys=["patterns", "allow", "use-library"],
         thresholds={"patterns": ["*"], "allow": gov_block_allow, "use-library": False},
-        status="example-not-verified", needs_mapping=True, source=gov_source)
+        status="example-not-verified", needs_mapping=False,
+        source="at-validate/governance.lsp governance-default-rules（示例值，不冒充规范强条）；候选规范原则依据：GB/T 50001-2017《房屋建筑制图统一标准》12.2 图库文件 12.2.1（图库文件应根据建筑体系、部品部件等分类，并便于识别/记忆/软件操作和检索）、12.2.2（图库文件及文件夹宜按分类命名及目录分级）、12.7.2（计算机辅助制图文件宜使用标准化工程图库文件）、术语 2.0.13（图库文件定义：可在多个工程重复使用的计算机辅助制图文件）、条文说明 12.1.1（图库文件含标准图、模板文件、通用参考图、详图、图例、图形数据库等）",
+        notes="示例值，待专业校核：patterns=(\"*\")、allow=(\"*\")（取自 governance-default-rules 示例，governance-sample.lsp 同为示例）与 use-library=nil 属项目/院标制图治理约定，无直接国家强制条文（候选映射性质 project-governance，candidate-needs-professional-review）。候选 GB/T 50001-2017 12.2.1、12.2.2 仅给出图库文件分类、命名与目录分级的原则性要求，12.7.2 仅以“宜”建议使用标准化工程图库文件，术语 2.0.13 与条文说明 12.1.1 为图库文件定义与范围说明，均未规定块名白名单、allow 模式清单或标准节点具体名单，不能据此直接推出禁用/允许块名清单；具体 allow、use-library 与标准节点清单需结合院标/项目标准及 at-library 图库复核确认。另注：示例 allow=(\"*\") 通配符实际匹配任意块名，按当前判定逻辑本示例不会报出未知块名，仅为占位示例；且 use-library 默认关闭，启用时需依赖 at-library:ai-audit-drawing 返回 standard-candidate/library 条目。")
     add(id="GOV-DIM-STYLE", package="at-validate", source_file="at-validate/governance.lsp",
         symbol="at-validate:check-governance-rule", line=line_of("at-validate/governance.lsp", '"GOV-DIM-STYLE"'),
         rule_type="dim-style", code="GOV-DIM-STYLE",
         description="标注样式不在允许清单 styles 内",
         keys=["styles", "scale"],
         thresholds={"styles": gov_dim_styles},
-        status="example-not-verified", needs_mapping=True, source=gov_source)
+        status="example-not-verified", needs_mapping=True,
+        source="at-validate/governance.lsp governance-default-rules（示例值，不冒充规范强条）；候选规范原则依据：GB/T 50001-2017《房屋建筑制图统一标准》11.1.1、11.1.2、11.4.5、11.7.3、11.7.5（尺寸标注组成与格式原则）",
+        notes="示例值，待专业校核：允许的标注样式清单 styles=(\"Standard\" \"DIM-*\") 来自 governance-default-rules 示例（governance-sample.lsp 同为示例），属项目/院标治理约定，待专业校核（candidate-needs-professional-review）。候选规范 GB/T 50001-2017 仅给出尺寸标注的原则与格式依据：11.1.1（图样上的尺寸应包括尺寸界线、尺寸线、尺寸起止符号和尺寸数字）、11.1.2（尺寸界线应用细实线绘制、与被注长度垂直、离开图样轮廓线不小于2mm、超出尺寸线2mm～3mm）、11.4.5（较小圆的直径尺寸可标注在圆外）、11.7.3/11.7.5（相同构造要素或相似构配件的简化标注），均未规定标注样式名称白名单或必须使用哪些 DIMSTYLE；因此本规则不能直接冒充国家标准强条，实际允许样式清单需结合院标/项目标准与出图惯例确认，并建议按不同图纸比例/专业分别配置。")
     add(id="GOV-DIM-SCALE", package="at-validate", source_file="at-validate/governance.lsp",
         symbol="at-validate:check-governance-rule", line=line_of("at-validate/governance.lsp", '"GOV-DIM-SCALE"'),
         rule_type="dim-style", code="GOV-DIM-SCALE",
@@ -358,7 +372,9 @@ def build_rules():
         description="图签版次字段含 version-chars 之外的字符",
         keys=["version-tag", "version-chars"],
         thresholds={"version_tag": gov_version_tag, "version_chars": gov_version_chars},
-        status="example-not-verified", needs_mapping=True, source=gov_source)
+        status="example-not-verified", needs_mapping=False,
+        source="at-validate/governance.lsp governance-default-rules（示例值，不冒充规范强条）；项目/院标治理约定（project-governance，candidate-needs-professional-review）；候选规范原则依据：GB/T 50001-2017《房屋建筑制图统一标准》3.2 标题栏 3.2.1（标题栏及装订边位置布置）、条文说明 3.2.1（标题栏内容划分仅示意、给设计单位灵活性）、12.4 工程图纸编号 12.4.1（工程图纸编号标注于标题栏图号区）、条文说明 4.0.4（标题栏外框线及分格线协调）；GB/T 50328-2014《建设工程文件归档规范》5.1 立卷流程、原则和方法 5.1.5（图纸折叠后标题栏露在外面）",
+        notes="示例值，待专业校核：version-tag=\"版次\"、version-chars 字符集（数字、大小写字母及 -_.）均来自 governance-default-rules 示例（governance-sample.lsp 同为示例）。本规则属项目/企业制图治理约定（project-governance），无直接国家强制条文，不能冒充国家标准强条：候选 GB/T 50001-2017 3.2.1 仅规定标题栏的位置布置，条文说明 3.2.1 说明标题栏内容划分仅为示意并给设计单位灵活性，12.4.1 仅要求工程图纸编号标注于标题栏图号区，条文说明 4.0.4 涉及标题栏外框线/分格线与幅面线协调，GB/T 50328-2014 5.1.5 仅规定折叠后标题栏露在外面；上述候选条款均未规定版次字段必须使用的字符集或命名格式，不能从国家规范直接推出 version-chars 清单，需专业复核（candidate-needs-professional-review）。")
     add(id="GOV-TITLE-DATE", package="at-validate", source_file="at-validate/governance.lsp",
         symbol="at-validate:check-governance-rule", line=line_of("at-validate/governance.lsp", '"GOV-TITLE-DATE"'),
         rule_type="title-version", code="GOV-TITLE-DATE",
@@ -373,7 +389,9 @@ def build_rules():
         description="指定类型图元不在允许图层 layers 内",
         keys=["types", "layers"],
         thresholds={"types": gov_ent_types, "layers": gov_ent_layers},
-        status="example-not-verified", needs_mapping=True, source=gov_source)
+        status="example-not-verified", needs_mapping=False,
+        source="at-validate/governance.lsp governance-default-rules（示例值，不冒充规范强条）；项目/院标治理约定（project-governance，candidate-needs-professional-review）；候选规范原则依据：GB/T 50001-2017《房屋建筑制图统一标准》13 计算机辅助制图文件图层 13.0.1（图层组织与命名原则）、附录B B.0.1（通用图层名称宜符合表B.0.1）、术语2.0.17（图层定义）、术语2.0.19（图层级协同）、术语2.0.21（图层过滤器）",
+        notes="示例值，待专业校核：types=(\"TEXT\" \"MTEXT\")、layers=(\"*\") 来自 governance-default-rules 示例（governance-sample.lsp 同为示例）。本规则属项目/企业制图治理约定（project-governance），无直接国家强制条文，不能冒充国家标准强条：候选 GB/T 50001-2017 13.0.1 仅规定图层宜按用途/设计阶段/专业属性和使用对象组织、名称宜使用汉字/英文字母/数字和连字符“-”组合且汉字与英文字母不得混用、同一工程使用统一命名格式并保持不变；附录B B.0.1 以“宜符合表B.0.1的规定”给出通用图层名称列表；术语2.0.17 定义图层为相关图形元素数据的一种组织结构（同层实体具统一颜色/线型/线宽/状态），术语2.0.19 为图层级协同定义，术语2.0.21 为图层过滤器定义。上述候选条款均未强制规定“TEXT/MTEXT 等指定类型图元必须位于哪些图层”，不能直接从国家规范推出类型→允许图层清单；需专业复核（candidate-needs-professional-review）。另注：示例 layers=(\"*\") 通配符实际匹配任意图层，按当前判定逻辑内置示例不会报出违规，仅为占位示例，实际允许图层清单需结合院标/项目标准配置。")
     add(id="GOV-SCORE", package="at-validate", source_file="at-validate/governance.lsp",
         symbol="at-validate:ai-governance-check", line=line_of("at-validate/governance.lsp", "score 100.0"),
         rule_type="scoring", description="治理评分 score = max(0, 100 - Σ 规则 weight)；weight 缺省取配置",
@@ -448,6 +466,22 @@ def build_rules():
                           "3.3.1（设备图例宜按表3.3.1采用）仅为原则性/图例依据，均为推荐性表述（宜），"
                           "未给出图层命名 H-*/H-DUCT 等、标注样式、图签版本或块库阈值；"
                           "本包全部阈值（图层名、允许图层、标注样式列表、图签必填字段等）为示例值，"
+                          "待专业校核（candidate-needs-professional-review）。")
+        elif rid == "PROFILE-ELEC":
+            rule_source = ("at-validate/profiles.lsp 专业示例规则包（profile-aggregate，"
+                           "非规范结论；候选条文依据 GBT50786-2012《建筑电气制图标准》"
+                           "1.0.3/1.0.4 总则、3.1.5 图线、3.2.2 比例、5.4.4 系统图，"
+                           "需专业复核）")
+            rule_notes = ("专业示例规则包由多条规则组合而成，应拆分为具体子规则分别映射到对应专业制图标准："
+                          "6 项规则含 layer-pattern 图层命名、entity-in-layer 实体图层、dim-style 标注样式、"
+                          "title-version 图签版本、block-library 块库。候选条文 GBT50786-2012 "
+                          "1.0.3（本标准适用于建筑电气专业计算机制图和手工制图方式绘制的图样）、"
+                          "1.0.4（除本标准外尚应符合国家现行有关标准）、3.1.5（常用制图图线、线型及线宽宜符合表3.1.5）、"
+                          "3.2.2（电气总平面图、电气平面图应按比例制图并标注制图比例）、"
+                          "5.4.4（电气系统图宜标注设备、路由(回路)参照代号/编号并采用系统图形符号）"
+                          "仅为适用范围/原则性/图线图例依据，均未给出图层命名 E-*/E-WIRE 等、"
+                          "实体允许图层清单、标注样式列表、图签必填字段或块库规则等具体阈值；"
+                          "本包全部阈值（图层名、允许图层、标注样式列表、图签必填字段等）均为示例值，"
                           "待专业校核（candidate-needs-professional-review）。")
         add(id=rid, package="at-validate", source_file="at-validate/profiles.lsp",
             symbol="at-validate:governance-profile-rules",

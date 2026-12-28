@@ -11,9 +11,9 @@
 p1: 梯段中心线起点（list x y [z]）。
 p2: 梯段中心线终点（list x y [z]）。
 treads: 踏步数（整数，nil 取 10）。
-width: 梯段宽度（mm，nil 取 1000）。
-return: 创建实体 ename 列表；缺参或两点重合返回 nil。
-示例: (at-arch:ai-stair-plan '(0 0) '(6000 0) 10 1000)"
+width: 梯段宽度（mm，nil 取 1000）。"
+  "创建实体 ename 列表；缺参或两点重合返回 nil。"
+  "(at-arch:ai-stair-plan '(0 0) '(6000 0) 10 1000)"
   (if (or (null p1) (null p2))
       (progn (princ "ai-stair-plan: p1/p2 缺失。") nil)
       (progn

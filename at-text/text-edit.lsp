@@ -69,8 +69,10 @@
   "全能文字编辑（AI 入口，无交互）。
   ents: 文字图元 ename 列表；opt: prefix/suffix/replace/uc/lc/del/del-last；
   arg1: 前缀/后缀串、替换旧串或删除字符数；arg2: replace 的新串。
-  返回修改过的 ename 列表，失败返回 nil。"
+  返回修改过的 ename 列表，失败返回 nil。
+  示例: (@text:ai-sedit (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) \"prefix\" \"【终】\" nil)"
   "list 或 nil"
+  "(@text:ai-sedit (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) \"prefix\" \"【终】\" nil)"
   (if (null ents)
     (progn (princ "@text:ai-sedit: ents 为空") nil)
     (progn
@@ -141,8 +143,10 @@
   repl: 替换串 (nil=不改内容)；style: 目标样式 (nil=不改)；
   height: 目标字高 (nil=不改)；
   match: exact(整词)/like(包含,默认)/regex(正则)。
-  返回修改过的 ename 列表，失败返回 nil。"
+  返回修改过的 ename 列表，失败返回 nil。
+  示例: (@text:ai-cht (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) \"旧\" \"新\" nil 300 \"like\")"
   "list 或 nil"
+  "(@text:ai-cht (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) \"旧\" \"新\" nil 300 \"like\")"
   (if (null ents)
     (progn (princ "@text:ai-cht: ents 为空") nil)
     (progn
@@ -215,8 +219,10 @@
   ents: 文字 ename 列表；cols: 每行个数 (nil=按宽度断行)；
   row-gap: 行距 (nil=最大字高1.5倍)；x-gap: 水平间距 (nil=最大字高0.5倍)；
   max-width: 每行最大宽度 (cols 为 nil 时生效，两者皆 nil 则排成一行)。
-  返回移动过的 ename 列表，失败返回 nil。"
+  返回移动过的 ename 列表，失败返回 nil。
+  示例: (@text:ai-text-order (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) 3 nil nil nil)"
   "list 或 nil"
+  "(@text:ai-text-order (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) 3 nil nil nil)"
   (if (null ents)
     (progn (princ "@text:ai-text-order: ents 为空") nil)
     (progn
@@ -342,8 +348,10 @@
   按原始文字最大宽度自动换行。
   ents: 文字 ename 列表；style: 目标样式 (nil=用第一个文字的样式)；
   height: 目标字高 (nil=用第一个文字的字高)。
-  返回新 MTEXT 的 ename，失败返回 nil。"
+  返回新 MTEXT 的 ename，失败返回 nil。
+  示例: (@text:ai-join-text (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) nil nil)"
   "ename 或 nil"
+  "(@text:ai-join-text (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) nil nil)"
   (@text:join-impl ents style height t))
 
 (defun @text:join-text (/ ss infos style height)
@@ -373,7 +381,7 @@
   ents: 文字 ename 列表；style: 目标样式 (nil=用第一个文字的样式)；
   height: 目标字高 (nil=用第一个文字的字高)。
   返回新 MTEXT 的 ename，失败返回 nil。"
-  "ename 或 nil"
+  "ename 或 nil" "(@text:ai-text2mtext (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) nil nil)"
   (@text:join-impl ents style height nil))
 
 (defun @text:text2mtext (/ ss infos style height)
@@ -560,8 +568,10 @@
   文字句柄与边距，可用 ai-tbox-refresh 刷新。
   ents: 文字 ename 列表；padding: 框边距 (nil=0.5倍字高)；
   layer: 框图层 (nil=文字所在图层)。
-  返回创建的框 ename 列表，失败返回 nil。"
+  返回创建的框 ename 列表，失败返回 nil。
+  示例: (@text:ai-tbox (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) nil nil)"
   "list 或 nil"
+  "(@text:ai-tbox (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) nil nil)"
   (if (null ents)
     (progn (princ "@text:ai-tbox: ents 为空") nil)
     (progn
@@ -613,8 +623,10 @@
 (defun @text:ai-tbox-refresh-all (/ ss res i n e)
   "刷新全部文字外框（AI 入口，无交互）。
   遍历图中所有带 xdata MINI-TEXT/TBOX 标记的框并刷新。
-  返回刷新过的 ename 列表，没有则 nil。"
+  返回刷新过的 ename 列表，没有则 nil。
+  示例: (@text:ai-tbox-refresh-all)"
   "list 或 nil"
+  "(@text:ai-tbox-refresh-all)"
   (if (setq ss (ssget "X" '((0 . "LWPOLYLINE,POLYLINE"))))
     (progn
       (setq res nil)

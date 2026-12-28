@@ -94,6 +94,8 @@
   return: 按路径顺序的块 ename 列表；未找到块或参数不合法时返回 nil。
   示例: (@block:ai-number-by-route (car (entsel)) \"车位\" \"NUMBER\" 1)
         (@block:ai-number-by-route route-ename \"车位,车位-无障碍\" \"NUMBER\" 1)"
+  "按路径顺序的块 ename 列表；未找到块或参数不合法时返回 nil。"
+  "(@block:ai-number-by-route route-ename \"车位,车位-无障碍\" \"NUMBER\" 1)"
   (if (and curve blkname attname
            (setq blks (@block:find-on-curve curve blkname)))
       (@block:number-blocks blks attname start)))

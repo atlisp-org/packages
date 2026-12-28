@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T20:09:43+08:00",
+    "generated": "2026-12-28T20:13:22+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1087
+    "entry_count": 1088
   },
   "packages": [
     {
@@ -363,7 +363,7 @@
       "version": "1.2.6",
       "category": "文本",
       "description": "@lisp常用文本操作工具。功能有文字对齐、加前后缀、多个单选文本的排版等。",
-      "ai_entries": 71
+      "ai_entries": 72
     },
     {
       "name": "at-validate",
@@ -18187,6 +18187,28 @@
       "origin": "pkg-files",
       "doc": "全能文字编辑（AI 入口，无交互）。\n  ents: 文字图元 ename 列表；opt: prefix/suffix/replace/uc/lc/del/del-last；\n  arg1: 前缀/后缀串、替换旧串或删除字符数；arg2: replace 的新串。\n  返回修改过的 ename 列表，失败返回 nil。",
       "returns": "list 或 nil"
+    },
+    {
+      "name": "@text:ai-shell-text",
+      "package": "at-text",
+      "namespace": "@text",
+      "local_name": "ai-shell-text",
+      "params": [
+        "pt",
+        "content",
+        "height",
+        "width",
+        "layer",
+        "style"
+      ],
+      "source_file": "at-text/shell-text.lsp",
+      "line": 149,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "外部编辑器书写（AI 入口，无交互）：把多行文本写成 MTEXT 插入 pt。\n   pt: 插入点 (x y [z])；content: 多行文本（\\n / \\r\\n 换行，也支持已有 \\P）；\n   height: 字高 (nil 用配置 @text:shell-height)；\n   width: MTEXT 宽度 (nil 用配置 @text:shell-width，0=不限)；\n   layer: 图层 (nil=当前层)；style: 文字样式 (nil=当前样式)。\n   返回新 MTEXT 的 ename，参数无效或失败返回 nil。\n   示例: (@text:ai-shell-text '(0 0) \"第一行\\n第二行\" 3.5 0 nil nil)",
+      "returns": "ename 或 nil",
+      "example": "(@text:ai-shell-text '(0 0) \"第一行\\n第二行\" 3.5 0 nil nil)"
     },
     {
       "name": "@text:ai-split",

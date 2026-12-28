@@ -54,6 +54,7 @@ CAD 实测（AutoCAD 24.1s）：`QQ甲QQ乙` + `QQA` 经四组映射后得到
 | mini_text_2_clipboard | `@text:ai-text2clipboard` | ✅ |
 | mini_text_lib | `@text:ai-text-lib` | ✅ |
 | mini_find | `@text:ai-find` | ✅ |
+| mini_shell_text | `@text:ai-shell-text` / `@text:shell-text` | ✅ |
 | mini_fix_fonts / mini_use_myfonts | `@text:ai-fix-fonts` / `@text:ai-use-myfonts` | ✅ |
 | mini_att2text / mini_text2att / mini_MatchAttribs / mini_attrib_list | `@text:ai-att2text` / `ai-text2att` / `ai-match-att` / `ai-att-list` | ✅ |
 
@@ -62,7 +63,7 @@ CAD 实测（AutoCAD 24.1s）：`QQ甲QQ乙` + `QQA` 经四组映射后得到
 | 优先级 | 项目 | 说明 |
 |---|---|---|
 | P1 | mini_text2pl（文字变线） | 需要 TrueType 字形轮廓提取，LISP 层只能近似，且 iMini 用外部 text2svg |
-| P1 | mini_shell_text（外部编辑器书写） | 依赖外部编辑器 + 临时文件回读 |
+| P1 | mini_shell_text（外部编辑器书写） | ✅ 2026-12-28 已完成：`shell-text.lsp` 实现 `@text:ai-shell-text` / `@text:shell-text`，外部编辑器临时文件回读为 MTEXT（详见文末）。 |
 | P2 | mini_exedit（动态菜单编辑） | 依赖 iMini 自有数字面板机制 |
 | P2 | mini_style_any/hz/khz | 已由 fonts 包 `fonts:ai-style*` 覆盖 |
 
@@ -185,3 +186,14 @@ TCH_TEXT 不参与（`@text:ents-to-infos` 只认 TEXT/MTEXT/ATTRIB）。
 ## 补充八（2026-12-08）
 
 - 新增 `@text:ai-vertical-text`（字符串逐字竖排，字头朝上），菜单「文本8」；CAD 实测「竖向文字」4 字，y 依次 -42250/-42875/-43500/-44125。
+
+## 2026-12-28 外部编辑器书写（shell-text.lsp）✅
+
+- 新增 `shell-text.lsp`：`@text:ai-shell-text`（无交互，多行文本转 `\P` 生成 MTEXT）、
+  `@text:shell-text` / `C:SHELLTEXT`（交互：选择文字或新建 → 写临时 txt →
+  启动外部编辑器 → 回车回读 → 更新/插入）、`@text:shell-edit-external` /
+  `@text:shell-read-file` / `@text:shell-write-file` 辅助函数。
+- 配置：`@text:shell-editor`（默认 notepad）、`@text:shell-editor-args`、
+  `@text:shell-height`、`@text:shell-width`。
+- 菜单「文字工具 → 外部编辑器书写」；MTEXT 直接改内容，TEXT 多行时替换为 MTEXT，
+  ATTRIB/TCH 等多行压平为空格；临时文件用后删除。

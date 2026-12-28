@@ -781,17 +781,21 @@
 
 (defun c:union-lines (/ ss policy res)
   "合并重线：重叠/相接共线线段合并为一条 + 多段线删除冗余共线顶点
-   可选择属性差异合并时的属性保留策略（仅同属性/保留首条/保留最长）"
+   选择线段后可选属性差异合并策略（仅同属性/保留首条/保留最长）；
+   回车空选 = 全图忽略属性差异合并（保留合并组首条线段属性）"
   "无返回值（交互命令，结果输出到命令行）"
   "(c:union-lines)"
-  (prompt "\n选择要合并的线段（回车=全图）：")
+  (prompt "\n选择要合并的线段（回车=全图并忽略属性差异）：")
   (setq ss (ssget))
-  (setq policy (getkword "\n不同属性线段 [仅同属性(s)/保留首条(f)/保留最长(l)] <仅同属性>："))
-  (setq policy (cond
-                 ((null policy) "same")
-                 ((= (strcase policy) "F") "first")
-                 ((= (strcase policy) "L") "longest")
-                 (t "same")))
+  (if (null ss)
+      (setq policy "first")
+      (progn
+        (setq policy (getkword "\n不同属性线段 [仅同属性(s)/保留首条(f)/保留最长(l)] <仅同属性>："))
+        (setq policy (cond
+                       ((null policy) "same")
+                       ((= (strcase policy) "F") "first")
+                       ((= (strcase policy) "L") "longest")
+                       (t "same")))))
   (if (setq res (at-purge:ai-union-lines ss nil policy))
       (princ (strcat "\n合并完成：" (vl-princ-to-string res))))
   (princ))

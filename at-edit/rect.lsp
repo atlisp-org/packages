@@ -1,9 +1,13 @@
-;;; 斜矩形 / 三点自由矩形
+;;; 斜矩形 / 三点自由矩形 / 全能矩形（三点、倒角、圆角）
 ;;; 斜矩形：拾取矩形对角点 + 参考边线角度，直接生成与参考边对齐的矩形。
 ;;; 三点矩形：先定一边（两点），再拖出垂直宽度。
-;;; 命令: C:XREC / C:RECC
+;;; 全能矩形：三点确定矩形，可选倒角或圆角（mini_3p_rectang）。
+;;; 命令: C:XREC / C:RECC / C:3PRECT
+(if (null entity:make-lwpolyline) (require 'entity:*))
+(if (null layer:make) (require 'layer:*))
 (@:add-menu "迷你编辑" "斜矩形" "(at-edit:rect-angled)")
 (@:add-menu "迷你编辑" "三点矩形" "(at-edit:rect-3pt)")
+(@:add-menu "迷你编辑" "全能矩形" "(at-edit:rectang)")
 
 (defun at-edit:unit (p1 p2 / d)
   "内部：两点单位向量（二维），重合时返回 nil。"
@@ -164,6 +168,213 @@
 (defun c:recc ()
   "命令入口：三点自由矩形。"
   (at-edit:rect-3pt)
+  (princ))
+
+;;; ---------- 全能矩形（mini_3p_rectang：三点 + 倒角/圆角） ----------
+
+(defun at-edit:rectang-corners (p1 p2 width / u n c3 c4)
+  "内部：由一边 p1→p2 和带符号垂直宽度生成四个角点（逆时针/顺时针）。"
+  "(四角点表) 或 nil"
+  "(at-edit:rectang-corners '(0 0) '(10 0) 5)"
+  (if (null (setq u (at-edit:unit p1 p2)))
+      nil
+      (progn
+        (setq n (at-edit:perp u))
+        (setq c3 (list (+ (car p2) (* width (car n)))
+                       (+ (cadr p2) (* width (cadr n))))
+              c4 (list (+ (car p1) (* width (car n)))
+                       (+ (cadr p1) (* width (cadr n)))))
+        (list p1 p2 c3 c4))))
+
+(defun at-edit:rectang-min-side (corners / i n a b m d)
+  "内部：取矩形四边中的最短边长。"
+  "实数"
+  "(at-edit:rectang-min-side '((0 0) (10 0) (10 5) (0 5)))"
+  (setq i 0
+        n (length corners)
+        m 1e30)
+  (while (< i n)
+    (setq a (nth i corners)
+          b (nth (rem (1+ i) n) corners)
+          d (distance a b))
+    (if (< d m) (setq m d))
+    (setq i (1+ i)))
+  m)
+
+(defun at-edit:rectang-fillet-data (corners rad
+                                    / minside i n c prev nxt vin vout
+                                      cr dt delta t b pin pout pts bulges)
+  "内部：矩形四角按半径 rad 生成圆角多段线 (点表 凸度表)。
+   rad 过大时自动收缩到最短边的一半以内。"
+  "(点表 凸度表) 或 nil"
+  "(at-edit:rectang-fillet-data '((0 0) (10 0) (10 5) (0 5)) 1.0)"
+  (if (or (null corners) (< (length corners) 3)
+          (not (numberp rad)) (<= rad 0.0))
+      nil
+      (progn
+        (setq minside (at-edit:rectang-min-side corners)
+              n (length corners))
+        (if (or (null minside) (<= minside 1e-9))
+            nil
+            (progn
+              (if (>= (* 2.0 rad) minside)
+                  (setq rad (* 0.4995 minside)))
+              (setq i 0
+                    pts nil
+                    bulges nil)
+              (while (< i n)
+                (setq c (nth i corners)
+                      prev (nth (rem (+ i n -1) n) corners)
+                      nxt (nth (rem (1+ i) n) corners)
+                      vin (at-edit:unit prev c)
+                      vout (at-edit:unit c nxt))
+                (if (or (null vin) (null vout))
+                    (setq i n
+                          pts nil)
+                    (progn
+                      (setq cr (at-edit:v2cross vin vout)
+                            dt (at-edit:v2dot vin vout)
+                            delta (atan (abs cr) dt))
+                      (if (or (<= delta 1e-9) (>= delta (- pi 1e-9)))
+                          (setq i n
+                                pts nil)
+                          (progn
+                            (setq t (* rad (at-edit:tan (/ delta 2.0)))
+                                  b (* (at-edit:tan (/ delta 4.0))
+                                       (if (< cr 0.0) -1.0 1.0))
+                                  pin (at-edit:v2sub c (at-edit:v2scale vin t))
+                                  pout (at-edit:v2add c (at-edit:v2scale vout t))
+                                  pts (append pts (list pin pout))
+                                  bulges (append bulges (list b 0.0))
+                                  i (1+ i)))))))
+              (if pts (list pts bulges) nil))))))
+
+(defun at-edit:rectang-chamfer-data (corners ch
+                                      / d1 d2 minside sc i n c prev nxt
+                                        vin vout pin pout pts bulges)
+  "内部：矩形四角按倒角距离 ch 生成倒角多段线 (点表 凸度表)。
+   ch 可为单个数字（四角等距）或 (d1 d2) 两距离；过大时自动等比缩放。"
+  "(点表 凸度表) 或 nil"
+  "(at-edit:rectang-chamfer-data '((0 0) (10 0) (10 5) (0 5)) 1.0)"
+  (cond
+    ((null ch) nil)
+    ((numberp ch) (setq d1 ch d2 ch))
+    ((and (listp ch) (numberp (car ch)) (numberp (cadr ch)))
+     (setq d1 (car ch) d2 (cadr ch)))
+    (t (setq d1 nil d2 nil)))
+  (if (or (null d1) (null d2) (<= d1 0.0) (<= d2 0.0)
+          (null corners) (< (length corners) 3))
+      nil
+      (progn
+        (setq minside (at-edit:rectang-min-side corners))
+        (if (or (null minside) (<= minside 1e-9))
+            nil
+            (progn
+              (if (>= (+ d1 d2) minside)
+                  (setq sc (* 0.999 (/ minside (+ d1 d2)))
+                        d1 (* d1 sc)
+                        d2 (* d2 sc)))
+              (setq i 0
+                    n (length corners)
+                    pts nil
+                    bulges nil)
+              (while (< i n)
+                (setq c (nth i corners)
+                      prev (nth (rem (+ i n -1) n) corners)
+                      nxt (nth (rem (1+ i) n) corners)
+                      vin (at-edit:unit prev c)
+                      vout (at-edit:unit c nxt))
+                (if (or (null vin) (null vout))
+                    (setq i n
+                          pts nil)
+                    (progn
+                      (setq pin (at-edit:v2sub c (at-edit:v2scale vin d1))
+                            pout (at-edit:v2add c (at-edit:v2scale vout d2))
+                            pts (append pts (list pin pout))
+                            bulges (append bulges (list 0.0 0.0))
+                            i (1+ i)))))
+              (if pts (list pts bulges) nil))))))
+
+(defun at-edit:ai-rectang (p1 p2 p3 chamfer fillet layer
+                           / u n w corners data pts bulges lyr ent)
+  "AI 入口：全能矩形（mini_3p_rectang），三点定矩形并可倒角或圆角。
+   p1/p2: 矩形一边的两个端点；p3: 第三点（确定另一方向宽度，取到
+   p1→p2 垂线的投影；也可直接给带符号的数字宽度，正值在 p1→p2 左侧）。
+   chamfer: 倒角距离，nil/0 不倒角，数字为四角等距，也支持 (d1 d2)；
+   fillet: 圆角半径，>0 时优先于倒角；layer: 图层名，nil 用当前图层。
+   倒角/圆角尺寸超过最短边时自动收缩以避免退化。返回 LWPOLYLINE 图元，
+   失败返回 nil。
+   示例: (at-edit:ai-rectang '(0 0) '(10 0) '(10 5) nil 1.0 \"rectangle\")"
+  "LWPOLYLINE 图元或 nil"
+  "(at-edit:ai-rectang '(0 0) '(10 0) '(10 5) 1.0 nil nil)"
+  (if (or (null p1) (null p2) (null p3))
+      (progn
+        (princ "at-edit: 全能矩形 - 缺少点参数")
+        nil)
+      (if (null (setq u (at-edit:unit p1 p2)))
+          (progn
+            (princ "at-edit: 全能矩形 - 两点重合，无法确定方向")
+            nil)
+          (progn
+            (setq n (at-edit:perp u))
+            (cond
+              ((numberp p3) (setq w p3))
+              ((and (listp p3) (numberp (car p3)) (numberp (cadr p3)))
+               (setq w (at-edit:v2dot
+                        (at-edit:v2sub (at-edit:2d p3) (at-edit:2d p2)) n)))
+              (t (setq w nil)))
+            (if (or (null w) (< (abs w) 1e-9))
+                (progn
+                  (princ "at-edit: 全能矩形 - 第三点无效或宽度为 0")
+                  nil)
+                (progn
+                  (setq corners (at-edit:rectang-corners
+                                 (at-edit:2d p1) (at-edit:2d p2) w)
+                        data (list corners '(0.0 0.0 0.0 0.0)))
+                  (cond
+                    ((and (numberp fillet) (> fillet 0.0))
+                     (setq data (at-edit:rectang-fillet-data corners fillet)))
+                    ((and chamfer
+                          (not (and (numberp chamfer) (<= chamfer 0.0))))
+                     (setq data (at-edit:rectang-chamfer-data corners chamfer))))
+                  (if (null data)
+                      (progn
+                        (princ "at-edit: 全能矩形 - 倒角/圆角参数无效或边长不足")
+                        nil)
+                      (progn
+                        (setq pts (car data)
+                              bulges (cadr data)
+                              lyr (getvar "CLAYER"))
+                        (setq ent (at-edit:make-pl
+                                   pts bulges nil nil nil T lyr nil 0.0))
+                        (at-edit:rect-pts-put-layer ent layer)))))))))
+
+(defun at-edit:rectang (/ p1 p2 p3 r ch ent)
+  "交互入口：全能矩形。依次拾取一边两点和第三点确定宽度，
+   再输入圆角半径或倒角距离（回车跳过）。"
+  "LWPOLYLINE 图元或 nil"
+  "(at-edit:rectang)"
+  (if (and (setq p1 (getpoint "\n矩形第一点: "))
+           (setq p2 (getpoint p1 "\n第二点(定一边): "))
+           (setq p3 (getpoint p2 "\n第三点(定宽度): ")))
+      (progn
+        (setq r (getdist p3 "\n圆角半径 <0>: "))
+        (if (and (numberp r) (> r 0.0))
+            nil
+            (setq ch (getdist p2 "\n倒角距离 <0>: ")))
+        (setq ent (at-edit:ai-rectang
+                   p1 p2 p3
+                   ch
+                   (if (and (numberp r) (> r 0.0)) r nil)
+                   (getvar "CLAYER")))
+        ent)
+      nil))
+
+(defun c:3prect ()
+  "命令入口：全能矩形（三点/倒角/圆角）。"
+  nil
+  "(c:3prect)"
+  (at-edit:rectang)
   (princ))
 
 (princ)

@@ -93,6 +93,7 @@ CAD 命令行：`@I at-edit` 或 `(@:package-install "at-edit")`。
 | `at-edit:ai-scale-xy` | ents basept sx sy | X/Y 非等比缩放（块/线/多段线/点/文字等） |
 | `at-edit:ai-rect-angled` | p1 p2 ang [layer] | 按参考角度生成斜矩形 |
 | `at-edit:ai-rect-3pt` | p1 p2 width [layer] | 三点自由矩形，width 为带符号垂直宽度 |
+| `at-edit:ai-rectang` | p1 p2 p3 chamfer fillet [layer] | 全能矩形（三点定宽），支持倒角/圆角 |
 
 ### 多段线、转换与块
 
@@ -421,4 +422,21 @@ LWPOLYLINE 逐段裁剪，`双框内剪` 已按内框矩形裁剪直线/多段�
 ```lisp
 (at-edit:ai-chk-open (ssget) 0.001 nil nil)
 (at-edit:ai-chk-open (ssget '((0 . "LWPOLYLINE,LINE"))) 0.01 5.0 "MARK")
+```
+
+
+## 全能矩形（mini_3p_rectang，rect.lsp）
+
+| 函数/命令 | 参数 | 说明 |
+|---|---|---|
+| `at-edit:ai-rectang` | `p1 p2 p3 chamfer fillet layer` | 三点定矩形：`p1`/`p2` 为一边两端，`p3` 为第三点（宽度取到该边垂线的投影），也可直接传带符号数字宽度；`chamfer` 为倒角距离（数字或 `(d1 d2)`），`fillet` 为圆角半径（>0 优先于倒角）；返回闭合 LWPOLYLINE 图元，失败 nil |
+| `at-edit:rectang` / `C:3PRECT` | — | 交互入口：依次拾取一边两点与第三点 → 输入圆角半径或倒角距离（回车跳过） |
+
+- 支持任意角度与负宽度方向，倒角和圆角尺寸超过最短边时自动收缩，避免退化或自交。
+- 圆角以多段线凸度表示真实圆弧；倒角以直线段切角。
+- 保留原有 `at-edit:ai-rect-3pt`（三点自由矩形）与 `at-edit:ai-rect-angled`（斜矩形）。
+
+```lisp
+(at-edit:ai-rectang '(0 0) '(10 0) '(10 5) nil 1.0 "rectangle")
+(at-edit:ai-rectang '(0 0) '(10 0) 5 1.0 nil nil)
 ```

@@ -84,7 +84,7 @@ INSERT/ELLIPSE/SPLINE，其余类型跳过并计入 `skipped`。
 | P2 | mini_exptoblay | 炸开到块层 | 炸开后继承块所在层 |
 | P2 | mini_group_creat / explode | 快速建组 / 炸组 | `(command "_.GROUP")` 封装 |
 | P2 | mini_wipeout_Frames | 遮罩外框开关 | ✅ 已实现 `at-edit:ai-wipeout-frame` / `at-edit:wipeout-frame` / `C:WIPEOUTFRAME`（查询/设置/切换 WIPEOUTFRAME 系统变量，菜单「遮罩外框开关」） |
-| P2 | mini_3p_rectang | 全能矩形（三点/倒角/圆角） | 参数化矩形 |
+| P2 | mini_3p_rectang | 全能矩形（三点/倒角/圆角） | ✅ 已实现 `at-edit:ai-rectang` / `at-edit:rectang` / `C:3PRECT`（rect.lsp：三点定矩形，支持任意方向/负宽度、四角等距或 (d1 d2) 倒角、圆角半径，尺寸超最短边自动收缩；保留斜矩形与三点矩形既有入口） |
 | P2 | mini_mfillet | 两组平行线倒角 | 平行线间生成半圆/倒角 |
 | P2 | mini_sxcj | 批量双线裁剪 | 双线交叉处按墙厚裁剪 |
 | P2 | mini_line_union / mini_multimerge | 合并重线 / 合并图层字样线型 | ✅ 已实现 `at-edit:ai-line-union` / `at-edit:line-union` / `C:LINEUNION`（重叠/相接共线线段合并 + 多段线冗余共线顶点清理，支持 same/first/longest 属性策略）；`at-edit:ai-multimerge` / `at-edit:multimerge` / `C:MULTIMERGE`（合并图层/字样/线型，显式源→目标或同属性自动合并，改写全图与块定义内引用并删除源定义） |
@@ -224,6 +224,11 @@ INSERT/ELLIPSE/SPLINE，其余类型跳过并计入 `skipped`。
 - 落实 P2 `mini_chk_open`（检查闭合画圆）：新增 `chk-open.lsp`，`at-edit:ai-chk-open`、`at-edit:chk-open`、`C:CHKOPEN`，菜单「编辑扩展8 > 检查闭合画圆」。
 - 支持 LINE/ARC/LWPOLYLINE/POLYLINE/SPLINE：端点按容差聚类，未与其他端点相连的端点判为开口并在该处画圆标记；已闭合（含首尾重合）多段线、圆、椭圆计为闭合不标记；同位置只画一个圆。返回 alist 含 `open`/`closed`/`points`/`circles`。
 - `atlisp-lint` 0 error。
+
+## 补充十六（2026-12-29）
+
+- 落实 P2 `mini_3p_rectang`（全能矩形）：在 `rect.lsp` 新增 `at-edit:ai-rectang`、`at-edit:rectang`、`C:3PRECT`，菜单「迷你编辑 > 全能矩形」。
+- 三点确定任意方向矩形（第三点取到一边垂线的投影，也可直接传带符号数字宽度），可选倒角（数字等距或 `(d1 d2)` 两距离）或圆角半径（>0 时优先），倒角/圆角过大自动收缩到最短边以内；返回闭合 LWPOLYLINE，支持指定图层；保留 `ai-rect-3pt` / `ai-rect-angled` 既有接口。
 
 ## 补充十五（2026-12-28）
 

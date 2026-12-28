@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T23:58:34+08:00",
+    "generated": "2026-12-29T00:01:20+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1152
+    "entry_count": 1153
   },
   "packages": [
     {
@@ -146,7 +146,7 @@
       "version": "0.2.10",
       "category": "通用",
       "description": "全能编辑工具：缩放/移动/复制/镜像增强、动态偏移、全能修剪、打断、多段线编辑、布尔运算、轮廓提取、变形、遮罩等，复现 iMini 编辑类命令。",
-      "ai_entries": 144
+      "ai_entries": 145
     },
     {
       "name": "at-elec",
@@ -8862,7 +8862,7 @@
         "layer"
       ],
       "source_file": "at-edit/rect.lsp",
-      "line": 78,
+      "line": 82,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8882,7 +8882,7 @@
         "layer"
       ],
       "source_file": "at-edit/rect.lsp",
-      "line": 42,
+      "line": 46,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8925,6 +8925,28 @@
       "doc": "矩形转圆：以外接圆（半径=半对角线）画圆，返回圆表。",
       "returns": "ename 列表或 nil",
       "example": "(at-edit:ai-rect-to-circle (car (entsel)) nil)"
+    },
+    {
+      "name": "at-edit:ai-rectang",
+      "package": "at-edit",
+      "namespace": "at-edit",
+      "local_name": "ai-rectang",
+      "params": [
+        "p1",
+        "p2",
+        "p3",
+        "chamfer",
+        "fillet",
+        "layer"
+      ],
+      "source_file": "at-edit/rect.lsp",
+      "line": 298,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：全能矩形（mini_3p_rectang），三点定矩形并可倒角或圆角。\n   p1/p2: 矩形一边的两个端点；p3: 第三点（确定另一方向宽度，取到\n   p1→p2 垂线的投影；也可直接给带符号的数字宽度，正值在 p1→p2 左侧）。\n   chamfer: 倒角距离，nil/0 不倒角，数字为四角等距，也支持 (d1 d2)；\n   fillet: 圆角半径，>0 时优先于倒角；layer: 图层名，nil 用当前图层。\n   倒角/圆角尺寸超过最短边时自动收缩以避免退化。返回 LWPOLYLINE 图元，\n   失败返回 nil。\n   示例: (at-edit:ai-rectang '(0 0) '(10 0) '(10 5) nil 1.0 \"rectangle\")",
+      "returns": "LWPOLYLINE 图元或 nil",
+      "example": "(at-edit:ai-rectang '(0 0) '(10 0) '(10 5) 1.0 nil nil)"
     },
     {
       "name": "at-edit:ai-region",

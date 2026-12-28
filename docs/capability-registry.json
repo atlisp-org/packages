@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T23:28:35+08:00",
+    "generated": "2026-12-28T23:30:11+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1131
+    "entry_count": 1135
   },
   "packages": [
     {
@@ -580,7 +580,7 @@
       "version": "0.3.7",
       "category": "暖通",
       "description": "管道求解工具是一款设计用以取代鸿业ACS10.0的暖通空调绘图插件。",
-      "ai_entries": 7
+      "ai_entries": 11
     },
     {
       "name": "qrencode",
@@ -21177,13 +21177,65 @@
         "r"
       ],
       "source_file": "psk-tools/psk-extra.lsp",
-      "line": 252,
+      "line": 254,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
       "doc": "AI 调用入口：绘制 90° 跨越弯头（两段管道 + 圆弧倒角，简化为中心线）。\n  pt1 / pt2 为两段管道的外端点，拐角取 (pt2.x, pt1.y)；\n  r 为弯头半径（nil 或 <=0 时取较短段的 1/4，且不超过短段一半）。\n  成功返回 (第一段 圆弧 第二段) ename 表，失败返回 nil。\n  示例: (psk:ai-crossing-elbow '(0 0 0) '(500 300 0) 80)",
       "returns": "(第一段 圆弧 第二段) / nil",
       "example": "示例: (psk:ai-crossing-elbow '(0 0) '(500 300) 80)"
+    },
+    {
+      "name": "psk:ai-layer-apply",
+      "package": "psk-tools",
+      "namespace": "psk",
+      "local_name": "ai-layer-apply",
+      "params": [
+        "medium",
+        "enames"
+      ],
+      "source_file": "psk-tools/psk-layer.lsp",
+      "line": 198,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：把图元按介质归入模板图层并把线型设为 ByLayer，返回修改数量。\n  enames 可为单个 ename、ename 表或选择集；介质无效或无有效图元返回 nil。\n  示例: (psk:ai-layer-apply \"冷凝水\" (pickset:to-list (ssget)))",
+      "returns": "整数 / nil",
+      "example": "示例: (psk:ai-layer-apply \"CD\" (pickset:to-list (ssget)))"
+    },
+    {
+      "name": "psk:ai-layer-ensure",
+      "package": "psk-tools",
+      "namespace": "psk",
+      "local_name": "ai-layer-ensure",
+      "params": [
+        "medium"
+      ],
+      "source_file": "psk-tools/psk-layer.lsp",
+      "line": 172,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：按介质确保图层存在（含颜色/线型/线宽），返回图层名，失败 nil。\n  图层名优先复用 psk-get-customlayername 的配置；已存在图层保持原属性不变。\n  示例: (psk:ai-layer-ensure \"冷冻水\")",
+      "returns": "图层名 / nil",
+      "example": "示例: (psk:ai-layer-ensure \"CS\")"
+    },
+    {
+      "name": "psk:ai-layer-template-get",
+      "package": "psk-tools",
+      "namespace": "psk",
+      "local_name": "ai-layer-template-get",
+      "params": [
+        "medium"
+      ],
+      "source_file": "psk-tools/psk-layer.lsp",
+      "line": 162,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：按介质返回图层/线型模板信息（字符串键 alist），未匹配返回 nil。\n  medium 可为中文介质名（如 \"冷冻水\" / \"冷凝水\" / \"冷媒\"）或代号\n  （CS/CR/HS/HR/CHS/CHR/CTS/CTR/REF/CD）。\n  返回键：medium id layer color linetype lineweight description。\n  示例: (psk:ai-layer-template-get \"CS\")",
+      "returns": "alist / nil",
+      "example": "示例: (psk:ai-layer-template-get \"冷冻水\")"
     },
     {
       "name": "psk:ai-network-build",
@@ -21266,7 +21318,7 @@
         "width"
       ],
       "source_file": "psk-tools/psk-extra.lsp",
-      "line": 204,
+      "line": 206,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -21285,13 +21337,32 @@
         "layer"
       ],
       "source_file": "psk-tools/psk-extra.lsp",
-      "line": 151,
+      "line": 153,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
       "doc": "AI 调用入口：把多段线转成双线管道（两侧偏移 width/2 + 两端封口，简化版）。\n  pl: LWPOLYLINE / POLYLINE 图元或点表；width: 管宽（缺省 200）；\n  layer: 输出图层名（nil=当前层）。原多段线保留不删。\n  成功返回 (左线 右线 起封口 终封口) ename 表，失败返回 nil。\n  示例: (psk:ai-pl-to-pipe (car (entsel)) 200 \"PIPE\")",
       "returns": "(左线 右线 起封口 终封口) / nil",
       "example": "示例: (psk:ai-pl-to-pipe (car (entsel)) 200 nil)"
+    },
+    {
+      "name": "psk:ai-pl-to-pipe-medium",
+      "package": "psk-tools",
+      "namespace": "psk",
+      "local_name": "ai-pl-to-pipe-medium",
+      "params": [
+        "pl",
+        "width",
+        "medium"
+      ],
+      "source_file": "psk-tools/psk-layer.lsp",
+      "line": 232,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：按介质把多段线转成双线管道（自动取层与线型），返回 4 个图元表。\n  pl: 多段线图元或点表；width: 管宽（缺省 200）；medium: 介质名或代号。\n  示例: (psk:ai-pl-to-pipe-medium (car (entsel)) 200 \"冷冻水\")",
+      "returns": "(左线 右线 起封口 终封口) / nil",
+      "example": "示例: (psk:ai-pl-to-pipe-medium (car (entsel)) 200 \"CS\")"
     },
     {
       "name": "qrencode:ai-ean13",

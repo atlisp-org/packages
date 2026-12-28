@@ -16,7 +16,8 @@
 | `stat` | 统计 |
 | `array` | 阵列 |
 | `z-value` | Z值操作 |
-| `split-text` | 文字拆分 |
+| `split-text` | 文字拆分（支持 dry-run 预演、失败汇总与结果表） |
+| `split-dwg` | 图框拆分 DWG（支持 dry-run 预演与结果表） |
 | `pvp` | PVP工具 |
 | `board` | 板工具 |
 | `stat-number-inline` | 行内数字统计 |

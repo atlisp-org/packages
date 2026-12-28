@@ -38,6 +38,21 @@ CAD 曲线生成 G 代码，用于 CNC 数控机床加工 CAM。
 | `@cnc::candle` | "" | Candle exe 文件路径 |
 | `@cnc::nc-files` | CNC | 生成的 NC 文件路径 |
 | `@cnc::syntek` | 0 | SYNTEK CE 系统（U 轴最大行程 2.0） |
+| `@cnc::post` | auto | 后处理器：`auto`（自动：`syntek=1`→SYNTEK，否则通用）/ `syntek` / `generic` / `candle` |
+
+## 后处理器（F3）
+
+`@cnc::post` 选择后处理器，按后处理器分发 G 代码头部、抬刀/退刀高度与 U 轴进刀方式；
+`auto`（默认）保持旧配置兼容：`@cnc::syntek=1` 时用 SYNTEK，否则用通用。
+
+| post | 头部初始化（`@cnc::init=1`） | 初始抬刀 | 退刀 | U 轴方式 | 冲程 M100/M101 |
+|---|---|---|---|---|---|
+| `syntek` | `G71G94G80G90G40G49G50G69` | `Z0.0` | `Z0.0` | 子程序 `M98P1111L` + M00 对刀 | 支持 |
+| `generic` | `G71G94G80G90G40G49G50G69` | `Z30.0` | `Z10.0` | `G01 U...` 逐次进刀 | 支持 |
+| `candle` | `G21 G90 G17` | `Z30.0` | `Z10.0` | `G01 U...`（GRBL 兼容头部） | 不支持（忽略） |
+
+- 纯逻辑解析：`(at-cnc::post-resolve "candle" 0)` → `"CANDLE"`；`(at-cnc::post-name)` / `(at-cnc::post-spec)` 读取当前配置。
+- 新增后处理器可在 `at-cnc:*posts*` 注册（字符串键 alist）。
 
 ## 核心函数
 
@@ -51,6 +66,8 @@ CAD 曲线生成 G 代码，用于 CNC 数控机床加工 CAM。
 | `at-cnc::open-candle` | 调用 Candle 打开 NC 文件 |
 | `at-cnc::explorer` | 资源管理器打开 NC 目录 |
 | `at-cnc::n2s` | 数字转字符串（确保有小数点） |
+| `at-cnc::post-resolve` | 解析后处理器名（`auto` 兼容旧 `syntek` 开关） |
+| `at-cnc::post-get` | 读取当前后处理器配置项 |
 
 ## 使用流程
 

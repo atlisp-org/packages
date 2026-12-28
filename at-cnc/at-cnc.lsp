@@ -30,6 +30,65 @@
 (@:define-config '@cnc::candle "" "Candle 文件路径，用于打开新生成的 nc 文件")
 (@:define-config '@cnc::nc-files "CNC" "生成的NC 文件路径")
 (@:define-config '@cnc::syntek 0 "SYNTEK CE系统，U轴最大行程为2.0")
+(@:define-config '@cnc::post "auto" "后处理器：auto(自动: syntek=1 用 SYNTEK，否则通用)/syntek/generic/candle")
+
+;; 后处理器注册表：字符串键 alist（避免使用未引用的 :key 关键字）
+;; 各后处理器可配置:
+;;   init       初始化指令行
+;;   approach-z 初始抬刀高度
+;;   retract-z  程序结束/退刀高度
+;;   u-sub      U 轴是否使用子程序 M98P1111L（SYNTEK）
+;;   u-pause    换 U 轴半径时是否 M00 暂停对刀
+;;   chopping   是否支持 M100/M101 冲程指令
+(setq at-cnc:*posts*
+  (list
+   (cons "SYNTEK"
+         (list (cons "label" "SYNTEK CE")
+               (cons "init" "G71G94G80G90G40G49G50G69")
+               (cons "approach-z" "Z0.0")
+               (cons "retract-z" "Z0.0")
+               (cons "u-sub" T)
+               (cons "u-pause" T)
+               (cons "chopping" T)))
+   (cons "GENERIC"
+         (list (cons "label" "通用")
+               (cons "init" "G71G94G80G90G40G49G50G69")
+               (cons "approach-z" "Z30.0")
+               (cons "retract-z" "Z10.0")
+               (cons "u-sub" nil)
+               (cons "u-pause" nil)
+               (cons "chopping" T)))
+   (cons "CANDLE"
+         (list (cons "label" "Candle")
+               (cons "init" "G21 G90 G17")
+               (cons "approach-z" "Z30.0")
+               (cons "retract-z" "Z10.0")
+               (cons "u-sub" nil)
+               (cons "u-pause" nil)
+               (cons "chopping" nil)))))
+
+(defun at-cnc::post-resolve (post syntek / p)
+  "根据 post 配置与旧版 syntek 开关解析后处理器名称（大写）。
+post 为 nil/空/auto 时按旧版 syntek 开关：1→SYNTEK，否则 GENERIC。"
+  (setq p (strcase (if (stringp post) (vl-string-trim " \t" post) "")))
+  (cond
+    ((= p "SYNTEK") "SYNTEK")
+    ((= p "GENERIC") "GENERIC")
+    ((= p "CANDLE") "CANDLE")
+    ((or (= p "") (= p "AUTO"))
+     (if (= 1 syntek) "SYNTEK" "GENERIC"))
+    (t "GENERIC"))
+  )
+(defun at-cnc::post-name ()
+  "返回当前生效的后处理器名称（大写）。"
+  (at-cnc::post-resolve (@:get-config '@cnc::post) (@:get-config '@cnc::syntek)))
+(defun at-cnc::post-spec ()
+  "返回当前后处理器的配置 alist。"
+  (cdr (assoc (at-cnc::post-name) at-cnc:*posts*)))
+(defun at-cnc::post-get (key / v)
+  "读取当前后处理器配置项 KEY（字符串）。"
+  (setq v (assoc key (at-cnc::post-spec)))
+  (if v (cdr v)))
 
 ;; 向系统中添加菜单 
 (@::add-menus '("@CNC"
@@ -98,7 +157,7 @@
 (defun at-cnc::lwpl2gcode (ent / pts bulges route cnc-f i times rub)
   (setq times (@:get-config '@cnc::k-times))
   (setq rub nil)
-  (if (= 1 (@:get-config '@cnc::chopping))
+  (if (and (= 1 (@:get-config '@cnc::chopping)) (at-cnc::post-get "chopping"))
       (progn
 	(write-line "M100" fp-cnc)
 	(write-line (strcat "G04X"(at-cnc::n2s (@:get-config '@cnc::chopping-pause)))fp-cnc)
@@ -231,18 +290,14 @@
 		  )
 	      
 	      ;; 不闭合的曲线，需要抬起后回到起点
-	      (if (= 1 (@:get-config '@cnc::syntek))
-		  (write-line "G90 G00 Z0.0" fp-cnc)
-		(write-line "G90 G00 Z10.0" fp-cnc))
+	      (write-line (strcat "G90 G00 " (at-cnc::post-get "retract-z")) fp-cnc)
 	      )
 	    )
     (setq times (1- times)))
-  (if (= 1 (@:get-config '@cnc::chopping))
+  (if (and (= 1 (@:get-config '@cnc::chopping)) (at-cnc::post-get "chopping"))
       (write-line "M101" fp-cnc))
   ;;出刀
-  (if (= 1 (@:get-config '@cnc::syntek))
-      (write-line "G90 G00 Z0.0" fp-cnc)
-    (write-line "G90 G00 Z10.0" fp-cnc))
+  (write-line (strcat "G90 G00 " (at-cnc::post-get "retract-z")) fp-cnc)
   )
 (defun at-cnc::circle2gcode (ent / pts bulges route cnc-f i times rub kthickness u)
   (setq kthickness (@:get-config '@cnc::k-thickness))
@@ -261,7 +316,7 @@
   ;;     (at-cnc::umotor-on (@:get-config '@cnc::umotor-speed)))
   
   ;; 需重新定刀
-  (if (and (= 1 (@:get-config '@cnc::syntek)))
+  (if (and (at-cnc::post-get "u-pause"))
       (if (> (- (entity:getdxf ent 40)
 		pre-circle-r)
 	     (- 2.0 (@:get-config '@cnc::k-thickness)))
@@ -279,12 +334,12 @@
 	   " F" (itoa (@:get-config '@cnc::rub-f))" "
 	   )
    fp-cnc)
-    (if (= 1 (@:get-config '@cnc::chopping))
+    (if (and (= 1 (@:get-config '@cnc::chopping)) (at-cnc::post-get "chopping"))
       (progn
 	(write-line "M100" fp-cnc)
 	(write-line (strcat "G04X"(at-cnc::n2s (@:get-config '@cnc::chopping-pause))) fp-cnc)
 	))
-  (if (/= 1 (@:get-config '@cnc::syntek))
+  (if (not (at-cnc::post-get "u-sub"))
       (write-line (strcat "G90 G01"
 			  " Z-"
 			  (if (and (entity:getdxf ent 39)
@@ -294,7 +349,7 @@
 			  " F" (itoa (@:get-config '@cnc::rub-f))" "
 			  )
 		  fp-cnc))
-  (if (= 1 (@:get-config '@cnc::syntek))
+  (if (at-cnc::post-get "u-sub")
       (progn
 	(at-cnc::umotor-on (@:get-config '@cnc::umotor-speed))
 	(write-line (strcat "M98P1111L"
@@ -352,7 +407,7 @@
 		  ;; R平面,U定位
 		  (write-line
 		   (strcat "G90 G01 U"
-			   (if (= 1 (@:get-config '@cnc::syntek))
+			   (if (at-cnc::post-get "u-sub")
 			       (strcat "-" (at-cnc::n2s
 					    (+ r-n
 					       (* (-  (@:get-config '@cnc::k-times) times)
@@ -401,10 +456,8 @@
 		))
 	    )
     (setq times (1- times))))
-  (if (= 1 (@:get-config '@cnc::syntek))
-      (write-line "G90 G00 Z0.0" fp-cnc)
-    (write-line "G90 G00 Z10.0" fp-cnc))
-  (if (= 1 (@:get-config '@cnc::chopping))
+  (write-line (strcat "G90 G00 " (at-cnc::post-get "retract-z")) fp-cnc)
+  (if (and (= 1 (@:get-config '@cnc::chopping)) (at-cnc::post-get "chopping"))
       (write-line "M101" fp-cnc))
   (if (= 1 (@:get-config '@cnc::U-axis))
       (progn
@@ -441,7 +494,7 @@
 				   ))))
   (if (= "CIRCLE"  (entity:getdxf (car curves) 0))
       (progn
-	(if (= 1 (@:get-config '@cnc::syntek))
+	(if (at-cnc::post-get "u-sub")
 	    (@::alert "采用调用子程序P1111的方式进刀，该方式的扩孔厚度与进刀次数有关，CAD设置中的扩孔厚度设置值无效。"))
 	(setq pre-circle-r (entity:getdxf (car curves) 40))))
   (setq at-cnc::pt-base (append (car (pickset:getbox curves (+ 5 (@:get-config '@cnc::r)))) (list 0)))
@@ -458,9 +511,10 @@
   (setq fp-cnc
 	(open filename "w"))
 
-  ;; 初始化
+  ;; 初始化（按后处理器输出头部指令）
   (if (= 1 (@:get-config '@cnc::init))
-	 (write-line "G71G94G80G90G40G49G50G69" fp-cnc))
+      (if (at-cnc::post-get "init")
+	  (write-line (at-cnc::post-get "init") fp-cnc)))
   
   ;; 开启主轴马达
   (at-cnc::motor-on (@:get-config '@cnc::motor-speed))
@@ -470,9 +524,7 @@
   ;; 	(write-line "G90 G00 U0.0 " fp-cnc)
   ;; 	))
   ;; 抬起，开冷却
-  (if (= 1 (@:get-config '@cnc::syntek))
-      (write-line "G90 G00 Z0.0" fp-cnc)
-    (write-line "G90 G00 Z30.0" fp-cnc))
+  (write-line (strcat "G90 G00 " (at-cnc::post-get "approach-z")) fp-cnc)
   (write-line "M8" fp-cnc)
   (foreach curve curves
 	   (cond
@@ -488,10 +540,7 @@
   ;; 关冷却
   (write-line "M9" fp-cnc)
   (if (= 1 (@:get-config '@cnc::to-origin))
-      (if (= 1 (@:get-config '@cnc::syntek))
-	  (write-line "G90 G00 X0.0 Y0.0 Z0.0" fp-cnc)
-	(write-line "G90 G00 X0.0 Y0.0 Z30.0" fp-cnc)
-	))
+      (write-line (strcat "G90 G00 X0.0 Y0.0 " (at-cnc::post-get "approach-z")) fp-cnc))
   (write-line "M30" fp-cnc)
   
   (close fp-cnc)

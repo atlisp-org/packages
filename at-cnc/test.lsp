@@ -47,6 +47,20 @@
   (at-cnc:test-check "齿根半径下限" (>= mn (- 17.4 1e-6)))
   (at-cnc:test-check "齿顶半径上限" (<= mx (+ 22.0 1e-6)))
 
+  ;; F3 后处理器解析（纯逻辑）
+  (at-cnc:test-check "post auto syntek=0" (= "GENERIC" (at-cnc::post-resolve "auto" 0)))
+  (at-cnc:test-check "post auto syntek=1" (= "SYNTEK" (at-cnc::post-resolve "auto" 1)))
+  (at-cnc:test-check "post 空值兼容" (= "SYNTEK" (at-cnc::post-resolve "" 1)))
+  (at-cnc:test-check "post 显式 syntek" (= "SYNTEK" (at-cnc::post-resolve "syntek" 0)))
+  (at-cnc:test-check "post 显式 generic 覆盖" (= "GENERIC" (at-cnc::post-resolve "Generic" 1)))
+  (at-cnc:test-check "post candle" (= "CANDLE" (at-cnc::post-resolve " candle " 1)))
+  (at-cnc:test-check "post 未知回退" (= "GENERIC" (at-cnc::post-resolve "foo" 1)))
+  (at-cnc:test-check "post 注册表三项" (= 3 (length at-cnc:*posts*)))
+  (at-cnc:test-check "post candle 头部"
+    (= "G21 G90 G17" (cdr (assoc "init" (cdr (assoc "CANDLE" at-cnc:*posts*))))))
+  (at-cnc:test-check "post syntek U 子程序"
+    (= T (cdr (assoc "u-sub" (cdr (assoc "SYNTEK" at-cnc:*posts*))))))
+
   (setq ok (zerop at-cnc:*test-fail*))
   (princ (strcat "\n结果: " (itoa at-cnc:*test-pass*) " 通过 / "
                  (itoa at-cnc:*test-fail*) " 失败"))

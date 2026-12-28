@@ -26,7 +26,7 @@
 - **F1 多刀路/多遍加工（P1）**：单次走刀 → 粗精多遍（每遍吃刀量配置），生成多段刀路 + 刀具表（T 号/直径/数量）。
 - **F2 刀具库（P1）**：刀具参数（号/径/转速/进给/补偿）配置化列表，加工时按曲线自动选刀（现单一 r 全局刀）。
 - **F3 后处理器选择（P2）✅**：已抽象 `@cnc::post` 配置（`auto`/`syntek`/`generic`/`candle`，默认 `auto` 兼容旧 `syntek` 0/1 开关）；`at-cnc:*posts*` 注册表 + `at-cnc::post-resolve/post-name/post-spec/post-get` 分发 G 代码头部、抬刀/退刀高度、U 轴进刀方式与冲程指令，见 README「后处理器」。
-- **F4 加工预览（P2）**：生成 nc 前用 dyndraw 动态显示刀路 + 预计加工时长（路径长/进给估算）。
+- **F4 加工预览（P2）✅**：已实现——生成 NC 前写入临时文件并估算路径长/加工时长（`at-cnc::gcode-stats` / `format-duration`），用 `ui:dyndraw` 动态预览 G01/G02/G03 刀路（`gcode-preview-ents` / `preview-gcode`），确认后才落盘 `@cnc.nc`，可用 `@cnc::preview=0` 关闭；见 README「加工预览」。
 - **F5 曲面 U 轴完整支持（P2）**：circle2gcode 的 U 轴展开已部分实现（kthickness/u 参数）；补斜面/鼓面加工（配合 at-3d 曲面采样）。
 - **F6 多文件输出（P3）**：按曲线分组输出多个 nc（配合 batch 加工），现单文件 @cnc.nc 覆盖。
 
@@ -57,7 +57,7 @@
 | I1 历史文件 | P1 | 1h | — |
 | R2 构建器 | P2 | 1.5h | F4/F6 前置 |
 | F3 后处理器 | P2 | 2h | ✅ 2026-12-28 |
-| F4 预览 | P2 | 2h | — |
+| F4 预览 | P2 | 2h | ✅ 2026-12-28 |
 | F5 曲面 | P2 | 4h | 依赖 at-3d |
 | R3 命名空间 | P2 | 2h | 配置迁移风险 |
 | F6 | P3 | 1.5h | — |
@@ -95,3 +95,15 @@
   抬刀/退刀高度、U 轴子程序与 M00 暂停、冲程 M100/M101。
 - Candle 后处理器使用 GRBL 兼容头部 `G21 G90 G17` 并忽略冲程指令；通用/SYNTEK 保持原输出。
 - `test.lsp` 增加后处理器解析纯逻辑用例；README 补配置与后处理器说明。
+
+## F4 加工预览（✅ 2026-12-28）
+
+- 新增配置 `@cnc::preview`（默认 1）：生成 NC 前预览刀路与预计加工时长，置 0 仅输出估算信息不交互预览。
+- 新增纯逻辑估算 `at-cnc::gcode-segments` / `at-cnc::gcode-stats` / `at-cnc::format-duration`：
+  解析 G 代码 `G00/G01/G02/G03/X/Y/I/J/R/F`，按各段进给计算切削路径长度（mm，不含 G00/Z 位移）
+  与加工时间（秒，格式化为 `HH:MM:SS`）。
+- 新增 `at-cnc::gcode-preview-ents` / `at-cnc::preview-gcode`：把切削段转为临时 LINE/ARC/CIRCLE，
+  交给 `ui:dyndraw` 动态显示，预览结束清理临时图元；取消返回 nil。
+- `gen-gcode` 改为先写临时文件→估算并预览→确认后写入带时间戳 NC 并覆盖 `@cnc.nc`；
+  取消生成时不写出 NC 文件，既有输出契约与后处理器逻辑保持不变。
+- `test.lsp` 补 F4 路径长/圆弧/时长格式纯逻辑用例；README 补配置与加工预览说明。

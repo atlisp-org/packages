@@ -31,6 +31,7 @@
 (@:define-config '@cnc::nc-files "CNC" "生成的NC 文件路径")
 (@:define-config '@cnc::syntek 0 "SYNTEK CE系统，U轴最大行程为2.0")
 (@:define-config '@cnc::post "auto" "后处理器：auto(自动: syntek=1 用 SYNTEK，否则通用)/syntek/generic/candle")
+(@:define-config '@cnc::preview 1 "生成 NC 前是否用 dyndraw 预览刀路并估算加工时长")
 
 ;; 后处理器注册表：字符串键 alist（避免使用未引用的 :key 关键字）
 ;; 各后处理器可配置:
@@ -89,6 +90,263 @@ post 为 nil/空/auto 时按旧版 syntek 开关：1→SYNTEK，否则 GENERIC�
   "读取当前后处理器配置项 KEY（字符串）。"
   (setq v (assoc key (at-cnc::post-spec)))
   (if v (cdr v)))
+
+
+;; ==================== F4 加工预览 ====================
+;; 纯逻辑解析 G 代码并估算路径长度/加工时间；预览前先输出到临时文件，
+;; 确认后再写入正式 NC 文件，可用 @cnc::preview=0 关闭交互预览。
+
+(defun at-cnc::gcode-tokenize (line / i n c cur toks)
+  "内部：拆分一行 G 代码为记号列表（忽略括号与分号注释）。"
+  (setq i 1
+        n (strlen line)
+        cur ""
+        toks nil)
+  (while (<= i n)
+    (setq c (substr line i 1))
+    (cond
+      ((or (= c " ") (= c "\t") (= c "\r") (= c "\n"))
+       (if (/= cur "")
+           (setq toks (cons cur toks)
+                 cur "")))
+      ((= c ";")
+       (setq i n))
+      ((= c "(")
+       (while (and (<= i n) (/= (substr line i 1) ")"))
+         (setq i (1+ i))))
+      (t
+       (setq cur (strcat cur c))))
+    (setq i (1+ i)))
+  (if (/= cur "")
+      (setq toks (cons cur toks)))
+  (reverse toks))
+
+(defun at-cnc::gcode-segments (lines / segs x y f motion nx ny ti tj tr
+                               tok code val new-motion tx ty seg-len
+                               rad cx cy ccw ang1 ang2 sweep full h ux uy
+                               mx my sign secs seg ln)
+  "内部：解析 G 代码行列表为路径段表（仅 XY 平面，忽略 Z 轴位移）。
+返回字符串键 alist 列表：type(rapid/line/arc)、from、to、center、radius、
+length、feed、seconds、ccw、full。"
+  (setq x 0.0
+        y 0.0
+        f 0.0
+        motion nil
+        segs nil)
+  (foreach ln lines
+    (setq nx nil
+          ny nil
+          ti nil
+          tj nil
+          tr nil
+          new-motion nil)
+    (foreach tok (at-cnc::gcode-tokenize ln)
+      (setq code (strcase (substr tok 1 1))
+            val (atof (substr tok 2)))
+      (cond
+        ((= code "G")
+         (cond
+           ((equal val 0.0 1e-9) (setq new-motion 0))
+           ((equal val 1.0 1e-9) (setq new-motion 1))
+           ((equal val 2.0 1e-9) (setq new-motion 2))
+           ((equal val 3.0 1e-9) (setq new-motion 3))))
+        ((= code "F")
+         (if (> val 0.0) (setq f val)))
+        ((= code "X") (setq nx val))
+        ((= code "Y") (setq ny val))
+        ((= code "I") (setq ti val))
+        ((= code "J") (setq tj val))
+        ((= code "R") (setq tr val))))
+    (if new-motion (setq motion new-motion))
+    (if (and motion (or nx ny))
+        (progn
+          (setq tx (if nx nx x)
+                ty (if ny ny y)
+                seg-len (sqrt (+ (* (- tx x) (- tx x))
+                                 (* (- ty y) (- ty y)))))
+          (cond
+            ((= motion 0)
+             (if (> seg-len 1e-12)
+                 (setq segs
+                       (cons
+                        (list (cons "type" "rapid")
+                              (cons "from" (list x y))
+                              (cons "to" (list tx ty))
+                              (cons "length" seg-len)
+                              (cons "feed" f)
+                              (cons "seconds" (if (> f 0.0) (* 60.0 (/ seg-len f)) 0.0)))
+                        segs))))
+            ((= motion 1)
+             (if (> seg-len 1e-12)
+                 (progn
+                   (setq secs (if (> f 0.0) (* 60.0 (/ seg-len f)) 0.0))
+                   (setq segs
+                         (cons
+                          (list (cons "type" "line")
+                                (cons "from" (list x y))
+                                (cons "to" (list tx ty))
+                                (cons "length" seg-len)
+                                (cons "feed" f)
+                                (cons "seconds" secs))
+                          segs)))))
+            ((or (= motion 2) (= motion 3))
+             (setq ccw (= motion 3)
+                   cx nil
+                   cy nil
+                   rad nil
+                   full nil)
+             (cond
+               ((or ti tj)
+                (setq cx (+ x (if ti ti 0.0))
+                      cy (+ y (if tj tj 0.0))
+                      rad (sqrt (+ (* (- x cx) (- x cx))
+                                   (* (- y cy) (- y cy))))))
+               (tr
+                (setq rad (abs tr))
+                (if (< seg-len 1e-12)
+                    (setq full T
+                          cx x
+                          cy y)
+                  (progn
+                    (if (> seg-len (* 2.0 rad))
+                        (setq rad (/ seg-len 2.0)))
+                    (setq h (sqrt (max 0.0 (- (* rad rad)
+                                              (* 0.25 seg-len seg-len))))
+                          mx (/ (+ x tx) 2.0)
+                          my (/ (+ y ty) 2.0)
+                          ux (- (/ (- ty y) seg-len))
+                          uy (/ (- tx x) seg-len)
+                          sign (* (if ccw 1.0 -1.0)
+                                  (if (< tr 0.0) -1.0 1.0))
+                          cx (+ mx (* ux h sign))
+                          cy (+ my (* uy h sign)))))))
+             (if (and rad (> rad 0.0))
+                 (progn
+                   (if (or full (< seg-len 1e-12))
+                       (progn
+                         (setq sweep (* 2.0 pi)
+                               seg-len (* 2.0 pi rad)
+                               full T)
+                         ;; 完整圆：以起点作为圆心会退化，改用 (x+rad,y) 仅作占位
+                         (if (null cx) (setq cx (+ x rad) cy y)))
+                     (progn
+                       (setq ang1 (angle (list cx cy) (list x y))
+                             ang2 (angle (list cx cy) (list tx ty)))
+                       (if ccw
+                           (progn
+                             (setq sweep (- ang2 ang1))
+                             (while (< sweep 0.0) (setq sweep (+ sweep (* 2.0 pi)))))
+                         (progn
+                           (setq sweep (- ang1 ang2))
+                           (while (< sweep 0.0) (setq sweep (+ sweep (* 2.0 pi))))))
+                       (if (<= sweep 1e-12) (setq sweep (* 2.0 pi)))
+                       (setq seg-len (* rad sweep))))
+                   (setq secs (if (> f 0.0) (* 60.0 (/ seg-len f)) 0.0)
+                         seg (list (cons "type" "arc")
+                                   (cons "from" (list x y))
+                                   (cons "to" (list tx ty))
+                                   (cons "center" (list cx cy))
+                                   (cons "radius" rad)
+                                   (cons "length" seg-len)
+                                   (cons "feed" f)
+                                   (cons "seconds" secs)
+                                   (cons "ccw" ccw)))
+                   (if full (setq seg (cons (cons "full" T) seg)))
+                   (setq segs (cons seg segs))))))
+          (setq x tx
+                y ty))))
+  (reverse segs))
+
+(defun at-cnc::gcode-stats (lines / segs dist secs moves)
+  "估算 G 代码列表的切削路径长度（mm）与加工时间（秒，不含 G00 快移）。
+返回字符串键 alist：length / seconds / moves。"
+  (setq segs (at-cnc::gcode-segments lines)
+        dist 0.0
+        secs 0.0
+        moves 0)
+  (foreach seg segs
+    (if (/= "rapid" (cdr (assoc "type" seg)))
+        (setq dist (+ dist (cdr (assoc "length" seg)))
+              secs (+ secs (cdr (assoc "seconds" seg)))
+              moves (1+ moves))))
+  (list (cons "length" dist)
+        (cons "seconds" secs)
+        (cons "moves" moves)))
+
+(defun at-cnc::pad2 (n)
+  "内部：整数补零到两位。"
+  (if (< n 10) (strcat "0" (itoa n)) (itoa n)))
+
+(defun at-cnc::format-duration (secs / total h m s)
+  "把秒数格式化为 HH:MM:SS 字符串。"
+  (if (or (not (numberp secs)) (< secs 0.0)) (setq secs 0.0))
+  (setq total (fix (+ secs 0.5))
+        h (/ total 3600)
+        m (/ (rem total 3600) 60)
+        s (rem total 60))
+  (strcat (at-cnc::pad2 h) ":" (at-cnc::pad2 m) ":" (at-cnc::pad2 s)))
+
+(defun at-cnc::gcode-read-lines (filename / fp lines ln)
+  "读取文本文件为行列表，失败返回 nil。"
+  (if (setq fp (open filename "r"))
+      (progn
+        (while (setq ln (read-line fp))
+          (setq lines (cons ln lines)))
+        (close fp)
+        (reverse lines))))
+
+(defun at-cnc::gcode-preview-ents (lines base / segs ents typ p1 p2 cen rad
+                                    full ccw bx by e)
+  "由 G 代码列表生成临时刀路图元（供 ui:dyndraw 预览），返回 ename 列表。
+仅绘制 G01/G02/G03 切削段；坐标叠加 BASE 偏移，失败返回 nil。"
+  (if (null entity:make-line) (require 'entity:*))
+  (setq bx (if base (car base) 0.0)
+        by (if base (cadr base) 0.0)
+        segs (at-cnc::gcode-segments lines)
+        ents nil)
+  (foreach seg segs
+    (setq typ (cdr (assoc "type" seg)))
+    (if (or (= typ "line") (= typ "arc"))
+        (progn
+          (setq p1 (cdr (assoc "from" seg))
+                p2 (cdr (assoc "to" seg))
+                p1 (list (+ bx (car p1)) (+ by (cadr p1)) 0.0)
+                p2 (list (+ bx (car p2)) (+ by (cadr p2)) 0.0)
+                e nil)
+          (if (= typ "line")
+              (setq e (entity:make-line p1 p2))
+            (progn
+              (setq cen (cdr (assoc "center" seg))
+                    rad (cdr (assoc "radius" seg))
+                    cen (list (+ bx (car cen)) (+ by (cadr cen)) 0.0)
+                    full (cdr (assoc "full" seg))
+                    ccw (cdr (assoc "ccw" seg)))
+              (if full
+                  (setq e (entity:make-circle cen rad))
+                (if ccw
+                    (setq e (entity:make-arc cen rad p1 p2))
+                  (setq e (entity:make-arc cen rad p2 p1))))))
+          (if e
+              (progn
+                (entity:putdxf e 62 2)
+                (setq ents (cons e ents)))))))
+  (reverse ents))
+
+(defun at-cnc::preview-gcode (lines / ents res)
+  "用 ui:dyndraw 动态显示 G 代码刀路；返回非 nil 表示继续，取消返回 nil。
+无切削段或缺少 ui:dyndraw 时直接返回 T（不阻塞生成）。"
+  (setq ents (at-cnc::gcode-preview-ents lines '(0 0 0)))
+  (cond
+    ((null ents) T)
+    ((null ui:dyndraw)
+     (princ "\nat-cnc: 未加载 ui:dyndraw，跳过刀路预览。")
+     T)
+    (t
+     (setq res (vl-catch-all-apply 'ui:dyndraw (list ents '(0 0 0))))
+     (foreach e ents
+       (if (entget e)
+           (vl-catch-all-apply 'entdel (list e))))
+     (if (vl-catch-all-error-p res) T res))))
 
 ;; 向系统中添加菜单 
 (@::add-menus '("@CNC"
@@ -468,9 +726,12 @@ post 为 nil/空/auto 时按旧版 syntek 开关：1→SYNTEK，否则 GENERIC�
   ;; (write-line "G90 G28 U0.0" fp-cnc)
   )
 
-(defun at-cnc::gen-gcode (/ *error* curves fp-cnc filename nc-dir pre-circle-r)
+(defun at-cnc::gen-gcode (/ *error* curves fp-cnc filename nc-dir pre-circle-r
+                          tmp-file lines stats cancelled)
   (defun *error* (msg)
     (if (= 'file (type fp-cnc))(close fp-cnc))
+    (if tmp-file
+        (vl-catch-all-apply 'vl-file-delete (list tmp-file)))
     (@::*error* msg))
   (setq at-cnc::units (round (/ (log (/ 1.0 (@:get-config '@cnc::units)))(log 10))))
   (if (null (member (@:get-config '@cnc::layer-route)(layer:list)))
@@ -508,8 +769,12 @@ post 为 nil/空/auto 时按旧版 syntek 开关：1→SYNTEK，否则 GENERIC�
 	     (@:get-config '@cnc::nc-files)
 	   (strcat (getenv "userprofile")"\\"(@:get-config '@cnc::nc-files)))))
   (setq filename (strcat  nc-dir "\\@cnc_"(datetime:current-time "yyyymodd-hhmmss")".nc"))
+  ;; F4：先写入临时文件，预览估算确认后再落盘正式 NC 文件
+  (setq tmp-file (vl-filename-mktemp "at-cnc" nil ".nc"))
+  (if (null tmp-file)
+      (setq tmp-file (strcat nc-dir "\\@cnc_tmp.nc")))
   (setq fp-cnc
-	(open filename "w"))
+	(open tmp-file "w"))
 
   ;; 初始化（按后处理器输出头部指令）
   (if (= 1 (@:get-config '@cnc::init))
@@ -544,14 +809,42 @@ post 为 nil/空/auto 时按旧版 syntek 开关：1→SYNTEK，否则 GENERIC�
   (write-line "M30" fp-cnc)
   
   (close fp-cnc)
-  (if (findfile (strcat (getenv "userprofile")"\\"(@:get-config '@cnc::nc-files)
-			"\\@cnc.nc"))
-      (vl-file-delete
-       (strcat (getenv "userprofile")"\\"(@:get-config '@cnc::nc-files)
-			"\\@cnc.nc")))
-  (vl-file-copy filename
-		(strcat (getenv "userprofile")"\\"(@:get-config '@cnc::nc-files)
-			"\\@cnc.nc"))
-  (@:prompt "生成G代码文件 @cnc.nc")
+  (setq fp-cnc nil)
+  ;; F4：估算路径长度/加工时长，并在写正式 NC 前 dyndraw 预览刀路
+  (setq lines (at-cnc::gcode-read-lines tmp-file)
+        stats (at-cnc::gcode-stats lines))
+  (princ (strcat "\n加工路径: "
+                 (rtos (cdr (assoc "length" stats)) 2 1)
+                 " mm，预计加工时长: "
+                 (at-cnc::format-duration (cdr (assoc "seconds" stats)))
+                 "（" (itoa (cdr (assoc "moves" stats))) " 段切削）"))
+  (setq cancelled nil)
+  (if (= 1 (@:get-config '@cnc::preview))
+      (if (null (at-cnc::preview-gcode lines))
+          (progn
+            (setq cancelled T)
+            (if tmp-file (vl-file-delete tmp-file))
+            (setq tmp-file nil)
+            (princ "\n已取消生成 NC 文件。"))))
+  (if (not cancelled)
+      (progn
+        ;; 确认后写入正式带时间戳文件，再覆盖 @cnc.nc（保持既有契约）
+        (if (findfile filename) (vl-file-delete filename))
+        (setq fp-cnc (open filename "w"))
+        (foreach ln lines
+          (write-line ln fp-cnc))
+        (close fp-cnc)
+        (setq fp-cnc nil)
+        (if tmp-file (vl-file-delete tmp-file))
+        (setq tmp-file nil)
+        (if (findfile (strcat (getenv "userprofile")"\\"(@:get-config '@cnc::nc-files)
+                              "\\@cnc.nc"))
+            (vl-file-delete
+             (strcat (getenv "userprofile")"\\"(@:get-config '@cnc::nc-files)
+                     "\\@cnc.nc")))
+        (vl-file-copy filename
+                      (strcat (getenv "userprofile")"\\"(@:get-config '@cnc::nc-files)
+                              "\\@cnc.nc"))
+        (@:prompt "生成G代码文件 @cnc.nc")))
   (princ)
   )

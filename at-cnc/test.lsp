@@ -22,7 +22,7 @@
   (at-cnc:test-check name
     (and (numberp got) (<= (abs (- got exp)) tol))))
 
-(defun at-cnc:test-run (/ rad pts rr mn mx ok inv20 n)
+(defun at-cnc:test-run (/ rad pts rr mn mx ok inv20 n glines stats)
   (setq at-cnc:*test-pass* 0
         at-cnc:*test-fail* 0
         at-cnc:*test-fails* nil)
@@ -46,6 +46,30 @@
   (at-cnc:test-check "gear-points 有点" (and pts (> (length pts) 10)))
   (at-cnc:test-check "齿根半径下限" (>= mn (- 17.4 1e-6)))
   (at-cnc:test-check "齿顶半径上限" (<= mx (+ 22.0 1e-6)))
+
+  ;; F4 加工预览估算（纯逻辑）
+  (setq glines (list
+                "G90 G00 X0.0 Y0.0 "
+                "G90 G01 Z-10.0 F50 "
+                "G90 G01 X10.0 Y0.0 Z-10.0 F50 "
+                "G17 G90 G03 X0.0 Y10.0 R10.0 Z-10.0 F50 "))
+  (setq stats (at-cnc::gcode-stats glines))
+  (at-cnc:test-near "F4 直线+圆弧路径长" (cdr (assoc "length" stats))
+                    (+ 10.0 (* 10.0 (/ pi 2.0))) 1e-6)
+  (at-cnc:test-near "F4 直线+圆弧估算时长" (cdr (assoc "seconds" stats))
+                    (* 60.0 (/ (+ 10.0 (* 10.0 (/ pi 2.0))) 50.0)) 1e-6)
+  (at-cnc:test-check "F4 切削段数" (= 2 (cdr (assoc "moves" stats))))
+  (setq glines (list
+                "G90 G01 X5.0 Y0.0 F100 "
+                "G90 G02 X-5.0 Y0.0 I-5.0 F100 "
+                "G90 G02 X5.0 Y0.0 I5.0 F100 "))
+  (setq stats (at-cnc::gcode-stats glines))
+  (at-cnc:test-near "F4 圆弧 I/J 路径长" (cdr (assoc "length" stats))
+                    (+ 5.0 (* 10.0 pi)) 1e-6)
+  (at-cnc:test-near "F4 圆弧估算时长" (cdr (assoc "seconds" stats))
+                    (* 60.0 (/ (+ 5.0 (* 10.0 pi)) 100.0)) 1e-6)
+  (at-cnc:test-check "F4 时长格式 3661" (= "01:01:01" (at-cnc::format-duration 3661)))
+  (at-cnc:test-check "F4 时长格式 0" (= "00:00:00" (at-cnc::format-duration 0)))
 
   ;; F3 后处理器解析（纯逻辑）
   (at-cnc:test-check "post auto syntek=0" (= "GENERIC" (at-cnc::post-resolve "auto" 0)))

@@ -39,6 +39,7 @@ CAD 曲线生成 G 代码，用于 CNC 数控机床加工 CAM。
 | `@cnc::nc-files` | CNC | 生成的 NC 文件路径 |
 | `@cnc::syntek` | 0 | SYNTEK CE 系统（U 轴最大行程 2.0） |
 | `@cnc::post` | auto | 后处理器：`auto`（自动：`syntek=1`→SYNTEK，否则通用）/ `syntek` / `generic` / `candle` |
+| `@cnc::preview` | 1 | 生成 NC 前用 `ui:dyndraw` 动态预览刀路并显示估算加工时长（0 关闭） |
 
 ## 后处理器（F3）
 
@@ -54,6 +55,19 @@ CAD 曲线生成 G 代码，用于 CNC 数控机床加工 CAM。
 - 纯逻辑解析：`(at-cnc::post-resolve "candle" 0)` → `"CANDLE"`；`(at-cnc::post-name)` / `(at-cnc::post-spec)` 读取当前配置。
 - 新增后处理器可在 `at-cnc:*posts*` 注册（字符串键 alist）。
 
+## 加工预览（F4）
+
+生成 NC 前先写入临时文件，按 G 代码估算切削路径长度与加工时长，再用
+`ui:dyndraw` 动态显示刀路；确认后才落盘带时间戳的 NC 与 `@cnc.nc`，
+取消（Esc/右键）则放弃生成。`@cnc::preview=0` 可关闭交互预览（仍输出估算信息）。
+
+- 估算逻辑（纯函数，可离线自测）：`at-cnc::gcode-stats` 解析 `G00/G01/G02/G03`
+  与 `X/Y/I/J/R/F`，返回字符串键 alist `length`（mm，不含 G00）/ `seconds` / `moves`；
+  `at-cnc::format-duration` 输出 `HH:MM:SS`。
+- 预览图元：`at-cnc::gcode-preview-ents` 将 G01/G02/G03 切削段转为临时 LINE/ARC/CIRCLE，
+  `at-cnc::preview-gcode` 交给 `ui:dyndraw` 拖动预览并在结束后清理临时图元。
+- 路径估算按各段 `F` 进给（mm/min）累加，Z/U 轴位移和 G00 快速移动不计入切削路径/时长。
+
 ## 核心函数
 
 | 函数 | 说明 |
@@ -68,13 +82,18 @@ CAD 曲线生成 G 代码，用于 CNC 数控机床加工 CAM。
 | `at-cnc::n2s` | 数字转字符串（确保有小数点） |
 | `at-cnc::post-resolve` | 解析后处理器名（`auto` 兼容旧 `syntek` 开关） |
 | `at-cnc::post-get` | 读取当前后处理器配置项 |
+| `at-cnc::gcode-stats` | 估算 G 代码路径长度与加工时长（纯逻辑） |
+| `at-cnc::format-duration` | 秒数格式化为 `HH:MM:SS` |
+| `at-cnc::gcode-preview-ents` | 由 G 代码生成临时刀路预览图元 |
+| `at-cnc::preview-gcode` | `ui:dyndraw` 动态预览刀路（取消返回 nil） |
 
 ## 使用流程
 
 1. 在图中绘制要加工的闭合轮廓（LWPOLYLINE 或 CIRCLE）
 2. 执行 `@CNC → 生成G代码`，选择曲线
-3. 在生成的 NC 文件中查看 G 代码
-4. 用 Candle 打开 NC 文件进行 CAM 仿真
+3. 查看命令行估算的路径长度/加工时长，用 `ui:dyndraw` 预览刀路并放置确认（取消则不生成）
+4. 在生成的 NC 文件中查看 G 代码
+5. 用 Candle 打开 NC 文件进行 CAM 仿真
 
 ## 依赖
 
@@ -120,7 +139,7 @@ CAD 曲线生成 G 代码，用于 CNC 数控机床加工 CAM。
 (at-cnc:test-run)   ; 返回 T 全部通过
 ```
 
-覆盖 `inv(20°)`、采样半径首尾、齿廓点半径范围；不需要选择曲线或生成实体。
+覆盖 `inv(20°)`、采样半径首尾、齿廓点半径范围、后处理器解析以及 F4 G 代码路径/时长估算；不需要选择曲线或生成实体。
 
 ## 作者
 

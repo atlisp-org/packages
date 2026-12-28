@@ -2191,7 +2191,7 @@
         "entry": "dim-leader:ai-compute",
         "package": "dim-leader",
         "source_file": "dim-leader/dim-leader.lsp",
-        "line": 2094
+        "line": 2162
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -2204,7 +2204,7 @@
         "entry": "dim-leader:ai-export",
         "package": "dim-leader",
         "source_file": "dim-leader/dim-leader.lsp",
-        "line": 2293
+        "line": 2361
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -2217,7 +2217,7 @@
         "entry": "dim-leader:ai-run",
         "package": "dim-leader",
         "source_file": "dim-leader/dim-leader.lsp",
-        "line": 2084
+        "line": 2152
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -3725,7 +3725,7 @@
         "entry": "dim-leader:ai-compute",
         "package": "dim-leader",
         "source_file": "dim-leader/dim-leader.lsp",
-        "line": 2094
+        "line": 2162
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -3738,7 +3738,7 @@
         "entry": "dim-leader:ai-export",
         "package": "dim-leader",
         "source_file": "dim-leader/dim-leader.lsp",
-        "line": 2293
+        "line": 2361
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -3751,7 +3751,7 @@
         "entry": "dim-leader:ai-run",
         "package": "dim-leader",
         "source_file": "dim-leader/dim-leader.lsp",
-        "line": 2084
+        "line": 2152
       },
       "acceptance": "returns 非空；doc 与实现一致"
     }

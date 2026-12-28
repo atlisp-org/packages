@@ -66,6 +66,38 @@
     (dim-leader:half-circle-p 0.0 180.0))
   (dim-leader:test-check "half-circle-p 整圆不是半圆"
     (not (dim-leader:half-circle-p 0.0 (* 2.0 pi))))
+  ;; F4 圆心判定放宽：半径聚类 / 弧数规则 / 同半径弧组校验
+  (setq c (dim-leader:cluster-radii
+            (list (list 10.0 "a") (list 10.005 "b") (list 20.0 "c")) 0.01))
+  (dim-leader:test-check "cluster-radii 半径容差内归为一组"
+    (and (= 2 (length c))
+         (= 2 (length (car c)))
+         (= 1 (length (cadr c)))))
+  (setq c (dim-leader:cluster-radii
+            (list (list 10.0 "a") (list 10.0 "b") (list 10.0 "c")) 0.01))
+  (dim-leader:test-check "cluster-radii 同半径重复项不丢失"
+    (and (= 1 (length c)) (= 3 (length (car c)))))
+  (setq c (dim-leader:cluster-radii
+            (list (list 10.0 "a") (list 10.001 "b")) 0.0))
+  (dim-leader:test-check "cluster-radii 容差 0 时近似精确匹配"
+    (= 2 (length c)))
+  (dim-leader:test-check "arc-count-ok-p 固定弧数与自动模式"
+    (and (dim-leader:arc-count-ok-p 2 2)
+         (not (dim-leader:arc-count-ok-p 4 2))
+         (dim-leader:arc-count-ok-p 4 4)
+         (dim-leader:arc-count-ok-p 2 0)
+         (dim-leader:arc-count-ok-p 4 0)
+         (not (dim-leader:arc-count-ok-p 1 0))))
+  (dim-leader:test-check "arc-group-valid-p 双半圆弧有效/非半圆无效"
+    (and (dim-leader:arc-group-valid-p
+           (list (list 5.0 "a" 0.0 pi) (list 5.0 "b" pi (* 2.0 pi))) 2)
+         (not (dim-leader:arc-group-valid-p
+                (list (list 5.0 "a" 0.0 pi) (list 5.0 "b" 0.0 (* 0.5 pi))) 2))
+         (not (dim-leader:arc-group-valid-p
+                (list (list 5.0 "a" 0.0 pi) (list 5.0 "b" pi (* 2.0 pi))) 4))
+         (dim-leader:arc-group-valid-p
+           (list (list 5.0 "a" 0.0 pi) (list 5.0 "b" pi (* 2.0 pi))
+                 (list 5.0 "c" 0.0 pi) (list 5.0 "d" pi (* 2.0 pi))) 0)))
   (setq c (dim-leader:center-key '(1.234 2.345)))
   (dim-leader:test-check "center-key 返回字符串"
     (and (= (type c) 'STR) (> (strlen c) 0)))
@@ -644,6 +676,8 @@
   (setq le (mapcar 'car (dim-leader:layout-config-keys 1)))
   (dim-leader:test-check "config-dialog 布局1 仅通用项"
     (and (member 'dim-leader:gap le)
+         (member 'dim-leader:arc-count le)
+         (member 'dim-leader:radius-tol le)
          (not (member 'dim-leader:columns le))
          (not (member 'dim-leader:zones le))
          (not (member 'dim-leader:side-distance le))
@@ -687,6 +721,12 @@
          (= 8 (dim-leader:config-parse-value 'dim-leader:layout "99"))
          (= 0 (dim-leader:config-parse-value 'dim-leader:layout "x"))
          (= 0 (dim-leader:config-parse-value 'dim-leader:rotate "0"))
+         (= 0 (dim-leader:config-parse-value 'dim-leader:arc-count "0"))
+         (= 100 (dim-leader:config-parse-value 'dim-leader:arc-count "999"))
+         (= 2 (dim-leader:config-parse-value 'dim-leader:arc-count "x"))
+         (= 0.5 (dim-leader:config-parse-value 'dim-leader:radius-tol "0.5"))
+         (= 0.01 (dim-leader:config-parse-value 'dim-leader:radius-tol "-1"))
+         (= 0.01 (dim-leader:config-parse-value 'dim-leader:radius-tol "x"))
          (= 2 (dim-leader:config-parse-value 'dim-leader:scope "5"))
          (= 0 (dim-leader:config-parse-value 'dim-leader:channels-columns "0"))
          (null (dim-leader:config-parse-value 'dim-leader:leader-width ""))

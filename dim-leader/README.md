@@ -24,7 +24,7 @@
 ## 工作原理
 
 ```
-① 找圆心   全图 ARC → 按圆心分组 → 恰好 2 条且各跨 180° 的圆弧 → 取其圆心
+① 找圆心   全图 ARC → 按圆心分组 → 按半径容差聚成各圆 → 每个圆符合配置的弧数且各跨 180° → 取其圆心（同心双圆 4 弧可识别）
 ② 配文本   TEXT 取对齐点(组码 11，缺失取 10)，MTEXT 取插入点(组码 10) 落在 圆心±offset 处 → 一对一贪心匹配
 ③ 排布局   按所选布局算法为每个标签选锚点与引线折点（MTEXT 按 71 附着点/72 绘制方向/多行估算包围盒）
 ④ 落图     改写 TEXT 的 10/11/50(/72/73)；MTEXT 写 10/50/方向向量 11(/71 附着点) + 逐条 entmake LWPOLYLINE 引线
@@ -110,6 +110,8 @@
 | `dim-leader:layer` | `""` | 引线所在图层；为空时用文字图元原图层（见已知限制） |
 | `dim-leader:offset` | `2.0` | 文本相对圆心的水平匹配距离 |
 | `dim-leader:match-tol` | `0.5` | 文本匹配容差 |
+| `dim-leader:arc-count` | `2` | 圆心判定：每个圆（同半径）所需半圆弧数；`0` 表示任意 ≥2 条 |
+| `dim-leader:radius-tol` | `0.01` | 圆心判定：同圆心圆弧按半径归为同一圆的容差 |
 | `dim-leader:gap` | `1.0` | 文字分层/分列的间隙 |
 | `dim-leader:columns` | `4` | 布局 0 允许横向错开的最大列数 |
 | `dim-leader:avoid-leader` | `0` | 布局 0 是否让文字避开引线（1 开，明显变慢） |
@@ -175,6 +177,9 @@
 | 函数 | 文件:行 | 说明 |
 |------|---------|------|
 | `dim-leader:find-centers` | dim-leader.lsp:537 | 全图 ARC → 共圆心双半圆弧的圆心表 |
+| `dim-leader:find-centers-from` | dim-leader.lsp | 从指定圆弧表找圆心：半径聚类 + 可配弧数 + 半圆校验 |
+| `dim-leader:cluster-radii` | dim-leader.lsp | 按半径容差把同圆心圆弧聚类（纯函数） |
+| `dim-leader:arc-count-ok-p` / `arc-group-valid-p` | dim-leader.lsp | 弧数规则与同半径弧组半圆校验（纯函数） |
 | `dim-leader:match-texts` | dim-leader.lsp:571 | 圆心与旁侧 TEXT/MTEXT 的一对一贪心匹配 |
 | `dim-leader:layout` | dim-leader.lsp:613 | 布局 0 本地错开 |
 | `dim-leader:layout-table` | dim-leader.lsp:751 | 布局 1 右侧表格 |

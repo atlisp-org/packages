@@ -28,6 +28,8 @@
 (@:define-config 'dim-leader:layer "" "引线及文字所在图层，为空时用图元原图层")
 (@:define-config 'dim-leader:offset 2.0 "文本相对圆心的水平距离")
 (@:define-config 'dim-leader:match-tol 0.5 "文本匹配容差")
+(@:define-config 'dim-leader:arc-count 2 "圆心判定: 每个圆(同半径)所需半圆弧数，0=任意>=2")
+(@:define-config 'dim-leader:radius-tol 0.01 "圆心判定: 同圆心圆弧归为同圆的半径容差")
 (@:define-config 'dim-leader:gap 1.0 "标注文字分层/分列时的间隙")
 (@:define-config 'dim-leader:columns 4 "允许横向错开的最大列数")
 (@:define-config 'dim-leader:avoid-leader 0 "尽量使文字不压引线(1开,较慢,密集时慎用)")
@@ -67,6 +69,60 @@ dim-leader:*layout-names*
   (setq d (- ea sa))
   (or (dim-leader:span-to-half d (* 2.0 pi) pi 0.02)
       (dim-leader:span-to-half d 360.0 180.0 0.5)))
+
+(defun dim-leader:arc-radius (dat / r)
+  "取圆弧数据表 dat 的半径组码 40；缺失或非数字返回 0.0。"
+  (setq r (cdr (assoc 40 dat)))
+  (if (numberp r) r 0.0))
+
+(defun dim-leader:sort-by-radius (items / sorted it out)
+  "按 car(半径) 升序稳定插入排序 items，保留半径相同的重复项（避免 vl-sort 去重丢失）。"
+  (setq sorted nil)
+  (foreach it items
+    (setq out nil)
+    (while (and sorted (> (car (car sorted)) (car it)))
+      (setq out (cons (car sorted) out)
+            sorted (cdr sorted)))
+    (setq sorted (append sorted (list it) (reverse out))))
+  sorted)
+
+(defun dim-leader:cluster-radii (items tol / eps sorted clusters cur cur-r it r)
+  "按半径把 items=(半径 ...) 聚类，半径与组首相差不超过 tol 归为一组。
+tol<=0 时用 1e-9 近似精确匹配。返回聚类表，每项为组内 items 表。"
+  (setq eps (if (and (numberp tol) (> tol 0.0)) tol 1.0e-9)
+        sorted (dim-leader:sort-by-radius items)
+        clusters nil
+        cur nil
+        cur-r nil)
+  (foreach it sorted
+    (setq r (car it))
+    (if (and cur (<= (abs (- r cur-r)) eps))
+      (setq cur (cons it cur))
+      (progn
+        (if cur (setq clusters (cons (reverse cur) clusters)))
+        (setq cur (list it)
+              cur-r r))))
+  (if cur (setq clusters (cons (reverse cur) clusters)))
+  (reverse clusters))
+
+(defun dim-leader:arc-count-ok-p (n expected)
+  "同半径圆弧数 n 是否符合期望数 expected；expected=0 表示任意 >=2 条。"
+  (if (and (numberp n) (numberp expected))
+    (if (= expected 0)
+      (>= n 2)
+      (= n expected))
+    nil))
+
+(defun dim-leader:arc-group-valid-p (arcs expected / ok)
+  "arcs 为 (半径 图元 起始角 终止角) 记录表；数量符合 expected 且每弧为半圆时返回 T。"
+  (if (dim-leader:arc-count-ok-p (length arcs) expected)
+    (progn
+      (setq ok T)
+      (foreach a arcs
+        (if (not (dim-leader:half-circle-p (nth 2 a) (nth 3 a)))
+          (setq ok nil)))
+      ok)
+    nil))
 
 ;; 生成"圆心键"字符串（坐标放大 1e4 四舍五入取整），用于把同圆心的圆弧分组
 ;; 旧版用 rtos 3 位小数，相距不足 0.001 的不同圆心会撞键而被误判为同一中心。
@@ -115,6 +171,16 @@ dim-leader:*layout-names*
   "读取并校验 dim-leader:layout：整数 0..8，非法回退 0。"
   (setq v (@:get-config 'dim-leader:layout))
   (dim-leader:cfg-int v 0 0 8))
+
+(defun dim-leader:cfg-arc-count (/ v)
+  "读取并校验 dim-leader:arc-count：整数 0..100，非法回退 2。"
+  (setq v (@:get-config 'dim-leader:arc-count))
+  (dim-leader:cfg-int v 2 0 100))
+
+(defun dim-leader:cfg-radius-tol (/ v)
+  "读取并校验 dim-leader:radius-tol：非负数，非法回退 0.01。"
+  (setq v (@:get-config 'dim-leader:radius-tol))
+  (dim-leader:cfg-nonneg v 0.01))
 
 ;; 修改或新增 DXF 组码
 (defun dim-leader:setd (dat code val)
@@ -1023,37 +1089,39 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
 ;; ---------------------------------------------------------------------------
 ;; 1. 查找中心点：恰好两条各跨 180° 的圆弧，且圆心相同
 ;; ---------------------------------------------------------------------------
-(defun dim-leader:find-centers-from (ents / ent dat cen key g groups centers arcs a sa ea ok dropped)
-  "从圆弧图元名表 ents 中找出共圆心双半圆弧的圆心表。ents 为 nil 时返回 nil。"
+(defun dim-leader:find-centers-from (ents / ent dat cen key g groups centers recs
+                                          exp rtol clusters cl valid dropped)
+  "从圆弧图元名表 ents 中找出共圆心半圆弧的圆心表。ents 为 nil 时返回 nil。
+按半径容差(dim-leader:radius-tol)把同圆心圆弧聚成各圆，每个圆需符合弧数
+(dim-leader:arc-count，0=任意>=2)且每条弧均为半圆；同心双圆(4 弧)可识别为同一圆心。"
   (setq groups nil
         centers nil
-        dropped 0)
+        dropped 0
+        exp (dim-leader:cfg-arc-count)
+        rtol (dim-leader:cfg-radius-tol))
   (foreach ent ents
     (setq dat (entget ent))
     (if (and (assoc 10 dat) (assoc 50 dat) (assoc 51 dat))
       (progn
         (setq cen (cdr (assoc 10 dat))
-              key (dim-leader:center-key cen))
+              key (dim-leader:center-key cen)
+              recs (list (dim-leader:arc-radius dat) ent
+                         (cdr (assoc 50 dat)) (cdr (assoc 51 dat))))
         (if (setq g (assoc key groups))
-          (setq groups (subst (cons key (cons ent (cdr g))) g groups))
-          (setq groups (cons (cons key (list ent)) groups))))))
+          (setq groups (subst (cons key (cons recs (cdr g))) g groups))
+          (setq groups (cons (cons key (list recs)) groups))))))
   (foreach g groups
-    (setq arcs (cdr g))
-    (if (= 2 (length arcs))
-      (progn
-        (setq ok t)
-        (foreach a arcs
-          (setq dat (entget a)
-                sa (cdr (assoc 50 dat))
-                ea (cdr (assoc 51 dat)))
-          (if (not (dim-leader:half-circle-p sa ea)) (setq ok nil)))
-        (if ok
-          (setq centers (cons (cdr (assoc 10 (entget (car arcs)))) centers))
-          (setq dropped (1+ dropped))))
+    (setq recs (cdr g)
+          clusters (dim-leader:cluster-radii recs rtol)
+          valid nil)
+    (foreach cl clusters
+      (if (dim-leader:arc-group-valid-p cl exp) (setq valid T)))
+    (if valid
+      (setq centers (cons (cdr (assoc 10 (entget (nth 1 (car recs))))) centers))
       (setq dropped (1+ dropped))))
   (if (> dropped 0)
     (princ (strcat "\n提示: " (itoa dropped)
-                   " 组圆弧不满足共圆心双半圆弧条件，已忽略。")))
+                   " 组圆弧不满足共圆心半圆弧条件，已忽略。")))
   (reverse centers))
 
 (defun dim-leader:find-centers (/ ents)
@@ -2342,6 +2410,8 @@ pt 为 CAD 表格插入点 (x y [z])，nil 不画表格；csv-file 为 CSV 路�
   '((dim-leader:layer "layer 图层" "为空时用图元原图层" nil)
     (dim-leader:offset "offset 匹配距离" "文本相对圆心的水平距离" nil)
     (dim-leader:match-tol "match-tol 匹配容差" "文本匹配容差" nil)
+    (dim-leader:arc-count "arc-count 半圆弧数" "每圆所需半圆弧数 0=任意>=2" nil)
+    (dim-leader:radius-tol "radius-tol 半径容差" "同圆心圆弧按半径归组容差" nil)
     (dim-leader:gap "gap 间隙" "文字分层/分列的间隙" nil)
     (dim-leader:leader-width "leader-width 引线宽" "空为默认细线" nil)
     (dim-leader:leader-colors "leader-colors 颜色" "ACI 空格分隔，空=不配色" nil)
@@ -2426,6 +2496,10 @@ pt 为 CAD 表格插入点 (x y [z])，nil 不画表格；csv-file 为 CSV 路�
      (dim-leader:cfg-int (dim-leader:config-parse-number s) 4 0 100))
     ((eq key 'dim-leader:zones)
      (dim-leader:cfg-int (dim-leader:config-parse-number s) 8 1 100))
+    ((eq key 'dim-leader:arc-count)
+     (dim-leader:cfg-int (dim-leader:config-parse-number s) 2 0 100))
+    ((eq key 'dim-leader:radius-tol)
+     (dim-leader:cfg-nonneg (dim-leader:config-parse-number s) 0.01))
     ((eq key 'dim-leader:rotate)
      (dim-leader:cfg-int (dim-leader:config-parse-number s) 1 0 1))
     ((eq key 'dim-leader:avoid-leader)

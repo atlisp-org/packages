@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:45:18+08:00",
+    "generated": "2026-12-29T07:46:25+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -7057,7 +7057,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1969,
+      "line": 1970,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -7806,7 +7806,7 @@
         "ents"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2055,
+      "line": 2056,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -7904,7 +7904,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用：递归炸开图块(含嵌套块与属性)，返回炸开后的图元列表\n参数: ents 块引用或列表, depth 最大递归层数(nil=10)\n示例: (at-edit:ai-explode-block (ssget) 10)"
+      "doc": "AI 调用：递归炸开图块(含嵌套块与属性)\n参数: ents 块引用或列表, depth 最大递归层数(nil=10)",
+      "returns": "炸开后的图元列表或 nil",
+      "example": "(at-edit:ai-explode-block (ssget) 10)"
     },
     {
       "name": "at-edit:ai-exscale",
@@ -8072,7 +8074,7 @@
         "tol"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2381,
+      "line": 2382,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8587,7 +8589,7 @@
         "side"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2483,
+      "line": 2484,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8771,7 +8773,7 @@
         "inners"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2225,
+      "line": 2226,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8791,7 +8793,7 @@
         "ltype"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2194,
+      "line": 2195,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8810,7 +8812,7 @@
         "layer"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2159,
+      "line": 2160,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -9530,7 +9532,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1753,
+      "line": 1754,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9545,7 +9547,7 @@
         "state"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2089,
+      "line": 2090,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

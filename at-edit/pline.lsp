@@ -1721,9 +1721,10 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
     (list ent)))
 
 (defun at-edit:ai-explode-block (ents depth / res e)
-  "AI 调用：递归炸开图块(含嵌套块与属性)，返回炸开后的图元列表
-参数: ents 块引用或列表, depth 最大递归层数(nil=10)
-示例: (at-edit:ai-explode-block (ssget) 10)"
+  "AI 调用：递归炸开图块(含嵌套块与属性)
+参数: ents 块引用或列表, depth 最大递归层数(nil=10)"
+  "炸开后的图元列表或 nil"
+  "(at-edit:ai-explode-block (ssget) 10)"
   (if (null depth) (setq depth 10))
   (foreach e (at-edit:pl-ents ents)
     (setq res (append res (at-edit:pl-explode-rec e depth))))

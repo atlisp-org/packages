@@ -104,6 +104,21 @@
          (null (dim-leader:normalize-scope -1))))
 
   ;; ------------------------------------------------------------------
+  ;; 布局结果契约（R2）：写图分派只看显式布局编号，不再靠短记录 nil
+  ;; ------------------------------------------------------------------
+  (dim-leader:test-check "layout-align-p 仅布局 4-8 写 72/73"
+    (and (not (dim-leader:layout-align-p 0))
+         (not (dim-leader:layout-align-p 1))
+         (not (dim-leader:layout-align-p 3))
+         (dim-leader:layout-align-p 4)
+         (dim-leader:layout-align-p 5)
+         (dim-leader:layout-align-p 6)
+         (dim-leader:layout-align-p 7)
+         (dim-leader:layout-align-p 8)
+         (not (dim-leader:layout-align-p nil))
+         (not (dim-leader:layout-align-p "4"))))
+
+  ;; ------------------------------------------------------------------
   ;; 配置数值边界（N9/I13）
   ;; ------------------------------------------------------------------
   (dim-leader:test-check "cfg-int 非数字回退默认/越界钳制"

@@ -232,10 +232,16 @@
 | `(dim-leader:ai-run scope dry)` | 执行标注；`scope` 为 `0`/`"all"`、`1`/`"space"`、`2`/`"selection"`，`dry` 非空为试运行；返回计划 alist 或 `nil` |
 | `(dim-leader:ai-compute scope)` | 只计算不写图不高亮；返回计划 alist 或 `nil` |
 
-计划 alist 使用字符串键：`scope` / `centers` / `matched` / `obstacles` / `laid` / `layer` /
-`leader-width` / `palette` / `unplaced` / `chip-error`。试运行与正式运行共用
+计划 alist 使用字符串键：`scope` / `centers` / `matched` / `obstacles` / `layout` / `laid` /
+`layer` / `leader-width` / `palette` / `unplaced` / `chip-error`。试运行与正式运行共用
 `dim-leader:compute`，因此两者布局结果逐点一致；试运行只做选择集高亮与 `grvecs`
 临时预览，不调用 `entmod`/`entmake`。
+
+`laid` 中每条布局记录统一为 **8 元素**契约：
+`(圆心 图元 锚点X 锚点Y 旋转 水平对齐 垂直对齐 折线点表)`。
+布局 0/1/2/3 的 `水平对齐/垂直对齐` 固定为 `0 0`，写图走 `place-text`（保留文字原 72/73）；
+布局 4/5/6/7/8 携带实际 `hj/vj`，写图走 `place-text-j`。写图分派按计划中的 `layout`
+编号显式判断（`dim-leader:layout-align-p`），不再依赖短记录或 `(nth 7 r)` 为 `nil` 的隐式判别。
 
 ## 已知限制
 

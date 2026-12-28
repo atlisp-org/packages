@@ -39,14 +39,14 @@
 | 落图 | :1268 / :1281 / :1297 / :1313 | place-text（10/11/50）· place-text-j（+72/73）· make-polyline · run |
 | 菜单 | :1400-1428 | run-layout / menu-items / add-menu（按布局编号分 9 项 + 参数设置） |
 
-### 2.1 布局结果契约（逐个核对 `res (cons ...)` 后订正）
+### 2.1 布局结果契约（R2 已统一为 8 元素）
 
-| 布局 | 记录元素数 | 元素 5 | 元素 6 | 元素 7 |
-|---|---|---|---|---|
-| 0 / 1 / 2 / 3 | **6** | `rot` | `pts` 折线点表 | nil |
-| 4 / 5 / 6 / 7 / 8 | **8** | `rot` | `hj` | `vj` + `pts`（第 7 项） |
-
-`run`(:1379) 用 `(if (nth 7 r) …)` 分派：6 元素记录的第 7 项天然为 nil，故 0/1/2/3 走 `place-text` + `(nth 5 r)` 折线，4-8 走 `place-text-j` + `(nth 7 r)`。**能跑，但靠"短记录的 nil"隐式判别**，见 R2。
+所有 9 种布局统一返回 8 元素记录 `(圆心 图元 锚点X 锚点Y 旋转 水平对齐 垂直对齐 折线点表)`，
+契约写死在 `dim-leader.lsp` 文件头：元素 0 `ctr`、1 `ent`、2/3 `ax/ay`、4 `rot`、
+5 `hj`、6 `vj`、7 `pts` 折线点表。布局 0/1/2/3 补 `hj=0 vj=0`（写图走 `place-text`，
+保留文字原 72/73）；布局 4/5/6/7/8 携带实际 `hj/vj`（写图走 `place-text-j`）。
+`compute` 的计划 alist 带 `layout` 编号，`write-item`/`commit` 按布局编号显式分派
+（`dim-leader:layout-align-p`），不再靠 `(nth 7 r)` 为 nil 判别短记录。
 
 > 旧版 PLAN 写的"布局 0 返回 15 元素"是内部 `best` 中间元组（:789/:834），不是对外契约，已订正。
 
@@ -150,7 +150,7 @@
 ## 6. 重构（REFACTOR）
 
 - ~~**R1 抽 `dim-leader:text-metrics`（P0，1h）**~~ **✅ 已完成（2026-12-27）**：新增 `dim-leader:text-extents`（唯一 `textbox` 兜底局部盒入口，`text-box` 也改为复用）与 `dim-leader:text-metrics ent` → `(rx ry w h layer rot)`，9 种布局（`dim-leader.lsp` 的 0/1/2/3/4/5/6、`chip.lsp` 的 7、`channels.lsp` 的 8）全部改为调用该函数，删掉逐布局复制的 11/10 + 40 + 41 + `textbox` 兜底片段；`text-box` 的 TBOX2 与 I1 兜底由此收敛到 `text-extents`/`text-metrics`，外部返回值契约不变。原记录：取 11/10 + 40 + 41 + `textbox` 兜底的同一段逻辑在 :626-643、:736-753、:875-891、:927-942、:991-1010、:1129-1148、:1191-1210 共 7 处复制。抽 `(dim-leader:text-metrics ent)` → `(rx ry w h layer rot ...)`，6 个布局各减约 15 行，并把 I1 兜底与 I4 的 TBOX2 修正收敛到唯一一处。**这是 I4 的前置。**
-- **R2 统一布局结果契约（P1，1.5h）**：6/8 两种记录统一为 8 元素（0/1/2/3 补 `hj=0 vj=0`），在文件头写死契约，`run` 改为显式分派，消除"靠短记录的 nil"隐式判别。
+- ~~**R2 统一布局结果契约（P1，1.5h）**~~ **✅ 已完成（2026-12-28）**：9 种布局输出统一为 8 元素 `(圆心 图元 锚点X 锚点Y 旋转 水平对齐 垂直对齐 折线点表)`，布局 0/1/2/3 补 `hj=0 vj=0`；契约写死在 `dim-leader.lsp` 文件头；`compute` 计划 alist 增加 `layout` 键，`write-item`/`commit`/`run-options` 按布局编号显式分派 `place-text` / `place-text-j`（新增 `dim-leader:layout-align-p`），去掉 `(if (nth 7 r) …)` 与 `(if (nth 7 r) (nth 7 r) (nth 5 r))` 隐式判别；`preview` 直接从第 7 项取折线；`test.lsp` 补 `layout-align-p` 单测，README 补契约说明。既有写图行为兼容：0-3 仍保留文字原 72/73。
 - **R3 布局拆分 + 名称注册表（P2，2.5h）**：9 种布局散在 3 个文件靠魔数 0-8 选择。拆为 `dim-leader-layout-N.lsp`（同步改 pkg.lsp `:FILES`），配置改填名字，`*layout-names*` 与分派表合一。
 - ~~**R4 障碍集空间索引**~~ **代码已改（未提交）** —— 均匀网格已实现于 :67-173；N1 已接入（`eval-place-grid`），N2 是同一索引剩余的一处接入点。
 - ~~**R5 纯几何核心可测化（P1，3h）**~~ **✅ 已完成（2026-12-28）**：新增 `dim-leader/test.lsp`（CAD 内 `(load ".../test.lsp")` 后执行 `(dim-leader:test-run)`），覆盖 box / seg / route / grid / chip / ch-* 及 `eval-place` 与 `eval-place-grid` 等价性等 100+ 条断言；参照 `base/test.lsp` 用 `push-var`/`pop-var` 保存恢复系统变量，不 `entmod`/`entmake`、不读写图形数据库；真机 AutoCAD 临时文档实测返回 `T`（全部通过），`atlisp-lint --only-errors` 0 错误。原记录：纯函数（box/seg/route/grid/ch-*）补单测，参照 `base/test.lsp` 的 `push-var`/`pop-var` 写法；语法层用 `atlisp-lint --sbcl`。**先补测试再动布局**——这是后续所有几何改动的安全网。
@@ -264,7 +264,7 @@ R6 ✅ 已完成 → F1 ✅ 已完成（选择范围 + 试运行）、F2（1.5h 
 
 ### 阶段 5 · 结构与文档（P2，≈19h）
 
-R2（1.5h 统一契约）→ R3（2.5h 布局拆分 + 名称注册表）→ I14（1.5h lint 清零）→ I20 评估 → N10 + I19（0.8h 版本/描述/文档）→ I15 残留 dwg 归置决策。
+R2 ✅ 已完成 → R3（2.5h 布局拆分 + 名称注册表）→ I14（1.5h lint 清零）→ I20 评估 → N10 + I19（0.8h 版本/描述/文档）→ I15 残留 dwg 归置决策。
 
 **验收**：lint 0 错误 0 警告（或仅剩已定级的 `setq_multiple`）；`dim-leader:layout` 可填名字；9 个布局各在一个文件里。
 
@@ -291,7 +291,7 @@ R2（1.5h 统一契约）→ R3（2.5h 布局拆分 + 名称注册表）→ I14�
 | ~~F1 选择范围+试运行~~ | — | — | 已完成 | ✅ `scope` 0/1/2 + `dry-run`，`compute`/`preview` 不写图，含 AI 入口与单测 |
 | F2 引线着陆段 | P1 | 1.5h | 4 | — |
 | N7 布局 5/7/8 obstacles | P1 | 2.0h | 4 | 含文档化分支 |
-| R2 统一结果契约 | P1 | 1.5h | 5 | — |
+| ~~R2 统一结果契约~~ | — | — | 已完成 | ✅ 9 布局统一 8 元素契约，文件头写死 + `layout` 显式分派，0-3 写图保留原对齐 |
 | I14 lint 清理 | P1 | 1.5h | 5 | 52 missing_doc 为主 |
 | R3 布局拆分/注册表 | P2 | 2.5h | 5 | 同步改 pkg.lsp `:FILES` |
 | I20 setq_multiple 治理 | P2 | 2.0h | 5 | 先评估仓级降级 |

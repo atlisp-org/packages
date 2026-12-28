@@ -10,6 +10,19 @@
 ;;
 ;; 用法：加载后在命令行执行 (dim-leader:run)
 ;; 或从 @lisp 面板 "标注" -> "圆心引线标注" 调用
+;;
+;; 布局结果契约（R2，所有 9 种布局统一返回 8 元素记录表）：
+;;   (圆心 图元 锚点X 锚点Y 旋转 水平对齐 垂直对齐 折线点表)
+;;   0 圆心      (x y) 或 (x y z)
+;;   1 图元      TEXT 实体名
+;;   2 锚点X     文字写入的组码 10/11 X
+;;   3 锚点Y     文字写入的组码 10/11 Y
+;;   4 旋转      0 或 90（度；写入组码 50 时换算为弧度）
+;;   5 水平对齐  72 组码（布局 0-3 固定 0）
+;;   6 垂直对齐  73 组码（布局 0-3 固定 0）
+;;   7 折线点表  ((x y) ...)
+;; 写图分派按布局编号显式判定：布局 0-3 调 place-text（保留文字原 72/73），
+;; 布局 4-8 调 place-text-j（写入记录中的 hj/vj）；不得再靠短记录的 nil 判别。
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (@:define-config 'dim-leader:layer "" "引线及文字所在图层，为空时用图元原图层")
@@ -1084,7 +1097,7 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
                   (< nx bestnx)
                   (and (= nx bestnx) (< (length pl) (length best))))
             (setq bestnx nx best pl)))
-        (setq newres (cons (list ctr ent ax ay rot best) newres)
+        (setq newres (cons (list ctr ent ax ay rot 0 0 best) newres)
               idx (1+ idx))))
     (progn
       ;; avoid-leader=0：跳过走廊后处理，直接给默认最短折线（不做全表穿越评分）
@@ -1092,7 +1105,7 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
         (setq ctr (nth 0 r) ent (nth 1 r) ax (nth 2 r) ay (nth 3 r) rot (nth 4 r)
               ex (nth 5 r) cx (car ctr) cy (cadr ctr)
               pl (dim-leader:dedupe-pts (list (list cx cy) (list cx ay) (list ex ay))))
-        (setq newres (cons (list ctr ent ax ay rot pl) newres)))))
+        (setq newres (cons (list ctr ent ax ay rot 0 0 pl) newres)))))
   (reverse newres))
 
 ;; ---------------------------------------------------------------------------
@@ -1138,7 +1151,7 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
           gy (+ yBottom (* trk trkPitch)))
     (setq route (dim-leader:dedupe-pts
                   (list (list cx cy) (list cx gy) (list (- lx 0.5) gy) (list (- lx 0.5) ly) (list lx ly))))
-    (setq res (cons (list ctr ent lx ly 0 route) res))
+    (setq res (cons (list ctr ent lx ly 0 0 0 route) res))
     (setq i (1+ i) trk (1+ trk)))
   (reverse res))
 
@@ -1200,7 +1213,7 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
                 gy (+ yBottom (* rr rowPitch) maxh (/ gap 2.0)))
           (setq route (dim-leader:dedupe-pts
                         (list (list cx cy) (list cx gy) (list (- lx 0.5) gy) (list (- lx 0.5) ly) (list lx ly))))
-          (setq res (cons (list ctr ent lx ly 0 route) res))
+          (setq res (cons (list ctr ent lx ly 0 0 0 route) res))
           (setq i (1+ i)))))
     (setq band (1+ band)))
   (reverse res))
@@ -1343,7 +1356,7 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
         (setq gy (+ minY (* jc rowPitch) (/ rowPitch 2.0)))))
     (setq route (dim-leader:dedupe-pts
                   (list (list cx cy) (list cx gy) (list (- lx 0.5) gy) (list (- lx 0.5) ly) (list lx ly))))
-    (setq res (cons (list ctr ent lx ly 0 route) res)))
+    (setq res (cons (list ctr ent lx ly 0 0 0 route) res)))
   (reverse res))
 
 ;; ---------------------------------------------------------------------------
@@ -1612,13 +1625,19 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
   "dim-leader 命令的 *error* 处理器：回滚未完成事务、关闭 UNDO 组并恢复原处理器。返回 nil。"
   (dim-leader:txn-cleanup msg))
 
-(defun dim-leader:write-item (r layer lw pal idx / ent res pl pa)
-  "写入一条布局记录 r：移动文字、创建引线并按调色板着色。返回 (T . 引线图元名) 或 (nil . 错误说明)。"
+(defun dim-leader:layout-align-p (layout)
+  "契约辅助：布局 layout 是否写入 72/73 对齐组码（布局 4-8 为 T，0-3 为 nil）。"
+  (and (numberp layout) (>= layout 4) (<= layout 8)))
+
+(defun dim-leader:write-item (r layer lw pal idx layout / ent res pl pa)
+  "写入一条 8 元素布局记录 r：移动文字、创建引线并按调色板着色。
+layout 为布局编号（0-8），用于显式分派 place-text / place-text-j。
+返回 (T . 引线图元名) 或 (nil . 错误说明)。"
   (setq ent (nth 1 r))
   (setq res (vl-catch-all-apply
               (function
                 (lambda ()
-                  (if (nth 7 r)
+                  (if (dim-leader:layout-align-p layout)
                     (dim-leader:place-text-j ent (nth 2 r) (nth 3 r) (nth 4 r)
                                               (nth 5 r) (nth 6 r))
                     (dim-leader:place-text ent (nth 2 r) (nth 3 r) (nth 4 r)))))))
@@ -1630,7 +1649,7 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
     (t
      (setq res (vl-catch-all-apply
                  'dim-leader:make-polyline
-                 (list (if (nth 7 r) (nth 7 r) (nth 5 r)) layer lw)))
+                 (list (nth 7 r) layer lw)))
      (cond
        ((vl-catch-all-error-p res)
         (cons nil (strcat "引线创建异常: " (vl-catch-all-error-message res))))
@@ -1652,9 +1671,10 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
                 (cons nil "引线颜色设置失败")))))
         (if pl (cons T pl) (cons nil "引线写入失败")))))))
 
-(defun dim-leader:commit (laid layer lw pal / nlead nfail ntotal r ent snap
+(defun dim-leader:commit (laid layer lw pal layout / nlead nfail ntotal r ent snap
                           res err abort pl idx)
-  "提交写图事务：UNDO 组内逐条写入，单条失败回滚该条并计数，异常时整批回滚。返回 (成功条数 失败条数)。"
+  "提交写图事务：UNDO 组内逐条写入，单条失败回滚该条并计数，异常时整批回滚。
+layout 为布局编号（0-8），传递给 write-item 做显式写图分派。返回 (成功条数 失败条数)。"
   (setq nlead 0 nfail 0 ntotal (length laid) idx 0 abort nil err nil
         dim-leader:*txn-active* t
         dim-leader:*txn-entries* nil
@@ -1667,7 +1687,7 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
     (setq ent (nth 1 r))
     (setq snap (dim-leader:snapshot-text ent))
     (setq res (vl-catch-all-apply 'dim-leader:write-item
-                                  (list r layer lw pal idx)))
+                                  (list r layer lw pal idx layout)))
     (setq idx (1+ idx))
     (cond
       ((vl-catch-all-error-p res)
@@ -1772,6 +1792,7 @@ palette/unplaced/chip-error），scope 非法返回 nil。
             (cons "centers" centers)
             (cons "matched" matched)
             (cons "obstacles" obstacles)
+            (cons "layout" layout)
             (cons "laid" laid)
             (cons "layer" layer)
             (cons "leader-width" lw)
@@ -1797,7 +1818,7 @@ palette/unplaced/chip-error），scope 非法返回 nil。
           (if (vl-catch-all-error-p ok) (setq ok nil))))
       ;; 临时向量预览引线（不创建数据库图元）
       (foreach r laid
-        (setq pts (if (nth 7 r) (nth 7 r) (nth 5 r))
+        (setq pts (nth 7 r)
               prev nil)
         (foreach pt pts
           (if prev
@@ -1827,7 +1848,7 @@ palette/unplaced/chip-error），scope 非法返回 nil。
             layer (cdr (assoc "layer" plan))
             lw (cdr (assoc "leader-width" plan))
             pal (cdr (assoc "palette" plan))
-            layout (dim-leader:cfg-layout)
+            layout (cdr (assoc "layout" plan))
             dryrun (cond
                      ((null dry) (= 1 (@:get-config 'dim-leader:dry-run)))
                      ((numberp dry) (/= 0 dry))
@@ -1861,7 +1882,7 @@ palette/unplaced/chip-error），scope 非法返回 nil。
                  (princ (strcat "\n错误: " lerr "，未修改图形。"))
                  (setq nfail (length laid)))
                (progn
-                 (setq nres (dim-leader:commit laid layer lw pal)
+                 (setq nres (dim-leader:commit laid layer lw pal layout)
                        nlead (car nres)
                        nfail (cadr nres))
                  (princ (strcat "  生成引线: " (itoa nlead) " 条。"))

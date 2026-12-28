@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:58:54+08:00",
+    "generated": "2026-12-29T07:59:45+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -15965,7 +15965,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 无交互入口：把当前图形里的天正代理文字全部转成 TEXT。\n   height: 默认字高，nil = 用配置 @proxy:default-height。\n   返回：(成功数 失败数 失败句柄表)，不弹模态框。\n   示例: (at-proxy:ai-convert 352.593)"
+      "doc": "AI 无交互入口：把当前图形里的天正代理文字全部转成 TEXT。\n   height: 默认字高，nil = 用配置 @proxy:default-height。",
+      "returns": "(成功数 失败数 失败句柄表)，不弹模态框。",
+      "example": "(at-proxy:ai-convert 352.593)\n   (at-proxy:ai-convert nil)"
     },
     {
       "name": "at-proxy:ai-purge",
@@ -15976,7 +15978,7 @@
         "dry"
       ],
       "source_file": "at-proxy/at-proxy.lsp",
-      "line": 811,
+      "line": 812,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",

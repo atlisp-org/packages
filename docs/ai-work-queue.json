@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 168,
+      "total": 166,
       "by_kind": {
         "compliance-mapping": 26,
         "docstring-missing": 1,
-        "example-missing": 74,
-        "returns-missing": 67
+        "example-missing": 73,
+        "returns-missing": 66
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -1050,19 +1050,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:at-proxy:ai-convert",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-proxy:ai-convert 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-proxy:ai-convert",
-        "package": "at-proxy",
-        "source_file": "at-proxy/at-proxy.lsp",
-        "line": 762
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:at-proxy:ai-purge",
       "kind": "example-missing",
       "priority": "P2",
@@ -1071,7 +1058,7 @@
         "entry": "at-proxy:ai-purge",
         "package": "at-proxy",
         "source_file": "at-proxy/at-proxy.lsp",
-        "line": 811
+        "line": 812
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1921,19 +1908,6 @@
       "acceptance": "returns 非空；doc 与实现一致"
     },
     {
-      "id": "returns:at-proxy:ai-convert",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-proxy:ai-convert 明确返回值说明",
-      "evidence": {
-        "entry": "at-proxy:ai-convert",
-        "package": "at-proxy",
-        "source_file": "at-proxy/at-proxy.lsp",
-        "line": 762
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
       "id": "returns:at-proxy:ai-purge",
       "kind": "returns-missing",
       "priority": "P2",
@@ -1942,7 +1916,7 @@
         "entry": "at-proxy:ai-purge",
         "package": "at-proxy",
         "source_file": "at-proxy/at-proxy.lsp",
-        "line": 811
+        "line": 812
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

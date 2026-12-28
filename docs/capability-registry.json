@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:44:17+08:00",
+    "generated": "2026-12-29T07:45:18+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -7810,7 +7810,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用：删除遮罩，ents=nil 时删除全部遮罩，返回被删图元列表\n参数: ents 遮罩图元或列表(可为 nil)\n示例: (at-edit:ai-erase-wipeout nil)"
+      "doc": "AI 调用：删除遮罩，ents=nil 时删除全部遮罩\n参数: ents 遮罩图元或列表(可为 nil)",
+      "returns": "被删图元列表，未删除返回 nil",
+      "example": "(at-edit:ai-erase-wipeout nil)"
     },
     {
       "name": "at-edit:ai-excopy",
@@ -8070,7 +8072,7 @@
         "tol"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2380,
+      "line": 2381,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8585,7 +8587,7 @@
         "side"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2482,
+      "line": 2483,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8769,7 +8771,7 @@
         "inners"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2224,
+      "line": 2225,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8789,7 +8791,7 @@
         "ltype"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2193,
+      "line": 2194,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8808,7 +8810,7 @@
         "layer"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2158,
+      "line": 2159,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -9543,7 +9545,7 @@
         "state"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2088,
+      "line": 2089,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

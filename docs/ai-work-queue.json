@@ -9,14 +9,14 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 273,
+      "total": 275,
       "by_kind": {
         "compliance-mapping": 27,
         "docstring-missing": 1,
-        "example-missing": 132,
-        "returns-missing": 113
+        "example-missing": 133,
+        "returns-missing": 114
       },
-      "registry_entries": 1119,
+      "registry_entries": 1120,
       "compliance_rules": 48,
       "benchmark_cases": 12
     }
@@ -1035,6 +1035,19 @@
         "package": "agan-cal",
         "source_file": "agan-cal/agancal.lsp",
         "line": 383
+      },
+      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
+    },
+    {
+      "id": "example:align-all:ai-grid",
+      "kind": "example-missing",
+      "priority": "P2",
+      "title": "为 align-all:ai-grid 补可执行的调用示例",
+      "evidence": {
+        "entry": "align-all:ai-grid",
+        "package": "align-all",
+        "source_file": "align-all/align-all.lsp",
+        "line": 304
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -2504,6 +2517,19 @@
         "package": "agan-cal",
         "source_file": "agan-cal/agancal.lsp",
         "line": 383
+      },
+      "acceptance": "returns 非空；doc 与实现一致"
+    },
+    {
+      "id": "returns:align-all:ai-grid",
+      "kind": "returns-missing",
+      "priority": "P2",
+      "title": "为 align-all:ai-grid 明确返回值说明",
+      "evidence": {
+        "entry": "align-all:ai-grid",
+        "package": "align-all",
+        "source_file": "align-all/align-all.lsp",
+        "line": 304
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

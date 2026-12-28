@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T21:43:41+08:00",
+    "generated": "2026-12-28T21:46:51+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1119
+    "entry_count": 1120
   },
   "packages": [
     {
@@ -48,7 +48,7 @@
       "version": "0.0.6",
       "category": "通用",
       "description": "源自 print1985 。对选中的图素调整行距。支持CAD文字、天正单行和多行文字、图块、属性字、天正标高、cad表格、cad尺寸",
-      "ai_entries": 0
+      "ai_entries": 1
     },
     {
       "name": "align-array",
@@ -934,6 +934,24 @@
       "doc": "AI 入口：生成圆台/圆锥展开图，返回闭合多段线 ename；参数非法返回 nil。\nr1/r2: 下/上半径；h: 高；pt: 插入点；ang: 旋转角(弧度，nil=0)；layer: 图层(nil=A-展开线)。\n示例: (al-plate:ai-cone-unfold 100 50 100 '(0 0) 0.0 nil)",
       "returns": "ename 或 nil",
       "example": "(al-plate:ai-cone-unfold 100 50 100 '(0 0) 0.0 nil)"
+    },
+    {
+      "name": "align-all:ai-grid",
+      "package": "align-all",
+      "namespace": "align-all",
+      "local_name": "ai-grid",
+      "params": [
+        "ss",
+        "rowgap",
+        "colgap",
+        "cols"
+      ],
+      "source_file": "align-all/align-all.lsp",
+      "line": 304,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：无交互网格对齐，返回移动图素数量，失败 nil。\nss 为选择集或图元 ename 列表；rowgap/colgap 缺省用配置值；cols 为 0/nil 时保留原行列分组。\n示例: (align-all:ai-grid (ssget) 2000.0 3000.0 2)"
     },
     {
       "name": "@3d:ai-axon-depth",

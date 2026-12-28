@@ -9,9 +9,9 @@
   origin: 起点 (x y) 或 (x y z)。
   x-spacings: X 向轴线间距表（竖轴线之间的间距，数字表）；nil 不画竖轴。
   y-spacings: Y 向轴线间距表（横轴线之间的间距，数字表）；nil 不画横轴。
-  竖轴编号 A,B,C...（顶部）；横轴编号 1,2,3...（左侧）。
-  return: ename 列表（轴线+圆圈+文字）；两方向均为空返回 nil。
-  示例: (at-arch:ai-axis-line '(0 0) '(3600 3600 4200) '(3300 3900 3300))"
+  竖轴编号 A,B,C...（顶部）；横轴编号 1,2,3...（左侧）。"
+  "ename 列表（轴线+圆圈+文字）；两方向均为空返回 nil。"
+  "(at-arch:ai-axis-line '(0 0) '(3600 3600 4200) '(3300 3900 3300))"
   (if (or (null origin) (and (null x-spacings) (null y-spacings)))
       (progn
         (princ "ai-axis-line: 参数错误（origin 缺失或两方向间距均为空）。")

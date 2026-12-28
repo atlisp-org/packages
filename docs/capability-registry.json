@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:23:11+08:00",
+    "generated": "2026-12-29T07:25:07+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -1429,7 +1429,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：生成直线轴网（轴线+轴号圆圈+编号）。\n  origin: 起点 (x y) 或 (x y z)。\n  x-spacings: X 向轴线间距表（竖轴线之间的间距，数字表）；nil 不画竖轴。\n  y-spacings: Y 向轴线间距表（横轴线之间的间距，数字表）；nil 不画横轴。\n  竖轴编号 A,B,C...（顶部）；横轴编号 1,2,3...（左侧）。\n  return: ename 列表（轴线+圆圈+文字）；两方向均为空返回 nil。\n  示例: (at-arch:ai-axis-line '(0 0) '(3600 3600 4200) '(3300 3900 3300))"
+      "doc": "AI 入口：生成直线轴网（轴线+轴号圆圈+编号）。\n  origin: 起点 (x y) 或 (x y z)。\n  x-spacings: X 向轴线间距表（竖轴线之间的间距，数字表）；nil 不画竖轴。\n  y-spacings: Y 向轴线间距表（横轴线之间的间距，数字表）；nil 不画横轴。\n  竖轴编号 A,B,C...（顶部）；横轴编号 1,2,3...（左侧）。",
+      "returns": "ename 列表（轴线+圆圈+文字）；两方向均为空返回 nil。",
+      "example": "(at-arch:ai-axis-line '(0 0) '(3600 3600 4200) '(3300 3900 3300))"
     },
     {
       "name": "at-arch:ai-axis-text",

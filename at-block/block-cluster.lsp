@@ -11,8 +11,9 @@
                                    ss% pt0 blkname k base m res e bx)
   "AI 调用入口：按间隙将图元分堆，每堆建一个块并原位插入。
 ss 可为选择集、图元名、图元名列表或 nil（当前空间全部图元）；
-gap 为分堆间隙，缺省 1。返回新建块参照图元名列表，失败返回 nil。
-示例: (@block:ai-block-cluster (ssget) 1000)"
+gap 为分堆间隙，缺省 1。"
+  "新建块参照图元名列表，失败返回 nil"
+  "(@block:ai-block-cluster (ssget) 1000)"
   (setq gap (if (and (numberp gap) (> gap 0))
                 gap
                 (if (and (numberp @:cluster-gap) (> @:cluster-gap 0))

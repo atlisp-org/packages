@@ -9,11 +9,11 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 236,
+      "total": 235,
       "by_kind": {
         "compliance-mapping": 26,
         "docstring-missing": 1,
-        "example-missing": 112,
+        "example-missing": 111,
         "returns-missing": 97
       },
       "registry_entries": 1159,
@@ -655,7 +655,7 @@
         "entry": "@text:ai-exp-text",
         "package": "at-text",
         "source_file": "at-text/text-edit.lsp",
-        "line": 404
+        "line": 406
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -669,19 +669,6 @@
         "package": "at-text",
         "source_file": "at-text/font-ext.lsp",
         "line": 48
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:@text:ai-join-text",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @text:ai-join-text 补可执行的调用示例",
-      "evidence": {
-        "entry": "@text:ai-join-text",
-        "package": "at-text",
-        "source_file": "at-text/text-edit.lsp",
-        "line": 341
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -720,7 +707,7 @@
         "entry": "@text:ai-tbox",
         "package": "at-text",
         "source_file": "at-text/text-edit.lsp",
-        "line": 559
+        "line": 561
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -733,7 +720,7 @@
         "entry": "@text:ai-tbox-refresh",
         "package": "at-text",
         "source_file": "at-text/text-edit.lsp",
-        "line": 596
+        "line": 598
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -746,7 +733,7 @@
         "entry": "@text:ai-tbox-refresh-all",
         "package": "at-text",
         "source_file": "at-text/text-edit.lsp",
-        "line": 615
+        "line": 617
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -811,7 +798,7 @@
         "entry": "@text:ai-text2mtext",
         "package": "at-text",
         "source_file": "at-text/text-edit.lsp",
-        "line": 372
+        "line": 374
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:14:16+08:00",
+    "generated": "2026-12-29T07:15:20+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -18859,7 +18859,7 @@
         "pt"
       ],
       "source_file": "at-text/text-edit.lsp",
-      "line": 404,
+      "line": 406,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -19031,8 +19031,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "智能连接多行文字（AI 入口，无交互）。\n  将多个文字（含 MTEXT 多行）连接为一个 MTEXT，按位置排序，\n  按原始文字最大宽度自动换行。\n  ents: 文字 ename 列表；style: 目标样式 (nil=用第一个文字的样式)；\n  height: 目标字高 (nil=用第一个文字的字高)。\n  返回新 MTEXT 的 ename，失败返回 nil。",
-      "returns": "ename 或 nil"
+      "doc": "智能连接多行文字（AI 入口，无交互）。\n  将多个文字（含 MTEXT 多行）连接为一个 MTEXT，按位置排序，\n  按原始文字最大宽度自动换行。\n  ents: 文字 ename 列表；style: 目标样式 (nil=用第一个文字的样式)；\n  height: 目标字高 (nil=用第一个文字的字高)。\n  返回新 MTEXT 的 ename，失败返回 nil。\n  示例: (@text:ai-join-text (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) nil nil)",
+      "returns": "ename 或 nil",
+      "example": "(@text:ai-join-text (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) nil nil)"
     },
     {
       "name": "@text:ai-justify",
@@ -19475,7 +19476,7 @@
         "layer"
       ],
       "source_file": "at-text/text-edit.lsp",
-      "line": 559,
+      "line": 561,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -19491,7 +19492,7 @@
         "box-ent"
       ],
       "source_file": "at-text/text-edit.lsp",
-      "line": 596,
+      "line": 598,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -19505,7 +19506,7 @@
       "local_name": "ai-tbox-refresh-all",
       "params": [],
       "source_file": "at-text/text-edit.lsp",
-      "line": 615,
+      "line": 617,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -19865,7 +19866,7 @@
         "height"
       ],
       "source_file": "at-text/text-edit.lsp",
-      "line": 372,
+      "line": 374,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",

@@ -45,12 +45,12 @@
 
 ## 5. 重构（REFACTOR）
 - **R1 正则引擎替换（P1）**：4 处 `Vbscript.RegExp` COM 对象（行100/142/180/247）→ `lib/re`（lib 已有 re 命名空间），消除 COM 依赖与创建/释放开销。
-- **R2 工具函数提取（P1）**：`ss->lst`→`pickset:to-list`、`MJ:delsame`→`list:uniq`、`HighLight/UnHighLight`→`entity:highlight` 批量、`mtext2text`→`text:remove-fmt`（aigc 包已用 `text:remove-fmt`，语义重叠，统一到一个实现）。
+- **R2 工具函数提取（P1）✅ 2026-12-28**：内部改用 lib 实现：`ss->lst`→`pickset:to-list`、`MJ:delsame`→`list:remove-duplicates`（lib 无 `list:uniq`，等价去重）、`mtext2text`→`text:remove-fmt`（与 aigc 统一）；`HighLight/UnHighLight` 合并为批量 `HighLight`（可选 status=3/4，lib 当前无 `entity:highlight`，故留在包内）。旧函数名保留为兼容委托入口，调用方接口不变。
 - **R3 命名空间（P2）**：`GL:*`/`c:*`/`MJ:*` 全局无包前缀，污染环境；第三方代码，**需原作者确认**后再加 `agan-cal:` 前缀（C# DLL 回调名 c:GL-* 是硬约定，不能动）。
 
 ## 6. lib 协同
-- 复用：`re:*`、`pickset:to-list`、`list:uniq`、`text:remove-fmt`、`entity:highlight`
-- 候选提取：`mtext2text`（与 at-* 中 MTEXT 剥离逻辑比对后统一入 `lib/src/text/`）
+- 复用：`re:*`、`pickset:to-list`、`list:remove-duplicates`、`text:remove-fmt`（lib 当前无 `list:uniq`/`entity:highlight`）
+- 候选提取：`HighLight` 批量亮显（待 lib 提供 `entity:highlight` 后可改为直接委托）
 
 ## 7. 优先级与工作量
 | 条目 | 优先级 | 预估 | 备注 |
@@ -60,6 +60,6 @@
 | R1 正则替换 | P1 | 1.5h | 需 re 命名空间覆盖全部 13 步 |
 | F1 运算符 | P1 | 2h | — |
 | F2 距离/面积 | P1 | 1.5h | — |
-| R2 函数提取 | P2 | 1h | — |
+| R2 函数提取 | P2 ✅ | 1h | 已完成 2026-12-28：委托 pickset:to-list / list:remove-duplicates / text:remove-fmt + 批量 HighLight |
 | F3/F4/F5 | P2 | 各 2h | — |
 | R3 命名空间 | P2 | 2h | **需原作者确认** |

@@ -50,7 +50,7 @@
 ;选择文字
 (defun GL:GetNumber (ope / *error* en en-lst lst n num pt ss ss_data)
   (defun *error* (x) ;出错函数
-    (UnHighLight en-lst)
+    (HighLight en-lst 4)
     (setvar "ErrNo" 0)
     (princ x)
   )
@@ -65,21 +65,21 @@
 		      en (car (nentselp pt))
 		      en-lst (reverse en-lst);表倒序
 		      en-lst (cons en en-lst)
-		      en-lst (MJ:delsame en-lst)
+		      en-lst (list:remove-duplicates en-lst)
 		      en-lst (reverse en-lst);表倒序
 		      n (itoa (length en-lst))
 	    )
-	    (redraw en 3)
+	    (HighLight (list en) 3)
 	    (princ (strcat "\n已拾取 " n " 个对象：" (GL:Formula en-lst ope)))
 	  )
 	  (progn ;框选时
-	    (setq lst (ss->lst ss)
+	    (setq lst (pickset:to-list ss)
 		      lst (reverse lst)
 		      en-lst (append en-lst lst)
-		      en-lst (MJ:delsame en-lst)
+		      en-lst (list:remove-duplicates en-lst)
 		      n (itoa (length en-lst))
 	    )
-	    (HighLight lst)
+	    (HighLight lst 3)
 	    (princ (strcat "\n已拾取" n "个对象：" (GL:Formula en-lst ope)))
 	  )
 	)
@@ -88,7 +88,7 @@
   (if en-lst
     (progn
       (setq Num (GL:Formula en-lst ope))
-      (UnHighLight en-lst)
+      (HighLight en-lst 4)
     )
   )
   (setvar "ErrNo" 0)
@@ -107,7 +107,7 @@
           ent (cdr (assoc 0 ed))
     )
     (cond
-      ((wcmatch ent "MTEXT") (setq text (cdr (assoc 1 ed))) (setq text (mtext2text text)));多行文字
+      ((wcmatch ent "MTEXT") (setq text (cdr (assoc 1 ed))) (setq text (text:remove-fmt text)));多行文字
       ((wcmatch ent "*TEXT,TCH_ELEVATION,TCH_DRAWINGNAME") (setq text (cdr (assoc 1 ed))));文字、天正：标高、图名
       ((wcmatch ent "TCH_SPACE") (setq text (cdr (assoc 41 ed))));天正面积
       ((wcmatch ent "DIMENSION") (setq text (cdr (assoc 42 ed))));尺寸标注(测量值)
@@ -209,92 +209,38 @@
   (princ)
 )
 
-;亮显对象
-(defun HighLight (en-lst / en i)
-  (setq i 0)
-  (repeat (length en-lst)
-    (setq en (nth i en-lst))
-    (redraw en 3)
-    (setq i (1+ i))
+;批量设置图元亮显状态（status: 3 亮显，4 取消亮显）
+(defun HighLight (en-lst status / en)
+  "批量设置图元亮显状态。status 为 3 表示亮显、4 表示取消亮显，缺省 3。"
+  (if (null status) (setq status 3))
+  (foreach en en-lst
+    (if en (redraw en status))
   )
+  (princ)
 )
 
-;取消亮显对象
-(defun UnHighLight (en-lst / en i)
-  (setq i 0)
-  (repeat (length en-lst)
-    (setq en (nth i en-lst))
-    (redraw en 4)
-    (setq i (1+ i))
-  )
+;取消亮显对象（兼容旧接口，委托 HighLight）
+(defun UnHighLight (en-lst)
+  "批量取消图元亮显（HighLight 的兼容入口）。"
+  (HighLight en-lst 4)
 )
 
-;选择集->图元列表 By caiqs --感谢bbs.mjtd.com黄总
-(defun ss->lst (ss / retu)
-  (setq retu (apply 'append (ssnamex ss)))
-  (setq retu (vl-remove-if-not '(lambda (x) (= (type x) 'ENAME)) retu))
+;选择集->图元列表（兼容旧接口，委托 lib 的 pickset:to-list）
+(defun ss->lst (ss)
+  "选择集转图元列表（兼容旧接口，委托 pickset:to-list）。"
+  (pickset:to-list ss)
 )
 
-;删除表中相同图元--感谢bbs.mjtd.com黄总
+;删除表中相同图元（兼容旧接口，委托 lib 的 list:remove-duplicates）
 (defun MJ:delsame (L)
-  (if L
-    (cons (car L) (MJ:delsame (vl-remove (car L) (cdr L))))
-  )
+  "删除表中重复元素并保持首次出现顺序（兼容旧接口，委托 list:remove-duplicates）。"
+  (list:remove-duplicates L)
 )
 
-;提取多行文字,去除无用格式符号--来自bbs.mjtd.com
-(defun mtext2text (MTextString / regex s)
-  (setq regex(vlax-create-object "Vbscript.RegExp")) ;引用正则表达式控件
-  (vlax-put-property regex "IgnoreCase" 0) ;不忽略大小写
-  (vlax-put-property regex "Global" 1) ;匹配方式，全文字匹配
-  (setq s MTextString)
-     ;替换\\字符
-  (vlax-put-property regex "Pattern" "\\\\\\\\")
-  (setq s(vlax-invoke-method  regex "Replace" s (chr 1)))
-     ;替换\{字符
-  (vlax-put-property regex "Pattern" "\\\\{")
-  (setq s(vlax-invoke-method  regex "Replace" s (chr 2)))
-     ;替换\}字符
-  (vlax-put-property regex "Pattern" "\\\\}")
-  (setq s(vlax-invoke-method  regex "Replace" s (chr 3)))
-     ;删除段落缩进格式
-  (vlax-put-property regex "Pattern" "\\\\pi(.[^;]*);")
-  (setq s(vlax-invoke-method  regex "Replace" s ""))
-     ;删除制表符格式
-  (vlax-put-property regex "Pattern" "\\\\pt(.[^;]*);")
-  (setq s(vlax-invoke-method  regex "Replace" s ""))
-     ;删除堆迭格式
-  (vlax-put-property regex "Pattern" "\\\\S(.[^;]*)(\\^|#|\\\\)(.[^;]*);")
-  (setq s(vlax-invoke-method  regex "Replace" s ""))
-     ;删除字体、颜色、字高、字距、倾斜、字宽、对齐格式
-  (vlax-put-property regex "Pattern" "(\\\\F|\\\\f|\\\\C|\\\\H|\\\\\T|\\\\Q|\\\\W|\\\\A)(.[^;]*);")
-  (setq s(vlax-invoke-method  regex "Replace" s ""))
-     ;删除下划线、删除线格式
-  (vlax-put-property regex "Pattern" "(\\\\L|\\\\O|\\\\l|\\\\o)")
-  (setq s(vlax-invoke-method  regex "Replace" s ""))
-     ;删除不间断空格格式
-  (vlax-put-property regex "Pattern" "\\\\~")
-  (setq s(vlax-invoke-method  regex "Replace" s ""))
-     ;删除换行符格式
-  (vlax-put-property regex "Pattern" "\\\\P")
-  (setq s(vlax-invoke-method  regex "Replace" s ""))
-     ;删除换行符格式(针对Shift+Enter格式)
-  (vlax-put-property regex "Pattern" "\n")
-  (setq s(vlax-invoke-method  regex "Replace" s ""))
-     ;删除{}
-  (vlax-put-property regex "Pattern" "({|})")
-  (setq s(vlax-invoke-method  regex "Replace" s ""))
-     
-     ;替换回\\,\{,\}字符
-  (vlax-put-property regex "Pattern" "\\x01")
-  (setq s(vlax-invoke-method  regex "Replace" s "\\"))
-  (vlax-put-property regex "Pattern" "\\x02")
-  (setq s(vlax-invoke-method  regex "Replace" s "{"))
-  (vlax-put-property regex "Pattern" "\\x03")
-  (setq s(vlax-invoke-method  regex "Replace" s "}"))
-     
-  (vlax-release-object regex)
-  s
+;提取多行文字,去除无用格式符号（兼容旧接口，委托 lib 的 text:remove-fmt）
+(defun mtext2text (MTextString)
+  "去除多行文字格式码（兼容旧接口，委托 text:remove-fmt）。"
+  (text:remove-fmt MTextString)
 )
 
 ;插入文字-动态插入

@@ -239,6 +239,27 @@ def scan_ai_defuns(text: str):
             if r["namespace"] and r["local_name"].startswith("ai-")]
 
 
+def verify_entry_line(text: str, rec: dict, source_file: str) -> None:
+    """Ensure a record's line number points at its `(defun ... ai-*)` header.
+
+    Registry consumers (and tests) look up the source by `line`, so a wrong
+    line silently points at docstrings or other functions. Fail generation
+    early with the offending file/name instead of writing a broken registry.
+    """
+    lines = text.splitlines()
+    line_no = rec["line"]
+    if not 1 <= line_no <= len(lines):
+        raise ValueError(
+            f"{source_file}: line {line_no} out of range for {rec['name']}"
+        )
+    line = lines[line_no - 1]
+    if "(defun" not in line or rec["local_name"] not in line:
+        raise ValueError(
+            f"{source_file}:{line_no}: expected (defun header for {rec['name']}, "
+            f"got {line.strip()!r}"
+        )
+
+
 CALL_RE = re.compile(r"\(([A-Za-z0-9_@:*?+.-]+)")
 
 
@@ -346,6 +367,8 @@ def build_registry(root: Path = ROOT, only_package: str | None = None):
             rel = f"{pkg}/{src.name}"
             origin = "pkg-files" if (src.name in listed_set or src.stem in listed_set) else "unlisted"
             for rec in scan_defuns(code):
+                if rec["namespace"] and rec["local_name"].startswith("ai-"):
+                    verify_entry_line(code, rec, rel)
                 rec["_source_file"] = rel
                 rec["_origin"] = origin
                 pkg_records.append(rec)

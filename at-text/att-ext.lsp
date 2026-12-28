@@ -183,8 +183,10 @@
   把源块的属性值刷到同块名的其他块（按属性标签匹配）。
   src: 源块 ename；targets: 目标块 ename 列表；
   attrs: 属性标签列表 (nil=源块全部属性)。
-  返回修改过的目标块 ename 列表，失败返回 nil。"
+  返回修改过的目标块 ename 列表，失败返回 nil。
+  示例: (@text:ai-match-att src (list ent) nil)"
   "list 或 nil"
+  "(@text:ai-match-att src (list ent) nil)"
   (if (or (null src) (null targets))
     (progn (princ "@text:ai-match-att: 缺少参数") nil)
     (progn

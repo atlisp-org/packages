@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:15:20+08:00",
+    "generated": "2026-12-29T07:16:41+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -18694,7 +18694,7 @@
         "out-file"
       ],
       "source_file": "at-text/att-ext.lsp",
-      "line": 286,
+      "line": 288,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -19105,8 +19105,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "刷块属性（AI 入口，无交互）。\n  把源块的属性值刷到同块名的其他块（按属性标签匹配）。\n  src: 源块 ename；targets: 目标块 ename 列表；\n  attrs: 属性标签列表 (nil=源块全部属性)。\n  返回修改过的目标块 ename 列表，失败返回 nil。",
-      "returns": "list 或 nil"
+      "doc": "刷块属性（AI 入口，无交互）。\n  把源块的属性值刷到同块名的其他块（按属性标签匹配）。\n  src: 源块 ename；targets: 目标块 ename 列表；\n  attrs: 属性标签列表 (nil=源块全部属性)。\n  返回修改过的目标块 ename 列表，失败返回 nil。\n  示例: (@text:ai-match-att src (list ent) nil)",
+      "returns": "list 或 nil",
+      "example": "(@text:ai-match-att src (list ent) nil)"
     },
     {
       "name": "@text:ai-match-content",

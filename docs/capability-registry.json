@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T06:16:34+08:00",
+    "generated": "2026-12-29T06:17:43+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -1379,7 +1379,7 @@
         "csvfile"
       ],
       "source_file": "at-arch/at-arch.lsp",
-      "line": 1314,
+      "line": 1313,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -1637,7 +1637,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 入口：统计所选门窗块型号数量并用 table:make 落表，无交互、不弹框。\n  sel: 选择集 / 图元列表 / nil(全图 INSERT)；pt: 表格插入点。\n  return: 表格图元；无门窗或 pt 为 nil 返回 nil。\n  示例: (at-arch:ai-door-window-table (ssget '((0 . \"INSERT\"))) '(0 0 0))\n        (at-arch:ai-door-window-table nil '(0 0 0))"
+      "doc": "AI 入口：统计所选门窗块型号数量并用 table:make 落表，无交互、不弹框。\n  sel: 选择集 / 图元列表 / nil(全图 INSERT)；pt: 表格插入点。",
+      "returns": "表格图元；无门窗、pt 为 nil 或表格生成失败返回 nil。",
+      "example": "(at-arch:ai-door-window-table (ssget '((0 . \"INSERT\"))) '(0 0 0))"
     },
     {
       "name": "at-arch:ai-elev",

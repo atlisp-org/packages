@@ -1081,10 +1081,9 @@ pt: 表格插入点(nil 不出表)；csvfile: 不合规清单路径(nil 不写�
 
 (defun at-arch:ai-door-window-table (sel pt / stats)
   "AI 入口：统计所选门窗块型号数量并用 table:make 落表，无交互、不弹框。
-  sel: 选择集 / 图元列表 / nil(全图 INSERT)；pt: 表格插入点。
-  return: 表格图元；无门窗或 pt 为 nil 返回 nil。
-  示例: (at-arch:ai-door-window-table (ssget '((0 . \"INSERT\"))) '(0 0 0))
-        (at-arch:ai-door-window-table nil '(0 0 0))"
+  sel: 选择集 / 图元列表 / nil(全图 INSERT)；pt: 表格插入点。"
+  "表格图元；无门窗、pt 为 nil 或表格生成失败返回 nil。"
+  "(at-arch:ai-door-window-table (ssget '((0 . \"INSERT\"))) '(0 0 0))"
   (setq stats (at-arch:door-window-data sel))
   (if (null stats)
       (princ "\nai-door-window-table: 没有可统计的门窗块。"))

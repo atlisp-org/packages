@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:00:45+08:00",
+    "generated": "2026-12-29T07:12:12+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -18698,8 +18698,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "块属性统计表（AI 入口，无交互）。\n  统计图中某类块的属性值分布。\n  blk-name: 块名 (nil=全部块)；\n  out-file: CSV 输出文件路径 (nil=在图中画文字表格)。\n  返回 CSV 时为文件路径，画图为文字 ename 列表，失败返回 nil。",
-      "returns": "string 或 list 或 nil"
+      "doc": "块属性统计表（AI 入口，无交互）。\n  统计图中某类块的属性值分布。\n  blk-name: 块名 (nil=全部块)；\n  out-file: CSV 输出文件路径 (nil=在图中画文字表格)。\n  返回 CSV 时为文件路径，画图为文字 ename 列表，失败返回 nil。\n  示例: (@text:ai-att-list nil nil)",
+      "returns": "string 或 list 或 nil",
+      "example": "(@text:ai-att-list nil nil)"
     },
     {
       "name": "@text:ai-att2text",

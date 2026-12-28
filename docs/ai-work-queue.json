@@ -9,11 +9,11 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 239,
+      "total": 238,
       "by_kind": {
         "compliance-mapping": 26,
         "docstring-missing": 1,
-        "example-missing": 115,
+        "example-missing": 114,
         "returns-missing": 97
       },
       "registry_entries": 1159,
@@ -630,19 +630,6 @@
         "package": "at-pm",
         "source_file": "at-pm/frame.lsp",
         "line": 186
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:@text:ai-att-list",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @text:ai-att-list 补可执行的调用示例",
-      "evidence": {
-        "entry": "@text:ai-att-list",
-        "package": "at-text",
-        "source_file": "at-text/att-ext.lsp",
-        "line": 286
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },

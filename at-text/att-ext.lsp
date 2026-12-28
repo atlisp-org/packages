@@ -288,8 +288,10 @@
   统计图中某类块的属性值分布。
   blk-name: 块名 (nil=全部块)；
   out-file: CSV 输出文件路径 (nil=在图中画文字表格)。
-  返回 CSV 时为文件路径，画图为文字 ename 列表，失败返回 nil。"
+  返回 CSV 时为文件路径，画图为文字 ename 列表，失败返回 nil。
+  示例: (@text:ai-att-list nil nil)"
   "string 或 list 或 nil"
+  "(@text:ai-att-list nil nil)"
   (progn
     (setq ss (ssget "X"
                     (if blk-name

@@ -2150,18 +2150,21 @@ palette/unplaced/chip-error），scope 非法返回 nil。
   nil)
 
 (defun dim-leader:ai-run (scope dry / plan)
-  "AI 调用入口：执行圆心引线标注。scope 0=全图/1=当前空间/2=当前选择集
-（也接受 \"all\"/\"space\"/\"selection\"），nil 取配置；dry 非空为试运行（只计算+高亮，不写图），nil 取配置。
-有匹配布局结果返回计划 alist（字符串键 scope/centers/matched/obstacles/laid/layer/
-leader-width/palette/unplaced/chip-error），否则 nil。
-示例: (dim-leader:ai-run 1 T)        ; 当前空间试运行
-      (dim-leader:ai-run \"selection\" nil)  ; 对当前选择集正式标注"
+  "AI 调用入口：执行圆心引线标注，按范围识别圆心与旁侧文本并生成引线（不弹模态框）。
+参数:
+  scope: 选择范围，0=全图/1=当前空间/2=当前选择集（也接受 \"all\"/\"space\"/\"selection\"），nil 时取配置
+  dry: 试运行开关，非空（T/非 0 数字）为试运行（只计算+高亮，不写图），nil 时取配置"
+  "存在可放置布局结果（laid 非空）时返回计划 alist（字符串键 scope/centers/matched/obstacles/layout/laid/layer/leader-width/palette/unplaced/chip-error），试运行与正式运行返回结构相同；scope 非法、无圆心/文本匹配或 laid 为空时返回 nil。"
+  "(dim-leader:ai-run 1 T)"
   (setq plan (dim-leader:execute scope dry))
   (if (and plan (cdr (assoc "laid" plan))) plan nil))
 
 (defun dim-leader:ai-compute (scope / plan)
-  "AI 调用入口：只计算布局，不写图、不高亮、不弹窗。scope 同 dim-leader:ai-run。
-成功返回计划 alist，失败 nil。示例: (dim-leader:ai-compute 0)"
+  "AI 调用入口：只计算布局，不写图、不高亮、不弹窗。
+参数:
+  scope: 选择范围，0=全图/1=当前空间/2=当前选择集（也接受 \"all\"/\"space\"/\"selection\"），nil 时取配置"
+  "成功返回计划 alist（字符串键 scope/centers/matched/obstacles/layout/laid/layer/leader-width/palette/unplaced/chip-error）；scope 非法、无圆心/文本匹配或没有可放置的布局结果时返回 nil。"
+  "(dim-leader:ai-compute 0)"
   (setq plan (dim-leader:compute scope))
   (if (and plan (cdr (assoc "laid" plan))) plan nil))
 
@@ -2362,9 +2365,9 @@ matched 为 match-texts 结果；不弹模态框，失败只 princ 原因。"
   "AI 调用入口：导出 (圆心,文本) 标注表。scope 同 dim-leader:ai-run（nil 取配置）；
 pt 为 CAD 表格插入点 (x y [z])，nil 不画表格；csv-file 为 CSV 路径，nil 不写文件。
 至少指定 pt 或 csv-file 之一。只识别匹配，不计算布局、不修改已有图形；
-不弹模态框；成功返回结果 alist（字符串键 count/rows/csv/table），
-无配对或任一指定输出失败返回 nil。
-示例: (dim-leader:ai-export 0 '(0 0 0) \"C:/tmp/dim.csv\")"
+不弹模态框。"
+  "成功返回结果 alist（字符串键 count/rows/csv/table），无配对或任一指定输出失败返回 nil。"
+  "(dim-leader:ai-export 0 '(0 0 0) \"C:/tmp/dim.csv\")"
   (cond
     ((and (null pt) (null csv-file))
      (princ "\n错误: 至少指定表格插入点 pt 或 CSV 路径 csv-file。") nil)

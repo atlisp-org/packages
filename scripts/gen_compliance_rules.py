@@ -408,6 +408,47 @@ def build_rules():
                                        branch, f"{key} styles").group(1))
         src_quote = must_regex(r'"([^"]*专业示例包[^"]*)"', branch, f"{key} source label").group(1)
         rule_count = len(re.findall(r'\(list\s+\(cons "type"', branch))
+        rule_source = f"at-validate/profiles.lsp（{src_quote}）"
+        rule_notes = None
+        if rid == "PROFILE-ARCH":
+            rule_source = ("at-validate/profiles.lsp 专业示例规则包（profile-aggregate，"
+                           "非规范结论；图层名称候选依据 GBT50001-2017 附录B B.0.3 建筑专业图层名称列表、"
+                           "B.0.1 通用图层名称列表，需专业复核）")
+            rule_notes = ("专业示例规则包由多条规则组合而成，应拆分为具体子规则分别映射到对应专业制图标准："
+                          "6 项规则含 layer-pattern 图层命名、entity-in-layer 实体图层、dim-style 标注样式、"
+                          "title-version 图签版本、block-library 块库；仅图层命名可关联 GBT50001-2017 附录B "
+                          "B.0.3/B.0.1 的推荐性图层名称列表（原文为“宜符合”，非强制），"
+                          "其余子规则（实体图层/标注样式/图签版本/块库及其阈值）无候选条文，"
+                          "均为示例值，待专业校核。")
+        elif rid == "PROFILE-STRUCT":
+            rule_source = ("at-validate/profiles.lsp 专业示例规则包（profile-aggregate，"
+                           "非规范结论；候选条文依据 GBT50105-2010《建筑结构制图标准》"
+                           "2.0.3 图线、1.0.5 总则、1.0.2 适用范围、附录A 常用构件代号，"
+                           "需专业复核）")
+            rule_notes = ("专业示例规则包由多条规则组合而成，应拆分为具体子规则分别映射到对应专业制图标准："
+                          "6 项规则含 layer-pattern 图层命名、entity-in-layer 实体图层、dim-style 标注样式、"
+                          "title-version 图签版本、block-library 块库。候选条文 GBT50105-2010 "
+                          "2.0.3（建筑结构专业制图应选用表2.0.3所示图线）、1.0.5（除本标准外尚应符合"
+                          "国家现行有关标准）、1.0.2（适用于手工制图和计算机制图）、附录A（常用构件代号）"
+                          "仅为原则性/制图范围/构件代号依据，未给出图层名 S-*/S-WALL 等、标注样式列表、"
+                          "图签必填字段或块库阈值；候选中的 CJJT67-2015 4.1.3（风景园林图纸图签栏布局）"
+                          "属其他专业，仅供图签栏格式参考。本包全部阈值（图层名、允许图层、标注样式列表、"
+                          "图签必填字段、块库规则等）均为示例值，待专业校核"
+                          "（candidate-needs-professional-review）。")
+        elif rid == "PROFILE-MEP":
+            rule_source = ("at-validate/profiles.lsp 专业示例规则包（profile-aggregate，"
+                           "非规范结论；候选条文依据 GBT50114-2010《暖通空调制图标准》"
+                           "2.1.1/2.1.4/2.1.5 图线与线型、4.1.3 图样一致性、3.3.1 设备图例，"
+                           "需专业复核）")
+            rule_notes = ("专业示例规则包由多条规则组合而成，应拆分为具体子规则分别映射到对应专业制图标准："
+                          "6 项规则含 layer-pattern 图层命名、entity-in-layer 实体图层、dim-style 标注样式、"
+                          "title-version 图签版本、block-library 块库。候选条文 GBT50114-2010 "
+                          "2.1.1（线宽 b/线宽组按比例与类别确定）、2.1.4（同图不同线宽组细线可统一）、"
+                          "2.1.5（线型及含义宜符合表2.1.5）、4.1.3（同一套图纸线宽组/图例/符号应一致）、"
+                          "3.3.1（设备图例宜按表3.3.1采用）仅为原则性/图例依据，均为推荐性表述（宜），"
+                          "未给出图层命名 H-*/H-DUCT 等、标注样式、图签版本或块库阈值；"
+                          "本包全部阈值（图层名、允许图层、标注样式列表、图签必填字段等）为示例值，"
+                          "待专业校核（candidate-needs-professional-review）。")
         add(id=rid, package="at-validate", source_file="at-validate/profiles.lsp",
             symbol="at-validate:governance-profile-rules",
             line=line_of("at-validate/profiles.lsp", marker),
@@ -421,7 +462,8 @@ def build_rules():
                         "dim_styles": styles,
                         "entity_layers": layer_lists},
             status="example-not-verified", needs_mapping=True,
-            source=f"at-validate/profiles.lsp（{src_quote}）")
+            source=rule_source,
+            **({"notes": rule_notes} if rule_notes else {}))
 
     # ---------------- at-proxy/risk.lsp ----------------
     proxy_text = read("at-proxy/risk.lsp")

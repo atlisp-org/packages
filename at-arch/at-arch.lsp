@@ -525,10 +525,9 @@ return: alist：\"code\" 编号 / \"name\" 名称 / \"useArea\" 使用面积 /
 (defun at-arch:ai-room-rename (sel rule prefix start floor width)
   "AI 调用入口：批量命名 TCH_SPACE 房间(组码1名称/组码2编号)，无交互、不弹窗。
   sel: 选择集/图元列表；全图传 nil。rule: \"prefix\"/\"floor\"，nil 取配置。
-  prefix/start/floor/width: 缺省传 nil 取默认。
-  return: 已命名房间图元列表；无房间或规则错误返回 nil。
-  示例: (at-arch:ai-room-rename nil \"prefix\" \"办公室\" 1 nil 2)
-        (at-arch:ai-room-rename nil \"floor\" \"\" 1 \"3\" 2)"
+  prefix/start/floor/width: 缺省传 nil 取默认。"
+  "已命名房间图元列表(按编号顺序)；无房间或规则错误返回 nil。"
+  "(at-arch:ai-room-rename nil \"prefix\" \"办公室\" 1 nil 2)"
   (at-arch:room-batch-rename sel rule prefix start floor width))
 (defun at-arch:room-rename (/ sel rule prefix start floor width res)
   "房间批量命名：框选房间(不选=全图)后按规则写名称/编号。"
@@ -1082,10 +1081,9 @@ pt: 表格插入点(nil 不出表)；csvfile: 不合规清单路径(nil 不写�
 
 (defun at-arch:ai-door-window-table (sel pt / stats)
   "AI 入口：统计所选门窗块型号数量并用 table:make 落表，无交互、不弹框。
-  sel: 选择集 / 图元列表 / nil(全图 INSERT)；pt: 表格插入点。
-  return: 表格图元；无门窗或 pt 为 nil 返回 nil。
-  示例: (at-arch:ai-door-window-table (ssget '((0 . \"INSERT\"))) '(0 0 0))
-        (at-arch:ai-door-window-table nil '(0 0 0))"
+  sel: 选择集 / 图元列表 / nil(全图 INSERT)；pt: 表格插入点。"
+  "表格图元；无门窗、pt 为 nil 或表格生成失败返回 nil。"
+  "(at-arch:ai-door-window-table (ssget '((0 . \"INSERT\"))) '(0 0 0))"
   (setq stats (at-arch:door-window-data sel))
   (if (null stats)
       (princ "\nai-door-window-table: 没有可统计的门窗块。"))

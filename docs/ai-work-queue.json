@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 281,
+      "total": 249,
       "by_kind": {
         "compliance-mapping": 27,
         "docstring-missing": 1,
-        "example-missing": 136,
-        "returns-missing": 117
+        "example-missing": 120,
+        "returns-missing": 101
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -558,45 +558,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:@hvac:ai-floor-heating",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @hvac:ai-floor-heating 补可执行的调用示例",
-      "evidence": {
-        "entry": "@hvac:ai-floor-heating",
-        "package": "at-hvac",
-        "source_file": "at-hvac/floor-heating.lsp",
-        "line": 396
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:@hvac:ai-floor-heating-config",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @hvac:ai-floor-heating-config 补可执行的调用示例",
-      "evidence": {
-        "entry": "@hvac:ai-floor-heating-config",
-        "package": "at-hvac",
-        "source_file": "at-hvac/floor-heating.lsp",
-        "line": 386
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:@hvac:ai-floor-heating-spiral",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @hvac:ai-floor-heating-spiral 补可执行的调用示例",
-      "evidence": {
-        "entry": "@hvac:ai-floor-heating-spiral",
-        "package": "at-hvac",
-        "source_file": "at-hvac/floor-heating.lsp",
-        "line": 402
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:@plot:ai-plot-pdf",
       "kind": "example-missing",
       "priority": "P2",
@@ -987,32 +948,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:agan-cal:ai-convert",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 agan-cal:ai-convert 补可执行的调用示例",
-      "evidence": {
-        "entry": "agan-cal:ai-convert",
-        "package": "agan-cal",
-        "source_file": "agan-cal/agancal.lsp",
-        "line": 556
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:agan-cal:ai-history",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 agan-cal:ai-history 补可执行的调用示例",
-      "evidence": {
-        "entry": "agan-cal:ai-history",
-        "package": "agan-cal",
-        "source_file": "agan-cal/agancal.lsp",
-        "line": 456
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:agan-cal:ai-report",
       "kind": "example-missing",
       "priority": "P2",
@@ -1022,19 +957,6 @@
         "package": "agan-cal",
         "source_file": "agan-cal/agancal.lsp",
         "line": 383
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:align-all:ai-grid",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 align-all:ai-grid 补可执行的调用示例",
-      "evidence": {
-        "entry": "align-all:ai-grid",
-        "package": "align-all",
-        "source_file": "align-all/align-all.lsp",
-        "line": 304
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1156,19 +1078,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:at-arch:ai-door-window-table",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-door-window-table 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-arch:ai-door-window-table",
-        "package": "at-arch",
-        "source_file": "at-arch/at-arch.lsp",
-        "line": 1083
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:at-arch:ai-elev",
       "kind": "example-missing",
       "priority": "P2",
@@ -1282,19 +1191,6 @@
         "package": "at-arch",
         "source_file": "at-arch/column.lsp",
         "line": 110
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:at-arch:ai-room-rename",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-room-rename 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-arch:ai-room-rename",
-        "package": "at-arch",
-        "source_file": "at-arch/at-arch.lsp",
-        "line": 525
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1451,32 +1347,6 @@
         "package": "at-curve",
         "source_file": "at-curve/miter.lsp",
         "line": 152
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:at-documents:ai-copy-usage",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-documents:ai-copy-usage 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-documents:ai-copy-usage",
-        "package": "at-documents",
-        "source_file": "at-documents/at-documents.lsp",
-        "line": 106
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:at-documents:ai-gen-doc-site",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-documents:ai-gen-doc-site 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-documents:ai-gen-doc-site",
-        "package": "at-documents",
-        "source_file": "at-documents/at-documents.lsp",
-        "line": 740
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1689,19 +1559,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:at-edit:ai-wipeout-frame",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-edit:ai-wipeout-frame 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-edit:ai-wipeout-frame",
-        "package": "at-edit",
-        "source_file": "at-edit/pline.lsp",
-        "line": 2084
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:at-evac:ai-cae-demo",
       "kind": "example-missing",
       "priority": "P2",
@@ -1832,19 +1689,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:at-purge:ai-break-erase",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-purge:ai-break-erase 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-purge:ai-break-erase",
-        "package": "at-purge",
-        "source_file": "at-purge/purge-extra.lsp",
-        "line": 897
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:at-purge:ai-clean-lines",
       "kind": "example-missing",
       "priority": "P2",
@@ -1945,19 +1789,6 @@
         "package": "at-select",
         "source_file": "at-select/quick-sel.lsp",
         "line": 799
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:at-stat:ai-area-allocate",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-stat:ai-area-allocate 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-stat:ai-area-allocate",
-        "package": "at-stat",
-        "source_file": "at-stat/area.lsp",
-        "line": 392
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -2170,45 +2001,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:dim-leader:ai-compute",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 dim-leader:ai-compute 补可执行的调用示例",
-      "evidence": {
-        "entry": "dim-leader:ai-compute",
-        "package": "dim-leader",
-        "source_file": "dim-leader/dim-leader.lsp",
-        "line": 2162
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:dim-leader:ai-export",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 dim-leader:ai-export 补可执行的调用示例",
-      "evidence": {
-        "entry": "dim-leader:ai-export",
-        "package": "dim-leader",
-        "source_file": "dim-leader/dim-leader.lsp",
-        "line": 2361
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:dim-leader:ai-run",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 dim-leader:ai-run 补可执行的调用示例",
-      "evidence": {
-        "entry": "dim-leader:ai-run",
-        "package": "dim-leader",
-        "source_file": "dim-leader/dim-leader.lsp",
-        "line": 2152
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "returns:@block:ai-batch-xref",
       "kind": "returns-missing",
       "priority": "P2",
@@ -2322,45 +2114,6 @@
         "package": "at-block",
         "source_file": "at-block/xref-tools.lsp",
         "line": 490
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:@hvac:ai-floor-heating",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 @hvac:ai-floor-heating 明确返回值说明",
-      "evidence": {
-        "entry": "@hvac:ai-floor-heating",
-        "package": "at-hvac",
-        "source_file": "at-hvac/floor-heating.lsp",
-        "line": 396
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:@hvac:ai-floor-heating-config",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 @hvac:ai-floor-heating-config 明确返回值说明",
-      "evidence": {
-        "entry": "@hvac:ai-floor-heating-config",
-        "package": "at-hvac",
-        "source_file": "at-hvac/floor-heating.lsp",
-        "line": 386
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:@hvac:ai-floor-heating-spiral",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 @hvac:ai-floor-heating-spiral 明确返回值说明",
-      "evidence": {
-        "entry": "@hvac:ai-floor-heating-spiral",
-        "package": "at-hvac",
-        "source_file": "at-hvac/floor-heating.lsp",
-        "line": 402
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -2508,32 +2261,6 @@
       "acceptance": "returns 非空；doc 与实现一致"
     },
     {
-      "id": "returns:agan-cal:ai-convert",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 agan-cal:ai-convert 明确返回值说明",
-      "evidence": {
-        "entry": "agan-cal:ai-convert",
-        "package": "agan-cal",
-        "source_file": "agan-cal/agancal.lsp",
-        "line": 556
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:agan-cal:ai-history",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 agan-cal:ai-history 明确返回值说明",
-      "evidence": {
-        "entry": "agan-cal:ai-history",
-        "package": "agan-cal",
-        "source_file": "agan-cal/agancal.lsp",
-        "line": 456
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
       "id": "returns:agan-cal:ai-report",
       "kind": "returns-missing",
       "priority": "P2",
@@ -2543,19 +2270,6 @@
         "package": "agan-cal",
         "source_file": "agan-cal/agancal.lsp",
         "line": 383
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:align-all:ai-grid",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 align-all:ai-grid 明确返回值说明",
-      "evidence": {
-        "entry": "align-all:ai-grid",
-        "package": "align-all",
-        "source_file": "align-all/align-all.lsp",
-        "line": 304
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -2677,19 +2391,6 @@
       "acceptance": "returns 非空；doc 与实现一致"
     },
     {
-      "id": "returns:at-arch:ai-door-window-table",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-door-window-table 明确返回值说明",
-      "evidence": {
-        "entry": "at-arch:ai-door-window-table",
-        "package": "at-arch",
-        "source_file": "at-arch/at-arch.lsp",
-        "line": 1083
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
       "id": "returns:at-arch:ai-elev",
       "kind": "returns-missing",
       "priority": "P2",
@@ -2803,19 +2504,6 @@
         "package": "at-arch",
         "source_file": "at-arch/column.lsp",
         "line": 110
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-arch:ai-room-rename",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-room-rename 明确返回值说明",
-      "evidence": {
-        "entry": "at-arch:ai-room-rename",
-        "package": "at-arch",
-        "source_file": "at-arch/at-arch.lsp",
-        "line": 525
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -2972,32 +2660,6 @@
         "package": "at-curve",
         "source_file": "at-curve/miter.lsp",
         "line": 152
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-documents:ai-copy-usage",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-documents:ai-copy-usage 明确返回值说明",
-      "evidence": {
-        "entry": "at-documents:ai-copy-usage",
-        "package": "at-documents",
-        "source_file": "at-documents/at-documents.lsp",
-        "line": 106
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-documents:ai-gen-doc-site",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-documents:ai-gen-doc-site 明确返回值说明",
-      "evidence": {
-        "entry": "at-documents:ai-gen-doc-site",
-        "package": "at-documents",
-        "source_file": "at-documents/at-documents.lsp",
-        "line": 740
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -3210,19 +2872,6 @@
       "acceptance": "returns 非空；doc 与实现一致"
     },
     {
-      "id": "returns:at-edit:ai-wipeout-frame",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-edit:ai-wipeout-frame 明确返回值说明",
-      "evidence": {
-        "entry": "at-edit:ai-wipeout-frame",
-        "package": "at-edit",
-        "source_file": "at-edit/pline.lsp",
-        "line": 2084
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
       "id": "returns:at-evac:ai-cae-demo",
       "kind": "returns-missing",
       "priority": "P2",
@@ -3353,19 +3002,6 @@
       "acceptance": "returns 非空；doc 与实现一致"
     },
     {
-      "id": "returns:at-purge:ai-break-erase",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-purge:ai-break-erase 明确返回值说明",
-      "evidence": {
-        "entry": "at-purge:ai-break-erase",
-        "package": "at-purge",
-        "source_file": "at-purge/purge-extra.lsp",
-        "line": 897
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
       "id": "returns:at-purge:ai-clean-lines",
       "kind": "returns-missing",
       "priority": "P2",
@@ -3466,19 +3102,6 @@
         "package": "at-select",
         "source_file": "at-select/quick-sel.lsp",
         "line": 799
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-stat:ai-area-allocate",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-stat:ai-area-allocate 明确返回值说明",
-      "evidence": {
-        "entry": "at-stat:ai-area-allocate",
-        "package": "at-stat",
-        "source_file": "at-stat/area.lsp",
-        "line": 392
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -3687,45 +3310,6 @@
         "package": "composing",
         "source_file": "composing/nest-composing.lsp",
         "line": 320
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:dim-leader:ai-compute",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 dim-leader:ai-compute 明确返回值说明",
-      "evidence": {
-        "entry": "dim-leader:ai-compute",
-        "package": "dim-leader",
-        "source_file": "dim-leader/dim-leader.lsp",
-        "line": 2162
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:dim-leader:ai-export",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 dim-leader:ai-export 明确返回值说明",
-      "evidence": {
-        "entry": "dim-leader:ai-export",
-        "package": "dim-leader",
-        "source_file": "dim-leader/dim-leader.lsp",
-        "line": 2361
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:dim-leader:ai-run",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 dim-leader:ai-run 明确返回值说明",
-      "evidence": {
-        "entry": "dim-leader:ai-run",
-        "package": "dim-leader",
-        "source_file": "dim-leader/dim-leader.lsp",
-        "line": 2152
       },
       "acceptance": "returns 非空；doc 与实现一致"
     }

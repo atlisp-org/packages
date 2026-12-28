@@ -2084,11 +2084,10 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
 (defun at-edit:ai-wipeout-frame (state / cur res r)
   "AI 调用：查询或设置遮罩外框显示状态(WIPEOUTFRAME)
 参数: state=nil 查询当前值；0 关闭；1 显示并打印；2 仅显示不打印；
-      T 开启；字符串 ON/OFF/TOGGLE 切换开关
-返回: 设置后的整数值，变量不可用/设置失败返回 nil
-示例: (at-edit:ai-wipeout-frame nil) => 1
-      (at-edit:ai-wipeout-frame 0) => 0
-      (at-edit:ai-wipeout-frame \"TOGGLE\") => 1"
+      T 开启；字符串 ON/OFF/TOGGLE 切换开关"
+  "查询时返回当前 WIPEOUTFRAME 整数值；设置成功返回设置后的整数值；
+变量不可用、状态值无效或设置失败返回 nil"
+  "(at-edit:ai-wipeout-frame nil)"
   (setq cur (vl-catch-all-apply 'getvar (list "WIPEOUTFRAME")))
   (if (or (null cur) (vl-catch-all-error-p cur))
     (progn (princ "\n当前 CAD 不支持 WIPEOUTFRAME 系统变量。") nil)

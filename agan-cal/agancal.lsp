@@ -454,8 +454,11 @@ lst: 图元列表 / 选择集 / 算式字符串列表；交互指定表格插入
     nil))
 
 (defun agan-cal:ai-history (n / lst)
-  "AI 入口：读取最近 n 条历史记录并返回列表（默认 20），不弹框、不等待输入。
-示例: (agan-cal:ai-history 5)"
+  "AI 入口：读取最近 n 条计算历史记录（默认 20），不弹框、不等待输入。
+参数:
+  n: 读取最近记录条数；nil、非数值或 <=0 时按 20 处理"
+  "返回历史记录字符串列表（从旧到新顺序，最多 n 条）；无记录或历史文件无法读取时返回 nil。"
+  "(agan-cal:ai-history 5)"
   (if (or (null n) (not (numberp n)) (<= n 0))
     (setq n 20))
   (setq lst (agan-cal:history-read n))
@@ -554,9 +557,13 @@ lst: 图元列表 / 选择集 / 算式字符串列表；交互指定表格插入
     nil))
 
 (defun agan-cal:ai-convert (val from to / res)
-  "AI 入口：单位换算并返回格式化结果字符串；参数无效返回 nil。
-支持 mm/毫米、inch/in/英寸、尺/市尺、m/米。
-示例: (agan-cal:ai-convert 100 \"mm\" \"inch\")"
+  "AI 入口：单位换算并返回格式化结果字符串（无交互）。
+参数:
+  val: 待换算的数值
+  from: 源单位，支持 mm/毫米、inch/in/英寸、尺/市尺、m/米
+  to: 目标单位，支持 mm/毫米、inch/in/英寸、尺/市尺、m/米"
+  "格式化后的换算结果字符串；数值或单位无效返回 nil。"
+  "(agan-cal:ai-convert 100 \"mm\" \"inch\")"
   (setq res (agan-cal:convert val from to))
   (if res (agan-cal:format-number res GL-precision) nil))
 

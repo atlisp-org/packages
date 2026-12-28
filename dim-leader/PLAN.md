@@ -143,7 +143,7 @@
 - **F3 配置对话框（P2，0.8h）**：16 项配置只能手改 config。复用 `(@::edit-config-dialog)`（at-dim:33 先例），按布局联动显隐（columns/rotate 仅布局 0，zones 仅布局 2，lane-gap/channels-* 仅布局 8）。
 - **F4 圆心判定放宽（P2，1h）**：:667 硬要求恰好 2 条半圆弧，同心双圆（4 弧）整组丢弃。增加弧数与半径容差配置。
 - **F5 MTEXT 支持（P2，1.5h）**：当前静默丢弃（:692）。需处理 71/72 组码与多行盒。与 I9 配套。
-- **F6 标注表导出（P2，2h）**：把 (圆心, 文本) 成对结果落成表格/CSV（`table:make`）。
+- ~~**F6 标注表导出（P2，2h）**~~ **✅ 已完成（2026-12-28）**：新增 `dim-leader:annotation-header` / `coord-str` / `text-string` / `pair-row` / `annotation-rows` 生成 `(序号 圆心X 圆心Y 文本)` 行表；`dim-leader:csv-escape` / `csv-line` / `csv-lines` / `write-csv-file` 实现 CSV 导出（含逗号/引号/换行转义，`dim-leader:export-csv` 返回文件路径）；`dim-leader:matched->table` / `export-table` 懒加载 `table:*` 并调用 `table:make` 生成 CAD 表格（返回表格 ename，缺库或失败只 `princ` 返回 nil）；新增无交互 AI 入口 `dim-leader:ai-export`（`scope` + 插入点 `pt` + CSV 路径，至少给一个，返回 `count/rows/csv/table` 字符串键 alist）；导出经 `dim-leader:match-pairs` 只识别匹配，不计算布局、不写已有图形、不弹模态框。`test.lsp` 补行构造/坐标格式/CSV 转义/表头等纯函数断言，README 补导出说明与 AI 调用表。原记录：把 (圆心, 文本) 成对结果落成表格/CSV（`table:make`）。
 - ~~**F7 L 形通道布线器（引线零重叠）**~~ **已实现为布局 8**（`channels.lsp`，配置 `layout=8`）：四带 + 每带 left-edge 独占泳道。验收项已达成：共线重叠 0、文字盒重叠 0、正交、507 点 3.4 s。**2026-09 补测引线交叉数并修掉主因（N12）**：13700 → 779。
 - **F8 布局结果导出/复用（P2，1.5h，与 R6 同批做）**：把 `laid` 序列化成 alist 表（可存文件），支持"只算不画 → 人工微调 → 再提交"。`apply.py` 已在做 Python 侧等价物，可作格式参考。
 
@@ -302,7 +302,7 @@ R2 ✅ 已完成 → R3（2.5h 布局拆分 + 名称注册表）→ I14（1.5h l
 | F3 配置对话框 | P2 | 0.8h | 5 | — |
 | F4 圆心判定放宽 | P2 | 1.0h | 5 | — |
 | F5 MTEXT 支持 | P2 | 1.5h | 5 | 含 I9 |
-| F6 标注表导出 | P2 | 2.0h | 5 | — |
+| ~~F6 标注表导出~~ | — | — | 已完成 | ✅ CSV（转义/路径校验）+ `table:make` CAD 表格 + `ai-export` 无交互入口，含纯函数单测 |
 | F8 结果导出/复用 | P2 | 1.5h | 4 | 与 R6 同批 |
 | I7 L 形通道布线器 | — | — | 已完成 | 实现为布局 8 |
 

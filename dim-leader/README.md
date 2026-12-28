@@ -129,6 +129,28 @@
 > 现已改为不分块：把每行标签夹到**该行自己**的点范围内之后，不分块路径在这两项上都大幅更优
 > （507 点实测 穿文字盒 497→19、引线交叉 13700→779），分块路径反而被完全支配。
 
+## 标注表导出（F6）
+
+把匹配得到的 `(圆心, 文本)` 成对结果导出为 CAD 表格（`table:make`）或 CSV 文件；
+导出只做圆心识别与文本匹配（`dim-leader:match-pairs`），不计算布局、不移动文字、不生成引线，非交互调用不弹模态框；CSV 表头为 `序号,圆心X,圆心Y,文本`。
+
+| 函数 | 说明 |
+|------|------|
+| `(dim-leader:export-csv file scope)` | 导出 CSV（表头 `序号,圆心X,圆心Y,文本`，含逗号/引号/换行的字段按 CSV 规则转义）；`scope` 同 `dim-leader:compute`；成功返回文件路径 |
+| `(dim-leader:export-table pt scope)` | 在插入点 `pt` 用 `table:make` 创建 CAD 表格；成功返回表格图元 `ename` |
+| `(dim-leader:ai-export scope pt csv-file)` | AI 无交互入口：`pt`/`csv-file` 至少给一个（另一个可 `nil`）；成功返回 `count/rows/csv/table` alist |
+
+```lisp
+;; 只导出 CSV（全图）
+(dim-leader:export-csv "C:/tmp/dim-leader.csv" 0)
+
+;; 在 (0 0 0) 画 CAD 表格（当前空间）
+(dim-leader:export-table '(0 0 0) 1)
+
+;; 同时导出表格和 CSV（AI/MCP 调用）
+(dim-leader:ai-export 0 '(0 0 0) "C:/tmp/dim-leader.csv")
+```
+
 ## 函数列表
 
 | 函数 | 文件:行 | 说明 |
@@ -152,6 +174,9 @@
 | `dim-leader:run` | dim-leader.lsp | 主命令：按配置 scope/dry-run 执行；非试运行才提交写图 |
 | `dim-leader:ai-run` | dim-leader.lsp | AI 无交互入口：`(scope dry)`，返回计划 alist |
 | `dim-leader:ai-compute` | dim-leader.lsp | AI 无交互入口：只计算，不写图不高亮 |
+| `dim-leader:export-csv` | dim-leader.lsp | 导出 `(圆心, 文本)` 配对结果为 CSV 文件（转义逗号/引号/换行） |
+| `dim-leader:export-table` | dim-leader.lsp | 导出 `(圆心, 文本)` 配对结果为 CAD 表格（`table:make`） |
+| `dim-leader:ai-export` | dim-leader.lsp | AI 无交互入口：导出表格和/或 CSV，返回结果 alist |
 | `dim-leader:run-layout` | dim-leader.lsp:1267 | 按布局编号执行（菜单项调用） |
 | `dim-leader:menu-items` | dim-leader.lsp:1275 | 生成菜单项表 |
 | `dim-leader:add-menu` | dim-leader.lsp:1284 | 注册菜单项 |
@@ -231,6 +256,7 @@
 |------|------|
 | `(dim-leader:ai-run scope dry)` | 执行标注；`scope` 为 `0`/`"all"`、`1`/`"space"`、`2`/`"selection"`，`dry` 非空为试运行；返回计划 alist 或 `nil` |
 | `(dim-leader:ai-compute scope)` | 只计算不写图不高亮；返回计划 alist 或 `nil` |
+| `(dim-leader:ai-export scope pt csv-file)` | 导出 `(圆心, 文本)` 标注表；`pt` 为表格插入点（`nil` 不画表），`csv-file` 为 CSV 路径（`nil` 不写文件），至少给一个；返回 `count/rows/csv/table` alist 或 `nil` |
 
 计划 alist 使用字符串键：`scope` / `centers` / `matched` / `obstacles` / `layout` / `laid` /
 `layer` / `leader-width` / `palette` / `unplaced` / `chip-error`。试运行与正式运行共用

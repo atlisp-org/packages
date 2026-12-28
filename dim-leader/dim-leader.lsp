@@ -1928,6 +1928,233 @@ leader-width/palette/unplaced/chip-error），否则 nil。
   (setq plan (dim-leader:compute scope))
   (if (and plan (cdr (assoc "laid" plan))) plan nil))
 
+;; ---------------------------------------------------------------------------
+;; F6 标注表导出：把匹配的 (圆心, 文本) 成对结果导出为 CAD 表格或 CSV
+;; ---------------------------------------------------------------------------
+(defun dim-leader:annotation-header ()
+  "返回标注表表头列名表（CSV 与 CAD 表格共用）。"
+  '("序号" "圆心X" "圆心Y" "文本"))
+
+(defun dim-leader:coord-str (v / s)
+  "把坐标数值格式化为最多 6 位小数的字符串，去掉尾随 0，避免 DIMZIN 影响。"
+  (if (not (numberp v)) (setq v 0.0))
+  (setq s (rtos v 2 6))
+  (if (vl-string-search "." s)
+    (progn
+      (while (and (> (strlen s) 0)
+                  (= "0" (substr s (strlen s) 1)))
+        (setq s (substr s 1 (1- (strlen s)))))
+      (if (and (> (strlen s) 0)
+               (= "." (substr s (strlen s) 1)))
+        (setq s (substr s 1 (1- (strlen s)))))))
+  s)
+
+(defun dim-leader:text-string (ent / dat txt)
+  "取 TEXT/MTEXT 图元文本字符串（组码 1）；ent 为空或取不到时返回空串。"
+  (if ent
+    (progn
+      (setq dat (entget ent)
+            txt (cdr (assoc 1 dat)))
+      (if (stringp txt) txt ""))
+    ""))
+
+(defun dim-leader:pair-row (ctr txt idx)
+  "生成一条标注表数据行 (序号 圆心X 圆心Y 文本)。ctr 为圆心坐标表，txt 为文本字符串。"
+  (list (itoa idx)
+        (dim-leader:coord-str (if (listp ctr) (car ctr) 0.0))
+        (dim-leader:coord-str (if (listp ctr) (cadr ctr) 0.0))
+        (if (stringp txt) txt "")))
+
+(defun dim-leader:annotation-rows (matched / rows idx item ctr ent)
+  "从 match-texts 结果 matched 生成标注表数据行表（不含表头），保持 matched 顺序。
+每行 (序号 圆心X 圆心Y 文本)。"
+  (setq rows nil idx 0)
+  (foreach item matched
+    (setq ctr (car item)
+          ent (nth 1 item)
+          idx (1+ idx))
+    (setq rows (cons (dim-leader:pair-row ctr (dim-leader:text-string ent) idx) rows)))
+  (reverse rows))
+
+(defun dim-leader:csv-needs-quote-p (s)
+  "判断 CSV 字段 s 是否含逗号、引号或换行，需要加双引号转义。"
+  (or (vl-string-search "," s)
+      (vl-string-search "\"" s)
+      (vl-string-search "\n" s)
+      (vl-string-search "\r" s)))
+
+(defun dim-leader:csv-escape (s / str out p idx)
+  "按 CSV 规则转义单个字段：含逗号/引号/换行时用双引号包裹，内部引号翻倍。"
+  (setq str (cond
+              ((stringp s) s)
+              ((null s) "")
+              (t (vl-princ-to-string s))))
+  (if (dim-leader:csv-needs-quote-p str)
+    (progn
+      (setq out "" p 0)
+      (while (setq idx (vl-string-search "\"" str p))
+        (setq out (strcat out (substr str (1+ p) (- idx p)) "\"\""))
+        (setq p (1+ idx)))
+      (if (< p (strlen str))
+        (setq out (strcat out (substr str (1+ p)))))
+      (strcat "\"" out "\""))
+    str))
+
+(defun dim-leader:csv-line (fields / out first f)
+  "把字段表 fields 拼成一行 CSV（不含换行符）。"
+  (setq out "" first T)
+  (foreach f fields
+    (if first (setq first nil) (setq out (strcat out ",")))
+    (setq out (strcat out (dim-leader:csv-escape f))))
+  out)
+
+(defun dim-leader:csv-lines (rows / lines)
+  "返回标注表的 CSV 文本行表：首行表头，其后每行一条记录。"
+  (setq lines (list (dim-leader:csv-line (dim-leader:annotation-header))))
+  (foreach r rows
+    (setq lines (cons (dim-leader:csv-line r) lines)))
+  (reverse lines))
+
+(defun dim-leader:write-csv-file (lines file / fp ok line res)
+  "把 CSV 文本行表 lines 写入文件 file，成功返回 T、失败返回 nil（不弹模态框）。"
+  (if (and (stringp file) (/= file ""))
+    (progn
+      (setq fp (vl-catch-all-apply 'open (list file "w")))
+      (if (or (null fp) (vl-catch-all-error-p fp))
+        (progn (princ (strcat "\n错误: 无法写入 CSV 文件: " file)) nil)
+        (progn
+          (setq ok T)
+          (foreach line lines
+            (if ok
+              (if (vl-catch-all-error-p
+                    (vl-catch-all-apply 'write-line (list line fp)))
+                (setq ok nil))))
+          (setq res (vl-catch-all-apply 'close (list fp)))
+          (if (or (not ok) (vl-catch-all-error-p res))
+            (progn (princ (strcat "\n错误: 写入 CSV 文件失败: " file)) nil)
+            T))))
+    (progn (princ "\n错误: CSV 文件路径无效。") nil)))
+
+(defun dim-leader:valid-pt-p (pt)
+  "判断 pt 是否为含至少两个数值的坐标点表。"
+  (and (listp pt) (numberp (car pt)) (numberp (cadr pt))))
+
+(defun dim-leader:ensure-table-lib ()
+  "懒加载 @lisp 表格库 table:*；table:make 可用返回 T，否则 nil。"
+  (if (null table:make)
+    (vl-catch-all-apply 'require (list 'table:*)))
+  (if table:make T))
+
+(defun dim-leader:match-pairs (scope / sc ss arcents textents centers)
+  "按选择范围 scope 识别圆心并匹配旁侧文本，返回 match-texts 配对表；不计算布局、不写图。
+scope 同 dim-leader:compute（nil 取配置），非法返回 nil。"
+  (setq sc (dim-leader:normalize-scope scope))
+  (if (null sc)
+    (progn
+      (princ "\n错误: 选择范围须为 0(全图)/1(当前空间)/2(当前选择集)。")
+      nil)
+    (progn
+      (if (= sc 2)
+        (progn
+          (setq ss (ssget "_I"))
+          (if (null ss)
+            (princ "\n提示: 选择范围为当前选择集，但当前没有预选图元。")
+            (setq arcents (dim-leader:ss-enames ss "ARC")
+                  textents (dim-leader:ss-enames ss "TEXT")))
+          (setq ss nil))
+        (setq arcents (dim-leader:scope-enames sc "ARC")
+              textents (dim-leader:scope-enames sc "TEXT")))
+      (setq centers (dim-leader:find-centers-from arcents))
+      (if centers (dim-leader:match-texts-from centers textents)))))
+
+(defun dim-leader:matched->table (pt matched / rows res pt3)
+  "用 table:make 在插入点 pt 创建标注表，返回表格图元 ename，失败返回 nil。
+matched 为 match-texts 结果；不弹模态框，失败只 princ 原因。"
+  (cond
+    ((not (dim-leader:valid-pt-p pt))
+     (princ "\n错误: 表格插入点须为 (x y [z]) 坐标点。") nil)
+    ((null (setq rows (dim-leader:annotation-rows matched)))
+     (princ "\n提示: 没有可导出的 (圆心,文本) 配对结果。") nil)
+    ((null (dim-leader:ensure-table-lib))
+     (princ "\n错误: 缺少 @lisp 表格库 table (table:make)。") nil)
+    (t
+     (setq pt3 (if (caddr pt) pt (list (car pt) (cadr pt) 0.0)))
+     (setq res (vl-catch-all-apply
+                 'table:make
+                 (list pt3 "圆心引线标注表"
+                       (dim-leader:annotation-header)
+                       rows)))
+     (if (vl-catch-all-error-p res)
+       (progn
+         (princ (strcat "\n错误: 标注表生成失败: "
+                        (vl-catch-all-error-message res)))
+         nil)
+       res))))
+
+(defun dim-leader:export-csv (file scope / matched rows)
+  "导出 (圆心,文本) 配对结果为 CSV 文件；scope 同 dim-leader:compute（nil 取配置）。
+只识别匹配，不计算布局、不写图。成功返回文件路径字符串，失败返回 nil（不弹模态框）。
+示例: (dim-leader:export-csv \"C:/tmp/dim.csv\" 0)"
+  (cond
+    ((not (and (stringp file) (/= file "")))
+     (princ "\n错误: CSV 文件路径无效。") nil)
+    (t
+     (setq matched (dim-leader:match-pairs scope)
+           rows (dim-leader:annotation-rows matched))
+     (if (null rows)
+       (progn (princ "\n提示: 没有可导出的 (圆心,文本) 配对结果。") nil)
+       (if (dim-leader:write-csv-file (dim-leader:csv-lines rows) file)
+         (progn
+           (princ (strcat "\n已导出 " (itoa (length rows))
+                          " 条标注到 " file))
+           file))))))
+
+(defun dim-leader:export-table (pt scope / matched)
+  "导出 (圆心,文本) 配对结果为 CAD 表格（table:make）；scope 同 dim-leader:compute。
+只识别匹配，不计算布局、不写图。成功返回表格图元 ename，失败返回 nil（不弹模态框）。
+示例: (dim-leader:export-table '(0 0 0) 0)"
+  (setq matched (dim-leader:match-pairs scope))
+  (dim-leader:matched->table pt matched))
+
+(defun dim-leader:ai-export (scope pt csv-file / matched rows ok csv-res tbl-res)
+  "AI 调用入口：导出 (圆心,文本) 标注表。scope 同 dim-leader:ai-run（nil 取配置）；
+pt 为 CAD 表格插入点 (x y [z])，nil 不画表格；csv-file 为 CSV 路径，nil 不写文件。
+至少指定 pt 或 csv-file 之一。只识别匹配，不计算布局、不修改已有图形；
+不弹模态框；成功返回结果 alist（字符串键 count/rows/csv/table），
+无配对或任一指定输出失败返回 nil。
+示例: (dim-leader:ai-export 0 '(0 0 0) \"C:/tmp/dim.csv\")"
+  (cond
+    ((and (null pt) (null csv-file))
+     (princ "\n错误: 至少指定表格插入点 pt 或 CSV 路径 csv-file。") nil)
+    ((and pt (not (dim-leader:valid-pt-p pt)))
+     (princ "\n错误: 表格插入点须为 (x y [z]) 坐标点。") nil)
+    ((and csv-file (not (and (stringp csv-file) (/= csv-file ""))))
+     (princ "\n错误: CSV 文件路径无效。") nil)
+    (t
+     (setq matched (dim-leader:match-pairs scope)
+           rows (dim-leader:annotation-rows matched))
+     (if (null rows)
+       (progn (princ "\n提示: 没有可导出的 (圆心,文本) 配对结果。") nil)
+       (progn
+         (setq ok T csv-res nil tbl-res nil)
+         (if csv-file
+           (if (dim-leader:write-csv-file (dim-leader:csv-lines rows) csv-file)
+             (setq csv-res csv-file)
+             (setq ok nil)))
+         (if (and ok pt)
+           (progn
+             (setq tbl-res (dim-leader:matched->table pt matched))
+             (if (null tbl-res) (setq ok nil))))
+         (if ok
+           (progn
+             (if csv-res
+               (princ (strcat "\n已导出 " (itoa (length rows))
+                              " 条标注到 " csv-res)))
+             (list (cons "count" (length rows))
+                   (cons "rows" rows)
+                   (cons "csv" csv-res)
+                   (cons "table" tbl-res)))))))))
+
 ;; 命令行别名
 (defun c:dimleader () (dim-leader:run))
 (defun c:dl () (dim-leader:run))

@@ -9,14 +9,14 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 261,
+      "total": 263,
       "by_kind": {
         "compliance-mapping": 27,
         "docstring-missing": 1,
-        "example-missing": 126,
-        "returns-missing": 107
+        "example-missing": 127,
+        "returns-missing": 108
       },
-      "registry_entries": 1098,
+      "registry_entries": 1099,
       "compliance_rules": 48,
       "benchmark_cases": 12
     }
@@ -2066,6 +2066,19 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
+      "id": "example:dim-leader:ai-export",
+      "kind": "example-missing",
+      "priority": "P2",
+      "title": "为 dim-leader:ai-export 补可执行的调用示例",
+      "evidence": {
+        "entry": "dim-leader:ai-export",
+        "package": "dim-leader",
+        "source_file": "dim-leader/dim-leader.lsp",
+        "line": 2119
+      },
+      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
+    },
+    {
       "id": "example:dim-leader:ai-run",
       "kind": "example-missing",
       "priority": "P2",
@@ -3453,6 +3466,19 @@
         "package": "dim-leader",
         "source_file": "dim-leader/dim-leader.lsp",
         "line": 1925
+      },
+      "acceptance": "returns 非空；doc 与实现一致"
+    },
+    {
+      "id": "returns:dim-leader:ai-export",
+      "kind": "returns-missing",
+      "priority": "P2",
+      "title": "为 dim-leader:ai-export 明确返回值说明",
+      "evidence": {
+        "entry": "dim-leader:ai-export",
+        "package": "dim-leader",
+        "source_file": "dim-leader/dim-leader.lsp",
+        "line": 2119
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

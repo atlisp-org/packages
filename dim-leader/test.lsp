@@ -41,7 +41,7 @@
   (dim-leader:test-check name ok))
 
 (defun dim-leader:test-run (/ ok p1 p2 g g2 placed boxes cands c res1 res2
-                              r1 plan recs le route hs vs)
+                              r1 plan recs le route hs vs crow)
   "运行 dim-leader 纯核心单测，返回 T 全部通过 / nil 有失败。"
   (setq dim-leader:*test-pass* 0
         dim-leader:*test-fail* 0
@@ -117,6 +117,42 @@
          (dim-leader:layout-align-p 8)
          (not (dim-leader:layout-align-p nil))
          (not (dim-leader:layout-align-p "4"))))
+
+  ;; ------------------------------------------------------------------
+  ;; 标注表导出（F6）：行构造、数值格式与 CSV 转义纯函数
+  ;; ------------------------------------------------------------------
+  (dim-leader:test-check "annotation-header 4 列"
+    (equal '("序号" "圆心X" "圆心Y" "文本") (dim-leader:annotation-header)))
+  (dim-leader:test-check "coord-str 去尾零/整数/负数"
+    (and (equal "1234.5" (dim-leader:coord-str 1234.5))
+         (equal "0" (dim-leader:coord-str 0.0))
+         (equal "-12.25" (dim-leader:coord-str -12.25))))
+  (setq crow (dim-leader:pair-row '(10.5 -2.25 0.0) "A-1" 3))
+  (dim-leader:test-check "pair-row 生成记录"
+    (equal '("3" "10.5" "-2.25" "A-1") crow))
+  (dim-leader:test-check "annotation-rows 保持顺序并取文本"
+    (equal '(("1" "1" "2" "") ("2" "3" "4" ""))
+           (dim-leader:annotation-rows
+             (list (list '(1.0 2.0) nil 1)
+                   (list '(3.0 4.0) nil -1)))))
+  (dim-leader:test-check "valid-pt-p 接受 2D/3D 点拒绝非法"
+    (and (dim-leader:valid-pt-p '(0 0 0))
+         (dim-leader:valid-pt-p '(0.0 1.0))
+         (not (dim-leader:valid-pt-p nil))
+         (not (dim-leader:valid-pt-p '(0)))
+         (not (dim-leader:valid-pt-p '("a" 0)))))
+  (dim-leader:test-check "csv-escape 普通/逗号/引号/换行"
+    (and (equal "abc" (dim-leader:csv-escape "abc"))
+         (equal "\"a,b\"" (dim-leader:csv-escape "a,b"))
+         (equal "\"a\"\"b\"" (dim-leader:csv-escape "a\"b"))
+         (equal "\"a\nb\"" (dim-leader:csv-escape "a\nb"))))
+  (dim-leader:test-check "csv-line 拼接字段"
+    (equal "1,10,20,\"a,b\""
+           (dim-leader:csv-line '("1" "10" "20" "a,b"))))
+  (dim-leader:test-check "csv-lines 表头+数据行"
+    (equal '("序号,圆心X,圆心Y,文本" "1,10.5,-2.25,A-1")
+           (dim-leader:csv-lines
+             (list (dim-leader:pair-row '(10.5 -2.25) "A-1" 1)))))
 
   ;; ------------------------------------------------------------------
   ;; 配置数值边界（N9/I13）

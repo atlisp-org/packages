@@ -74,7 +74,7 @@ INSERT/ELLIPSE/SPLINE，其余类型跳过并计入 `skipped`。
 | P1 | mini_path | 最短路径描边 | 图论最短路（iMini 为 C++），LISP 可用 Dijkstra 近似 |
 | P1 | mini_pline_divide | 按面积分封闭多段线 | 二分法求分割线位置 |
 | P1 | mini_curve_div / mini_divide_sp | 加线等分 / 等弦长均分曲线 | 与 curve:* 库结合 |
-| P1 | mini_trans_reg | 四边形变形 | 四点透视变换矩阵 |
+| P1 | mini_trans_reg | 四边形变形 | ✅ 已实现 `at-edit:ai-trans-reg` / `at-edit:trans-reg` / `C:TRANSREG`（trans-reg.lsp：四点射影矩阵求解+图元几何点变换，支持 LINE/LWPOLYLINE/POLYLINE/POINT/TEXT/MTEXT/ATTRIB/ATTDEF/SOLID/TRACE/3DFACE；可选保留源图元） |
 | P1 | mini_CopyAlongCurve | 沿路径无缝复制 | ✅ 已实现 `at-edit:ai-copy-along-curve` / `at-edit:copy-along-curve` / `C:COPYALONGCURVE`（按弧长等距复制，支持份数/间距与路径切线对齐） |
 | P2 | mini_freehand | 手绘抖动效果 | 线段加随机扰动 |
 | P2 | mini_mpolyout | 带宽度多段线变线框 | 宽度轮廓展开 |
@@ -199,3 +199,9 @@ INSERT/ELLIPSE/SPLINE，其余类型跳过并计入 `skipped`。
 ## 补充十（2026-12-08）
 
 - 旋转视图改为 `UCS Z + PLAN C + UCS W`（VIEWTWIST 只读、直接 setvar 会被拒绝）；CAD 实测 0.5 → VIEWTWIST 0.5，重置 0。
+
+## 补充十一（2026-12-28）
+
+- 新增 `trans-reg.lsp`：`at-edit:trans-reg-solve`（4 组对应点高斯消元求 3×3 射影矩阵）、`at-edit:trans-reg-apply`、`at-edit:ai-trans-reg`、`at-edit:trans-reg`、`C:TRANSREG`，菜单「编辑扩展6 > 四边形变形」。
+- 支持 LINE/LWPOLYLINE/POLYLINE/POINT/TEXT/MTEXT/ATTRIB/ATTDEF/SOLID/TRACE/3DFACE 的几何点变换；`copy` 非 nil 时保留源图元，退化/共线四点返回 nil。
+- CAD 实测（AutoCAD 2022）：单位方形→梯形四角回代全部吻合，LINE/LWPOLYLINE 顶点变换正确，copy 模式保留源件，共线四点返回 nil。

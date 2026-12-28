@@ -12,6 +12,7 @@
         (:URL . "http://atlisp.cn")
         (:FILES "at-edit"
             "transform"
+            "trans-reg"
             "four-param"
             "edit-ext"
             "array-ext"

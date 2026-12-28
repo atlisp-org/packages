@@ -23,6 +23,7 @@ CAD 命令行：`@I at-edit` 或 `(@:package-install "at-edit")`。
 | `at-edit:excopy` | 复制增强（支持块内实体、多次复制） |
 | `at-edit:exmirror` | 镜像增强（保留原件可选） |
 | `at-edit:four-param` / `C:4PARAM` | 四参数坐标转换（转点/选中集/全图） |
+| `at-edit:trans-reg` / `C:TRANSREG` | 四边形变形（源四边形 4 角点 → 目标四边形 4 角点，射影变换） |
 | `at-edit:exerase` | 删除增强（支持块内实体） |
 | `at-edit:mstretch` | 多窗口拉伸 |
 | `at-edit:rotate-center` | 批量中心旋转（绕各自形心） |
@@ -72,6 +73,7 @@ CAD 命令行：`@I at-edit` 或 `(@:package-install "at-edit")`。
 | `at-edit:ai-excopy` | ents p1 p2 [n] | 复制，n 缺省 1 |
 | `at-edit:ai-exmirror` | ents mp1 mp2 [copy] | 镜像，copy 缺省 T 保留原件 |
 | `at-edit:ai-four-param` | ents src dst [mode] | 四参数转换；mode=`POINT`/`SELECT`/`ALL`，返回点或 `(处理数 跳过数)` |
+| `at-edit:ai-trans-reg` | ents src dst [copy] | 四边形变形：src/dst 为四角点表（或 4 顶点多段线图元名），copy 非 nil 保留源件 |
 | `at-edit:ai-exerase` | ents | 删除（含块内实体） |
 | `at-edit:ai-mstretch` | ents windows disp | windows 为 `((p1 p2) ...)` 窗口对角点 |
 | `at-edit:ai-rotate-center` | ents ang | 绕各实体形心旋转，角度制 |

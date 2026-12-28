@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T19:13:35+08:00",
+    "generated": "2026-12-28T19:28:50+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1074
+    "entry_count": 1075
   },
   "packages": [
     {
@@ -146,7 +146,7 @@
       "version": "0.2.10",
       "category": "通用",
       "description": "全能编辑工具：缩放/移动/复制/镜像增强、动态偏移、全能修剪、打断、多段线编辑、布尔运算、轮廓提取、变形、遮罩等，复现 iMini 编辑类命令。",
-      "ai_entries": 137
+      "ai_entries": 138
     },
     {
       "name": "at-elec",
@@ -8815,6 +8815,26 @@
       "doc": "描图（简化）：把选中的图元整体偏移复制一遍，返回新图元表。",
       "returns": "ename 列表或 nil",
       "example": "(at-edit:ai-trace-copy (pickset:to-list (ssget)) 20 0 nil)"
+    },
+    {
+      "name": "at-edit:ai-trans-reg",
+      "package": "at-edit",
+      "namespace": "at-edit",
+      "local_name": "ai-trans-reg",
+      "params": [
+        "ents",
+        "src",
+        "dst",
+        "copy"
+      ],
+      "source_file": "at-edit/trans-reg.lsp",
+      "line": 270,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：四边形变形（四点透视变换）。把 src 四边形区域按透视映射变到 dst 四边形，\n   对选中图元几何点应用变换，返回处理后的图元名表，失败返回 nil。\n   ents: 图元（选择集/图元名/列表）；src/dst: 四个对应角点表（或 4 顶点多段线\n   图元名），顺序一一对应；copy: 非 nil 且非 0 时保留源图元、变换副本，缺省原位变换。\n   支持 LINE/LWPOLYLINE/POLYLINE/POINT/TEXT/MTEXT/ATTRIB/ATTDEF/SOLID/TRACE/\n   3DFACE；其余类型跳过。示例:\n   (at-edit:ai-trans-reg (pickset:to-list (ssget))\n     '((0 0) (100 0) (100 100) (0 100))\n     '((0 0) (120 10) (110 90) (-10 100)) nil)",
+      "returns": "图元名列表或 nil",
+      "example": "(at-edit:ai-trans-reg (ssget) '((0 0) (10 0) (10 10) (0 10)) '((0 0) (20 0) (20 5) (0 5)) nil)"
     },
     {
       "name": "at-edit:ai-triangle",

@@ -380,10 +380,10 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 14,
-      "defuns": 476,
-      "ai_entries": 137,
-      "menus": 23,
+      "files": 15,
+      "defuns": 488,
+      "ai_entries": 138,
+      "menus": 24,
       "namespaces": [
         "at-edit"
       ],

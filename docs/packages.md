@@ -23,7 +23,7 @@
 | at-digital | core | 0.4.0 | 8 | 93 | 11 | 3 | at-digital | ✓ | — |
 | at-dim | core | 0.0.40 | 26 | 332 | 75 | 34 | @dim, at-dim | ✓ | — |
 | at-documents | core | 0.6.42 | 2 | 6 | 0 | 0 | @doc, at-documents | ✓ | — |
-| at-edit | core | 0.2.10 | 14 | 476 | 137 | 23 | at-edit | ✓ | — |
+| at-edit | core | 0.2.10 | 15 | 488 | 138 | 24 | at-edit | ✓ | — |
 | at-elec | core | 0.1.4 | 5 | 75 | 13 | 2 | @elec | ✓ | — |
 | at-evac | core | 0.2.0 | 12 | 136 | 4 | 1 | at-evac | ✓ | ✓ |
 | at-green | core | 0.0.1 | 2 | 22 | 2 | 1 | at-green | ✓ | — |

@@ -735,6 +735,135 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
             (setq results (cons result results)))
           (reverse results))))))
 
+(defun dim-leader:mtext-p (dat)
+  "判断 DXF 数据表 dat 是否为 MTEXT 图元。"
+  (and (listp dat) (= "MTEXT" (cdr (assoc 0 dat)))))
+
+(defun dim-leader:mtext-raw-string (dat / s)
+  "拼接 MTEXT 的组码 3 续段与组码 1 主串，返回原始字符串（可能含格式码）。"
+  (setq s "")
+  (foreach kv dat
+    (if (and (member (car kv) '(1 3)) (stringp (cdr kv)))
+      (setq s (strcat s (cdr kv)))))
+  s)
+
+(defun dim-leader:mtext-plain-text (s / n i out ch nx j)
+  "把 MTEXT 原始字符串 s 转为纯文本：去花括号与格式码，将 \\P 转为换行。"
+  (if (not (stringp s)) (setq s ""))
+  (setq n (strlen s) i 1 out "")
+  (while (<= i n)
+    (setq ch (substr s i 1))
+    (cond
+      ((= ch "\\")
+       (setq i (1+ i))
+       (if (<= i n)
+         (progn
+           (setq nx (substr s i 1))
+           (cond
+             ((or (= nx "\\") (= nx "{") (= nx "}"))
+              (setq out (strcat out nx) i (1+ i)))
+             ((= nx "P")
+              (setq out (strcat out "\n") i (1+ i)))
+             ((= nx "~")
+              (setq out (strcat out " ") i (1+ i)))
+             ((member (strcase nx)
+                      '("F" "H" "C" "W" "Q" "T" "A" "D" "X" "S" "P"))
+              (setq j (vl-string-search ";" s (1- i)))
+              (if j
+                (setq i (+ j 2))
+                (setq i (1+ i))))
+             ((member (strcase nx) '("L" "O" "K"))
+              (setq i (1+ i)))
+             (t
+              (setq out (strcat out nx) i (1+ i)))))))
+      ((or (= ch "{") (= ch "}"))
+       (setq i (1+ i)))
+      ((= ch "\r")
+       (setq i (1+ i)))
+      (t
+       (setq out (strcat out ch) i (1+ i)))))
+  out)
+
+(defun dim-leader:split-lines (s / lines p idx)
+  "按换行符 \\n 把字符串 s 拆成行表（至少返回一个元素）。"
+  (if (not (stringp s)) (setq s ""))
+  (setq lines nil p 0)
+  (while (setq idx (vl-string-search "\n" s p))
+    (setq lines (cons (substr s (1+ p) (- idx p)) lines)
+          p (1+ idx)))
+  (setq lines (cons (substr s (1+ p)) lines))
+  (reverse lines))
+
+(defun dim-leader:text-rotation (dat / rot dir)
+  "取文本旋转角（弧度）：优先组码 50；MTEXT 缺失时按方向向量 11 反算。"
+  (setq rot (cdr (assoc 50 dat)))
+  (if (not (numberp rot))
+    (if (and (dim-leader:mtext-p dat)
+             (setq dir (cdr (assoc 11 dat)))
+             (listp dir) (numberp (car dir)) (numberp (cadr dir))
+             (or (/= 0.0 (car dir)) (/= 0.0 (cadr dir))))
+      (setq rot (atan (cadr dir) (car dir)))
+      (setq rot 0.0)))
+  rot)
+
+(defun dim-leader:text-anchor (dat / ap)
+  "取文本匹配用插入点：TEXT 取组码 11（缺失回退 10），MTEXT 取组码 10（11 是方向向量）。"
+  (if (dim-leader:mtext-p dat)
+    (setq ap (cdr (assoc 10 dat)))
+    (progn
+      (setq ap (cdr (assoc 11 dat)))
+      (if (null ap) (setq ap (cdr (assoc 10 dat))))))
+  ap)
+
+(defun dim-leader:text-attachment (hj vj / col row)
+  "把水平/垂直对齐 (hj vj) 映射为 MTEXT 组码 71 的附着点 1..9。
+hj: 0 左 / 1 中 / 2 右；vj: 0 基线与 1 底同底对齐 / 2 居中 / 3 顶对齐。"
+  (if (not (numberp hj)) (setq hj 0))
+  (if (not (numberp vj)) (setq vj 0))
+  (setq col (cond ((= hj 1) 2) ((= hj 2) 3) (t 1))
+        row (cond ((= vj 3) 1) ((= vj 2) 2) (t 3)))
+  (+ (* (1- row) 3) col))
+
+(defun dim-leader:mtext-extents (dat / txt lines ln h refw spacing lh maxw nl
+                                      cnt lw w42 h43 dir att bw bh ha va x0 y0)
+  "按 MTEXT 的 71(附着点)/72(绘制方向)/41(参考宽度) 与多行文本估算局部包围盒 (t1 t2)。"
+  (setq h (cdr (assoc 40 dat)))
+  (if (not (and (numberp h) (> h 0.0))) (setq h 2.5))
+  (setq txt (dim-leader:mtext-plain-text (dim-leader:mtext-raw-string dat))
+        lines (dim-leader:split-lines txt)
+        refw (cdr (assoc 41 dat)))
+  (if (not (and (numberp refw) (> refw 0.0))) (setq refw 0.0))
+  (setq spacing (cdr (assoc 44 dat)))
+  (if (not (and (numberp spacing) (> spacing 0.0))) (setq spacing 1.0))
+  (setq lh (* h 1.5 spacing)
+        maxw 0.0
+        nl 0)
+  (foreach ln lines
+    (setq lw (* (strlen ln) h 0.6))
+    (if (> lw maxw) (setq maxw lw))
+    (if (> refw 0.0)
+      (setq cnt (max 1 (fix (1+ (/ (max 0.0 (- lw 0.001)) refw)))))
+      (setq cnt 1))
+    (setq nl (+ nl cnt)))
+  (if (< maxw 0.001) (setq maxw h))
+  (if (and (> refw 0.0) (> maxw refw)) (setq maxw refw))
+  (setq w42 (cdr (assoc 42 dat))
+        h43 (cdr (assoc 43 dat)))
+  (if (not (and (numberp w42) (> w42 0.0))) (setq w42 maxw))
+  (if (not (and (numberp h43) (> h43 0.0))) (setq h43 (* (max 1 nl) lh)))
+  (setq dir (cdr (assoc 72 dat)))
+  (if (not (numberp dir)) (setq dir 1))
+  (if (member dir '(3 4))
+    (setq bw h43 bh w42)
+    (setq bw w42 bh h43))
+  (setq att (cdr (assoc 71 dat)))
+  (if (not (and (numberp att) (>= att 1) (<= att 9))) (setq att 1))
+  (setq ha (rem (1- att) 3)
+        va (fix (/ (1- att) 3))
+        x0 (cond ((= ha 0) 0.0) ((= ha 1) (- (/ bw 2.0))) (t (- bw)))
+        y0 (cond ((= va 0) (- bh)) ((= va 1) (- (/ bh 2.0))) (t 0.0)))
+  (list (list x0 y0 0.0) (list (+ x0 bw) (+ y0 bh) 0.0)))
+
 (defun dim-leader:text-fallback-width (dat / txt h wf w)
   (setq txt (cdr (assoc 1 dat))
         h (cdr (assoc 40 dat))
@@ -751,40 +880,49 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
 ;; 优先用原生 textbox；不可用或返回畸形时，按字符数估算宽高构造 (0,0)-(w,h)。
 ;; 这是全包唯一的 textbox 兜底入口，text-metrics 与 text-box 都走这里。
 (defun dim-leader:text-extents (dat / tb t1 t2 w h)
-  "返回文本局部包围盒 (t1 t2)，textbox 不可用时按估算宽高构造。"
-  (setq tb (vl-catch-all-apply 'textbox (list dat)))
-  (if (and (not (vl-catch-all-error-p tb))
-           (listp tb) (car tb) (cadr tb)
-           (listp (car tb)) (listp (cadr tb))
-           (numberp (caar tb)) (numberp (cadr (car tb)))
-           (numberp (caar (cdr tb))) (numberp (cadr (cadr tb))))
-    (setq t1 (car tb) t2 (cadr tb))
+  "返回文本局部包围盒 (t1 t2)；MTEXT 走多行盒估算，TEXT 优先 textbox，不可用时按估算宽高构造。"
+  (if (dim-leader:mtext-p dat)
+    (dim-leader:mtext-extents dat)
     (progn
-      (setq h (cdr (assoc 40 dat)))
-      (if (not (and (numberp h) (> h 0.0))) (setq h 2.5))
-      (setq w (dim-leader:text-fallback-width dat)
-            t1 (list 0.0 0.0 0.0)
-            t2 (list w h 0.0))))
-  (list t1 t2))
+      (setq tb (vl-catch-all-apply 'textbox (list dat)))
+      (if (and (not (vl-catch-all-error-p tb))
+               (listp tb) (car tb) (cadr tb)
+               (listp (car tb)) (listp (cadr tb))
+               (numberp (caar tb)) (numberp (cadr (car tb)))
+               (numberp (caar (cdr tb))) (numberp (cadr (cadr tb))))
+        (setq t1 (car tb) t2 (cadr tb))
+        (progn
+          (setq h (cdr (assoc 40 dat)))
+          (if (not (and (numberp h) (> h 0.0))) (setq h 2.5))
+          (setq w (dim-leader:text-fallback-width dat)
+                t1 (list 0.0 0.0 0.0)
+                t2 (list w h 0.0))))
+      (list t1 t2))))
 
 ;; 统一取文本度量，供各布局复用，避免逐布局复制 11/10 + 40 + 41 + textbox 兜底逻辑。
 ;; 返回 (rx ry w h layer rot)：
 ;;   rx ry 锚点（组码 11，不存在回退 10），w/h 排版宽高，layer 图层，rot 组码 50(弧度)。
 ;; ent 非法或空实体返回 nil。
 (defun dim-leader:text-metrics (ent / dat ref tm w h rot)
-  "返回 TEXT 的度量 (rx ry w h layer rot)，失败返回 nil。"
+  "返回 TEXT/MTEXT 的度量 (rx ry w h layer rot)，失败返回 nil。
+TEXT 的 h 取组码 40；MTEXT 的 w/h 取多行局部盒尺寸，锚点取组码 10。"
   (setq dat (entget ent))
   (if (null dat)
     nil
     (progn
-      (setq ref (cdr (assoc 11 dat)))
-      (if (null ref) (setq ref (cdr (assoc 10 dat))))
-      (setq h (cdr (assoc 40 dat)))
-      (if (not (and (numberp h) (> h 0.0))) (setq h 2.5))
       (setq tm (dim-leader:text-extents dat)
             w (abs (- (car (cadr tm)) (caar tm)))
-            rot (cdr (assoc 50 dat)))
-      (if (not (numberp rot)) (setq rot 0.0))
+            rot (dim-leader:text-rotation dat))
+      (if (dim-leader:mtext-p dat)
+        (setq ref (cdr (assoc 10 dat))
+              h (abs (- (cadr (cadr tm)) (cadr (car tm)))))
+        (progn
+          (setq ref (cdr (assoc 11 dat)))
+          (if (null ref) (setq ref (cdr (assoc 10 dat))))
+          (setq h (cdr (assoc 40 dat)))
+          (if (not (and (numberp h) (> h 0.0))) (setq h 2.5))))
+      (if (not ref) (setq ref '(0.0 0.0 0.0)))
+      (if (not (numberp h)) (setq h 2.5))
       (list (car ref) (cadr ref) w h (cdr (assoc 8 dat)) rot))))
 
 ;; 计算一个文本当前的包围盒 (bl br bb bt)，用于作为障碍物
@@ -794,15 +932,14 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
 ;; 返回 (bl br bb bt)，输入非法或空实体返回 nil。
 (defun dim-leader:text-box (ent / dat p0 ang sinrot cosrot ext t1 t2
                             x1 y1 x2 y2 x3 y3 x4 y4 xs ys)
-  "计算 TEXT 的世界坐标轴对齐包围盒，返回 (bl br bb bt)，失败返回 nil。"
+  "计算 TEXT/MTEXT 的世界坐标轴对齐包围盒，返回 (bl br bb bt)，失败返回 nil。"
   (setq dat (entget ent))
   (if (null dat)
     nil
     (progn
       (setq p0 (cdr (assoc 10 dat)))
       (if (null p0) (setq p0 (list 0.0 0.0 0.0)))
-      (setq ang (cdr (assoc 50 dat)))
-      (if (not (numberp ang)) (setq ang 0.0))
+      (setq ang (dim-leader:text-rotation dat))
       (setq sinrot (sin ang) cosrot (cos ang)
             ext (dim-leader:text-extents dat)
             t1 (car ext) t2 (cadr ext)
@@ -838,26 +975,39 @@ b 越界的判据是其联合包围盒超出了 [gminx, gminx+nx*cw] x [gminy, g
           (member (strcase v) '("SELECTION" "SELECT" "2" "当前选择集"))) 2)
     (t nil)))
 
-(defun dim-leader:ss-enames (ss typ / i e dat lst)
-  "从选择集 ss 取 DXF 类型为 typ 的图元名表（保持选择集顺序）。不释放 ss，调用方负责置 nil。"
+(defun dim-leader:types-filter (typ / s x)
+  "把类型名或类型名表转为 ssget 组码 0 使用的逗号分隔过滤串。"
+  (if (listp typ)
+    (progn
+      (setq s "")
+      (foreach x typ
+        (setq s (if (= s "") x (strcat s "," x))))
+      s)
+    typ))
+
+(defun dim-leader:ss-enames (ss typ / i e dat lst ty)
+  "从选择集 ss 取 DXF 类型为 typ（可为字符串或字符串表）的图元名表。
+保持选择集顺序；不释放 ss，调用方负责置 nil。"
   (setq lst nil i 0)
   (if ss
     (while (< i (sslength ss))
       (setq e (ssname ss i)
-            dat (entget e))
-      (if (= typ (cdr (assoc 0 dat)))
+            dat (entget e)
+            ty (cdr (assoc 0 dat)))
+      (if (if (listp typ) (member ty typ) (= typ ty))
         (setq lst (cons e lst)))
       (setq i (1+ i))))
   (reverse lst))
 
-(defun dim-leader:scope-enames (scope typ / sc ss lst)
-  "按选择范围 scope 收集类型 typ 的图元名表（保持选择集顺序）并释放选择集。
+(defun dim-leader:scope-enames (scope typ / sc ss lst filter)
+  "按选择范围 scope 收集类型 typ（字符串或字符串表）的图元名表，并释放选择集。
 scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ssget \"_I\")。"
-  (setq sc (dim-leader:normalize-scope scope))
+  (setq sc (dim-leader:normalize-scope scope)
+        filter (dim-leader:types-filter typ))
   (cond
     ((null sc) nil)
     ((= sc 1)
-     (setq ss (ssget "_X" (list (cons 0 typ) (cons 410 (getvar "CTAB"))))
+     (setq ss (ssget "_X" (list (cons 0 filter) (cons 410 (getvar "CTAB"))))
            lst (dim-leader:ss-enames ss typ)
            ss nil))
     ((= sc 2)
@@ -865,7 +1015,7 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
            lst (dim-leader:ss-enames ss typ)
            ss nil))
     (t
-     (setq ss (ssget "_X" (list (cons 0 typ)))
+     (setq ss (ssget "_X" (list (cons 0 filter)))
            lst (dim-leader:ss-enames ss typ)
            ss nil)))
   lst)
@@ -921,10 +1071,9 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
         texts nil)
   (foreach ent ents
     (setq dat (entget ent))
-    (if (= "TEXT" (cdr (assoc 0 dat)))
+    (if (and dat (member (cdr (assoc 0 dat)) '("TEXT" "MTEXT")))
       (progn
-        (setq ap (cdr (assoc 11 dat)))
-        (if (null ap) (setq ap (cdr (assoc 10 dat))))
+        (setq ap (dim-leader:text-anchor dat))
         (if ap (setq texts (cons (cons ent ap) texts))))))
   (setq cands nil)
   (foreach ctr centers
@@ -948,8 +1097,8 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
   (reverse res))
 
 (defun dim-leader:match-texts (centers / ents)
-  "全图匹配文本（保持旧接口，等价于范围 0）。"
-  (setq ents (dim-leader:scope-enames 0 "TEXT"))
+  "全图匹配 TEXT/MTEXT 文本（保持旧接口，等价于范围 0）。"
+  (setq ents (dim-leader:scope-enames 0 '("TEXT" "MTEXT")))
   (dim-leader:match-texts-from centers ents))
 
 ;; ---------------------------------------------------------------------------
@@ -1492,29 +1641,51 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
 ;; ---------------------------------------------------------------------------
 ;; 4. 放置文本：把锚点(10/11) 移到 (ax ay)，并设置旋转角 rot
 ;; ---------------------------------------------------------------------------
-(defun dim-leader:place-text (ent ax ay rot / dat z rad)
-  (setq dat (entget ent)
-        z (caddr (cdr (assoc 10 dat))))
-  (if (null z) (setq z 0.0))
-  ;; 该 CAD 的角度组码以弧度计，90° 需写 pi/2
-  (setq rad (if (= rot 90) (/ pi 2.0) 0.0)
-        dat (dim-leader:setd dat 10 (list ax ay z))
-        dat (dim-leader:setd dat 11 (list ax ay z))
-        dat (dim-leader:setd dat 50 rad))
-  (if (entmod dat) ent))
+(defun dim-leader:place-text (ent ax ay rot / dat z rad mtext dv)
+  "移动文本 ent 的锚点到 (ax ay) 并设置旋转角 rot（0/90 度）。
+TEXT 写 10/11/50；MTEXT 写 10/50 并同步方向向量 11，保留原 71/72/73。成功返回 ent。"
+  (setq dat (entget ent))
+  (if (null dat)
+    nil
+    (progn
+      (setq z (caddr (cdr (assoc 10 dat))))
+      (if (null z) (setq z 0.0))
+      ;; 该 CAD 的角度组码以弧度计，90° 需写 pi/2
+      (setq rad (if (= rot 90) (/ pi 2.0) 0.0)
+            mtext (dim-leader:mtext-p dat)
+            dv (if (= rot 90) (list 0.0 1.0 0.0) (list 1.0 0.0 0.0))
+            dat (dim-leader:setd dat 10 (list ax ay z))
+            dat (dim-leader:setd dat 50 rad))
+      (if mtext
+        (setq dat (dim-leader:setd dat 11 dv))
+        (setq dat (dim-leader:setd dat 11 (list ax ay z))))
+      (if (entmod dat) ent))))
 
 ;; 放置文本并指定水平/垂直对齐(72/73)，用于四向布局
-(defun dim-leader:place-text-j (ent ax ay rot hj vj / dat z rad)
-  (setq dat (entget ent)
-        z (caddr (cdr (assoc 10 dat))))
-  (if (null z) (setq z 0.0))
-  (setq rad (if (= rot 90) (/ pi 2.0) 0.0)
-        dat (dim-leader:setd dat 10 (list ax ay z))
-        dat (dim-leader:setd dat 11 (list ax ay z))
-        dat (dim-leader:setd dat 50 rad)
-        dat (dim-leader:setd dat 72 hj)
-        dat (dim-leader:setd dat 73 vj))
-  (if (entmod dat) ent))
+(defun dim-leader:place-text-j (ent ax ay rot hj vj / dat z rad mtext dv att)
+  "放置文本并设置对齐：TEXT 写 72/73；MTEXT 将 hj/vj 映射为附着点 71 并同步 11 方向向量。"
+  (setq dat (entget ent))
+  (if (null dat)
+    nil
+    (progn
+      (setq z (caddr (cdr (assoc 10 dat))))
+      (if (null z) (setq z 0.0))
+      (setq rad (if (= rot 90) (/ pi 2.0) 0.0)
+            mtext (dim-leader:mtext-p dat)
+            dv (if (= rot 90) (list 0.0 1.0 0.0) (list 1.0 0.0 0.0))
+            dat (dim-leader:setd dat 10 (list ax ay z))
+            dat (dim-leader:setd dat 50 rad))
+      (if mtext
+        (progn
+          (setq att (dim-leader:text-attachment hj vj)
+                dat (dim-leader:setd dat 11 dv)
+                dat (dim-leader:setd dat 71 att))
+          (if (entmod dat) ent))
+        (progn
+          (setq dat (dim-leader:setd dat 11 (list ax ay z))
+                dat (dim-leader:setd dat 72 hj)
+                dat (dim-leader:setd dat 73 vj))
+          (if (entmod dat) ent))))))
 
 ;; ---------------------------------------------------------------------------
 ;; 5. 创建多段线引线（点表任意段）
@@ -1555,14 +1726,14 @@ scope 0=全图，1=当前空间(按 CTAB 对应的布局)，2=当前预选集(ss
   err)
 
 (defun dim-leader:snapshot-text (ent / dat snap code)
-  "保存文字实体 ent 的 10/11/50/72/73 组码，供写入失败或异常时回滚。返回组码 alist。"
+  "保存文字实体 ent 的 10/11/50/71/72/73 组码，供写入失败或异常时回滚。返回组码 alist。"
   (setq dat (entget ent) snap nil)
-  (foreach code '(10 11 50 72 73)
+  (foreach code '(10 11 50 71 72 73)
     (setq snap (cons (cons code (cdr (assoc code dat))) snap)))
   (reverse snap))
 
 (defun dim-leader:restore-text (ent snap / res dat kv code val old)
-  "按快照 snap 恢复文字实体 ent 的 10/11/50/72/73 组码。返回 T 表示恢复成功，否则 nil。"
+  "按快照 snap 恢复文字实体 ent 的 10/11/50/71/72/73 组码。返回 T 表示恢复成功，否则 nil。"
   (setq res (vl-catch-all-apply 'entget (list ent)))
   (if (or (null res) (vl-catch-all-error-p res))
     nil
@@ -1754,10 +1925,10 @@ palette/unplaced/chip-error），scope 非法返回 nil。
           (if (null ss)
             (princ "\n提示: 选择范围为当前选择集，但当前没有预选图元。")
             (setq arcents (dim-leader:ss-enames ss "ARC")
-                  textents (dim-leader:ss-enames ss "TEXT")))
+                  textents (dim-leader:ss-enames ss '("TEXT" "MTEXT"))))
           (setq ss nil))
         (setq arcents (dim-leader:scope-enames sc "ARC")
-              textents (dim-leader:scope-enames sc "TEXT")))
+              textents (dim-leader:scope-enames sc '("TEXT" "MTEXT"))))
       (setq centers (dim-leader:find-centers-from arcents)
             matched (if centers (dim-leader:match-texts-from centers textents) nil)
             obstacles (if matched (dim-leader:obstacles-from matched textents) nil)
@@ -1948,12 +2119,17 @@ leader-width/palette/unplaced/chip-error），否则 nil。
   s)
 
 (defun dim-leader:text-string (ent / dat txt)
-  "取 TEXT/MTEXT 图元文本字符串（组码 1）；ent 为空或取不到时返回空串。"
+  "取 TEXT/MTEXT 图元文本字符串；MTEXT 拼接组码 3/1 并转纯文本；ent 无效返回空串。"
   (if ent
     (progn
-      (setq dat (entget ent)
-            txt (cdr (assoc 1 dat)))
-      (if (stringp txt) txt ""))
+      (setq dat (entget ent))
+      (cond
+        ((null dat) "")
+        ((dim-leader:mtext-p dat)
+         (dim-leader:mtext-plain-text (dim-leader:mtext-raw-string dat)))
+        (t
+         (setq txt (cdr (assoc 1 dat)))
+         (if (stringp txt) txt ""))))
     ""))
 
 (defun dim-leader:pair-row (ctr txt idx)
@@ -2058,10 +2234,10 @@ scope 同 dim-leader:compute（nil 取配置），非法返回 nil。"
           (if (null ss)
             (princ "\n提示: 选择范围为当前选择集，但当前没有预选图元。")
             (setq arcents (dim-leader:ss-enames ss "ARC")
-                  textents (dim-leader:ss-enames ss "TEXT")))
+                  textents (dim-leader:ss-enames ss '("TEXT" "MTEXT"))))
           (setq ss nil))
         (setq arcents (dim-leader:scope-enames sc "ARC")
-              textents (dim-leader:scope-enames sc "TEXT")))
+              textents (dim-leader:scope-enames sc '("TEXT" "MTEXT"))))
       (setq centers (dim-leader:find-centers-from arcents))
       (if centers (dim-leader:match-texts-from centers textents)))))
 

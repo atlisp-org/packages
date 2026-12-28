@@ -41,7 +41,7 @@
   (dim-leader:test-check name ok))
 
 (defun dim-leader:test-run (/ ok p1 p2 g g2 placed boxes cands c res1 res2
-                              r1 plan recs le route hs vs crow)
+                              r1 plan recs le route hs vs crow ext dt txt)
   "运行 dim-leader 纯核心单测，返回 T 全部通过 / nil 有失败。"
   (setq dim-leader:*test-pass* 0
         dim-leader:*test-fail* 0
@@ -117,6 +117,69 @@
          (dim-leader:layout-align-p 8)
          (not (dim-leader:layout-align-p nil))
          (not (dim-leader:layout-align-p "4"))))
+
+  ;; ------------------------------------------------------------------
+  ;; MTEXT 支持（F5）：类型判断、锚点/旋转/附着点、多行盒与格式清理
+  ;; ------------------------------------------------------------------
+  (setq dt '((0 . "MTEXT") (1 . "AB") (10 0.0 0.0 0.0) (40 . 2.5)
+             (41 . 0.0) (71 . 1) (72 . 1)))
+  (dim-leader:test-check "mtext-p 区分 MTEXT/TEXT"
+    (and (dim-leader:mtext-p dt)
+         (not (dim-leader:mtext-p '((0 . "TEXT"))))))
+  (dim-leader:test-check "types-filter 字符串/类型表"
+    (and (equal "ARC" (dim-leader:types-filter "ARC"))
+         (equal "TEXT,MTEXT" (dim-leader:types-filter '("TEXT" "MTEXT")))))
+  (dim-leader:test-check "text-anchor MTEXT 取 10 不误用方向向量 11"
+    (and (equal '(5.0 6.0 0.0)
+                (dim-leader:text-anchor
+                  '((0 . "MTEXT") (10 5.0 6.0 0.0) (11 0.0 1.0 0.0))))
+         (equal '(1.0 2.0 0.0)
+                (dim-leader:text-anchor
+                  '((0 . "TEXT") (10 0.0 0.0 0.0) (11 1.0 2.0 0.0))))))
+  (dim-leader:test-check "text-rotation 50 与 MTEXT 方向向量"
+    (and (<= (abs (- (dim-leader:text-rotation '((0 . "MTEXT") (50 . 1.0))) 1.0)) 1.0e-9)
+         (<= (abs (- (dim-leader:text-rotation '((0 . "MTEXT") (11 0.0 1.0 0.0)))
+                     (/ pi 2.0))) 1.0e-9)
+         (<= (abs (- (dim-leader:text-rotation '((0 . "TEXT") (11 0.0 1.0 0.0)))
+                     0.0)) 1.0e-9)))
+  (dim-leader:test-check "text-attachment 映射 hj/vj 到 1..9"
+    (and (= 4 (dim-leader:text-attachment 0 2))
+         (= 6 (dim-leader:text-attachment 2 2))
+         (= 2 (dim-leader:text-attachment 1 3))
+         (= 8 (dim-leader:text-attachment 1 0))))
+  (dim-leader:test-check "mtext-plain-text 去格式码并 \\P 换行"
+    (equal "AB\nC" (dim-leader:mtext-plain-text "{\\fArial|b0;AB}\\PC")))
+  (setq ext (dim-leader:mtext-extents dt))
+  (dim-leader:test-check "mtext-extents 单行 71=1 左上锚点盒"
+    (and (<= (abs (- (car (car ext)) 0.0)) 1.0e-9)
+         (<= (abs (- (cadr (car ext)) -3.75)) 1.0e-9)
+         (<= (abs (- (car (cadr ext)) 3.0)) 1.0e-9)
+         (<= (abs (- (cadr (cadr ext)) 0.0)) 1.0e-9)))
+  (setq ext (dim-leader:mtext-extents
+              '((0 . "MTEXT") (1 . "A\\PB") (40 . 2.5)
+                (41 . 0.0) (71 . 1) (72 . 1))))
+  (dim-leader:test-check "mtext-extents 多行高度翻倍"
+    (<= (abs (- (- (cadr (cadr ext)) (cadr (car ext))) 7.5)) 1.0e-9))
+  (setq ext (dim-leader:mtext-extents
+              '((0 . "MTEXT") (1 . "AB") (40 . 2.5)
+                (41 . 0.0) (71 . 9) (72 . 1))))
+  (dim-leader:test-check "mtext-extents 71=9 右下锚点盒"
+    (and (<= (abs (- (car (car ext)) -3.0)) 1.0e-9)
+         (<= (abs (- (cadr (car ext)) 0.0)) 1.0e-9)
+         (<= (abs (- (car (cadr ext)) 0.0)) 1.0e-9)
+         (<= (abs (- (cadr (cadr ext)) 3.75)) 1.0e-9)))
+  (setq ext (dim-leader:mtext-extents
+              '((0 . "MTEXT") (1 . "AB") (40 . 2.5)
+                (41 . 0.0) (71 . 5) (72 . 1))))
+  (dim-leader:test-check "mtext-extents 71=5 居中锚点盒"
+    (and (<= (abs (/ (+ (car (car ext)) (car (cadr ext))) 2.0)) 1.0e-9)
+         (<= (abs (/ (+ (cadr (car ext)) (cadr (cadr ext))) 2.0)) 1.0e-9)))
+  (setq ext (dim-leader:mtext-extents
+              '((0 . "MTEXT") (1 . "AB") (40 . 2.5)
+                (41 . 0.0) (71 . 1) (72 . 3))))
+  (dim-leader:test-check "mtext-extents 72=3 竖向绘制交换宽高"
+    (and (<= (abs (- (- (car (cadr ext)) (car (car ext))) 3.75)) 1.0e-9)
+         (<= (abs (- (- (cadr (cadr ext)) (cadr (car ext))) 3.0)) 1.0e-9)))
 
   ;; ------------------------------------------------------------------
   ;; 标注表导出（F6）：行构造、数值格式与 CSV 转义纯函数

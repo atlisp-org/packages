@@ -68,7 +68,7 @@
 | cmd-ext | vendor | 0.0.4 | 2 | 0 | 0 | 1 |  | ✓ | — |
 | composing | vendor | 0.0.7 | 4 | 26 | 3 | 7 | composing | ✓ | — |
 | dev-tools | core | 1.3.98 | 23 | 112 | 0 | 0 | @, @dev, dev-tools | ✓ | — |
-| dim-leader | core | 0.0.1 | 5 | 130 | 3 | 2 | dim-leader | ✓ | ✓ |
+| dim-leader | core | 0.0.1 | 5 | 139 | 3 | 2 | dim-leader | ✓ | ✓ |
 | doslib | vendor | 0.0.7 | 2 | 1 | 0 | 0 | doslib | ✓ | — |
 | everything | vendor | 0.0.8 | 2 | 1 | 0 | 1 | everything | ✓ | — |
 | flange | vendor | 0.0.9 | 2 | 2 | 0 | 1 | flange | ✓ | — |

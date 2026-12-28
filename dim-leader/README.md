@@ -1,6 +1,6 @@
 # dim-leader - 圆心引线标注
 
-对"共圆心的两个半圆弧"的圆心，用多段线引线标注其旁的单行文本；文本自动分层、
+对"共圆心的两个半圆弧"的圆心，用多段线引线标注其旁的文本（TEXT/MTEXT）；文本自动分层、
 可多列横向错开、并可按需旋转 90°，使标注文字互不重叠，同时尽量缩短引线。
 
 典型场景：测量图里成片的高程点标注（`161-1261.63` 这类"点号-高程"）挤在一起，
@@ -25,12 +25,12 @@
 
 ```
 ① 找圆心   全图 ARC → 按圆心分组 → 恰好 2 条且各跨 180° 的圆弧 → 取其圆心
-② 配文本   TEXT 的对齐点(组码 11，缺失取 10) 落在 圆心±offset 处 → 一对一贪心匹配
-③ 排布局   按所选布局算法为每个标签选锚点与引线折点
-④ 落图     改写 TEXT 的 10/11/50(/72/73) + 逐条 entmake LWPOLYLINE 引线
+② 配文本   TEXT 取对齐点(组码 11，缺失取 10)，MTEXT 取插入点(组码 10) 落在 圆心±offset 处 → 一对一贪心匹配
+③ 排布局   按所选布局算法为每个标签选锚点与引线折点（MTEXT 按 71 附着点/72 绘制方向/多行估算包围盒）
+④ 落图     改写 TEXT 的 10/11/50(/72/73)；MTEXT 写 10/50/方向向量 11(/71 附着点) + 逐条 entmake LWPOLYLINE 引线
 ```
 
-第 ④ 步会把匹配到的文本**移动**到新位置，原始位置不再保留；未参与标注的 TEXT
+第 ④ 步会把匹配到的文本**移动**到新位置，原始位置不再保留；未参与标注的 TEXT/MTEXT
 会作为障碍物参与避让。
 
 ## 菜单
@@ -156,7 +156,7 @@
 | 函数 | 文件:行 | 说明 |
 |------|---------|------|
 | `dim-leader:find-centers` | dim-leader.lsp:537 | 全图 ARC → 共圆心双半圆弧的圆心表 |
-| `dim-leader:match-texts` | dim-leader.lsp:571 | 圆心与旁侧 TEXT 的一对一贪心匹配 |
+| `dim-leader:match-texts` | dim-leader.lsp:571 | 圆心与旁侧 TEXT/MTEXT 的一对一贪心匹配 |
 | `dim-leader:layout` | dim-leader.lsp:613 | 布局 0 本地错开 |
 | `dim-leader:layout-table` | dim-leader.lsp:751 | 布局 1 右侧表格 |
 | `dim-leader:layout-table-zone` | dim-leader.lsp:803 | 布局 2 分区表格 |
@@ -166,8 +166,8 @@
 | `dim-leader:layout-lanes` | dim-leader.lsp:1062 | 布局 5 分向轨道 |
 | `dim-leader:layout-compact` | chip.lsp:58 | 布局 7 紧凑双侧 |
 | `dim-leader:layout-channels` | channels.lsp:402 | 布局 8 通道布线 |
-| `dim-leader:place-text` | dim-leader.lsp:1139 | 移动文本（10/11/50） |
-| `dim-leader:place-text-j` | dim-leader.lsp:1152 | 移动文本并设水平/垂直对齐（加 72/73） |
+| `dim-leader:place-text` | dim-leader.lsp:1139 | 移动文本（TEXT 写 10/11/50；MTEXT 写 10/50/方向向量 11） |
+| `dim-leader:place-text-j` | dim-leader.lsp:1152 | 移动文本并设对齐（TEXT 加 72/73；MTEXT 映射为附着点 71） |
 | `dim-leader:make-polyline` | dim-leader.lsp:1168 | 生成 LWPOLYLINE 引线 |
 | `dim-leader:compute` | dim-leader.lsp | 只计算布局（选择范围 0/1/2），返回计划 alist，不写图 |
 | `dim-leader:preview` | dim-leader.lsp | 试运行预览：高亮候选文本 + `grvecs` 临时引线，不写图 |
@@ -180,9 +180,9 @@
 | `dim-leader:run-layout` | dim-leader.lsp:1267 | 按布局编号执行（菜单项调用） |
 | `dim-leader:menu-items` | dim-leader.lsp:1275 | 生成菜单项表 |
 | `dim-leader:add-menu` | dim-leader.lsp:1284 | 注册菜单项 |
-| `dim-leader:text-box` | dim-leader.lsp:662 | 文本世界包围盒 |
-| `dim-leader:text-metrics` | dim-leader.lsp:641 | 文本度量 `(rx ry w h layer rot)`，各布局共用 |
-| `dim-leader:text-extents` | dim-leader.lsp:620 | 文本局部盒（`textbox` 兜底唯一入口） |
+| `dim-leader:text-box` | dim-leader.lsp:662 | 文本世界包围盒（TEXT/MTEXT） |
+| `dim-leader:text-metrics` | dim-leader.lsp:641 | 文本度量 `(rx ry w h layer rot)`，各布局共用（TEXT/MTEXT） |
+| `dim-leader:text-extents` | dim-leader.lsp:620 | 文本局部盒（MTEXT 多行盒 / `textbox` 兜底唯一入口） |
 | `dim-leader:text-fallback-width` | dim-leader.lsp:605 | `textbox` 不可用时按字符数估算宽度 |
 | `c:dimleader` / `c:dl` | dim-leader.lsp | 命令行别名 |
 
@@ -281,7 +281,7 @@
 | **布局 6 芯片式实际不可用** | **只喂 5 个点也跑不完**，CAD 阻塞约 10 分钟需人工恢复 | 代价是 `标签数 × 通道候选 × (障碍盒+keepout)`，约 n^1.7 且常数极大。菜单里点错一次就要等 CAD 假死，建议先从菜单摘掉（PLAN.md N16） |
 | `layer` 为空时落 CLAYER | 引线没跟着文字原图层走 | 实现里省略了组码 8（PLAN.md I3） |
 | 只支持 0°/90° 旋转 | 竖排居中文字的避让盒偏半个字长 | `text-box` 忽略 72/73；已在 CAD 上实测复现（PLAN.md I4） |
-| MTEXT 被静默丢弃 | 选了 MTEXT 却不做标注 | 匹配阶段只收 TEXT（PLAN.md I9） |
+| MTEXT 包围盒为估算 | 含复杂格式码/自动换行的 MTEXT 盒可能有偏差 | 已支持 MTEXT 匹配与落图（锚点取 10、附着点 71、方向 72、多行 `\\P`）；盒优先取组码 42/43，缺失时按行宽/行数估算（PLAN.md F5） |
 | 角度组码按弧度 | 换 CAD 可能要改 | 本 CAD 的组码 50/51 以弧度计，`place-text` 按此写入 |
 
 `PLAN.md` 里回滚、UNDO 组与失败计数已在 I5 实现，选择范围与试运行已在 F1 实现；配置对话框等条目尚未实现。

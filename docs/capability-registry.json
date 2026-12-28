@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:19:35+08:00",
+    "generated": "2026-12-29T07:20:43+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -18859,7 +18859,7 @@
         "pt"
       ],
       "source_file": "at-text/text-edit.lsp",
-      "line": 408,
+      "line": 410,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -19027,7 +19027,7 @@
         "height"
       ],
       "source_file": "at-text/text-edit.lsp",
-      "line": 343,
+      "line": 345,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -19478,7 +19478,7 @@
         "layer"
       ],
       "source_file": "at-text/text-edit.lsp",
-      "line": 563,
+      "line": 565,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -19495,7 +19495,7 @@
         "box-ent"
       ],
       "source_file": "at-text/text-edit.lsp",
-      "line": 602,
+      "line": 604,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -19509,7 +19509,7 @@
       "local_name": "ai-tbox-refresh-all",
       "params": [],
       "source_file": "at-text/text-edit.lsp",
-      "line": 621,
+      "line": 623,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -19744,8 +19744,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "文字重排版（AI 入口，无交互）。\n  ents: 文字 ename 列表；cols: 每行个数 (nil=按宽度断行)；\n  row-gap: 行距 (nil=最大字高1.5倍)；x-gap: 水平间距 (nil=最大字高0.5倍)；\n  max-width: 每行最大宽度 (cols 为 nil 时生效，两者皆 nil 则排成一行)。\n  返回移动过的 ename 列表，失败返回 nil。",
-      "returns": "list 或 nil"
+      "doc": "文字重排版（AI 入口，无交互）。\n  ents: 文字 ename 列表；cols: 每行个数 (nil=按宽度断行)；\n  row-gap: 行距 (nil=最大字高1.5倍)；x-gap: 水平间距 (nil=最大字高0.5倍)；\n  max-width: 每行最大宽度 (cols 为 nil 时生效，两者皆 nil 则排成一行)。\n  返回移动过的 ename 列表，失败返回 nil。\n  示例: (@text:ai-text-order (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) 3 nil nil nil)",
+      "returns": "list 或 nil",
+      "example": "(@text:ai-text-order (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) 3 nil nil nil)"
     },
     {
       "name": "@text:ai-text-props",
@@ -19870,7 +19871,7 @@
         "height"
       ],
       "source_file": "at-text/text-edit.lsp",
-      "line": 376,
+      "line": 378,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",

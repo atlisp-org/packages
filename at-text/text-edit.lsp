@@ -219,8 +219,10 @@
   ents: 文字 ename 列表；cols: 每行个数 (nil=按宽度断行)；
   row-gap: 行距 (nil=最大字高1.5倍)；x-gap: 水平间距 (nil=最大字高0.5倍)；
   max-width: 每行最大宽度 (cols 为 nil 时生效，两者皆 nil 则排成一行)。
-  返回移动过的 ename 列表，失败返回 nil。"
+  返回移动过的 ename 列表，失败返回 nil。
+  示例: (@text:ai-text-order (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) 3 nil nil nil)"
   "list 或 nil"
+  "(@text:ai-text-order (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\")))) 3 nil nil nil)"
   (if (null ents)
     (progn (princ "@text:ai-text-order: ents 为空") nil)
     (progn

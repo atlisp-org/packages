@@ -9,11 +9,11 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 231,
+      "total": 230,
       "by_kind": {
         "compliance-mapping": 26,
         "docstring-missing": 1,
-        "example-missing": 107,
+        "example-missing": 106,
         "returns-missing": 97
       },
       "registry_entries": 1159,
@@ -655,7 +655,7 @@
         "entry": "@text:ai-exp-text",
         "package": "at-text",
         "source_file": "at-text/text-edit.lsp",
-        "line": 408
+        "line": 410
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -681,7 +681,7 @@
         "entry": "@text:ai-tbox-refresh",
         "package": "at-text",
         "source_file": "at-text/text-edit.lsp",
-        "line": 602
+        "line": 604
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -695,19 +695,6 @@
         "package": "at-text",
         "source_file": "at-text/misc-ext.lsp",
         "line": 84
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:@text:ai-text-order",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @text:ai-text-order 补可执行的调用示例",
-      "evidence": {
-        "entry": "@text:ai-text-order",
-        "package": "at-text",
-        "source_file": "at-text/text-edit.lsp",
-        "line": 217
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -746,7 +733,7 @@
         "entry": "@text:ai-text2mtext",
         "package": "at-text",
         "source_file": "at-text/text-edit.lsp",
-        "line": 376
+        "line": 378
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },

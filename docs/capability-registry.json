@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T06:30:41+08:00",
+    "generated": "2026-12-29T06:31:34+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -21089,7 +21089,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：导出 (圆心,文本) 标注表。scope 同 dim-leader:ai-run（nil 取配置）；\npt 为 CAD 表格插入点 (x y [z])，nil 不画表格；csv-file 为 CSV 路径，nil 不写文件。\n至少指定 pt 或 csv-file 之一。只识别匹配，不计算布局、不修改已有图形；\n不弹模态框；成功返回结果 alist（字符串键 count/rows/csv/table），\n无配对或任一指定输出失败返回 nil。\n示例: (dim-leader:ai-export 0 '(0 0 0) \"C:/tmp/dim.csv\")"
+      "doc": "AI 调用入口：导出 (圆心,文本) 标注表。scope 同 dim-leader:ai-run（nil 取配置）；\npt 为 CAD 表格插入点 (x y [z])，nil 不画表格；csv-file 为 CSV 路径，nil 不写文件。\n至少指定 pt 或 csv-file 之一。只识别匹配，不计算布局、不修改已有图形；\n不弹模态框。",
+      "returns": "成功返回结果 alist（字符串键 count/rows/csv/table），无配对或任一指定输出失败返回 nil。",
+      "example": "(dim-leader:ai-export 0 '(0 0 0) \"C:/tmp/dim.csv\")"
     },
     {
       "name": "dim-leader:ai-run",

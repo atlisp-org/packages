@@ -2362,9 +2362,9 @@ matched 为 match-texts 结果；不弹模态框，失败只 princ 原因。"
   "AI 调用入口：导出 (圆心,文本) 标注表。scope 同 dim-leader:ai-run（nil 取配置）；
 pt 为 CAD 表格插入点 (x y [z])，nil 不画表格；csv-file 为 CSV 路径，nil 不写文件。
 至少指定 pt 或 csv-file 之一。只识别匹配，不计算布局、不修改已有图形；
-不弹模态框；成功返回结果 alist（字符串键 count/rows/csv/table），
-无配对或任一指定输出失败返回 nil。
-示例: (dim-leader:ai-export 0 '(0 0 0) \"C:/tmp/dim.csv\")"
+不弹模态框。"
+  "成功返回结果 alist（字符串键 count/rows/csv/table），无配对或任一指定输出失败返回 nil。"
+  "(dim-leader:ai-export 0 '(0 0 0) \"C:/tmp/dim.csv\")"
   (cond
     ((and (null pt) (null csv-file))
      (princ "\n错误: 至少指定表格插入点 pt 或 CSV 路径 csv-file。") nil)

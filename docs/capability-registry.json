@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-28T20:24:03+08:00",
+    "generated": "2026-12-28T20:29:45+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1091
+    "entry_count": 1092
   },
   "packages": [
     {
@@ -356,7 +356,7 @@
       "version": "0.0.28",
       "category": "结构",
       "description": "结构绘图工具，查钢筋面积等。",
-      "ai_entries": 46
+      "ai_entries": 47
     },
     {
       "name": "at-text",
@@ -16895,13 +16895,34 @@
         "width"
       ],
       "source_file": "at-structure/overlimit.lsp",
-      "line": 138,
+      "line": 303,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 入口：超限高层判定（不取点、不弹框），返回 alist 或 nil。",
+      "doc": "AI 入口：超限高层判定（不取点、不弹框），返回 alist 或 nil。\nliedu 为设防烈度（6/7/7.5/8/8.5/9，8.5=8 度 0.30g）；需要显式传加速度请用\nat-structure:ai-overlimit-accel。",
       "returns": "alist 或 nil",
       "example": "(at-structure:ai-overlimit \"框架-剪力墙结构\" 7 110.0 20.0)"
+    },
+    {
+      "name": "at-structure:ai-overlimit-accel",
+      "package": "at-structure",
+      "namespace": "at-structure",
+      "local_name": "ai-overlimit-accel",
+      "params": [
+        "stype",
+        "liedu",
+        "height",
+        "width",
+        "accel"
+      ],
+      "source_file": "at-structure/overlimit.lsp",
+      "line": 295,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口（显式加速度）：超限高层判定（不取点、不弹框），返回 alist 或 nil。\nliedu 为设防烈度（6/7/7.5/8/8.5/9）；accel 设计基本地震加速度(g)，\n用于显式区分 8 度 0.20g/0.30g（示例：8 + 0.30 等价于历史键 8.5）。",
+      "returns": "alist 或 nil",
+      "example": "(at-structure:ai-overlimit-accel \"框架-核心筒结构\" 8 95.0 20.0 0.30)"
     },
     {
       "name": "at-structure:ai-plate-weight",
@@ -17125,7 +17146,7 @@
         "params"
       ],
       "source_file": "at-structure/overlimit.lsp",
-      "line": 287,
+      "line": 464,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

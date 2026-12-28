@@ -77,6 +77,48 @@
   (at-structure:test-check "takeoff-reorder last no zone"
     (and pr (= (car (car (reverse pr))) "未分区")))
 
+  (at-structure:test-near "overlimit height framework 7"
+    (at-structure:overlimit-height-limit "框架结构" 7) 50.0 1e-9)
+  (at-structure:test-near "overlimit height framework 8d 0.20g"
+    (at-structure:overlimit-height-limit-accel "框架结构" 8 0.20) 40.0 1e-9)
+  (at-structure:test-near "overlimit height framework 8d 0.30g"
+    (at-structure:overlimit-height-limit-accel "框架结构" 8 0.30) 35.0 1e-9)
+  (at-structure:test-near "overlimit height coretube 8d 0.20g"
+    (at-structure:overlimit-height-limit-accel "框架-核心筒结构" 8 0.20) 100.0 1e-9)
+  (at-structure:test-near "overlimit height coretube 8d 0.30g"
+    (at-structure:overlimit-height-limit-accel "框架-核心筒结构" 8 0.30) 90.0 1e-9)
+  (at-structure:test-near "overlimit height coretube 9"
+    (at-structure:overlimit-height-limit "框架-核心筒结构" 9) 70.0 1e-9)
+  (at-structure:test-near "overlimit height tube 8d 0.20g"
+    (at-structure:overlimit-height-limit-accel "筒中筒结构" 8 0.20) 120.0 1e-9)
+  (at-structure:test-near "overlimit height tube 8d 0.30g"
+    (at-structure:overlimit-height-limit-accel "筒中筒结构" 8 0.30) 100.0 1e-9)
+  (at-structure:test-near "overlimit ratio coretube 8d 0.30g"
+    (at-structure:overlimit-ratio-limit-accel "框架-核心筒结构" 8 0.30) 7.0 1e-9)
+  (at-structure:test-check "overlimit legacy 8.5 alias"
+    (and (equal (at-structure:overlimit-resolve-key 8.5 nil) "8.5")
+         (equal (at-structure:overlimit-resolve-key 8 0.30) "8.5")))
+  (at-structure:test-check "overlimit 7.5 alias same as 7"
+    (equal (at-structure:overlimit-resolve-key 7.5 nil)
+           (at-structure:overlimit-resolve-key 7 nil)))
+  (at-structure:test-check "overlimit percent accel 30"
+    (equal (at-structure:overlimit-resolve-key 8 30) "8.5"))
+  (at-structure:test-check "overlimit invalid accel"
+    (null (at-structure:ai-overlimit-accel "框架结构" 8 38.0 15.0 0.40)))
+  (setq pr (at-structure:ai-overlimit-accel "框架结构" 8 38.0 15.0 0.30))
+  (at-structure:test-check "overlimit check 8d 0.30g height severe"
+    (and pr
+         (equal (cdr (assoc "height-limit" pr)) 35.0)
+         (= (length (cdr (assoc "violations" pr))) 1)
+         (equal (cdr (assoc "liedu-label" pr)) "8 度(0.30g)")
+         (numberp (cdr (assoc "accel" pr)))
+         (stringp (cdr (assoc "basis" pr)))))
+  (at-structure:test-check "overlimit tables valid"
+    (at-structure:overlimit-limits-valid-p
+     at-structure:height-limits at-structure:ratio-limits))
+  (at-structure:test-check "overlimit limits-set rejects bad"
+    (null (at-structure:overlimit-limits-set '(("框架结构" . (("6" . "x")))) nil)))
+
   (princ)
   (princ (strcat "\n结果: " (itoa at-structure:*test-pass*) " 通过 / "
                  (itoa at-structure:*test-fail*) " 失败"))

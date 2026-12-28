@@ -242,40 +242,53 @@
 | `at-structure:ai-centroid` | `ents layer` | 闭合多段线/圆/面域形心十字 + C |
 | `C:ANCHOR` / `C:CENTROID` | — | 交互入口 |
 
-## 超限高层判定（overlimit.lsp，2026-12-07）
+## 超限高层判定（overlimit.lsp，2026-12-07 / 限值校核 2026-12-28）
 
-依据 `docs/feature-plan-20261207-zhujianju.md` §4 R3.1；仅判定高度与高宽比，扭转/刚度比需计算模型。
+依据 `docs/feature-plan-20261207-zhujianju.md` §4 R3.1/R3.3；仅判定高度与高宽比，扭转/刚度比需计算模型。
 
 | 函数/命令 | 参数 | 说明 |
 |---|---|---|
 | `at-structure:ai-overlimit` | `type liedu height width` | 返回判定 alist（限值/是否超限/违规说明），无交互 |
+| `at-structure:ai-overlimit-accel` | `type liedu height width accel` | 同上，显式传设计基本地震加速度(g)，区分 8 度 0.20g/0.30g |
 | `at-structure:overlimit` | — | 交互：选结构体系/烈度，输入高度与宽度 |
 | `at-structure:overlimit-check` | `type liedu height width` | 判定核心函数 |
-| `at-structure:overlimit-height-limit` / `-ratio-limit` | `type liedu` | 查表取限值 |
+| `at-structure:overlimit-check-accel` | `type liedu height width accel` | 判定核心函数（显式加速度） |
+| `at-structure:overlimit-height-limit` / `-ratio-limit` | `type liedu` | 查表取限值（`-accel` 版多一个 `accel` 参数） |
+| `at-structure:overlimit-limits-valid-p` / `-limits-set` | `height-table ratio-table` | 校验 / 替换限值表（适配地方超限细则） |
 | `at-structure:overlimit-limits-show` | — | 打印限值表 |
 | `at-structure:ai-seismic-sheet` | `params` | 生成抗震设防审查表（二维表），参数为字符串键 alist |
 | `at-structure:seismic-sheet` | — | 交互：填参数 → 打印审查表 → 可选导出 CSV |
 | `at-structure:seismic-sheet-rows` | `params` | 审查表核心：8 列（烈度/场地/分组/体系/高度/宽度/超限项/结论） |
 | `at-structure:seismic-sheet-save` | `rows file` | 审查表写 CSV |
-| `at-structure:overlimit-csv` | `type liedu height width site group file` | 判定 + 审查表 CSV 一步完成 |
+| `at-structure:overlimit-csv` | `type liedu height width site group file` | 判定 + 审查表 CSV 一步完成（`-accel` 版末尾多 `accel`） |
 
 ```lisp
 (at-structure:ai-overlimit "框架结构" 7 55.0 15.0)
 (at-structure:ai-overlimit "框架-剪力墙结构" 7 110.0 20.0)
+(at-structure:ai-overlimit-accel "框架-核心筒结构" 8 95.0 20.0 0.30)
 (at-structure:ai-seismic-sheet
  '(("type" . "框架结构") ("liedu" . 7) ("height" . 55.0)
    ("width" . 15.0) ("site" . 2) ("group" . 1)))
 ```
 
 `params` 键：`type` 结构体系、`liedu` 设防烈度、`height` 高度(m)、`width` 平面宽度(m)、
-`site` 场地类别（0=I0…4=IV，默认 2）、`group` 设计分组（1~3，默认 1）。
+`site` 场地类别（0=I0…4=IV，默认 2）、`group` 设计分组（1~3，默认 1）、
+`accel` 可选设计基本地震加速度(g)。
 审查表复用 `seismic:amax` / `seismic:period-of-ground-motion`；场地/分组越界自动回退默认。
 
-- 烈度键：6 / 7 / 7.5（与 7 同档）/ 8 / 8.5（8 度 0.30g）/ 9。
-- 限值表 `at-structure:height-limits` / `at-structure:ratio-limits` 可整表 `setq` 覆盖。
-- 数值为参考示例，须按现行标准与地方超限细则校核后再用于正式审查。
+- 烈度键：6 / 7 / 7.5（7 度 0.15g，限值同 7 度档）/ 8 / 8.5（历史兼容别名 = 8 度 0.30g）/ 9。
+- 8 度 `0.20g` 与 `0.30g`：新接口用 `liedu=8` + `accel=0.20/0.30`（也接受 20/30）；
+  旧调用仍可用 `8.5` 表示 8 度 0.30g；无效烈度/加速度组合返回 nil。
+- 限值表校核（2026-12-28）：A 级高度按 GB50011-2010（2016年版）表6.1.1
+  （框架-核心筒 150/130/100/90/70、筒中筒 180/150/120/100/80，修正旧表偏高值）；
+  高宽比按 JGJ3-2010 表3.3.2；GB55002-2021 为全文强制通用规范。
+- 地方超限细则更严时：用 `at-structure:overlimit-limits-set`（校验后替换）或整表 `setq`
+  覆盖 `at-structure:height-limits` / `at-structure:ratio-limits`。
+- 判定结果 alist 新增 `accel` / `liedu-label` / `basis` 键，原有键保持兼容。
 - 状态：2026-12-07 CAD 实测通过（框架 7 度 55/15 → 限高 50 超限；框剪 7 度 110/20 → 双项满足；
   8.5 度 → 35；全角「框架－剪力墙」归一 → 120；7.5 度按 7 度档）。
+- 2026-12-28 限值校核：纯逻辑自测覆盖 8 度 0.20g/0.30g（框架-核心筒 100/90、筒中筒 120/100）、
+  9 度、7.5 别名、限值表校验与非法加速度。
 - 审查表实测：框架 7 度 55/15、场地 II、第一组 → 表头 + 1 行 × 8 列；
   超限项「高度 55 m > A 级限值 50 m」、结论含 `amax=0.08`、`Tg=0.35s`、
   「存在超限项，需按规定进行专项论证」；框剪 7 度 110/20 → 「未发现高度/高宽比超限」；

@@ -337,7 +337,9 @@ def build_rules():
         description="缺少 required 列出的必需图层",
         keys=["patterns", "required"],
         thresholds={"required": gov_layer_required},
-        status="example-not-verified", needs_mapping=True, source=gov_source)
+        status="example-not-verified", needs_mapping=False,
+        source="at-validate/governance.lsp governance-default-rules（示例值，不冒充规范强条）；候选规范原则/格式依据：GB/T 50001-2017《房屋建筑制图统一标准》附录B 常用图层名称列表 B.0.1（通用图层名称宜符合表B.0.1的规定）、B.0.3（建筑专业图层名称宜符合表B.0.3的规定）、B.0.4（结构专业图层名称宜符合表B.0.4的规定）、B.0.7（动力专业图层名称宜符合表B.0.7的规定）、B.0.8（电气专业图层名称宜符合表B.0.8的规定）",
+        notes="示例值，待专业校核：required=(\"0\") 来自 governance-default-rules 示例（governance-sample.lsp 同为示例），属项目/院标治理约定，无直接国家强制条文（project-governance，candidate-needs-professional-review）。本规则映射为规范原则/格式依据（standard-principle）：候选 GB/T 50001-2017 附录B B.0.1、B.0.3、B.0.4、B.0.7、B.0.8 仅以“宜符合表列规定”给出通用及各专业（建筑/结构/动力/电气）常用图层名称列表，国家标准只给出图层命名与分类的格式框架，未强制规定必须存在哪些图层或给出可机器校验的必需图层清单，不能据此直接冒充国家标准强条；具体 required 必需图层清单需结合院标/项目标准与专业出图要求复核确认。")
     add(id="GOV-BLOCK-UNKNOWN", package="at-validate", source_file="at-validate/governance.lsp",
         symbol="at-validate:check-governance-rule", line=line_of("at-validate/governance.lsp", '"GOV-BLOCK-UNKNOWN"'),
         rule_type="block-library", code="GOV-BLOCK-UNKNOWN",

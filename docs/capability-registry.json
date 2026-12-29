@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T19:45:14+08:00",
+    "generated": "2026-12-29T19:45:42+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -711,7 +711,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：批量生成\"算式=结果\"对照表（优先 ACAD_TABLE，不可用时退回 TEXT），无交互、不弹框。\n参数: lst: 图元列表 / 选择集 / 算式字符串列表；pt: 表格插入点（WCS）。\n返回: 成功返回创建的表格或文字图元 ename；无有效图元/算式、未指定插入点或创建失败返回 nil。\n示例: (agan-cal:ai-report '(\"1+2\" \"3*4\") '(0 0 0))"
+      "doc": "AI 入口：批量生成\"算式=结果\"对照表（优先 ACAD_TABLE，不可用时退回 TEXT），无交互、不弹框。\n参数: lst: 图元列表 / 选择集 / 算式字符串列表；pt: 表格插入点（WCS）。",
+      "returns": "成功返回创建的表格或文字图元 ename；无有效图元/算式、未指定插入点或创建失败返回 nil。",
+      "example": "(agan-cal:ai-report '(\"1+2\" \"3*4\") '(0 0 0))"
     },
     {
       "name": "aigc:ai-ask",
@@ -5184,7 +5186,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：根据所选曲线生成段号/长度/累计长表格，支持按图层或块分组。\n参数：curves 为选择集、单个 ename 或 ename 列表；pt 为表格插入点；\ngroup-by 为 nil 不分组、\"layer\" 按图层、\"block\" 按块。\n返回：成功返回生成的表格 ename，失败（未选择有效曲线、表格模块未加载或生成失败）返回 nil。\n示例：(at-curve:ai-length-table (ssget \"_X\" '((0 . \"LWPOLYLINE\"))) '(0 0 0) \"layer\")"
+      "doc": "AI 调用入口：根据所选曲线生成段号/长度/累计长表格，支持按图层或块分组。\n参数：curves 为选择集、单个 ename 或 ename 列表；pt 为表格插入点；\ngroup-by 为 nil 不分组、\"layer\" 按图层、\"block\" 按块。",
+      "returns": "成功返回生成的表格 ename，失败（未选择有效曲线、表格模块未加载或生成失败）返回 nil。",
+      "example": "(at-curve:ai-length-table (ssget \"_X\" '((0 . \"LWPOLYLINE\"))) '(0 0 0) \"layer\")"
     },
     {
       "name": "at-curve:ai-midline",
@@ -15634,7 +15638,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "atoms-family 在有的 CAD 上返回符号、有的返回字符串，统一取名字。\na: atoms-family 返回的原子（符号或字符串）\n返回: 名字字符串\n示例: (@pm:ai-atom-name 'foo) => \"FOO\""
+      "doc": "atoms-family 在有的 CAD 上返回符号、有的返回字符串，统一取名字。\na: atoms-family 返回的原子（符号或字符串）",
+      "returns": "名字字符串",
+      "example": "(@pm:ai-atom-name 'foo) => \"FOO\""
     },
     {
       "name": "@pm:ai-config",

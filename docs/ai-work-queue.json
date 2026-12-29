@@ -9,94 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 6,
-      "by_kind": {
-        "example-missing": 3,
-        "returns-missing": 3
-      },
+      "total": 0,
+      "by_kind": {},
       "registry_entries": 1159,
       "compliance_rules": 48,
       "benchmark_cases": 12
     }
   },
-  "items": [
-    {
-      "id": "example:@pm:ai-atom-name",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @pm:ai-atom-name 补可执行的调用示例",
-      "evidence": {
-        "entry": "@pm:ai-atom-name",
-        "package": "at-pm",
-        "source_file": "at-pm/frame.lsp",
-        "line": 175
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:agan-cal:ai-report",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 agan-cal:ai-report 补可执行的调用示例",
-      "evidence": {
-        "entry": "agan-cal:ai-report",
-        "package": "agan-cal",
-        "source_file": "agan-cal/agancal.lsp",
-        "line": 383
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:at-curve:ai-length-table",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-curve:ai-length-table 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-curve:ai-length-table",
-        "package": "at-curve",
-        "source_file": "at-curve/at-curve.lsp",
-        "line": 227
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "returns:@pm:ai-atom-name",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 @pm:ai-atom-name 明确返回值说明",
-      "evidence": {
-        "entry": "@pm:ai-atom-name",
-        "package": "at-pm",
-        "source_file": "at-pm/frame.lsp",
-        "line": 175
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:agan-cal:ai-report",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 agan-cal:ai-report 明确返回值说明",
-      "evidence": {
-        "entry": "agan-cal:ai-report",
-        "package": "agan-cal",
-        "source_file": "agan-cal/agancal.lsp",
-        "line": 383
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-curve:ai-length-table",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-curve:ai-length-table 明确返回值说明",
-      "evidence": {
-        "entry": "at-curve:ai-length-table",
-        "package": "at-curve",
-        "source_file": "at-curve/at-curve.lsp",
-        "line": 227
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    }
-  ]
+  "items": []
 }

@@ -117,8 +117,8 @@ def build_rules():
         thresholds={"min": float(th.group(1)), "max": float(th.group(2)),
                     "layers": quoted_list(th_layers.group(1))},
         status="example-not-verified", needs_mapping=True,
-        source="at-validate/rules.lsp at-validate:default-rules（内置示例，非规范强条）",
-        notes="rules-sample.lsp 示例：min=2.5 max=10.0")
+        source="at-validate/rules.lsp at-validate:default-rules 规则引擎；阈值 min=2.5 取自 rules-sample.lsp（示例值，与候选规范条文部分吻合但适用条件需复核）；候选规范：GB/T 50001-2017 5.0.7（字母及数字字高不应小于2.5mm）、5.0.2 表5.0.2（文字字高系列）、GB/T 50786-2012 条文说明 5.1.3（电气标注字高）",
+        notes="候选映射（待专业复核，规范阈值候选）：内置下限 min=2.5 来自 rules-sample.lsp 示例，与 GB/T 50001-2017 第5.0.7条“字母及数字的字高不应小于2.5mm”数值一致。但本规则按 text-height 对全部 TEXT/MTEXT/ATTRIB 统一套用 min=2.5，而候选条文存在适用差异：GB/T 50001-2017 5.0.2 表5.0.2 给出字高选用系列（汉字矢量字体 3.5、5、7、10、14、20mm；TrueType 字体及非汉字矢量字体 3、4、6、8、10、14、20mm），GB/T 50786-2012 条文说明 5.1.3 规定电气专业汉字标注字高不应小于3.0mm、其他专业文字标注字高不应小于2.5mm。因此 2.5mm 仅可直接对应字母及数字（或特定专业标注）的候选下限，用于汉字文字需按字体类型（3.5/3.0mm）与专业条件复核后再确定阈值或按图层/字体细分规则。")
     add(id="TEXT-MAX", package="at-validate", source_file="at-validate/rules.lsp",
         symbol="at-validate:default-rules", line=line_of("at-validate/rules.lsp", '"TEXT-MAX"'),
         rule_type="text-height", code="TEXT-MAX",

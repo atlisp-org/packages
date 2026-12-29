@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T18:59:53+08:00",
+    "generated": "2026-12-29T19:00:48+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -4850,8 +4850,8 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口:把外部参照拆为同名普通块插入(插入点/比例/旋转保持不变)。\nxref: 外部参照的 INSERT 图元或参照名;blk-name: 块名(同时作为图层名),nil 用原参照名。",
-      "returns": "新块参照 ename,失败 nil",
+      "doc": "AI 调用入口:把外部参照拆离并原位插入为普通块(插入点/比例/旋转保持不变)。\nxref: 外部参照的 INSERT 图元或参照名;blk-name: 新块参照所在图层名,nil 用原参照名。",
+      "returns": "成功返回新块参照的 ename;未找到参照、对象不是外部参照、参照文件不存在或插入失败返回 nil。",
       "example": "(@block:ai-xref2blk \"门窗\" \"门窗块\")"
     },
     {

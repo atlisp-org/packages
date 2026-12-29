@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T18:19:38+08:00",
+    "generated": "2026-12-29T18:21:22+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -4227,7 +4227,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口:把实体按镜像线翻转,文字/标注翻回保持可读。\nents: 图元/选择集/列表;p1 p2: 镜像线两端点;keep-src: 保留源对象(默认 T)。\n返回翻转(镜像)后的图元 ename 列表,失败 nil。\n示例: (@block:ai-block-flips (ssget) '(0 0 0) '(0 1 0) T)"
+      "doc": "AI 调用入口:把实体按镜像线翻转,文字/标注翻回保持可读。\nents: 图元/选择集/列表;p1 p2: 镜像线两端点;keep-src: 保留源对象(默认 T)。",
+      "returns": "返回翻转(镜像)后的图元 ename 列表,失败 nil。",
+      "example": "(@block:ai-block-flips (ssget \"_X\") '(0 0 0) '(0 1 0) T)"
     },
     {
       "name": "@block:ai-block-layer",

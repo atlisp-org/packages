@@ -152,9 +152,9 @@
   "AI 调用入口：文字输出Excel（按 Y 降序 → X 升序排列），无交互、不弹窗。
   ents: 文字图元列表（选择集或 ename 列表）；out-file: 输出路径（.csv/.xlsx）；
   rows: 行数（cols 为 nil 时按列填充）；cols: 列数（rows 为 nil 时按行分行）；
-  两者皆 nil → 单行。
-  return: 文字内容二维矩阵；无有效文字返回 nil。
-  示例: (at-stat:ai-text2excel (ssget \"x\" '((0 . \"TEXT\"))) \"d:/t.csv\" nil 5)"
+  两者皆 nil → 单行。"
+  "文字内容二维矩阵；无有效文字返回 nil。"
+  "示例: (at-stat:ai-text2excel (ssget \"x\" '((0 . \"TEXT\"))) \"d:/t.csv\" nil 5)"
   (setq data (at-stat:text2excel-data (at-stat:to-ents ents) rows cols))
   (if data
       (progn

@@ -1,0 +1,136 @@
+;; saw-blade/test.lsp — 纯逻辑自测（不绘图、不点选、不写图元）
+;; 用法（CAD 中，先安装/加载本包使 saw-blade.lsp 已加载）:
+;;   (load "saw-blade/test.lsp")
+;;   (saw-blade:test-run)
+;;
+;; 只测配置项可读与圆角交点纯几何函数，不调用任何 entmake / getpoint。
+;; 返回值：T 全部通过 / nil 有失败或依赖未加载。
+
+(setq saw-blade:*test-pass* 0
+      saw-blade:*test-fail* 0
+      saw-blade:*test-fails* nil)
+
+(defun saw-blade:test-check (name ok)
+  (if ok
+    (progn (setq saw-blade:*test-pass* (1+ saw-blade:*test-pass*)) T)
+    (progn
+      (setq saw-blade:*test-fail* (1+ saw-blade:*test-fail*)
+            saw-blade:*test-fails* (cons name saw-blade:*test-fails*))
+      (princ (strcat "\n  [FAIL] " name))
+      nil)))
+
+(defun saw-blade:test-point-near (p q tol)
+  (and (listp p)
+       (listp q)
+       (numberp (car p))
+       (numberp (cadr p))
+       (numberp (car q))
+       (numberp (cadr q))
+       (<= (distance (list (car p) (cadr p) 0.0)
+                     (list (car q) (cadr q) 0.0))
+           tol)))
+
+(defun saw-blade:test-points-near (ps qs tol / ok)
+  (setq ok (= (length ps) (length qs)))
+  (if ok
+    (progn
+      (setq ok T)
+      (while (and ok ps)
+        (if (not (saw-blade:test-point-near (car ps) (car qs) tol))
+          (setq ok nil))
+        (setq ps (cdr ps)
+              qs (cdr qs)))))
+  ok)
+
+(defun saw-blade:test-run (/ r rad pts)
+  (setq saw-blade:*test-pass* 0
+        saw-blade:*test-fail* 0
+        saw-blade:*test-fails* nil)
+  (if (or (null saw-blade:calc-fillet-3pts)
+          (null saw-blade:calc-fillet-pts)
+          (null geometry:turn-right-p)
+          (null m:sign)
+          (null @::get-config))
+      (progn
+        (princ "\nsaw-blade:test-run: 请先加载 saw-blade.lsp（安装本包后自动加载）。")
+        nil)
+      (progn
+        (princ "\n=== saw-blade 纯逻辑自测 ===")
+
+        ;; 配置项可读
+        (saw-blade:test-check "配置 outer-diameter 可读"
+          (numberp (@::get-config 'saw-blade:outer-diameter)))
+        (saw-blade:test-check "配置 inner-diameter 可读"
+          (numberp (@::get-config 'saw-blade:inner-diameter)))
+        (saw-blade:test-check "配置 hole-diameter 可读"
+          (numberp (@::get-config 'saw-blade:hole-diameter)))
+        (saw-blade:test-check "配置 hole-number 可读"
+          (numberp (@::get-config 'saw-blade:hole-number)))
+        (saw-blade:test-check "配置 tooth-number 可读"
+          (numberp (@::get-config 'saw-blade:tooth-number)))
+        (saw-blade:test-check "配置 tooth-height 可读"
+          (numberp (@::get-config 'saw-blade:tooth-height)))
+        (saw-blade:test-check "配置 tooth-step 可读"
+          (numberp (@::get-config 'saw-blade:tooth-step)))
+        (saw-blade:test-check "配置 radius 可读"
+          (numberp (@::get-config 'saw-blade:radius)))
+
+        ;; 三点圆角：直角外角，rad 为动态绑定（见已知问题）
+        (setq rad 1.0)
+        (setq pts (saw-blade:calc-fillet-3pts
+                    '((0.0 0.0 0.0) . 0)
+                    '((10.0 0.0 0.0) . 0)
+                    '((10.0 10.0 0.0) . 0)))
+        (saw-blade:test-check "calc-fillet-3pts 返回三点"
+          (and (= (length pts) 3)))
+        (saw-blade:test-check "calc-fillet-3pts 直角切点与圆心"
+          (saw-blade:test-points-near
+            pts
+            '((9.0 0.0 0.0) (10.0 1.0 0.0) (9.0 1.0 0.0))
+            1.0e-6))
+
+        ;; 改变动态 rad 后切点随之变化
+        (setq rad 2.0)
+        (setq pts (saw-blade:calc-fillet-3pts
+                    '((0.0 0.0 0.0) . 0)
+                    '((10.0 0.0 0.0) . 0)
+                    '((10.0 10.0 0.0) . 0)))
+        (saw-blade:test-check "calc-fillet-3pts rad=2 切点"
+          (saw-blade:test-points-near
+            pts
+            '((8.0 0.0 0.0) (10.0 2.0 0.0) (8.0 2.0 0.0))
+            1.0e-6))
+
+        ;; 共线三点无圆角
+        (setq rad 1.0)
+        (saw-blade:test-check "calc-fillet-3pts 共线返回 nil"
+          (null (saw-blade:calc-fillet-3pts
+                  '((0.0 0.0 0.0) . 0)
+                  '((10.0 0.0 0.0) . 0)
+                  '((20.0 0.0 0.0) . 0))))
+
+        ;; 四点圆角：中段短边（相邻两转角合并圆角）
+        (setq pts (saw-blade:calc-fillet-pts
+                    '((0.0 0.0 0.0) . 0)
+                    '((10.0 0.0 0.0) . 0)
+                    '((10.0 1.0 0.0) . 0)
+                    '((11.0 11.0 0.0) . 0)))
+        (saw-blade:test-check "calc-fillet-pts 返回三列表"
+          (and (listp pts) (= (length pts) 3)))
+        (saw-blade:test-check "calc-fillet-pts 圆心距切点为 rad"
+          (and (listp pts)
+               (= (length pts) 3)
+               (<= (abs (- (distance (car pts) (car (reverse pts))) rad))
+                   1.0e-6)))
+
+        (setq r (zerop saw-blade:*test-fail*))
+        (princ (strcat "\n结果: " (itoa saw-blade:*test-pass*) " 通过 / "
+                       (itoa saw-blade:*test-fail*) " 失败"))
+        (if (not r)
+          (progn (princ "\n失败项: ")
+                 (foreach x (reverse saw-blade:*test-fails*)
+                   (princ (strcat x " ")))))
+        (princ)
+        r)))
+
+(princ "\n;; saw-blade tests loaded. Run (saw-blade:test-run).\n")

@@ -29,8 +29,8 @@
                       (and (numberp got)
                            (<= (abs (- got exp)) tol))))
 
-(defun at-wire:test-run (/ attrs issues rows groups ok res rows2 r lr lr2 recs
-                           problems wire-map ntoks edges segs)
+(defun at-wire:test-run (/ attrs issues rows groups ok res rows2 rows3 r lr lr2
+                           recs problems wire-map ntoks edges segs parsed)
   "运行 at-wire 纯逻辑自测，返回 T 表示全部通过。"
   "T 或 nil"
   "(at-wire:test-run)"
@@ -287,6 +287,76 @@
   (setq r (at-wire:aggregate-bom-rows r '("编码" "规格" "型号" "单位")))
   (at-wire:test-check "aggregate 分组行数"
                       (= 4 (length r)))
+  ;; BOM 规则配置化：字符串/CSV 描述完整规则
+  (setq parsed (at-wire:bom-rules-parse
+                "exclude-virtual-connector,exclude-terminal-seal-accessory"))
+  (at-wire:test-check "规则解析 规则名列表"
+                      (and (= 2 (length parsed))
+                           (equal "exclude-virtual-connector"
+                                  (at-wire:rule-type (car parsed)))
+                           (equal "exclude-terminal-seal-accessory"
+                                  (at-wire:rule-type (cadr parsed)))))
+  (setq parsed (at-wire:bom-rules-parse
+                "rule=exclude-ids;ids=C1,W2;fields=编码,名称|rule=unit-qty;factor=3"))
+  (at-wire:test-check "规则解析 内联字符串"
+                      (and (= 2 (length parsed))
+                           (equal "exclude-ids" (at-wire:rule-type (car parsed)))
+                           (equal '("C1" "W2")
+                                  (at-wire:rule-list (car parsed) "ids" nil))
+                           (equal "exclude-ids" (at-wire:rule-type (car parsed)))
+                           (equal "unit-qty" (at-wire:rule-type (cadr parsed)))))
+  (setq r (at-wire:apply-bom-rules
+           rows (at-wire:bom-rules-parse
+                 "rule=exclude-ids;ids=C1,W2;fields=编码,名称")))
+  (at-wire:test-check "规则解析 内联应用"
+                      (= 4 (length r)))
+  (setq rows3 (list (list (cons "类型" "电线") (cons "编码" "W1")
+                          (cons "数量" "2"))))
+  (setq r (at-wire:apply-bom-rules
+           rows3 (at-wire:bom-rules-parse "rule=unit-qty;factor=3")))
+  (at-wire:test-check "规则解析 内联选项应用"
+                      (equal "6" (at-wire:row-field (car r) "数量")))
+  (setq parsed (at-wire:bom-rules-parse
+                "rule,key,value\nexclude-ids,ids,C1;W2\nexclude-ids,fields,编码;名称\nunit-qty,factor,3"))
+  (at-wire:test-check "规则解析 CSV 长表"
+                      (and (= 2 (length parsed))
+                           (equal '("C1" "W2")
+                                  (at-wire:rule-list (car parsed) "ids" nil))
+                           (equal '("编码" "名称")
+                                  (at-wire:rule-list (car parsed) "fields" nil))
+                           (equal "3" (at-wire:rule-opt (cadr parsed) "factor" nil))))
+  (setq parsed (at-wire:bom-rules-parse
+                "rule,types,ids,fields\nunit-qty,电线,,\nexclude-ids,,W1;W2,编码"))
+  (at-wire:test-check "规则解析 CSV 宽表"
+                      (and (= 2 (length parsed))
+                           (equal '("电线")
+                                  (at-wire:rule-list (car parsed) "types" nil))
+                           (equal '("W1" "W2")
+                                  (at-wire:rule-list (cadr parsed) "ids" nil))
+                           (equal '("编码")
+                                  (at-wire:rule-list (cadr parsed) "fields" nil))))
+  (setq parsed (at-wire:bom-rules-parse
+                "rule,key,value\nadd-supplier,map,W1:厂A;W2:厂B"))
+  (setq r (at-wire:apply-bom-rules rows parsed))
+  (at-wire:test-check "规则解析 map 选项"
+                      (and (= 1 (length parsed))
+                           (equal "厂A"
+                                  (at-wire:row-field
+                                   (cdr (assoc "W1"
+                                               (mapcar (function (lambda (x)
+                                                                   (cons (at-wire:row-field x "编码") x)))
+                                                       r)))
+                                   "供应商"))))
+  (setq parsed (at-wire:bom-rules-parse
+                "rule=set-field;field=单位;value=米;field-map=type=类型"))
+  (at-wire:test-check "规则解析 field-map 选项"
+                      (equal "类型" (at-wire:rule-field (car parsed) "type" "默认")))
+  (setq parsed (at-wire:ai-bom-rules "exclude-ids;ids=C1"))
+  (at-wire:test-check "ai-bom-rules 字符串描述"
+                      (and (= 1 (length parsed))
+                           (equal "exclude-ids" (at-wire:rule-type (car parsed)))
+                           (equal '("C1")
+                                  (at-wire:rule-list (car parsed) "ids" nil))))
   ;; 用同编码两行验证求和
   (setq rows2 (list (list (cons "编码" . "W1") (cons "名称" . "电线")
                           (cons "规格" . "0.5") (cons "数量" . "2")

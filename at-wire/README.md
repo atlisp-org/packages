@@ -78,7 +78,8 @@
 | `at-wire:ai-housing-spec` | `rows holes-per-row` | alist | 校验护套排数/每行孔数并返回孔位行列坐标（纯逻辑） |
 | `at-wire:ai-housing-generate` | `pt rows holes-per-row hole-w hole-h opts` | ename 列表或 nil | 生成矩形护套（外轮廓 + 圆/方孔 + 标注，无交互） |
 | `at-wire:ai-housing-block` | `pt rows holes-per-row hole-w hole-h opts` | ename 列表或 nil | 创建护套块定义并插入到 pt |
-| `at-wire:ai-bom-rules` | `rules` | 规则列表 | 返回 BOM 规则表（rules 非空原样返回，否则取 `at-wire:bom-rules`） |
+| `at-wire:ai-bom-rules` | `rules` | 规则列表 | 返回 BOM 规则表（列表原样返回；字符串按规则描述/CSV 文件解析；nil 取 `at-wire:bom-rules`） |
+| `at-wire:ai-bom-rules-parse` | `spec` | 规则列表或 nil | 解析 BOM 规则描述（CSV/字符串/规则 CSV 文件路径）为完整规则 |
 | `at-wire:ai-bom-pipeline` | `ents rules` | 行 alist 列表或 nil | 图元行 → 规则过滤/补全 → 分组汇总 BOM 行（编码/名称/规格/型号/数量/单位/供应商/线长） |
 | `at-wire:ai-bom-pipeline-table` | `ents rules pt` | ename 或 nil | 执行 BOM 规则引擎并落表（lazy require at-stat/table） |
 | `at-wire:ai-wire-lengths` | `ents opts` | alist 或 nil | 计算每根电线的原始/余量/总长/裁线/绞后长度及合计 |
@@ -168,6 +169,9 @@
 | `at-wire:ai-housing-spec` | 护套规格校验与孔位网格坐标（纯逻辑） |
 | `at-wire:housing-geometry` | 护套几何 DXF 列表生成（内部，图元/块共用） |
 | `at-wire:bom-rules` | 当前 BOM 规则表（配置或内置默认） |
+| `at-wire:bom-rules-parse` | 解析规则描述（规则名列表/内联串/CSV 长表/CSV 宽表）为完整规则（纯逻辑） |
+| `at-wire:bom-rules-load` | 读取规则 CSV 文件并解析为完整规则 |
+| `at-wire:bom-rules-from-spec` | 规则描述或规则 CSV 文件路径 → 规则列表 |
 | `at-wire:apply-bom-rules` | 对行列表应用规则列表（纯逻辑） |
 | `at-wire:aggregate-bom-rows` | 按字段分组汇总 BOM 行（纯逻辑） |
 | `at-wire:wire-length-row` | 单根电线长度计算（纯逻辑，输入属性 alist） |
@@ -190,7 +194,7 @@
 | `@wire:catalog-file` | `""` | 物料目录 CSV 路径（含编码/型号/名称/规格/供应商等列）；空=未配置 |
 | `@wire:housing-opts` | `""` | 护套默认选项覆盖，每行 `key=value`（width/height/margin/col-gap/row-gap/layer/color/text-height/shape/lock-pos/hole-direction/block-name） |
 | `@wire:housing-layer` | `"0"` | 护套图元默认图层（opts `layer`/`图层` 可覆盖） |
-| `@wire:bom-rules` | `""` | BOM 规则列表覆盖：逗号/分号分隔规则名（如 `exclude-virtual-connector,exclude-terminal-seal-accessory`）；空=内置默认 |
+| `@wire:bom-rules` | `""` | BOM 规则覆盖：规则名列表（逗号/分号分隔），或完整规则描述（CSV 长表 `rule,key,value`、CSV 宽表 `rule,选项列...`、内联串 `rule=类型;key=value` 每行/`|` 一条），或规则 CSV 文件路径（`.csv`）；空=内置默认 |
 
 内置必填规则：
 
@@ -262,6 +266,35 @@
 
 每条规则支持 `"types"` 类型过滤、`where-field`/`where-equals`/`where-in`/`where-contains`/`where-nonempty`
 条件过滤、`"field-map"`（逻辑名 → 实际行字段）或 `"<逻辑名>-field"`（如 `"code-field"`）字段映射。
+
+### 规则配置化（CSV / 字符串描述完整规则）
+
+配置 `@wire:bom-rules` 或调用 `at-wire:bom-rules-parse` / `at-wire:ai-bom-rules` 支持以下写法：
+
+```text
+; 1) 规则名列表（兼容旧配置）
+exclude-virtual-connector,exclude-terminal-seal-accessory
+
+; 2) 内联串：每条规则 rule=类型;key=value，换行或 | 分隔；可省略 rule= 直接写 类型;key=value
+rule=exclude-ids;ids=C1,W2;fields=编码,名称|unit-qty;factor=3
+exclude-ids;ids=C1
+
+; 3) CSV 长表：首行 rule,key,value（第二列表头可为 key/option/param/选项/参数/键），同规则名连续行合并
+rule,key,value
+exclude-ids,ids,C1;W2
+exclude-ids,fields,编码;名称
+unit-qty,factor,3
+
+; 4) CSV 宽表：首行 rule,选项列名...
+rule,types,ids,fields
+unit-qty,电线,,
+exclude-ids,,W1;W2,编码
+```
+
+- 列表型选项（`ids`/`fields`/`types`/`keywords`/`parent-codes`/`assemblies`/`assembly-types`/
+  `where-equals`/`where-in`/`group-by`）用 `,;、|` 分隔；`map`/`field-map` 用 `键:值;键:值` 或 `键=值;键=值`；
+  布尔选项接受 `是/否/true/false/1/0`。
+- 配置值以 `.csv` 结尾且非内联描述时按规则 CSV 文件读取（`at-wire:bom-rules-load`），失败回退内置默认。
 
 | rule | 说明 / 主要选项 |
 |------|-----------------|

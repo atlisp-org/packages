@@ -10,7 +10,7 @@
 (vl-load-com)
 
 (@:define-config '@wire:bom-rules ""
-                 "BOM 规则列表覆盖：逗号/分号分隔的规则名（如 exclude-virtual-connector,exclude-terminal-seal-accessory）；空=内置默认")
+                 "BOM 规则覆盖：规则名列表（逗号/分号分隔），或完整规则描述（CSV 长表 rule,key,value / 宽表 rule,选项列 / 字符串 rule=...;key=value 每行/竖线一条），或规则 CSV 文件路径（.csv）；空=内置默认")
 
 ;;; ---------------------------------------------------------------
 ;;; 行字段与规则基础工具
@@ -587,6 +587,257 @@ factor/value/usage/unit-qty/unit-usage（常量因子）、mode（multiply 默�
   out)
 
 ;;; ---------------------------------------------------------------
+;;; 规则描述解析（CSV / 字符串 -> 规则列表）
+;;; ---------------------------------------------------------------
+
+(defun at-wire:rule-split-chars (str delims / out cur i n ch)
+  "内部：按字符集合 delims 拆分字符串，去首尾空白并丢弃空项。"
+  "字符串列表或 nil"
+  "(at-wire:rule-split-chars \"a;b\" \";\")"
+  (setq out nil cur "" i 1 n (if (stringp str) (strlen str) 0))
+  (while (<= i n)
+    (setq ch (substr str i 1))
+    (if (vl-string-search ch delims)
+        (progn
+          (setq ch (at-wire:trim cur))
+          (if (/= ch "") (setq out (cons ch out)))
+          (setq cur ""))
+      (setq cur (strcat cur ch)))
+    (setq i (1+ i)))
+  (setq cur (at-wire:trim cur))
+  (if (/= cur "") (setq out (cons cur out)))
+  (reverse out))
+
+(defun at-wire:rule-option-kind (key / k)
+  "内部：规则选项键的类型分类（list/map/field-map/bool/number/scalar）。"
+  "字符串"
+  "(at-wire:rule-option-kind \"types\")"
+  (setq k (strcase (at-wire:trim key)))
+  (cond
+    ((= k "MAP") "map")
+    ((member k '("FIELD-MAP" "FIELDMAP" "字段映射")) "field-map")
+    ((member k '("TYPES" "FIELDS" "IDS" "ID" "KEYWORDS" "PARENT-CODES"
+                 "ASSEMBLIES" "ASSEMBLY-TYPES" "WHERE-EQUALS" "WHERE-IN"
+                 "GROUP-BY" "GROUPBY" "组字段"))
+     "list")
+    ((member k '("OVERWRITE" "KEEP-CHILDREN" "VIA-PARENT")) "bool")
+    ((member k '("FACTOR" "ROUND" "UNIT-QTY" "UNIT-USAGE" "USAGE")) "number")
+    (t "scalar")))
+
+(defun at-wire:rule-parse-list (val / out tok)
+  "内部：解析列表型选项值（列表/逗号分号顿号竖线分隔字符串）。"
+  "字符串列表或 nil"
+  "(at-wire:rule-parse-list \"a;b,c\")"
+  (cond
+    ((null val) nil)
+    ((listp val) val)
+    ((stringp val)
+     (setq out nil)
+     (foreach tok (at-wire:rule-split-chars val ",;，；、|")
+       (if (/= tok "") (setq out (append out (list tok)))))
+     (if out out nil))
+    (t (list val))))
+
+(defun at-wire:rule-parse-pairs (text / out seg pos k v)
+  "内部：解析 map/field-map 选项（\"a:b;c=d\" -> ((a . b) (c . d))）。"
+  "配对列表或 nil"
+  "(at-wire:rule-parse-pairs \"W1:厂A;W2:厂B\")"
+  (setq out nil)
+  (if (stringp text)
+      (foreach seg (at-wire:rule-split-chars text ";|，；\r\n")
+        (setq pos (vl-string-search "=" seg))
+        (if (null pos) (setq pos (vl-string-search ":" seg)))
+        (if pos
+            (progn
+              (setq k (at-wire:trim (substr seg 1 pos))
+                    v (at-wire:trim (substr seg (+ pos 2))))
+              (if (/= k "")
+                  (setq out (append out (list (cons k v)))))))))
+  (if out out nil))
+
+(defun at-wire:rule-parse-value (key raw / v kind)
+  "内部：按选项键类型把规则描述中的原始文本转成规则选项值。"
+  "任意值"
+  "(at-wire:rule-parse-value \"ids\" \"C1;W2\")"
+  (setq v (at-wire:trim raw)
+        kind (at-wire:rule-option-kind key))
+  (cond
+    ((= kind "map") (at-wire:rule-parse-pairs v))
+    ((= kind "field-map") (at-wire:rule-parse-pairs v))
+    ((= kind "list") (at-wire:rule-parse-list v))
+    ((= kind "bool") (if (at-wire:truthy-p v) T nil))
+    (t v)))
+
+(defun at-wire:rule-put-opt (rule key val / k)
+  "内部：把选项写入规则 alist（空键/空值忽略，已存在则替换）。"
+  "规则 alist"
+  "(at-wire:rule-put-opt '((\"rule\" . \"exclude-ids\")) \"ids\" \"C1\")"
+  (setq k (at-wire:trim key))
+  (if (or (null rule) (= k "")
+          (and (stringp val) (= (at-wire:trim val) "")))
+      rule
+    (at-wire:row-put rule k (at-wire:rule-parse-value k val))))
+
+(defun at-wire:rule-parse-inline (lines / rev cur line seg item eqpos k v)
+  "内部：解析内联规则串（每段 rule=类型;key=value，竖线/换行分规则）。"
+  "规则列表或 nil"
+  "(at-wire:rule-parse-inline '(\"rule=exclude-ids;ids=C1\"))"
+  (setq rev nil cur nil)
+  (foreach line lines
+    (foreach seg (at-wire:rule-split-chars line "|")
+      (foreach item (at-wire:rule-split-chars seg ";；")
+        (setq eqpos (vl-string-search "=" item))
+        (cond
+          ((null eqpos)
+           (setq cur (list (cons "rule" item))
+                 rev (cons cur rev)))
+          (t
+           (setq k (at-wire:trim (substr item 1 eqpos))
+                 v (at-wire:trim (substr item (+ eqpos 2))))
+           (cond
+             ((at-wire:member-ci k '("rule" "type" "op" "规则" "类型"))
+              (setq cur (list (cons "rule" v))
+                    rev (cons cur rev)))
+             (cur
+              (setq cur (at-wire:rule-put-opt cur k v)
+                    rev (cons cur (cdr rev))))))))))
+  (if rev (reverse rev) nil))
+
+(defun at-wire:rule-parse-csv (lines / header h0 h1 long data rev cur cells
+                               i n row key val optname)
+  "内部：解析规则 CSV（长表 rule,key,value 或宽表 rule,选项列...）。"
+  "规则列表或 nil"
+  "(at-wire:rule-parse-csv '(\"rule,key,value\" \"exclude-ids,ids,C1\"))"
+  (setq header (mapcar 'at-wire:trim (at-wire:csv-split (car lines)))
+        h0 (at-wire:trim (nth 0 header))
+        h1 (at-wire:trim (nth 1 header))
+        long (if (and (>= (length header) 3)
+                      (at-wire:member-ci h1 '("key" "option" "param" "name"
+                                              "选项" "参数" "键" "配置项")))
+                 T nil)
+        data (cdr lines)
+        rev nil
+        cur nil)
+  (if long
+      (foreach line data
+        (setq cells (mapcar 'at-wire:trim (at-wire:csv-split line))
+              row (nth 0 cells)
+              key (nth 1 cells)
+              val (nth 2 cells))
+        (cond
+          ((and (/= row "")
+                (or (null cur)
+                    (/= (strcase row) (strcase (at-wire:rule-type cur)))))
+           (setq cur (list (cons "rule" row))
+                 rev (cons cur rev)))
+          ((and (= row "") cur)
+           nil))
+        (if cur
+            (progn
+              (setq cur (at-wire:rule-put-opt cur key val)
+                    rev (cons cur (cdr rev))))))
+    (progn
+      (setq n (length header)
+            i 1)
+      (foreach line data
+        (setq cells (mapcar 'at-wire:trim (at-wire:csv-split line))
+              row (nth 0 cells))
+        (if (/= row "")
+            (progn
+              (setq cur (list (cons "rule" row))
+                    i 1)
+              (while (< i n)
+                (setq optname (nth i header)
+                      val (nth i cells))
+                (if (and (/= optname "")
+                         (stringp val) (/= (at-wire:trim val) ""))
+                    (setq cur (at-wire:rule-put-opt cur optname val)))
+                (setq i (1+ i)))
+              (setq rev (cons cur rev)))))))
+  (if rev (reverse rev) nil))
+
+(defun at-wire:bom-rules-parse (spec / lines first header h0)
+  "纯逻辑：把 BOM 规则描述（CSV/字符串）解析成完整规则（字符串键 alist 列表）。
+支持：规则名列表（逗号/分号分隔）；内联串 rule=类型;key=value（换行或 | 分规则，
+可省略 rule= 直接写 类型;key=value）；CSV 长表首行 rule,key,value（或 选项/参数）；
+CSV 宽表首行 rule,选项列名...。空/nil 返回 nil。"
+  "规则列表或 nil"
+  "(at-wire:bom-rules-parse \"rule=exclude-ids;ids=C1,W2\")"
+  (if (or (null spec) (not (stringp spec)) (= (at-wire:trim spec) ""))
+      nil
+    (progn
+      (setq lines (at-wire:rule-split-chars spec "\n\r")
+            first (if lines (car lines) ""))
+      (cond
+        ((null lines) nil)
+        ((vl-string-search "=" first)
+         (at-wire:rule-parse-inline lines))
+        ((vl-string-search "," first)
+         (setq header (mapcar 'at-wire:trim (at-wire:csv-split first))
+               h0 (if header (at-wire:trim (car header)) ""))
+         (if (at-wire:member-ci h0 '("rule" "type" "op" "规则" "类型"))
+             (at-wire:rule-parse-csv lines)
+           (at-wire:rule-parse-inline
+            (list (at-wire:list-join lines ",")))))
+        (t
+         (at-wire:rule-parse-inline lines))))))
+
+(defun at-wire:rule-file-p (spec / s n)
+  "内部：判断规则描述是否看起来是 .csv 文件路径。"
+  "T 或 nil"
+  "(at-wire:rule-file-p \"rules.csv\")"
+  (setq s (at-wire:trim spec))
+  (if (and (/= s "")
+           (null (vl-string-search "=" s))
+           (null (vl-string-search "\n" s))
+           (null (vl-string-search "\r" s))
+           (>= (strlen s) 4)
+           (= (strcase (substr s (- (strlen s) 3) 4)) ".CSV"))
+      T nil))
+
+(defun at-wire:bom-rules-load (file / fp text line)
+  "读取规则 CSV 文件（UTF-8）并解析为完整 BOM 规则列表；失败返回 nil。"
+  "规则列表或 nil"
+  "(at-wire:bom-rules-load \"d:/bom-rules.csv\")"
+  (if (or (null file) (not (stringp file)) (= (at-wire:trim file) ""))
+      nil
+    (progn
+      (setq fp (open (at-wire:trim file) "r"))
+      (if (null fp)
+          (progn
+            (princ (strcat "\nat-wire: 无法打开规则文件 " file))
+            nil)
+        (progn
+          (setq text "")
+          (while (setq line (read-line fp))
+            (setq text (strcat text line "\n")))
+          (close fp)
+          (if (= (at-wire:trim text) "")
+              nil
+            (at-wire:bom-rules-parse text)))))))
+
+(defun at-wire:bom-rules-from-spec (spec / s)
+  "内部：从规则描述或规则 CSV 文件路径生成规则表。"
+  "规则列表或 nil"
+  "(at-wire:bom-rules-from-spec \"rules.csv\")"
+  (setq s (at-wire:trim spec))
+  (cond
+    ((= s "") nil)
+    ((at-wire:rule-file-p s) (at-wire:bom-rules-load s))
+    (t (at-wire:bom-rules-parse s))))
+
+(defun at-wire:ai-bom-rules-parse (spec)
+  "AI 调用入口：解析 BOM 规则描述（CSV/字符串/规则 CSV 文件路径）为规则表。无交互。
+spec 为空返回 nil；规则列表原样返回。"
+  "规则列表或 nil"
+  "(at-wire:ai-bom-rules-parse \"rule=exclude-ids;ids=C1,W2\")"
+  (cond
+    ((null spec) nil)
+    ((listp spec) spec)
+    ((stringp spec) (at-wire:bom-rules-from-spec spec))
+    (t nil)))
+
+;;; ---------------------------------------------------------------
 ;;; 规则表 / 分组汇总 / Pipeline
 ;;; ---------------------------------------------------------------
 
@@ -597,28 +848,31 @@ factor/value/usage/unit-qty/unit-usage（常量因子）、mode（multiply 默�
   '((("rule" . "exclude-virtual-connector"))
     (("rule" . "exclude-terminal-seal-accessory"))))
 
-(defun at-wire:bom-rules (/ cfg out name)
-  "取当前 BOM 规则表：配置 @wire:bom-rules 非空时按规则名生成，空则内置默认。
-返回字符串键 alist 列表。"
+(defun at-wire:bom-rules (/ cfg out)
+  "取当前 BOM 规则表：配置 @wire:bom-rules 非空时解析（规则名列表/CSV/完整规则串/
+规则 CSV 文件路径），空或无效则内置默认。返回字符串键 alist 列表。"
   "规则列表"
   "(at-wire:bom-rules)"
   (setq cfg (@:get-config '@wire:bom-rules))
   (cond
     ((and (listp cfg) cfg) cfg)
     ((and (stringp cfg) (/= (at-wire:trim cfg) ""))
-     (setq out nil)
-     (foreach name (at-wire:split-tokens cfg)
-       (if (/= name "")
-           (setq out (append out (list (list (cons "rule" name)))))))
+     (setq out (at-wire:bom-rules-from-spec cfg))
      (if out out (at-wire:default-bom-rules)))
     (t (at-wire:default-bom-rules))))
 
 (defun at-wire:ai-bom-rules (rules)
-  "AI 调用入口：返回 BOM 规则表（rules 非空时原样返回，否则取 at-wire:bom-rules）。无交互。
-示例: (at-wire:ai-bom-rules nil)"
+  "AI 调用入口：返回 BOM 规则表。rules 可为规则列表、CSV/字符串规则描述、
+规则 CSV 文件路径，nil 时取 at-wire:bom-rules（配置/内置默认）。无交互。
+示例: (at-wire:ai-bom-rules nil)
+      (at-wire:ai-bom-rules \"rule=exclude-ids;ids=C1,W2\")"
   "规则列表"
   "(at-wire:ai-bom-rules nil)"
-  (if rules rules (at-wire:bom-rules)))
+  (cond
+    ((and (listp rules) rules) rules)
+    ((and (stringp rules) (/= (at-wire:trim rules) ""))
+     (at-wire:bom-rules-from-spec rules))
+    (t (at-wire:bom-rules))))
 
 (defun at-wire:bom-group-fields (rules / fields rule pair v)
   "内部：从规则列表中提取分组字段（group-by 规则或 \"group-by\" 选项）。

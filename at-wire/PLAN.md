@@ -66,7 +66,15 @@
   - 纯逻辑辅助 `block-edges`/`path-segments`/`path-entity-match-p`/`block-path-label`，
     `test.lsp` 增补离线自测。
 - [ ] P1 护套真机测试：图元/块 entmake 在 AutoCAD/ZWCAD 真机验证与样式微调（当前无 CAD 实测）。
-- [ ] P1 BOM 规则配置化：从 CSV/字符串描述完整规则（目前配置仅按规则名，复杂选项走 rules 参数）。
+- [x] **P1 BOM 规则配置化：从 CSV/字符串描述完整规则**：
+  - 新增 `at-wire:bom-rules-parse`（纯逻辑）/`at-wire:bom-rules-load`/`at-wire:bom-rules-from-spec`/
+    `at-wire:ai-bom-rules-parse`：支持规则名列表（兼容旧配置）、内联串
+    `rule=类型;key=value`（换行/`|` 分规则，可省略 `rule=`）、CSV 长表 `rule,key,value`（同规则连续行合并）、
+    CSV 宽表 `rule,选项列...`，以及规则 CSV 文件路径（`.csv`）。
+  - 选项值按键类型解析：列表选项（`types/ids/fields/keywords/parent-codes/assemblies/where-equals/where-in/group-by`）、
+    `map`/`field-map` 键值对、布尔选项；`@wire:bom-rules` 与 `at-wire:ai-bom-rules` 均支持上述描述/文件。
+  - `test.lsp` 增补规则描述解析/应用离线自测（规则名、内联、CSV 长表/宽表、map/field-map、ai-bom-rules）；
+    README 更新格式说明。
 - [x] **P1 属性新增/写入：`ai-autofill` 缺属性时支持新增 ATTRIB**：
   - 新增 `at-wire:autofill-plan`（纯逻辑，按属性 alist + 目录行区分已有空值改值与缺失新增）、
     `at-wire:add-attrib`（已存在改值，缺失新增 ATTRIB）、`at-wire:append-attribs`

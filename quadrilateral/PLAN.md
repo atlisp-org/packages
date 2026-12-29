@@ -10,7 +10,7 @@
 - 分层：vendor；PLAN 覆盖要求：最小。
 - 文件分工：
   - `quadrilateral.lsp`：配置（`quadrilateral:scale` / `quadrilateral:dim-offset` / `quadrilateral:dimstyle` / `quadrilateral:evalcode`）、菜单与交互入口 `quadrilateral:dim`；校验执行码后调用 `@:run-from-web "quadrilateral" quadrilateral:dim-backend`。
-  - `backend.lsp`：识别与标注实现 `quadrilateral:dim-backend`（**未列入 `pkg.lsp` 的 `:FILES`，不随包安装**，由 `@:run-from-web` 在运行时取得）。
+  - `backend.lsp`：识别与标注实现 `quadrilateral:dim-backend`（已列入 `pkg.lsp` 的 `:FILES` 随包安装；`quadrilateral:dim` 优先本地直接调用，本地缺失时才回退 `@:run-from-web`，仍不可用则打印明确失败原因）。
   - `quad-io.lsp`：CSV 导出/导入（`quadrilateral:ai-export` / `ai-import` 无交互入口，以及交互命令 `quadrilateral:export-csv` / `import-csv`）；已列入 `:FILES`。
   - `test.lsp`：纯逻辑自测（不列入 `:FILES`，需手工 `load` 后运行）。
 - 依赖 `base` 提供的 `@:define-config` / `@:get-config` / `@:help` / `@:run-from-web` / `entity:dimaligned` / `curve:pline-3dpoints` / `pickset:to-list`。
@@ -19,7 +19,7 @@
 
 - ~~**P0 四边形识别仅支持独立 LINE**~~（2026-12-29 已修复）：`backend.lsp` 现同时读取 LINE、LWPOLYLINE、旧式 POLYLINE：4 顶点闭合直线多段线直接识别为四边形，其余按端点容差（0.001）建图查找 4 个不同顶点构成的简单环；不再使用 `zoom` + 窗口选择，也不改变用户视图。含弧段（非零凸度）的段暂按直线弦跳过，不参与识别。
 - ~~**P0 识别依赖视图与命令缩放**~~（2026-12-29 已修复）：已移除 `ssget-by-point` 中的 `zoom` + 窗口选择，改为全图一次性读取图元并按端点建图，不再改变用户视图、不受锁定视图/大坐标窗口落空影响；原“每轮最多扫描 10 步”的限制一并取消。
-- **P0 后端离线不可用**：`backend.lsp` 不在 `:FILES`，安装包后本地没有该文件，`quadrilateral:dim` 依赖 `@:run-from-web` 下载/加载；无网络或服务端缺失时命令只返回 `(princ)`，没有失败提示。执行码无效时 backend 直接 `(exit)`，会中断当前命令/调用环境。
+- ~~**P0 后端离线不可用**~~（2026-12-29 已修复）：`backend.lsp` 已加入 `pkg.lsp` 的 `:FILES` 随包安装，`quadrilateral:dim` 优先直接调用本地 `quadrilateral:dim-backend`；仅当本地函数缺失时回退 `@:run-from-web`，仍不可用则打印“后端 backend.lsp 未加载……”的明确失败提示，不再静默无响应。backend 遇到无效执行码改为打印“执行码无效，已取消标注”并返回 `nil`，不再 `(exit)` 中断当前命令/调用环境。
 - **P1 quad-io 只认 4 顶点 LWPOLYLINE 的 DXF 10**：`quadrilateral:pl-points` 不处理旧式 POLYLINE/VERTEX、带凸度弧段或首尾重复的 5 顶点闭合多段线；顶点数不等于 4 时导出直接跳过且无提示。
 - **P1 CSV 格式约束简单**：`quadrilateral:csv-fields` 仅按逗号切分，不支持带引号/转义逗号的字段；导入要求每行恰为 9 列且不含大写 `"X1"` 才当作数据行；坐标只保留 3 位小数，Z 统一写 0.0，ID 每次从 1 重排，不保留原图元句柄。
 - ~~**P1 导入不校验目标图层**~~（2026-12-29 已修复）：`quadrilateral:ai-import` 现通过 `quadrilateral:ensure-layer` 检查目标图层，不存在时自动创建；逐行校验 CSV（表头/列数/数字格式/退化四边形），跳过行打印行号与原因，并在末尾打印导入/跳过统计。
@@ -35,7 +35,7 @@
 |---|---|---|---|
 | P0 | ✅ 识别支持闭合多段线/旧式多段线 | `backend.lsp` | 已完成（2026-12-29）：从 LINE + LWPOLYLINE/POLYLINE 构边，4 顶点闭合直线多段线直接成四边形，其余按端点容差建图找 4 个不同顶点的环；去掉 `zoom` + 窗口选择 |
 | P1 | 识别算法抽为纯函数 | 新文件（lib 候选） | 输入线段/顶点表，输出四边形顶点序列（与 CAD 解耦，可配纯逻辑自测） |
-| P1 | 后端并入包内或显式失败提示 | `pkg.lsp` / `quadrilateral.lsp` | 把 `backend.lsp` 加入 `:FILES` 或离线时 `princ` 明确原因，避免静默无响应 |
+| P1 | ✅ 后端并入包内或显式失败提示 | `pkg.lsp` / `quadrilateral.lsp` / `backend.lsp` | 已完成（2026-12-29）：`backend.lsp` 已加入 `:FILES` 随包安装，`quadrilateral:dim` 优先本地直接调用，缺失时才回退 `@:run-from-web` 并打印明确失败原因；无效执行码不再 `(exit)` 而是提示并返回 `nil` |
 | P1 | ✅ 导入图层自动创建与逐行校验 | `quad-io.lsp` | 已完成（2026-12-29）：新增 `quadrilateral:ensure-layer`（缺层自动创建，非法层名失败提示）、`quadrilateral:parse-row` / `str-to-num` / `degenerate-p` 逐行校验（表头、9 列、坐标数字、重复顶点/零面积），跳过行打印行号与原因并统计；`test.lsp` 补充纯逻辑用例 |
 | P1 | ✅ 标注偏移与样式配置化 | `quadrilateral.lsp` / `backend.lsp` | 已完成（2026-12-29）：新增 `quadrilateral:dim-offset`（默认 750，距离 = 比例 × 系数）与 `quadrilateral:dimstyle`（空沿用当前样式，不存在时提示回落），保持现有默认值兼容 |
 | P2 | CSV 支持引号字段与 Z 坐标 | `quad-io.lsp` | 兼容坐标中含逗号/自定义字段顺序；可选保留 Z |
@@ -86,5 +86,6 @@ git -c core.whitespace=cr-at-eol diff --check
 
 - [x] ✅ P0 识别支持闭合多段线/旧式多段线。（2026-12-29 完成：`backend.lsp` 改为读取 LINE + LWPOLYLINE + 旧式 POLYLINE，支持 4 顶点闭合直线多段线直接识别及按端点容差构边建图查找 4 环；移除 `zoom` 窗口探测，保持原有标注偏移/DEMO 6 个上限；`test.lsp` 补充识别纯逻辑用例）
 - [x] ✅ P1 标注偏移与样式配置化。（2026-12-29 完成：新增配置项 `quadrilateral:dim-offset`（默认 750.0）与 `quadrilateral:dimstyle`（默认空，跟随当前 DIMSTYLE），`backend.lsp` 按比例×系数计算偏移并写入标注样式组码 3，样式不存在时提示并回落；`test.lsp` 补充偏移/样式解析纯逻辑用例，README 同步配置说明）
+- [x] ✅ P1 后端并入包内或显式失败提示。（2026-12-29 完成：`pkg.lsp` 的 `:FILES` 加入 `backend`，`quadrilateral.lsp` 检测本地后端并直接调用，缺失时回退 `@:run-from-web`，仍不可用则 `princ` 明确失败原因；`backend.lsp` 无效执行码改为打印提示并取消标注而非 `(exit)`；README 同步源文件说明）
 - [x] ✅ P1 导入图层自动创建与逐行校验。（2026-12-29 完成：`quad-io.lsp` 新增 `ensure-layer` 自动创建不存在的目标图层、`parse-row`/`str-to-num`/`degenerate-p` 逐行校验列数/数字/重复顶点与零面积，跳过行打印行号与原因并输出导入/跳过统计；`test.lsp` 补充纯逻辑用例，README 同步说明）
 - [x] ✅ P2 补充本包的已知问题、扩展点与测试说明。（2026-12-29 完成：基于源码梳理 P0/P1/P2 已知问题与扩展点表，补充静态检查/纯逻辑自测/CAD 手工测试说明及已验证范围；新增 `test.lsp` 自测入口 `(quadrilateral:test-run)`，同步 README 版本与文件/测试说明）

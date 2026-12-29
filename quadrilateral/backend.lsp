@@ -266,15 +266,19 @@
   (princ))
 
 (defun quadrilateral:dim-backend ( / evalcode scale1 ss d typ e p1 p2 pairs closed
-                                    pts edges quads gquads result)
+                                    pts edges quads gquads result valid)
   "查找四边形并标注边长与对角线长度"
-  ;; 检查权限
-  (setq evalcode (@:get-config 'quadrilateral:evalcode))
-  (if (= evalcode "DEMO")
-      (alert "当前使用的是测试版本，执行数量会有限制!\n")
-      (if (/= evalcode (@:get-eval-code "quadrilateral"))
-          (progn (princ "ERROR:invalid code.")
-                 (exit))))
+  ;; 检查权限；执行码无效时打印提示并取消标注，不中断当前 CAD 命令环境
+  (setq evalcode (@:get-config 'quadrilateral:evalcode)
+        valid T)
+  (cond
+    ((= evalcode "DEMO")
+     (alert "当前使用的是测试版本，执行数量会有限制!\n"))
+    ((/= evalcode (@:get-eval-code "quadrilateral"))
+     (setq valid nil)
+     (princ "\nquadrilateral: 执行码无效，已取消标注。")))
+  (if valid
+      (progn
   (setq scale1 (@:get-config 'quadrilateral:scale))
   (setq edges nil
         quads nil)
@@ -319,4 +323,5 @@
         (progn
           (setq result (append result (list q)))
           (quadrilateral:annotate-quad (car q) scale1))))
+  (princ)))
   (princ))

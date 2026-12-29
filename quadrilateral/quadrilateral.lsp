@@ -30,6 +30,14 @@
 	      ))
       )
   (if (/= "" (@:get-config 'quadrilateral:evalcode))
-      (@:run-from-web "quadrilateral" quadrilateral:dim-backend))
+      (progn
+        ;; backend.lsp 已随包安装，本地可用时直接执行，避免不必要的联网。
+        (if (null quadrilateral:dim-backend)
+            (progn
+              (if @:run-from-web
+                  (@:run-from-web "quadrilateral" quadrilateral:dim-backend))))
+        (if quadrilateral:dim-backend
+            (quadrilateral:dim-backend)
+            (princ "\nquadrilateral: 后端 backend.lsp 未加载（请重新安装本包或检查网络），无法执行标注。"))))
   (princ)
   )

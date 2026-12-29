@@ -22,7 +22,7 @@
 | 文件 | 说明 |
 |------|------|
 | `quadrilateral.lsp` | 主入口：配置项、菜单与 `quadrilateral:dim`（校验执行码后调用后端） |
-| `backend.lsp` | 四边形识别与标注实现（支持 LINE、闭合/开放 LWPOLYLINE、旧式 POLYLINE 直线段；未列入 `:FILES`，由 `@:run-from-web` 运行时加载） |
+| `backend.lsp` | 四边形识别与标注实现（支持 LINE、闭合/开放 LWPOLYLINE、旧式 POLYLINE 直线段；已列入 `:FILES` 随包安装，本地缺失时才回退 `@:run-from-web`，仍不可用则明确提示） |
 | `quad-io.lsp` | CSV 导出/导入（交互命令与 AI 无交互入口） |
 | `test.lsp` | 纯逻辑自测（需手工加载，运行 `(quadrilateral:test-run)`） |
 

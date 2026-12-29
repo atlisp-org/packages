@@ -230,9 +230,9 @@
 (defun at-stat:ai-block-list (ss top-n out-file / ents data)
   "AI 调用入口：块统计表（按块名汇总，数量降序），无交互、不弹窗。
   ss: 选择集或 INSERT 图元列表；top-n: 只取前 n（nil = 全部）；
-  out-file: 输出文件路径（.csv/.xlsx，nil = 不写文件）。
-  return: 二维矩阵 ((名称 数量 尺寸WxH) ...)；无数据返回 nil。
-  示例: (at-stat:ai-block-list (ssget \"x\" '((0 . \"INSERT\"))) 10 \"d:/blk.csv\")"
+  out-file: 输出文件路径（.csv/.xlsx，nil = 不写文件）。"
+  "二维矩阵 ((名称 数量 尺寸WxH) ...)；无数据返回 nil。"
+  "示例: (at-stat:ai-block-list (ssget \"x\" '((0 . \"INSERT\"))) 10 \"d:/blk.csv\")"
   (setq ents (at-stat:to-ents ss))
   (if ents
       (progn

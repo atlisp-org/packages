@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T08:01:59+08:00",
+    "generated": "2026-12-29T08:04:03+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -17303,7 +17303,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：块统计表（按块名汇总，数量降序），无交互、不弹窗。\n  ss: 选择集或 INSERT 图元列表；top-n: 只取前 n（nil = 全部）；\n  out-file: 输出文件路径（.csv/.xlsx，nil = 不写文件）。\n  return: 二维矩阵 ((名称 数量 尺寸WxH) ...)；无数据返回 nil。\n  示例: (at-stat:ai-block-list (ssget \"x\" '((0 . \"INSERT\"))) 10 \"d:/blk.csv\")"
+      "doc": "AI 调用入口：块统计表（按块名汇总，数量降序），无交互、不弹窗。\n  ss: 选择集或 INSERT 图元列表；top-n: 只取前 n（nil = 全部）；\n  out-file: 输出文件路径（.csv/.xlsx，nil = 不写文件）。",
+      "returns": "二维矩阵 ((名称 数量 尺寸WxH) ...)；无数据返回 nil。",
+      "example": "示例: (at-stat:ai-block-list (ssget \"x\" '((0 . \"INSERT\"))) 10 \"d:/blk.csv\")"
     },
     {
       "name": "at-stat:ai-by-layer-area",

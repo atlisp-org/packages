@@ -67,9 +67,9 @@ t: 墙厚。side: 1 朝方向左侧开启 / -1 右侧。leaves: 1 单扇 2 双�
 p1/p2: 门洞两端点。
 t: 墙厚（nil 取 240）。
 side: 1 朝 p1→p2 方向左侧开启 / -1 右侧（nil 取 1）。
-leaves: 1 单扇 / 2 双扇（nil 取 1）。
-return: 图元 ename 列表；参数非法返回 nil。
-示例: (at-arch:ai-door '(0 0) '(900 0) 240 1 1)"
+leaves: 1 单扇 / 2 双扇（nil 取 1）。"
+  "图元 ename 列表；参数非法返回 nil。"
+  "(at-arch:ai-door '(0 0) '(900 0) 240 1 1)"
   (if (or (null p1) (null p2) (< (distance p1 p2) 10))
       (progn (princ "ai-door: 参数缺失或门洞过窄。") nil)
       (progn

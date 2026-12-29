@@ -9,11 +9,11 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 47,
+      "total": 45,
       "by_kind": {
         "compliance-mapping": 25,
-        "example-missing": 11,
-        "returns-missing": 11
+        "example-missing": 10,
+        "returns-missing": 10
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -431,7 +431,7 @@
         "entry": "@pm:ai-frame-ratio",
         "package": "at-pm",
         "source_file": "at-pm/frame.lsp",
-        "line": 256
+        "line": 257
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -457,7 +457,7 @@
         "entry": "@pm:ai-insert-tukuang",
         "package": "at-pm",
         "source_file": "at-pm/frame.lsp",
-        "line": 272
+        "line": 273
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -471,19 +471,6 @@
         "package": "at-pm",
         "source_file": "at-pm/open-folder.lsp",
         "line": 34
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:@pm:ai-paper-width",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @pm:ai-paper-width 补可执行的调用示例",
-      "evidence": {
-        "entry": "@pm:ai-paper-width",
-        "package": "at-pm",
-        "source_file": "at-pm/frame.lsp",
-        "line": 247
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -574,7 +561,7 @@
         "entry": "@pm:ai-frame-ratio",
         "package": "at-pm",
         "source_file": "at-pm/frame.lsp",
-        "line": 256
+        "line": 257
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -600,7 +587,7 @@
         "entry": "@pm:ai-insert-tukuang",
         "package": "at-pm",
         "source_file": "at-pm/frame.lsp",
-        "line": 272
+        "line": 273
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -614,19 +601,6 @@
         "package": "at-pm",
         "source_file": "at-pm/open-folder.lsp",
         "line": 34
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:@pm:ai-paper-width",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 @pm:ai-paper-width 明确返回值说明",
-      "evidence": {
-        "entry": "@pm:ai-paper-width",
-        "package": "at-pm",
-        "source_file": "at-pm/frame.lsp",
-        "line": 247
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

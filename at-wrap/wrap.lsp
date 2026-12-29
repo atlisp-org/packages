@@ -17,6 +17,14 @@
                  "包覆线型覆盖；空字符串=按材料类型默认线型。")
 (@:define-config '@wrap:interval 0.0
                  "纹理/波节间距；0 或负数=自动（取包覆带宽度）。")
+(@:define-config '@wrap:thickness 1.0
+                 "材料厚度（图纸单位 mm），材料用量换算默认值。")
+(@:define-config '@wrap:pitch 0.0
+                 "缠绕节距（图纸单位 mm）；大于 0 时按螺旋缠绕折算带材长度，0=不折算。")
+(@:define-config '@wrap:density 1.0
+                 "材料密度（g/cm³），材料用量换算重量用。")
+(@:define-config '@wrap:price 0.0
+                 "材料单价；默认元/千克，可用 price-unit 指定元/米² 或元/米。")
 
 (@:add-menus
  '(("线束包覆"
@@ -26,7 +34,8 @@
     ("闭口波纹管" "(at-wrap:cmd-draw \"closed-corrugated\")")
     ("海绵/袖套" "(at-wrap:cmd-draw \"sponge\")")
     ("通用管" "(at-wrap:cmd-draw \"tube\")")
-    ("包覆材料统计" "(at-wrap:cmd-stats)"))))
+    ("包覆材料统计" "(at-wrap:cmd-stats)")
+    ("材料用量换算" "(at-wrap:cmd-usage)"))))
 
 ;;; ---------------------------------------------------------------
 ;;; 配置 / 材料类型默认值

@@ -268,4 +268,255 @@
                     nil)
                 res))))))))
 
+;;; ---------------------------------------------------------------
+;;; 材料用量换算（面积 / 重量 / 米数 / 金额）
+;;; ---------------------------------------------------------------
+
+(defun at-wrap:calc-usage (length width thickness pitch
+                           density price price-unit
+                           / len w th p dens pr unit tangent area
+                             vol weight cost)
+  "纯逻辑：按长度/带宽/厚度/节距/密度/单价换算材料用量，无图元依赖。
+  length: 路径长度（图纸单位 mm）；width: 带宽（mm）；
+  thickness: 厚度（mm）；pitch: 缠绕节距（mm，<=0 不折算）；
+  density: 密度（g/cm³）；price: 单价；price-unit: \"kg\"/\"m2\"/\"m\"。
+  返回: 字符串键 alist（length/tape-length/meters/area/volume/weight/cost）；
+        参数无效返回 nil。
+  示例: (at-wrap:calc-usage 1000.0 100.0 1.0 0.0 1.4 25.0 \"kg\")"
+  "alist 或 nil"
+  "(at-wrap:calc-usage 1000.0 100.0 1.0 0.0 1.4 25.0 \"kg\")"
+  (if (or (not (numberp length)) (< length 0.0))
+      nil
+    (progn
+      (setq len (float length)
+            w (if (and (numberp width) (> width 0.0)) (float width) 100.0)
+            th (if (and (numberp thickness) (> thickness 0.0))
+                   (float thickness)
+                 1.0)
+            p (if (and (numberp pitch) (> pitch 0.0)) (float pitch) 0.0)
+            dens (if (and (numberp density) (> density 0.0))
+                     (float density)
+                   1.0)
+            pr (if (and (numberp price) (>= price 0.0)) (float price) 0.0)
+            unit (strcase (at-wrap:trim
+                           (if (stringp price-unit) price-unit "kg"))))
+      (if (not (member unit '("KG" "M2" "M")))
+          (setq unit "KG"))
+      ;; 节距 > 0：螺旋缠绕，带材展开长度 = sqrt(L² + (L/pitch * π * width)²)
+      (if (> p 0.0)
+          (progn
+            (setq tangent (* (/ len p) pi w))
+            (setq tangent (sqrt (+ (* len len) (* tangent tangent)))))
+        (setq tangent len))
+      (setq area (* tangent w)          ; 面积 mm²
+            vol (/ (* area th) 1000.0)  ; 体积 cm³
+            weight (/ (* vol dens) 1000.0) ; 重量 kg
+            cost (cond
+                   ((= unit "M2") (* (/ area 1000000.0) pr))
+                   ((= unit "M") (* (/ tangent 1000.0) pr))
+                   (t (* weight pr))))
+      (list (cons "length" len)
+            (cons "tape-length" tangent)
+            (cons "meters" (/ tangent 1000.0))
+            (cons "width" w)
+            (cons "thickness" th)
+            (cons "pitch" p)
+            (cons "area" (/ area 1000000.0))
+            (cons "volume" vol)
+            (cons "weight" weight)
+            (cons "density" dens)
+            (cons "price" pr)
+            (cons "price-unit" unit)
+            (cons "cost" cost)))))
+
+(defun at-wrap:usage-opts (opts / w th p dens pr unit)
+  "内部：解析材料用量参数（opts 优先，其次配置 @wrap:*，最后内置默认）。"
+  "字符串键 alist（width/thickness/pitch/density/price/price-unit）"
+  "(at-wrap:usage-opts nil)"
+  (setq w (at-wrap:opt opts "width" nil))
+  (if (not (and (numberp w) (> w 0.0)))
+      (setq w (at-wrap:cfg '@wrap:width 100.0)))
+  (if (not (and (numberp w) (> w 0.0))) (setq w 100.0))
+  (setq th (at-wrap:opt opts "thickness" nil))
+  (if (not (and (numberp th) (> th 0.0)))
+      (setq th (at-wrap:cfg '@wrap:thickness 1.0)))
+  (if (not (and (numberp th) (> th 0.0))) (setq th 1.0))
+  (setq p (at-wrap:opt opts "pitch" nil))
+  (if (not (numberp p)) (setq p (at-wrap:cfg '@wrap:pitch 0.0)))
+  (if (not (numberp p)) (setq p 0.0))
+  (if (< p 0.0) (setq p 0.0))
+  (setq dens (at-wrap:opt opts "density" nil))
+  (if (not (and (numberp dens) (> dens 0.0)))
+      (setq dens (at-wrap:cfg '@wrap:density 1.0)))
+  (if (not (and (numberp dens) (> dens 0.0))) (setq dens 1.0))
+  (setq pr (at-wrap:opt opts "price" nil))
+  (if (not (numberp pr)) (setq pr (at-wrap:cfg '@wrap:price 0.0)))
+  (if (not (numberp pr)) (setq pr 0.0))
+  (if (< pr 0.0) (setq pr 0.0))
+  (setq unit (at-wrap:opt opts "price-unit" "kg"))
+  (if (not (stringp unit)) (setq unit "kg"))
+  (list (cons "width" (float w))
+        (cons "thickness" (float th))
+        (cons "pitch" (float p))
+        (cons "density" (float dens))
+        (cons "price" (float pr))
+        (cons "price-unit" unit)))
+
+(defun at-wrap:usage-row (kind count length opts / u calc)
+  "内部：计算单个材料分组的用量，返回字符串键 alist 或 nil。"
+  "alist 或 nil"
+  "(at-wrap:usage-row \"pvc\" 1 1000.0 nil)"
+  (setq u (at-wrap:usage-opts opts))
+  (setq calc (at-wrap:calc-usage
+              length
+              (cdr (assoc "width" u))
+              (cdr (assoc "thickness" u))
+              (cdr (assoc "pitch" u))
+              (cdr (assoc "density" u))
+              (cdr (assoc "price" u))
+              (cdr (assoc "price-unit" u))))
+  (if calc
+      (cons (cons "kind" kind)
+            (cons (cons "count" count) calc))
+    nil))
+
+(defun at-wrap:ai-material-usage (ents opts
+                                  / lst rows e kind len found total
+                                    item out calc)
+  "AI 调用入口：按材料类型汇总并换算包覆材料用量（米数/面积/重量/金额）。
+  ents: 选择集 / ename / ename 表（建议选路径曲线或包覆边界，避免混选纹理线）；
+  opts: 字符串键 alist，可含
+        (\"width\" . 带宽) (\"thickness\" . 厚度) (\"pitch\" . 节距)
+        (\"density\" . 密度 g/cm³) (\"price\" . 单价)
+        (\"price-unit\" . \"kg\"/\"m2\"/\"m\")；
+        缺省取配置 @wrap:width/@wrap:thickness/@wrap:pitch/
+        @wrap:density/@wrap:price。
+  返回: 每材料一行 alist：kind/count/length/tape-length/meters/area/weight/
+        density/price/price-unit/cost 等；无曲线返回 nil。
+  示例: (at-wrap:ai-material-usage (ssget)
+            '((\"thickness\" . 1.5) (\"density\" . 1.4)
+              (\"price\" . 25.0) (\"price-unit\" . \"kg\")))"
+  "行 alist 表或 nil"
+  "(at-wrap:ai-material-usage (ssget) nil)"
+  (setq lst (at-wrap:scan-ents ents))
+  (if (null lst)
+      (progn (princ "\nat-wrap:ai-material-usage: 未选择对象") nil)
+    (progn
+      (setq rows nil)
+      (foreach e lst
+        (setq len (at-wrap:curve-length e))
+        (if (and (numberp len) (> len 0.0))
+            (progn
+              (setq kind (at-wrap:ent-kind e))
+              (if (not (stringp kind)) (setq kind "?"))
+              (if (= kind "") (setq kind "?"))
+              (setq found (assoc kind rows))
+              (if found
+                  (setq rows (subst (cons kind (+ (cdr found) len))
+                                    found rows))
+                (setq rows (cons (cons kind len) rows))))))
+      (setq rows (if rows (reverse rows) nil)
+            out nil)
+      (foreach pair rows
+        (setq item (at-wrap:usage-row (car pair) 1 (cdr pair) opts))
+        (if item (setq out (cons item out))))
+      (setq out (if out (reverse out) nil))
+      (foreach calc out
+        (princ (strcat "\n"
+                       (cdr (assoc "kind" calc))
+                       ": 长度 " (rtos (cdr (assoc "length" calc)) 2 2)
+                       " mm, 面积 "
+                       (rtos (cdr (assoc "area" calc)) 2 4)
+                       " m², 重量 "
+                       (rtos (cdr (assoc "weight" calc)) 2 3)
+                       " kg, 金额 "
+                       (rtos (cdr (assoc "cost" calc)) 2 2)
+                       " 元(单价:"
+                       (cdr (assoc "price-unit" calc)) ")")))
+      out)))
+
+(defun at-wrap:cmd-usage (/ ss opts w th p dens pr rows pt title
+                            header data calc tmp)
+  "交互入口：材料用量换算——选择图元 -> 输入带宽/厚度/节距/密度/单价 ->
+  打印各材料用量汇总 -> 可选插入用量统计表。
+  返回: 行 alist 表；取消/无数据返回 nil。
+  示例: (at-wrap:cmd-usage)"
+  "alist 表或 nil"
+  "(at-wrap:cmd-usage)"
+  (princ "\n选择包覆图元或路径曲线:")
+  (setq ss (ssget))
+  (if (null ss)
+      (progn (princ "\n未选择对象。") nil)
+    (progn
+      (setq tmp (at-wrap:usage-opts nil))
+      (setq opts nil)
+      (setq w (getdist (strcat "\n包覆带宽度 <"
+                               (rtos (cdr (assoc "width" tmp)) 2 2)
+                               ">: ")))
+      (if (and (numberp w) (> w 0.0))
+          (setq opts (cons (cons "width" w) opts)))
+      (setq th (getdist (strcat "\n材料厚度 <"
+                                (rtos (cdr (assoc "thickness" tmp)) 2 2)
+                                ">: ")))
+      (if (and (numberp th) (> th 0.0))
+          (setq opts (cons (cons "thickness" th) opts)))
+      (setq p (getdist (strcat "\n缠绕节距(回车不折算) <"
+                               (rtos (cdr (assoc "pitch" tmp)) 2 2)
+                               ">: ")))
+      (if (and (numberp p) (>= p 0.0))
+          (setq opts (cons (cons "pitch" p) opts)))
+      (setq dens (getreal (strcat "\n材料密度 g/cm³ <"
+                                  (rtos (cdr (assoc "density" tmp)) 2 3)
+                                  ">: ")))
+      (if (and (numberp dens) (> dens 0.0))
+          (setq opts (cons (cons "density" dens) opts)))
+      (setq pr (getreal (strcat "\n材料单价(元/千克) <"
+                                (rtos (cdr (assoc "price" tmp)) 2 2)
+                                ">: ")))
+      (if (and (numberp pr) (>= pr 0.0))
+          (setq opts (cons (cons "price" pr) opts)))
+      (setq rows (at-wrap:ai-material-usage ss opts))
+      (if (null rows)
+          (progn (princ "\n未找到可计算长度的曲线图元。") nil)
+        (progn
+          (setq pt (getpoint "\n用量统计表插入点(回车不插表): "))
+          (if (null pt)
+              rows
+            (progn
+              (foreach calc rows
+                (setq data (append
+                            data
+                            (list
+                             (list
+                              (cdr (assoc "kind" calc))
+                              (rtos (cdr (assoc "meters" calc)) 2 3)
+                              (rtos (cdr (assoc "area" calc)) 2 4)
+                              (rtos (cdr (assoc "weight" calc)) 2 3)
+                              (rtos (cdr (assoc "cost" calc)) 2 2))))))
+              (setq title "包覆材料用量换算"
+                    header (list "材料" "米数" "面积(m²)" "重量(kg)" "金额")
+                    tmp nil)
+              (if (null at-stat:make-table)
+                  (vl-catch-all-apply 'require (list 'at-stat:*)))
+              (if at-stat:make-table
+                  (progn
+                    (setq tmp (vl-catch-all-apply
+                               'at-stat:make-table
+                               (list title header data pt)))
+                    (if (vl-catch-all-error-p tmp) (setq tmp nil))))
+              (if (null tmp)
+                  (progn
+                    (if (null table:make)
+                        (vl-catch-all-apply 'require (list 'table:*)))
+                    (if table:make
+                        (progn
+                          (setq tmp (vl-catch-all-apply
+                                     'table:make
+                                     (list pt title header data)))
+                          (if (vl-catch-all-error-p tmp) (setq tmp nil))))))
+              (if tmp
+                  (princ "\n[包覆] 已生成材料用量统计表。")
+                (princ "\n[包覆] 表格库不可用，未插入表格。"))
+              rows)))))))
+
 (princ)

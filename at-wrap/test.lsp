@@ -92,6 +92,30 @@
   (at-wrap:test-check "offset-one-side 闭合顶点数"
                       (= 4 (length pts)))
 
+  ;; 材料用量换算
+  (setq res (at-wrap:calc-usage 1000.0 100.0 1.0 0.0 1.4 25.0 "kg"))
+  (at-wrap:test-near "用量-面积 m²"
+                     (cdr (assoc "area" res)) 0.1 1e-9)
+  (at-wrap:test-near "用量-米数"
+                     (cdr (assoc "meters" res)) 1.0 1e-9)
+  (at-wrap:test-near "用量-重量 kg"
+                     (cdr (assoc "weight" res)) 0.14 1e-9)
+  (at-wrap:test-near "用量-金额"
+                     (cdr (assoc "cost" res)) 3.5 1e-9)
+  (setq res (at-wrap:calc-usage 1000.0 100.0 1.0 100.0 1.0 0.0 "m2"))
+  (at-wrap:test-check "用量-节距折算带长"
+                      (> (cdr (assoc "tape-length" res)) 1000.0))
+  (at-wrap:test-check "用量-非法长度"
+                      (null (at-wrap:calc-usage -1.0 100.0 1.0 0.0 1.0 0.0 "kg")))
+  (setq res (at-wrap:usage-opts nil))
+  (at-wrap:test-near "用量-默认宽度回退"
+                     (cdr (assoc "width" res)) 100.0 1e-9)
+  (setq res (at-wrap:usage-opts '(("width" . 200.0) ("density" . 2.5))))
+  (at-wrap:test-near "用量-opts 覆盖宽度"
+                     (cdr (assoc "width" res)) 200.0 1e-9)
+  (at-wrap:test-near "用量-opts 覆盖密度"
+                     (cdr (assoc "density" res)) 2.5 1e-9)
+
   (princ (strcat "\n=== 自测完成: 通过 "
                  (itoa at-wrap:*test-pass*)
                  " / 失败 " (itoa at-wrap:*test-fail*)

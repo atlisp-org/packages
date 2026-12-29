@@ -19,6 +19,7 @@
 | 海绵/袖套 | `(at-wrap:cmd-draw "sponge")` | 双线带 |
 | 通用管 | `(at-wrap:cmd-draw "tube")` | 双线 + 两端封口 + 中线 |
 | 包覆材料统计 | `(at-wrap:cmd-stats)` | 选择对象 → 长度汇总，可选插入物料统计表 |
+| 材料用量换算 | `(at-wrap:cmd-usage)` | 选对象 → 输入带宽/厚度/节距/密度/单价 → 汇总米数/面积/重量/金额，可选插表 |
 
 交互流程：`entsel` 选曲线 → `getdist` 输入带宽 → `getstring` 选偏移侧/图层 →
 `getdist` 输入纹理间距（回车自动）→ `ui:dyndraw` 动态预览带宽/纹理
@@ -54,6 +55,13 @@
 | `at-wrap:ai-length-summary` | `ents` | 行 alist 表 / nil | 按图层/DXF 类型汇总数量与长度 |
 | `at-wrap:ai-wrap-bom` | `ents key-field` | `((值 . 计数) ...)` / nil | 按字段分组计数（缺省按图层） |
 | `at-wrap:ai-wrap-bom-table` | `ents pt key-field` | 表格 ename / nil | 调用 `at-stat:make-table` / `table:make` 落表（lazy） |
+| `at-wrap:calc-usage` | `length width thickness pitch density price price-unit` | alist / nil | 纯逻辑用量换算：带材长度/米数/面积/体积/重量/金额 |
+| `at-wrap:ai-material-usage` | `ents opts` | 行 alist 表 / nil | 按材料分组换算米数、面积、重量、金额（opts 可覆盖带宽/厚度/节距/密度/单价/计价单位） |
+
+材料用量配置（`@:define-config`）：`@wrap:thickness`（默认 1.0 mm）、
+`@wrap:pitch`（默认 0，>0 按螺旋缠绕折算带长）、`@wrap:density`（默认 1.0 g/cm³）、
+`@wrap:price`（默认 0，元/千克或按 `price-unit`）。面积 = 带材长度 × 带宽，
+重量 = 面积 × 厚度 × 密度（g/cm³），单价单位支持 `kg` / `m2` / `m`。
 
 `ents` 参数可为：选择集 / ename / ename 表。
 
@@ -96,6 +104,12 @@
 (at-wrap:ai-length-summary (ssget))
 (at-wrap:ai-wrap-bom (ssget) "layer")
 (at-wrap:ai-wrap-bom-table (ssget) '(0 0 0) "layer")
+
+;; 材料用量换算（厚度 1.5mm，密度 1.4 g/cm³，单价 25 元/kg）
+(at-wrap:ai-material-usage (ssget)
+  '(("width" . 100.0) ("thickness" . 1.5) ("pitch" . 80.0)
+    ("density" . 1.4) ("price" . 25.0) ("price-unit" . "kg")))
+(at-wrap:calc-usage 1000.0 100.0 1.0 0.0 1.4 25.0 "kg")
 ```
 
 ## 配置项

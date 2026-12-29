@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-29T20:08:52+08:00",
+    "generated": "2026-12-29T20:13:01+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1166
+    "entry_count": 1167
   },
   "packages": [
     {
@@ -384,7 +384,7 @@
       "version": "0.1.0",
       "category": "电气",
       "description": "沿曲线绘制包覆材料（PVC花缠/绒布花缠/波纹管/闭口波纹管/海绵袖套/通用管），并统计包覆长度与物料",
-      "ai_entries": 5
+      "ai_entries": 6
     },
     {
       "name": "at-wsad",
@@ -21096,7 +21096,7 @@
         "opts"
       ],
       "source_file": "at-wrap/wrap.lsp",
-      "line": 468,
+      "line": 477,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -21122,6 +21122,24 @@
       "example": "(at-wrap:ai-length-summary (ssget))"
     },
     {
+      "name": "at-wrap:ai-material-usage",
+      "package": "at-wrap",
+      "namespace": "at-wrap",
+      "local_name": "ai-material-usage",
+      "params": [
+        "ents",
+        "opts"
+      ],
+      "source_file": "at-wrap/wrap-bom.lsp",
+      "line": 383,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：按材料类型汇总并换算包覆材料用量（米数/面积/重量/金额）。\n  ents: 选择集 / ename / ename 表（建议选路径曲线或包覆边界，避免混选纹理线）；\n  opts: 字符串键 alist，可含\n        (\"width\" . 带宽) (\"thickness\" . 厚度) (\"pitch\" . 节距)\n        (\"density\" . 密度 g/cm³) (\"price\" . 单价)\n        (\"price-unit\" . \"kg\"/\"m2\"/\"m\")；\n        缺省取配置 @wrap:width/@wrap:thickness/@wrap:pitch/\n        @wrap:density/@wrap:price。\n  返回: 每材料一行 alist：kind/count/length/tape-length/meters/area/weight/\n        density/price/price-unit/cost 等；无曲线返回 nil。\n  示例: (at-wrap:ai-material-usage (ssget)\n            '((\"thickness\" . 1.5) (\"density\" . 1.4)\n              (\"price\" . 25.0) (\"price-unit\" . \"kg\")))",
+      "returns": "行 alist 表或 nil",
+      "example": "(at-wrap:ai-material-usage (ssget) nil)"
+    },
+    {
       "name": "at-wrap:ai-strip",
       "package": "at-wrap",
       "namespace": "at-wrap",
@@ -21132,7 +21150,7 @@
         "opts"
       ],
       "source_file": "at-wrap/wrap.lsp",
-      "line": 325,
+      "line": 334,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

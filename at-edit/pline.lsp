@@ -528,7 +528,8 @@
   "AI 调用：批量修改多段线宽度
 参数: ents 图元或列表, width 宽度, head-tail nil=统一宽度,
       数字=尾宽(首宽取 width), (首宽 尾宽)=逐段变宽"
-  "修改成功的图元名列表或 nil"
+  "返回成功修改宽度的多段线图元名列表（按输入顺序，仅含修改成功的项）；
+ents 为空、width 为 nil、图元不支持宽度修改或全部修改失败时返回 nil。"
   "(at-edit:ai-pwidth (ssget \"_X\" '((0 . \"LWPOLYLINE,POLYLINE\"))) 2.0 nil)"
   (setq ents (at-edit:pl-ents ents))
   (if (or (null ents) (null width))

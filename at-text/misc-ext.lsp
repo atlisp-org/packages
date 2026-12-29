@@ -11,6 +11,7 @@
   ents: 文字图元 ename 列表；sep: 分隔符 (nil=换行)。
   返回拼接后的字符串，失败返回 nil。"
   "string 或 nil"
+  "示例: (@text:ai-text2clipboard (pickset:to-list (ssget '((0 . \"TEXT,MTEXT\")))) \"\\n\")"
   (if (null ents)
       (progn (princ "@text:ai-text2clipboard: ents 为空") nil)
       (progn

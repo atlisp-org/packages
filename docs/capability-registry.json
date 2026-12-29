@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T18:46:49+08:00",
+    "generated": "2026-12-29T18:47:46+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -19030,7 +19030,7 @@
         "files"
       ],
       "source_file": "at-text/misc-ext.lsp",
-      "line": 167,
+      "line": 168,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -19049,7 +19049,7 @@
         "dry-run"
       ],
       "source_file": "at-text/misc-ext.lsp",
-      "line": 316,
+      "line": 317,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -19821,7 +19821,7 @@
         "height"
       ],
       "source_file": "at-text/misc-ext.lsp",
-      "line": 84,
+      "line": 85,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -19997,7 +19997,8 @@
       "write": false,
       "origin": "pkg-files",
       "doc": "输出文字到粘贴板（AI 入口，无交互）。\n  把每个文字的内容按顺序用分隔符拼接后写入系统粘贴板。\n  ents: 文字图元 ename 列表；sep: 分隔符 (nil=换行)。\n  返回拼接后的字符串，失败返回 nil。",
-      "returns": "string 或 nil"
+      "returns": "string 或 nil",
+      "example": "示例: (@text:ai-text2clipboard (pickset:to-list (ssget '((0 . \"TEXT,MTEXT\")))) \"\\n\")"
     },
     {
       "name": "@text:ai-text2mtext",

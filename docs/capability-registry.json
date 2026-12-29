@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T20:19:21+08:00",
+    "generated": "2026-12-29T20:23:02+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -21100,7 +21100,7 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：沿曲线绘制包覆材料，无交互、不弹窗；失败返回 nil 并 princ。\n  ent: 曲线 ename / VLA（LINE/LWPOLYLINE/POLYLINE/ARC/CIRCLE/SPLINE）；\n  kind: 材料类型字符串：\n        \"pvc\"（PVC花缠，带内交替斜线纹理）\n        \"cloth\"（绒布花缠，带内横向纹理）\n        \"corrugated\"（波纹管，双线+封口+波节横线）\n        \"closed-corrugated\"（闭口波纹管，双线+封口+中线+蛇形波纹节）\n        \"sponge\"（海绵/袖套，双线带）\n        \"tube\"（通用管，双线+封口+中线）\n  opts: 字符串键 alist（可为 nil），键同 at-wrap:ai-strip，另有\n        (\"width\" . 带宽)；未给时用该材料类型默认图层/颜色/线型/样式。\n  说明: 整体置于 UNDO Begin/End 中（vl-catch-all 保护）；创建的图元写入\n        AT-WRAP xdata 材料类型标记，便于物料统计。\n  返回: 新建图元 ename 表（带边界+纹理+封口等）；失败返回 nil。\n  示例: (at-wrap:ai-draw (car (entsel)) \"pvc\" nil)\n        (at-wrap:ai-draw (car (entsel)) \"corrugated\"\n                         '((\"width\" . 120.0) (\"interval\" . 60.0)))",
+      "doc": "AI 调用入口：沿曲线绘制包覆材料，无交互、不弹窗；失败返回 nil 并 princ。\n  ent: 曲线 ename / VLA（LINE/LWPOLYLINE/POLYLINE/ARC/CIRCLE/SPLINE/ELLIPSE/HELIX）；\n  kind: 材料类型字符串：\n        \"pvc\"（PVC花缠，带内交替斜线纹理）\n        \"cloth\"（绒布花缠，带内横向纹理）\n        \"corrugated\"（波纹管，双线+封口+波节横线）\n        \"closed-corrugated\"（闭口波纹管，双线+封口+中线+蛇形波纹节）\n        \"sponge\"（海绵/袖套，双线带）\n        \"tube\"（通用管，双线+封口+中线）\n  opts: 字符串键 alist（可为 nil），键同 at-wrap:ai-strip，另有\n        (\"width\" . 带宽)；未给时用该材料类型默认图层/颜色/线型/样式。\n  说明: 整体置于 UNDO Begin/End 中（vl-catch-all 保护）；创建的图元写入\n        AT-WRAP xdata 材料类型标记，便于物料统计。\n  返回: 新建图元 ename 表（带边界+纹理+封口等）；失败返回 nil。\n  示例: (at-wrap:ai-draw (car (entsel)) \"pvc\" nil)\n        (at-wrap:ai-draw (car (entsel)) \"corrugated\"\n                         '((\"width\" . 120.0) (\"interval\" . 60.0)))",
       "returns": "ename 表或 nil",
       "example": "(at-wrap:ai-draw (car (entsel)) \"pvc\" nil)"
     },
@@ -21154,7 +21154,7 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：沿曲线绘制包覆带（双线边界 LWPOLYLINE + 两端封口线），无交互。\n  ent: 曲线 ename / VLA（LINE/LWPOLYLINE/POLYLINE/ARC/CIRCLE/SPLINE）；\n  width: 包覆带宽度（nil/<=0 时取 opts \"width\" 或配置 @wrap:width）；\n  opts: 字符串键 alist，可含\n        (\"layer\" . 层) (\"color\" . 整型颜色) (\"linetype\" . 线型)\n        (\"side\" . \"both\"/\"left\"/\"right\")\n        (\"start\" . 起始距离) (\"end\" . 结束距离)\n        (\"style\" . \"wrap\"/\"tube\"/\"spiral\")\n        (\"interval\" . 纹理间距) (\"width\" . 宽度)\n  说明: side=both 时生成左右两条边界多段线与两端封口线；\n        side=left/right 只生成单侧边界；闭合曲线生成闭合边界无误封口；\n        style=tube 额外生成中线；style=spiral 额外生成斜向缠绕线。\n  返回: 新建图元 ename 表（边界+封口+中线等）；失败返回 nil 并 princ。\n  示例: (at-wrap:ai-strip (car (entsel)) 100.0\n            '((\"layer\" . \"WRAP-PVC\") (\"side\" . \"both\")))",
+      "doc": "AI 调用入口：沿曲线绘制包覆带（双线边界 LWPOLYLINE + 两端封口线），无交互。\n  ent: 曲线 ename / VLA（LINE/LWPOLYLINE/POLYLINE/ARC/CIRCLE/SPLINE/ELLIPSE/HELIX）；\n  width: 包覆带宽度（nil/<=0 时取 opts \"width\" 或配置 @wrap:width）；\n  opts: 字符串键 alist，可含\n        (\"layer\" . 层) (\"color\" . 整型颜色) (\"linetype\" . 线型)\n        (\"side\" . \"both\"/\"left\"/\"right\")\n        (\"start\" . 起始距离) (\"end\" . 结束距离)\n        (\"style\" . \"wrap\"/\"tube\"/\"spiral\")\n        (\"interval\" . 纹理间距) (\"width\" . 宽度)\n  说明: side=both 时生成左右两条边界多段线与两端封口线；\n        side=left/right 只生成单侧边界；闭合曲线生成闭合边界无误封口；\n        style=tube 额外生成中线；style=spiral 额外生成斜向缠绕线。\n  返回: 新建图元 ename 表（边界+封口+中线等）；失败返回 nil 并 princ。\n  示例: (at-wrap:ai-strip (car (entsel)) 100.0\n            '((\"layer\" . \"WRAP-PVC\") (\"side\" . \"both\")))",
       "returns": "ename 表或 nil",
       "example": "(at-wrap:ai-strip (car (entsel)) 100.0 '((\"side\" . \"both\")))"
     },

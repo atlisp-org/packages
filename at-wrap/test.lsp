@@ -86,6 +86,20 @@
   (at-wrap:test-check "offset 非法宽度"
                       (null (at-wrap:offset-points '((0 0) (100 0)) 0 nil)))
 
+  ;; 椭圆采样/弧长（纯逻辑兜底）
+  (at-wrap:test-check "ellipse-point 起点"
+                      (equal '(100.0 0.0 0.0)
+                             (at-wrap:ellipse-point
+                              '(0 0 0) '(100 0 0) '(0 50 0) 0.0)))
+  (at-wrap:test-check "ellipse-point 1/4"
+                      (equal '(0.0 50.0 0.0)
+                             (at-wrap:ellipse-point
+                              '(0 0 0) '(100 0 0) '(0 50 0) (/ pi 2.0))))
+  (at-wrap:test-near "ellipse-arc-length 周长"
+                     (at-wrap:ellipse-arc-length
+                      '(0 0 0) '(100 0 0) '(0 50 0) 0.0 (* 2.0 pi))
+                     484.422 0.5)
+
   ;; 闭合斜接（内部函数）
   (setq pts (at-wrap:offset-one-side
              '((0 0 0) (100 0 0) (100 100 0) (0 100 0)) 10.0 T))

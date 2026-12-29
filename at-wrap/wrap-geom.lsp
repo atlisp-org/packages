@@ -1,6 +1,6 @@
 ;;; ============================================================
 ;;; at-wrap/wrap-geom.lsp — 曲线采样、截取、偏移（纯几何）
-;;; 支持 LINE / LWPOLYLINE / POLYLINE / ARC / CIRCLE / SPLINE
+;;; 支持 LINE / LWPOLYLINE / POLYLINE / ARC / CIRCLE / SPLINE / ELLIPSE / HELIX
 ;;; 说明：不调用 vlax-curve-isCurve（ZWCAD 不可用），按 DXF 类型判断。
 ;;; 入口：at-wrap:curve-points / curve-length / sub-curve-points /
 ;;;       offset-points / opt
@@ -70,12 +70,12 @@
   (setq typ (at-wrap:dxftype ent))
   (if (and typ
            (member typ '("LINE" "LWPOLYLINE" "POLYLINE"
-                         "ARC" "CIRCLE" "SPLINE")))
+                         "ARC" "CIRCLE" "SPLINE" "ELLIPSE" "HELIX")))
       T
     nil))
 
-(defun at-wrap:closed-p (ent / e typ ed flag)
-  "判断曲线是否为闭合曲线（CIRCLE 或闭合的多段线）。"
+(defun at-wrap:closed-p (ent / e typ ed flag a1 a2)
+  "判断曲线是否为闭合曲线（CIRCLE、整椭圆或闭合的多段线）。"
   "T 或 nil"
   "(at-wrap:closed-p (car (entsel)))"
   (setq e (at-wrap:to-ename ent)
@@ -83,6 +83,13 @@
   (cond
     ((null e) nil)
     ((= typ "CIRCLE") T)
+    ((= typ "ELLIPSE")
+     (setq ed (entget e)
+           a1 (cdr (assoc 40 ed))
+           a2 (cdr (assoc 41 ed)))
+     (if (and (numberp a1) (numberp a2)
+              (< (abs (- (- a2 a1) (* 2.0 pi))) 1e-3))
+         T nil))
     ((or (= typ "LWPOLYLINE") (= typ "POLYLINE"))
      (setq ed (entget e)
            flag (cdr (assoc 70 ed)))
@@ -117,6 +124,17 @@
      (foreach x ed
        (if (= 10 (car x))
            (setq out (cons (at-wrap:pt3 (cdr x)) out))))
+     (if out (reverse out) nil))
+    ((= typ "HELIX")
+     ;; HELIX 派生自 SPLINE：取 AcDbHelix 子类标记之前的组码 10 控制点
+     (setq ed (entget e)
+           out nil)
+     (while (and ed
+                 (not (and (consp (car ed)) (= 100 (car (car ed)))
+                           (= "ACDBHELIX" (strcase (cdr (car ed)))))))
+       (if (= 10 (car (car ed)))
+           (setq out (cons (at-wrap:pt3 (cdr (car ed))) out)))
+       (setq ed (cdr ed)))
      (if out (reverse out) nil))
     (t nil)))
 
@@ -167,7 +185,121 @@
        (setq i (1+ i)))
      (if res res (at-wrap:pt3 (car (reverse pts)))))))
 
-(defun at-wrap:fallback-length (e typ / ed cen r a1 a2 sweep pts)
+(defun at-wrap:ellipse-point (cen maj minor t / ct st)
+  "内部：按参数 t 计算椭圆上点 P(t)=cen+maj*cos(t)+minor*sin(t)。"
+  "三维点"
+  "(at-wrap:ellipse-point '(0 0 0) '(100 0 0) '(0 50 0) 0.0)"
+  (setq ct (cos t) st (sin t))
+  (list (+ (car cen) (* (car maj) ct) (* (car minor) st))
+        (+ (cadr cen) (* (cadr maj) ct) (* (cadr minor) st))
+        (+ (caddr cen) (* (caddr maj) ct) (* (caddr minor) st))))
+
+(defun at-wrap:ellipse-data (e / ed cen majv ratio n nx ny nz nn
+                             mx my mz minor p0 p1)
+  "内部：解析 ELLIPSE 图元，返回 (中心 长轴向量 短轴向量 起始参数 结束参数)。"
+  "列表或 nil"
+  "(at-wrap:ellipse-data (car (entsel)))"
+  (setq ed (entget e))
+  (if (null ed)
+      nil
+    (progn
+      (setq cen (cdr (assoc 10 ed))
+            majv (cdr (assoc 11 ed))
+            ratio (cdr (assoc 42 ed))
+            n (cdr (assoc 210 ed))
+            p0 (cdr (assoc 40 ed))
+            p1 (cdr (assoc 41 ed)))
+      (if (and cen majv)
+          (progn
+            (setq cen (at-wrap:pt3 cen)
+                  majv (at-wrap:pt3 majv)
+                  ratio (if (and (numberp ratio) (> ratio 0.0)) (float ratio) 1.0)
+                  n (if (and (listp n) (>= (length n) 2))
+                        (at-wrap:pt3 n)
+                      '(0.0 0.0 1.0))
+                  nx (car n) ny (cadr n) nz (caddr n)
+                  nn (sqrt (+ (* nx nx) (* ny ny) (* nz nz))))
+            (if (< nn 1e-12)
+                (setq nx 0.0 ny 0.0 nz 1.0 nn 1.0))
+            (setq nx (/ nx nn) ny (/ ny nn) nz (/ nz nn)
+                  mx (car majv) my (cadr majv) mz (caddr majv)
+                  ;; 短轴向量 = ratio * (法线 x 长轴)
+                  minor (list (* ratio (- (* ny mz) (* nz my)))
+                              (* ratio (- (* nz mx) (* nx mz)))
+                              (* ratio (- (* nx my) (* ny mx)))))
+            (if (null p0) (setq p0 0.0))
+            (if (null p1) (setq p1 (+ p0 (* 2.0 pi))))
+            (if (and (numberp p0) (numberp p1) (> (abs (- p1 p0)) 1e-12))
+                (list cen majv minor p0 p1)
+              nil))
+        nil))))
+
+(defun at-wrap:ellipse-arc-length (cen maj minor t0 t1
+                                   / span n i prev cur acc dt t)
+  "内部：数值积分椭圆参数区间 [t0,t1] 的弧长（分段折线逼近）。"
+  "实数或 nil"
+  "(at-wrap:ellipse-arc-length '(0 0 0) '(100 0 0) '(0 50 0) 0.0 (* 2.0 pi))"
+  (if (or (null cen) (null maj) (null minor)
+          (not (numberp t0)) (not (numberp t1)))
+      nil
+    (progn
+      (setq span (- t1 t0)
+            n (fix (+ 0.5 (* 512.0 (/ (abs span) (* 2.0 pi))))))
+      (if (< n 32) (setq n 32))
+      (if (> n 2048) (setq n 2048))
+      (setq dt (/ span n)
+            prev (at-wrap:ellipse-point cen maj minor t0)
+            i 0
+            acc 0.0)
+      (while (< i n)
+        (setq t (+ t0 (* dt (1+ i)))
+              cur (at-wrap:ellipse-point cen maj minor t)
+              acc (+ acc (distance prev cur))
+              prev cur
+              i (1+ i)))
+      acc)))
+
+(defun at-wrap:ellipse-point-at-dist (e d
+                                      / data cen maj minor p0 p1 span n dt
+                                        i prev cur seg acc res)
+  "内部：在 ELLIPSE 上取距起点（参数 p0）弧长 d 处的三维点。"
+  "三维点或 nil"
+  "(at-wrap:ellipse-point-at-dist (car (entsel)) 10.0)"
+  (setq data (at-wrap:ellipse-data e))
+  (if (null data)
+      nil
+    (progn
+      (setq cen (nth 0 data)
+            maj (nth 1 data)
+            minor (nth 2 data)
+            p0 (nth 3 data)
+            p1 (nth 4 data)
+            span (- p1 p0)
+            n (fix (+ 0.5 (* 512.0 (/ (abs span) (* 2.0 pi))))))
+      (if (< n 32) (setq n 32))
+      (if (> n 2048) (setq n 2048))
+      (setq dt (/ span n)
+            acc 0.0
+            i 0
+            res nil
+            prev (at-wrap:ellipse-point cen maj minor p0))
+      (if (<= d 0.0)
+          (setq res prev)
+        (while (and (< i n) (null res))
+          (setq cur (at-wrap:ellipse-point cen maj minor (+ p0 (* dt (1+ i))))
+                seg (distance prev cur))
+          (if (and (> seg 1e-12) (>= (+ acc seg) d))
+              (setq res (at-wrap:ellipse-point
+                         cen maj minor
+                         (+ p0 (* dt (+ i (/ (- d acc) seg))))))
+            (setq acc (+ acc seg)
+                  prev cur
+                  i (1+ i)))))
+      (if (null res)
+          (setq res (at-wrap:ellipse-point cen maj minor p1)))
+      res)))
+
+(defun at-wrap:fallback-length (e typ / ed cen r a1 a2 sweep pts data)
   "内部：按 DXF 数据计算曲线长度（vlax 不可用时的兜底）。"
   "实数或 nil"
   "(at-wrap:fallback-length (entlast) \"LINE\")"
@@ -191,7 +323,14 @@
       ((= typ "CIRCLE")
        (setq r (cdr (assoc 40 ed)))
        (if (numberp r) (* 2.0 pi r) nil))
-      ((member typ '("LWPOLYLINE" "POLYLINE" "SPLINE"))
+      ((= typ "ELLIPSE")
+       (setq data (at-wrap:ellipse-data e))
+       (if data
+           (at-wrap:ellipse-arc-length
+            (nth 0 data) (nth 1 data) (nth 2 data)
+            (nth 3 data) (nth 4 data))
+         nil))
+      ((member typ '("LWPOLYLINE" "POLYLINE" "SPLINE" "HELIX"))
        (setq pts (at-wrap:poly-vertices e typ))
        (if (and pts (>= (length pts) 2))
            (at-wrap:poly-length
@@ -204,7 +343,7 @@
 (defun at-wrap:curve-length (ent / e typ len ep)
   "取曲线长度。
   ent: 曲线图元 ename / VLA 对象，支持 LINE/LWPOLYLINE/POLYLINE/
-       ARC/CIRCLE/SPLINE；非曲线或无效返回 nil。
+       ARC/CIRCLE/SPLINE/ELLIPSE/HELIX；非曲线或无效返回 nil。
   说明: LINE 用两端距离；圆/弧直接按半径与角度计算；多段线/样条优先
         用 vlax-curve，失败时退回顶点折线长度（ZWCAD 兼容）。
   返回: 实数或 nil。
@@ -254,10 +393,12 @@
                    (+ (cadr cen) (* r (sin ang)))
                    (caddr cen)))
          nil))
-      ((member typ '("LWPOLYLINE" "POLYLINE" "SPLINE"))
+      ((= typ "ELLIPSE")
+       (at-wrap:ellipse-point-at-dist e d))
+      ((member typ '("LWPOLYLINE" "POLYLINE" "SPLINE" "HELIX"))
        (setq pts (at-wrap:poly-vertices e typ))
        (if pts
-           (at-wrap:walk-poly pts d (and (not (= typ "SPLINE"))
+           (at-wrap:walk-poly pts d (and (not (member typ '("SPLINE" "HELIX")))
                                          (at-wrap:closed-p e)))
          nil))
       (t nil))))
@@ -322,9 +463,9 @@
 
 (defun at-wrap:curve-points (ent step / e len typ dists pts)
   "按步长把曲线采样成点表（三维点）。
-  ent: 曲线 ename / VLA，支持 LINE/LWPOLYLINE/POLYLINE/ARC/CIRCLE/SPLINE。
+  ent: 曲线 ename / VLA，支持 LINE/LWPOLYLINE/POLYLINE/ARC/CIRCLE/SPLINE/ELLIPSE/HELIX。
   step: 采样步长（绘图单位）；nil 或 <=0 时按曲线长度取 32 等分。
-  说明: 闭合曲线（CIRCLE/闭合多段线）不重复末尾起点；弧/样条优先
+  说明: 闭合曲线（CIRCLE/整椭圆/闭合多段线）不重复末尾起点；弧/样条/椭圆优先
         vlax-curve-getPointAtDist，失败时按类型兜底。
   返回: 三维点表；非曲线/无法采样返回 nil。
   示例: (at-wrap:curve-points (car (entsel)) 100.0)"

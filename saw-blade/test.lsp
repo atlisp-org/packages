@@ -168,6 +168,32 @@
                (<= (abs (- (distance (car pts) (car (reverse pts))) rad))
                    1.0e-6)))
 
+        ;; 参数校验与事务辅助函数（不绘图）
+        (saw-blade:test-check "point-p 识别有效/无效点"
+          (and (saw-blade:point-p '(0.0 0.0 0.0))
+               (saw-blade:point-p '(1.0 2.0))
+               (not (saw-blade:point-p nil))
+               (not (saw-blade:point-p '(1.0)))))
+        (saw-blade:test-check "positive-number-p 识别正数"
+          (and (saw-blade:positive-number-p 6)
+               (saw-blade:positive-number-p 0.5)
+               (not (saw-blade:positive-number-p 0))
+               (not (saw-blade:positive-number-p -2))
+               (not (saw-blade:positive-number-p nil))))
+        (saw-blade:test-check "hole-center-pts 孔数为 0 返回 nil"
+          (null (saw-blade:hole-center-pts '(0.0 0.0 0.0) 0)))
+        (saw-blade:test-check "draw-circle-by-params 校验圆心/孔数/齿数"
+          (and (null (saw-blade:draw-circle-by-params nil 6 12))
+               (null (saw-blade:draw-circle-by-params '(0.0 0.0 0.0) 0 12))
+               (null (saw-blade:draw-circle-by-params '(0.0 0.0 0.0) 6 0))))
+        (saw-blade:test-check "sawtooth 点数 < 3 返回 nil"
+          (and (null (saw-blade:sawtooth nil))
+               (null (saw-blade:sawtooth '((0.0 0.0 0.0))))
+               (null (saw-blade:sawtooth '((0.0 0.0 0.0) (1.0 0.0 0.0))))))
+        (saw-blade:test-check "事务包装函数已加载"
+          (and saw-blade:with-undo saw-blade:point-p
+               saw-blade:points-valid-p saw-blade:positive-number-p))
+
         (setq r (zerop saw-blade:*test-fail*))
         (princ (strcat "\n结果: " (itoa saw-blade:*test-pass*) " 通过 / "
                        (itoa saw-blade:*test-fail*) " 失败"))

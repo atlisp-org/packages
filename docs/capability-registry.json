@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T10:29:21+08:00",
+    "generated": "2026-12-29T10:42:31+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -21304,7 +21304,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：把 ai-nest 排版结果画到 CAD，返回图元名列表。\n参数: nest 为 ai-nest 返回结构、gap 为件间距；每板一矩形框 + 每件一矩形 + 件号文字。"
+      "doc": "AI 调用入口：把 ai-nest 排版结果画到 CAD，无交互。\n参数: nest 为 ai-nest 返回结构 ((版次 (件号 x y 宽 高 旋转) ...) ...)、gap 为件间距。\n每板绘制板框矩形、各件矩形、件号文字、切缝线及余料矩形框与\"余料\"文字。",
+      "returns": "返回所绘制全部图元的 ename 列表（板框矩形、件矩形、件号文字、切缝线、余料框、\"余料\"文字）；nest 为空（无板）时返回 nil。",
+      "example": "(composing:ai-nest-draw (composing:ai-nest '((400 300 5) (600 200 3)) 1220 2440 10 T) 10)"
     },
     {
       "name": "composing:ai-nest-stats",
@@ -21317,7 +21319,7 @@
         "sheet-h"
       ],
       "source_file": "composing/nest-composing.lsp",
-      "line": 371,
+      "line": 374,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

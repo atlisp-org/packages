@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 100,
+      "total": 98,
       "by_kind": {
         "compliance-mapping": 26,
         "docstring-missing": 1,
-        "example-missing": 40,
-        "returns-missing": 33
+        "example-missing": 39,
+        "returns-missing": 32
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -933,19 +933,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:composing:ai-nest-draw",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 composing:ai-nest-draw 补可执行的调用示例",
-      "evidence": {
-        "entry": "composing:ai-nest-draw",
-        "package": "composing",
-        "source_file": "composing/nest-composing.lsp",
-        "line": 321
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "returns:@block:ai-batch-xref",
       "kind": "returns-missing",
       "priority": "P2",
@@ -1358,19 +1345,6 @@
         "package": "at-purge",
         "source_file": "at-purge/purge-extra.lsp",
         "line": 1248
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:composing:ai-nest-draw",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 composing:ai-nest-draw 明确返回值说明",
-      "evidence": {
-        "entry": "composing:ai-nest-draw",
-        "package": "composing",
-        "source_file": "composing/nest-composing.lsp",
-        "line": 321
       },
       "acceptance": "returns 非空；doc 与实现一致"
     }

@@ -33,7 +33,7 @@
 - ✅ **全部入口依赖交互，缺少 AI/无交互入口**（已由 `ai-route` / `ai-auto` 解决）：菜单命令使用 `entsel` / `getpoint` / `ssget` /
   `ui:confirm` / `ui:input`，MCP 直接调用会等待输入或阻塞；虽然 `route-of-hole2shape:route`
   本身接收参数，但仍会读取全局配置并新建图层/写图元，且没有 `ai-*` 包装与 README「AI 调用」说明。
-- **取消选择与异常无保护**：
+- ✅ **取消选择与异常无保护**（已修复）：
   - `menu-route` 对 `(entsel)` 结果直接取 `car` 再 `entity:getdxf`，用户取消时传 `nil` 会报错；
     `getpoint` 返回 `nil` 时仍继续 `ssget`；`pickset:to-list` 为空也未判断。
   - `auto` 的 `ssget` 取消/空选择未判断，随后 `foreach` 空表虽不报错但没有失败提示。
@@ -41,6 +41,10 @@
     `*error*` 或 `@:with-state` 兜底；中途报错/按 ESC 可能遗留 OSMODE=16383/0。
   - `route` 通过 `offset-shape` 生成的临时偏移多段线只在函数末尾 `entdel`；若后续计算报错，
     临时图元会遗留在图中。
+  - 2026-12-29 已完成：新增 `input-cancel` 统一捕获取消/ESC 错误；所有交互入口检查
+    `entsel` / `getpoint` / `ssget` / `ui:input` 的取消或空选择并提示返回；`menu-route`
+    与 `route` 用 `@:with-state` 保护 OSMODE 恢复；`route` 异常时清理临时偏移多段线及
+    半成品刀路，错误时返回 `nil`。
 - **`wcmatch` 单字符串写法存在跨 CAD 风险**：`config` 与 `input-offset` 用
   `(wcmatch (vl-symbol-name ...) "ROUTE-OF-HOLE2SHAPE:*")` 过滤配置键；按仓库方言记录，
   ZWCAD 只认两参形式而标准 AutoCAD 习惯 `(wcmatch pattern list)`，不同 CAD 下可能出现兼容
@@ -91,7 +95,7 @@
 | 优先级 | 扩展点 | 落点 | 说明 |
 |---|---|---|---|
 | P1 | AI/无交互入口 ✅ | `route-of-hole2shape.lsp` + `README.md` | 新增 `route-of-hole2shape:ai-route`（接收孔心点、多段线 ename、方向、偏移、最近点模式，返回刀路 ename 或 nil，不弹框、不 `princ` 交互）与 `ai-auto`（接收形状列表与孔列表，逐个生成并返回结果表）；补齐 docstring 示例与 README「AI 调用」表 |
-| P1 | 错误恢复与取消保护 | `route-of-hole2shape.lsp` | 所有交互入口判断 `entsel`/`getpoint`/`ssget`/`ui:input` 的 nil，取消时 `princ` 后返回；用 `@:with-state` 或 `(vl-catch-all-apply ...)` + `*error*` 保证 `pop-var` 执行并清理临时偏移多段线；可配合 `UNDO` 分组 |
+| P1 | 错误恢复与取消保护 ✅ | `route-of-hole2shape.lsp` | 已完成：新增 `input-cancel` 捕获取消/ESC 错误，所有交互入口对 `entsel`/`getpoint`/`ssget`/`ui:input` 的取消或空选择提示后返回；`menu-route`/`route` 用 `@:with-state` 保证 OSMODE 恢复，`route` 异常时清理临时偏移多段线与半成品刀路并返回 nil |
 | P1 | 配置键过滤兼容化 | `route-of-hole2shape.lsp` | 用 `strcase` + `substr` 比较替换 `wcmatch` 单字符串形式，消除 CAD 方言差异；保持现有配置键与默认值兼容 |
 | P1 | 多孔与更多边界类型 | `route-of-hole2shape.lsp` | `auto` 返回内部全部 CIRCLE，按孔心去重/逐个生成刀路；闭合标志改用 `(logand 1 flag)`；可选支持旧式 POLYLINE（先转 LWPOLYLINE） |
 | P1 | 局部变量清理 | `route-of-hole2shape.lsp` | 为 `route` / `offset-shape` / `config` / `input-offset` 补齐局部变量表，保持函数签名和调用方式不变 |
@@ -141,8 +145,12 @@ git -c core.whitespace=cr-at-eol diff --check
   静态 lint 与 `git diff --check` 已通过，未进行真机 CAD 交互回归。
 - 包内暂无自动化测试；`route-of-hole2shape:route` 实际生成结果、弧段凸度修正、偏移方向、
   多孔形状及圆变 PL 线的边界行为需按第 2 节在临时图纸中回归验证。
+- 2026-12-29 P1 错误恢复与取消保护：`atlisp-lint --only-errors`（0 error）与 `git diff --check` 通过；
+  尝试真机 MCP `new_document` 两次均返回“应用程序正在使用中”，未执行 CAD 交互回归，取消/异常恢复
+  行为仍按第 2 节在临时图纸中验证。
 
 ## 待办
 
 - [x] ✅ P1 新增 AI/无交互入口：在 `route-of-hole2shape.lsp` 实现 `route-of-hole2shape:ai-route`（孔心点 + 多段线 ename + 方向/偏移/最近点模式，返回刀路 ename 或 nil，偏移参数生效）与 `route-of-hole2shape:ai-auto`（形状列表 + 孔 ename/点列表，逐孔生成并返回刀路 ename 列表，圆拟合多段线无孔时从圆心生成），补充 docstring 示例与 `README.md`「AI 调用」表；`route` 返回生成的刀路 ename，`offset-shape` 支持传入偏移量并保持旧调用兼容。（2026-12-29 完成）
 - [x] ✅ P2 补充本包的已知问题、扩展点与测试说明。（2026-12-29 完成：基于 `route-of-hole2shape.lsp` / `readme.org` 现状补充 P1/P2 已知问题、扩展点表与静态检查/CAD 手工测试/验证范围说明；同步在 `README.md` 增加「已知限制」与「测试与验证」章节，未改动接口契约）
+- [x] ✅ P1 错误恢复与取消保护：新增 `route-of-hole2shape:input-cancel` 统一处理交互取消/ESC，所有交互入口对 `entsel`/`getpoint`/`ssget`/`ui:input` 的空值或取消提示并安全返回；`menu-route` 与 `route` 用 `@:with-state` 恢复 OSMODE，`route` 捕获异常并清理临时偏移多段线/半成品刀路，失败返回 nil。（2026-12-29 完成）

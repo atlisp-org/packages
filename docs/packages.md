@@ -89,7 +89,7 @@
 | qrencode | lab | 0.1.0 | 3 | 13 | 2 | 0 | qrencode | ✓ | — |
 | quadrilateral | vendor | 0.0.10 | 5 | 27 | 2 | 3 | quadrilateral | ✓ | ✓ |
 | road-cross | vendor | 0.0.5 | 3 | 53 | 1 | 7 | LM, road-cross | ✓ | — |
-| route-of-hole2shape | vendor | 0.0.19 | 2 | 15 | 2 | 1 | ROUTE-OF-HOLE2SHAPE, route-of-hole2shape | ✓ | — |
+| route-of-hole2shape | vendor | 0.0.19 | 2 | 16 | 2 | 1 | ROUTE-OF-HOLE2SHAPE, route-of-hole2shape | ✓ | — |
 | saw-blade | vendor | 0.0.5 | 3 | 11 | 0 | 1 | saw-blade | ✓ | ✓ |
 | sidebar | vendor | 0.0.15 | 2 | 2 | 0 | 0 | sidebar | ✓ | — |
 | std-details | core | 0.2.0 | 5 | 61 | 2 | 0 | std | ✓ | — |

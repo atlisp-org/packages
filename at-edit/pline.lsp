@@ -1247,7 +1247,7 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
                                   segs lay pl ob c)
   "AI 调用：面域炸开并连接为多段线，返回新多段线列表
 参数: ents 面域图元或列表, tol 弦高(nil=1.0)"
-  "新多段线列表或 nil"
+  "返回新建多段线(LWPOLYLINE)图元名列表；ents 为空或没有可转换的面域时返回 nil。可转换的面域炸开后原面域被删除，边界链按 tol 简化(tol<=0 保留弧段)后在原图层生成一个或多个多段线。"
   "(at-edit:ai-region2pline (list (entlast)) 1.0)"
   (setq ents2 (at-edit:pl-ents ents))
   (if (null ents2)

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T08:34:40+08:00",
+    "generated": "2026-12-29T08:36:21+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -9072,7 +9072,7 @@
       "write": true,
       "origin": "pkg-files",
       "doc": "AI 调用：面域炸开并连接为多段线，返回新多段线列表\n参数: ents 面域图元或列表, tol 弦高(nil=1.0)",
-      "returns": "新多段线列表或 nil",
+      "returns": "返回新建多段线(LWPOLYLINE)图元名列表；ents 为空或没有可转换的面域时返回 nil。可转换的面域炸开后原面域被删除，边界链按 tol 简化(tol<=0 保留弧段)后在原图层生成一个或多个多段线。",
       "example": "(at-edit:ai-region2pline (list (entlast)) 1.0)"
     },
     {

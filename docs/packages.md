@@ -80,7 +80,7 @@
 | lpsidemenu | vendor | 0.0.13 | 2 | 4 | 0 | 3 | lpsidemenu | ✓ | — |
 | mark-order | vendor | 0.0.5 | 3 | 6 | 0 | 1 | mark-order | ✓ | ✓ |
 | networkx | lab | 0.1.0 | 7 | 60 | 0 | 1 | networkx | ✓ | ✓ |
-| ocr | lab | 0.0.1 | 2 | 1 | 0 | 1 | ocr | ✓ | — |
+| ocr | lab | 0.0.1 | 3 | 6 | 0 | 1 | ocr | ✓ | ✓ |
 | ole | vendor | 0.2.0 | 3 | 20 | 2 | 7 | ole | ✓ | — |
 | opendcl | vendor | 1.0.18 | 3 | 1 | 0 | 0 | @ | ✓ | ✓ |
 | pdftk | vendor | 0.2.11 | 2 | 37 | 1 | 0 | pdftk | ✓ | — |

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T22:25:12+08:00",
+    "generated": "2026-12-29T22:26:10+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -22398,11 +22398,11 @@
         "layer"
       ],
       "source_file": "quadrilateral/quad-io.lsp",
-      "line": 70,
+      "line": 175,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "导入四边：读取 ai-export 生成的 CSV，创建闭合四边形多段线。\n   file CSV 路径，layer 可选图层。返回新多段线表，失败 nil。",
+      "doc": "导入四边：读取 ai-export 生成的 CSV，创建闭合四边形多段线。\n   图层不存在时自动创建；逐行校验数据，跳过行打印行号与原因。\n   file CSV 路径，layer 可选图层。返回新多段线表，失败 nil。",
       "returns": "ename 列表或 nil",
       "example": "(quadrilateral:ai-import \"C:/tmp/quad.csv\" nil)"
     },

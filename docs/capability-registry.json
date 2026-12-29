@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T08:59:41+08:00",
+    "generated": "2026-12-29T09:01:41+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -16055,7 +16055,7 @@
         "tol"
       ],
       "source_file": "at-purge/purge-extra.lsp",
-      "line": 897,
+      "line": 901,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -16073,7 +16073,7 @@
         "ss"
       ],
       "source_file": "at-purge/purge-extra.lsp",
-      "line": 362,
+      "line": 366,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -16090,7 +16090,7 @@
         "names"
       ],
       "source_file": "at-purge/purge-extra.lsp",
-      "line": 1004,
+      "line": 1008,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -16110,7 +16110,7 @@
       "write": true,
       "origin": "pkg-files",
       "doc": "AI 入口：一键清理：purge 未引用的 图层/块/文字样式/线型 + 清理空块 + 合并重复块（几何相同）\n   what：\"layer\"/\"blk\"/\"style\"/\"ltype\"，nil=全部类型",
-      "returns": "((:layers n) (:blks n) (:styles n) (:ltypes n) (:empties n) (:dups n))，失败返回 nil",
+      "returns": "清理统计表 ((\"layers\" . n) (\"blks\" . n) (\"styles\" . n) (\"ltypes\" . n) (\"empties\" . n) (\"dups\" . n))；未知类型返回 nil",
       "example": "(at-purge:ai-quick nil)"
     },
     {
@@ -16124,7 +16124,7 @@
         "policy"
       ],
       "source_file": "at-purge/purge-extra.lsp",
-      "line": 1244,
+      "line": 1248,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",

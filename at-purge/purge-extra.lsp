@@ -212,10 +212,10 @@
 
 ;; AI 入口：一键清理
 
-(defun at-purge:ai-quick (what / pre post empt dups t0 res)
+(defun at-purge:ai-quick (what / pre post empt dups t0 res bad)
   "AI 入口：一键清理：purge 未引用的 图层/块/文字样式/线型 + 清理空块 + 合并重复块（几何相同）
    what：\"layer\"/\"blk\"/\"style\"/\"ltype\"，nil=全部类型"
-  "((:layers n) (:blks n) (:styles n) (:ltypes n) (:empties n) (:dups n))，失败返回 nil"
+  "清理统计表 ((\"layers\" . n) (\"blks\" . n) (\"styles\" . n) (\"ltypes\" . n) (\"empties\" . n) (\"dups\" . n))；未知类型返回 nil"
   "(at-purge:ai-quick nil)"
   (if (and what (not (p:stringp what)))
       (setq what (symbol-name what)))
@@ -247,27 +247,31 @@
                           (wcmatch nm "BYLAYER,BYBLOCK,Continuous,连续"))))
     (t
      (princ (strcat "at-purge:ai-quick: 未知类型 " what))
-     (command "_.UNDO" "End")
-     nil))
-  (if (or (null what) (= what "BLK"))
+     (setq bad t)))
+  (if bad
       (progn
-        (setq empt (at-purge:clean-empty-blks))
-        (setq dups (at-purge:merge-dup-blks))))
-  (command "_.UNDO" "End")
-  (setq post (list (@purge:table-names "layer")
-                   (@purge:blk-names)
-                   (@purge:table-names "style")
-                   (@purge:table-names "linetype")))
-  (setq res
-        (list
-   (cons '(:layers) (max 0 (- (length (nth 0 pre)) (length (nth 0 post)))))
-   (cons '(:blks) (max 0 (- (length (nth 1 pre)) (length (nth 1 post)))))
-   (cons '(:styles) (max 0 (- (length (nth 2 pre)) (length (nth 2 post)))))
-   (cons '(:ltypes) (max 0 (- (length (nth 3 pre)) (length (nth 3 post)))))
-   (cons '(:empties) (if empt empt 0))
-   (cons '(:dups) (if dups dups 0))))
-  (@:perf-record "at-purge:quick" (- (@:perf-now) t0))
-  res)
+        (command "_.UNDO" "End")
+        nil)
+      (progn
+        (if (or (null what) (= what "BLK"))
+            (progn
+              (setq empt (at-purge:clean-empty-blks))
+              (setq dups (at-purge:merge-dup-blks))))
+        (command "_.UNDO" "End")
+        (setq post (list (@purge:table-names "layer")
+                         (@purge:blk-names)
+                         (@purge:table-names "style")
+                         (@purge:table-names "linetype")))
+        (setq res
+              (list
+               (cons "layers" (max 0 (- (length (nth 0 pre)) (length (nth 0 post)))))
+               (cons "blks" (max 0 (- (length (nth 1 pre)) (length (nth 1 post)))))
+               (cons "styles" (max 0 (- (length (nth 2 pre)) (length (nth 2 post)))))
+               (cons "ltypes" (max 0 (- (length (nth 3 pre)) (length (nth 3 post)))))
+               (cons "empties" (if empt empt 0))
+               (cons "dups" (if dups dups 0))))
+        (@:perf-record "at-purge:quick" (- (@:perf-now) t0))
+        res)))
 
 ;; 交互命令：一键清理
 

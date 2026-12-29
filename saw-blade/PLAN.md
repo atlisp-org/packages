@@ -31,7 +31,7 @@
 |---|---|---|---|
 | P0 | 修正齿数/孔数首尾重复 | `saw-blade.lsp` | 用半开区间步进（`m`/`n` 个角度不含 `2pi`）替代闭区间 `list:range`，保持配置含义与命令名不变 |
 | P0 | 孔位半径跟随分布圆 | `saw-blade.lsp` | 用 `(* 0.5 (@::get-config 'saw-blade:hole-diameter))` 替代硬编码 `125.0`，与分布圆一致 |
-| P0 | 圆角半径显式化与局部变量补全 | `saw-blade.lsp` | 在 `calc-fillet-*` 内当 `rad` 为空时从配置取值（保持现有动态绑定可用）；把 `pts-fillet` / `2pi` / `pt0` / `ang` 加入局部变量表 |
+| P0 | ✅ 圆角半径显式化与局部变量补全 | `saw-blade.lsp` | 已完成（2026-12-29）：`calc-fillet-3pts` / `calc-fillet-pts` 新增局部 `r`，当动态 `rad` 非数值时回退 `(@::get-config 'saw-blade:radius)` 并校验半径 > 0，保持既有动态绑定可用且不污染全局；`sawtooth` 补 `pts-fillet`、`draw-circle-by-params` 补 `2pi`、`draw-sawtooth` 补 `pt0`/`ang` 局部声明；`test.lsp` 新增未绑定 `rad` 取配置半径的回归用例 |
 | P1 | 事务与参数校验 | `saw-blade.lsp` | 绘制入口加 `UNDO Begin/End` + `*error*`；校验圆孔数/齿数/齿距 > 0、点数 >= 3，失败 `princ` 提示并返回 `nil` |
 | P1 | 角度配置兼容数值/字符串 | `saw-blade.lsp` | `angtof` 前判断类型（数值直接当弧度或兼容旧字符串），非法值回退默认 80°/20° |
 | P1 | 增加 AI 无交互入口 | `saw-blade.lsp` / `README.md` | 新增 `saw-blade:ai-draw-circle` / `saw-blade:ai-draw-sawtooth`（全参数、无 `getpoint`/模态框，返回图元名表），补 docstring 与 README「AI 调用」表 |

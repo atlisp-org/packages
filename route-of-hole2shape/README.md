@@ -40,6 +40,27 @@
 4. 设置偏移量
 5. 程序自动计算并生成刀路线
 
+## 已知限制
+
+更完整的 P1/P2 已知问题与扩展点见 `PLAN.md`，当前主要限制：
+
+- 所有功能入口均为交互式命令（需要选择图元/取点/对话框），暂未提供 AI 无交互入口。
+- 自动刀路仅识别闭合 `LWPOLYLINE` 内的第一个 `CIRCLE`；一个形状内有多个孔时只会处理其中一个。
+- 尚未实现 `readme.org` 中 TODO 的「闭合线转多段线」。
+- 刀路颜色组码当前固定为 222，`color` 配置主要用于创建刀路图层。
+- 删除刀路会删除配置图层上的全部 `LWPOLYLINE`，执行前请确认图层中没有其它需保留的图形。
+
+## 测试与验证
+
+- 静态检查（0 error 为底线）：
+  ```bash
+  node /home/vitalgg/atlisp/atlisp-lint/bin/atlisp-lint --file route-of-hole2shape/route-of-hole2shape.lsp --only-errors
+  git -c core.whitespace=cr-at-eol diff --check
+  ```
+- CAD 手工测试请新建临时图纸并关闭且不保存：依次验证设置、手动刀路、自动刀路、
+  圆变 PL 线、删除刀路、PL 圆分色，具体步骤与预期见 `PLAN.md` 的「测试说明」。
+- 本包暂无自动化测试文件；逻辑回归需在 CAD 临时图纸中进行。
+
 ## 信息
 
 - **作者**: VitalGG (vitalgg@gmail.com)

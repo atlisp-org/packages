@@ -103,10 +103,23 @@
 | `stamp.pdf` | 默认戳记模板 |
 | `pkg.lsp` | 包清单 |
 
+## 测试说明
+
+详细步骤与已知问题/扩展点见 [`PLAN.md`](PLAN.md)。
+
+1. **静态检查**：`node ../atlisp-lint/bin/atlisp-lint --file pdftk/pdftk.lsp --only-errors`
+   及 `git -c core.whitespace=cr-at-eol diff --check`。
+2. **纯逻辑自测**（加载包即可，无需 `pdftk.exe`）：校验 `(pdftk:page-spec-p "1-3,5,8-end")` → `T`、
+   `(pdftk:page-spec-p "1; shutdown")` → `nil`、`(pdftk:spec-plus-dir "1-3,5" "east")` → `"1-3east 5east"`、
+   `(pdftk:ends-with "A.PDF" ".pdf")` → `T`、`(pdftk:pdf-path-p "D:/out.txt")` → `nil`。
+3. **真机冒烟**（Windows，临时目录）：确保 `(pdftk:tools-ok)` 返回 `T`，用样例 PDF 副本依次验证
+   `pdftk:stamp-to`、`pdftk:rotate`、`pdftk:extract`、`pdftk:merge-files` 与 `pdftk:ai-batch-stamp`，
+   核对输出存在且非空、页数正确；测试后清理临时文件并恢复 `pdftk:stamp` / `pdftk:background` / `pdftk:pre-folder` 配置。
+
 ## 作者信息
 
 - **作者**: VitalGG
 - **邮箱**: vitalgg@gmail.com
-- **版本**: 0.2.10
+- **版本**: 0.2.11
 - **分类**: 图档管理
 - **网站**: http://atlisp.cn

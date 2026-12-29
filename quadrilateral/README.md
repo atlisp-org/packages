@@ -19,7 +19,10 @@
 
 | 文件 | 说明 |
 |------|------|
-| `quadrilateral.lsp` | 主程序，包含四边形识别和标注功能 |
+| `quadrilateral.lsp` | 主入口：配置项、菜单与 `quadrilateral:dim`（校验执行码后调用后端） |
+| `backend.lsp` | 四边形识别与标注实现（未列入 `:FILES`，由 `@:run-from-web` 运行时加载） |
+| `quad-io.lsp` | CSV 导出/导入（交互命令与 AI 无交互入口） |
+| `test.lsp` | 纯逻辑自测（需手工加载，运行 `(quadrilateral:test-run)`） |
 
 ## 依赖
 
@@ -34,7 +37,7 @@
 ## 信息
 
 - **作者**: VitalGG (vitalgg@gmail.com)
-- **版本**: 0.0.9
+- **版本**: 0.0.10
 - **分类**: 定向开发
 - **开源**: 否
 
@@ -51,3 +54,13 @@
 ```
 
 CAD 实测：2 个四边形导出为 126 字节 CSV，导入后回读顶点坐标一致。
+
+## 测试
+
+```lisp
+(load "quadrilateral/test.lsp")
+(quadrilateral:test-run)
+```
+
+纯逻辑自测覆盖 CSV 拆分与导入/导出错误分支，返回 `T` 全部通过。
+完整测试说明（静态检查、CAD 手工回归步骤）见 `PLAN.md`。

@@ -12,12 +12,12 @@
 
 | 文件 | 说明 |
 |------|------|
-| `helloworld.lsp` | 示例代码，展示基本包结构 |
-| `helloworld.lsp` | 源码文件（可下载） |
+| `helloworld.lsp` | 示例代码，展示菜单注册与函数注释（源码可下载） |
+| `pkg.lsp` | 包清单（名称、版本、依赖、文件列表） |
 
 ## 依赖
 
-无依赖。
+依赖 `base` 内核包。
 
 ## 配置
 
@@ -26,6 +26,14 @@
 ## 使用说明
 
 加载后运行 `helloworld` 命令，将在命令行和对话框中显示 "hello world"。
+
+> 注意：命令会弹出模态提示框，不适合在批量脚本或自动化（MCP）流程中调用。
+
+## 测试说明
+
+- 静态检查：`node ../atlisp-lint/bin/atlisp-lint --file helloworld/helloworld.lsp --only-errors`
+- CAD 验证：`@I helloworld` 安装后运行 `(helloworld)`，确认命令行输出与提示框均为 `hello world.`，菜单 `Hello > helloworld` 可触发。
+- 无独立自测脚本；直接运行命令即可验证，自动化环境请仅检查菜单与命令已注册。
 
 ## 安装
 

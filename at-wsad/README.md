@@ -58,3 +58,17 @@
 - 版本: 0.0.3
 - 分类: 给排水
 - 网站: http://atlisp.cn
+
+## 已知问题与扩展点
+
+详见 `PLAN.md`。要点：命令依赖 `getpoint` 交互、暂无 AI 无交互入口；取消选点
+（`getpoint` 返回 nil）未做防护；资源缺失时无提示；比例固定 1:1；说明块插入后
+自动炸开。后续可抽出统一插入核心并补充 `@wsad:ai-insert-*` 入口。
+
+## 测试说明
+
+- 静态检查：`node ../atlisp-lint/bin/atlisp-lint --file at-wsad/at-wsad.lsp --only-errors`
+  与 `python3 scripts/audit_packages.py`。
+- 资源检查：确认 `pkg.lsp` 的 `:FILES` 中 5 个 DWG 资源均存在。
+- CAD 实测：新建临时文档，安装包后依次点击 `@给排水` 5 个菜单项并核对插入位置与
+  `INSERT` 块参照；更多细节见 `PLAN.md` 的「测试说明」。

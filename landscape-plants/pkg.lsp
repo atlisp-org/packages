@@ -11,4 +11,4 @@
         (:DESCRIPTION . "XXLH园林植物设计插件")
         (:URL . "http://atlisp.cn")
         (:FILES "landscape-plants"
-            "xxlh.vlx")))
+            "xxlh.vls")))

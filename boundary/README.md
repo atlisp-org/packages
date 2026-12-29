@@ -21,6 +21,8 @@
 | `boundary:remove-hatch` | 无 | 删除边界填充 |
 | `boundary:remove-boundary` | 无 | 删除边界线 |
 | `boundary:show-ent` | 无 | 显示隐藏的块 |
+| `boundary:blk-filter` | blkname | 构造按块名筛选 INSERT 的过滤器（纯函数） |
+| `boundary:entity-layer-filter` | etype layer | 构造按图元类型+图层筛选的过滤器（纯函数） |
 
 ## 配置项
 
@@ -54,7 +56,40 @@
 | 文件 | 说明 |
 |------|------|
 | `boundary.lsp` | 主程序源码 |
+| `test.lsp` | 纯逻辑自测（`(boundary:test-run)`） |
 | `pkg.lsp` | 包清单 |
+
+## 已知限制
+
+- 生成边界依赖 `entity:boundary` 与 `curve:get-points`，复杂块或无法闭合的
+  图形可能无法生成边界且当前无失败提示。
+- 「删除边界」「删除边界填充」按图层 `boundary:layer` 删除全部多段线 /
+  填充，可能影响同图层其他用户图元，执行前请确认该图层仅包含本包生成内容。
+- 填充使用 `HATCH` 命令，不同 CAD 版本/语言环境的提示顺序可能不同。
+- 生成边界过程中按 ESC 中断时，当前实现可能未恢复 `osmode`，请手工检查。
+- `boundary:color` 默认值 2 在 CAD 索引色中为黄色（README 旧说明写红色，
+  以 CAD 实际显示为准）。
+
+## 测试与验证
+
+离线静态检查：
+
+```bash
+node /home/vitalgg/atlisp/atlisp-lint/bin/atlisp-lint --file boundary/boundary.lsp --only-errors
+node /home/vitalgg/atlisp/atlisp-lint/bin/atlisp-lint --file boundary/test.lsp --only-errors
+node /home/vitalgg/atlisp/atlisp-lint/bin/atlisp-lint --file boundary/pkg.lsp --only-errors
+git -c core.whitespace=cr-at-eol diff --check
+```
+
+CAD 内纯逻辑自测（新建临时图纸后执行）：
+
+```lisp
+(load "boundary/test.lsp")
+(boundary:test-run)   ; 预期 T，5 通过 / 0 失败
+```
+
+交互命令（生成边界/填充/删除）请在临时图纸中按 PLAN.md「测试说明」手动验证，
+测试后关闭临时文档且不保存。
 
 ## 作者信息
 

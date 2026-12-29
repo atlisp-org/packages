@@ -137,6 +137,9 @@ weight 为数字时作为权重，否则默认 1.0。返回新的图结构。"
 (defun networkx:graph-build-directed (nodes edges directed / g e w)
   "按节点列表与边列表建图（directed 为真时有向图，否则无向图）。
 edges 元素为 (a b) 或 (a b w)，权重缺省 1.0；边端点自动补充为节点。
+有向图每条边只按 a->b 方向加入；最短路、全部路径等均沿边的方向走，
+不能逆行（反向不可达返回 nil）。AutoLISP 不支持可选参数，需要显式传入
+directed（nil 等价于 graph-build 的无向图）。
 返回图结构。"
   "图结构"
   "(networkx:graph-build-directed '(\"A\" \"B\") '((\"A\" \"B\" 2.0)) T)"
@@ -150,21 +153,15 @@ edges 元素为 (a b) 或 (a b w)，权重缺省 1.0；边端点自动补充为�
           (setq g (networkx:add-edge g (car e) (cadr e) w)))))
   g)
 
-(defun networkx:graph-build (nodes edges / g e w)
-  "按节点列表与边列表建无向图。
+(defun networkx:graph-build (nodes edges)
+  "按节点列表与边列表建无向图（保留两参数契约）。
 edges 元素为 (a b) 或 (a b w)，权重缺省 1.0；无向边双向加入。
+建有向图请用 (networkx:graph-build-directed nodes edges T)
+（AutoLISP 不支持可选参数，不能省略第三个实参）。
 返回图结构。"
   "图结构"
   "(networkx:graph-build '(\"A\" \"B\") '((\"A\" \"B\" 2.0)))"
-  (setq g (networkx:graph-empty nil))
-  (foreach n nodes
-    (if n (setq g (networkx:add-node g n))))
-  (foreach e edges
-    (if (and (listp e) (>= (length e) 2) (car e) (cadr e))
-        (progn
-          (setq w (if (and (caddr e) (numberp (caddr e))) (caddr e) 1.0))
-          (setq g (networkx:add-edge g (car e) (cadr e) w)))))
-  g)
+  (networkx:graph-build-directed nodes edges nil))
 
 ;;; ---------------------------------------------------------------
 ;;; 查询
@@ -223,14 +220,103 @@ edges 元素为 (a b) 或 (a b w)，权重缺省 1.0；无向边双向加入。
       (if ok total nil))))
 
 ;;; ---------------------------------------------------------------
-;;; 最短路（Dijkstra，仅支持非负权）
+;;; 最短路（Dijkstra 非负权 / Bellman-Ford 负权）
 ;;; ---------------------------------------------------------------
+
+(defun networkx:edge-list (g / edges row)
+  "内部：把邻接表展开为边列表 ((u v w) ...)。"
+  "边列表"
+  "(networkx:edge-list g) => ((\"A\" \"B\" 2.0))"
+  (setq edges nil)
+  (foreach row (networkx:graph-adj g)
+    (foreach nb (cdr row)
+      (setq edges (cons (list (car row) (car nb) (cdr nb)) edges))))
+  (reverse edges))
+
+(defun networkx:bellman-ford (g start end / adj nodes edges dist prev
+                              changed iter edge u v w du nd alt bad path)
+  "用 Bellman-Ford 求 start 到 end 的最短路径，返回节点列表或 nil。
+支持负权边；有向图只沿 a->b 方向松弛，不逆行。
+若存在从 start 可达且能到达 end 的负权环，打印提示并返回 nil。
+start 不存在或不可达返回 nil。"
+  "节点列表或 nil"
+  "(networkx:bellman-ford g \"A\" \"C\")"
+  (cond
+    ((null g) nil)
+    ((or (null start) (null end)) nil)
+    ((null (assoc start (networkx:graph-adj g))) nil)
+    ((equal start end) (list start))
+    (t
+     (setq adj (networkx:graph-adj g)
+           nodes (networkx:graph-nodes g)
+           edges (networkx:edge-list g)
+           dist (list (cons start 0.0))
+           prev nil
+           changed T
+           iter 0)
+     (while (and changed (< iter (1- (length nodes))))
+       (setq changed nil
+             iter (1+ iter))
+       (foreach edge edges
+         (setq u (car edge)
+               v (cadr edge)
+               w (caddr edge)
+               du (networkx:alist-get u dist))
+         (if du
+             (progn
+               (setq nd (+ du w)
+                     alt (networkx:alist-get v dist))
+               (if (or (null alt) (< nd alt))
+                   (setq dist (networkx:alist-put v nd dist)
+                         prev (networkx:alist-put v u prev)
+                         changed T))))))
+     (setq bad nil)
+     (foreach edge edges
+       (if (null bad)
+           (progn
+             (setq u (car edge)
+                   v (cadr edge)
+                   w (caddr edge)
+                   du (networkx:alist-get u dist))
+             (if du
+                 (progn
+                   (setq nd (+ du w)
+                         alt (networkx:alist-get v dist))
+                   (if (and (or (null alt) (< nd alt))
+                            (networkx:connected-p g v end))
+                       (setq bad T)))))))
+     (cond
+       (bad
+        (princ "\nnetworkx: 检测到影响最短路的负权环，无法给出最短路径。")
+        nil)
+       ((null (assoc end dist)) nil)
+       (t
+        (setq path (list end)
+              u (networkx:alist-get end prev))
+        (while (and u (not (equal u start)))
+          (setq path (cons u path)
+                u (networkx:alist-get u prev)))
+        (if (equal u start)
+            (cons start path)
+          nil))))))
+
+(defun networkx:bellman-ford-len (g start end / path len)
+  "用 Bellman-Ford 求最短路径及其权重和，返回 (路径 长度) 或 nil。"
+  "(路径 实数) 或 nil"
+  "(networkx:bellman-ford-len g \"A\" \"C\")"
+  (setq path (networkx:bellman-ford g start end))
+  (if path
+      (progn
+        (setq len (networkx:path-length g path))
+        (if len (list path len) nil))
+    nil))
 
 (defun networkx:shortest-path (g start end / adj dist prev u du row unvisited
                                cand minval nd alt path)
   "求 start 到 end 的最短路径，返回节点列表或 nil。
-使用 Dijkstra（要求所有边权非负）；发现负权边时打印提示并返回 nil。
-start 不存在或不可达返回 nil。"
+无负权边时使用 Dijkstra；存在负权边时自动改用 Bellman-Ford。
+有向图只沿边的方向走，反向不可达返回 nil；无向图双向可走。
+（负权环影响结果时打印提示并返回 nil。）start 不存在或不可达返回 nil。"
   "节点列表或 nil"
   "(networkx:shortest-path g \"A\" \"C\")"
   (cond
@@ -239,8 +325,7 @@ start 不存在或不可达返回 nil。"
     ((null (assoc start (networkx:graph-adj g))) nil)
     ((equal start end) (list start))
     ((networkx:has-negative-weight-p g)
-     (princ "\nnetworkx: 图中存在负权边，Dijkstra 不支持，请改用 Bellman-Ford。")
-     nil)
+     (networkx:bellman-ford g start end))
     (t
      (setq adj (networkx:graph-adj g)
            unvisited (networkx:graph-nodes g)
@@ -317,6 +402,7 @@ start 不存在或不可达返回 nil。"
 
 (defun networkx:all-paths (g start end max-paths / maxn res)
   "返回从 start 到 end 的所有简单路径列表（DFS + 已访问集合）。
+有向图只沿边的方向走，不逆行；无向图双向可走。
 max-paths 为上限（缺省 50，<=0 或非数字按 50）。找不到返回 nil。"
   "路径列表或 nil"
   "(networkx:all-paths g \"A\" \"C\" 50)"
@@ -406,7 +492,8 @@ waypoints 为必经点列表（nil 等价于 all-paths）。max-paths 缺省 50�
 ;;; ---------------------------------------------------------------
 
 (defun networkx:connected-p (g a b / visited queue cur row hit)
-  "判断节点 a 与 b 是否连通（BFS），返回 T 或 nil。"
+  "判断节点 a 与 b 是否连通（BFS），返回 T 或 nil。
+有向图按从 a 出发的可达性判断（只走正向边）；无向图等价于双向连通。"
   "T 或 nil"
   "(networkx:connected-p g \"A\" \"C\")"
   (cond
@@ -477,3 +564,105 @@ waypoints 为必经点列表（nil 等价于 all-paths）。max-paths 缺省 50�
            (setq errs (cons (list idx "权重为负数") errs)))))
     (setq idx (1+ idx)))
   (if errs (reverse errs) nil))
+
+;;; ---------------------------------------------------------------
+;;; 图导出 / 导入（P2，供 at-wire 等包持久化）
+;;; 导出 alist 键统一用字符串：
+;;;   (("format" . "networkx-graph") ("version" . 1)
+;;;    ("directed" . T/nil) ("nodes" . (...)) ("edges" . ((u v w) ...)))
+;;; 无向图导出时每条边只保留一次（不展开反向边），孤立节点保留。
+;;; ---------------------------------------------------------------
+
+(defun networkx:pair-seen-p (a b seen / hit)
+  "内部：无向边 (a b) 是否已在 seen（按无向等价，含 a=b）中出现。"
+  "T 或 nil"
+  "(networkx:pair-seen-p \"A\" \"B\" '((\"B\" \"A\"))) => T"
+  (setq hit nil)
+  (foreach p seen
+    (if (or (and (equal (car p) a) (equal (cadr p) b))
+            (and (equal (car p) b) (equal (cadr p) a)))
+        (setq hit T)))
+  (if hit T nil))
+
+(defun networkx:graph-edges (g / out seen row u v w)
+  "取图的去重边列表 ((u v w) ...)，用于导出/持久化。
+有向图按方向各保留一条；无向图每条无向边只保留一次（不展开反向边）；
+自环保留一次；孤立节点不在边列表中（由节点列表保留）。"
+  "边列表"
+  "(networkx:graph-edges (networkx:graph-build '(\"A\" \"B\") '((\"A\" \"B\" 2.0))))"
+  (setq out nil seen nil)
+  (foreach row (networkx:graph-adj g)
+    (setq u (car row))
+    (foreach nb (cdr row)
+      (setq v (car nb)
+            w (cdr nb))
+      (if (networkx:graph-directed-p g)
+          (setq out (cons (list u v w) out))
+        (if (not (networkx:pair-seen-p u v seen))
+            (setq seen (cons (list u v) seen)
+                  out (cons (list u v w) out))))))
+  (if out (reverse out) nil))
+
+(defun networkx:graph-to-alist (g)
+  "把图导出为可持久化的 alist（边表 + 节点表 + 方向），供 at-wire 等包保存。
+格式：((\"format\" . \"networkx-graph\") (\"version\" . 1)
+       (\"directed\" . T/nil) (\"nodes\" . (节点 ...))
+       (\"edges\" . ((u v w) ...)))
+g 为 nil 时返回 nil。无向图边表不重复反向边；孤立节点保留。
+可用 networkx:graph-from-alist 还原为图结构。"
+  "alist 或 nil"
+  "(networkx:graph-to-alist g)"
+  (if (null g)
+      nil
+    (list (cons "format" "networkx-graph")
+          (cons "version" 1)
+          (cons "directed" (if (networkx:graph-directed-p g) T nil))
+          (cons "nodes" (networkx:graph-nodes g))
+          (cons "edges" (networkx:graph-edges g)))))
+
+(defun networkx:graph-from-alist (alist / directed nodes edges)
+  "从 networkx:graph-to-alist 导出的 alist 还原图结构。
+也兼容直接传入内部图 alist（含 \"adj\" 键）或仅含 \"nodes\"/\"edges\"/\"directed\"
+的简化 alist；缺失 \"directed\" 按无向图处理，缺失节点表/边表按空表处理。
+alist 非表或非法格式返回 nil（不报错、不产生交互）。"
+  "图结构或 nil"
+  "(networkx:graph-from-alist (networkx:graph-to-alist g))"
+  (cond
+    ((null alist) (networkx:graph-empty nil))
+    ((not (listp alist)) nil)
+    (t
+     (setq directed (cdr (assoc "directed" alist)))
+     (if (assoc "adj" alist)
+         ;; 内部图结构：按邻接表重建（保留方向/边权/节点）
+         (progn
+           (setq nodes (networkx:alist-get "nodes" alist))
+           (networkx:graph-set
+            (list (cons "adj" nil)
+                  (cons "nodes" nil)
+                  (cons "directed" (if directed T)))
+            (cdr (assoc "adj" alist))
+            (if nodes nodes (mapcar 'car (cdr (assoc "adj" alist))))))
+       (progn
+         (setq nodes (networkx:alist-get "nodes" alist)
+               edges (networkx:alist-get "edges" alist))
+         (if (and (null nodes) (null edges) (null directed)
+                  (null (assoc "directed" alist))
+                  (null (assoc "nodes" alist))
+                  (null (assoc "edges" alist)))
+             nil
+           (networkx:graph-build-directed
+            (if (listp nodes) nodes nil)
+            (if (listp edges) edges nil)
+            directed)))))))
+
+(defun networkx:graph-export (g)
+  "networkx:graph-to-alist 的别名：导出可持久化 alist。"
+  "alist 或 nil"
+  "(networkx:graph-export g)"
+  (networkx:graph-to-alist g))
+
+(defun networkx:graph-import (alist)
+  "networkx:graph-from-alist 的别名：从导出 alist 还原图结构。"
+  "图结构或 nil"
+  "(networkx:graph-import (networkx:graph-to-alist g))"
+  (networkx:graph-from-alist alist))

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T19:18:01+08:00",
+    "generated": "2026-12-29T19:19:02+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -9952,8 +9952,8 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "一键生成 CAE 对比演示：40×20m 大空间 + 隔墙 + t² 火灾烟气 + 16 人。\n对比 3 个场景：单出口基线 / 双出口 / 双出口+排烟。\nreport-file 非空时写 HTML 报告；返回 (rows/results/report/geometry) alist。",
-      "returns": "alist 或 nil",
+      "doc": "一键生成 CAE 对比演示：40×20m 大空间 + 隔墙 + t² 火灾烟气 + 16 人。\n对比 3 个场景：单出口基线 / 双出口 / 双出口+排烟。\nreport-file 非空时写 HTML 报告，nil 或空串时不写报告文件。",
+      "returns": "结果 alist 或 nil：((\"rows\" . 二维表)\n(\"results\" . ((场景名 . 结果alist) ...))\n(\"report\" . HTML文件路径或nil)\n(\"geometry\" . ((\"boundary\" . ename) (\"obstacles\" . ename列表) (\"exits\" . 出口列表))))；\nrows 首行为表头、3 个场景各一行，results 仅含仿真成功的场景，\nreport 在 report-file 为空或写报告失败时为 nil；场景对比失败返回 nil。",
       "example": "(at-evac:ai-cae-demo nil)"
     },
     {

@@ -886,7 +886,8 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
                             n i newb b p0 p1 p2 nb tdir nxt)
   "AI 调用：多段线线弧转换，返回图元名
 参数: ent 多段线图元, mode \"a2l\" 弧段改直段 / \"l2a\" 直段改切向弧"
-  "修改后的多段线图元名，失败返回 nil"
+  "返回修改后的 LWPOLYLINE 图元名；输入 LINE/POLYLINE 时会先转为 LWPOLYLINE 并删除原对象。
+图元无效、mode 不是 \"a2l\"/\"l2a\" 或写回失败时返回 nil。"
   "(at-edit:ai-lw-arc (entlast) \"l2a\")"
   (setq ent (at-edit:pl-to-lw ent)
         data (at-edit:pline-data ent))

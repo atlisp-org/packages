@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T18:44:11+08:00",
+    "generated": "2026-12-29T18:45:23+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -19030,7 +19030,7 @@
         "files"
       ],
       "source_file": "at-text/misc-ext.lsp",
-      "line": 165,
+      "line": 167,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -19049,7 +19049,7 @@
         "dry-run"
       ],
       "source_file": "at-text/misc-ext.lsp",
-      "line": 314,
+      "line": 316,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -19825,8 +19825,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "词库输入（AI 入口，无交互）：用指定词插入单行文字。\n  word: 词内容；pt: 插入点 (x y z)；\n  style: 文字样式 (nil=当前 textstyle)；height: 字高 (nil=2.5)。\n  返回插入的 TEXT ename，失败返回 nil。",
-      "returns": "ename 或 nil"
+      "doc": "词库输入（AI 入口，无交互）：用指定词插入单行文字。\n  word: 词内容；pt: 插入点 (x y z)；\n  style: 文字样式 (nil=当前 textstyle)；height: 字高 (nil=2.5)。\n  返回插入的 TEXT ename，失败返回 nil。\n  示例: (@text:ai-text-lib \"办公室\" '(0 0 0) nil 2.5)",
+      "returns": "ename 或 nil",
+      "example": "(@text:ai-text-lib \"办公室\" '(0 0 0) nil 2.5)"
     },
     {
       "name": "@text:ai-text-line",

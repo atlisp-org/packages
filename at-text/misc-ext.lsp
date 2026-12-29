@@ -85,8 +85,10 @@
   "词库输入（AI 入口，无交互）：用指定词插入单行文字。
   word: 词内容；pt: 插入点 (x y z)；
   style: 文字样式 (nil=当前 textstyle)；height: 字高 (nil=2.5)。
-  返回插入的 TEXT ename，失败返回 nil。"
+  返回插入的 TEXT ename，失败返回 nil。
+  示例: (@text:ai-text-lib \"办公室\" '(0 0 0) nil 2.5)"
   "ename 或 nil"
+  "(@text:ai-text-lib \"办公室\" '(0 0 0) nil 2.5)"
   (if (and word pt (/= "" (@text:str word)))
       (progn
         (setq st (if (and style (/= "" (@text:str style)))

@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 74,
+      "total": 72,
       "by_kind": {
         "compliance-mapping": 25,
         "docstring-missing": 1,
-        "example-missing": 24,
-        "returns-missing": 24
+        "example-missing": 23,
+        "returns-missing": 23
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -593,19 +593,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:at-curve:ai-miter",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-curve:ai-miter 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-curve:ai-miter",
-        "package": "at-curve",
-        "source_file": "at-curve/miter.lsp",
-        "line": 152
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:at-edit:ai-boundary",
       "kind": "example-missing",
       "priority": "P2",
@@ -901,19 +888,6 @@
         "package": "at-curve",
         "source_file": "at-curve/at-curve.lsp",
         "line": 227
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-curve:ai-miter",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-curve:ai-miter 明确返回值说明",
-      "evidence": {
-        "entry": "at-curve:ai-miter",
-        "package": "at-curve",
-        "source_file": "at-curve/miter.lsp",
-        "line": 152
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

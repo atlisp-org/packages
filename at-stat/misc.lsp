@@ -272,9 +272,9 @@
 (defun at-stat:ai-cale-txt (ents op result-pt / d)
   "AI 调用入口：文字计算（文字中数值表达式安全 eval），无交互、不弹窗。
   ents: 文字图元列表（选择集或 ename 列表）；op: \"sum\" 求和 / \"prod\" 连乘；
-  result-pt: 结果点（绘制结果文字，nil = 不绘制）。
-  return: (结果值 有效个数 结果文字图元或nil)；无有效数值文字返回 nil。
-  示例: (at-stat:ai-cale-txt (ssget \"x\" '((0 . \"TEXT\"))) \"sum\" '(0 0 0))"
+  result-pt: 结果点（绘制结果文字，nil = 不绘制）。"
+  "(结果值 有效个数 结果文字图元或nil)；无有效数值文字返回 nil。"
+  "示例: (at-stat:ai-cale-txt (ssget \"x\" '((0 . \"TEXT\"))) \"sum\" '(0 0 0))"
   (setq d (at-stat:cale-mark (at-stat:to-ents ents) op result-pt nil))
   (if d d nil))
 

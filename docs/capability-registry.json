@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T08:04:50+08:00",
+    "generated": "2026-12-29T08:05:36+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -17341,7 +17341,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：文字计算（文字中数值表达式安全 eval），无交互、不弹窗。\n  ents: 文字图元列表（选择集或 ename 列表）；op: \"sum\" 求和 / \"prod\" 连乘；\n  result-pt: 结果点（绘制结果文字，nil = 不绘制）。\n  return: (结果值 有效个数 结果文字图元或nil)；无有效数值文字返回 nil。\n  示例: (at-stat:ai-cale-txt (ssget \"x\" '((0 . \"TEXT\"))) \"sum\" '(0 0 0))"
+      "doc": "AI 调用入口：文字计算（文字中数值表达式安全 eval），无交互、不弹窗。\n  ents: 文字图元列表（选择集或 ename 列表）；op: \"sum\" 求和 / \"prod\" 连乘；\n  result-pt: 结果点（绘制结果文字，nil = 不绘制）。",
+      "returns": "(结果值 有效个数 结果文字图元或nil)；无有效数值文字返回 nil。",
+      "example": "示例: (at-stat:ai-cale-txt (ssget \"x\" '((0 . \"TEXT\"))) \"sum\" '(0 0 0))"
     },
     {
       "name": "at-stat:ai-clipboard2table",

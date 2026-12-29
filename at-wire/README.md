@@ -50,8 +50,8 @@
 
 | 菜单 | 命令 | 说明 |
 |------|------|------|
-| 线束工具 > 校验线束属性 | `(at-wire:check)` | 交互：选择块 → 属性校验 |
-| 线束工具 > 查最短路径 | `(at-wire:path)` | 交互：选择块 → 输入起终点/必经点 |
+| 线束工具 > 校验线束属性 | `(at-wire:check)` | 交互：选择块 → 属性校验，问题图元高亮并定位首个问题 |
+| 线束工具 > 查最短路径 | `(at-wire:path)` | 交互：选择块 → 输入起终点/必经点 → 高亮路径并标注 |
 | 线束工具 > 长度汇总 | `(at-wire:length-summary-show)` | 交互：节点长度/线长汇总 |
 | 线束工具 > 物料分组 | `(at-wire:bom)` | 交互：按编码分组统计 |
 | 线束工具 > 生成物料表 | `(at-wire:bom-show)` | 交互：选块 + 插入点 → 绘制表格 |
@@ -88,6 +88,12 @@
 | `at-wire:ai-wire-number-table` | `ents pt opts` | ename 或 nil | 线号分析结果落表 |
 | `at-wire:ai-short-point-analysis` | `ents opts` | alist 或 nil | 短路点行表（序号/线号/线径/对应端子/剥皮/备注）及问题检查 |
 | `at-wire:ai-short-point-table` | `ents pt` | ename 或 nil | 短路点分析结果落表 |
+| `at-wire:ai-mark-path` | `ents path total-len opts` | alist 或 nil | 高亮路径相关图元并生成路径线/节点边标签/总长标注（无交互） |
+| `at-wire:ai-highlight-path` | `ents start end waypoints opts` | alist 或 nil | 求路径后直接高亮/标注 |
+| `at-wire:ai-locate-issue` | `issue opts` | alist 或 nil | 定位单个问题/图元（高亮 + 缩放，handle 回退） |
+| `at-wire:ai-locate-issues` | `issues opts` | alist | 定位问题列表：高亮全部并缩放首个 |
+| `at-wire:ai-validate-locate` | `sel opts` | alist | 校验并定位问题图元（结果追加 located/locate） |
+| `at-wire:ai-highlight-entity` / `at-wire:ai-highlight-entities` | `ent` / `ents` | ename / 列表或 nil | 无交互高亮图元 |
 
 `sel` / `ents` 参数可为：选择集 / ename / ename 列表 / `nil`（`nil` 扫全图 INSERT）。
 
@@ -166,6 +172,11 @@
 | `at-wire:wn-analyze-records` | 线号记录分析（纯逻辑） |
 | `at-wire:short-point-analyze` | 短路点问题分析（纯逻辑） |
 | `at-wire:adapter-code` | 连接器目录匹配编码提取（纯逻辑） |
+| `at-wire:endpoints-from-attrs` | 属性 alist → 端点值列表（纯逻辑） |
+| `at-wire:block-edges` | 线束块按建图规则 → 归一化边列表（纯逻辑） |
+| `at-wire:path-segments` | 路径节点列表 → 相邻段列表（纯逻辑） |
+| `at-wire:path-entity-match-p` | 判断图元（类型+属性）是否属于路径（纯逻辑） |
+| `at-wire:block-path-label` | 图元命中路径的边标签，如 `A-B`（纯逻辑） |
 
 ## 配置项
 
@@ -197,6 +208,21 @@
 | `duplicate-pos` | 位置号重复（连接器/虚拟连接器/护套/节点长度） |
 | `duplicate-hole` | 同一位置号下孔位重复（连接器/虚拟连接器） |
 | `wire-pos-ref` | 电线位置号未在节点长度/连接器类块属性值中出现 |
+
+校验定位：`at-wire:ai-locate-issue(s)` 可按问题项 `ent`（失效时用 `handle` 回退）高亮并缩放视图；
+`at-wire:check` 交互校验发现问题时会自动高亮全部问题图元并定位首个问题。
+`at-wire:ai-validate-locate` 一次完成校验 + 定位，返回结果在 validate 基础上追加 `located`/`locate`。
+
+## 图形交互增强
+
+- 路径高亮/标注：`at-wire:ai-mark-path (ents path total-len opts)` 匹配路径涉及图元并高亮，
+  同时生成路径线（LWPOLYLINE）、各图元边标签（如 `A-B`）、首点路径汇总文本（含长度）。
+  `opts` 可选 `layer`（默认 `HARNESS-PATH`）、`color`（默认 2）、`text-height`（默认 2.5）、
+  `annotate`/`highlight`/`polyline`（默认 T）。
+- `at-wire:ai-highlight-path (ents start end waypoints opts)`：求路径 + 高亮/标注一步完成。
+- 交互 `at-wire:path` 求到路径后自动执行高亮/标注，返回契约不变（`(路径 长度)`）。
+- 校验结果定位到图元：`at-wire:ai-locate-issue` / `at-wire:ai-locate-issues` /
+  `at-wire:ai-validate-locate`，见上。
 
 ## 网络建图规则
 

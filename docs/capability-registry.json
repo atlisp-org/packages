@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-29T19:45:42+08:00",
+    "generated": "2026-12-29T19:50:30+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1159
+    "entry_count": 1166
   },
   "packages": [
     {
@@ -377,7 +377,7 @@
       "version": "0.2.0",
       "category": "电气",
       "description": "线束图纸块识别、属性校验、网络建图与路径、物料统计、护套参数化、BOM 规则、线号/短路点分析",
-      "ai_entries": 20
+      "ai_entries": 27
     },
     {
       "name": "at-wrap",
@@ -20750,6 +20750,61 @@
       "example": "(at-wire:ai-catalog-match \"W-001\" nil)"
     },
     {
+      "name": "at-wire:ai-highlight-entities",
+      "package": "at-wire",
+      "namespace": "at-wire",
+      "local_name": "ai-highlight-entities",
+      "params": [
+        "ents"
+      ],
+      "source_file": "at-wire/wire.lsp",
+      "line": 1241,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：无交互高亮多个图元，返回成功高亮的 ename 列表或 nil。",
+      "returns": "ename 列表或 nil",
+      "example": "(at-wire:ai-highlight-entities (at-wire:scan nil))"
+    },
+    {
+      "name": "at-wire:ai-highlight-entity",
+      "package": "at-wire",
+      "namespace": "at-wire",
+      "local_name": "ai-highlight-entity",
+      "params": [
+        "ent"
+      ],
+      "source_file": "at-wire/wire.lsp",
+      "line": 1225,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：无交互高亮单个图元（HIGHLIGHT=1 + redraw 3），成功返回 ename，失败 nil。",
+      "returns": "ename 或 nil",
+      "example": "(at-wire:ai-highlight-entity (car (entsel)))"
+    },
+    {
+      "name": "at-wire:ai-highlight-path",
+      "package": "at-wire",
+      "namespace": "at-wire",
+      "local_name": "ai-highlight-path",
+      "params": [
+        "ents",
+        "start",
+        "end",
+        "waypoints",
+        "opts"
+      ],
+      "source_file": "at-wire/wire.lsp",
+      "line": 1583,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：求路径并高亮/标注（无交互）；返回 at-wire:ai-mark-path 结果或 nil。\nents/start/end/waypoints 同 at-wire:ai-path；opts 同 at-wire:ai-mark-path。\n示例: (at-wire:ai-highlight-path nil \"A\" \"C\" nil nil)",
+      "returns": "alist 或 nil",
+      "example": "(at-wire:ai-highlight-path nil \"A\" \"C\" nil nil)"
+    },
+    {
       "name": "at-wire:ai-housing-block",
       "package": "at-wire",
       "namespace": "at-wire",
@@ -20812,6 +20867,62 @@
       "example": "(at-wire:ai-housing-spec 2 3)"
     },
     {
+      "name": "at-wire:ai-locate-issue",
+      "package": "at-wire",
+      "namespace": "at-wire",
+      "local_name": "ai-locate-issue",
+      "params": [
+        "issue",
+        "opts"
+      ],
+      "source_file": "at-wire/wire.lsp",
+      "line": 1332,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：定位单个校验问题/图元（高亮 + 缩放视图），无交互。\nissue 可为校验问题的 alist（含 ent/handle），或直接传 ename。\nopts 可选：\"highlight\" 默认 T、\"zoom\" 默认 T。\n返回 alist：ok/ent/handle/type/box/msg；无法定位返回 nil。\n示例: (at-wire:ai-locate-issue (car (cdr (assoc \"issues\" (at-wire:validate nil)))) nil)",
+      "returns": "alist 或 nil",
+      "example": "(at-wire:ai-locate-issue (car (cdr (assoc \"issues\" (at-wire:validate nil)))) nil)"
+    },
+    {
+      "name": "at-wire:ai-locate-issues",
+      "package": "at-wire",
+      "namespace": "at-wire",
+      "local_name": "ai-locate-issues",
+      "params": [
+        "issues",
+        "opts"
+      ],
+      "source_file": "at-wire/wire.lsp",
+      "line": 1359,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：定位校验问题列表（高亮全部问题图元并缩放首个），无交互。\nissues 可为 at-wire:validate 的结果 alist、其 issues 列表、单条问题或 ename 列表。\nopts 可选：\"highlight\" 默认 T、\"zoom\" 默认 T。\n返回 alist：ok/count/located/enames/first/summary。\n示例: (at-wire:ai-locate-issues (at-wire:validate nil) nil)",
+      "returns": "alist",
+      "example": "(at-wire:ai-locate-issues (at-wire:validate nil) nil)"
+    },
+    {
+      "name": "at-wire:ai-mark-path",
+      "package": "at-wire",
+      "namespace": "at-wire",
+      "local_name": "ai-mark-path",
+      "params": [
+        "ents",
+        "path",
+        "total-len",
+        "opts"
+      ],
+      "source_file": "at-wire/wire.lsp",
+      "line": 1501,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：高亮属于路径的图元并绘制路径标注（路径线/节点边标签/总长），无交互。\nents 同 at-wire:scan；path 为节点列表；total-len 可为 nil；\nopts 可选：\"layer\"（默认 HARNESS-PATH）、\"color\"（默认 2）、\n\"text-height\"（默认 2.5）、\"annotate\"/\"highlight\"/\"polyline\"（默认 T）。\n返回 alist：ok/path/length/layer/entities/annotations/summary。\n示例: (at-wire:ai-mark-path nil '(\"A\" \"B\") 12.5 nil)",
+      "returns": "alist 或 nil",
+      "example": "(at-wire:ai-mark-path nil '(\"A\" \"B\") 12.5 nil)"
+    },
+    {
       "name": "at-wire:ai-path",
       "package": "at-wire",
       "namespace": "at-wire",
@@ -20823,7 +20934,7 @@
         "waypoints"
       ],
       "source_file": "at-wire/wire.lsp",
-      "line": 875,
+      "line": 904,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -20893,13 +21004,31 @@
         "ents"
       ],
       "source_file": "at-wire/wire.lsp",
-      "line": 981,
+      "line": 1011,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
       "doc": "AI 调用入口：检查节点长度 L 合法性并汇总节点长度/线长，无交互。\n返回结构化 alist：ok/count/summary/issues/node-length-total/\nwire-length-total/types。",
       "returns": "alist",
       "example": "(at-wire:ai-validate-lengths (at-wire:scan nil))"
+    },
+    {
+      "name": "at-wire:ai-validate-locate",
+      "package": "at-wire",
+      "namespace": "at-wire",
+      "local_name": "ai-validate-locate",
+      "params": [
+        "sel",
+        "opts"
+      ],
+      "source_file": "at-wire/wire.lsp",
+      "line": 1410,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：执行属性校验并定位问题图元（无交互）。\nsel 可为选择集/ename/列表/nil；opts 同 at-wire:ai-locate-issues。\n返回在 at-wire:validate 结果基础上追加 \"located\"（已定位数）与 \"locate\"（明细）。\n示例: (at-wire:ai-validate-locate nil nil)",
+      "returns": "alist",
+      "example": "(at-wire:ai-validate-locate nil nil)"
     },
     {
       "name": "at-wire:ai-wire-lengths",

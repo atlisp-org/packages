@@ -777,19 +777,48 @@ sel 可为选择集 / ename / ename 列表 / nil（nil 扫全图 INSERT）。
   (princ (strcat "\n" summary))
   summary)
 
-(defun at-wire:check (/ ss)
-  "交互入口：选择线束块并执行属性校验。"
+(defun at-wire:check (/ ss res summary issues loc)
+  "交互入口：选择线束块并执行属性校验；发现问题时高亮问题图元并定位到首个问题。"
   "校验结果字符串或 nil"
   "(at-wire:check)"
   (princ "\n选择线束块:")
   (setq ss (ssget '((0 . "INSERT"))))
   (if ss
-      (at-wire:ai-validate ss)
+      (progn
+        (setq res (at-wire:validate ss)
+              summary (strcat "线束校验: 检查 "
+                              (itoa (cdr (assoc "checked" res)))
+                              " 个对象, "
+                              (itoa (cdr (assoc "count" res)))
+                              " 个问题。\n"
+                              (cdr (assoc "summary" res))))
+        (princ (strcat "\n" summary))
+        (setq issues (cdr (assoc "issues" res)))
+        (if issues
+            (progn
+              (setq loc (at-wire:ai-locate-issues issues nil))
+              (if (and loc (cdr (assoc "located" loc)))
+                  (princ (strcat "\n已高亮问题图元并定位到首个问题（"
+                                 (itoa (cdr (assoc "located" loc)))
+                                 " 个图元）。")))))
+        summary)
     (progn (princ "\n未选择对象。") nil)))
 
 ;;; ---------------------------------------------------------------
 ;;; 网络建图 / 路径
 ;;; ---------------------------------------------------------------
+
+(defun at-wire:endpoints-from-attrs (attrs / out val)
+  "内部：从属性 alist 取端点值列表（E1/端点1/起点、E2/端点2/终点、E3...E9）。
+按端点编号顺序返回非空字符串列表；纯逻辑，可供自测。"
+  "字符串列表"
+  "(at-wire:endpoints-from-attrs '((\"E1\" . \"A\") (\"E2\" . \"B\")))"
+  (setq out nil)
+  (foreach tag '("E1" "E2" "E3" "E4" "E5" "E6" "E7" "E8" "E9")
+    (setq val (at-wire:attr-by-tag attrs tag))
+    (if (and val (/= (at-wire:trim val) ""))
+        (setq out (append out (list (at-wire:trim val))))))
+  out)
 
 (defun at-wire:endpoints (ent / attrs out val)
   "内部：取块属性中的端点值列表（E1/端点1/起点、E2/端点2/终点、E3...E9）。
@@ -931,6 +960,7 @@ waypoints 为必经点列表（可为 nil）；start/end 为端点或连接器�
           (progn
             (princ (strcat "\n路径: " (at-wire:path-str (car res))
                            "\n长度: " (rtos (cadr res) 2 2)))
+            (at-wire:ai-mark-path ss (car res) (cadr res) nil)
             res)
         (progn (princ "\n未找到路径。") nil)))))
 
@@ -1035,3 +1065,531 @@ wire-length-total/types。"
                      " 线长合计: "
                      (rtos (cdr (assoc "wire-length-total" res)) 2 2)))
       res)))
+
+;;; ---------------------------------------------------------------
+;;; 图形交互增强：路径高亮/标注、校验问题定位
+;;; ---------------------------------------------------------------
+
+(defun at-wire:block-nodes (typ attrs / eps pos out)
+  "内部：线束块参与建图的节点名列表（归一化大写）。
+节点长度/短路点/分支点取端点；连接器/虚拟连接器取位置号与端点。"
+  "字符串列表或 nil"
+  "(at-wire:block-nodes \"节点长度\" '((\"E1\" . \"A\") (\"E2\" . \"B\")))"
+  (setq eps (mapcar 'at-wire:norm-token (at-wire:endpoints-from-attrs attrs))
+        out nil
+        pos "")
+  (cond
+    ((member typ '("节点长度" "短路点" "分支点"))
+     (setq out eps))
+    ((member typ '("连接器" "虚拟连接器"))
+     (setq pos (at-wire:norm-token (at-wire:attr-or attrs "位置" ""))
+           out eps)
+     (if (/= pos "") (setq out (cons pos out))))
+    (t (setq out nil)))
+  (if out (reverse out) nil))
+
+(defun at-wire:block-edges (typ attrs / eps pos out)
+  "内部：线束块按建图规则对应的边列表（节点名归一化大写），每条边为 (u v)。"
+  "(列表 或 nil)"
+  "(at-wire:block-edges \"节点长度\" '((\"E1\" . \"A\") (\"E2\" . \"B\")))"
+  (setq eps (mapcar 'at-wire:norm-token (at-wire:endpoints-from-attrs attrs))
+        out nil
+        pos "")
+  (cond
+    ((member typ '("节点长度" "短路点"))
+     (if (>= (length eps) 2)
+         (setq out (list (list (car eps) (cadr eps))))))
+    ((= typ "分支点")
+     (if (>= (length eps) 2)
+         (foreach p (cdr eps)
+           (setq out (cons (list (car eps) p) out)))))
+    ((member typ '("连接器" "虚拟连接器"))
+     (setq pos (at-wire:norm-token (at-wire:attr-or attrs "位置" "")))
+     (cond
+       ((/= pos "")
+        (foreach p eps
+          (setq out (cons (list pos p) out))))
+       ((>= (length eps) 2)
+        (foreach p (cdr eps)
+          (setq out (cons (list (car eps) p) out)))))))
+  (if out (reverse out) nil))
+
+(defun at-wire:path-segments (path / out prev cur)
+  "内部：节点列表 -> 相邻有序段列表 ((u v) ...)，节点名归一化大写。"
+  "((字符串 字符串) ...) 或 nil"
+  "(at-wire:path-segments '(\"A\" \"B\" \"C\"))"
+  (setq out nil
+        prev nil)
+  (if (listp path)
+      (foreach p path
+        (setq cur (at-wire:norm-token p))
+        (if (/= cur "")
+            (progn
+              (if prev
+                  (setq out (cons (list prev cur) out)))
+              (setq prev cur)))))
+  (if out (reverse out) nil))
+
+(defun at-wire:edge-in-path-p (edge segs / u v hit)
+  "内部：无向边 edge 是否命中路径段列表 segs（方向不敏感）。"
+  "T 或 nil"
+  "(at-wire:edge-in-path-p '(\"A\" \"B\") '((\"B\" \"A\")))"
+  (setq hit nil
+        u (car edge)
+        v (cadr edge))
+  (foreach s segs
+    (if (and (null hit)
+             (or (and (= u (car s)) (= v (cadr s)))
+                 (and (= u (cadr s)) (= v (car s)))))
+        (setq hit T)))
+  (if hit T nil))
+
+(defun at-wire:path-entity-match-p (typ attrs path / segs nodes edges hit)
+  "内部：判断线束块（类型+属性）是否属于给定路径；纯逻辑，可供自测。"
+  "T 或 nil"
+  "(at-wire:path-entity-match-p \"节点长度\" '((\"E1\" . \"A\")) '(\"A\" \"B\"))"
+  (setq segs (at-wire:path-segments path)
+        nodes (mapcar 'at-wire:norm-token (if (listp path) path nil))
+        edges (at-wire:block-edges typ attrs)
+        hit nil)
+  (if edges
+      (foreach ed edges
+        (if (and (null hit)
+                 (if segs
+                     (at-wire:edge-in-path-p ed segs)
+                   (if (or (member (car ed) nodes)
+                           (member (cadr ed) nodes))
+                       T nil)))
+            (setq hit T)))
+    (foreach n (at-wire:block-nodes typ attrs)
+      (if (and (null hit) (member n nodes))
+          (setq hit T))))
+  (if hit T nil))
+
+(defun at-wire:block-path-label (typ attrs path / segs edges out)
+  "内部：线束块命中路径的边标签，如 \"A-B\" 或 \"J1-A\"；无命中返回空串。"
+  "字符串"
+  "(at-wire:block-path-label \"节点长度\" '((\"E1\" . \"A\") (\"E2\" . \"B\")) '(\"A\" \"B\"))"
+  (setq segs (at-wire:path-segments path)
+        edges (at-wire:block-edges typ attrs)
+        out nil)
+  (foreach ed edges
+    (if (at-wire:edge-in-path-p ed segs)
+        (setq out (cons (strcat (car ed) "-" (cadr ed)) out))))
+  (if out (at-wire:list-join (reverse out) ",") ""))
+
+(defun at-wire:path-entity-list (ents path / lst e typ attrs out)
+  "内部：按路径从扫描结果中筛选命中图元，保持扫描顺序。"
+  "ename 列表或 nil"
+  "(at-wire:path-entity-list nil '(\"A\" \"B\"))"
+  (setq lst (at-wire:scan ents)
+        out nil)
+  (foreach e lst
+    (setq typ (at-wire:type e)
+          attrs (at-wire:attribs e))
+    (if (at-wire:path-entity-match-p typ attrs path)
+        (setq out (cons e out))))
+  (if out (reverse out) nil))
+
+;;; ---- 通用图形定位/高亮 ----
+
+(defun at-wire:entity-box (ent / e obj res p1 p2 box)
+  "内部：取图元包围盒 ((min) (max))，失败返回 nil；优先 entity:getbox。"
+  "点对表或 nil"
+  "(at-wire:entity-box (car (entsel)))"
+  (setq e (at-wire:to-ename ent)
+        box nil)
+  (if e
+      (progn
+        (setq res (vl-catch-all-apply 'entity:getbox (list e 0.0)))
+        (if (and (not (vl-catch-all-error-p res))
+                 (listp res) (car res) (cadr res))
+            (setq box (list (car res) (cadr res))))
+        (if (null box)
+            (progn
+              (setq obj (vl-catch-all-apply 'vlax-ename->vla-object (list e)))
+              (if (and obj (not (vl-catch-all-error-p obj)))
+                  (progn
+                    (setq res (vl-catch-all-apply
+                               (function
+                                 (lambda () (vla-getboundingbox obj 'p1 'p2)))
+                               nil))
+                    (if (and (not (vl-catch-all-error-p res)) p1 p2)
+                        (setq box (list p1 p2)))))))
+        (if (null box)
+            (if (at-wire:dxf e 10)
+                (setq box (list (at-wire:dxf e 10)
+                                (at-wire:dxf e 10)))))))
+  box)
+
+(defun at-wire:ai-highlight-entity (ent / e ed)
+  "AI 入口：无交互高亮单个图元（HIGHLIGHT=1 + redraw 3），成功返回 ename，失败 nil。"
+  "ename 或 nil"
+  "(at-wire:ai-highlight-entity (car (entsel)))"
+  (setq e (at-wire:to-ename ent))
+  (if e
+      (progn
+        (setq ed (vl-catch-all-apply 'entget (list e)))
+        (if (and ed (not (vl-catch-all-error-p ed)))
+            (progn
+              (vl-catch-all-apply 'setvar (list "HIGHLIGHT" 1))
+              (vl-catch-all-apply 'redraw (list e 3))
+              e)
+          nil))
+    nil))
+
+(defun at-wire:ai-highlight-entities (ents / lst out e)
+  "AI 入口：无交互高亮多个图元，返回成功高亮的 ename 列表或 nil。"
+  "ename 列表或 nil"
+  "(at-wire:ai-highlight-entities (at-wire:scan nil))"
+  (if (null ents)
+      nil
+    (progn
+      (setq lst (at-wire:scan ents)
+            out nil)
+      (foreach e lst
+        (if (at-wire:ai-highlight-entity e)
+            (setq out (cons e out))))
+      (if out (reverse out) nil))))
+
+(defun at-wire:zoom-entity (ent box / e app res pmin pmax a b)
+  "内部：把视图缩放到图元（优先 vla-ZoomWindow，失败退回 ZOOM Object）。"
+  "T 或 nil"
+  "(at-wire:zoom-entity (car (entsel)) nil)"
+  (setq e (at-wire:to-ename ent))
+  (if e
+      (progn
+        (setq res nil)
+        (if (and box (car box) (cadr box))
+            (progn
+              (setq pmin (car box)
+                    pmax (cadr box))
+              (if (and (numberp (car pmin)) (numberp (cadr pmin))
+                       (numberp (car pmax)) (numberp (cadr pmax)))
+                  (progn
+                    (if (and (equal (car pmin) (car pmax) 1e-8)
+                             (equal (cadr pmin) (cadr pmax) 1e-8))
+                        (setq a (list (- (car pmin) 1.0) (- (cadr pmin) 1.0) 0.0)
+                              b (list (+ (car pmax) 1.0) (+ (cadr pmax) 1.0) 0.0))
+                      (setq a (list (- (car pmin) 0.5) (- (cadr pmin) 0.5) 0.0)
+                            b (list (+ (car pmax) 0.5) (+ (cadr pmax) 0.5) 0.0)))
+                    (setq app (vl-catch-all-apply 'vlax-get-acad-object nil))
+                    (if (not (vl-catch-all-error-p app))
+                        (setq res (vl-catch-all-apply
+                                   'vla-ZoomWindow
+                                   (list app (vlax-3d-point a)
+                                         (vlax-3d-point b)))))))))
+        (if (or (null res) (vl-catch-all-error-p res))
+            (vl-catch-all-apply 'command (list "_.ZOOM" "_O" e "")))
+        T)
+    nil))
+
+(defun at-wire:opt-flag (opts keys default / p found val)
+  "内部：从 opts alist 按候选键读取布尔开关，缺省返回 default。"
+  "T 或 nil"
+  "(at-wire:opt-flag '(("zoom" . nil)) '(\"zoom\") T)"
+  (setq found nil
+        val nil)
+  (if (listp opts)
+      (foreach k keys
+        (if (and (null found) (setq p (at-wire:alist-pair-ci opts k)))
+            (setq found T
+                  val (if (at-wire:truthy-p (cdr p)) T nil)))))
+  (if found val (if default T nil)))
+
+(defun at-wire:issue-entity (issue / ent h res)
+  "内部：校验问题项/ename -> 可用 ename；优先用 ent，失效时用 handle 回退。"
+  "ename 或 nil"
+  "(at-wire:issue-entity '((\"handle\" . \"1A\")))"
+  (cond
+    ((null issue) nil)
+    ((= (type issue) 'ENAME)
+     (setq res (vl-catch-all-apply 'entget (list issue)))
+     (if (and res (not (vl-catch-all-error-p res))) issue nil))
+    ((= (type issue) 'VLA-OBJECT) (at-wire:to-ename issue))
+    ((and (listp issue) (listp (car issue)))
+     (setq ent (cdr (assoc "ent" issue)))
+     (if (and ent (member (type ent) '(ENAME VLA-OBJECT)))
+         (setq ent (at-wire:to-ename ent))
+       (setq ent nil))
+     (if (null ent)
+         (progn
+           (setq h (cdr (assoc "handle" issue)))
+           (if (and (stringp h) (/= (at-wire:trim h) ""))
+               (progn
+                 (setq res (vl-catch-all-apply
+                            'handent (list (at-wire:trim h))))
+                 (if (and res (not (vl-catch-all-error-p res))
+                          (= (type res) 'ENAME))
+                     (setq ent res))))))
+     (if ent
+         (progn
+           (setq res (vl-catch-all-apply 'entget (list ent)))
+           (if (and res (not (vl-catch-all-error-p res))) ent nil))
+       nil))
+    (t nil)))
+
+(defun at-wire:ai-locate-issue (issue opts / ent box do-hl do-z msg)
+  "AI 入口：定位单个校验问题/图元（高亮 + 缩放视图），无交互。
+issue 可为校验问题的 alist（含 ent/handle），或直接传 ename。
+opts 可选：\"highlight\" 默认 T、\"zoom\" 默认 T。
+返回 alist：ok/ent/handle/type/box/msg；无法定位返回 nil。
+示例: (at-wire:ai-locate-issue (car (cdr (assoc \"issues\" (at-wire:validate nil)))) nil)"
+  "alist 或 nil"
+  "(at-wire:ai-locate-issue (car (cdr (assoc \"issues\" (at-wire:validate nil)))) nil)"
+  (setq ent (at-wire:issue-entity issue))
+  (if (null ent)
+      nil
+    (progn
+      (setq box (at-wire:entity-box ent)
+            do-hl (at-wire:opt-flag opts '("highlight" "高亮") T)
+            do-z (at-wire:opt-flag opts '("zoom" "缩放") T)
+            msg "")
+      (if (and (listp issue) (listp (car issue)))
+          (setq msg (cdr (assoc "msg" issue))))
+      (if do-hl (at-wire:ai-highlight-entity ent))
+      (if do-z (at-wire:zoom-entity ent box))
+      (list (cons "ok" T)
+            (cons "ent" ent)
+            (cons "handle" (at-wire:dxf ent 5))
+            (cons "type" (at-wire:type ent))
+            (cons "box" box)
+            (cons "msg" msg)))))
+
+(defun at-wire:ai-locate-issues (issues opts / lst item ent out first res do-hl do-z
+                                 total summary)
+  "AI 入口：定位校验问题列表（高亮全部问题图元并缩放首个），无交互。
+issues 可为 at-wire:validate 的结果 alist、其 issues 列表、单条问题或 ename 列表。
+opts 可选：\"highlight\" 默认 T、\"zoom\" 默认 T。
+返回 alist：ok/count/located/enames/first/summary。
+示例: (at-wire:ai-locate-issues (at-wire:validate nil) nil)"
+  "alist"
+  "(at-wire:ai-locate-issues (at-wire:validate nil) nil)"
+  (setq lst nil)
+  (cond
+    ((null issues) (setq lst nil))
+    ((and (listp issues) (listp (car issues))
+          (assoc "issues" issues))
+     (setq lst (cdr (assoc "issues" issues))))
+    ((and (listp issues) (listp (car issues))
+          (assoc "code" issues))
+     (setq lst (list issues)))
+    ((listp issues) (setq lst issues))
+    ((= (type issues) 'PICKSET)
+     (foreach item (at-wire:ss->list issues)
+       (setq lst (append lst (list (list (cons "ent" item)))))))
+    ((member (type issues) '(ENAME VLA-OBJECT))
+     (setq lst (list issues)))
+    (t (setq lst nil)))
+  (setq do-hl (at-wire:opt-flag opts '("highlight" "高亮") T)
+        do-z (at-wire:opt-flag opts '("zoom" "缩放") T)
+        out nil)
+  (foreach item lst
+    (setq ent (at-wire:issue-entity item))
+    (if ent
+        (progn
+          (if do-hl (at-wire:ai-highlight-entity ent))
+          (if (null (member ent out))
+              (setq out (append out (list ent)))))))
+  (setq total (length lst)
+        first nil)
+  (if out
+      (setq first (at-wire:ai-locate-issue
+                   (car out)
+                   (list (cons "highlight" nil)
+                         (cons "zoom" (if do-z T nil))))))
+  (setq summary (strcat "共 " (itoa total) " 个问题，定位 "
+                        (itoa (length out)) " 个图元。"))
+  (list (cons "ok" (if out T nil))
+        (cons "count" total)
+        (cons "located" (length out))
+        (cons "enames" out)
+        (cons "first" first)
+        (cons "summary" summary)))
+
+(defun at-wire:ai-validate-locate (sel opts / res loc summary)
+  "AI 入口：执行属性校验并定位问题图元（无交互）。
+sel 可为选择集/ename/列表/nil；opts 同 at-wire:ai-locate-issues。
+返回在 at-wire:validate 结果基础上追加 \"located\"（已定位数）与 \"locate\"（明细）。
+示例: (at-wire:ai-validate-locate nil nil)"
+  "alist"
+  "(at-wire:ai-validate-locate nil nil)"
+  (setq res (at-wire:validate sel)
+        loc (at-wire:ai-locate-issues (cdr (assoc "issues" res)) opts)
+        summary (strcat (cdr (assoc "summary" res))
+                        "\n" (cdr (assoc "summary" loc))))
+  (princ (strcat "\n" (cdr (assoc "summary" loc))))
+  (append res
+          (list (cons "located" (cdr (assoc "located" loc)))
+                (cons "locate" loc)
+                (cons "locate-summary" (cdr (assoc "summary" loc))))))
+
+;;; ---- 路径高亮/标注 ----
+
+(defun at-wire:ensure-layer (name color / res)
+  "内部：确保图层存在（不存在时 entmake 创建），返回可用图层名。"
+  "字符串"
+  "(at-wire:ensure-layer \"HARNESS-PATH\" 2)"
+  (if (or (null name) (not (stringp name))
+          (= (at-wire:trim name) ""))
+      "0"
+    (progn
+      (setq name (at-wire:trim name))
+      (if (null (tblsearch "LAYER" name))
+          (setq res (vl-catch-all-apply
+                     'entmake
+                     (list (list '(0 . "LAYER")
+                                 '(100 . "AcDbSymbolTableRecord")
+                                 '(100 . "AcDbLayerTableRecord")
+                                 (cons 2 name)
+                                 '(70 . 0)
+                                 (cons 62 color)
+                                 '(6 . "Continuous"))))))
+      (if (tblsearch "LAYER" name) name "0"))))
+
+(defun at-wire:mark-entmake (dxf / res)
+  "内部：entmakex 创建标注图元（移除 nil 组码），失败返回 nil。"
+  "ename 或 nil"
+  "(at-wire:mark-entmake '((0 . \"TEXT\")))"
+  (setq res (vl-catch-all-apply 'entmakex (list (vl-remove nil dxf))))
+  (if (or (vl-catch-all-error-p res) (null res)) nil res))
+
+(defun at-wire:point3 (p / x y z)
+  "内部：任意点表归一化为三维点 (x y z)。"
+  "三维点表"
+  "(at-wire:point3 '(1 2))"
+  (if (and (listp p) (numberp (car p)) (numberp (cadr p)))
+      (progn
+        (setq x (float (car p))
+              y (float (cadr p))
+              z (if (and (caddr p) (numberp (caddr p)))
+                    (float (caddr p)) 0.0))
+        (list x y z))
+    (list 0.0 0.0 0.0)))
+
+(defun at-wire:path-polyline-dxf (pts layer color / dxf p)
+  "内部：路径节点点表 -> LWPOLYLINE DXF 列表（不闭合）。"
+  "DXF 列表或 nil"
+  "(at-wire:path-polyline-dxf '((0.0 0.0 0.0) (10.0 0.0 0.0)) \"0\" 2)"
+  (if (and (listp pts) (>= (length pts) 2))
+      (progn
+        (setq dxf (list '(0 . "LWPOLYLINE")
+                        '(100 . "AcDbEntity")
+                        (cons 8 layer)
+                        (cons 62 color)
+                        '(100 . "AcDbPolyline")
+                        (cons 90 (length pts))
+                        '(70 . 0)))
+        (foreach p pts
+          (setq dxf (append dxf
+                            (list (cons 10 (list (car p) (cadr p)))))))
+        dxf)
+    nil))
+
+(defun at-wire:path-text-dxf (pt txt h layer color)
+  "内部：路径/问题标注用单行 TEXT 的 DXF 列表。"
+  "DXF 列表"
+  "(at-wire:path-text-dxf '(0.0 0.0 0.0) \"A-B\" 2.5 \"0\" 2)"
+  (list '(0 . "TEXT")
+        (cons 8 layer)
+        (cons 62 color)
+        (cons 10 pt)
+        (cons 40 h)
+        (cons 1 txt)
+        '(7 . "Standard")))
+
+(defun at-wire:ai-mark-path (ents path total-len opts
+                             / layer color th annotate highlight do-poly
+                               lst e typ attrs pt lab pts anns res dxf txt pt3 segs)
+  "AI 入口：高亮属于路径的图元并绘制路径标注（路径线/节点边标签/总长），无交互。
+ents 同 at-wire:scan；path 为节点列表；total-len 可为 nil；
+opts 可选：\"layer\"（默认 HARNESS-PATH）、\"color\"（默认 2）、
+\"text-height\"（默认 2.5）、\"annotate\"/\"highlight\"/\"polyline\"（默认 T）。
+返回 alist：ok/path/length/layer/entities/annotations/summary。
+示例: (at-wire:ai-mark-path nil '(\"A\" \"B\") 12.5 nil)"
+  "alist 或 nil"
+  "(at-wire:ai-mark-path nil '(\"A\" \"B\") 12.5 nil)"
+  (if (or (null path) (not (listp path)) (= (length path) 0))
+      nil
+    (progn
+      (setq layer (at-wire:alist-get-ci opts "layer" "HARNESS-PATH")
+            color (fix (at-wire:parse-number
+                        (at-wire:alist-get-ci opts "color" 2) 2))
+            th (at-wire:parse-number
+                (at-wire:alist-get-ci opts "text-height" 2.5) 2.5)
+            annotate (at-wire:opt-flag opts '("annotate" "标注") T)
+            highlight (at-wire:opt-flag opts '("highlight" "高亮") T)
+            do-poly (at-wire:opt-flag opts '("polyline" "路径线") T))
+      (if (not (stringp layer)) (setq layer "HARNESS-PATH"))
+      (if (= (at-wire:trim layer) "") (setq layer "HARNESS-PATH"))
+      (if (<= th 0.0) (setq th 2.5))
+      (if (<= color 0) (setq color 2))
+      (setq layer (at-wire:ensure-layer layer color)
+            segs (at-wire:path-segments path)
+            lst (at-wire:path-entity-list ents path)
+            pts nil
+            anns nil)
+      (if highlight
+          (foreach e lst
+            (at-wire:ai-highlight-entity e)))
+      (foreach e lst
+        (setq typ (at-wire:type e)
+              attrs (at-wire:attribs e)
+              pt (at-wire:point3 (at-wire:dxf e 10)))
+        (setq pts (append pts (list pt)))
+        (if annotate
+            (progn
+              (setq lab (at-wire:block-path-label typ attrs path))
+              (if (= lab "")
+                  (setq lab (at-wire:list-join (at-wire:block-nodes typ attrs) ",")))
+              (if (/= lab "")
+                  (progn
+                    (setq pt3 (list (+ (car pt) (* th 0.5))
+                                    (+ (cadr pt) (* th 0.5))
+                                    (caddr pt))
+                          dxf (at-wire:path-text-dxf pt3 lab th layer color)
+                          res (at-wire:mark-entmake dxf))
+                    (if res (setq anns (append anns (list res)))))))))
+      (if (and do-poly (>= (length pts) 2))
+          (progn
+            (setq res (at-wire:mark-entmake
+                       (at-wire:path-polyline-dxf pts layer color)))
+            (if res (setq anns (append anns (list res))))))
+      (if (and annotate pts)
+          (progn
+            (setq pt (car pts)
+                  txt (strcat "路径: " (at-wire:path-str path)))
+            (if (numberp total-len)
+                (setq txt (strcat txt "  L="
+                                  (at-wire:num-str
+                                   (at-wire:round-num total-len 2)))))
+            (setq pt3 (list (+ (car pt) (* th 0.5))
+                            (+ (cadr pt) (* th 2.0))
+                            (caddr pt))
+                  res (at-wire:mark-entmake
+                       (at-wire:path-text-dxf pt3 txt th layer color)))
+            (if res (setq anns (append anns (list res))))))
+      (list (cons "ok" (if lst T nil))
+            (cons "path" path)
+            (cons "length" total-len)
+            (cons "layer" layer)
+            (cons "entities" lst)
+            (cons "annotations" anns)
+            (cons "summary"
+                  (strcat "路径已高亮/标注: "
+                          (at-wire:path-str path)
+                          "，涉及 " (itoa (length lst)) " 个图元"))))))
+
+(defun at-wire:ai-highlight-path (ents start end waypoints opts
+                                  / res)
+  "AI 入口：求路径并高亮/标注（无交互）；返回 at-wire:ai-mark-path 结果或 nil。
+ents/start/end/waypoints 同 at-wire:ai-path；opts 同 at-wire:ai-mark-path。
+示例: (at-wire:ai-highlight-path nil \"A\" \"C\" nil nil)"
+  "alist 或 nil"
+  "(at-wire:ai-highlight-path nil \"A\" \"C\" nil nil)"
+  (setq res (at-wire:ai-path ents start end waypoints))
+  (if (null res)
+      (progn
+        (princ "\nat-wire: 未找到路径，无法高亮/标注。")
+        nil)
+    (at-wire:ai-mark-path ents (car res) (cadr res) opts)))

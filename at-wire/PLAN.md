@@ -58,7 +58,13 @@
 
 ## 待办
 
-- [ ] P1 图形交互增强：路径高亮/标注、校验结果定位到图元。
+- [x] **P1 图形交互增强：路径高亮/标注、校验结果定位到图元**：
+  - `at-wire:ai-mark-path` / `at-wire:ai-highlight-path`：按路径匹配涉及图元并高亮，生成路径线、
+    图元边标签与路径总长标注（图层/颜色/字高可配，无交互）；交互 `at-wire:path` 求路径后自动调用。
+  - `at-wire:ai-locate-issue` / `at-wire:ai-locate-issues` / `at-wire:ai-validate-locate`：
+    按问题项 `ent`/`handle` 定位图元并高亮+缩放视图；交互 `at-wire:check` 校验后自动高亮问题并定位首个。
+  - 纯逻辑辅助 `block-edges`/`path-segments`/`path-entity-match-p`/`block-path-label`，
+    `test.lsp` 增补离线自测。
 - [ ] P1 护套真机测试：图元/块 entmake 在 AutoCAD/ZWCAD 真机验证与样式微调（当前无 CAD 实测）。
 - [ ] P1 BOM 规则配置化：从 CSV/字符串描述完整规则（目前配置仅按规则名，复杂选项走 rules 参数）。
 - [ ] P1 属性新增/写入：`ai-autofill` 目前只修改已有属性，缺属性时支持新增 ATTRIB。

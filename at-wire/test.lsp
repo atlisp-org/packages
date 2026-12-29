@@ -30,7 +30,7 @@
                            (<= (abs (- got exp)) tol))))
 
 (defun at-wire:test-run (/ attrs issues rows groups ok res rows2 r lr lr2 recs
-                           problems wire-map ntoks)
+                           problems wire-map ntoks edges segs)
   "运行 at-wire 纯逻辑自测，返回 T 表示全部通过。"
   "T 或 nil"
   "(at-wire:test-run)"
@@ -411,6 +411,47 @@
                       (equal "C9"
                              (at-wire:adapter-code
                               '(("编码" . "C9") ("型号" . "M1")))))
+
+  ;; 路径高亮/校验定位纯逻辑（不依赖 CAD 图元）
+  (setq attrs '(("E1" . " a ") ("E2" . "b")))
+  (at-wire:test-check "endpoints-from-attrs"
+                      (equal '("a" "b")
+                             (at-wire:endpoints-from-attrs attrs)))
+  (setq edges (at-wire:block-edges "节点长度" attrs))
+  (at-wire:test-check "block-edges 节点长度"
+                      (equal '(("A" "B")) edges))
+  (setq edges (at-wire:block-edges
+               "分支点" '(("E1" . "A") ("E2" . "B") ("E3" . "C"))))
+  (at-wire:test-check "block-edges 分支点"
+                      (and (= 2 (length edges))
+                           (member '("A" "B") edges)
+                           (member '("A" "C") edges)))
+  (setq edges (at-wire:block-edges
+               "连接器" '(("位置" . "J1") ("E1" . "A"))))
+  (at-wire:test-check "block-edges 连接器"
+                      (equal '(("J1" "A")) edges))
+  (setq segs (at-wire:path-segments '("a" " B " "c")))
+  (at-wire:test-check "path-segments"
+                      (equal '(("A" "B") ("B" "C")) segs))
+  (at-wire:test-check "path 反向匹配"
+                      (at-wire:path-entity-match-p
+                       "节点长度" attrs '("B" "A")))
+  (at-wire:test-check "path 不匹配无关图元"
+                      (not (at-wire:path-entity-match-p
+                            "节点长度" attrs '("A" "C"))))
+  (at-wire:test-check "path 单节点匹配"
+                      (at-wire:path-entity-match-p
+                       "连接器" '(("位置" . "J1")) '("J1")))
+  (at-wire:test-check "block-path-label"
+                      (equal "A-B"
+                             (at-wire:block-path-label
+                              "节点长度" attrs '("A" "B"))))
+  (at-wire:test-check "point3 归一化"
+                      (equal '(1.0 2.0 0.0) (at-wire:point3 '(1 2))))
+  (setq res (at-wire:ai-locate-issues nil nil))
+  (at-wire:test-check "locate-issues 空列表"
+                      (and (null (cdr (assoc "ok" res)))
+                           (= 0 (cdr (assoc "count" res)))))
 
   (setq ok (zerop at-wire:*test-fail*))
   (princ (strcat "\n结果: " (itoa at-wire:*test-pass*) " 通过 / "

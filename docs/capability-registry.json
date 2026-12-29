@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T08:56:12+08:00",
+    "generated": "2026-12-29T08:57:55+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -9944,7 +9944,7 @@
       "write": false,
       "origin": "pkg-files",
       "doc": "运行多场景对比，返回 ((\"rows\" . 二维表) (\"results\" . ((名称 . 结果) ...))).\nscenarios: 场景列表，每项为 ((\"name\" . 名称) (\"params\" . 参数alist))。",
-      "returns": "alist 或 nil",
+      "returns": "结果 alist 或 nil：返回 ((\"rows\" . 二维表) (\"results\" . ((名称 . 结果alist) ...)))；rows 首行为表头、每个场景一行（仿真失败记 FAILED），results 仅含仿真成功的场景；scenarios 为空或 nil 时返回 nil。",
       "example": "(at-evac:ai-compare (list (list (cons \"name\" \"A\") (cons \"params\" nil))))"
     },
     {

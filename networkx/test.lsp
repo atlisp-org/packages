@@ -29,7 +29,7 @@
                        (and (numberp got)
                             (<= (abs (- got exp)) tol))))
 
-(defun networkx:test-run (/ g g2 p res comps errs wg ok)
+(defun networkx:test-run (/ g g2 p res comps errs wg ok al al2)
   "运行 networkx 纯逻辑自测，返回 T 表示全部通过。"
   "T 或 nil"
   "(networkx:test-run)"
@@ -265,6 +265,60 @@
              "S" "A"))
   (networkx:test-near "min-cost-max-flow 指定汇点流量" (car res) 1.0 1e-9)
   (networkx:test-near "min-cost-max-flow 指定汇点费用" (cadr res) 1.0 1e-9)
+
+  ;; 图导出 / 导入（P2）
+  (setq g (networkx:graph-build '("A" "B" "C" "ISO")
+                                '(("A" "B" 2.5) ("B" "C" 1.0))))
+  (setq al (networkx:graph-to-alist g))
+  (networkx:test-check "graph-to-alist 格式标记"
+                       (equal "networkx-graph"
+                              (cdr (assoc "format" al))))
+  (networkx:test-check "graph-to-alist 无向标记为 nil"
+                       (null (cdr (assoc "directed" al))))
+  (networkx:test-check "graph-to-alist 边表不重复反向边"
+                       (= 2 (length (cdr (assoc "edges" al)))))
+  (networkx:test-check "graph-to-alist 保留孤立节点"
+                       (member "ISO" (cdr (assoc "nodes" al))))
+  (setq g2 (networkx:graph-from-alist al))
+  (networkx:test-near "graph-from-alist 还原无向边双向权重"
+                      (networkx:edge-weight g2 "B" "A") 2.5 1e-9)
+  (networkx:test-near "graph-from-alist 还原最短路长度"
+                      (cadr (networkx:shortest-path-len g2 "A" "C")) 3.5 1e-9)
+  (networkx:test-check "graph-from-alist 保留孤立节点"
+                       (and (member "ISO" (networkx:graph-nodes g2))
+                            (= 4 (length (networkx:graph-nodes g2)))))
+  (setq wg (networkx:graph-build-directed
+            '("A" "B" "C")
+            '(("A" "B" 1.0) ("B" "A" 2.0) ("B" "C" 3.0))
+            T))
+  (setq al2 (networkx:graph-to-alist wg))
+  (networkx:test-check "有向图导出保留双向边"
+                       (= 3 (length (cdr (assoc "edges" al2)))))
+  (setq g2 (networkx:graph-from-alist al2))
+  (networkx:test-check "有向图导入保持方向"
+                       (and (networkx:graph-directed-p g2)
+                            (null (networkx:edge-weight g2 "C" "B"))
+                            (null (networkx:shortest-path g2 "C" "A"))))
+  (networkx:test-near "有向图导入保持各异权重"
+                      (networkx:edge-weight g2 "B" "A") 2.0 1e-9)
+  (networkx:test-check "空图导出导入往返"
+                       (null (networkx:graph-nodes
+                              (networkx:graph-from-alist
+                               (networkx:graph-to-alist
+                                (networkx:graph-empty nil))))))
+  (networkx:test-check "导出 nil 图返回 nil"
+                       (null (networkx:graph-to-alist nil)))
+  (networkx:test-check "导入非法 alist 返回 nil"
+                       (null (networkx:graph-from-alist 123)))
+  (networkx:test-check "graph-export/import 别名可用"
+                       (equal (networkx:graph-edges g2)
+                              (networkx:graph-edges
+                               (networkx:graph-import
+                                (networkx:graph-export g2)))))
+  (networkx:test-check "graph-from-alist 兼容内部图结构"
+                       (equal (networkx:graph-edges g)
+                              (networkx:graph-edges
+                               (networkx:graph-from-alist g))))
 
   (setq ok (zerop networkx:*test-fail*))
   (princ (strcat "\n结果: " (itoa networkx:*test-pass*) " 通过 / "

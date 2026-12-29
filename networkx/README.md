@@ -41,6 +41,23 @@
 (networkx:bellman-ford-len dg "A" "B")   ; => (("A" "C" "B") 0.0)
 ```
 
+## 导出 / 导入（持久化）
+
+图可导出为字符串键 alist 供其他包（如 at-wire）持久化，再原样还原：
+
+```lisp
+(setq al (networkx:graph-to-alist g))
+;; => (("format" . "networkx-graph") ("version" . 1)
+;;     ("directed" . nil) ("nodes" . ("A" "B" "ISO"))
+;;     ("edges" . (("A" "B" 2.5))))
+(setq g2 (networkx:graph-from-alist al))   ; 还原图结构
+```
+
+- 无向图边表每条边只保留一次（不展开反向边）；有向图按方向分别保留。
+- 保留节点类型（字符串/数字/符号/列表）、边权、方向标记与孤立节点。
+- `graph-from-alist` 也兼容内部图结构（含 `"adj"`）及简化 alist
+  （仅 `"nodes"` / `"edges"` / `"directed"`）；非法输入返回 `nil`。
+
 ## 函数
 
 | 函数 | 参数 | 返回 | 说明 |
@@ -66,6 +83,11 @@
 | `networkx:connected-p` | `g a b` | T/nil | 两点是否连通 |
 | `networkx:components` | `g` | list | 连通分量列表 |
 | `networkx:validate-edges` | `edges` | list/nil | 校验边列表，返回 `((序号 说明) ...)` |
+| `networkx:graph-edges` | `g` | list | 去重边列表 `((u v w) ...)`（无向边不重复反向，供导出） |
+| `networkx:graph-to-alist` | `g` | alist/nil | 导出可持久化 alist（格式/方向/节点表/边表） |
+| `networkx:graph-from-alist` | `alist` | 图/nil | 从导出 alist 还原图结构，保留方向、权重、孤立节点 |
+| `networkx:graph-export` | `g` | alist/nil | `graph-to-alist` 别名 |
+| `networkx:graph-import` | `alist` | 图/nil | `graph-from-alist` 别名 |
 | `networkx:kruskal` | `g` | list/nil | Kruskal 最小生成树/森林，返回边列表 `((u v w) ...)` |
 | `networkx:prim` | `g start` | list/nil | Prim 最小生成树（从 `start` 起，缺省首节点），返回边列表 |
 | `networkx:mst-weight` | `edges` | 实数 | 最小生成树边列表的权重和 |

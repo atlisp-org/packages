@@ -564,3 +564,105 @@ waypoints 为必经点列表（nil 等价于 all-paths）。max-paths 缺省 50�
            (setq errs (cons (list idx "权重为负数") errs)))))
     (setq idx (1+ idx)))
   (if errs (reverse errs) nil))
+
+;;; ---------------------------------------------------------------
+;;; 图导出 / 导入（P2，供 at-wire 等包持久化）
+;;; 导出 alist 键统一用字符串：
+;;;   (("format" . "networkx-graph") ("version" . 1)
+;;;    ("directed" . T/nil) ("nodes" . (...)) ("edges" . ((u v w) ...)))
+;;; 无向图导出时每条边只保留一次（不展开反向边），孤立节点保留。
+;;; ---------------------------------------------------------------
+
+(defun networkx:pair-seen-p (a b seen / hit)
+  "内部：无向边 (a b) 是否已在 seen（按无向等价，含 a=b）中出现。"
+  "T 或 nil"
+  "(networkx:pair-seen-p \"A\" \"B\" '((\"B\" \"A\"))) => T"
+  (setq hit nil)
+  (foreach p seen
+    (if (or (and (equal (car p) a) (equal (cadr p) b))
+            (and (equal (car p) b) (equal (cadr p) a)))
+        (setq hit T)))
+  (if hit T nil))
+
+(defun networkx:graph-edges (g / out seen row u v w)
+  "取图的去重边列表 ((u v w) ...)，用于导出/持久化。
+有向图按方向各保留一条；无向图每条无向边只保留一次（不展开反向边）；
+自环保留一次；孤立节点不在边列表中（由节点列表保留）。"
+  "边列表"
+  "(networkx:graph-edges (networkx:graph-build '(\"A\" \"B\") '((\"A\" \"B\" 2.0))))"
+  (setq out nil seen nil)
+  (foreach row (networkx:graph-adj g)
+    (setq u (car row))
+    (foreach nb (cdr row)
+      (setq v (car nb)
+            w (cdr nb))
+      (if (networkx:graph-directed-p g)
+          (setq out (cons (list u v w) out))
+        (if (not (networkx:pair-seen-p u v seen))
+            (setq seen (cons (list u v) seen)
+                  out (cons (list u v w) out))))))
+  (if out (reverse out) nil))
+
+(defun networkx:graph-to-alist (g)
+  "把图导出为可持久化的 alist（边表 + 节点表 + 方向），供 at-wire 等包保存。
+格式：((\"format\" . \"networkx-graph\") (\"version\" . 1)
+       (\"directed\" . T/nil) (\"nodes\" . (节点 ...))
+       (\"edges\" . ((u v w) ...)))
+g 为 nil 时返回 nil。无向图边表不重复反向边；孤立节点保留。
+可用 networkx:graph-from-alist 还原为图结构。"
+  "alist 或 nil"
+  "(networkx:graph-to-alist g)"
+  (if (null g)
+      nil
+    (list (cons "format" "networkx-graph")
+          (cons "version" 1)
+          (cons "directed" (if (networkx:graph-directed-p g) T nil))
+          (cons "nodes" (networkx:graph-nodes g))
+          (cons "edges" (networkx:graph-edges g)))))
+
+(defun networkx:graph-from-alist (alist / directed nodes edges)
+  "从 networkx:graph-to-alist 导出的 alist 还原图结构。
+也兼容直接传入内部图 alist（含 \"adj\" 键）或仅含 \"nodes\"/\"edges\"/\"directed\"
+的简化 alist；缺失 \"directed\" 按无向图处理，缺失节点表/边表按空表处理。
+alist 非表或非法格式返回 nil（不报错、不产生交互）。"
+  "图结构或 nil"
+  "(networkx:graph-from-alist (networkx:graph-to-alist g))"
+  (cond
+    ((null alist) (networkx:graph-empty nil))
+    ((not (listp alist)) nil)
+    (t
+     (setq directed (cdr (assoc "directed" alist)))
+     (if (assoc "adj" alist)
+         ;; 内部图结构：按邻接表重建（保留方向/边权/节点）
+         (progn
+           (setq nodes (networkx:alist-get "nodes" alist))
+           (networkx:graph-set
+            (list (cons "adj" nil)
+                  (cons "nodes" nil)
+                  (cons "directed" (if directed T)))
+            (cdr (assoc "adj" alist))
+            (if nodes nodes (mapcar 'car (cdr (assoc "adj" alist))))))
+       (progn
+         (setq nodes (networkx:alist-get "nodes" alist)
+               edges (networkx:alist-get "edges" alist))
+         (if (and (null nodes) (null edges) (null directed)
+                  (null (assoc "directed" alist))
+                  (null (assoc "nodes" alist))
+                  (null (assoc "edges" alist)))
+             nil
+           (networkx:graph-build-directed
+            (if (listp nodes) nodes nil)
+            (if (listp edges) edges nil)
+            directed)))))))
+
+(defun networkx:graph-export (g)
+  "networkx:graph-to-alist 的别名：导出可持久化 alist。"
+  "alist 或 nil"
+  "(networkx:graph-export g)"
+  (networkx:graph-to-alist g))
+
+(defun networkx:graph-import (alist)
+  "networkx:graph-from-alist 的别名：从导出 alist 还原图结构。"
+  "图结构或 nil"
+  "(networkx:graph-import (networkx:graph-to-alist g))"
+  (networkx:graph-from-alist alist))

@@ -45,5 +45,11 @@
     `networkx:min-cut`（返回 `(源侧 汇侧 割边 割容量)`）、
     `networkx:min-cost-max-flow`（Bellman-Ford 逐次最短路，边格式 `((u v cap cost) ...)`）。
   - `test.lsp` 补充 MST、最大流/最小割、最小费用最大流自测；README 更新函数表与源文件说明。
-- [ ] P2 图导出/导入（边表 <-> alist），供 at-wire 等包持久化。
+- [x] P2 图导出/导入（边表 <-> alist），供 at-wire 等包持久化（2026-12-29）：
+  - `graph.lsp` 新增 `networkx:graph-edges`（去重边列表，无向边不重复反向）、
+    `networkx:graph-to-alist` / `networkx:graph-export`（导出 `format`/`version`/
+    `directed`/`nodes`/`edges` 字符串键 alist，保留边权、方向与孤立节点）、
+    `networkx:graph-from-alist` / `networkx:graph-import`（还原图结构，兼容内部图
+    alist 与简化 alist，非法输入返回 nil）。
+  - `test.lsp` 补充无向/有向图、孤立节点、空图、别名兼容与非法输入自测；README 更新。
 - [ ] P2 与 CAD 图元联动示例（点/多段线网络建图）。

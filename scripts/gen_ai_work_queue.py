@@ -87,7 +87,12 @@ def build_queue() -> dict:
 
     rules = compliance.get("rules") or []
     for r in rules:
-        if r.get("needs_mapping") or r.get("status") == "example-not-verified":
+        notes = str(r.get("notes") or "").strip()
+        # 已补充来源/校核说明的示例规则（notes 非空）视为已标注完成，
+        # 不再无限生成“核对合规规则”任务；缺少说明或仍需映射的才入队。
+        if (r.get("needs_mapping") and not notes) or (
+            r.get("status") == "example-not-verified" and not notes
+        ):
             items.append(
                 {
                     "id": f"compliance:{r.get('id')}",

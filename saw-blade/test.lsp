@@ -97,6 +97,20 @@
           (and (numberp hd)
                (<= (abs (- (saw-blade:hole-dist-radius) (* 0.5 hd))) 1.0e-6)))
 
+        ;; 角度配置兼容数值/字符串，非法值回退默认 80°/20°
+        (saw-blade:test-check "angle-value 数值按弧度直接使用"
+          (and (saw-blade:angle-value 1.25 80.0)
+               (<= (abs (- (saw-blade:angle-value 1.25 80.0) 1.25)) 1.0e-9)))
+        (setq rr (angtof "80.0"))
+        (saw-blade:test-check "angle-value 合法字符串与 angtof 一致"
+          (and (numberp rr)
+               (<= (abs (- (saw-blade:angle-value "80.0" 80.0) rr)) 1.0e-9)))
+        (saw-blade:test-check "angle-value 非法值回退默认角度"
+          (and (<= (abs (- (saw-blade:angle-value "abc" 80.0) (* pi (/ 80.0 180.0)))) 1.0e-9)
+               (<= (abs (- (saw-blade:angle-value nil 20.0) (* pi (/ 20.0 180.0)))) 1.0e-9)
+               (<= (abs (- (saw-blade:angle-value 0 80.0) (* pi (/ 80.0 180.0)))) 1.0e-9)
+               (<= (abs (- (saw-blade:angle-value -1.0 20.0) (* pi (/ 20.0 180.0)))) 1.0e-9)))
+
         ;; 三点圆角：直角外角，rad 为动态绑定（见已知问题）
         (setq rad 1.0)
         (setq pts (saw-blade:calc-fillet-3pts
@@ -192,7 +206,8 @@
                (null (saw-blade:sawtooth '((0.0 0.0 0.0) (1.0 0.0 0.0))))))
         (saw-blade:test-check "事务包装函数已加载"
           (and saw-blade:with-undo saw-blade:point-p
-               saw-blade:points-valid-p saw-blade:positive-number-p))
+               saw-blade:points-valid-p saw-blade:positive-number-p
+               saw-blade:angle-value))
 
         ;; AI 无交互入口：校验失败即返回 nil，不取点、不绘图
         (saw-blade:test-check "AI 入口函数已加载"

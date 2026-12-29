@@ -159,12 +159,25 @@
 				r)))
        (list pt-n2 pt-n3 O)
        ))
+(defun saw-blade:angle-value (v default-deg / res)
+  "把角度配置值解析为弧度：数值直接按弧度使用，字符串用 angtof 解析；
+非数值/无法解析/非正值时回退默认角度 default-deg（度）。
+示例: (saw-blade:angle-value 1.5 80.0) => 1.5；
+      (saw-blade:angle-value \"80.0\" 80.0) => 约 1.3963；非法值 => 80° 对应弧度"
+  (setq res (cond
+              ((numberp v) v)
+              ((= (type v) 'STR)
+               (vl-catch-all-apply 'angtof (list v)))
+              (t nil)))
+  (if (and (numberp res) (> res 0))
+      res
+      (* pi (/ default-deg 180.0))))
 (defun saw-blade:sawtooth (pts / segs res n1 n2 n3 n4 fuzz rad max-angle min-angle maxlength-corner ang pts-fillet)
   "路口圆角"
   (setq rad (@::get-config 'saw-blade:radius)
       maxlength-corner  (@::get-config 'saw-blade:maxlength-corner)
-      max-angle (angtof (@::get-config 'saw-blade:max-angle))
-      min-angle (angtof (@::get-config 'saw-blade:min-angle))
+      max-angle (saw-blade:angle-value (@::get-config 'saw-blade:max-angle) 80.0)
+      min-angle (saw-blade:angle-value (@::get-config 'saw-blade:min-angle) 20.0)
       )
   (if (or (not (listp pts))
           (< (length pts) 3)

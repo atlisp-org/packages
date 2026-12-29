@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T09:01:41+08:00",
+    "generated": "2026-12-29T09:09:41+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -451,7 +451,7 @@
     },
     {
       "name": "dev-tools",
-      "version": "1.3.98",
+      "version": "1.3.99",
       "category": "DevelopTools",
       "description": "@lisp package develop and publish tools. It can create compile upload and publish you package.",
       "ai_entries": 0
@@ -16655,8 +16655,8 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 入口：从给定实体出发，沿首尾相接的链选出整条链。\n   start-ent：起始曲线实体；tol：端点容差（nil 用 1e-6）",
-      "returns": "链上 ename 列表（含起始实体），失败返回 nil",
+      "doc": "AI 入口：从给定实体出发，沿首尾相接的链选出整条链。\n   start-ent：起始曲线实体；tol：端点容差（nil 或负数用 1e-6）",
+      "returns": "链上 ename 列表（含起始实体）；start-ent 非曲线实体时返回 nil",
       "example": "(at-select:ai-chain (car (at-select:ai-getsel \"类型=LINE\")) 0.001)"
     },
     {

@@ -45,10 +45,10 @@
     `entsel` / `getpoint` / `ssget` / `ui:input` 的取消或空选择并提示返回；`menu-route`
     与 `route` 用 `@:with-state` 保护 OSMODE 恢复；`route` 异常时清理临时偏移多段线及
     半成品刀路，错误时返回 `nil`。
-- **`wcmatch` 单字符串写法存在跨 CAD 风险**：`config` 与 `input-offset` 用
-  `(wcmatch (vl-symbol-name ...) "ROUTE-OF-HOLE2SHAPE:*")` 过滤配置键；按仓库方言记录，
-  ZWCAD 只认两参形式而标准 AutoCAD 习惯 `(wcmatch pattern list)`，不同 CAD 下可能出现兼容
-  问题，过滤配置应改用字符串前缀比较（`strcase` + `substr`/`vl-string-search`）。
+- ✅ **`wcmatch` 单字符串写法存在跨 CAD 风险**（2026-12-30 已修复兼容化）：新增
+  `route-of-hole2shape:config-key-prefix-p`，用 `strcase` + `substr` 前缀比较替换 `wcmatch`
+  单字符串过滤；`config` 改用它筛选 `ROUTE-OF-HOLE2SHAPE:` 前缀配置键，`input-offset` 改用
+  `=` + `strcase` 精确匹配 `ROUTE-OF-HOLE2SHAPE:OFFSET`；配置键与默认值保持不变。
 - ✅ **自动刀路只处理“闭合 LWPOLYLINE + 第一个内部 CIRCLE”**（2026-12-30 已修复多孔与旧式 POLYLINE）：
   - `auto` 现按位 `(logand 1 flag)` 判断闭合，支持带其它标志位的闭合多段线；选择集同时包含
     `LWPOLYLINE` 与旧式 `POLYLINE`，旧式 POLYLINE 临时转换为 LWPOLYLINE 参与计算（未闭合多段线、
@@ -96,7 +96,7 @@
 |---|---|---|---|
 | P1 | AI/无交互入口 ✅ | `route-of-hole2shape.lsp` + `README.md` | 新增 `route-of-hole2shape:ai-route`（接收孔心点、多段线 ename、方向、偏移、最近点模式，返回刀路 ename 或 nil，不弹框、不 `princ` 交互）与 `ai-auto`（接收形状列表与孔列表，逐个生成并返回结果表）；补齐 docstring 示例与 README「AI 调用」表 |
 | P1 | 错误恢复与取消保护 ✅ | `route-of-hole2shape.lsp` | 已完成：新增 `input-cancel` 捕获取消/ESC 错误，所有交互入口对 `entsel`/`getpoint`/`ssget`/`ui:input` 的取消或空选择提示后返回；`menu-route`/`route` 用 `@:with-state` 保证 OSMODE 恢复，`route` 异常时清理临时偏移多段线与半成品刀路并返回 nil |
-| P1 | 配置键过滤兼容化 | `route-of-hole2shape.lsp` | 用 `strcase` + `substr` 比较替换 `wcmatch` 单字符串形式，消除 CAD 方言差异；保持现有配置键与默认值兼容 |
+| P1 | 配置键过滤兼容化 ✅ | `route-of-hole2shape.lsp` | 已完成：新增 `config-key-prefix-p` 用 `strcase` + `substr` 前缀比较替换 `config` 中的 `wcmatch`，`input-offset` 改用 `=` + `strcase` 精确匹配；消除 CAD 方言差异，保持现有配置键与默认值兼容 |
 | P1 | 多孔与更多边界类型 ✅ | `route-of-hole2shape.lsp` | 已完成：`auto` 用 `ssget "WP"` 收集形状内部全部 CIRCLE，按孔心去重后逐个生成刀路；新增 `closed-p` 用 `(logand 1 flag)` 判断闭合（修正带其它标志位多段线被漏选）；新增 `polyline->lwpolyline` 将旧式 POLYLINE 临时转换为 LWPOLYLINE，`auto`/`ai-auto`/`route` 均可处理旧式 POLYLINE |
 | P1 | 局部变量清理 | `route-of-hole2shape.lsp` | 为 `route` / `offset-shape` / `config` / `input-offset` 补齐局部变量表，保持函数签名和调用方式不变 |
 | P2 | 颜色配置一致化 | `route-of-hole2shape.lsp` | 刀路图元颜色改为读取 `ROUTE-OF-HOLE2SHAPE:color`（或明确文档说明固定 222 与图层颜色策略），保持旧配置默认值可用 |
@@ -145,6 +145,8 @@ git -c core.whitespace=cr-at-eol diff --check
   静态 lint 与 `git diff --check` 已通过，未进行真机 CAD 交互回归。
 - 包内暂无自动化测试；`route-of-hole2shape:route` 实际生成结果、弧段凸度修正、偏移方向、
   多孔形状及圆变 PL 线的边界行为需按第 2 节在临时图纸中回归验证。
+- 2026-12-30 P1 配置键过滤兼容化：`atlisp-lint --only-errors`（0 error）与 `git diff --check` 通过；
+  配置过滤改为纯字符串前缀/精确比较，未在 ZWCAD 与 AutoCAD 真机分别回归配置对话框。
 - 2026-12-29 P1 错误恢复与取消保护：`atlisp-lint --only-errors`（0 error）与 `git diff --check` 通过；
   尝试真机 MCP `new_document` 两次均返回“应用程序正在使用中”，未执行 CAD 交互回归，取消/异常恢复
   行为仍按第 2 节在临时图纸中验证。
@@ -154,4 +156,5 @@ git -c core.whitespace=cr-at-eol diff --check
 - [x] ✅ P1 新增 AI/无交互入口：在 `route-of-hole2shape.lsp` 实现 `route-of-hole2shape:ai-route`（孔心点 + 多段线 ename + 方向/偏移/最近点模式，返回刀路 ename 或 nil，偏移参数生效）与 `route-of-hole2shape:ai-auto`（形状列表 + 孔 ename/点列表，逐孔生成并返回刀路 ename 列表，圆拟合多段线无孔时从圆心生成），补充 docstring 示例与 `README.md`「AI 调用」表；`route` 返回生成的刀路 ename，`offset-shape` 支持传入偏移量并保持旧调用兼容。（2026-12-29 完成）
 - [x] ✅ P2 补充本包的已知问题、扩展点与测试说明。（2026-12-29 完成：基于 `route-of-hole2shape.lsp` / `readme.org` 现状补充 P1/P2 已知问题、扩展点表与静态检查/CAD 手工测试/验证范围说明；同步在 `README.md` 增加「已知限制」与「测试与验证」章节，未改动接口契约）
 - [x] ✅ P1 错误恢复与取消保护：新增 `route-of-hole2shape:input-cancel` 统一处理交互取消/ESC，所有交互入口对 `entsel`/`getpoint`/`ssget`/`ui:input` 的空值或取消提示并安全返回；`menu-route` 与 `route` 用 `@:with-state` 恢复 OSMODE，`route` 捕获异常并清理临时偏移多段线/半成品刀路，失败返回 nil。（2026-12-29 完成）
+- [x] ✅ P1 配置键过滤兼容化：新增 `route-of-hole2shape:config-key-prefix-p`，用 `strcase` + `substr` 前缀比较替换 `config` 的 `wcmatch` 单字符串过滤；`input-offset` 改用 `=` + `strcase` 精确匹配 `ROUTE-OF-HOLE2SHAPE:OFFSET`；保持现有配置键、默认值与函数签名兼容，消除 ZWCAD/AutoCAD 的 `wcmatch` 方言差异。（2026-12-30 完成）
 - [x] ✅ P1 多孔与更多边界类型：`auto` 收集形状内部全部 CIRCLE 并按孔心去重、逐孔生成刀路；新增 `route-of-hole2shape:closed-p` 按位 `(logand 1 flag)` 判断闭合；新增 `route-of-hole2shape:polyline->lwpolyline` 支持旧式 POLYLINE 临时转换，`auto`/`ai-auto`/`route` 均可处理；补充 docstring 与测试说明。（2026-12-30 完成）

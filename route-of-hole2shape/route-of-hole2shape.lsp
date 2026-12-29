@@ -67,6 +67,14 @@
 	  nil))
     nil))
 
+;; 判断配置键符号名是否以指定前缀开头（不区分大小写，避免 wcmatch 跨 CAD 差异）
+(defun route-of-hole2shape:config-key-prefix-p (sym prefix / name pfx)
+  "判断配置键符号 sym 的名称是否以字符串 prefix 开头（不区分大小写），返回 T 或 nil。
+示例: (route-of-hole2shape:config-key-prefix-p 'route-of-hole2shape:offset \"ROUTE-OF-HOLE2SHAPE:\")"
+  (setq name (strcase (vl-symbol-name sym))
+	pfx (strcase prefix))
+  (= pfx (substr name 1 (strlen pfx))))
+
 (defun route-of-hole2shape:config (/ res res%)
   "打开包配置对话框；确认后保存配置返回 T，取消返回 nil。"
   (setq res
@@ -74,7 +82,7 @@
 	 '(lambda ()
 	    (ui:input "配置信息"
 		      (mapcar '(lambda (x) (list (strcase (vl-symbol-name (car x)) T)(cadr x)(cddr x)))
-			      (vl-remove-if '(lambda (x) (not (wcmatch (vl-symbol-name (car x)) "ROUTE-OF-HOLE2SHAPE:*")))
+			      (vl-remove-if '(lambda (x) (not (route-of-hole2shape:config-key-prefix-p (car x) "ROUTE-OF-HOLE2SHAPE:")))
 					    (if @:*config.db*
 						@:*config.db* (@:load-config))))))))
   (if (null res)
@@ -91,7 +99,7 @@
 	 '(lambda ()
 	    (ui:input "配置信息"
 		      (mapcar '(lambda (x) (list (strcase (vl-symbol-name (car x)) T)(cadr x)(cddr x)))
-			      (vl-remove-if '(lambda (x) (not (wcmatch (vl-symbol-name (car x)) "ROUTE-OF-HOLE2SHAPE:OFFSET")))
+			      (vl-remove-if '(lambda (x) (not (= "ROUTE-OF-HOLE2SHAPE:OFFSET" (strcase (vl-symbol-name (car x))))))
 					    (if @:*config.db*
 						@:*config.db* (@:load-config))))))))
   (if (null res)

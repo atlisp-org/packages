@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-30T00:27:48+08:00",
+    "generated": "2026-12-30T00:29:22+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -22439,7 +22439,7 @@
         "closeto?"
       ],
       "source_file": "route-of-hole2shape/route-of-hole2shape.lsp",
-      "line": 489,
+      "line": 497,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -22458,7 +22458,7 @@
         "closeto?"
       ],
       "source_file": "route-of-hole2shape/route-of-hole2shape.lsp",
-      "line": 468,
+      "line": 476,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",

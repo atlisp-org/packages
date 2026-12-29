@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T18:48:25+08:00",
+    "generated": "2026-12-29T18:49:13+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -1837,7 +1837,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：墙上开门（在双线墙上切出洞口并画门）。\nents: 墙线（LINE/LWPOLYLINE，双线墙）ename 列表或选择集。\npt: 墙上靠近开门中心的一点。\nwidth: 门宽（nil 取 900）。t: 墙厚（nil 取 240）。\nside: 开启方向 1/-1（nil 取 1）。leaves: 1 单扇 2 双扇（nil 取 1）。\nreturn: 图元 ename 列表（新墙线+门）；无有效墙线返回 nil。\n示例: (at-arch:ai-hole-door (ssget) '(1800 1200) 900 240 1 1)"
+      "doc": "AI 入口：墙上开门（在双线墙上切出洞口并画门）。\nents: 墙线（LINE/LWPOLYLINE，双线墙）ename 列表或选择集。\npt: 墙上靠近开门中心的一点。\nwidth: 门宽（nil 取 900）。t: 墙厚（nil 取 240）。\nside: 开启方向 1/-1（nil 取 1）。leaves: 1 单扇 2 双扇（nil 取 1）。",
+      "returns": "图元 ename 列表（新墙线+门）；无有效墙线返回 nil。",
+      "example": "(at-arch:ai-hole-door (ssget) '(1800 1200) 900 240 1 1)"
     },
     {
       "name": "at-arch:ai-hole-mark",

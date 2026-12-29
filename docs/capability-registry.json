@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T18:56:50+08:00",
+    "generated": "2026-12-29T18:57:47+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -16030,7 +16030,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 无交互入口：清理代理对象。\n   dry: 非 nil = 只统计不删除。\n   返回：(空间内数 块内数 类别统计)，不弹模态框。\n   示例: (at-proxy:ai-purge T) / (at-proxy:ai-purge nil)"
+      "doc": "AI 无交互入口：清理代理对象。\n   dry: 非 nil = 只统计不删除。",
+      "returns": "返回：(空间内数 块内数 类别统计)，不弹模态框。",
+      "example": "(at-proxy:ai-purge T)"
     },
     {
       "name": "at-proxy:ai-risk-json",

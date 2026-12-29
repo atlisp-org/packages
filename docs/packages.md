@@ -67,7 +67,7 @@
 | boundary | vendor | 0.0.5 | 3 | 9 | 0 | 5 | boundary | ✓ | ✓ |
 | cmd-ext | vendor | 0.0.4 | 2 | 0 | 0 | 1 |  | ✓ | — |
 | composing | vendor | 0.0.7 | 4 | 26 | 3 | 7 | composing | ✓ | — |
-| dev-tools | core | 1.3.99 | 24 | 127 | 0 | 0 | @, @dev, dev-tools | ✓ | ✓ |
+| dev-tools | core | 1.3.98 | 23 | 112 | 0 | 0 | @, @dev, dev-tools | ✓ | — |
 | dim-leader | core | 0.0.1 | 5 | 160 | 3 | 2 | dim-leader | ✓ | ✓ |
 | doslib | vendor | 0.0.7 | 2 | 1 | 0 | 0 | doslib | ✓ | — |
 | everything | vendor | 0.0.8 | 2 | 1 | 0 | 1 | everything | ✓ | — |
@@ -90,7 +90,7 @@
 | quadrilateral | vendor | 0.0.10 | 5 | 10 | 2 | 3 | quadrilateral | ✓ | ✓ |
 | road-cross | vendor | 0.0.5 | 3 | 53 | 1 | 7 | LM, road-cross | ✓ | — |
 | route-of-hole2shape | vendor | 0.0.19 | 2 | 12 | 0 | 1 | ROUTE-OF-HOLE2SHAPE, route-of-hole2shape | ✓ | — |
-| saw-blade | vendor | 0.0.5 | 2 | 7 | 0 | 1 | saw-blade | ✓ | — |
+| saw-blade | vendor | 0.0.5 | 3 | 11 | 0 | 1 | saw-blade | ✓ | ✓ |
 | sidebar | vendor | 0.0.15 | 2 | 2 | 0 | 0 | sidebar | ✓ | — |
 | std-details | core | 0.2.0 | 5 | 61 | 2 | 0 | std | ✓ | — |
 | structure-tools | vendor | 1.0.2 | 2 | 1 | 0 | 5 | stru | ✓ | — |

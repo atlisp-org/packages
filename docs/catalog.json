@@ -1249,13 +1249,13 @@
     {
       "name": "dev-tools",
       "tier": "core",
-      "version": "1.3.99",
+      "version": "1.3.98",
       "category": "DevelopTools",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 24,
-      "defuns": 127,
+      "files": 23,
+      "defuns": 112,
       "ai_entries": 0,
       "menus": 0,
       "namespaces": [
@@ -1264,7 +1264,7 @@
         "dev-tools"
       ],
       "has_plan": true,
-      "has_test": true,
+      "has_test": false,
       "dcl": 0
     },
     {
@@ -1695,15 +1695,15 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 2,
-      "defuns": 7,
+      "files": 3,
+      "defuns": 11,
       "ai_entries": 0,
       "menus": 1,
       "namespaces": [
         "saw-blade"
       ],
       "has_plan": true,
-      "has_test": false,
+      "has_test": true,
       "dcl": 0
     },
     {

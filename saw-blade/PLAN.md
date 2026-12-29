@@ -6,9 +6,77 @@
 ## 现状
 
 - `pkg.lsp` / `README.md` 已存在，当前版本 0.0.5。
-- 包内 `.lsp`：2 个，函数 7 个，AI 入口 0 个。
+- 包内 `.lsp`：2 个（`saw-blade.lsp`、`test.lsp`），主程序函数 7 个（AI 入口 0 个），`test.lsp` 自测/断言辅助函数 4 个。
 - 分层：vendor；PLAN 覆盖要求：最小。
+- 文件分工：
+  - `saw-blade.lsp`：配置项（`saw-blade:outer-diameter` 等 12 项）、菜单注册与 3 个交互命令 `saw-blade:setup` / `saw-blade:draw-circle` / `saw-blade:draw-sawtooth`；核心非交互实现为 `saw-blade:draw-circle-by-params`（绘制 3 个同心圆、定位孔与锯齿），圆角几何为 `saw-blade:calc-fillet-3pts` / `saw-blade:calc-fillet-pts`，多段线生成与自动圆角为 `saw-blade:sawtooth`。
+  - `test.lsp`：纯逻辑自测（**未列入 `pkg.lsp` 的 `:FILES`**，需手工 `load` 后运行 `(saw-blade:test-run)`）。
+- 依赖：`base`（`@:define-config` / `@:get-config` / `@:add-menus` / `@::edit-config-dialog` / `@::tmp-search-str`）与内核函数库（`geometry:turn-right-p` / `curve:o2bulge` / `m:sign` / `m:fix-angle` / `list:range` / `entity:make-circle` / `entity:make-lwpline-bold`）。
+
+## 已知问题
+
+- **P0 首尾多生成一个重复图元**：`saw-blade:draw-circle-by-params` 用闭区间 `list:range 0 2pi (/ 2pi m)` 生成孔位、`list:range 0 2pi (/ 2pi n)` 生成齿位，`0` 与 `2pi` 重合，默认 6 孔/280 齿实际生成 7 孔/281 齿；`draw-sawtooth` 用 `(list:range 0 (fix (/ (distance pt-start pt-end) tooth-step)) 1)` 同样含两端，且起点=终点时会额外画 1 个齿。
+- **P0 孔位半径硬编码**：`draw-circle-by-params` 中定位孔圆心写死 `(polar pt-O x 125.0)`，而分布圆按 `hole-diameter / 2` 绘制；修改 `saw-blade:hole-diameter` 后只有圆变大/变小，孔位置不跟随（默认值 250.0/2 = 125.0 时二者才一致）。
+- **P0 圆角几何依赖动态全局变量**：`saw-blade:calc-fillet-3pts` / `saw-blade:calc-fillet-pts` 内部直接引用调用方动态绑定的 `rad`，单独调用（未绑定 `rad`）会报错或得到错误结果；`saw-blade:sawtooth` 中 `pts-fillet` 未列入局部变量表，`draw-circle-by-params` 的 `2pi`、`draw-sawtooth` 的 `pt0` / `ang` 也未声明局部，会写入全局符号。
+- **P1 无事务与参数校验**：`draw-circle` / `draw-sawtooth` 未包 `UNDO Begin/End` 或 `*error*`，中途出错会留下部分图元；`hole-number` / `tooth-number` / `tooth-step` 为 0 时直接除零报错；`draw-circle-by-params` 不校验 `pt-O`，`saw-blade:sawtooth` 不校验点数 < 3（会对 `nil` 求距离报错）。
+- **P1 角度配置存为字符串**：`saw-blade:max-angle` / `min-angle` 用字符串 `"80.0"` / `"20.0"` 初始化，`sawtooth` 用 `angtof` 解析；配置被改成非数字文本时 `angtof` 返回 `nil`，后续角度比较报错。
+- **P1 无非交互入口/返回值**：`draw-circle-by-params` 虽无交互但没有 `saw-blade:ai-*` 命名、无 docstring 与 README「AI 调用」说明，且末尾 `(princ)` 丢弃实体返回值，调用方拿不到生成的图元；菜单只有交互命令。
+- **P1 生成物未拆分/未闭合**：每个齿是独立的开放 LWPOLYLINE（`closed=0`），默认 280 齿会生成 281 条多段线，既多且不首尾相连；锯齿未按整圆拼成一条闭合多段线。
+- **P2 样式不可配置**：`entity:make-lwpline-bold` 固定颜色（组码 62=1）、线宽（370=30）与全局宽度 0，图元绘制在当前层，无图层/颜色/线宽配置项。
+- **P2 菜单未本地化**：菜单分组与命令文案为中文硬编码，未使用 `(_ "…")` + `.lang`；`saw-blade:setup` 依赖全局 `@::tmp-search-str` 调用配置对话框，无失败提示。
+
+## 扩展点
+
+| 优先级 | 扩展点 | 落点 | 说明 |
+|---|---|---|---|
+| P0 | 修正齿数/孔数首尾重复 | `saw-blade.lsp` | 用半开区间步进（`m`/`n` 个角度不含 `2pi`）替代闭区间 `list:range`，保持配置含义与命令名不变 |
+| P0 | 孔位半径跟随分布圆 | `saw-blade.lsp` | 用 `(* 0.5 (@::get-config 'saw-blade:hole-diameter))` 替代硬编码 `125.0`，与分布圆一致 |
+| P0 | 圆角半径显式化与局部变量补全 | `saw-blade.lsp` | 在 `calc-fillet-*` 内当 `rad` 为空时从配置取值（保持现有动态绑定可用）；把 `pts-fillet` / `2pi` / `pt0` / `ang` 加入局部变量表 |
+| P1 | 事务与参数校验 | `saw-blade.lsp` | 绘制入口加 `UNDO Begin/End` + `*error*`；校验圆孔数/齿数/齿距 > 0、点数 >= 3，失败 `princ` 提示并返回 `nil` |
+| P1 | 角度配置兼容数值/字符串 | `saw-blade.lsp` | `angtof` 前判断类型（数值直接当弧度或兼容旧字符串），非法值回退默认 80°/20° |
+| P1 | 增加 AI 无交互入口 | `saw-blade.lsp` / `README.md` | 新增 `saw-blade:ai-draw-circle` / `saw-blade:ai-draw-sawtooth`（全参数、无 `getpoint`/模态框，返回图元名表），补 docstring 与 README「AI 调用」表 |
+| P2 | 锯齿合并为闭合多段线 + 样式配置 | `saw-blade.lsp` | 整圆齿合并为一条闭合 LWPOLYLINE；新增图层/颜色/线宽配置项，默认值保持现有表现 |
+| P2 | 菜单多语言 | `saw-blade.lsp` | 菜单文案包 `(_ "…")` 并提供 `saw-blade-chs.lang`，命令名不变 |
+| P2 | 几何/布局算法拆纯函数 | 新文件 | 把齿位/孔位角度序列与圆角点计算拆成纯函数，配 `test.lsp` 做离线回归 |
+
+## 测试说明
+
+### 1. 静态检查（必跑，0 error 为底线）
+
+```bash
+node ../atlisp-lint/bin/atlisp-lint --file saw-blade/saw-blade.lsp --only-errors
+node ../atlisp-lint/bin/atlisp-lint --file saw-blade/test.lsp --only-errors
+git -c core.whitespace=cr-at-eol diff --check
+python3 scripts/audit_packages.py --root .
+```
+
+包级审计：`make audit`（检查清单/重复定义/编码）；仅改源码/文档未改 `pkg.lsp` 时无需重生成 `docs/catalog.json`。
+
+### 2. 纯逻辑自测（CAD 内，不绘图、不点选）
+
+先安装/加载本包（使 `saw-blade.lsp` 已加载），再：
+
+```lisp
+(load "saw-blade/test.lsp")
+(saw-blade:test-run)
+```
+
+覆盖点：8 个主要配置项可读且为数值；`calc-fillet-3pts` 直角转角（rad=1 与 rad=2）返回的切点/圆心坐标；共线三点返回 `nil`；`calc-fillet-pts` 短中段返回 3 点且圆心到切点距离等于 `rad`。期望输出 `结果: 14 通过 / 0 失败` 并返回 `T`。
+
+### 3. CAD 手工功能测试（新建临时图纸，勿在用户图纸上操作）
+
+1. 新建临时图纸，执行 `(saw-blade:setup)` 打开配置对话框；将 `hole-number` 设为 6、`tooth-number` 设为 12、`tooth-height` 设为 10、`tooth-step` 设为 10。
+2. 执行 `(saw-blade:draw-circle)` 指定圆心：应生成 3 个同心圆（半径约 50.125 / 125 / 350）、定位孔（当前实现为 6+1=7 个，末孔与首孔重合）和锯齿多段线（当前实现为 12+1=13 条开放多段线）；用 `list`/`getpropertyvalue` 检查无报错。可实测把 `hole-diameter` 改为 200 后重画，确认已知问题：分布圆半径变为 100 而孔位仍在半径 125。
+3. 执行 `(saw-blade:draw-sawtooth)` 依次拾取起点与终点（如距离 50、齿距 10）：应生成沿 起点→终点 方向的直排锯齿；当前实现生成 6 个齿（含闭合端）。
+4. 异常分支回归：将 `hole-number` 设为 0 调用 `draw-circle`，当前会报除零错误（修复后应 `princ` 提示返回 `nil` 且不残留半成品图元）。
+5. 测试后关闭临时图纸且不保存。
+
+### 4. 已验证 / 未验证范围
+
+- 本次（2026-12-29）：静态 `atlisp-lint --only-errors`（`saw-blade.lsp`、`test.lsp`）均 0 error；`scripts/audit_packages.py` 与 `git diff --check` 通过。
+- 纯逻辑自测 `test.lsp` 依赖 CAD 运行时（`@::get-config` / `geometry:turn-right-p` / `m:sign` / `polar` 等），本次已按源码与几何公式静态推演期望值（直角圆角切点/圆心解析核对），未在本次环境中真机执行；几何辅助函数 `calc-fillet-pts` 的短中段用例已用等价计算核对返回 3 点及圆心距=rad。
+- 圆锯片/直锯齿实际绘图与配置对话框未在本次真机验证，按第 3 节步骤回归；已知问题（重复首尾图元、孔位硬编码等）仅记录，不在本 PLAN 项内修改。
 
 ## 待办
 
-- [ ] P2 补充本包的已知问题、扩展点与测试说明。
+- [x] ✅ P2 补充本包的已知问题、扩展点与测试说明。（2026-12-29 完成：基于源码梳理 P0/P1/P2 已知问题与扩展点表，补充静态检查/纯逻辑自测/CAD 手工测试说明及已验证范围；新增 `test.lsp` 自测入口 `(saw-blade:test-run)`，README 补充文件分工与测试说明）

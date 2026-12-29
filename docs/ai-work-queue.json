@@ -9,12 +9,316 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 0,
-      "by_kind": {},
+      "total": 23,
+      "by_kind": {
+        "docstring-missing": 1,
+        "example-missing": 11,
+        "returns-missing": 11
+      },
       "registry_entries": 1173,
       "compliance_rules": 48,
       "benchmark_cases": 12
     }
   },
-  "items": []
+  "items": [
+    {
+      "id": "doc:@pm:ai-paper-width",
+      "kind": "docstring-missing",
+      "priority": "P1",
+      "title": "为 @pm:ai-paper-width 补 docstring（功能说明 + 返回值 + 示例）",
+      "evidence": {
+        "entry": "@pm:ai-paper-width",
+        "package": "at-pm",
+        "source_file": "at-pm/frame.lsp",
+        "line": 238
+      },
+      "acceptance": "doc 非空；registry 重新生成后本项消失"
+    },
+    {
+      "id": "example:@pm:ai-atom-name",
+      "kind": "example-missing",
+      "priority": "P2",
+      "title": "为 @pm:ai-atom-name 补可执行的调用示例",
+      "evidence": {
+        "entry": "@pm:ai-atom-name",
+        "package": "at-pm",
+        "source_file": "at-pm/frame.lsp",
+        "line": 175
+      },
+      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
+    },
+    {
+      "id": "example:@pm:ai-config",
+      "kind": "example-missing",
+      "priority": "P2",
+      "title": "为 @pm:ai-config 补可执行的调用示例",
+      "evidence": {
+        "entry": "@pm:ai-config",
+        "package": "at-pm",
+        "source_file": "at-pm/frame.lsp",
+        "line": 192
+      },
+      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
+    },
+    {
+      "id": "example:@pm:ai-frame-ratio",
+      "kind": "example-missing",
+      "priority": "P2",
+      "title": "为 @pm:ai-frame-ratio 补可执行的调用示例",
+      "evidence": {
+        "entry": "@pm:ai-frame-ratio",
+        "package": "at-pm",
+        "source_file": "at-pm/frame.lsp",
+        "line": 243
+      },
+      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
+    },
+    {
+      "id": "example:@pm:ai-has",
+      "kind": "example-missing",
+      "priority": "P2",
+      "title": "为 @pm:ai-has 补可执行的调用示例",
+      "evidence": {
+        "entry": "@pm:ai-has",
+        "package": "at-pm",
+        "source_file": "at-pm/frame.lsp",
+        "line": 179
+      },
+      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
+    },
+    {
+      "id": "example:@pm:ai-insert-frame",
+      "kind": "example-missing",
+      "priority": "P2",
+      "title": "为 @pm:ai-insert-frame 补可执行的调用示例",
+      "evidence": {
+        "entry": "@pm:ai-insert-frame",
+        "package": "at-pm",
+        "source_file": "at-pm/insert-frame.lsp",
+        "line": 88
+      },
+      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
+    },
+    {
+      "id": "example:@pm:ai-insert-tukuang",
+      "kind": "example-missing",
+      "priority": "P2",
+      "title": "为 @pm:ai-insert-tukuang 补可执行的调用示例",
+      "evidence": {
+        "entry": "@pm:ai-insert-tukuang",
+        "package": "at-pm",
+        "source_file": "at-pm/frame.lsp",
+        "line": 259
+      },
+      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
+    },
+    {
+      "id": "example:@pm:ai-merge-dwgs",
+      "kind": "example-missing",
+      "priority": "P2",
+      "title": "为 @pm:ai-merge-dwgs 补可执行的调用示例",
+      "evidence": {
+        "entry": "@pm:ai-merge-dwgs",
+        "package": "at-pm",
+        "source_file": "at-pm/merge-dwgs.lsp",
+        "line": 32
+      },
+      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
+    },
+    {
+      "id": "example:@pm:ai-open-folder",
+      "kind": "example-missing",
+      "priority": "P2",
+      "title": "为 @pm:ai-open-folder 补可执行的调用示例",
+      "evidence": {
+        "entry": "@pm:ai-open-folder",
+        "package": "at-pm",
+        "source_file": "at-pm/open-folder.lsp",
+        "line": 34
+      },
+      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
+    },
+    {
+      "id": "example:@pm:ai-paper-width",
+      "kind": "example-missing",
+      "priority": "P2",
+      "title": "为 @pm:ai-paper-width 补可执行的调用示例",
+      "evidence": {
+        "entry": "@pm:ai-paper-width",
+        "package": "at-pm",
+        "source_file": "at-pm/frame.lsp",
+        "line": 238
+      },
+      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
+    },
+    {
+      "id": "example:@pm:ai-title-write",
+      "kind": "example-missing",
+      "priority": "P2",
+      "title": "为 @pm:ai-title-write 补可执行的调用示例",
+      "evidence": {
+        "entry": "@pm:ai-title-write",
+        "package": "at-pm",
+        "source_file": "at-pm/title-extra.lsp",
+        "line": 223
+      },
+      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
+    },
+    {
+      "id": "example:@pm:ai-uri",
+      "kind": "example-missing",
+      "priority": "P2",
+      "title": "为 @pm:ai-uri 补可执行的调用示例",
+      "evidence": {
+        "entry": "@pm:ai-uri",
+        "package": "at-pm",
+        "source_file": "at-pm/frame.lsp",
+        "line": 186
+      },
+      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
+    },
+    {
+      "id": "returns:@pm:ai-atom-name",
+      "kind": "returns-missing",
+      "priority": "P2",
+      "title": "为 @pm:ai-atom-name 明确返回值说明",
+      "evidence": {
+        "entry": "@pm:ai-atom-name",
+        "package": "at-pm",
+        "source_file": "at-pm/frame.lsp",
+        "line": 175
+      },
+      "acceptance": "returns 非空；doc 与实现一致"
+    },
+    {
+      "id": "returns:@pm:ai-config",
+      "kind": "returns-missing",
+      "priority": "P2",
+      "title": "为 @pm:ai-config 明确返回值说明",
+      "evidence": {
+        "entry": "@pm:ai-config",
+        "package": "at-pm",
+        "source_file": "at-pm/frame.lsp",
+        "line": 192
+      },
+      "acceptance": "returns 非空；doc 与实现一致"
+    },
+    {
+      "id": "returns:@pm:ai-frame-ratio",
+      "kind": "returns-missing",
+      "priority": "P2",
+      "title": "为 @pm:ai-frame-ratio 明确返回值说明",
+      "evidence": {
+        "entry": "@pm:ai-frame-ratio",
+        "package": "at-pm",
+        "source_file": "at-pm/frame.lsp",
+        "line": 243
+      },
+      "acceptance": "returns 非空；doc 与实现一致"
+    },
+    {
+      "id": "returns:@pm:ai-has",
+      "kind": "returns-missing",
+      "priority": "P2",
+      "title": "为 @pm:ai-has 明确返回值说明",
+      "evidence": {
+        "entry": "@pm:ai-has",
+        "package": "at-pm",
+        "source_file": "at-pm/frame.lsp",
+        "line": 179
+      },
+      "acceptance": "returns 非空；doc 与实现一致"
+    },
+    {
+      "id": "returns:@pm:ai-insert-frame",
+      "kind": "returns-missing",
+      "priority": "P2",
+      "title": "为 @pm:ai-insert-frame 明确返回值说明",
+      "evidence": {
+        "entry": "@pm:ai-insert-frame",
+        "package": "at-pm",
+        "source_file": "at-pm/insert-frame.lsp",
+        "line": 88
+      },
+      "acceptance": "returns 非空；doc 与实现一致"
+    },
+    {
+      "id": "returns:@pm:ai-insert-tukuang",
+      "kind": "returns-missing",
+      "priority": "P2",
+      "title": "为 @pm:ai-insert-tukuang 明确返回值说明",
+      "evidence": {
+        "entry": "@pm:ai-insert-tukuang",
+        "package": "at-pm",
+        "source_file": "at-pm/frame.lsp",
+        "line": 259
+      },
+      "acceptance": "returns 非空；doc 与实现一致"
+    },
+    {
+      "id": "returns:@pm:ai-merge-dwgs",
+      "kind": "returns-missing",
+      "priority": "P2",
+      "title": "为 @pm:ai-merge-dwgs 明确返回值说明",
+      "evidence": {
+        "entry": "@pm:ai-merge-dwgs",
+        "package": "at-pm",
+        "source_file": "at-pm/merge-dwgs.lsp",
+        "line": 32
+      },
+      "acceptance": "returns 非空；doc 与实现一致"
+    },
+    {
+      "id": "returns:@pm:ai-open-folder",
+      "kind": "returns-missing",
+      "priority": "P2",
+      "title": "为 @pm:ai-open-folder 明确返回值说明",
+      "evidence": {
+        "entry": "@pm:ai-open-folder",
+        "package": "at-pm",
+        "source_file": "at-pm/open-folder.lsp",
+        "line": 34
+      },
+      "acceptance": "returns 非空；doc 与实现一致"
+    },
+    {
+      "id": "returns:@pm:ai-paper-width",
+      "kind": "returns-missing",
+      "priority": "P2",
+      "title": "为 @pm:ai-paper-width 明确返回值说明",
+      "evidence": {
+        "entry": "@pm:ai-paper-width",
+        "package": "at-pm",
+        "source_file": "at-pm/frame.lsp",
+        "line": 238
+      },
+      "acceptance": "returns 非空；doc 与实现一致"
+    },
+    {
+      "id": "returns:@pm:ai-title-write",
+      "kind": "returns-missing",
+      "priority": "P2",
+      "title": "为 @pm:ai-title-write 明确返回值说明",
+      "evidence": {
+        "entry": "@pm:ai-title-write",
+        "package": "at-pm",
+        "source_file": "at-pm/title-extra.lsp",
+        "line": 223
+      },
+      "acceptance": "returns 非空；doc 与实现一致"
+    },
+    {
+      "id": "returns:@pm:ai-uri",
+      "kind": "returns-missing",
+      "priority": "P2",
+      "title": "为 @pm:ai-uri 明确返回值说明",
+      "evidence": {
+        "entry": "@pm:ai-uri",
+        "package": "at-pm",
+        "source_file": "at-pm/frame.lsp",
+        "line": 186
+      },
+      "acceptance": "returns 非空；doc 与实现一致"
+    }
+  ]
 }

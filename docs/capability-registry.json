@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T21:17:30+08:00",
+    "generated": "2026-12-29T21:16:06+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -451,7 +451,7 @@
     },
     {
       "name": "dev-tools",
-      "version": "1.3.99",
+      "version": "1.3.98",
       "category": "DevelopTools",
       "description": "@lisp package develop and publish tools. It can create compile upload and publish you package.",
       "ai_entries": 0
@@ -15638,9 +15638,7 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "atoms-family 在有的 CAD 上返回符号、有的返回字符串，统一取名字。\na: atoms-family 返回的原子（符号或字符串）",
-      "returns": "名字字符串",
-      "example": "(@pm:ai-atom-name 'foo) => \"FOO\""
+      "doc": "atoms-family 在有的 CAD 上返回符号、有的返回字符串，统一取名字。"
     },
     {
       "name": "@pm:ai-config",
@@ -15651,13 +15649,11 @@
         "name"
       ],
       "source_file": "at-pm/frame.lsp",
-      "line": 200,
+      "line": 192,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "读配置，兼容 @::get-config / @:get-config。\nname: 配置项符号，如 '@pm:tukuang、'@pm:tukuang-scale",
-      "returns": "配置项的值，未加载配置接口时返回 nil",
-      "example": "(@pm:ai-config '@pm:tukuang)"
+      "doc": "读配置，兼容 @::get-config / @:get-config。"
     },
     {
       "name": "@pm:ai-detect-frames",
@@ -15705,13 +15701,11 @@
         "mapsheet"
       ],
       "source_file": "at-pm/frame.lsp",
-      "line": 259,
+      "line": 243,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "图框块当前图幅与目标图幅的缩放比例。\ntk: 图框块参照（ename）\nmapsheet: 目标图幅名 \"A0\"~\"A4\"（不区分大小写）；nil 按 \"A2\" 处理",
-      "returns": "缩放比例数值（real），为目标图幅宽度除以当前图幅宽度；当前图幅取不到时按 A2 处理，目标图幅无法识别或计算失败时返回 nil",
-      "example": "(@pm:ai-frame-ratio tk \"A3\")"
+      "doc": "图框块当前图幅与目标图幅的缩放比例；取不到就返回 nil。"
     },
     {
       "name": "@pm:ai-has",
@@ -15722,13 +15716,11 @@
         "sym"
       ],
       "source_file": "at-pm/frame.lsp",
-      "line": 182,
+      "line": 179,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "判断某个函数是否已加载（跨 CAD 兼容）。\nsym: 要检查的函数符号，如 '@::uri、'@pm:ai-config",
-      "returns": "已加载返回 t，未加载返回 nil",
-      "example": "(@pm:ai-has '@::URI)"
+      "doc": "判断某个函数是否已加载（跨 CAD 兼容）。"
     },
     {
       "name": "@pm:ai-import-oldframe",
@@ -15740,7 +15732,7 @@
         "new"
       ],
       "source_file": "at-pm/title-extra.lsp",
-      "line": 252,
+      "line": 254,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -15763,9 +15755,7 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：纯 LISP 绘制标准图框（双线外框+简化图签栏）。\nmapsheet: 图幅名 \"A0\"~\"A4\"，nil 用 A2\npt: 图框左下角插入点 (x y z)，nil 用原点\nwith-sign: T 时图签栏填入专业/建设单位/日期等默认值",
-      "returns": "图签栏右上角点 (x y z) 列表；未知图幅返回 nil。",
-      "example": "(@pm:ai-insert-frame \"A3\" '(0 0 0) t)"
+      "doc": "AI 调用入口：纯 LISP 绘制标准图框（双线外框+简化图签栏），返回图框左上角点，失败 nil。\nmapsheet: 图幅名 \"A0\"~\"A4\"，nil 用 A2\npt: 图框左下角插入点 (x y z)，nil 用原点\nwith-sign: T 时图签栏填入专业/建设单位/日期等默认值\n示例: (@pm:ai-insert-frame \"A3\" '(0 0 0) t)"
     },
     {
       "name": "@pm:ai-insert-tukuang",
@@ -15778,13 +15768,11 @@
         "scale"
       ],
       "source_file": "at-pm/frame.lsp",
-      "line": 279,
+      "line": 259,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：插入 at-pm 标准图框（动态块 map-sheet）。\nmapsheet: 图幅名 \"A0\"~\"A4\"，nil 用当前配置\npt: 插入点 (x y z)，nil 用原点\nscale: 比例，nil 用当前配置",
-      "returns": "插入成功返回图框块参照 ename；未找到 map-sheet.dwg 或插入失败返回 nil",
-      "example": "(@pm:ai-insert-tukuang \"A3\" '(0 0 0) 1.0)"
+      "doc": "AI 调用入口：插入 at-pm 标准图框（动态块 map-sheet），返回图框块参照 ename，失败返回 nil。\nmapsheet: 图幅名 \"A0\"~\"A4\"，nil 用当前配置\npt: 插入点 (x y z)，nil 用原点\nscale: 比例，nil 用当前配置\n示例: (@pm:ai-insert-tukuang \"A3\" '(0 0 0) 1.0)"
     },
     {
       "name": "@pm:ai-match-oldframes",
@@ -15820,9 +15808,7 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：把多个 dwg 文件作为块参照合并进当前图形。\nfiles: 完整路径的 dwg 文件列表，如 (\"C:/a.dwg\" \"C:/b.dwg\")\npt: 各文件插入点 (x y z)，nil 用原点\nlayout: 0/\"Model\" 模型空间，或布局名（图纸空间）",
-      "returns": "成功合并的图块 ename 列表；无成功文件时返回空列表。",
-      "example": "(@pm:ai-merge-dwgs (list \"D:/a.dwg\" \"D:/b.dwg\") '(0 0 0) 0)"
+      "doc": "AI 调用入口：把多个 dwg 文件作为块参照合并进当前图形，返回 ename 列表，空列表表示无成功。\nfiles: 完整路径的 dwg 文件列表，如 (\"C:/a.dwg\" \"C:/b.dwg\")\npt: 各文件插入点 (x y z)，nil 用原点\nlayout: 0/\"Model\" 模型空间，或布局名（图纸空间）\n示例: (@pm:ai-merge-dwgs (list \"D:/a.dwg\") '(0 0 0) 0)"
     },
     {
       "name": "@pm:ai-meta-json",
@@ -15892,9 +15878,7 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：在资源管理器中打开指定文件夹（支持环境变量展开）。\npath: 文件夹路径，如 \"D:/Output\" 或 \"$(CADROOT)/fonts\"",
-      "returns": "成功打开返回 t；路径为空、非字符串或文件夹不存在返回 nil。",
-      "example": "(@pm:ai-open-folder \"D:/Output\")"
+      "doc": "AI 调用入口：在资源管理器中打开指定文件夹（支持环境变量展开），成功返回 t，失败 nil。\npath: 文件夹路径，如 \"D:/Output\" 或 \"$(CADROOT)/fonts\"\n示例: (@pm:ai-open-folder \"D:/Output\")"
     },
     {
       "name": "@pm:ai-page-number",
@@ -15924,13 +15908,10 @@
         "name"
       ],
       "source_file": "at-pm/frame.lsp",
-      "line": 249,
+      "line": 238,
       "interactive": false,
       "write": false,
-      "origin": "pkg-files",
-      "doc": "取标准图幅的长边宽度（mm）。\nname: 图幅名 \"A0\"~\"A4\"（不区分大小写），nil 或未知图幅按 \"A2\" 处理\n返回: 对应图幅宽度数值（real），如 A2 返回 594.0",
-      "returns": "图幅长边宽度数值（real），如 A2 返回 594.0",
-      "example": "(@pm:ai-paper-width \"A3\")"
+      "origin": "pkg-files"
     },
     {
       "name": "@pm:ai-revision-audit",
@@ -15977,7 +15958,7 @@
         "required"
       ],
       "source_file": "at-pm/title-extra.lsp",
-      "line": 283,
+      "line": 285,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -16016,9 +15997,7 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：按标签/字段别名把 vals ((标签 . 值) ...) 写回块已存在属性。\nblk: INSERT 图元 ename；vals: 点对表或 (标签 值) 二元表。\n别名（如 图号/图纸编号、图名/图纸名称、工程名称/项目名称、专业/图别）\n会映射到同一字段；只更新块中已存在的属性。",
-      "returns": "整数：修改的属性个数；blk 无效或非 INSERT、vals 为空、无匹配属性时返回 0",
-      "example": "(@pm:ai-title-write tk '((\"图名\" . \"一层平面图\") (\"图号\" . \"A-01\")))"
+      "doc": "AI 调用入口：按标签/字段别名把 vals ((标签 . 值) ...) 写回块已存在属性。\nblk: INSERT 图元 ename；vals: 点对表或 (标签 值) 二元表。\n别名（如 图号/图纸编号、图名/图纸名称、工程名称/项目名称、专业/图别）\n会映射到同一字段；只更新块中已存在的属性。\n返回修改的属性个数（0 表示未修改或块无效）。\n示例: (@pm:ai-title-write tk '(("
     },
     {
       "name": "@pm:ai-uri",
@@ -16027,13 +16006,11 @@
       "local_name": "ai-uri",
       "params": [],
       "source_file": "at-pm/frame.lsp",
-      "line": 192,
+      "line": 186,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "取 @lisp 服务地址，兼容 @::uri / @:uri 两种内核命名。",
-      "returns": "服务地址字符串，未加载相关接口时返回 nil",
-      "example": "(@pm:ai-uri)"
+      "doc": "取 @lisp 服务地址，兼容 @::uri / @:uri 两种内核命名。"
     },
     {
       "name": "at-proxy:ai-convert",

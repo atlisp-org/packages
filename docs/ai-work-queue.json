@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 122,
+      "total": 120,
       "by_kind": {
         "compliance-mapping": 26,
         "docstring-missing": 1,
-        "example-missing": 51,
-        "returns-missing": 44
+        "example-missing": 50,
+        "returns-missing": 43
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -790,19 +790,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:at-color:ai-by-layer-color",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-color:ai-by-layer-color 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-color:ai-by-layer-color",
-        "package": "at-color",
-        "source_file": "at-color/color-change.lsp",
-        "line": 114
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:at-color:ai-change",
       "kind": "example-missing",
       "priority": "P2",
@@ -1358,19 +1345,6 @@
         "package": "at-arch",
         "source_file": "at-arch/win.lsp",
         "line": 364
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-color:ai-by-layer-color",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-color:ai-by-layer-color 明确返回值说明",
-      "evidence": {
-        "entry": "at-color:ai-by-layer-color",
-        "package": "at-color",
-        "source_file": "at-color/color-change.lsp",
-        "line": 114
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

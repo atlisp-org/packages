@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T08:37:56+08:00",
+    "generated": "2026-12-29T08:39:47+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -5091,7 +5091,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：按层变色：把指定图层上的全部实体批量变色（color nil=变随层）\n   layer：图层名（支持通配符，如 \"WALL*\"）\n   color：颜色数（0~255，>255 真彩色），nil=变随层\n   \"改动的图元数，图层不存在返回 nil\"\n   \"(at-color:ai-by-layer-color \"WALL\" 1)\""
+      "doc": "AI 入口：按层变色：把指定图层上的全部实体批量变色（color nil=变随层）\n   layer：图层名（支持通配符，如 \"WALL*\"）\n   color：颜色数（0~255，>255 真彩色），nil=变随层",
+      "returns": "改动的图元数，图层不存在返回 nil",
+      "example": "(at-color:ai-by-layer-color \"WALL\" 1)"
     },
     {
       "name": "at-color:ai-change",

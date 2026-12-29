@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T18:48:25+08:00",
+    "generated": "2026-12-29T18:51:09+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -451,7 +451,7 @@
     },
     {
       "name": "dev-tools",
-      "version": "1.3.99",
+      "version": "1.3.98",
       "category": "DevelopTools",
       "description": "@lisp package develop and publish tools. It can create compile upload and publish you package.",
       "ai_entries": 0
@@ -1952,7 +1952,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：指北针。在 pt 画圆形外框、指向北的针与 N 字。\npt: 指北针中心（list x y [z]）。\nreturn: 创建实体 ename 列表；缺参返回 nil。\n示例: (at-arch:ai-north '(1000 1000))"
+      "doc": "AI 入口：指北针。在 pt 画圆形外框、指向北的针与 N 字。\npt: 指北针中心（list x y [z]）。",
+      "returns": "创建实体 ename 列表；缺参返回 nil。",
+      "example": "示例: (at-arch:ai-north '(1000 1000))"
     },
     {
       "name": "at-arch:ai-parking-number",

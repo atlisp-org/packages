@@ -306,9 +306,9 @@ num: 剖面编号字符串（如 \"1-1\"）；nil 取 1-1。"
 
 (defun at-arch:ai-north (pt / layer r res)
   "AI 入口：指北针。在 pt 画圆形外框、指向北的针与 N 字。
-pt: 指北针中心（list x y [z]）。
-return: 创建实体 ename 列表；缺参返回 nil。
-示例: (at-arch:ai-north '(1000 1000))"
+pt: 指北针中心（list x y [z]）。"
+  "创建实体 ename 列表；缺参返回 nil。"
+  "示例: (at-arch:ai-north '(1000 1000))"
   (if (null pt)
       (progn (princ "ai-north: pt 缺失。") nil)
       (progn

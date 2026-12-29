@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T19:17:10+08:00",
+    "generated": "2026-12-29T19:18:01+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -711,9 +711,7 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：批量生成\"算式=结果\"对照表（ACAD_TABLE），无交互、不弹框。\nlst: 图元列表 / 选择集 / 算式字符串列表；pt: 表格插入点（WCS）。",
-      "returns": "成功返回表格图元 ename，无有效算式或未指定插入点返回 nil。",
-      "example": "(agan-cal:ai-report '(\"1+2\" \"3*4\") '(0 0 0))"
+      "doc": "AI 入口：批量生成\"算式=结果\"对照表（优先 ACAD_TABLE，不可用时退回 TEXT），无交互、不弹框。\n参数: lst: 图元列表 / 选择集 / 算式字符串列表；pt: 表格插入点（WCS）。\n返回: 成功返回创建的表格或文字图元 ename；无有效图元/算式、未指定插入点或创建失败返回 nil。\n示例: (agan-cal:ai-report '(\"1+2\" \"3*4\") '(0 0 0))"
     },
     {
       "name": "aigc:ai-ask",

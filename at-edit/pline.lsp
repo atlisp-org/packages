@@ -593,8 +593,9 @@
 (defun at-edit:ai-add-vertex (ent pt / data pts bulges w1s w2s gw closed
                                  segs hit i np subs nb newpts nw1)
   "AI 调用：在多段线离 pt 最近的边处插入顶点并保持形状
-参数: ent 多段线图元, pt 参考点(2D/3D)"
-  "修改后的多段线图元名，失败返回 nil"
+输入 LINE/重多段线时会先转为 LWPOLYLINE。
+参数: ent 多段线图元(LWPOLYLINE/POLYLINE/LINE), pt 参考点(2D/3D)"
+  "返回插入顶点后的 LWPOLYLINE 图元名；ent 或 pt 无效、找不到可插入的边或写回失败时返回 nil。"
   "(at-edit:ai-add-vertex (entlast) '(1.0 1.0))"
   (setq ent (at-edit:pl-to-lw ent)
         data (at-edit:pline-data ent))

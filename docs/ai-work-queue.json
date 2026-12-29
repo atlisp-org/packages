@@ -850,7 +850,7 @@
         "entry": "at-edit:ai-boundary",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 1558
+        "line": 1559
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -863,7 +863,7 @@
         "entry": "at-edit:ai-donut2circle",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 1362
+        "line": 1363
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1435,7 +1435,7 @@
         "entry": "at-edit:ai-boundary",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 1558
+        "line": 1559
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -1448,7 +1448,7 @@
         "entry": "at-edit:ai-donut2circle",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 1362
+        "line": 1363
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

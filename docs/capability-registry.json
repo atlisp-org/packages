@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T08:49:24+08:00",
+    "generated": "2026-12-29T08:51:17+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -16760,7 +16760,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 入口：按过滤表达式快速选择。\n   键：图层/块/颜色/类型/线型/线宽(宽度)/半径/直径/样式；多条件 AND，值内 OR 用 |，\n   顶层 OR 用 ;，取反用 != 或 <>；通配符；颜色支持多值 1,3 与 bylayer/随层。\n   filter：过滤表达式，nil 表示全图\n   \"ename 列表，失败返回 nil\"\n   \"(at-select:ai-quick \"图层=墙,颜色=1\")\""
+      "doc": "AI 入口：按过滤表达式快速选择。\n   键：图层/块/颜色/类型/线型/线宽(宽度)/半径/直径/样式；多条件 AND，值内 OR 用 |，\n   顶层 OR 用 ;，取反用 != 或 <>；通配符；颜色支持多值 1,3 与 bylayer/随层。\n   filter：过滤表达式，nil 表示全图",
+      "returns": "ename 列表，失败返回 nil",
+      "example": "(at-select:ai-quick \"图层=墙,颜色=1\")"
     },
     {
       "name": "at-select:ai-quick-colors",

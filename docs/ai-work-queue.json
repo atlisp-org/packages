@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 110,
+      "total": 108,
       "by_kind": {
         "compliance-mapping": 26,
         "docstring-missing": 1,
-        "example-missing": 45,
-        "returns-missing": 38
+        "example-missing": 44,
+        "returns-missing": 37
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -946,19 +946,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:at-select:ai-quick",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-select:ai-quick 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-select:ai-quick",
-        "package": "at-select",
-        "source_file": "at-select/quick-sel.lsp",
-        "line": 291
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:at-select:ai-touch",
       "kind": "example-missing",
       "priority": "P2",
@@ -1436,19 +1423,6 @@
         "package": "at-select",
         "source_file": "at-select/quick-sel.lsp",
         "line": 306
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-select:ai-quick",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-select:ai-quick 明确返回值说明",
-      "evidence": {
-        "entry": "at-select:ai-quick",
-        "package": "at-select",
-        "source_file": "at-select/quick-sel.lsp",
-        "line": 291
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

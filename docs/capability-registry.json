@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T18:21:43+08:00",
+    "generated": "2026-12-29T18:41:03+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -451,7 +451,7 @@
     },
     {
       "name": "dev-tools",
-      "version": "1.3.99",
+      "version": "1.3.98",
       "category": "DevelopTools",
       "description": "@lisp package develop and publish tools. It can create compile upload and publish you package.",
       "ai_entries": 0
@@ -18827,7 +18827,7 @@
         "out-file"
       ],
       "source_file": "at-text/att-ext.lsp",
-      "line": 288,
+      "line": 289,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -18850,7 +18850,8 @@
       "write": true,
       "origin": "pkg-files",
       "doc": "块属性转文字（AI 入口，无交互）。\n  把每个块的属性转为独立 TEXT，原块属性被删除，可选删除原块。\n  blocks: 块 ename 列表；del-block: t=同时删除原块。\n  返回创建的文字 ename 列表，失败返回 nil。",
-      "returns": "list 或 nil"
+      "returns": "list 或 nil",
+      "example": "(@text:ai-att2text (pickset:to-list (ssget '((0 . \"INSERT\")))) nil)"
     },
     {
       "name": "@text:ai-attr-refresh",
@@ -19234,7 +19235,7 @@
         "attrs"
       ],
       "source_file": "at-text/att-ext.lsp",
-      "line": 181,
+      "line": 182,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -19969,7 +19970,7 @@
         "blk-name"
       ],
       "source_file": "at-text/att-ext.lsp",
-      "line": 103,
+      "line": 104,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",

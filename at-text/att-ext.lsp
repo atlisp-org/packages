@@ -46,6 +46,7 @@
   blocks: 块 ename 列表；del-block: t=同时删除原块。
   返回创建的文字 ename 列表，失败返回 nil。"
   "list 或 nil"
+  "(@text:ai-att2text (pickset:to-list (ssget '((0 . \"INSERT\")))) nil)"
   (if (null blocks)
     (progn (princ "@text:ai-att2text: blocks 为空") nil)
     (progn

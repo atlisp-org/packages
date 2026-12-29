@@ -9,11 +9,11 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 91,
+      "total": 90,
       "by_kind": {
         "compliance-mapping": 25,
         "docstring-missing": 1,
-        "example-missing": 36,
+        "example-missing": 35,
         "returns-missing": 29
       },
       "registry_entries": 1159,
@@ -554,19 +554,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:@text:ai-att2text",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @text:ai-att2text 补可执行的调用示例",
-      "evidence": {
-        "entry": "@text:ai-att2text",
-        "package": "at-text",
-        "source_file": "at-text/att-ext.lsp",
-        "line": 43
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:@text:ai-exp-text",
       "kind": "example-missing",
       "priority": "P2",
@@ -627,7 +614,7 @@
         "entry": "@text:ai-text2att",
         "package": "at-text",
         "source_file": "at-text/att-ext.lsp",
-        "line": 103
+        "line": 104
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },

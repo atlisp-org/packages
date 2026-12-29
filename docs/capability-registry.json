@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T08:13:33+08:00",
+    "generated": "2026-12-29T08:14:30+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -4652,7 +4652,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：按行列蛇形顺序给指定属性块连续编号，无交互、不弹窗。\n  blkname: 块名或块名列表(可用逗号/分号/空格分隔，如 \"车位,车位-无障碍\")。\n  attname: 块内属性名。\n  start: 起始编号(缺省 1)。\n  ss: 限定范围(选择集或 ename 列表)；**全图传 nil**（AutoLISP 实参不可省略，少传会报“参数太少”）。\n  return: 按编号顺序的块 ename 列表；未找到匹配块或参数不合法返回 nil。\n  说明: 排序规则同 @block:sort-by-snake（成排蛇形，零星车位按列排在最后），\n        行容差取 @block:snake-row-tol，成排阈值取 @block:snake-min-row；\n        编号串按编号配置生成（前后缀、@block:overlay-index）。\n  示例: (@block:ai-number-by-snake"
+      "doc": "AI 调用入口：按行列蛇形顺序给指定属性块连续编号，无交互、不弹窗。\n  blkname: 块名或块名列表(可用逗号/分号/空格分隔，如 \"车位,车位-无障碍\")。\n  attname: 块内属性名。\n  start: 起始编号(缺省 1)。\n  ss: 限定范围(选择集或 ename 列表)；**全图传 nil**（AutoLISP 实参不可省略，少传会报“参数太少”）。\n  说明: 排序规则同 @block:sort-by-snake（成排蛇形，零星车位按列排在最后），\n        行容差取 @block:snake-row-tol，成排阈值取 @block:snake-min-row；\n        编号串按编号配置生成（前后缀、@block:overlay-index）。",
+      "returns": "按编号顺序的块 ename 列表(仅含实际写入编号的块)；未找到匹配块或参数不合法返回 nil。",
+      "example": "(@block:ai-number-by-snake \"车位\" \"NUMBER\" 1 nil)\n   (@block:ai-number-by-snake \"车位,车位-无障碍\" \"NUMBER\" 101 nil)\n   (@block:ai-number-by-snake \"车位\" \"NUMBER\" 1 (ssget))"
     },
     {
       "name": "@block:ai-overlap-blocks",

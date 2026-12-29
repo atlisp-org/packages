@@ -42,7 +42,7 @@
               qs (cdr qs)))))
   ok)
 
-(defun saw-blade:test-run (/ r rad pts)
+(defun saw-blade:test-run (/ r rad pts rr)
   (setq saw-blade:*test-pass* 0
         saw-blade:*test-fail* 0
         saw-blade:*test-fails* nil)
@@ -100,6 +100,29 @@
             pts
             '((8.0 0.0 0.0) (10.0 2.0 0.0) (8.0 2.0 0.0))
             1.0e-6))
+
+        ;; 未动态绑定 rad 时回退到配置 saw-blade:radius
+        (setq rad nil)
+        (setq rr (@::get-config 'saw-blade:radius))
+        (setq pts (saw-blade:calc-fillet-3pts
+                    '((0.0 0.0 0.0) . 0)
+                    '((10.0 0.0 0.0) . 0)
+                    '((10.0 10.0 0.0) . 0)))
+        (saw-blade:test-check "calc-fillet-3pts 未绑定 rad 时取配置半径"
+          (and (numberp rr)
+               (listp pts)
+               (= (length pts) 3)
+               (<= (abs (- (distance (car pts) (caddr pts)) rr)) 1.0e-6)))
+        (setq pts (saw-blade:calc-fillet-pts
+                    '((0.0 0.0 0.0) . 0)
+                    '((10.0 0.0 0.0) . 0)
+                    '((10.0 1.0 0.0) . 0)
+                    '((11.0 11.0 0.0) . 0)))
+        (saw-blade:test-check "calc-fillet-pts 未绑定 rad 时取配置半径"
+          (and (numberp rr)
+               (listp pts)
+               (= (length pts) 3)
+               (<= (abs (- (distance (car pts) (caddr pts)) rr)) 1.0e-6)))
 
         ;; 共线三点无圆角
         (setq rad 1.0)

@@ -25,15 +25,19 @@
 (defun saw-blade:setup (/ res)
   (setq @::tmp-search-str "saw-blade")
   (@::edit-config-dialog))
-(defun saw-blade:calc-fillet-pts (n1 n2 n3 n4 / O pt1 pt2 pt3 pt4 pt-n2 pt-n3)
-    (if(and (setq O (inters
+(defun saw-blade:calc-fillet-pts (n1 n2 n3 n4 / O pt1 pt2 pt3 pt4 pt-n2 pt-n3 r)
+    ;; 优先使用调用方动态绑定的 rad，未绑定时取 saw-blade:radius 配置
+    (setq r (if (numberp rad) rad (@::get-config 'saw-blade:radius)))
+    (if(and (numberp r)
+	    (> r 0)
+	    (setq O (inters
 		     (setq pt1 (polar (car n1)
 				      (+ (angle (car n1)(car n2))
 					 (* -1
 					    (m:sign (geometry:turn-right-p
 						     (car n1)(car n2)(car n3)))
 				      (* 0.5 pi)))
-				   rad
+				   r
 				   ))
 		  (setq pt2 (polar pt1
 				   (angle (car n1)(car n2))
@@ -44,7 +48,7 @@
 					 (m:sign (geometry:turn-right-p
 						  (car n2)(car n3)(car n4)))
 					 (* 0.5 pi)))
-				   rad))
+				   r))
 	       (setq pt4 (polar pt3 (angle (car n4)(car n3))
 				(distance (car n4)(car n2))))))
 	   (setq pt-n2 
@@ -53,17 +57,21 @@
 					 (car n1)(car n2)(car n3)))
 				(* 0.5 pi))
 			     )
-			rad))
+			r))
 	   (setq pt-n3  (polar O (+ (angle (car n3)(car n4))
 				    (* (m:sign (geometry:turn-right-p
 						(car n2)(car n3)(car n4)))
 				       (* 0.5 pi))
 				    )
-			       rad)))
+			       r)))
 	(list pt-n2 pt-n3 O)
       ))
-(defun saw-blade:calc-fillet-3pts (n1 n2 n3 / O pt1 pt2 pt3 pt4 pt-n2 pt-n3)
-    (if(and (setq O
+(defun saw-blade:calc-fillet-3pts (n1 n2 n3 / O pt1 pt2 pt3 pt4 pt-n2 pt-n3 r)
+    ;; 优先使用调用方动态绑定的 rad，未绑定时取 saw-blade:radius 配置
+    (setq r (if (numberp rad) rad (@::get-config 'saw-blade:radius)))
+    (if(and (numberp r)
+	    (> r 0)
+	    (setq O
 		  (inters
 		   (setq pt1 (polar (car n1)
 				    (+ (angle (car n1)(car n2))
@@ -71,7 +79,7 @@
 					  (m:sign (geometry:turn-right-p
 						   (car n1)(car n2)(car n3)))
 					  (* 0.5 pi)))
-				    rad
+				    r
 				    ))
 		   (setq pt2 (polar pt1
 				    (angle (car n1)(car n2))
@@ -82,7 +90,7 @@
 					  (m:sign (geometry:turn-right-p
 						   (car n1)(car n2)(car n3)))
 					  (* 0.5 pi)))
-				    rad))
+				    r))
 		   (setq pt4 (polar pt3 (angle (car n3)(car n2))
 				    (distance (car n3)(car n2))))))
 	    (setq pt-n2 
@@ -91,16 +99,16 @@
 					  (car n1)(car n2)(car n3)))
 				 (* 0.5 pi))
 			      )
-			 rad))
+			 r))
 	    (setq pt-n3  (polar O (+ (angle (car n2)(car n3))
 				    (* (m:sign (geometry:turn-right-p
 						(car n1)(car n2)(car n3)))
 				       (* 0.5 pi))
 				    )
-				rad)))
+				r)))
        (list pt-n2 pt-n3 O)
        ))
-(defun saw-blade:sawtooth (pts / segs res n1 n2 n3 n4 fuzz rad max-angle min-angle maxlength-corner ang)
+(defun saw-blade:sawtooth (pts / segs res n1 n2 n3 n4 fuzz rad max-angle min-angle maxlength-corner ang pts-fillet)
   "路口圆角"
   (setq rad (@::get-config 'saw-blade:radius)
       maxlength-corner  (@::get-config 'saw-blade:maxlength-corner)
@@ -231,7 +239,7 @@
 			    0
 			    0)
   )
-(defun saw-blade:draw-circle-by-params (pt-O m n)
+(defun saw-blade:draw-circle-by-params (pt-O m n / 2pi)
   "pt 位置，m 定位孔数，n齿数"
   ;; 三个同心圆
   (setq 2pi (* pi 2))
@@ -263,7 +271,7 @@
        (@::get-config 'saw-blade:hole-number)
        (@::get-config 'saw-blade:tooth-number)
        )))
-(defun saw-blade:draw-sawtooth (/ pt-start pt-end)
+(defun saw-blade:draw-sawtooth (/ pt-start pt-end pt0 ang)
   (if (and (setq pt-start (getpoint "起点:"))
 	   (setq pt-end  (getpoint pt-start "终点:")))
       (progn

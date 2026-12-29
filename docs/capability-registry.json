@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T08:26:48+08:00",
+    "generated": "2026-12-29T08:27:40+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -7349,7 +7349,7 @@
       "write": true,
       "origin": "pkg-files",
       "doc": "AI 调用：圆改圆环(外径=圆半径, 内径=半径-2*宽度)，返回圆环列表\n参数: ents 圆图元或列表, width 环宽, del 删除原圆(nil=默认删除)",
-      "returns": "圆环图元列表或 nil",
+      "returns": "返回新建圆环(LWPOLYLINE)图元名列表；ents 为空、width 无效(<=0)或没有可转换的圆(非圆或宽度不小于半径)时返回 nil。仅当至少生成一个圆环且 del 非 nil(或省略)时删除原圆。",
       "example": "(at-edit:ai-circle2donut (list (entlast)) 3.0 t)"
     },
     {

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T08:51:17+08:00",
+    "generated": "2026-12-29T08:54:30+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -21280,7 +21280,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：FFD + MaxRects 矩形嵌套排版，无交互，失败返回 nil。\n参数: items ((宽 高 数量)...)、sheet-w/sheet-h 板尺寸、gap 件间距、\n      rotate T 允许旋转 90° / nil 不允许。\n示例: (composing:ai-nest '((400 300 5) (600 200 3)) 1220 2440 10 T)"
+      "doc": "AI 调用入口：FFD + MaxRects 矩形嵌套排版，无交互，失败返回 nil。\n参数: items ((宽 高 数量)...)、sheet-w/sheet-h 板尺寸、gap 件间距、\n      rotate T 允许旋转 90° / nil 不允许。",
+      "returns": "排版结果 ((版次 (件号 x y 宽 高 旋转) ...) ...) 或 nil",
+      "example": "(composing:ai-nest '((400 300 5) (600 200 3)) 1220 2440 10 T)"
     },
     {
       "name": "composing:ai-nest-draw",
@@ -21292,7 +21294,7 @@
         "gap"
       ],
       "source_file": "composing/nest-composing.lsp",
-      "line": 320,
+      "line": 321,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -21309,7 +21311,7 @@
         "sheet-h"
       ],
       "source_file": "composing/nest-composing.lsp",
-      "line": 370,
+      "line": 371,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

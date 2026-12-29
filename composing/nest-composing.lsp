@@ -287,8 +287,9 @@
 (defun composing:ai-nest (items sheet-w sheet-h gap rotate)
   "AI 调用入口：FFD + MaxRects 矩形嵌套排版，无交互，失败返回 nil。
 参数: items ((宽 高 数量)...)、sheet-w/sheet-h 板尺寸、gap 件间距、
-      rotate T 允许旋转 90° / nil 不允许。
-示例: (composing:ai-nest '((400 300 5) (600 200 3)) 1220 2440 10 T)"
+      rotate T 允许旋转 90° / nil 不允许。"
+  "排版结果 ((版次 (件号 x y 宽 高 旋转) ...) ...) 或 nil"
+  "(composing:ai-nest '((400 300 5) (600 200 3)) 1220 2440 10 T)"
   (if (not (and (listp items)
                 (numberp sheet-w)
                 (numberp sheet-h)

@@ -163,9 +163,9 @@ p1/p2: 窗洞两端点。th: 墙厚（nil 取 240）。"
 ents: 墙线（LINE/LWPOLYLINE，双线墙）ename 列表或选择集。
 pt: 墙上靠近开门中心的一点。
 width: 门宽（nil 取 900）。t: 墙厚（nil 取 240）。
-side: 开启方向 1/-1（nil 取 1）。leaves: 1 单扇 2 双扇（nil 取 1）。
-return: 图元 ename 列表（新墙线+门）；无有效墙线返回 nil。
-示例: (at-arch:ai-hole-door (ssget) '(1800 1200) 900 240 1 1)"
+side: 开启方向 1/-1（nil 取 1）。leaves: 1 单扇 2 双扇（nil 取 1）。"
+  "图元 ename 列表（新墙线+门）；无有效墙线返回 nil。"
+  "(at-arch:ai-hole-door (ssget) '(1800 1200) 900 240 1 1)"
   (if (or (null ents) (null pt))
       (progn (princ "ai-hole-door: 参数缺失。") nil)
       (progn

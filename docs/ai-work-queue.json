@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 80,
+      "total": 78,
       "by_kind": {
         "compliance-mapping": 25,
         "docstring-missing": 1,
-        "example-missing": 27,
-        "returns-missing": 27
+        "example-missing": 26,
+        "returns-missing": 26
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -580,19 +580,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:at-arch:ai-hole-door",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-hole-door 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-arch:ai-hole-door",
-        "package": "at-arch",
-        "source_file": "at-arch/win.lsp",
-        "line": 158
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:at-arch:ai-north",
       "kind": "example-missing",
       "priority": "P2",
@@ -927,19 +914,6 @@
         "package": "at-arch",
         "source_file": "at-arch/beam.lsp",
         "line": 32
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-arch:ai-hole-door",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-hole-door 明确返回值说明",
-      "evidence": {
-        "entry": "at-arch:ai-hole-door",
-        "package": "at-arch",
-        "source_file": "at-arch/win.lsp",
-        "line": 158
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

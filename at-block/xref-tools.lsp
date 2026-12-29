@@ -285,9 +285,9 @@ blks: 图元/选择集/列表;p1 p2: 镜像线两端点;strategy 同 @block:ai-b
 
 (defun @block:ai-block-flips (ents p1 p2 keep-src / lst old res e r srcs)
   "AI 调用入口:把实体按镜像线翻转,文字/标注翻回保持可读。
-ents: 图元/选择集/列表;p1 p2: 镜像线两端点;keep-src: 保留源对象(默认 T)。
-返回翻转(镜像)后的图元 ename 列表,失败 nil。
-示例: (@block:ai-block-flips (ssget) '(0 0 0) '(0 1 0) T)"
+ents: 图元/选择集/列表;p1 p2: 镜像线两端点;keep-src: 保留源对象(默认 T)。"
+  "返回翻转(镜像)后的图元 ename 列表,失败 nil。"
+  "(@block:ai-block-flips (ssget \"_X\") '(0 0 0) '(0 1 0) T)"
   (setq lst (@block:xt:to-ename-list ents))
   (setq res nil)
   (if (and p1 p2 (not (equal p1 p2 1e-8)) lst)

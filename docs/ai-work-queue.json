@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 93,
+      "total": 91,
       "by_kind": {
         "compliance-mapping": 25,
         "docstring-missing": 1,
-        "example-missing": 37,
-        "returns-missing": 30
+        "example-missing": 36,
+        "returns-missing": 29
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -409,19 +409,6 @@
         "line": 238
       },
       "acceptance": "doc 非空；registry 重新生成后本项消失"
-    },
-    {
-      "id": "example:@block:ai-block-flips",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @block:ai-block-flips 补可执行的调用示例",
-      "evidence": {
-        "entry": "@block:ai-block-flips",
-        "package": "at-block",
-        "source_file": "at-block/xref-tools.lsp",
-        "line": 286
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
       "id": "example:@pm:ai-atom-name",
@@ -890,19 +877,6 @@
         "line": 1248
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "returns:@block:ai-block-flips",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 @block:ai-block-flips 明确返回值说明",
-      "evidence": {
-        "entry": "@block:ai-block-flips",
-        "package": "at-block",
-        "source_file": "at-block/xref-tools.lsp",
-        "line": 286
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
     },
     {
       "id": "returns:@pm:ai-atom-name",

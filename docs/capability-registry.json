@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T19:35:37+08:00",
+    "generated": "2026-12-29T19:36:25+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -15649,7 +15649,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "读配置，兼容 @::get-config / @:get-config。\nname: 配置项符号，如 '@pm:tukuang、'@pm:tukuang-scale\n返回: 配置项的值，未加载配置接口时返回 nil\n示例: (@pm:ai-config '@pm:tukuang) => \"图框\""
+      "doc": "读配置，兼容 @::get-config / @:get-config。\nname: 配置项符号，如 '@pm:tukuang、'@pm:tukuang-scale",
+      "returns": "配置项的值，未加载配置接口时返回 nil",
+      "example": "(@pm:ai-config '@pm:tukuang)"
     },
     {
       "name": "@pm:ai-detect-frames",

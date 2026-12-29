@@ -9,11 +9,11 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 43,
+      "total": 41,
       "by_kind": {
         "compliance-mapping": 25,
-        "example-missing": 9,
-        "returns-missing": 9
+        "example-missing": 8,
+        "returns-missing": 8
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -410,19 +410,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:@pm:ai-config",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @pm:ai-config 补可执行的调用示例",
-      "evidence": {
-        "entry": "@pm:ai-config",
-        "package": "at-pm",
-        "source_file": "at-pm/frame.lsp",
-        "line": 200
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:@pm:ai-frame-ratio",
       "kind": "example-missing",
       "priority": "P2",
@@ -523,19 +510,6 @@
         "package": "at-pm",
         "source_file": "at-pm/frame.lsp",
         "line": 175
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:@pm:ai-config",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 @pm:ai-config 明确返回值说明",
-      "evidence": {
-        "entry": "@pm:ai-config",
-        "package": "at-pm",
-        "source_file": "at-pm/frame.lsp",
-        "line": 200
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

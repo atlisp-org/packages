@@ -46,8 +46,10 @@ LISP 示例（完整规则/附加检查）：
 
 - **识图事实**：`atlisp.drawing-facts.v1`
   （见 `docs/schemas/atlisp.drawing-facts.v1.schema.json`）：`summary`、`frames`、
-  `layers`、`entities`、`blocks`、`texts`、`tables`、`dimensions`、`rooms`/`doors`/`windows`/`grids`、
-  `issues[]`（每条含 `rule_id/severity/message/evidence/source/confidence`）。
+  `layers`（含颜色/线型/开关/冻结/线宽）、`entities`（含 bbox/geometry/lineweight）、
+  `blocks`、`texts`、`tables`、`dimensions`、`rooms`/`doors`/`windows`/`grids`、
+  `issues[]`（每条含 `rule_id/severity/message/evidence/source/confidence`，内置图签缺字段、
+  图签日期非法 `GOV-TITLE-DATE`、图层 0 图元提醒）。
 - **合规报告**：`atlisp.governance.v1`
   （见 `docs/schemas/atlisp.governance.v1.schema.json`）：`summary.total/score/by_rule/by_code`、
   `violations`、可选 `proxy`/`quality`/`skipped`。

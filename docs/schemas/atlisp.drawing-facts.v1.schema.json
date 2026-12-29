@@ -25,17 +25,50 @@
     },
     "source": {
       "type": "object",
-      "required": ["drawing", "units"],
+      "required": [
+        "drawing",
+        "units"
+      ],
       "properties": {
-        "drawing": {"type": "string"},
-        "path": {"type": ["string", "null"]},
-        "units": {"type": "string"},
-        "scale": {"type": ["string", "null"]},
-        "cad_platform": {"type": ["string", "null"]},
-        "cad_version": {"type": ["string", "null"]},
-        "extractor": {"type": "string"},
-        "extractor_version": {"type": "string"},
-        "privacy": {"type": "object"}
+        "drawing": {
+          "type": "string"
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "units": {
+          "type": "string"
+        },
+        "scale": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cad_platform": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cad_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "extractor": {
+          "type": "string"
+        },
+        "extractor_version": {
+          "type": "string"
+        },
+        "privacy": {
+          "type": "object"
+        }
       }
     },
     "summary": {
@@ -50,35 +83,95 @@
         "table_count"
       ],
       "properties": {
-        "entity_count": {"type": "integer", "minimum": 0},
-        "layer_count": {"type": "integer", "minimum": 0},
-        "block_count": {"type": "integer", "minimum": 0},
-        "frame_count": {"type": "integer", "minimum": 0},
-        "text_count": {"type": "integer", "minimum": 0},
-        "dimension_count": {"type": "integer", "minimum": 0},
-        "table_count": {"type": "integer", "minimum": 0},
-        "room_count": {"type": "integer", "minimum": 0},
-        "door_count": {"type": "integer", "minimum": 0},
-        "window_count": {"type": "integer", "minimum": 0},
-        "issue_count": {"type": "integer", "minimum": 0}
+        "entity_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "layer_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "block_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "frame_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "text_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dimension_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "table_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "room_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "door_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "window_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "issue_count": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     },
     "frames": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["name"],
+        "required": [
+          "name"
+        ],
         "properties": {
-          "name": {"type": "string"},
-          "handle": {"type": "string"},
-          "layout": {"type": ["string", "null"]},
+          "name": {
+            "type": "string"
+          },
+          "handle": {
+            "type": "string"
+          },
+          "layout": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "bbox": {
             "type": "array",
-            "items": {"type": "number"}
+            "items": {
+              "type": "number"
+            }
           },
-          "scale": {"type": ["string", "null"]},
-          "titleblock": {"type": ["object", "null"]},
-          "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+          "scale": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "titleblock": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
         }
       }
     },
@@ -86,15 +179,45 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["name"],
+        "required": [
+          "name"
+        ],
         "properties": {
-          "name": {"type": "string"},
-          "color": {"type": ["string", "integer", "null"]},
-          "linetype": {"type": ["string", "null"]},
-          "frozen": {"type": "boolean"},
-          "off": {"type": "boolean"},
-          "count": {"type": "integer", "minimum": 0},
-          "category": {"type": ["string", "null"]}
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "type": [
+              "string",
+              "integer",
+              "null"
+            ]
+          },
+          "linetype": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "frozen": {
+            "type": "boolean"
+          },
+          "off": {
+            "type": "boolean"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "category": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lineweight": {
+            "type": "number"
+          }
         }
       }
     },
@@ -102,20 +225,43 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["type"],
+        "required": [
+          "type"
+        ],
         "properties": {
-          "type": {"type": "string"},
-          "handle": {"type": "string"},
-          "layer": {"type": "string"},
-          "space": {"type": "string"},
+          "type": {
+            "type": "string"
+          },
+          "handle": {
+            "type": "string"
+          },
+          "layer": {
+            "type": "string"
+          },
+          "space": {
+            "type": "string"
+          },
           "bbox": {
             "type": "array",
-            "items": {"type": "number"}
+            "items": {
+              "type": "number"
+            }
           },
-          "text": {"type": "string"},
-          "block": {"type": "string"},
-          "attribs": {"type": "object"},
-          "geometry": {"type": "object"}
+          "text": {
+            "type": "string"
+          },
+          "block": {
+            "type": "string"
+          },
+          "attribs": {
+            "type": "object"
+          },
+          "geometry": {
+            "type": "object"
+          },
+          "lineweight": {
+            "type": "number"
+          }
         }
       }
     },
@@ -123,15 +269,32 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["name", "count"],
+        "required": [
+          "name",
+          "count"
+        ],
         "properties": {
-          "name": {"type": "string"},
-          "count": {"type": "integer", "minimum": 0},
-          "layer": {"type": ["string", "null"]},
-          "has_attributes": {"type": "boolean"},
+          "name": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "layer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "has_attributes": {
+            "type": "boolean"
+          },
           "attrib_tags": {
             "type": "array",
-            "items": {"type": "string"}
+            "items": {
+              "type": "string"
+            }
           }
         }
       }
@@ -140,15 +303,31 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["content"],
+        "required": [
+          "content"
+        ],
         "properties": {
-          "handle": {"type": "string"},
-          "layer": {"type": "string"},
-          "type": {"type": "string"},
-          "content": {"type": "string"},
-          "x": {"type": "number"},
-          "y": {"type": "number"},
-          "height": {"type": "number"}
+          "handle": {
+            "type": "string"
+          },
+          "layer": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "height": {
+            "type": "number"
+          }
         }
       }
     },
@@ -156,21 +335,40 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["row_count", "col_count"],
+        "required": [
+          "row_count",
+          "col_count"
+        ],
         "properties": {
-          "handle": {"type": "string"},
-          "layer": {"type": "string"},
-          "name": {"type": "string"},
-          "row_count": {"type": "integer", "minimum": 0},
-          "col_count": {"type": "integer", "minimum": 0},
+          "handle": {
+            "type": "string"
+          },
+          "layer": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "row_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "col_count": {
+            "type": "integer",
+            "minimum": 0
+          },
           "rows": {
             "type": "array",
             "items": {
               "type": "array",
-              "items": {"type": "string"}
+              "items": {
+                "type": "string"
+              }
             }
           },
-          "source": {"type": "string"}
+          "source": {
+            "type": "string"
+          }
         }
       }
     },
@@ -178,15 +376,37 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["type"],
+        "required": [
+          "type"
+        ],
         "properties": {
-          "handle": {"type": "string"},
-          "layer": {"type": "string"},
-          "type": {"type": "string"},
-          "text": {"type": ["string", "null"]},
-          "measured": {"type": ["number", "null"]},
-          "x": {"type": "number"},
-          "y": {"type": "number"}
+          "handle": {
+            "type": "string"
+          },
+          "layer": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "measured": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
         }
       }
     },
@@ -194,18 +414,36 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["name"],
+        "required": [
+          "name"
+        ],
         "properties": {
-          "id": {"type": "string"},
-          "name": {"type": "string"},
-          "handle": {"type": "string"},
-          "layer": {"type": "string"},
-          "area": {"type": "number"},
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "handle": {
+            "type": "string"
+          },
+          "layer": {
+            "type": "string"
+          },
+          "area": {
+            "type": "number"
+          },
           "bbox": {
             "type": "array",
-            "items": {"type": "number"}
+            "items": {
+              "type": "number"
+            }
           },
-          "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
         }
       }
     },
@@ -213,17 +451,41 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["type"],
+        "required": [
+          "type"
+        ],
         "properties": {
-          "handle": {"type": "string"},
-          "type": {"type": "string"},
-          "layer": {"type": "string"},
-          "width": {"type": "number"},
+          "handle": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "layer": {
+            "type": "string"
+          },
+          "width": {
+            "type": "number"
+          },
           "bbox": {
             "type": "array",
-            "items": {"type": "number"}
+            "items": {
+              "type": "number"
+            }
           },
-          "room": {"type": ["string", "null"]}
+          "room": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "width_source": {
+            "type": "string",
+            "enum": [
+              "attribute",
+              "block_name"
+            ]
+          }
         }
       }
     },
@@ -231,17 +493,41 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["type"],
+        "required": [
+          "type"
+        ],
         "properties": {
-          "handle": {"type": "string"},
-          "type": {"type": "string"},
-          "layer": {"type": "string"},
-          "width": {"type": "number"},
+          "handle": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "layer": {
+            "type": "string"
+          },
+          "width": {
+            "type": "number"
+          },
           "bbox": {
             "type": "array",
-            "items": {"type": "number"}
+            "items": {
+              "type": "number"
+            }
           },
-          "room": {"type": ["string", "null"]}
+          "room": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "width_source": {
+            "type": "string",
+            "enum": [
+              "attribute",
+              "block_name"
+            ]
+          }
         }
       }
     },
@@ -249,12 +535,22 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["name"],
+        "required": [
+          "name"
+        ],
         "properties": {
-          "name": {"type": "string"},
-          "direction": {"type": "string"},
-          "coordinate": {"type": "number"},
-          "handle": {"type": "string"}
+          "name": {
+            "type": "string"
+          },
+          "direction": {
+            "type": "string"
+          },
+          "coordinate": {
+            "type": "number"
+          },
+          "handle": {
+            "type": "string"
+          }
         }
       }
     },
@@ -262,27 +558,64 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["rule_id", "severity", "message"],
+        "required": [
+          "rule_id",
+          "severity",
+          "message"
+        ],
         "properties": {
-          "rule_id": {"type": "string"},
-          "severity": {"enum": ["info", "warning", "error", "critical"]},
-          "message": {"type": "string"},
-          "evidence": {"type": "object"},
-          "source": {"type": "string"},
-          "confidence": {"type": "number", "minimum": 0, "maximum": 1},
-          "suggestion": {"type": "string"},
-          "category": {"type": "string"}
+          "rule_id": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "warning",
+              "error",
+              "critical"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "object"
+          },
+          "source": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "suggestion": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          }
         }
       }
     },
     "provenance": {
       "type": "object",
       "properties": {
-        "pipeline": {"type": "string"},
-        "vision_used": {"type": "boolean"},
-        "model": {"type": "string"},
-        "extractor_version": {"type": "string"},
-        "note": {"type": "string"}
+        "pipeline": {
+          "type": "string"
+        },
+        "vision_used": {
+          "type": "boolean"
+        },
+        "model": {
+          "type": "string"
+        },
+        "extractor_version": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
       }
     }
   }

@@ -608,9 +608,9 @@ xref: 外部参照的 INSERT 图元或参照名;blk-name: 块名(同时作为图
                              res name new i)
   "AI 调用入口:按条件把实体写成独立 dwg,并在原图以外部参照插入(原实体被移除)。
 filter: 条件串,如 \"layer=条件图;block=门*\"、\"type=LINE\",nil/空表示全部实体。
-out-dir: 输出目录,默认当前图形目录;prefix: 文件名前缀,默认 xref。
-返回 ((xref-ename . dwg路径) ...) 列表;无匹配或写块失败返回 nil。
-示例: (@block:ai-batch-xref \"layer=条件图\" \"D:/proj\" \"条件图\")"
+out-dir: 输出目录,默认当前图形目录;prefix: 文件名前缀,默认 xref。"
+  "((xref-ename . dwg路径) ...) 列表;无匹配或写块失败返回 nil"
+  "(@block:ai-batch-xref \"layer=条件图\" \"D:/proj\" \"条件图\")"
   (setq flt (@block:xt:parse-filter filter))
   (setq ss (ssget "x" flt))
   (cond

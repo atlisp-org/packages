@@ -142,9 +142,9 @@ p1: 折断线起点（list x y [z]）。
 p2: 折断线终点（list x y [z]）。
 teeth: 锯齿数（整数，nil 取 10）。
 amp: 振幅（mm）；nil 取总长 1/12。
-gap: 两线间距（mm）；nil 取 (at-arch:ts 100)。
-return: 创建实体 ename 列表；缺参或两点重合返回 nil。
-示例: (at-arch:ai-break-line '(0 0) '(4000 0) nil nil nil)"
+gap: 两线间距（mm）；nil 取 (at-arch:ts 100)。"
+  "创建实体 ename 列表（两条平行锯齿线）；缺参、两点距离过小或实体创建失败返回 nil。"
+  "(at-arch:ai-break-line '(0 0) '(4000 0) nil nil nil)"
   (if (or (null p1) (null p2))
       (progn (princ "ai-break-line: p1/p2 缺失。") nil)
       (progn

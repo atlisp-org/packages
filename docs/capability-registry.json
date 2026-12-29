@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T08:20:10+08:00",
+    "generated": "2026-12-29T08:20:49+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -1559,7 +1559,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：折断线。在 p1 与 p2 之间生成两条平行锯齿折断线\n（平面折断表示）。\np1: 折断线起点（list x y [z]）。\np2: 折断线终点（list x y [z]）。\nteeth: 锯齿数（整数，nil 取 10）。\namp: 振幅（mm）；nil 取总长 1/12。\ngap: 两线间距（mm）；nil 取 (at-arch:ts 100)。\nreturn: 创建实体 ename 列表；缺参或两点重合返回 nil。\n示例: (at-arch:ai-break-line '(0 0) '(4000 0) nil nil nil)"
+      "doc": "AI 入口：折断线。在 p1 与 p2 之间生成两条平行锯齿折断线\n（平面折断表示）。\np1: 折断线起点（list x y [z]）。\np2: 折断线终点（list x y [z]）。\nteeth: 锯齿数（整数，nil 取 10）。\namp: 振幅（mm）；nil 取总长 1/12。\ngap: 两线间距（mm）；nil 取 (at-arch:ts 100)。",
+      "returns": "创建实体 ename 列表（两条平行锯齿线）；缺参、两点距离过小或实体创建失败返回 nil。",
+      "example": "(at-arch:ai-break-line '(0 0) '(4000 0) nil nil nil)"
     },
     {
       "name": "at-arch:ai-column",

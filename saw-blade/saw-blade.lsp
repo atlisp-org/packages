@@ -239,6 +239,16 @@
 			    0
 			    0)
   )
+(defun saw-blade:hole-dist-radius nil
+  "定位孔分布圆半径（取 saw-blade:hole-diameter 的一半）。
+示例: (saw-blade:hole-dist-radius) => 125.0（默认配置）"
+  (* 0.5 (@::get-config 'saw-blade:hole-diameter)))
+(defun saw-blade:hole-center-pts (pt-O m / r 2pi)
+  "返回定位孔圆心列表：在以 pt-O 为圆心、hole-diameter/2 为半径的分布圆上均布 m 个点。
+参数: pt-O 分布圆圆心，m 定位孔数；示例: (saw-blade:hole-center-pts '(0 0 0) 6)"
+  (setq r (saw-blade:hole-dist-radius)
+        2pi (* pi 2))
+  (mapcar '(lambda(x)(polar pt-O x r)) (list:range 0 2pi (/ 2pi m))))
 (defun saw-blade:draw-circle-by-params (pt-O m n / 2pi)
   "pt 位置，m 定位孔数，n齿数"
   ;; 三个同心圆
@@ -250,9 +260,9 @@
 	    (@::get-config 'saw-blade:inner-diameter)
 	    (@::get-config 'saw-blade:hole-diameter)
 	    (@::get-config 'saw-blade:outer-diameter))))
-  ;; m个定位孔
+  ;; m个定位孔（半径跟随分布圆，即 hole-diameter/2）
   (entity:make-circle
-   (mapcar '(lambda(x)(polar pt-O x 125.0)) (list:range 0 2pi (/ 2pi m)))
+   (saw-blade:hole-center-pts pt-O m)
    (* 0.5 (@::get-config 'saw-blade:hole-d)))
   ;; 剧齿n
   (mapcar '(lambda(x / pt0)

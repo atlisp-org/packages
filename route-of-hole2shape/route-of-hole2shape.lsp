@@ -14,44 +14,89 @@
     ("PL圆分色" "(route-of-hole2shape:bianbie)")
     )))
 
-(defun route-of-hole2shape:config (/ res)
-  "工程管理基本信息"
-  (setq res 
-	(ui:input "配置信息"
-		  (mapcar '(lambda (x) (list (strcase (vl-symbol-name (car x)) T)(cadr x)(cddr x)))
-			  (vl-remove-if '(lambda (x) (not (wcmatch (vl-symbol-name (car x)) "ROUTE-OF-HOLE2SHAPE:*")))
-					(if @:*config.db*
-					    @:*config.db* (@:load-config))))))
-  (foreach res% res
-   	   (@:set-config (read (car res%)) (cdr res%)))
-  )
-(defun route-of-hole2shape:input-offset (/ res)
-  "工程管理基本信息"
-  (setq res 
-	(ui:input "配置信息"
-		  (mapcar '(lambda (x) (list (strcase (vl-symbol-name (car x)) T)(cadr x)(cddr x)))
-			  (vl-remove-if '(lambda (x) (not (wcmatch (vl-symbol-name (car x)) "ROUTE-OF-HOLE2SHAPE:OFFSET")))
-					(if @:*config.db*
-					    @:*config.db* (@:load-config))))))
-  (foreach res% res
-   	   (@:set-config (read (car res%)) (cdr res%)))
-  )
+(defun route-of-hole2shape:input-cancel (fn / v)
+  "执行交互输入函数 fn；用户取消或按 ESC 等错误时返回 nil，正常返回输入值。
+示例: (route-of-hole2shape:input-cancel (function (lambda () (entsel))))"
+  (setq v (vl-catch-all-apply fn nil))
+  (if (vl-catch-all-error-p v) nil v))
 
-(defun route-of-hole2shape:menu-route (/ pt-c pt-pl clockwise offset i new-pts ent-shape)
-  (push-var nil)
-  (setq pt-c (entity:getdxf (car (entsel "选择圆：")) 10))
-  (setvar "osmode" 16383)
-  (setq pt-pl (getpoint pt-c "选择多段线:"))
-  (pop-var)
-  (setq ent-shape (car(pickset:to-list(ssget pt-pl '((0 . "lwpolyline"))))))
-  (setq clockwise (ui:confirm "顺时针方向点确定，逆时针点取消."))
-  (route-of-hole2shape:input-offset)
-  (setq offset (@:get-config 'route-of-hole2shape:offset))
-  (route-of-hole2shape:route pt-c ent-shape clockwise offset nil))
+(defun route-of-hole2shape:config (/ res res%)
+  "打开包配置对话框；确认后保存配置返回 T，取消返回 nil。"
+  (setq res
+	(route-of-hole2shape:input-cancel
+	 '(lambda ()
+	    (ui:input "配置信息"
+		      (mapcar '(lambda (x) (list (strcase (vl-symbol-name (car x)) T)(cadr x)(cddr x)))
+			      (vl-remove-if '(lambda (x) (not (wcmatch (vl-symbol-name (car x)) "ROUTE-OF-HOLE2SHAPE:*")))
+					    (if @:*config.db*
+						@:*config.db* (@:load-config))))))))
+  (if (null res)
+      (progn (princ "\n已取消。") nil)
+    (progn
+      (foreach res% res
+	(@:set-config (read (car res%)) (cdr res%)))
+      T)))
+
+(defun route-of-hole2shape:input-offset (/ res res%)
+  "打开偏移量设置对话框；确认后保存配置返回 T，取消返回 nil。"
+  (setq res
+	(route-of-hole2shape:input-cancel
+	 '(lambda ()
+	    (ui:input "配置信息"
+		      (mapcar '(lambda (x) (list (strcase (vl-symbol-name (car x)) T)(cadr x)(cddr x)))
+			      (vl-remove-if '(lambda (x) (not (wcmatch (vl-symbol-name (car x)) "ROUTE-OF-HOLE2SHAPE:OFFSET")))
+					    (if @:*config.db*
+						@:*config.db* (@:load-config))))))))
+  (if (null res)
+      (progn (princ "\n已取消。") nil)
+    (progn
+      (foreach res% res
+	(@:set-config (read (car res%)) (cdr res%)))
+      T)))
+
+(defun route-of-hole2shape:menu-route (/ pt-c pt-pl clockwise offset ent-shape sel ss r)
+  (setq sel (route-of-hole2shape:input-cancel
+	      '(lambda () (entsel "\n选择圆："))))
+  (if (null sel)
+      (progn (princ "\n未选择圆，已取消。") nil)
+    (progn
+      (setq pt-c (entity:getdxf (car sel) 10))
+      (if (null pt-c)
+	  (progn (princ "\n所选对象无效，已取消。") nil)
+	(progn
+	  (setq pt-pl
+		(@:with-state '("OSMODE")
+		  (function
+		   (lambda ()
+		     (setvar "osmode" 16383)
+		     (route-of-hole2shape:input-cancel
+		      '(lambda () (getpoint pt-c "\n选择多段线:")))))))
+	  (if (vl-catch-all-error-p pt-pl) (setq pt-pl nil))
+	  (if (null pt-pl)
+	      (progn (princ "\n未选择多段线，已取消。") nil)
+	    (progn
+	      (setq ss (route-of-hole2shape:input-cancel
+			'(lambda () (ssget pt-pl '((0 . "lwpolyline"))))))
+	      (setq ent-shape (if ss (car (pickset:to-list ss)) nil))
+	      (if (null ent-shape)
+		  (progn (princ "\n未找到多段线，已取消。") nil)
+		(progn
+		  (setq r (vl-catch-all-apply
+			   '(lambda ()
+			      (ui:confirm "顺时针方向点确定，逆时针点取消."))))
+		  (if (vl-catch-all-error-p r)
+		      (progn (princ "\n已取消。") nil)
+		    (progn
+		      (setq clockwise r)
+		      (if (null (route-of-hole2shape:input-offset))
+			  (progn (princ "\n已取消。") nil)
+			(progn
+			  (setq offset (@:get-config 'route-of-hole2shape:offset))
+			  (route-of-hole2shape:route pt-c ent-shape clockwise offset nil))))))))))))))
 
 (defun route-of-hole2shape:route (pt-c ent-pl clockwise offset closeto?
 				       / ent-shape ent-pts pt-closeto
-				       convexity closed? ent-route)
+				       convexity closed? ent-route result)
   ;; closeto? T 为曲线上的任意点， nil 为曲线上的顶点
   ;;选择多段线
   ;; 方向不同 正负不同
@@ -60,7 +105,12 @@
 	    (@:get-config  'ROUTE-OF-HOLE2SHAPE:color)
 	    nil nil)
   (if (null offset) (setq offset (@:get-config 'route-of-hole2shape:offset)))
-  (setq ent-shape (route-of-hole2shape:offset-shape ent-pl offset))
+  ;; 计算过程包裹在状态保护中：异常时恢复 OSMODE，随后清理临时偏移多段线
+  (setq result
+	(@:with-state '("OSMODE")
+	  (function
+	   (lambda ()
+	     (setq ent-shape (route-of-hole2shape:offset-shape ent-pl offset))
   (setq closed? (entity:getdxf ent-shape 70))
   ;; 逆时针点序不对
   (if (and (/= (curve:clockwisep ent-shape)
@@ -161,19 +211,27 @@
   ;; (princ new-convexity)(princ "\n")
   ;; (princ new-pts)(princ "\n")
   ;;(curve:ptoncurve pt ;; 顺时针为 红，逆时针为
-  (push-var nil)
-  (setvar "osmode" 0)
-  (setq ent-route
-	(entity:putdxf
-	 (entity:putdxf
-	  (entity:make-lwpline-bold
-	   new-pts new-convexity nil closed? 0)
-	  62 222);; (if clockwise 1 2))
-	 8 (@:get-config 'route-of-hole2shape:layer)))
-  (entdel ent-shape)
-  (pop-var)
-  ent-route
-  )
+	     (setvar "osmode" 0)
+	     (setq ent-route
+		   (entity:make-lwpline-bold
+		    new-pts new-convexity nil closed? 0))
+	     (setq ent-route (entity:putdxf ent-route 62 222))
+	     (setq ent-route
+		   (entity:putdxf ent-route 8 (@:get-config 'route-of-hole2shape:layer)))
+	     (entdel ent-shape)
+	     (setq ent-shape nil)
+	     ent-route))))
+  (if ent-shape
+      (progn
+	(vl-catch-all-apply 'entdel (list ent-shape))
+	(setq ent-shape nil)))
+  (if (vl-catch-all-error-p result)
+      (progn
+	(if ent-route
+	    (vl-catch-all-apply 'entdel (list ent-route)))
+	(princ (strcat "\n生成刀路失败：" (vl-catch-all-error-message result)))
+	nil)
+    result))
 
 ;; 曲线偏移
 (defun route-of-hole2shape:offset-shape (ent offset / off)
@@ -197,52 +255,84 @@
 		       (< (distance pt x)(distance pt y))))))
 ;; 过程
 ;; 1. 根据 :offset 生成shape; 2. shape 内有 hole 的，连接 hole (最近点)
-(defun route-of-hole2shape:auto (/ clockwise shapes hole-ent offset vertexs)
+(defun route-of-hole2shape:auto (/ clockwise shapes hole-ent offset vertexs ss r)
   (@:help (strcat "自动刀路:\n"
 		  " 1. 选择刀路方向，顺时针 or 逆时针\n"
 		  " 2. 设置偏移量\n"
 		  " 3. 选择 shape "))
-  (setq clockwise (ui:confirm "顺时针方向点确定，逆时针点取消."))
-  (route-of-hole2shape:input-offset)
-  (setq offset (@:get-config 'route-of-hole2shape:offset))
-  (setq shapes (pickset:to-list (ssget '((0 . "LWPOLYLINE")(70 . 1)))))
-  
-  (foreach shape% shapes
-	   (if (curve:pline-3dpoints shape%)
-	       (progn
-		 (setq hole-ent (car (pickset:to-list (ssget "WP" (curve:pline-3dpoints shape%) '((0 . "circle"))))))
-		 (if hole-ent
-		     (progn
-		       (print "发现内部孔,准备生成刀路")
-		       (route-of-hole2shape:route (entity:getdxf hole-ent 10) shape% clockwise offset T))
-		   (progn
-		     (if (curve:lwpl-is-circle-p shape%)
-			 (progn
-			   (setq vertexs (curve:pline-3dpoints shape%))
-			   (route-of-hole2shape:route (curve:bulge2O (car vertexs)(cadr vertexs)(car (curve:pline-convexity shape%)))
-						      shape% clockwise offset T))
-		       (princ "没有发现内部孔，跳过。")))
-		   )))))
+  (setq r (vl-catch-all-apply
+	    '(lambda () (ui:confirm "顺时针方向点确定，逆时针点取消."))))
+  (if (vl-catch-all-error-p r)
+      (progn (princ "\n已取消。") nil)
+    (progn
+      (setq clockwise r)
+      (if (null (route-of-hole2shape:input-offset))
+	  (progn (princ "\n已取消。") nil)
+	(progn
+	  (setq offset (@:get-config 'route-of-hole2shape:offset))
+	  (setq ss (route-of-hole2shape:input-cancel
+		     '(lambda () (ssget '((0 . "LWPOLYLINE")(70 . 1))))))
+	  (setq shapes (if ss (pickset:to-list ss) nil))
+	  (if (null shapes)
+	      (progn (princ "\n未选择多段线，已取消。") nil)
+	    (progn
+	      (setq r
+		    (vl-catch-all-apply
+		     '(lambda ()
+			(foreach shape% shapes
+			  (if (curve:pline-3dpoints shape%)
+			      (progn
+				(setq hole-ent
+				      (car (pickset:to-list
+					    (ssget "WP"
+						   (curve:pline-3dpoints shape%)
+						   '((0 . "circle"))))))
+				(if hole-ent
+				    (progn
+				      (print "发现内部孔,准备生成刀路")
+				      (route-of-hole2shape:route
+				       (entity:getdxf hole-ent 10)
+				       shape% clockwise offset T))
+				  (if (curve:lwpl-is-circle-p shape%)
+				      (progn
+					(setq vertexs (curve:pline-3dpoints shape%))
+					(route-of-hole2shape:route
+					 (curve:bulge2O (car vertexs)
+							(cadr vertexs)
+							(car (curve:pline-convexity shape%)))
+					 shape% clockwise offset T))
+				    (princ "没有发现内部孔，跳过。")))))))))
+	      (if (vl-catch-all-error-p r)
+		  (princ (strcat "\n自动刀路处理出错：" (vl-catch-all-error-message r)))
+		(princ)))))))))
 
 
-(defun route-of-hole2shape:remove-route ()
+(defun route-of-hole2shape:remove-route (/ ss)
   (@:help (strcat "框选要删除的刀路线。"))
-  (mapcar 'entdel
-	  (pickset:to-list
-	   (ssget (list '(0 . "lwpolyline")
-			(cons 8 (@:get-config 'ROUTE-OF-HOLE2SHAPE:layer))))))
-  (princ))
-	   
-(defun route-of-hole2shape:c2pl (/ circles)
+  (setq ss (route-of-hole2shape:input-cancel
+	     '(lambda ()
+		(ssget (list '(0 . "lwpolyline")
+			     (cons 8 (@:get-config 'ROUTE-OF-HOLE2SHAPE:layer)))))))
+  (if (null ss)
+      (progn (princ "\n未选择刀路，已取消。") nil)
+    (progn
+      (mapcar 'entdel (pickset:to-list ss))
+      (princ))))
+
+(defun route-of-hole2shape:c2pl (/ circles ss)
   (@:help (strcat "把圆转换为多段线。\n"))
   (prompt "请选择要进行转换的圆:")
-  (setq circles (pickset:to-list(ssget '((0 . "circle")))))
-  (if (< (@:get-config 'route-of-hole2shape:c2pl-vertex) 2)
-      (@:set-config 'route-of-hole2shape:c2pl-vertex 4))
-  (mapcar '(lambda (x) (curve:circle2lwpl x (fix (@:get-config 'route-of-hole2shape:c2pl-vertex))))  circles)
-  (mapcar 'entdel circles)
-  (princ)
-  )
+  (setq ss (route-of-hole2shape:input-cancel
+	     '(lambda () (ssget '((0 . "circle"))))))
+  (setq circles (if ss (pickset:to-list ss) nil))
+  (if (null circles)
+      (progn (princ "\n未选择圆，已取消。") nil)
+    (progn
+      (if (< (@:get-config 'route-of-hole2shape:c2pl-vertex) 2)
+	  (@:set-config 'route-of-hole2shape:c2pl-vertex 4))
+      (mapcar '(lambda (x) (curve:circle2lwpl x (fix (@:get-config 'route-of-hole2shape:c2pl-vertex))))  circles)
+      (mapcar 'entdel circles)
+      (princ))))
 (defun route-of-hole2shape:show-clockwise ()
   (foreach x  (pickset:to-list
 	       (ssget "x" (list '(0 . "lwpolyline")
@@ -262,13 +352,19 @@
 	       ;; 	 )
 	       )
   (princ))
-(defun ROUTE-OF-HOLE2SHAPE:bianbie ()
-  (foreach ent% (pickset:to-list (ssget '((0 . "lwpolyline,circle"))))
-	   (cond
-	    ((= "CIRCLE" (entity:getdxf ent% 0))
-	     (entity:putdxf ent% 62 1))
-	    ((= "LWPOLYLINE" (entity:getdxf ent% 0))
-	     (entity:putdxf ent% 62 2)))))
+(defun ROUTE-OF-HOLE2SHAPE:bianbie (/ ss)
+  (setq ss (route-of-hole2shape:input-cancel
+	     '(lambda () (ssget '((0 . "lwpolyline,circle"))))))
+  (if (null ss)
+      (progn (princ "\n未选择对象，已取消。") nil)
+    (progn
+      (foreach ent% (pickset:to-list ss)
+	(cond
+	 ((= "CIRCLE" (entity:getdxf ent% 0))
+	  (entity:putdxf ent% 62 1))
+	 ((= "LWPOLYLINE" (entity:getdxf ent% 0))
+	  (entity:putdxf ent% 62 2))))
+      (princ))))
 
 ;; 判断点是否在多段线顶点围成的多边形内（射线法，供 ai-auto 匹配孔与形状）
 (defun route-of-hole2shape:pt-in-poly-p (pt pts / inside i j n xi yi xj yj py)

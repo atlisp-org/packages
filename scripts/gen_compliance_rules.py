@@ -144,8 +144,9 @@ def build_rules():
         description="TEXT/MTEXT/ATTRIB 文字包含禁用词时报错",
         keys=["words"],
         thresholds={"words": quoted_list(ft.group(1))},
-        status="example-not-verified", needs_mapping=True,
-        source="at-validate/rules.lsp at-validate:default-rules（禁用词示例）")
+        status="example-not-verified", needs_mapping=False,
+        source="at-validate/rules.lsp at-validate:default-rules 规则引擎；words=(\"待定\" \"待补充\") 为内置示例值（待专业校核）；映射类型：项目治理规则（无直接国家强制条款），候选原则性参考：GB/T 50001-2017《房屋建筑制图统一标准》5 字体 5.0.1、5.0.2、5.0.5、术语 2.0.3 及条文说明 12.6 工程图纸文件夹 12.6.2",
+        notes="示例值，待专业校核：内置 words（待定、待补充）来自 at-validate/rules.lsp 默认规则示例，属项目/院标制图治理约定，用于拦截图纸文字中遗留的占位/待补充用词；规范不能直接推出禁用词清单（candidate-needs-professional-review）。候选国家标准仅提供原则性参考：GB/T 50001-2017 5.0.1 要求图纸上书写的文字、数字或符号应笔画清晰、字体端正、排列整齐，标点符号应清楚正确；5.0.2 给出文字字高选用系列；5.0.5 规定字母、数字宜优先采用 TrueType 字体中的 Roman 字型；术语 2.0.3 定义字体为文字的风格式样；条文说明 12.6.2 说明工程图纸文件夹用汉字、英文字母、数字和连字符“-”的组合均允许，仅规定汉字与英文字母不宜混用。上述条款未规定禁用词清单或词汇白名单，实际 words 清单须结合项目/院标文字与用语治理制度专业复核确定。")
     add(id="LAYER", package="at-validate", source_file="at-validate/rules.lsp",
         symbol="at-validate:check-rules", line=line_of("at-validate/rules.lsp", '(= rtype "layer-whitelist")'),
         rule_type="layer-whitelist", code="LAYER",

@@ -1,6 +1,6 @@
 {
   "schema": "atlisp.compliance-rule.v1",
-  "generated": "2026-12-29T18:18:44+08:00",
+  "generated": "2026-12-29T18:19:35+08:00",
   "source": {
     "description": "从 packages 源码抽取的合规/治理规则资产：违规码、阈值、出处与校核状态；示例值不冒充规范强条。",
     "packages": [
@@ -123,8 +123,9 @@
         ]
       },
       "status": "example-not-verified",
-      "needs_mapping": true,
-      "source": "at-validate/rules.lsp at-validate:default-rules（禁用词示例）"
+      "needs_mapping": false,
+      "source": "at-validate/rules.lsp at-validate:default-rules 规则引擎；words=(\"待定\" \"待补充\") 为内置示例值（待专业校核）；映射类型：项目治理规则（无直接国家强制条款），候选原则性参考：GB/T 50001-2017《房屋建筑制图统一标准》5 字体 5.0.1、5.0.2、5.0.5、术语 2.0.3 及条文说明 12.6 工程图纸文件夹 12.6.2",
+      "notes": "示例值，待专业校核：内置 words（待定、待补充）来自 at-validate/rules.lsp 默认规则示例，属项目/院标制图治理约定，用于拦截图纸文字中遗留的占位/待补充用词；规范不能直接推出禁用词清单（candidate-needs-professional-review）。候选国家标准仅提供原则性参考：GB/T 50001-2017 5.0.1 要求图纸上书写的文字、数字或符号应笔画清晰、字体端正、排列整齐，标点符号应清楚正确；5.0.2 给出文字字高选用系列；5.0.5 规定字母、数字宜优先采用 TrueType 字体中的 Roman 字型；术语 2.0.3 定义字体为文字的风格式样；条文说明 12.6.2 说明工程图纸文件夹用汉字、英文字母、数字和连字符“-”的组合均允许，仅规定汉字与英文字母不宜混用。上述条款未规定禁用词清单或词汇白名单，实际 words 清单须结合项目/院标文字与用语治理制度专业复核确定。"
     },
     {
       "id": "LAYER",

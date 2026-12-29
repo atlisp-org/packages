@@ -41,6 +41,13 @@
   中启动，不可用或报错时回退 `(startapp exe)`；两种方式均失败时在
   `ext:launch` 输出“请手工运行: <程序路径>”并返回 `nil`。保留 `ext:launch`
   签名、`cmdecho` 恢复正常值与既有返回值约定；同步更新 README 与测试说明）
+- [x] ✅ P1 进程检测与复用。（2026-12-30 完成：在 `launcher.lsp` 新增纯匹配
+  函数 `ext:process-entry-match-p`（忽略大小写与路径，按可执行文件名匹配），
+  `ext:process-running-p` 通过 `vl-catch-all-apply` 调用 `sys:list-process-name`
+  并校验返回为列表、异常时降级返回 `nil`；`ext:launch` 在下载/启动前先检测，
+  已运行则输出“<程序名>已在运行。”并直接返回 `T`，跳过下载与重复启动。
+  `xgjmtxcx:open`/`xgjmtxcx:ai-launch`/`xgjmtxcx:running-p` 继续复用该能力，
+  保留既有签名、提示与返回约定）
 
 ## 已知问题
 
@@ -50,9 +57,10 @@
 
 ### P1
 
-- **无进程检测/重复启动保护**：每次调用 `xgjmtxcx:open` 都直接 `start-bg`，
-  未通过 `sys:list-process-name` 判断 `XGJMTXCXGJ_V1.0.EXE` 是否已运行，重复
-  点击菜单会拉起多个外部程序实例。
+- **无进程检测/重复启动保护**（已解决，见扩展点进程检测与复用）：`ext:launch`
+  在下载和启动前通过 `sys:list-process-name` 按可执行文件名忽略大小写检测
+  `XGJMTXCXGJ_V1.0.EXE` 是否已运行，已运行则输出提示并直接返回 `T`，不再重复
+  启动；接口不存在或异常时降级为未检测到（不阻止启动）。
 - **仅 Windows 可用**：外部程序为 Windows `.exe`，macOS/Linux 或非 Windows
   宿主无可用分支；代码也未做平台判断。
 - **无 AI / 无交互状态入口**（已解决，见扩展点状态查询 / AI 入口）：已提供
@@ -85,7 +93,7 @@
 
 | 优先级 | 扩展点 | 落点 | 说明 |
 |---|---|---|---|
-| P1 | 进程检测与复用 | `xgjmtxcx.lsp` | 参考 `alt-run:running-p`，用 `sys:list-process-name` 大小写不敏感匹配 `XGJMTXCXGJ_V1.0.EXE`，接口不存在时用 `vl-catch-all-apply` 降级；已运行则提示并跳过启动 |
+| P1 | ✅ 进程检测与复用 | `xgjmtxcx.lsp` / `launcher.lsp` | 已完成：`ext:process-entry-match-p` 按可执行文件名忽略大小写匹配，`ext:process-running-p` 用 `vl-catch-all-apply` 调用 `sys:list-process-name` 并在接口不存在/异常时降级返回 `nil`；`ext:launch` 在下载/启动前检测到进程已运行即提示并返回 `T` 跳过启动，`xgjmtxcx:running-p` 复用同一检测 |
 | P1 | ✅ 状态查询 / AI 入口 | `xgjmtxcx.lsp` / `README.md` | 已完成：新增 `xgjmtxcx:ai-status`（返回 EXE 是否存在、路径、是否运行，字符串键 alist）与 `xgjmtxcx:ai-launch`（无模态框，失败 `princ` 返回 nil），并在 README 补 `## AI 调用` 表 |
 | P1 | ✅ 抽取公共外部启动器 | `xgjmtxcx/launcher.lsp` / `pkg.lsp` | 已完成：在本包提供公共入口 `ext:launch`（检查→下载→进程检测→启动→失败提示→状态恢复）、`ext:process-running-p` 与 `ext:basename`，`xgjmtxcx:open`/`ai-launch`/`running-p` 统一复用；因修改范围限本包，暂未改其他包引用 |
 | P1 | ✅ 启动方式兜底 | `launcher.lsp` | 已完成：`ext:start-exe` 优先 `start-bg`（`getcname` 预检 + `vl-catch-all-apply`），不可用或报错时回退 `(startapp exe)`；均失败由 `ext:launch` 提示用户手工运行程序完整路径并返回 `nil` |
@@ -157,3 +165,7 @@ git -c core.whitespace=cr-at-eol diff --check
 - 2026-12-30 P1 启动方式兜底：`launcher.lsp` 通过 `atlisp-lint --only-errors`
   （0 error）与 `git diff --check`；`ext:start-exe` 的 `start-bg` 预检/回退
   `startapp`/手工路径提示分支按源码核对，真机回归仍见第 3 节。
+- 2026-12-30 P1 进程检测与复用：`launcher.lsp` / `xgjmtxcx.lsp` 通过
+  `atlisp-lint --only-errors`（0 error）与 `git diff --check`；
+  `ext:process-entry-match-p` 的路径/大小写匹配与 `ext:launch` 已运行跳过
+  分支按源码核对，真机回归仍见第 3 节第 4 步（已有实例时不再重复启动）。

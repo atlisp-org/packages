@@ -12,7 +12,7 @@
 
 | 文件 | 说明 |
 |------|------|
-| `launcher.lsp` | 公共外部程序启动器 `ext:launch`（检查/下载/进程检测/启动/状态恢复）、`ext:start-exe`（`start-bg` 不可用时回退 `startapp`）与 `ext:process-running-p` |
+| `launcher.lsp` | 公共外部程序启动器 `ext:launch`（检查/下载/进程检测/启动/状态恢复）、`ext:start-exe`（`start-bg` 不可用时回退 `startapp`）、`ext:process-running-p` 与 `ext:process-entry-match-p`（按文件名忽略大小写匹配进程） |
 | `xgjmtxcx.lsp` | 主程序，注册菜单、定位/下载并启动外部 EXE 工具，提供状态查询与 AI 入口 |
 
 ## 依赖

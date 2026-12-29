@@ -13,19 +13,31 @@
             (strcat base extension)
             base))))
 
+(defun ext:process-entry-match-p (name target / base)
+  "判断进程名 name 是否与目标可执行文件名 target 匹配（忽略大小写与路径）。
+参数不是非空字符串时返回 nil。
+示例: (ext:process-entry-match-p \"C:/a/TOOL.EXE\" \"tool.exe\") => T"
+  (if (and (= (type name) 'STR) (= (type target) 'STR)
+           (/= name "") (/= target ""))
+      (progn
+        (setq base (ext:basename name))
+        (if (and base (= (strcase base) (strcase target)))
+            T))))
+
 (defun ext:process-running-p (exe-name / target processes running name)
   "判断 exe-name 对应进程是否正在运行，返回 T 或 nil。
-exe-name 可传完整路径或文件名；匹配忽略大小写。
-宿主不支持 sys:list-process-name 时降级返回 nil。
+exe-name 可传完整路径或文件名；按可执行文件名忽略大小写匹配。
+宿主不支持 sys:list-process-name 或接口异常时降级返回 nil。
 示例: (ext:process-running-p \"C:/a/tool.exe\")"
   (setq target (ext:basename exe-name))
   (if (and target (/= target ""))
       (progn
         (setq processes (vl-catch-all-apply 'sys:list-process-name nil))
-        (if (and processes (not (vl-catch-all-error-p processes)))
+        (if (and processes (listp processes)
+                 (not (vl-catch-all-error-p processes)))
             (foreach name processes
-              (if (and (= (type name) 'STR)
-                       (= (strcase (ext:basename name)) (strcase target)))
+              (if (and (not running)
+                       (ext:process-entry-match-p name target))
                   (setq running t))))))
   running)
 

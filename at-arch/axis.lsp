@@ -84,9 +84,9 @@
   "AI 入口：对已有轴线重新生成轴号圆圈+编号。
   ents: 轴线实体（直线/多段线）ename 列表或选择集。
   横轴按 Y 从下到上编号 1,2,3...（圆圈在左端）；
-  竖轴按 X 从左到右编号 A,B,C...（圆圈在上端）。
-  return: 新生成的 ename 列表；没有可用轴线返回 nil。
-  示例: (at-arch:ai-axis-text (ssget '((0 . \"LINE LWPOLYLINE\"))))"
+  竖轴按 X 从左到右编号 A,B,C...（圆圈在上端）。"
+  "新生成的 ename 列表（所有轴号圆圈与文字 ename 逐项平铺）；未选择实体、未找到可用轴线或参数无效返回 nil。"
+  "(at-arch:ai-axis-text (ssget '((0 . \"LINE LWPOLYLINE\"))))"
   (if (null ents)
       (progn (princ "ai-axis-text: 未选择实体。") nil)
       (progn

@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 138,
+      "total": 136,
       "by_kind": {
         "compliance-mapping": 26,
         "docstring-missing": 1,
-        "example-missing": 59,
-        "returns-missing": 52
+        "example-missing": 58,
+        "returns-missing": 51
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -725,19 +725,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:at-arch:ai-axis-text",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-axis-text 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-arch:ai-axis-text",
-        "package": "at-arch",
-        "source_file": "at-arch/axis.lsp",
-        "line": 82
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:at-arch:ai-beam",
       "kind": "example-missing",
       "priority": "P2",
@@ -1397,19 +1384,6 @@
         "package": "at-arch",
         "source_file": "at-arch/symbol.lsp",
         "line": 58
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-arch:ai-axis-text",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-axis-text 明确返回值说明",
-      "evidence": {
-        "entry": "at-arch:ai-axis-text",
-        "package": "at-arch",
-        "source_file": "at-arch/axis.lsp",
-        "line": 82
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

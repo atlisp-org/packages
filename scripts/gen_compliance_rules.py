@@ -496,6 +496,24 @@ def build_rules():
                           "实体允许图层清单、标注样式列表、图签必填字段或块库规则等具体阈值；"
                           "本包全部阈值（图层名、允许图层、标注样式列表、图签必填字段等）均为示例值，"
                           "待专业校核（candidate-needs-professional-review）。")
+        elif rid == "PROFILE-PLUMB":
+            rule_source = ("at-validate/profiles.lsp 专业示例规则包（profile-aggregate，"
+                           "非规范结论；候选条文依据 GBT50106-2010《建筑给水排水制图标准》"
+                           "3.0.11 仪表图例、2.2.1 常用比例、1.0.5 总则、1.0.2/1.0.3 适用范围，"
+                           "需专业复核）")
+            rule_notes = ("专业示例规则包由多条规则组合而成，应拆分为具体子规则分别映射到对应专业制图标准："
+                          "6 项规则含 layer-pattern 图层命名、entity-in-layer 实体图层、dim-style 标注样式、"
+                          "title-version 图签版本、block-library 块库。候选条文 GBT50106-2010 "
+                          "3.0.11（给水排水专业所用仪表的图例宜符合表3.0.11的要求）、"
+                          "2.2.1（建筑给水排水专业制图常用的比例宜符合表2.2.1的规定）、"
+                          "1.0.5（建筑给水排水专业制图除应符合本标准外尚应符合国家现行有关标准的规定）、"
+                          "1.0.2（适用于计算机制图和手工制图方式绘制的图样）、"
+                          "1.0.3（适用于新建/改建/扩建工程各阶段设计图、竣工图、总图、实测图及通用设计图/标准设计图）"
+                          "仅为推荐性图例/比例/适用范围及总则原则依据（图例与比例原文为“宜”），"
+                          "均未给出图层命名 P-*/W-PIPE 等、实体允许图层清单、标注样式列表、"
+                          "图签必填字段或块库规则等具体阈值；本包全部阈值（图层名、允许图层、"
+                          "标注样式列表、图签必填字段等）均为示例值，待专业校核"
+                          "（candidate-needs-professional-review）。")
         add(id=rid, package="at-validate", source_file="at-validate/profiles.lsp",
             symbol="at-validate:governance-profile-rules",
             line=line_of("at-validate/profiles.lsp", marker),

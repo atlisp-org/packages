@@ -55,6 +55,7 @@
 | 线束工具 > 长度汇总 | `(at-wire:length-summary-show)` | 交互：节点长度/线长汇总 |
 | 线束工具 > 物料分组 | `(at-wire:bom)` | 交互：按编码分组统计 |
 | 线束工具 > 生成物料表 | `(at-wire:bom-show)` | 交互：选块 + 插入点 → 绘制表格 |
+| 线束工具 > 导出物料表 CSV | `(at-wire:bom-csv-show)` | 交互：选块 + CSV 路径 → 按模板导出 |
 | 线束工具 > 生成矩形护套 | `(at-wire:housing)` | 交互：点选左下角、排数/每行孔数/孔径/孔高 → 生成护套 |
 | 线束工具 > BOM 规则统计 | `(at-wire:bom-rules-show)` | 交互：选块 → 按 BOM 规则引擎汇总并打印 |
 | 线束工具 > 计算电线长度 | `(at-wire:wire-lengths-show)` | 交互：选块 → 计算电线长度并打印合计 |
@@ -81,7 +82,10 @@
 | `at-wire:ai-bom-rules` | `rules` | 规则列表 | 返回 BOM 规则表（列表原样返回；字符串按规则描述/CSV 文件解析；nil 取 `at-wire:bom-rules`） |
 | `at-wire:ai-bom-rules-parse` | `spec` | 规则列表或 nil | 解析 BOM 规则描述（CSV/字符串/规则 CSV 文件路径）为完整规则 |
 | `at-wire:ai-bom-pipeline` | `ents rules` | 行 alist 列表或 nil | 图元行 → 规则过滤/补全 → 分组汇总 BOM 行（编码/名称/规格/型号/数量/单位/供应商/线长） |
-| `at-wire:ai-bom-pipeline-table` | `ents rules pt` | ename 或 nil | 执行 BOM 规则引擎并落表（lazy require at-stat/table） |
+| `at-wire:ai-bom-pipeline-table` | `ents rules pt` | ename 或 nil | 执行 BOM 规则引擎并按默认物料表模板落表（lazy require at-stat/table） |
+| `at-wire:ai-bom-template-table` | `ents rules pt template` | ename 或 nil | 按物料表模板渲染 BOM 规则统计表 |
+| `at-wire:ai-bom-template-csv` | `ents rules file template` | 文件路径或 nil | 按物料表模板导出 BOM CSV（UTF-8 无 BOM，首行表头） |
+| `at-wire:ai-bom-export-csv` | `rows file template` | 文件路径或 nil | 物料行 alist 直接按模板导出 CSV |
 | `at-wire:ai-wire-lengths` | `ents opts` | alist 或 nil | 计算每根电线的原始/余量/总长/裁线/绞后长度及合计 |
 | `at-wire:ai-adapter-match` | `connector-ent catalog` | 行 alist 或 nil | 按连接器块编码/型号/规格/名称匹配目录行 |
 | `at-wire:ai-autofill-adapters` | `connector-ent catalog` | alist 或 nil | 按目录补全块上已有且为空的适配属性（端子/防水栓/附件/卡扣/孔径/外径线径/供应商等） |
@@ -184,6 +188,11 @@
 | `at-wire:path-segments` | 路径节点列表 → 相邻段列表（纯逻辑） |
 | `at-wire:path-entity-match-p` | 判断图元（类型+属性）是否属于路径（纯逻辑） |
 | `at-wire:block-path-label` | 图元命中路径的边标签，如 `A-B`（纯逻辑） |
+| `at-wire:bom-template-default` | 默认物料表模板 alist（title/columns/fields/header，纯逻辑） |
+| `at-wire:bom-template-parse` | 解析物料表模板描述串/模板 alist 为规范模板（纯逻辑） |
+| `at-wire:bom-template` | 取物料表模板：入参优先，其次配置 `@wire:bom-template`，默认模板兜底 |
+| `at-wire:bom-rows->table` | 物料行 alist + 模板 → 首行表头二维表（纯逻辑） |
+| `at-wire:csv-cell` / `at-wire:csv-save` | CSV 单元格转义 / 二维表写 UTF-8 无 BOM CSV（对齐 at-material） |
 
 ## 配置项
 
@@ -195,6 +204,8 @@
 | `@wire:housing-opts` | `""` | 护套默认选项覆盖，每行 `key=value`（width/height/margin/col-gap/row-gap/layer/color/text-height/shape/lock-pos/hole-direction/block-name） |
 | `@wire:housing-layer` | `"0"` | 护套图元默认图层（opts `layer`/`图层` 可覆盖） |
 | `@wire:bom-rules` | `""` | BOM 规则覆盖：规则名列表（逗号/分号分隔），或完整规则描述（CSV 长表 `rule,key,value`、CSV 宽表 `rule,选项列...`、内联串 `rule=类型;key=value` 每行/`|` 一条），或规则 CSV 文件路径（`.csv`）；空=内置默认 |
+| `@wire:bom-file` | `""` | 物料表 CSV 输出路径；空=导出时需传入 `file` |
+| `@wire:bom-template` | `""` | 物料表模板：列逗号分隔（`字段=表头` 可重命名，`title=标题` 设标题）；空=内置默认（编码/名称/规格/型号/数量/单位/供应商/线长） |
 
 内置必填规则：
 
@@ -312,7 +323,16 @@ exclude-ids,,W1;W2,编码
 
 - `at-wire:ai-bom-pipeline (ents rules)`：`ents` 图元行 → 规则链过滤/归一化/补全 → 按分组字段汇总，输出标准 BOM 行
   （`编码/名称/规格/型号/数量/单位/供应商/线长` 等，数量与线长求和）；无数据返回 nil 并 princ。
-- `at-wire:ai-bom-pipeline-table (ents rules pt)`：执行 pipeline 并调用 `at-wire:table-make`（lazy require at-stat/table）落表。
+- `at-wire:ai-bom-pipeline-table (ents rules pt)`：执行 pipeline 并按默认物料表模板调用 `at-wire:table-make`（lazy require at-stat/table）落表。
+- 物料表模板与 CSV 导出（对齐 at-stat / at-material 格式）：
+  - 模板：`at-wire:bom-template (spec)` 支持 alist（`title`/`columns`/`fields`/`header`）、列列表或描述串
+    `"title=采购BOM,编码=料号,名称,数量"`（逗号/换行分隔，`字段=表头` 重命名）；`nil` 取 `@wire:bom-template`，
+    默认列 `编码/名称/规格/型号/数量/单位/供应商/线长`、标题「线束BOM统计」。
+  - 二维表：`at-wire:bom-rows->table (rows template)` 返回首行表头的二维表（与 at-material:bom-rows 同形）。
+  - CSV：`at-wire:csv-save (rows file)` 写 UTF-8 无 BOM CSV（首行表头、逗号分隔、单元格转义对齐
+    `at-material:csv-save`）；`at-wire:ai-bom-template-csv (ents rules file template)` 一步完成
+    pipeline → 模板 → CSV，`file` 为空时取 `@wire:bom-file`；`at-wire:ai-bom-export-csv (rows file template)`
+    可直接导出已有物料行。
 - `at-wire:ai-wire-lengths (ents opts)`：
   - 读取电线属性：`L/长度`、`左端余量/左余量`、`右端余量/右余量`、`比例余量/比例`、`允许`、`裁线模式`、`线号` 等（大小写/中英文兼容）。
   - 总长 = `原始长度 + 左余量 + 右余量 + 比例余量`（比例默认按百分比：`原始长度 × 比例 / 100`，`opts "ratio-mode"` 可为 `multiplier`/`absolute`）。

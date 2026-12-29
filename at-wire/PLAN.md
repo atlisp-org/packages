@@ -84,7 +84,19 @@
     `set-attrib` 原契约不变（只改已有）。`test.lsp` 增补 `autofill-plan` 离线自测，README 更新。
 - [ ] P1 线号连通性检查：同一线号跨多个端点/连接器的一致性校验。
 - [ ] P2 支持按图层/块名白名单过滤扫描范围。
-- [ ] P2 物料表模板与 CSV 导出（对齐 at-stat / at-material 格式）。
+- [x] **P2 物料表模板与 CSV 导出（对齐 at-stat / at-material 格式）**：
+  - 物料表模板：`at-wire:bom-template-default` / `at-wire:bom-template-parse (spec)` /
+    `at-wire:bom-template (spec)`，支持模板 alist（`title`/`columns`/`fields`/`header`）、列列表与描述串
+    （逗号/换行分隔，`字段=表头` 重命名，`title=标题`），配置 `@wire:bom-template`；
+    默认列 编码/名称/规格/型号/数量/单位/供应商/线长，标题「线束BOM统计」。
+  - 二维表与 CSV：`at-wire:bom-rows->table (rows template)` 输出首行表头的二维表（对齐
+    at-material:bom-rows / at-stat 行转表格式）；`at-wire:csv-cell` / `at-wire:csv-save (rows file)`
+    写 UTF-8 无 BOM CSV（首行表头，逗号分隔，单元格转义对齐 at-material:csv-save）。
+  - AI 入口：`at-wire:ai-bom-template-table (ents rules pt template)`、
+    `at-wire:ai-bom-template-csv (ents rules file template)`（file 空取配置 `@wire:bom-file`）、
+    `at-wire:ai-bom-export-csv (rows file template)`；`at-wire:ai-bom-pipeline-table` 改用默认模板；
+    交互入口 `at-wire:bom-csv-show`（菜单「导出物料表 CSV」）。
+  - `test.lsp` 增补模板解析/二维表/CSV 转义离线自测；README 更新接口、配置与示例；`atlisp-lint` 0 error。
 - [ ] P2 与 at-wire 相关的 CAD 真机实测（需真实线束图纸样本）。
 
 ## 已知限制

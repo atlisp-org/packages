@@ -30,7 +30,7 @@
                            (<= (abs (- got exp)) tol))))
 
 (defun at-wire:test-run (/ attrs issues rows groups ok res rows2 rows3 r lr lr2
-                           recs problems wire-map ntoks edges segs parsed)
+                           recs problems wire-map ntoks edges segs parsed tpl table)
   "运行 at-wire 纯逻辑自测，返回 T 表示全部通过。"
   "T 或 nil"
   "(at-wire:test-run)"
@@ -542,6 +542,29 @@
   (at-wire:test-check "locate-issues 空列表"
                       (and (null (cdr (assoc "ok" res)))
                            (= 0 (cdr (assoc "count" res)))))
+
+  ;; 物料表模板 / CSV 导出
+  (setq tpl (at-wire:bom-template-parse "title=采购BOM,编码=料号,名称,数量"))
+  (at-wire:test-check "模板 title"
+                      (equal "采购BOM" (cdr (assoc "title" tpl))))
+  (at-wire:test-check "模板 列重命名"
+                      (equal '(("编码" . "料号") ("名称" . "名称") ("数量" . "数量"))
+                             (cdr (assoc "columns" tpl))))
+  (setq table (at-wire:bom-rows->table
+               (list (list (cons "编码" "C-01") (cons "名称" "连接器")
+                           (cons "数量" "2") (cons "供应商" "示例厂")))
+               tpl))
+  (at-wire:test-check "模板 二维表表头"
+                      (equal '("料号" "名称" "数量") (car table)))
+  (at-wire:test-check "模板 二维表行"
+                      (equal '("C-01" "连接器" "2") (cadr table)))
+  (setq tpl (at-wire:bom-template-parse
+             '(("title" . "默认") ("columns" . ("编码" ("名称" . "品名") "数量")))))
+  (at-wire:test-check "模板 alist 解析"
+                      (equal '("编码" "品名" "数量") (cdr (assoc "header" tpl))))
+  (at-wire:test-check "CSV 单元格转义"
+                      (equal "a，b”c d"
+                             (at-wire:csv-cell "a,b\"c\nd")))
 
   (setq ok (zerop at-wire:*test-fail*))
   (princ (strcat "\n结果: " (itoa at-wire:*test-pass*) " 通过 / "

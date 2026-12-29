@@ -23,6 +23,7 @@
     ("长度汇总" "(at-wire:length-summary-show)")
     ("物料分组" "(at-wire:bom)")
     ("生成物料表" "(at-wire:bom-show)")
+    ("导出物料表 CSV" "(at-wire:bom-csv-show)")
     ("生成矩形护套" "(at-wire:housing)")
     ("BOM 规则统计" "(at-wire:bom-rules-show)")
     ("计算电线长度" "(at-wire:wire-lengths-show)")

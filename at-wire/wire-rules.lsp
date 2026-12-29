@@ -969,9 +969,10 @@ ents 可为选择集/ename/列表/nil（扫全图 INSERT）；rules 为规则列
           (if res res (progn (princ "\nat-wire: 无汇总结果。") nil)))))))
 
 (defun at-wire:ai-bom-pipeline-table (ents rules pt
-                                      / rows header data row res)
-  "AI 调用入口：执行 BOM 规则引擎并把汇总结果落表（lazy require at-stat/table）。无交互。
-pt 为表格插入点；成功返回表格 ename，失败返回 nil 并 princ 原因。
+                                      / rows tpl table res title)
+  "AI 调用入口：执行 BOM 规则引擎并把汇总结果按默认物料表模板落表
+（lazy require at-stat/table）。无交互。pt 为表格插入点；
+成功返回表格 ename，失败返回 nil 并 princ 原因。
 示例: (at-wire:ai-bom-pipeline-table nil nil '(0 0 0))"
   "ename 或 nil"
   "(at-wire:ai-bom-pipeline-table nil nil '(0 0 0))"
@@ -982,20 +983,71 @@ pt 为表格插入点；成功返回表格 ename，失败返回 nil 并 princ �
       (if (null rows)
           nil
         (progn
-          (setq header '("编码" "名称" "规格" "型号" "数量" "单位" "供应商" "线长")
-                data nil)
-          (foreach row rows
-            (setq data (append data
-                               (list (list (at-wire:row-field row "编码")
-                                           (at-wire:row-field row "名称")
-                                           (at-wire:row-field row "规格")
-                                           (at-wire:row-field row "型号")
-                                           (at-wire:row-field row "数量")
-                                           (at-wire:row-field row "单位")
-                                           (at-wire:row-field row "供应商")
-                                           (at-wire:row-field row "线长"))))))
-          (setq res (at-wire:table-make "线束BOM统计" header data pt))
+          (setq tpl (at-wire:bom-template nil)
+                table (at-wire:bom-rows->table rows tpl)
+                title (at-wire:alist-get-ci tpl "title" "线束BOM统计")
+                res (at-wire:table-make title (car table) (cdr table) pt))
           (if res res nil))))))
+
+(defun at-wire:ai-bom-template-table (ents rules pt template
+                                      / rows tpl table res title)
+  "AI 调用入口：按物料表模板把 BOM 规则统计结果落表（无交互）。
+ents/rules 同 at-wire:ai-bom-pipeline；pt 为表格插入点；
+template 为模板 alist/描述串/nil（nil 取 @wire:bom-template 或默认模板）。
+成功返回表格 ename，失败返回 nil 并 princ 原因。
+示例: (at-wire:ai-bom-template-table nil nil '(0 0 0) \"title=采购BOM,编码=料号,名称,数量\")"
+  "ename 或 nil"
+  "(at-wire:ai-bom-template-table nil nil '(0 0 0) nil)"
+  (if (null pt)
+      (progn (princ "\nat-wire: 缺少表格插入点。") nil)
+    (progn
+      (setq rows (at-wire:ai-bom-pipeline ents rules))
+      (if (null rows)
+          nil
+        (progn
+          (setq tpl (at-wire:bom-template template)
+                table (at-wire:bom-rows->table rows tpl)
+                title (at-wire:alist-get-ci tpl "title" "线束BOM统计")
+                res (at-wire:table-make title (car table) (cdr table) pt))
+          (if res res nil))))))
+
+(defun at-wire:ai-bom-template-csv (ents rules file template
+                                    / rows tpl table path)
+  "AI 调用入口：执行 BOM 规则统计并按物料表模板导出 CSV（UTF-8 无 BOM，首行表头）。无交互。
+ents/rules 同 at-wire:ai-bom-pipeline；file 为目标路径（nil/空取 @wire:bom-file）；
+template 为模板 alist/描述串/nil（nil 取 @wire:bom-template 或默认模板）。
+成功返回写入的文件路径，失败返回 nil 并 princ 原因。
+示例: (at-wire:ai-bom-template-csv nil nil \"d:/线束BOM.csv\" nil)"
+  "文件路径或 nil"
+  "(at-wire:ai-bom-template-csv nil nil \"d:/线束BOM.csv\" nil)"
+  (setq rows (at-wire:ai-bom-pipeline ents rules))
+  (if (null rows)
+      nil
+    (progn
+      (setq path (if (and (stringp file) (/= (at-wire:trim file) ""))
+                     (at-wire:trim file)
+                   (at-wire:trim (@:get-config '@wire:bom-file))))
+      (if (= path "")
+          (progn
+            (princ "\nat-wire: 未指定 CSV 路径（传入 file 或配置 @wire:bom-file）。")
+            nil)
+        (progn
+          (setq tpl (at-wire:bom-template template)
+                table (at-wire:bom-rows->table rows tpl))
+          (at-wire:csv-save table path))))))
+
+(defun at-wire:ai-bom-export-csv (rows file template / table)
+  "AI 调用入口：把物料行 alist 列表按物料表模板导出 CSV（对齐 at-stat / at-material 格式）。
+rows: 行 alist 列表；file: 输出路径；template: 模板 alist/描述串/nil。
+成功返回文件路径，失败返回 nil 并 princ 原因。
+示例: (at-wire:ai-bom-export-csv (at-wire:rows-from-entities nil) \"d:/bom.csv\" nil)"
+  "文件路径或 nil"
+  "(at-wire:ai-bom-export-csv rows \"d:/bom.csv\" nil)"
+  (if (null rows)
+      (progn (princ "\nat-wire: 无物料行数据，未导出 CSV。") nil)
+    (progn
+      (setq table (at-wire:bom-rows->table rows template))
+      (at-wire:csv-save table file))))
 
 ;;; ---------------------------------------------------------------
 ;;; 电线长度计算
@@ -1373,3 +1425,17 @@ catalog 可为行 alist 表 / CSV 路径 / nil（读 @wire:catalog-file）。
             (setq total (+ total (cdr (assoc "count" res))))))
       (princ (strcat "\n适配属性补全完成，共修改 " (itoa total) " 处。"))
       total)))
+
+(defun at-wire:bom-csv-show (/ ss file)
+  "交互入口：选择线束块，按物料表模板汇总并通过文件对话框导出 CSV。"
+  "文件路径或 nil"
+  "(at-wire:bom-csv-show)"
+  (princ "\n选择线束块:")
+  (setq ss (ssget '((0 . "INSERT"))))
+  (if (null ss)
+      (progn (princ "\n未选择对象。") nil)
+    (progn
+      (setq file (getfiled "导出线束物料表 CSV" "线束物料表.csv" "csv" 1))
+      (if (or (null file) (= (at-wire:trim file) ""))
+          (progn (princ "\n已取消。") nil)
+        (at-wire:ai-bom-template-csv ss nil file nil)))))

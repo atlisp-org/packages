@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-29T20:32:00+08:00",
+    "generated": "2026-12-29T20:35:01+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1168
+    "entry_count": 1171
   },
   "packages": [
     {
@@ -377,7 +377,7 @@
       "version": "0.2.0",
       "category": "电气",
       "description": "线束图纸块识别、属性校验、网络建图与路径、物料统计、护套参数化、BOM 规则、线号/短路点分析",
-      "ai_entries": 28
+      "ai_entries": 31
     },
     {
       "name": "at-wrap",
@@ -20596,7 +20596,7 @@
         "catalog"
       ],
       "source_file": "at-wire/wire-rules.lsp",
-      "line": 1172,
+      "line": 1224,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -20614,7 +20614,7 @@
         "catalog"
       ],
       "source_file": "at-wire/wire-bom.lsp",
-      "line": 592,
+      "line": 794,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -20632,7 +20632,7 @@
         "catalog"
       ],
       "source_file": "at-wire/wire-rules.lsp",
-      "line": 1271,
+      "line": 1323,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -20650,13 +20650,32 @@
         "key-field"
       ],
       "source_file": "at-wire/wire-bom.lsp",
-      "line": 127,
+      "line": 329,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
       "doc": "AI 调用入口：线束物料按 key-field（默认 \"编码\"）分组汇总，无交互。\n返回 ((值 . 计数) ...)；无物料行返回 nil。",
       "returns": "((值 . 整数) ...) 或 nil",
       "example": "(at-wire:ai-bom (at-wire:scan nil) \"编码\")"
+    },
+    {
+      "name": "at-wire:ai-bom-export-csv",
+      "package": "at-wire",
+      "namespace": "at-wire",
+      "local_name": "ai-bom-export-csv",
+      "params": [
+        "rows",
+        "file",
+        "template"
+      ],
+      "source_file": "at-wire/wire-rules.lsp",
+      "line": 1039,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：把物料行 alist 列表按物料表模板导出 CSV（对齐 at-stat / at-material 格式）。\nrows: 行 alist 列表；file: 输出路径；template: 模板 alist/描述串/nil。\n成功返回文件路径，失败返回 nil 并 princ 原因。\n示例: (at-wire:ai-bom-export-csv (at-wire:rows-from-entities nil) \"d:/bom.csv\" nil)",
+      "returns": "文件路径或 nil",
+      "example": "(at-wire:ai-bom-export-csv rows \"d:/bom.csv\" nil)"
     },
     {
       "name": "at-wire:ai-bom-pipeline",
@@ -20691,7 +20710,7 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：执行 BOM 规则引擎并把汇总结果落表（lazy require at-stat/table）。无交互。\npt 为表格插入点；成功返回表格 ename，失败返回 nil 并 princ 原因。\n示例: (at-wire:ai-bom-pipeline-table nil nil '(0 0 0))",
+      "doc": "AI 调用入口：执行 BOM 规则引擎并把汇总结果按默认物料表模板落表\n（lazy require at-stat/table）。无交互。pt 为表格插入点；\n成功返回表格 ename，失败返回 nil 并 princ 原因。\n示例: (at-wire:ai-bom-pipeline-table nil nil '(0 0 0))",
       "returns": "ename 或 nil",
       "example": "(at-wire:ai-bom-pipeline-table nil nil '(0 0 0))"
     },
@@ -20740,13 +20759,53 @@
         "key-field"
       ],
       "source_file": "at-wire/wire-bom.lsp",
-      "line": 138,
+      "line": 340,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
       "doc": "AI 调用入口：按 key-field（默认 \"编码\"）分组绘制物料统计表，\n无交互；返回表格 ename，失败返回 nil。pt 为插入点。\n优先调用 at-stat:make-table，不可用时回退 table:make（lazy require）。",
       "returns": "ename 或 nil",
       "example": "(at-wire:ai-bom-table (at-wire:scan nil) '(0 0 0) \"编码\")"
+    },
+    {
+      "name": "at-wire:ai-bom-template-csv",
+      "package": "at-wire",
+      "namespace": "at-wire",
+      "local_name": "ai-bom-template-csv",
+      "params": [
+        "ents",
+        "rules",
+        "file",
+        "template"
+      ],
+      "source_file": "at-wire/wire-rules.lsp",
+      "line": 1014,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：执行 BOM 规则统计并按物料表模板导出 CSV（UTF-8 无 BOM，首行表头）。无交互。\nents/rules 同 at-wire:ai-bom-pipeline；file 为目标路径（nil/空取 @wire:bom-file）；\ntemplate 为模板 alist/描述串/nil（nil 取 @wire:bom-template 或默认模板）。\n成功返回写入的文件路径，失败返回 nil 并 princ 原因。\n示例: (at-wire:ai-bom-template-csv nil nil \"d:/线束BOM.csv\" nil)",
+      "returns": "文件路径或 nil",
+      "example": "(at-wire:ai-bom-template-csv nil nil \"d:/线束BOM.csv\" nil)"
+    },
+    {
+      "name": "at-wire:ai-bom-template-table",
+      "package": "at-wire",
+      "namespace": "at-wire",
+      "local_name": "ai-bom-template-table",
+      "params": [
+        "ents",
+        "rules",
+        "pt",
+        "template"
+      ],
+      "source_file": "at-wire/wire-rules.lsp",
+      "line": 992,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：按物料表模板把 BOM 规则统计结果落表（无交互）。\nents/rules 同 at-wire:ai-bom-pipeline；pt 为表格插入点；\ntemplate 为模板 alist/描述串/nil（nil 取 @wire:bom-template 或默认模板）。\n成功返回表格 ename，失败返回 nil 并 princ 原因。\n示例: (at-wire:ai-bom-template-table nil nil '(0 0 0) \"title=采购BOM,编码=料号,名称,数量\")",
+      "returns": "ename 或 nil",
+      "example": "(at-wire:ai-bom-template-table nil nil '(0 0 0) nil)"
     },
     {
       "name": "at-wire:ai-catalog-match",
@@ -20758,7 +20817,7 @@
         "catalog"
       ],
       "source_file": "at-wire/wire-bom.lsp",
-      "line": 275,
+      "line": 477,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -20775,7 +20834,7 @@
         "ents"
       ],
       "source_file": "at-wire/wire.lsp",
-      "line": 1241,
+      "line": 1242,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -20792,7 +20851,7 @@
         "ent"
       ],
       "source_file": "at-wire/wire.lsp",
-      "line": 1225,
+      "line": 1226,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -20813,7 +20872,7 @@
         "opts"
       ],
       "source_file": "at-wire/wire.lsp",
-      "line": 1583,
+      "line": 1584,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -20893,7 +20952,7 @@
         "opts"
       ],
       "source_file": "at-wire/wire.lsp",
-      "line": 1332,
+      "line": 1333,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -20911,7 +20970,7 @@
         "opts"
       ],
       "source_file": "at-wire/wire.lsp",
-      "line": 1359,
+      "line": 1360,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -20931,7 +20990,7 @@
         "opts"
       ],
       "source_file": "at-wire/wire.lsp",
-      "line": 1501,
+      "line": 1502,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -20951,7 +21010,7 @@
         "waypoints"
       ],
       "source_file": "at-wire/wire.lsp",
-      "line": 904,
+      "line": 905,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -21004,7 +21063,7 @@
         "sel"
       ],
       "source_file": "at-wire/wire.lsp",
-      "line": 763,
+      "line": 764,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -21021,7 +21080,7 @@
         "ents"
       ],
       "source_file": "at-wire/wire.lsp",
-      "line": 1011,
+      "line": 1012,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -21039,7 +21098,7 @@
         "opts"
       ],
       "source_file": "at-wire/wire.lsp",
-      "line": 1410,
+      "line": 1411,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -21057,7 +21116,7 @@
         "opts"
       ],
       "source_file": "at-wire/wire-rules.lsp",
-      "line": 1105,
+      "line": 1157,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

@@ -14,7 +14,13 @@
 
 - 节点用 `equal` 比较，可为字符串/数字/符号/列表。
 - 边输入格式 `((a b) ...)` 或 `((a b w) ...)`，默认权重 `1.0`。
-- 无向边双向加入；`networkx:graph-build` 默认建无向图。
+- 无向边双向加入；`networkx:graph-build` 建无向图（保留两参数契约）。
+- 有向图用 `networkx:graph-build-directed nodes edges directed`（directed 非 nil）
+  或 `networkx:graph-empty T` 起建；每条边只按 `a -> b` 方向加入。
+  AutoLISP 不支持可选参数，`directed` 需显式传入（无向传 `nil`）。
+- 最短路规则：无向图双向可走；有向图只沿边的方向走，不能逆行，
+  反向不可达返回 `nil`。`shortest-path` / `shortest-path-len` /
+  `bellman-ford` / `all-paths` / `path-length` 均遵循此规则。
 
 ## 快速开始
 
@@ -40,7 +46,8 @@
 | 函数 | 参数 | 返回 | 说明 |
 |------|------|------|------|
 | `networkx:graph-empty` | `directed` | 图 | 创建空图（`directed` 为真建有向图） |
-| `networkx:graph-build` | `nodes edges` | 图 | 按节点/边列表建无向图 |
+| `networkx:graph-build` | `nodes edges` | 图 | 按节点/边列表建无向图（兼容两参数） |
+| `networkx:graph-build-directed` | `nodes edges directed` | 图 | 按节点/边列表建图，`directed` 非 nil 为有向图 |
 | `networkx:graph-adj` | `g` | alist | 取邻接表 |
 | `networkx:graph-nodes` | `g` | list | 取节点列表 |
 | `networkx:graph-directed-p` | `g` | T/nil | 是否有向图 |
@@ -50,11 +57,11 @@
 | `networkx:neighbors-weights` | `g node` | alist | `((邻接 . 权重) ...)` |
 | `networkx:edge-weight` | `g a b` | 实数/nil | 边权重，无边返回 nil |
 | `networkx:path-length` | `g path` | 实数/nil | 路径权重和（缺边返回 nil） |
-| `networkx:shortest-path` | `g start end` | list/nil | 最短路（无负权用 Dijkstra；有负权自动改用 Bellman-Ford；负权环影响结果时提示并返回 nil） |
-| `networkx:shortest-path-len` | `g start end` | `(path len)`/nil | 最短路径及长度 |
-| `networkx:bellman-ford` | `g start end` | list/nil | Bellman-Ford 最短路径（支持负权边，检测负权环） |
+| `networkx:shortest-path` | `g start end` | list/nil | 最短路（无负权用 Dijkstra；有负权自动改用 Bellman-Ford；有向图只沿边方向不逆行；负权环影响结果时提示并返回 nil） |
+| `networkx:shortest-path-len` | `g start end` | `(path len)`/nil | 最短路径及长度（有向图遵循方向） |
+| `networkx:bellman-ford` | `g start end` | list/nil | Bellman-Ford 最短路径（支持负权边，有向图沿边方向，检测负权环） |
 | `networkx:bellman-ford-len` | `g start end` | `(path len)`/nil | Bellman-Ford 最短路径及长度 |
-| `networkx:all-paths` | `g start end max-paths` | list/nil | 全部简单路径（DFS+visited，`max-paths` 缺省 50） |
+| `networkx:all-paths` | `g start end max-paths` | list/nil | 全部简单路径（DFS+visited，`max-paths` 缺省 50；有向图只沿边方向） |
 | `networkx:paths-with-waypoints` | `g start end waypoints max-paths` | list/nil | 按顺序经过必经点的简单路径 |
 | `networkx:connected-p` | `g a b` | T/nil | 两点是否连通 |
 | `networkx:components` | `g` | list | 连通分量列表 |

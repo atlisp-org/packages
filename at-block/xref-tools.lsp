@@ -489,9 +489,9 @@ xrefs: 外部参照图元/列表,nil 表示全部;base-dir: 基准目录,nil 用
 
 (defun @block:ai-xref2blk (xref blk-name / e name brec path pt sx sy sz rot lyr new obj dir ss res)
   "AI 调用入口:把外部参照拆为同名普通块插入(插入点/比例/旋转保持不变)。
-xref: 外部参照的 INSERT 图元或参照名;blk-name: 块名(同时作为图层名),nil 用原参照名。
-返回新块参照 ename,失败 nil。
-示例: (@block:ai-xref2blk (car (entsel)) \"门窗\")"
+xref: 外部参照的 INSERT 图元或参照名;blk-name: 块名(同时作为图层名),nil 用原参照名。"
+  "新块参照 ename,失败 nil"
+  "(@block:ai-xref2blk \"门窗\" \"门窗块\")"
   (cond
     ((p:enamep xref) (setq e xref))
     ((= (type xref) 'str)

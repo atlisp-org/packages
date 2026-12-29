@@ -262,9 +262,9 @@
 
 (defun at-stat:ai-shape-list (ss tol / ents data)
   "AI 调用入口：同形状统计（按类型 + 尺寸汇总），无交互、不弹窗。
-  ss: 选择集或图元列表；tol: 分组容差（0 = 精确）。
-  return: 二维矩阵 ((类型 尺寸 数量) ...)；无数据返回 nil。
-  示例: (at-stat:ai-shape-list (ssget \"x\" '((0 . \"*\"))) 0.1)"
+  ss: 选择集或图元列表；tol: 分组容差（0 = 精确）。"
+  "二维矩阵 ((类型 尺寸 数量) ...)；无数据返回 nil。"
+  "示例: (at-stat:ai-shape-list (ssget \"x\" '((0 . \"*\"))) 0.1)"
   (setq ents (at-stat:to-ents ss))
   (if ents
       (at-stat:shape-data ents (if (and (numberp tol) tol) (and (numberp tol) tol) 0.0))

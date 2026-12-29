@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 152,
+      "total": 150,
       "by_kind": {
         "compliance-mapping": 26,
         "docstring-missing": 1,
-        "example-missing": 66,
-        "returns-missing": 59
+        "example-missing": 65,
+        "returns-missing": 58
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -1180,19 +1180,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:at-stat:ai-shape-list",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-stat:ai-shape-list 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-stat:ai-shape-list",
-        "package": "at-stat",
-        "source_file": "at-stat/count.lsp",
-        "line": 263
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:at-stat:ai-text-length",
       "kind": "example-missing",
       "priority": "P2",
@@ -1943,19 +1930,6 @@
         "package": "at-stat",
         "source_file": "at-stat/field.lsp",
         "line": 280
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-stat:ai-shape-list",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-stat:ai-shape-list 明确返回值说明",
-      "evidence": {
-        "entry": "at-stat:ai-shape-list",
-        "package": "at-stat",
-        "source_file": "at-stat/count.lsp",
-        "line": 263
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

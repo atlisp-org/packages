@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T08:07:43+08:00",
+    "generated": "2026-12-29T08:08:40+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -17675,7 +17675,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：同形状统计（按类型 + 尺寸汇总），无交互、不弹窗。\n  ss: 选择集或图元列表；tol: 分组容差（0 = 精确）。\n  return: 二维矩阵 ((类型 尺寸 数量) ...)；无数据返回 nil。\n  示例: (at-stat:ai-shape-list (ssget \"x\" '((0 . \"*\"))) 0.1)"
+      "doc": "AI 调用入口：同形状统计（按类型 + 尺寸汇总），无交互、不弹窗。\n  ss: 选择集或图元列表；tol: 分组容差（0 = 精确）。",
+      "returns": "二维矩阵 ((类型 尺寸 数量) ...)；无数据返回 nil。",
+      "example": "示例: (at-stat:ai-shape-list (ssget \"x\" '((0 . \"*\"))) 0.1)"
     },
     {
       "name": "at-stat:ai-text-export",

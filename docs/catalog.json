@@ -1038,8 +1038,8 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 7,
-      "defuns": 158,
-      "ai_entries": 20,
+      "defuns": 194,
+      "ai_entries": 27,
       "menus": 1,
       "namespaces": [
         "at-wire"
@@ -1057,8 +1057,8 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 5,
-      "defuns": 57,
-      "ai_entries": 5,
+      "defuns": 65,
+      "ai_entries": 6,
       "menus": 1,
       "namespaces": [
         "at-wrap"
@@ -1483,8 +1483,8 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 6,
-      "defuns": 36,
+      "files": 7,
+      "defuns": 54,
       "ai_entries": 0,
       "menus": 1,
       "namespaces": [
@@ -1752,10 +1752,10 @@
       "required": "",
       "locale": "CHS",
       "opensource": "0",
-      "files": 3,
-      "defuns": 2,
+      "files": 2,
+      "defuns": 1,
       "ai_entries": 0,
-      "menus": 10,
+      "menus": 5,
       "namespaces": [
         "stru"
       ],

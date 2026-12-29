@@ -175,6 +175,65 @@
   (setq errs (networkx:validate-edges '(("A" "B") ("A" nil) (1 2 -1.0))))
   (networkx:test-check "validate-edges 发现问题" (= 2 (length errs)))
 
+  ;; 最小生成树（Kruskal / Prim）
+  (setq g (networkx:graph-build
+           '("A" "B" "C" "D")
+           '(("A" "B" 1.0) ("B" "C" 2.0) ("A" "C" 3.0)
+             ("C" "D" 4.0) ("B" "D" 5.0))))
+  (setq res (networkx:kruskal g))
+  (networkx:test-check "kruskal 边数 n-1" (= 3 (length res)))
+  (networkx:test-near "kruskal 权重和" (networkx:mst-weight res) 7.0 1e-9)
+  (setq res (networkx:prim g "A"))
+  (networkx:test-check "prim 边数 n-1" (= 3 (length res)))
+  (networkx:test-near "prim 权重和" (networkx:mst-weight res) 7.0 1e-9)
+  (setq g2 (networkx:graph-build '("A" "B" "C" "D")
+                                 '(("A" "B" 1.0) ("C" "D" 1.0))))
+  (networkx:test-check "kruskal 不连通森林 2 条边"
+                       (= 2 (length (networkx:kruskal g2))))
+  (networkx:test-check "prim 空图返回 nil"
+                       (null (networkx:prim (networkx:graph-empty nil) nil)))
+
+  ;; 最大流 / 最小割
+  (setq g (networkx:graph-build-directed
+           '("S" "A" "B" "T")
+           '(("S" "A" 3.0) ("S" "B" 2.0) ("A" "B" 1.0)
+             ("A" "T" 2.0) ("B" "T" 3.0))
+           T))
+  (networkx:test-near "max-flow 经典网络"
+                      (networkx:max-flow g "S" "T") 5.0 1e-9)
+  (setq res (networkx:min-cut g "S" "T"))
+  (networkx:test-check "min-cut 返回四元组"
+                       (and res (= 4 (length res))))
+  (networkx:test-near "min-cut 容量等于最大流"
+                      (cadddr res) 5.0 1e-9)
+  (networkx:test-check "max-flow 不连通返回 0"
+                       (networkx:test-near
+                        "max-flow 无路径 0"
+                        (networkx:max-flow
+                         (networkx:graph-build-directed '("A" "B") nil T)
+                         "A" "B") 0.0 1e-9))
+  (networkx:test-near "无向图最大流"
+                      (networkx:max-flow
+                       (networkx:graph-build '("A" "B" "C")
+                                             '(("A" "B" 2.0) ("B" "C" 2.0)
+                                               ("A" "C" 1.0)))
+                       "A" "C")
+                      3.0 1e-9)
+
+  ;; 最小费用最大流
+  (setq res (networkx:min-cost-max-flow
+             '(("S" "A" 2.0 1.0) ("S" "B" 2.0 2.0)
+               ("A" "T" 2.0 1.0) ("B" "T" 2.0 1.0))
+             "S" "T"))
+  (networkx:test-near "min-cost-max-flow 流量" (car res) 4.0 1e-9)
+  (networkx:test-near "min-cost-max-flow 费用" (cadr res) 10.0 1e-9)
+  (setq res (networkx:min-cost-max-flow
+             '(("S" "A" 1.0 1.0) ("A" "T" 1.0 1.0)
+               ("S" "B" 1.0 10.0) ("B" "T" 1.0 1.0))
+             "S" "A"))
+  (networkx:test-near "min-cost-max-flow 指定汇点流量" (car res) 1.0 1e-9)
+  (networkx:test-near "min-cost-max-flow 指定汇点费用" (cadr res) 1.0 1e-9)
+
   (setq ok (zerop networkx:*test-fail*))
   (princ (strcat "\n结果: " (itoa networkx:*test-pass*) " 通过 / "
                  (itoa networkx:*test-fail*) " 失败"))

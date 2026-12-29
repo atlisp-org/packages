@@ -209,8 +209,9 @@ unknown（未入库，suggestions 给图库搜索建议）。
     (t "null")))
 
 (defun at-library:ai-audit-json (/ res)
-  "返回当前图纸图块合规审查的 JSON 字符串（供 MCP / Agent 调用）。
-示例：(at-library:ai-audit-json)"
+  "返回当前图纸图块合规审查的 JSON 字符串（供 MCP / Agent 调用）。"
+  "JSON 字符串：total/unique/standard/unknown 计数与 items 明细。"
+  "(at-library:ai-audit-json)"
   (setq res (at-library:ai-audit-drawing))
   (at-library:--json-encode res))
 

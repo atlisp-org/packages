@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:35:08+08:00",
+    "generated": "2026-12-29T08:31:09+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -1446,7 +1446,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：对已有轴线重新生成轴号圆圈+编号。\n  ents: 轴线实体（直线/多段线）ename 列表或选择集。\n  横轴按 Y 从下到上编号 1,2,3...（圆圈在左端）；\n  竖轴按 X 从左到右编号 A,B,C...（圆圈在上端）。\n  return: 新生成的 ename 列表；没有可用轴线返回 nil。\n  示例: (at-arch:ai-axis-text (ssget '((0 . \"LINE LWPOLYLINE\"))))"
+      "doc": "AI 入口：对已有轴线重新生成轴号圆圈+编号。\n  ents: 轴线实体（直线/多段线）ename 列表或选择集。\n  横轴按 Y 从下到上编号 1,2,3...（圆圈在左端）；\n  竖轴按 X 从左到右编号 A,B,C...（圆圈在上端）。",
+      "returns": "新生成的 ename 列表（所有轴号圆圈与文字 ename 逐项平铺）；未选择实体、未找到可用轴线或参数无效返回 nil。",
+      "example": "(at-arch:ai-axis-text (ssget '((0 . \"LINE LWPOLYLINE\"))))"
     },
     {
       "name": "at-arch:ai-axis-update",
@@ -1557,7 +1559,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：折断线。在 p1 与 p2 之间生成两条平行锯齿折断线\n（平面折断表示）。\np1: 折断线起点（list x y [z]）。\np2: 折断线终点（list x y [z]）。\nteeth: 锯齿数（整数，nil 取 10）。\namp: 振幅（mm）；nil 取总长 1/12。\ngap: 两线间距（mm）；nil 取 (at-arch:ts 100)。\nreturn: 创建实体 ename 列表；缺参或两点重合返回 nil。\n示例: (at-arch:ai-break-line '(0 0) '(4000 0) nil nil nil)"
+      "doc": "AI 入口：折断线。在 p1 与 p2 之间生成两条平行锯齿折断线\n（平面折断表示）。\np1: 折断线起点（list x y [z]）。\np2: 折断线终点（list x y [z]）。\nteeth: 锯齿数（整数，nil 取 10）。\namp: 振幅（mm）；nil 取总长 1/12。\ngap: 两线间距（mm）；nil 取 (at-arch:ts 100)。",
+      "returns": "创建实体 ename 列表（两条平行锯齿线）；缺参、两点距离过小或实体创建失败返回 nil。",
+      "example": "(at-arch:ai-break-line '(0 0) '(4000 0) nil nil nil)"
     },
     {
       "name": "at-arch:ai-column",
@@ -1688,7 +1692,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：电梯轿厢平面。按对角角点 p1/p2 生成轿厢轮廓、\n对角 X、门线与编号文字。\np1: 轿厢一个对角角点（list x y [z]）。\np2: 轿厢另一个对角角点（list x y [z]）。\nlabel: 编号字符串（如 \"D1\"）；nil 不画编号文字。\nreturn: 创建实体 ename 列表；缺参或两点重合返回 nil。\n示例: (at-arch:ai-elevator '(0 0) '(1600 1600) \"D1\")"
+      "doc": "AI 入口：电梯轿厢平面。按对角角点 p1/p2 生成轿厢轮廓、\n对角 X、门线与编号文字。\np1: 轿厢一个对角角点（list x y [z]）。\np2: 轿厢另一个对角角点（list x y [z]）。\nlabel: 编号字符串（如 \"D1\"）；nil 不画编号文字。",
+      "returns": "创建实体 ename 列表；缺参、两点重合或实体创建失败返回 nil。",
+      "example": "(at-arch:ai-elevator '(0 0) '(1600 1600) \"D1\")"
     },
     {
       "name": "at-arch:ai-energy-brochure",
@@ -1923,7 +1929,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：单线变墙。选中折线/多段线，按墙厚偏移生成双线墙。\n  ents: ename 列表或选择集（LINE/LWPOLYLINE）。\n  t: 墙厚（数字）。\n  both-side: th 向两侧偏移（默认）；nil 只向一侧偏移 t/2。\n  del: th 删除原线（默认 nil 保留）。\n  return: 新墙 ename 列表；无有效线返回 nil。\n  示例: (at-arch:ai-line2wall (ssget) 240 th nil)"
+      "doc": "AI 入口：单线变墙。选中折线/多段线，按墙厚偏移生成双线墙。\n  ents: ename 列表或选择集（LINE/LWPOLYLINE）。\n  th: 墙厚（数字）。\n  both-side: 非 nil 向两侧偏移生成双线墙（默认）；nil 只向一侧偏移 th/2 生成单线。\n  del: 非 nil 删除原线（默认 nil 保留）。",
+      "returns": "新墙 ename 列表；参数缺失或无有效线返回 nil。",
+      "example": "(at-arch:ai-line2wall (ssget) 240 t nil)"
     },
     {
       "name": "at-arch:ai-north",
@@ -1972,7 +1980,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 入口：多段线变柱。选中线/多段线，改到柱图层，可选填充。\nents: ename 列表或选择集（LINE/LWPOLYLINE/CIRCLE）。\nhatch: t 用 ANSI31 图案填充（默认 nil 不填充）。\nreturn: 被处理的 ename 列表；无有效实体返回 nil。\n示例: (at-arch:ai-pline2column (ssget) t)"
+      "doc": "AI 入口：多段线变柱。选中线/多段线，改到柱图层，可选填充。\nents: ename 列表或选择集（LINE/LWPOLYLINE/CIRCLE）。\nhatch: t 用 ANSI31 图案填充（默认 nil 不填充）。",
+      "returns": "被处理的 ename 列表（改到柱图层的实体）；未选择实体、没有有效实体或参数为空返回 nil。",
+      "example": "(at-arch:ai-pline2column (ssget) t)"
     },
     {
       "name": "at-arch:ai-room-rename",
@@ -2134,7 +2144,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：由中心线点表与墙厚画双线墙（两端封口）。\n  pts: 墙中心线点表（二维或三维点），至少 2 个。\n  t: 墙厚（数字，如 240）。\n  return: 墙图元 ename 列表；参数非法返回 nil。\n  示例: (at-arch:ai-wall '((0 0)(3600 0)(3600 2400)) 240)"
+      "doc": "AI 入口：由中心线点表与墙厚画双线墙（两端封口）。\n  pts: 墙中心线点表（二维或三维点），至少 2 个。\n  th: 墙厚（数字，如 240）。",
+      "returns": "墙图元 ename 列表；参数非法返回 nil。",
+      "example": "(at-arch:ai-wall '((0 0)(3600 0)(3600 2400)) 240)"
     },
     {
       "name": "at-arch:ai-wall-cover",
@@ -2150,7 +2162,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：墙体完成面线。选中墙双线，向外偏移生成完成面线。\n  ents: ename 列表或选择集（墙的两侧线，单线亦可）。\n  d: 偏距（数字，如保温 20、抹灰 10）。\n  成对线各向外偏移 d；单线向两侧各偏移 d。\n  return: 完成面线 ename 列表；无有效线返回 nil。\n  示例: (at-arch:ai-wall-cover (ssget) 20)"
+      "doc": "AI 入口：墙体完成面线。选中墙双线，向外偏移生成完成面线。\n  ents: ename 列表或选择集（墙的两侧线，单线亦可）。\n  d: 偏距（数字，如保温 20、抹灰 10）。\n  成对线各向外偏移 d；单线向两侧各偏移 d。",
+      "returns": "完成面线 ename 列表；参数缺失或无有效线返回 nil。",
+      "example": "(at-arch:ai-wall-cover (ssget) 20)"
     },
     {
       "name": "at-arch:ai-wall-width",
@@ -2166,7 +2180,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：批量修改墙宽。选中墙双线，按新墙厚重新生成。\n  ents: ename 列表或选择集（墙的两侧线，可多组）。\n  tnew: 新墙厚（数字）。\n  配对规则：同顶点数且逐点距离近似相等的两条线视为一对墙。\n  return: 新墙 ename 列表；没有可配对的线返回 nil。\n  示例: (at-arch:ai-wall-width (ssget) 200)"
+      "doc": "AI 入口：批量修改墙宽。选中墙双线，按新墙厚重新生成。\n  ents: ename 列表或选择集（墙的两侧线，可多组）。\n  tnew: 新墙厚（数字）。\n  配对规则：同顶点数且逐点距离近似相等的两条线视为一对墙。",
+      "returns": "新墙 ename 列表；没有可配对的线返回 nil。",
+      "example": "(at-arch:ai-wall-width (list (entlast)) 200)"
     },
     {
       "name": "at-arch:ai-win",
@@ -2183,7 +2199,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：两点画窗（窗框+中线，三线窗符号）。\np1/p2: 窗洞两端点。t: 墙厚（nil 取 240）。\nreturn: 图元 ename 列表；参数非法返回 nil。\n示例: (at-arch:ai-win '(0 0) '(1500 0) 240)"
+      "doc": "AI 入口：两点画窗（窗框+中线，三线窗符号）。\np1/p2: 窗洞两端点。th: 墙厚（nil 取 240）。",
+      "returns": "图元 ename 列表；参数缺失或窗洞过窄返回 nil。",
+      "example": "(at-arch:ai-win '(0 0) '(1500 0) 240)"
     },
     {
       "name": "at-arch:ai-win-list",
@@ -2214,7 +2232,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：门窗编号。在每个选中门窗实体的中心放置编号文字。\nents: ename 列表或选择集（门窗实体）。\nlabel: 编号字符串（如 \"M1\"）；nil 时按图层自动编号：\n       DOOR 层=>M1...，WINDOW 层=>C1...，其他=>N1...。\nreturn: 文字 ename 列表；未选择实体返回 nil。\n示例: (at-arch:ai-win-text (ssget) nil)"
+      "doc": "AI 入口：门窗编号。在每个选中门窗实体的中心放置编号文字。\nents: ename 列表或选择集（门窗实体）。\nlabel: 编号字符串（如 \"M1\"）；nil 时按图层自动编号：\n       DOOR 层=>M1...，WINDOW 层=>C1...，其他=>N1...。",
+      "returns": "返回文字 ename 列表；未选择实体或没有有效门窗实体返回 nil。",
+      "example": "(at-arch:ai-win-text (ssget \"_X\" '((8 . \"DOOR,WINDOW\"))) nil)"
     },
     {
       "name": "at-arch:ai-window-floor-report",
@@ -4167,7 +4187,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口:批量翻转图块,每块绕自身插入点所在轴线镜像或旋转 180。\naxis: \"x\"=以水平线为镜线(上下翻转),\"y\"=以竖直线为镜线(左右翻转)。\nstrategy: nil/\"auto\" 默认(块内含文字则改用旋转180,避免反字),\"mirror\" 强制镜像,\"rot180\" 强制旋转180。\n返回翻转后的图元 ename 列表,无有效块返回 nil。\n示例: (@block:ai-block-flipm (ssget) \"y\" \"auto\")"
+      "doc": "AI 调用入口:批量翻转图块,每块绕自身插入点所在轴线镜像或旋转 180。\naxis: \"x\"=以水平线为镜线(上下翻转),\"y\"=以竖直线为镜线(左右翻转)。\nstrategy: nil/\"auto\" 默认(块内含文字则改用旋转180,避免反字),\"mirror\" 强制镜像,\"rot180\" 强制旋转180。",
+      "returns": "翻转后的图元 ename 列表(镜像策略为新图元,旋转策略为原图元),无有效块返回 nil",
+      "example": "(@block:ai-block-flipm (ssget) \"y\" \"auto\")"
     },
     {
       "name": "@block:ai-block-flipm-line",
@@ -4644,7 +4666,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：按行列蛇形顺序给指定属性块连续编号，无交互、不弹窗。\n  blkname: 块名或块名列表(可用逗号/分号/空格分隔，如 \"车位,车位-无障碍\")。\n  attname: 块内属性名。\n  start: 起始编号(缺省 1)。\n  ss: 限定范围(选择集或 ename 列表)；**全图传 nil**（AutoLISP 实参不可省略，少传会报“参数太少”）。\n  return: 按编号顺序的块 ename 列表；未找到匹配块或参数不合法返回 nil。\n  说明: 排序规则同 @block:sort-by-snake（成排蛇形，零星车位按列排在最后），\n        行容差取 @block:snake-row-tol，成排阈值取 @block:snake-min-row；\n        编号串按编号配置生成（前后缀、@block:overlay-index）。\n  示例: (@block:ai-number-by-snake"
+      "doc": "AI 调用入口：按行列蛇形顺序给指定属性块连续编号，无交互、不弹窗。\n  blkname: 块名或块名列表(可用逗号/分号/空格分隔，如 \"车位,车位-无障碍\")。\n  attname: 块内属性名。\n  start: 起始编号(缺省 1)。\n  ss: 限定范围(选择集或 ename 列表)；**全图传 nil**（AutoLISP 实参不可省略，少传会报“参数太少”）。\n  说明: 排序规则同 @block:sort-by-snake（成排蛇形，零星车位按列排在最后），\n        行容差取 @block:snake-row-tol，成排阈值取 @block:snake-min-row；\n        编号串按编号配置生成（前后缀、@block:overlay-index）。",
+      "returns": "按编号顺序的块 ename 列表(仅含实际写入编号的块)；未找到匹配块或参数不合法返回 nil。",
+      "example": "(@block:ai-number-by-snake \"车位\" \"NUMBER\" 1 nil)\n   (@block:ai-number-by-snake \"车位,车位-无障碍\" \"NUMBER\" 101 nil)\n   (@block:ai-number-by-snake \"车位\" \"NUMBER\" 1 (ssget))"
     },
     {
       "name": "@block:ai-overlap-blocks",
@@ -6856,11 +6880,13 @@
         "pt"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 591,
+      "line": 593,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用：在多段线离 pt 最近的边处插入顶点并保持形状，返回图元名\n参数: ent 多段线图元, pt 参考点(2D/3D)\n示例: (at-edit:ai-add-vertex (car (entsel)) '(1.0 1.0))"
+      "doc": "AI 调用：在多段线离 pt 最近的边处插入顶点并保持形状\n输入 LINE/重多段线时会先转为 LWPOLYLINE。\n参数: ent 多段线图元(LWPOLYLINE/POLYLINE/LINE), pt 参考点(2D/3D)",
+      "returns": "返回插入顶点后的 LWPOLYLINE 图元名；ent 或 pt 无效、找不到可插入的边或写回失败时返回 nil。",
+      "example": "(at-edit:ai-add-vertex (entlast) '(1.0 1.0))"
     },
     {
       "name": "at-edit:ai-angle-copy",
@@ -7049,7 +7075,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1965,
+      "line": 1982,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -7068,7 +7094,7 @@
         "layer"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1548,
+      "line": 1562,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -7318,11 +7344,13 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1291,
+      "line": 1301,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用：圆改圆环(外径=圆半径, 内径=半径-2*宽度)，返回圆环列表\n参数: ents 圆图元或列表, width 环宽, del 删除原圆(nil=默认删除)\n示例: (at-edit:ai-circle2donut (ssget) 3.0)"
+      "doc": "AI 调用：圆改圆环(外径=圆半径, 内径=半径-2*宽度)，返回圆环列表\n参数: ents 圆图元或列表, width 环宽, del 删除原圆(nil=默认删除)",
+      "returns": "返回新建圆环(LWPOLYLINE)图元名列表；ents 为空、width 无效(<=0)或没有可转换的圆(非圆或宽度不小于半径)时返回 nil。仅当至少生成一个圆环且 del 非 nil(或省略)时删除原圆。",
+      "example": "(at-edit:ai-circle2donut (list (entlast)) 3.0 t)"
     },
     {
       "name": "at-edit:ai-circumcircle",
@@ -7552,11 +7580,13 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1170,
+      "line": 1178,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用：曲线(线/弧/圆/样条/椭圆/多段线)转多段线，返回新多段线列表\n参数: ents 图元或列表, tol 弦高(nil=1.0, 0=保留弧段), del 删除原对象\n示例: (at-edit:ai-curve2pline (ssget) 0.5 T)"
+      "doc": "AI 调用：曲线(线/弧/圆/样条/椭圆/多段线)转多段线\n参数: ents 图元或列表, tol 弦高(nil=1.0, 0=保留弧段), del 删除原对象",
+      "returns": "新多段线列表或 nil",
+      "example": "(at-edit:ai-curve2pline (ssget) 0.5 T)"
     },
     {
       "name": "at-edit:ai-cut-distance",
@@ -7587,11 +7617,13 @@
         "idx"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 792,
+      "line": 796,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用：删除多段线离 pt 最近的顶点（或指定索引 idx），返回图元名\n参数: ent 多段线图元, pt 参考点, idx 顶点索引(0 基, 给 idx 时忽略 pt)\n示例: (at-edit:ai-delete-vertex (car (entsel)) '(0.0 0.0)) 或 idx=2"
+      "doc": "AI 调用：删除多段线离 pt 最近的顶点（或指定索引 idx）\n参数: ent 多段线图元, pt 参考点, idx 顶点索引(0 基, 给 idx 时忽略 pt)",
+      "returns": "返回修改后的多段线图元名（LINE/POLYLINE 会先转为 LWPOLYLINE 并删除原对象）；图元无效、索引无效、删除后顶点少于 2 个或写回失败时返回 nil。",
+      "example": "(at-edit:ai-delete-vertex (entlast) '(0.0 0.0) nil)"
     },
     {
       "name": "at-edit:ai-direction-copy",
@@ -7663,7 +7695,7 @@
         "make-3d"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 673,
+      "line": 677,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -7681,11 +7713,11 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1353,
+      "line": 1364,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用：圆环(带宽度的两顶点闭合多段线)转两个同心圆，返回圆列表\n参数: ents 圆环图元或列表, del 删除原圆环(nil=默认删除)\n示例: (at-edit:ai-donut2circle (ssget))"
+      "doc": "AI 调用：圆环(带宽度的两顶点闭合多段线)转两个同心圆，返回圆列表\n参数: ents 圆环图元或列表, del 删除原圆环(nil=默认删除)\n示例: (at-edit:ai-donut2circle (ssget \"_X\" '((0 . \"LWPOLYLINE\") (70 . 1))) t)"
     },
     {
       "name": "at-edit:ai-double-line-trim",
@@ -7792,11 +7824,13 @@
         "ents"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2051,
+      "line": 2068,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用：删除遮罩，ents=nil 时删除全部遮罩，返回被删图元列表\n参数: ents 遮罩图元或列表(可为 nil)\n示例: (at-edit:ai-erase-wipeout nil)"
+      "doc": "AI 调用：删除遮罩，ents=nil 时删除全部遮罩\n参数: ents 遮罩图元或列表(可为 nil)",
+      "returns": "返回本次实际删除的遮罩图元名列表（按处理顺序）；ents=nil 时删除全图所有 WIPEOUT。\n无可删除遮罩、传入图元非 WIPEOUT 或删除失败时返回 nil。",
+      "example": "(at-edit:ai-erase-wipeout nil)"
     },
     {
       "name": "at-edit:ai-excopy",
@@ -7884,11 +7918,13 @@
         "depth"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1719,
+      "line": 1734,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用：递归炸开图块(含嵌套块与属性)，返回炸开后的图元列表\n参数: ents 块引用或列表, depth 最大递归层数(nil=10)\n示例: (at-edit:ai-explode-block (ssget) 10)"
+      "doc": "AI 调用：递归炸开图块(含嵌套块与属性)\n参数: ents 块引用或列表, depth 最大递归层数(nil=10)",
+      "returns": "炸开后的图元列表或 nil",
+      "example": "(at-edit:ai-explode-block (ssget) 10)"
     },
     {
       "name": "at-edit:ai-exscale",
@@ -8056,7 +8092,7 @@
         "tol"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2376,
+      "line": 2395,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8302,11 +8338,13 @@
         "mode"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 880,
+      "line": 885,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用：多段线线弧转换，返回图元名\n参数: ent 多段线图元, mode \"a2l\" 弧段改直段 / \"l2a\" 直段改切向弧\n示例: (at-edit:ai-lw-arc (car (entsel)) \"l2a\")"
+      "doc": "AI 调用：多段线线弧转换，返回图元名\n参数: ent 多段线图元, mode \"a2l\" 弧段改直段 / \"l2a\" 直段改切向弧",
+      "returns": "返回修改后的 LWPOLYLINE 图元名；输入 LINE/POLYLINE 时会先转为 LWPOLYLINE 并删除原对象。\n图元无效、mode 不是 \"a2l\"/\"l2a\" 或写回失败时返回 nil。",
+      "example": "(at-edit:ai-lw-arc (entlast) \"l2a\")"
     },
     {
       "name": "at-edit:ai-match-props",
@@ -8571,7 +8609,7 @@
         "side"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2478,
+      "line": 2497,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8722,11 +8760,13 @@
         "arg"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1104,
+      "line": 1111,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用：多段线批处理，返回处理后的图元列表\n参数: ents 图元或列表, op \"join\"/\"close\"/\"reverse\"/\"clean\"/\"fillet\",\n      arg join=容差 clean=共线容差 fillet=圆角半径\n示例: (at-edit:ai-pline-batch (ssget) \"fillet\" 5.0)"
+      "doc": "AI 调用：多段线批处理，支持连接/闭合/反转/清理共线点/圆角\n参数: ents 图元或列表, op \"join\"/\"close\"/\"reverse\"/\"clean\"/\"fillet\",\n      arg join=容差 clean=共线容差 fillet=圆角半径",
+      "returns": "处理后的图元列表或 nil",
+      "example": "(at-edit:ai-pline-batch (ssget) \"fillet\" 5.0)"
     },
     {
       "name": "at-edit:ai-pline-bool",
@@ -8739,11 +8779,13 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1444,
+      "line": 1455,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用：封闭曲线 union/subtract/intersect，返回结果多段线列表\n参数: ents 闭合曲线列表(第一个为被减对象), mode union/subtract/intersect,\n      del 删除原对象(nil=默认删除)\n示例: (at-edit:ai-pline-bool (ssget) \"union\")"
+      "doc": "AI 调用：封闭曲线 union/subtract/intersect，返回结果多段线列表\n参数: ents 闭合曲线列表(第一个为被减对象), mode union/subtract/intersect,\n      del 删除原对象(nil=默认删除)",
+      "returns": "返回新建的 LWPOLYLINE 图元名列表（可为多条，沿用首条曲线的图层）；\nents 为空、mode 为空、无法生成面域或运算未生成多段线时返回 nil。\n仅当生成结果时才删除原对象（del 为 nil 时按默认也删除）。",
+      "example": "(at-edit:ai-pline-bool (ssget \"_X\" '((0 . \"LWPOLYLINE,POLYLINE,CIRCLE\"))) \"union\" t)"
     },
     {
       "name": "at-edit:ai-pline-excavate",
@@ -8755,7 +8797,7 @@
         "inners"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2220,
+      "line": 2239,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8775,7 +8817,7 @@
         "ltype"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2189,
+      "line": 2208,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8794,7 +8836,7 @@
         "layer"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2154,
+      "line": 2173,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -8817,7 +8859,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用：把首尾相接的线/弧/多段线连接为多段线，返回新多段线列表\n参数: ents 图元或图元列表, tol 容差(nil=1e-6), del 删除原对象(nil=默认删除)\n示例: (at-edit:ai-pljoin (ssget) 0.01)"
+      "doc": "AI 调用：把首尾相接的线/弧/多段线连接为多段线\n参数: ents 图元或图元列表, tol 容差(nil=1e-6), del 删除原对象(nil=默认删除)",
+      "returns": "新多段线图元名列表或 nil",
+      "example": "(at-edit:ai-pljoin (ssget \"_X\" '((0 . \"LINE,ARC,LWPOLYLINE\"))) 0.01 T)"
     },
     {
       "name": "at-edit:ai-polyout",
@@ -8849,11 +8893,13 @@
         "head-tail"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 526,
+      "line": 527,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用：批量修改多段线宽度，返回修改成功的图元列表\n参数: ents 图元或列表, width 宽度, head-tail nil=统一宽度,\n      数字=尾宽(首宽取 width), (首宽 尾宽)=逐段变宽\n示例: (at-edit:ai-pwidth (ssget) 2.0) / (at-edit:ai-pwidth (ssget) 0.0 3.0)"
+      "doc": "AI 调用：批量修改多段线宽度\n参数: ents 图元或列表, width 宽度, head-tail nil=统一宽度,\n      数字=尾宽(首宽取 width), (首宽 尾宽)=逐段变宽",
+      "returns": "修改成功的图元名列表或 nil",
+      "example": "(at-edit:ai-pwidth (ssget \"_X\" '((0 . \"LWPOLYLINE,POLYLINE\"))) 2.0 nil)"
     },
     {
       "name": "at-edit:ai-quick-block",
@@ -8867,11 +8913,13 @@
         "del-src"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1612,
+      "line": 1626,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用：把实体做成块并原地替换，返回块引用图元名\n参数: ents 图元或列表, name 块名, basept 基点(nil=首实体起点),\n      del-src 删除原实体(nil=t)\n示例: (at-edit:ai-quick-block (ssget) \"MYBLK\" '(0.0 0.0 0.0))"
+      "doc": "AI 调用：把实体做成块并原地替换，返回块引用图元名\n参数: ents 图元或列表, name 块名, basept 基点(nil=首实体起点),\n      del-src 删除原实体(nil=t)",
+      "returns": "块引用图元名或 nil",
+      "example": "(at-edit:ai-quick-block (ssget \"_X\" '((0 . \"LINE\"))) \"MYBLK\" '(0.0 0.0 0.0) t)"
     },
     {
       "name": "at-edit:ai-quick-fillet",
@@ -9019,11 +9067,13 @@
         "tol"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1236,
+      "line": 1245,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用：面域炸开并连接为多段线，返回新多段线列表\n参数: ents 面域图元或列表, tol 弦高(nil=1.0)\n示例: (at-edit:ai-region2pline (ssget) 1.0)"
+      "doc": "AI 调用：面域炸开并连接为多段线，返回新多段线列表\n参数: ents 面域图元或列表, tol 弦高(nil=1.0)",
+      "returns": "新多段线列表或 nil",
+      "example": "(at-edit:ai-region2pline (list (entlast)) 1.0)"
     },
     {
       "name": "at-edit:ai-rotate-blocks",
@@ -9514,11 +9564,13 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1749,
+      "line": 1765,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用：由闭合边界生成遮罩(WIPEOUT)，返回遮罩图元名\n参数: ent 闭合多段线/圆/椭圆/样条, del 删除边界对象(nil=保留)\n示例: (at-edit:ai-wipeout (car (entsel)))"
+      "doc": "AI 调用：由闭合边界生成遮罩(WIPEOUT)\n参数: ent 闭合多段线/圆/椭圆/样条, del 删除边界对象(nil=保留)",
+      "returns": "遮罩图元名或 nil",
+      "example": "(at-edit:ai-wipeout (entlast) nil)"
     },
     {
       "name": "at-edit:ai-wipeout-frame",
@@ -9529,7 +9581,7 @@
         "state"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2084,
+      "line": 2103,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -14183,7 +14235,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "返回当前图纸图块合规审查的 JSON 字符串（供 MCP / Agent 调用）。\n示例：(at-library:ai-audit-json)"
+      "doc": "返回当前图纸图块合规审查的 JSON 字符串（供 MCP / Agent 调用）。",
+      "returns": "JSON 字符串：total/unique/standard/unknown 计数与 items 明细。",
+      "example": "(at-library:ai-audit-json)"
     },
     {
       "name": "at-library:ai-collect-meta",
@@ -14220,7 +14274,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：把图元/块参照采集为本地图库符号（导出 DWG + 写元数据）。\nents: 选择集/块参照/块定义/图元 ename 表（同 ai-export-symbol）；\nname: 符号名（nil 时取块名，取不到用时间戳）；非法文件名字符替换为 _；\nroot: 图库根目录（nil 时取 at-library:local-roots 第一个）；\nmeta: 字符串键 alist（可含 类别 子目录及 编码/规格/型号/供应商/适配孔径/\n      最小外径/最大外径/最小线径/最大线径/描述 等字段）。\n生成 root/<类别?>/<清理后名称>.dwg，写入元数据，返回 alist：\n(("
+      "doc": "AI 调用入口：把图元/块参照采集为本地图库符号（导出 DWG + 写元数据）。\nents: 选择集/块参照/块定义/图元 ename 表（同 ai-export-symbol）；\nname: 符号名（nil 时取块名，取不到用时间戳）；非法文件名字符替换为 _；\nroot: 图库根目录（nil 时取 at-library:local-roots 第一个）；\nmeta: 字符串键 alist（可含 类别 子目录及 编码/规格/型号/供应商/适配孔径/\n      最小外径/最大外径/最小线径/最大线径/描述 等字段）。\n生成 root/<类别?>/<清理后名称>.dwg，写入元数据，返回 alist：\n((\"file\" . 导出路径) (\"name\" . 名称) (\"meta-file\" . 元数据文件路径))；\n导出或写元数据失败返回 nil 并 princ。",
+      "returns": "alist 或 nil",
+      "example": "(at-library:ai-collect-symbol (ssget \"_X\") \"双开门\" \"D:/lib\" '((\"类别\" . \"门\")))"
     },
     {
       "name": "at-library:ai-duplicate-blocks",
@@ -14475,7 +14531,7 @@
         "new"
       ],
       "source_file": "at-library/audit.lsp",
-      "line": 234,
+      "line": 235,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -15091,7 +15147,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：给一组对象(点/文字/块插入点)按顺序批量编号，无交互、不弹窗。\n   ents: 对象 ename 列表或选择集。\n   prefix: 编号前缀(字符串，如 \"M\")；后缀取配置 @number:suffix(如 \"#\")。\n   start: 起始编号(缺省 1)；step: 步长(缺省 1)。\n   order: 排序方式 \"x\"(从左到右)/\"y\"(从上到下)/\"snake\"(蛇形)(缺省 \"x\")。\n   pos: 文字偏移点(相对对象插入点的 dx dy dz，缺省向右偏移)。\n   return: 生成的编号文字 ename 列表；未选择对象返回 nil。\n   示例: (at-number:ai-number (ssget) \"M\" 1 1 \"snake\" nil)\n         (at-number:ai-number ents \"\" 1 1 \"x\" '(600.0 0.0 0.0))"
+      "doc": "AI 调用入口：给一组对象(点/文字/块插入点)按顺序批量编号，无交互、不弹窗。\n   ents: 对象 ename 列表或选择集。\n   prefix: 编号前缀(字符串，如 \"M\")；后缀取配置 @number:suffix(如 \"#\")。\n   start: 起始编号(缺省 1)；step: 步长(缺省 1)。\n   order: 排序方式 \"x\"(从左到右)/\"y\"(从上到下)/\"snake\"(蛇形)(缺省 \"x\")。\n   pos: 文字偏移点(相对对象插入点的 dx dy dz，缺省向右偏移)。",
+      "returns": "生成的编号文字 ename 列表；未选择对象返回 nil。",
+      "example": "(at-number:ai-number (ssget) \"M\" 1 1 \"snake\" nil)\n   (at-number:ai-number ents \"\" 1 1 \"x\" '(600.0 0.0 0.0))"
     },
     {
       "name": "at-number:ai-number-along-line",
@@ -15925,7 +15983,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 无交互入口：把当前图形里的天正代理文字全部转成 TEXT。\n   height: 默认字高，nil = 用配置 @proxy:default-height。\n   返回：(成功数 失败数 失败句柄表)，不弹模态框。\n   示例: (at-proxy:ai-convert 352.593)"
+      "doc": "AI 无交互入口：把当前图形里的天正代理文字全部转成 TEXT。\n   height: 默认字高，nil = 用配置 @proxy:default-height。",
+      "returns": "(成功数 失败数 失败句柄表)，不弹模态框。",
+      "example": "(at-proxy:ai-convert 352.593)\n   (at-proxy:ai-convert nil)"
     },
     {
       "name": "at-proxy:ai-purge",
@@ -15936,7 +15996,7 @@
         "dry"
       ],
       "source_file": "at-proxy/at-proxy.lsp",
-      "line": 811,
+      "line": 812,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -17188,7 +17248,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：标准层面积分摊表（分摊面积按比例分配），无交互、不弹窗。\n  zones: 点列表（每点位于一个封闭区域内）；shared-area: 分摊面积合计（nil = 0）；\n  table: t = 在图纸左下角附近额外绘制表格。\n  return: 二维矩阵 ((编号 面积 分摊面积) ... 合计行)；未找到区域返回 nil。\n  示例: (at-stat:ai-area-analyze '((5000 4000) (9000 6000)) 20.0 nil)"
+      "doc": "AI 调用入口：标准层面积分摊表（分摊面积按比例分配），无交互、不弹窗。\n  zones: 点列表（每点位于一个封闭区域内）；shared-area: 分摊面积合计（nil = 0）；\n  table: t = 在图纸左下角附近额外绘制表格。",
+      "returns": "二维矩阵 ((编号 面积 分摊面积) ... 合计行)；未找到区域返回 nil。",
+      "example": "示例: (at-stat:ai-area-analyze '((5000 4000) (9000 6000)) 20.0 nil)"
     },
     {
       "name": "at-stat:ai-area-net",
@@ -17217,7 +17279,7 @@
         "opts"
       ],
       "source_file": "at-stat/area.lsp",
-      "line": 763,
+      "line": 762,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -17240,7 +17302,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：面积标注（中心绘制面积文字），无交互、不弹窗。\n  ents: 封闭实体列表（选择集或 ename 列表）；factor: 换算系数（nil = 0.0001）；\n  layer: 文字图层（nil = 当前图层）。\n  return: ((实体 面积 文字图元) ...) 列表；无封闭实体返回 nil。\n  示例: (at-stat:ai-area-text (at-stat:all-closed-ents) 0.0001 \"STAT\")"
+      "doc": "AI 调用入口：面积标注（中心绘制面积文字），无交互、不弹窗。\n  ents: 封闭实体列表（选择集或 ename 列表）；factor: 换算系数（nil = 0.0001）；\n  layer: 文字图层（nil = 当前图层）。",
+      "returns": "((实体 面积 文字图元) ...) 列表；无封闭实体返回 nil。",
+      "example": "示例: (at-stat:ai-area-text (at-stat:all-closed-ents) 0.0001 \"STAT\")"
     },
     {
       "name": "at-stat:ai-block-list",
@@ -17257,7 +17321,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：块统计表（按块名汇总，数量降序），无交互、不弹窗。\n  ss: 选择集或 INSERT 图元列表；top-n: 只取前 n（nil = 全部）；\n  out-file: 输出文件路径（.csv/.xlsx，nil = 不写文件）。\n  return: 二维矩阵 ((名称 数量 尺寸WxH) ...)；无数据返回 nil。\n  示例: (at-stat:ai-block-list (ssget \"x\" '((0 . \"INSERT\"))) 10 \"d:/blk.csv\")"
+      "doc": "AI 调用入口：块统计表（按块名汇总，数量降序），无交互、不弹窗。\n  ss: 选择集或 INSERT 图元列表；top-n: 只取前 n（nil = 全部）；\n  out-file: 输出文件路径（.csv/.xlsx，nil = 不写文件）。",
+      "returns": "二维矩阵 ((名称 数量 尺寸WxH) ...)；无数据返回 nil。",
+      "example": "示例: (at-stat:ai-block-list (ssget \"x\" '((0 . \"INSERT\"))) 10 \"d:/blk.csv\")"
     },
     {
       "name": "at-stat:ai-by-layer-area",
@@ -17274,7 +17340,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：面积分层统计（按图层汇总封闭实体面积 × factor），无交互、不弹窗。\n  layers: 图层名列表（nil = 全部）；factor: 换算系数（nil = 0.0001）；\n  out-file: 输出文件路径（nil = 不写文件）。\n  return: 二维矩阵 ((图层 面积) ...)；无数据返回 nil。\n  示例: (at-stat:ai-by-layer-area nil 1.0 \"d:/area.csv\")"
+      "doc": "AI 调用入口：面积分层统计（按图层汇总封闭实体面积 × factor），无交互、不弹窗。\n  layers: 图层名列表（nil = 全部）；factor: 换算系数（nil = 0.0001）；\n  out-file: 输出文件路径（nil = 不写文件）。",
+      "returns": "二维矩阵 ((图层 面积) ...)；无数据返回 nil。",
+      "example": "示例: (at-stat:ai-by-layer-area nil 1.0 \"d:/area.csv\")"
     },
     {
       "name": "at-stat:ai-cale-txt",
@@ -17291,7 +17359,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：文字计算（文字中数值表达式安全 eval），无交互、不弹窗。\n  ents: 文字图元列表（选择集或 ename 列表）；op: \"sum\" 求和 / \"prod\" 连乘；\n  result-pt: 结果点（绘制结果文字，nil = 不绘制）。\n  return: (结果值 有效个数 结果文字图元或nil)；无有效数值文字返回 nil。\n  示例: (at-stat:ai-cale-txt (ssget \"x\" '((0 . \"TEXT\"))) \"sum\" '(0 0 0))"
+      "doc": "AI 调用入口：文字计算（文字中数值表达式安全 eval），无交互、不弹窗。\n  ents: 文字图元列表（选择集或 ename 列表）；op: \"sum\" 求和 / \"prod\" 连乘；\n  result-pt: 结果点（绘制结果文字，nil = 不绘制）。",
+      "returns": "(结果值 有效个数 结果文字图元或nil)；无有效数值文字返回 nil。",
+      "example": "示例: (at-stat:ai-cale-txt (ssget \"x\" '((0 . \"TEXT\"))) \"sum\" '(0 0 0))"
     },
     {
       "name": "at-stat:ai-clipboard2table",
@@ -17546,7 +17616,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：苗木统计表（全图按名称计数，可按块属性分组），无交互、不弹窗。\n  blk-names: 苗木块名列表（nil = 全部块）；\n  area-ent: 指定面积的封闭实体（追加\"指定面积\"行，nil = 不追加）；\n  opts: 选项 alist（可 nil），键 attrs = 属性标签列表（如 '(\"规格\" \"胸径\")）/\n        单个标签字符串 / 'all 或 t（自动收集块上全部属性）；nil = 仅按块名（旧行为）。\n  return: 二维矩阵；仅按名称时 ((名称 数量) ...)；按属性分组时\n          ((名称 规格... 数量) ...)；追加指定面积行时首列\"指定面积\"、末列面积；\n          无数据返回 nil。\n  示例: (at-stat:ai-mmtj '(\"香樟\" \"银杏\") nil)\n        (at-stat:ai-mmtj nil nil '((attrs . (\"规格\" \"胸径\"))))"
+      "doc": "AI 调用入口：苗木统计表（全图按名称计数，可按块属性分组），无交互、不弹窗。\n  blk-names: 苗木块名列表（nil = 全部块）；\n  area-ent: 指定面积的封闭实体（追加\"指定面积\"行，nil = 不追加）；\n  opts: 选项 alist（可 nil），键 attrs = 属性标签列表（如 '(\"规格\" \"胸径\")）/\n        单个标签字符串 / 'all 或 t（自动收集块上全部属性）；nil = 仅按块名（旧行为）。",
+      "returns": "二维矩阵；仅按名称时 ((名称 数量) ...)；按属性分组时\n   ((名称 规格... 数量) ...)；追加指定面积行时首列\"指定面积\"、末列面积；\n   无数据返回 nil。",
+      "example": "示例: (at-stat:ai-mmtj '(\"香樟\" \"银杏\") nil '((attrs . (\"规格\" \"胸径\"))))"
     },
     {
       "name": "at-stat:ai-number-areas",
@@ -17583,7 +17655,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：点选标面积（点所在闭合边界的面积），无交互、不弹窗。\n  pts: 点列表（每点位于一个封闭区域内）；factor: 换算系数（nil = 0.0001）；\n  layer: 文字图层（nil = 当前图层）。\n  return: ((点 面积 边界图元 文字图元) ...) 列表；未找到边界返回 nil。\n  示例: (at-stat:ai-point-area '((5000 4000) (9000 6000)) 0.0001 nil)"
+      "doc": "AI 调用入口：点选标面积（点所在闭合边界的面积），无交互、不弹窗。\n  pts: 点列表（每点位于一个封闭区域内）；factor: 换算系数（nil = 0.0001）；\n  layer: 文字图层（nil = 当前图层）。",
+      "returns": "((点 面积 边界图元 文字图元) ...) 列表；未找到边界返回 nil。",
+      "example": "示例: (at-stat:ai-point-area '((5000 4000) (9000 6000)) 0.0001 nil)"
     },
     {
       "name": "at-stat:ai-rows2table",
@@ -17619,7 +17693,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：同形状统计（按类型 + 尺寸汇总），无交互、不弹窗。\n  ss: 选择集或图元列表；tol: 分组容差（0 = 精确）。\n  return: 二维矩阵 ((类型 尺寸 数量) ...)；无数据返回 nil。\n  示例: (at-stat:ai-shape-list (ssget \"x\" '((0 . \"*\"))) 0.1)"
+      "doc": "AI 调用入口：同形状统计（按类型 + 尺寸汇总），无交互、不弹窗。\n  ss: 选择集或图元列表；tol: 分组容差（0 = 精确）。",
+      "returns": "二维矩阵 ((类型 尺寸 数量) ...)；无数据返回 nil。",
+      "example": "示例: (at-stat:ai-shape-list (ssget \"x\" '((0 . \"*\"))) 0.1)"
     },
     {
       "name": "at-stat:ai-text-export",
@@ -17658,7 +17734,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：标注线段长度（中点长度文字），无交互、不弹窗。\n  ents: 线型图元列表（选择集或 ename 列表）；prefix: 前缀（nil = 无）；\n  suffix: 后缀（nil = 无）；layer: 文字图层（nil = 当前图层）。\n  return: ((实体 长度 文字图元) ...) 列表；无线型实体返回 nil。\n  示例: (at-stat:ai-text-length (ssget \"x\" '((0 . \"LINE\"))) \"L=\" \"\" nil)"
+      "doc": "AI 调用入口：标注线段长度（中点长度文字），无交互、不弹窗。\n  ents: 线型图元列表（选择集或 ename 列表）；prefix: 前缀（nil = 无）；\n  suffix: 后缀（nil = 无）；layer: 文字图层（nil = 当前图层）。",
+      "returns": "((实体 长度 文字图元) ...) 列表；无线型实体返回 nil。",
+      "example": "示例: (at-stat:ai-text-length (ssget \"x\" '((0 . \"LINE\"))) \"L=\" \"\" nil)"
     },
     {
       "name": "at-stat:ai-text-list",
@@ -17674,7 +17752,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：文字统计表（TEXT/MTEXT 按内容汇总），无交互、不弹窗。\n  ss: 选择集或文字图元列表；out-file: 输出文件路径（nil = 不写文件）。\n  return: 二维矩阵 ((内容 数量 样式 字高) ...)；无数据返回 nil。\n  示例: (at-stat:ai-text-list (ssget \"x\" '((0 . \"TEXT,MTEXT\"))) \"d:/txt.csv\")"
+      "doc": "AI 调用入口：文字统计表（TEXT/MTEXT 按内容汇总），无交互、不弹窗。\n  ss: 选择集或文字图元列表；out-file: 输出文件路径（nil = 不写文件）。",
+      "returns": "二维矩阵 ((内容 数量 样式 字高) ...)；无数据返回 nil。",
+      "example": "示例: (at-stat:ai-text-list (ssget \"x\" '((0 . \"TEXT,MTEXT\"))) \"d:/txt.csv\")"
     },
     {
       "name": "at-stat:ai-text2excel",
@@ -17692,7 +17772,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：文字输出Excel（按 Y 降序 → X 升序排列），无交互、不弹窗。\n  ents: 文字图元列表（选择集或 ename 列表）；out-file: 输出路径（.csv/.xlsx）；\n  rows: 行数（cols 为 nil 时按列填充）；cols: 列数（rows 为 nil 时按行分行）；\n  两者皆 nil → 单行。\n  return: 文字内容二维矩阵；无有效文字返回 nil。\n  示例: (at-stat:ai-text2excel (ssget \"x\" '((0 . \"TEXT\"))) \"d:/t.csv\" nil 5)"
+      "doc": "AI 调用入口：文字输出Excel（按 Y 降序 → X 升序排列），无交互、不弹窗。\n  ents: 文字图元列表（选择集或 ename 列表）；out-file: 输出路径（.csv/.xlsx）；\n  rows: 行数（cols 为 nil 时按列填充）；cols: 列数（rows 为 nil 时按行分行）；\n  两者皆 nil → 单行。",
+      "returns": "文字内容二维矩阵；无有效文字返回 nil。",
+      "example": "示例: (at-stat:ai-text2excel (ssget \"x\" '((0 . \"TEXT\"))) \"d:/t.csv\" nil 5)"
     },
     {
       "name": "at-stat:ai-total-length",
@@ -17724,7 +17806,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：房间墙面面积统计（墙面面积=周长×层高），无交互、不弹窗。\n  ents: 封闭房间图元列表（选择集或 ename 列表）；height: 层高（nil = 3000）。\n  return: 二维矩阵 ((房间编号 面积 墙面面积) ... 合计行)；无有效房间返回 nil。\n  示例: (at-stat:ai-wall-area (at-stat:all-closed-ents) 3000)"
+      "doc": "AI 调用入口：房间墙面面积统计（墙面面积=周长×层高），无交互、不弹窗。\n  ents: 封闭房间图元列表（选择集或 ename 列表）；height: 层高（nil = 3000）。",
+      "returns": "二维矩阵 ((房间编号 面积 墙面面积) ... 合计行)；无有效房间返回 nil。",
+      "example": "示例: (at-stat:ai-wall-area (at-stat:all-closed-ents) 3000)"
     },
     {
       "name": "@structure:ai-antenna",

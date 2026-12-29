@@ -761,9 +761,10 @@
 
 (defun at-proxy:ai-convert (height)
   "AI 无交互入口：把当前图形里的天正代理文字全部转成 TEXT。
-   height: 默认字高，nil = 用配置 @proxy:default-height。
-   返回：(成功数 失败数 失败句柄表)，不弹模态框。
-   示例: (at-proxy:ai-convert 352.593)"
+   height: 默认字高，nil = 用配置 @proxy:default-height。"
+  "(成功数 失败数 失败句柄表)，不弹模态框。"
+  "(at-proxy:ai-convert 352.593)
+   (at-proxy:ai-convert nil)"
   (at-proxy:run height nil))
 
 (defun at-proxy:purge (dry / ss i n e cnt byclass k doc blk bn bcnt lst)

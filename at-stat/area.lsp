@@ -100,9 +100,9 @@
 (defun at-stat:ai-area-text (ents factor layer / res)
   "AI 调用入口：面积标注（中心绘制面积文字），无交互、不弹窗。
   ents: 封闭实体列表（选择集或 ename 列表）；factor: 换算系数（nil = 0.0001）；
-  layer: 文字图层（nil = 当前图层）。
-  return: ((实体 面积 文字图元) ...) 列表；无封闭实体返回 nil。
-  示例: (at-stat:ai-area-text (at-stat:all-closed-ents) 0.0001 \"STAT\")"
+  layer: 文字图层（nil = 当前图层）。"
+  "((实体 面积 文字图元) ...) 列表；无封闭实体返回 nil。"
+  "示例: (at-stat:ai-area-text (at-stat:all-closed-ents) 0.0001 \"STAT\")"
   (setq res (at-stat:mark-areas (at-stat:to-ents ents) factor layer))
   (if res res nil))
 
@@ -148,9 +148,9 @@
 (defun at-stat:ai-point-area (pts factor layer / res)
   "AI 调用入口：点选标面积（点所在闭合边界的面积），无交互、不弹窗。
   pts: 点列表（每点位于一个封闭区域内）；factor: 换算系数（nil = 0.0001）；
-  layer: 文字图层（nil = 当前图层）。
-  return: ((点 面积 边界图元 文字图元) ...) 列表；未找到边界返回 nil。
-  示例: (at-stat:ai-point-area '((5000 4000) (9000 6000)) 0.0001 nil)"
+  layer: 文字图层（nil = 当前图层）。"
+  "((点 面积 边界图元 文字图元) ...) 列表；未找到边界返回 nil。"
+  "示例: (at-stat:ai-point-area '((5000 4000) (9000 6000)) 0.0001 nil)"
   (setq res (at-stat:mark-point-areas pts factor layer))
   (if res res nil))
 
@@ -221,9 +221,9 @@
 
 (defun at-stat:ai-wall-area (ents height / data)
   "AI 调用入口：房间墙面面积统计（墙面面积=周长×层高），无交互、不弹窗。
-  ents: 封闭房间图元列表（选择集或 ename 列表）；height: 层高（nil = 3000）。
-  return: 二维矩阵 ((房间编号 面积 墙面面积) ... 合计行)；无有效房间返回 nil。
-  示例: (at-stat:ai-wall-area (at-stat:all-closed-ents) 3000)"
+  ents: 封闭房间图元列表（选择集或 ename 列表）；height: 层高（nil = 3000）。"
+  "二维矩阵 ((房间编号 面积 墙面面积) ... 合计行)；无有效房间返回 nil。"
+  "示例: (at-stat:ai-wall-area (at-stat:all-closed-ents) 3000)"
   (setq data (at-stat:wall-area-data (at-stat:to-ents ents) height nil))
   (if data data nil))
 
@@ -372,9 +372,9 @@
 (defun at-stat:ai-area-analyze (zones shared-area table / data mx my p)
   "AI 调用入口：标准层面积分摊表（分摊面积按比例分配），无交互、不弹窗。
   zones: 点列表（每点位于一个封闭区域内）；shared-area: 分摊面积合计（nil = 0）；
-  table: t = 在图纸左下角附近额外绘制表格。
-  return: 二维矩阵 ((编号 面积 分摊面积) ... 合计行)；未找到区域返回 nil。
-  示例: (at-stat:ai-area-analyze '((5000 4000) (9000 6000)) 20.0 nil)"
+  table: t = 在图纸左下角附近额外绘制表格。"
+  "二维矩阵 ((编号 面积 分摊面积) ... 合计行)；未找到区域返回 nil。"
+  "示例: (at-stat:ai-area-analyze '((5000 4000) (9000 6000)) 20.0 nil)"
   (setq data (at-stat:area-analyze-data zones shared-area))
   (if (and table data)
       (progn
@@ -616,12 +616,11 @@
   blk-names: 苗木块名列表（nil = 全部块）；
   area-ent: 指定面积的封闭实体（追加\"指定面积\"行，nil = 不追加）；
   opts: 选项 alist（可 nil），键 attrs = 属性标签列表（如 '(\"规格\" \"胸径\")）/
-        单个标签字符串 / 'all 或 t（自动收集块上全部属性）；nil = 仅按块名（旧行为）。
-  return: 二维矩阵；仅按名称时 ((名称 数量) ...)；按属性分组时
-          ((名称 规格... 数量) ...)；追加指定面积行时首列\"指定面积\"、末列面积；
-          无数据返回 nil。
-  示例: (at-stat:ai-mmtj '(\"香樟\" \"银杏\") nil)
-        (at-stat:ai-mmtj nil nil '((attrs . (\"规格\" \"胸径\"))))"
+        单个标签字符串 / 'all 或 t（自动收集块上全部属性）；nil = 仅按块名（旧行为）。"
+  "二维矩阵；仅按名称时 ((名称 数量) ...)；按属性分组时
+   ((名称 规格... 数量) ...)；追加指定面积行时首列\"指定面积\"、末列面积；
+   无数据返回 nil。"
+  "示例: (at-stat:ai-mmtj '(\"香樟\" \"银杏\") nil '((attrs . (\"规格\" \"胸径\"))))"
   (setq tags (at-stat:mmtj-tags-normalize (at-stat:--ap-opt opts 'attrs nil))
         data (at-stat:mmtj-data blk-names tags))
   (if (and area-ent (at-stat:closed-p area-ent)

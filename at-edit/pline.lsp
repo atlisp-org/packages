@@ -461,9 +461,10 @@
           res)))))
 
 (defun at-edit:ai-pljoin (ents tol del)
-  "AI 调用：把首尾相接的线/弧/多段线连接为多段线，返回新多段线列表
-参数: ents 图元或图元列表, tol 容差(nil=1e-6), del 删除原对象(nil=默认删除)
-示例: (at-edit:ai-pljoin (ssget) 0.01)"
+  "AI 调用：把首尾相接的线/弧/多段线连接为多段线
+参数: ents 图元或图元列表, tol 容差(nil=1e-6), del 删除原对象(nil=默认删除)"
+  "新多段线图元名列表或 nil"
+  "(at-edit:ai-pljoin (ssget \"_X\" '((0 . \"LINE,ARC,LWPOLYLINE\"))) 0.01 T)"
   (if (null tol) (setq tol 1e-6))
   (if (null del) (setq del t))
   (at-edit:pl-join ents tol del))
@@ -524,10 +525,11 @@
     (t nil)))
 
 (defun at-edit:ai-pwidth (ents width head-tail / res e w2)
-  "AI 调用：批量修改多段线宽度，返回修改成功的图元列表
+  "AI 调用：批量修改多段线宽度
 参数: ents 图元或列表, width 宽度, head-tail nil=统一宽度,
-      数字=尾宽(首宽取 width), (首宽 尾宽)=逐段变宽
-示例: (at-edit:ai-pwidth (ssget) 2.0) / (at-edit:ai-pwidth (ssget) 0.0 3.0)"
+      数字=尾宽(首宽取 width), (首宽 尾宽)=逐段变宽"
+  "修改成功的图元名列表或 nil"
+  "(at-edit:ai-pwidth (ssget \"_X\" '((0 . \"LWPOLYLINE,POLYLINE\"))) 2.0 nil)"
   (setq ents (at-edit:pl-ents ents))
   (if (or (null ents) (null width))
     nil
@@ -590,9 +592,11 @@
 
 (defun at-edit:ai-add-vertex (ent pt / data pts bulges w1s w2s gw closed
                                  segs hit i np subs nb newpts nw1)
-  "AI 调用：在多段线离 pt 最近的边处插入顶点并保持形状，返回图元名
-参数: ent 多段线图元, pt 参考点(2D/3D)
-示例: (at-edit:ai-add-vertex (car (entsel)) '(1.0 1.0))"
+  "AI 调用：在多段线离 pt 最近的边处插入顶点并保持形状
+输入 LINE/重多段线时会先转为 LWPOLYLINE。
+参数: ent 多段线图元(LWPOLYLINE/POLYLINE/LINE), pt 参考点(2D/3D)"
+  "返回插入顶点后的 LWPOLYLINE 图元名；ent 或 pt 无效、找不到可插入的边或写回失败时返回 nil。"
+  "(at-edit:ai-add-vertex (entlast) '(1.0 1.0))"
   (setq ent (at-edit:pl-to-lw ent)
         data (at-edit:pline-data ent))
   (if (or (null data) (null pt))
@@ -791,9 +795,10 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
 
 (defun at-edit:ai-delete-vertex (ent pt idx / data pts bulges w1s w2s gw
                                    closed n segs m a b p1 p2 nb k news data2)
-  "AI 调用：删除多段线离 pt 最近的顶点（或指定索引 idx），返回图元名
-参数: ent 多段线图元, pt 参考点, idx 顶点索引(0 基, 给 idx 时忽略 pt)
-示例: (at-edit:ai-delete-vertex (car (entsel)) '(0.0 0.0)) 或 idx=2"
+  "AI 调用：删除多段线离 pt 最近的顶点（或指定索引 idx）
+参数: ent 多段线图元, pt 参考点, idx 顶点索引(0 基, 给 idx 时忽略 pt)"
+  "返回修改后的多段线图元名（LINE/POLYLINE 会先转为 LWPOLYLINE 并删除原对象）；图元无效、索引无效、删除后顶点少于 2 个或写回失败时返回 nil。"
+  "(at-edit:ai-delete-vertex (entlast) '(0.0 0.0) nil)"
   (setq ent (at-edit:pl-to-lw ent)
         data (at-edit:pline-data ent))
   (cond
@@ -880,8 +885,10 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
 (defun at-edit:ai-lw-arc (ent mode / data pts bulges w1s w2s gw closed
                             n i newb b p0 p1 p2 nb tdir nxt)
   "AI 调用：多段线线弧转换，返回图元名
-参数: ent 多段线图元, mode \"a2l\" 弧段改直段 / \"l2a\" 直段改切向弧
-示例: (at-edit:ai-lw-arc (car (entsel)) \"l2a\")"
+参数: ent 多段线图元, mode \"a2l\" 弧段改直段 / \"l2a\" 直段改切向弧"
+  "返回修改后的 LWPOLYLINE 图元名；输入 LINE/POLYLINE 时会先转为 LWPOLYLINE 并删除原对象。
+图元无效、mode 不是 \"a2l\"/\"l2a\" 或写回失败时返回 nil。"
+  "(at-edit:ai-lw-arc (entlast) \"l2a\")"
   (setq ent (at-edit:pl-to-lw ent)
         data (at-edit:pline-data ent))
   (if (or (null data) (null mode))
@@ -1102,10 +1109,11 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
       (at-edit:pl-put-verts ent out-pts (cadr st) nil nil closed gw))))
 
 (defun at-edit:ai-pline-batch (ents op arg / ents2 res e tol rad)
-  "AI 调用：多段线批处理，返回处理后的图元列表
+  "AI 调用：多段线批处理，支持连接/闭合/反转/清理共线点/圆角
 参数: ents 图元或列表, op \"join\"/\"close\"/\"reverse\"/\"clean\"/\"fillet\",
-      arg join=容差 clean=共线容差 fillet=圆角半径
-示例: (at-edit:ai-pline-batch (ssget) \"fillet\" 5.0)"
+      arg join=容差 clean=共线容差 fillet=圆角半径"
+  "处理后的图元列表或 nil"
+  "(at-edit:ai-pline-batch (ssget) \"fillet\" 5.0)"
   (setq ents2 (at-edit:pl-ents ents))
   (if (or (null ents2) (null op))
     nil
@@ -1169,9 +1177,10 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
 
 (defun at-edit:ai-curve2pline (ents tol del / ents2 res e segs ty pl lay
                                  used)
-  "AI 调用：曲线(线/弧/圆/样条/椭圆/多段线)转多段线，返回新多段线列表
-参数: ents 图元或列表, tol 弦高(nil=1.0, 0=保留弧段), del 删除原对象
-示例: (at-edit:ai-curve2pline (ssget) 0.5 T)"
+  "AI 调用：曲线(线/弧/圆/样条/椭圆/多段线)转多段线
+参数: ents 图元或列表, tol 弦高(nil=1.0, 0=保留弧段), del 删除原对象"
+  "新多段线列表或 nil"
+  "(at-edit:ai-curve2pline (ssget) 0.5 T)"
   (setq ents2 (at-edit:pl-ents ents))
   (if (null ents2)
     nil
@@ -1236,8 +1245,9 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
 (defun at-edit:ai-region2pline (ents tol / ents2 res e obj objs sub
                                   segs lay pl ob c)
   "AI 调用：面域炸开并连接为多段线，返回新多段线列表
-参数: ents 面域图元或列表, tol 弦高(nil=1.0)
-示例: (at-edit:ai-region2pline (ssget) 1.0)"
+参数: ents 面域图元或列表, tol 弦高(nil=1.0)"
+  "新多段线列表或 nil"
+  "(at-edit:ai-region2pline (list (entlast)) 1.0)"
   (setq ents2 (at-edit:pl-ents ents))
   (if (null ents2)
     nil
@@ -1291,8 +1301,9 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
 (defun at-edit:ai-circle2donut (ents width del / ents2 res e cen r rc lay
                                   z new)
   "AI 调用：圆改圆环(外径=圆半径, 内径=半径-2*宽度)，返回圆环列表
-参数: ents 圆图元或列表, width 环宽, del 删除原圆(nil=默认删除)
-示例: (at-edit:ai-circle2donut (ssget) 3.0)"
+参数: ents 圆图元或列表, width 环宽, del 删除原圆(nil=默认删除)"
+  "返回新建圆环(LWPOLYLINE)图元名列表；ents 为空、width 无效(<=0)或没有可转换的圆(非圆或宽度不小于半径)时返回 nil。仅当至少生成一个圆环且 del 非 nil(或省略)时删除原圆。"
+  "(at-edit:ai-circle2donut (list (entlast)) 3.0 t)"
   (setq ents2 (at-edit:pl-ents ents))
   (if (or (null ents2) (null width) (<= width 0.0))
     nil
@@ -1354,7 +1365,7 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
                                   cen rc lay z c1 c2 r1 r2)
   "AI 调用：圆环(带宽度的两顶点闭合多段线)转两个同心圆，返回圆列表
 参数: ents 圆环图元或列表, del 删除原圆环(nil=默认删除)
-示例: (at-edit:ai-donut2circle (ssget))"
+示例: (at-edit:ai-donut2circle (ssget \"_X\" '((0 . \"LWPOLYLINE\") (70 . 1))) t)"
   (foreach e (at-edit:pl-ents ents)
     (if (= "LWPOLYLINE" (at-edit:ent-type e))
       (progn
@@ -1445,8 +1456,11 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
                                 lay pl res op e ob c)
   "AI 调用：封闭曲线 union/subtract/intersect，返回结果多段线列表
 参数: ents 闭合曲线列表(第一个为被减对象), mode union/subtract/intersect,
-      del 删除原对象(nil=默认删除)
-示例: (at-edit:ai-pline-bool (ssget) \"union\")"
+      del 删除原对象(nil=默认删除)"
+  "返回新建的 LWPOLYLINE 图元名列表（可为多条，沿用首条曲线的图层）；
+ents 为空、mode 为空、无法生成面域或运算未生成多段线时返回 nil。
+仅当生成结果时才删除原对象（del 为 nil 时按默认也删除）。"
+  "(at-edit:ai-pline-bool (ssget \"_X\" '((0 . \"LWPOLYLINE,POLYLINE,CIRCLE\"))) \"union\" t)"
   (setq ents2 (at-edit:pl-ents ents))
   (if (or (null ents2) (null mode))
     nil
@@ -1613,8 +1627,9 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
                                  ins)
   "AI 调用：把实体做成块并原地替换，返回块引用图元名
 参数: ents 图元或列表, name 块名, basept 基点(nil=首实体起点),
-      del-src 删除原实体(nil=t)
-示例: (at-edit:ai-quick-block (ssget) \"MYBLK\" '(0.0 0.0 0.0))"
+      del-src 删除原实体(nil=t)"
+  "块引用图元名或 nil"
+  "(at-edit:ai-quick-block (ssget \"_X\" '((0 . \"LINE\"))) \"MYBLK\" '(0.0 0.0 0.0) t)"
   (setq ents2 (at-edit:pl-ents ents))
   (cond
     ((or (null ents2) (null name) (/= 'STR (type name))) nil)
@@ -1717,9 +1732,10 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
     (list ent)))
 
 (defun at-edit:ai-explode-block (ents depth / res e)
-  "AI 调用：递归炸开图块(含嵌套块与属性)，返回炸开后的图元列表
-参数: ents 块引用或列表, depth 最大递归层数(nil=10)
-示例: (at-edit:ai-explode-block (ssget) 10)"
+  "AI 调用：递归炸开图块(含嵌套块与属性)
+参数: ents 块引用或列表, depth 最大递归层数(nil=10)"
+  "炸开后的图元列表或 nil"
+  "(at-edit:ai-explode-block (ssget) 10)"
   (if (null depth) (setq depth 10))
   (foreach e (at-edit:pl-ents ents)
     (setq res (append res (at-edit:pl-explode-rec e depth))))
@@ -1747,9 +1763,10 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
 ;; ------------------------------------------------------------
 
 (defun at-edit:ai-wipeout (ent del / last-ent e res)
-  "AI 调用：由闭合边界生成遮罩(WIPEOUT)，返回遮罩图元名
-参数: ent 闭合多段线/圆/椭圆/样条, del 删除边界对象(nil=保留)
-示例: (at-edit:ai-wipeout (car (entsel)))"
+  "AI 调用：由闭合边界生成遮罩(WIPEOUT)
+参数: ent 闭合多段线/圆/椭圆/样条, del 删除边界对象(nil=保留)"
+  "遮罩图元名或 nil"
+  "(at-edit:ai-wipeout (entlast) nil)"
   (if (or (null ent)
           (not (member (at-edit:ent-type ent)
                        '("LWPOLYLINE" "POLYLINE" "CIRCLE" "ELLIPSE"
@@ -2049,9 +2066,11 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
 ;; ------------------------------------------------------------
 
 (defun at-edit:ai-erase-wipeout (ents / ents2 ss res e)
-  "AI 调用：删除遮罩，ents=nil 时删除全部遮罩，返回被删图元列表
-参数: ents 遮罩图元或列表(可为 nil)
-示例: (at-edit:ai-erase-wipeout nil)"
+  "AI 调用：删除遮罩，ents=nil 时删除全部遮罩
+参数: ents 遮罩图元或列表(可为 nil)"
+  "返回本次实际删除的遮罩图元名列表（按处理顺序）；ents=nil 时删除全图所有 WIPEOUT。
+无可删除遮罩、传入图元非 WIPEOUT 或删除失败时返回 nil。"
+  "(at-edit:ai-erase-wipeout nil)"
   (cond
     (ents (setq ents2 (at-edit:pl-ents ents)))
     (t

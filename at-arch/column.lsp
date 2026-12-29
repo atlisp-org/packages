@@ -110,9 +110,9 @@ label: 柱编号文字（如 \"KZ1\"），nil 不画文字。"
 (defun at-arch:ai-pline2column (ents hatch / layer res e n)
   "AI 入口：多段线变柱。选中线/多段线，改到柱图层，可选填充。
 ents: ename 列表或选择集（LINE/LWPOLYLINE/CIRCLE）。
-hatch: t 用 ANSI31 图案填充（默认 nil 不填充）。
-return: 被处理的 ename 列表；无有效实体返回 nil。
-示例: (at-arch:ai-pline2column (ssget) t)"
+hatch: t 用 ANSI31 图案填充（默认 nil 不填充）。"
+  "被处理的 ename 列表（改到柱图层的实体）；未选择实体、没有有效实体或参数为空返回 nil。"
+  "(at-arch:ai-pline2column (ssget) t)"
   (if (null ents)
       (progn (princ "ai-pline2column: 未选择实体。") nil)
       (progn

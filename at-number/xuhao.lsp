@@ -164,10 +164,10 @@
    prefix: 编号前缀(字符串，如 \"M\")；后缀取配置 @number:suffix(如 \"#\")。
    start: 起始编号(缺省 1)；step: 步长(缺省 1)。
    order: 排序方式 \"x\"(从左到右)/\"y\"(从上到下)/\"snake\"(蛇形)(缺省 \"x\")。
-   pos: 文字偏移点(相对对象插入点的 dx dy dz，缺省向右偏移)。
-   return: 生成的编号文字 ename 列表；未选择对象返回 nil。
-   示例: (at-number:ai-number (ssget) \"M\" 1 1 \"snake\" nil)
-         (at-number:ai-number ents \"\" 1 1 \"x\" '(600.0 0.0 0.0))"
+   pos: 文字偏移点(相对对象插入点的 dx dy dz，缺省向右偏移)。"
+  "生成的编号文字 ename 列表；未选择对象返回 nil。"
+  "(at-number:ai-number (ssget) \"M\" 1 1 \"snake\" nil)
+   (at-number:ai-number ents \"\" 1 1 \"x\" '(600.0 0.0 0.0))"
   (setq lst (cond ((null ents) nil)
                   ((= 'pickset (type ents)) (pickset:to-list ents))
                   ((listp ents) ents)

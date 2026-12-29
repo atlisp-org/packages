@@ -1,0 +1,77 @@
+;; quadrilateral/test.lsp — 纯逻辑自测（不绘图、不点选）
+;; 用法（CAD 中，先安装/加载本包使 quad-io.lsp 已加载）:
+;;   (load "quadrilateral/test.lsp")
+;;   (quadrilateral:test-run)
+;;
+;; 只测 CSV 解析与导入/导出的参数/文件错误分支，不写图元、不改系统变量。
+;; 返回值：T 全部通过 / nil 有失败或依赖未加载。
+
+(setq quadrilateral:*test-pass* 0
+      quadrilateral:*test-fail* 0
+      quadrilateral:*test-fails* nil)
+
+(defun quadrilateral:test-check (name ok)
+  (if ok
+    (progn (setq quadrilateral:*test-pass* (1+ quadrilateral:*test-pass*)) T)
+    (progn
+      (setq quadrilateral:*test-fail* (1+ quadrilateral:*test-fail*)
+            quadrilateral:*test-fails* (cons name quadrilateral:*test-fails*))
+      (princ (strcat "\n  [FAIL] " name))
+      nil)))
+
+(defun quadrilateral:test-run (/ r tmp f)
+  (setq quadrilateral:*test-pass* 0
+        quadrilateral:*test-fail* 0
+        quadrilateral:*test-fails* nil)
+  (if (or (null quadrilateral:csv-fields)
+          (null quadrilateral:ai-export)
+          (null quadrilateral:ai-import))
+      (progn
+        (princ "\nquadrilateral:test-run: 请先加载 quad-io.lsp（安装本包后自动加载）。")
+        nil)
+      (progn
+        (princ "\n=== quadrilateral 纯逻辑自测 ===")
+
+        ;; csv-fields 拆分
+        (quadrilateral:test-check "csv-fields 三列"
+          (equal '("1" "2" "3") (quadrilateral:csv-fields "1,2,3")))
+        (quadrilateral:test-check "csv-fields 表头"
+          (equal '("ID" "X1" "Y1") (quadrilateral:csv-fields "ID,X1,Y1")))
+        (quadrilateral:test-check "csv-fields 空字段"
+          (equal '("a" "" "c") (quadrilateral:csv-fields "a,,c")))
+        (quadrilateral:test-check "csv-fields 末尾逗号"
+          (equal '("1" "") (quadrilateral:csv-fields "1,")))
+        (quadrilateral:test-check "csv-fields 单字段"
+          (equal '("abc") (quadrilateral:csv-fields "abc")))
+
+        ;; ai-export 参数错误分支
+        (quadrilateral:test-check "ai-export 空参数返回 nil"
+          (null (quadrilateral:ai-export nil nil)))
+
+        ;; ai-import 文件不存在分支
+        (quadrilateral:test-check "ai-import 文件不存在返回 nil"
+          (null (quadrilateral:ai-import
+                  (vl-filename-mktemp "quad-missing.csv") nil)))
+
+        ;; ai-import 仅表头（无数据行）返回 nil
+        (setq tmp (vl-filename-mktemp "quadtest.csv"))
+        (setq f (open tmp "w"))
+        (if f
+          (progn
+            (write-line "ID,X1,Y1,X2,Y2,X3,Y3,X4,Y4" f)
+            (close f)))
+        (quadrilateral:test-check "ai-import 仅表头返回 nil"
+          (null (quadrilateral:ai-import tmp nil)))
+        (if (findfile tmp) (vl-file-delete tmp))
+
+        (setq r (zerop quadrilateral:*test-fail*))
+        (princ (strcat "\n结果: " (itoa quadrilateral:*test-pass*) " 通过 / "
+                       (itoa quadrilateral:*test-fail*) " 失败"))
+        (if (not r)
+          (progn (princ "\n失败项: ")
+                 (foreach x (reverse quadrilateral:*test-fails*)
+                   (princ (strcat x " ")))))
+        (princ)
+        r)))
+
+(princ "\n;; quadrilateral tests loaded. Run (quadrilateral:test-run).\n")

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T08:05:36+08:00",
+    "generated": "2026-12-29T08:06:37+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -17261,7 +17261,7 @@
         "opts"
       ],
       "source_file": "at-stat/area.lsp",
-      "line": 763,
+      "line": 762,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -17598,7 +17598,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：苗木统计表（全图按名称计数，可按块属性分组），无交互、不弹窗。\n  blk-names: 苗木块名列表（nil = 全部块）；\n  area-ent: 指定面积的封闭实体（追加\"指定面积\"行，nil = 不追加）；\n  opts: 选项 alist（可 nil），键 attrs = 属性标签列表（如 '(\"规格\" \"胸径\")）/\n        单个标签字符串 / 'all 或 t（自动收集块上全部属性）；nil = 仅按块名（旧行为）。\n  return: 二维矩阵；仅按名称时 ((名称 数量) ...)；按属性分组时\n          ((名称 规格... 数量) ...)；追加指定面积行时首列\"指定面积\"、末列面积；\n          无数据返回 nil。\n  示例: (at-stat:ai-mmtj '(\"香樟\" \"银杏\") nil)\n        (at-stat:ai-mmtj nil nil '((attrs . (\"规格\" \"胸径\"))))"
+      "doc": "AI 调用入口：苗木统计表（全图按名称计数，可按块属性分组），无交互、不弹窗。\n  blk-names: 苗木块名列表（nil = 全部块）；\n  area-ent: 指定面积的封闭实体（追加\"指定面积\"行，nil = 不追加）；\n  opts: 选项 alist（可 nil），键 attrs = 属性标签列表（如 '(\"规格\" \"胸径\")）/\n        单个标签字符串 / 'all 或 t（自动收集块上全部属性）；nil = 仅按块名（旧行为）。",
+      "returns": "二维矩阵；仅按名称时 ((名称 数量) ...)；按属性分组时\n   ((名称 规格... 数量) ...)；追加指定面积行时首列\"指定面积\"、末列面积；\n   无数据返回 nil。",
+      "example": "示例: (at-stat:ai-mmtj '(\"香樟\" \"银杏\") nil '((attrs . (\"规格\" \"胸径\"))))"
     },
     {
       "name": "at-stat:ai-number-areas",

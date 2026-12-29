@@ -616,12 +616,11 @@
   blk-names: 苗木块名列表（nil = 全部块）；
   area-ent: 指定面积的封闭实体（追加\"指定面积\"行，nil = 不追加）；
   opts: 选项 alist（可 nil），键 attrs = 属性标签列表（如 '(\"规格\" \"胸径\")）/
-        单个标签字符串 / 'all 或 t（自动收集块上全部属性）；nil = 仅按块名（旧行为）。
-  return: 二维矩阵；仅按名称时 ((名称 数量) ...)；按属性分组时
-          ((名称 规格... 数量) ...)；追加指定面积行时首列\"指定面积\"、末列面积；
-          无数据返回 nil。
-  示例: (at-stat:ai-mmtj '(\"香樟\" \"银杏\") nil)
-        (at-stat:ai-mmtj nil nil '((attrs . (\"规格\" \"胸径\"))))"
+        单个标签字符串 / 'all 或 t（自动收集块上全部属性）；nil = 仅按块名（旧行为）。"
+  "二维矩阵；仅按名称时 ((名称 数量) ...)；按属性分组时
+   ((名称 规格... 数量) ...)；追加指定面积行时首列\"指定面积\"、末列面积；
+   无数据返回 nil。"
+  "示例: (at-stat:ai-mmtj '(\"香樟\" \"银杏\") nil '((attrs . (\"规格\" \"胸径\"))))"
   (setq tags (at-stat:mmtj-tags-normalize (at-stat:--ap-opt opts 'attrs nil))
         data (at-stat:mmtj-data blk-names tags))
   (if (and area-ent (at-stat:closed-p area-ent)

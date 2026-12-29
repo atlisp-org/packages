@@ -7,7 +7,7 @@
 ## 现状
 
 - `pkg.lsp` / `README.md` 已存在，当前版本 0.0.19。
-- 包内 `.lsp`：2 个，函数 12 个，AI 入口 0 个。
+- 包内 `.lsp`：2 个，函数 12 个，AI 入口 0 个（已新增 `ai-route` / `ai-auto`）。
 - 分层：vendor；PLAN 覆盖要求：最小。
 - 文件分工：
   - `route-of-hole2shape.lsp`：唯一主程序，包含配置注册、菜单注册、交互入口与刀路计算。
@@ -24,16 +24,16 @@
 - 依赖：`base`（`@:define-config` / `@:get-config` / `@:set-config` / `@:help` / `entity:*` /
   `curve:*` / `pickset:to-list` / `ui:input` / `ui:confirm` / `push-var` / `pop-var`），以及
   运行时 `require 'layer:*`。
-- 无独立测试文件，无 AI 无交互入口。
+- 无独立测试文件；已提供 `route-of-hole2shape:ai-route` / `route-of-hole2shape:ai-auto` 无交互入口。
 
 ## 已知问题
 
 ### P1
 
-- **全部入口依赖交互，缺少 AI/无交互入口**：菜单命令使用 `entsel` / `getpoint` / `ssget` /
+- ✅ **全部入口依赖交互，缺少 AI/无交互入口**（已由 `ai-route` / `ai-auto` 解决）：菜单命令使用 `entsel` / `getpoint` / `ssget` /
   `ui:confirm` / `ui:input`，MCP 直接调用会等待输入或阻塞；虽然 `route-of-hole2shape:route`
   本身接收参数，但仍会读取全局配置并新建图层/写图元，且没有 `ai-*` 包装与 README「AI 调用」说明。
-- **取消选择与异常无保护**：
+- ✅ **取消选择与异常无保护**（已修复）：
   - `menu-route` 对 `(entsel)` 结果直接取 `car` 再 `entity:getdxf`，用户取消时传 `nil` 会报错；
     `getpoint` 返回 `nil` 时仍继续 `ssget`；`pickset:to-list` 为空也未判断。
   - `auto` 的 `ssget` 取消/空选择未判断，随后 `foreach` 空表虽不报错但没有失败提示。
@@ -41,20 +41,24 @@
     `*error*` 或 `@:with-state` 兜底；中途报错/按 ESC 可能遗留 OSMODE=16383/0。
   - `route` 通过 `offset-shape` 生成的临时偏移多段线只在函数末尾 `entdel`；若后续计算报错，
     临时图元会遗留在图中。
-- **`wcmatch` 单字符串写法存在跨 CAD 风险**：`config` 与 `input-offset` 用
-  `(wcmatch (vl-symbol-name ...) "ROUTE-OF-HOLE2SHAPE:*")` 过滤配置键；按仓库方言记录，
-  ZWCAD 只认两参形式而标准 AutoCAD 习惯 `(wcmatch pattern list)`，不同 CAD 下可能出现兼容
-  问题，过滤配置应改用字符串前缀比较（`strcase` + `substr`/`vl-string-search`）。
-- **自动刀路只处理“闭合 LWPOLYLINE + 第一个内部 CIRCLE”**：
-  - `auto` 只选择 `(0 . "LWPOLYLINE")(70 . 1)` 的闭合多段线，旧式 POLYLINE、未闭合多段线、
-    样条/圆弧等边界不参与。
-  - 用 `ssget "WP"` 找内部圆后只取 `(car ...)` 第一个孔；一个形状内有多个圆孔时只生成一条
-    到最近孔的刀路，其余孔被忽略。
-  - 既无内部圆也不是圆拟合多段线的形状直接提示“没有发现内部孔，跳过。”。
-- **局部变量未完整声明，动态作用域污染**：`route-of-hole2shape:route` 的局部变量表未列出
-  `ent-shape1`、`new-pts`、`new-convexity`、`O`；`route-of-hole2shape:offset-shape` 的 `offset`
-  以外的中间对象也未全部局部化；`config` / `input-offset` 仅局部化 `res` 却使用了 `res%`。
-  动态作用域下这些符号会写入文档命名空间，存在与其他包/用户变量冲突的风险（不改变现有函数签名即可补齐）。
+  - 2026-12-29 已完成：新增 `input-cancel` 统一捕获取消/ESC 错误；所有交互入口检查
+    `entsel` / `getpoint` / `ssget` / `ui:input` 的取消或空选择并提示返回；`menu-route`
+    与 `route` 用 `@:with-state` 保护 OSMODE 恢复；`route` 异常时清理临时偏移多段线及
+    半成品刀路，错误时返回 `nil`。
+- ✅ **`wcmatch` 单字符串写法存在跨 CAD 风险**（2026-12-30 已修复兼容化）：新增
+  `route-of-hole2shape:config-key-prefix-p`，用 `strcase` + `substr` 前缀比较替换 `wcmatch`
+  单字符串过滤；`config` 改用它筛选 `ROUTE-OF-HOLE2SHAPE:` 前缀配置键，`input-offset` 改用
+  `=` + `strcase` 精确匹配 `ROUTE-OF-HOLE2SHAPE:OFFSET`；配置键与默认值保持不变。
+- ✅ **自动刀路只处理“闭合 LWPOLYLINE + 第一个内部 CIRCLE”**（2026-12-30 已修复多孔与旧式 POLYLINE）：
+  - `auto` 现按位 `(logand 1 flag)` 判断闭合，支持带其它标志位的闭合多段线；选择集同时包含
+    `LWPOLYLINE` 与旧式 `POLYLINE`，旧式 POLYLINE 临时转换为 LWPOLYLINE 参与计算（未闭合多段线、
+    样条/圆弧等其它边界仍不参与）。
+  - 用 `ssget "WP"` 找内部全部圆孔后按孔心去重、逐个生成刀路；同心重复圆不会重复生成。
+  - 既无内部圆也不是圆拟合多段线的形状仍提示“没有发现内部孔，跳过。”。
+- ✅ **局部变量未完整声明，动态作用域污染**（2026-12-30 已修复）：`route-of-hole2shape:route`
+  局部变量表已补齐 `ent-shape1`、`new-pts`、`new-convexity`、`O`、`i`；同时为
+  `show-clockwise` 的循环变量 `x` 与 `bianbie` 的 `ent%` 补充局部声明；`offset-shape` /
+  `config` / `input-offset` 等函数现有局部变量表已覆盖全部赋值符号。函数签名与调用方式不变。
 - **配置颜色与实际刀路颜色不一致**：`route` 创建刀路多段线时颜色组码固定写 `62 222`，
   没有使用 `ROUTE-OF-HOLE2SHAPE:color`（默认 200）；该配置目前只在 `layer:make` 建层时生效，
   且图层已存在时建层颜色未必更新。README 描述“新建刀路线颜色”与实现不符。
@@ -90,11 +94,11 @@
 
 | 优先级 | 扩展点 | 落点 | 说明 |
 |---|---|---|---|
-| P1 | AI/无交互入口 | `route-of-hole2shape.lsp` + `README.md` | 新增 `route-of-hole2shape:ai-route`（接收孔心点、多段线 ename、方向、偏移、最近点模式，返回刀路 ename 或 nil，不弹框、不 `princ` 交互）与 `ai-auto`（接收形状列表与孔列表，逐个生成并返回结果表）；补齐 docstring 示例与 README「AI 调用」表 |
-| P1 | 错误恢复与取消保护 | `route-of-hole2shape.lsp` | 所有交互入口判断 `entsel`/`getpoint`/`ssget`/`ui:input` 的 nil，取消时 `princ` 后返回；用 `@:with-state` 或 `(vl-catch-all-apply ...)` + `*error*` 保证 `pop-var` 执行并清理临时偏移多段线；可配合 `UNDO` 分组 |
-| P1 | 配置键过滤兼容化 | `route-of-hole2shape.lsp` | 用 `strcase` + `substr` 比较替换 `wcmatch` 单字符串形式，消除 CAD 方言差异；保持现有配置键与默认值兼容 |
-| P1 | 多孔与更多边界类型 | `route-of-hole2shape.lsp` | `auto` 返回内部全部 CIRCLE，按孔心去重/逐个生成刀路；闭合标志改用 `(logand 1 flag)`；可选支持旧式 POLYLINE（先转 LWPOLYLINE） |
-| P1 | 局部变量清理 | `route-of-hole2shape.lsp` | 为 `route` / `offset-shape` / `config` / `input-offset` 补齐局部变量表，保持函数签名和调用方式不变 |
+| P1 | AI/无交互入口 ✅ | `route-of-hole2shape.lsp` + `README.md` | 新增 `route-of-hole2shape:ai-route`（接收孔心点、多段线 ename、方向、偏移、最近点模式，返回刀路 ename 或 nil，不弹框、不 `princ` 交互）与 `ai-auto`（接收形状列表与孔列表，逐个生成并返回结果表）；补齐 docstring 示例与 README「AI 调用」表 |
+| P1 | 错误恢复与取消保护 ✅ | `route-of-hole2shape.lsp` | 已完成：新增 `input-cancel` 捕获取消/ESC 错误，所有交互入口对 `entsel`/`getpoint`/`ssget`/`ui:input` 的取消或空选择提示后返回；`menu-route`/`route` 用 `@:with-state` 保证 OSMODE 恢复，`route` 异常时清理临时偏移多段线与半成品刀路并返回 nil |
+| P1 | 配置键过滤兼容化 ✅ | `route-of-hole2shape.lsp` | 已完成：新增 `config-key-prefix-p` 用 `strcase` + `substr` 前缀比较替换 `config` 中的 `wcmatch`，`input-offset` 改用 `=` + `strcase` 精确匹配；消除 CAD 方言差异，保持现有配置键与默认值兼容 |
+| P1 | 多孔与更多边界类型 ✅ | `route-of-hole2shape.lsp` | 已完成：`auto` 用 `ssget "WP"` 收集形状内部全部 CIRCLE，按孔心去重后逐个生成刀路；新增 `closed-p` 用 `(logand 1 flag)` 判断闭合（修正带其它标志位多段线被漏选）；新增 `polyline->lwpolyline` 将旧式 POLYLINE 临时转换为 LWPOLYLINE，`auto`/`ai-auto`/`route` 均可处理旧式 POLYLINE |
+| P1 | 局部变量清理 ✅ | `route-of-hole2shape.lsp` | 已完成：为 `route` 补齐 `ent-shape1`/`new-pts`/`new-convexity`/`O`/`i` 局部声明，并补充 `show-clockwise`/`bianbie` 循环变量局部化；`offset-shape`/`config`/`input-offset` 已核对无遗漏，保持函数签名和调用方式不变 |
 | P2 | 颜色配置一致化 | `route-of-hole2shape.lsp` | 刀路图元颜色改为读取 `ROUTE-OF-HOLE2SHAPE:color`（或明确文档说明固定 222 与图层颜色策略），保持旧配置默认值可用 |
 | P2 | 开放多段线偏移 | `route-of-hole2shape.lsp` | `offset-shape` 对非闭合多段线也按方向/偏移执行 `vla-Offset`，并处理偏移失败返回 nil 的降级提示 |
 | P2 | 闭合线转多段线 | 新函数 / `route-of-hole2shape.lsp` | 实现 `readme.org` 的 TODO：把首尾相接的 LINE/ARC/LWPOLYLINE 合并为一条闭合 LWPOLYLINE，可先做选择集校验与端点容差合并 |
@@ -121,8 +125,8 @@ git -c core.whitespace=cr-at-eol diff --check
    顺时针/逆时针并输入偏移量，检查在配置图层生成闭合刀路且从孔心连到边界最近点；
    取消任意一步（ESC/空选择）不应产生残缺图元或报未处理错误。
 4. 自动刀路：执行 `(route-of-hole2shape:auto)`，选择方向和偏移量后框选闭合多段线，应识别
-   内部圆并生成刀路；再测试“圆拟合的 LWPOLYLINE（无内部圆）”应从圆心生成自身刀路；
-   多孔形状目前只取第一个孔，属于已知限制。
+   内部全部圆孔并逐个生成刀路（同心圆按孔心去重）；再测试“圆拟合的 LWPOLYLINE（无内部圆）”
+   应从圆心生成自身刀路；旧式 POLYLINE 闭合边界也应能参与生成（临时转换为 LWPOLYLINE）。
 5. 圆变 PL 线：画若干 CIRCLE，执行 `(route-of-hole2shape:c2pl)`，检查生成顶点数为配置值的
    LWPOLYLINE 且原圆被删除；`c2pl-vertex` 设为 1 再执行会被重置为 4。
 6. 删除刀路与分色：执行 `(route-of-hole2shape:remove-route)` 应删除配置图层上的 LWPOLYLINE；
@@ -141,7 +145,20 @@ git -c core.whitespace=cr-at-eol diff --check
   静态 lint 与 `git diff --check` 已通过，未进行真机 CAD 交互回归。
 - 包内暂无自动化测试；`route-of-hole2shape:route` 实际生成结果、弧段凸度修正、偏移方向、
   多孔形状及圆变 PL 线的边界行为需按第 2 节在临时图纸中回归验证。
+- 2026-12-30 P1 配置键过滤兼容化：`atlisp-lint --only-errors`（0 error）与 `git diff --check` 通过；
+  配置过滤改为纯字符串前缀/精确比较，未在 ZWCAD 与 AutoCAD 真机分别回归配置对话框。
+- 2026-12-30 P1 局部变量清理：补齐 `route`（及 `show-clockwise`/`bianbie`）遗漏的局部变量声明，
+  静态扫描确认全部顶层函数不再有未声明赋值符号；`atlisp-lint --only-errors`（0 error）与
+  `git diff --check` 通过。纯作用域清理，不改变函数签名与运行逻辑，未额外真机回归。
+- 2026-12-29 P1 错误恢复与取消保护：`atlisp-lint --only-errors`（0 error）与 `git diff --check` 通过；
+  尝试真机 MCP `new_document` 两次均返回“应用程序正在使用中”，未执行 CAD 交互回归，取消/异常恢复
+  行为仍按第 2 节在临时图纸中验证。
 
 ## 待办
 
+- [x] ✅ P1 新增 AI/无交互入口：在 `route-of-hole2shape.lsp` 实现 `route-of-hole2shape:ai-route`（孔心点 + 多段线 ename + 方向/偏移/最近点模式，返回刀路 ename 或 nil，偏移参数生效）与 `route-of-hole2shape:ai-auto`（形状列表 + 孔 ename/点列表，逐孔生成并返回刀路 ename 列表，圆拟合多段线无孔时从圆心生成），补充 docstring 示例与 `README.md`「AI 调用」表；`route` 返回生成的刀路 ename，`offset-shape` 支持传入偏移量并保持旧调用兼容。（2026-12-29 完成）
 - [x] ✅ P2 补充本包的已知问题、扩展点与测试说明。（2026-12-29 完成：基于 `route-of-hole2shape.lsp` / `readme.org` 现状补充 P1/P2 已知问题、扩展点表与静态检查/CAD 手工测试/验证范围说明；同步在 `README.md` 增加「已知限制」与「测试与验证」章节，未改动接口契约）
+- [x] ✅ P1 错误恢复与取消保护：新增 `route-of-hole2shape:input-cancel` 统一处理交互取消/ESC，所有交互入口对 `entsel`/`getpoint`/`ssget`/`ui:input` 的空值或取消提示并安全返回；`menu-route` 与 `route` 用 `@:with-state` 恢复 OSMODE，`route` 捕获异常并清理临时偏移多段线/半成品刀路，失败返回 nil。（2026-12-29 完成）
+- [x] ✅ P1 配置键过滤兼容化：新增 `route-of-hole2shape:config-key-prefix-p`，用 `strcase` + `substr` 前缀比较替换 `config` 的 `wcmatch` 单字符串过滤；`input-offset` 改用 `=` + `strcase` 精确匹配 `ROUTE-OF-HOLE2SHAPE:OFFSET`；保持现有配置键、默认值与函数签名兼容，消除 ZWCAD/AutoCAD 的 `wcmatch` 方言差异。（2026-12-30 完成）
+- [x] ✅ P1 多孔与更多边界类型：`auto` 收集形状内部全部 CIRCLE 并按孔心去重、逐孔生成刀路；新增 `route-of-hole2shape:closed-p` 按位 `(logand 1 flag)` 判断闭合；新增 `route-of-hole2shape:polyline->lwpolyline` 支持旧式 POLYLINE 临时转换，`auto`/`ai-auto`/`route` 均可处理；补充 docstring 与测试说明。（2026-12-30 完成）
+- [x] ✅ P1 局部变量清理：`route-of-hole2shape:route` 局部变量表补齐 `ent-shape1`、`new-pts`、`new-convexity`、`O`、`i`；`show-clockwise` 局部化 `x`，`bianbie` 局部化 `ent%`；核对 `offset-shape`、`config`、`input-offset` 等函数赋值符号均已局部声明，保持函数签名与调用兼容。（2026-12-30 完成）

@@ -13,6 +13,24 @@
 | 孔到边刀路 > 删除刀路 | `(route-of-hole2shape:remove-route)` | 删除刀路线 |
 | 孔到边刀路 > PL圆分色 | `(route-of-hole2shape:bianbie)` | 按类型给多段线和圆分色 |
 
+## AI 调用
+
+| 函数 | 说明 |
+|------|------|
+| `(route-of-hole2shape:ai-route pt-c ent-pl clockwise offset closeto?)` | 由孔心点、多段线 ename 生成单条刀路，返回刀路 ename 或 nil，不弹框、不等待交互输入 |
+| `(route-of-hole2shape:ai-auto shapes holes clockwise offset closeto?)` | 由形状 ename 列表与孔（CIRCLE ename 或点）列表批量生成刀路，返回刀路 ename 列表 |
+
+参数说明：`clockwise` 为 `T` 表示顺时针、`nil` 表示逆时针；`offset` 为偏移量（`nil` 时读取配置）；
+`closeto?` 为 `T` 时连接曲线上最近点，`nil` 时连接最近顶点。
+
+```lisp
+;; 单条刀路：孔心 (50 50 0) 连到所选多段线，顺时针，外偏 3.0，连接最近点
+(route-of-hole2shape:ai-route '(50 50 0) (car (entsel)) T 3.0 T)
+
+;; 批量刀路：给定形状列表和圆孔列表
+(route-of-hole2shape:ai-auto (list shape1 shape2) (list circle1 circle2) T 3.0 T)
+```
+
 ## 配置项
 
 | 配置名 | 默认值 | 说明 |
@@ -44,8 +62,8 @@
 
 更完整的 P1/P2 已知问题与扩展点见 `PLAN.md`，当前主要限制：
 
-- 所有功能入口均为交互式命令（需要选择图元/取点/对话框），暂未提供 AI 无交互入口。
-- 自动刀路仅识别闭合 `LWPOLYLINE` 内的第一个 `CIRCLE`；一个形状内有多个孔时只会处理其中一个。
+- 菜单命令均为交互式入口（需要选择图元/取点/对话框）；自动化和 AI 场景请使用上面的 `route-of-hole2shape:ai-route` / `route-of-hole2shape:ai-auto`。
+- 自动刀路识别闭合 `LWPOLYLINE`（及旧式 `POLYLINE`，自动临时转换）内的全部 `CIRCLE`，按孔心去重后逐个生成刀路；样条/圆弧等其它边界仍不参与。
 - 尚未实现 `readme.org` 中 TODO 的「闭合线转多段线」。
 - 刀路颜色组码当前固定为 222，`color` 配置主要用于创建刀路图层。
 - 删除刀路会删除配置图层上的全部 `LWPOLYLINE`，执行前请确认图层中没有其它需保留的图形。

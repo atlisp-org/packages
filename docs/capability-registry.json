@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-30T00:46:28+08:00",
+    "generated": "2026-12-30T01:07:07+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1173
+    "entry_count": 1181
   },
   "packages": [
     {
@@ -594,7 +594,7 @@
       "version": "0.0.10",
       "category": "定向开发",
       "description": "四边形标注，找出四边形，并标注边长和对角长度。",
-      "ai_entries": 2
+      "ai_entries": 4
     },
     {
       "name": "road-cross",
@@ -608,14 +608,14 @@
       "version": "0.0.19",
       "category": "定向开发",
       "description": "绘制 圆孔到边线的刀路。以及圆(多段线拟合的圆)自身的刀路。",
-      "ai_entries": 0
+      "ai_entries": 2
     },
     {
       "name": "saw-blade",
       "version": "0.0.5",
       "category": "机械",
       "description": "绘制锯片",
-      "ai_entries": 0
+      "ai_entries": 2
     },
     {
       "name": "sidebar",
@@ -650,7 +650,7 @@
       "version": "0.0.3",
       "category": "结构",
       "description": "型钢截面特性查询工具",
-      "ai_entries": 0
+      "ai_entries": 2
     },
     {
       "name": "youyun-plot",
@@ -22371,6 +22371,21 @@
       "example": "(qrencode:ai-make \"hello\" '(0 0))"
     },
     {
+      "name": "quadrilateral:ai-annotate",
+      "package": "quadrilateral",
+      "namespace": "quadrilateral",
+      "local_name": "ai-annotate",
+      "params": [
+        "scale1"
+      ],
+      "source_file": "quadrilateral/backend.lsp",
+      "line": 266,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：识别并标注当前图纸中的四边形（无交互弹窗，带 UNDO 分组与失败回滚），\n返回已创建的标注图元表；执行码无效、未识别或失败回滚时返回 nil。\n参数 scale1：绘图比例，nil 时读取配置 quadrilateral:scale。\n示例: (quadrilateral:ai-annotate nil)"
+    },
+    {
       "name": "quadrilateral:ai-export",
       "package": "quadrilateral",
       "namespace": "quadrilateral",
@@ -22389,6 +22404,19 @@
       "example": "(quadrilateral:ai-export (ssget) \"C:/tmp/quad.csv\")"
     },
     {
+      "name": "quadrilateral:ai-find-quads",
+      "package": "quadrilateral",
+      "namespace": "quadrilateral",
+      "local_name": "ai-find-quads",
+      "params": [],
+      "source_file": "quadrilateral/backend.lsp",
+      "line": 261,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：只识别不标注，返回四边形顶点序列表（每项 4 个 3D 点），未识别返回 nil。\n示例: (quadrilateral:ai-find-quads)"
+    },
+    {
       "name": "quadrilateral:ai-import",
       "package": "quadrilateral",
       "namespace": "quadrilateral",
@@ -22398,11 +22426,11 @@
         "layer"
       ],
       "source_file": "quadrilateral/quad-io.lsp",
-      "line": 70,
+      "line": 175,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "导入四边：读取 ai-export 生成的 CSV，创建闭合四边形多段线。\n   file CSV 路径，layer 可选图层。返回新多段线表，失败 nil。",
+      "doc": "导入四边：读取 ai-export 生成的 CSV，创建闭合四边形多段线。\n   图层不存在时自动创建；逐行校验数据，跳过行打印行号与原因。\n   file CSV 路径，layer 可选图层。返回新多段线表，失败 nil。",
       "returns": "ename 列表或 nil",
       "example": "(quadrilateral:ai-import \"C:/tmp/quad.csv\" nil)"
     },
@@ -22425,6 +22453,78 @@
       "doc": "参数化道路：按中心线生成两侧边线、中心线和可选人行道线。\n   pts 中心线点表（>=2），width 路宽，sidewalk 人行道宽（nil/0 不画），\n   layer 图层（nil 用 ROAD）。\n   返回 (左边线 右边线 中心线 左人行道 右人行道) 中成功生成的表，失败 nil。",
       "returns": "ename 列表或 nil",
       "example": "(road-cross:ai-road '((0 0) (5000 0) (5000 4000)) 4000 800 nil)"
+    },
+    {
+      "name": "route-of-hole2shape:ai-auto",
+      "package": "route-of-hole2shape",
+      "namespace": "route-of-hole2shape",
+      "local_name": "ai-auto",
+      "params": [
+        "shapes",
+        "holes",
+        "clockwise",
+        "offset",
+        "closeto?"
+      ],
+      "source_file": "route-of-hole2shape/route-of-hole2shape.lsp",
+      "line": 497,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：由形状 LWPOLYLINE ename 列表 shapes 与孔列表 holes 批量生成刀路。\nholes 可为 CIRCLE ename 列表、点列表或单个 ename/点；位于某形状内部的孔逐个生成刀路，\n无内部孔的圆拟合多段线从其圆心生成刀路。clockwise/offset/closeto? 同 ai-route。\n返回成功生成的刀路 ename 列表，跳过无效或不满足条件的形状。不弹框、不等待交互输入。\n示例: (route-of-hole2shape:ai-auto (list (car (entsel))) nil T 3.0 T)"
+    },
+    {
+      "name": "route-of-hole2shape:ai-route",
+      "package": "route-of-hole2shape",
+      "namespace": "route-of-hole2shape",
+      "local_name": "ai-route",
+      "params": [
+        "pt-c",
+        "ent-pl",
+        "clockwise",
+        "offset",
+        "closeto?"
+      ],
+      "source_file": "route-of-hole2shape/route-of-hole2shape.lsp",
+      "line": 476,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：由孔心点 pt-c、多段线 ename ent-pl 生成刀路，返回刀路 ename，失败返回 nil。\nclockwise 为 T 表示顺时针、nil 表示逆时针；offset 为偏移量，nil 时读取配置；\ncloseto? 为 T 时连接曲线上最近点，nil 时连接最近顶点。不弹框、不等待交互输入。\n示例: (route-of-hole2shape:ai-route '(50 50 0) (car (entsel)) T 3.0 T)"
+    },
+    {
+      "name": "saw-blade:ai-draw-circle",
+      "package": "saw-blade",
+      "namespace": "saw-blade",
+      "local_name": "ai-draw-circle",
+      "params": [
+        "pt-O",
+        "m",
+        "n"
+      ],
+      "source_file": "saw-blade/saw-blade.lsp",
+      "line": 448,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：无交互（不取点、不弹模态框）绘制圆锯片，返回图元名列表，失败返回 nil。\n参数: pt-O 圆心点；m 定位孔数（nil 取配置 saw-blade:hole-number）；n 锯齿数（nil 取配置 saw-blade:tooth-number）。\n示例: (saw-blade:ai-draw-circle '(0 0 0) 6 12)"
+    },
+    {
+      "name": "saw-blade:ai-draw-sawtooth",
+      "package": "saw-blade",
+      "namespace": "saw-blade",
+      "local_name": "ai-draw-sawtooth",
+      "params": [
+        "pt-start",
+        "pt-end",
+        "tooth-step"
+      ],
+      "source_file": "saw-blade/saw-blade.lsp",
+      "line": 467,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：无交互（不取点、不弹模态框）绘制直排锯齿，返回图元名列表，失败返回 nil。\n参数: pt-start 起点；pt-end 终点；tooth-step 齿距（nil 取配置 saw-blade:tooth-step）。\n示例: (saw-blade:ai-draw-sawtooth '(0 0 0) '(50 0 0) 10)"
     },
     {
       "name": "std:ai-export-review",
@@ -22460,6 +22560,32 @@
       "doc": "AI 调用入口：标准节点检索（元数据级）。\nopts 字符串键：status（candidate/reviewed/approved）、limit（默认 20）。\n返回 ((id name discipline category status version tags ...) ...)，失败返回 nil。",
       "returns": "list 或 nil",
       "example": "(std:ai-search \"铺装\" '((\"status\" . \"candidate\") (\"limit\" . 10)))"
+    },
+    {
+      "name": "xgjmtxcx:ai-launch",
+      "package": "xgjmtxcx",
+      "namespace": "xgjmtxcx",
+      "local_name": "ai-launch",
+      "params": [],
+      "source_file": "xgjmtxcx/xgjmtxcx.lsp",
+      "line": 30,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：无交互启动型钢截面特性外部程序，不弹模态框。\n已运行或启动成功返回 T；失败时用 princ 输出原因并返回 nil。\n示例: (xgjmtxcx:ai-launch)"
+    },
+    {
+      "name": "xgjmtxcx:ai-status",
+      "package": "xgjmtxcx",
+      "namespace": "xgjmtxcx",
+      "local_name": "ai-status",
+      "params": [],
+      "source_file": "xgjmtxcx/xgjmtxcx.lsp",
+      "line": 20,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：查询型钢截面特性外部程序状态，返回字符串键 alist。\n键：\"exists\"（文件是否存在）、\"path\"（程序路径）、\"running\"（是否运行）。\n示例: (xgjmtxcx:ai-status)"
     }
   ]
 }

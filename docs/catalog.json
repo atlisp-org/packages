@@ -1637,7 +1637,7 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 5,
-      "defuns": 10,
+      "defuns": 32,
       "ai_entries": 2,
       "menus": 3,
       "namespaces": [
@@ -1676,8 +1676,8 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 2,
-      "defuns": 12,
-      "ai_entries": 0,
+      "defuns": 16,
+      "ai_entries": 2,
       "menus": 1,
       "namespaces": [
         "ROUTE-OF-HOLE2SHAPE",
@@ -1696,7 +1696,7 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 3,
-      "defuns": 11,
+      "defuns": 18,
       "ai_entries": 0,
       "menus": 1,
       "namespaces": [
@@ -1790,11 +1790,12 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 2,
-      "defuns": 2,
-      "ai_entries": 0,
+      "files": 3,
+      "defuns": 8,
+      "ai_entries": 2,
       "menus": 1,
       "namespaces": [
+        "ext",
         "xgjmtxcx"
       ],
       "has_plan": true,

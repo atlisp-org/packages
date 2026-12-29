@@ -7,8 +7,11 @@
 ;; (@:set-config 'quadrilateral:first  "New Value")
 ;; Add menu in @lisp panel
 (@:define-config 'quadrilateral:scale 1  "绘图比例")
+(@:define-config 'quadrilateral:dim-offset 750.0 "标注偏移系数（标注线距边距离 = 绘图比例 × 该系数）")
+(@:define-config 'quadrilateral:dimstyle "" "标注样式名，留空沿用当前 DIMSTYLE")
 (@:define-config 'quadrilateral:evalcode "" "执行码")
 (@:add-menu "四边形标注" "$四边形标注" "(quadrilateral:dim)" )
+(@:add-menu "四边形标注" "$四边形标注预览" "(quadrilateral:preview)" )
 
 (defun quadrilateral:dim (/ eval-code)
   (@:help (strcat "标注由4条直线段组成的四边形的边长和对角长。\n"
@@ -28,6 +31,14 @@
 	      ))
       )
   (if (/= "" (@:get-config 'quadrilateral:evalcode))
-      (@:run-from-web "quadrilateral" quadrilateral:dim-backend))
+      (progn
+        ;; backend.lsp 已随包安装，本地可用时直接执行，避免不必要的联网。
+        (if (null quadrilateral:dim-backend)
+            (progn
+              (if @:run-from-web
+                  (@:run-from-web "quadrilateral" quadrilateral:dim-backend))))
+        (if quadrilateral:dim-backend
+            (quadrilateral:dim-backend)
+            (princ "\nquadrilateral: 后端 backend.lsp 未加载（请重新安装本包或检查网络），无法执行标注。"))))
   (princ)
   )

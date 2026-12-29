@@ -10,6 +10,15 @@
 | 锯片 > 绘圆锯片 | `(saw-blade:draw-circle)` | 绘制完整圆锯片 |
 | 锯片 > 绘直锯齿 | `(saw-blade:draw-sawtooth)` | 绘制直排锯齿 |
 
+## AI 调用
+
+以下入口**无交互**（不取点、不弹窗），可由 MCP `eval_lisp` 直接调用，成功返回图元名列表，参数非法时 `princ` 提示并返回 `nil`：
+
+| 函数 | 说明 | 示例 |
+|------|------|------|
+| `saw-blade:ai-draw-circle pt-O m n` | 绘制圆锯片（三个同心圆 + `m` 个定位孔 + `n` 个锯齿），`m`/`n` 传 `nil` 时取配置值 | `(saw-blade:ai-draw-circle '(0 0 0) 6 12)` |
+| `saw-blade:ai-draw-sawtooth pt-start pt-end tooth-step` | 绘制直排锯齿，`tooth-step` 传 `nil` 时取配置值 | `(saw-blade:ai-draw-sawtooth '(0 0 0) '(50 0 0) 10)` |
+
 ## 配置项
 
 | 配置名 | 默认值 | 说明 |

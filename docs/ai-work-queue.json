@@ -9,11 +9,11 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 45,
+      "total": 43,
       "by_kind": {
         "compliance-mapping": 25,
-        "example-missing": 10,
-        "returns-missing": 10
+        "example-missing": 9,
+        "returns-missing": 9
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -418,7 +418,7 @@
         "entry": "@pm:ai-config",
         "package": "at-pm",
         "source_file": "at-pm/frame.lsp",
-        "line": 198
+        "line": 200
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -431,7 +431,7 @@
         "entry": "@pm:ai-frame-ratio",
         "package": "at-pm",
         "source_file": "at-pm/frame.lsp",
-        "line": 257
+        "line": 259
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -457,7 +457,7 @@
         "entry": "@pm:ai-insert-tukuang",
         "package": "at-pm",
         "source_file": "at-pm/frame.lsp",
-        "line": 273
+        "line": 275
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -484,19 +484,6 @@
         "package": "at-pm",
         "source_file": "at-pm/title-extra.lsp",
         "line": 223
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:@pm:ai-uri",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @pm:ai-uri 补可执行的调用示例",
-      "evidence": {
-        "entry": "@pm:ai-uri",
-        "package": "at-pm",
-        "source_file": "at-pm/frame.lsp",
-        "line": 192
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -548,7 +535,7 @@
         "entry": "@pm:ai-config",
         "package": "at-pm",
         "source_file": "at-pm/frame.lsp",
-        "line": 198
+        "line": 200
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -561,7 +548,7 @@
         "entry": "@pm:ai-frame-ratio",
         "package": "at-pm",
         "source_file": "at-pm/frame.lsp",
-        "line": 257
+        "line": 259
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -587,7 +574,7 @@
         "entry": "@pm:ai-insert-tukuang",
         "package": "at-pm",
         "source_file": "at-pm/frame.lsp",
-        "line": 273
+        "line": 275
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -614,19 +601,6 @@
         "package": "at-pm",
         "source_file": "at-pm/title-extra.lsp",
         "line": 223
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:@pm:ai-uri",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 @pm:ai-uri 明确返回值说明",
-      "evidence": {
-        "entry": "@pm:ai-uri",
-        "package": "at-pm",
-        "source_file": "at-pm/frame.lsp",
-        "line": 192
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

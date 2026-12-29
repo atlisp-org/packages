@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T19:34:44+08:00",
+    "generated": "2026-12-29T19:35:37+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -15645,7 +15645,7 @@
         "name"
       ],
       "source_file": "at-pm/frame.lsp",
-      "line": 198,
+      "line": 200,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -15697,7 +15697,7 @@
         "mapsheet"
       ],
       "source_file": "at-pm/frame.lsp",
-      "line": 257,
+      "line": 259,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -15766,7 +15766,7 @@
         "scale"
       ],
       "source_file": "at-pm/frame.lsp",
-      "line": 273,
+      "line": 275,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -15908,7 +15908,7 @@
         "name"
       ],
       "source_file": "at-pm/frame.lsp",
-      "line": 247,
+      "line": 249,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -16013,7 +16013,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "取 @lisp 服务地址，兼容 @::uri / @:uri 两种内核命名。"
+      "doc": "取 @lisp 服务地址，兼容 @::uri / @:uri 两种内核命名。",
+      "returns": "服务地址字符串，未加载相关接口时返回 nil",
+      "example": "(@pm:ai-uri)"
     },
     {
       "name": "at-proxy:ai-convert",

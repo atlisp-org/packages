@@ -798,9 +798,9 @@
 
 (defun at-select:ai-touch (ent / tol)
   "AI 入口：选中与给定实体相交或端点相接的所有实体（递归扩展）
-   ent：曲线实体；tol：容差（nil 用 0.001）
-   \"ename 列表（含 ent），失败返回 nil\"
-   \"(at-select:ai-touch (car (entsel)) 0.001)\""
+   ent：曲线实体；tol：容差（nil 用 0.001）"
+  "ename 列表（含 ent），ent 非有效曲线实体时返回 nil"
+  "(at-select:ai-touch (car (entsel)) 0.001)"
   (if (or (null tol) (< tol 0))
       (setq tol 0.001))
   (@select:touch-from ent tol))

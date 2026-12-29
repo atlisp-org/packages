@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T10:02:33+08:00",
+    "generated": "2026-12-29T10:10:19+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -16834,7 +16834,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 入口：选中与给定实体相交或端点相接的所有实体（递归扩展）\n   ent：曲线实体；tol：容差（nil 用 0.001）\n   \"ename 列表（含 ent），失败返回 nil\"\n   \"(at-select:ai-touch (car (entsel)) 0.001)\""
+      "doc": "AI 入口：选中与给定实体相交或端点相接的所有实体（递归扩展）\n   ent：曲线实体；tol：容差（nil 用 0.001）",
+      "returns": "ename 列表（含 ent），ent 非有效曲线实体时返回 nil",
+      "example": "(at-select:ai-touch (car (entsel)) 0.001)"
     },
     {
       "name": "at-session:ai-backup-current",

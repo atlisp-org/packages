@@ -9,7 +9,7 @@
 - 包内 `.lsp`：4 个，函数 8 个，AI 入口 2 个。
 - 分层：vendor；PLAN 覆盖要求：最小。
 - 文件分工：
-  - `quadrilateral.lsp`：配置（`quadrilateral:scale` / `quadrilateral:evalcode`）、菜单与交互入口 `quadrilateral:dim`；校验执行码后调用 `@:run-from-web "quadrilateral" quadrilateral:dim-backend`。
+  - `quadrilateral.lsp`：配置（`quadrilateral:scale` / `quadrilateral:dim-offset` / `quadrilateral:dimstyle` / `quadrilateral:evalcode`）、菜单与交互入口 `quadrilateral:dim`；校验执行码后调用 `@:run-from-web "quadrilateral" quadrilateral:dim-backend`。
   - `backend.lsp`：识别与标注实现 `quadrilateral:dim-backend`（**未列入 `pkg.lsp` 的 `:FILES`，不随包安装**，由 `@:run-from-web` 在运行时取得）。
   - `quad-io.lsp`：CSV 导出/导入（`quadrilateral:ai-export` / `ai-import` 无交互入口，以及交互命令 `quadrilateral:export-csv` / `import-csv`）；已列入 `:FILES`。
   - `test.lsp`：纯逻辑自测（不列入 `:FILES`，需手工 `load` 后运行）。
@@ -24,7 +24,7 @@
 - **P1 CSV 格式约束简单**：`quadrilateral:csv-fields` 仅按逗号切分，不支持带引号/转义逗号的字段；导入要求每行恰为 9 列且不含大写 `"X1"` 才当作数据行；坐标只保留 3 位小数，Z 统一写 0.0，ID 每次从 1 重排，不保留原图元句柄。
 - **P1 导入不校验目标图层**：`quadrilateral:ai-import` 把 `layer` 直接写入组码 8，不检查图层是否存在；部分 CAD 下不存在的图层可能导致 `entmakex` 失败且无逐行错误原因。
 - **P1 执行码明文配置**：`quadrilateral:evalcode` 以明文保存在配置项中；`DEMO` 演示版上限 6 个四边形硬编码在 backend 条件里。
-- **P2 标注参数固定**：标注偏移固定为 `scale * 750`，标注样式/文字高度沿用当前 `DIMSTYLE`，无独立配置；直接调用 `entity:dimaligned` 写入，无 `*error*`/UNDO 事务回滚，中途失败会留下部分标注。
+- **P2 标注无事务回滚**：标注偏移（`quadrilateral:dim-offset`，默认 750，距离 = 比例 × 系数）与标注样式（`quadrilateral:dimstyle`，空则跟随当前 `DIMSTYLE`，样式不存在时提示并回落）已配置化；文字高度仍随所选 `DIMSTYLE`。直接调用 `entity:dimaligned` 写入，无 `*error*`/UNDO 事务回滚，中途失败会留下部分标注。
 - **P2 识别算法未拆为纯函数**：四边形追踪与点序拼装写在交互后端里，无法脱离 CAD 图元做离线回归测试；`test.lsp` 目前只覆盖 CSV 工具与错误分支。
 - **P2 菜单未本地化**：菜单分组与菜单项为中文硬编码，未使用 `(_ "…")` + `.lang`。
 - **P2 README 版本滞后**：README 写 0.0.9，`pkg.lsp` 为 0.0.10（本次已同步）。
@@ -37,7 +37,7 @@
 | P1 | 识别算法抽为纯函数 | 新文件（lib 候选） | 输入线段/顶点表，输出四边形顶点序列（与 CAD 解耦，可配纯逻辑自测） |
 | P1 | 后端并入包内或显式失败提示 | `pkg.lsp` / `quadrilateral.lsp` | 把 `backend.lsp` 加入 `:FILES` 或离线时 `princ` 明确原因，避免静默无响应 |
 | P1 | 导入图层自动创建与逐行校验 | `quad-io.lsp` | 图层不存在时按需创建，返回/打印跳过行原因 |
-| P1 | 标注偏移与样式配置化 | `quadrilateral.lsp` / `backend.lsp` | 新增配置项（偏移系数、标注样式），保持现有默认值兼容 |
+| P1 | ✅ 标注偏移与样式配置化 | `quadrilateral.lsp` / `backend.lsp` | 已完成（2026-12-29）：新增 `quadrilateral:dim-offset`（默认 750，距离 = 比例 × 系数）与 `quadrilateral:dimstyle`（空沿用当前样式，不存在时提示回落），保持现有默认值兼容 |
 | P2 | CSV 支持引号字段与 Z 坐标 | `quad-io.lsp` | 兼容坐标中含逗号/自定义字段顺序；可选保留 Z |
 | P2 | 识别/标注预览与 UNDO 回滚 | `backend.lsp` | 先算四边形再写标注，失败/中断可回滚 |
 | P2 | 菜单多语言 | `quadrilateral.lsp` / `quad-io.lsp` | `(_ "…")` + `quadrilateral-chs.lang`，命令不变 |
@@ -65,7 +65,7 @@ git -c core.whitespace=cr-at-eol diff --check
 (quadrilateral:test-run)
 ```
 
-覆盖点：`quadrilateral:csv-fields` 三列/表头/空字段/末尾逗号/单字段拆分；`ai-export` 空参数返回 `nil`；`ai-import` 文件不存在、仅表头 CSV 均返回 `nil` 且不写图元；若也已手工加载 `backend.lsp`，额外覆盖 `poly-quad`（闭合 4 直线点/开放/含弧段）、`norm-pairs` 去重末点、`graph-quads`（4 边成环/3 边不成环）与 `poly-edges` 闭合多段线成环。未加载 backend 时期望输出 `结果: 8 通过 / 0 失败`；加载 backend 后期望输出 `结果: 15 通过 / 0 失败`，均返回 `T`。
+覆盖点：`quadrilateral:csv-fields` 三列/表头/空字段/末尾逗号/单字段拆分；`ai-export` 空参数返回 `nil`；`ai-import` 文件不存在、仅表头 CSV 均返回 `nil` 且不写图元；若也已手工加载 `backend.lsp`，额外覆盖 `poly-quad`（闭合 4 直线点/开放/含弧段）、`norm-pairs` 去重末点、`graph-quads`（4 边成环/3 边不成环）、`poly-edges` 闭合多段线成环，以及 `offset-value`（缺省/比例×系数/自定义/非法回落/数字字符串）与 `dimstyle-name`（空/不存在返回 `nil`）。未加载 backend 时期望输出 `结果: 8 通过 / 0 失败`；加载 backend 后期望输出 `结果: 22 通过 / 0 失败`，均返回 `T`。
 
 ### 3. CAD 手工功能测试（临时新图，勿在用户图纸上操作）
 
@@ -84,4 +84,5 @@ git -c core.whitespace=cr-at-eol diff --check
 ## 待办
 
 - [x] ✅ P0 识别支持闭合多段线/旧式多段线。（2026-12-29 完成：`backend.lsp` 改为读取 LINE + LWPOLYLINE + 旧式 POLYLINE，支持 4 顶点闭合直线多段线直接识别及按端点容差构边建图查找 4 环；移除 `zoom` 窗口探测，保持原有标注偏移/DEMO 6 个上限；`test.lsp` 补充识别纯逻辑用例）
+- [x] ✅ P1 标注偏移与样式配置化。（2026-12-29 完成：新增配置项 `quadrilateral:dim-offset`（默认 750.0）与 `quadrilateral:dimstyle`（默认空，跟随当前 DIMSTYLE），`backend.lsp` 按比例×系数计算偏移并写入标注样式组码 3，样式不存在时提示并回落；`test.lsp` 补充偏移/样式解析纯逻辑用例，README 同步配置说明）
 - [x] ✅ P2 补充本包的已知问题、扩展点与测试说明。（2026-12-29 完成：基于源码梳理 P0/P1/P2 已知问题与扩展点表，补充静态检查/纯逻辑自测/CAD 手工测试说明及已验证范围；新增 `test.lsp` 自测入口 `(quadrilateral:test-run)`，同步 README 版本与文件/测试说明）

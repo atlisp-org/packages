@@ -96,7 +96,26 @@
             (setq gw (quadrilateral:graph-quads
                        (quadrilateral:poly-edges sq T 'pl)))
             (quadrilateral:test-check "poly-edges + graph-quads 闭合多段线"
-              (= 1 (length gw)))))
+              (= 1 (length gw)))
+            ;; 标注偏移与样式解析（配置化）
+            (if quadrilateral:offset-value
+              (progn
+                (quadrilateral:test-check "offset-value 缺省 750"
+                  (equal 750.0 (quadrilateral:offset-value 1.0 nil)))
+                (quadrilateral:test-check "offset-value 比例×系数"
+                  (equal 1500.0 (quadrilateral:offset-value 2.0 750)))
+                (quadrilateral:test-check "offset-value 自定义系数"
+                  (equal 1000.0 (quadrilateral:offset-value 1.0 1000)))
+                (quadrilateral:test-check "offset-value 非法系数回落 750"
+                  (equal 750.0 (quadrilateral:offset-value 1.0 -5)))
+                (quadrilateral:test-check "offset-value 数字字符串系数"
+                  (equal 250.0 (quadrilateral:offset-value 0.5 "500")))))
+            (if quadrilateral:dimstyle-name
+              (progn
+                (quadrilateral:test-check "dimstyle-name 空返回 nil"
+                  (null (quadrilateral:dimstyle-name "")))
+                (quadrilateral:test-check "dimstyle-name 不存在返回 nil"
+                  (null (quadrilateral:dimstyle-name "___NO_SUCH_DIMSTYLE___")))))))
         (setq r (zerop quadrilateral:*test-fail*))
         (princ (strcat "\n结果: " (itoa quadrilateral:*test-pass*) " 通过 / "
                        (itoa quadrilateral:*test-fail*) " 失败"))

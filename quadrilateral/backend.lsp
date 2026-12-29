@@ -199,7 +199,48 @@
     (setq i (1+ i)))
   (reverse quads))
 
-(defun quadrilateral:annotate-quad (pts scale1 / p0 p1 p2 p3 p4 pt-mid)
+(defun quadrilateral:offset-value (scale1 cfg / o)
+  "内部：计算标注偏移距离 = 比例 × 偏移系数（系数缺省/非法时用 750）。"
+  "数值"
+  "(quadrilateral:offset-value 1.0 nil)"
+  (if (not (numberp scale1)) (setq scale1 1.0))
+  (setq o (cond
+            ((and (numberp cfg) (> cfg 0)) (float cfg))
+            ((and (stringp cfg)
+                  (/= "" cfg)
+                  (> (atof cfg) 0))
+             (atof cfg))
+            (t 750.0)))
+  (* scale1 o))
+
+(defun quadrilateral:dimstyle-name (cfg / nm)
+  "内部：校验标注样式名；为空或样式表中不存在时返回 nil（沿用当前 DIMSTYLE）。"
+  "样式名 / nil"
+  "(quadrilateral:dimstyle-name \"\")"
+  (setq nm (if (and (stringp cfg) (/= "" cfg)) cfg nil))
+  (if (and nm (/= "" nm) (tblsearch "DIMSTYLE" nm))
+      nm
+      nil))
+
+(defun quadrilateral:dim-one (p1 p2 off1 style1 / pt-mid en d)
+  "内部：按偏移距离和标注样式创建一条对齐标注，返回图元名。"
+  "图元名 / nil"
+  "(quadrilateral:dim-one '(0 0 0) '(100 0 0) 750.0 nil)"
+  (setq pt-mid (polar p1 (angle p1 p2) (* 0.5 (distance p1 p2))))
+  (setq en (entity:dimaligned
+             p1 p2
+             (polar pt-mid (+ (angle p1 p2) (* 0.5 pi)) off1)))
+  (if (and en (stringp style1) (/= "" style1))
+      (progn
+        (setq d (entget en))
+        (if (assoc 3 d)
+            (setq d (subst (cons 3 style1) (assoc 3 d) d))
+            (setq d (append d (list (cons 3 style1)))))
+        (if (not (entmod d))
+            (princ (strcat "\nquadrilateral: 写入标注样式失败: " style1)))))
+  en)
+
+(defun quadrilateral:annotate-quad (pts scale1 / p0 p1 p2 p3 p4 off1 style1 cfg-style)
   "内部：标注四边形 4 条边和 2 条对角线的对齐尺寸。"
   "nil"
   "(quadrilateral:annotate-quad nil 1)"
@@ -208,18 +249,20 @@
         p2 (nth 2 pts)
         p3 (nth 3 pts)
         p4 p0)
-  (setq pt-mid (polar p0 (angle p0 p1) (* 0.5 (distance p0 p1))))
-  (entity:dimaligned p0 p1 (polar pt-mid (+ (angle p0 p1) (* 0.5 pi)) (* scale1 750)))
-  (setq pt-mid (polar p1 (angle p1 p2) (* 0.5 (distance p1 p2))))
-  (entity:dimaligned p1 p2 (polar pt-mid (+ (angle p1 p2) (* 0.5 pi)) (* scale1 750)))
-  (setq pt-mid (polar p2 (angle p2 p3) (* 0.5 (distance p2 p3))))
-  (entity:dimaligned p2 p3 (polar pt-mid (+ (angle p2 p3) (* 0.5 pi)) (* scale1 750)))
-  (setq pt-mid (polar p3 (angle p3 p4) (* 0.5 (distance p3 p4))))
-  (entity:dimaligned p3 p4 (polar pt-mid (+ (angle p3 p4) (* 0.5 pi)) (* scale1 750)))
-  (setq pt-mid (polar p0 (angle p0 p2) (* 0.5 (distance p0 p2))))
-  (entity:dimaligned p0 p2 (polar pt-mid (+ (angle p0 p2) (* 0.5 pi)) (* scale1 750)))
-  (setq pt-mid (polar p1 (angle p1 p3) (* 0.5 (distance p1 p3))))
-  (entity:dimaligned p1 p3 (polar pt-mid (+ (angle p1 p3) (* 0.5 pi)) (* scale1 750)))
+  (setq off1 (quadrilateral:offset-value
+               scale1
+               (@:get-config 'quadrilateral:dim-offset))
+        cfg-style (@:get-config 'quadrilateral:dimstyle)
+        style1 (quadrilateral:dimstyle-name cfg-style))
+  (if (and cfg-style (/= cfg-style "") (null style1))
+      (princ (strcat "\nquadrilateral: 标注样式不存在，改用当前样式: "
+                     (vl-princ-to-string cfg-style))))
+  (quadrilateral:dim-one p0 p1 off1 style1)
+  (quadrilateral:dim-one p1 p2 off1 style1)
+  (quadrilateral:dim-one p2 p3 off1 style1)
+  (quadrilateral:dim-one p3 p4 off1 style1)
+  (quadrilateral:dim-one p0 p2 off1 style1)
+  (quadrilateral:dim-one p1 p3 off1 style1)
   (princ))
 
 (defun quadrilateral:dim-backend ( / evalcode scale1 ss d typ e p1 p2 pairs closed

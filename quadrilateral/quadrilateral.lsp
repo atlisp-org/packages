@@ -7,6 +7,8 @@
 ;; (@:set-config 'quadrilateral:first  "New Value")
 ;; Add menu in @lisp panel
 (@:define-config 'quadrilateral:scale 1  "绘图比例")
+(@:define-config 'quadrilateral:dim-offset 750.0 "标注偏移系数（标注线距边距离 = 绘图比例 × 该系数）")
+(@:define-config 'quadrilateral:dimstyle "" "标注样式名，留空沿用当前 DIMSTYLE")
 (@:define-config 'quadrilateral:evalcode "" "执行码")
 (@:add-menu "四边形标注" "$四边形标注" "(quadrilateral:dim)" )
 

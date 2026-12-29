@@ -13,6 +13,8 @@
 | 配置名 | 默认值 | 说明 |
 |--------|--------|------|
 | `quadrilateral:scale` | 1 | 绘图比例 |
+| `quadrilateral:dim-offset` | 750.0 | 标注偏移系数（标注线距边距离 = 绘图比例 × 该系数） |
+| `quadrilateral:dimstyle` | (空) | 标注样式名，留空沿用当前 DIMSTYLE |
 | `quadrilateral:evalcode` | (空) | 执行码 |
 
 ## 源文件

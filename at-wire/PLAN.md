@@ -83,7 +83,13 @@
   - `at-wire:ai-autofill` 改为按计划先改已有空属性再批量新增缺失属性，返回值仍为变更属性数；
     `set-attrib` 原契约不变（只改已有）。`test.lsp` 增补 `autofill-plan` 离线自测，README 更新。
 - [ ] P1 线号连通性检查：同一线号跨多个端点/连接器的一致性校验。
-- [ ] P2 支持按图层/块名白名单过滤扫描范围。
+- [x] **P2 支持按图层/块名白名单过滤扫描范围**：
+  - 配置 `@wire:scan-filter`（`layer=模式1,模式2` / `block=模式1,模式2`，分号/换行/`|` 分隔，
+    支持 `* ?` 通配、不区分大小写；键名兼容 `图层`/`层`/`块名`/`块`；图层与块名同时配置需同时满足）。
+  - 新增 `at-wire:scan-filtered (sel filter)`（`nil` 取配置、空串显式不过滤），对选择集/ename/列表/
+    全图扫描结果统一过滤；`at-wire:scan` 保持单参兼容并自动遵循配置，`at-wire:scan-info` 及各 AI/交互入口自动生效。
+  - 纯逻辑辅助 `at-wire:scan-filter-parse` / `at-wire:scan-filter-match-p` / `at-wire:scan-filter`；
+    `test.lsp` 增补白名单解析/命中/空配置离线自测，README 更新配置与示例。
 - [x] **P2 物料表模板与 CSV 导出（对齐 at-stat / at-material 格式）**：
   - 物料表模板：`at-wire:bom-template-default` / `at-wire:bom-template-parse (spec)` /
     `at-wire:bom-template (spec)`，支持模板 alist（`title`/`columns`/`fields`/`header`）、列列表与描述串

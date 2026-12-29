@@ -15,6 +15,8 @@
                  "线束块名规则覆盖：每行 \"类型=模式1,模式2\"；空=用内置默认规则")
 (@:define-config '@wire:required-rules ""
                  "必填属性规则覆盖：每行 \"类型=字段1,字段2\"（分号或换行分隔）；空=用内置默认规则")
+(@:define-config '@wire:scan-filter ""
+                 "扫描范围白名单：每行 \"layer=模式1,模式2\" 或 \"block=模式1,模式2\"（分号或换行分隔，支持 * ?；空=不过滤）")
 
 (@:add-menus
  '(("线束工具"
@@ -541,12 +543,121 @@ attrs 为 at-wire:attribs 的结果；tag 为标签或规范名。找不到返�
               i (1+ i)))
       (reverse out))))
 
-(defun at-wire:scan (sel / ssl out e s)
-  "扫描线束图块，返回 ename 列表。
-sel 可为：选择集 / ename / ename 列表 / nil
-（nil 表示扫描全图所有 INSERT）。"
+(defun at-wire:scan-filter-patterns (val / out p)
+  "内部：把白名单模式（逗号分隔字符串或列表）规范成去空字符串列表。"
+  "字符串列表或 nil"
+  "(at-wire:scan-filter-patterns \"连接器*, 电线*\")"
+  (setq out nil)
+  (cond
+    ((stringp val)
+     (foreach p (at-wire:str-split val ",")
+       (setq p (at-wire:trim p))
+       (if (/= p "") (setq out (append out (list p))))))
+    ((listp val)
+     (foreach p val
+       (if (stringp p)
+           (progn
+             (setq p (at-wire:trim p))
+             (if (/= p "") (setq out (append out (list p)))))))))
+  (if out out nil))
+
+(defun at-wire:scan-filter-parse (spec / layers blocks pairs key val pats lines line parts k)
+  "解析扫描范围白名单（纯逻辑），返回 ((\"layer\" . 模式列表) (\"block\" . 模式列表))；
+无有效白名单返回 nil。
+spec 可为字符串（换行/; / | 分隔，每项 layer=模式1,模式2 或 block=模式1,模式2；
+键名兼容 layers/图层/层、blocks/块名/块）或字符串键 alist。"
+  "alist 或 nil"
+  "(at-wire:scan-filter-parse \"layer=线束*;block=连接器*\")"
+  (setq layers nil blocks nil)
+  (cond
+    ((stringp spec)
+     (setq lines (at-wire:str-split
+                  (vl-string-translate ";\r|" "\n\n\n" spec) "\n"))
+     (foreach line lines
+       (setq line (at-wire:trim line))
+       (if (/= line "")
+           (progn
+             (setq parts (at-wire:str-split line "="))
+             (if (= 2 (length parts))
+                 (progn
+                   (setq k (strcase (at-wire:trim (car parts)))
+                         pats (at-wire:scan-filter-patterns (cadr parts)))
+                   (cond
+                     ((member k '("LAYER" "LAYERS" "图层" "层"))
+                      (setq layers (append layers pats)))
+                     ((member k '("BLOCK" "BLOCKS" "块名" "块"))
+                      (setq blocks (append blocks pats))))))))))
+    ((listp spec)
+     (foreach pair spec
+       (if (and (listp pair) (cdr pair))
+           (progn
+             (setq k (cond ((stringp (car pair)) (strcase (at-wire:trim (car pair))))
+                           ((car pair) (strcase (vl-princ-to-string (car pair))))
+                           (t ""))
+                   pats (at-wire:scan-filter-patterns (cdr pair)))
+             (cond
+               ((member k '("LAYER" "LAYERS" "图层" "层"))
+                (setq layers (append layers pats)))
+               ((member k '("BLOCK" "BLOCKS" "块名" "块"))
+                (setq blocks (append blocks pats)))))))))
+  (if (or layers blocks)
+      (append (if layers (list (cons "layer" layers)))
+              (if blocks (list (cons "block" blocks))))
+    nil))
+
+(defun at-wire:scan-filter ()
+  "取当前扫描范围白名单（解析配置 @wire:scan-filter）；空配置返回 nil。"
+  "alist 或 nil"
+  "(at-wire:scan-filter)"
+  (at-wire:scan-filter-parse (@:get-config '@wire:scan-filter)))
+
+(defun at-wire:scan-filter-match-p (layer block filter / flt ls bs ok hit)
+  "判断图层 layer 与块名 block 是否命中扫描白名单（纯逻辑）。
+filter 可为解析后的白名单 alist 或原始描述串；nil/空表示不过滤返回 T。
+同时配置图层和块名白名单时需同时满足；模式支持 * ? 且不区分大小写。"
+  "T 或 nil"
+  "(at-wire:scan-filter-match-p \"线束-1\" \"连接器A\" \"layer=线束*;block=连接器*\")"
+  (setq flt (at-wire:scan-filter-parse filter))
+  (if (null flt)
+      T
+    (progn
+      (setq ls (cdr (assoc "layer" flt))
+            bs (cdr (assoc "block" flt))
+            ok T)
+      (if ls
+          (progn
+            (setq hit nil)
+            (foreach pat ls
+              (if (and (null hit) (stringp layer) (at-wire:glob-p layer pat))
+                  (setq hit T)))
+            (if (null hit) (setq ok nil))))
+      (if (and ok bs)
+          (progn
+            (setq hit nil)
+            (foreach pat bs
+              (if (and (null hit) (stringp block) (at-wire:glob-p block pat))
+                  (setq hit T)))
+            (if (null hit) (setq ok nil))))
+      (if ok T nil))))
+
+(defun at-wire:scan-entity-p (ent filter / e ed typ layer name)
+  "内部：判断单个图元图层/块名是否命中扫描白名单 filter（解析后的 alist）。"
+  "T 或 nil"
+  "(at-wire:scan-entity-p (entlast) nil)"
+  (setq e (at-wire:to-ename ent))
+  (if e
+      (progn
+        (setq ed (entget e)
+              typ (cdr (assoc 0 ed))
+              layer (cdr (assoc 8 ed))
+              name (if (= typ "INSERT") (cdr (assoc 2 ed)) nil))
+        (at-wire:scan-filter-match-p layer name filter))
+    nil))
+
+(defun at-wire:scan-raw (sel / ssl out e s cand)
+  "内部：收集待扫描图元（不做白名单过滤）。"
   "ename 列表或 nil"
-  "(at-wire:scan (ssget '((0 . \"INSERT\"))))"
+  "(at-wire:scan-raw nil)"
   (cond
     ((null sel)
      (setq ssl (ssget "_X" '((0 . "INSERT"))))
@@ -565,6 +676,34 @@ sel 可为：选择集 / ename / ename 列表 / nil
        (if e (setq out (cons e out))))
      (if out (reverse out) nil))
     (t nil)))
+
+(defun at-wire:scan-filtered (sel filter / flt cand out e)
+  "按白名单过滤扫描线束图块，返回 ename 列表。
+sel 同 at-wire:scan；filter 为扫描范围白名单：nil 取配置 @wire:scan-filter；
+字符串/alist 同 at-wire:scan-filter-parse；空串表示显式不过滤。
+同时含图层和块名白名单时需同时满足，模式支持 * ? 不区分大小写。"
+  "ename 列表或 nil"
+  "(at-wire:scan-filtered nil \"layer=线束*;block=连接器*\")"
+  (setq flt (if (null filter)
+                (at-wire:scan-filter)
+              (at-wire:scan-filter-parse filter))
+        cand (at-wire:scan-raw sel))
+  (if (null flt)
+      cand
+    (progn
+      (setq out nil)
+      (foreach e cand
+        (if (at-wire:scan-entity-p e flt)
+            (setq out (cons e out))))
+      (if out (reverse out) nil))))
+
+(defun at-wire:scan (sel)
+  "扫描线束图块，返回 ename 列表（遵循配置 @wire:scan-filter 白名单）。
+sel 可为：选择集 / ename / ename 列表 / nil（nil 表示扫描全图所有 INSERT）。
+需临时指定白名单时用 at-wire:scan-filtered。"
+  "ename 列表或 nil"
+  "(at-wire:scan (ssget '((0 . \"INSERT\"))))"
+  (at-wire:scan-filtered sel nil))
 
 (defun at-wire:scan-info (sel / lst out)
   "扫描并返回对象信息 alist 列表（每项见 at-wire:entity-info）。"

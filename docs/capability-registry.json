@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T20:40:20+08:00",
+    "generated": "2026-12-29T20:42:20+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -20834,7 +20834,7 @@
         "ents"
       ],
       "source_file": "at-wire/wire.lsp",
-      "line": 1242,
+      "line": 1381,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -20851,7 +20851,7 @@
         "ent"
       ],
       "source_file": "at-wire/wire.lsp",
-      "line": 1226,
+      "line": 1365,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -20872,7 +20872,7 @@
         "opts"
       ],
       "source_file": "at-wire/wire.lsp",
-      "line": 1584,
+      "line": 1723,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -20952,7 +20952,7 @@
         "opts"
       ],
       "source_file": "at-wire/wire.lsp",
-      "line": 1333,
+      "line": 1472,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -20970,7 +20970,7 @@
         "opts"
       ],
       "source_file": "at-wire/wire.lsp",
-      "line": 1360,
+      "line": 1499,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -20990,7 +20990,7 @@
         "opts"
       ],
       "source_file": "at-wire/wire.lsp",
-      "line": 1502,
+      "line": 1641,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -21010,7 +21010,7 @@
         "waypoints"
       ],
       "source_file": "at-wire/wire.lsp",
-      "line": 905,
+      "line": 1044,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -21063,7 +21063,7 @@
         "sel"
       ],
       "source_file": "at-wire/wire.lsp",
-      "line": 764,
+      "line": 903,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -21080,7 +21080,7 @@
         "ents"
       ],
       "source_file": "at-wire/wire.lsp",
-      "line": 1012,
+      "line": 1151,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -21098,7 +21098,7 @@
         "opts"
       ],
       "source_file": "at-wire/wire.lsp",
-      "line": 1411,
+      "line": 1550,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

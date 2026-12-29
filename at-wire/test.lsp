@@ -30,7 +30,7 @@
                            (<= (abs (- got exp)) tol))))
 
 (defun at-wire:test-run (/ attrs issues rows groups ok res rows2 rows3 r lr lr2
-                           recs problems wire-map ntoks edges segs parsed tpl table)
+                           recs problems wire-map ntoks edges segs parsed tpl table flt)
   "运行 at-wire 纯逻辑自测，返回 T 表示全部通过。"
   "T 或 nil"
   "(at-wire:test-run)"
@@ -565,6 +565,48 @@
   (at-wire:test-check "CSV 单元格转义"
                       (equal "a，b”c d"
                              (at-wire:csv-cell "a,b\"c\nd")))
+
+  ;; 扫描范围白名单（图层/块名）
+  (setq flt (at-wire:scan-filter-parse
+             "layer=线束*,WIRE-?;block=连接器*,节点长度*"))
+  (at-wire:test-check "scan-filter 解析图层"
+                      (equal '("线束*" "WIRE-?")
+                             (cdr (assoc "layer" flt))))
+  (at-wire:test-check "scan-filter 解析块名"
+                      (equal '("连接器*" "节点长度*")
+                             (cdr (assoc "block" flt))))
+  (at-wire:test-check "scan-filter 空配置无过滤"
+                      (null (at-wire:scan-filter-parse "")))
+  (at-wire:test-check "scan-filter 同时命中"
+                      (at-wire:scan-filter-match-p
+                       "线束-1" "连接器A"
+                       "layer=线束*,WIRE-?;block=连接器*,节点长度*"))
+  (at-wire:test-check "scan-filter 图层不命中"
+                      (not (at-wire:scan-filter-match-p
+                            "其他层" "连接器A"
+                            "layer=线束*;block=连接器*")))
+  (at-wire:test-check "scan-filter 块名不命中"
+                      (not (at-wire:scan-filter-match-p
+                            "线束-1" "电线1"
+                            "layer=线束*;block=连接器*")))
+  (at-wire:test-check "scan-filter 仅块名"
+                      (and (at-wire:scan-filter-match-p
+                            "任意层" "节点长度2" "block=节点长度*")
+                           (not (at-wire:scan-filter-match-p
+                                 "任意层" "连接器A" "block=节点长度*"))))
+  (at-wire:test-check "scan-filter 非 INSERT 块名不匹配"
+                      (not (at-wire:scan-filter-match-p
+                            "线束-1" nil "block=连接器*")))
+  (at-wire:test-check "scan-filter 中文键与 alist"
+                      (at-wire:scan-filter-match-p
+                       "WIRE-1" "连接器A"
+                       '(("图层" . "wire-*") ("块名" . ("连接器*")))))
+  (at-wire:test-check "scan-filter 无过滤谓词恒真"
+                      (at-wire:scan-filter-match-p "任意层" "任意块" nil))
+  (setq flt (at-wire:scan-filter-parse "layer=线束*|block=连接器*"))
+  (at-wire:test-check "scan-filter 竖线分隔并解析后复用"
+                      (at-wire:scan-filter-match-p
+                       "线束-2" "连接器B" flt))
 
   (setq ok (zerop at-wire:*test-fail*))
   (princ (strcat "\n结果: " (itoa at-wire:*test-pass*) " 通过 / "

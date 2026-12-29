@@ -101,6 +101,16 @@
 | `at-wire:ai-highlight-entity` / `at-wire:ai-highlight-entities` | `ent` / `ents` | ename / 列表或 nil | 无交互高亮图元 |
 
 `sel` / `ents` 参数可为：选择集 / ename / ename 列表 / `nil`（`nil` 扫全图 INSERT）。
+需要限定扫描范围时配置 `@wire:scan-filter`（`at-wire:scan` 自动遵循），
+或调用 `at-wire:scan-filtered` 传入白名单（`nil` 取配置、空串 `""` 表示显式不过滤），例如：
+
+```lisp
+(at-wire:scan-filtered nil "layer=线束*,WIRE-?;block=连接器*,节点长度*")
+```
+
+编写白名单的脚本可先用 `(at-wire:scan-filter-parse spec)` 解析，再用
+`(at-wire:scan-filter-match-p layer block filter)` 离线判断图层/块名是否命中。
+`at-wire:scan-info` 以及各 AI/交互入口在扫描全图时同样遵循该白名单。
 
 ```lisp
 ;; 校验全图线束块
@@ -160,7 +170,11 @@
 | `at-wire:attrib` | 按标签/别名取属性值（大小写不敏感） |
 | `at-wire:type` | 对象类型字符串（标准块名分类或 DXF 类型） |
 | `at-wire:entity-info` | 对象信息 alist（`type`/`dxftype`/`handle`/`name`/`layer`/`point`/`attrs`） |
-| `at-wire:scan` | 选择集/ename/列表/nil → ename 列表 |
+| `at-wire:scan` | 选择集/ename/列表/nil → ename 列表（遵循配置白名单） |
+| `at-wire:scan-filtered` | 选择集/ename/列表/nil + 白名单 → ename 列表 |
+| `at-wire:scan-filter-parse` | 解析图层/块名白名单描述串或 alist（纯逻辑） |
+| `at-wire:scan-filter-match-p` | 判断图层+块名是否命中白名单（纯逻辑） |
+| `at-wire:scan-filter` | 读取配置 `@wire:scan-filter` 解析后的白名单 |
 | `at-wire:validate` | 结构化校验结果 alist（`ok`/`count`/`checked`/`issues`/`summary`） |
 | `at-wire:build-graph` | 构造 networkx 网络图（lazy require networkx） |
 | `at-wire:length-summary` | 类型计数 + 节点长度/线长合计 alist |
@@ -200,6 +214,7 @@
 |--------|--------|------|
 | `@wire:block-rules` | `""` | 块名规则覆盖，每行 `类型=模式1,模式2`；空=内置默认规则 |
 | `@wire:required-rules` | `""` | 必填属性规则覆盖，每行 `类型=字段1,字段2`（分号或换行分隔）；空=内置默认 |
+| `@wire:scan-filter` | `""` | 扫描范围白名单：`layer=模式1,模式2` / `block=模式1,模式2`（分号/换行/`|` 分隔，支持 `* ?`；图层与块名同时配置需同时满足；空=不过滤） |
 | `@wire:catalog-file` | `""` | 物料目录 CSV 路径（含编码/型号/名称/规格/供应商等列）；空=未配置 |
 | `@wire:housing-opts` | `""` | 护套默认选项覆盖，每行 `key=value`（width/height/margin/col-gap/row-gap/layer/color/text-height/shape/lock-pos/hole-direction/block-name） |
 | `@wire:housing-layer` | `"0"` | 护套图元默认图层（opts `layer`/`图层` 可覆盖） |

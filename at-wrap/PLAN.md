@@ -59,7 +59,17 @@
   - 采样点沿用既有偏移/包覆带/纹理/统计管线，`ai-strip`/`ai-draw`/预览/用量统计
     对椭圆与螺旋线一致生效；`test.lsp` 补充椭圆取点与周长近似自测。
 - [ ] P2 三维曲线：Z 变化路径的包覆带（当前偏移在 XY 平面按切向法线，Z 沿用原曲线点）。
-- [ ] P2 包覆带与既有图元碰撞/重叠检测（同图层重复绘制提示）。
+- [x] P2 包覆带与既有图元碰撞/重叠检测（同图层重复绘制提示）。
+  - 纯逻辑几何（`wrap-geom.lsp`）：`seg-intersect-p` / `pt-seg-dist` / `seg-dist` /
+    `pts-box` / `boxes-hit-p` / `poly-segs` / `segs-collide-p` / `polys-collide-p` /
+    `pts-near-poly-p`（包围盒粗筛 + 线段相交/距离容差 + 双侧包覆带内区域判定）。
+  - 检测入口 `at-wrap:ai-overlap-check (ent kind opts)`：按待绘制包覆带边界与目标
+    图层既有曲线图元比对，命中返回 `count/layer/entities` alist，无重叠返回 nil；
+    `opts` 支持 `tolerance`（默认 `1e-4`）；只检测不修改图纸。
+  - `at-wrap:ai-draw` / 批量包覆绘制前自动检测，命中时 `princ` 打印同图层重复绘制
+    提示但不阻断（`opts "check-overlap"` 为 `off`/`0` 可关闭）；交互入口
+    `at-wrap:cmd-draw` 命中时打印重叠数量并确认 `[Y/n]`（回车默认继续）。
+  - `test.lsp` 补充纯逻辑碰撞几何断言与 CAD 集成断言（同图层包覆命中、远离曲线不误报）。
 - [x] P2 CAD 真机实测：ARC/CIRCLE/SPLINE、闭合多段线的边界/纹理/UNDO 分组验证。
   - `test.lsp` 新增 `at-wrap:test-cad` CAD 集成自测：创建 ARC/CIRCLE/SPLINE/闭合多段线，
     校验边界数量与闭合标志/偏移半径、纹理数量、AT-WRAP xdata、单次 UNDO 撤销整组新建

@@ -691,6 +691,193 @@
         ((= sd "RIGHT") right)
         (t (list left right))))))
 
+;;; ---------------------------------------------------------------
+;;; 碰撞/重叠检测几何（纯逻辑）
+;;; ---------------------------------------------------------------
+
+(defun at-wrap:cross2 (a b c)
+  "内部：二维叉积 (b-a) x (c-a)，用于线段相交定向判断。"
+  "实数"
+  "(at-wrap:cross2 '(0 0) '(10 0) '(5 5)) => 50.0"
+  (- (* (- (car b) (car a)) (- (cadr c) (cadr a)))
+     (* (- (cadr b) (cadr a)) (- (car c) (car a)))))
+
+(defun at-wrap:on-seg-p (p a b eps / minx maxx miny maxy)
+  "内部：点 p 是否在线段 ab 的包围盒内（配合叉积判断共线点在线段上）。"
+  "T 或 nil"
+  "(at-wrap:on-seg-p '(5 0) '(0 0) '(10 0) 1e-7) => T"
+  (setq minx (min (car a) (car b))
+        maxx (max (car a) (car b))
+        miny (min (cadr a) (cadr b))
+        maxy (max (cadr a) (cadr b)))
+  (if (and (>= (car p) (- minx eps)) (<= (car p) (+ maxx eps))
+           (>= (cadr p) (- miny eps)) (<= (cadr p) (+ maxy eps)))
+      T
+    nil))
+
+(defun at-wrap:seg-intersect-p (a b c d / o1 o2 o3 o4 eps)
+  "判断两条二维线段 ab 与 cd 是否相交（含端点接触/共线重叠）。
+  a/b/c/d: 二维或三维点；返回 T 或 nil。
+  示例: (at-wrap:seg-intersect-p '(0 0) '(10 0) '(5 -5) '(5 5)) => T"
+  "T 或 nil"
+  "(at-wrap:seg-intersect-p '(0 0) '(10 0) '(5 -5) '(5 5))"
+  (setq eps 1e-7
+        o1 (at-wrap:cross2 a b c)
+        o2 (at-wrap:cross2 a b d)
+        o3 (at-wrap:cross2 c d a)
+        o4 (at-wrap:cross2 c d b))
+  (cond
+    ((and (< (* o1 o2) 0.0) (< (* o3 o4) 0.0)) T)
+    ((and (<= (abs o1) eps) (at-wrap:on-seg-p c a b eps)) T)
+    ((and (<= (abs o2) eps) (at-wrap:on-seg-p d a b eps)) T)
+    ((and (<= (abs o3) eps) (at-wrap:on-seg-p a c d eps)) T)
+    ((and (<= (abs o4) eps) (at-wrap:on-seg-p b c d eps)) T)
+    (t nil)))
+
+(defun at-wrap:pt-seg-dist (p a b / dx dy l2 t1 qx qy ddx ddy)
+  "点 p 到二维线段 ab 的最短距离（返回实数）。
+  p/a/b: 二维或三维点。
+  示例: (at-wrap:pt-seg-dist '(5 5) '(0 0) '(10 0)) => 5.0"
+  "实数"
+  "(at-wrap:pt-seg-dist '(5 5) '(0 0) '(10 0))"
+  (setq dx (- (car b) (car a))
+        dy (- (cadr b) (cadr a))
+        l2 (+ (* dx dx) (* dy dy)))
+  (if (< l2 1e-24)
+      (progn
+        (setq ddx (- (car p) (car a))
+              ddy (- (cadr p) (cadr a)))
+        (sqrt (+ (* ddx ddx) (* ddy ddy))))
+    (progn
+      (setq t1 (/ (+ (* (- (car p) (car a)) dx)
+                     (* (- (cadr p) (cadr a)) dy))
+                  l2))
+      (if (< t1 0.0) (setq t1 0.0))
+      (if (> t1 1.0) (setq t1 1.0))
+      (setq qx (+ (car a) (* t1 dx))
+            qy (+ (cadr a) (* t1 dy))
+            ddx (- (car p) qx)
+            ddy (- (cadr p) qy))
+      (sqrt (+ (* ddx ddx) (* ddy ddy))))))
+
+(defun at-wrap:seg-dist (a b c d / res d1 d2 d3 d4)
+  "两条二维线段 ab 与 cd 的最短距离（相交返回 0.0）。
+  示例: (at-wrap:seg-dist '(0 0) '(10 0) '(0 5) '(10 5)) => 5.0"
+  "实数"
+  "(at-wrap:seg-dist '(0 0) '(10 0) '(0 5) '(10 5))"
+  (if (at-wrap:seg-intersect-p a b c d)
+      0.0
+    (progn
+      (setq res (at-wrap:pt-seg-dist a c d)
+            d1 (at-wrap:pt-seg-dist b c d)
+            d2 (at-wrap:pt-seg-dist c a b)
+            d3 (at-wrap:pt-seg-dist d a b))
+      (if (< d1 res) (setq res d1))
+      (if (< d2 res) (setq res d2))
+      (if (< d3 res) (setq res d3))
+      res)))
+
+(defun at-wrap:pts-box (pts / b p)
+  "计算点表的二维包围盒 (minx miny maxx maxy)；无有效点返回 nil。
+  示例: (at-wrap:pts-box '((0 0) (10 5))) => (0.0 0.0 10.0 5.0)"
+  "四元素实数表或 nil"
+  "(at-wrap:pts-box '((0 0) (10 5)))"
+  (setq b nil)
+  (if (listp pts)
+      (foreach p pts
+        (if (and (listp p) (numberp (car p)) (numberp (cadr p)))
+            (if (null b)
+                (setq b (list (float (car p)) (float (cadr p))
+                              (float (car p)) (float (cadr p))))
+              (setq b (list (min (nth 0 b) (car p))
+                            (min (nth 1 b) (cadr p))
+                            (max (nth 2 b) (car p))
+                            (max (nth 3 b) (cadr p))))))))
+  b)
+
+(defun at-wrap:boxes-hit-p (b1 b2 tol
+                            / t1)
+  "判断两个包围盒 (minx miny maxx maxy) 在容差 tol 下是否接触/重叠。"
+  "T 或 nil"
+  "(at-wrap:boxes-hit-p '(0 0 10 10) '(8 8 20 20) 0.0) => T"
+  (setq t1 (if (numberp tol) tol 0.0))
+  (if (and b1 b2
+           (<= (nth 0 b1) (+ (nth 2 b2) t1))
+           (>= (nth 2 b1) (- (nth 0 b2) t1))
+           (<= (nth 1 b1) (+ (nth 3 b2) t1))
+           (>= (nth 3 b1) (- (nth 1 b2) t1)))
+      T
+    nil))
+
+(defun at-wrap:poly-segs (pts closed / n i p q res)
+  "把点表转成线段表 ((p q) ...)，closed 非 nil 时追加闭合段。
+  pts: 点表（>=2 点）；返回 (p q) 线段表或 nil。
+  示例: (at-wrap:poly-segs '((0 0) (10 0) (10 10)) nil)"
+  "线段表或 nil"
+  "(at-wrap:poly-segs '((0 0) (10 0) (10 10)) nil)"
+  (setq n (if (listp pts) (length pts) 0))
+  (if (< n 2)
+      nil
+    (progn
+      (setq i 0 res nil)
+      (while (< i n)
+        (setq p (nth i pts)
+              q (if (= i (1- n))
+                    (if closed (nth 0 pts) nil)
+                  (nth (1+ i) pts)))
+        (if (and p q)
+            (setq res (cons (list p q) res)))
+        (setq i (1+ i)))
+      (if res (reverse res) nil))))
+
+(defun at-wrap:segs-collide-p (segs1 segs2 tol / hit s1 s2 t1)
+  "判断两组线段表在容差 tol 内是否相交或距离 <= tol。"
+  "T 或 nil"
+  "(at-wrap:segs-collide-p (list '((0 0) (10 0))) (list '((5 -5) (5 5))) 0.0) => T"
+  (setq t1 (if (numberp tol) tol 0.0)
+        hit nil)
+  (if (and segs1 segs2)
+      (foreach s1 segs1
+        (foreach s2 segs2
+          (if (and (not hit)
+                   (<= (at-wrap:seg-dist (car s1) (cadr s1)
+                                         (car s2) (cadr s2))
+                       t1))
+              (setq hit T)))))
+  (if hit T nil))
+
+(defun at-wrap:polys-collide-p (pts1 closed1 pts2 closed2 tol
+                                / segs1 segs2 b1 b2 t1)
+  "判断两条折线（点表 + 闭合标志）在容差 tol 内是否碰撞/重叠（纯逻辑）。
+  tol: 距离容差；返回 T 或 nil。
+  示例: (at-wrap:polys-collide-p '((0 0) (10 0)) nil '((5 -5) (5 5)) nil 0.0) => T"
+  "T 或 nil"
+  "(at-wrap:polys-collide-p '((0 0) (10 0)) nil '((5 -5) (5 5)) nil 0.0)"
+  (setq t1 (if (numberp tol) tol 0.0)
+        segs1 (at-wrap:poly-segs pts1 closed1)
+        segs2 (at-wrap:poly-segs pts2 closed2)
+        b1 (at-wrap:pts-box pts1)
+        b2 (at-wrap:pts-box pts2))
+  (if (or (null segs1) (null segs2)
+          (not (at-wrap:boxes-hit-p b1 b2 t1)))
+      nil
+    (at-wrap:segs-collide-p segs1 segs2 t1)))
+
+(defun at-wrap:pts-near-poly-p (pts poly closed tol / segs hit p s t1)
+  "判断点表 pts 中是否有任一点到折线 poly（闭合标志 closed）的距离 <= tol。"
+  "T 或 nil"
+  "(at-wrap:pts-near-poly-p '((5 1)) '((0 0) (10 0)) nil 2.0) => T"
+  (setq t1 (if (numberp tol) tol 0.0)
+        segs (at-wrap:poly-segs poly closed)
+        hit nil)
+  (if (and segs (listp pts))
+      (foreach p pts
+        (foreach s segs
+          (if (and (not hit)
+                   (<= (at-wrap:pt-seg-dist p (car s) (cadr s)) t1))
+              (setq hit T)))))
+  (if hit T nil))
+
 (defun at-wrap:opt (opts key default / pair)
   "从字符串键 alist 中读取选项（键名大小写不敏感）。
   opts: alist，如 '((\"layer\" . \"WRAP\") (\"interval\" . 50.0))；

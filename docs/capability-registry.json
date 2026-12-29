@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T08:45:37+08:00",
+    "generated": "2026-12-29T08:47:18+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -16109,7 +16109,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：一键清理：purge 未引用的 图层/块/文字样式/线型 + 清理空块 + 合并重复块（几何相同）\n   what：\"layer\"/\"blk\"/\"style\"/\"ltype\"，nil=全部类型\n   \"((:layers n) (:blks n) (:styles n) (:ltypes n) (:empties n) (:dups n))，失败返回 nil\"\n   \"(at-purge:ai-quick nil)\""
+      "doc": "AI 入口：一键清理：purge 未引用的 图层/块/文字样式/线型 + 清理空块 + 合并重复块（几何相同）\n   what：\"layer\"/\"blk\"/\"style\"/\"ltype\"，nil=全部类型",
+      "returns": "((:layers n) (:blks n) (:styles n) (:ltypes n) (:empties n) (:dups n))，失败返回 nil",
+      "example": "(at-purge:ai-quick nil)"
     },
     {
       "name": "at-purge:ai-union-lines",

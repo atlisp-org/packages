@@ -214,9 +214,9 @@
 
 (defun at-purge:ai-quick (what / pre post empt dups t0 res)
   "AI 入口：一键清理：purge 未引用的 图层/块/文字样式/线型 + 清理空块 + 合并重复块（几何相同）
-   what：\"layer\"/\"blk\"/\"style\"/\"ltype\"，nil=全部类型
-   \"((:layers n) (:blks n) (:styles n) (:ltypes n) (:empties n) (:dups n))，失败返回 nil\"
-   \"(at-purge:ai-quick nil)\""
+   what：\"layer\"/\"blk\"/\"style\"/\"ltype\"，nil=全部类型"
+  "((:layers n) (:blks n) (:styles n) (:ltypes n) (:empties n) (:dups n))，失败返回 nil"
+  "(at-purge:ai-quick nil)"
   (if (and what (not (p:stringp what)))
       (setq what (symbol-name what)))
   (if what

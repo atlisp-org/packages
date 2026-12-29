@@ -1253,9 +1253,9 @@
    policy：属性差异保留策略：
      nil/\"same\"=仅合并同层同色同线型（默认，兼容原行为）
      \"first\"=忽略属性差异合并，保留合并组首条线段的属性
-     \"longest\"=忽略属性差异合并，保留合并组最长线段的属性
-   \"((:merged n) (:verts n) (:deleted n))，失败返回 nil\"
-   \"(at-purge:ai-union-lines nil 0.001 \\\"longest\\\")\""
+     \"longest\"=忽略属性差异合并，保留合并组最长线段的属性"
+  "((:merged n) (:verts n) (:deleted n))，失败返回 nil"
+  "(at-purge:ai-union-lines nil 0.001 \"longest\")"
   (if (or (null tol) (< tol 0))
       (setq tol 0.001))
   (if (null policy)

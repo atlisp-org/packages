@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 54,
+      "total": 52,
       "by_kind": {
         "compliance-mapping": 25,
         "docstring-missing": 1,
-        "example-missing": 14,
-        "returns-missing": 14
+        "example-missing": 13,
+        "returns-missing": 13
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -580,19 +580,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:at-purge:ai-union-lines",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-purge:ai-union-lines 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-purge:ai-union-lines",
-        "package": "at-purge",
-        "source_file": "at-purge/purge-extra.lsp",
-        "line": 1248
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "returns:@pm:ai-atom-name",
       "kind": "returns-missing",
       "priority": "P2",
@@ -758,19 +745,6 @@
         "package": "at-math",
         "source_file": "at-math/cale-txt.lsp",
         "line": 221
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-purge:ai-union-lines",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-purge:ai-union-lines 明确返回值说明",
-      "evidence": {
-        "entry": "at-purge:ai-union-lines",
-        "package": "at-purge",
-        "source_file": "at-purge/purge-extra.lsp",
-        "line": 1248
       },
       "acceptance": "returns 非空；doc 与实现一致"
     }

@@ -9,12 +9,68 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 0,
-      "by_kind": {},
-      "registry_entries": 1173,
+      "total": 4,
+      "by_kind": {
+        "example-missing": 2,
+        "returns-missing": 2
+      },
+      "registry_entries": 1175,
       "compliance_rules": 48,
       "benchmark_cases": 12
     }
   },
-  "items": []
+  "items": [
+    {
+      "id": "example:xgjmtxcx:ai-launch",
+      "kind": "example-missing",
+      "priority": "P2",
+      "title": "为 xgjmtxcx:ai-launch 补可执行的调用示例",
+      "evidence": {
+        "entry": "xgjmtxcx:ai-launch",
+        "package": "xgjmtxcx",
+        "source_file": "xgjmtxcx/xgjmtxcx.lsp",
+        "line": 36
+      },
+      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
+    },
+    {
+      "id": "example:xgjmtxcx:ai-status",
+      "kind": "example-missing",
+      "priority": "P2",
+      "title": "为 xgjmtxcx:ai-status 补可执行的调用示例",
+      "evidence": {
+        "entry": "xgjmtxcx:ai-status",
+        "package": "xgjmtxcx",
+        "source_file": "xgjmtxcx/xgjmtxcx.lsp",
+        "line": 26
+      },
+      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
+    },
+    {
+      "id": "returns:xgjmtxcx:ai-launch",
+      "kind": "returns-missing",
+      "priority": "P2",
+      "title": "为 xgjmtxcx:ai-launch 明确返回值说明",
+      "evidence": {
+        "entry": "xgjmtxcx:ai-launch",
+        "package": "xgjmtxcx",
+        "source_file": "xgjmtxcx/xgjmtxcx.lsp",
+        "line": 36
+      },
+      "acceptance": "returns 非空；doc 与实现一致"
+    },
+    {
+      "id": "returns:xgjmtxcx:ai-status",
+      "kind": "returns-missing",
+      "priority": "P2",
+      "title": "为 xgjmtxcx:ai-status 明确返回值说明",
+      "evidence": {
+        "entry": "xgjmtxcx:ai-status",
+        "package": "xgjmtxcx",
+        "source_file": "xgjmtxcx/xgjmtxcx.lsp",
+        "line": 26
+      },
+      "acceptance": "returns 非空；doc 与实现一致"
+    }
+  ]
 }

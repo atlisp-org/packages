@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-29T22:18:05+08:00",
+    "generated": "2026-12-29T22:19:36+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1173
+    "entry_count": 1175
   },
   "packages": [
     {
@@ -650,7 +650,7 @@
       "version": "0.0.3",
       "category": "结构",
       "description": "型钢截面特性查询工具",
-      "ai_entries": 0
+      "ai_entries": 2
     },
     {
       "name": "youyun-plot",
@@ -22460,6 +22460,32 @@
       "doc": "AI 调用入口：标准节点检索（元数据级）。\nopts 字符串键：status（candidate/reviewed/approved）、limit（默认 20）。\n返回 ((id name discipline category status version tags ...) ...)，失败返回 nil。",
       "returns": "list 或 nil",
       "example": "(std:ai-search \"铺装\" '((\"status\" . \"candidate\") (\"limit\" . 10)))"
+    },
+    {
+      "name": "xgjmtxcx:ai-launch",
+      "package": "xgjmtxcx",
+      "namespace": "xgjmtxcx",
+      "local_name": "ai-launch",
+      "params": [],
+      "source_file": "xgjmtxcx/xgjmtxcx.lsp",
+      "line": 36,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：无交互启动型钢截面特性外部程序，不弹模态框。\n已运行或启动成功返回 T；失败时用 princ 输出原因并返回 nil。\n示例: (xgjmtxcx:ai-launch)"
+    },
+    {
+      "name": "xgjmtxcx:ai-status",
+      "package": "xgjmtxcx",
+      "namespace": "xgjmtxcx",
+      "local_name": "ai-status",
+      "params": [],
+      "source_file": "xgjmtxcx/xgjmtxcx.lsp",
+      "line": 26,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：查询型钢截面特性外部程序状态，返回字符串键 alist。\n键：\"exists\"（文件是否存在）、\"path\"（程序路径）、\"running\"（是否运行）。\n示例: (xgjmtxcx:ai-status)"
     }
   ]
 }

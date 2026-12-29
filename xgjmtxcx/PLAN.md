@@ -6,7 +6,7 @@
 ## 现状
 
 - `pkg.lsp` / `README.md` 已存在，当前版本 0.0.3。
-- 包内 `.lsp`：2 个（`pkg.lsp` 清单 + `xgjmtxcx.lsp` 主程序），函数 2 个（AI 入口 0 个）。
+- 包内 `.lsp`：2 个（`pkg.lsp` 清单 + `xgjmtxcx.lsp` 主程序），函数 5 个（AI 入口 2 个）。
 - 分层：vendor；PLAN 覆盖要求：最小。
 - 形态：外部程序启动器封装。`xgjmtxcx.lsp` 注册菜单「结构 > 型钢截面特性」，
   `xgjmtxcx:exe-path` 按 `@:*prefix*` 拼出 `bin\xgjmtxcxgj_v1.0.exe` 路径，
@@ -24,6 +24,12 @@
   （新增 `xgjmtxcx:exe-path`）、补 docstring、下载/启动失败输出提示并返回 `nil`、
   用 `vl-catch-all-apply` 包住 `start-bg` 且恢复调用前的 `cmdecho`；未改动菜单与
   `xgjmtxcx:open` 的调用方式）
+- [x] ✅ P1 状态查询 / AI 入口。（2026-12-29 完成：在 `xgjmtxcx.lsp` 新增
+  `xgjmtxcx:running-p`（`sys:list-process-name` 大小写不敏感匹配，接口不可用时降级
+  返回 `nil`）、`xgjmtxcx:ai-status`（返回 `"exists"`/`"path"`/`"running"` 字符串键
+  alist）与 `xgjmtxcx:ai-launch`（无模态框，已运行或启动成功返回 `T`，失败 `princ`
+  并返回 `nil`）；在 `README.md` 增加 `## AI 调用` 表。未改动菜单与
+  `xgjmtxcx:open` 既有行为）
 
 ## 已知问题
 
@@ -38,9 +44,9 @@
   点击菜单会拉起多个外部程序实例。
 - **仅 Windows 可用**：外部程序为 Windows `.exe`，macOS/Linux 或非 Windows
   宿主无可用分支；代码也未做平台判断。
-- **无 AI / 无交互状态入口**：唯一入口 `xgjmtxcx:open` 会下载并启动外部程序，
-  无 `xgjmtxcx:ai-*` 函数供 agent 查询“程序是否存在/路径/是否运行”或安全启动，
-  不符合 `packages/AGENTS.md` 的 AI 调用约定。
+- **无 AI / 无交互状态入口**（已解决，见扩展点状态查询 / AI 入口）：已提供
+  `xgjmtxcx:ai-status` 查询“程序是否存在/路径/是否运行”与 `xgjmtxcx:ai-launch`
+  安全启动。
 - **下载依赖网络与服务端版本**：EXE 不在仓库中，缺失时调用
   `@:down-file "bin/xgjmtxcxgj_v1.0.exe"`，由内核按当前 edition 拼接远端地址；
   离线、服务端不可达或文件名变更时会下载失败，当前只输出提示并返回 `nil`，
@@ -69,7 +75,7 @@
 | 优先级 | 扩展点 | 落点 | 说明 |
 |---|---|---|---|
 | P1 | 进程检测与复用 | `xgjmtxcx.lsp` | 参考 `alt-run:running-p`，用 `sys:list-process-name` 大小写不敏感匹配 `XGJMTXCXGJ_V1.0.EXE`，接口不存在时用 `vl-catch-all-apply` 降级；已运行则提示并跳过启动 |
-| P1 | 状态查询 / AI 入口 | `xgjmtxcx.lsp` / `README.md` | 新增 `xgjmtxcx:ai-status`（返回 EXE 是否存在、路径、是否运行，字符串键 alist）与 `xgjmtxcx:ai-launch`（无模态框，失败 `princ` 返回 nil），并在 README 补 `## AI 调用` 表 |
+| P1 | ✅ 状态查询 / AI 入口 | `xgjmtxcx.lsp` / `README.md` | 已完成：新增 `xgjmtxcx:ai-status`（返回 EXE 是否存在、路径、是否运行，字符串键 alist）与 `xgjmtxcx:ai-launch`（无模态框，失败 `princ` 返回 nil），并在 README 补 `## AI 调用` 表 |
 | P1 | 抽取公共外部启动器 | 公共库 / 多包 | 与 `autohotkey` / `everything` / `structure-tools` / `youyun-plot` / `pdftk` 同模式，可抽取 `ext:launch` 统一“检查→下载→启动→进程检测→失败提示→状态恢复” |
 | P1 | 启动方式兜底 | `xgjmtxcx.lsp` | 在 `start-bg` 不可用时尝试 `(startapp exe)` 等替代方式，或提示用户手工运行路径 |
 | P2 | 参数化启动 | `xgjmtxcx.lsp` | 为 `xgjmtxcx:open` 增加可选参数（如打开文件/查询参数），保持无参调用行为不变 |

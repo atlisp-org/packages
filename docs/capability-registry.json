@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T08:47:18+08:00",
+    "generated": "2026-12-29T08:49:24+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -16647,14 +16647,17 @@
       "namespace": "at-select",
       "local_name": "ai-chain",
       "params": [
-        "start-ent"
+        "start-ent",
+        "tol"
       ],
       "source_file": "at-select/quick-sel.lsp",
       "line": 544,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 入口：从给定实体出发，沿首尾相接的链选出整条链\n   start-ent：起始曲线实体；tol：端点容差（nil 用 1e-6）\n   \"链上 ename 列表（含起始实体），失败返回 nil\"\n   \"(at-select:ai-chain (car (entsel)) 0.001)\""
+      "doc": "AI 入口：从给定实体出发，沿首尾相接的链选出整条链。\n   start-ent：起始曲线实体；tol：端点容差（nil 用 1e-6）",
+      "returns": "链上 ename 列表（含起始实体），失败返回 nil",
+      "example": "(at-select:ai-chain (car (at-select:ai-getsel \"类型=LINE\")) 0.001)"
     },
     {
       "name": "at-select:ai-dynamic-blocks",

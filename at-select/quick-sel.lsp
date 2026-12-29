@@ -541,11 +541,11 @@
 
 ;; AI 入口：链式选择
 
-(defun at-select:ai-chain (start-ent / tol)
-  "AI 入口：从给定实体出发，沿首尾相接的链选出整条链
-   start-ent：起始曲线实体；tol：端点容差（nil 用 1e-6）
-   \"链上 ename 列表（含起始实体），失败返回 nil\"
-   \"(at-select:ai-chain (car (entsel)) 0.001)\""
+(defun at-select:ai-chain (start-ent tol /)
+  "AI 入口：从给定实体出发，沿首尾相接的链选出整条链。
+   start-ent：起始曲线实体；tol：端点容差（nil 用 1e-6）"
+  "链上 ename 列表（含起始实体），失败返回 nil"
+  "(at-select:ai-chain (car (at-select:ai-getsel \"类型=LINE\")) 0.001)"
   (if (or (null tol) (< tol 0))
       (setq tol 1e-6))
   (@select:chain-from start-ent tol))

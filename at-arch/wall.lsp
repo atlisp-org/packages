@@ -131,9 +131,9 @@
   "AI 入口：墙体完成面线。选中墙双线，向外偏移生成完成面线。
   ents: ename 列表或选择集（墙的两侧线，单线亦可）。
   d: 偏距（数字，如保温 20、抹灰 10）。
-  成对线各向外偏移 d；单线向两侧各偏移 d。
-  return: 完成面线 ename 列表；无有效线返回 nil。
-  示例: (at-arch:ai-wall-cover (ssget) 20)"
+  成对线各向外偏移 d；单线向两侧各偏移 d。"
+  "完成面线 ename 列表；参数缺失或无有效线返回 nil。"
+  "(at-arch:ai-wall-cover (ssget) 20)"
   (if (or (null ents) (null d))
       (progn (princ "ai-wall-cover: 参数缺失。") nil)
       (progn

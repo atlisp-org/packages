@@ -9,11 +9,11 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 51,
+      "total": 49,
       "by_kind": {
         "compliance-mapping": 25,
-        "example-missing": 13,
-        "returns-missing": 13
+        "example-missing": 12,
+        "returns-missing": 12
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -449,19 +449,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:@pm:ai-insert-frame",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @pm:ai-insert-frame 补可执行的调用示例",
-      "evidence": {
-        "entry": "@pm:ai-insert-frame",
-        "package": "at-pm",
-        "source_file": "at-pm/insert-frame.lsp",
-        "line": 88
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:@pm:ai-insert-tukuang",
       "kind": "example-missing",
       "priority": "P2",
@@ -614,19 +601,6 @@
         "package": "at-pm",
         "source_file": "at-pm/frame.lsp",
         "line": 182
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:@pm:ai-insert-frame",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 @pm:ai-insert-frame 明确返回值说明",
-      "evidence": {
-        "entry": "@pm:ai-insert-frame",
-        "package": "at-pm",
-        "source_file": "at-pm/insert-frame.lsp",
-        "line": 88
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

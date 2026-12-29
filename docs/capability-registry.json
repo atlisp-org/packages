@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T19:31:15+08:00",
+    "generated": "2026-12-29T19:32:52+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -15751,7 +15751,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：纯 LISP 绘制标准图框（双线外框+简化图签栏），返回图框左上角点，失败 nil。\nmapsheet: 图幅名 \"A0\"~\"A4\"，nil 用 A2\npt: 图框左下角插入点 (x y z)，nil 用原点\nwith-sign: T 时图签栏填入专业/建设单位/日期等默认值\n示例: (@pm:ai-insert-frame \"A3\" '(0 0 0) t)"
+      "doc": "AI 调用入口：纯 LISP 绘制标准图框（双线外框+简化图签栏）。\nmapsheet: 图幅名 \"A0\"~\"A4\"，nil 用 A2\npt: 图框左下角插入点 (x y z)，nil 用原点\nwith-sign: T 时图签栏填入专业/建设单位/日期等默认值",
+      "returns": "图签栏右上角点 (x y z) 列表；未知图幅返回 nil。",
+      "example": "(@pm:ai-insert-frame \"A3\" '(0 0 0) t)"
     },
     {
       "name": "@pm:ai-insert-tukuang",

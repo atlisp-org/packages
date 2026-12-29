@@ -59,6 +59,12 @@
 | `networkx:connected-p` | `g a b` | T/nil | 两点是否连通 |
 | `networkx:components` | `g` | list | 连通分量列表 |
 | `networkx:validate-edges` | `edges` | list/nil | 校验边列表，返回 `((序号 说明) ...)` |
+| `networkx:kruskal` | `g` | list/nil | Kruskal 最小生成树/森林，返回边列表 `((u v w) ...)` |
+| `networkx:prim` | `g start` | list/nil | Prim 最小生成树（从 `start` 起，缺省首节点），返回边列表 |
+| `networkx:mst-weight` | `edges` | 实数 | 最小生成树边列表的权重和 |
+| `networkx:max-flow` | `g source sink` | 实数/nil | Edmonds-Karp 最大流（边权作容量） |
+| `networkx:min-cut` | `g source sink` | `(S T cut cap)`/nil | 最小割：源侧节点、汇侧节点、割边列表、割容量 |
+| `networkx:min-cost-max-flow` | `edges source sink` | `(flow cost)`/nil | 最小费用最大流，`edges` 为 `((u v cap cost) ...)` |
 | `networkx:hello` | — | nil | 兼容旧版的示例功能 |
 
 ## 菜单命令
@@ -88,6 +94,7 @@
 |------|------|
 | `networkx.lsp` | 包入口、配置项、兼容函数 `networkx:hello` |
 | `graph.lsp` | 图结构、最短路径、全部路径、必经点路径、连通分量 |
+| `mst-flow.lsp` | 最小生成树（Kruskal/Prim）、最大流/最小割、最小费用最大流 |
 | `test.lsp` | 纯逻辑自测（不加入包 `:FILES`，按需加载） |
 
 ## 依赖

@@ -40,11 +40,11 @@
 (defun at-arch:ai-line2wall (ents th both-side del / layer res e pts)
   "AI 入口：单线变墙。选中折线/多段线，按墙厚偏移生成双线墙。
   ents: ename 列表或选择集（LINE/LWPOLYLINE）。
-  t: 墙厚（数字）。
-  both-side: th 向两侧偏移（默认）；nil 只向一侧偏移 t/2。
-  del: th 删除原线（默认 nil 保留）。
-  return: 新墙 ename 列表；无有效线返回 nil。
-  示例: (at-arch:ai-line2wall (ssget) 240 th nil)"
+  th: 墙厚（数字）。
+  both-side: 非 nil 向两侧偏移生成双线墙（默认）；nil 只向一侧偏移 th/2 生成单线。
+  del: 非 nil 删除原线（默认 nil 保留）。"
+  "新墙 ename 列表；参数缺失或无有效线返回 nil。"
+  "(at-arch:ai-line2wall (ssget) 240 t nil)"
   (if (or (null ents) (null th))
       (progn (princ "ai-line2wall: 参数缺失。") nil)
       (progn

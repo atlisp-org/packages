@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 132,
+      "total": 130,
       "by_kind": {
         "compliance-mapping": 26,
         "docstring-missing": 1,
-        "example-missing": 56,
-        "returns-missing": 49
+        "example-missing": 55,
+        "returns-missing": 48
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -764,19 +764,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:at-arch:ai-line2wall",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-line2wall 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-arch:ai-line2wall",
-        "package": "at-arch",
-        "source_file": "at-arch/wall.lsp",
-        "line": 40
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:at-arch:ai-north",
       "kind": "example-missing",
       "priority": "P2",
@@ -1397,19 +1384,6 @@
         "package": "at-arch",
         "source_file": "at-arch/win.lsp",
         "line": 158
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-arch:ai-line2wall",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-line2wall 明确返回值说明",
-      "evidence": {
-        "entry": "at-arch:ai-line2wall",
-        "package": "at-arch",
-        "source_file": "at-arch/wall.lsp",
-        "line": 40
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T19:06:02+08:00",
+    "generated": "2026-12-29T19:09:36+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -7099,7 +7099,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1985,
+      "line": 1986,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -7118,7 +7118,7 @@
         "layer"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1563,
+      "line": 1564,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -7743,7 +7743,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用：圆环(带宽度的两顶点闭合多段线)转两个同心圆，返回圆列表\n参数: ents 圆环图元或列表, del 删除原圆环(nil=默认删除)\n示例: (at-edit:ai-donut2circle (ssget \"_X\" '((0 . \"LWPOLYLINE\") (70 . 1))) t)"
+      "doc": "AI 调用：圆环(带宽度的两顶点闭合多段线)转两个同心圆，返回圆列表\n参数: ents 圆环图元或列表, del 删除原圆环(nil=默认删除)",
+      "returns": "返回新建圆(CIRCLE)图元名列表；每个符合条件(两顶点闭合且带宽度、两段均为半圆弧)的圆环生成外圆，内半径大于 0 时再生成内圆。ents 为空、没有可转换的圆环或外圆创建失败时返回 nil。仅当外圆创建成功且 del 非 nil(或省略)时删除原圆环。",
+      "example": "(at-edit:ai-donut2circle (ssget \"_X\" '((0 . \"LWPOLYLINE\") (70 . 1))) t)"
     },
     {
       "name": "at-edit:ai-double-line-trim",
@@ -7850,7 +7852,7 @@
         "ents"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2071,
+      "line": 2072,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -7944,7 +7946,7 @@
         "depth"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1737,
+      "line": 1738,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8118,7 +8120,7 @@
         "tol"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2398,
+      "line": 2399,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8635,7 +8637,7 @@
         "side"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2500,
+      "line": 2501,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8805,7 +8807,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1456,
+      "line": 1457,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8823,7 +8825,7 @@
         "inners"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2242,
+      "line": 2243,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8843,7 +8845,7 @@
         "ltype"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2211,
+      "line": 2212,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8862,7 +8864,7 @@
         "layer"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2176,
+      "line": 2177,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -8939,7 +8941,7 @@
         "del-src"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1628,
+      "line": 1629,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9590,7 +9592,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1768,
+      "line": 1769,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9607,7 +9609,7 @@
         "state"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2106,
+      "line": 2107,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

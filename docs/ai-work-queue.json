@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 62,
+      "total": 60,
       "by_kind": {
         "compliance-mapping": 25,
         "docstring-missing": 1,
-        "example-missing": 18,
-        "returns-missing": 18
+        "example-missing": 17,
+        "returns-missing": 17
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -580,19 +580,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:at-edit:ai-donut2circle",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-edit:ai-donut2circle 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-edit:ai-donut2circle",
-        "package": "at-edit",
-        "source_file": "at-edit/pline.lsp",
-        "line": 1365
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:at-evac:ai-cae-demo",
       "kind": "example-missing",
       "priority": "P2",
@@ -810,19 +797,6 @@
         "package": "at-curve",
         "source_file": "at-curve/at-curve.lsp",
         "line": 227
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-edit:ai-donut2circle",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-edit:ai-donut2circle 明确返回值说明",
-      "evidence": {
-        "entry": "at-edit:ai-donut2circle",
-        "package": "at-edit",
-        "source_file": "at-edit/pline.lsp",
-        "line": 1365
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

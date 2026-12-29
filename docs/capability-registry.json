@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T19:41:44+08:00",
+    "generated": "2026-12-29T19:45:14+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -15703,7 +15703,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "图框块当前图幅与目标图幅的缩放比例；取不到就返回 nil。"
+      "doc": "图框块当前图幅与目标图幅的缩放比例。\ntk: 图框块参照（ename）\nmapsheet: 目标图幅名 \"A0\"~\"A4\"（不区分大小写）；nil 按 \"A2\" 处理",
+      "returns": "缩放比例数值（real），为目标图幅宽度除以当前图幅宽度；当前图幅取不到时按 A2 处理，目标图幅无法识别或计算失败时返回 nil",
+      "example": "(@pm:ai-frame-ratio tk \"A3\")"
     },
     {
       "name": "@pm:ai-has",
@@ -15770,7 +15772,7 @@
         "scale"
       ],
       "source_file": "at-pm/frame.lsp",
-      "line": 275,
+      "line": 279,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -15884,7 +15886,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：在资源管理器中打开指定文件夹（支持环境变量展开）。\npath: 文件夹路径，如 \"D:/Output\" 或 \"$(CADROOT)/fonts\"\n返回: 成功打开返回 t；路径为空、非字符串或文件夹不存在返回 nil。\n示例: (@pm:ai-open-folder \"D:/Output\")"
+      "doc": "AI 调用入口：在资源管理器中打开指定文件夹（支持环境变量展开）。\npath: 文件夹路径，如 \"D:/Output\" 或 \"$(CADROOT)/fonts\"",
+      "returns": "成功打开返回 t；路径为空、非字符串或文件夹不存在返回 nil。",
+      "example": "(@pm:ai-open-folder \"D:/Output\")"
     },
     {
       "name": "@pm:ai-page-number",

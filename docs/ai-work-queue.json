@@ -9,10 +9,10 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 10,
+      "total": 6,
       "by_kind": {
-        "example-missing": 5,
-        "returns-missing": 5
+        "example-missing": 3,
+        "returns-missing": 3
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -30,32 +30,6 @@
         "package": "at-pm",
         "source_file": "at-pm/frame.lsp",
         "line": 175
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:@pm:ai-frame-ratio",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @pm:ai-frame-ratio 补可执行的调用示例",
-      "evidence": {
-        "entry": "@pm:ai-frame-ratio",
-        "package": "at-pm",
-        "source_file": "at-pm/frame.lsp",
-        "line": 259
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:@pm:ai-open-folder",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @pm:ai-open-folder 补可执行的调用示例",
-      "evidence": {
-        "entry": "@pm:ai-open-folder",
-        "package": "at-pm",
-        "source_file": "at-pm/open-folder.lsp",
-        "line": 34
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -95,32 +69,6 @@
         "package": "at-pm",
         "source_file": "at-pm/frame.lsp",
         "line": 175
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:@pm:ai-frame-ratio",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 @pm:ai-frame-ratio 明确返回值说明",
-      "evidence": {
-        "entry": "@pm:ai-frame-ratio",
-        "package": "at-pm",
-        "source_file": "at-pm/frame.lsp",
-        "line": 259
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:@pm:ai-open-folder",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 @pm:ai-open-folder 明确返回值说明",
-      "evidence": {
-        "entry": "@pm:ai-open-folder",
-        "package": "at-pm",
-        "source_file": "at-pm/open-folder.lsp",
-        "line": 34
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

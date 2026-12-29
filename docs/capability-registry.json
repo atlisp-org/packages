@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T19:09:36+08:00",
+    "generated": "2026-12-29T19:10:00+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -1373,7 +1373,7 @@
       "write": true,
       "origin": "pkg-files",
       "doc": "AI 入口：建筑坐标。在 pt 画十字坐标符号与 X=/Y= 坐标文字。\npt: 坐标点（list x y [z]）。\nx: X 坐标值（数字）；nil 取 pt 的 X 坐标。\ny: Y 坐标值（数字）；nil 取 pt 的 Y 坐标。",
-      "returns": "创建实体 ename 列表；缺参返回 nil。",
+      "returns": "创建实体 ename 列表（两条十字线 + X=/Y= 坐标文字）；缺参或实体创建失败返回 nil。",
       "example": "(at-arch:ai-arch-coord '(1000 2000) nil nil)"
     },
     {

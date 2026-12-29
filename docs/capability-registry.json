@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T19:38:59+08:00",
+    "generated": "2026-12-29T19:39:49+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -15732,7 +15732,7 @@
         "new"
       ],
       "source_file": "at-pm/title-extra.lsp",
-      "line": 254,
+      "line": 252,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -15967,7 +15967,7 @@
         "required"
       ],
       "source_file": "at-pm/title-extra.lsp",
-      "line": 285,
+      "line": 283,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -16006,7 +16006,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：按标签/字段别名把 vals ((标签 . 值) ...) 写回块已存在属性。\nblk: INSERT 图元 ename；vals: 点对表或 (标签 值) 二元表。\n别名（如 图号/图纸编号、图名/图纸名称、工程名称/项目名称、专业/图别）\n会映射到同一字段；只更新块中已存在的属性。\n返回修改的属性个数（0 表示未修改或块无效）。\n示例: (@pm:ai-title-write tk '(("
+      "doc": "AI 调用入口：按标签/字段别名把 vals ((标签 . 值) ...) 写回块已存在属性。\nblk: INSERT 图元 ename；vals: 点对表或 (标签 值) 二元表。\n别名（如 图号/图纸编号、图名/图纸名称、工程名称/项目名称、专业/图别）\n会映射到同一字段；只更新块中已存在的属性。",
+      "returns": "整数：修改的属性个数；blk 无效或非 INSERT、vals 为空、无匹配属性时返回 0",
+      "example": "(@pm:ai-title-write tk '((\"图名\" . \"一层平面图\") (\"图号\" . \"A-01\")))"
     },
     {
       "name": "@pm:ai-uri",

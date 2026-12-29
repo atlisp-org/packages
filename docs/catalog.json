@@ -1249,13 +1249,13 @@
     {
       "name": "dev-tools",
       "tier": "core",
-      "version": "1.3.98",
+      "version": "1.3.99",
       "category": "DevelopTools",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 23,
-      "defuns": 112,
+      "files": 24,
+      "defuns": 127,
       "ai_entries": 0,
       "menus": 0,
       "namespaces": [
@@ -1264,7 +1264,7 @@
         "dev-tools"
       ],
       "has_plan": true,
-      "has_test": false,
+      "has_test": true,
       "dcl": 0
     },
     {
@@ -1752,10 +1752,10 @@
       "required": "",
       "locale": "CHS",
       "opensource": "0",
-      "files": 2,
-      "defuns": 1,
+      "files": 3,
+      "defuns": 2,
       "ai_entries": 0,
-      "menus": 5,
+      "menus": 10,
       "namespaces": [
         "stru"
       ],

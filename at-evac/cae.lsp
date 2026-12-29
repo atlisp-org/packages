@@ -399,8 +399,7 @@ scenarios: 场景列表，每项为 ((\"name\" . 名称) (\"params\" . 参数ali
                             p1 p2 p3 scenarios cmp html rows results)
   "一键生成 CAE 对比演示：40×20m 大空间 + 隔墙 + t² 火灾烟气 + 16 人。
 对比 3 个场景：单出口基线 / 双出口 / 双出口+排烟。
-report-file 非空时写 HTML 报告；返回 (rows/results/report/geometry) alist。
-示例: (at-evac:ai-cae-demo "d:/cae-demo.html")"
+report-file 非空时写 HTML 报告；返回 (rows/results/report/geometry) alist。"
   "alist 或 nil"
   "(at-evac:ai-cae-demo nil)"
   (setq boundary (entity:make-lwpolyline

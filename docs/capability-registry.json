@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T19:11:12+08:00",
+    "generated": "2026-12-29T19:12:26+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -9954,7 +9954,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "一键生成 CAE 对比演示：40×20m 大空间 + 隔墙 + t² 火灾烟气 + 16 人。\n对比 3 个场景：单出口基线 / 双出口 / 双出口+排烟。\nreport-file 非空时写 HTML 报告；返回 (rows/results/report/geometry) alist。\n示例: (at-evac:ai-cae-demo"
+      "doc": "一键生成 CAE 对比演示：40×20m 大空间 + 隔墙 + t² 火灾烟气 + 16 人。\n对比 3 个场景：单出口基线 / 双出口 / 双出口+排烟。\nreport-file 非空时写 HTML 报告；返回 (rows/results/report/geometry) alist。",
+      "returns": "alist 或 nil",
+      "example": "(at-evac:ai-cae-demo nil)"
     },
     {
       "name": "at-evac:ai-compare",

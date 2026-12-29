@@ -2065,7 +2065,8 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
 (defun at-edit:ai-erase-wipeout (ents / ents2 ss res e)
   "AI 调用：删除遮罩，ents=nil 时删除全部遮罩
 参数: ents 遮罩图元或列表(可为 nil)"
-  "被删图元列表，未删除返回 nil"
+  "返回本次实际删除的遮罩图元名列表（按处理顺序）；ents=nil 时删除全图所有 WIPEOUT。
+无可删除遮罩、传入图元非 WIPEOUT 或删除失败时返回 nil。"
   "(at-edit:ai-erase-wipeout nil)"
   (cond
     (ents (setq ents2 (at-edit:pl-ents ents)))

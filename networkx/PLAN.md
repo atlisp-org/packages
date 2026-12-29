@@ -25,7 +25,11 @@
 ## 待办
 
 - [ ] P1 有向图支持：`graph-build` 可选 `directed` 参数与相应最短路规则。
-- [ ] P1 Bellman-Ford / 负权最短路（当前负权返回 nil 并提示）。
+- [x] P1 Bellman-Ford / 负权最短路（2026-12-29）：
+  - `graph.lsp` 新增 `networkx:bellman-ford` / `networkx:bellman-ford-len`，支持负权边；
+    检测到从起点可达且能到达终点的负权环时打印提示并返回 nil（不影响终点的负权环不拦截）。
+  - `networkx:shortest-path` 保留 Dijkstra（非负权），存在负权边时自动改用 Bellman-Ford，
+    `shortest-path-len` 同步支持负权；`test.lsp` 补充负权最短路/负权环自测。
 - [ ] P1 最小生成树（Prim/Kruskal）与网络流常用算法。
 - [ ] P2 图导出/导入（边表 <-> alist），供 at-wire 等包持久化。
 - [ ] P2 与 CAD 图元联动示例（点/多段线网络建图）。

@@ -26,6 +26,13 @@
 (networkx:shortest-path-len g "A" "D")   ; => (("A" "B" "C" "D") 5.0)
 (networkx:path-length g '("A" "B"))      ; => 1.0
 (networkx:components g)                  ; => (("A" "B" "C" "D"))
+
+;; 有向图负权边（如方向成本差、折扣），自动走 Bellman-Ford
+(setq dg (networkx:graph-build-directed
+          '("A" "B" "C")
+          '(("A" "B" 1.0) ("A" "C" 2.0) ("C" "B" -2.0)) T))
+(networkx:bellman-ford dg "A" "B")       ; => ("A" "C" "B")
+(networkx:bellman-ford-len dg "A" "B")   ; => (("A" "C" "B") 0.0)
 ```
 
 ## 函数
@@ -43,8 +50,10 @@
 | `networkx:neighbors-weights` | `g node` | alist | `((邻接 . 权重) ...)` |
 | `networkx:edge-weight` | `g a b` | 实数/nil | 边权重，无边返回 nil |
 | `networkx:path-length` | `g path` | 实数/nil | 路径权重和（缺边返回 nil） |
-| `networkx:shortest-path` | `g start end` | list/nil | Dijkstra 最短路（仅非负权；负权打印提示并返回 nil） |
+| `networkx:shortest-path` | `g start end` | list/nil | 最短路（无负权用 Dijkstra；有负权自动改用 Bellman-Ford；负权环影响结果时提示并返回 nil） |
 | `networkx:shortest-path-len` | `g start end` | `(path len)`/nil | 最短路径及长度 |
+| `networkx:bellman-ford` | `g start end` | list/nil | Bellman-Ford 最短路径（支持负权边，检测负权环） |
+| `networkx:bellman-ford-len` | `g start end` | `(path len)`/nil | Bellman-Ford 最短路径及长度 |
 | `networkx:all-paths` | `g start end max-paths` | list/nil | 全部简单路径（DFS+visited，`max-paths` 缺省 50） |
 | `networkx:paths-with-waypoints` | `g start end waypoints max-paths` | list/nil | 按顺序经过必经点的简单路径 |
 | `networkx:connected-p` | `g a b` | T/nil | 两点是否连通 |

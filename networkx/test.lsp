@@ -77,8 +77,49 @@
 
   ;; 负权
   (setq wg (networkx:graph-build '("A" "B") '(("A" "B" -1.0))))
-  (princ "\n  （下面一行负权提示属于预期输出）")
-  (networkx:test-check "负权返回 nil" (null (networkx:shortest-path wg "A" "B")))
+  (princ "\n  （下面一行负权环提示属于预期输出）")
+  (networkx:test-check "无向负权边形成负权环返回 nil"
+                       (null (networkx:shortest-path wg "A" "B")))
+
+  ;; Bellman-Ford / 有向负权边
+  (setq wg (networkx:graph-build-directed
+            '("A" "B" "C" "D")
+            '(("A" "B" 1.0) ("A" "C" 2.0)
+              ("C" "B" -2.0) ("B" "D" 2.0))
+            T))
+  (setq res (networkx:bellman-ford wg "A" "D"))
+  (networkx:test-check "bellman-ford 负权最短路"
+                       (equal '("A" "C" "B" "D") res))
+  (setq res (networkx:bellman-ford-len wg "A" "D"))
+  (networkx:test-check "bellman-ford-len 返回路径与长度"
+                       (and res (equal '("A" "C" "B" "D") (car res))))
+  (networkx:test-near "bellman-ford-len 负权长度"
+                      (cadr res) 2.0 1e-9)
+  (networkx:test-check "shortest-path 负权自动转 Bellman-Ford"
+                       (equal '("A" "C" "B" "D")
+                              (networkx:shortest-path wg "A" "D")))
+  (setq res (networkx:shortest-path-len wg "A" "D"))
+  (networkx:test-near "shortest-path-len 负权长度"
+                      (cadr res) 2.0 1e-9)
+  (networkx:test-check "bellman-ford 不可达返回 nil"
+                       (null (networkx:bellman-ford wg "D" "A")))
+
+  ;; 负权环
+  (setq wg (networkx:graph-build-directed
+            '("A" "B")
+            '(("A" "B" 1.0) ("B" "A" -2.0))
+            T))
+  (princ "\n  （下面一行负权环提示属于预期输出）")
+  (networkx:test-check "bellman-ford 负权环返回 nil"
+                       (null (networkx:bellman-ford wg "A" "B")))
+  ;; 负权环不可达/不影响终点
+  (setq wg (networkx:graph-build-directed
+            '("A" "B" "C" "D")
+            '(("A" "B" 1.0) ("B" "A" -2.0) ("C" "D" 1.0))
+            T))
+  (networkx:test-check "bellman-ford 不受无关负权环影响"
+                       (equal '("C" "D")
+                              (networkx:bellman-ford wg "C" "D")))
 
   ;; 全部简单路径
   (setq g2 (networkx:graph-build '("A" "B" "C" "D")

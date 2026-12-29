@@ -223,14 +223,101 @@ edges 元素为 (a b) 或 (a b w)，权重缺省 1.0；无向边双向加入。
       (if ok total nil))))
 
 ;;; ---------------------------------------------------------------
-;;; 最短路（Dijkstra，仅支持非负权）
+;;; 最短路（Dijkstra 非负权 / Bellman-Ford 负权）
 ;;; ---------------------------------------------------------------
+
+(defun networkx:edge-list (g / edges row)
+  "内部：把邻接表展开为边列表 ((u v w) ...)。"
+  "边列表"
+  "(networkx:edge-list g) => ((\"A\" \"B\" 2.0))"
+  (setq edges nil)
+  (foreach row (networkx:graph-adj g)
+    (foreach nb (cdr row)
+      (setq edges (cons (list (car row) (car nb) (cdr nb)) edges))))
+  (reverse edges))
+
+(defun networkx:bellman-ford (g start end / adj nodes edges dist prev
+                              changed iter edge u v w du nd alt bad path)
+  "用 Bellman-Ford 求 start 到 end 的最短路径，返回节点列表或 nil。
+支持负权边；若存在从 start 可达且能到达 end 的负权环，打印提示并返回 nil。
+start 不存在或不可达返回 nil。"
+  "节点列表或 nil"
+  "(networkx:bellman-ford g \"A\" \"C\")"
+  (cond
+    ((null g) nil)
+    ((or (null start) (null end)) nil)
+    ((null (assoc start (networkx:graph-adj g))) nil)
+    ((equal start end) (list start))
+    (t
+     (setq adj (networkx:graph-adj g)
+           nodes (networkx:graph-nodes g)
+           edges (networkx:edge-list g)
+           dist (list (cons start 0.0))
+           prev nil
+           changed T
+           iter 0)
+     (while (and changed (< iter (1- (length nodes))))
+       (setq changed nil
+             iter (1+ iter))
+       (foreach edge edges
+         (setq u (car edge)
+               v (cadr edge)
+               w (caddr edge)
+               du (networkx:alist-get u dist))
+         (if du
+             (progn
+               (setq nd (+ du w)
+                     alt (networkx:alist-get v dist))
+               (if (or (null alt) (< nd alt))
+                   (setq dist (networkx:alist-put v nd dist)
+                         prev (networkx:alist-put v u prev)
+                         changed T))))))
+     (setq bad nil)
+     (foreach edge edges
+       (if (null bad)
+           (progn
+             (setq u (car edge)
+                   v (cadr edge)
+                   w (caddr edge)
+                   du (networkx:alist-get u dist))
+             (if du
+                 (progn
+                   (setq nd (+ du w)
+                         alt (networkx:alist-get v dist))
+                   (if (and (or (null alt) (< nd alt))
+                            (networkx:connected-p g v end))
+                       (setq bad T)))))))
+     (cond
+       (bad
+        (princ "\nnetworkx: 检测到影响最短路的负权环，无法给出最短路径。")
+        nil)
+       ((null (assoc end dist)) nil)
+       (t
+        (setq path (list end)
+              u (networkx:alist-get end prev))
+        (while (and u (not (equal u start)))
+          (setq path (cons u path)
+                u (networkx:alist-get u prev)))
+        (if (equal u start)
+            (cons start path)
+          nil))))))
+
+(defun networkx:bellman-ford-len (g start end / path len)
+  "用 Bellman-Ford 求最短路径及其权重和，返回 (路径 长度) 或 nil。"
+  "(路径 实数) 或 nil"
+  "(networkx:bellman-ford-len g \"A\" \"C\")"
+  (setq path (networkx:bellman-ford g start end))
+  (if path
+      (progn
+        (setq len (networkx:path-length g path))
+        (if len (list path len) nil))
+    nil))
 
 (defun networkx:shortest-path (g start end / adj dist prev u du row unvisited
                                cand minval nd alt path)
   "求 start 到 end 的最短路径，返回节点列表或 nil。
-使用 Dijkstra（要求所有边权非负）；发现负权边时打印提示并返回 nil。
-start 不存在或不可达返回 nil。"
+无负权边时使用 Dijkstra；存在负权边时自动改用 Bellman-Ford。
+（负权环影响结果时打印提示并返回 nil。）start 不存在或不可达返回 nil。"
   "节点列表或 nil"
   "(networkx:shortest-path g \"A\" \"C\")"
   (cond
@@ -239,8 +326,7 @@ start 不存在或不可达返回 nil。"
     ((null (assoc start (networkx:graph-adj g))) nil)
     ((equal start end) (list start))
     ((networkx:has-negative-weight-p g)
-     (princ "\nnetworkx: 图中存在负权边，Dijkstra 不支持，请改用 Bellman-Ford。")
-     nil)
+     (networkx:bellman-ford g start end))
     (t
      (setq adj (networkx:graph-adj g)
            unvisited (networkx:graph-nodes g)

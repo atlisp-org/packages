@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 142,
+      "total": 140,
       "by_kind": {
         "compliance-mapping": 26,
         "docstring-missing": 1,
-        "example-missing": 61,
-        "returns-missing": 54
+        "example-missing": 60,
+        "returns-missing": 53
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -435,19 +435,6 @@
         "package": "at-block",
         "source_file": "at-block/xref-tools.lsp",
         "line": 607
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:@block:ai-block-flipm",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @block:ai-block-flipm 补可执行的调用示例",
-      "evidence": {
-        "entry": "@block:ai-block-flipm",
-        "package": "at-block",
-        "source_file": "at-block/xref-tools.lsp",
-        "line": 217
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1228,19 +1215,6 @@
         "package": "at-block",
         "source_file": "at-block/xref-tools.lsp",
         "line": 607
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:@block:ai-block-flipm",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 @block:ai-block-flipm 明确返回值说明",
-      "evidence": {
-        "entry": "@block:ai-block-flipm",
-        "package": "at-block",
-        "source_file": "at-block/xref-tools.lsp",
-        "line": 217
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

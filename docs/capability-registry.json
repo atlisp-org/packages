@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T08:12:43+08:00",
+    "generated": "2026-12-29T08:13:33+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -4173,7 +4173,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口:批量翻转图块,每块绕自身插入点所在轴线镜像或旋转 180。\naxis: \"x\"=以水平线为镜线(上下翻转),\"y\"=以竖直线为镜线(左右翻转)。\nstrategy: nil/\"auto\" 默认(块内含文字则改用旋转180,避免反字),\"mirror\" 强制镜像,\"rot180\" 强制旋转180。\n返回翻转后的图元 ename 列表,无有效块返回 nil。\n示例: (@block:ai-block-flipm (ssget) \"y\" \"auto\")"
+      "doc": "AI 调用入口:批量翻转图块,每块绕自身插入点所在轴线镜像或旋转 180。\naxis: \"x\"=以水平线为镜线(上下翻转),\"y\"=以竖直线为镜线(左右翻转)。\nstrategy: nil/\"auto\" 默认(块内含文字则改用旋转180,避免反字),\"mirror\" 强制镜像,\"rot180\" 强制旋转180。",
+      "returns": "翻转后的图元 ename 列表(镜像策略为新图元,旋转策略为原图元),无有效块返回 nil",
+      "example": "(@block:ai-block-flipm (ssget) \"y\" \"auto\")"
     },
     {
       "name": "@block:ai-block-flipm-line",

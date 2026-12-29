@@ -217,9 +217,9 @@
 (defun @block:ai-block-flipm (blks axis strategy / ax lst res e p ln r)
   "AI 调用入口:批量翻转图块,每块绕自身插入点所在轴线镜像或旋转 180。
 axis: \"x\"=以水平线为镜线(上下翻转),\"y\"=以竖直线为镜线(左右翻转)。
-strategy: nil/\"auto\" 默认(块内含文字则改用旋转180,避免反字),\"mirror\" 强制镜像,\"rot180\" 强制旋转180。
-返回翻转后的图元 ename 列表,无有效块返回 nil。
-示例: (@block:ai-block-flipm (ssget) \"y\" \"auto\")"
+strategy: nil/\"auto\" 默认(块内含文字则改用旋转180,避免反字),\"mirror\" 强制镜像,\"rot180\" 强制旋转180。"
+  "翻转后的图元 ename 列表(镜像策略为新图元,旋转策略为原图元),无有效块返回 nil"
+  "(@block:ai-block-flipm (ssget) \"y\" \"auto\")"
   (setq lst (@block:xt:to-ename-list blks))
   (setq ax (@block:xt:str axis))
   (setq ax (if (member ax '("Y" "V" "VERTICAL")) "Y" "X"))

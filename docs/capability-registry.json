@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T08:36:21+08:00",
+    "generated": "2026-12-29T08:37:56+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -17790,7 +17790,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：长度分层统计（按图层汇总线型实体长度），无交互、不弹窗。\n  layers: 图层名列表（nil = 全部图层）；out-file: 输出文件路径（nil = 不写文件）。\n  return: 二维矩阵 ((图层 长度) ...)；无数据返回 nil。\n  示例: (at-stat:ai-total-length '(\"WALL\") nil)"
+      "doc": "AI 调用入口：长度分层统计（按图层汇总线型实体长度），无交互、不弹窗。\n  layers: 图层名列表（nil = 全部图层）；out-file: 输出文件路径（nil = 不写文件）。",
+      "returns": "二维矩阵 ((图层 长度) ...)；无数据返回 nil。",
+      "example": "示例: (at-stat:ai-total-length '(\"WALL\") nil)"
     },
     {
       "name": "at-stat:ai-wall-area",

@@ -70,7 +70,14 @@
   - 实测顺带修复：`at-wrap:range` 区间判断反写导致绘制恒返回 nil、`ellipse-point` /
     `ellipse-arc-length` 绑定保留符号 `t` 导致加载失败、`integerp` 在目标 CAD 不可用、
     闭合曲线采样重复末点导致接缝斜接半径失真。
-- [ ] P2 批量包覆：一次选择多条曲线按同一配置生成，并汇总材料表。
+- [x] P2 批量包覆：一次选择多条曲线按同一配置生成，并汇总材料表。
+  - 无交互入口 `at-wrap:ai-batch-draw (ents kind opts)`：选择集/ename/ename 表自动
+    过滤非曲线，整体一个 UNDO 分组，共用同一配置逐条生成，返回
+    `kind/drawn/skipped/curves/entities/usage` alist（`usage` 按总长度换算米数/面积/重量/金额）。
+  - 交互入口 `at-wrap:cmd-batch-draw (kind)`（菜单「批量包覆」，kind 可回车选）；
+    一次选择多条曲线，只输入一次宽度/偏移侧/图层/间距，生成后打印用量汇总并可插入
+    「包覆材料汇总」表（`at-wrap:usage-table`，lazy 依赖 at-stat/table）。
+  - `test.lsp` 的 CAD 集成自测补充双曲线批量生成、用量汇总与 UNDO 分组断言。
 
 ## 已知限制
 

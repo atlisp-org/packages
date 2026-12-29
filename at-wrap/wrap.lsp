@@ -34,6 +34,7 @@
     ("闭口波纹管" "(at-wrap:cmd-draw \"closed-corrugated\")")
     ("海绵/袖套" "(at-wrap:cmd-draw \"sponge\")")
     ("通用管" "(at-wrap:cmd-draw \"tube\")")
+    ("批量包覆" "(at-wrap:cmd-batch-draw nil)")
     ("包覆材料统计" "(at-wrap:cmd-stats)")
     ("材料用量换算" "(at-wrap:cmd-usage)"))))
 
@@ -614,6 +615,132 @@
                        (itoa (length r)) " 个图元(" k ")。"))
         r)))))
 
+(defun at-wrap:usage-table (rows pt title / data header tmp calc kind cnt)
+  "内部：将材料用量行 alist 写入表格（lazy require at-stat/table）；失败返回 nil。
+  rows: at-wrap:ai-material-usage / usage-row 返回的行 alist 表；
+  pt: 表格插入点；title: 表标题。
+  返回: 表格 ename 或 nil。
+  示例: (at-wrap:usage-table rows '(0 0 0) \"包覆材料汇总\")"
+  "表格 ename 或 nil"
+  "(at-wrap:usage-table rows '(0 0 0) \"包覆材料汇总\")"
+  (if (or (null rows) (null pt))
+      nil
+    (progn
+      (setq data nil)
+      (foreach calc rows
+        (setq kind (cdr (assoc "kind" calc))
+              cnt (cdr (assoc "count" calc)))
+        (if (not (stringp kind)) (setq kind "?"))
+        (if (not (numberp cnt)) (setq cnt 1))
+        (setq data (append
+                    data
+                    (list
+                     (list kind
+                           (itoa (fix cnt))
+                           (rtos (cdr (assoc "length" calc)) 2 2)
+                           (rtos (cdr (assoc "meters" calc)) 2 3)
+                           (rtos (cdr (assoc "area" calc)) 2 4)
+                           (rtos (cdr (assoc "weight" calc)) 2 3)
+                           (rtos (cdr (assoc "cost" calc)) 2 2))))))
+      (setq header (list "材料" "数量" "长度(mm)" "米数"
+                         "面积(m²)" "重量(kg)" "金额"))
+      (if (not (stringp title)) (setq title "包覆材料汇总"))
+      (if (null at-stat:make-table)
+          (vl-catch-all-apply 'require (list 'at-stat:*)))
+      (if at-stat:make-table
+          (progn
+            (setq tmp (vl-catch-all-apply
+                       'at-stat:make-table
+                       (list title header data pt)))
+            (if (vl-catch-all-error-p tmp) (setq tmp nil))))
+      (if (null tmp)
+          (progn
+            (if (null table:make)
+                (vl-catch-all-apply 'require (list 'table:*)))
+            (if table:make
+                (progn
+                  (setq tmp (vl-catch-all-apply
+                             'table:make
+                             (list pt title header data)))
+                  (if (vl-catch-all-error-p tmp) (setq tmp nil))))))
+      tmp)))
+
+(defun at-wrap:ai-batch-draw (ents kind opts
+                              / k src curves e r all drawn skipped
+                                total elen usage)
+  "AI 调用入口：一次处理多条曲线，按同一材料类型与选项批量生成包覆并汇总用量。
+  ents: 选择集 / ename / ename 表（非曲线图元自动跳过）；
+  kind: 材料类型（同 at-wrap:ai-draw）；
+  opts: 字符串键 alist（同 at-wrap:ai-draw，全部曲线共用同一配置）。
+  说明: 整体置于一个 UNDO Begin/End 分组中；逐条调用 at-wrap:ai-draw，
+        成功曲线计入用量汇总（按总长度换算米数/面积/重量/金额）。
+  返回: 字符串键 alist：
+        \"kind\" 材料类型，\"drawn\" 成功条数，\"skipped\" 跳过条数，
+        \"curves\" 成功曲线 ename 表，\"entities\" 新建图元 ename 表，
+        \"usage\" 用量行 alist 表（结构同 ai-material-usage）；失败返回 nil。
+  示例: (at-wrap:ai-batch-draw (ssget) \"pvc\"
+            '((\"width\" . 80.0) (\"interval\" . 40.0)))"
+  "字符串键 alist 或 nil"
+  "(at-wrap:ai-batch-draw (ssget) \"pvc\" nil)"
+  (setq k (at-wrap:normalize-kind kind))
+  (cond
+    ((null k)
+     (princ "\nat-wrap:ai-batch-draw: kind 不支持(pvc/cloth/corrugated/closed-corrugated/sponge/tube)")
+     nil)
+    ((null (setq src (at-wrap:scan-ents ents)))
+     (princ "\nat-wrap:ai-batch-draw: 未选择对象")
+     nil)
+    (t
+     (setq curves nil skipped 0)
+     (foreach e src
+       (if (at-wrap:curve-p e)
+           (setq curves (append curves (list e)))
+         (setq skipped (1+ skipped))))
+     (if (null curves)
+         (progn
+           (princ "\nat-wrap:ai-batch-draw: 未找到曲线图元")
+           nil)
+       (progn
+         (setq all nil drawn 0 total 0.0)
+         (command "_.UNDO" "Begin")
+         (foreach e curves
+           (setq r (vl-catch-all-apply
+                    'at-wrap:ai-draw (list e k opts)))
+           (if (and (not (vl-catch-all-error-p r))
+                    (listp r) r)
+               (progn
+                 (setq drawn (1+ drawn)
+                       all (append all r)
+                       elen (at-wrap:curve-length e))
+                 (if (and (numberp elen) (> elen 0.0))
+                     (setq total (+ total elen))))))
+         (command "_.UNDO" "End")
+         (setq usage (if (and (> drawn 0) (> total 0.0))
+                         (at-wrap:usage-row k drawn total opts)
+                       nil))
+         (princ (strcat "\nat-wrap:ai-batch-draw: 生成 "
+                        (itoa drawn) " 条曲线, 跳过 "
+                        (itoa skipped) " 个非曲线图元, 共 "
+                        (itoa (length all)) " 个图元(" k ")。"))
+         (if usage
+             (princ (strcat "\n  合计长度 "
+                            (rtos (cdr (assoc "length" usage)) 2 2)
+                            " mm, 米数 "
+                            (rtos (cdr (assoc "meters" usage)) 2 3)
+                            " m, 面积 "
+                            (rtos (cdr (assoc "area" usage)) 2 4)
+                            " m², 重量 "
+                            (rtos (cdr (assoc "weight" usage)) 2 3)
+                            " kg, 金额 "
+                            (rtos (cdr (assoc "cost" usage)) 2 2)
+                            " 元。")))
+         (list (cons "kind" k)
+               (cons "drawn" drawn)
+               (cons "skipped" skipped)
+               (cons "curves" curves)
+               (cons "entities" all)
+               (cons "usage" (if usage (list usage) nil))))))))
+
 ;;; ---------------------------------------------------------------
 ;;; 交互入口
 ;;; ---------------------------------------------------------------
@@ -698,6 +825,73 @@
                              (itoa (length res)) " 个图元。"))
             (princ "\n[包覆] 绘制失败。"))
           res)))))
+
+(defun at-wrap:cmd-batch-draw (kind / k ss w side lay intv opts res
+                                  usage calc pt)
+  "交互入口：批量包覆——一次选择多条曲线，输入一次配置（宽度/偏移侧/图层/
+  纹理间距），按同一配置逐条生成包覆，并打印材料用量汇总、可选插入汇总表。
+  kind: 材料类型（同 at-wrap:ai-draw）；nil 或无效时命令行提示输入（默认 pvc）。
+  返回: at-wrap:ai-batch-draw 的结果 alist；取消/无曲线返回 nil。
+  示例: (at-wrap:cmd-batch-draw \"pvc\")
+        (at-wrap:cmd-batch-draw nil)"
+  "字符串键 alist 或 nil"
+  "(at-wrap:cmd-batch-draw \"pvc\")"
+  (setq k (at-wrap:normalize-kind kind))
+  (if (null k)
+      (progn
+        (setq k (getstring
+                 "\n材料类型 [pvc/cloth/corrugated/closed-corrugated/sponge/tube] <pvc>: "))
+        (if (or (null k) (= (at-wrap:trim k) ""))
+            (setq k "pvc"))
+        (setq k (at-wrap:normalize-kind k))
+        (if (null k)
+            (progn (princ "\n[包覆] 材料类型无效。") (setq k nil)))))
+  (if (null k)
+      nil
+    (progn
+      (princ "\n选择多条包覆路径曲线:")
+      (setq ss (ssget))
+      (if (null ss)
+          (progn (princ "\n[包覆] 未选择曲线。") nil)
+        (progn
+          (setq w (getdist (strcat "\n包覆带宽度 <"
+                                   (rtos (at-wrap:resolve-width nil nil) 2 2)
+                                   ">: ")))
+          (setq side (getstring "\n偏移侧 [both/left/right] <both>: "))
+          (setq lay (getstring T "\n图层(回车用材料默认): "))
+          (setq intv (getdist "\n纹理/波节间距(回车自动): "))
+          (setq opts nil)
+          (if w (setq opts (cons (cons "width" w) opts)))
+          (if (and (stringp side) (/= side ""))
+              (setq opts (cons (cons "side" side) opts)))
+          (if (and (stringp lay) (/= lay ""))
+              (setq opts (cons (cons "layer" lay) opts)))
+          (if intv (setq opts (cons (cons "interval" intv) opts)))
+          (setq res (at-wrap:ai-batch-draw ss k opts))
+          (if (null res)
+              (progn (princ "\n[包覆] 批量绘制失败。") nil)
+            (progn
+              (setq usage (cdr (assoc "usage" res)))
+              (if usage
+                  (foreach calc usage
+                    (princ (strcat "\n[包覆] " (cdr (assoc "kind" calc))
+                                   " 共 " (itoa (fix (cdr (assoc "count" calc))))
+                                   " 条, 长度 "
+                                   (rtos (cdr (assoc "length" calc)) 2 2)
+                                   " mm, 面积 "
+                                   (rtos (cdr (assoc "area" calc)) 2 4)
+                                   " m², 重量 "
+                                   (rtos (cdr (assoc "weight" calc)) 2 3)
+                                   " kg, 金额 "
+                                   (rtos (cdr (assoc "cost" calc)) 2 2)
+                                   " 元")))
+                (princ "\n[包覆] 没有成功生成的曲线。"))
+              (setq pt (getpoint "\n材料汇总表插入点(回车不插表): "))
+              (if (and pt usage)
+                  (if (at-wrap:usage-table usage pt "包覆材料汇总")
+                      (princ "\n[包覆] 已生成包覆材料汇总表。")
+                    (princ "\n[包覆] 表格库不可用，未插入表格。")))
+              res)))))))
 
 (defun at-wrap:cmd-stats (/ ss rows pt res)
   "交互入口：包覆材料统计：选择对象 -> 打印长度汇总 -> 可选插入物料统计表。

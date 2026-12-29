@@ -229,7 +229,7 @@
   (if (and src (entget src)) (entdel src))
   (princ))
 
-(defun at-wrap:test-cad (/ src r parts ok)
+(defun at-wrap:test-cad (/ src r parts ok src2 res usage)
   "CAD 真机集成自测：ARC/CIRCLE/SPLINE/闭合多段线的边界、纹理与 UNDO 分组。
   会在当前图纸创建临时曲线，验证后撤销并删除临时图元。
   返回 T 表示全部通过；失败明细见 at-wrap:*test-fails*。
@@ -367,6 +367,45 @@
       (at-wrap:test-check "CAD 闭合多段线波纹 UNDO 分组"
                           (at-wrap:test-cad-undo src r)))
   (at-wrap:test-cad-drop src r)
+
+  ;; 批量包覆：两条直线按同一配置生成并汇总用量
+  (setq src (entmakex
+             '((0 . "LINE") (100 . "AcDbEntity")
+               (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 100.0 0.0 0.0)))
+        src2 (entmakex
+              '((0 . "LINE") (100 . "AcDbEntity")
+                (100 . "AcDbLine") (10 0.0 50.0 0.0) (11 100.0 50.0 0.0)))
+        res (if (and src src2)
+                (at-wrap:ai-batch-draw
+                 (list src src2) "tube"
+                 '(("width" . 20.0) ("interval" . 50.0)))
+              nil)
+        r (if res (cdr (assoc "entities" res)) nil)
+        usage (if res (car (cdr (assoc "usage" res))) nil))
+  (at-wrap:test-check "CAD 批量生成"
+                      (and src src2 res (= 2 (cdr (assoc "drawn" res)))
+                           (= 0 (cdr (assoc "skipped" res)))
+                           (listp r) (> (length r) 0)))
+  (at-wrap:test-check "CAD 批量用量汇总"
+                      (and usage (= 2 (cdr (assoc "count" usage)))
+                           (numberp (cdr (assoc "length" usage)))
+                           (<= (abs (- (cdr (assoc "length" usage))
+                                       200.0)) 1e-6)))
+  (at-wrap:test-check "CAD 批量 xdata"
+                      (and r (at-wrap:test-cad-kind-ok r "tube")))
+  (if (and src src2 res r)
+      (progn
+        (command "_.U")
+        (setq ok T)
+        (foreach e r
+          (if (and e (entget e)) (setq ok nil)))
+        (if (or (null (entget src)) (null (entget src2)))
+            (setq ok nil))
+        (at-wrap:test-check "CAD 批量 UNDO 分组" ok)))
+  (foreach e r
+    (if (and e (entget e)) (entdel e)))
+  (if (and src (entget src)) (entdel src))
+  (if (and src2 (entget src2)) (entdel src2))
 
   (princ (strcat "\n=== CAD 集成自测完成: 通过 "
                  (itoa at-wrap:*test-pass*)

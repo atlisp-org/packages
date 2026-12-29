@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-29T20:35:01+08:00",
+    "generated": "2026-12-29T20:36:40+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1171
+    "entry_count": 1172
   },
   "packages": [
     {
@@ -384,7 +384,7 @@
       "version": "0.1.0",
       "category": "电气",
       "description": "沿曲线绘制包覆材料（PVC花缠/绒布花缠/波纹管/闭口波纹管/海绵袖套/通用管），并统计包覆长度与物料",
-      "ai_entries": 6
+      "ai_entries": 7
     },
     {
       "name": "at-wsad",
@@ -21162,6 +21162,25 @@
       "example": "(at-wire:ai-wire-number-table nil '(0 0 0) nil)"
     },
     {
+      "name": "at-wrap:ai-batch-draw",
+      "package": "at-wrap",
+      "namespace": "at-wrap",
+      "local_name": "ai-batch-draw",
+      "params": [
+        "ents",
+        "kind",
+        "opts"
+      ],
+      "source_file": "at-wrap/wrap.lsp",
+      "line": 668,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：一次处理多条曲线，按同一材料类型与选项批量生成包覆并汇总用量。\n  ents: 选择集 / ename / ename 表（非曲线图元自动跳过）；\n  kind: 材料类型（同 at-wrap:ai-draw）；\n  opts: 字符串键 alist（同 at-wrap:ai-draw，全部曲线共用同一配置）。\n  说明: 整体置于一个 UNDO Begin/End 分组中；逐条调用 at-wrap:ai-draw，\n        成功曲线计入用量汇总（按总长度换算米数/面积/重量/金额）。\n  返回: 字符串键 alist：\n        \"kind\" 材料类型，\"drawn\" 成功条数，\"skipped\" 跳过条数，\n        \"curves\" 成功曲线 ename 表，\"entities\" 新建图元 ename 表，\n        \"usage\" 用量行 alist 表（结构同 ai-material-usage）；失败返回 nil。\n  示例: (at-wrap:ai-batch-draw (ssget) \"pvc\"\n            '((\"width\" . 80.0) (\"interval\" . 40.0)))",
+      "returns": "字符串键 alist 或 nil",
+      "example": "(at-wrap:ai-batch-draw (ssget) \"pvc\" nil)"
+    },
+    {
       "name": "at-wrap:ai-draw",
       "package": "at-wrap",
       "namespace": "at-wrap",
@@ -21172,7 +21191,7 @@
         "opts"
       ],
       "source_file": "at-wrap/wrap.lsp",
-      "line": 565,
+      "line": 566,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -21226,7 +21245,7 @@
         "opts"
       ],
       "source_file": "at-wrap/wrap.lsp",
-      "line": 422,
+      "line": 423,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

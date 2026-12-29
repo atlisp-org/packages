@@ -18,12 +18,18 @@
 | 闭口波纹管 | `(at-wrap:cmd-draw "closed-corrugated")` | 双线 + 两端封口 + 中线 + 蛇形波纹节 |
 | 海绵/袖套 | `(at-wrap:cmd-draw "sponge")` | 双线带 |
 | 通用管 | `(at-wrap:cmd-draw "tube")` | 双线 + 两端封口 + 中线 |
+| 批量包覆 | `(at-wrap:cmd-batch-draw nil)` | 一次选多条曲线、同一配置批量生成，并汇总材料表 |
 | 包覆材料统计 | `(at-wrap:cmd-stats)` | 选择对象 → 长度汇总，可选插入物料统计表 |
 | 材料用量换算 | `(at-wrap:cmd-usage)` | 选对象 → 输入带宽/厚度/节距/密度/单价 → 汇总米数/面积/重量/金额，可选插表 |
 
 交互流程：`entsel` 选曲线 → `getdist` 输入带宽 → `getstring` 选偏移侧/图层 →
 `getdist` 输入纹理间距（回车自动）→ `ui:dyndraw` 动态预览带宽/纹理
 （左键确认，右键/ESC 取消）→ 确认后在曲线上正式生成。
+
+批量包覆流程：`(at-wrap:cmd-batch-draw kind)`（kind 留空时命令行选择材料类型）→
+`ssget` 一次选择多条曲线 → 只输入一次带宽/偏移侧/图层/纹理间距 →
+逐条按同一配置生成（整体一个 UNDO 分组）→ 打印长度/米数/面积/重量/金额汇总，
+可选指定插入点生成「包覆材料汇总」表格。
 
 ## 材料类型默认样式
 
@@ -51,6 +57,7 @@
 | `at-wrap:offset-points` | `pts width side` | 点表 / `(左表 右表)` / nil | 折线两侧偏移 `width/2`，斜接限制 miter=4 |
 | `at-wrap:ai-strip` | `ent width opts` | ename 表 / nil | 绘制双线边界 LWPOLYLINE + 两端封口线（可加中线/斜线） |
 | `at-wrap:ai-draw` | `ent kind opts` | ename 表 / nil | 按材料类型绘制包覆（含纹理），整体 UNDO 分组 |
+| `at-wrap:ai-batch-draw` | `ents kind opts` | 结果 alist / nil | 多条曲线按同一配置批量包覆，返回成功/跳过条数、图元表与用量汇总行 |
 | `at-wrap:preview` | `ent kind opts` | T / nil | 交互预览（`ui:dyndraw`）：左键确认 T，右键/ESC 取消 nil；缺 `ui:dyndraw` 跳过返回 T |
 | `at-wrap:ai-length-summary` | `ents` | 行 alist 表 / nil | 按图层/DXF 类型汇总数量与长度 |
 | `at-wrap:ai-wrap-bom` | `ents key-field` | `((值 . 计数) ...)` / nil | 按字段分组计数（缺省按图层） |
@@ -110,6 +117,10 @@
   '(("width" . 100.0) ("thickness" . 1.5) ("pitch" . 80.0)
     ("density" . 1.4) ("price" . 25.0) ("price-unit" . "kg")))
 (at-wrap:calc-usage 1000.0 100.0 1.0 0.0 1.4 25.0 "kg")
+
+;; 批量包覆：多条曲线共用配置，返回结果 alist（含 usage 汇总）
+(at-wrap:ai-batch-draw (ssget) "pvc"
+  '(("width" . 80.0) ("interval" . 40.0)))
 ```
 
 ## 配置项

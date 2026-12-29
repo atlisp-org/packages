@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T18:57:47+08:00",
+    "generated": "2026-12-29T18:58:57+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -3958,7 +3958,7 @@
       "write": true,
       "origin": "pkg-files",
       "doc": "AI 调用入口:按条件把实体写成独立 dwg,并在原图以外部参照插入(原实体被移除)。\nfilter: 条件串,如 \"layer=条件图;block=门*\"、\"type=LINE\",nil/空表示全部实体。\nout-dir: 输出目录,默认当前图形目录;prefix: 文件名前缀,默认 xref。",
-      "returns": "((xref-ename . dwg路径) ...) 列表;无匹配或写块失败返回 nil",
+      "returns": "((xref-ename . dwg路径) ...) 列表;无匹配、写块失败或附着失败返回 nil",
       "example": "(@block:ai-batch-xref \"layer=条件图\" \"D:/proj\" \"条件图\")"
     },
     {

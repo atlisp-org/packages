@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T18:54:16+08:00",
+    "generated": "2026-12-29T18:55:21+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -14248,7 +14248,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "审查当前图纸的图块合规性（只读，不修改图纸）。\n返回 alist（字符串键）：\n  total / unique / standard / unknown 为计数；\n  items 为 ((name . 块名) (count . n) (status . 状态) (id . 图库id)\n            (std_node . 标准节点id) (suggestions . (图库id...)))。\n状态为 standard-candidate（标准节点候选，须专业复核）/ library（图库符号）/\nunknown（未入库，suggestions 给图库搜索建议）。\n示例：(at-library:ai-audit-drawing)"
+      "doc": "审查当前图纸的图块合规性（只读，不修改图纸）。",
+      "returns": "返回 alist（字符串键）：\n  total / unique / standard / unknown 为计数；\n  items 为 ((name . 块名) (count . n) (status . 状态) (id . 图库id)\n            (std_node . 标准节点id) (suggestions . (图库id...)))。\n状态为 standard-candidate（标准节点候选，须专业复核）/ library（图库符号）/\nunknown（未入库，suggestions 给图库搜索建议）。",
+      "example": "(at-library:ai-audit-drawing)"
     },
     {
       "name": "at-library:ai-audit-json",

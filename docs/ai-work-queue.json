@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 70,
+      "total": 68,
       "by_kind": {
         "compliance-mapping": 25,
         "docstring-missing": 1,
-        "example-missing": 22,
-        "returns-missing": 22
+        "example-missing": 21,
+        "returns-missing": 21
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -619,19 +619,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:at-library:ai-audit-drawing",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-library:ai-audit-drawing 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-library:ai-audit-drawing",
-        "package": "at-library",
-        "source_file": "at-library/audit.lsp",
-        "line": 111
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:at-library:ai-replace-block",
       "kind": "example-missing",
       "priority": "P2",
@@ -901,19 +888,6 @@
         "package": "at-evac",
         "source_file": "at-evac/cae.lsp",
         "line": 397
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-library:ai-audit-drawing",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-library:ai-audit-drawing 明确返回值说明",
-      "evidence": {
-        "entry": "at-library:ai-audit-drawing",
-        "package": "at-library",
-        "source_file": "at-library/audit.lsp",
-        "line": 111
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

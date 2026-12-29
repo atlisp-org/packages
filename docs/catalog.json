@@ -1199,15 +1199,15 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 2,
-      "defuns": 5,
+      "files": 3,
+      "defuns": 9,
       "ai_entries": 0,
       "menus": 5,
       "namespaces": [
         "boundary"
       ],
       "has_plan": true,
-      "has_test": false,
+      "has_test": true,
       "dcl": 0
     },
     {

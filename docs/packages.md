@@ -64,7 +64,7 @@
 | base | core | 1.5.62 | 32 | 155 | 9 | 0 | @, @task, ELL… | ✓ | ✓ |
 | block-update | vendor | 0.0.2 | 2 | 4 | 0 | 2 | block-update | ✓ | — |
 | block-view | vendor | 0.0.8 | 4 | 313 | 0 | 1 | BlockView, Blockview, DwgView… | ✓ | — |
-| boundary | vendor | 0.0.5 | 2 | 5 | 0 | 5 | boundary | ✓ | — |
+| boundary | vendor | 0.0.5 | 3 | 9 | 0 | 5 | boundary | ✓ | ✓ |
 | cmd-ext | vendor | 0.0.4 | 2 | 0 | 0 | 1 |  | ✓ | — |
 | composing | vendor | 0.0.7 | 4 | 26 | 3 | 7 | composing | ✓ | — |
 | dev-tools | core | 1.3.99 | 24 | 127 | 0 | 0 | @, @dev, dev-tools | ✓ | ✓ |

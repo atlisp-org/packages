@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T18:45:23+08:00",
+    "generated": "2026-12-29T18:46:49+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -18827,7 +18827,7 @@
         "out-file"
       ],
       "source_file": "at-text/att-ext.lsp",
-      "line": 289,
+      "line": 290,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -19237,7 +19237,7 @@
         "attrs"
       ],
       "source_file": "at-text/att-ext.lsp",
-      "line": 182,
+      "line": 183,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -19979,7 +19979,8 @@
       "write": true,
       "origin": "pkg-files",
       "doc": "文字变块属性（AI 入口，无交互，简化实现）。\n  给文字加 xdata 标记 (1001 MINI-TEXT)(1002 ATT)(1 块名)(2 标签)，\n  供后续识别并转为块属性。\n  ents: 文字 ename 列表；blk-name: 目标块名。\n  返回标记过的 ename 列表，失败返回 nil。",
-      "returns": "list 或 nil"
+      "returns": "list 或 nil",
+      "example": "(@text:ai-text2att (pickset:to-list (ssget '((0 . \"TEXT,MTEXT\")))) \"TITLE\")"
     },
     {
       "name": "@text:ai-text2clipboard",

@@ -108,6 +108,7 @@
   ents: 文字 ename 列表；blk-name: 目标块名。
   返回标记过的 ename 列表，失败返回 nil。"
   "list 或 nil"
+  "(@text:ai-text2att (pickset:to-list (ssget '((0 . \"TEXT,MTEXT\")))) \"TITLE\")"
   (if (or (null ents) (null blk-name))
     (progn (princ "@text:ai-text2att: 缺少参数") nil)
     (progn

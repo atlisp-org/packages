@@ -36,6 +36,11 @@
   与 `ext:basename`；`pkg.lsp` 的 `:FILES` 加入 `launcher`，`xgjmtxcx:open`/
   `xgjmtxcx:ai-launch`/`xgjmtxcx:running-p` 改为复用公共启动器，保留原函数签名、
   菜单注册与返回约定；`README.md` 同步文件表与已知限制）
+- [x] ✅ P1 启动方式兜底。（2026-12-30 完成：在 `launcher.lsp` 新增
+  `ext:start-exe`，先用 `getcname` 检查 `start-bg` 并在 `vl-catch-all-apply`
+  中启动，不可用或报错时回退 `(startapp exe)`；两种方式均失败时在
+  `ext:launch` 输出“请手工运行: <程序路径>”并返回 `nil`。保留 `ext:launch`
+  签名、`cmdecho` 恢复正常值与既有返回值约定；同步更新 README 与测试说明）
 
 ## 已知问题
 
@@ -57,10 +62,10 @@
   `@:down-file "bin/xgjmtxcxgj_v1.0.exe"`，由内核按当前 edition 拼接远端地址；
   离线、服务端不可达或文件名变更时会下载失败，当前只输出提示并返回 `nil`，
   没有重试或本地缓存状态记录。
-- **`start-bg` 依赖 CAD 命令环境**：启动方式为
-  `(command "start-bg" exe)`，依赖 `acad.pgp`/宿主对 `start-bg` 别名的支持；
-  在不识别该命令的 CAD 或命令上下文受限时会进入 `vl-catch-all-apply` 失败
-  分支输出错误，无法自动改用其他启动方式。
+- **`start-bg` 依赖 CAD 命令环境**（已解决，见扩展点启动方式兜底）：启动
+  优先 `start-bg`，命令缺失或报错时自动回退 `(startapp exe)`，均失败则输出
+  手工运行路径提示；但 `startapp` 在部分宿主上可能同步阻塞或本身也不可用，
+  仍依赖 Windows 宿主环境。
 
 ### P2
 
@@ -83,7 +88,7 @@
 | P1 | 进程检测与复用 | `xgjmtxcx.lsp` | 参考 `alt-run:running-p`，用 `sys:list-process-name` 大小写不敏感匹配 `XGJMTXCXGJ_V1.0.EXE`，接口不存在时用 `vl-catch-all-apply` 降级；已运行则提示并跳过启动 |
 | P1 | ✅ 状态查询 / AI 入口 | `xgjmtxcx.lsp` / `README.md` | 已完成：新增 `xgjmtxcx:ai-status`（返回 EXE 是否存在、路径、是否运行，字符串键 alist）与 `xgjmtxcx:ai-launch`（无模态框，失败 `princ` 返回 nil），并在 README 补 `## AI 调用` 表 |
 | P1 | ✅ 抽取公共外部启动器 | `xgjmtxcx/launcher.lsp` / `pkg.lsp` | 已完成：在本包提供公共入口 `ext:launch`（检查→下载→进程检测→启动→失败提示→状态恢复）、`ext:process-running-p` 与 `ext:basename`，`xgjmtxcx:open`/`ai-launch`/`running-p` 统一复用；因修改范围限本包，暂未改其他包引用 |
-| P1 | 启动方式兜底 | `xgjmtxcx.lsp` | 在 `start-bg` 不可用时尝试 `(startapp exe)` 等替代方式，或提示用户手工运行路径 |
+| P1 | ✅ 启动方式兜底 | `launcher.lsp` | 已完成：`ext:start-exe` 优先 `start-bg`（`getcname` 预检 + `vl-catch-all-apply`），不可用或报错时回退 `(startapp exe)`；均失败由 `ext:launch` 提示用户手工运行程序完整路径并返回 `nil` |
 | P2 | 参数化启动 | `xgjmtxcx.lsp` | 为 `xgjmtxcx:open` 增加可选参数（如打开文件/查询参数），保持无参调用行为不变 |
 | P2 | 下载校验与日志 | `xgjmtxcx.lsp` | 下载后校验文件存在且大小 > 0，可用 `@:log` 记录失败原因；需要时登记资源哈希/版本 |
 | P2 | 本地纯逻辑测试 | 新增 `test.lsp`（不加入 `:FILES`） | 抽出路径/提示文案/状态 alist 等纯逻辑，提供离线可运行的 `(xgjmtxcx:test-run)` |
@@ -149,3 +154,6 @@ git -c core.whitespace=cr-at-eol diff --check
 - 2026-12-29 P1 公共启动器抽取：`launcher.lsp` / `xgjmtxcx.lsp` / `pkg.lsp`
   通过 `atlisp-lint --only-errors`（0 error）与 `git diff --check`；
   `ext:launch` 的下载与 `start-bg` 启动分支已按源码核对，真机回归仍见第 3 节。
+- 2026-12-30 P1 启动方式兜底：`launcher.lsp` 通过 `atlisp-lint --only-errors`
+  （0 error）与 `git diff --check`；`ext:start-exe` 的 `start-bg` 预检/回退
+  `startapp`/手工路径提示分支按源码核对，真机回归仍见第 3 节。

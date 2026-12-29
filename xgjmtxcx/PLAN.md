@@ -41,6 +41,12 @@
   中启动，不可用或报错时回退 `(startapp exe)`；两种方式均失败时在
   `ext:launch` 输出“请手工运行: <程序路径>”并返回 `nil`。保留 `ext:launch`
   签名、`cmdecho` 恢复正常值与既有返回值约定；同步更新 README 与测试说明）
+- [x] ✅ P2 下载校验与日志。（2026-12-30 完成：在 `launcher.lsp` 新增
+  `ext:log`（安全调用 `@:log`，接口不可用/异常时静默忽略并返回 `nil`）与
+  `ext:file-valid-p`（校验文件存在且大小 > 0 字节）；`ext:launch` 在下载前、
+  下载异常、文件缺失、文件为 0 字节（新下载的无效文件自动删除）以及启动成功/
+  失败/已运行时写入日志，并保留既有 `princ` 提示、返回值与 `cmdecho` 恢复约定；
+  同步更新 README 源文件表与已知限制）
 - [x] ✅ P1 进程检测与复用。（2026-12-30 完成：在 `launcher.lsp` 新增纯匹配
   函数 `ext:process-entry-match-p`（忽略大小写与路径，按可执行文件名匹配），
   `ext:process-running-p` 通过 `vl-catch-all-apply` 调用 `sys:list-process-name`
@@ -77,11 +83,12 @@
 
 ### P2
 
-- **无可执行文件完整性/版本校验**：不校验下载文件大小、哈希或版本号；
-  `pkg.lsp` 版本（0.0.3）与 EXE 文件名 `v1.0` 无对应关系，也不清理旧文件。
+- **无可执行文件完整性/版本校验**（部分解决，见扩展点下载校验与日志）：下载后
+  已校验文件存在且大小 > 0 字节（0 字节文件视为无效并清理），但尚未校验哈希或
+  版本号；`pkg.lsp` 版本（0.0.3）与 EXE 文件名 `v1.0` 无对应关系，也不清理旧文件。
 - **无可选参数透传**：`xgjmtxcx:open` 不支持给外部程序传命令行参数或指定文件。
-- **成功/失败反馈较弱**：下载/启动成功时仅启动外部程序；失败时通过 `princ`
-  输出中文提示，但结果未写入 `@:log`，排查仍需检查 `bin/` 目录与网络。
+- **成功/失败反馈较弱**（已解决，见扩展点下载校验与日志）：下载/启动/已运行/
+  失败原因通过 `ext:log` 写入 `@:log`，失败时仍保留 `princ` 中文提示。
 - **路径分隔符混用**：下载参数使用 `/`（远端 URL 约定），本地路径使用 `\`；
   Windows 下 `findfile` 与 `start-bg` 可正常处理，但跨平台/兼容宿主需统一处理。
 - **无自动化测试入口**：包内无 `test.lsp`，也没有可离线执行的纯逻辑函数
@@ -98,7 +105,7 @@
 | P1 | ✅ 抽取公共外部启动器 | `xgjmtxcx/launcher.lsp` / `pkg.lsp` | 已完成：在本包提供公共入口 `ext:launch`（检查→下载→进程检测→启动→失败提示→状态恢复）、`ext:process-running-p` 与 `ext:basename`，`xgjmtxcx:open`/`ai-launch`/`running-p` 统一复用；因修改范围限本包，暂未改其他包引用 |
 | P1 | ✅ 启动方式兜底 | `launcher.lsp` | 已完成：`ext:start-exe` 优先 `start-bg`（`getcname` 预检 + `vl-catch-all-apply`），不可用或报错时回退 `(startapp exe)`；均失败由 `ext:launch` 提示用户手工运行程序完整路径并返回 `nil` |
 | P2 | 参数化启动 | `xgjmtxcx.lsp` | 为 `xgjmtxcx:open` 增加可选参数（如打开文件/查询参数），保持无参调用行为不变 |
-| P2 | 下载校验与日志 | `xgjmtxcx.lsp` | 下载后校验文件存在且大小 > 0，可用 `@:log` 记录失败原因；需要时登记资源哈希/版本 |
+| P2 | ✅ 下载校验与日志 | `launcher.lsp` | 已完成：`ext:file-valid-p` 校验文件存在且大小 > 0 字节（新下载的 0 字节文件自动删除），`ext:log` 安全写入 `@:log` 记录下载、缺失、文件无效、启动成功/失败/已运行等事件；暂未引入哈希/版本清单 |
 | P2 | 本地纯逻辑测试 | 新增 `test.lsp`（不加入 `:FILES`） | 抽出路径/提示文案/状态 alist 等纯逻辑，提供离线可运行的 `(xgjmtxcx:test-run)` |
 
 ## 测试说明
@@ -165,6 +172,10 @@ git -c core.whitespace=cr-at-eol diff --check
 - 2026-12-30 P1 启动方式兜底：`launcher.lsp` 通过 `atlisp-lint --only-errors`
   （0 error）与 `git diff --check`；`ext:start-exe` 的 `start-bg` 预检/回退
   `startapp`/手工路径提示分支按源码核对，真机回归仍见第 3 节。
+- 2026-12-30 P2 下载校验与日志：`launcher.lsp` 通过 `atlisp-lint --only-errors`
+  （0 error）与 `git diff --check`；`ext:file-valid-p` / `ext:log` /
+  `ext:launch` 校验与日志分支按源码核对（含新下载 0 字节文件自动删除、既有
+  0 字节文件提示重新下载），真机下载回归仍见第 3 节。
 - 2026-12-30 P1 进程检测与复用：`launcher.lsp` / `xgjmtxcx.lsp` 通过
   `atlisp-lint --only-errors`（0 error）与 `git diff --check`；
   `ext:process-entry-match-p` 的路径/大小写匹配与 `ext:launch` 已运行跳过

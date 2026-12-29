@@ -247,9 +247,9 @@
 
 (defun at-stat:ai-text-list (ss out-file / ents data)
   "AI 调用入口：文字统计表（TEXT/MTEXT 按内容汇总），无交互、不弹窗。
-  ss: 选择集或文字图元列表；out-file: 输出文件路径（nil = 不写文件）。
-  return: 二维矩阵 ((内容 数量 样式 字高) ...)；无数据返回 nil。
-  示例: (at-stat:ai-text-list (ssget \"x\" '((0 . \"TEXT,MTEXT\"))) \"d:/txt.csv\")"
+  ss: 选择集或文字图元列表；out-file: 输出文件路径（nil = 不写文件）。"
+  "二维矩阵 ((内容 数量 样式 字高) ...)；无数据返回 nil。"
+  "示例: (at-stat:ai-text-list (ssget \"x\" '((0 . \"TEXT,MTEXT\"))) \"d:/txt.csv\")"
   (setq ents (at-stat:to-ents ss))
   (if ents
       (progn

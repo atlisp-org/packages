@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 148,
+      "total": 146,
       "by_kind": {
         "compliance-mapping": 26,
         "docstring-missing": 1,
-        "example-missing": 64,
-        "returns-missing": 57
+        "example-missing": 63,
+        "returns-missing": 56
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -1180,19 +1180,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:at-stat:ai-text-list",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-stat:ai-text-list 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-stat:ai-text-list",
-        "package": "at-stat",
-        "source_file": "at-stat/count.lsp",
-        "line": 248
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:at-stat:ai-text2excel",
       "kind": "example-missing",
       "priority": "P2",
@@ -1917,19 +1904,6 @@
         "package": "at-stat",
         "source_file": "at-stat/field.lsp",
         "line": 280
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-stat:ai-text-list",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-stat:ai-text-list 明确返回值说明",
-      "evidence": {
-        "entry": "at-stat:ai-text-list",
-        "package": "at-stat",
-        "source_file": "at-stat/count.lsp",
-        "line": 248
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

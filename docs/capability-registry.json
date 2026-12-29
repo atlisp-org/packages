@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T08:09:35+08:00",
+    "generated": "2026-12-29T08:10:39+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -17734,7 +17734,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：文字统计表（TEXT/MTEXT 按内容汇总），无交互、不弹窗。\n  ss: 选择集或文字图元列表；out-file: 输出文件路径（nil = 不写文件）。\n  return: 二维矩阵 ((内容 数量 样式 字高) ...)；无数据返回 nil。\n  示例: (at-stat:ai-text-list (ssget \"x\" '((0 . \"TEXT,MTEXT\"))) \"d:/txt.csv\")"
+      "doc": "AI 调用入口：文字统计表（TEXT/MTEXT 按内容汇总），无交互、不弹窗。\n  ss: 选择集或文字图元列表；out-file: 输出文件路径（nil = 不写文件）。",
+      "returns": "二维矩阵 ((内容 数量 样式 字高) ...)；无数据返回 nil。",
+      "example": "示例: (at-stat:ai-text-list (ssget \"x\" '((0 . \"TEXT,MTEXT\"))) \"d:/txt.csv\")"
     },
     {
       "name": "at-stat:ai-text2excel",

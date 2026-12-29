@@ -100,9 +100,9 @@
 (defun at-stat:ai-area-text (ents factor layer / res)
   "AI 调用入口：面积标注（中心绘制面积文字），无交互、不弹窗。
   ents: 封闭实体列表（选择集或 ename 列表）；factor: 换算系数（nil = 0.0001）；
-  layer: 文字图层（nil = 当前图层）。
-  return: ((实体 面积 文字图元) ...) 列表；无封闭实体返回 nil。
-  示例: (at-stat:ai-area-text (at-stat:all-closed-ents) 0.0001 \"STAT\")"
+  layer: 文字图层（nil = 当前图层）。"
+  "((实体 面积 文字图元) ...) 列表；无封闭实体返回 nil。"
+  "示例: (at-stat:ai-area-text (at-stat:all-closed-ents) 0.0001 \"STAT\")"
   (setq res (at-stat:mark-areas (at-stat:to-ents ents) factor layer))
   (if res res nil))
 

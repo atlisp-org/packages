@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T08:00:56+08:00",
+    "generated": "2026-12-29T08:01:59+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -17284,7 +17284,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：面积标注（中心绘制面积文字），无交互、不弹窗。\n  ents: 封闭实体列表（选择集或 ename 列表）；factor: 换算系数（nil = 0.0001）；\n  layer: 文字图层（nil = 当前图层）。\n  return: ((实体 面积 文字图元) ...) 列表；无封闭实体返回 nil。\n  示例: (at-stat:ai-area-text (at-stat:all-closed-ents) 0.0001 \"STAT\")"
+      "doc": "AI 调用入口：面积标注（中心绘制面积文字），无交互、不弹窗。\n  ents: 封闭实体列表（选择集或 ename 列表）；factor: 换算系数（nil = 0.0001）；\n  layer: 文字图层（nil = 当前图层）。",
+      "returns": "((实体 面积 文字图元) ...) 列表；无封闭实体返回 nil。",
+      "example": "示例: (at-stat:ai-area-text (at-stat:all-closed-ents) 0.0001 \"STAT\")"
     },
     {
       "name": "at-stat:ai-block-list",

@@ -1636,15 +1636,15 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 4,
-      "defuns": 8,
+      "files": 5,
+      "defuns": 10,
       "ai_entries": 2,
       "menus": 3,
       "namespaces": [
         "quadrilateral"
       ],
       "has_plan": true,
-      "has_test": false,
+      "has_test": true,
       "dcl": 0
     },
     {

@@ -87,7 +87,7 @@
 | prefabricated-building | vendor | 0.3.0 | 9 | 71 | 6 | 2 | prefab, prefabricated-building | ✓ | — |
 | psk-tools | vendor | 0.3.7 | 34 | 543 | 11 | 2 | psk | ✓ | — |
 | qrencode | lab | 0.1.0 | 3 | 13 | 2 | 0 | qrencode | ✓ | — |
-| quadrilateral | vendor | 0.0.10 | 4 | 8 | 2 | 3 | quadrilateral | ✓ | — |
+| quadrilateral | vendor | 0.0.10 | 5 | 10 | 2 | 3 | quadrilateral | ✓ | ✓ |
 | road-cross | vendor | 0.0.5 | 3 | 53 | 1 | 7 | LM, road-cross | ✓ | — |
 | route-of-hole2shape | vendor | 0.0.19 | 2 | 12 | 0 | 1 | ROUTE-OF-HOLE2SHAPE, route-of-hole2shape | ✓ | — |
 | saw-blade | vendor | 0.0.5 | 2 | 7 | 0 | 1 | saw-blade | ✓ | — |

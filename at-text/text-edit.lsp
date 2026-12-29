@@ -411,8 +411,10 @@
   "文字打断（AI 入口，无交互）。
   在 pt 处把一个 TEXT/MTEXT 打断成两个。
   ent: 文字 ename；pt: 打断点 (x y)。
-  返回两个文字 ename 列表（第一个为原图元），失败返回 nil。"
+  返回两个文字 ename 列表（第一个为原图元），失败返回 nil。
+  示例: (@text:ai-exp-text (car (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\"))))) '(5.0 5.0))"
   "list 或 nil"
+  "(@text:ai-exp-text (car (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\"))))) '(5.0 5.0))"
   (if (or (null ent) (null pt))
     (progn (princ "@text:ai-exp-text: 缺少参数") nil)
     (if (and (setq dx (entget ent))
@@ -605,8 +607,10 @@
   "刷新单个文字外框（AI 入口，无交互）。
   box-ent: 外框 ename（需有 xdata MINI-TEXT/TBOX 标记），
   按文字当前大小重算框。
-  返回成功 t，失败 nil。"
+  返回成功 t，失败 nil。
+  示例: (@text:ai-tbox-refresh box-ent)"
   "t 或 nil"
+  "(@text:ai-tbox-refresh box-ent)"
   (if (and (setq dx (entget box-ent))
            (member (cdr (assoc 0 dx)) (list "LWPOLYLINE" "POLYLINE"))
            (assoc 1001 dx)

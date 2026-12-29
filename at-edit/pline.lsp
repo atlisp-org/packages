@@ -1561,10 +1561,11 @@ ents 为空、mode 为空、无法生成面域或运算未生成多段线时返�
     nil))
 
 (defun at-edit:ai-boundary (ents pt layer / ents2 segs res c pl lay)
-  "AI 调用：由选中实体围成的区域生成外轮廓多段线，返回多段线列表
+  "AI 调用：由选中实体围成的区域生成外轮廓多段线
 参数: ents 边界图元或列表(可为 nil), pt 内部点(nil=按实体连接求闭合链),
-      layer 结果图层(nil=沿用源对象图层)
-示例: (at-edit:ai-boundary (ssget) nil \"OUTLINE\")"
+      layer 结果图层(nil=沿用源对象图层)"
+  "多段线列表或 nil"
+  "(at-edit:ai-boundary (ssget \"_X\" '((0 . \"LWPOLYLINE\"))) nil \"OUTLINE\")"
   (setq ents2 (at-edit:pl-ents ents))
   (cond
     (ents2

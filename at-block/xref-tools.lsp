@@ -284,10 +284,10 @@ blks: 图元/选择集/列表;p1 p2: 镜像线两端点;strategy 同 @block:ai-b
 ;;; ===== 2. block-flips 单组自由翻转实体 =====
 
 (defun @block:ai-block-flips (ents p1 p2 keep-src / lst old res e r srcs)
-  "AI 调用入口:把实体按镜像线翻转,文字/标注翻回保持可读。
-ents: 图元/选择集/列表;p1 p2: 镜像线两端点;keep-src: 保留源对象(默认 T)。
-返回翻转(镜像)后的图元 ename 列表,失败 nil。
-示例: (@block:ai-block-flips (ssget) '(0 0 0) '(0 1 0) T)"
+  "AI 调用入口:把实体按镜像线镜像翻转,文字/标注自动翻回保持可读;锁定图层和外部参照跳过。
+ents: 图元/选择集/列表;p1 p2: 镜像线两端点;keep-src: 非 nil 保留源对象,nil/省略则删除源对象。"
+  "返回成功翻转后的新图元 ename 列表(按输入顺序);参数无效或全部跳过时返回 nil。"
+  "(@block:ai-block-flips (ssget \"_X\") '(0 0 0) '(0 1 0) T)"
   (setq lst (@block:xt:to-ename-list ents))
   (setq res nil)
   (if (and p1 p2 (not (equal p1 p2 1e-8)) lst)
@@ -488,10 +488,10 @@ xrefs: 外部参照图元/列表,nil 表示全部;base-dir: 基准目录,nil 用
 ;;; ===== 4. xref2blk 复制 Xref 为块 =====
 
 (defun @block:ai-xref2blk (xref blk-name / e name brec path pt sx sy sz rot lyr new obj dir ss res)
-  "AI 调用入口:把外部参照拆为同名普通块插入(插入点/比例/旋转保持不变)。
-xref: 外部参照的 INSERT 图元或参照名;blk-name: 块名(同时作为图层名),nil 用原参照名。
-返回新块参照 ename,失败 nil。
-示例: (@block:ai-xref2blk (car (entsel)) \"门窗\")"
+  "AI 调用入口:把外部参照拆离并原位插入为普通块(插入点/比例/旋转保持不变)。
+xref: 外部参照的 INSERT 图元或参照名;blk-name: 新块参照所在图层名,nil 用原参照名。"
+  "成功返回新块参照的 ename;未找到参照、对象不是外部参照、参照文件不存在或插入失败返回 nil。"
+  "(@block:ai-xref2blk \"门窗\" \"门窗块\")"
   (cond
     ((p:enamep xref) (setq e xref))
     ((= (type xref) 'str)
@@ -608,9 +608,9 @@ xref: 外部参照的 INSERT 图元或参照名;blk-name: 块名(同时作为图
                              res name new i)
   "AI 调用入口:按条件把实体写成独立 dwg,并在原图以外部参照插入(原实体被移除)。
 filter: 条件串,如 \"layer=条件图;block=门*\"、\"type=LINE\",nil/空表示全部实体。
-out-dir: 输出目录,默认当前图形目录;prefix: 文件名前缀,默认 xref。
-返回 ((xref-ename . dwg路径) ...) 列表;无匹配或写块失败返回 nil。
-示例: (@block:ai-batch-xref \"layer=条件图\" \"D:/proj\" \"条件图\")"
+out-dir: 输出目录,默认当前图形目录;prefix: 文件名前缀,默认 xref。"
+  "((xref-ename . dwg路径) ...) 列表;无匹配、写块失败或附着失败返回 nil"
+  "(@block:ai-batch-xref \"layer=条件图\" \"D:/proj\" \"条件图\")"
   (setq flt (@block:xt:parse-filter filter))
   (setq ss (ssget "x" flt))
   (cond

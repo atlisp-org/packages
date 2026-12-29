@@ -59,9 +59,9 @@ value: 标高值字符串（如 \"±0.000\"）；nil 取 0.000。"
   "AI 入口：建筑坐标。在 pt 画十字坐标符号与 X=/Y= 坐标文字。
 pt: 坐标点（list x y [z]）。
 x: X 坐标值（数字）；nil 取 pt 的 X 坐标。
-y: Y 坐标值（数字）；nil 取 pt 的 Y 坐标。
-return: 创建实体 ename 列表；缺参返回 nil。
-示例: (at-arch:ai-arch-coord '(1000 2000) nil nil)"
+y: Y 坐标值（数字）；nil 取 pt 的 Y 坐标。"
+  "创建实体 ename 列表；缺参返回 nil。"
+  "(at-arch:ai-arch-coord '(1000 2000) nil nil)"
   (if (null pt)
       (progn (princ "ai-arch-coord: pt 缺失。") nil)
       (progn
@@ -306,9 +306,9 @@ num: 剖面编号字符串（如 \"1-1\"）；nil 取 1-1。"
 
 (defun at-arch:ai-north (pt / layer r res)
   "AI 入口：指北针。在 pt 画圆形外框、指向北的针与 N 字。
-pt: 指北针中心（list x y [z]）。
-return: 创建实体 ename 列表；缺参返回 nil。
-示例: (at-arch:ai-north '(1000 1000))"
+pt: 指北针中心（list x y [z]）。"
+  "创建实体 ename 列表；缺参返回 nil。"
+  "示例: (at-arch:ai-north '(1000 1000))"
   (if (null pt)
       (progn (princ "ai-north: pt 缺失。") nil)
       (progn

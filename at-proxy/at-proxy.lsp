@@ -811,9 +811,9 @@
 
 (defun at-proxy:ai-purge (dry)
   "AI 无交互入口：清理代理对象。
-   dry: 非 nil = 只统计不删除。
-   返回：(空间内数 块内数 类别统计)，不弹模态框。
-   示例: (at-proxy:ai-purge T) / (at-proxy:ai-purge nil)"
+   dry: 非 nil = 只统计不删除。"
+  "返回：(空间内数 块内数 类别统计)，不弹模态框。"
+  "(at-proxy:ai-purge T)"
   (at-proxy:purge dry))
 
 (defun C:PROXYPURGE ()

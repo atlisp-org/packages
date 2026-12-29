@@ -1254,7 +1254,9 @@
      nil/\"same\"=仅合并同层同色同线型（默认，兼容原行为）
      \"first\"=忽略属性差异合并，保留合并组首条线段的属性
      \"longest\"=忽略属性差异合并，保留合并组最长线段的属性"
-  "((:merged n) (:verts n) (:deleted n))，失败返回 nil"
+  "统计关联表 ((:merged . n) (:verts . n) (:deleted . n))：
+     :merged=发生合并的线段组数，:verts=删除了冗余共线顶点的多段线数，
+     :deleted=被删除的源线段总数（无图元可处理时返回 nil）"
   "(at-purge:ai-union-lines nil 0.001 \"longest\")"
   (if (or (null tol) (< tol 0))
       (setq tol 0.001))

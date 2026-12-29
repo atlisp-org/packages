@@ -10,4 +10,4 @@
         (:OPENSOURCE . 0)
         (:DESCRIPTION . "型钢截面特性查询工具")
         (:URL . "http://atlisp.cn")
-        (:FILES "xgjmtxcx")))
+        (:FILES "launcher" "xgjmtxcx")))

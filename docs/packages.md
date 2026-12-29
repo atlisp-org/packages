@@ -95,5 +95,5 @@
 | std-details | core | 0.2.0 | 5 | 61 | 2 | 0 | std | ✓ | — |
 | structure-tools | vendor | 1.0.2 | 2 | 1 | 0 | 5 | stru | ✓ | — |
 | svg2dxf | lab | 0.0.1 | 2 | 3 | 0 | 1 | svg2dxf | ✓ | — |
-| xgjmtxcx | vendor | 0.0.3 | 2 | 5 | 2 | 1 | xgjmtxcx | ✓ | — |
+| xgjmtxcx | vendor | 0.0.3 | 3 | 8 | 2 | 1 | ext, xgjmtxcx | ✓ | — |
 | youyun-plot | lab | 3.4.6 | 2 | 1 | 0 | 1 | youyun-plot | ✓ | — |

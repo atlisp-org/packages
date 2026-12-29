@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T22:20:12+08:00",
+    "generated": "2026-12-29T22:22:53+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -22506,7 +22506,7 @@
       "local_name": "ai-launch",
       "params": [],
       "source_file": "xgjmtxcx/xgjmtxcx.lsp",
-      "line": 36,
+      "line": 30,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -22519,7 +22519,7 @@
       "local_name": "ai-status",
       "params": [],
       "source_file": "xgjmtxcx/xgjmtxcx.lsp",
-      "line": 26,
+      "line": 20,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

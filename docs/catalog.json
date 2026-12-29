@@ -1790,11 +1790,12 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 2,
-      "defuns": 5,
+      "files": 3,
+      "defuns": 8,
       "ai_entries": 2,
       "menus": 1,
       "namespaces": [
+        "ext",
         "xgjmtxcx"
       ],
       "has_plan": true,

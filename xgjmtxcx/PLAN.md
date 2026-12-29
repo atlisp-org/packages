@@ -30,6 +30,12 @@
   alist）与 `xgjmtxcx:ai-launch`（无模态框，已运行或启动成功返回 `T`，失败 `princ`
   并返回 `nil`）；在 `README.md` 增加 `## AI 调用` 表。未改动菜单与
   `xgjmtxcx:open` 既有行为）
+- [x] ✅ P1 抽取公共外部启动器。（2026-12-29 完成：新增 `launcher.lsp`，提供
+  `ext:launch`（统一检查文件→按需下载→进程检测→`start-bg` 启动→恢复 `cmdecho`
+  →失败 `princ` 提示，已运行或成功返回 `T`，失败 `nil`）、`ext:process-running-p`
+  与 `ext:basename`；`pkg.lsp` 的 `:FILES` 加入 `launcher`，`xgjmtxcx:open`/
+  `xgjmtxcx:ai-launch`/`xgjmtxcx:running-p` 改为复用公共启动器，保留原函数签名、
+  菜单注册与返回约定；`README.md` 同步文件表与已知限制）
 
 ## 已知问题
 
@@ -76,7 +82,7 @@
 |---|---|---|---|
 | P1 | 进程检测与复用 | `xgjmtxcx.lsp` | 参考 `alt-run:running-p`，用 `sys:list-process-name` 大小写不敏感匹配 `XGJMTXCXGJ_V1.0.EXE`，接口不存在时用 `vl-catch-all-apply` 降级；已运行则提示并跳过启动 |
 | P1 | ✅ 状态查询 / AI 入口 | `xgjmtxcx.lsp` / `README.md` | 已完成：新增 `xgjmtxcx:ai-status`（返回 EXE 是否存在、路径、是否运行，字符串键 alist）与 `xgjmtxcx:ai-launch`（无模态框，失败 `princ` 返回 nil），并在 README 补 `## AI 调用` 表 |
-| P1 | 抽取公共外部启动器 | 公共库 / 多包 | 与 `autohotkey` / `everything` / `structure-tools` / `youyun-plot` / `pdftk` 同模式，可抽取 `ext:launch` 统一“检查→下载→启动→进程检测→失败提示→状态恢复” |
+| P1 | ✅ 抽取公共外部启动器 | `xgjmtxcx/launcher.lsp` / `pkg.lsp` | 已完成：在本包提供公共入口 `ext:launch`（检查→下载→进程检测→启动→失败提示→状态恢复）、`ext:process-running-p` 与 `ext:basename`，`xgjmtxcx:open`/`ai-launch`/`running-p` 统一复用；因修改范围限本包，暂未改其他包引用 |
 | P1 | 启动方式兜底 | `xgjmtxcx.lsp` | 在 `start-bg` 不可用时尝试 `(startapp exe)` 等替代方式，或提示用户手工运行路径 |
 | P2 | 参数化启动 | `xgjmtxcx.lsp` | 为 `xgjmtxcx:open` 增加可选参数（如打开文件/查询参数），保持无参调用行为不变 |
 | P2 | 下载校验与日志 | `xgjmtxcx.lsp` | 下载后校验文件存在且大小 > 0，可用 `@:log` 记录失败原因；需要时登记资源哈希/版本 |
@@ -88,6 +94,7 @@
 
 ```bash
 # 在 packages 目录执行
+node /home/vitalgg/atlisp/atlisp-lint/bin/atlisp-lint --file xgjmtxcx/launcher.lsp --only-errors
 node /home/vitalgg/atlisp/atlisp-lint/bin/atlisp-lint --file xgjmtxcx/xgjmtxcx.lsp --only-errors
 node /home/vitalgg/atlisp/atlisp-lint/bin/atlisp-lint --file xgjmtxcx/pkg.lsp --only-errors
 git -c core.whitespace=cr-at-eol diff --check
@@ -125,7 +132,8 @@ git -c core.whitespace=cr-at-eol diff --check
 3. 确认 EXE 不存在时执行 `(xgjmtxcx:open)`：预期 `@:down-file` 下载到
    `bin\xgjmtxcxgj_v1.0.exe`，重新 `findfile` 命中后经 `start-bg` 启动型钢截面
    特性查询窗口，命令无报错且返回 `T`。
-4. 再次执行 `(xgjmtxcx:open)`：当前实现会再次启动（已知问题：无进程检测）。
+4. 再次执行 `(xgjmtxcx:open)`：公共启动器 `ext:launch` 检测到进程已运行，
+   输出“型钢截面特性程序已在运行。”并返回 `T`，不重复启动外部程序。
 5. 断开网络或移走 EXE 后执行：预期下载失败时输出「未找到型钢截面特性程序，且
    下载失败，请检查网络后重试。」并返回 `nil`，`cmdecho` 保持原值。
 6. 确认启动后 `(getvar "cmdecho")` 与调用前一致；测试结束关闭临时图纸且不保存，
@@ -138,3 +146,6 @@ git -c core.whitespace=cr-at-eol diff --check
   拼接，按源码核对路径一致。
 - 未在真机 CAD 上执行下载和 `start-bg` 启动外部程序（依赖 Windows 宿主与网络）；
   第 3 节步骤待有 Windows CAD 环境时回归。
+- 2026-12-29 P1 公共启动器抽取：`launcher.lsp` / `xgjmtxcx.lsp` / `pkg.lsp`
+  通过 `atlisp-lint --only-errors`（0 error）与 `git diff --check`；
+  `ext:launch` 的下载与 `start-bg` 启动分支已按源码核对，真机回归仍见第 3 节。

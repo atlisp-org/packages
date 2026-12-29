@@ -137,6 +137,9 @@ weight 为数字时作为权重，否则默认 1.0。返回新的图结构。"
 (defun networkx:graph-build-directed (nodes edges directed / g e w)
   "按节点列表与边列表建图（directed 为真时有向图，否则无向图）。
 edges 元素为 (a b) 或 (a b w)，权重缺省 1.0；边端点自动补充为节点。
+有向图每条边只按 a->b 方向加入；最短路、全部路径等均沿边的方向走，
+不能逆行（反向不可达返回 nil）。AutoLISP 不支持可选参数，需要显式传入
+directed（nil 等价于 graph-build 的无向图）。
 返回图结构。"
   "图结构"
   "(networkx:graph-build-directed '(\"A\" \"B\") '((\"A\" \"B\" 2.0)) T)"
@@ -150,21 +153,15 @@ edges 元素为 (a b) 或 (a b w)，权重缺省 1.0；边端点自动补充为�
           (setq g (networkx:add-edge g (car e) (cadr e) w)))))
   g)
 
-(defun networkx:graph-build (nodes edges / g e w)
-  "按节点列表与边列表建无向图。
+(defun networkx:graph-build (nodes edges)
+  "按节点列表与边列表建无向图（保留两参数契约）。
 edges 元素为 (a b) 或 (a b w)，权重缺省 1.0；无向边双向加入。
+建有向图请用 (networkx:graph-build-directed nodes edges T)
+（AutoLISP 不支持可选参数，不能省略第三个实参）。
 返回图结构。"
   "图结构"
   "(networkx:graph-build '(\"A\" \"B\") '((\"A\" \"B\" 2.0)))"
-  (setq g (networkx:graph-empty nil))
-  (foreach n nodes
-    (if n (setq g (networkx:add-node g n))))
-  (foreach e edges
-    (if (and (listp e) (>= (length e) 2) (car e) (cadr e))
-        (progn
-          (setq w (if (and (caddr e) (numberp (caddr e))) (caddr e) 1.0))
-          (setq g (networkx:add-edge g (car e) (cadr e) w)))))
-  g)
+  (networkx:graph-build-directed nodes edges nil))
 
 ;;; ---------------------------------------------------------------
 ;;; 查询
@@ -239,7 +236,8 @@ edges 元素为 (a b) 或 (a b w)，权重缺省 1.0；无向边双向加入。
 (defun networkx:bellman-ford (g start end / adj nodes edges dist prev
                               changed iter edge u v w du nd alt bad path)
   "用 Bellman-Ford 求 start 到 end 的最短路径，返回节点列表或 nil。
-支持负权边；若存在从 start 可达且能到达 end 的负权环，打印提示并返回 nil。
+支持负权边；有向图只沿 a->b 方向松弛，不逆行。
+若存在从 start 可达且能到达 end 的负权环，打印提示并返回 nil。
 start 不存在或不可达返回 nil。"
   "节点列表或 nil"
   "(networkx:bellman-ford g \"A\" \"C\")"
@@ -317,6 +315,7 @@ start 不存在或不可达返回 nil。"
                                cand minval nd alt path)
   "求 start 到 end 的最短路径，返回节点列表或 nil。
 无负权边时使用 Dijkstra；存在负权边时自动改用 Bellman-Ford。
+有向图只沿边的方向走，反向不可达返回 nil；无向图双向可走。
 （负权环影响结果时打印提示并返回 nil。）start 不存在或不可达返回 nil。"
   "节点列表或 nil"
   "(networkx:shortest-path g \"A\" \"C\")"
@@ -403,6 +402,7 @@ start 不存在或不可达返回 nil。"
 
 (defun networkx:all-paths (g start end max-paths / maxn res)
   "返回从 start 到 end 的所有简单路径列表（DFS + 已访问集合）。
+有向图只沿边的方向走，不逆行；无向图双向可走。
 max-paths 为上限（缺省 50，<=0 或非数字按 50）。找不到返回 nil。"
   "路径列表或 nil"
   "(networkx:all-paths g \"A\" \"C\" 50)"
@@ -492,7 +492,8 @@ waypoints 为必经点列表（nil 等价于 all-paths）。max-paths 缺省 50�
 ;;; ---------------------------------------------------------------
 
 (defun networkx:connected-p (g a b / visited queue cur row hit)
-  "判断节点 a 与 b 是否连通（BFS），返回 T 或 nil。"
+  "判断节点 a 与 b 是否连通（BFS），返回 T 或 nil。
+有向图按从 a 出发的可达性判断（只走正向边）；无向图等价于双向连通。"
   "T 或 nil"
   "(networkx:connected-p g \"A\" \"C\")"
   (cond

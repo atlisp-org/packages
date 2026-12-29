@@ -104,6 +104,38 @@
   (networkx:test-check "bellman-ford 不可达返回 nil"
                        (null (networkx:bellman-ford wg "D" "A")))
 
+  ;; 有向图：建图方向与最短路规则
+  (setq wg (networkx:graph-build-directed
+            '("A" "B" "C" "D")
+            '(("A" "B" 10.0) ("A" "C" 2.0)
+              ("C" "B" 1.0) ("B" "D" 2.0))
+            T))
+  (networkx:test-check "有向图 directed-p" (networkx:graph-directed-p wg))
+  (networkx:test-near "有向边正向权重" (networkx:edge-weight wg "A" "B") 10.0 1e-9)
+  (networkx:test-check "有向边不自动反向" (null (networkx:edge-weight wg "B" "A")))
+  (networkx:test-check "有向图最短路沿边方向"
+                       (equal '("A" "C" "B" "D")
+                              (networkx:shortest-path wg "A" "D")))
+  (setq res (networkx:shortest-path-len wg "A" "D"))
+  (networkx:test-near "有向图最短路径长度"
+                      (cadr res) 5.0 1e-9)
+  (networkx:test-check "有向图反向不可达返回 nil"
+                       (null (networkx:shortest-path wg "D" "A")))
+  (networkx:test-check "有向图 path-length 不允许逆行"
+                       (null (networkx:path-length wg '("D" "B"))))
+  (networkx:test-check "有向图 all-paths 只走正向边"
+                       (and (= 2 (length (networkx:all-paths wg "A" "D" 50)))
+                            (null (networkx:all-paths wg "D" "A" 50))))
+  (networkx:test-check "有向图 connected-p 只按正向可达"
+                       (and (networkx:connected-p wg "A" "D")
+                            (null (networkx:connected-p wg "D" "A"))))
+  (setq g2 (networkx:graph-build-directed
+            '("A" "B") '(("A" "B" 2.0)) nil))
+  (networkx:test-check "graph-build-directed nil 建无向图"
+                       (null (networkx:graph-directed-p g2)))
+  (networkx:test-near "graph-build-directed nil 双向加边"
+                      (networkx:edge-weight g2 "B" "A") 2.0 1e-9)
+
   ;; 负权环
   (setq wg (networkx:graph-build-directed
             '("A" "B")

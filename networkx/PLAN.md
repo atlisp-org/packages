@@ -24,7 +24,14 @@
 
 ## 待办
 
-- [ ] P1 有向图支持：`graph-build` 可选 `directed` 参数与相应最短路规则。
+- [x] P1 有向图支持：`graph-build` 可选 `directed` 参数与相应最短路规则（2026-12-29）：
+  - AutoLISP 不支持可选参数（少传实参会报「参数太少」），为保留 `graph-build` 两参数
+    既有契约，有向建图由 `networkx:graph-build-directed`（`nodes edges directed`）提供，
+    `graph-build` 内部委托其传入 `nil` 建无向图。
+  - 有向图每条边只按 `a -> b` 方向加入，不自动反向；`shortest-path` / `shortest-path-len` /
+    `bellman-ford` / `all-paths` / `path-length` 均沿边方向计算，反向不可达返回 `nil`
+    （`connected-p` 对有向图按从起点正向可达判断）。
+  - `test.lsp` 补充有向图建图、权重/反向边、最短路、全部路径、连通性自测；README 更新说明。
 - [x] P1 Bellman-Ford / 负权最短路（2026-12-29）：
   - `graph.lsp` 新增 `networkx:bellman-ford` / `networkx:bellman-ford-len`，支持负权边；
     检测到从起点可达且能到达终点的负权环时打印提示并返回 nil（不影响终点的负权环不拦截）。

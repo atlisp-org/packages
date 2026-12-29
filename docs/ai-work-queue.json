@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 64,
+      "total": 62,
       "by_kind": {
         "compliance-mapping": 25,
         "docstring-missing": 1,
-        "example-missing": 19,
-        "returns-missing": 19
+        "example-missing": 18,
+        "returns-missing": 18
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -567,19 +567,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:at-arch:ai-win-list",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-win-list 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-arch:ai-win-list",
-        "package": "at-arch",
-        "source_file": "at-arch/win.lsp",
-        "line": 364
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:at-curve:ai-length-table",
       "kind": "example-missing",
       "priority": "P2",
@@ -810,19 +797,6 @@
         "package": "agan-cal",
         "source_file": "agan-cal/agancal.lsp",
         "line": 383
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-arch:ai-win-list",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-arch:ai-win-list 明确返回值说明",
-      "evidence": {
-        "entry": "at-arch:ai-win-list",
-        "package": "at-arch",
-        "source_file": "at-arch/win.lsp",
-        "line": 364
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

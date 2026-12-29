@@ -366,9 +366,9 @@ label: 编号字符串（如 \"M1\"）；nil 时按图层自动编号：
   "AI 入口：生成门窗表数据（统计门窗编号与尺寸）。
 ents: TEXT 实体 ename 列表或选择集；nil 时自动扫描全图 M*/C* 编号。
 每个编号在 2500 范围内找 DOOR/WINDOW 层门窗实体取其包围盒尺寸；
-编号自带尺寸（如 M0921）时优先采用编号值。
-return: ((编号 宽 高 数量) ...)；没有门窗编号返回 nil。
-示例: (at-arch:ai-win-list nil)"
+编号自带尺寸（如 M0921）时优先采用编号值。"
+  "((编号 宽 高 数量) ...)；没有门窗编号返回 nil。"
+  "(at-arch:ai-win-list nil)"
   (progn
     (if (null entity:getdxf) (require 'entity:*))
     (if ents

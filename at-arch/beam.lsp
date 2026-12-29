@@ -33,7 +33,7 @@ return: 图元 ename 列表。"
   "AI 入口：两点画梁（双线+中线+封口）。
 p1/p2: 梁两端点（三维点自动取 XY）。
 w: 梁宽（数字，如 300）。"
-  "新建梁图元 ename 列表（两侧线、两端封口线及中线）；参数非法返回 nil。"
+  "返回新建梁图元 ename 列表（两侧线、两端封口线及中线，共 4~5 个）；p1/p2/w 缺失或 w 不大于 0 时返回 nil。"
   "(at-arch:ai-beam '(0 0) '(3600 0) 300)"
   (if (or (null p1) (null p2) (null w) (<= w 0))
       (progn (princ "ai-beam: 参数缺失（p1/p2/w）。") nil)

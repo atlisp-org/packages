@@ -395,7 +395,9 @@ def build_rules():
         keys=["date-tag"],
         thresholds={"date_tag": gov_date_tag, "date_min": gov_date_min,
                     "date_max": gov_date_max, "formats": ["YYYYMMDD", "YYYY-MM-DD"]},
-        status="example-not-verified", needs_mapping=True, source=gov_source)
+        status="example-not-verified", needs_mapping=False,
+        source="at-validate/governance.lsp governance-default-rules（示例值，不冒充规范强条）；项目/院标治理约定（project-governance，candidate-needs-professional-review）；候选规范原则依据：GB/T 50001-2017《房屋建筑制图统一标准》3.2 标题栏 3.2.1（标题栏及装订边位置布置）、条文说明 3.2.1（标题栏内容划分仅示意、给设计单位灵活性）、12.4 工程图纸编号 12.4.1（工程图纸编号标注于标题栏图号区）、条文说明 4.0.4（图框和标题栏线宽协调）、3.1 图纸幅面 3.1.2（对中标志）",
+        notes="示例值，待专业校核：date-tag=\"日期\"、date-min=8、date-max=10 及格式 YYYYMMDD/YYYY-MM-DD 来自 governance-default-rules 示例（governance-sample.lsp 同为示例）。本规则属项目/企业制图治理约定（project-governance），无直接国家强制条文，不能冒充国家标准强条：候选 GB/T 50001-2017 3.2.1 仅规定图纸中标题栏/图框线/幅面线/装订边线/对中标志及横式/立式布置，条文说明 3.2.1 说明标题栏内容划分仅为示意并给设计单位灵活性，12.4.1 仅要求工程图纸编号标注于标题栏图号区，3.1.2 涉及对中标志，4.0.4 涉及图框和标题栏线宽；上述候选条款均未规定日期字段必须使用 YYYYMMDD 或 YYYY-MM-DD 格式，也不能从国家规范推出 date-min=8/date-max=10 的日期字段长度阈值，需专业复核（candidate-needs-professional-review）。")
     add(id="GOV-ENTITY-LAYER", package="at-validate", source_file="at-validate/governance.lsp",
         symbol="at-validate:check-governance-rule", line=line_of("at-validate/governance.lsp", '"GOV-ENTITY-LAYER"'),
         rule_type="entity-in-layer", code="GOV-ENTITY-LAYER",

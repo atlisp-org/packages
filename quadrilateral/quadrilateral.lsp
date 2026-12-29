@@ -11,6 +11,7 @@
 (@:define-config 'quadrilateral:dimstyle "" "标注样式名，留空沿用当前 DIMSTYLE")
 (@:define-config 'quadrilateral:evalcode "" "执行码")
 (@:add-menu "四边形标注" "$四边形标注" "(quadrilateral:dim)" )
+(@:add-menu "四边形标注" "$四边形标注预览" "(quadrilateral:preview)" )
 
 (defun quadrilateral:dim (/ eval-code)
   (@:help (strcat "标注由4条直线段组成的四边形的边长和对角长。\n"

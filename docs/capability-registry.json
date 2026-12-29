@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-30T00:46:47+08:00",
+    "generated": "2026-12-30T01:04:27+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1179
+    "entry_count": 1181
   },
   "packages": [
     {
@@ -594,7 +594,7 @@
       "version": "0.0.10",
       "category": "定向开发",
       "description": "四边形标注，找出四边形，并标注边长和对角长度。",
-      "ai_entries": 2
+      "ai_entries": 4
     },
     {
       "name": "road-cross",
@@ -22371,6 +22371,21 @@
       "example": "(qrencode:ai-make \"hello\" '(0 0))"
     },
     {
+      "name": "quadrilateral:ai-annotate",
+      "package": "quadrilateral",
+      "namespace": "quadrilateral",
+      "local_name": "ai-annotate",
+      "params": [
+        "scale1"
+      ],
+      "source_file": "quadrilateral/backend.lsp",
+      "line": 266,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：识别并标注当前图纸中的四边形（无交互弹窗，带 UNDO 分组与失败回滚），\n返回已创建的标注图元表；执行码无效、未识别或失败回滚时返回 nil。\n参数 scale1：绘图比例，nil 时读取配置 quadrilateral:scale。\n示例: (quadrilateral:ai-annotate nil)"
+    },
+    {
       "name": "quadrilateral:ai-export",
       "package": "quadrilateral",
       "namespace": "quadrilateral",
@@ -22387,6 +22402,19 @@
       "doc": "导出四边：把 4 顶点四边形导出为 CSV（ID,X1,Y1,...,X4,Y4）。\n   pls 图元表/选择集，file 输出路径。返回导出数量，失败 nil。",
       "returns": "整数或 nil",
       "example": "(quadrilateral:ai-export (ssget) \"C:/tmp/quad.csv\")"
+    },
+    {
+      "name": "quadrilateral:ai-find-quads",
+      "package": "quadrilateral",
+      "namespace": "quadrilateral",
+      "local_name": "ai-find-quads",
+      "params": [],
+      "source_file": "quadrilateral/backend.lsp",
+      "line": 261,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：只识别不标注，返回四边形顶点序列表（每项 4 个 3D 点），未识别返回 nil。\n示例: (quadrilateral:ai-find-quads)"
     },
     {
       "name": "quadrilateral:ai-import",

@@ -84,46 +84,28 @@
             (princ (strcat "\nquadrilateral: 写入标注样式失败: " style1)))))
   en)
 
-(defun quadrilateral:annotate-quad (pts scale1 / p0 p1 p2 p3 p4 off1 style1 cfg-style)
-  "内部：标注四边形 4 条边和 2 条对角线的对齐尺寸。"
-  "nil"
-  "(quadrilateral:annotate-quad nil 1)"
-  (setq p0 (nth 0 pts)
-        p1 (nth 1 pts)
-        p2 (nth 2 pts)
-        p3 (nth 3 pts)
-        p4 p0)
-  (setq off1 (quadrilateral:offset-value
-               scale1
-               (@:get-config 'quadrilateral:dim-offset))
-        cfg-style (@:get-config 'quadrilateral:dimstyle)
-        style1 (quadrilateral:dimstyle-name cfg-style))
-  (if (and cfg-style (/= cfg-style "") (null style1))
-      (princ (strcat "\nquadrilateral: 标注样式不存在，改用当前样式: "
-                     (vl-princ-to-string cfg-style))))
-  (quadrilateral:dim-one p0 p1 off1 style1)
-  (quadrilateral:dim-one p1 p2 off1 style1)
-  (quadrilateral:dim-one p2 p3 off1 style1)
-  (quadrilateral:dim-one p3 p4 off1 style1)
-  (quadrilateral:dim-one p0 p2 off1 style1)
-  (quadrilateral:dim-one p1 p3 off1 style1)
-  (princ))
-
-(defun quadrilateral:dim-backend ( / evalcode scale1 ss d typ e p1 p2 pairs closed
-                                    pts segments preset quads result valid)
-  "查找四边形并标注边长与对角线长度"
-  ;; 检查权限；执行码无效时打印提示并取消标注，不中断当前 CAD 命令环境
-  (setq evalcode (@:get-config 'quadrilateral:evalcode)
-        valid T)
-  (cond
-    ((= evalcode "DEMO")
-     (alert "当前使用的是测试版本，执行数量会有限制!\n"))
-    ((/= evalcode (@:get-eval-code "quadrilateral"))
-     (setq valid nil)
-     (princ "\nquadrilateral: 执行码无效，已取消标注。")))
-  (if valid
+(defun quadrilateral:quad-summary (pts / p0 p1 p2 p3)
+  "内部（纯函数）：返回四边形 4 条边长与 2 条对角长 (边1 边2 边3 边4 对角1 对角2)。"
+  "6 个数值 / nil"
+  "(quadrilateral:quad-summary '((0 0 0) (100 0 0) (100 50 0) (0 50 0)))"
+  (if (and pts (= 4 (length pts)))
       (progn
-  (setq scale1 (@:get-config 'quadrilateral:scale))
+        (setq p0 (nth 0 pts)
+              p1 (nth 1 pts)
+              p2 (nth 2 pts)
+              p3 (nth 3 pts))
+        (list (distance p0 p1)
+              (distance p1 p2)
+              (distance p2 p3)
+              (distance p3 p0)
+              (distance p0 p2)
+              (distance p1 p3)))
+      nil))
+
+(defun quadrilateral:collect-quads ( / ss d typ e p1 p2 pairs closed pts segments preset)
+  "内部：扫描当前图纸，返回识别到的四边形顶点序列表（只读取图元，不写图元）。"
+  "((p1 p2 p3 p4) ...) / nil"
+  "(quadrilateral:collect-quads)"
   (setq segments nil
         preset nil)
   (setq ss (ssget "x" '((0 . "LINE,LWPOLYLINE,POLYLINE"))))
@@ -158,14 +140,182 @@
                (setq segments (append segments
                                       (quadrilateral:core-segments pairs closed))))))))
   ;; 纯函数识别：输入线段端点表与直接识别的 4 点表，输出四边形顶点序列
-  (setq quads (quadrilateral:find-quads segments preset))
-  ;; 逐个标注；DEMO 版最多标注 6 个四边形
-  (setq result nil)
+  (quadrilateral:find-quads segments preset))
+
+(defun quadrilateral:limit-quads (quads evalcode / limited i)
+  "内部：按演示版上限筛选待标注四边形，返回子表（非 DEMO 原样返回）。"
+  "四边形顶点表"
+  "(quadrilateral:limit-quads nil \"DEMO\")"
+  (setq limited nil i 0)
   (foreach q quads
     (if (or (/= evalcode "DEMO")
-            (< (length result) 6))
+            (< i 6))
         (progn
-          (setq result (append result (list q)))
-          (quadrilateral:annotate-quad q scale1))))
-  (princ)))
+          (setq limited (append limited (list q))
+                i (1+ i)))))
+  limited)
+
+(defun quadrilateral:preview-quads (quads / i ls)
+  "内部：打印四边形识别与边长/对角长预览（不写图元）。"
+  "nil"
+  "(quadrilateral:preview-quads nil)"
+  (setq i 0)
+  (foreach q quads
+    (setq i (1+ i)
+          ls (quadrilateral:quad-summary q))
+    (if ls
+        (princ (strcat "\n  第 " (itoa i) " 个: 边长 "
+                       (rtos (nth 0 ls) 2 3) " / "
+                       (rtos (nth 1 ls) 2 3) " / "
+                       (rtos (nth 2 ls) 2 3) " / "
+                       (rtos (nth 3 ls) 2 3)
+                       "  对角 "
+                       (rtos (nth 4 ls) 2 3) " / "
+                       (rtos (nth 5 ls) 2 3)))))
+  (princ))
+
+(defun quadrilateral:preview ( / quads)
+  "识别并打印当前图纸中的四边形预览，不写入任何图元。"
+  "nil"
+  "(quadrilateral:preview)"
+  (setq quads (quadrilateral:collect-quads))
+  (if quads
+      (progn
+        (princ (strcat "\nquadrilateral: 识别到 "
+                       (itoa (length quads))
+                       " 个四边形（预览，未写入标注）："))
+        (quadrilateral:preview-quads quads))
+      (princ "\nquadrilateral: 未识别到四边形。"))
+  (princ))
+
+(defun quadrilateral:annotate-quad (pts scale1 / p0 p1 p2 p3 p4 off1 style1
+                                    cfg-style prs en ens)
+  "内部：标注四边形 4 条边和 2 条对角线的对齐尺寸，返回本次创建的标注图元表。"
+  "标注图元表 / nil"
+  "(quadrilateral:annotate-quad nil 1)"
+  (setq p0 (nth 0 pts)
+        p1 (nth 1 pts)
+        p2 (nth 2 pts)
+        p3 (nth 3 pts)
+        p4 p0)
+  (setq off1 (quadrilateral:offset-value
+               scale1
+               (@:get-config 'quadrilateral:dim-offset))
+        cfg-style (@:get-config 'quadrilateral:dimstyle)
+        style1 (quadrilateral:dimstyle-name cfg-style))
+  (if (and cfg-style (/= cfg-style "") (null style1))
+      (princ (strcat "\nquadrilateral: 标注样式不存在，改用当前样式: "
+                     (vl-princ-to-string cfg-style))))
+  (setq prs (list (cons p0 p1) (cons p1 p2) (cons p2 p3)
+                  (cons p3 p4) (cons p0 p2) (cons p1 p3))
+        ens nil)
+  (foreach pr prs
+    (if (setq en (quadrilateral:dim-one (car pr) (cdr pr) off1 style1))
+        (setq ens (cons en ens))))
+  (reverse ens))
+
+(defun quadrilateral:rollback-entities (ens / n)
+  "内部：删除本次新建的标注图元，返回删除数量。"
+  "整数"
+  "(quadrilateral:rollback-entities nil)"
+  (setq n 0)
+  (foreach en ens
+    (if (and en (entget en))
+        (if (entdel en)
+            (setq n (1+ n)))))
+  n)
+
+(defun quadrilateral:annotate-quads (quads scale1 / created ens r failed q)
+  "内部：为一组四边形写标注，整体置于 UNDO 组内；任一失败则删除本次已写标注并返回 nil。"
+  "标注图元表 / nil"
+  "(quadrilateral:annotate-quads nil 1)"
+  (setq created nil failed nil)
+  (if (and quads scale1)
+      (progn
+        (command "_.UNDO" "Begin")
+        (foreach q quads
+          (if (not failed)
+              (progn
+                (setq r (vl-catch-all-apply 'quadrilateral:annotate-quad
+                                            (list q scale1)))
+                (if (vl-catch-all-error-p r)
+                    (progn
+                      (setq failed T)
+                      (princ (strcat "\nquadrilateral: 标注出错，已回滚本次改动: "
+                                     (vl-catch-all-error-message r))))
+                    (progn
+                      (setq ens r
+                            created (append created ens))
+                      (if (/= 6 (length ens))
+                          (progn
+                            (setq failed T)
+                            (princ "\nquadrilateral: 标注未完整生成，已回滚本次改动。"))))))))
+        (command "_.UNDO" "End")
+        (if failed
+            (progn
+              (quadrilateral:rollback-entities created)
+              nil)
+            created))
+      nil))
+
+(defun quadrilateral:ai-find-quads ()
+  "AI 调用入口：只识别不标注，返回四边形顶点序列表（每项 4 个 3D 点），未识别返回 nil。
+示例: (quadrilateral:ai-find-quads)"
+  (quadrilateral:collect-quads))
+
+(defun quadrilateral:ai-annotate (scale1 / evalcode quads limited)
+  "AI 调用入口：识别并标注当前图纸中的四边形（无交互弹窗，带 UNDO 分组与失败回滚），
+返回已创建的标注图元表；执行码无效、未识别或失败回滚时返回 nil。
+参数 scale1：绘图比例，nil 时读取配置 quadrilateral:scale。
+示例: (quadrilateral:ai-annotate nil)"
+  (setq evalcode (@:get-config 'quadrilateral:evalcode))
+  (if (and (/= evalcode "DEMO")
+           (/= evalcode (@:get-eval-code "quadrilateral")))
+      (progn
+        (princ "\nquadrilateral: 执行码无效，已取消标注。")
+        nil)
+      (progn
+        (if (null scale1) (setq scale1 (@:get-config 'quadrilateral:scale)))
+        (setq quads (quadrilateral:collect-quads)
+              limited (quadrilateral:limit-quads quads evalcode))
+        (if limited
+            (quadrilateral:annotate-quads limited scale1)
+            nil))))
+
+(defun quadrilateral:dim-backend ( / evalcode scale1 quads limited created valid)
+  "查找四边形并标注边长与对角线长度"
+  ;; 检查权限；执行码无效时打印提示并取消标注，不中断当前 CAD 命令环境
+  (setq evalcode (@:get-config 'quadrilateral:evalcode)
+        valid T)
+  (cond
+    ((= evalcode "DEMO")
+     (alert "当前使用的是测试版本，执行数量会有限制!\n"))
+    ((/= evalcode (@:get-eval-code "quadrilateral"))
+     (setq valid nil)
+     (princ "\nquadrilateral: 执行码无效，已取消标注。")))
+  (if valid
+      (progn
+        (setq scale1 (@:get-config 'quadrilateral:scale))
+        ;; 先识别并在命令行预览，再统一写标注（整体 UNDO 分组，失败自动回滚）
+        (setq quads (quadrilateral:collect-quads))
+        (if quads
+            (progn
+              (princ (strcat "\nquadrilateral: 识别到 "
+                             (itoa (length quads))
+                             " 个四边形（预览）："))
+              (quadrilateral:preview-quads quads)
+              (setq limited (quadrilateral:limit-quads quads evalcode))
+              (if (and (= evalcode "DEMO")
+                       (< (length limited) (length quads)))
+                  (princ (strcat "\nquadrilateral: 演示版仅标注前 "
+                                 (itoa (length limited)) " 个四边形。")))
+              (setq created (quadrilateral:annotate-quads limited scale1))
+              (if created
+                  (princ (strcat "\nquadrilateral: 已标注 "
+                                 (itoa (length limited))
+                                 " 个四边形（共 "
+                                 (itoa (length created))
+                                 " 个标注）。"))
+                  (princ "\nquadrilateral: 标注未完成，已回滚。")))
+            (princ "\nquadrilateral: 未识别到四边形。"))))
   (princ))

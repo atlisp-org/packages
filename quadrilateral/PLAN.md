@@ -25,7 +25,7 @@
 - **P1 CSV 格式约束简单**：`quadrilateral:csv-fields` 仅按逗号切分，不支持带引号/转义逗号的字段；导入要求每行恰为 9 列且不含大写 `"X1"` 才当作数据行；坐标只保留 3 位小数，Z 统一写 0.0，ID 每次从 1 重排，不保留原图元句柄。
 - ~~**P1 导入不校验目标图层**~~（2026-12-29 已修复）：`quadrilateral:ai-import` 现通过 `quadrilateral:ensure-layer` 检查目标图层，不存在时自动创建；逐行校验 CSV（表头/列数/数字格式/退化四边形），跳过行打印行号与原因，并在末尾打印导入/跳过统计。
 - **P1 执行码明文配置**：`quadrilateral:evalcode` 以明文保存在配置项中；`DEMO` 演示版上限 6 个四边形硬编码在 backend 条件里。
-- **P2 标注无事务回滚**：标注偏移（`quadrilateral:dim-offset`，默认 750，距离 = 比例 × 系数）与标注样式（`quadrilateral:dimstyle`，空则跟随当前 `DIMSTYLE`，样式不存在时提示并回落）已配置化；文字高度仍随所选 `DIMSTYLE`。直接调用 `entity:dimaligned` 写入，无 `*error*`/UNDO 事务回滚，中途失败会留下部分标注。
+- ~~**P2 标注无事务回滚**~~（2026-12-30 已修复）：标注前先识别并在命令行打印预览（`quadrilateral:preview` 可只预览不写入）；标注整体置于 `UNDO` 组内，任意一条标注创建失败/出错或未完整生成（不是 6 条）时自动删除本次已写标注并回滚，成功则作为一个 UNDO 步骤可整体撤销。标注偏移/样式配置化保持不变。
 - ~~**P2 识别算法未拆为纯函数**~~（2026-12-30 已修复）：识别算法已抽到 `quad-core.lsp`（`find-quads` 输入线段端点表/预置 4 点表，输出四边形顶点序列），`backend.lsp` 只读取图元并调用纯函数；`test.lsp` 补充 `core-segments` / `find-quads` 等纯逻辑用例。
 - **P2 菜单未本地化**：菜单分组与菜单项为中文硬编码，未使用 `(_ "…")` + `.lang`。
 - **P2 README 版本滞后**：README 写 0.0.9，`pkg.lsp` 为 0.0.10（本次已同步）。
@@ -40,7 +40,7 @@
 | P1 | ✅ 导入图层自动创建与逐行校验 | `quad-io.lsp` | 已完成（2026-12-29）：新增 `quadrilateral:ensure-layer`（缺层自动创建，非法层名失败提示）、`quadrilateral:parse-row` / `str-to-num` / `degenerate-p` 逐行校验（表头、9 列、坐标数字、重复顶点/零面积），跳过行打印行号与原因并统计；`test.lsp` 补充纯逻辑用例 |
 | P1 | ✅ 标注偏移与样式配置化 | `quadrilateral.lsp` / `backend.lsp` | 已完成（2026-12-29）：新增 `quadrilateral:dim-offset`（默认 750，距离 = 比例 × 系数）与 `quadrilateral:dimstyle`（空沿用当前样式，不存在时提示回落），保持现有默认值兼容 |
 | P2 | CSV 支持引号字段与 Z 坐标 | `quad-io.lsp` | 兼容坐标中含逗号/自定义字段顺序；可选保留 Z |
-| P2 | 识别/标注预览与 UNDO 回滚 | `backend.lsp` | 先算四边形再写标注，失败/中断可回滚 |
+| P2 | ✅ 识别/标注预览与 UNDO 回滚 | `backend.lsp` | 已完成（2026-12-30）：新增 `collect-quads` / `preview`（命令行打印识别到的四边形与 4 边 2 对角长，只读不写）与 AI 无交互入口 `ai-find-quads` / `ai-annotate`；标注整体放入 `UNDO` 组，失败/异常/未完整生成时删除本次已写标注回滚 |
 | P2 | 菜单多语言 | `quadrilateral.lsp` / `quad-io.lsp` | `(_ "…")` + `quadrilateral-chs.lang`，命令不变 |
 
 ## 测试说明
@@ -67,7 +67,7 @@ git -c core.whitespace=cr-at-eol diff --check
 (quadrilateral:test-run)
 ```
 
-覆盖点：`quadrilateral:csv-fields` 三列/表头/空字段/末尾逗号/单字段拆分；`parse-row` 表头/合法行/列数不足/非数字坐标/退化四边形/空格容错；`ensure-layer` 已存在图层与空图层回落当前层；`ai-export` 空参数返回 `nil`；`ai-import` 文件不存在、仅表头 CSV 均返回 `nil` 且不写图元；若已加载 `quad-core.lsp`（随包安装），额外覆盖纯识别函数 `core-segments`（闭合多段线取 4 段）、`find-quads`（4 线段输出 1 个 4 点四边形/3 线段不输出/预置 4 点与图识别合并/保留预置顶点顺序）、`poly-quad`（闭合 4 直线点/开放/含弧段）、`norm-pairs` 去重末点、`graph-quads`（4 边成环/3 边不成环）、`poly-edges` 闭合多段线成环；若已加载 `backend.lsp`，另覆盖 `offset-value`（缺省/比例×系数/自定义/非法回落/数字字符串）与 `dimstyle-name`（空/不存在返回 `nil`）。未加载 core/backend 时期望输出 `结果: 16 通过 / 0 失败`；加载 core 与 backend 后期望输出 `结果: 35 通过 / 0 失败`，均返回 `T`。
+覆盖点：新增 `quad-summary`（4 边 2 对角长/非法输入）、`limit-quads`（DEMO 上限 6 / 非 DEMO 原样）、`rollback-entities`（空表返回 0）；`quadrilateral:csv-fields` 三列/表头/空字段/末尾逗号/单字段拆分；`parse-row` 表头/合法行/列数不足/非数字坐标/退化四边形/空格容错；`ensure-layer` 已存在图层与空图层回落当前层；`ai-export` 空参数返回 `nil`；`ai-import` 文件不存在、仅表头 CSV 均返回 `nil` 且不写图元；若已加载 `quad-core.lsp`（随包安装），额外覆盖纯识别函数 `core-segments`（闭合多段线取 4 段）、`find-quads`（4 线段输出 1 个 4 点四边形/3 线段不输出/预置 4 点与图识别合并/保留预置顶点顺序）、`poly-quad`（闭合 4 直线点/开放/含弧段）、`norm-pairs` 去重末点、`graph-quads`（4 边成环/3 边不成环）、`poly-edges` 闭合多段线成环；若已加载 `backend.lsp`，另覆盖 `offset-value`（缺省/比例×系数/自定义/非法回落/数字字符串）与 `dimstyle-name`（空/不存在返回 `nil`）。未加载 core/backend 时期望输出 `结果: 16 通过 / 0 失败`；加载 core 与 backend 后期望输出 `结果: 39 通过 / 0 失败`，均返回 `T`。
 
 ### 3. CAD 手工功能测试（临时新图，勿在用户图纸上操作）
 
@@ -84,6 +84,7 @@ git -c core.whitespace=cr-at-eol diff --check
 - 本次（2026-12-29）P0 识别改造：静态 lint 0 error、`diff --check` 通过；真机 MCP `new_document` 因 CAD 繁忙（RPC_E_SERVERCALL_RETRYLATER）未能新建临时文档，故未在当前图纸加载测试；识别纯逻辑与多段线手工回归待 CAD 可用时按第 2/3 节执行。
 - 本次（2026-12-29）P1 导入图层自动创建与逐行校验：静态 lint 0 error、`diff --check` 通过；真机 MCP `new_document` 仍因 CAD 繁忙未能新建临时文档，图层自动创建与逐行跳过提示的 CAD 实测待 CAD 可用时按第 2/3 节回归。
 - 本次（2026-12-30）P1 识别算法抽为纯函数：新增 `quad-core.lsp` 并接入 `backend.lsp`/`pkg.lsp`/`test.lsp`；静态 lint 0 error、`diff --check` 通过；真机/纯逻辑运行结果见交付说明。
+- 本次（2026-12-30）P2 识别/标注预览与 UNDO 回滚：`backend.lsp` 抽出 `collect-quads`，`dim-backend` 先预览再标注，新增 `preview` / `ai-find-quads` / `ai-annotate`，标注整体进 UNDO 组并在异常/失败时回滚删除已写标注；菜单增加「$四边形标注预览」；静态 lint 0 error、`diff --check` 通过；真机/纯逻辑运行结果见交付说明。
 
 ## 待办
 
@@ -93,3 +94,4 @@ git -c core.whitespace=cr-at-eol diff --check
 - [x] ✅ P1 导入图层自动创建与逐行校验。（2026-12-29 完成：`quad-io.lsp` 新增 `ensure-layer` 自动创建不存在的目标图层、`parse-row`/`str-to-num`/`degenerate-p` 逐行校验列数/数字/重复顶点与零面积，跳过行打印行号与原因并输出导入/跳过统计；`test.lsp` 补充纯逻辑用例，README 同步说明）
 - [x] ✅ P1 识别算法抽为纯函数。（2026-12-30 完成：新增 `quad-core.lsp` 承载全部识别纯函数，`find-quads` 接受线段端点表 `((p1 p2) ...)` 与预置 4 点表返回四边形顶点序列；`backend.lsp` 只读图元并向纯函数传入线段/顶点表；`pkg.lsp` 的 `:FILES` 加入 `quad-core`；`test.lsp` 新增 `core-segments`/`find-quads` 纯逻辑用例，README 同步源文件与自测说明）
 - [x] ✅ P2 补充本包的已知问题、扩展点与测试说明。（2026-12-29 完成：基于源码梳理 P0/P1/P2 已知问题与扩展点表，补充静态检查/纯逻辑自测/CAD 手工测试说明及已验证范围；新增 `test.lsp` 自测入口 `(quadrilateral:test-run)`，同步 README 版本与文件/测试说明）
+- [x] ✅ P2 识别/标注预览与 UNDO 回滚。（2026-12-30 完成：`backend.lsp` 新增 `collect-quads` / `quad-summary` / `preview-quads` / `preview`（只读预览识别结果与 4 边 2 对角长）及 AI 无交互入口 `ai-find-quads` / `ai-annotate`；标注统一经 `annotate-quads` 放入 `UNDO` 组，`annotate-quad` 返回创建的标注图元表，任一失败/异常/未完整生成 6 条时 `rollback-entities` 删除本次已写标注并返回 nil；`dim-backend` 先识别预览再按 DEMO 上限标注；`quadrilateral.lsp` 增加预览菜单项；`test.lsp` 补充预览/上限/回滚辅助纯逻辑用例，README 同步说明）

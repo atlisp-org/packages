@@ -172,7 +172,28 @@
                 (quadrilateral:test-check "dimstyle-name 空返回 nil"
                   (null (quadrilateral:dimstyle-name "")))
                 (quadrilateral:test-check "dimstyle-name 不存在返回 nil"
-                  (null (quadrilateral:dimstyle-name "___NO_SUCH_DIMSTYLE___")))))))
+                  (null (quadrilateral:dimstyle-name "___NO_SUCH_DIMSTYLE___")))))
+            ;; 标注预览与回滚辅助（纯逻辑）
+            (if quadrilateral:quad-summary
+              (progn
+                (setq gw (quadrilateral:quad-summary (quadrilateral:poly-quad sq T)))
+                (quadrilateral:test-check "quad-summary 返回 4 边 2 对角长"
+                  (and (= 6 (length gw))
+                       (equal '(100.0 50.0 100.0 50.0)
+                              (list (nth 0 gw) (nth 1 gw) (nth 2 gw) (nth 3 gw))
+                              0.0001)))
+                (quadrilateral:test-check "quad-summary 非法输入返回 nil"
+                  (null (quadrilateral:quad-summary nil)))))
+            (if quadrilateral:limit-quads
+              (progn
+                (setq gw (list sq sq sq sq sq sq sq))
+                (quadrilateral:test-check "limit-quads DEMO 上限 6"
+                  (= 6 (length (quadrilateral:limit-quads gw "DEMO"))))
+                (quadrilateral:test-check "limit-quads 非 DEMO 原样返回"
+                  (= 7 (length (quadrilateral:limit-quads gw "FULL"))))))
+            (if quadrilateral:rollback-entities
+              (quadrilateral:test-check "rollback-entities 空表返回 0"
+                (= 0 (quadrilateral:rollback-entities nil))))))
         (setq r (zerop quadrilateral:*test-fail*))
         (princ (strcat "\n结果: " (itoa quadrilateral:*test-pass*) " 通过 / "
                        (itoa quadrilateral:*test-fail*) " 失败"))

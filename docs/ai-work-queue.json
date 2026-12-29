@@ -9,11 +9,11 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 39,
+      "total": 37,
       "by_kind": {
         "compliance-mapping": 25,
-        "example-missing": 7,
-        "returns-missing": 7
+        "example-missing": 6,
+        "returns-missing": 6
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -423,19 +423,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:@pm:ai-insert-tukuang",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @pm:ai-insert-tukuang 补可执行的调用示例",
-      "evidence": {
-        "entry": "@pm:ai-insert-tukuang",
-        "package": "at-pm",
-        "source_file": "at-pm/frame.lsp",
-        "line": 275
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:@pm:ai-open-folder",
       "kind": "example-missing",
       "priority": "P2",
@@ -510,19 +497,6 @@
         "package": "at-pm",
         "source_file": "at-pm/frame.lsp",
         "line": 259
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:@pm:ai-insert-tukuang",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 @pm:ai-insert-tukuang 明确返回值说明",
-      "evidence": {
-        "entry": "@pm:ai-insert-tukuang",
-        "package": "at-pm",
-        "source_file": "at-pm/frame.lsp",
-        "line": 275
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

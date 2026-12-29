@@ -310,9 +310,16 @@
         (setq r (saw-blade:hole-dist-radius)
               2pi (* pi 2))
         (mapcar '(lambda(x)(polar pt-O x r)) (list:range 0 2pi (/ 2pi m))))))
-(defun saw-blade:draw-circle-by-params (pt-O m n / 2pi)
-  "按参数绘制圆锯片（三个同心圆、m 个定位孔、n 个锯齿），成功返回 T，参数非法打印提示并返回 nil。
-参数: pt-O 圆心点，m 定位孔数，n 锯齿数；示例: (saw-blade:draw-circle-by-params '(0 0 0) 6 280)"
+(defun saw-blade:ename-list (res)
+  "把图元创建结果规范化为图元名列表（nil 返回 nil，单个图元名包成列表）。
+示例: (saw-blade:ename-list ent) => (ent)"
+  (cond
+    ((null res) nil)
+    ((listp res) res)
+    (t (list res))))
+(defun saw-blade:draw-circle-ents (pt-O m n / 2pi ents)
+  "内部：按参数绘制圆锯片（三个同心圆、m 个定位孔、n 个锯齿），成功返回图元名列表，参数非法打印提示并返回 nil。
+参数: pt-O 圆心点，m 定位孔数，n 锯齿数。"
   (cond
     ((not (saw-blade:point-p pt-O))
      (princ "\nsaw-blade:draw-circle-by-params: 圆心坐标无效。")
@@ -325,27 +332,45 @@
      nil)
     (t
      ;; 三个同心圆
-     (setq 2pi (* pi 2))
-     (entity:make-circle
-      pt-O
-      (mapcar '(lambda(x)(* 0.5 x))
-	      (list
-	       (@::get-config 'saw-blade:inner-diameter)
-	       (@::get-config 'saw-blade:hole-diameter)
-	       (@::get-config 'saw-blade:outer-diameter))))
+     (setq 2pi (* pi 2)
+           ents nil)
+     (setq ents
+           (append ents
+                   (saw-blade:ename-list
+                    (entity:make-circle
+                     pt-O
+                     (mapcar '(lambda(x)(* 0.5 x))
+                             (list
+                              (@::get-config 'saw-blade:inner-diameter)
+                              (@::get-config 'saw-blade:hole-diameter)
+                              (@::get-config 'saw-blade:outer-diameter)))))))
      ;; m个定位孔（半径跟随分布圆，即 hole-diameter/2）
-     (entity:make-circle
-      (saw-blade:hole-center-pts pt-O m)
-      (* 0.5 (@::get-config 'saw-blade:hole-d)))
+     (setq ents
+           (append ents
+                   (saw-blade:ename-list
+                    (entity:make-circle
+                     (saw-blade:hole-center-pts pt-O m)
+                     (* 0.5 (@::get-config 'saw-blade:hole-d))))))
      ;; 剧齿n
-     (mapcar '(lambda(x / pt0)
-	       (saw-blade:sawtooth
-		(reverse
-		 (list (setq pt0 (polar pt-O x (* 0.5 (@::get-config 'saw-blade:outer-diameter))))
-		       (polar pt0 (- x pi) (@::get-config 'saw-blade:tooth-height))
-		       (polar pt-O (+ x (/ 2pi n)) (* 0.5 (@::get-config 'saw-blade:outer-diameter)))))))
-	     (list:range 0 2pi (/ 2pi n)))
-     T)))
+     (setq ents
+           (append ents
+                   (apply 'append
+                          (mapcar '(lambda(x / pt0 e)
+                                    (setq pt0 (polar pt-O x (* 0.5 (@::get-config 'saw-blade:outer-diameter))))
+                                    (setq e (saw-blade:sawtooth
+                                             (reverse
+                                              (list pt0
+                                                    (polar pt0 (- x pi) (@::get-config 'saw-blade:tooth-height))
+                                                    (polar pt-O (+ x (/ 2pi n)) (* 0.5 (@::get-config 'saw-blade:outer-diameter)))))))
+                                    (if e (list e) nil))
+                                  (list:range 0 2pi (/ 2pi n))))))
+     ents)))
+(defun saw-blade:draw-circle-by-params (pt-O m n / ents)
+  "按参数绘制圆锯片（三个同心圆、m 个定位孔、n 个锯齿），成功返回 T，参数非法打印提示并返回 nil。
+参数: pt-O 圆心点，m 定位孔数，n 锯齿数；示例: (saw-blade:draw-circle-by-params '(0 0 0) 6 280)"
+  (if (setq ents (saw-blade:draw-circle-ents pt-O m n))
+      T
+      nil))
 (defun saw-blade:draw-circle (/ pt-O m n)
   "交互命令：绘制圆锯片。先校验定位孔数与锯齿数，在独立 UNDO 组中绘制，失败回滚。"
   (if (null pt-O)(setq pt-O (getpoint  "绘制圆心位置:")))
@@ -367,10 +392,35 @@
            (saw-blade:with-undo
             '(lambda () (saw-blade:draw-circle-by-params pt-O m n))))))
       nil))
-(defun saw-blade:draw-sawtooth (/ pt-start pt-end pt0 ang tooth-step)
+(defun saw-blade:draw-sawtooth-ents (pt-start pt-end tooth-step / pt0 ang dist i e ents tooth-height)
+  "内部：按起点、终点、齿距绘制直排锯齿，成功返回图元名列表，参数非法打印提示并返回 nil。"
+  (cond
+    ((not (saw-blade:point-p pt-start))
+     (princ "\nsaw-blade:draw-sawtooth: 起点坐标无效。")
+     nil)
+    ((not (saw-blade:point-p pt-end))
+     (princ "\nsaw-blade:draw-sawtooth: 终点坐标无效。")
+     nil)
+    ((not (saw-blade:positive-number-p tooth-step))
+     (princ "\nsaw-blade:draw-sawtooth: 齿距必须大于 0。")
+     nil)
+    (t
+     (setq ang (angle pt-start pt-end)
+           dist (distance pt-start pt-end)
+           tooth-height (@::get-config 'saw-blade:tooth-height)
+           ents nil)
+     (foreach i (list:range 0 (fix (/ dist tooth-step)) 1)
+       (setq pt0 (polar pt-start ang (* i tooth-step))
+             e (saw-blade:sawtooth
+                (list pt0
+                      (polar pt0 (+ (* 1.5 pi) ang) tooth-height)
+                      (polar pt0 ang tooth-step))))
+       (if e (setq ents (cons e ents))))
+     (reverse ents))))
+(defun saw-blade:draw-sawtooth (/ pt-start pt-end tooth-step)
   "交互命令：绘制直排锯齿。先校验齿距，在独立 UNDO 组中绘制，失败回滚。"
   (if (and (setq pt-start (getpoint "起点:"))
-	   (setq pt-end  (getpoint pt-start "终点:")))
+           (setq pt-end  (getpoint pt-start "终点:")))
       (progn
         (setq tooth-step (@::get-config 'saw-blade:tooth-step))
         (if (not (saw-blade:positive-number-p tooth-step))
@@ -379,23 +429,43 @@
               nil)
             (saw-blade:with-undo
              '(lambda ()
-                (setq ang (angle pt-start pt-end))
-                (mapcar '(lambda(i)
-                          (saw-blade:sawtooth
-                           (list (setq pt0
-                                       (polar pt-start
-                                              ang
-                                              (* i tooth-step)))
-                                 (polar pt0
-                                        (+ (* 1.5 pi)
-                                           ang)
-                                        (@::get-config 'saw-blade:tooth-height))
-                                 (polar pt0
-                                        ang
-                                        tooth-step))))
-                        (list:range 0
-                                    (fix (/ (distance pt-start pt-end)
-                                            tooth-step))
-                                    1))
+                (saw-blade:draw-sawtooth-ents pt-start pt-end tooth-step)
                 T))))
       nil))
+(defun saw-blade:ai-draw-circle (pt-O m n / mm nn)
+  "AI 调用入口：无交互（不取点、不弹模态框）绘制圆锯片，返回图元名列表，失败返回 nil。
+参数: pt-O 圆心点；m 定位孔数（nil 取配置 saw-blade:hole-number）；n 锯齿数（nil 取配置 saw-blade:tooth-number）。
+示例: (saw-blade:ai-draw-circle '(0 0 0) 6 12)"
+  (setq mm (if (null m) (@::get-config 'saw-blade:hole-number) m)
+        nn (if (null n) (@::get-config 'saw-blade:tooth-number) n))
+  (cond
+    ((not (saw-blade:point-p pt-O))
+     (princ "\nsaw-blade:ai-draw-circle: 圆心坐标无效。")
+     nil)
+    ((not (saw-blade:positive-number-p mm))
+     (princ "\nsaw-blade:ai-draw-circle: 定位孔数必须大于 0。")
+     nil)
+    ((not (saw-blade:positive-number-p nn))
+     (princ "\nsaw-blade:ai-draw-circle: 锯齿数必须大于 0。")
+     nil)
+    (t
+     (saw-blade:with-undo
+      '(lambda () (saw-blade:draw-circle-ents pt-O mm nn))))))
+(defun saw-blade:ai-draw-sawtooth (pt-start pt-end tooth-step / step)
+  "AI 调用入口：无交互（不取点、不弹模态框）绘制直排锯齿，返回图元名列表，失败返回 nil。
+参数: pt-start 起点；pt-end 终点；tooth-step 齿距（nil 取配置 saw-blade:tooth-step）。
+示例: (saw-blade:ai-draw-sawtooth '(0 0 0) '(50 0 0) 10)"
+  (setq step (if (null tooth-step) (@::get-config 'saw-blade:tooth-step) tooth-step))
+  (cond
+    ((not (saw-blade:point-p pt-start))
+     (princ "\nsaw-blade:ai-draw-sawtooth: 起点坐标无效。")
+     nil)
+    ((not (saw-blade:point-p pt-end))
+     (princ "\nsaw-blade:ai-draw-sawtooth: 终点坐标无效。")
+     nil)
+    ((not (saw-blade:positive-number-p step))
+     (princ "\nsaw-blade:ai-draw-sawtooth: 齿距必须大于 0。")
+     nil)
+    (t
+     (saw-blade:with-undo
+      '(lambda () (saw-blade:draw-sawtooth-ents pt-start pt-end step))))))

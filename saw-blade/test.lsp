@@ -194,6 +194,20 @@
           (and saw-blade:with-undo saw-blade:point-p
                saw-blade:points-valid-p saw-blade:positive-number-p))
 
+        ;; AI 无交互入口：校验失败即返回 nil，不取点、不绘图
+        (saw-blade:test-check "AI 入口函数已加载"
+          (and saw-blade:ai-draw-circle
+               saw-blade:ai-draw-sawtooth
+               saw-blade:ename-list))
+        (saw-blade:test-check "ai-draw-circle 非法参数返回 nil"
+          (and (null (saw-blade:ai-draw-circle nil 6 12))
+               (null (saw-blade:ai-draw-circle '(0.0 0.0 0.0) 0 12))
+               (null (saw-blade:ai-draw-circle '(0.0 0.0 0.0) 6 0))))
+        (saw-blade:test-check "ai-draw-sawtooth 非法参数返回 nil"
+          (and (null (saw-blade:ai-draw-sawtooth nil '(50.0 0.0 0.0) 10))
+               (null (saw-blade:ai-draw-sawtooth '(0.0 0.0 0.0) nil 10))
+               (null (saw-blade:ai-draw-sawtooth '(0.0 0.0 0.0) '(50.0 0.0 0.0) 0))))
+
         (setq r (zerop saw-blade:*test-fail*))
         (princ (strcat "\n结果: " (itoa saw-blade:*test-pass*) " 通过 / "
                        (itoa saw-blade:*test-fail*) " 失败"))

@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-29T22:28:55+08:00",
+    "generated": "2026-12-30T00:22:23+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1177
+    "entry_count": 1179
   },
   "packages": [
     {
@@ -615,7 +615,7 @@
       "version": "0.0.5",
       "category": "机械",
       "description": "绘制锯片",
-      "ai_entries": 0
+      "ai_entries": 2
     },
     {
       "name": "sidebar",
@@ -22463,6 +22463,40 @@
       "write": true,
       "origin": "pkg-files",
       "doc": "AI 调用入口：由孔心点 pt-c、多段线 ename ent-pl 生成刀路，返回刀路 ename，失败返回 nil。\nclockwise 为 T 表示顺时针、nil 表示逆时针；offset 为偏移量，nil 时读取配置；\ncloseto? 为 T 时连接曲线上最近点，nil 时连接最近顶点。不弹框、不等待交互输入。\n示例: (route-of-hole2shape:ai-route '(50 50 0) (car (entsel)) T 3.0 T)"
+    },
+    {
+      "name": "saw-blade:ai-draw-circle",
+      "package": "saw-blade",
+      "namespace": "saw-blade",
+      "local_name": "ai-draw-circle",
+      "params": [
+        "pt-O",
+        "m",
+        "n"
+      ],
+      "source_file": "saw-blade/saw-blade.lsp",
+      "line": 435,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：无交互（不取点、不弹模态框）绘制圆锯片，返回图元名列表，失败返回 nil。\n参数: pt-O 圆心点；m 定位孔数（nil 取配置 saw-blade:hole-number）；n 锯齿数（nil 取配置 saw-blade:tooth-number）。\n示例: (saw-blade:ai-draw-circle '(0 0 0) 6 12)"
+    },
+    {
+      "name": "saw-blade:ai-draw-sawtooth",
+      "package": "saw-blade",
+      "namespace": "saw-blade",
+      "local_name": "ai-draw-sawtooth",
+      "params": [
+        "pt-start",
+        "pt-end",
+        "tooth-step"
+      ],
+      "source_file": "saw-blade/saw-blade.lsp",
+      "line": 454,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：无交互（不取点、不弹模态框）绘制直排锯齿，返回图元名列表，失败返回 nil。\n参数: pt-start 起点；pt-end 终点；tooth-step 齿距（nil 取配置 saw-blade:tooth-step）。\n示例: (saw-blade:ai-draw-sawtooth '(0 0 0) '(50 0 0) 10)"
     },
     {
       "name": "std:ai-export-review",

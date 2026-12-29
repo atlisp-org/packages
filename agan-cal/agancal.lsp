@@ -381,10 +381,10 @@
     nil))
 
 (defun agan-cal:ai-report (lst pt / rows)
-  "AI 入口：批量生成\"算式=结果\"对照表（ACAD_TABLE），无交互、不弹框。
-lst: 图元列表 / 选择集 / 算式字符串列表；pt: 表格插入点（WCS）。
-成功返回表格图元 ename，无有效算式或未指定插入点返回 nil。
-示例: (agan-cal:ai-report (ssget '((0 . \"*TEXT\"))) '(0 0 0))"
+  "AI 入口：批量生成\"算式=结果\"对照表（优先 ACAD_TABLE，不可用时退回 TEXT），无交互、不弹框。
+参数: lst: 图元列表 / 选择集 / 算式字符串列表；pt: 表格插入点（WCS）。
+返回: 成功返回创建的表格或文字图元 ename；无有效图元/算式、未指定插入点或创建失败返回 nil。
+示例: (agan-cal:ai-report '(\"1+2\" \"3*4\") '(0 0 0))"
   (setq rows (agan-cal:report-rows lst))
   (if (and rows pt)
     (agan-cal:report-at rows pt)

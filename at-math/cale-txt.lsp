@@ -221,12 +221,13 @@
 (defun at-math:ai-cale (ents op result-pt / lst vals total en res)
   "AI 调用入口：对选中文字做全能计算(求和/求积/逐项求值)，无交互、不弹窗。
    ents: 文字 ename 列表或选择集，内容为数字或四则算式。
-   op: \"sum\" 求和 / \"prod\" 求积 / \"eval\" 逐项求值并把结果写在每项旁。
-   result-pt: sum/prod 结果文字插入点(缺省 nil 不写图，仅返回数值)；eval 忽略此参数。
-   return: sum/prod 返回 (结果值 结果文字ename 或 nil)；
-           eval 返回 ((值 . 文字ename) ...) 列表；无有效值返回 nil。
-   示例: (at-math:ai-cale (ssget '((0 . \"*text\"))) \"sum\" (getpoint))
-         (at-math:ai-cale ents \"eval\" nil)"
+   op: \"sum\" 求和 / \"prod\" 求积 / \"eval\" 逐项求值并把结果写在每项旁(不区分大小写，缺省 sum)。
+   result-pt: sum/prod 结果文字插入点(缺省 nil 不写图，仅返回数值)；eval 忽略此参数。"
+  "sum/prod 返回两元素表 (结果值 结果文字ename)，未提供 result-pt 时 ename 为 nil；
+   eval 返回 ((值 . 文字ename) ...) 列表(按输入顺序)；
+   无有效数值或未提供文字返回 nil。"
+  "(at-math:ai-cale (ssget '((0 . \"*text\"))) \"sum\" '(0 0 0))
+   (at-math:ai-cale ents \"eval\" nil)"
   (setq lst (cond ((null ents) nil)
                   ((= 'pickset (type ents)) (pickset:to-list ents))
                   ((listp ents) ents)

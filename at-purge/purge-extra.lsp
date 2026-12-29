@@ -1008,9 +1008,9 @@
 (defun at-purge:ai-del-dicts (names / deleted nm msp)
   "AI 入口：删除图中指定的常规词典
    names：词典名列表（字符串）或逗号分隔字符串；nil=默认（ACAD_MTRANS/ACAD_LAYER_STATES/ACAD_MLEADERSTYLE）
-   注意：删除 ACAD_GROUP 会丢失组，默认不删，需显式指定
-   \"已删除的词典名列表，失败返回 nil\"
-   \"(at-purge:ai-del-dicts nil)\""
+   注意：删除 ACAD_GROUP 会丢失组，默认不删，需显式指定"
+  "已删除的词典名列表（名称为大写、按输入顺序）；没有删除任何词典或 names 参数无效时返回 nil"
+  "(at-purge:ai-del-dicts nil)"
   (if (null names)
       (setq names (list "ACAD_MTRANS" "ACAD_LAYER_STATES" "ACAD_MLEADERSTYLE")))
   (if (p:stringp names)
@@ -1253,9 +1253,11 @@
    policy：属性差异保留策略：
      nil/\"same\"=仅合并同层同色同线型（默认，兼容原行为）
      \"first\"=忽略属性差异合并，保留合并组首条线段的属性
-     \"longest\"=忽略属性差异合并，保留合并组最长线段的属性
-   \"((:merged n) (:verts n) (:deleted n))，失败返回 nil\"
-   \"(at-purge:ai-union-lines nil 0.001 \\\"longest\\\")\""
+     \"longest\"=忽略属性差异合并，保留合并组最长线段的属性"
+  "统计关联表 ((:merged . n) (:verts . n) (:deleted . n))：
+     :merged=发生合并的线段组数，:verts=删除了冗余共线顶点的多段线数，
+     :deleted=被删除的源线段总数（无图元可处理时返回 nil）"
+  "(at-purge:ai-union-lines nil 0.001 \"longest\")"
   (if (or (null tol) (< tol 0))
       (setq tol 0.001))
   (if (null policy)

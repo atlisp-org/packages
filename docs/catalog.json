@@ -1752,10 +1752,10 @@
       "required": "",
       "locale": "CHS",
       "opensource": "0",
-      "files": 2,
-      "defuns": 1,
+      "files": 3,
+      "defuns": 2,
       "ai_entries": 0,
-      "menus": 5,
+      "menus": 10,
       "namespaces": [
         "stru"
       ],

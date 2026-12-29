@@ -1365,8 +1365,9 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
 (defun at-edit:ai-donut2circle (ents del / res e data pts bulges w closed
                                   cen rc lay z c1 c2 r1 r2)
   "AI 调用：圆环(带宽度的两顶点闭合多段线)转两个同心圆，返回圆列表
-参数: ents 圆环图元或列表, del 删除原圆环(nil=默认删除)
-示例: (at-edit:ai-donut2circle (ssget \"_X\" '((0 . \"LWPOLYLINE\") (70 . 1))) t)"
+参数: ents 圆环图元或列表, del 删除原圆环(nil=默认删除)"
+  "返回新建圆(CIRCLE)图元名列表；每个符合条件(两顶点闭合且带宽度、两段均为半圆弧)的圆环生成外圆，内半径大于 0 时再生成内圆。ents 为空、没有可转换的圆环或外圆创建失败时返回 nil。仅当外圆创建成功且 del 非 nil(或省略)时删除原圆环。"
+  "(at-edit:ai-donut2circle (ssget \"_X\" '((0 . \"LWPOLYLINE\") (70 . 1))) t)"
   (foreach e (at-edit:pl-ents ents)
     (if (= "LWPOLYLINE" (at-edit:ent-type e))
       (progn

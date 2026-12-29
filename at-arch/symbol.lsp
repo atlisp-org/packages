@@ -60,7 +60,7 @@ value: 标高值字符串（如 \"±0.000\"）；nil 取 0.000。"
 pt: 坐标点（list x y [z]）。
 x: X 坐标值（数字）；nil 取 pt 的 X 坐标。
 y: Y 坐标值（数字）；nil 取 pt 的 Y 坐标。"
-  "创建实体 ename 列表；缺参返回 nil。"
+  "创建实体 ename 列表（两条十字线 + X=/Y= 坐标文字）；缺参或实体创建失败返回 nil。"
   "(at-arch:ai-arch-coord '(1000 2000) nil nil)"
   (if (null pt)
       (progn (princ "ai-arch-coord: pt 缺失。") nil)

@@ -361,9 +361,9 @@
 
 (defun at-purge:ai-clean-lines (min-len ss / res i en d r)
   "AI 入口：清理短线、孤立点、空文字
-   min-len：短线阈值（长度小于它的线/多段线边被删除）；ss：选择集或图元列表，nil=全图
-   \"((:lines n) (:polylines n) (:points n) (:texts n))，失败返回 nil\"
-   \"(at-purge:ai-clean-lines 10)\""
+   min-len：短线阈值（长度小于它的线/多段线边被删除）；ss：选择集或图元列表，nil=全图"
+  "((:lines n) (:polylines n) (:points n) (:texts n))，失败返回 nil"
+  "(at-purge:ai-clean-lines 10 nil)"
   (if (or (null min-len) (< min-len 0))
       (setq min-len 0.0))
   (if (null ss)

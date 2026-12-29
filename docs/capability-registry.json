@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T08:43:49+08:00",
+    "generated": "2026-12-29T08:45:37+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -16077,7 +16077,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：清理短线、孤立点、空文字\n   min-len：短线阈值（长度小于它的线/多段线边被删除）；ss：选择集或图元列表，nil=全图\n   \"((:lines n) (:polylines n) (:points n) (:texts n))，失败返回 nil\"\n   \"(at-purge:ai-clean-lines 10)\""
+      "doc": "AI 入口：清理短线、孤立点、空文字\n   min-len：短线阈值（长度小于它的线/多段线边被删除）；ss：选择集或图元列表，nil=全图",
+      "returns": "((:lines n) (:polylines n) (:points n) (:texts n))，失败返回 nil",
+      "example": "(at-purge:ai-clean-lines 10 nil)"
     },
     {
       "name": "at-purge:ai-del-dicts",

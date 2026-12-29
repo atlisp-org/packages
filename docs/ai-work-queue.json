@@ -418,7 +418,7 @@
         "entry": "@pm:ai-config",
         "package": "at-pm",
         "source_file": "at-pm/frame.lsp",
-        "line": 195
+        "line": 198
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -431,7 +431,7 @@
         "entry": "@pm:ai-frame-ratio",
         "package": "at-pm",
         "source_file": "at-pm/frame.lsp",
-        "line": 253
+        "line": 256
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -470,7 +470,7 @@
         "entry": "@pm:ai-insert-tukuang",
         "package": "at-pm",
         "source_file": "at-pm/frame.lsp",
-        "line": 269
+        "line": 272
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -509,7 +509,7 @@
         "entry": "@pm:ai-paper-width",
         "package": "at-pm",
         "source_file": "at-pm/frame.lsp",
-        "line": 244
+        "line": 247
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -535,7 +535,7 @@
         "entry": "@pm:ai-uri",
         "package": "at-pm",
         "source_file": "at-pm/frame.lsp",
-        "line": 189
+        "line": 192
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -587,7 +587,7 @@
         "entry": "@pm:ai-config",
         "package": "at-pm",
         "source_file": "at-pm/frame.lsp",
-        "line": 195
+        "line": 198
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -600,7 +600,7 @@
         "entry": "@pm:ai-frame-ratio",
         "package": "at-pm",
         "source_file": "at-pm/frame.lsp",
-        "line": 253
+        "line": 256
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -639,7 +639,7 @@
         "entry": "@pm:ai-insert-tukuang",
         "package": "at-pm",
         "source_file": "at-pm/frame.lsp",
-        "line": 269
+        "line": 272
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -678,7 +678,7 @@
         "entry": "@pm:ai-paper-width",
         "package": "at-pm",
         "source_file": "at-pm/frame.lsp",
-        "line": 244
+        "line": 247
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -704,7 +704,7 @@
         "entry": "@pm:ai-uri",
         "package": "at-pm",
         "source_file": "at-pm/frame.lsp",
-        "line": 189
+        "line": 192
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

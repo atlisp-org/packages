@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T19:30:33+08:00",
+    "generated": "2026-12-29T19:31:15+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -15645,7 +15645,7 @@
         "name"
       ],
       "source_file": "at-pm/frame.lsp",
-      "line": 195,
+      "line": 198,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -15697,7 +15697,7 @@
         "mapsheet"
       ],
       "source_file": "at-pm/frame.lsp",
-      "line": 253,
+      "line": 256,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -15716,7 +15716,7 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "判断某个函数是否已加载（跨 CAD 兼容）。"
+      "doc": "判断某个函数是否已加载（跨 CAD 兼容）。\nsym: 要检查的函数符号，如 '@::uri、'@pm:ai-config\n返回: 已加载返回非 nil（t），未加载返回 nil\n示例: (@pm:ai-has '@::URI) => t"
     },
     {
       "name": "@pm:ai-import-oldframe",
@@ -15764,7 +15764,7 @@
         "scale"
       ],
       "source_file": "at-pm/frame.lsp",
-      "line": 269,
+      "line": 272,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -15904,7 +15904,7 @@
         "name"
       ],
       "source_file": "at-pm/frame.lsp",
-      "line": 244,
+      "line": 247,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -16003,7 +16003,7 @@
       "local_name": "ai-uri",
       "params": [],
       "source_file": "at-pm/frame.lsp",
-      "line": 189,
+      "line": 192,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

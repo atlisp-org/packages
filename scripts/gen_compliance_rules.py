@@ -370,7 +370,9 @@ def build_rules():
         description="未找到图框块或图签必填字段为空",
         keys=["patterns", "required"],
         thresholds={"patterns": gov_title_patterns, "required": gov_title_required},
-        status="example-not-verified", needs_mapping=True, source=gov_source)
+        status="example-not-verified", needs_mapping=False,
+        source="at-validate/governance.lsp governance-default-rules（示例值，不冒充规范强条）；项目/院标治理约定（project-governance，candidate-needs-professional-review）；候选规范原则/格式依据：GB/T 50001-2017《房屋建筑制图统一标准》3.2 标题栏 3.2.1（图纸中应有标题栏、图框线、幅面线、装订边线和对中标志及横式/立式布置要求）、条文说明 3.2.1（标题栏内容划分仅为示意，给各设计单位以灵活性）、12.4 工程图纸编号 12.4.1（工程图纸编号标注于标题栏图号区）、3.1 图纸幅面 3.1.2（对中标志）、4.0.4（图框和标题栏线宽表4.0.4）",
+        notes="示例值，待专业校核：patterns=(\"*图框*\" \"TK-*\")、required=(\"工程名称\" \"图号\" \"版次\" \"日期\") 来自 governance-default-rules 示例（governance-sample.lsp 同为示例）。本规则映射为规范原则/格式依据（standard-principle，candidate-needs-professional-review）：候选 GB/T 50001-2017 3.2.1 仅规定图纸中应有标题栏、图框线、幅面线、装订边线和对中标志并给出横式/立式布置图式，其条文说明 3.2.1 指出标题栏内容划分仅为示意并给设计单位灵活性，12.4.1 仅要求工程图纸编号标注于标题栏的图号区，3.1.2 与 4.0.4 分别涉及对中标志及图框/标题栏线宽；候选条款未规定图框块命名通配模式 patterns 或具体必填字段 tag 清单（如工程名称/图号/版次/日期）及“为空/缺失”的校验阈值，这些属项目/院标治理约定，无直接国家强制条文，不能直接冒充国家标准强条，具体 patterns/required 需结合院标/项目标准与专业出图要求复核确认。")
     add(id="GOV-TITLE-VERSION", package="at-validate", source_file="at-validate/governance.lsp",
         symbol="at-validate:check-governance-rule", line=line_of("at-validate/governance.lsp", '"GOV-TITLE-VERSION"'),
         rule_type="title-version", code="GOV-TITLE-VERSION",

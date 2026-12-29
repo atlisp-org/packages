@@ -288,7 +288,7 @@
   "AI 调用入口：FFD + MaxRects 矩形嵌套排版，无交互，失败返回 nil。
 参数: items ((宽 高 数量)...)、sheet-w/sheet-h 板尺寸、gap 件间距、
       rotate T 允许旋转 90° / nil 不允许。"
-  "排版结果 ((版次 (件号 x y 宽 高 旋转) ...) ...) 或 nil"
+  "排版结果 ((版次 (件号 x y 宽 高 旋转) ...) ...)；参数无效或无可排之件（件清单为空、或件均超过板材尺寸）时返回 nil"
   "(composing:ai-nest '((400 300 5) (600 200 3)) 1220 2440 10 T)"
   (if (not (and (listp items)
                 (numberp sheet-w)

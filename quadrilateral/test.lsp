@@ -3,7 +3,7 @@
 ;;   (load "quadrilateral/test.lsp")
 ;;   (quadrilateral:test-run)
 ;;
-;; 只测 CSV 解析与导入/导出的参数/文件错误分支，不写图元、不改系统变量。
+;; 覆盖 CSV 解析/错误分支与 quad-core.lsp 四边形识别纯函数，不写图元、不改系统变量。
 ;; 返回值：T 全部通过 / nil 有失败或依赖未加载。
 
 (setq quadrilateral:*test-pass* 0
@@ -95,9 +95,10 @@
           (null (quadrilateral:ai-import tmp nil)))
         (if (findfile tmp) (vl-file-delete tmp))
 
-        ;; 四边形识别纯逻辑（需先加载 backend.lsp；未加载则跳过）
+        ;; 四边形识别纯逻辑（quad-core.lsp 随包加载；未加载则跳过）
         (if (and quadrilateral:poly-quad quadrilateral:poly-edges
-                 quadrilateral:graph-quads quadrilateral:norm-pairs)
+                 quadrilateral:graph-quads quadrilateral:norm-pairs
+                 quadrilateral:find-quads quadrilateral:core-segments)
           (progn
             (setq sq (list (cons '(0 0 0) 0.0) (cons '(100 0 0) 0.0)
                            (cons '(100 50 0) 0.0) (cons '(0 50 0) 0.0))
@@ -128,6 +129,31 @@
                        (quadrilateral:poly-edges sq T 'pl)))
             (quadrilateral:test-check "poly-edges + graph-quads 闭合多段线"
               (= 1 (length gw)))
+            ;; 纯函数识别入口：输入线段端点表 / 顶点表，输出四边形顶点序列
+            (quadrilateral:test-check "core-segments 闭合多段线取 4 段"
+              (= 4 (length (quadrilateral:core-segments sq T))))
+            (setq gw (quadrilateral:find-quads
+                       (list (list '(0 0 0) '(100 0 0))
+                             (list '(100 0 0) '(100 50 0))
+                             (list '(100 50 0) '(0 50 0))
+                             (list '(0 50 0) '(0 0 0)))
+                       nil))
+            (quadrilateral:test-check "find-quads 4 线段输出 1 个 4 点四边形"
+              (and (= 1 (length gw)) (equal 4 (length (car gw)))))
+            (quadrilateral:test-check "find-quads 3 线段不输出四边形"
+              (null (quadrilateral:find-quads
+                      (list (list '(0 0 0) '(100 0 0))
+                            (list '(100 0 0) '(100 50 0))
+                            (list '(100 50 0) '(0 50 0)))
+                      nil)))
+            (setq gw (quadrilateral:find-quads
+                       (quadrilateral:core-segments sq T)
+                       (list (quadrilateral:poly-quad sq T))))
+            (quadrilateral:test-check "find-quads 直接四边形与图识别合并保留预置项"
+              (and (= 2 (length gw))
+                   (equal 4 (length (car gw)))))
+            (quadrilateral:test-check "find-quads 保留预置顶点顺序"
+              (equal (quadrilateral:poly-quad sq T) (car gw)))
             ;; 标注偏移与样式解析（配置化）
             (if quadrilateral:offset-value
               (progn

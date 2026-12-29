@@ -22,7 +22,8 @@
 | 文件 | 说明 |
 |------|------|
 | `quadrilateral.lsp` | 主入口：配置项、菜单与 `quadrilateral:dim`（校验执行码后调用后端） |
-| `backend.lsp` | 四边形识别与标注实现（支持 LINE、闭合/开放 LWPOLYLINE、旧式 POLYLINE 直线段；已列入 `:FILES` 随包安装，本地缺失时才回退 `@:run-from-web`，仍不可用则明确提示） |
+| `quad-core.lsp` | 四边形识别纯函数（与 CAD 图元解耦：输入线段端点表/多段线顶点表，输出四边形顶点序列） |
+| `backend.lsp` | 读取 LINE、闭合/开放 LWPOLYLINE、旧式 POLYLINE 直线段并写标注（已列入 `:FILES` 随包安装，本地缺失时才回退 `@:run-from-web`，仍不可用则明确提示） |
 | `quad-io.lsp` | CSV 导出/导入（交互命令与 AI 无交互入口） |
 | `test.lsp` | 纯逻辑自测（需手工加载，运行 `(quadrilateral:test-run)`） |
 
@@ -65,5 +66,5 @@ CAD 实测：2 个四边形导出为 126 字节 CSV，导入后回读顶点坐�
 (quadrilateral:test-run)
 ```
 
-纯逻辑自测覆盖 CSV 拆分与导入/导出错误分支，返回 `T` 全部通过。
+纯逻辑自测覆盖 CSV 拆分与导入/导出错误分支，以及 `quad-core.lsp` 的四边形识别纯函数（`find-quads` / `core-segments` / `poly-quad` / `graph-quads`），返回 `T` 全部通过。
 完整测试说明（静态检查、CAD 手工回归步骤）见 `PLAN.md`。

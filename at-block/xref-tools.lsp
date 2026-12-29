@@ -284,9 +284,9 @@ blks: 图元/选择集/列表;p1 p2: 镜像线两端点;strategy 同 @block:ai-b
 ;;; ===== 2. block-flips 单组自由翻转实体 =====
 
 (defun @block:ai-block-flips (ents p1 p2 keep-src / lst old res e r srcs)
-  "AI 调用入口:把实体按镜像线翻转,文字/标注翻回保持可读。
-ents: 图元/选择集/列表;p1 p2: 镜像线两端点;keep-src: 保留源对象(默认 T)。"
-  "返回翻转(镜像)后的图元 ename 列表,失败 nil。"
+  "AI 调用入口:把实体按镜像线镜像翻转,文字/标注自动翻回保持可读;锁定图层和外部参照跳过。
+ents: 图元/选择集/列表;p1 p2: 镜像线两端点;keep-src: 非 nil 保留源对象,nil/省略则删除源对象。"
+  "返回成功翻转后的新图元 ename 列表(按输入顺序);参数无效或全部跳过时返回 nil。"
   "(@block:ai-block-flips (ssget \"_X\") '(0 0 0) '(0 1 0) T)"
   (setq lst (@block:xt:to-ename-list ents))
   (setq res nil)

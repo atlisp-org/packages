@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T19:38:11+08:00",
+    "generated": "2026-12-29T19:38:59+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -15884,7 +15884,7 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：在资源管理器中打开指定文件夹（支持环境变量展开），成功返回 t，失败 nil。\npath: 文件夹路径，如 \"D:/Output\" 或 \"$(CADROOT)/fonts\"\n示例: (@pm:ai-open-folder \"D:/Output\")"
+      "doc": "AI 调用入口：在资源管理器中打开指定文件夹（支持环境变量展开）。\npath: 文件夹路径，如 \"D:/Output\" 或 \"$(CADROOT)/fonts\"\n返回: 成功打开返回 t；路径为空、非字符串或文件夹不存在返回 nil。\n示例: (@pm:ai-open-folder \"D:/Output\")"
     },
     {
       "name": "@pm:ai-page-number",

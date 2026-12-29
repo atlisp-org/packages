@@ -150,8 +150,8 @@
 			  (route-of-hole2shape:route pt-c ent-shape clockwise offset nil))))))))))))))
 
 (defun route-of-hole2shape:route (pt-c ent-pl clockwise offset closeto?
-				       / ent-src ent-shape ent-pts pt-closeto
-				       convexity closed? ent-route result)
+				       / ent-src ent-shape ent-shape1 ent-pts pt-closeto
+				       convexity closed? ent-route result new-pts new-convexity O i)
   ;; closeto? T 为曲线上的任意点， nil 为曲线上的顶点
   ;;选择多段线
   ;; 方向不同 正负不同
@@ -417,7 +417,7 @@
       (mapcar '(lambda (x) (curve:circle2lwpl x (fix (@:get-config 'route-of-hole2shape:c2pl-vertex))))  circles)
       (mapcar 'entdel circles)
       (princ))))
-(defun route-of-hole2shape:show-clockwise ()
+(defun route-of-hole2shape:show-clockwise (/ x)
   (foreach x  (pickset:to-list
 	       (ssget "x" (list '(0 . "lwpolyline")
 				(cons 8 (@:get-config 'ROUTE-OF-HOLE2SHAPE:layer)))))
@@ -436,7 +436,7 @@
 	       ;; 	 )
 	       )
   (princ))
-(defun ROUTE-OF-HOLE2SHAPE:bianbie (/ ss)
+(defun ROUTE-OF-HOLE2SHAPE:bianbie (/ ss ent%)
   (setq ss (route-of-hole2shape:input-cancel
 	     '(lambda () (ssget '((0 . "lwpolyline,circle"))))))
   (if (null ss)

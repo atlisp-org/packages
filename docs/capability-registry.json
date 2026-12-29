@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T08:30:14+08:00",
+    "generated": "2026-12-29T08:31:09+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -7075,7 +7075,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1980,
+      "line": 1982,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -7094,7 +7094,7 @@
         "layer"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1560,
+      "line": 1562,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -7824,7 +7824,7 @@
         "ents"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2066,
+      "line": 2068,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -7918,7 +7918,7 @@
         "depth"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1732,
+      "line": 1734,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8092,7 +8092,7 @@
         "tol"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2393,
+      "line": 2395,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8609,7 +8609,7 @@
         "side"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2495,
+      "line": 2497,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8784,7 +8784,7 @@
       "write": true,
       "origin": "pkg-files",
       "doc": "AI 调用：封闭曲线 union/subtract/intersect，返回结果多段线列表\n参数: ents 闭合曲线列表(第一个为被减对象), mode union/subtract/intersect,\n      del 删除原对象(nil=默认删除)",
-      "returns": "结果多段线列表或 nil",
+      "returns": "返回新建的 LWPOLYLINE 图元名列表（可为多条，沿用首条曲线的图层）；\nents 为空、mode 为空、无法生成面域或运算未生成多段线时返回 nil。\n仅当生成结果时才删除原对象（del 为 nil 时按默认也删除）。",
       "example": "(at-edit:ai-pline-bool (ssget \"_X\" '((0 . \"LWPOLYLINE,POLYLINE,CIRCLE\"))) \"union\" t)"
     },
     {
@@ -8797,7 +8797,7 @@
         "inners"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2237,
+      "line": 2239,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8817,7 +8817,7 @@
         "ltype"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2206,
+      "line": 2208,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8836,7 +8836,7 @@
         "layer"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2171,
+      "line": 2173,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -8913,7 +8913,7 @@
         "del-src"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1624,
+      "line": 1626,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9564,7 +9564,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1763,
+      "line": 1765,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9581,7 +9581,7 @@
         "state"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2101,
+      "line": 2103,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

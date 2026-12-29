@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T08:33:01+08:00",
+    "generated": "2026-12-29T08:34:40+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -7075,7 +7075,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1983,
+      "line": 1984,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -7824,7 +7824,7 @@
         "ents"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2069,
+      "line": 2070,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -7918,7 +7918,7 @@
         "depth"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1735,
+      "line": 1736,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8092,7 +8092,7 @@
         "tol"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2396,
+      "line": 2397,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8609,7 +8609,7 @@
         "side"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2498,
+      "line": 2499,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8797,7 +8797,7 @@
         "inners"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2240,
+      "line": 2241,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8817,7 +8817,7 @@
         "ltype"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2209,
+      "line": 2210,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8836,7 +8836,7 @@
         "layer"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2174,
+      "line": 2175,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -8918,7 +8918,7 @@
       "write": true,
       "origin": "pkg-files",
       "doc": "AI 调用：把实体做成块并原地替换，返回块引用图元名\n参数: ents 图元或列表, name 块名, basept 基点(nil=首实体起点),\n      del-src 删除原实体(nil=t)",
-      "returns": "块引用图元名或 nil",
+      "returns": "返回新建 INSERT 块引用的图元名（del-src 为 nil 时保留原实体副本）；\nents 为空、name 为空或非字符串、块名已存在、创建块或插入失败、结果图元不是 INSERT 时返回 nil。",
       "example": "(at-edit:ai-quick-block (ssget \"_X\" '((0 . \"LINE\"))) \"MYBLK\" '(0.0 0.0 0.0) t)"
     },
     {
@@ -9564,7 +9564,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1766,
+      "line": 1767,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9581,7 +9581,7 @@
         "state"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2104,
+      "line": 2105,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

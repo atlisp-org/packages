@@ -147,6 +147,13 @@
 (at-wrap:test-run)   ; => T 全部通过
 ```
 
+CAD 真机集成自测（在当前图纸创建 ARC/CIRCLE/SPLINE/闭合多段线并验证边界、纹理、
+xdata 与 UNDO 分组，结束后自动清理临时图元）：
+
+```lisp
+(at-wrap:test-cad)   ; => T 全部通过
+```
+
 ## 源文件
 
 | 文件 | 说明 |

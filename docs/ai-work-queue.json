@@ -9,9 +9,9 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 98,
+      "total": 97,
       "by_kind": {
-        "compliance-mapping": 26,
+        "compliance-mapping": 25,
         "docstring-missing": 1,
         "example-missing": 39,
         "returns-missing": 32
@@ -62,21 +62,6 @@
         "package": "at-validate",
         "source_file": "at-validate/fire.lsp",
         "line": 267,
-        "status": "example-not-verified",
-        "needs_mapping": true
-      },
-      "acceptance": "映射到带来源的规范条文/公式或标为示例；更新 registry 后 --check 通过"
-    },
-    {
-      "id": "compliance:FIRE-ROAD-W",
-      "kind": "compliance-mapping",
-      "priority": "P1",
-      "title": "核对合规规则 FIRE-ROAD-W：消防车道宽度小于下限（m）",
-      "evidence": {
-        "rule_id": "FIRE-ROAD-W",
-        "package": "at-validate",
-        "source_file": "at-validate/fire.lsp",
-        "line": 290,
         "status": "example-not-verified",
         "needs_mapping": true
       },

@@ -1,6 +1,6 @@
 {
   "schema": "atlisp.compliance-rule.v1",
-  "generated": "2026-12-29T06:54:33+08:00",
+  "generated": "2026-12-29T18:12:31+08:00",
   "source": {
     "description": "从 packages 源码抽取的合规/治理规则资产：违规码、阈值、出处与校核状态；示例值不冒充规范强条。",
     "packages": [
@@ -22,8 +22,8 @@
       "at-validate": 34
     },
     "by_status": {
-      "example-not-verified": 26,
-      "implemented": 22
+      "example-not-verified": 25,
+      "implemented": 23
     }
   },
   "rules": [
@@ -414,9 +414,10 @@
       "thresholds": {
         "min_width_m": 4.0
       },
-      "status": "example-not-verified",
-      "needs_mapping": true,
-      "source": "at-validate/fire.lsp at-validate:fire-rules（示例-待校核）"
+      "status": "implemented",
+      "needs_mapping": false,
+      "source": "at-validate/fire.lsp at-validate:fire-rules 阈值 4.0m；候选规范：GB50016-2014（2018年版）7.1.8 第1款（车道的净宽度和净空高度均不应小于4.0m）、GB50565-2010 4.3.4（消防车道净宽度不应小于4m，供大型消防车使用时不应小于6m）、GBT51452-2024 17.1.2（消防车道净宽度不应小于4.0m）",
+      "notes": "候选规范阈值映射，需专业复核：内置阈值 4.0m 与候选 GB50016-2014（2018年版）7.1.8 第1款、GB50565-2010 4.3.4、GBT51452-2024 17.1.2 的一般消防车道净宽下限 4.0m/4m 一致。适用条件待核对：GB50565-2010 4.3.4 对供大型消防车使用的消防车道要求净宽不应小于6m，纺织工程等特定工程类别需按实际消防车类型/工程条件复核后采用；其余候选 7.1.5、7.1.7 未规定净宽数值。"
     },
     {
       "id": "FIRE-ROAD-H",

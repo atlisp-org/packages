@@ -258,7 +258,9 @@ def build_rules():
         rule_type="fire-road", code="FIRE-ROAD-W",
         description="消防车道宽度小于下限（m）",
         keys=["roads"], thresholds={"min_width_m": road_w},
-        status="example-not-verified", needs_mapping=True, source=fire_source)
+        status="implemented", needs_mapping=False,
+        source="at-validate/fire.lsp at-validate:fire-rules 阈值 4.0m；候选规范：GB50016-2014（2018年版）7.1.8 第1款（车道的净宽度和净空高度均不应小于4.0m）、GB50565-2010 4.3.4（消防车道净宽度不应小于4m，供大型消防车使用时不应小于6m）、GBT51452-2024 17.1.2（消防车道净宽度不应小于4.0m）",
+        notes="候选规范阈值映射，需专业复核：内置阈值 4.0m 与候选 GB50016-2014（2018年版）7.1.8 第1款、GB50565-2010 4.3.4、GBT51452-2024 17.1.2 的一般消防车道净宽下限 4.0m/4m 一致。适用条件待核对：GB50565-2010 4.3.4 对供大型消防车使用的消防车道要求净宽不应小于6m，纺织工程等特定工程类别需按实际消防车类型/工程条件复核后采用；其余候选 7.1.5、7.1.7 未规定净宽数值。")
     add(id="FIRE-ROAD-H", package="at-validate", source_file="at-validate/fire.lsp",
         symbol="at-validate:ai-fire-check", line=line_of("at-validate/fire.lsp", '"FIRE-ROAD-H"'),
         rule_type="fire-road", code="FIRE-ROAD-H",

@@ -9,11 +9,11 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 89,
+      "total": 88,
       "by_kind": {
         "compliance-mapping": 25,
         "docstring-missing": 1,
-        "example-missing": 34,
+        "example-missing": 33,
         "returns-missing": 29
       },
       "registry_entries": 1159,
@@ -550,19 +550,6 @@
         "package": "at-pm",
         "source_file": "at-pm/frame.lsp",
         "line": 186
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:@text:ai-fix-fonts",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @text:ai-fix-fonts 补可执行的调用示例",
-      "evidence": {
-        "entry": "@text:ai-fix-fonts",
-        "package": "at-text",
-        "source_file": "at-text/font-ext.lsp",
-        "line": 48
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },

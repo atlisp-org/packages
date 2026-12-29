@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T18:42:35+08:00",
+    "generated": "2026-12-29T18:43:20+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -19088,8 +19088,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "自动替换缺失字库（AI 入口，无交互）。\n  扫描全部文字样式，字体或大字体文件找不到的替换为指定字体\n  （大字体缺失时替换为空）。\n  repl-font: 替代字体文件名 (nil=simplex.shx)；\n  dry-run: t=只报告不修改。\n  返回 (样式名 . 旧字体) 列表（空列表表示无缺失），失败返回 nil。",
-      "returns": "list 或 nil"
+      "doc": "自动替换缺失字库（AI 入口，无交互）。\n  扫描全部文字样式，字体或大字体文件找不到的替换为指定字体\n  （大字体缺失时替换为空）。\n  repl-font: 替代字体文件名 (nil=simplex.shx)；\n  dry-run: t=只报告不修改。\n  返回 (样式名 . 旧字体) 列表（空列表表示无缺失），失败返回 nil。\n  示例: (@text:ai-fix-fonts \"simplex.shx\" nil)",
+      "returns": "list 或 nil",
+      "example": "(@text:ai-fix-fonts \"simplex.shx\" nil)"
     },
     {
       "name": "@text:ai-geometry-to-text",
@@ -20081,7 +20082,7 @@
         "big-font"
       ],
       "source_file": "at-text/font-ext.lsp",
-      "line": 77,
+      "line": 79,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",

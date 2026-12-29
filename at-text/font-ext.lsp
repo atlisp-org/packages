@@ -51,8 +51,10 @@
   （大字体缺失时替换为空）。
   repl-font: 替代字体文件名 (nil=simplex.shx)；
   dry-run: t=只报告不修改。
-  返回 (样式名 . 旧字体) 列表（空列表表示无缺失），失败返回 nil。"
+  返回 (样式名 . 旧字体) 列表（空列表表示无缺失），失败返回 nil。
+  示例: (@text:ai-fix-fonts \"simplex.shx\" nil)"
   "list 或 nil"
+  "(@text:ai-fix-fonts \"simplex.shx\" nil)"
   (progn
     (setq res (@text:fix-fonts-impl (if repl-font repl-font "simplex.shx") "" dry-run))
     (if (null res)

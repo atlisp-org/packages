@@ -59,3 +59,73 @@
    失败有限重试（≤2）后 `UNDO`/回滚并记录原因。
 6. **MCP/Agent 服务化**：暴露 5~6 个标准工具与 2 条工作流模板，真机跑通回填报告。
 7. **安全与合规**：写操作权限确认层级、本地优先/脱敏、token 不落盘；所有结论带自检声明。
+
+---
+
+## 6. 2026-12-29 专业级绘图能力与绘图深度执行计划（跨仓）
+
+> 目标：把「能画出图元」升级为「能按专业逻辑完成可审查、可回滚、可量化验收的施工图/方案图」。
+> 分工：`mcp-server` 负责 Spec 执行引擎、事实提取、事务与校验；`agent` 负责需求澄清、专业规划、Spec 生成、修复闭环；`packages`/`lib`/`kernel` 提供确定性专业能力；`atlisp-lint`/`atlispcc` 提供代码门控。
+> 对应仓计划：`mcp-server/docs/PLAN-2026-11.md` §十、`agent/docs/development-plan-20261205.md` §十二。
+
+### 6.1 目标架构
+
+```
+用户需求/已有图纸
+  ↓
+项目上下文 + 制图标准（INSUNITS/比例/图层/文字/标注样式/图框/已有轴网与构件）
+  ↓
+Agent 专业规划器：需求澄清 → Design Brief → 楼层/轴网/空间/构件/标注规划
+  ↓
+atlisp.design-spec.v2（专业对象 + 关系 + 约束 + 检查）
+  ↓
+mcp-server：Spec 校验 → dry-run 执行计划 → 能力路由
+  ↓
+确定性执行器：at-bim / at-arch / at-pm / at-library / at-hvac / at-elec / at-wsad / lib
+  ↓
+事务执行（幂等/Undo/回滚）→ 图元 handle/bbox/属性证据
+  ↓
+drawing_extract_facts v2（语义对象 + 关系 + 置信度）
+  ↓
+几何/规则/表格一致性 + screenshot/VLM 视觉复核 + drawing_diff
+  ↓
+Agent 最小差异修复（≤2 次）→ 失败回滚 → 输出已验证/未验证范围
+```
+
+### 6.2 关键契约
+
+| 契约 | 内容 | 主要归属 |
+|---|---|---|
+| `atlisp.design-spec.v2` | 楼层/轴网/墙柱梁板/门窗洞口/房间/楼梯/设备/管线/回路/标注/图框/表格及其关系 | packages + agent + mcp-server |
+| `atlisp.drawing-facts.v2` | 专业语义对象、拓扑/连接关系、证据、confidence、provenance | mcp-server |
+| `atlisp.building-model.v1` | 楼层/轴网/墙柱梁板/房间/洞口/构件属性 | packages/at-bim + mcp-server |
+| `atlisp.mep-system.v1` | 给排水/暖通/电气管线、设备、回路、连接关系与负荷 | packages + mcp-server |
+| `atlisp.annotation-plan.v1` | 标注类型、关联对象、避让/重复/漏标约束 | agent + mcp-server |
+| `atlisp.sheet-layout.v1` | 图框/图签/视口/比例/目录/表格布局 | packages/at-pm + mcp-server |
+| `atlisp.drawing-evidence.v1` | 执行前/后 facts、diff、规则与视觉结果、回滚记录、验证范围 | agent + mcp-server |
+
+### 6.3 阶段执行计划
+
+| 阶段 | 时间建议 | 核心任务 | 出口标准 |
+|---|---|---|---|
+| 阶段 0 契约与基线 | 1 周 | 定义 Spec v2、Facts v2、专业能力矩阵；盘点真实 DWG 基准缺口 | schema/样例/校验器通过；基准缺口清单确认 |
+| 阶段 1 专业基础闭环 | 2–4 周 | mcp `design_spec_apply` 接通墙/轴网/门窗洞口/房间/柱梁板/图框；事务/回滚；Facts 回读；Agent 规划器+Spec 生成+验证闭环 | 真实脱敏基准 ≥20；核心语义 recall/precision ≥0.9；失败回滚 100%；误报完成=0 |
+| 阶段 2 标注与出图深度 | 4–8 周 | 尺寸链/轴号/房间标注/门窗编号/表格/图签/目录/布局视口；规则校验 + screenshot/VLM 视觉复核 | 基准 ≥40；标注完整/重复/避让与表格一致性达标；视觉复核闭环 |
+| 阶段 3 机电与 BIM 深度 | 8–12 周 | 给排水/暖通/电气设备与管线语义/连接；碰撞、工程量、IFC/交付；多专业协同 | 基准 ≥60；四平台实机通过率 ≥90%；专业级验收报告 |
+
+### 6.4 核心 KPI
+
+- Top CAD 意图确定性能力覆盖率 ≥85%
+- 真实 DWG 基准语义对象 recall/precision ≥0.9
+- 确定性绘图一次执行通过率 ≥80%
+- 失败回滚成功率 100%，误报“已完成”=0
+- 核心对象类型 100% 通过确定性适配器执行；不可执行项必须有明确降级/未验证说明
+- 四平台实机矩阵通过率 ≥90%，大图纸超时/取消/回滚回归通过
+
+### 6.5 首要落地顺序
+
+1. **先打通 Spec v2 与墙/轴网/门窗洞口/房间/柱梁板/图框执行器**
+2. **同步补齐 drawing_extract_facts v2 对上述对象的回读与关系**
+3. **建立事务/回滚/证据与 Agent 规划/验证闭环**
+4. **再补标注/表格/图签/布局 + 视觉复核**
+5. **最后扩展机电/BIM 深度与真实 DWG/四平台基准**

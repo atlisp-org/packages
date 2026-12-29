@@ -16,7 +16,7 @@
 ## 已知问题
 
 - **P0 首尾多生成一个重复图元**：`saw-blade:draw-circle-by-params` 用闭区间 `list:range 0 2pi (/ 2pi m)` 生成孔位、`list:range 0 2pi (/ 2pi n)` 生成齿位，`0` 与 `2pi` 重合，默认 6 孔/280 齿实际生成 7 孔/281 齿；`draw-sawtooth` 用 `(list:range 0 (fix (/ (distance pt-start pt-end) tooth-step)) 1)` 同样含两端，且起点=终点时会额外画 1 个齿。
-- **P0 孔位半径硬编码**：`draw-circle-by-params` 中定位孔圆心写死 `(polar pt-O x 125.0)`，而分布圆按 `hole-diameter / 2` 绘制；修改 `saw-blade:hole-diameter` 后只有圆变大/变小，孔位置不跟随（默认值 250.0/2 = 125.0 时二者才一致）。
+- ✅ **P0 孔位半径硬编码**（已修复 2026-12-29）：`draw-circle-by-params` 中定位孔圆心原写死 `125.0`，现改为通过 `saw-blade:hole-dist-radius` 取 `hole-diameter / 2`，与分布圆一致，修改 `saw-blade:hole-diameter` 后孔位随分布圆同步变化。
 - **P0 圆角几何依赖动态全局变量**：`saw-blade:calc-fillet-3pts` / `saw-blade:calc-fillet-pts` 内部直接引用调用方动态绑定的 `rad`，单独调用（未绑定 `rad`）会报错或得到错误结果；`saw-blade:sawtooth` 中 `pts-fillet` 未列入局部变量表，`draw-circle-by-params` 的 `2pi`、`draw-sawtooth` 的 `pt0` / `ang` 也未声明局部，会写入全局符号。
 - **P1 无事务与参数校验**：`draw-circle` / `draw-sawtooth` 未包 `UNDO Begin/End` 或 `*error*`，中途出错会留下部分图元；`hole-number` / `tooth-number` / `tooth-step` 为 0 时直接除零报错；`draw-circle-by-params` 不校验 `pt-O`，`saw-blade:sawtooth` 不校验点数 < 3（会对 `nil` 求距离报错）。
 - **P1 角度配置存为字符串**：`saw-blade:max-angle` / `min-angle` 用字符串 `"80.0"` / `"20.0"` 初始化，`sawtooth` 用 `angtof` 解析；配置被改成非数字文本时 `angtof` 返回 `nil`，后续角度比较报错。
@@ -30,7 +30,7 @@
 | 优先级 | 扩展点 | 落点 | 说明 |
 |---|---|---|---|
 | P0 | 修正齿数/孔数首尾重复 | `saw-blade.lsp` | 用半开区间步进（`m`/`n` 个角度不含 `2pi`）替代闭区间 `list:range`，保持配置含义与命令名不变 |
-| P0 | 孔位半径跟随分布圆 | `saw-blade.lsp` | 用 `(* 0.5 (@::get-config 'saw-blade:hole-diameter))` 替代硬编码 `125.0`，与分布圆一致 |
+| P0 | ✅ 孔位半径跟随分布圆 | `saw-blade.lsp` | 已完成（2026-12-29）：新增纯函数 `saw-blade:hole-dist-radius`（返回 `hole-diameter / 2`）与 `saw-blade:hole-center-pts`（按该半径均布孔位圆心），`draw-circle-by-params` 改用后者替代硬编码 `125.0`；`test.lsp` 新增孔位圆心分布半径回归用例 |
 | P0 | ✅ 圆角半径显式化与局部变量补全 | `saw-blade.lsp` | 已完成（2026-12-29）：`calc-fillet-3pts` / `calc-fillet-pts` 新增局部 `r`，当动态 `rad` 非数值时回退 `(@::get-config 'saw-blade:radius)` 并校验半径 > 0，保持既有动态绑定可用且不污染全局；`sawtooth` 补 `pts-fillet`、`draw-circle-by-params` 补 `2pi`、`draw-sawtooth` 补 `pt0`/`ang` 局部声明；`test.lsp` 新增未绑定 `rad` 取配置半径的回归用例 |
 | P1 | 事务与参数校验 | `saw-blade.lsp` | 绘制入口加 `UNDO Begin/End` + `*error*`；校验圆孔数/齿数/齿距 > 0、点数 >= 3，失败 `princ` 提示并返回 `nil` |
 | P1 | 角度配置兼容数值/字符串 | `saw-blade.lsp` | `angtof` 前判断类型（数值直接当弧度或兼容旧字符串），非法值回退默认 80°/20° |
@@ -61,12 +61,12 @@ python3 scripts/audit_packages.py --root .
 (saw-blade:test-run)
 ```
 
-覆盖点：8 个主要配置项可读且为数值；`calc-fillet-3pts` 直角转角（rad=1 与 rad=2）返回的切点/圆心坐标；共线三点返回 `nil`；`calc-fillet-pts` 短中段返回 3 点且圆心到切点距离等于 `rad`。期望输出 `结果: 14 通过 / 0 失败` 并返回 `T`。
+覆盖点：8 个主要配置项可读且为数值；`calc-fillet-3pts` 直角转角（rad=1 与 rad=2）返回的切点/圆心坐标；共线三点返回 `nil`；`calc-fillet-pts` 短中段返回 3 点且圆心到切点距离等于 `rad`；`hole-center-pts` 生成的孔位圆心距等于 `hole-diameter / 2`。期望输出 `结果: 19 通过 / 0 失败` 并返回 `T`。
 
 ### 3. CAD 手工功能测试（新建临时图纸，勿在用户图纸上操作）
 
 1. 新建临时图纸，执行 `(saw-blade:setup)` 打开配置对话框；将 `hole-number` 设为 6、`tooth-number` 设为 12、`tooth-height` 设为 10、`tooth-step` 设为 10。
-2. 执行 `(saw-blade:draw-circle)` 指定圆心：应生成 3 个同心圆（半径约 50.125 / 125 / 350）、定位孔（当前实现为 6+1=7 个，末孔与首孔重合）和锯齿多段线（当前实现为 12+1=13 条开放多段线）；用 `list`/`getpropertyvalue` 检查无报错。可实测把 `hole-diameter` 改为 200 后重画，确认已知问题：分布圆半径变为 100 而孔位仍在半径 125。
+2. 执行 `(saw-blade:draw-circle)` 指定圆心：应生成 3 个同心圆（半径约 50.125 / 125 / 350）、定位孔（当前实现为 6+1=7 个，末孔与首孔重合）和锯齿多段线（当前实现为 12+1=13 条开放多段线）；用 `list`/`getpropertyvalue` 检查无报错。可实测把 `hole-diameter` 改为 200 后重画，分布圆半径变为 100，定位孔位也随之落在半径 100 的分布圆上。
 3. 执行 `(saw-blade:draw-sawtooth)` 依次拾取起点与终点（如距离 50、齿距 10）：应生成沿 起点→终点 方向的直排锯齿；当前实现生成 6 个齿（含闭合端）。
 4. 异常分支回归：将 `hole-number` 设为 0 调用 `draw-circle`，当前会报除零错误（修复后应 `princ` 提示返回 `nil` 且不残留半成品图元）。
 5. 测试后关闭临时图纸且不保存。
@@ -75,7 +75,7 @@ python3 scripts/audit_packages.py --root .
 
 - 本次（2026-12-29）：静态 `atlisp-lint --only-errors`（`saw-blade.lsp`、`test.lsp`）均 0 error；`scripts/audit_packages.py` 与 `git diff --check` 通过。
 - 纯逻辑自测 `test.lsp` 依赖 CAD 运行时（`@::get-config` / `geometry:turn-right-p` / `m:sign` / `polar` 等），本次已按源码与几何公式静态推演期望值（直角圆角切点/圆心解析核对），未在本次环境中真机执行；几何辅助函数 `calc-fillet-pts` 的短中段用例已用等价计算核对返回 3 点及圆心距=rad。
-- 圆锯片/直锯齿实际绘图与配置对话框未在本次真机验证，按第 3 节步骤回归；已知问题（重复首尾图元、孔位硬编码等）仅记录，不在本 PLAN 项内修改。
+- 圆锯片/直锯齿实际绘图与配置对话框未在本次真机验证，按第 3 节步骤回归；本次仅修复孔位半径跟随分布圆（新增 `hole-dist-radius` / `hole-center-pts` 纯函数并补 3 条回归断言），其余已知问题仅记录，不在本 PLAN 项内修改。
 
 ## 待办
 

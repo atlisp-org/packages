@@ -42,12 +42,21 @@
               qs (cdr qs)))))
   ok)
 
-(defun saw-blade:test-run (/ r rad pts rr)
+(defun saw-blade:test-all-dist (ps c r tol / ok)
+  (setq ok T)
+  (foreach p ps
+    (if (> (abs (- (distance c p) r)) tol)
+      (setq ok nil)))
+  ok)
+
+(defun saw-blade:test-run (/ r rad pts rr c hs hd)
   (setq saw-blade:*test-pass* 0
         saw-blade:*test-fail* 0
         saw-blade:*test-fails* nil)
   (if (or (null saw-blade:calc-fillet-3pts)
           (null saw-blade:calc-fillet-pts)
+          (null saw-blade:hole-dist-radius)
+          (null saw-blade:hole-center-pts)
           (null geometry:turn-right-p)
           (null m:sign)
           (null @::get-config))
@@ -74,6 +83,19 @@
           (numberp (@::get-config 'saw-blade:tooth-step)))
         (saw-blade:test-check "配置 radius 可读"
           (numberp (@::get-config 'saw-blade:radius)))
+
+        ;; 定位孔圆心分布式圆：半径为 hole-diameter/2，随配置变化
+        (setq hd (@::get-config 'saw-blade:hole-diameter))
+        (setq c '(100.0 200.0 0.0))
+        (setq hs (saw-blade:hole-center-pts c 6))
+        (saw-blade:test-check "定位孔圆心数量为 m+1（现有闭区间行为）"
+          (and (listp hs) (= (length hs) 7)))
+        (saw-blade:test-check "定位孔圆心在 hole-diameter/2 分布圆上"
+          (and (numberp hd)
+               (saw-blade:test-all-dist hs c (* 0.5 hd) 1.0e-6)))
+        (saw-blade:test-check "定位孔圆心分布半径跟随 hole-diameter"
+          (and (numberp hd)
+               (<= (abs (- (saw-blade:hole-dist-radius) (* 0.5 hd))) 1.0e-6)))
 
         ;; 三点圆角：直角外角，rad 为动态绑定（见已知问题）
         (setq rad 1.0)

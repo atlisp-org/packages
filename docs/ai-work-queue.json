@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 160,
+      "total": 158,
       "by_kind": {
         "compliance-mapping": 26,
         "docstring-missing": 1,
-        "example-missing": 70,
-        "returns-missing": 63
+        "example-missing": 69,
+        "returns-missing": 62
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -1167,19 +1167,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:at-stat:ai-by-layer-area",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-stat:ai-by-layer-area 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-stat:ai-by-layer-area",
-        "package": "at-stat",
-        "source_file": "at-stat/count.lsp",
-        "line": 283
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:at-stat:ai-cale-txt",
       "kind": "example-missing",
       "priority": "P2",
@@ -1982,19 +1969,6 @@
         "package": "at-select",
         "source_file": "at-select/quick-sel.lsp",
         "line": 799
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-stat:ai-by-layer-area",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-stat:ai-by-layer-area 明确返回值说明",
-      "evidence": {
-        "entry": "at-stat:ai-by-layer-area",
-        "package": "at-stat",
-        "source_file": "at-stat/count.lsp",
-        "line": 283
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

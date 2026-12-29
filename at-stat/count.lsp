@@ -283,9 +283,9 @@
 (defun at-stat:ai-by-layer-area (layers factor out-file / data)
   "AI 调用入口：面积分层统计（按图层汇总封闭实体面积 × factor），无交互、不弹窗。
   layers: 图层名列表（nil = 全部）；factor: 换算系数（nil = 0.0001）；
-  out-file: 输出文件路径（nil = 不写文件）。
-  return: 二维矩阵 ((图层 面积) ...)；无数据返回 nil。
-  示例: (at-stat:ai-by-layer-area nil 1.0 \"d:/area.csv\")"
+  out-file: 输出文件路径（nil = 不写文件）。"
+  "二维矩阵 ((图层 面积) ...)；无数据返回 nil。"
+  "示例: (at-stat:ai-by-layer-area nil 1.0 \"d:/area.csv\")"
   (setq data (at-stat:area-by-layer layers factor))
   (if (and out-file data)
       (at-stat:write-table-file (cons '("图层" "面积") data) out-file))

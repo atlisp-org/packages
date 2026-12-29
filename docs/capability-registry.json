@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T19:19:02+08:00",
+    "generated": "2026-12-29T19:20:08+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -14978,7 +14978,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：对选中文字做全能计算(求和/求积/逐项求值)，无交互、不弹窗。\n   ents: 文字 ename 列表或选择集，内容为数字或四则算式。\n   op: \"sum\" 求和 / \"prod\" 求积 / \"eval\" 逐项求值并把结果写在每项旁。\n   result-pt: sum/prod 结果文字插入点(缺省 nil 不写图，仅返回数值)；eval 忽略此参数。\n   return: sum/prod 返回 (结果值 结果文字ename 或 nil)；\n           eval 返回 ((值 . 文字ename) ...) 列表；无有效值返回 nil。\n   示例: (at-math:ai-cale (ssget '((0 . \"*text\"))) \"sum\" (getpoint))\n         (at-math:ai-cale ents \"eval\" nil)"
+      "doc": "AI 调用入口：对选中文字做全能计算(求和/求积/逐项求值)，无交互、不弹窗。\n   ents: 文字 ename 列表或选择集，内容为数字或四则算式。\n   op: \"sum\" 求和 / \"prod\" 求积 / \"eval\" 逐项求值并把结果写在每项旁(不区分大小写，缺省 sum)。\n   result-pt: sum/prod 结果文字插入点(缺省 nil 不写图，仅返回数值)；eval 忽略此参数。",
+      "returns": "sum/prod 返回两元素表 (结果值 结果文字ename)，未提供 result-pt 时 ename 为 nil；\n   eval 返回 ((值 . 文字ename) ...) 列表(按输入顺序)；\n   无有效数值或未提供文字返回 nil。",
+      "example": "(at-math:ai-cale (ssget '((0 . \"*text\"))) \"sum\" '(0 0 0))\n   (at-math:ai-cale ents \"eval\" nil)"
     },
     {
       "name": "at-math:ai-range-numbers",

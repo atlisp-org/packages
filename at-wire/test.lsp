@@ -404,6 +404,26 @@
                               (mapcar (function (lambda (x) (cdr (assoc "code" x))))
                                       problems)))
 
+  ;; 属性补全计划（已有空值改值 / 缺失新增）
+  (setq rows (at-wire:autofill-plan
+              '(("编码" . "C1") ("供应商" . "") ("L" . "100"))
+              '(("编码" . "C1") ("名称" . "连接器") ("规格" . "M1")
+                ("供应商" . "示例厂") ("长度" . "120") ("数量" . "1"))))
+  (at-wire:test-check "autofill-plan 已有空值改值"
+                      (equal '(("供应商" . "示例厂"))
+                             (cdr (assoc "set" rows))))
+  (at-wire:test-check "autofill-plan 缺失新增（已有 L 不长新增长度）"
+                      (and (equal '(("名称" . "连接器")
+                                    ("规格" . "M1")
+                                    ("数量" . "1"))
+                                  (cdr (assoc "add" rows)))
+                           (null (assoc "长度" (cdr (assoc "add" rows))))))
+  (setq rows (at-wire:autofill-plan nil '(("编码" . "") ("颜色" . "红"))))
+  (at-wire:test-check "autofill-plan 空目录值忽略"
+                      (and (null (cdr (assoc "set" rows)))
+                           (equal '(("颜色" . "红"))
+                                  (cdr (assoc "add" rows)))))
+
   ;; 适配字段
   (at-wire:test-check "adapter-field-tags 适配孔径"
                       (member "孔径" (at-wire:adapter-field-tags "适配孔径")))

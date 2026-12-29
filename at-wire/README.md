@@ -74,7 +74,7 @@
 | `at-wire:ai-bom` | `ents key-field` | `((值 . 计数) ...)` | 物料按字段（默认编码）分组计数 |
 | `at-wire:ai-bom-table` | `ents pt key-field` | ename 或 nil | 绘制物料统计表（lazy require at-stat/table） |
 | `at-wire:ai-catalog-match` | `code catalog` | 行 alist 或 nil | 从目录 CSV/行表按编码/型号查找 |
-| `at-wire:ai-autofill` | `ent catalog` | 修改属性数（整数） | 按目录行补全块上为空的已有属性 |
+| `at-wire:ai-autofill` | `ent catalog` | 修改/新增属性数（整数） | 按目录行补全块上为空或缺失的属性（缺失时新增 ATTRIB） |
 | `at-wire:ai-housing-spec` | `rows holes-per-row` | alist | 校验护套排数/每行孔数并返回孔位行列坐标（纯逻辑） |
 | `at-wire:ai-housing-generate` | `pt rows holes-per-row hole-w hole-h opts` | ename 列表或 nil | 生成矩形护套（外轮廓 + 圆/方孔 + 标注，无交互） |
 | `at-wire:ai-housing-block` | `pt rows holes-per-row hole-w hole-h opts` | ename 列表或 nil | 创建护套块定义并插入到 pt |
@@ -162,6 +162,9 @@
 | `at-wire:rows-from-entities` | 实体 → 标准物料行 alist（类型/编码/名称/规格/数量/供应商/位置/线号/线径/颜色/长度） |
 | `at-wire:catalog-load` | 读取目录 CSV |
 | `at-wire:set-attrib` | 修改已有属性值（成功 T） |
+| `at-wire:add-attrib` | 写入属性：已存在改值，缺失新增 ATTRIB（成功 T） |
+| `at-wire:append-attribs` | 批量给块参照追加缺失 ATTRIB，返回 INSERT ename 或 nil |
+| `at-wire:autofill-plan` | 纯逻辑：属性 alist + 目录行 → 已有空值改值/缺失新增计划 |
 | `at-wire:ai-housing-spec` | 护套规格校验与孔位网格坐标（纯逻辑） |
 | `at-wire:housing-geometry` | 护套几何 DXF 列表生成（内部，图元/块共用） |
 | `at-wire:bom-rules` | 当前 BOM 规则表（配置或内置默认） |
@@ -284,6 +287,7 @@
   - `opts` 可覆盖字段名：`length-field`/`left-field`/`right-field`/`ratio-field`/`allow-field`/`cut-mode-field`/`twist-field`/`wire-field`；数值覆盖：`left-margin`/`right-margin`/`ratio`；`types` 默认为 `("电线")`。
   - 返回 alist：`ok/count/total-length/total-cut/total-twisted/rows/totals`（`rows` 数值为实数；`totals` 含 `count/total-length/total-cut/total-twisted/total-base`）。
 - `at-wire:ai-adapter-match (connector-ent catalog)`：按连接器块 `编码/型号/规格/名称` 匹配目录行（目录可为行表/CSV 路径/nil 读 `@wire:catalog-file`）。
+- `at-wire:ai-autofill (ent catalog)`：匹配目录行后补全块属性，**已有为空**的属性改值、**缺失**的属性新增 ATTRIB（不修改块定义；ActiveX 不可用时重建块参照，旧 ename 失效）
 - `at-wire:ai-autofill-adapters (connector-ent catalog)`：匹配目录行后补全块上**已有且为空**的适配属性
   （端子/防水栓/附件/卡扣/适配孔径/最小最大外径线径/供应商/供方编码/ERP编码 等；支持多值字段如 `端子` 的 `端子1/端子2` 编号属性）；
   返回 `(("ok" . T) ("count" . 修改数) ("row" . 匹配行) ("changes" . (变更...)))`，无匹配返回 nil。

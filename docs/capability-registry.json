@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T20:01:42+08:00",
+    "generated": "2026-12-29T20:08:52+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -20614,11 +20614,11 @@
         "catalog"
       ],
       "source_file": "at-wire/wire-bom.lsp",
-      "line": 339,
+      "line": 592,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：按目录行补全块属性（仅填补当前为空的已有属性），\n返回被修改的属性数量。catalog 可为行 alist 表 / CSV 路径 / nil\n（读取配置 @wire:catalog-file）。块上编码缺省时用名称匹配。",
+      "doc": "AI 调用入口：按目录行补全块属性：已有为空的属性改值，缺失的属性新增 ATTRIB。\n返回被修改/新增的属性数量。catalog 可为行 alist 表 / CSV 路径 / nil\n（读取配置 @wire:catalog-file）。块上编码缺省时用名称匹配。\n注：采用 ActiveX 新增失败时会重建块参照，调用方持有的旧 ename 可能失效。",
       "returns": "整数",
       "example": "(at-wire:ai-autofill (car (entsel)) nil)"
     },

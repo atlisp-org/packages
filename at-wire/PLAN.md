@@ -67,7 +67,13 @@
     `test.lsp` 增补离线自测。
 - [ ] P1 护套真机测试：图元/块 entmake 在 AutoCAD/ZWCAD 真机验证与样式微调（当前无 CAD 实测）。
 - [ ] P1 BOM 规则配置化：从 CSV/字符串描述完整规则（目前配置仅按规则名，复杂选项走 rules 参数）。
-- [ ] P1 属性新增/写入：`ai-autofill` 目前只修改已有属性，缺属性时支持新增 ATTRIB。
+- [x] **P1 属性新增/写入：`ai-autofill` 缺属性时支持新增 ATTRIB**：
+  - 新增 `at-wire:autofill-plan`（纯逻辑，按属性 alist + 目录行区分已有空值改值与缺失新增）、
+    `at-wire:add-attrib`（已存在改值，缺失新增 ATTRIB）、`at-wire:append-attribs`
+    （批量追加缺失 ATTRIB：优先 ActiveX `AddAttribute`，失败回退 entmake 重建块参照保留原属性并追加，
+    新属性置于已有属性下方，不修改块定义）。
+  - `at-wire:ai-autofill` 改为按计划先改已有空属性再批量新增缺失属性，返回值仍为变更属性数；
+    `set-attrib` 原契约不变（只改已有）。`test.lsp` 增补 `autofill-plan` 离线自测，README 更新。
 - [ ] P1 线号连通性检查：同一线号跨多个端点/连接器的一致性校验。
 - [ ] P2 支持按图层/块名白名单过滤扫描范围。
 - [ ] P2 物料表模板与 CSV 导出（对齐 at-stat / at-material 格式）。
@@ -75,7 +81,9 @@
 
 ## 已知限制
 
-- 属性必须在块属性表中已存在，`at-wire:set-attrib` / `ai-autofill` 不新增属性。
+- `at-wire:set-attrib` 只修改已有属性；`at-wire:ai-autofill` / `at-wire:add-attrib` 在属性缺失时
+  新增 ATTRIB（不修改块定义）。ActiveX `AddAttribute` 不可用时回退 entmake 重建块参照，
+  旧 INSERT ename 会失效（调用方需使用函数返回的新 ename 或重新扫描）。
 - 块名识别为前缀通配，未命中的块归类为 `"其他"`，不参与校验/建图/物料统计。
 - 建图以 `E1/E2/...` 端点值和连接器 `位置` 为节点，节点标识统一去空白转大写。
 - 多块并行边按 `networkx:graph-build` 简单图语义处理（后写入覆盖前值）。

@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 144,
+      "total": 142,
       "by_kind": {
         "compliance-mapping": 26,
         "docstring-missing": 1,
-        "example-missing": 62,
-        "returns-missing": 55
+        "example-missing": 61,
+        "returns-missing": 54
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -1193,19 +1193,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:at-stat:ai-wall-area",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-stat:ai-wall-area 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-stat:ai-wall-area",
-        "package": "at-stat",
-        "source_file": "at-stat/area.lsp",
-        "line": 222
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:composing:ai-nest",
       "kind": "example-missing",
       "priority": "P2",
@@ -1904,19 +1891,6 @@
         "package": "at-stat",
         "source_file": "at-stat/count.lsp",
         "line": 273
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-stat:ai-wall-area",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-stat:ai-wall-area 明确返回值说明",
-      "evidence": {
-        "entry": "at-stat:ai-wall-area",
-        "package": "at-stat",
-        "source_file": "at-stat/area.lsp",
-        "line": 222
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

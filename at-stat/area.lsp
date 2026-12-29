@@ -221,9 +221,9 @@
 
 (defun at-stat:ai-wall-area (ents height / data)
   "AI 调用入口：房间墙面面积统计（墙面面积=周长×层高），无交互、不弹窗。
-  ents: 封闭房间图元列表（选择集或 ename 列表）；height: 层高（nil = 3000）。
-  return: 二维矩阵 ((房间编号 面积 墙面面积) ... 合计行)；无有效房间返回 nil。
-  示例: (at-stat:ai-wall-area (at-stat:all-closed-ents) 3000)"
+  ents: 封闭房间图元列表（选择集或 ename 列表）；height: 层高（nil = 3000）。"
+  "二维矩阵 ((房间编号 面积 墙面面积) ... 合计行)；无有效房间返回 nil。"
+  "示例: (at-stat:ai-wall-area (at-stat:all-closed-ents) 3000)"
   (setq data (at-stat:wall-area-data (at-stat:to-ents ents) height nil))
   (if data data nil))
 

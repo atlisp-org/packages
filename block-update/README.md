@@ -42,6 +42,36 @@
 ## 注意事项
 
 - 要更新的图块文件不能在 CAD 中处于打开状态
+- 更新范围由目录和“数量”配置决定，每次按文件修改时间从新到旧选取
+- 仅支持 Windows 路径；默认目录 `D:\block` 如不存在需先在“设置更新块”中修改
+- 更新过程中会临时关闭属性提示（`ATTREQ`），结束时恢复；若中途报错/按 ESC，
+  该变量可能未恢复，需要手工改回
+
+## 已知问题与扩展点
+
+详见 `PLAN.md`。要点：
+
+- **数量限制循环条件缺陷**：目录文件多于设定数量时会更新全部文件；少于设定
+  数量时末尾会因取到空文件项报错（计划改为“数量与文件数取小”）。
+- **交互/取消处理**：执行前会弹提醒框；设置时按 ESC 取消可能清空原配置。
+- **异常保护不足**：插入失败或中断时 `ATTREQ` 可能停留在关闭状态，无失败块提示。
+- **无 AI 无交互入口**：目前只有菜单/`RB`/`RBB` 入口，脚本或自动化调用会等待
+  弹窗和对话框。
+- **离线无法完整自测**：更新依赖 CAD 的 `-insert` 命令，需在临时图纸中验证。
+
+## 测试说明
+
+- 静态检查：
+  `node ../atlisp-lint/bin/atlisp-lint --file block-update/block-update.lsp --only-errors`
+  与 `python3 scripts/audit_packages.py`。
+- 元数据/生成物：
+  `python3 scripts/check_package_meta.py`、
+  `python3 scripts/gen_capability_registry.py --check`、
+  `python3 scripts/gen_ai_work_queue.py --check`。
+- CAD 实测：新建临时文档，准备临时目录中的若干 DWG 并配置目录/数量，分别验证
+  文件数多于/少于设定数量、空目录、文件被占用、取消设置等场景，确认块定义更新、
+  无残留临时参照且 `ATTREQ` 恢复原值；更多用例与 MCP 检查片段见 `PLAN.md`
+  的「测试说明」。
 
 ## 信息
 

@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 58,
+      "total": 56,
       "by_kind": {
         "compliance-mapping": 25,
         "docstring-missing": 1,
-        "example-missing": 16,
-        "returns-missing": 16
+        "example-missing": 15,
+        "returns-missing": 15
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -567,19 +567,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:at-evac:ai-cae-demo",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-evac:ai-cae-demo 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-evac:ai-cae-demo",
-        "package": "at-evac",
-        "source_file": "at-evac/cae.lsp",
-        "line": 397
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:at-math:ai-cale",
       "kind": "example-missing",
       "priority": "P2",
@@ -771,19 +758,6 @@
         "package": "at-curve",
         "source_file": "at-curve/at-curve.lsp",
         "line": 227
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-evac:ai-cae-demo",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-evac:ai-cae-demo 明确返回值说明",
-      "evidence": {
-        "entry": "at-evac:ai-cae-demo",
-        "package": "at-evac",
-        "source_file": "at-evac/cae.lsp",
-        "line": 397
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

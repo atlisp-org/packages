@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T08:06:37+08:00",
+    "generated": "2026-12-29T08:07:43+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -17637,7 +17637,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：点选标面积（点所在闭合边界的面积），无交互、不弹窗。\n  pts: 点列表（每点位于一个封闭区域内）；factor: 换算系数（nil = 0.0001）；\n  layer: 文字图层（nil = 当前图层）。\n  return: ((点 面积 边界图元 文字图元) ...) 列表；未找到边界返回 nil。\n  示例: (at-stat:ai-point-area '((5000 4000) (9000 6000)) 0.0001 nil)"
+      "doc": "AI 调用入口：点选标面积（点所在闭合边界的面积），无交互、不弹窗。\n  pts: 点列表（每点位于一个封闭区域内）；factor: 换算系数（nil = 0.0001）；\n  layer: 文字图层（nil = 当前图层）。",
+      "returns": "((点 面积 边界图元 文字图元) ...) 列表；未找到边界返回 nil。",
+      "example": "示例: (at-stat:ai-point-area '((5000 4000) (9000 6000)) 0.0001 nil)"
     },
     {
       "name": "at-stat:ai-rows2table",

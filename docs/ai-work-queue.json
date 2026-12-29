@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 154,
+      "total": 152,
       "by_kind": {
         "compliance-mapping": 26,
         "docstring-missing": 1,
-        "example-missing": 67,
-        "returns-missing": 60
+        "example-missing": 66,
+        "returns-missing": 59
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -1180,19 +1180,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:at-stat:ai-point-area",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-stat:ai-point-area 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-stat:ai-point-area",
-        "package": "at-stat",
-        "source_file": "at-stat/area.lsp",
-        "line": 148
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:at-stat:ai-shape-list",
       "kind": "example-missing",
       "priority": "P2",
@@ -1956,19 +1943,6 @@
         "package": "at-stat",
         "source_file": "at-stat/field.lsp",
         "line": 280
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-stat:ai-point-area",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-stat:ai-point-area 明确返回值说明",
-      "evidence": {
-        "entry": "at-stat:ai-point-area",
-        "package": "at-stat",
-        "source_file": "at-stat/area.lsp",
-        "line": 148
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

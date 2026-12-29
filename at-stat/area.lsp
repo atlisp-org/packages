@@ -148,9 +148,9 @@
 (defun at-stat:ai-point-area (pts factor layer / res)
   "AI 调用入口：点选标面积（点所在闭合边界的面积），无交互、不弹窗。
   pts: 点列表（每点位于一个封闭区域内）；factor: 换算系数（nil = 0.0001）；
-  layer: 文字图层（nil = 当前图层）。
-  return: ((点 面积 边界图元 文字图元) ...) 列表；未找到边界返回 nil。
-  示例: (at-stat:ai-point-area '((5000 4000) (9000 6000)) 0.0001 nil)"
+  layer: 文字图层（nil = 当前图层）。"
+  "((点 面积 边界图元 文字图元) ...) 列表；未找到边界返回 nil。"
+  "示例: (at-stat:ai-point-area '((5000 4000) (9000 6000)) 0.0001 nil)"
   (setq res (at-stat:mark-point-areas pts factor layer))
   (if res res nil))
 

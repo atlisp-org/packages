@@ -197,8 +197,9 @@ def build_rules():
         thresholds={"sample_format": [
             {"tag": t, "min": int(mn), "max": int(mx), "chars": ch}
             for t, mn, mx, ch in s_title_format]},
-        status="example-not-verified", needs_mapping=True,
-        source="at-validate/rules.lsp title-block 规则；示例阈值来自 rules-sample.lsp")
+        status="example-not-verified", needs_mapping=False,
+        source="at-validate/rules.lsp title-block 规则；示例阈值来自 rules-sample.lsp；规范原则/格式依据：GB/T 50001-2017《房屋建筑制图统一标准》3.2 标题栏 3.2.1 及其条文说明 3.2.1/3.2.2、12.4 工程图纸编号 12.4.1，GB/T 50328-2014《建设工程文件归档规范》5.1.5（需专业复核）",
+        notes="示例值，待专业校核：sample_format（各 tag 的 min/max/chars 长度与允许字符集）来自 rules-sample.lsp，属示例清单。候选 GB/T 50001-2017 3.2.1 规定图纸中应有标题栏、图框线、幅面线、装订边线和对中标志，并给出标题栏及装订边位置的图式布置要求；其条文说明 3.2.1 指出标题栏内容的划分仅为示意，给各设计单位以灵活性，3.2.2 说明增加附注栏及两个以上设计单位同时参与时可依次列出设计单位名称区，12.4.1 要求工程图纸编号标注于标题栏的图号区；GB/T 50328-2014 5.1.5 要求折叠图纸时使标题栏露在外面。国家标准只给原则/格式依据，候选条款未规定标题栏属性 tag 的具体长度上下限 min/max 或允许字符集 chars（如数字/字母/汉字清单），具体格式阈值需结合院标/项目标准与专业出图要求复核确认（candidate-needs-professional-review）。")
 
     # relation.lsp
     add(id="ATTR-REQUIRED", package="at-validate", source_file="at-validate/relation.lsp",

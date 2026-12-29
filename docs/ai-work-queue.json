@@ -333,7 +333,7 @@
         "source_file": "at-validate/rules.lsp",
         "line": 208,
         "status": "example-not-verified",
-        "needs_mapping": true
+        "needs_mapping": false
       },
       "acceptance": "映射到带来源的规范条文/公式或标为示例；更新 registry 后 --check 通过"
     },

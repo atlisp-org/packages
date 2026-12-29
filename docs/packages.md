@@ -78,7 +78,7 @@
 | landscape-plants | vendor | 0.0.4 | 2 | 1 | 0 | 1 | landscape-plants | ✓ | — |
 | list-rec-wxh | vendor | 0.0.12 | 2 | 5 | 0 | 2 | @, list-rec-wxh | ✓ | — |
 | lpsidemenu | vendor | 0.0.13 | 2 | 4 | 0 | 3 | lpsidemenu | ✓ | — |
-| mark-order | vendor | 0.0.5 | 2 | 4 | 0 | 1 | mark-order | ✓ | — |
+| mark-order | vendor | 0.0.5 | 3 | 6 | 0 | 1 | mark-order | ✓ | ✓ |
 | networkx | lab | 0.1.0 | 7 | 60 | 0 | 1 | networkx | ✓ | ✓ |
 | ocr | lab | 0.0.1 | 2 | 1 | 0 | 1 | ocr | ✓ | — |
 | ole | vendor | 0.2.0 | 3 | 20 | 2 | 7 | ole | ✓ | — |

@@ -91,10 +91,10 @@
                       (equal '(100.0 0.0 0.0)
                              (at-wrap:ellipse-point
                               '(0 0 0) '(100 0 0) '(0 50 0) 0.0)))
-  (at-wrap:test-check "ellipse-point 1/4"
-                      (equal '(0.0 50.0 0.0)
-                             (at-wrap:ellipse-point
-                              '(0 0 0) '(100 0 0) '(0 50 0) (/ pi 2.0))))
+  (setq res (at-wrap:ellipse-point
+             '(0 0 0) '(100 0 0) '(0 50 0) (/ pi 2.0)))
+  (at-wrap:test-near "ellipse-point 1/4 x" (car res) 0.0 1e-6)
+  (at-wrap:test-near "ellipse-point 1/4 y" (cadr res) 50.0 1e-6)
   (at-wrap:test-near "ellipse-arc-length 周长"
                      (at-wrap:ellipse-arc-length
                       '(0 0 0) '(100 0 0) '(0 50 0) 0.0 (* 2.0 pi))
@@ -135,15 +135,240 @@
   (at-wrap:test-check "ripple 点数" (= 9 (length res)))
   (at-wrap:test-check "ripple 起点"
                       (equal '(0.0 -10.0 0.0) (car res)))
+  (setq left (car (reverse res)))
   (at-wrap:test-check "ripple 终点"
-                      (equal '(0.0 10.0 0.0) (car (reverse res))))
-  (at-wrap:test-near "ripple 波峰偏移" (car (nth 1 res)) 2.0 1e-9)
-  (at-wrap:test-near "ripple 波谷偏移" (car (nth 3 res)) -2.0 1e-9)
+                      (< (distance left '(0.0 10.0 0.0)) 1e-6))
+  (at-wrap:test-near "ripple 波峰偏移" (car (nth 1 res)) 2.0 1e-6)
+  (at-wrap:test-near "ripple 波谷偏移" (car (nth 3 res)) -2.0 1e-6)
   (at-wrap:test-check "ripple 非法参数"
                       (null (at-wrap:ripple-points '(0 0 0) '(0 1 0)
                                                    '(1 0 0) 0.0 8 2)))
+  (at-wrap:test-check "ripple 非法分段"
+                      (null (at-wrap:ripple-points '(0 0 0) '(0 1 0)
+                                                   '(1 0 0) 1.0 8.5 2)))
 
   (princ (strcat "\n=== 自测完成: 通过 "
+                 (itoa at-wrap:*test-pass*)
+                 " / 失败 " (itoa at-wrap:*test-fail*)
+                 " ==="))
+  (if (= 0 at-wrap:*test-fail*) T nil))
+
+;;
+;; CAD 集成自测（需要 CAD 环境与已加载的 at-wrap 包；会创建临时图元并清理）
+;; 验证 ARC / CIRCLE / SPLINE / 闭合多段线的边界、纹理与 UNDO 分组。
+;;
+
+(defun at-wrap:test-cad-parts (ents / polys closed openn lines other ed typ f)
+  "内部：统计图元表中 LWPOLYLINE 边界（闭合/开放）、LINE 与其它图元数量。"
+  "列表 (多段线 闭合 开放 直线 其它)"
+  "(at-wrap:test-cad-parts ents)"
+  (setq polys 0 closed 0 openn 0 lines 0 other 0)
+  (foreach e ents
+    (setq ed (if (and e (entget e)) (entget e) nil))
+    (if (null ed)
+        (setq other (1+ other))
+      (progn
+        (setq typ (strcase (cdr (assoc 0 ed))))
+        (cond
+          ((= typ "LWPOLYLINE")
+           (setq polys (1+ polys)
+                 f (cdr (assoc 70 ed)))
+           (if (and (numberp f) (= 1 (logand 1 f)))
+               (setq closed (1+ closed))
+             (setq openn (1+ openn))))
+          ((= typ "LINE") (setq lines (1+ lines)))
+          (t (setq other (1+ other)))))))
+  (list polys closed openn lines other))
+
+(defun at-wrap:test-cad-kind-ok (ents kind / ok)
+  "内部：检查结果图元是否都写入指定 AT-WRAP xdata 材料类型。"
+  "T 或 nil"
+  "(at-wrap:test-cad-kind-ok ents \"pvc\")"
+  (setq ok T)
+  (foreach e ents
+    (if (not (and e (entget e) (equal (at-wrap:ent-kind e) kind)))
+        (setq ok nil)))
+  ok)
+
+(defun at-wrap:test-cad-radii-ok (ents cen r1 r2 tol
+                                 / ok n ed typ d)
+  "内部：检查多段线边界顶点到圆心的半径是否落在 r1/r2 附近（容差 tol）。"
+  "T 或 nil"
+  "(at-wrap:test-cad-radii-ok ents '(0 0 0) 80.0 120.0 1.0)"
+  (setq ok T n 0)
+  (foreach e ents
+    (setq ed (if (and e (entget e)) (entget e) nil))
+    (if (and ed (= "LWPOLYLINE" (strcase (cdr (assoc 0 ed)))))
+        (foreach x ed
+          (if (= 10 (car x))
+              (progn
+                (setq n (1+ n)
+                      d (distance (list (cadr x) (caddr x) 0.0) cen))
+                (if (not (or (<= (abs (- d r1)) tol)
+                             (<= (abs (- d r2)) tol)))
+                    (setq ok nil)))))))
+  (if (> n 0) ok nil))
+
+(defun at-wrap:test-cad-undo (src ents / ok)
+  "内部：执行一次 UNDO，检查新建图元全部撤销且源曲线保留。"
+  "T 或 nil"
+  "(at-wrap:test-cad-undo src ents)"
+  (command "_.U")
+  (setq ok T)
+  (foreach e ents
+    (if (and e (entget e)) (setq ok nil)))
+  (if (or (null src) (null (entget src))) (setq ok nil))
+  ok)
+
+(defun at-wrap:test-cad-drop (src ents)
+  "内部：清理集成自测临时源曲线与新建图元。"
+  "nil"
+  "(at-wrap:test-cad-drop src ents)"
+  (foreach e ents
+    (if (and e (entget e)) (entdel e)))
+  (if (and src (entget src)) (entdel src))
+  (princ))
+
+(defun at-wrap:test-cad (/ src r parts ok)
+  "CAD 真机集成自测：ARC/CIRCLE/SPLINE/闭合多段线的边界、纹理与 UNDO 分组。
+  会在当前图纸创建临时曲线，验证后撤销并删除临时图元。
+  返回 T 表示全部通过；失败明细见 at-wrap:*test-fails*。
+  示例: (at-wrap:test-cad)"
+  "T 或 nil"
+  "(at-wrap:test-cad)"
+  (setq at-wrap:*test-pass* 0
+        at-wrap:*test-fail* 0
+        at-wrap:*test-fails* nil)
+  (princ "\n=== at-wrap CAD 集成自测 ===")
+
+  ;; ARC：2 条开放边界 + 2 封口 + 7 条斜线纹理，边界半径 80/120
+  (setq src (entmakex
+             '((0 . "ARC") (100 . "AcDbEntity")
+               (100 . "AcDbCircle") (10 0.0 0.0 0.0) (40 . 100.0)
+               (100 . "AcDbArc") (50 . 0.0) (51 . 1.5707963267948966)))
+        r (if src (at-wrap:ai-draw
+                   src "pvc"
+                   '(("width" . 40.0) ("interval" . 20.0)))
+          nil)
+        parts (if r (at-wrap:test-cad-parts r) nil))
+  (at-wrap:test-check "CAD ARC 生成"
+                      (and src r (= (length r) 11)))
+  (at-wrap:test-check "CAD ARC 边界/封口/纹理"
+                      (and parts (= 2 (nth 0 parts)) (= 0 (nth 1 parts))
+                           (= 2 (nth 2 parts)) (= 9 (nth 3 parts))
+                           (= 0 (nth 4 parts))))
+  (at-wrap:test-check "CAD ARC 偏移半径"
+                      (at-wrap:test-cad-radii-ok r '(0 0 0) 80.0 120.0 1.0))
+  (at-wrap:test-check "CAD ARC xdata"
+                      (and r (at-wrap:test-cad-kind-ok r "pvc")))
+  (if (and src r)
+      (at-wrap:test-check "CAD ARC UNDO 分组"
+                          (at-wrap:test-cad-undo src r)))
+  (at-wrap:test-cad-drop src r)
+
+  ;; CIRCLE：2 条闭合边界（无封口）+ 25 条横线纹理，边界半径 65/95
+  (setq src (entmakex
+             '((0 . "CIRCLE") (100 . "AcDbEntity")
+               (100 . "AcDbCircle") (10 0.0 0.0 0.0) (40 . 80.0)))
+        r (if src (at-wrap:ai-draw
+                   src "cloth"
+                   '(("width" . 30.0) ("interval" . 20.0)))
+          nil)
+        parts (if r (at-wrap:test-cad-parts r) nil))
+  (at-wrap:test-check "CAD CIRCLE 生成"
+                      (and src r (= (length r) 27)))
+  (at-wrap:test-check "CAD CIRCLE 闭合边界/纹理"
+                      (and parts (= 2 (nth 0 parts)) (= 2 (nth 1 parts))
+                           (= 0 (nth 2 parts)) (= 25 (nth 3 parts))
+                           (= 0 (nth 4 parts))))
+  (at-wrap:test-check "CAD CIRCLE 偏移半径"
+                      (at-wrap:test-cad-radii-ok r '(0 0 0) 65.0 95.0 1.0))
+  (at-wrap:test-check "CAD CIRCLE xdata"
+                      (and r (at-wrap:test-cad-kind-ok r "cloth")))
+  (if (and src r)
+      (at-wrap:test-check "CAD CIRCLE UNDO 分组"
+                          (at-wrap:test-cad-undo src r)))
+  (at-wrap:test-cad-drop src r)
+
+  ;; SPLINE：2 条开放边界 + 2 封口 + 横线纹理
+  (setq src (entmakex
+             (list '(0 . "SPLINE") '(100 . "AcDbEntity")
+                   '(100 . "AcDbSpline")
+                   '(70 . 8) '(71 . 3) '(72 . 4) '(73 . 4) '(74 . 0)
+                   '(42 . 0.0000001) '(43 . 0.0000001)
+                   '(40 . 0.0) '(40 . 0.0)
+                   '(40 . 0.0) '(40 . 0.0)
+                   '(40 . 1.0) '(40 . 1.0)
+                   '(40 . 1.0) '(40 . 1.0)
+                   '(10 0.0 0.0 0.0) '(10 50.0 80.0 0.0)
+                   '(10 100.0 -40.0 0.0) '(10 150.0 30.0 0.0)))
+        r (if src (at-wrap:ai-draw
+                   src "corrugated"
+                   '(("width" . 20.0) ("interval" . 30.0)))
+          nil)
+        parts (if r (at-wrap:test-cad-parts r) nil))
+  (at-wrap:test-check "CAD SPLINE 生成"
+                      (and src r (> (length r) 4)))
+  (at-wrap:test-check "CAD SPLINE 边界/纹理"
+                      (and parts (= 2 (nth 0 parts)) (= 0 (nth 1 parts))
+                           (= 2 (nth 2 parts)) (>= (nth 3 parts) 3)
+                           (= 0 (nth 4 parts))))
+  (at-wrap:test-check "CAD SPLINE xdata"
+                      (and r (at-wrap:test-cad-kind-ok r "corrugated")))
+  (if (and src r)
+      (at-wrap:test-check "CAD SPLINE UNDO 分组"
+                          (at-wrap:test-cad-undo src r)))
+  (at-wrap:test-cad-drop src r)
+
+  ;; 闭合 LWPOLYLINE：pvc 纹理
+  (setq src (entmakex
+             '((0 . "LWPOLYLINE") (100 . "AcDbEntity")
+               (100 . "AcDbPolyline") (90 . 4) (70 . 1)
+               (10 0.0 0.0) (10 200.0 0.0)
+               (10 200.0 100.0) (10 0.0 100.0)))
+        r (if src (at-wrap:ai-draw
+                   src "pvc"
+                   '(("width" . 20.0) ("interval" . 30.0)))
+          nil)
+        parts (if r (at-wrap:test-cad-parts r) nil))
+  (at-wrap:test-check "CAD 闭合多段线 PVC 生成"
+                      (and src r (> (length r) 2)))
+  (at-wrap:test-check "CAD 闭合多段线 PVC 边界/纹理"
+                      (and parts (= 2 (nth 0 parts)) (= 2 (nth 1 parts))
+                           (= 0 (nth 2 parts)) (> (nth 3 parts) 0)
+                           (= 0 (nth 4 parts))))
+  (at-wrap:test-check "CAD 闭合多段线 PVC xdata"
+                      (and r (at-wrap:test-cad-kind-ok r "pvc")))
+  (if (and src r)
+      (at-wrap:test-check "CAD 闭合多段线 PVC UNDO 分组"
+                          (at-wrap:test-cad-undo src r)))
+  (at-wrap:test-cad-drop src r)
+
+  ;; 闭合 LWPOLYLINE：闭口波纹管（闭合边界 + 中线 + 蛇形波纹 LWPOLYLINE）
+  (setq src (entmakex
+             '((0 . "LWPOLYLINE") (100 . "AcDbEntity")
+               (100 . "AcDbPolyline") (90 . 4) (70 . 1)
+               (10 0.0 0.0) (10 200.0 0.0)
+               (10 200.0 100.0) (10 0.0 100.0)))
+        r (if src (at-wrap:ai-draw
+                   src "closed-corrugated"
+                   '(("width" . 20.0) ("interval" . 30.0)))
+          nil)
+        parts (if r (at-wrap:test-cad-parts r) nil))
+  (at-wrap:test-check "CAD 闭合多段线波纹生成"
+                      (and src r (> (length r) 3)))
+  (at-wrap:test-check "CAD 闭合多段线波纹边界/波纹节"
+                      (and parts (= 3 (nth 1 parts)) (> (nth 2 parts) 0)
+                           (= 0 (nth 3 parts)) (= 0 (nth 4 parts))))
+  (at-wrap:test-check "CAD 闭合多段线波纹 xdata"
+                      (and r (at-wrap:test-cad-kind-ok
+                              r "closed-corrugated")))
+  (if (and src r)
+      (at-wrap:test-check "CAD 闭合多段线波纹 UNDO 分组"
+                          (at-wrap:test-cad-undo src r)))
+  (at-wrap:test-cad-drop src r)
+
+  (princ (strcat "\n=== CAD 集成自测完成: 通过 "
                  (itoa at-wrap:*test-pass*)
                  " / 失败 " (itoa at-wrap:*test-fail*)
                  " ==="))

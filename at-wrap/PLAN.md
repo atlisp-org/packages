@@ -60,7 +60,16 @@
     对椭圆与螺旋线一致生效；`test.lsp` 补充椭圆取点与周长近似自测。
 - [ ] P2 三维曲线：Z 变化路径的包覆带（当前偏移在 XY 平面按切向法线，Z 沿用原曲线点）。
 - [ ] P2 包覆带与既有图元碰撞/重叠检测（同图层重复绘制提示）。
-- [ ] P2 CAD 真机实测：ARC/CIRCLE/SPLINE、闭合多段线的边界/纹理/UNDO 分组验证。
+- [x] P2 CAD 真机实测：ARC/CIRCLE/SPLINE、闭合多段线的边界/纹理/UNDO 分组验证。
+  - `test.lsp` 新增 `at-wrap:test-cad` CAD 集成自测：创建 ARC/CIRCLE/SPLINE/闭合多段线，
+    校验边界数量与闭合标志/偏移半径、纹理数量、AT-WRAP xdata、单次 UNDO 撤销整组新建
+    图元且源曲线保留，结束后清理临时图元。
+  - 真机（Platform: AutoCAD, Version 24.1s (LMS Tech)）实测通过：纯逻辑
+    `(at-wrap:test-run)` 36/0，CAD 集成 `(at-wrap:test-cad)` 22/0（ARC 11 图元 /
+    CIRCLE 27 / SPLINE 9 / 闭合多段线 PVC 21、闭口波纹 22，均一次 UNDO 全部撤销）。
+  - 实测顺带修复：`at-wrap:range` 区间判断反写导致绘制恒返回 nil、`ellipse-point` /
+    `ellipse-arc-length` 绑定保留符号 `t` 导致加载失败、`integerp` 在目标 CAD 不可用、
+    闭合曲线采样重复末点导致接缝斜接半径失真。
 - [ ] P2 批量包覆：一次选择多条曲线按同一配置生成，并汇总材料表。
 
 ## 已知限制

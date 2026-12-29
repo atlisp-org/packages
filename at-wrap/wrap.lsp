@@ -262,7 +262,7 @@
                            (max 0.0 (min (float en) len))
                          len))
             (setq s 0.0 en len))
-          (if (>= en s)
+          (if (<= en s)
               nil
             (list e len s en (if sub nil (at-wrap:closed-p e)))))))))
 
@@ -342,7 +342,7 @@
   "(at-wrap:ripple-points '(0 -10 0) '(0 10 0) '(1 0 0) 2.0 8 2)"
   (if (or (null p1) (null p2) (null dir)
           (not (numberp amp)) (<= amp 0.0)
-          (not (integerp segs)) (< segs 2)
+          (not (numberp segs)) (/= segs (fix segs)) (< segs 2)
           (not (numberp cycles)) (<= cycles 0.0))
       nil
     (progn

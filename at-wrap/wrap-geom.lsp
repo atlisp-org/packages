@@ -185,11 +185,11 @@
        (setq i (1+ i)))
      (if res res (at-wrap:pt3 (car (reverse pts)))))))
 
-(defun at-wrap:ellipse-point (cen maj minor t / ct st)
-  "内部：按参数 t 计算椭圆上点 P(t)=cen+maj*cos(t)+minor*sin(t)。"
+(defun at-wrap:ellipse-point (cen maj minor ang / ct st)
+  "内部：按参数 ang 计算椭圆上点 P(ang)=cen+maj*cos(ang)+minor*sin(ang)。"
   "三维点"
   "(at-wrap:ellipse-point '(0 0 0) '(100 0 0) '(0 50 0) 0.0)"
-  (setq ct (cos t) st (sin t))
+  (setq ct (cos ang) st (sin ang))
   (list (+ (car cen) (* (car maj) ct) (* (car minor) st))
         (+ (cadr cen) (* (cadr maj) ct) (* (cadr minor) st))
         (+ (caddr cen) (* (caddr maj) ct) (* (caddr minor) st))))
@@ -235,7 +235,7 @@
         nil))))
 
 (defun at-wrap:ellipse-arc-length (cen maj minor t0 t1
-                                   / span n i prev cur acc dt t)
+                                   / span n i prev cur acc dt tt)
   "内部：数值积分椭圆参数区间 [t0,t1] 的弧长（分段折线逼近）。"
   "实数或 nil"
   "(at-wrap:ellipse-arc-length '(0 0 0) '(100 0 0) '(0 50 0) 0.0 (* 2.0 pi))"
@@ -252,8 +252,8 @@
             i 0
             acc 0.0)
       (while (< i n)
-        (setq t (+ t0 (* dt (1+ i)))
-              cur (at-wrap:ellipse-point cen maj minor t)
+        (setq tt (+ t0 (* dt (1+ i)))
+              cur (at-wrap:ellipse-point cen maj minor tt)
               acc (+ acc (distance prev cur))
               prev cur
               i (1+ i)))
@@ -450,16 +450,17 @@
       (setq res (cons d1 res))
       (reverse res))))
 
-(defun at-wrap:drop-closed-end (pts / rev)
-  "内部：闭合采样点表若首尾重合则去掉末尾重复点。"
+(defun at-wrap:drop-closed-end (pts / tol rev res)
+  "内部：闭合采样点表若首尾重合（容差 1e-6）则循环去掉末尾重复点。"
   "点表"
   "(at-wrap:drop-closed-end '((0 0) (1 0) (1 1) (0 0)))"
-  (if (and pts (>= (length pts) 2)
-           (equal (car pts) (car (reverse pts)) 1e-6))
-      (progn
-        (setq rev (reverse pts))
-        (reverse (cdr rev)))
-    pts))
+  (setq tol 1e-6
+        res pts)
+  (while (and res (>= (length res) 2)
+              (< (distance (car res) (car (reverse res))) tol))
+    (setq rev (reverse res)
+          res (reverse (cdr rev))))
+  res)
 
 (defun at-wrap:curve-points (ent step / e len typ dists pts)
   "按步长把曲线采样成点表（三维点）。
@@ -637,18 +638,29 @@
            (setq mx (+ (car n1) (car n2))
                  my (+ (cadr n1) (cadr n2))
                  ml (sqrt (+ (* mx mx) (* my my))))
-           (if (< ml 1e-9)
-               (setq off (at-wrap:move-pt p n1 dist))
-             (progn
-               (setq bx (/ mx ml)
-                     by (/ my ml)
-                     den (+ (* bx (car n1)) (* by (cadr n1))))
-               ;; 斜接限制：miter length <= 4 * dist
-               (if (< den 0.25) (setq den 0.25))
-               (setq factor (/ dist den))
-               (setq off (list (+ (car p) (* bx factor))
-                               (+ (cadr p) (* by factor))
-                               (caddr p)))))))
+           (cond
+             ;; n1/n2 为零向量（重复点）时退化到另一侧法线，避免斜接失真
+             ((< (sqrt (+ (* (car n1) (car n1))
+                          (* (cadr n1) (cadr n1)))) 1e-9)
+              (if (< (sqrt (+ (* (car n2) (car n2))
+                              (* (cadr n2) (cadr n2)))) 1e-9)
+                  (setq off p)
+                (setq off (at-wrap:move-pt p n2 dist))))
+             ((< (sqrt (+ (* (car n2) (car n2))
+                          (* (cadr n2) (cadr n2)))) 1e-9)
+              (setq off (at-wrap:move-pt p n1 dist)))
+             ((< ml 1e-9)
+              (setq off (at-wrap:move-pt p n1 dist)))
+             (t
+              (setq bx (/ mx ml)
+                    by (/ my ml)
+                    den (+ (* bx (car n1)) (* by (cadr n1))))
+              ;; 斜接限制：miter length <= 4 * dist
+              (if (< den 0.25) (setq den 0.25))
+              (setq factor (/ dist den))
+              (setq off (list (+ (car p) (* bx factor))
+                              (+ (cadr p) (* by factor))
+                              (caddr p)))))))
         (setq res (cons off res)
               i (1+ i)))
       (reverse res))))

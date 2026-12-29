@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T08:27:40+08:00",
+    "generated": "2026-12-29T08:28:35+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -7622,7 +7622,7 @@
       "write": true,
       "origin": "pkg-files",
       "doc": "AI 调用：删除多段线离 pt 最近的顶点（或指定索引 idx）\n参数: ent 多段线图元, pt 参考点, idx 顶点索引(0 基, 给 idx 时忽略 pt)",
-      "returns": "修改后的多段线图元名，失败返回 nil",
+      "returns": "返回修改后的多段线图元名（LINE/POLYLINE 会先转为 LWPOLYLINE 并删除原对象）；图元无效、索引无效、删除后顶点少于 2 个或写回失败时返回 nil。",
       "example": "(at-edit:ai-delete-vertex (entlast) '(0.0 0.0) nil)"
     },
     {

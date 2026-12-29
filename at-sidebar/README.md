@@ -55,7 +55,10 @@
 | `palette.cs` | |
 | `atlispwv.cs` | |
 | `compile.bat` | |
-| `install-dotnet.bat` | |
+| `build-matrix.ps1` | Windows 多系列构建矩阵 |
+| `build-matrix.sh` | Linux/国内网络多系列构建矩阵 |
+| `readme.org` | 功能与部署说明 |
+| `install-dotnet.bat` | 安装 .NET SDK 辅助脚本 |
 
 ## 版本矩阵（2026-11-30）
 
@@ -119,9 +122,26 @@ Linux 上直接编译。
 - VitalGG
   - vitalgg@gmail.com
 
+## 已知问题与限制
+
+- 仓库不包含 `net/` 编译产物，首次使用需本地 .NET SDK + NuGet 编译；2025-2026/2027 档缺 DLL 时只提示手动运行 `build-matrix.ps1 -Family <系列>`。
+- 自助编译依赖 Windows `compile.bat` / `command "start"`，Linux/macOS 或无桌面环境只能手动 `build-matrix.sh`。
+- 仅适配 AutoCAD 2021-2027（按 `ACADVER` 24/25/26 分档）及 ZWCAD/GStarCAD；BricsCAD 与 2020 及更早版本未适配。
+- 每次 `at-sidebar:load` 会复制带时间戳的 DLL 副本，旧副本不会自动清理。
+- 旧版辅助函数（`make-pattern-img` / `make-library-img` / `insertlib` / `hatch` 等）依赖 `@::*prefix*` 目录、固定打印设备/配置及命令上下文，部分会联网下载，非交互批量调用可能失败。
+- `solve-self-reference` / `thumbnail` 会直接修改当前图纸（炸块、原点、窗口尺寸/视图），且未做状态恢复；请先另存副本。
+- 暂无可被 AI/脚本无交互调用的入口，加载面板需要 Windows CAD 环境与已编译 DLL。
+
+## 测试与验证
+
+- 静态检查：`node /home/vitalgg/atlisp/atlisp-lint/bin/atlisp-lint --file at-sidebar/at-sidebar.lsp --only-errors`、`python3 scripts/check_package_meta.py`。
+- 构建验证：Linux 运行 `./build-matrix.sh`，Windows 运行 `powershell -ExecutionPolicy Bypass -File build-matrix.ps1`，确认三档 DLL 生成（`net8.0-windows` 允许已抑制的 `NU1608` 警告，其余 0 error）。
+- CAD 实测：新建临时图纸 → `@I at-sidebar` → 编译/构建 → 执行 `(at-sidebar:load)` → 确认按 `ACADVER` 加载对应系列 DLL 并弹出 `@Palette` 面板；缺 DLL 分支只提示不静默失败。测试后关闭临时图纸且不保存。
+- 更完整的测试步骤与已知问题清单见 `PLAN.md`。
+
 ## 版本
 
-- 0.1.24
+- 0.1.25
 
 ## 许可证
 

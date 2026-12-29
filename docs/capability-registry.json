@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T18:43:20+08:00",
+    "generated": "2026-12-29T18:44:11+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -19635,8 +19635,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "刷新单个文字外框（AI 入口，无交互）。\n  box-ent: 外框 ename（需有 xdata MINI-TEXT/TBOX 标记），\n  按文字当前大小重算框。\n  返回成功 t，失败 nil。",
-      "returns": "t 或 nil"
+      "doc": "刷新单个文字外框（AI 入口，无交互）。\n  box-ent: 外框 ename（需有 xdata MINI-TEXT/TBOX 标记），\n  按文字当前大小重算框。\n  返回成功 t，失败 nil。\n  示例: (@text:ai-tbox-refresh box-ent)",
+      "returns": "t 或 nil",
+      "example": "(@text:ai-tbox-refresh box-ent)"
     },
     {
       "name": "@text:ai-tbox-refresh-all",
@@ -19645,7 +19646,7 @@
       "local_name": "ai-tbox-refresh-all",
       "params": [],
       "source_file": "at-text/text-edit.lsp",
-      "line": 625,
+      "line": 627,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",

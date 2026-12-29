@@ -607,8 +607,10 @@
   "刷新单个文字外框（AI 入口，无交互）。
   box-ent: 外框 ename（需有 xdata MINI-TEXT/TBOX 标记），
   按文字当前大小重算框。
-  返回成功 t，失败 nil。"
+  返回成功 t，失败 nil。
+  示例: (@text:ai-tbox-refresh box-ent)"
   "t 或 nil"
+  "(@text:ai-tbox-refresh box-ent)"
   (if (and (setq dx (entget box-ent))
            (member (cdr (assoc 0 dx)) (list "LWPOLYLINE" "POLYLINE"))
            (assoc 1001 dx)

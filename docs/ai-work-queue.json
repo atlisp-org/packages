@@ -9,11 +9,11 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 49,
+      "total": 47,
       "by_kind": {
         "compliance-mapping": 25,
-        "example-missing": 12,
-        "returns-missing": 12
+        "example-missing": 11,
+        "returns-missing": 11
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -462,19 +462,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:@pm:ai-merge-dwgs",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @pm:ai-merge-dwgs 补可执行的调用示例",
-      "evidence": {
-        "entry": "@pm:ai-merge-dwgs",
-        "package": "at-pm",
-        "source_file": "at-pm/merge-dwgs.lsp",
-        "line": 32
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:@pm:ai-open-folder",
       "kind": "example-missing",
       "priority": "P2",
@@ -614,19 +601,6 @@
         "package": "at-pm",
         "source_file": "at-pm/frame.lsp",
         "line": 272
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:@pm:ai-merge-dwgs",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 @pm:ai-merge-dwgs 明确返回值说明",
-      "evidence": {
-        "entry": "@pm:ai-merge-dwgs",
-        "package": "at-pm",
-        "source_file": "at-pm/merge-dwgs.lsp",
-        "line": 32
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T19:32:52+08:00",
+    "generated": "2026-12-29T19:33:55+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -15806,7 +15806,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：把多个 dwg 文件作为块参照合并进当前图形，返回 ename 列表，空列表表示无成功。\nfiles: 完整路径的 dwg 文件列表，如 (\"C:/a.dwg\" \"C:/b.dwg\")\npt: 各文件插入点 (x y z)，nil 用原点\nlayout: 0/\"Model\" 模型空间，或布局名（图纸空间）\n示例: (@pm:ai-merge-dwgs (list \"D:/a.dwg\") '(0 0 0) 0)"
+      "doc": "AI 调用入口：把多个 dwg 文件作为块参照合并进当前图形。\nfiles: 完整路径的 dwg 文件列表，如 (\"C:/a.dwg\" \"C:/b.dwg\")\npt: 各文件插入点 (x y z)，nil 用原点\nlayout: 0/\"Model\" 模型空间，或布局名（图纸空间）",
+      "returns": "成功合并的图块 ename 列表；无成功文件时返回空列表。",
+      "example": "(@pm:ai-merge-dwgs (list \"D:/a.dwg\" \"D:/b.dwg\") '(0 0 0) 0)"
     },
     {
       "name": "@pm:ai-meta-json",

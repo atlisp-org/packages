@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T19:13:38+08:00",
+    "generated": "2026-12-29T19:14:38+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -1645,8 +1645,8 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：两点画门（门框+门扇+开启弧）。\np1/p2: 门洞两端点。\nt: 墙厚（nil 取 240）。\nside: 1 朝 p1→p2 方向左侧开启 / -1 右侧（nil 取 1）。\nleaves: 1 单扇 / 2 双扇（nil 取 1）。",
-      "returns": "图元 ename 列表；参数非法返回 nil。",
+      "doc": "AI 入口：两点画门（门框+门扇+开启弧）。\np1/p2: 门洞两端点（三维点自动取 XY）。\nth: 墙厚（nil 取 240）。\nside: 1 朝 p1→p2 方向左侧开启 / -1 右侧（nil 取 1）。\nleaves: 1 单扇 / 2 双扇（nil 取 1）。",
+      "returns": "返回新建门图元 ename 列表（门框多段线 + 门扇线与开启弧，单扇 3 个、双扇 5 个）；p1/p2 缺失或门洞长度小于 10 时返回 nil。",
       "example": "(at-arch:ai-door '(0 0) '(900 0) 240 1 1)"
     },
     {

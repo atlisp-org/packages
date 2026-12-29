@@ -293,7 +293,7 @@
    键：图层/块/颜色/类型/线型/线宽(宽度)/半径/直径/样式；多条件 AND，值内 OR 用 |，
    顶层 OR 用 ;，取反用 != 或 <>；通配符；颜色支持多值 1,3 与 bylayer/随层。
    filter：过滤表达式，nil 表示全图"
-  "ename 列表，失败返回 nil"
+  "ename 列表（filter 为 nil 时返回全图图元）；无匹配图元时返回 nil"
   "(at-select:ai-quick \"图层=墙,颜色=1\")"
   (if (null filter)
       (pickset:to-list (ssget "_X"))

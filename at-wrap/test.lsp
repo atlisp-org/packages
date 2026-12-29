@@ -116,6 +116,19 @@
   (at-wrap:test-near "用量-opts 覆盖密度"
                      (cdr (assoc "density" res)) 2.5 1e-9)
 
+  ;; 波纹节蛇形点表
+  (setq res (at-wrap:ripple-points '(0 -10 0) '(0 10 0) '(1 0 0) 2.0 8 2))
+  (at-wrap:test-check "ripple 点数" (= 9 (length res)))
+  (at-wrap:test-check "ripple 起点"
+                      (equal '(0.0 -10.0 0.0) (car res)))
+  (at-wrap:test-check "ripple 终点"
+                      (equal '(0.0 10.0 0.0) (car (reverse res))))
+  (at-wrap:test-near "ripple 波峰偏移" (car (nth 1 res)) 2.0 1e-9)
+  (at-wrap:test-near "ripple 波谷偏移" (car (nth 3 res)) -2.0 1e-9)
+  (at-wrap:test-check "ripple 非法参数"
+                      (null (at-wrap:ripple-points '(0 0 0) '(0 1 0)
+                                                   '(1 0 0) 0.0 8 2)))
+
   (princ (strcat "\n=== 自测完成: 通过 "
                  (itoa at-wrap:*test-pass*)
                  " / 失败 " (itoa at-wrap:*test-fail*)

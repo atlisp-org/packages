@@ -40,7 +40,11 @@
     预览结束统一删除临时图元；缺少 `ui:dyndraw` 或预览失败时跳过预览不阻塞生成。
   - `at-wrap:cmd-draw` 在输入宽度/侧向/图层/间距后先调用预览，确认后再 `ai-draw`
     在曲线上正式生成。
-- [ ] P1 真实闭口波纹管节距波纹：用多段圆弧/蛇形短线表现波纹节，而非直线横线。
+- [x] P1 真实闭口波纹管节距波纹：用多段圆弧/蛇形短线表现波纹节，而非直线横线。
+  - `at-wrap:ripple-points` 纯逻辑生成跨带方向的蛇形点表（沿切向正弦起伏，
+    幅值 `min(带宽*8%, 节距*25%)`，8 段 2 周期）；`at-wrap:ripple-lines` 按节距
+    生成波纹节 LWPOLYLINE（最多 2000 条），`closed-corrugated` 纹理改用该模式，
+    带边界/中线/封口/UNDO/xdata 契约不变；`test.lsp` 补充波纹点表自测。
 - [x] P1 材料用量换算：按带宽/厚度/节距换算面积、重量或米数（配置材料密度/单价）。
   - 配置 `@wrap:thickness` / `@wrap:pitch` / `@wrap:density` / `@wrap:price`。
   - `at-wrap:calc-usage` 纯逻辑换算（节距 >0 按螺旋缠绕折算带材长度），

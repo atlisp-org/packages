@@ -15,7 +15,7 @@
 | PVC花缠 | `(at-wrap:cmd-draw "pvc")` | 沿曲线双线包覆 + 带内交替斜线纹理 |
 | 绒布花缠 | `(at-wrap:cmd-draw "cloth")` | 沿曲线双线包覆 + 带内横向纹理 |
 | 波纹管 | `(at-wrap:cmd-draw "corrugated")` | 双线 + 两端封口 + 波节横线 |
-| 闭口波纹管 | `(at-wrap:cmd-draw "closed-corrugated")` | 双线 + 两端封口 + 中线 + 波节横线 |
+| 闭口波纹管 | `(at-wrap:cmd-draw "closed-corrugated")` | 双线 + 两端封口 + 中线 + 蛇形波纹节 |
 | 海绵/袖套 | `(at-wrap:cmd-draw "sponge")` | 双线带 |
 | 通用管 | `(at-wrap:cmd-draw "tube")` | 双线 + 两端封口 + 中线 |
 | 包覆材料统计 | `(at-wrap:cmd-stats)` | 选择对象 → 长度汇总，可选插入物料统计表 |
@@ -32,7 +32,7 @@
 | `pvc` | `WRAP-PVC` | 1 | Continuous | 交替斜线（zigzag） |
 | `cloth` | `WRAP-CLOTH` | 6 | Continuous | 横线（cross） |
 | `corrugated` | `WRAP-CORR` | 4 | DASHED | 波节横线（cross） |
-| `closed-corrugated` | `WRAP-CORR-CLOSED` | 4 | Continuous | 中线 + 波节横线 |
+| `closed-corrugated` | `WRAP-CORR-CLOSED` | 4 | Continuous | 中线 + 蛇形波纹节（LWPOLYLINE） |
 | `sponge` | `WRAP-SPONGE` | 3 | Continuous | 无 |
 | `tube` | `WRAP-TUBE` | 7 | Continuous | 中线 |
 
@@ -132,6 +132,9 @@
   4 倍偏移距离（miter limit=4）；闭合曲线按闭合顶点循环斜接。
 - 纹理按距起点的绝对距离步进（`interval`），沿曲线局部切向定位，
   因此圆弧/样条上的纹理随曲线转向。
+- 闭口波纹管的波纹节由 `at-wrap:ripple-lines` 生成：每节为跨带方向的
+  蛇形多段线（沿切向正弦起伏，8 段 2 周期，幅值取带宽 8% 与节距 25% 的较小值），
+  替代直线横线；点表生成由纯逻辑 `at-wrap:ripple-points` 完成。
 - 失败统一返回 `nil` 并用 `princ` 输出原因；`ai-draw` 整体包在
   `_.UNDO Begin/End` 中并用 `vl-catch-all-apply` 保护。
 

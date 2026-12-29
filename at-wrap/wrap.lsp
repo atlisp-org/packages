@@ -331,6 +331,94 @@
               cnt (1+ cnt)))
       (if res (reverse res) nil))))
 
+(defun at-wrap:ripple-points (p1 p2 dir amp segs cycles
+                               / n i f base ang off p res)
+  "内部：生成一个波纹节的蛇形点表（纯逻辑，跨带方向 p1→p2，沿切向 dir 起伏）。
+  p1/p2: 波纹节两端三维点（带两侧边界点）；dir: 单位切向量；
+  amp: 波动幅值（沿切向）；segs: 分段数（>=2）；cycles: 波动周期数。
+  返回: 点表（segs+1 个三维点），参数无效返回 nil。
+  示例: (at-wrap:ripple-points '(0 -10 0) '(0 10 0) '(1 0 0) 2.0 8 2)"
+  "点表或 nil"
+  "(at-wrap:ripple-points '(0 -10 0) '(0 10 0) '(1 0 0) 2.0 8 2)"
+  (if (or (null p1) (null p2) (null dir)
+          (not (numberp amp)) (<= amp 0.0)
+          (not (integerp segs)) (< segs 2)
+          (not (numberp cycles)) (<= cycles 0.0))
+      nil
+    (progn
+      (setq n (fix segs)
+            i 0
+            res nil)
+      (while (<= i n)
+        (setq f (/ (float i) (float n))
+              base (at-wrap:lerp p1 p2 f)
+              ang (* 2.0 pi cycles f)
+              off (* amp (sin ang)))
+        (setq p (list (+ (car base) (* (car dir) off))
+                      (+ (cadr base) (* (cadr dir) off))
+                      (+ (caddr base) (* (caddr dir) off))))
+        (setq res (cons p res)
+              i (1+ i)))
+      (reverse res))))
+
+(defun at-wrap:ripple-lines (ent opts width
+                             / rg e len s en loop side interval half typ
+                               loc layer color lt amp segs cycles
+                               offA offB d cnt res p1 p2 tx pts pl)
+  "内部：沿带内按节距生成波纹节（蛇形短线 LWPOLYLINE，替代直线横线）。
+  ent: 曲线；opts: 选项 alist（同 ai-strip，可含 interval/side）；
+  width: 包覆带宽度。
+  返回: 新建波纹节 ename 表（最多 2000 条）或 nil。
+  示例: (at-wrap:ripple-lines (car (entsel)) nil 100.0)"
+  "ename 表或 nil"
+  "(at-wrap:ripple-lines (car (entsel)) nil 100.0)"
+  (setq rg (at-wrap:range ent opts))
+  (if (or (null rg) (not (numberp width)) (<= width 0.0))
+      nil
+    (progn
+      (setq e (nth 0 rg)
+            len (nth 1 rg)
+            s (nth 2 rg)
+            en (nth 3 rg)
+            loop (nth 4 rg)
+            side (strcase (at-wrap:trim
+                           (if (stringp (at-wrap:opt opts "side" nil))
+                               (at-wrap:opt opts "side" "both")
+                             "both")))
+            interval (at-wrap:resolve-interval opts width)
+            half (/ (float width) 2.0)
+            typ (at-wrap:dxftype e))
+      (if (not (member side '("LEFT" "RIGHT")))
+          (setq side "BOTH"))
+      (setq offA (if (= side "BOTH") half 0.0)
+            offB (if (= side "LEFT") half (- half)))
+      (setq loc (at-wrap:common opts)
+            layer (nth 0 loc)
+            color (nth 1 loc)
+            lt (nth 2 loc))
+      (setq amp (min (* width 0.08) (* interval 0.25))
+            segs 8
+            cycles 2.0)
+      (if (<= amp 1e-6) (setq amp (* width 0.05)))
+      (setq d (+ s interval)
+            cnt 0
+            res nil)
+      (while (and (< cnt 2000) (< d en))
+        (setq p1 (at-wrap:side-point e d len typ offA)
+              p2 (at-wrap:side-point e d len typ offB))
+        (if (and p1 p2)
+            (progn
+              (setq tx (at-wrap:tangent-at e d len typ)
+                    pts (at-wrap:ripple-points p1 p2 tx amp segs cycles))
+              (if pts
+                  (progn
+                    (setq pl (at-wrap:make-lwpoly
+                              pts layer color lt nil))
+                    (if pl (setq res (cons pl res)))))))
+        (setq d (+ d interval)
+              cnt (1+ cnt)))
+      (if res (reverse res) nil))))
+
 (defun at-wrap:ai-strip (ent width opts
                          / e w opts2 rg len s en loop side style
                            half step pts left right loc layer color
@@ -469,7 +557,7 @@
               ((= kname "corrugated")
                (setq tex (at-wrap:texture-lines ent eff w "cross")))
               ((= kname "closed-corrugated")
-               (setq tex (at-wrap:texture-lines ent eff w "cross")))
+               (setq tex (at-wrap:ripple-lines ent eff w)))
               (t (setq tex nil)))
             (if tex (setq res (append res tex)))))
       res)))
@@ -481,7 +569,7 @@
         \"pvc\"（PVC花缠，带内交替斜线纹理）
         \"cloth\"（绒布花缠，带内横向纹理）
         \"corrugated\"（波纹管，双线+封口+波节横线）
-        \"closed-corrugated\"（闭口波纹管，双线+封口+中线+波节横线）
+        \"closed-corrugated\"（闭口波纹管，双线+封口+中线+蛇形波纹节）
         \"sponge\"（海绵/袖套，双线带）
         \"tube\"（通用管，双线+封口+中线）
   opts: 字符串键 alist（可为 nil），键同 at-wrap:ai-strip，另有

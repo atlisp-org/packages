@@ -214,10 +214,9 @@ max-radius(图形单位) / visibility(m) / co(ppm) / temp(°C) / ambient-temp / 
 
 (defun at-evac:ai-compare (scenarios / rows results item name params res)
   "运行多场景对比，返回 ((\"rows\" . 二维表) (\"results\" . ((名称 . 结果) ...))).
-scenarios: ((("name" . "场景A") ("params" . params)) ...)。
-示例: (at-evac:ai-compare (list (list (cons \"name\" \"A\") (cons \"params\" p1))))"
+scenarios: 场景列表，每项为 ((\"name\" . 名称) (\"params\" . 参数alist))。"
   "alist 或 nil"
-  "(at-evac:ai-compare scenarios)"
+  "(at-evac:ai-compare (list (list (cons \"name\" \"A\") (cons \"params\" nil))))"
   (if (null scenarios)
     (progn (princ "\nat-evac: 场景列表为空。") nil)
     (progn

@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 118,
+      "total": 116,
       "by_kind": {
         "compliance-mapping": 26,
         "docstring-missing": 1,
-        "example-missing": 49,
-        "returns-missing": 42
+        "example-missing": 48,
+        "returns-missing": 41
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -850,20 +850,7 @@
         "entry": "at-evac:ai-cae-demo",
         "package": "at-evac",
         "source_file": "at-evac/cae.lsp",
-        "line": 398
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:at-evac:ai-compare",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-evac:ai-compare 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-evac:ai-compare",
-        "package": "at-evac",
-        "source_file": "at-evac/cae.lsp",
-        "line": 215
+        "line": 397
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1396,20 +1383,7 @@
         "entry": "at-evac:ai-cae-demo",
         "package": "at-evac",
         "source_file": "at-evac/cae.lsp",
-        "line": 398
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-evac:ai-compare",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-evac:ai-compare 明确返回值说明",
-      "evidence": {
-        "entry": "at-evac:ai-compare",
-        "package": "at-evac",
-        "source_file": "at-evac/cae.lsp",
-        "line": 215
+        "line": 397
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

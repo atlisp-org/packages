@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T08:41:28+08:00",
+    "generated": "2026-12-29T08:43:49+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -9924,7 +9924,7 @@
         "report-file"
       ],
       "source_file": "at-evac/cae.lsp",
-      "line": 398,
+      "line": 397,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9943,7 +9943,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "运行多场景对比，返回 ((\"rows\" . 二维表) (\"results\" . ((名称 . 结果) ...))).\nscenarios: ((("
+      "doc": "运行多场景对比，返回 ((\"rows\" . 二维表) (\"results\" . ((名称 . 结果) ...))).\nscenarios: 场景列表，每项为 ((\"name\" . 名称) (\"params\" . 参数alist))。",
+      "returns": "alist 或 nil",
+      "example": "(at-evac:ai-compare (list (list (cons \"name\" \"A\") (cons \"params\" nil))))"
     },
     {
       "name": "at-evac:ai-simulate",

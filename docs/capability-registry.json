@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T21:01:38+08:00",
+    "generated": "2026-12-29T21:03:14+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",

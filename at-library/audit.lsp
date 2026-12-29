@@ -235,9 +235,9 @@ unknown（未入库，suggestions 给图库搜索建议）。"
 (defun at-library:ai-replace-block (old new / newblk ss i e d n)
   "把当前图纸中所有块名 OLD 的块参照替换为 NEW。
 NEW 可为目标块名，或图库 id（会自动载入块定义）。
-返回替换的块参照数量；目标无法载入时返回 nil。
-只改块参照，不删除旧块定义（避免影响其他引用/属性）。
-示例：(at-library:ai-replace-block \"旧块名\" \"园林/各式亭子/A木亭\")"
+只改块参照，不删除旧块定义（避免影响其他引用/属性）。"
+  "返回替换的块参照数量；目标无法载入时返回 nil。"
+  "(at-library:ai-replace-block \"旧块名\" \"园林/各式亭子/A木亭\")"
   (if (or (null old) (null new) (= old new))
       0
       (progn

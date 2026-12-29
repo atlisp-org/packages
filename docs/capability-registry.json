@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T08:08:40+08:00",
+    "generated": "2026-12-29T08:09:35+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -17716,7 +17716,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：标注线段长度（中点长度文字），无交互、不弹窗。\n  ents: 线型图元列表（选择集或 ename 列表）；prefix: 前缀（nil = 无）；\n  suffix: 后缀（nil = 无）；layer: 文字图层（nil = 当前图层）。\n  return: ((实体 长度 文字图元) ...) 列表；无线型实体返回 nil。\n  示例: (at-stat:ai-text-length (ssget \"x\" '((0 . \"LINE\"))) \"L=\" \"\" nil)"
+      "doc": "AI 调用入口：标注线段长度（中点长度文字），无交互、不弹窗。\n  ents: 线型图元列表（选择集或 ename 列表）；prefix: 前缀（nil = 无）；\n  suffix: 后缀（nil = 无）；layer: 文字图层（nil = 当前图层）。",
+      "returns": "((实体 长度 文字图元) ...) 列表；无线型实体返回 nil。",
+      "example": "示例: (at-stat:ai-text-length (ssget \"x\" '((0 . \"LINE\"))) \"L=\" \"\" nil)"
     },
     {
       "name": "at-stat:ai-text-list",

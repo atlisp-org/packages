@@ -52,9 +52,9 @@
 (defun at-stat:ai-text-length (ents prefix suffix layer / res)
   "AI 调用入口：标注线段长度（中点长度文字），无交互、不弹窗。
   ents: 线型图元列表（选择集或 ename 列表）；prefix: 前缀（nil = 无）；
-  suffix: 后缀（nil = 无）；layer: 文字图层（nil = 当前图层）。
-  return: ((实体 长度 文字图元) ...) 列表；无线型实体返回 nil。
-  示例: (at-stat:ai-text-length (ssget \"x\" '((0 . \"LINE\"))) \"L=\" \"\" nil)"
+  suffix: 后缀（nil = 无）；layer: 文字图层（nil = 当前图层）。"
+  "((实体 长度 文字图元) ...) 列表；无线型实体返回 nil。"
+  "示例: (at-stat:ai-text-length (ssget \"x\" '((0 . \"LINE\"))) \"L=\" \"\" nil)"
   (setq res (at-stat:mark-lengths (at-stat:to-ents ents) prefix suffix layer))
   (if res res nil))
 

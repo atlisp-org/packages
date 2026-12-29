@@ -372,9 +372,9 @@
 (defun at-stat:ai-area-analyze (zones shared-area table / data mx my p)
   "AI 调用入口：标准层面积分摊表（分摊面积按比例分配），无交互、不弹窗。
   zones: 点列表（每点位于一个封闭区域内）；shared-area: 分摊面积合计（nil = 0）；
-  table: t = 在图纸左下角附近额外绘制表格。
-  return: 二维矩阵 ((编号 面积 分摊面积) ... 合计行)；未找到区域返回 nil。
-  示例: (at-stat:ai-area-analyze '((5000 4000) (9000 6000)) 20.0 nil)"
+  table: t = 在图纸左下角附近额外绘制表格。"
+  "二维矩阵 ((编号 面积 分摊面积) ... 合计行)；未找到区域返回 nil。"
+  "示例: (at-stat:ai-area-analyze '((5000 4000) (9000 6000)) 20.0 nil)"
   (setq data (at-stat:area-analyze-data zones shared-area))
   (if (and table data)
       (progn

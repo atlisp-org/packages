@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T07:59:45+08:00",
+    "generated": "2026-12-29T08:00:56+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -17230,7 +17230,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：标准层面积分摊表（分摊面积按比例分配），无交互、不弹窗。\n  zones: 点列表（每点位于一个封闭区域内）；shared-area: 分摊面积合计（nil = 0）；\n  table: t = 在图纸左下角附近额外绘制表格。\n  return: 二维矩阵 ((编号 面积 分摊面积) ... 合计行)；未找到区域返回 nil。\n  示例: (at-stat:ai-area-analyze '((5000 4000) (9000 6000)) 20.0 nil)"
+      "doc": "AI 调用入口：标准层面积分摊表（分摊面积按比例分配），无交互、不弹窗。\n  zones: 点列表（每点位于一个封闭区域内）；shared-area: 分摊面积合计（nil = 0）；\n  table: t = 在图纸左下角附近额外绘制表格。",
+      "returns": "二维矩阵 ((编号 面积 分摊面积) ... 合计行)；未找到区域返回 nil。",
+      "example": "示例: (at-stat:ai-area-analyze '((5000 4000) (9000 6000)) 20.0 nil)"
     },
     {
       "name": "at-stat:ai-area-net",

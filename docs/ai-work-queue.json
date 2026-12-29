@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 166,
+      "total": 164,
       "by_kind": {
         "compliance-mapping": 26,
         "docstring-missing": 1,
-        "example-missing": 73,
-        "returns-missing": 66
+        "example-missing": 72,
+        "returns-missing": 65
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -1167,19 +1167,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:at-stat:ai-area-analyze",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-stat:ai-area-analyze 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-stat:ai-area-analyze",
-        "package": "at-stat",
-        "source_file": "at-stat/area.lsp",
-        "line": 372
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:at-stat:ai-area-text",
       "kind": "example-missing",
       "priority": "P2",
@@ -2021,19 +2008,6 @@
         "package": "at-select",
         "source_file": "at-select/quick-sel.lsp",
         "line": 799
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-stat:ai-area-analyze",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-stat:ai-area-analyze 明确返回值说明",
-      "evidence": {
-        "entry": "at-stat:ai-area-analyze",
-        "package": "at-stat",
-        "source_file": "at-stat/area.lsp",
-        "line": 372
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

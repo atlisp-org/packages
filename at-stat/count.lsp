@@ -272,9 +272,9 @@
 
 (defun at-stat:ai-total-length (layers out-file / data)
   "AI 调用入口：长度分层统计（按图层汇总线型实体长度），无交互、不弹窗。
-  layers: 图层名列表（nil = 全部图层）；out-file: 输出文件路径（nil = 不写文件）。
-  return: 二维矩阵 ((图层 长度) ...)；无数据返回 nil。
-  示例: (at-stat:ai-total-length '(\"WALL\") nil)"
+  layers: 图层名列表（nil = 全部图层）；out-file: 输出文件路径（nil = 不写文件）。"
+  "二维矩阵 ((图层 长度) ...)；无数据返回 nil。"
+  "示例: (at-stat:ai-total-length '(\"WALL\") nil)"
   (setq data (at-stat:length-by-layer layers))
   (if (and out-file data)
       (at-stat:write-table-file (cons '("图层" "长度") data) out-file))

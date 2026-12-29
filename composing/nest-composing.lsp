@@ -287,8 +287,9 @@
 (defun composing:ai-nest (items sheet-w sheet-h gap rotate)
   "AI 调用入口：FFD + MaxRects 矩形嵌套排版，无交互，失败返回 nil。
 参数: items ((宽 高 数量)...)、sheet-w/sheet-h 板尺寸、gap 件间距、
-      rotate T 允许旋转 90° / nil 不允许。
-示例: (composing:ai-nest '((400 300 5) (600 200 3)) 1220 2440 10 T)"
+      rotate T 允许旋转 90° / nil 不允许。"
+  "排版结果 ((版次 (件号 x y 宽 高 旋转) ...) ...)；参数无效或无可排之件（件清单为空、或件均超过板材尺寸）时返回 nil"
+  "(composing:ai-nest '((400 300 5) (600 200 3)) 1220 2440 10 T)"
   (if (not (and (listp items)
                 (numberp sheet-w)
                 (numberp sheet-h)
@@ -319,8 +320,11 @@
 
 (defun composing:ai-nest-draw (nest gap / ents off box sw sh p0 p1 rect item
                                idx x y w h cpt txth kerf free)
-  "AI 调用入口：把 ai-nest 排版结果画到 CAD，返回图元名列表。
-参数: nest 为 ai-nest 返回结构、gap 为件间距；每板一矩形框 + 每件一矩形 + 件号文字。"
+  "AI 调用入口：把 ai-nest 排版结果画到 CAD，无交互。
+参数: nest 为 ai-nest 返回结构 ((版次 (件号 x y 宽 高 旋转) ...) ...)、gap 为件间距。
+每板绘制板框矩形、各件矩形、件号文字、切缝线及余料矩形框与\"余料\"文字。"
+  "返回所绘制全部图元的 ename 列表（板框矩形、件矩形、件号文字、切缝线、余料框、\"余料\"文字）；nest 为空（无板）时返回 nil。"
+  "(composing:ai-nest-draw (composing:ai-nest '((400 300 5) (600 200 3)) 1220 2440 10 T) 10)"
   (if (not (numberp gap))
       (setq gap 0))
   (setq kerf (if (and (numberp composing:*nest-kerf*)

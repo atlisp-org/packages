@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T08:31:09+08:00",
+    "generated": "2026-12-29T10:42:31+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -451,7 +451,7 @@
     },
     {
       "name": "dev-tools",
-      "version": "1.3.98",
+      "version": "1.3.99",
       "category": "DevelopTools",
       "description": "@lisp package develop and publish tools. It can create compile upload and publish you package.",
       "ai_entries": 0
@@ -5091,7 +5091,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：按层变色：把指定图层上的全部实体批量变色（color nil=变随层）\n   layer：图层名（支持通配符，如 \"WALL*\"）\n   color：颜色数（0~255，>255 真彩色），nil=变随层\n   \"改动的图元数，图层不存在返回 nil\"\n   \"(at-color:ai-by-layer-color \"WALL\" 1)\""
+      "doc": "AI 入口：按层变色：把指定图层上的全部实体批量变色（color nil=变随层）\n   layer：图层名（支持通配符，如 \"WALL*\"）\n   color：颜色数（0~255，>255 真彩色），nil=变随层",
+      "returns": "改动的图元数，图层不存在返回 nil",
+      "example": "(at-color:ai-by-layer-color \"WALL\" 1)"
     },
     {
       "name": "at-color:ai-change",
@@ -5108,7 +5110,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：全能变色（对应 iMini 一键变色）\n   ents：选择集或 ename 列表，nil=全图\n   mode：\"color\"=变指定颜色 / \"map\"=按映射变色 / \"bylayer\"=变随层\n   param：mode=color 时颜色数（0~255，>255 真彩色，-1 随层）；\n   mode=map 时映射表 ((原色 . 新色) ...)，如 ((1 . 2) (3 . 4))；mode=bylayer 传 nil\n   \"改动的图元数，失败返回 nil\"\n   \"(at-color:ai-change nil \"color\" 1)\""
+      "doc": "AI 入口：全能变色（对应 iMini 一键变色）\n   ents：选择集或 ename 列表，nil=全图\n   mode：\"color\"=变指定颜色 / \"map\"=按映射变色 / \"bylayer\"=变随层\n   param：mode=color 时颜色数（0~255，>255 真彩色，-1 随层）；\n   mode=map 时映射表 ((原色 . 新色) ...)，如 ((1 . 2) (3 . 4))；mode=bylayer 传 nil",
+      "returns": "改动的图元数（整数，0 表示没有图元被改动）；ents/mode 无效、未知 mode 或 mode=color 时 param 非数字返回 nil",
+      "example": "(at-color:ai-change nil \"color\" 1)"
     },
     {
       "name": "at-color:ai-color-mode",
@@ -6880,7 +6884,7 @@
         "pt"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 593,
+      "line": 594,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -7075,7 +7079,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1982,
+      "line": 1984,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -7094,7 +7098,7 @@
         "layer"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1562,
+      "line": 1563,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -7344,7 +7348,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1301,
+      "line": 1302,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -7580,7 +7584,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1178,
+      "line": 1179,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -7617,7 +7621,7 @@
         "idx"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 796,
+      "line": 797,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -7695,7 +7699,7 @@
         "make-3d"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 677,
+      "line": 678,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -7713,7 +7717,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1364,
+      "line": 1365,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -7824,7 +7828,7 @@
         "ents"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2068,
+      "line": 2070,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -7918,7 +7922,7 @@
         "depth"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1734,
+      "line": 1736,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8092,7 +8096,7 @@
         "tol"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2395,
+      "line": 2397,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8338,7 +8342,7 @@
         "mode"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 885,
+      "line": 886,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8609,7 +8613,7 @@
         "side"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2497,
+      "line": 2499,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8760,7 +8764,7 @@
         "arg"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1111,
+      "line": 1112,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8779,7 +8783,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1455,
+      "line": 1456,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8797,7 +8801,7 @@
         "inners"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2239,
+      "line": 2241,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8817,7 +8821,7 @@
         "ltype"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2208,
+      "line": 2210,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8836,7 +8840,7 @@
         "layer"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2173,
+      "line": 2175,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -8898,7 +8902,7 @@
       "write": true,
       "origin": "pkg-files",
       "doc": "AI 调用：批量修改多段线宽度\n参数: ents 图元或列表, width 宽度, head-tail nil=统一宽度,\n      数字=尾宽(首宽取 width), (首宽 尾宽)=逐段变宽",
-      "returns": "修改成功的图元名列表或 nil",
+      "returns": "返回成功修改宽度的多段线图元名列表（按输入顺序，仅含修改成功的项）；\nents 为空、width 为 nil、图元不支持宽度修改或全部修改失败时返回 nil。",
       "example": "(at-edit:ai-pwidth (ssget \"_X\" '((0 . \"LWPOLYLINE,POLYLINE\"))) 2.0 nil)"
     },
     {
@@ -8913,12 +8917,12 @@
         "del-src"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1626,
+      "line": 1627,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
       "doc": "AI 调用：把实体做成块并原地替换，返回块引用图元名\n参数: ents 图元或列表, name 块名, basept 基点(nil=首实体起点),\n      del-src 删除原实体(nil=t)",
-      "returns": "块引用图元名或 nil",
+      "returns": "返回新建 INSERT 块引用的图元名（del-src 为 nil 时保留原实体副本）；\nents 为空、name 为空或非字符串、块名已存在、创建块或插入失败、结果图元不是 INSERT 时返回 nil。",
       "example": "(at-edit:ai-quick-block (ssget \"_X\" '((0 . \"LINE\"))) \"MYBLK\" '(0.0 0.0 0.0) t)"
     },
     {
@@ -9067,12 +9071,12 @@
         "tol"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1245,
+      "line": 1246,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
       "doc": "AI 调用：面域炸开并连接为多段线，返回新多段线列表\n参数: ents 面域图元或列表, tol 弦高(nil=1.0)",
-      "returns": "新多段线列表或 nil",
+      "returns": "返回新建多段线(LWPOLYLINE)图元名列表；ents 为空或没有可转换的面域时返回 nil。可转换的面域炸开后原面域被删除，边界链按 tol 简化(tol<=0 保留弧段)后在原图层生成一个或多个多段线。",
       "example": "(at-edit:ai-region2pline (list (entlast)) 1.0)"
     },
     {
@@ -9564,7 +9568,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1765,
+      "line": 1767,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9581,7 +9585,7 @@
         "state"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2103,
+      "line": 2105,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -9920,7 +9924,7 @@
         "report-file"
       ],
       "source_file": "at-evac/cae.lsp",
-      "line": 398,
+      "line": 397,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9939,7 +9943,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "运行多场景对比，返回 ((\"rows\" . 二维表) (\"results\" . ((名称 . 结果) ...))).\nscenarios: ((("
+      "doc": "运行多场景对比，返回 ((\"rows\" . 二维表) (\"results\" . ((名称 . 结果) ...))).\nscenarios: 场景列表，每项为 ((\"name\" . 名称) (\"params\" . 参数alist))。",
+      "returns": "结果 alist 或 nil：返回 ((\"rows\" . 二维表) (\"results\" . ((名称 . 结果alist) ...)))；rows 首行为表头、每个场景一行（仿真失败记 FAILED），results 仅含仿真成功的场景；scenarios 为空或 nil 时返回 nil。",
+      "example": "(at-evac:ai-compare (list (list (cons \"name\" \"A\") (cons \"params\" nil))))"
     },
     {
       "name": "at-evac:ai-simulate",
@@ -16049,7 +16055,7 @@
         "tol"
       ],
       "source_file": "at-purge/purge-extra.lsp",
-      "line": 897,
+      "line": 901,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -16067,11 +16073,13 @@
         "ss"
       ],
       "source_file": "at-purge/purge-extra.lsp",
-      "line": 362,
+      "line": 366,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：清理短线、孤立点、空文字\n   min-len：短线阈值（长度小于它的线/多段线边被删除）；ss：选择集或图元列表，nil=全图\n   \"((:lines n) (:polylines n) (:points n) (:texts n))，失败返回 nil\"\n   \"(at-purge:ai-clean-lines 10)\""
+      "doc": "AI 入口：清理短线、孤立点、空文字\n   min-len：短线阈值（长度小于它的线/多段线边被删除）；ss：选择集或图元列表，nil=全图",
+      "returns": "清理数量关联表：(((:lines) . 删除线数) ((:polylines) . 清理的多段线数) ((:points) . 删除点数) ((:texts) . 删除空文字数))，多段线整条删除或清理了短线边均计 1；无图元（ss 为空且图中无实体）时返回 nil",
+      "example": "(at-purge:ai-clean-lines 10 nil)"
     },
     {
       "name": "at-purge:ai-del-dicts",
@@ -16082,7 +16090,7 @@
         "names"
       ],
       "source_file": "at-purge/purge-extra.lsp",
-      "line": 1004,
+      "line": 1008,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -16101,7 +16109,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：一键清理：purge 未引用的 图层/块/文字样式/线型 + 清理空块 + 合并重复块（几何相同）\n   what：\"layer\"/\"blk\"/\"style\"/\"ltype\"，nil=全部类型\n   \"((:layers n) (:blks n) (:styles n) (:ltypes n) (:empties n) (:dups n))，失败返回 nil\"\n   \"(at-purge:ai-quick nil)\""
+      "doc": "AI 入口：一键清理：purge 未引用的 图层/块/文字样式/线型 + 清理空块 + 合并重复块（几何相同）\n   what：\"layer\"/\"blk\"/\"style\"/\"ltype\"，nil=全部类型",
+      "returns": "清理统计表 ((\"layers\" . n) (\"blks\" . n) (\"styles\" . n) (\"ltypes\" . n) (\"empties\" . n) (\"dups\" . n))；未知类型返回 nil",
+      "example": "(at-purge:ai-quick nil)"
     },
     {
       "name": "at-purge:ai-union-lines",
@@ -16114,7 +16124,7 @@
         "policy"
       ],
       "source_file": "at-purge/purge-extra.lsp",
-      "line": 1244,
+      "line": 1248,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -16637,14 +16647,17 @@
       "namespace": "at-select",
       "local_name": "ai-chain",
       "params": [
-        "start-ent"
+        "start-ent",
+        "tol"
       ],
       "source_file": "at-select/quick-sel.lsp",
       "line": 544,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 入口：从给定实体出发，沿首尾相接的链选出整条链\n   start-ent：起始曲线实体；tol：端点容差（nil 用 1e-6）\n   \"链上 ename 列表（含起始实体），失败返回 nil\"\n   \"(at-select:ai-chain (car (entsel)) 0.001)\""
+      "doc": "AI 入口：从给定实体出发，沿首尾相接的链选出整条链。\n   start-ent：起始曲线实体；tol：端点容差（nil 或负数用 1e-6）",
+      "returns": "链上 ename 列表（含起始实体）；start-ent 非曲线实体时返回 nil",
+      "example": "(at-select:ai-chain (car (at-select:ai-getsel \"类型=LINE\")) 0.001)"
     },
     {
       "name": "at-select:ai-dynamic-blocks",
@@ -16696,7 +16709,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 入口：按表达式获得选择集（同 quick 语法，类型/颜色值支持逗号续接多值）\n   filter：过滤表达式，nil 表示全图\n   \"ename 列表，失败返回 nil\"\n   \"(at-select:ai-getsel \"类型=LINE,ARC,图层=墙\")\""
+      "doc": "AI 入口：按过滤表达式获得选择集（同 quick 语法，类型/颜色值支持逗号续接多值）。\n   filter：过滤表达式，nil 表示全图",
+      "returns": "ename 列表，失败返回 nil",
+      "example": "(at-select:ai-getsel \"类型=LINE,ARC,图层=墙\")"
     },
     {
       "name": "at-select:ai-in-boundary",
@@ -16747,7 +16762,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 入口：按过滤表达式快速选择。\n   键：图层/块/颜色/类型/线型/线宽(宽度)/半径/直径/样式；多条件 AND，值内 OR 用 |，\n   顶层 OR 用 ;，取反用 != 或 <>；通配符；颜色支持多值 1,3 与 bylayer/随层。\n   filter：过滤表达式，nil 表示全图\n   \"ename 列表，失败返回 nil\"\n   \"(at-select:ai-quick \"图层=墙,颜色=1\")\""
+      "doc": "AI 入口：按过滤表达式快速选择。\n   键：图层/块/颜色/类型/线型/线宽(宽度)/半径/直径/样式；多条件 AND，值内 OR 用 |，\n   顶层 OR 用 ;，取反用 != 或 <>；通配符；颜色支持多值 1,3 与 bylayer/随层。\n   filter：过滤表达式，nil 表示全图",
+      "returns": "ename 列表（filter 为 nil 时返回全图图元）；无匹配图元时返回 nil",
+      "example": "(at-select:ai-quick \"图层=墙,颜色=1\")"
     },
     {
       "name": "at-select:ai-quick-colors",
@@ -16817,7 +16834,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 入口：选中与给定实体相交或端点相接的所有实体（递归扩展）\n   ent：曲线实体；tol：容差（nil 用 0.001）\n   \"ename 列表（含 ent），失败返回 nil\"\n   \"(at-select:ai-touch (car (entsel)) 0.001)\""
+      "doc": "AI 入口：选中与给定实体相交或端点相接的所有实体（递归扩展）\n   ent：曲线实体；tol：容差（nil 用 0.001）",
+      "returns": "ename 列表（含 ent），ent 非有效曲线实体时返回 nil",
+      "example": "(at-select:ai-touch (car (entsel)) 0.001)"
     },
     {
       "name": "at-session:ai-backup-current",
@@ -17509,7 +17528,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：绘制字段联动统计表（FIELD 引用源对象），无交互、不弹窗。\n  ents: 选择集或 ename 列表；pt: 表格插入点；opts: alist（可 nil），支持\n  title（默认 \"字段联动统计表\"）、area-factor(0.0001)、len-factor(1.0)、\n  area-prec(4)、len-prec(3)。\n  表格列：编号/类型/图层/面积/长度；图层/面积/长度列为 FIELD 表达式，\n  修改源对象后执行 UPDATEFIELD/REGEN 自动刷新。\n  return: 表格 ename；无有效图元/未给插入点/绘制失败返回 nil。\n  示例: (at-stat:ai-field-table (at-stat:all-closed-ents) '(0 0 0) nil)"
+      "doc": "AI 调用入口：绘制字段联动统计表（FIELD 引用源对象），无交互、不弹窗。\n  ents: 选择集或 ename 列表；pt: 表格插入点；opts: alist（可 nil），支持\n  title（默认 \"字段联动统计表\"）、area-factor(0.0001)、len-factor(1.0)、\n  area-prec(4)、len-prec(3)。\n  表格列：编号/类型/图层/面积/长度；图层/面积/长度列为 FIELD 表达式，\n  修改源对象后执行 UPDATEFIELD/REGEN 自动刷新。",
+      "returns": "表格 ename；未给图元/未给插入点/无有效图元/绘制表格失败时返回 nil；字段单元格写入失败仍返回表格（保留静态数值）",
+      "example": "示例: (at-stat:ai-field-table (at-stat:all-closed-ents) '(0 0 0) nil)"
     },
     {
       "name": "at-stat:ai-hatch-area",
@@ -17790,7 +17811,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：长度分层统计（按图层汇总线型实体长度），无交互、不弹窗。\n  layers: 图层名列表（nil = 全部图层）；out-file: 输出文件路径（nil = 不写文件）。\n  return: 二维矩阵 ((图层 长度) ...)；无数据返回 nil。\n  示例: (at-stat:ai-total-length '(\"WALL\") nil)"
+      "doc": "AI 调用入口：长度分层统计（按图层汇总线型实体长度），无交互、不弹窗。\n  layers: 图层名列表（nil = 全部图层）；out-file: 输出文件路径（nil = 不写文件）。",
+      "returns": "二维矩阵 ((图层 长度) ...)；无数据返回 nil。",
+      "example": "示例: (at-stat:ai-total-length '(\"WALL\") nil)"
     },
     {
       "name": "at-stat:ai-wall-area",
@@ -21263,7 +21286,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：FFD + MaxRects 矩形嵌套排版，无交互，失败返回 nil。\n参数: items ((宽 高 数量)...)、sheet-w/sheet-h 板尺寸、gap 件间距、\n      rotate T 允许旋转 90° / nil 不允许。\n示例: (composing:ai-nest '((400 300 5) (600 200 3)) 1220 2440 10 T)"
+      "doc": "AI 调用入口：FFD + MaxRects 矩形嵌套排版，无交互，失败返回 nil。\n参数: items ((宽 高 数量)...)、sheet-w/sheet-h 板尺寸、gap 件间距、\n      rotate T 允许旋转 90° / nil 不允许。",
+      "returns": "排版结果 ((版次 (件号 x y 宽 高 旋转) ...) ...)；参数无效或无可排之件（件清单为空、或件均超过板材尺寸）时返回 nil",
+      "example": "(composing:ai-nest '((400 300 5) (600 200 3)) 1220 2440 10 T)"
     },
     {
       "name": "composing:ai-nest-draw",
@@ -21275,11 +21300,13 @@
         "gap"
       ],
       "source_file": "composing/nest-composing.lsp",
-      "line": 320,
+      "line": 321,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：把 ai-nest 排版结果画到 CAD，返回图元名列表。\n参数: nest 为 ai-nest 返回结构、gap 为件间距；每板一矩形框 + 每件一矩形 + 件号文字。"
+      "doc": "AI 调用入口：把 ai-nest 排版结果画到 CAD，无交互。\n参数: nest 为 ai-nest 返回结构 ((版次 (件号 x y 宽 高 旋转) ...) ...)、gap 为件间距。\n每板绘制板框矩形、各件矩形、件号文字、切缝线及余料矩形框与\"余料\"文字。",
+      "returns": "返回所绘制全部图元的 ename 列表（板框矩形、件矩形、件号文字、切缝线、余料框、\"余料\"文字）；nest 为空（无板）时返回 nil。",
+      "example": "(composing:ai-nest-draw (composing:ai-nest '((400 300 5) (600 200 3)) 1220 2440 10 T) 10)"
     },
     {
       "name": "composing:ai-nest-stats",
@@ -21292,7 +21319,7 @@
         "sheet-h"
       ],
       "source_file": "composing/nest-composing.lsp",
-      "line": 370,
+      "line": 374,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

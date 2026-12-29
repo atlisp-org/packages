@@ -283,9 +283,9 @@
   title（默认 \"字段联动统计表\"）、area-factor(0.0001)、len-factor(1.0)、
   area-prec(4)、len-prec(3)。
   表格列：编号/类型/图层/面积/长度；图层/面积/长度列为 FIELD 表达式，
-  修改源对象后执行 UPDATEFIELD/REGEN 自动刷新。
-  return: 表格 ename；无有效图元/未给插入点/绘制失败返回 nil。
-  示例: (at-stat:ai-field-table (at-stat:all-closed-ents) '(0 0 0) nil)"
+  修改源对象后执行 UPDATEFIELD/REGEN 自动刷新。"
+  "表格 ename；未给图元/未给插入点/无有效图元/绘制表格失败时返回 nil；字段单元格写入失败仍返回表格（保留静态数值）"
+  "示例: (at-stat:ai-field-table (at-stat:all-closed-ents) '(0 0 0) nil)"
   (setq ents (at-stat:to-ents ents))
   (if (or (null ents) (null pt))
       (progn (princ "\nat-stat: 缺少图元或插入点，未绘制字段表。") nil)

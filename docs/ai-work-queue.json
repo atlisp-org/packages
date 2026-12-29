@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 124,
+      "total": 98,
       "by_kind": {
         "compliance-mapping": 26,
         "docstring-missing": 1,
-        "example-missing": 52,
-        "returns-missing": 45
+        "example-missing": 39,
+        "returns-missing": 32
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -790,32 +790,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:at-color:ai-by-layer-color",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-color:ai-by-layer-color 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-color:ai-by-layer-color",
-        "package": "at-color",
-        "source_file": "at-color/color-change.lsp",
-        "line": 114
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:at-color:ai-change",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-color:ai-change 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-color:ai-change",
-        "package": "at-color",
-        "source_file": "at-color/color-change.lsp",
-        "line": 63
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:at-curve:ai-length-table",
       "kind": "example-missing",
       "priority": "P2",
@@ -850,7 +824,7 @@
         "entry": "at-edit:ai-boundary",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 1562
+        "line": 1563
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -863,7 +837,7 @@
         "entry": "at-edit:ai-donut2circle",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 1364
+        "line": 1365
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -876,20 +850,7 @@
         "entry": "at-evac:ai-cae-demo",
         "package": "at-evac",
         "source_file": "at-evac/cae.lsp",
-        "line": 398
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:at-evac:ai-compare",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-evac:ai-compare 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-evac:ai-compare",
-        "package": "at-evac",
-        "source_file": "at-evac/cae.lsp",
-        "line": 215
+        "line": 397
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -946,19 +907,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:at-purge:ai-clean-lines",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-purge:ai-clean-lines 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-purge:ai-clean-lines",
-        "package": "at-purge",
-        "source_file": "at-purge/purge-extra.lsp",
-        "line": 362
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:at-purge:ai-del-dicts",
       "kind": "example-missing",
       "priority": "P2",
@@ -967,20 +915,7 @@
         "entry": "at-purge:ai-del-dicts",
         "package": "at-purge",
         "source_file": "at-purge/purge-extra.lsp",
-        "line": 1004
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:at-purge:ai-quick",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-purge:ai-quick 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-purge:ai-quick",
-        "package": "at-purge",
-        "source_file": "at-purge/purge-extra.lsp",
-        "line": 215
+        "line": 1008
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -993,111 +928,7 @@
         "entry": "at-purge:ai-union-lines",
         "package": "at-purge",
         "source_file": "at-purge/purge-extra.lsp",
-        "line": 1244
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:at-select:ai-chain",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-select:ai-chain 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-select:ai-chain",
-        "package": "at-select",
-        "source_file": "at-select/quick-sel.lsp",
-        "line": 544
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:at-select:ai-getsel",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-select:ai-getsel 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-select:ai-getsel",
-        "package": "at-select",
-        "source_file": "at-select/quick-sel.lsp",
-        "line": 306
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:at-select:ai-quick",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-select:ai-quick 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-select:ai-quick",
-        "package": "at-select",
-        "source_file": "at-select/quick-sel.lsp",
-        "line": 291
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:at-select:ai-touch",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-select:ai-touch 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-select:ai-touch",
-        "package": "at-select",
-        "source_file": "at-select/quick-sel.lsp",
-        "line": 799
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:at-stat:ai-field-table",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-stat:ai-field-table 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-stat:ai-field-table",
-        "package": "at-stat",
-        "source_file": "at-stat/field.lsp",
-        "line": 280
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:at-stat:ai-total-length",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-stat:ai-total-length 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-stat:ai-total-length",
-        "package": "at-stat",
-        "source_file": "at-stat/count.lsp",
-        "line": 273
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:composing:ai-nest",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 composing:ai-nest 补可执行的调用示例",
-      "evidence": {
-        "entry": "composing:ai-nest",
-        "package": "composing",
-        "source_file": "composing/nest-composing.lsp",
-        "line": 287
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
-      "id": "example:composing:ai-nest-draw",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 composing:ai-nest-draw 补可执行的调用示例",
-      "evidence": {
-        "entry": "composing:ai-nest-draw",
-        "package": "composing",
-        "source_file": "composing/nest-composing.lsp",
-        "line": 320
+        "line": 1248
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
@@ -1375,32 +1206,6 @@
       "acceptance": "returns 非空；doc 与实现一致"
     },
     {
-      "id": "returns:at-color:ai-by-layer-color",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-color:ai-by-layer-color 明确返回值说明",
-      "evidence": {
-        "entry": "at-color:ai-by-layer-color",
-        "package": "at-color",
-        "source_file": "at-color/color-change.lsp",
-        "line": 114
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-color:ai-change",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-color:ai-change 明确返回值说明",
-      "evidence": {
-        "entry": "at-color:ai-change",
-        "package": "at-color",
-        "source_file": "at-color/color-change.lsp",
-        "line": 63
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
       "id": "returns:at-curve:ai-length-table",
       "kind": "returns-missing",
       "priority": "P2",
@@ -1435,7 +1240,7 @@
         "entry": "at-edit:ai-boundary",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 1562
+        "line": 1563
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -1448,7 +1253,7 @@
         "entry": "at-edit:ai-donut2circle",
         "package": "at-edit",
         "source_file": "at-edit/pline.lsp",
-        "line": 1364
+        "line": 1365
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -1461,20 +1266,7 @@
         "entry": "at-evac:ai-cae-demo",
         "package": "at-evac",
         "source_file": "at-evac/cae.lsp",
-        "line": 398
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-evac:ai-compare",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-evac:ai-compare 明确返回值说明",
-      "evidence": {
-        "entry": "at-evac:ai-compare",
-        "package": "at-evac",
-        "source_file": "at-evac/cae.lsp",
-        "line": 215
+        "line": 397
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -1531,19 +1323,6 @@
       "acceptance": "returns 非空；doc 与实现一致"
     },
     {
-      "id": "returns:at-purge:ai-clean-lines",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-purge:ai-clean-lines 明确返回值说明",
-      "evidence": {
-        "entry": "at-purge:ai-clean-lines",
-        "package": "at-purge",
-        "source_file": "at-purge/purge-extra.lsp",
-        "line": 362
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
       "id": "returns:at-purge:ai-del-dicts",
       "kind": "returns-missing",
       "priority": "P2",
@@ -1552,20 +1331,7 @@
         "entry": "at-purge:ai-del-dicts",
         "package": "at-purge",
         "source_file": "at-purge/purge-extra.lsp",
-        "line": 1004
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-purge:ai-quick",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-purge:ai-quick 明确返回值说明",
-      "evidence": {
-        "entry": "at-purge:ai-quick",
-        "package": "at-purge",
-        "source_file": "at-purge/purge-extra.lsp",
-        "line": 215
+        "line": 1008
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },
@@ -1578,111 +1344,7 @@
         "entry": "at-purge:ai-union-lines",
         "package": "at-purge",
         "source_file": "at-purge/purge-extra.lsp",
-        "line": 1244
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-select:ai-chain",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-select:ai-chain 明确返回值说明",
-      "evidence": {
-        "entry": "at-select:ai-chain",
-        "package": "at-select",
-        "source_file": "at-select/quick-sel.lsp",
-        "line": 544
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-select:ai-getsel",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-select:ai-getsel 明确返回值说明",
-      "evidence": {
-        "entry": "at-select:ai-getsel",
-        "package": "at-select",
-        "source_file": "at-select/quick-sel.lsp",
-        "line": 306
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-select:ai-quick",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-select:ai-quick 明确返回值说明",
-      "evidence": {
-        "entry": "at-select:ai-quick",
-        "package": "at-select",
-        "source_file": "at-select/quick-sel.lsp",
-        "line": 291
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-select:ai-touch",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-select:ai-touch 明确返回值说明",
-      "evidence": {
-        "entry": "at-select:ai-touch",
-        "package": "at-select",
-        "source_file": "at-select/quick-sel.lsp",
-        "line": 799
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-stat:ai-field-table",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-stat:ai-field-table 明确返回值说明",
-      "evidence": {
-        "entry": "at-stat:ai-field-table",
-        "package": "at-stat",
-        "source_file": "at-stat/field.lsp",
-        "line": 280
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-stat:ai-total-length",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-stat:ai-total-length 明确返回值说明",
-      "evidence": {
-        "entry": "at-stat:ai-total-length",
-        "package": "at-stat",
-        "source_file": "at-stat/count.lsp",
-        "line": 273
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:composing:ai-nest",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 composing:ai-nest 明确返回值说明",
-      "evidence": {
-        "entry": "composing:ai-nest",
-        "package": "composing",
-        "source_file": "composing/nest-composing.lsp",
-        "line": 287
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:composing:ai-nest-draw",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 composing:ai-nest-draw 明确返回值说明",
-      "evidence": {
-        "entry": "composing:ai-nest-draw",
-        "package": "composing",
-        "source_file": "composing/nest-composing.lsp",
-        "line": 320
+        "line": 1248
       },
       "acceptance": "returns 非空；doc 与实现一致"
     }

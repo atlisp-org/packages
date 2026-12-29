@@ -528,7 +528,8 @@
   "AI 调用：批量修改多段线宽度
 参数: ents 图元或列表, width 宽度, head-tail nil=统一宽度,
       数字=尾宽(首宽取 width), (首宽 尾宽)=逐段变宽"
-  "修改成功的图元名列表或 nil"
+  "返回成功修改宽度的多段线图元名列表（按输入顺序，仅含修改成功的项）；
+ents 为空、width 为 nil、图元不支持宽度修改或全部修改失败时返回 nil。"
   "(at-edit:ai-pwidth (ssget \"_X\" '((0 . \"LWPOLYLINE,POLYLINE\"))) 2.0 nil)"
   (setq ents (at-edit:pl-ents ents))
   (if (or (null ents) (null width))
@@ -1246,7 +1247,7 @@ make-3d 为 T 时同时生成同形 3D 多段线（Z=0）。
                                   segs lay pl ob c)
   "AI 调用：面域炸开并连接为多段线，返回新多段线列表
 参数: ents 面域图元或列表, tol 弦高(nil=1.0)"
-  "新多段线列表或 nil"
+  "返回新建多段线(LWPOLYLINE)图元名列表；ents 为空或没有可转换的面域时返回 nil。可转换的面域炸开后原面域被删除，边界链按 tol 简化(tol<=0 保留弧段)后在原图层生成一个或多个多段线。"
   "(at-edit:ai-region2pline (list (entlast)) 1.0)"
   (setq ents2 (at-edit:pl-ents ents))
   (if (null ents2)
@@ -1628,7 +1629,8 @@ ents 为空、mode 为空、无法生成面域或运算未生成多段线时返�
   "AI 调用：把实体做成块并原地替换，返回块引用图元名
 参数: ents 图元或列表, name 块名, basept 基点(nil=首实体起点),
       del-src 删除原实体(nil=t)"
-  "块引用图元名或 nil"
+  "返回新建 INSERT 块引用的图元名（del-src 为 nil 时保留原实体副本）；
+ents 为空、name 为空或非字符串、块名已存在、创建块或插入失败、结果图元不是 INSERT 时返回 nil。"
   "(at-edit:ai-quick-block (ssget \"_X\" '((0 . \"LINE\"))) \"MYBLK\" '(0.0 0.0 0.0) t)"
   (setq ents2 (at-edit:pl-ents ents))
   (cond

@@ -292,9 +292,9 @@
   "AI 入口：按过滤表达式快速选择。
    键：图层/块/颜色/类型/线型/线宽(宽度)/半径/直径/样式；多条件 AND，值内 OR 用 |，
    顶层 OR 用 ;，取反用 != 或 <>；通配符；颜色支持多值 1,3 与 bylayer/随层。
-   filter：过滤表达式，nil 表示全图
-   \"ename 列表，失败返回 nil\"
-   \"(at-select:ai-quick \"图层=墙,颜色=1\")\""
+   filter：过滤表达式，nil 表示全图"
+  "ename 列表（filter 为 nil 时返回全图图元）；无匹配图元时返回 nil"
+  "(at-select:ai-quick \"图层=墙,颜色=1\")"
   (if (null filter)
       (pickset:to-list (ssget "_X"))
       (progn
@@ -304,10 +304,10 @@
 ;; AI 入口：获得选择集（支持 类型=LINE）
 
 (defun at-select:ai-getsel (filter / res)
-  "AI 入口：按表达式获得选择集（同 quick 语法，类型/颜色值支持逗号续接多值）
-   filter：过滤表达式，nil 表示全图
-   \"ename 列表，失败返回 nil\"
-   \"(at-select:ai-getsel \"类型=LINE,ARC,图层=墙\")\""
+  "AI 入口：按过滤表达式获得选择集（同 quick 语法，类型/颜色值支持逗号续接多值）。
+   filter：过滤表达式，nil 表示全图"
+  "ename 列表，失败返回 nil"
+  "(at-select:ai-getsel \"类型=LINE,ARC,图层=墙\")"
   (setq res (at-select:ai-quick filter))
   (if res res nil))
 
@@ -541,11 +541,11 @@
 
 ;; AI 入口：链式选择
 
-(defun at-select:ai-chain (start-ent / tol)
-  "AI 入口：从给定实体出发，沿首尾相接的链选出整条链
-   start-ent：起始曲线实体；tol：端点容差（nil 用 1e-6）
-   \"链上 ename 列表（含起始实体），失败返回 nil\"
-   \"(at-select:ai-chain (car (entsel)) 0.001)\""
+(defun at-select:ai-chain (start-ent tol /)
+  "AI 入口：从给定实体出发，沿首尾相接的链选出整条链。
+   start-ent：起始曲线实体；tol：端点容差（nil 或负数用 1e-6）"
+  "链上 ename 列表（含起始实体）；start-ent 非曲线实体时返回 nil"
+  "(at-select:ai-chain (car (at-select:ai-getsel \"类型=LINE\")) 0.001)"
   (if (or (null tol) (< tol 0))
       (setq tol 1e-6))
   (@select:chain-from start-ent tol))
@@ -798,9 +798,9 @@
 
 (defun at-select:ai-touch (ent / tol)
   "AI 入口：选中与给定实体相交或端点相接的所有实体（递归扩展）
-   ent：曲线实体；tol：容差（nil 用 0.001）
-   \"ename 列表（含 ent），失败返回 nil\"
-   \"(at-select:ai-touch (car (entsel)) 0.001)\""
+   ent：曲线实体；tol：容差（nil 用 0.001）"
+  "ename 列表（含 ent），ent 非有效曲线实体时返回 nil"
+  "(at-select:ai-touch (car (entsel)) 0.001)"
   (if (or (null tol) (< tol 0))
       (setq tol 0.001))
   (@select:touch-from ent tol))

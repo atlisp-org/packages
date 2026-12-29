@@ -51,7 +51,7 @@
 
 (defun route-of-hole2shape:route (pt-c ent-pl clockwise offset closeto?
 				       / ent-shape ent-pts pt-closeto
-				       convexity closed?)
+				       convexity closed? ent-route)
   ;; closeto? T 为曲线上的任意点， nil 为曲线上的顶点
   ;;选择多段线
   ;; 方向不同 正负不同
@@ -59,7 +59,8 @@
   (layer:make (@:get-config  'ROUTE-OF-HOLE2SHAPE:layer)
 	    (@:get-config  'ROUTE-OF-HOLE2SHAPE:color)
 	    nil nil)
-  (setq ent-shape (route-of-hole2shape:offset-shape ent-pl))
+  (if (null offset) (setq offset (@:get-config 'route-of-hole2shape:offset)))
+  (setq ent-shape (route-of-hole2shape:offset-shape ent-pl offset))
   (setq closed? (entity:getdxf ent-shape 70))
   ;; 逆时针点序不对
   (if (and (/= (curve:clockwisep ent-shape)
@@ -162,25 +163,27 @@
   ;;(curve:ptoncurve pt ;; 顺时针为 红，逆时针为
   (push-var nil)
   (setvar "osmode" 0)
-  (entity:putdxf
-   (entity:putdxf 
-    (entity:make-lwpline-bold
-     new-pts new-convexity nil closed? 0)
-    62 222);; (if clockwise 1 2))
-   8 (@:get-config 'route-of-hole2shape:layer))
+  (setq ent-route
+	(entity:putdxf
+	 (entity:putdxf
+	  (entity:make-lwpline-bold
+	   new-pts new-convexity nil closed? 0)
+	  62 222);; (if clockwise 1 2))
+	 8 (@:get-config 'route-of-hole2shape:layer)))
   (entdel ent-shape)
   (pop-var)
-  (princ)
+  ent-route
   )
 
 ;; 曲线偏移
-(defun route-of-hole2shape:offset-shape (ent / offset )
+(defun route-of-hole2shape:offset-shape (ent offset / off)
+  (if (null offset) (setq offset (@:get-config 'route-of-hole2shape:offset)))
   (if (= 1 (entity:getdxf ent 70))
       (progn
 	(if (curve:clockwisep ent)
-	    (setq offset (- (@:get-config 'route-of-hole2shape:offset)))
-	  (setq offset (@:get-config 'route-of-hole2shape:offset)))
-	(o2e(car (vlax-safearray->list(vlax-variant-value (vla-Offset (e2o ent) offset))))))
+	    (setq off (- offset))
+	  (setq off offset))
+	(o2e(car (vlax-safearray->list(vlax-variant-value (vla-Offset (e2o ent) off))))))
     (o2e(vla-copy (e2o ent)))))
   
 
@@ -266,3 +269,91 @@
 	     (entity:putdxf ent% 62 1))
 	    ((= "LWPOLYLINE" (entity:getdxf ent% 0))
 	     (entity:putdxf ent% 62 2)))))
+
+;; 判断点是否在多段线顶点围成的多边形内（射线法，供 ai-auto 匹配孔与形状）
+(defun route-of-hole2shape:pt-in-poly-p (pt pts / inside i j n xi yi xj yj py)
+  "判断点 pt 是否位于由 pts 围成的多边形内部，返回 T 或 nil。
+示例: (route-of-hole2shape:pt-in-poly-p '(5 5 0) '((0 0 0) (10 0 0) (10 10 0) (0 10 0) (0 0 0)))"
+  (setq py (cadr pt)
+	i 0
+	j (1- (length pts))
+	inside nil)
+  (while (< i (length pts))
+    (setq xi (car (nth i pts))
+	  yi (cadr (nth i pts))
+	  xj (car (nth j pts))
+	  yj (cadr (nth j pts)))
+    (if (and (/= yi yj)
+	     (< (min yi yj) py)
+	     (<= py (max yi yj)))
+	(if (< (car pt) (+ xi (/ (* (- xj xi) (- py yi)) (- yj yi))))
+	    (setq inside (not inside))))
+    (setq j i
+	  i (1+ i)))
+  inside)
+
+;; AI 调用入口：无交互生成单条刀路，返回刀路 ename，失败返回 nil。
+(defun route-of-hole2shape:ai-route (pt-c ent-pl clockwise offset closeto? / ent-route)
+  "AI 调用入口：由孔心点 pt-c、多段线 ename ent-pl 生成刀路，返回刀路 ename，失败返回 nil。
+clockwise 为 T 表示顺时针、nil 表示逆时针；offset 为偏移量，nil 时读取配置；
+closeto? 为 T 时连接曲线上最近点，nil 时连接最近顶点。不弹框、不等待交互输入。
+示例: (route-of-hole2shape:ai-route '(50 50 0) (car (entsel)) T 3.0 T)"
+  (if (and pt-c
+	   (listp pt-c)
+	   (numberp (car pt-c))
+	   ent-pl
+	   (entity:getdxf ent-pl 0))
+      (progn
+	(if (null offset)
+	    (setq offset (@:get-config 'route-of-hole2shape:offset)))
+	(setq ent-route
+	      (vl-catch-all-apply
+	       '(lambda ()
+		  (route-of-hole2shape:route pt-c ent-pl clockwise offset closeto?))))
+	(if (vl-catch-all-error-p ent-route) nil ent-route))
+    nil))
+
+;; AI 调用入口：批量生成刀路，返回生成的刀路 ename 列表（按处理顺序）。
+(defun route-of-hole2shape:ai-auto (shapes holes clockwise offset closeto? / results
+				     shape% pts hole% pt-c hpts shape-p ent-route)
+  "AI 调用入口：由形状 LWPOLYLINE ename 列表 shapes 与孔列表 holes 批量生成刀路。
+holes 可为 CIRCLE ename 列表、点列表或单个 ename/点；位于某形状内部的孔逐个生成刀路，
+无内部孔的圆拟合多段线从其圆心生成刀路。clockwise/offset/closeto? 同 ai-route。
+返回成功生成的刀路 ename 列表，跳过无效或不满足条件的形状。不弹框、不等待交互输入。
+示例: (route-of-hole2shape:ai-auto (list (car (entsel))) nil T 3.0 T)"
+  (if (and shapes (not (listp shapes))) (setq shapes (list shapes)))
+  (if (and holes
+	   (or (not (listp holes)) (numberp (car holes))))
+      (setq holes (list holes)))
+  (if (null offset) (setq offset (@:get-config 'route-of-hole2shape:offset)))
+  (setq hpts nil)
+  (foreach hole% holes
+    (cond
+      ((and (listp hole%) (numberp (car hole%)))
+       (setq hpts (cons hole% hpts)))
+      ((entity:getdxf hole% 10)
+       (setq hpts (cons (entity:getdxf hole% 10) hpts)))))
+  (setq hpts (reverse hpts))
+  (foreach shape% shapes
+    (setq pts (curve:pline-3dpoints shape%)
+	  shape-p nil)
+    (if pts
+	(progn
+	  (foreach pt-c hpts
+	    (if (route-of-hole2shape:pt-in-poly-p pt-c pts)
+		(setq shape-p (cons pt-c shape-p))))
+	  (setq shape-p (reverse shape-p))
+	  (if shape-p
+	      (foreach pt-c shape-p
+		(if (setq ent-route
+			  (route-of-hole2shape:ai-route pt-c shape% clockwise offset closeto?))
+		    (setq results (cons ent-route results))))
+	    (if (curve:lwpl-is-circle-p shape%)
+		(progn
+		  (setq pt-c (curve:bulge2O
+			      (car pts) (cadr pts)
+			      (car (curve:pline-convexity shape%))))
+		  (if (setq ent-route
+			    (route-of-hole2shape:ai-route pt-c shape% clockwise offset closeto?))
+		      (setq results (cons ent-route results)))))))))
+  (reverse results))

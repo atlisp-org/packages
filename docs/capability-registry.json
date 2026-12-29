@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-29T22:18:05+08:00",
+    "generated": "2026-12-29T22:21:27+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1173
+    "entry_count": 1175
   },
   "packages": [
     {
@@ -608,7 +608,7 @@
       "version": "0.0.19",
       "category": "定向开发",
       "description": "绘制 圆孔到边线的刀路。以及圆(多段线拟合的圆)自身的刀路。",
-      "ai_entries": 0
+      "ai_entries": 2
     },
     {
       "name": "saw-blade",
@@ -22425,6 +22425,44 @@
       "doc": "参数化道路：按中心线生成两侧边线、中心线和可选人行道线。\n   pts 中心线点表（>=2），width 路宽，sidewalk 人行道宽（nil/0 不画），\n   layer 图层（nil 用 ROAD）。\n   返回 (左边线 右边线 中心线 左人行道 右人行道) 中成功生成的表，失败 nil。",
       "returns": "ename 列表或 nil",
       "example": "(road-cross:ai-road '((0 0) (5000 0) (5000 4000)) 4000 800 nil)"
+    },
+    {
+      "name": "route-of-hole2shape:ai-auto",
+      "package": "route-of-hole2shape",
+      "namespace": "route-of-hole2shape",
+      "local_name": "ai-auto",
+      "params": [
+        "shapes",
+        "holes",
+        "clockwise",
+        "offset",
+        "closeto?"
+      ],
+      "source_file": "route-of-hole2shape/route-of-hole2shape.lsp",
+      "line": 317,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：由形状 LWPOLYLINE ename 列表 shapes 与孔列表 holes 批量生成刀路。\nholes 可为 CIRCLE ename 列表、点列表或单个 ename/点；位于某形状内部的孔逐个生成刀路，\n无内部孔的圆拟合多段线从其圆心生成刀路。clockwise/offset/closeto? 同 ai-route。\n返回成功生成的刀路 ename 列表，跳过无效或不满足条件的形状。不弹框、不等待交互输入。\n示例: (route-of-hole2shape:ai-auto (list (car (entsel))) nil T 3.0 T)"
+    },
+    {
+      "name": "route-of-hole2shape:ai-route",
+      "package": "route-of-hole2shape",
+      "namespace": "route-of-hole2shape",
+      "local_name": "ai-route",
+      "params": [
+        "pt-c",
+        "ent-pl",
+        "clockwise",
+        "offset",
+        "closeto?"
+      ],
+      "source_file": "route-of-hole2shape/route-of-hole2shape.lsp",
+      "line": 296,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：由孔心点 pt-c、多段线 ename ent-pl 生成刀路，返回刀路 ename，失败返回 nil。\nclockwise 为 T 表示顺时针、nil 表示逆时针；offset 为偏移量，nil 时读取配置；\ncloseto? 为 T 时连接曲线上最近点，nil 时连接最近顶点。不弹框、不等待交互输入。\n示例: (route-of-hole2shape:ai-route '(50 50 0) (car (entsel)) T 3.0 T)"
     },
     {
       "name": "std:ai-export-review",

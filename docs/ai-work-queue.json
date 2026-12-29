@@ -9,12 +9,68 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 0,
-      "by_kind": {},
-      "registry_entries": 1173,
+      "total": 4,
+      "by_kind": {
+        "example-missing": 2,
+        "returns-missing": 2
+      },
+      "registry_entries": 1175,
       "compliance_rules": 48,
       "benchmark_cases": 12
     }
   },
-  "items": []
+  "items": [
+    {
+      "id": "example:route-of-hole2shape:ai-auto",
+      "kind": "example-missing",
+      "priority": "P2",
+      "title": "为 route-of-hole2shape:ai-auto 补可执行的调用示例",
+      "evidence": {
+        "entry": "route-of-hole2shape:ai-auto",
+        "package": "route-of-hole2shape",
+        "source_file": "route-of-hole2shape/route-of-hole2shape.lsp",
+        "line": 317
+      },
+      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
+    },
+    {
+      "id": "example:route-of-hole2shape:ai-route",
+      "kind": "example-missing",
+      "priority": "P2",
+      "title": "为 route-of-hole2shape:ai-route 补可执行的调用示例",
+      "evidence": {
+        "entry": "route-of-hole2shape:ai-route",
+        "package": "route-of-hole2shape",
+        "source_file": "route-of-hole2shape/route-of-hole2shape.lsp",
+        "line": 296
+      },
+      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
+    },
+    {
+      "id": "returns:route-of-hole2shape:ai-auto",
+      "kind": "returns-missing",
+      "priority": "P2",
+      "title": "为 route-of-hole2shape:ai-auto 明确返回值说明",
+      "evidence": {
+        "entry": "route-of-hole2shape:ai-auto",
+        "package": "route-of-hole2shape",
+        "source_file": "route-of-hole2shape/route-of-hole2shape.lsp",
+        "line": 317
+      },
+      "acceptance": "returns 非空；doc 与实现一致"
+    },
+    {
+      "id": "returns:route-of-hole2shape:ai-route",
+      "kind": "returns-missing",
+      "priority": "P2",
+      "title": "为 route-of-hole2shape:ai-route 明确返回值说明",
+      "evidence": {
+        "entry": "route-of-hole2shape:ai-route",
+        "package": "route-of-hole2shape",
+        "source_file": "route-of-hole2shape/route-of-hole2shape.lsp",
+        "line": 296
+      },
+      "acceptance": "returns 非空；doc 与实现一致"
+    }
+  ]
 }

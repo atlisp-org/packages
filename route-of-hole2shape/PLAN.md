@@ -7,7 +7,7 @@
 ## 现状
 
 - `pkg.lsp` / `README.md` 已存在，当前版本 0.0.19。
-- 包内 `.lsp`：2 个，函数 12 个，AI 入口 0 个。
+- 包内 `.lsp`：2 个，函数 12 个，AI 入口 0 个（已新增 `ai-route` / `ai-auto`）。
 - 分层：vendor；PLAN 覆盖要求：最小。
 - 文件分工：
   - `route-of-hole2shape.lsp`：唯一主程序，包含配置注册、菜单注册、交互入口与刀路计算。
@@ -24,13 +24,13 @@
 - 依赖：`base`（`@:define-config` / `@:get-config` / `@:set-config` / `@:help` / `entity:*` /
   `curve:*` / `pickset:to-list` / `ui:input` / `ui:confirm` / `push-var` / `pop-var`），以及
   运行时 `require 'layer:*`。
-- 无独立测试文件，无 AI 无交互入口。
+- 无独立测试文件；已提供 `route-of-hole2shape:ai-route` / `route-of-hole2shape:ai-auto` 无交互入口。
 
 ## 已知问题
 
 ### P1
 
-- **全部入口依赖交互，缺少 AI/无交互入口**：菜单命令使用 `entsel` / `getpoint` / `ssget` /
+- ✅ **全部入口依赖交互，缺少 AI/无交互入口**（已由 `ai-route` / `ai-auto` 解决）：菜单命令使用 `entsel` / `getpoint` / `ssget` /
   `ui:confirm` / `ui:input`，MCP 直接调用会等待输入或阻塞；虽然 `route-of-hole2shape:route`
   本身接收参数，但仍会读取全局配置并新建图层/写图元，且没有 `ai-*` 包装与 README「AI 调用」说明。
 - **取消选择与异常无保护**：
@@ -90,7 +90,7 @@
 
 | 优先级 | 扩展点 | 落点 | 说明 |
 |---|---|---|---|
-| P1 | AI/无交互入口 | `route-of-hole2shape.lsp` + `README.md` | 新增 `route-of-hole2shape:ai-route`（接收孔心点、多段线 ename、方向、偏移、最近点模式，返回刀路 ename 或 nil，不弹框、不 `princ` 交互）与 `ai-auto`（接收形状列表与孔列表，逐个生成并返回结果表）；补齐 docstring 示例与 README「AI 调用」表 |
+| P1 | AI/无交互入口 ✅ | `route-of-hole2shape.lsp` + `README.md` | 新增 `route-of-hole2shape:ai-route`（接收孔心点、多段线 ename、方向、偏移、最近点模式，返回刀路 ename 或 nil，不弹框、不 `princ` 交互）与 `ai-auto`（接收形状列表与孔列表，逐个生成并返回结果表）；补齐 docstring 示例与 README「AI 调用」表 |
 | P1 | 错误恢复与取消保护 | `route-of-hole2shape.lsp` | 所有交互入口判断 `entsel`/`getpoint`/`ssget`/`ui:input` 的 nil，取消时 `princ` 后返回；用 `@:with-state` 或 `(vl-catch-all-apply ...)` + `*error*` 保证 `pop-var` 执行并清理临时偏移多段线；可配合 `UNDO` 分组 |
 | P1 | 配置键过滤兼容化 | `route-of-hole2shape.lsp` | 用 `strcase` + `substr` 比较替换 `wcmatch` 单字符串形式，消除 CAD 方言差异；保持现有配置键与默认值兼容 |
 | P1 | 多孔与更多边界类型 | `route-of-hole2shape.lsp` | `auto` 返回内部全部 CIRCLE，按孔心去重/逐个生成刀路；闭合标志改用 `(logand 1 flag)`；可选支持旧式 POLYLINE（先转 LWPOLYLINE） |
@@ -144,4 +144,5 @@ git -c core.whitespace=cr-at-eol diff --check
 
 ## 待办
 
+- [x] ✅ P1 新增 AI/无交互入口：在 `route-of-hole2shape.lsp` 实现 `route-of-hole2shape:ai-route`（孔心点 + 多段线 ename + 方向/偏移/最近点模式，返回刀路 ename 或 nil，偏移参数生效）与 `route-of-hole2shape:ai-auto`（形状列表 + 孔 ename/点列表，逐孔生成并返回刀路 ename 列表，圆拟合多段线无孔时从圆心生成），补充 docstring 示例与 `README.md`「AI 调用」表；`route` 返回生成的刀路 ename，`offset-shape` 支持传入偏移量并保持旧调用兼容。（2026-12-29 完成）
 - [x] ✅ P2 补充本包的已知问题、扩展点与测试说明。（2026-12-29 完成：基于 `route-of-hole2shape.lsp` / `readme.org` 现状补充 P1/P2 已知问题、扩展点表与静态检查/CAD 手工测试/验证范围说明；同步在 `README.md` 增加「已知限制」与「测试与验证」章节，未改动接口契约）

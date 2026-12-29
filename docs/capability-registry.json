@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T19:20:08+08:00",
+    "generated": "2026-12-29T19:21:03+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -16129,7 +16129,7 @@
       "write": false,
       "origin": "pkg-files",
       "doc": "AI 入口：删除图中指定的常规词典\n   names：词典名列表（字符串）或逗号分隔字符串；nil=默认（ACAD_MTRANS/ACAD_LAYER_STATES/ACAD_MLEADERSTYLE）\n   注意：删除 ACAD_GROUP 会丢失组，默认不删，需显式指定",
-      "returns": "已删除的词典名列表，失败返回 nil",
+      "returns": "已删除的词典名列表（名称为大写、按输入顺序）；没有删除任何词典或 names 参数无效时返回 nil",
       "example": "(at-purge:ai-del-dicts nil)"
     },
     {

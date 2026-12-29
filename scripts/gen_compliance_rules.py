@@ -366,8 +366,9 @@ def build_rules():
         description="系统变量 DIMSCALE 与规则 scale 不一致",
         keys=["scale"],
         thresholds={"sample_scale": gov_sample_scale},
-        status="example-not-verified", needs_mapping=True,
-        source="at-validate/governance.lsp 引擎；scale=1 示例见 governance-sample.lsp")
+        status="example-not-verified", needs_mapping=False,
+        source="at-validate/governance.lsp governance-default-rules 引擎（示例值，不冒充规范强条）；scale=1 为 governance-sample.lsp 示例值（待专业校核）；项目/院标治理约定（project-governance，candidate-needs-professional-review）；候选规范原则/术语依据：GB/T 50001-2017《房屋建筑制图统一标准》6 比例 6.0.2（比例的符号应为“：”，比例应以阿拉伯数字表示）、6.0.3（比例宜注写在图名的右侧，字的基准线应取平，比例的字高宜比图名的字高小一号或二号）、6.0.5（一般情况下一个图样应选用一种比例，根据专业制图需要同一图样可选用两种比例）、6.0.6（特殊情况下可自选比例，除注出绘图比例外还应在适当位置绘制相应比例尺，需缩微图纸应绘制比例尺）、术语 2.0.4（比例 scale：图中图形与其实物相应要素的线性尺寸之比）",
+        notes="示例值，待专业校核：本规则期望值 scale=1 来自 governance-sample.lsp 示例（内置 governance-default-rules 的 dim-style 示例仅含 styles，未含 scale），属项目/院标制图治理约定，无直接国家强制条文（project-governance，candidate-needs-professional-review）。规则检查 CAD 系统变量 DIMSCALE 与规则 scale 是否不一致（容差 1e-6）。候选 GB/T 50001-2017 6.0.2 仅规定比例符号与阿拉伯数字表达、6.0.3 仅规定比例注写位置与字高、6.0.5 仅规定一个图样宜选用一种比例（必要时可两种）、6.0.6 规定特殊自选比例需注出绘图比例并绘制比例尺、术语 2.0.4 定义比例为线性尺寸之比；上述候选条款均为制图表达/注写原则（standard-principle），未规定 DIMSCALE 系统变量取值或要求其与某数值一致，不能从国家规范直接推出具体 scale 阈值，实际期望比例需结合图纸比例、出图惯例与院标/项目标准复核定稿（candidate-needs-professional-review）。")
     add(id="GOV-TITLE-MISSING", package="at-validate", source_file="at-validate/governance.lsp",
         symbol="at-validate:check-governance-rule", line=line_of("at-validate/governance.lsp", '"GOV-TITLE-MISSING"'),
         rule_type="title-version", code="GOV-TITLE-MISSING",

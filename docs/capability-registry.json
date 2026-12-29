@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T18:16:22+08:00",
+    "generated": "2026-12-29T18:18:53+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -451,7 +451,7 @@
     },
     {
       "name": "dev-tools",
-      "version": "1.3.99",
+      "version": "1.3.98",
       "category": "DevelopTools",
       "description": "@lisp package develop and publish tools. It can create compile upload and publish you package.",
       "ai_entries": 0

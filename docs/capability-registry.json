@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T08:24:09+08:00",
+    "generated": "2026-12-29T08:25:00+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -2199,7 +2199,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：两点画窗（窗框+中线，三线窗符号）。\np1/p2: 窗洞两端点。t: 墙厚（nil 取 240）。\nreturn: 图元 ename 列表；参数非法返回 nil。\n示例: (at-arch:ai-win '(0 0) '(1500 0) 240)"
+      "doc": "AI 入口：两点画窗（窗框+中线，三线窗符号）。\np1/p2: 窗洞两端点。th: 墙厚（nil 取 240）。",
+      "returns": "图元 ename 列表；参数缺失或窗洞过窄返回 nil。",
+      "example": "(at-arch:ai-win '(0 0) '(1500 0) 240)"
     },
     {
       "name": "at-arch:ai-win-list",

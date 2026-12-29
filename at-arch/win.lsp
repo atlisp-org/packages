@@ -125,9 +125,9 @@ return: 图元 ename 列表；参数非法返回 nil。
 
 (defun at-arch:ai-win (p1 p2 th / layer res)
   "AI 入口：两点画窗（窗框+中线，三线窗符号）。
-p1/p2: 窗洞两端点。t: 墙厚（nil 取 240）。
-return: 图元 ename 列表；参数非法返回 nil。
-示例: (at-arch:ai-win '(0 0) '(1500 0) 240)"
+p1/p2: 窗洞两端点。th: 墙厚（nil 取 240）。"
+  "图元 ename 列表；参数缺失或窗洞过窄返回 nil。"
+  "(at-arch:ai-win '(0 0) '(1500 0) 240)"
   (if (or (null p1) (null p2) (< (distance p1 p2) 10))
       (progn (princ "ai-win: 参数缺失或窗洞过窄。") nil)
       (progn

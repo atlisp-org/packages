@@ -58,6 +58,7 @@
 | `at-wrap:ai-strip` | `ent width opts` | ename 表 / nil | 绘制双线边界 LWPOLYLINE + 两端封口线（可加中线/斜线） |
 | `at-wrap:ai-draw` | `ent kind opts` | ename 表 / nil | 按材料类型绘制包覆（含纹理），整体 UNDO 分组 |
 | `at-wrap:ai-batch-draw` | `ents kind opts` | 结果 alist / nil | 多条曲线按同一配置批量包覆，返回成功/跳过条数、图元表与用量汇总行 |
+| `at-wrap:ai-overlap-check` | `ent kind opts` | 结果 alist / nil | 检测待绘制包覆带与同图层既有图元的碰撞/重叠（同图层重复绘制提示），命中返回 `count/layer/entities`，无重叠 nil |
 | `at-wrap:preview` | `ent kind opts` | T / nil | 交互预览（`ui:dyndraw`）：左键确认 T，右键/ESC 取消 nil；缺 `ui:dyndraw` 跳过返回 T |
 | `at-wrap:ai-length-summary` | `ents` | 行 alist 表 / nil | 按图层/DXF 类型汇总数量与长度 |
 | `at-wrap:ai-wrap-bom` | `ents key-field` | `((值 . 计数) ...)` / nil | 按字段分组计数（缺省按图层） |
@@ -85,6 +86,8 @@
 | `"style"` | `"wrap"` / `"tube"` / `"spiral"` | 带样式：tube 加中线，spiral 加斜向缠绕线 |
 | `"interval"` | 正实数 | 纹理/波节间距；缺省取配置或带宽 |
 | `"width"` | 正实数 | 包覆带宽度（`ai-strip`/`ai-draw`/交互时可用） |
+| `"check-overlap"` | `"on"` / `"off"` / `0` | 绘制前是否检测同图层碰撞/重叠并提示（默认开启；仅提示不阻断，`off`/`0` 关闭） |
+| `"tolerance"` | 非负实数 | 重叠检测线段距离容差（默认 `1e-4`） |
 
 `key-field` 支持 `"layer"`（默认）、`"type"`（材料类型/DXF 类型）、`"dxftype"`、
 `"linetype"`，以及中文别名 `图层`/`类型`/`材料`/`线型`。
@@ -148,6 +151,12 @@
   替代直线横线；点表生成由纯逻辑 `at-wrap:ripple-points` 完成。
 - 失败统一返回 `nil` 并用 `princ` 输出原因；`ai-draw` 整体包在
   `_.UNDO Begin/End` 中并用 `vl-catch-all-apply` 保护。
+- 碰撞/重叠检测：绘制前按待绘制包覆带的边界线段与带内区域，与目标图层上既有
+  曲线图元（LINE/LWPOLYLINE/POLYLINE/ARC/CIRCLE/SPLINE/ELLIPSE/HELIX）做包围盒
+  与线段距离比对（纯逻辑 `seg-dist` / `polys-collide-p` / `pts-near-poly-p`）。
+  `ai-draw` / 批量包覆命中时打印同图层重复绘制提示但继续生成；交互式 `cmd-draw`
+  命中时提示重叠数量并询问是否继续（回车默认继续）。可用 `ai-overlap-check`
+  单独查询，`opts` 的 `"check-overlap"` 可关闭提示。
 
 ## 自测
 

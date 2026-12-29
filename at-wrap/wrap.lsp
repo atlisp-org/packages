@@ -563,7 +563,7 @@
             (if tex (setq res (append res tex)))))
       res)))
 
-(defun at-wrap:ai-draw (ent kind opts / k defs eff r)
+(defun at-wrap:ai-draw (ent kind opts / k defs eff r ovl)
   "AI 调用入口：沿曲线绘制包覆材料，无交互、不弹窗；失败返回 nil 并 princ。
   ent: 曲线 ename / VLA（LINE/LWPOLYLINE/POLYLINE/ARC/CIRCLE/SPLINE/ELLIPSE/HELIX）；
   kind: 材料类型字符串：
@@ -597,6 +597,18 @@
     (t
      (setq defs (at-wrap:kind-defaults k)
            eff (append (if (listp opts) opts nil) defs))
+     ;; 同图层重复绘制/碰撞提示（仅提示不阻断；opts "check-overlap" 可关闭）
+     (if (at-wrap:check-overlap-enabled eff)
+         (progn
+           (setq ovl (at-wrap:overlap-impl
+                      (at-wrap:to-ename ent)
+                      (at-wrap:resolve-width nil eff) eff))
+           (if ovl
+               (princ (strcat "\nat-wrap:ai-draw: 提示: 图层 "
+                              (cdr (assoc "layer" ovl))
+                              " 上检测到 "
+                              (itoa (cdr (assoc "count" ovl)))
+                              " 个重叠/相交的既有图元(同图层重复绘制或碰撞)。")))))
      (command "_.UNDO" "Begin")
      (setq r (vl-catch-all-apply
               'at-wrap:draw-impl (list ent k eff)))
@@ -742,6 +754,211 @@
                (cons "usage" (if usage (list usage) nil))))))))
 
 ;;; ---------------------------------------------------------------
+;;; 包覆带与既有图元碰撞/重叠检测（同图层重复绘制提示）
+;;; ---------------------------------------------------------------
+
+(defun at-wrap:target-layer (opts / layer res)
+  "内部：解析包覆带的目标图层名（不创建图层；空时取当前图层 CLAYER）。"
+  "字符串"
+  "(at-wrap:target-layer '((\"layer\" . \"WRAP-PVC\")))"
+  (setq layer (at-wrap:opt opts "layer" (at-wrap:cfg '@wrap:layer "")))
+  (if (stringp layer)
+      (setq layer (at-wrap:trim layer)))
+  (if (or (null layer) (not (stringp layer)) (= layer ""))
+      (progn
+        (setq res (vl-catch-all-apply 'getvar (list "CLAYER")))
+        (setq layer (if (and (stringp res) (/= res "")) res "0"))))
+  layer)
+
+(defun at-wrap:strip-geom (ent width opts
+                           / w rg e len s en loop side half step pts
+                             left right bnd-segs bnd-pts)
+  "内部：计算待绘制包覆带的边界/中线几何，供碰撞重叠检测使用。
+  返回列表 (边界线段表 边界点表 中线点表 半宽 侧向 闭合标志) 或 nil。"
+  "列表或 nil"
+  "(at-wrap:strip-geom (car (entsel)) 100.0 nil)"
+  (setq w (at-wrap:resolve-width width opts)
+        rg (at-wrap:range ent opts))
+  (if (null rg)
+      nil
+    (progn
+      (setq e (nth 0 rg)
+            len (nth 1 rg)
+            s (nth 2 rg)
+            en (nth 3 rg)
+            loop (nth 4 rg)
+            side (strcase (at-wrap:trim
+                           (if (stringp (at-wrap:opt opts "side" nil))
+                               (at-wrap:opt opts "side" "both")
+                             "both"))))
+      (if (not (member side '("LEFT" "RIGHT")))
+          (setq side "BOTH"))
+      (setq half (/ w 2.0)
+            step (max 0.01 (/ (- en s) 64.0))
+            pts (if loop
+                    (at-wrap:curve-points e step)
+                  (at-wrap:sub-curve-points e s en step)))
+      (if (or (null pts) (< (length pts) 2))
+          nil
+        (progn
+          (setq left (at-wrap:offset-one-side pts half loop)
+                right (at-wrap:offset-one-side pts (- half) loop)
+                bnd-segs nil
+                bnd-pts (append left right))
+          (if (or (= side "LEFT") (= side "BOTH"))
+              (setq bnd-segs
+                    (append bnd-segs (at-wrap:poly-segs left loop))))
+          (if (or (= side "RIGHT") (= side "BOTH"))
+              (setq bnd-segs
+                    (append bnd-segs (at-wrap:poly-segs right loop))))
+          (if bnd-segs
+              (list bnd-segs bnd-pts pts half side loop)
+            nil))))))
+
+(defun at-wrap:candidate-pts (e / typ ed len)
+  "内部：取既有图元的近似折线点表（用于重叠检测；LINE/多段线取顶点，其它曲线采样）。"
+  "点表或 nil"
+  "(at-wrap:candidate-pts (entlast))"
+  (setq typ (at-wrap:dxftype e))
+  (cond
+    ((null typ) nil)
+    ((= typ "LINE")
+     (setq ed (entget e))
+     (if ed
+         (list (at-wrap:pt3 (cdr (assoc 10 ed)))
+               (at-wrap:pt3 (cdr (assoc 11 ed))))
+       nil))
+    ((member typ '("LWPOLYLINE" "POLYLINE"))
+     (at-wrap:poly-vertices e typ))
+    (t
+     (setq len (at-wrap:curve-length e))
+     (if (and (numberp len) (> len 0.0))
+         (at-wrap:curve-points e (max 0.01 (/ len 64.0)))
+       nil))))
+
+(defun at-wrap:check-overlap-enabled (opts / v s)
+  "内部：判断是否启用重叠检测（opts \"check-overlap\" 为 nil/0/off/no 时关闭，默认启用）。"
+  "T 或 nil"
+  "(at-wrap:check-overlap-enabled nil) => T"
+  (setq v (at-wrap:opt opts "check-overlap" T))
+  (cond
+    ((null v) nil)
+    ((stringp v)
+     (setq s (strcase (at-wrap:trim v)))
+     (if (member s '("0" "OFF" "NO" "N" "NIL" "FALSE")) nil T))
+    ((numberp v) (if (= v 0) nil T))
+    (t (if v T nil))))
+
+(defun at-wrap:overlap-impl (ent width eff
+                             / e geom layer flt ss i cand hits tol ctab
+                               segs1 segs2 cpts cl cbox sbox hit n)
+  "内部：检测待绘制包覆带与目标图层上既有曲线图元是否碰撞/重叠。
+  ent: 源曲线；width: 带宽；eff: 生效选项 alist（含 layer/side/tolerance）。
+  返回: 命中时 ((\"count\" . n) (\"layer\" . 层) (\"entities\" . ename 表))，否则 nil。"
+  "alist 或 nil"
+  "(at-wrap:overlap-impl (car (entsel)) 100.0 nil)"
+  (setq e (at-wrap:to-ename ent)
+        geom (if e (at-wrap:strip-geom e width eff) nil))
+  (if (null geom)
+      nil
+    (progn
+      (setq layer (at-wrap:target-layer eff)
+            tol (at-wrap:opt eff "tolerance" nil))
+      (if (not (and (numberp tol) (>= tol 0.0)))
+          (setq tol 1e-4))
+      (setq ctab (vl-catch-all-apply 'getvar (list "CTAB")))
+      (if (or (vl-catch-all-error-p ctab) (not (stringp ctab)) (= ctab ""))
+          (setq ctab nil))
+      (setq flt (append
+                 (list (cons 8 layer)
+                       '(0 . "LINE,LWPOLYLINE,POLYLINE,ARC,CIRCLE,SPLINE,ELLIPSE,HELIX"))
+                 (if ctab (list (cons 410 ctab)) nil))
+            ss (vl-catch-all-apply 'ssget (list "X" flt)))
+      (if (or (null ss) (vl-catch-all-error-p ss))
+          (setq ss nil))
+      (setq segs1 (nth 0 geom)
+            sbox (at-wrap:pts-box (nth 1 geom))
+            i 0
+            hits nil)
+      (if ss
+          (progn
+            (setq n (sslength ss))
+            (while (< i n)
+              (setq cand (ssname ss i)
+                    i (1+ i))
+              (if (not (eq cand e))
+                  (progn
+                    (setq cpts (at-wrap:candidate-pts cand))
+                    (if (and cpts (>= (length cpts) 2))
+                        (progn
+                          (setq cbox (at-wrap:pts-box cpts)
+                                cl (at-wrap:closed-p cand))
+                          (if (at-wrap:boxes-hit-p sbox cbox tol)
+                              (progn
+                                (setq segs2 (at-wrap:poly-segs cpts cl)
+                                      hit (at-wrap:segs-collide-p
+                                           segs1 segs2 tol))
+                                ;; 双侧包覆：既有图元采样点落在带内也算重叠
+                                (if (and (not hit)
+                                         (= (nth 4 geom) "BOTH"))
+                                    (if (at-wrap:pts-near-poly-p
+                                         cpts (nth 2 geom) (nth 5 geom)
+                                         (+ (nth 3 geom) tol))
+                                        (setq hit T)))
+                                (if hit
+                                    (setq hits (cons cand hits))))))))))
+            (if hits
+                (setq hits (reverse hits))))
+          nil)
+      (if hits
+          (list (cons "count" (length hits))
+                (cons "layer" layer)
+                (cons "entities" hits))
+        nil))))
+
+(defun at-wrap:ai-overlap-check (ent kind opts
+                                 / k defs eff e r lay cnt)
+  "AI 调用入口：检测沿曲线绘制包覆带时与同图层既有图元的碰撞/重叠（无交互、不弹窗）。
+  ent: 曲线 ename / VLA；
+  kind: 材料类型（同 at-wrap:ai-draw，nil 时按 opts \"layer\"/当前图层检测）；
+  opts: 字符串键 alist（支持 width/side/start/end/layer/tolerance；
+        \"tolerance\" 为线段距离容差，默认 1e-4）。
+  说明: 按待绘制包覆带的边界与带内区域，与目标图层上的既有曲线图元比对；
+        用于同图层重复绘制提示。仅检测，不修改图纸。
+  返回: 命中时字符串键 alist：\"count\" 命中数量、\"layer\" 目标图层、
+        \"entities\" 命中的既有图元 ename 表；无重叠返回 nil。
+  示例: (at-wrap:ai-overlap-check (car (entsel)) \"pvc\"
+             '((\"width\" . 100.0)))"
+  "alist 或 nil"
+  "(at-wrap:ai-overlap-check (car (entsel)) \"pvc\" nil)"
+  (setq k (at-wrap:normalize-kind kind))
+  (cond
+    ((and (stringp kind) (/= (at-wrap:trim kind) "") (null k))
+     (princ "\nat-wrap:ai-overlap-check: kind 不支持(pvc/cloth/corrugated/closed-corrugated/sponge/tube)")
+     nil)
+    ((null (setq e (at-wrap:to-ename ent)))
+     (princ "\nat-wrap:ai-overlap-check: 图元无效")
+     nil)
+    ((not (at-wrap:curve-p e))
+     (princ "\nat-wrap:ai-overlap-check: 需要曲线图元")
+     nil)
+    (t
+     (setq defs (if k (at-wrap:kind-defaults k) nil)
+           eff (append (if (listp opts) opts nil) defs)
+           r (at-wrap:overlap-impl e (at-wrap:resolve-width nil eff) eff))
+     (if r
+         (progn
+           (setq lay (cdr (assoc "layer" r))
+                 cnt (cdr (assoc "count" r)))
+           (princ (strcat "\nat-wrap:ai-overlap-check: 图层 " lay
+                          " 上检测到 " (itoa cnt)
+                          " 个与包覆带重叠/相交的既有图元（同图层重复绘制提示）。"))
+           r)
+       (progn
+         (princ "\nat-wrap:ai-overlap-check: 未检测到同图层重叠图元。")
+         nil)))))
+
+;;; ---------------------------------------------------------------
 ;;; 交互入口
 ;;; ---------------------------------------------------------------
 
@@ -789,7 +1006,7 @@
            ((null res) nil)
            (t T)))))))
 
-(defun at-wrap:cmd-draw (kind / ent w side lay intv opts res)
+(defun at-wrap:cmd-draw (kind / ent w side lay intv opts res ovl ans cancelled)
   "交互入口：选择曲线 -> 输入宽度/偏移侧/图层/纹理间距 -> 动态预览确认 ->
   绘制指定材料包覆。
   kind: 材料类型（同 at-wrap:ai-draw 的 kind）。
@@ -816,15 +1033,34 @@
       (if (and (stringp lay) (/= lay ""))
           (setq opts (cons (cons "layer" lay) opts)))
       (if intv (setq opts (cons (cons "interval" intv) opts)))
-      (if (null (at-wrap:preview ent kind opts))
-          (progn (princ "\n[包覆] 已取消。") nil)
-        (progn
-          (setq res (at-wrap:ai-draw ent kind opts))
-          (if res
-              (princ (strcat "\n[包覆] 已生成 "
-                             (itoa (length res)) " 个图元。"))
-            (princ "\n[包覆] 绘制失败。"))
-          res)))))
+      ;; 同图层重复绘制/碰撞检测：命中时提示并确认（回车默认继续）
+      (setq ovl (at-wrap:ai-overlap-check ent kind opts)
+            cancelled nil)
+      (if ovl
+          (progn
+            (setq ans (getstring
+                       (strcat "\n[包覆] 检测到同图层 "
+                               (itoa (cdr (assoc "count" ovl)))
+                               " 个重叠/相交图元，是否继续绘制? [Y/n] <Y>: ")))
+            (if (member (strcase (at-wrap:trim (if (stringp ans) ans "")))
+                        '("N" "NO"))
+                (setq cancelled T))))
+      (cond
+        (cancelled
+         (princ "\n[包覆] 已取消。")
+         nil)
+        ((null (at-wrap:preview ent kind opts))
+         (progn (princ "\n[包覆] 已取消。") nil))
+        (t
+         (progn
+           (setq res (at-wrap:ai-draw
+                      ent kind
+                      (append opts '(("check-overlap" . "off")))))
+           (if res
+               (princ (strcat "\n[包覆] 已生成 "
+                              (itoa (length res)) " 个图元。"))
+             (princ "\n[包覆] 绘制失败。"))
+           res))))))
 
 (defun at-wrap:cmd-batch-draw (kind / k ss w side lay intv opts res
                                   usage calc pt)

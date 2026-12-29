@@ -147,6 +147,62 @@
                       (null (at-wrap:ripple-points '(0 0 0) '(0 1 0)
                                                    '(1 0 0) 1.0 8.5 2)))
 
+  ;; 碰撞/重叠检测几何（纯逻辑）
+  (at-wrap:test-near "cross2" (at-wrap:cross2 '(0 0) '(10 0) '(5 5))
+                     50.0 1e-9)
+  (at-wrap:test-check "seg 相交"
+                      (at-wrap:seg-intersect-p '(0 0) '(10 0) '(5 -5) '(5 5)))
+  (at-wrap:test-check "seg 平行不相交"
+                      (null (at-wrap:seg-intersect-p
+                             '(0 0) '(10 0) '(0 5) '(10 5))))
+  (at-wrap:test-check "seg 端点接触"
+                      (at-wrap:seg-intersect-p '(0 0) '(10 0) '(10 0) '(10 5)))
+  (at-wrap:test-check "seg 共线重叠"
+                      (at-wrap:seg-intersect-p '(0 0) '(10 0) '(5 0) '(15 0)))
+  (at-wrap:test-near "pt-seg-dist" (at-wrap:pt-seg-dist '(5 5) '(0 0) '(10 0))
+                     5.0 1e-9)
+  (at-wrap:test-near "pt-seg-dist 延长线"
+                     (at-wrap:pt-seg-dist '(-5 0) '(0 0) '(10 0))
+                     5.0 1e-9)
+  (at-wrap:test-near "seg-dist 平行"
+                     (at-wrap:seg-dist '(0 0) '(10 0) '(0 5) '(10 5))
+                     5.0 1e-9)
+  (at-wrap:test-near "seg-dist 相交"
+                     (at-wrap:seg-dist '(0 0) '(10 0) '(5 -5) '(5 5))
+                     0.0 1e-9)
+  (setq res (at-wrap:pts-box '((0 0) (10 5) (-2 3))))
+  (at-wrap:test-check "pts-box"
+                      (and (= -2.0 (nth 0 res)) (= 0.0 (nth 1 res))
+                           (= 10.0 (nth 2 res)) (= 5.0 (nth 3 res))))
+  (at-wrap:test-check "boxes-hit-p 重叠"
+                      (at-wrap:boxes-hit-p '(0 0 10 10) '(8 8 20 20) 0.0))
+  (at-wrap:test-check "boxes-hit-p 不相交"
+                      (null (at-wrap:boxes-hit-p '(0 0 10 10) '(20 20 30 30) 0.0)))
+  (at-wrap:test-check "poly-segs 开放"
+                      (= 1 (length (at-wrap:poly-segs '((0 0) (10 0)) nil))))
+  (at-wrap:test-check "poly-segs 闭合"
+                      (= 2 (length (at-wrap:poly-segs '((0 0) (10 0)) T))))
+  (at-wrap:test-check "polys-collide-p 相交"
+                      (at-wrap:polys-collide-p
+                       '((0 0) (10 0)) nil '((5 -5) (5 5)) nil 0.0))
+  (at-wrap:test-check "polys-collide-p 远离"
+                      (null (at-wrap:polys-collide-p
+                             '((0 0) (10 0)) nil '((0 100) (10 100)) nil 0.0)))
+  (at-wrap:test-check "polys-collide-p 容差"
+                      (at-wrap:polys-collide-p
+                       '((0 0) (10 0)) nil '((0 1) (10 1)) nil 1.5))
+  (at-wrap:test-check "pts-near-poly-p 带内"
+                      (at-wrap:pts-near-poly-p
+                       '((5 3)) '((0 0) (10 0)) nil 4.0))
+  (at-wrap:test-check "check-overlap-enabled 默认"
+                      (at-wrap:check-overlap-enabled nil))
+  (at-wrap:test-check "check-overlap-enabled off"
+                      (null (at-wrap:check-overlap-enabled
+                             '(("check-overlap" . "off")))))
+  (at-wrap:test-check "check-overlap-enabled 0"
+                      (null (at-wrap:check-overlap-enabled
+                             '(("check-overlap" . 0)))))
+
   (princ (strcat "\n=== 自测完成: 通过 "
                  (itoa at-wrap:*test-pass*)
                  " / 失败 " (itoa at-wrap:*test-fail*)
@@ -405,6 +461,34 @@
   (foreach e r
     (if (and e (entget e)) (entdel e)))
   (if (and src (entget src)) (entdel src))
+  (if (and src2 (entget src2)) (entdel src2))
+
+  ;; 同图层碰撞/重叠检测：已绘制包覆带被检出，远离曲线不误报
+  (setq src (entmakex
+             '((0 . "LINE") (100 . "AcDbEntity")
+               (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 100.0 0.0 0.0)))
+        r (if src (at-wrap:ai-draw
+                   src "pvc"
+                   '(("width" . 40.0) ("interval" . 50.0)))
+          nil)
+        src2 (entmakex
+              '((0 . "LINE") (100 . "AcDbEntity")
+                (100 . "AcDbLine") (10 0.0 1000.0 0.0) (11 100.0 1000.0 0.0)))
+        res (if (and src r)
+                (at-wrap:ai-overlap-check
+                 src "pvc" '(("width" . 40.0)))
+              nil)
+        usage (if (and src2 r)
+                  (at-wrap:ai-overlap-check
+                   src2 "pvc" '(("width" . 40.0)))
+                T))
+  (at-wrap:test-check "CAD 重叠检测命中同图层包覆"
+                      (and res (>= (cdr (assoc "count" res)) 1)
+                           (= (cdr (assoc "layer" res)) "WRAP-PVC")
+                           (listp (cdr (assoc "entities" res)))))
+  (at-wrap:test-check "CAD 重叠检测远离不误报"
+                      (null usage))
+  (at-wrap:test-cad-drop src r)
   (if (and src2 (entget src2)) (entdel src2))
 
   (princ (strcat "\n=== CAD 集成自测完成: 通过 "

@@ -135,8 +135,9 @@ def build_rules():
         description="块名命中禁用目录（mode=deny）时报错",
         keys=["mode", "patterns"],
         thresholds={"mode": bn.group(1), "patterns": quoted_list(bn.group(2))},
-        status="example-not-verified", needs_mapping=True,
-        source="at-validate/rules.lsp at-validate:default-rules（禁用词示例）")
+        status="example-not-verified", needs_mapping=False,
+        source="at-validate/rules.lsp at-validate:default-rules 规则引擎；patterns=(\"*禁用*\" \"*淘汰*\") 为内置示例值（待专业校核）；映射类型：项目治理规则（无直接国家强制条款），候选原则性参考：GB/T 50001-2017《房屋建筑制图统一标准》12.2 图库文件 12.2.1、12.2.2、12.7.2 及术语 2.0.13、条文说明 12.1.1",
+        notes="示例值，待专业校核：内置 mode=deny 与 patterns（*禁用*、*淘汰*）来自 at-validate/rules.lsp 示例规则，属项目/院标制图治理约定，用于拦截命中禁用目录的块名；候选标准不能直接推出禁用词/命名清单（candidate-needs-professional-review）。候选国家标准仅提供原则性参考：GB/T 50001-2017 12.2.1 规定图库文件应根据建筑体系、部品部件等进行分类，并应便于识别、记忆、软件操作和检索；12.2.2 规定图库文件及文件夹宜按分类进行命名及目录分级；12.7.2 规定计算机辅助制图文件宜使用标准化的工程图库文件；术语 2.0.13 定义图库文件为可在多个工程中重复使用的计算机辅助制图文件；条文说明 12.1.1 举例说明图库文件（标准图、模板文件、通用参考图、详图、图例、图形数据库等）。上述条款为“宜”类原则/推荐性要求，未规定具体禁用块名或通配模式，实际 patterns 清单须结合项目/院标命名与归档制度专业复核确定。")
     add(id="TEXT-FORBIDDEN", package="at-validate", source_file="at-validate/rules.lsp",
         symbol="at-validate:default-rules", line=line_of("at-validate/rules.lsp", '"TEXT-FORBIDDEN"'),
         rule_type="forbidden-text", code="TEXT-FORBIDDEN",

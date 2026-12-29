@@ -1008,9 +1008,9 @@
 (defun at-purge:ai-del-dicts (names / deleted nm msp)
   "AI 入口：删除图中指定的常规词典
    names：词典名列表（字符串）或逗号分隔字符串；nil=默认（ACAD_MTRANS/ACAD_LAYER_STATES/ACAD_MLEADERSTYLE）
-   注意：删除 ACAD_GROUP 会丢失组，默认不删，需显式指定
-   \"已删除的词典名列表，失败返回 nil\"
-   \"(at-purge:ai-del-dicts nil)\""
+   注意：删除 ACAD_GROUP 会丢失组，默认不删，需显式指定"
+  "已删除的词典名列表，失败返回 nil"
+  "(at-purge:ai-del-dicts nil)"
   (if (null names)
       (setq names (list "ACAD_MTRANS" "ACAD_LAYER_STATES" "ACAD_MLEADERSTYLE")))
   (if (p:stringp names)

@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated": "2026-12-29T20:17:30+08:00",
+    "generated": "2026-12-29T20:22:02+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1167
+    "entry_count": 1168
   },
   "packages": [
     {
@@ -377,7 +377,7 @@
       "version": "0.2.0",
       "category": "电气",
       "description": "线束图纸块识别、属性校验、网络建图与路径、物料统计、护套参数化、BOM 规则、线号/短路点分析",
-      "ai_entries": 27
+      "ai_entries": 28
     },
     {
       "name": "at-wrap",
@@ -20596,7 +20596,7 @@
         "catalog"
       ],
       "source_file": "at-wire/wire-rules.lsp",
-      "line": 918,
+      "line": 1172,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -20632,7 +20632,7 @@
         "catalog"
       ],
       "source_file": "at-wire/wire-rules.lsp",
-      "line": 1017,
+      "line": 1271,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -20668,7 +20668,7 @@
         "rules"
       ],
       "source_file": "at-wire/wire-rules.lsp",
-      "line": 695,
+      "line": 949,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -20687,7 +20687,7 @@
         "pt"
       ],
       "source_file": "at-wire/wire-rules.lsp",
-      "line": 717,
+      "line": 971,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -20704,13 +20704,30 @@
         "rules"
       ],
       "source_file": "at-wire/wire-rules.lsp",
-      "line": 616,
+      "line": 864,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：返回 BOM 规则表（rules 非空时原样返回，否则取 at-wire:bom-rules）。无交互。\n示例: (at-wire:ai-bom-rules nil)",
+      "doc": "AI 调用入口：返回 BOM 规则表。rules 可为规则列表、CSV/字符串规则描述、\n规则 CSV 文件路径，nil 时取 at-wire:bom-rules（配置/内置默认）。无交互。\n示例: (at-wire:ai-bom-rules nil)\n      (at-wire:ai-bom-rules \"rule=exclude-ids;ids=C1,W2\")",
       "returns": "规则列表",
       "example": "(at-wire:ai-bom-rules nil)"
+    },
+    {
+      "name": "at-wire:ai-bom-rules-parse",
+      "package": "at-wire",
+      "namespace": "at-wire",
+      "local_name": "ai-bom-rules-parse",
+      "params": [
+        "spec"
+      ],
+      "source_file": "at-wire/wire-rules.lsp",
+      "line": 829,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：解析 BOM 规则描述（CSV/字符串/规则 CSV 文件路径）为规则表。无交互。\nspec 为空返回 nil；规则列表原样返回。",
+      "returns": "规则列表或 nil",
+      "example": "(at-wire:ai-bom-rules-parse \"rule=exclude-ids;ids=C1,W2\")"
     },
     {
       "name": "at-wire:ai-bom-table",
@@ -21040,7 +21057,7 @@
         "opts"
       ],
       "source_file": "at-wire/wire-rules.lsp",
-      "line": 851,
+      "line": 1105,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

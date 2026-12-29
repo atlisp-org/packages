@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T18:52:51+08:00",
+    "generated": "2026-12-29T18:54:16+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -7097,7 +7097,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1984,
+      "line": 1985,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -7120,7 +7120,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用：由选中实体围成的区域生成外轮廓多段线，返回多段线列表\n参数: ents 边界图元或列表(可为 nil), pt 内部点(nil=按实体连接求闭合链),\n      layer 结果图层(nil=沿用源对象图层)\n示例: (at-edit:ai-boundary (ssget) nil \"OUTLINE\")"
+      "doc": "AI 调用：由选中实体围成的区域生成外轮廓多段线\n参数: ents 边界图元或列表(可为 nil), pt 内部点(nil=按实体连接求闭合链),\n      layer 结果图层(nil=沿用源对象图层)",
+      "returns": "多段线列表或 nil",
+      "example": "(at-edit:ai-boundary (ssget \"_X\" '((0 . \"LWPOLYLINE\"))) nil \"OUTLINE\")"
     },
     {
       "name": "at-edit:ai-boundary-grid",
@@ -7846,7 +7848,7 @@
         "ents"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2070,
+      "line": 2071,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -7940,7 +7942,7 @@
         "depth"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1736,
+      "line": 1737,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8114,7 +8116,7 @@
         "tol"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2397,
+      "line": 2398,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8631,7 +8633,7 @@
         "side"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2499,
+      "line": 2500,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8819,7 +8821,7 @@
         "inners"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2241,
+      "line": 2242,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8839,7 +8841,7 @@
         "ltype"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2210,
+      "line": 2211,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8858,7 +8860,7 @@
         "layer"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2175,
+      "line": 2176,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -8935,7 +8937,7 @@
         "del-src"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1627,
+      "line": 1628,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9586,7 +9588,7 @@
         "del"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 1767,
+      "line": 1768,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -9603,7 +9605,7 @@
         "state"
       ],
       "source_file": "at-edit/pline.lsp",
-      "line": 2105,
+      "line": 2106,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

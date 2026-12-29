@@ -50,7 +50,14 @@
   - `at-wrap:calc-usage` 纯逻辑换算（节距 >0 按螺旋缠绕折算带材长度），
     `at-wrap:ai-material-usage` 按材料分组输出带长/米数/面积/重量/金额，
     `at-wrap:cmd-usage` 交互汇总并可插入用量统计表。
-- [ ] P1 支持 ELLIPSE / HELIX 曲线（采样与偏移）。
+- [x] P1 支持 ELLIPSE / HELIX 曲线（采样与偏移）。
+  - `at-wrap:curve-p` 支持 ELLIPSE / HELIX；`closed-p` 识别整椭圆（起止参数 0~2π）。
+  - ELLIPSE 增加纯逻辑兜底：`ellipse-data`（解析中心/长短轴/参数范围）、
+    `ellipse-point`（参数方程）、`ellipse-arc-length`（512 段弧长积分）、
+    `ellipse-point-at-dist`（按弧长定位）；HELIX 兜底解析 AcDbHelix 之前的
+    SPLINE 控制点按折线采样；vlax-curve 可用时优先使用。
+  - 采样点沿用既有偏移/包覆带/纹理/统计管线，`ai-strip`/`ai-draw`/预览/用量统计
+    对椭圆与螺旋线一致生效；`test.lsp` 补充椭圆取点与周长近似自测。
 - [ ] P2 三维曲线：Z 变化路径的包覆带（当前偏移在 XY 平面按切向法线，Z 沿用原曲线点）。
 - [ ] P2 包覆带与既有图元碰撞/重叠检测（同图层重复绘制提示）。
 - [ ] P2 CAD 真机实测：ARC/CIRCLE/SPLINE、闭合多段线的边界/纹理/UNDO 分组验证。

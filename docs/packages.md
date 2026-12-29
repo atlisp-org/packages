@@ -57,7 +57,7 @@
 | at-text | core | 1.2.6 | 38 | 402 | 74 | 15 | @, @text, at-text | ✓ | — |
 | at-validate | core | 0.4.0 | 12 | 120 | 20 | 8 | @validate, at-validate | ✓ | — |
 | at-wire | core | 0.2.0 | 7 | 207 | 28 | 1 | at-wire | ✓ | ✓ |
-| at-wrap | core | 0.1.0 | 5 | 65 | 6 | 1 | at-wrap | ✓ | ✓ |
+| at-wrap | core | 0.1.0 | 5 | 69 | 6 | 1 | at-wrap | ✓ | ✓ |
 | at-wsad | core | 0.0.3 | 2 | 5 | 0 | 1 | @wsad | ✓ | — |
 | at-xdata | core | 0.0.7 | 4 | 37 | 7 | 1 | at-xdata | ✓ | — |
 | autohotkey | vendor | 0.0.3 | 2 | 1 | 0 | 1 | autohotkey | ✓ | — |

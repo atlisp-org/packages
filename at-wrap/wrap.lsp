@@ -424,7 +424,7 @@
                            half step pts left right loc layer color
                            lt res ent-list cap1 cap2)
   "AI 调用入口：沿曲线绘制包覆带（双线边界 LWPOLYLINE + 两端封口线），无交互。
-  ent: 曲线 ename / VLA（LINE/LWPOLYLINE/POLYLINE/ARC/CIRCLE/SPLINE）；
+  ent: 曲线 ename / VLA（LINE/LWPOLYLINE/POLYLINE/ARC/CIRCLE/SPLINE/ELLIPSE/HELIX）；
   width: 包覆带宽度（nil/<=0 时取 opts \"width\" 或配置 @wrap:width）；
   opts: 字符串键 alist，可含
         (\"layer\" . 层) (\"color\" . 整型颜色) (\"linetype\" . 线型)
@@ -444,7 +444,7 @@
         e (at-wrap:to-ename ent))
   (cond
     ((or (null e) (not (at-wrap:curve-p e)))
-     (princ "\nat-wrap:ai-strip: 需要曲线图元(支持 LINE/LWPOLYLINE/POLYLINE/ARC/CIRCLE/SPLINE)")
+     (princ "\nat-wrap:ai-strip: 需要曲线图元(支持 LINE/LWPOLYLINE/POLYLINE/ARC/CIRCLE/SPLINE/ELLIPSE/HELIX)")
      nil)
     (t
      (setq w (at-wrap:resolve-width width opts2)
@@ -564,7 +564,7 @@
 
 (defun at-wrap:ai-draw (ent kind opts / k defs eff r)
   "AI 调用入口：沿曲线绘制包覆材料，无交互、不弹窗；失败返回 nil 并 princ。
-  ent: 曲线 ename / VLA（LINE/LWPOLYLINE/POLYLINE/ARC/CIRCLE/SPLINE）；
+  ent: 曲线 ename / VLA（LINE/LWPOLYLINE/POLYLINE/ARC/CIRCLE/SPLINE/ELLIPSE/HELIX）；
   kind: 材料类型字符串：
         \"pvc\"（PVC花缠，带内交替斜线纹理）
         \"cloth\"（绒布花缠，带内横向纹理）

@@ -3,7 +3,7 @@
 沿曲线绘制包覆材料（PVC 花缠 / 绒布花缠 / 波纹管 / 闭口波纹管 / 海绵袖套 / 通用管），
 并统计包覆长度与物料数量（基础版 0.1.0）。
 
-支持曲线：`LINE`、`LWPOLYLINE`、`POLYLINE`、`ARC`、`CIRCLE`、`SPLINE`。
+支持曲线：`LINE`、`LWPOLYLINE`、`POLYLINE`、`ARC`、`CIRCLE`、`SPLINE`、`ELLIPSE`、`HELIX`。
 不依赖 `vlax-curve-isCurve`（ZWCAD 兼容），按 DXF 类型判断曲线。
 
 ## 菜单命令
@@ -124,10 +124,10 @@
 ## 几何处理说明
 
 - 曲线长度：`LINE` 取两端距离；`ARC`/`CIRCLE` 按半径与扫掠角计算；
-  `LWPOLYLINE`/`POLYLINE`/`SPLINE` 优先 `vlax-curve-getDistAtParam`，
-  失败时退回顶点折线长度。
+  `LWPOLYLINE`/`POLYLINE`/`SPLINE`/`ELLIPSE`/`HELIX` 优先 `vlax-curve-getDistAtParam`，
+  失败时退回顶点折线长度或椭圆参数弧长积分。
 - 曲线取点：优先 `vlax-curve-getPointAtDist`，失败时按 DXF 数据兜底
-  （直线线性插值、圆弧极坐标、多段线/样条折线行走）。
+  （直线线性插值、圆弧极坐标、椭圆参数方程弧长定位、多段线/样条/螺旋线折线行走）。
 - 偏移：折线逐段求左法线，顶点用相邻法线平分线斜接，斜接长度限制为
   4 倍偏移距离（miter limit=4）；闭合曲线按闭合顶点循环斜接。
 - 纹理按距起点的绝对距离步进（`interval`），沿曲线局部切向定位，

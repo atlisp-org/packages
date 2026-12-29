@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T08:20:49+08:00",
+    "generated": "2026-12-29T08:21:45+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -1692,7 +1692,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：电梯轿厢平面。按对角角点 p1/p2 生成轿厢轮廓、\n对角 X、门线与编号文字。\np1: 轿厢一个对角角点（list x y [z]）。\np2: 轿厢另一个对角角点（list x y [z]）。\nlabel: 编号字符串（如 \"D1\"）；nil 不画编号文字。\nreturn: 创建实体 ename 列表；缺参或两点重合返回 nil。\n示例: (at-arch:ai-elevator '(0 0) '(1600 1600) \"D1\")"
+      "doc": "AI 入口：电梯轿厢平面。按对角角点 p1/p2 生成轿厢轮廓、\n对角 X、门线与编号文字。\np1: 轿厢一个对角角点（list x y [z]）。\np2: 轿厢另一个对角角点（list x y [z]）。\nlabel: 编号字符串（如 \"D1\"）；nil 不画编号文字。",
+      "returns": "创建实体 ename 列表；缺参、两点重合或实体创建失败返回 nil。",
+      "example": "(at-arch:ai-elevator '(0 0) '(1600 1600) \"D1\")"
     },
     {
       "name": "at-arch:ai-energy-brochure",

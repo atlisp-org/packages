@@ -304,10 +304,10 @@
 ;; AI 入口：获得选择集（支持 类型=LINE）
 
 (defun at-select:ai-getsel (filter / res)
-  "AI 入口：按表达式获得选择集（同 quick 语法，类型/颜色值支持逗号续接多值）
-   filter：过滤表达式，nil 表示全图
-   \"ename 列表，失败返回 nil\"
-   \"(at-select:ai-getsel \"类型=LINE,ARC,图层=墙\")\""
+  "AI 入口：按过滤表达式获得选择集（同 quick 语法，类型/颜色值支持逗号续接多值）。
+   filter：过滤表达式，nil 表示全图"
+  "ename 列表，失败返回 nil"
+  "(at-select:ai-getsel \"类型=LINE,ARC,图层=墙\")"
   (setq res (at-select:ai-quick filter))
   (if res res nil))
 

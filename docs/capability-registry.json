@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T09:09:41+08:00",
+    "generated": "2026-12-29T09:17:04+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -16709,7 +16709,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 入口：按表达式获得选择集（同 quick 语法，类型/颜色值支持逗号续接多值）\n   filter：过滤表达式，nil 表示全图\n   \"ename 列表，失败返回 nil\"\n   \"(at-select:ai-getsel \"类型=LINE,ARC,图层=墙\")\""
+      "doc": "AI 入口：按过滤表达式获得选择集（同 quick 语法，类型/颜色值支持逗号续接多值）。\n   filter：过滤表达式，nil 表示全图",
+      "returns": "ename 列表，失败返回 nil",
+      "example": "(at-select:ai-getsel \"类型=LINE,ARC,图层=墙\")"
     },
     {
       "name": "at-select:ai-in-boundary",

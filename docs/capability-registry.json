@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T18:41:03+08:00",
+    "generated": "2026-12-29T18:42:35+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -18997,8 +18997,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "文字打断（AI 入口，无交互）。\n  在 pt 处把一个 TEXT/MTEXT 打断成两个。\n  ent: 文字 ename；pt: 打断点 (x y)。\n  返回两个文字 ename 列表（第一个为原图元），失败返回 nil。",
-      "returns": "list 或 nil"
+      "doc": "文字打断（AI 入口，无交互）。\n  在 pt 处把一个 TEXT/MTEXT 打断成两个。\n  ent: 文字 ename；pt: 打断点 (x y)。\n  返回两个文字 ename 列表（第一个为原图元），失败返回 nil。\n  示例: (@text:ai-exp-text (car (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\"))))) '(5.0 5.0))",
+      "returns": "list 或 nil",
+      "example": "(@text:ai-exp-text (car (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\"))))) '(5.0 5.0))"
     },
     {
       "name": "@text:ai-fanjian",
@@ -19612,7 +19613,7 @@
         "layer"
       ],
       "source_file": "at-text/text-edit.lsp",
-      "line": 565,
+      "line": 567,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -19629,7 +19630,7 @@
         "box-ent"
       ],
       "source_file": "at-text/text-edit.lsp",
-      "line": 604,
+      "line": 606,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -19643,7 +19644,7 @@
       "local_name": "ai-tbox-refresh-all",
       "params": [],
       "source_file": "at-text/text-edit.lsp",
-      "line": 623,
+      "line": 625,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",

@@ -9,11 +9,11 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 90,
+      "total": 89,
       "by_kind": {
         "compliance-mapping": 25,
         "docstring-missing": 1,
-        "example-missing": 35,
+        "example-missing": 34,
         "returns-missing": 29
       },
       "registry_entries": 1159,
@@ -554,19 +554,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:@text:ai-exp-text",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 @text:ai-exp-text 补可执行的调用示例",
-      "evidence": {
-        "entry": "@text:ai-exp-text",
-        "package": "at-text",
-        "source_file": "at-text/text-edit.lsp",
-        "line": 410
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:@text:ai-fix-fonts",
       "kind": "example-missing",
       "priority": "P2",
@@ -588,7 +575,7 @@
         "entry": "@text:ai-tbox-refresh",
         "package": "at-text",
         "source_file": "at-text/text-edit.lsp",
-        "line": 604
+        "line": 606
       },
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },

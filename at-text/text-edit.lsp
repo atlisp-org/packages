@@ -411,8 +411,10 @@
   "文字打断（AI 入口，无交互）。
   在 pt 处把一个 TEXT/MTEXT 打断成两个。
   ent: 文字 ename；pt: 打断点 (x y)。
-  返回两个文字 ename 列表（第一个为原图元），失败返回 nil。"
+  返回两个文字 ename 列表（第一个为原图元），失败返回 nil。
+  示例: (@text:ai-exp-text (car (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\"))))) '(5.0 5.0))"
   "list 或 nil"
+  "(@text:ai-exp-text (car (pickset:to-list (ssget \"X\" '((0 . \"TEXT,MTEXT\"))))) '(5.0 5.0))"
   (if (or (null ent) (null pt))
     (progn (princ "@text:ai-exp-text: 缺少参数") nil)
     (if (and (setq dx (entget ent))

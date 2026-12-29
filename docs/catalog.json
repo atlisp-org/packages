@@ -1637,7 +1637,7 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 5,
-      "defuns": 24,
+      "defuns": 27,
       "ai_entries": 2,
       "menus": 3,
       "namespaces": [
@@ -1676,8 +1676,8 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 2,
-      "defuns": 12,
-      "ai_entries": 0,
+      "defuns": 15,
+      "ai_entries": 2,
       "menus": 1,
       "namespaces": [
         "ROUTE-OF-HOLE2SHAPE",
@@ -1791,8 +1791,8 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 2,
-      "defuns": 2,
-      "ai_entries": 0,
+      "defuns": 5,
+      "ai_entries": 2,
       "menus": 1,
       "namespaces": [
         "xgjmtxcx"

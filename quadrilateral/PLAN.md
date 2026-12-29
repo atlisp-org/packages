@@ -17,8 +17,8 @@
 
 ## 已知问题
 
-- **P0 四边形识别仅支持独立 LINE**：`backend.lsp` 只取 `(ssget "x" '((0 . "LINE")))`，LWPOLYLINE/POLYLINE 的过滤被注释掉；四条边必须由 4 条直线段首尾相连组成（闭合成 5 点），封闭多段线、含弧段、共边/T 接或 >4 边图形都不会被识别。
-- **P0 识别依赖视图与命令缩放**：`ssget-by-point` 每次执行 `(command "zoom" "C" pt1 "1000")` 再用 `ssget "C"` 取 1×1 窗口内直线，末尾执行 `(command "zoom" "a")`；会改变用户视图，且大坐标/已锁定视图/非模型空间场景下窗口可能落空。全图逐点探测为近似 O(n²)，且每轮向前最多扫描 10 步。
+- ~~**P0 四边形识别仅支持独立 LINE**~~（2026-12-29 已修复）：`backend.lsp` 现同时读取 LINE、LWPOLYLINE、旧式 POLYLINE：4 顶点闭合直线多段线直接识别为四边形，其余按端点容差（0.001）建图查找 4 个不同顶点构成的简单环；不再使用 `zoom` + 窗口选择，也不改变用户视图。含弧段（非零凸度）的段暂按直线弦跳过，不参与识别。
+- ~~**P0 识别依赖视图与命令缩放**~~（2026-12-29 已修复）：已移除 `ssget-by-point` 中的 `zoom` + 窗口选择，改为全图一次性读取图元并按端点建图，不再改变用户视图、不受锁定视图/大坐标窗口落空影响；原“每轮最多扫描 10 步”的限制一并取消。
 - **P0 后端离线不可用**：`backend.lsp` 不在 `:FILES`，安装包后本地没有该文件，`quadrilateral:dim` 依赖 `@:run-from-web` 下载/加载；无网络或服务端缺失时命令只返回 `(princ)`，没有失败提示。执行码无效时 backend 直接 `(exit)`，会中断当前命令/调用环境。
 - **P1 quad-io 只认 4 顶点 LWPOLYLINE 的 DXF 10**：`quadrilateral:pl-points` 不处理旧式 POLYLINE/VERTEX、带凸度弧段或首尾重复的 5 顶点闭合多段线；顶点数不等于 4 时导出直接跳过且无提示。
 - **P1 CSV 格式约束简单**：`quadrilateral:csv-fields` 仅按逗号切分，不支持带引号/转义逗号的字段；导入要求每行恰为 9 列且不含大写 `"X1"` 才当作数据行；坐标只保留 3 位小数，Z 统一写 0.0，ID 每次从 1 重排，不保留原图元句柄。
@@ -33,7 +33,7 @@
 
 | 优先级 | 扩展点 | 落点 | 说明 |
 |---|---|---|---|
-| P0 | 识别支持闭合多段线/旧式多段线 | `backend.lsp` | 从 LINE + LWPOLYLINE/POLYLINE 构边，按端点容差建图找 4 度环；不再依赖 `zoom` + 窗口选择 |
+| P0 | ✅ 识别支持闭合多段线/旧式多段线 | `backend.lsp` | 已完成（2026-12-29）：从 LINE + LWPOLYLINE/POLYLINE 构边，4 顶点闭合直线多段线直接成四边形，其余按端点容差建图找 4 个不同顶点的环；去掉 `zoom` + 窗口选择 |
 | P1 | 识别算法抽为纯函数 | 新文件（lib 候选） | 输入线段/顶点表，输出四边形顶点序列（与 CAD 解耦，可配纯逻辑自测） |
 | P1 | 后端并入包内或显式失败提示 | `pkg.lsp` / `quadrilateral.lsp` | 把 `backend.lsp` 加入 `:FILES` 或离线时 `princ` 明确原因，避免静默无响应 |
 | P1 | 导入图层自动创建与逐行校验 | `quad-io.lsp` | 图层不存在时按需创建，返回/打印跳过行原因 |
@@ -65,7 +65,7 @@ git -c core.whitespace=cr-at-eol diff --check
 (quadrilateral:test-run)
 ```
 
-覆盖点：`quadrilateral:csv-fields` 三列/表头/空字段/末尾逗号/单字段拆分；`ai-export` 空参数返回 `nil`；`ai-import` 文件不存在、仅表头 CSV 均返回 `nil` 且不写图元。期望输出 `结果: 8 通过 / 0 失败` 并返回 `T`。
+覆盖点：`quadrilateral:csv-fields` 三列/表头/空字段/末尾逗号/单字段拆分；`ai-export` 空参数返回 `nil`；`ai-import` 文件不存在、仅表头 CSV 均返回 `nil` 且不写图元；若也已手工加载 `backend.lsp`，额外覆盖 `poly-quad`（闭合 4 直线点/开放/含弧段）、`norm-pairs` 去重末点、`graph-quads`（4 边成环/3 边不成环）与 `poly-edges` 闭合多段线成环。未加载 backend 时期望输出 `结果: 8 通过 / 0 失败`；加载 backend 后期望输出 `结果: 15 通过 / 0 失败`，均返回 `T`。
 
 ### 3. CAD 手工功能测试（临时新图，勿在用户图纸上操作）
 
@@ -79,7 +79,9 @@ git -c core.whitespace=cr-at-eol diff --check
 
 - 已记录真机验证（2026-12-08）：2 个四边形导出为 126 字节 CSV，导入后回读顶点坐标一致。
 - 本次（2026-12-29）为文档与纯逻辑自测补充：静态 lint 0 error；`test.lsp` 依赖 CAD 运行时执行，未在本次环境中真机运行；四边形识别（`dim-backend`）与 DEMO 上限未在本次重新真机验证，按第 3 节步骤回归。
+- 本次（2026-12-29）P0 识别改造：静态 lint 0 error、`diff --check` 通过；真机 MCP `new_document` 因 CAD 繁忙（RPC_E_SERVERCALL_RETRYLATER）未能新建临时文档，故未在当前图纸加载测试；识别纯逻辑与多段线手工回归待 CAD 可用时按第 2/3 节执行。
 
 ## 待办
 
+- [x] ✅ P0 识别支持闭合多段线/旧式多段线。（2026-12-29 完成：`backend.lsp` 改为读取 LINE + LWPOLYLINE + 旧式 POLYLINE，支持 4 顶点闭合直线多段线直接识别及按端点容差构边建图查找 4 环；移除 `zoom` 窗口探测，保持原有标注偏移/DEMO 6 个上限；`test.lsp` 补充识别纯逻辑用例）
 - [x] ✅ P2 补充本包的已知问题、扩展点与测试说明。（2026-12-29 完成：基于源码梳理 P0/P1/P2 已知问题与扩展点表，补充静态检查/纯逻辑自测/CAD 手工测试说明及已验证范围；新增 `test.lsp` 自测入口 `(quadrilateral:test-run)`，同步 README 版本与文件/测试说明）

@@ -19,7 +19,7 @@
       (princ (strcat "\n  [FAIL] " name))
       nil)))
 
-(defun quadrilateral:test-run (/ r tmp f)
+(defun quadrilateral:test-run (/ r tmp f sq sq2 r2 eds gw)
   (setq quadrilateral:*test-pass* 0
         quadrilateral:*test-fail* 0
         quadrilateral:*test-fails* nil)
@@ -64,6 +64,39 @@
           (null (quadrilateral:ai-import tmp nil)))
         (if (findfile tmp) (vl-file-delete tmp))
 
+        ;; 四边形识别纯逻辑（需先加载 backend.lsp；未加载则跳过）
+        (if (and quadrilateral:poly-quad quadrilateral:poly-edges
+                 quadrilateral:graph-quads quadrilateral:norm-pairs)
+          (progn
+            (setq sq (list (cons '(0 0 0) 0.0) (cons '(100 0 0) 0.0)
+                           (cons '(100 50 0) 0.0) (cons '(0 50 0) 0.0))
+                  sq2 (list (cons '(0 0 0) 0.0) (cons '(100 0 0) 0.0)
+                            (cons '(100 50 0) 0.0) (cons '(0 50 0) 0.5)))
+            (quadrilateral:test-check "poly-quad 闭合 4 直线点"
+              (equal 4 (length (quadrilateral:poly-quad sq T))))
+            (quadrilateral:test-check "poly-quad 开放返回 nil"
+              (null (quadrilateral:poly-quad sq nil)))
+            (quadrilateral:test-check "poly-quad 含弧段返回 nil"
+              (null (quadrilateral:poly-quad sq2 T)))
+            (setq r2 (quadrilateral:norm-pairs
+                       (append sq (list (cons '(0 0 0) 0.0))) nil))
+            (quadrilateral:test-check "norm-pairs 去重末点并闭合"
+              (and (equal 4 (length (car r2))) (cadr r2)))
+            ;; 4 条独立边（含容差内端点偏移）构成 1 个 4 环
+            (setq eds (list (list 'e1 '(0 0 0) '(100 0 0))
+                            (list 'e2 '(100.0005 0 0) '(100 50 0))
+                            (list 'e3 '(100 50 0) '(0 50 0))
+                            (list 'e4 '(0 50 0) '(0 0 0))))
+            (setq gw (quadrilateral:graph-quads eds))
+            (quadrilateral:test-check "graph-quads 4 边成 4 环"
+              (and (= 1 (length gw)) (equal 4 (length (car (car gw))))))
+            (quadrilateral:test-check "graph-quads 3 边不成环"
+              (null (quadrilateral:graph-quads (list (car eds) (cadr eds) (caddr eds)))))
+            ;; 多段线 4 直线段（开放首尾相接由重复点闭合）同样可成环
+            (setq gw (quadrilateral:graph-quads
+                       (quadrilateral:poly-edges sq T 'pl)))
+            (quadrilateral:test-check "poly-edges + graph-quads 闭合多段线"
+              (= 1 (length gw)))))
         (setq r (zerop quadrilateral:*test-fail*))
         (princ (strcat "\n结果: " (itoa quadrilateral:*test-pass*) " 通过 / "
                        (itoa quadrilateral:*test-fail*) " 失败"))

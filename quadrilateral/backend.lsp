@@ -1,92 +1,279 @@
-(defun quadrilateral:dim-backend ( / segments pts-ent i% )
-  "查找四边形"
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; quadrilateral/backend.lsp — 四边形识别与标注
+;; 识别来源：LINE、闭合/开放 LWPOLYLINE、旧式 POLYLINE 的直线段。
+;; 识别方式：按端点容差建图，查找由 4 个不同顶点构成的简单环。
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+(defun quadrilateral:pt3 (p / z)
+  "内部：把点统一为 3D 点 (x y z)。"
+  "3D 点 / nil"
+  "(quadrilateral:pt3 '(1 2))"
+  (if p
+      (progn
+        (setq z (caddr p))
+        (if (null z) (setq z 0.0))
+        (list (car p) (cadr p) z))
+      nil))
+
+(defun quadrilateral:lw-pairs (e / d rev)
+  "内部：按顺序读取 LWPOLYLINE 的 (顶点 . 凸度) 表。"
+  "((3D点 . 凸度) ...)"
+  "(quadrilateral:lw-pairs (car (entsel)))"
+  (setq d (entget e) rev nil)
+  (foreach x d
+    (cond
+      ((= 10 (car x))
+       (setq rev (cons (cons (quadrilateral:pt3 (cdr x)) 0.0) rev)))
+      ((= 42 (car x))
+       (if rev
+           (setq rev (cons (cons (caar rev) (cdr x)) (cdr rev)))))))
+  (reverse rev))
+
+(defun quadrilateral:old-pairs (e / sub vd pairs pt bg)
+  "内部：按顺序读取旧式 POLYLINE 的 VERTEX 子图元 (顶点 . 凸度) 表。"
+  "((3D点 . 凸度) ...)"
+  "(quadrilateral:old-pairs (car (entsel)))"
+  (setq sub (entnext e) pairs nil)
+  (while (and sub
+              (/= "SEQEND" (cdr (assoc 0 (entget sub)))))
+    (setq vd (entget sub))
+    (if (= "VERTEX" (cdr (assoc 0 vd)))
+        (progn
+          (setq pt (cdr (assoc 10 vd))
+                bg (cdr (assoc 42 vd)))
+          (if (null bg) (setq bg 0.0))
+          (if pt
+              (setq pairs (cons (cons (quadrilateral:pt3 pt) bg) pairs)))))
+    (setq sub (entnext sub)))
+  (reverse pairs))
+
+(defun quadrilateral:closed-flag (e / fl)
+  "内部：取多段线的闭合标志（组码 70 位 1）。"
+  "T / nil"
+  "(quadrilateral:closed-flag (car (entsel)))"
+  (setq fl (cdr (assoc 70 (entget e))))
+  (if fl (= 1 (logand 1 fl)) nil))
+
+(defun quadrilateral:norm-pairs (pairs closed / first last)
+  "内部：首尾点重合时去掉重复末点并视为闭合。返回 (表 是否闭合)。"
+  "((..) T) 或 ((..) nil)"
+  "(quadrilateral:norm-pairs nil nil)"
+  (if (> (length pairs) 1)
+      (progn
+        (setq first (car (car pairs))
+              last (car (car (reverse pairs))))
+        (if (< (distance first last) 0.001)
+            (list (reverse (cdr (reverse pairs))) T)
+            (list pairs closed)))
+      (list pairs closed)))
+
+(defun quadrilateral:poly-quad (pairs closed / pts ok)
+  "内部：闭合且为 4 个直线顶点的多段线直接返回 4 点表，否则 nil。"
+  "4 点表 / nil"
+  "(quadrilateral:poly-quad nil nil)"
+  (if (and closed (= 4 (length pairs)))
+      (progn
+        (setq pts nil ok T)
+        (foreach x pairs
+          (if (/= 0.0 (cdr x)) (setq ok nil))
+          (setq pts (append pts (list (car x)))))
+        (if ok pts nil))
+      nil))
+
+(defun quadrilateral:poly-edges (pairs closed ename / edges i n x p1 p2 bg)
+  "内部：把多段线中非弧段（凸度为 0）的直线段转为边表 (图元 起点 终点)。"
+  "(图元 起点 终点) 表"
+  "(quadrilateral:poly-edges nil nil nil)"
+  (setq edges nil i 0 n (length pairs))
+  (while (< i n)
+    (setq x (nth i pairs)
+          p1 (car x)
+          bg (cdr x))
+    (if (and (= 0.0 bg)
+             (or (< (1+ i) n) closed))
+        (progn
+          (if (< (1+ i) n)
+              (setq p2 (car (nth (1+ i) pairs)))
+              (setq p2 (car (car pairs))))
+          (if (and p2 (>= (distance p1 p2) 0.001))
+              (setq edges (cons (list ename p1 p2) edges)))))
+    (setq i (1+ i)))
+  (reverse edges))
+
+(defun quadrilateral:vadd (pt verts / i n)
+  "内部：按 0.001 容差把点加入顶点表，返回 (索引 新顶点表)。"
+  "(整数 点表)"
+  "(quadrilateral:vadd '(0 0 0) nil)"
+  (setq i 0 n (length verts))
+  (while (and (< i n) (>= (distance (nth i verts) pt) 0.001))
+    (setq i (1+ i)))
+  (if (< i n)
+      (list i verts)
+      (list n (append verts (list pt)))))
+
+(defun quadrilateral:list-set (lst idx val / i res)
+  "内部：替换表中第 idx 项（0 基）。"
+  "表"
+  "(quadrilateral:list-set '(nil nil) 1 T)"
+  (setq i 0 res nil)
+  (foreach x lst
+    (setq res (cons (if (= i idx) val x) res)
+          i (1+ i)))
+  (reverse res))
+
+(defun quadrilateral:adj-edge (lst target / r)
+  "内部：在邻接表中查找目标顶点的边索引，返回整数或 nil。"
+  "整数 / nil"
+  "(quadrilateral:adj-edge nil 0)"
+  (setq r (assoc target lst))
+  (if r (cdr r) nil))
+
+(defun quadrilateral:min4-p (s a b c)
+  "内部：保证每个 4 环只从最小顶点且按固定方向被记录一次。"
+  "T / nil"
+  "(quadrilateral:min4-p 0 1 2 3)"
+  (and (< s a) (< s b) (< s c) (< a c)))
+
+(defun quadrilateral:distinct4-p (e1 e2 e3 e4)
+  "内部：判断 4 条边索引互不相同。"
+  "T / nil"
+  "(quadrilateral:distinct4-p 1 2 3 4)"
+  (if (and (/= e1 e2) (/= e1 e3) (/= e1 e4)
+           (/= e2 e3) (/= e2 e4) (/= e3 e4))
+      T
+      nil))
+
+(defun quadrilateral:graph-quads (edges / verts iedges adj i r ei idx1 idx2
+                                          na nb nc e4 a b c n quads)
+  "内部：由边表 (图元 起点 终点) 按端点容差建图，返回 4 环点表/图元表。"
+  "((4点表 图元表) ...)"
+  "(quadrilateral:graph-quads nil)"
+  (setq verts nil iedges nil ei 0)
+  (foreach e edges
+    (setq r (quadrilateral:vadd (cadr e) verts)
+          idx1 (car r)
+          verts (cadr r))
+    (setq r (quadrilateral:vadd (caddr e) verts)
+          idx2 (car r)
+          verts (cadr r))
+    (if (/= idx1 idx2)
+        (setq iedges (append iedges (list (list idx1 idx2 ei)))))
+    (setq ei (1+ ei)))
+  ;; 建邻接表：每项为 ((邻点 . 边索引) ...)
+  (setq adj nil i 0)
+  (while (< i (length verts))
+    (setq adj (cons nil adj) i (1+ i)))
+  (setq adj (reverse adj))
+  (foreach x iedges
+    (setq adj (quadrilateral:list-set adj (car x)
+                (cons (cons (cadr x) (caddr x)) (nth (car x) adj))))
+    (setq adj (quadrilateral:list-set adj (cadr x)
+                (cons (cons (car x) (caddr x)) (nth (cadr x) adj)))))
+  ;; 枚举 4 环
+  (setq quads nil i 0 n (length verts))
+  (while (< i n)
+    (foreach na (nth i adj)
+      (setq a (car na))
+      (foreach nb (nth a adj)
+        (setq b (car nb))
+        (if (and (/= b i) (/= b a))
+            (foreach nc (nth b adj)
+              (setq c (car nc))
+              (if (and (/= c i) (/= c a) (/= c b))
+                  (progn
+                    (setq e4 (quadrilateral:adj-edge (nth c adj) i))
+                    (if (and e4
+                             (quadrilateral:min4-p i a b c)
+                             (quadrilateral:distinct4-p (cdr na) (cdr nb)
+                                                        (cdr nc) e4))
+                        (setq quads
+                              (cons
+                               (list
+                                (list (nth i verts) (nth a verts)
+                                      (nth b verts) (nth c verts))
+                                (list (car (nth (cdr na) edges))
+                                      (car (nth (cdr nb) edges))
+                                      (car (nth (cdr nc) edges))
+                                      (car (nth e4 edges))))
+                               quads))))))))) ;; 4 个不同顶点已排除三边形死环
+    (setq i (1+ i)))
+  (reverse quads))
+
+(defun quadrilateral:annotate-quad (pts scale1 / p0 p1 p2 p3 p4 pt-mid)
+  "内部：标注四边形 4 条边和 2 条对角线的对齐尺寸。"
+  "nil"
+  "(quadrilateral:annotate-quad nil 1)"
+  (setq p0 (nth 0 pts)
+        p1 (nth 1 pts)
+        p2 (nth 2 pts)
+        p3 (nth 3 pts)
+        p4 p0)
+  (setq pt-mid (polar p0 (angle p0 p1) (* 0.5 (distance p0 p1))))
+  (entity:dimaligned p0 p1 (polar pt-mid (+ (angle p0 p1) (* 0.5 pi)) (* scale1 750)))
+  (setq pt-mid (polar p1 (angle p1 p2) (* 0.5 (distance p1 p2))))
+  (entity:dimaligned p1 p2 (polar pt-mid (+ (angle p1 p2) (* 0.5 pi)) (* scale1 750)))
+  (setq pt-mid (polar p2 (angle p2 p3) (* 0.5 (distance p2 p3))))
+  (entity:dimaligned p2 p3 (polar pt-mid (+ (angle p2 p3) (* 0.5 pi)) (* scale1 750)))
+  (setq pt-mid (polar p3 (angle p3 p4) (* 0.5 (distance p3 p4))))
+  (entity:dimaligned p3 p4 (polar pt-mid (+ (angle p3 p4) (* 0.5 pi)) (* scale1 750)))
+  (setq pt-mid (polar p0 (angle p0 p2) (* 0.5 (distance p0 p2))))
+  (entity:dimaligned p0 p2 (polar pt-mid (+ (angle p0 p2) (* 0.5 pi)) (* scale1 750)))
+  (setq pt-mid (polar p1 (angle p1 p3) (* 0.5 (distance p1 p3))))
+  (entity:dimaligned p1 p3 (polar pt-mid (+ (angle p1 p3) (* 0.5 pi)) (* scale1 750)))
+  (princ))
+
+(defun quadrilateral:dim-backend ( / evalcode scale1 ss d typ e p1 p2 pairs closed
+                                    pts edges quads gquads result)
+  "查找四边形并标注边长与对角线长度"
   ;; 检查权限
-  (if (= (@:get-config 'quadrilateral:evalcode) "DEMO")
+  (setq evalcode (@:get-config 'quadrilateral:evalcode))
+  (if (= evalcode "DEMO")
       (alert "当前使用的是测试版本，执行数量会有限制!\n")
-      (if (/= (@:get-config 'quadrilateral:evalcode) (@:get-eval-code "quadrilateral"))
-	  (progn (princ "ERROR:invalid code.")
-		 (exit))))
+      (if (/= evalcode (@:get-eval-code "quadrilateral"))
+          (progn (princ "ERROR:invalid code.")
+                 (exit))))
   (setq scale1 (@:get-config 'quadrilateral:scale))
-  (setq lst-lines (pickset:to-list
-		   (ssget "x"
-			  '((0 . "LINE")))));,LWPOLYLINE,POLYLINE")))))
-  (@:debug "INFO" (strcat (itoa (length lst-lines))))
-  (setq result '()) ;; 4个图元一组的四边形
-  ;;(setq pts (curve:pline-3dpoints (car lst-lines))) ;;第一个元素的端点
-  (setq pts '())
-  (defun ssget-by-point (pt1 / lst-ss1)
-    (command "zoom" "C" pt1 "1000")
-    (setq lst-ss1 (pickset:to-list
-		   (ssget "C" (polar pt1 (* 1.25 pi) 1)
-			  (polar pt1 (* 0.25 pi) 1) 
-			  '((0 . "LINE"))))));; ,LWPOLYLINE,POLYLINE"))))))
-  ;; 向前找;
-  (setq i% 0)
-  ;; lst-ss-pre 根据一点得到的线集
-  (while (and (> (length lst-lines) 3)
-	      (< i% 10))
-    (setq quad (list (car lst-lines)))
-    (setq lst-lines (cdr lst-lines))
-    (setq pts (curve:pline-3dpoints (car quad)))
-    ;; (print pts)
-    ;; 寻找连续线
-    (setq i% 0)
-    (while (and (> (length (setq lst-ss-pre (ssget-by-point (car pts)))) 1)
-		(< (length pts) 6)
-		(< 100 (distance (last pts) (car pts)));;
-		(< i% 10)
-		;; DEMO 版
-		(if (= "DEMO" (@:get-config 'quadrilateral:evalcode))
-		    (< (length result) 6)
-		    T)
-		)
-      ;; 注意三边形死环
-      (foreach ent% lst-ss-pre
-	       (if (null (member ent% quad))
-		   (progn
-		     (setq quad (cons ent% quad));;加入选择集
-		     (setq lst-lines (vl-remove ent% lst-lines))
-		     (setq pts-ent (curve:pline-3dpoints ent%))
-		     (if (< (distance (car pts-ent) (car pts)) 0.001)
-			 (setq pts (append (reverse pts-ent) (cdr pts)))
-			 (if (< (distance (last pts-ent) (car pts)) 0.001)
-			     (setq pts (append pts-ent (cdr pts)))))
-		     )))
-      (setq i% (1+ i%))
-      )
-    ;;(print pts)
-    ;; (entity:make-arrow (car pts)(caddr pts) 50)
-    (if (and (= (length quad) 4)
-	     (= (length pts) 5))
-	;; 测试四边形
-	;; 从总线集中去除
-	(progn
-	  ;;
-	  (setq result (append result (list quad)))
-	  (setq quad '())
-	  ;; 显示结果
-	  ;; (print pts)
-	  (setq pt-mid (polar (car pts) (angle (car pts)(cadr pts)) (* 0.5 (distance (car pts) (cadr pts)))))
-	  (entity:dimaligned (car pts) (cadr pts) (polar pt-mid (+ (angle (car pts)(cadr  pts)) (* 0.5 pi)) (* scale1 750)))
-	  (setq pt-mid (polar (cadr pts) (angle (cadr pts)(caddr pts)) (* 0.5 (distance (cadr pts) (caddr pts)))))
-	  (entity:dimaligned (cadr pts) (caddr pts) (polar pt-mid (+ (angle (cadr pts)(caddr  pts)) (* 0.5 pi)) (* scale1 750)))
-	  
-	  (setq pt-mid (polar (nth 2 pts) (angle (nth 2 pts)(nth 3 pts)) (* 0.5 (distance (nth 2 pts) (nth 3 pts)))))
-	  (entity:dimaligned (nth 2 pts) (nth 3 pts) (polar pt-mid (+ (angle (nth 2 pts)(nth 3 pts)) (* 0.5 pi)) (* scale1 750)))
-	  
-	  (setq pt-mid (polar (nth 3 pts) (angle (nth 3 pts)(nth 4 pts)) (* 0.5 (distance (nth 3 pts) (nth 4 pts)))))
-	  (entity:dimaligned (nth 3 pts) (nth 4 pts) (polar pt-mid (+ (angle (nth 3 pts)(nth 4 pts)) (* 0.5 pi)) (* scale1 750)))
-	  (setq pt-mid (polar (nth 0 pts) (angle (nth 0 pts)(nth 2 pts)) (* 0.5 (distance (nth 0 pts) (nth 2 pts)))))
-	  (entity:dimaligned (nth 0 pts) (nth 2 pts) (polar pt-mid (+ (angle (nth 0 pts)(nth 2 pts)) (* 0.5 pi)) (* scale1 750)))
-	  (setq pt-mid (polar (nth 1 pts) (angle (nth 1 pts)(nth 3 pts)) (* 0.5 (distance (nth 1 pts) (nth 3 pts)))))
-	  (entity:dimaligned (nth 1 pts) (nth 3 pts) (polar pt-mid (+ (angle (nth 1 pts)(nth 3 pts)) (* 0.5 pi)) (* scale1 750)))
-	  
-	  (setq i% 0) ; 重新计数。
-	  ))
-    )
-  
-  ;;(print lst-ss1)
-  ;;(print pts)
-  (command "zoom" "a")
-  (princ)
-  )
+  (setq edges nil
+        quads nil)
+  (setq ss (ssget "x" '((0 . "LINE,LWPOLYLINE,POLYLINE"))))
+  (if ss
+      (foreach e (pickset:to-list ss)
+        (setq d (entget e)
+              typ (cdr (assoc 0 d)))
+        (cond
+          ((= typ "LINE")
+           (setq p1 (quadrilateral:pt3 (cdr (assoc 10 d)))
+                 p2 (quadrilateral:pt3 (cdr (assoc 11 d))))
+           (if (and p1 p2 (>= (distance p1 p2) 0.001))
+               (setq edges (append edges (list (list e p1 p2))))))
+          ((= typ "LWPOLYLINE")
+           (setq pairs (quadrilateral:lw-pairs e)
+                 closed (quadrilateral:closed-flag e))
+           (setq pairs (quadrilateral:norm-pairs pairs closed))
+           (setq closed (cadr pairs)
+                 pairs (car pairs))
+           (if (setq pts (quadrilateral:poly-quad pairs closed))
+               (setq quads (append quads (list (list pts (list e)))))
+               (setq edges (append edges
+                                   (quadrilateral:poly-edges pairs closed e)))))
+          ((= typ "POLYLINE")
+           (setq pairs (quadrilateral:old-pairs e)
+                 closed (quadrilateral:closed-flag e))
+           (setq pairs (quadrilateral:norm-pairs pairs closed))
+           (setq closed (cadr pairs)
+                 pairs (car pairs))
+           (if (setq pts (quadrilateral:poly-quad pairs closed))
+               (setq quads (append quads (list (list pts (list e)))))
+               (setq edges (append edges
+                                   (quadrilateral:poly-edges pairs closed e))))))))
+  (setq gquads (quadrilateral:graph-quads edges))
+  (setq quads (append quads gquads))
+  ;; 逐个标注；DEMO 版最多标注 6 个四边形
+  (setq result nil)
+  (foreach q quads
+    (if (or (/= evalcode "DEMO")
+            (< (length result) 6))
+        (progn
+          (setq result (append result (list q)))
+          (quadrilateral:annotate-quad (car q) scale1))))
+  (princ))

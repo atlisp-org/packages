@@ -20,7 +20,7 @@
 | 文件 | 说明 |
 |------|------|
 | `quadrilateral.lsp` | 主入口：配置项、菜单与 `quadrilateral:dim`（校验执行码后调用后端） |
-| `backend.lsp` | 四边形识别与标注实现（未列入 `:FILES`，由 `@:run-from-web` 运行时加载） |
+| `backend.lsp` | 四边形识别与标注实现（支持 LINE、闭合/开放 LWPOLYLINE、旧式 POLYLINE 直线段；未列入 `:FILES`，由 `@:run-from-web` 运行时加载） |
 | `quad-io.lsp` | CSV 导出/导入（交互命令与 AI 无交互入口） |
 | `test.lsp` | 纯逻辑自测（需手工加载，运行 `(quadrilateral:test-run)`） |
 
@@ -31,8 +31,9 @@
 ## 使用说明
 
 1. 运行命令后输入执行码
-2. 演示版输入 `DEMO`，最多标注 6 个四边形
-3. 完整版需联系作者获取执行码
+2. 自动识别由 4 条 LINE 或闭合 4 顶点直线多段线（含旧式 POLYLINE）组成的四边形，标注 4 条边长和 2 条对角线长
+3. 演示版输入 `DEMO`，最多标注 6 个四边形
+4. 完整版需联系作者获取执行码
 
 ## 信息
 

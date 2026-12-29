@@ -9,12 +9,12 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 120,
+      "total": 118,
       "by_kind": {
         "compliance-mapping": 26,
         "docstring-missing": 1,
-        "example-missing": 50,
-        "returns-missing": 43
+        "example-missing": 49,
+        "returns-missing": 42
       },
       "registry_entries": 1159,
       "compliance_rules": 48,
@@ -790,19 +790,6 @@
       "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
     },
     {
-      "id": "example:at-color:ai-change",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-color:ai-change 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-color:ai-change",
-        "package": "at-color",
-        "source_file": "at-color/color-change.lsp",
-        "line": 63
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
-    {
       "id": "example:at-curve:ai-length-table",
       "kind": "example-missing",
       "priority": "P2",
@@ -1345,19 +1332,6 @@
         "package": "at-arch",
         "source_file": "at-arch/win.lsp",
         "line": 364
-      },
-      "acceptance": "returns 非空；doc 与实现一致"
-    },
-    {
-      "id": "returns:at-color:ai-change",
-      "kind": "returns-missing",
-      "priority": "P2",
-      "title": "为 at-color:ai-change 明确返回值说明",
-      "evidence": {
-        "entry": "at-color:ai-change",
-        "package": "at-color",
-        "source_file": "at-color/color-change.lsp",
-        "line": 63
       },
       "acceptance": "returns 非空；doc 与实现一致"
     },

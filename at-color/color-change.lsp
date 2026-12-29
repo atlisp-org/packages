@@ -65,9 +65,9 @@
    ents：选择集或 ename 列表，nil=全图
    mode：\"color\"=变指定颜色 / \"map\"=按映射变色 / \"bylayer\"=变随层
    param：mode=color 时颜色数（0~255，>255 真彩色，-1 随层）；
-   mode=map 时映射表 ((原色 . 新色) ...)，如 ((1 . 2) (3 . 4))；mode=bylayer 传 nil
-   \"改动的图元数，失败返回 nil\"
-   \"(at-color:ai-change nil \"color\" 1)\""
+   mode=map 时映射表 ((原色 . 新色) ...)，如 ((1 . 2) (3 . 4))；mode=bylayer 传 nil"
+  "改动的图元数，失败返回 nil"
+  "(at-color:ai-change nil \"color\" 1)"
   (if (p:picksetp ents)
       (setq ents (pickset:to-list ents)))
   (if (null ents)

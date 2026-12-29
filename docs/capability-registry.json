@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T08:39:47+08:00",
+    "generated": "2026-12-29T08:41:28+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -5110,7 +5110,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：全能变色（对应 iMini 一键变色）\n   ents：选择集或 ename 列表，nil=全图\n   mode：\"color\"=变指定颜色 / \"map\"=按映射变色 / \"bylayer\"=变随层\n   param：mode=color 时颜色数（0~255，>255 真彩色，-1 随层）；\n   mode=map 时映射表 ((原色 . 新色) ...)，如 ((1 . 2) (3 . 4))；mode=bylayer 传 nil\n   \"改动的图元数，失败返回 nil\"\n   \"(at-color:ai-change nil \"color\" 1)\""
+      "doc": "AI 入口：全能变色（对应 iMini 一键变色）\n   ents：选择集或 ename 列表，nil=全图\n   mode：\"color\"=变指定颜色 / \"map\"=按映射变色 / \"bylayer\"=变随层\n   param：mode=color 时颜色数（0~255，>255 真彩色，-1 随层）；\n   mode=map 时映射表 ((原色 . 新色) ...)，如 ((1 . 2) (3 . 4))；mode=bylayer 传 nil",
+      "returns": "改动的图元数，失败返回 nil",
+      "example": "(at-color:ai-change nil \"color\" 1)"
     },
     {
       "name": "at-color:ai-color-mode",

@@ -44,6 +44,37 @@
         (quadrilateral:test-check "csv-fields 单字段"
           (equal '("abc") (quadrilateral:csv-fields "abc")))
 
+        ;; 导入逐行校验（纯逻辑）
+        (setq r (quadrilateral:parse-row "ID,X1,Y1,X2,Y2,X3,Y3,X4,Y4"))
+        (quadrilateral:test-check "parse-row 识别表头"
+          (and (= "header" (car r)) (null (caddr r))))
+        (setq r (quadrilateral:parse-row "1,0,0,100,0,100,50,0,50"))
+        (quadrilateral:test-check "parse-row 合法数据行"
+          (and (= "ok" (car r)) (= 4 (length (caddr r)))
+               (equal '(100.0 0.0 0.0) (cadr (caddr r)))
+               (equal '(0.0 50.0 0.0) (car (reverse (caddr r))))))
+        (setq r (quadrilateral:parse-row "1,0,0,100"))
+        (quadrilateral:test-check "parse-row 列数不足跳过"
+          (and (= "skip" (car r))
+               (vl-string-search "列数" (cadr r))))
+        (setq r (quadrilateral:parse-row "1,0,0,abc,0,100,50,0,50"))
+        (quadrilateral:test-check "parse-row 非数字坐标跳过"
+          (and (= "skip" (car r))
+               (vl-string-search "不是数字" (cadr r))))
+        (setq r (quadrilateral:parse-row "1,0,0,100,0,100,50,0,0"))
+        (quadrilateral:test-check "parse-row 退化四边形跳过"
+          (and (= "skip" (car r))
+               (vl-string-search "面积为 0" (cadr r))))
+        (quadrilateral:test-check "parse-row 行内空格容错"
+          (= "ok" (car (quadrilateral:parse-row
+                         " 1, 0 , 0, 100.5, 0, 100.5, 50, 0, 50 "))))
+        ;; 图层检查（仅探测已存在的图层，不写图元）
+        (quadrilateral:test-check "ensure-layer 已存在图层直接返回"
+          (= "0" (quadrilateral:ensure-layer "0")))
+        (quadrilateral:test-check "ensure-layer 空图层回落当前层"
+          (= (strcase (getvar "clayer"))
+             (strcase (quadrilateral:ensure-layer ""))))
+
         ;; ai-export 参数错误分支
         (quadrilateral:test-check "ai-export 空参数返回 nil"
           (null (quadrilateral:ai-export nil nil)))

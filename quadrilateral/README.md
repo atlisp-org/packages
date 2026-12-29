@@ -49,7 +49,7 @@
 | 函数 | 参数 | 说明 |
 |------|------|------|
 | `quadrilateral:ai-export` | `pls file` | 把 4 顶点四边形导出为 CSV（ID,X1,Y1,…,X4,Y4） |
-| `quadrilateral:ai-import` | `file layer` | 读取 CSV，创建闭合四边形多段线 |
+| `quadrilateral:ai-import` | `file layer` | 读取 CSV，创建闭合四边形多段线；目标图层不存在时自动创建，逐行校验并打印跳过行的行号与原因（合法行仍导入） |
 
 ```lisp
 (quadrilateral:ai-export (ssget '((0 . "LWPOLYLINE"))) "C:/tmp/quad.csv")

@@ -279,7 +279,7 @@ return: 图元 ename 列表（新墙线+门）；无有效墙线返回 nil。
 ents: ename 列表或选择集（门窗实体）。
 label: 编号字符串（如 \"M1\"）；nil 时按图层自动编号：
        DOOR 层=>M1...，WINDOW 层=>C1...，其他=>N1...。"
-  "文字 ename 列表；未选择实体或没有有效门窗实体返回 nil。"
+  "返回文字 ename 列表；未选择实体或没有有效门窗实体返回 nil。"
   "(at-arch:ai-win-text (ssget \"_X\" '((8 . \"DOOR,WINDOW\"))) nil)"
   (if (null ents)
       (progn (princ "ai-win-text: 未选择实体。") nil)

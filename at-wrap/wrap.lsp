@@ -521,8 +521,53 @@
 ;;; 交互入口
 ;;; ---------------------------------------------------------------
 
+(defun at-wrap:preview (ent kind opts / k defs eff ents res base)
+  "内部：用 ui:dyndraw 动态预览包覆带与纹理（选曲线后、正式生成前）。
+  ent: 曲线图元；kind: 材料类型；opts: 字符串键 alist（同 at-wrap:ai-draw）。
+  说明: 先生成临时包覆图元（带边界+纹理），交由 ui:dyndraw 随光标移动，
+        左键确认返回 T，右键/ESC 取消返回 nil；无论确认或取消都会删除临时
+        预览图元，正式图元由调用方随后按曲线重新生成。缺少 ui:dyndraw 或
+        预览生成失败时跳过预览返回 T（不阻塞生成）。
+  返回: T（确认/跳过）或 nil（取消）。
+  示例: (at-wrap:preview (car (entsel)) \"pvc\" nil)"
+  "T 或 nil"
+  "(at-wrap:preview (car (entsel)) \"pvc\" nil)"
+  (setq k (at-wrap:normalize-kind kind))
+  (if (null k)
+      T
+    (progn
+      (setq defs (at-wrap:kind-defaults k)
+            eff (append (if (listp opts) opts nil) defs)
+            ents (vl-catch-all-apply 'at-wrap:draw-impl (list ent k eff)))
+      (cond
+        ((or (vl-catch-all-error-p ents) (null ents))
+         (princ "\nat-wrap: 生成预览失败，跳过预览。")
+         T)
+        ((null ui:dyndraw)
+         (foreach e ents
+           (if (entget e) (vl-catch-all-apply 'entdel (list e))))
+         (princ "\nat-wrap: 未加载 ui:dyndraw，跳过动态预览。")
+         T)
+        (t
+         (setq base (vl-catch-all-apply
+                     'at-wrap:point-at-dist (list ent 0.0 nil nil)))
+         (if (or (vl-catch-all-error-p base) (null base))
+             (setq base '(0.0 0.0 0.0)))
+         (princ "\n移动光标预览带宽/纹理，左键确认生成，右键/ESC 取消。")
+         (setq res (vl-catch-all-apply 'ui:dyndraw (list ents base)))
+         ;; 清理临时预览图元（右键取消时 ui:dyndraw 已删除，这里兜底）
+         (foreach e ents
+           (if (entget e) (vl-catch-all-apply 'entdel (list e))))
+         (cond
+           ((vl-catch-all-error-p res)
+            (princ "\nat-wrap: 动态预览不可用，跳过预览。")
+            T)
+           ((null res) nil)
+           (t T)))))))
+
 (defun at-wrap:cmd-draw (kind / ent w side lay intv opts res)
-  "交互入口：选择曲线 -> 输入宽度/偏移侧/图层/纹理间距 -> 绘制指定材料包覆。
+  "交互入口：选择曲线 -> 输入宽度/偏移侧/图层/纹理间距 -> 动态预览确认 ->
+  绘制指定材料包覆。
   kind: 材料类型（同 at-wrap:ai-draw 的 kind）。
   返回: 新建图元 ename 表或 nil。
   示例: (at-wrap:cmd-draw \"pvc\")"
@@ -547,11 +592,15 @@
       (if (and (stringp lay) (/= lay ""))
           (setq opts (cons (cons "layer" lay) opts)))
       (if intv (setq opts (cons (cons "interval" intv) opts)))
-      (setq res (at-wrap:ai-draw ent kind opts))
-      (if res
-          (princ (strcat "\n[包覆] 已生成 " (itoa (length res)) " 个图元。"))
-        (princ "\n[包覆] 绘制失败。"))
-      res)))
+      (if (null (at-wrap:preview ent kind opts))
+          (progn (princ "\n[包覆] 已取消。") nil)
+        (progn
+          (setq res (at-wrap:ai-draw ent kind opts))
+          (if res
+              (princ (strcat "\n[包覆] 已生成 "
+                             (itoa (length res)) " 个图元。"))
+            (princ "\n[包覆] 绘制失败。"))
+          res)))))
 
 (defun at-wrap:cmd-stats (/ ss rows pt res)
   "交互入口：包覆材料统计：选择对象 -> 打印长度汇总 -> 可选插入物料统计表。

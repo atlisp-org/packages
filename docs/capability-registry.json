@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T09:29:42+08:00",
+    "generated": "2026-12-29T09:51:29+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -17526,7 +17526,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：绘制字段联动统计表（FIELD 引用源对象），无交互、不弹窗。\n  ents: 选择集或 ename 列表；pt: 表格插入点；opts: alist（可 nil），支持\n  title（默认 \"字段联动统计表\"）、area-factor(0.0001)、len-factor(1.0)、\n  area-prec(4)、len-prec(3)。\n  表格列：编号/类型/图层/面积/长度；图层/面积/长度列为 FIELD 表达式，\n  修改源对象后执行 UPDATEFIELD/REGEN 自动刷新。\n  return: 表格 ename；无有效图元/未给插入点/绘制失败返回 nil。\n  示例: (at-stat:ai-field-table (at-stat:all-closed-ents) '(0 0 0) nil)"
+      "doc": "AI 调用入口：绘制字段联动统计表（FIELD 引用源对象），无交互、不弹窗。\n  ents: 选择集或 ename 列表；pt: 表格插入点；opts: alist（可 nil），支持\n  title（默认 \"字段联动统计表\"）、area-factor(0.0001)、len-factor(1.0)、\n  area-prec(4)、len-prec(3)。\n  表格列：编号/类型/图层/面积/长度；图层/面积/长度列为 FIELD 表达式，\n  修改源对象后执行 UPDATEFIELD/REGEN 自动刷新。",
+      "returns": "表格 ename；无有效图元/未给插入点/绘制失败返回 nil",
+      "example": "示例: (at-stat:ai-field-table (at-stat:all-closed-ents) '(0 0 0) nil)"
     },
     {
       "name": "at-stat:ai-hatch-area",

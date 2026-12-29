@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-29T08:22:33+08:00",
+    "generated": "2026-12-29T08:23:22+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -1980,7 +1980,9 @@
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 入口：多段线变柱。选中线/多段线，改到柱图层，可选填充。\nents: ename 列表或选择集（LINE/LWPOLYLINE/CIRCLE）。\nhatch: t 用 ANSI31 图案填充（默认 nil 不填充）。\nreturn: 被处理的 ename 列表；无有效实体返回 nil。\n示例: (at-arch:ai-pline2column (ssget) t)"
+      "doc": "AI 入口：多段线变柱。选中线/多段线，改到柱图层，可选填充。\nents: ename 列表或选择集（LINE/LWPOLYLINE/CIRCLE）。\nhatch: t 用 ANSI31 图案填充（默认 nil 不填充）。",
+      "returns": "被处理的 ename 列表（改到柱图层的实体）；未选择实体、没有有效实体或参数为空返回 nil。",
+      "example": "(at-arch:ai-pline2column (ssget) t)"
     },
     {
       "name": "at-arch:ai-room-rename",

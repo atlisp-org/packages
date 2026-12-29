@@ -32,9 +32,9 @@ return: 图元 ename 列表。"
 (defun at-arch:ai-beam (p1 p2 w / res)
   "AI 入口：两点画梁（双线+中线+封口）。
 p1/p2: 梁两端点（三维点自动取 XY）。
-w: 梁宽（数字，如 300）。
-return: 梁图元 ename 列表；参数非法返回 nil。
-示例: (at-arch:ai-beam '(0 0) '(3600 0) 300)"
+w: 梁宽（数字，如 300）。"
+  "梁图元 ename 列表；参数非法返回 nil。"
+  "(at-arch:ai-beam '(0 0) '(3600 0) 300)"
   (if (or (null p1) (null p2) (null w) (<= w 0))
       (progn (princ "ai-beam: 参数缺失（p1/p2/w）。") nil)
       (progn

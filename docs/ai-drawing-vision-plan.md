@@ -67,6 +67,7 @@
 > 目标：把「能画出图元」升级为「能按专业逻辑完成可审查、可回滚、可量化验收的施工图/方案图」。
 > 分工：`mcp-server` 负责 Spec 执行引擎、事实提取、事务与校验；`agent` 负责需求澄清、专业规划、Spec 生成、修复闭环；`packages`/`lib`/`kernel` 提供确定性专业能力；`atlisp-lint`/`atlispcc` 提供代码门控。
 > 对应仓计划：`mcp-server/docs/PLAN-2026-11.md` §十、`agent/docs/development-plan-20261205.md` §十二。
+> 完整施工图专项计划见 [`complete-construction-drawing-plan-20261230.md`](complete-construction-drawing-plan-20261230.md)。
 
 ### 6.1 目标架构
 

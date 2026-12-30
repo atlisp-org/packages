@@ -52,7 +52,10 @@
    规则问题映射 `issues[]`。
 2. **规则接入**：`at-validate` 规则结果映射为 `issues[]`（`rule_id/severity/evidence/source`）。
 3. **基准扩充**：按 `docs/bench/drawings/README.md` 增补建筑/结构/机电/图签/表格算例；
-   `case.json` 阈值先实测基线再收紧。
+   `case.json` 阈值先实测基线再收紧。真实图纸样板由
+   `packages/scripts/import_kb_samples.py` 从 `atlisp-dwg-kb` 提取 JSON/知识图谱生成本机私有
+   样本集（`atlisp.drawing-facts.v1` 期望事实 + 可选 PNG），用 `eval_drawings.py --bench-dir`
+   统一评测；源 DWG 与图纸文字不入公开仓库。
 4. **Spec 执行器**：`cad-designer` 输出 `atlisp.design-spec.v1`，优先调用 `at-bim`
    （墙/柱/门窗/轴网/房间）、`at-arch`、`at-library`、`server` 图库等成熟 `ai-*` 入口。
 5. **验证闭环**：执行后依次跑 `drawing_facts` 重新提取 → 规则 → 截图 VLM → 差异；

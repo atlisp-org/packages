@@ -118,6 +118,23 @@ def eval_facts(pred, exp, thresholds):
     metrics["windows_recall"] = windows["recall"]
     metrics["windows_precision"] = windows["precision"]
 
+    # dimensions: compare by layer + measured value (rounded), tolerate extractor type naming
+    def dim_key(item):
+        if not isinstance(item, dict):
+            return norm(item)
+        val = item.get("measured")
+        try:
+            measured = round(float(val), 2) if val is not None else None
+        except (TypeError, ValueError):
+            measured = None
+        return (norm(item.get("layer")), measured)
+
+    exp_dims = Counter(dim_key(x) for x in (exp.get("dimensions") or []))
+    pred_dims = Counter(dim_key(x) for x in (pred.get("dimensions") or []))
+    dtp = sum((exp_dims & pred_dims).values())
+    metrics["dimensions_recall"] = ratio(dtp, sum(exp_dims.values()))
+    metrics["dimensions_precision"] = ratio(dtp, sum(pred_dims.values()))
+
     # titleblock fields
     tb_total = tb_hit = 0
     pred_frames = pred.get("frames", [])
@@ -176,13 +193,14 @@ def eval_facts(pred, exp, thresholds):
     return {"metrics": metrics, "failures": failures, "warnings": warnings}
 
 
-def load_cases(case_id=None):
-    manifest = load_json(BENCH / "manifest.json")
+def load_cases(case_id=None, bench_dir: Path | None = None):
+    bench = Path(bench_dir).resolve() if bench_dir else BENCH
+    manifest = load_json(bench / "manifest.json")
     cases = []
     for item in manifest.get("cases", []):
         if case_id and item.get("id") != case_id:
             continue
-        cdir = BENCH / item["path"]
+        cdir = bench / item["path"]
         cfg = load_json(cdir / "case.json")
         cfg["_dir"] = cdir
         cases.append(cfg)
@@ -225,13 +243,14 @@ def main():
     ap.add_argument("--validate-only", action="store_true", help="只校验 case/期望事实/spec 契约")
     ap.add_argument("--self-test", action="store_true", help="用期望事实自比对，验证脚本与契约")
     ap.add_argument("--case", help="只运行指定 case id")
+    ap.add_argument("--bench-dir", help="基准集目录（默认 docs/bench/drawings；KB 私有采样可用外部目录）")
     ap.add_argument("--pred", help="预测 facts JSON（单 case 或配合 --case）")
     ap.add_argument("--pred-dir", help="预测 facts 目录：<case-id>.json 或 <case-id>.facts.json")
     ap.add_argument("--report", help="把 JSON 报告写入文件")
     ap.add_argument("--json", action="store_true", help="stdout 输出 JSON 报告")
     args = ap.parse_args()
 
-    cases = load_cases(args.case)
+    cases = load_cases(args.case, Path(args.bench_dir) if args.bench_dir else None)
     if not cases:
         print("没有匹配的 case", file=sys.stderr)
         return 1

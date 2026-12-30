@@ -53,6 +53,35 @@ docs/bench/drawings/
 - `--self-test` 内置守卫：扰动输出尺寸必须让 `consistency.source_dimensions` 失败；
   `origin=output_backfill` 必须被契约拒绝；跨专业借用检查项必须被矩阵拒绝。
 
+## 图库样本与复用反馈基准（LB-P1-1）
+
+复用 `at-library:ai-library-samples-export`（内部复用 `ai-audit-drawing` / `ai-recommend-block` /
+`ai-reuse-report` / `ai-search-all`）产出的图库符号/标准节点/未入库块样本，经脱敏后生成：
+
+- `library-fixture.json`：可复现的脱敏导出输入（合成块名/公开图库 id/标准节点 id）
+- `library-samples.json`：样本清单与统计（`atlisp.library-samples.v1`），私有未入库块名替换为
+  「未知块-NN」，本地路径字段剔除
+- `library-bench-report.json`：生成摘要、验证命令与未验证范围
+- `case-018-library-block-audit`：图库块识别 + 未入库块建议基准（`expected.facts.json` 含
+  `library` 样本段与 `blocks[].library` 状态）
+- `case-019-library-reuse-drawing`：图库优先绘图复用 Spec（元素携带 `library_ref`/来源/版本，
+  未命中带 `fallback_reason` 降级）
+
+重新生成或校验（`--check` 只校验不写文件）：
+
+```bash
+python3 scripts/gen_library_bench.py
+python3 scripts/gen_library_bench.py --check
+python3 scripts/test_gen_library_bench.py
+# 本机 CAD 中可先导出样本，再用 --input 生成到外部私有目录：
+# python3 scripts/gen_library_bench.py --input /tmp/library-samples.json --bench-dir /tmp/library-bench
+```
+
+评测新增图库指标：`library_block_recall/precision`（按 block+status 匹配）、
+`unknown_recommend_recall/precision`（未入库块建议按 block+recommendation 匹配）、
+`library_reuse_rate_match`。未入库/无推荐块样本可用
+`(at-library:ai-reuse-feedback "/本地/路径/reuse-feedback.jsonl")` 在本机沉淀，重复运行按块名去重。
+
 ## 评测
 
 ```bash
@@ -89,7 +118,7 @@ python3 scripts/eval_drawings.py --pred-dir /tmp/facts-out --report /tmp/report.
 
 ## 基线报告与未验证范围
 
-- 基线得分报告：`docs/bench/drawings/baseline-report.json`（全部 18 个 case / 6 套完整施工图通过，
+- 基线得分报告：`docs/bench/drawings/baseline-report.json`（全部 20 个 case（含 2 个图库 case）/ 6 套完整施工图通过，
   五个分项均为 1.0）。
 - 未验证范围（也写入报告 `unverified_scope`）：基准为离线合成/脱敏期望事实，未在真机 CAD 中执行
   成套施工图生成、布局出图与 PDF 打印回读；独立源尺寸尚未接入外部项目任务书自动抽取；

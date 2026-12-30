@@ -254,3 +254,241 @@ roots: 根目录表/字符串（分号或单目录）；depth 递归深度（默
      (if (or (null fp) (vl-catch-all-error-p fp))
          (progn (princ (strcat "\nat-library: 无法写入 " path)) nil)
          (progn (write-line (at-library:--json-encode rec) fp) (close fp) path)))))
+
+;;; ---------- B6 图库样本 / 复用反馈导出（LB-P1-1） ----------
+
+(defun at-library:--bench-add-cand (out src id nm sc / s i n k pair hit res)
+  "内部：向候选表去重追加一条推荐候选（source/id/name/score）。"
+  "新候选表"
+  "(at-library:--bench-add-cand nil \"library\" \"门/双开门\" \"双开门\" 0.9)"
+  (setq s (if (and src (stringp src) (/= src "")) src "unknown")
+        i (if (and id (stringp id)) id "")
+        n (if (and nm (stringp nm) (/= nm "")) nm i))
+  (if (or (= i "") (>= (length out) 8))
+      out
+      (progn
+        (setq k (strcat (strcase s) "|" (strcase i))
+              hit nil)
+        (foreach pair out
+          (if (and (null hit)
+                   (= (strcat (strcase (cdr (assoc "source" pair)))
+                              "|"
+                              (strcase (cdr (assoc "id" pair))))
+                      k))
+              (setq hit T)))
+        (if hit
+            out
+            (progn
+              (setq res (list (cons "source" s)
+                              (cons "id" i)
+                              (cons "name" n)
+                              (cons "score" (if (numberp sc) sc 0.5))))
+              (cons res out))))))
+
+(defun at-library:--bench-candidates (name / out recs search it src id nm sc)
+  "内部：汇总单个未入库块的推荐候选（复用 ai-recommend-block 与 ai-search-all）。"
+  "候选 alist 列表或 nil"
+  "(at-library:--bench-candidates \"旧款双开门\")"
+  (setq out nil)
+  (setq recs (vl-catch-all-apply 'at-library:ai-recommend-block (list name)))
+  (if (and recs (not (vl-catch-all-error-p recs)))
+      (foreach rec recs
+        (setq out (at-library:--bench-add-cand
+                   out
+                   (cdr (assoc "source" rec))
+                   (cdr (assoc "id" rec))
+                   (cdr (assoc "name" rec))
+                   (cdr (assoc "score" rec))))))
+  (setq search (vl-catch-all-apply 'at-library:ai-search-all
+                                   (list name 3 nil '(("source" . "all")))))
+  (if (and search (not (vl-catch-all-error-p search)))
+      (foreach it search
+        (setq src (cdr (assoc "source" it))
+              id (cdr (assoc "id" it))
+              nm (cdr (assoc "name" it))
+              sc (cdr (assoc "score" it)))
+        (if (and (null nm) (null id) (cdr (assoc "file" it)))
+            (setq nm (vl-filename-base (cdr (assoc "file" it)))))
+        (if (null id) (setq id nm))
+        (if (null nm) (setq nm id))
+        (setq out (at-library:--bench-add-cand
+                   out src id nm (if (numberp sc) sc 0.6)))))
+  (reverse out))
+
+(defun at-library:ai-library-samples (/ audit reuse items out sample name status id
+                                      std-id suggestions src cands reason
+                                      lib-refs std-refs unk-refs withrec failed
+                                      count-n)
+  "AI 调用入口：汇总当前图纸的图库符号/标准节点/未入库块样本清单与统计（只读）。
+复用 ai-audit-drawing、ai-recommend-block、ai-reuse-report、ai-search-all。
+返回 atlisp.library-samples.v1 alist（字符串键）；无块时 samples 为 nil。"
+  "alist"
+  "(at-library:ai-library-samples)"
+  (setq audit (at-library:ai-audit-drawing)
+        reuse (at-library:ai-reuse-report nil)
+        items (cdr (assoc "items" audit))
+        out nil lib-refs 0 std-refs 0 unk-refs 0 withrec 0 failed 0)
+  (foreach it items
+    (setq name (cdr (assoc "name" it))
+          count-n (cdr (assoc "count" it))
+          status (cdr (assoc "status" it))
+          id (cdr (assoc "id" it))
+          std-id (cdr (assoc "std_node" it))
+          suggestions (cdr (assoc "suggestions" it))
+          src (cond ((= status "standard-candidate") "std-details")
+                    ((= status "library") "library")
+                    (t nil))
+          cands nil reason nil)
+    (cond
+      ((= status "standard-candidate")
+       (setq std-refs (+ std-refs (if count-n count-n 0))))
+      ((= status "library")
+       (setq lib-refs (+ lib-refs (if count-n count-n 0))))
+      (t
+       (setq unk-refs (+ unk-refs (if count-n count-n 0)))
+       (setq cands (at-library:--bench-candidates name))
+       (cond
+         ((or cands suggestions)
+          (setq withrec (1+ withrec) reason "library_miss"))
+         (t
+          (setq failed (1+ failed) reason "no_candidate")))))
+    (setq sample
+          (list (cons "block" name)
+                (cons "count" (if count-n count-n 0))
+                (cons "status" status)
+                (cons "source" src)
+                (cons "id" id)
+                (cons "std_node" std-id)
+                (cons "suggestions" suggestions)
+                (cons "candidates" cands)
+                (cons "fallback_reason" reason)))
+    (setq out (cons sample out)))
+  (list (cons "schema" "atlisp.library-samples.v1")
+        (cons "summary"
+              (list (cons "total" (cdr (assoc "total" audit)))
+                    (cons "unique" (cdr (assoc "unique" audit)))
+                    (cons "library" lib-refs)
+                    (cons "standard_candidate" std-refs)
+                    (cons "unknown" unk-refs)
+                    (cons "with_recommendation" withrec)
+                    (cons "failed" failed)
+                    (cons "reuse_rate" (cdr (assoc "reuse_rate" reuse)))))
+        (cons "samples" (reverse out))
+        (cons "reuse" reuse)))
+
+(defun at-library:--bench-mkdir (path / dir)
+  "内部：确保输出文件所在目录存在（单级）。"
+  "T / nil"
+  "(at-library:--bench-mkdir \"d:/out/a.json\")"
+  (setq dir (vl-filename-directory path))
+  (if (or (null dir) (= dir ""))
+      T
+      (if (vl-file-directory-p dir)
+          T
+          (not (vl-catch-all-error-p (vl-catch-all-apply 'vl-mkdir (list dir)))))))
+
+(defun at-library:--bench-write-json (path data / fp)
+  "内部：把 alist 编码为单行 JSON 写入 PATH（UTF-8 优先）。"
+  "路径或 nil"
+  "(at-library:--bench-write-json \"d:/out/a.json\" data)"
+  (cond
+    ((or (null path) (not (stringp path)) (= path ""))
+     (princ "\nat-library: 输出路径无效。") nil)
+    ((not (at-library:--bench-mkdir path))
+     (princ (strcat "\nat-library: 无法创建目录: " path)) nil)
+    (t
+     (setq fp (vl-catch-all-apply 'open (list path "w" "utf8")))
+     (if (or (null fp) (vl-catch-all-error-p fp))
+         (setq fp (vl-catch-all-apply 'open (list path "w"))))
+     (if (or (null fp) (vl-catch-all-error-p fp))
+         (progn (princ (strcat "\nat-library: 无法写入 " path)) nil)
+         (progn
+           (write-line (at-library:--json-encode data) fp)
+           (close fp)
+           path)))))
+
+(defun at-library:ai-library-samples-export (path / data res)
+  "AI 调用入口：导出当前图纸图库样本清单/统计 JSON（atlisp.library-samples.v1）。
+PATH 为输出文件路径；成功返回路径，失败/路径无效返回 nil。"
+  "字符串或 nil"
+  "(at-library:ai-library-samples-export \"d:/out/library-samples.json\")"
+  (setq data (at-library:ai-library-samples))
+  (setq res (at-library:--bench-write-json path data))
+  res)
+
+(defun at-library:ai-reuse-feedback (path / data samples existing line fp
+                                     appended skipped unknown rec key found
+                                     block cnt status suggestions cands reason
+                                     recs)
+  "AI 调用入口：把当前图纸的未知/未命中块样本追加沉淀到本地 JSONL 文件（失败可重试）。
+PATH 为本地 JSONL 路径（不入公共仓库）；按块名去重。成功返回 alist：
+((\"path\" . p) (\"appended\" . n) (\"skipped\" . n) (\"total\" . n))；失败返回 nil。"
+  "alist 或 nil"
+  "(at-library:ai-reuse-feedback \"d:/tmp/reuse-feedback.jsonl\")"
+  (cond
+    ((or (null path) (not (stringp path)) (= path ""))
+     (princ "\nat-library:ai-reuse-feedback: 路径无效。") nil)
+    (t
+     (setq data (at-library:ai-library-samples)
+           samples (cdr (assoc "samples" data))
+           existing nil)
+     (if (findfile path)
+         (progn
+           (setq fp (vl-catch-all-apply 'open (list path "r")))
+           (if (and fp (not (vl-catch-all-error-p fp)))
+               (progn
+                 (while (setq line (read-line fp))
+                   (if (and line (/= line "")) (setq existing (cons line existing))))
+                 (close fp)))))
+     (setq appended 0 skipped 0 unknown 0 recs nil)
+     (foreach s samples
+       (setq block (cdr (assoc "block" s))
+             cnt (cdr (assoc "count" s))
+             status (cdr (assoc "status" s))
+             suggestions (cdr (assoc "suggestions" s))
+             cands (cdr (assoc "candidates" s))
+             reason (cdr (assoc "fallback_reason" s)))
+       (if (= status "unknown")
+           (progn
+             (setq unknown (1+ unknown)
+                   key (strcat "\"block\":" (at-library:--json-esc block))
+                   found nil)
+             (foreach line existing
+               (if (and (null found) (vl-string-search key line))
+                   (setq found T)))
+             (if found
+                 (setq skipped (1+ skipped))
+                 (progn
+                   (setq rec (list (cons "schema" "atlisp.library-reuse-feedback.v1")
+                                   (cons "block" block)
+                                   (cons "count" (if cnt cnt 0))
+                                   (cons "status" status)
+                                   (cons "suggestions" suggestions)
+                                   (cons "candidates" cands)
+                                   (cons "fallback_reason" reason)
+                                   (cons "source" "at-library:ai-library-samples"))
+                         recs (cons rec recs)))))))
+     (if recs
+         (progn
+           (setq recs (reverse recs))
+           (if (not (at-library:--bench-mkdir path))
+               (progn (princ (strcat "\nat-library:ai-reuse-feedback: 无法创建目录 " path)) nil)
+               (progn
+                 (setq fp (vl-catch-all-apply 'open (list path "a" "utf8")))
+                 (if (or (null fp) (vl-catch-all-error-p fp))
+                     (setq fp (vl-catch-all-apply 'open (list path "a"))))
+                 (if (or (null fp) (vl-catch-all-error-p fp))
+                     (progn (princ (strcat "\nat-library:ai-reuse-feedback: 无法写入 " path)) nil)
+                     (progn
+                       (foreach rec recs
+                         (write-line (at-library:--json-encode rec) fp)
+                         (setq appended (1+ appended)))
+                       (close fp)
+                       (list (cons "path" path)
+                             (cons "appended" appended)
+                             (cons "skipped" skipped)
+                             (cons "total" unknown)))))))
+         (list (cons "path" path)
+               (cons "appended" 0)
+               (cons "skipped" skipped)
+               (cons "total" unknown))))))

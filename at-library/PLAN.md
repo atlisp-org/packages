@@ -164,3 +164,16 @@ ZWCAD 2026（`.55`，Drawing8）实测：
 
 ## 2.9 企业图库增量/健康报告（2026-12-25，B5）
 - `ai-local-scan-diff`、`ai-library-audit-export` 已加入 `reuse.lsp`；lint 0 error。
+
+## 2.11 图库样本/复用反馈基准接入（2026-12-30，LB-P1-1）✅
+- `reuse.lsp` 新增无交互入口：
+  - `at-library:ai-library-samples`：复用 `ai-audit-drawing` / `ai-recommend-block` /
+    `ai-reuse-report` / `ai-search-all`，产出图库符号、标准节点、未入库块及推荐候选
+    样本清单与统计（`atlisp.library-samples.v1`）。
+  - `at-library:ai-library-samples-export`：导出 JSON 供基准生成脚本使用。
+  - `at-library:ai-reuse-feedback`：按块名去重把未知/无推荐块样本追加本地 JSONL 沉淀
+    （仅本机，不入公共仓库）。
+- `scripts/gen_library_bench.py` 由导出脱敏生成 `docs/bench/drawings/library-samples.json`
+  与 `case-018-library-block-audit`（块识别/未入库块建议）、
+  `case-019-library-reuse-drawing`（图库优先绘图 Spec），并保留已有基准清单。
+- `eval_drawings.py` 新增图库块状态识别、未入库块建议召回/精度与复用率一致性指标。

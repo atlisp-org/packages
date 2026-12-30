@@ -89,6 +89,10 @@
           "text": {"type": "string"},
           "ref": {"type": "string"},
           "source": {"type": "string"},
+          "library_ref": {"type": ["string", "null"], "description": "图库/标准节点引用 id（优先复用图库；未命中由 fallback_reason 记录原因）"},
+          "library_source": {"type": ["string", "null"]},
+          "library_version": {"type": ["string", "null"]},
+          "fallback_reason": {"type": ["string", "null"]},
           "confidence": {"type": "number", "minimum": 0, "maximum": 1}
         }
       }

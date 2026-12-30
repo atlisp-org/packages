@@ -1,0 +1,146 @@
+{
+  "schema": "atlisp.library-samples.v1",
+  "generated": "2026-12-30T00:00:00+08:00",
+  "source": {
+    "drawing": "sanitized-library-sample.dwg",
+    "privacy": {
+      "sanitized": true,
+      "contains_private_blocks": false,
+      "unknown_names_pseudonymized": true,
+      "local_candidates_redacted": true
+    }
+  },
+  "summary": {
+    "total": 6,
+    "unique": 5,
+    "library": 3,
+    "standard_candidate": 1,
+    "unknown": 2,
+    "with_recommendation": 1,
+    "failed": 1,
+    "reuse_rate": 0.8333
+  },
+  "samples": [
+    {
+      "block": "M1021",
+      "count": 2,
+      "status": "library",
+      "source": "library",
+      "id": "建筑/门/单开门",
+      "std_node": null,
+      "suggestions": [],
+      "candidates": [],
+      "fallback_reason": null
+    },
+    {
+      "block": "LAMP-LED-18W",
+      "count": 1,
+      "status": "library",
+      "source": "library",
+      "id": "电气/灯具/LED灯盘",
+      "std_node": null,
+      "suggestions": [],
+      "candidates": [],
+      "fallback_reason": null
+    },
+    {
+      "block": "园林-通用做法-PAV-TPZ-PED-001 人行透水砖铺装构造",
+      "count": 1,
+      "status": "standard-candidate",
+      "source": "std-details",
+      "id": null,
+      "std_node": "PAV-TPZ-PED-001",
+      "suggestions": [],
+      "candidates": [
+        {
+          "source": "std-details",
+          "id": "PAV-TPZ-PED-001",
+          "name": "人行透水砖铺装构造",
+          "score": 0.8
+        }
+      ],
+      "fallback_reason": null
+    },
+    {
+      "block": "未知块-01",
+      "count": 1,
+      "status": "unknown",
+      "source": null,
+      "id": null,
+      "std_node": null,
+      "suggestions": [
+        "建筑/门/双开门"
+      ],
+      "candidates": [
+        {
+          "source": "library",
+          "id": "建筑/门/双开门",
+          "name": "双开门",
+          "score": 0.92
+        }
+      ],
+      "fallback_reason": "library_miss"
+    },
+    {
+      "block": "未知块-02",
+      "count": 1,
+      "status": "unknown",
+      "source": null,
+      "id": null,
+      "std_node": null,
+      "suggestions": [],
+      "candidates": [],
+      "fallback_reason": "no_candidate"
+    }
+  ],
+  "reuse": {
+    "schema": "atlisp.library-reuse.v1",
+    "total": 6,
+    "unique": 5,
+    "reusable": 5,
+    "unknown": 1,
+    "reuse_rate": 0.8333,
+    "items": [
+      {
+        "name": "M1021",
+        "count": 2,
+        "reusable": true,
+        "std_node": null
+      },
+      {
+        "name": "LAMP-LED-18W",
+        "count": 1,
+        "reusable": true,
+        "std_node": null
+      },
+      {
+        "name": "园林-通用做法-PAV-TPZ-PED-001 人行透水砖铺装构造",
+        "count": 1,
+        "reusable": true,
+        "std_node": "PAV-TPZ-PED-001"
+      },
+      {
+        "name": "未知块-01",
+        "count": 1,
+        "reusable": true,
+        "std_node": null
+      },
+      {
+        "name": "未知块-02",
+        "count": 1,
+        "reusable": false,
+        "std_node": null
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "case-018-library-block-audit",
+      "path": "cases/case-018-library-block-audit"
+    },
+    {
+      "id": "case-019-library-reuse-drawing",
+      "path": "cases/case-019-library-reuse-drawing"
+    }
+  ]
+}

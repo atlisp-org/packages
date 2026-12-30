@@ -1510,6 +1510,91 @@
       "verification_layer": [
         "offline"
       ]
+    },
+    "at-library:ai-library-samples": {
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-library/reuse.lsp",
+          "note": "复用 ai-audit-drawing/ai-recommend-block/ai-reuse-report/ai-search-all 汇总图库符号、标准节点与未入库块样本，符合 atlisp.library-samples.v1"
+        },
+        {
+          "layer": "offline",
+          "kind": "report",
+          "ref": "docs/bench/drawings/library-samples.json",
+          "note": "脱敏样本清单与统计输出，由 scripts/gen_library_bench.py 校验生成"
+        }
+      ],
+      "limitations": [
+        "仅完成离线源码/契约与基准生成校验；未在 AutoCAD/ZWCAD 等真机图纸上验证块识别与推荐候选召回"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行 ai-library-samples 并归档脱敏样本证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "at-library:ai-library-samples-export": {
+      "maturity": "pilot",
+      "requires": [
+        "at-library:ai-library-samples"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-library/reuse.lsp",
+          "note": "将 ai-library-samples 结果编码为 UTF-8 JSON 写入指定路径并返回路径或 nil"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "scripts/test_gen_library_bench.py",
+          "note": "离线测试覆盖脱敏导出输入到图库基准清单的可复现生成与 --check 校验"
+        }
+      ],
+      "limitations": [
+        "仅完成离线文件编码/生成流程校验；未在真机 CAD 验证文件写入路径与字符编码兼容性"
+      ],
+      "to_verify": [
+        "在真机 CAD 导出 JSON 并跑通 gen_library_bench.py --input 流程"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "at-library:ai-reuse-feedback": {
+      "maturity": "pilot",
+      "requires": [
+        "at-library:ai-library-samples"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-library/reuse.lsp",
+          "note": "按块名去重把未入库/无推荐块样本追加到本地 JSONL，重复运行不重复追加，私有块不入公共仓库"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.library-samples.v1.schema.json",
+          "note": "样本契约包含 fallback_reason/candidates 字段供反馈沉淀筛选"
+        }
+      ],
+      "limitations": [
+        "仅完成离线静态审查与基准生成校验；未在真机 CAD 验证本地 JSONL 追加/去重与异常路径处理"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸连续执行两次 ai-reuse-feedback，验证去重与失败重试行为"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
     }
   }
 }

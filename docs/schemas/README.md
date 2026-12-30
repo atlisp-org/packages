@@ -19,6 +19,7 @@
 | `atlisp.library-reuse.v1` | `at-library:ai-reuse-report` | 图块复用报告 |
 | `atlisp.library-scan-diff.v1` | `at-library:ai-local-scan-diff` | 本地图库增量扫描 |
 | `atlisp.library-audit.v1` | `at-library:ai-library-audit-export` | 图库健康报告 |
+| `atlisp.library-samples.v1` | `at-library:ai-library-samples-export` / `scripts/gen_library_bench.py` | 图库符号/标准节点/未入库块样本清单与统计（脱敏后接入识图/绘图基准） |
 | `atlisp.table-model.v1` | `at-arch:table-model-build/sync` | 施工图表格单一模型（门窗/面积/材料/设备/负荷/配筋/目录/说明/图例）：模型→ACAD_TABLE→回读对齐，禁止静默截断 |
 | `atlisp.drawing-facts.v1` | （新增）识图事实统一契约：实体/图层/图签/文字/表格/尺寸/房间门窗轴网/带证据问题 | AI 识图/审查基准与下游消费（见 `docs/ai-drawing-vision-plan.md`、`docs/bench/drawings/`） |
 | `atlisp.design-spec.v1` | （新增）专业绘图中间规格：意图/图幅/图层/构件/约束/检查 | Spec → at-* 包执行 → 验证闭环 |

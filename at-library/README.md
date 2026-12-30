@@ -57,6 +57,9 @@
 | `(at-library:ai-audit-drawing)` | 图块合规审查（只读）：返回 total/unique/standard/unknown 与逐块 items（状态/标准节点/建议） |
 | `(at-library:ai-audit-json)` | 同上，返回 JSON 字符串（MCP `library_audit` 调用） |
 | `(at-library:ai-replace-block "旧块名" "园林/各式亭子/A木亭")` | 把图纸里块名「旧块名」的块参照全部替换为目标块/图库 id，返回替换数量 |
+| `(at-library:ai-library-samples)` | 汇总当前图纸图库符号/标准节点/未入库块样本清单与统计（`atlisp.library-samples.v1`），复用 `ai-audit-drawing`/`ai-recommend-block`/`ai-reuse-report`/`ai-search-all` |
+| `(at-library:ai-library-samples-export "d:/out/library-samples.json")` | 导出上一函数结果为 JSON 文件，返回路径或 nil |
+| `(at-library:ai-reuse-feedback "d:/tmp/reuse-feedback.jsonl")` | 把当前图纸未入库/无推荐块样本按块名去重追加到本地 JSONL（仅本机，不入公共仓库） |
 
 ## 本地文件夹图库
 
@@ -232,6 +235,16 @@
 | 块推荐 | `(at-library:ai-recommend-block "双开门")` | 图库搜索 + 标准节点元数据建议 |
 | 复用报告 | `(at-library:ai-reuse-report ss)` | total/unique/reusable/unknown/reuse_rate/items |
 | 交互报告 | `ATLIB-REUSE` / `(at-library:reuse-report)` | 打印复用率与块明细 |
+
+### 图库样本与复用反馈（LB-P1-1）
+
+- `(at-library:ai-library-samples)`：只读汇总当前图纸的图库符号、标准节点候选、未入库块及
+  推荐候选（复用 `ai-audit-drawing` / `ai-recommend-block` / `ai-reuse-report` / `ai-search-all`），
+  返回 schema `atlisp.library-samples.v1` 的字符串键 alist。
+- `(at-library:ai-library-samples-export path)`：写入 UTF-8 JSON，供
+  `scripts/gen_library_bench.py` 脱敏生成识图/绘图基准（私有块名、本地路径不进入公开基准）。
+- `(at-library:ai-reuse-feedback path)`：把未入库/无推荐（`failed`/`library_miss`）块样本
+  追加沉淀到本地 JSONL，按块名去重；重复运行不会重复追加。
 
 ### 企业图库增量与健康报告（B5）
 - `(at-library:ai-local-scan-diff roots depth)`：本地库新增/删除/变更文件清单（缓存指纹：

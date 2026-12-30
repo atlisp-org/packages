@@ -33,6 +33,7 @@ FACTS_SCHEMA = SCHEMAS / "atlisp.drawing-facts.v1.schema.json"
 SPEC_SCHEMA = SCHEMAS / "atlisp.design-spec.v1.schema.json"
 CASE_SCHEMA = SCHEMAS / "atlisp.drawing-bench-case.v1.schema.json"
 SOURCE_DIMS_SCHEMA = SCHEMAS / "atlisp.drawing-bench-source-dimensions.v1.schema.json"
+LIBRARY_SAMPLES_SCHEMA = SCHEMAS / "atlisp.library-samples.v1.schema.json"
 CHECK_MATRIX = BENCH / "check-matrix.json"
 
 SUBSCORE_CATEGORIES = ["sheet", "annotation", "table", "consistency", "delivery"]
@@ -104,6 +105,53 @@ def eval_multiset(exp_items, pred_items, keys):
     precision = ratio(tp, sum(pc.values()))
     return {"recall": recall, "precision": precision, "expected": sum(ec.values()),
             "predicted": sum(pc.values()), "matched": tp}
+
+
+def eval_keyed_multiset(exp_items, pred_items, key_fn):
+    ec = Counter(key_fn(x) for x in (exp_items or []))
+    pc = Counter(key_fn(x) for x in (pred_items or []))
+    tp = sum((ec & pc).values())
+    return {"recall": ratio(tp, sum(ec.values())),
+            "precision": ratio(tp, sum(pc.values())),
+            "expected": sum(ec.values()), "predicted": sum(pc.values()), "matched": tp}
+
+
+def _library_samples(doc):
+    """取图库样本清单：优先 library.samples，其次从 blocks[].library 还原。"""
+    lib = doc.get("library") if isinstance(doc, dict) else None
+    if isinstance(lib, dict) and isinstance(lib.get("samples"), list):
+        return lib["samples"]
+    out = []
+    for b in (doc.get("blocks") or []) if isinstance(doc, dict) else []:
+        if not isinstance(b, dict) or not isinstance(b.get("library"), dict):
+            continue
+        info = b["library"]
+        if not info.get("status"):
+            continue
+        s = {"block": b.get("name"), "count": b.get("count", 0)}
+        s.update({k: v for k, v in info.items() if k not in ("block", "count")})
+        out.append(s)
+    return out
+
+
+def _recommendation_pairs(samples):
+    """未入库块的推荐建议对（block, recommendation），用于建议召回/精度评测。"""
+    pairs = []
+    for s in samples or []:
+        if not isinstance(s, dict) or s.get("status") != "unknown":
+            continue
+        block = s.get("block")
+        seen = set()
+        for c in s.get("candidates") or []:
+            key = c.get("id") if isinstance(c, dict) else c
+            if key:
+                seen.add(norm(key))
+        for x in s.get("suggestions") or []:
+            if x:
+                seen.add(norm(x))
+        for key in sorted(seen):
+            pairs.append({"block": block, "recommendation": key})
+    return pairs
 
 
 def eval_facts(pred, exp, thresholds):
@@ -221,6 +269,30 @@ def eval_facts(pred, exp, thresholds):
                             if (issues["precision"] + issues["recall"]) else 0.0)
     if issues["predicted"] > issues["matched"]:
         warnings.append(f"issues 多报 {issues['predicted'] - issues['matched']} 条（precision={issues['precision']}）")
+
+    # library samples: block status recognition + unknown-block recommendations
+    lib = exp.get("library")
+    if isinstance(lib, dict) and lib.get("samples") is not None:
+        exp_samples = lib.get("samples") or []
+        pred_samples = _library_samples(pred)
+        blocks_eval = eval_keyed_multiset(
+            exp_samples, pred_samples,
+            lambda x: (norm(x.get("block")), norm(x.get("status"))) if isinstance(x, dict) else norm(x))
+        metrics["library_block_recall"] = blocks_eval["recall"]
+        metrics["library_block_precision"] = blocks_eval["precision"]
+        rec_eval = eval_keyed_multiset(
+            _recommendation_pairs(exp_samples), _recommendation_pairs(pred_samples),
+            lambda x: (norm(x.get("block")), norm(x.get("recommendation"))))
+        metrics["unknown_recommend_recall"] = rec_eval["recall"]
+        metrics["unknown_recommend_precision"] = rec_eval["precision"]
+        exp_rr = (lib.get("summary") or {}).get("reuse_rate")
+        pred_rr = ((pred.get("library") or {}).get("summary") or {}).get("reuse_rate")
+        if exp_rr is not None:
+            ok_rr = (isinstance(pred_rr, (int, float))
+                     and abs(float(pred_rr) - float(exp_rr)) <= 1e-6)
+            metrics["library_reuse_rate_match"] = 1.0 if ok_rr else 0.0
+            if not ok_rr:
+                warnings.append(f"library.reuse_rate: expected {exp_rr!r}, actual {pred_rr!r}")
 
     # thresholds: metric >= target
     for key, target in thresholds.items():
@@ -768,7 +840,18 @@ def validate_case(case, matrix=None):
     if not exp_path.exists():
         errors.append(f"{case.get('id')}: missing {exp_path.name}")
     else:
-        errors += [f"expected.facts: {e}" for e in schema_errors(load_json(exp_path), FACTS_SCHEMA)]
+        exp_data = load_json(exp_path)
+        errors += [f"expected.facts: {e}" for e in schema_errors(exp_data, FACTS_SCHEMA)]
+        lib = exp_data.get("library") if isinstance(exp_data, dict) else None
+        if lib is not None:
+            errors += [f"expected.facts.library: {e}" for e in schema_errors(lib, LIBRARY_SAMPLES_SCHEMA)]
+    lib_rel = case.get("library_samples")
+    if lib_rel:
+        lp = (case["_dir"] / lib_rel).resolve()
+        if not lp.exists():
+            errors.append(f"{case.get('id')}: missing library samples {lib_rel}")
+        else:
+            errors += [f"library-samples: {e}" for e in schema_errors(load_json(lp), LIBRARY_SAMPLES_SCHEMA)]
     spec_rel = case.get("design_spec")
     if spec_rel:
         sp = case["_dir"] / spec_rel
@@ -842,6 +925,34 @@ def run_self_test_guards(cases, matrix, require_complete=True):
             bad_counts.append(c.get("id"))
     guards.append({"name": "complete_suite_minimums", "pass": not bad_counts,
                    "detail": "完整套图 case 必须 ≥4 张图且声明独立源尺寸"})
+
+    # guard 5: library benchmark cases must detect dropped unknown-block suggestions
+    lib_cases = []
+    for c in cases:
+        ep = c["_dir"] / c.get("expected_facts", "expected.facts.json")
+        if ep.exists():
+            try:
+                ed = load_json(ep)
+            except Exception:
+                ed = None
+            if isinstance(ed, dict) and isinstance(ed.get("library"), dict):
+                lib_cases.append((c, ed))
+    if lib_cases:
+        lc, lexp = lib_cases[0]
+        bad_lib = copy.deepcopy(lexp)
+        unknown = [x for x in bad_lib.get("library", {}).get("samples", [])
+                   if isinstance(x, dict) and x.get("status") == "unknown"]
+        if unknown:
+            unknown[0]["candidates"] = []
+            unknown[0]["suggestions"] = []
+            res_lib = evaluate_case(bad_lib, lexp, lc)
+            detected_lib = (res_lib.get("metrics", {}).get("unknown_recommend_recall", 1.0) < 1.0)
+        else:
+            bad_lib["library"]["samples"] = []
+            res_lib = evaluate_case(bad_lib, lexp, lc)
+            detected_lib = (res_lib.get("metrics", {}).get("library_block_recall", 1.0) < 1.0)
+        guards.append({"name": "library_suggestion_drop_detected", "pass": detected_lib,
+                       "detail": "删除未入库块建议或样本后图库基准指标必须失败"})
     return {"pass": all(g["pass"] for g in guards), "guards": guards}
 
 

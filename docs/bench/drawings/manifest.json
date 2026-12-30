@@ -128,6 +128,20 @@
       "name": "成套施工图（电气）：照明平面/配电系统图/防雷接地/负荷表/目录",
       "discipline": "elec",
       "fixture_kind": "synthetic_complete_set"
+    },
+    {
+      "id": "case-018-library-block-audit",
+      "path": "cases/case-018-library-block-audit",
+      "name": "图库：块识别与未入库块建议（脱敏样本）",
+      "discipline": "arch",
+      "fixture_kind": "synthetic_library_sample"
+    },
+    {
+      "id": "case-019-library-reuse-drawing",
+      "path": "cases/case-019-library-reuse-drawing",
+      "name": "图库：优先复用图库符号的绘图 Spec（脱敏样本）",
+      "discipline": "arch",
+      "fixture_kind": "synthetic_library_sample"
     }
   ]
 }

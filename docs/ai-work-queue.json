@@ -14,9 +14,9 @@
         "example-missing": 8,
         "returns-missing": 8
       },
-      "registry_entries": 1208,
+      "registry_entries": 1206,
       "compliance_rules": 48,
-      "benchmark_cases": 18
+      "benchmark_cases": 20
     }
   },
   "items": [

@@ -170,3 +170,20 @@
 ## 补充八（2026-12-08）
 
 - 基础分坑（7 图元）、木结构框（10）、铝板三视（7）、立面框架（6）、桥位（6）经 CAD 实测，几何/数量正确，状态提升为完整实现。
+
+## CD-P0-4A 建筑平面施工图组合（2026-12-30）
+
+- 新增 `arch-plan.lsp`：
+  - `at-arch:ai-arch-plan (spec pt)`：按轴网/墙/房间/门窗/楼梯参数一次生成完整建筑平面，
+    含轴号、尺寸链（分段+总长/总宽）、房间名与面积、门窗编号、指北针、门窗表；
+    所有实体写 `AT_ARCH` XDATA 来源链接（project/sheet/source）。
+  - `at-arch:ai-arch-drawing` 为同义组合入口。
+  - `at-arch:ai-arch-plan-facts (sel)`：从图元 XDATA/几何回读 facts（rooms/doors/windows/
+    axes/grid/dimensions/tables/source_links）。
+  - `at-arch:ai-arch-plan-check (spec facts threshold)`：对比期望语义计算 recall/precision。
+  - `at-arch:ai-arch-dim-check (facts)`：校验尺寸链合计=总尺寸、轴网间距=总尺寸、
+    标注文字=实测值、门窗表宽高=图面门窗。
+  - `at-arch:ai-arch-selftest`：生成最小平面并回读校验（recall/precision≥0.9、尺寸一致）后清理。
+- 门窗表复用 `at-arch:table-model-*` 单一模型与 `table:make`，缺少表格库时降级自绘表并写 TROW XDATA。
+- 新增 `tests/arch-plan-drawing.lsp`；`at-arch/test.lsp` 补门窗表统计与尺寸链纯逻辑用例。
+- CAD 真机自测：`at-arch:ai-arch-selftest` 返回 ok=T、recall=1.0、precision=1.0、dim_ok=T。

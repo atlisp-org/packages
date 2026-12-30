@@ -319,6 +319,34 @@
   (at-arch:test-check "table-model 格式化数字单元格"
     (and m (= "3.5" (cadr (car (cdr (assoc "rows" m)))))))
 
+  ;; CD-P0-4A 建筑平面组合：门窗表统计与尺寸链纯逻辑
+  (setq rows (at-arch:plan-dw-stats
+              (list (list (cons "code" "M1021") (cons "width" 1000)
+                          (cons "height" 2100))
+                    (list (cons "code" "M1021") (cons "width" 1000)
+                          (cons "height" 2100)))
+              (list (list (cons "code" "C1515") (cons "width" 1500)
+                          (cons "height" 1500)))))
+  (at-arch:test-check "plan-dw-stats 2 种门窗"
+    (= 2 (length rows)))
+  (at-arch:test-check "plan-dw-stats 合并同型号计数"
+    (equal (list "M1021" "1000" "2100" "2")
+           (assoc "M1021" (mapcar '(lambda (r) (cons (car r) r)) rows))))
+  (at-arch:test-check "plan-dw-stats 空输入返回 nil"
+    (null (at-arch:plan-dw-stats nil nil)))
+  (setq dims (list (list (cons "key" "X1") (cons "measured" 3600))
+                   (list (cons "key" "X2") (cons "measured" 3600))
+                   (list (cons "key" "总长") (cons "measured" 7200))))
+  (setq chain (at-arch:plan-dim-chain dims nil))
+  (at-arch:test-near "plan-dim-chain X 链求和" (cdr (assoc "sum-x" chain)) 7200 1e-9)
+  (at-arch:test-check "plan-dim-chain 一致"
+    (car (at-arch:plan-dim-consistent dims nil)))
+  (setq dims (list (list (cons "key" "X1") (cons "measured" 3600))
+                   (list (cons "key" "X2") (cons "measured" 3000))
+                   (list (cons "key" "总长") (cons "measured" 7200))))
+  (at-arch:test-check "plan-dim-chain 不一致检出"
+    (null (car (at-arch:plan-dim-consistent dims nil))))
+
   (princ (strcat "\n结果: " (itoa at-arch:*test-pass*) " 通过 / "
                  (itoa at-arch:*test-fail*) " 失败"))
   (zerop at-arch:*test-fail*))

@@ -1,15 +1,15 @@
 {
   "meta": {
-    "generated": "2026-12-30T19:45:31+08:00",
+    "generated": "2026-12-30T20:28:50+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1197,
+    "entry_count": 1208,
     "maturity_counts": {
       "verified": 3,
       "pilot": 3,
-      "reference_only": 1190,
+      "reference_only": 1201,
       "blocked": 1
     },
     "unregistered_count": 0,
@@ -88,7 +88,7 @@
       "version": "0.1.7",
       "category": "建筑工程",
       "description": "建筑设计工具：房间定位、窗地比检查、车位编号、门窗统计、面积汇总等。",
-      "ai_entries": 62
+      "ai_entries": 68
     },
     {
       "name": "at-bim",
@@ -298,7 +298,7 @@
       "version": "1.5.35",
       "category": "图档管理",
       "description": "@lisp工程管理:基于自定义图框的工程管理、生成图纸目录、批量签名、批量打印、业务逻辑管理等。",
-      "ai_entries": 23
+      "ai_entries": 28
     },
     {
       "name": "at-proxy",
@@ -1833,6 +1833,182 @@
       "doc": "AI 入口：建筑坐标。在 pt 画十字坐标符号与 X=/Y= 坐标文字。\npt: 坐标点（list x y [z]）。\nx: X 坐标值（数字）；nil 取 pt 的 X 坐标。\ny: Y 坐标值（数字）；nil 取 pt 的 Y 坐标。",
       "returns": "创建实体 ename 列表（两条十字线 + X=/Y= 坐标文字）；缺参或实体创建失败返回 nil。",
       "example": "(at-arch:ai-arch-coord '(1000 2000) nil nil)",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充离线/CI/真机证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "at-arch:ai-arch-dim-check",
+      "package": "at-arch",
+      "namespace": "at-arch",
+      "local_name": "ai-arch-dim-check",
+      "params": [
+        "facts"
+      ],
+      "source_file": "at-arch/arch-plan.lsp",
+      "line": 1060,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：校验跨视图尺寸一致（尺寸链合计=总尺寸、轴网间距=总尺寸、\n标注文字=实测值、门窗表宽高与门窗实体一致）。facts 为 nil 时自动回读全图。\n返回 alist（ok/mismatches/chain-x/chain-y/total-x/total-y）。",
+      "returns": "alist",
+      "example": "(at-arch:ai-arch-dim-check nil)",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充离线/CI/真机证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "at-arch:ai-arch-drawing",
+      "package": "at-arch",
+      "namespace": "at-arch",
+      "local_name": "ai-arch-drawing",
+      "params": [
+        "spec",
+        "pt"
+      ],
+      "source_file": "at-arch/arch-plan.lsp",
+      "line": 814,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：建筑平面施工图组合入口的别名（委托 ai-arch-plan）。",
+      "returns": "alist / nil",
+      "example": "(at-arch:ai-arch-drawing spec '(0 0 0))",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充离线/CI/真机证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "at-arch:ai-arch-plan",
+      "package": "at-arch",
+      "namespace": "at-arch",
+      "local_name": "ai-arch-plan",
+      "params": [
+        "spec",
+        "pt"
+      ],
+      "source_file": "at-arch/arch-plan.lsp",
+      "line": 684,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：按参数生成完整建筑平面施工图（轴网/墙/门窗/房间/楼梯 + 轴号/\n尺寸链/房间名与面积/门窗编号/指北针/门窗表），所有实体写 AT_ARCH XDATA。\nspec 为字符串键 alist：project/sheet/title/grid/walls/rooms/doors/windows/\nstairs/table-pt/north-pt。pt 为平面基点（nil 取 (0 0 0)）。\n返回 alist（entities/grid/model/facts?/degraded）；spec 为空返回 nil。",
+      "returns": "alist / nil",
+      "example": "(at-arch:ai-arch-plan spec '(0 0 0))",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充离线/CI/真机证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "at-arch:ai-arch-plan-check",
+      "package": "at-arch",
+      "namespace": "at-arch",
+      "local_name": "ai-arch-plan-check",
+      "params": [
+        "spec",
+        "facts",
+        "threshold"
+      ],
+      "source_file": "at-arch/arch-plan.lsp",
+      "line": 1142,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：对比 spec 期望语义与 facts 回读，计算 recall/precision。\nspec 为 ai-arch-plan 输入；facts nil 时自动回读全图；threshold 默认 0.9。\n返回 alist（ok/recall/precision/threshold/metrics/mismatches）。",
+      "returns": "alist",
+      "example": "(at-arch:ai-arch-plan-check spec nil 0.9)",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充离线/CI/真机证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "at-arch:ai-arch-plan-facts",
+      "package": "at-arch",
+      "namespace": "at-arch",
+      "local_name": "ai-arch-plan-facts",
+      "params": [
+        "sel"
+      ],
+      "source_file": "at-arch/arch-plan.lsp",
+      "line": 822,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：回读当前图纸 AT_ARCH 语义 facts（实体/文字/图层/轴网/房间/门窗/\n尺寸/门窗表/来源链接）。sel 为 nil(全图) 或 ename 表/选择集。\n返回 alist（schema/source/summary/entities/texts/layers/axes/grid/rooms/\ndoors/windows/stairs/dimensions/north/tables/source_links）。",
+      "returns": "alist / nil",
+      "example": "(at-arch:ai-arch-plan-facts nil)",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充离线/CI/真机证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "at-arch:ai-arch-selftest",
+      "package": "at-arch",
+      "namespace": "at-arch",
+      "local_name": "ai-arch-selftest",
+      "params": [],
+      "source_file": "at-arch/arch-plan.lsp",
+      "line": 1197,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 自测：生成最小建筑平面（轴网/墙/房间/门窗/楼梯/标注/门窗表），\n回读 facts 校验语义 recall/precision≥0.9 与跨视图尺寸一致，最后清理图元。\n返回 alist（ok/entities/recall/precision/dim_ok/rooms/doors/windows）。",
+      "returns": "alist",
+      "example": "(at-arch:ai-arch-selftest)",
       "maturity": "reference_only",
       "requires": [],
       "evidence": [],
@@ -26133,6 +26309,154 @@
       "doc": "AI 调用入口：图框/标题栏版本与修订审计。\n检查码：META-MISSING（必填缺失/空）、REV-FORMAT（版次格式非法）、DATE-FORMAT（日期格式非法）、\nDRAWING-NO-DUP（图号重复）、REV-DUP（同图号同版次重复）。\nopts 字符串键：patterns、required。返回 alist（schema atlisp.drawing-meta.v1）。",
       "returns": "alist",
       "example": "(@pm:ai-revision-audit nil nil)",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充离线/CI/真机证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@pm:ai-sheet-set-apply",
+      "package": "at-pm",
+      "namespace": "@pm",
+      "local_name": "ai-sheet-set-apply",
+      "params": [
+        "spec",
+        "opts"
+      ],
+      "source_file": "at-pm/sheet-set-cdp22.lsp",
+      "line": 652,
+      "interactive": false,
+      "write": false,
+      "origin": "unlisted",
+      "doc": "AI ڣ/޶ͼֽĬԭ޶ʽ keep_old űɰ棩\nspec/opts ַ\n  dirĿĿ¼projectrevisionexpected_revisionparent_fingerprint\n  changes޶ʱַбkeep_oldĬ nil=ԭظǣ\n  sheetsʽͼֽ嵥/ batch¥//רҵ󣩡\n  datetemplate_dwgoutputsĬ (\"dwg\" \"pdf\")dry_runvalidator\ṇУ spec/޶  staging   У   + .pending.json  ԭ滻\nʧ/жԶعΧļд벻ɾ alistɹ ok=T + ֶΣ",
+      "returns": "alist",
+      "example": "(@pm:ai-sheet-set-apply '((\"dir\" . \"d:/out/set\") (\"revision\" . \"1\") (\"sheets\" . ...)) nil)",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充离线/CI/真机证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@pm:ai-sheet-set-export",
+      "package": "at-pm",
+      "namespace": "@pm",
+      "local_name": "ai-sheet-set-export",
+      "params": [
+        "dir",
+        "outdir",
+        "opts"
+      ],
+      "source_file": "at-pm/sheet-set-cdp22.lsp",
+      "line": 1053,
+      "interactive": false,
+      "write": false,
+      "origin": "unlisted",
+      "doc": "AI ڣͼֽ DWG/PDF ӡĿ¼\ndir: ͼֽĿ¼outdir: Ŀ¼opts ַformatsĬ (\"dwg\" \"pdf\")\nonlyָֻͼбinclude_catalogĬ T\nУͼֽپ staging ƲУϣĿļĿ¼Χļ\n ((\"ok\" . T/nil) (\"copied\" . n) (\"files\" . list) (\"errors\" . rows))",
+      "returns": "alist",
+      "example": "(@pm:ai-sheet-set-export \"d:/out/sheet-set\" \"d:/out/print\" '((\"formats\" . (\"pdf\"))))",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充离线/CI/真机证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@pm:ai-sheet-set-read",
+      "package": "at-pm",
+      "namespace": "@pm",
+      "local_name": "ai-sheet-set-read",
+      "params": [
+        "dir"
+      ],
+      "source_file": "at-pm/sheet-set-cdp22.lsp",
+      "line": 1039,
+      "interactive": false,
+      "write": false,
+      "origin": "unlisted",
+      "doc": "AI ڣȡǰͼֽ manifest\ndir: ͼֽĿ¼ manifest.json ·ؽ alistʧܷ nil",
+      "returns": "alist  nil",
+      "example": "(@pm:ai-sheet-set-read \"d:/out/sheet-set\")",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充离线/CI/真机证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@pm:ai-sheet-set-recover",
+      "package": "at-pm",
+      "namespace": "@pm",
+      "local_name": "ai-sheet-set-recover",
+      "params": [
+        "dir"
+      ],
+      "source_file": "at-pm/sheet-set-cdp22.lsp",
+      "line": 537,
+      "interactive": false,
+      "write": false,
+      "origin": "unlisted",
+      "doc": "AI ڣָж/ʧܵͼֽ񣨶ȡ .pending.json ع\ndir: ͼֽĿ¼ ((\"ok\" . T/nil) (\"recovered\" . n) (\"errors\" . rows))",
+      "returns": "alist",
+      "example": "(@pm:ai-sheet-set-recover \"d:/out/sheet-set\")",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充离线/CI/真机证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@pm:ai-sheet-set-verify",
+      "package": "at-pm",
+      "namespace": "@pm",
+      "local_name": "ai-sheet-set-verify",
+      "params": [
+        "dir"
+      ],
+      "source_file": "at-pm/sheet-set-cdp22.lsp",
+      "line": 333,
+      "interactive": false,
+      "write": false,
+      "origin": "unlisted",
+      "doc": "AI ڣУͼֽ manifestļϣĿ¼ͼǩ汾һԡ\ndir: ͼֽĿ¼ manifest.json · alist\n((\"ok\" . T/nil) (\"checked\" . n) (\"errors\" . rows) (\"unverified\" . strings)\n (\"command\" . \"...\") (\"fingerprint\" . \"...\") (\"revision\" . \"...\"))",
+      "returns": "alist",
+      "example": "(@pm:ai-sheet-set-verify \"d:/out/sheet-set\")",
       "maturity": "reference_only",
       "requires": [],
       "evidence": [],

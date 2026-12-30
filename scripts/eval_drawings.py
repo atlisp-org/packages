@@ -146,6 +146,23 @@ def eval_facts(pred, exp, thresholds):
     metrics["windows_recall"] = windows["recall"]
     metrics["windows_precision"] = windows["precision"]
 
+    # dimensions: compare by layer + measured value (rounded), tolerate extractor type naming
+    def dim_key(item):
+        if not isinstance(item, dict):
+            return norm(item)
+        val = item.get("measured")
+        try:
+            measured = round(float(val), 2) if val is not None else None
+        except (TypeError, ValueError):
+            measured = None
+        return (norm(item.get("layer")), measured)
+
+    exp_dims = Counter(dim_key(x) for x in (exp.get("dimensions") or []))
+    pred_dims = Counter(dim_key(x) for x in (pred.get("dimensions") or []))
+    dtp = sum((exp_dims & pred_dims).values())
+    metrics["dimensions_recall"] = ratio(dtp, sum(exp_dims.values()))
+    metrics["dimensions_precision"] = ratio(dtp, sum(pred_dims.values()))
+
     # titleblock fields
     tb_total = tb_hit = 0
     pred_frames = pred.get("frames", [])
@@ -584,13 +601,14 @@ def evaluate_case(pred, exp, case, source_dims=None):
             "failures": failures, "warnings": warnings}
 
 
-def load_cases(case_id=None):
-    manifest = load_json(BENCH / "manifest.json")
+def load_cases(case_id=None, bench_dir: Path | None = None):
+    bench = Path(bench_dir).resolve() if bench_dir else BENCH
+    manifest = load_json(bench / "manifest.json")
     cases = []
     for item in manifest.get("cases", []):
         if case_id and item.get("id") != case_id:
             continue
-        cdir = BENCH / item["path"]
+        cdir = bench / item["path"]
         cfg = load_json(cdir / "case.json")
         cfg["_dir"] = cdir
         cfg.setdefault("_manifest", item)
@@ -779,12 +797,14 @@ def find_pred(case, args, pred_map=None):
     return None
 
 
-def run_self_test_guards(cases, matrix):
+def run_self_test_guards(cases, matrix, require_complete=True):
     guards = []
     complete = [c for c in cases if is_complete_case(c)]
     if not complete:
-        return {"pass": False, "guards": [{"name": "complete_cases_present", "pass": False,
-                                           "detail": "没有完整施工图基准 case"}]}
+        return {"pass": not require_complete,
+                "guards": [{"name": "complete_cases_present", "pass": not require_complete,
+                            "detail": "没有完整施工图基准 case"
+                            if require_complete else "外部基准目录无完整施工图 case，跳过全套守卫"}]}
     case = complete[0]
     exp = load_json(case["_dir"] / case.get("expected_facts", "expected.facts.json"))
     sd = load_json(case["_dir"] / case["source_dimensions"])
@@ -842,13 +862,14 @@ def main():
     ap.add_argument("--validate-only", action="store_true", help="只校验 case/期望事实/spec/检查矩阵契约")
     ap.add_argument("--self-test", action="store_true", help="用期望事实自比对并运行回归守卫")
     ap.add_argument("--case", help="只运行指定 case id")
+    ap.add_argument("--bench-dir", help="基准集目录（默认 docs/bench/drawings；KB 私有采样可用外部目录）")
     ap.add_argument("--pred", help="预测 facts JSON（单 case 或配合 --case）")
     ap.add_argument("--pred-dir", help="预测 facts 目录：<case-id>.json 或 <case-id>.facts.json")
     ap.add_argument("--report", help="把 JSON 报告写入文件")
     ap.add_argument("--json", action="store_true", help="stdout 输出 JSON 报告")
     args = ap.parse_args()
 
-    cases = load_cases(args.case)
+    cases = load_cases(args.case, Path(args.bench_dir) if args.bench_dir else None)
     if not cases:
         print("没有匹配的 case", file=sys.stderr)
         return 1
@@ -912,7 +933,10 @@ def main():
             source_ok = sd_before is not None and sd_before == sd_after
             if not source_ok:
                 result["failures"].append("独立源尺寸文件在评测过程中被修改")
-            result["source_dimensions"] = str(sd_path.relative_to(ROOT))
+            try:
+                result["source_dimensions"] = str(sd_path.relative_to(ROOT))
+            except ValueError:
+                result["source_dimensions"] = str(sd_path)
             result["source_dimensions_sha256"] = sd_after
             result["source_integrity"] = source_ok
         result["id"] = cid
@@ -924,7 +948,7 @@ def main():
             report["pass"] = False
 
     if args.self_test:
-        guards = run_self_test_guards(cases, matrix)
+        guards = run_self_test_guards(cases, matrix, require_complete=not bool(args.bench_dir))
         report["self_test_guards"] = guards
         if not guards["pass"]:
             report["pass"] = False

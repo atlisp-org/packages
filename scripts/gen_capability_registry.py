@@ -581,10 +581,13 @@ def build_registry(root: Path = ROOT, only_package: str | None = None, governanc
             continue
         meta, listed = parse_pkg(pkg_file)
         listed_set = set(listed) | {os.path.splitext(x)[0] for x in listed}
-        pkg_entries = []
         pkg_records = []
         for src in sorted(pkg_dir.glob("*.lsp")):
             if src.name == "pkg.lsp":
+                continue
+            # Generated aggregate files contain copies of package sources and
+            # would duplicate every AI entry. They are build artifacts.
+            if src.name.lower().endswith("-whole.lsp"):
                 continue
             try:
                 code = src.read_text(encoding="utf-8", errors="ignore")
@@ -621,15 +624,32 @@ def build_registry(root: Path = ROOT, only_package: str | None = None, governanc
             if rec["example"]:
                 entry["example"] = rec["example"]
             entries.append(entry)
-            pkg_entries.append(entry)
         packages.append({
             "name": pkg,
             "version": meta.get("VERSION", ""),
             "category": meta.get("CATEGORY", ""),
             "description": meta.get("DESCRIPTION", ""),
-            "ai_entries": len(pkg_entries),
+            "ai_entries": 0,
         })
-    entries.sort(key=lambda e: (e["package"], e["name"]))
+
+    # Entry names must be unique in the registry (schema/test contract).
+    # Duplicate definitions can appear in unlisted/backup files; prefer the
+    # definition from a file declared in pkg.lsp :FILES, keep the first
+    # deterministic occurrence otherwise.
+    deduped = {}
+    for entry in entries:
+        name = entry["name"]
+        prev = deduped.get(name)
+        if prev is None:
+            deduped[name] = entry
+        elif prev.get("origin") != "pkg-files" and entry.get("origin") == "pkg-files":
+            deduped[name] = entry
+    entries = sorted(deduped.values(), key=lambda e: (e["package"], e["name"]))
+    counts = {}
+    for entry in entries:
+        counts[entry["package"]] = counts.get(entry["package"], 0) + 1
+    for pkg_info in packages:
+        pkg_info["ai_entries"] = counts.get(pkg_info["name"], 0)
     maturity_counts = {m: 0 for m in MATURITIES}
     for e in entries:
         apply_governance(e, governance)

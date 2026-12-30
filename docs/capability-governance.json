@@ -1704,35 +1704,6 @@
       "verification_layer": [
         "offline"
       ]
-    },
-    "@pm:ai-insert-frame-ex": {
-      "maturity": "pilot",
-      "requires": [
-        "at-library:ai-frame"
-      ],
-      "evidence": [
-        {
-          "layer": "offline",
-          "kind": "source",
-          "ref": "at-pm/insert-frame.lsp",
-          "note": "优先复用 at-library:ai-frame 图库/自定义块图框，缺失时显式降级到既有 @pm:ai-insert-frame 并保留降级原因"
-        },
-        {
-          "layer": "offline",
-          "kind": "test",
-          "ref": "tests/library-templates.lsp",
-          "note": "覆盖自定义块复用与缺失自定义块显式降级到既有图框入口"
-        }
-      ],
-      "limitations": [
-        "仅完成离线源码/自测脚本审查；未在真机 CAD 验证 at-pm 图框配置复用与降级路径"
-      ],
-      "to_verify": [
-        "在真机 CAD 临时图纸执行 @pm:ai-insert-frame-ex 并校验降级原因与图元"
-      ],
-      "verification_layer": [
-        "offline"
-      ]
     }
   }
 }

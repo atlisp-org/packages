@@ -434,6 +434,55 @@ class ParserTest(unittest.TestCase):
         self.assertTrue(ind["write"])
         self.assertFalse(ind["interactive"])
 
+    def test_registry_dedupes_entries_and_skips_whole_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pkg = root / "pkg-a"
+            pkg.mkdir()
+            (pkg / "pkg.lsp").write_text(
+                '(@::def-pkg \'((:NAME . "pkg-a")\n'
+                '  (:VERSION . "1.0")\n'
+                '  (:CATEGORY . "test")\n'
+                '  (:DESCRIPTION . "demo")\n'
+                '  (:FILES "main")))\n',
+                encoding="utf-8",
+            )
+            (pkg / "main.lsp").write_text(
+                '(defun @a:ai-one (x)\n'
+                '  "doc" "ret" "ex"\n'
+                '  x)\n',
+                encoding="utf-8",
+            )
+            (pkg / "extra.lsp").write_text(
+                '(defun @a:ai-one (x)\n'
+                '  "dup" "ret" "ex"\n'
+                '  x)\n'
+                '(defun @a:ai-two (x)\n'
+                '  "doc" "ret" "ex"\n'
+                '  x)\n',
+                encoding="utf-8",
+            )
+            (pkg / "pkg-a-whole.lsp").write_text(
+                '(defun @a:ai-one (x)\n'
+                '  "whole" "ret" "ex"\n'
+                '  x)\n'
+                '(defun @a:ai-three (x)\n'
+                '  "whole" "ret" "ex"\n'
+                '  x)\n',
+                encoding="utf-8",
+            )
+            doc = self.gen.build_registry(root)
+            names = [e["name"] for e in doc["entries"]]
+            self.assertEqual(len(names), len(set(names)))
+            self.assertEqual(set(names), {"@a:ai-one", "@a:ai-two"})
+            one = next(e for e in doc["entries"] if e["name"] == "@a:ai-one")
+            self.assertEqual(one["source_file"], "pkg-a/main.lsp")
+            self.assertEqual(one["origin"], "pkg-files")
+            two = next(e for e in doc["entries"] if e["name"] == "@a:ai-two")
+            self.assertEqual(two["origin"], "unlisted")
+            self.assertEqual(doc["packages"][0]["ai_entries"], 2)
+            self.assertEqual(doc["meta"]["entry_count"], 2)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -5,7 +5,19 @@
     "version": "1.0.0",
     "source": "example slice of packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 2,
-    "entry_count": 3
+    "entry_count": 3,
+    "maturity_counts": {
+      "verified": 0,
+      "pilot": 2,
+      "reference_only": 1,
+      "blocked": 0
+    },
+    "unregistered_count": 0,
+    "governance": {
+      "ledger": "docs/capability-governance.json",
+      "schema": "atlisp.capability-governance.v1",
+      "default_maturity": "reference_only"
+    }
   },
   "packages": [
     {
@@ -29,7 +41,11 @@
       "package": "at-site",
       "namespace": "at-site",
       "local_name": "ai-tower-crane",
-      "params": ["pt", "radius", "opts"],
+      "params": [
+        "pt",
+        "radius",
+        "opts"
+      ],
       "returns": "alist 或 nil",
       "doc": "AI 入口：绘制塔吊平面示意（基础矩形 + 覆盖圆 + 臂线 + 编号文字）。\npt: 塔吊中心点，radius: 回转覆盖半径(mm，须 >0)，opts 字符串键：arm-angle（度，默认 0）、\nid（编号，默认 TC-01）、layer（默认 SITE-CRANE）、block-size（基础边长，默认 6000）。\n返回 ((\"base\" . ename) (\"circle\" . ename) (\"arm\" . ename) (\"label\" . ename))；失败 nil。",
       "example": "(at-site:ai-tower-crane '(0 0 0) 50000 '((\"id\" . \"TC-01\")))",
@@ -37,14 +53,37 @@
       "line": 3,
       "interactive": false,
       "write": true,
-      "origin": "pkg-files"
+      "origin": "pkg-files",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-site/crane.lsp",
+          "note": "示例"
+        }
+      ],
+      "limitations": [
+        "仅离线静态审查"
+      ],
+      "to_verify": [
+        "真机复核"
+      ],
+      "verification_layer": [
+        "offline"
+      ],
+      "registered": true,
+      "verified": false
     },
     {
       "name": "at-validate:ai-fire-check",
       "package": "at-validate",
       "namespace": "at-validate",
       "local_name": "ai-fire-check",
-      "params": ["params"],
+      "params": [
+        "params"
+      ],
       "returns": "alist 或 nil",
       "doc": "AI 入口：消防规则检查（不取点、不弹框），返回 alist。\nparams 字符串键 alist：\n  category   建筑类别（住宅/公共/地下，默认公共）\n  fire-areas 闭合多段线/面域 ename 表\n  corridors  疏散路径（LINE/LWPOLYLINE）ename 表\n  roads      车道表：alist（width/height/radius，单位 m）或闭合多段线 ename 表\n返回：violations / rows / category / area-limit / egress-limit / road-rules。",
       "example": "(at-validate:ai-fire-check '((\"category\" . \"公共\")\n   (\"fire-areas\" . areas) (\"corridors\" . paths)))",
@@ -52,14 +91,28 @@
       "line": 217,
       "interactive": false,
       "write": false,
-      "origin": "pkg-files"
+      "origin": "pkg-files",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
     },
     {
       "name": "at-validate:ai-governance-check",
       "package": "at-validate",
       "namespace": "at-validate",
       "local_name": "ai-governance-check",
-      "params": ["opts"],
+      "params": [
+        "opts"
+      ],
       "returns": "alist",
       "doc": "AI 入口：图纸治理规则检查（统一报告，兼容现有规则引擎）。\n  opts 字符串键：rules（规则表/文件路径）、ss（选择集/nil=全图）、\n  include-proxy（懒加载 at-proxy 风险诊断）、include-quality（懒加载 at-digital 质量）。\n  return: alist（schema atlisp.governance.v1 / summary / violations / proxy / quality / skipped）。",
       "example": "(at-validate:ai-governance-check nil)",
@@ -67,7 +120,28 @@
       "line": 345,
       "interactive": false,
       "write": false,
-      "origin": "pkg-files"
+      "origin": "pkg-files",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "doc",
+          "ref": "at-validate/README.md",
+          "note": "示例"
+        }
+      ],
+      "limitations": [
+        "仅离线契约审查"
+      ],
+      "to_verify": [
+        "真机复核"
+      ],
+      "verification_layer": [
+        "offline"
+      ],
+      "registered": true,
+      "verified": false
     }
   ]
 }

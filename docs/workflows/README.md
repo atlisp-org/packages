@@ -35,6 +35,7 @@
 | `drawing_diff` | 前后事实差异与回滚判定 | 两份 `atlisp.drawing-facts.v1` 对比 |
 
 > 可用入口、参数与写/交互标记以 `docs/capability-registry.json`（`atlisp.capability.v1`）为准。
+> 能力成熟度/证据以 `docs/capability-governance.json` 为准；`scripts/capability_router.py` 按 maturity 返回 allow/degrade/reject（仅 `verified` 可直接执行）。
 
 > 失败处理统一：先检查包版本/加载状态，再检查空图/选择集/文件存在/路径可写；
 > 返回 nil 时读取 CAD 输出的 princ 原因；不要重试交互式命令（会等待输入）。

@@ -21,7 +21,7 @@
 | `atlisp.library-audit.v1` | `at-library:ai-library-audit-export` | 图库健康报告 |
 | `atlisp.drawing-facts.v1` | （新增）识图事实统一契约：实体/图层/图签/文字/表格/尺寸/房间门窗轴网/带证据问题 | AI 识图/审查基准与下游消费（见 `docs/ai-drawing-vision-plan.md`、`docs/bench/drawings/`） |
 | `atlisp.design-spec.v1` | （新增）专业绘图中间规格：意图/图幅/图层/构件/约束/检查 | Spec → at-* 包执行 → 验证闭环 |
-| `atlisp.capability.v1` | `scripts/gen_capability_registry.py` → `docs/capability-registry.json` | 能力注册中心：`meta/packages/entries`，从 pkg.lsp 与 `(defun ns:ai-*)` 抽取（含 doc/returns/example/params/line，`interactive`/`write` 为函数体启发式标记，`origin` 标 :FILES 来源） |
+| `atlisp.capability.v1` | `scripts/gen_capability_registry.py` → `docs/capability-registry.json` | 能力注册中心：`meta/packages/entries`，从 pkg.lsp 与 `(defun ns:ai-*)` 抽取并合并 `docs/capability-governance.json` 治理台账（maturity/requires/evidence/limitations/to_verify/verification_layer/registered；`verified` 必须有可追溯 evidence 与 limitations；新增能力先登记后实现） |
 | `atlisp.compliance-rule.v1` | `scripts/gen_compliance_rules.py` → `docs/compliance-rules.json` | 合规规则资产：从 at-validate/at-proxy/at-pm/at-bms/at-library 源码抽取规则 ID/违规码/阈值/出处/校核状态（`status`、`needs_mapping`） |
 | `atlisp.ai-work-queue.v1` | `scripts/gen_ai_work_queue.py` → `docs/ai-work-queue.json` | AI 工程自举工作队列：registry 缺 doc/returns/example、合规待映射规则、基准覆盖缺口（供 Agent/Worker 消费） |
 | `atlisp.site` / `digital` 等 | 同上 | 新增字段只能追加，消费方忽略未知字段 |
@@ -32,9 +32,11 @@
 python3 scripts/validate_schemas.py
 python3 scripts/eval_drawings.py --validate-only   # 识图/绘图基准 case 契约校验
 python3 scripts/eval_drawings.py --self-test       # 基准评测脚本自检
-python3 scripts/gen_capability_registry.py         # 重新生成能力注册中心
-python3 scripts/gen_capability_registry.py --check # 校验 docs/capability-registry.json 是否过期
-python3 scripts/test_capability_registry.py        # 能力注册中心 unittest
+python3 scripts/gen_capability_registry.py         # 重新生成能力注册中心（含治理校验）
+python3 scripts/gen_capability_registry.py --check # 校验 docs/capability-registry.json 是否过期且治理合规
+python3 scripts/gen_capability_registry.py --check --report /tmp/capability-report.json  # 输出验证命令与未验证范围
+python3 scripts/test_capability_registry.py        # 能力注册中心/治理/路由 unittest
+python3 scripts/capability_router.py --capability at-edit:ai-square --environment real_cad --json  # 按成熟度路由（allow/degrade/reject）
 python3 scripts/gen_compliance_rules.py            # 重新生成合规规则资产
 python3 scripts/gen_compliance_rules.py --check    # 校验 docs/compliance-rules.json 是否过期
 python3 scripts/gen_ai_work_queue.py               # 重新生成 AI 工程自举工作队列

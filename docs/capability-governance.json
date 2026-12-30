@@ -924,6 +924,7 @@
       "ai-paper-width",
       "ai-revision-audit",
       "ai-sheet-set-apply",
+      "ai-sheet-set-expand",
       "ai-sheet-set-export",
       "ai-sheet-set-read",
       "ai-sheet-set-recover",

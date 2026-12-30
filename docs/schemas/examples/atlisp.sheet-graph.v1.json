@@ -1,0 +1,813 @@
+{
+  "schema": "atlisp.sheet-graph.v1",
+  "generated": "2026-12-30T10:05:00+08:00",
+  "project_model_ref": {
+    "project_id": "proj-office-001",
+    "model_hash": "9b824c2e5925ec0ed53eead4da64ed6b5cdc03cd15b9c49fc48f7dcb5e7b1792",
+    "source_schema": "atlisp.design-spec.v2",
+    "source_path": "atlisp.design-spec.v2.json"
+  },
+  "sheets": [
+    {
+      "id": "sheet-A-00",
+      "number": "A-00",
+      "name": "封面",
+      "kind": "cover",
+      "size": "A3",
+      "orientation": "landscape",
+      "scale": "1:1",
+      "layout": "A-00",
+      "status": "generated",
+      "titleblock": {
+        "template": "A3-cover",
+        "block": "TB-A-00",
+        "handle": "A0002",
+        "fields": {
+          "工程名称": "办公楼",
+          "图名": "封面",
+          "图号": "A-00",
+          "比例": "1:1",
+          "日期": "2026-12-30",
+          "设计": "atlisp",
+          "审核": "待审"
+        }
+      },
+      "frame": {
+        "template": "A3-cover-frame",
+        "handle": "A0001",
+        "layers": [
+          "FRAME"
+        ]
+      },
+      "entities": [
+        {
+          "handle": "A0001",
+          "type": "INSERT",
+          "layer": "FRAME",
+          "role": "frame"
+        },
+        {
+          "handle": "A0002",
+          "type": "INSERT",
+          "layer": "TITLE",
+          "role": "titleblock"
+        }
+      ],
+      "view_ids": [],
+      "table_ids": [],
+      "annotation_ids": [],
+      "drawing": {
+        "path": "fixtures/office-suite.dxf",
+        "sha256": "2e1944e882f6460f390b0df8b20c39fbc05384079e6e89eccf5a5260b71ce46c"
+      }
+    },
+    {
+      "id": "sheet-A-01",
+      "number": "A-01",
+      "name": "图纸目录",
+      "kind": "catalog",
+      "size": "A3",
+      "orientation": "landscape",
+      "scale": "1:1",
+      "layout": "A-01",
+      "status": "generated",
+      "titleblock": {
+        "template": "A3-frame",
+        "block": "TB-A-01",
+        "handle": "A0102",
+        "fields": {
+          "工程名称": "办公楼",
+          "图名": "图纸目录",
+          "图号": "A-01",
+          "比例": "1:1",
+          "日期": "2026-12-30",
+          "设计": "atlisp",
+          "审核": "待审"
+        }
+      },
+      "frame": {
+        "template": "A3-frame",
+        "handle": "A0101",
+        "layers": [
+          "FRAME"
+        ]
+      },
+      "entities": [
+        {
+          "handle": "A0101",
+          "type": "INSERT",
+          "layer": "FRAME",
+          "role": "frame"
+        },
+        {
+          "handle": "A0102",
+          "type": "INSERT",
+          "layer": "TITLE",
+          "role": "titleblock"
+        },
+        {
+          "handle": "A0103",
+          "type": "ACAD_TABLE",
+          "layer": "TABLE",
+          "role": "table",
+          "owner": "table:sheet-A-01"
+        }
+      ],
+      "view_ids": [],
+      "table_ids": [
+        "table-index"
+      ],
+      "annotation_ids": [],
+      "drawing": {
+        "path": "fixtures/office-suite.dxf",
+        "sha256": "2e1944e882f6460f390b0df8b20c39fbc05384079e6e89eccf5a5260b71ce46c"
+      }
+    },
+    {
+      "id": "sheet-A-02",
+      "number": "A-02",
+      "name": "一层平面图",
+      "kind": "plan",
+      "size": "A2",
+      "orientation": "landscape",
+      "scale": "1:100",
+      "layout": "A-02",
+      "status": "generated",
+      "titleblock": {
+        "template": "A2-frame",
+        "block": "TB-A-02",
+        "handle": "A0202",
+        "fields": {
+          "工程名称": "办公楼",
+          "图名": "一层平面图",
+          "图号": "A-02",
+          "比例": "1:100",
+          "日期": "2026-12-30",
+          "设计": "atlisp",
+          "审核": "待审"
+        }
+      },
+      "frame": {
+        "template": "A2-frame",
+        "handle": "A0201",
+        "layers": [
+          "FRAME"
+        ]
+      },
+      "entities": [
+        {
+          "handle": "A0201",
+          "type": "INSERT",
+          "layer": "FRAME",
+          "role": "frame"
+        },
+        {
+          "handle": "A0202",
+          "type": "INSERT",
+          "layer": "TITLE",
+          "role": "titleblock"
+        },
+        {
+          "handle": "A0203",
+          "type": "LINE",
+          "layer": "WALL",
+          "role": "entity"
+        },
+        {
+          "handle": "A0204",
+          "type": "INSERT",
+          "layer": "DOOR",
+          "role": "entity"
+        },
+        {
+          "handle": "A0205",
+          "type": "INSERT",
+          "layer": "WINDOW",
+          "role": "entity"
+        },
+        {
+          "handle": "A0206",
+          "type": "DIMENSION",
+          "layer": "DIM",
+          "role": "annotation",
+          "owner": "annotation:sheet-A-02"
+        },
+        {
+          "handle": "A0207",
+          "type": "TEXT",
+          "layer": "TEXT",
+          "role": "annotation",
+          "owner": "annotation:sheet-A-02"
+        }
+      ],
+      "view_ids": [
+        "view-plan-1"
+      ],
+      "table_ids": [],
+      "annotation_ids": [
+        "ann-axis-1",
+        "ann-dim-1",
+        "ann-room-1"
+      ],
+      "drawing": {
+        "path": "fixtures/office-suite.dxf",
+        "sha256": "2e1944e882f6460f390b0df8b20c39fbc05384079e6e89eccf5a5260b71ce46c"
+      }
+    },
+    {
+      "id": "sheet-A-03",
+      "number": "A-03",
+      "name": "南立面图",
+      "kind": "elevation",
+      "size": "A2",
+      "orientation": "landscape",
+      "scale": "1:100",
+      "layout": "A-03",
+      "status": "generated",
+      "titleblock": {
+        "template": "A2-frame",
+        "block": "TB-A-03",
+        "handle": "A0302",
+        "fields": {
+          "工程名称": "办公楼",
+          "图名": "南立面图",
+          "图号": "A-03",
+          "比例": "1:100",
+          "日期": "2026-12-30",
+          "设计": "atlisp",
+          "审核": "待审"
+        }
+      },
+      "frame": {
+        "template": "A2-frame",
+        "handle": "A0301",
+        "layers": [
+          "FRAME"
+        ]
+      },
+      "entities": [
+        {
+          "handle": "A0301",
+          "type": "INSERT",
+          "layer": "FRAME",
+          "role": "frame"
+        },
+        {
+          "handle": "A0302",
+          "type": "INSERT",
+          "layer": "TITLE",
+          "role": "titleblock"
+        },
+        {
+          "handle": "A0303",
+          "type": "LINE",
+          "layer": "WALL",
+          "role": "entity"
+        },
+        {
+          "handle": "A0304",
+          "type": "TEXT",
+          "layer": "DIM",
+          "role": "annotation",
+          "owner": "annotation:sheet-A-03"
+        }
+      ],
+      "view_ids": [
+        "view-elev-1"
+      ],
+      "table_ids": [],
+      "annotation_ids": [
+        "ann-elev-1"
+      ],
+      "drawing": {
+        "path": "fixtures/office-suite.dxf",
+        "sha256": "2e1944e882f6460f390b0df8b20c39fbc05384079e6e89eccf5a5260b71ce46c"
+      }
+    },
+    {
+      "id": "sheet-A-04",
+      "number": "A-04",
+      "name": "1-1剖面图",
+      "kind": "section",
+      "size": "A2",
+      "orientation": "landscape",
+      "scale": "1:100",
+      "layout": "A-04",
+      "status": "generated",
+      "titleblock": {
+        "template": "A2-frame",
+        "block": "TB-A-04",
+        "handle": "A0402",
+        "fields": {
+          "工程名称": "办公楼",
+          "图名": "1-1剖面图",
+          "图号": "A-04",
+          "比例": "1:100",
+          "日期": "2026-12-30",
+          "设计": "atlisp",
+          "审核": "待审"
+        }
+      },
+      "frame": {
+        "template": "A2-frame",
+        "handle": "A0401",
+        "layers": [
+          "FRAME"
+        ]
+      },
+      "entities": [
+        {
+          "handle": "A0401",
+          "type": "INSERT",
+          "layer": "FRAME",
+          "role": "frame"
+        },
+        {
+          "handle": "A0402",
+          "type": "INSERT",
+          "layer": "TITLE",
+          "role": "titleblock"
+        },
+        {
+          "handle": "A0403",
+          "type": "LINE",
+          "layer": "WALL",
+          "role": "entity"
+        },
+        {
+          "handle": "A0404",
+          "type": "DIMENSION",
+          "layer": "DIM",
+          "role": "annotation",
+          "owner": "annotation:sheet-A-04"
+        }
+      ],
+      "view_ids": [
+        "view-sect-1"
+      ],
+      "table_ids": [],
+      "annotation_ids": [
+        "ann-sect-1"
+      ],
+      "drawing": {
+        "path": "fixtures/office-suite.dxf",
+        "sha256": "2e1944e882f6460f390b0df8b20c39fbc05384079e6e89eccf5a5260b71ce46c"
+      }
+    },
+    {
+      "id": "sheet-A-05",
+      "number": "A-05",
+      "name": "门窗表",
+      "kind": "schedule",
+      "size": "A3",
+      "orientation": "landscape",
+      "scale": "1:1",
+      "layout": "A-05",
+      "status": "generated",
+      "titleblock": {
+        "template": "A3-frame",
+        "block": "TB-A-05",
+        "handle": "A0502",
+        "fields": {
+          "工程名称": "办公楼",
+          "图名": "门窗表",
+          "图号": "A-05",
+          "比例": "1:1",
+          "日期": "2026-12-30",
+          "设计": "atlisp",
+          "审核": "待审"
+        }
+      },
+      "frame": {
+        "template": "A3-frame",
+        "handle": "A0501",
+        "layers": [
+          "FRAME"
+        ]
+      },
+      "entities": [
+        {
+          "handle": "A0501",
+          "type": "INSERT",
+          "layer": "FRAME",
+          "role": "frame"
+        },
+        {
+          "handle": "A0502",
+          "type": "INSERT",
+          "layer": "TITLE",
+          "role": "titleblock"
+        },
+        {
+          "handle": "A0503",
+          "type": "ACAD_TABLE",
+          "layer": "TABLE",
+          "role": "table",
+          "owner": "table:sheet-A-05"
+        }
+      ],
+      "view_ids": [],
+      "table_ids": [
+        "table-doors"
+      ],
+      "annotation_ids": [],
+      "drawing": {
+        "path": "fixtures/office-suite.dxf",
+        "sha256": "2e1944e882f6460f390b0df8b20c39fbc05384079e6e89eccf5a5260b71ce46c"
+      }
+    },
+    {
+      "id": "sheet-A-06",
+      "number": "A-06",
+      "name": "墙身节点详图",
+      "kind": "detail",
+      "size": "A3",
+      "orientation": "landscape",
+      "scale": "1:20",
+      "layout": "A-06",
+      "status": "generated",
+      "titleblock": {
+        "template": "A3-frame",
+        "block": "TB-A-06",
+        "handle": "A0602",
+        "fields": {
+          "工程名称": "办公楼",
+          "图名": "墙身节点详图",
+          "图号": "A-06",
+          "比例": "1:20",
+          "日期": "2026-12-30",
+          "设计": "atlisp",
+          "审核": "待审"
+        }
+      },
+      "frame": {
+        "template": "A3-frame",
+        "handle": "A0601",
+        "layers": [
+          "FRAME"
+        ]
+      },
+      "entities": [
+        {
+          "handle": "A0601",
+          "type": "INSERT",
+          "layer": "FRAME",
+          "role": "frame"
+        },
+        {
+          "handle": "A0602",
+          "type": "INSERT",
+          "layer": "TITLE",
+          "role": "titleblock"
+        },
+        {
+          "handle": "A0603",
+          "type": "LINE",
+          "layer": "WALL",
+          "role": "entity"
+        },
+        {
+          "handle": "A0604",
+          "type": "LEADER",
+          "layer": "DIM",
+          "role": "annotation",
+          "owner": "annotation:sheet-A-06"
+        }
+      ],
+      "view_ids": [
+        "view-detail-1"
+      ],
+      "table_ids": [],
+      "annotation_ids": [
+        "ann-detail-1"
+      ],
+      "drawing": {
+        "path": "fixtures/office-suite.dxf",
+        "sha256": "2e1944e882f6460f390b0df8b20c39fbc05384079e6e89eccf5a5260b71ce46c"
+      }
+    }
+  ],
+  "views": [
+    {
+      "id": "view-plan-1",
+      "sheet_id": "sheet-A-02",
+      "kind": "plan",
+      "name": "一层平面图",
+      "scale": "1:100",
+      "viewport_handle": "A0203",
+      "source": "project_model",
+      "target_ref": "F1"
+    },
+    {
+      "id": "view-elev-1",
+      "sheet_id": "sheet-A-03",
+      "kind": "elevation",
+      "name": "南立面图",
+      "scale": "1:100",
+      "viewport_handle": "A0303",
+      "source": "project_model",
+      "target_ref": "F1:S"
+    },
+    {
+      "id": "view-sect-1",
+      "sheet_id": "sheet-A-04",
+      "kind": "section",
+      "name": "1-1剖面图",
+      "scale": "1:100",
+      "viewport_handle": "A0403",
+      "source": "project_model",
+      "target_ref": "F1",
+      "cut": {
+        "axis": "1",
+        "position": 3000,
+        "direction": "north",
+        "cut_z": 1200
+      }
+    },
+    {
+      "id": "view-detail-1",
+      "sheet_id": "sheet-A-06",
+      "kind": "detail",
+      "name": "墙身节点详图",
+      "scale": "1:20",
+      "viewport_handle": "A0603",
+      "source": "project_model",
+      "target_ref": "wall-1"
+    }
+  ],
+  "titleblock": {
+    "template": "A3-frame",
+    "fields": {
+      "工程名称": "办公楼",
+      "图名": "",
+      "图号": "",
+      "比例": "",
+      "日期": "2026-12-30",
+      "设计": "atlisp",
+      "审核": "待审"
+    },
+    "frame": {
+      "template": "A3-frame",
+      "layers": [
+        "FRAME"
+      ]
+    }
+  },
+  "tables": [
+    {
+      "id": "table-index",
+      "sheet_id": "sheet-A-01",
+      "kind": "drawing_index",
+      "title": "图纸目录",
+      "handle": "A0103",
+      "columns": [
+        "图号",
+        "图名",
+        "图幅",
+        "比例"
+      ],
+      "rows": [
+        [
+          "A-00",
+          "封面",
+          "A3",
+          "1:1"
+        ],
+        [
+          "A-01",
+          "图纸目录",
+          "A3",
+          "1:1"
+        ],
+        [
+          "A-02",
+          "一层平面图",
+          "A2",
+          "1:100"
+        ],
+        [
+          "A-03",
+          "南立面图",
+          "A2",
+          "1:100"
+        ],
+        [
+          "A-04",
+          "1-1剖面图",
+          "A2",
+          "1:100"
+        ],
+        [
+          "A-05",
+          "门窗表",
+          "A3",
+          "1:1"
+        ],
+        [
+          "A-06",
+          "墙身节点详图",
+          "A3",
+          "1:20"
+        ]
+      ],
+      "row_count": 7,
+      "col_count": 4,
+      "model_ref": "sheet_set",
+      "source": "project_model"
+    },
+    {
+      "id": "table-doors",
+      "sheet_id": "sheet-A-05",
+      "kind": "door_window",
+      "title": "门窗表",
+      "handle": "A0503",
+      "columns": [
+        "编号",
+        "类型",
+        "宽",
+        "高",
+        "数量"
+      ],
+      "rows": [
+        [
+          "M1021",
+          "门",
+          1000,
+          2100,
+          1
+        ],
+        [
+          "C1515",
+          "窗",
+          1500,
+          1500,
+          1
+        ]
+      ],
+      "row_count": 2,
+      "col_count": 5,
+      "model_ref": "project_model.components",
+      "source": "project_model"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "ann-axis-1",
+      "sheet_id": "sheet-A-02",
+      "view_id": "view-plan-1",
+      "kind": "axis_label",
+      "text": "1/2/A/B",
+      "handle": "A0207",
+      "target_ref": "G1",
+      "layer": "AXIS",
+      "source": "project_model"
+    },
+    {
+      "id": "ann-dim-1",
+      "sheet_id": "sheet-A-02",
+      "view_id": "view-plan-1",
+      "kind": "dimension",
+      "text": "6000x4000",
+      "handle": "A0206",
+      "target_ref": "wall-1",
+      "layer": "DIM",
+      "source": "project_model"
+    },
+    {
+      "id": "ann-room-1",
+      "sheet_id": "sheet-A-02",
+      "view_id": "view-plan-1",
+      "kind": "room_label",
+      "text": "办公室 24.0㎡",
+      "handle": "A0207",
+      "target_ref": "room-101",
+      "layer": "TEXT",
+      "source": "project_model"
+    },
+    {
+      "id": "ann-elev-1",
+      "sheet_id": "sheet-A-03",
+      "view_id": "view-elev-1",
+      "kind": "elevation_mark",
+      "text": "+0.000/+3.600",
+      "handle": "A0304",
+      "target_ref": "F1",
+      "layer": "DIM",
+      "source": "project_model"
+    },
+    {
+      "id": "ann-sect-1",
+      "sheet_id": "sheet-A-04",
+      "view_id": "view-sect-1",
+      "kind": "section_mark",
+      "text": "1-1",
+      "handle": "A0404",
+      "target_ref": "view-sect-1",
+      "layer": "DIM",
+      "source": "project_model"
+    },
+    {
+      "id": "ann-detail-1",
+      "sheet_id": "sheet-A-06",
+      "view_id": "view-detail-1",
+      "kind": "leader",
+      "text": "墙厚 200",
+      "handle": "A0604",
+      "target_ref": "wall-1",
+      "layer": "DIM",
+      "source": "project_model"
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel-1",
+      "type": "sheet_view",
+      "from": "sheet-A-02",
+      "to": "view-plan-1",
+      "label": "平面图页主持视图"
+    },
+    {
+      "id": "rel-2",
+      "type": "sheet_view",
+      "from": "sheet-A-03",
+      "to": "view-elev-1"
+    },
+    {
+      "id": "rel-3",
+      "type": "sheet_view",
+      "from": "sheet-A-04",
+      "to": "view-sect-1"
+    },
+    {
+      "id": "rel-4",
+      "type": "sheet_table",
+      "from": "sheet-A-01",
+      "to": "table-index",
+      "label": "目录表"
+    },
+    {
+      "id": "rel-5",
+      "type": "sheet_table",
+      "from": "sheet-A-05",
+      "to": "table-doors",
+      "label": "门窗表"
+    },
+    {
+      "id": "rel-6",
+      "type": "room",
+      "from": "door-1",
+      "to": "room-101",
+      "label": "门归属办公室"
+    },
+    {
+      "id": "rel-7",
+      "type": "host",
+      "from": "window-1",
+      "to": "wall-1",
+      "label": "窗宿主墙"
+    },
+    {
+      "id": "rel-8",
+      "type": "sheet_annotation",
+      "from": "sheet-A-02",
+      "to": "ann-room-1"
+    }
+  ],
+  "references": [
+    {
+      "id": "ref-dxf",
+      "kind": "fixture",
+      "path": "fixtures/office-suite.dxf",
+      "role": "drawing_fixture",
+      "sha256": "2e1944e882f6460f390b0df8b20c39fbc05384079e6e89eccf5a5260b71ce46c",
+      "size": 177,
+      "source": "sample"
+    }
+  ],
+  "revision": {
+    "id": "rev-0",
+    "number": "0",
+    "date": "2026-12-30",
+    "description": "首次出图",
+    "author": "atlisp",
+    "status": "draft"
+  },
+  "changes": [
+    {
+      "id": "chg-1",
+      "type": "add",
+      "target": "sheet-A-02",
+      "summary": "新增一层平面图及轴网/尺寸/房间标注计划",
+      "date": "2026-12-30",
+      "source": "design-spec.v2"
+    },
+    {
+      "id": "chg-2",
+      "type": "add",
+      "target": "table-doors",
+      "summary": "由 project_model.components 派生门窗表",
+      "date": "2026-12-30",
+      "source": "project_model"
+    }
+  ]
+}

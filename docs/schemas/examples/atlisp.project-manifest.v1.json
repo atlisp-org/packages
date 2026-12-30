@@ -1,0 +1,310 @@
+{
+  "schema": "atlisp.project-manifest.v1",
+  "generated": "2026-12-30T10:10:00+08:00",
+  "project_id": "proj-office-001",
+  "revision": {
+    "id": "rev-0",
+    "number": "0",
+    "date": "2026-12-30",
+    "description": "首次出图",
+    "author": "atlisp",
+    "status": "draft"
+  },
+  "model": {
+    "schema": "atlisp.design-spec.v2",
+    "path": "atlisp.design-spec.v2.json",
+    "id": "proj-office-001",
+    "model_hash": "9b824c2e5925ec0ed53eead4da64ed6b5cdc03cd15b9c49fc48f7dcb5e7b1792"
+  },
+  "model_hash": "9b824c2e5925ec0ed53eead4da64ed6b5cdc03cd15b9c49fc48f7dcb5e7b1792",
+  "sheet_graph": {
+    "schema": "atlisp.sheet-graph.v1",
+    "path": "atlisp.sheet-graph.v1.json"
+  },
+  "sheets": [
+    {
+      "sheet_id": "sheet-A-00",
+      "number": "A-00",
+      "name": "封面",
+      "kind": "cover",
+      "path": "atlisp.sheet-graph.v1.json",
+      "layout": "A-00",
+      "content_hash": "d9446c3a8d7a5baa3c0c5450cc27cfa093f2f3fc11dba4b78f38fe2c1e8b9e8b",
+      "titleblock_hash": "d41f0db2b17f6112d3df14c10efb954dcfc915d0bc4172c589a02e6e5f109287",
+      "entities": [
+        {
+          "handle": "A0001",
+          "type": "INSERT",
+          "layer": "FRAME",
+          "role": "frame"
+        },
+        {
+          "handle": "A0002",
+          "type": "INSERT",
+          "layer": "TITLE",
+          "role": "titleblock"
+        }
+      ]
+    },
+    {
+      "sheet_id": "sheet-A-01",
+      "number": "A-01",
+      "name": "图纸目录",
+      "kind": "catalog",
+      "path": "atlisp.sheet-graph.v1.json",
+      "layout": "A-01",
+      "content_hash": "97a7ba13f7c8a777c89ae45efd545ab15425c3a47beb72ddcf9e262d1360fec6",
+      "titleblock_hash": "ed50a0ab871237b374f4b20e17f5f2bbd25da846a6e062f61d13e701b0f66fc0",
+      "entities": [
+        {
+          "handle": "A0101",
+          "type": "INSERT",
+          "layer": "FRAME",
+          "role": "frame"
+        },
+        {
+          "handle": "A0102",
+          "type": "INSERT",
+          "layer": "TITLE",
+          "role": "titleblock"
+        },
+        {
+          "handle": "A0103",
+          "type": "ACAD_TABLE",
+          "layer": "TABLE",
+          "role": "table"
+        }
+      ]
+    },
+    {
+      "sheet_id": "sheet-A-02",
+      "number": "A-02",
+      "name": "一层平面图",
+      "kind": "plan",
+      "path": "atlisp.sheet-graph.v1.json",
+      "layout": "A-02",
+      "content_hash": "3e38822a21fa8a918dbb8440ee032c2689092cb742596596f14c9f92f81a72c5",
+      "titleblock_hash": "b280c47109317f1e1f2d9869d41ae4dc5a4bf3591c20a759d5562f6ccc9dd4ae",
+      "entities": [
+        {
+          "handle": "A0201",
+          "type": "INSERT",
+          "layer": "FRAME",
+          "role": "frame"
+        },
+        {
+          "handle": "A0202",
+          "type": "INSERT",
+          "layer": "TITLE",
+          "role": "titleblock"
+        },
+        {
+          "handle": "A0203",
+          "type": "LINE",
+          "layer": "WALL",
+          "role": "entity"
+        },
+        {
+          "handle": "A0204",
+          "type": "INSERT",
+          "layer": "DOOR",
+          "role": "entity"
+        },
+        {
+          "handle": "A0205",
+          "type": "INSERT",
+          "layer": "WINDOW",
+          "role": "entity"
+        },
+        {
+          "handle": "A0206",
+          "type": "DIMENSION",
+          "layer": "DIM",
+          "role": "annotation"
+        },
+        {
+          "handle": "A0207",
+          "type": "TEXT",
+          "layer": "TEXT",
+          "role": "annotation"
+        }
+      ]
+    },
+    {
+      "sheet_id": "sheet-A-03",
+      "number": "A-03",
+      "name": "南立面图",
+      "kind": "elevation",
+      "path": "atlisp.sheet-graph.v1.json",
+      "layout": "A-03",
+      "content_hash": "1ee197865fce57c913cfb8f00abe751a629f86590d7a48f32c9581a55d1cb4aa",
+      "titleblock_hash": "7e8028849688ec9d7f6d4e1b8d17f39badda42368c26e7b93145328806c31b5a",
+      "entities": [
+        {
+          "handle": "A0301",
+          "type": "INSERT",
+          "layer": "FRAME",
+          "role": "frame"
+        },
+        {
+          "handle": "A0302",
+          "type": "INSERT",
+          "layer": "TITLE",
+          "role": "titleblock"
+        },
+        {
+          "handle": "A0303",
+          "type": "LINE",
+          "layer": "WALL",
+          "role": "entity"
+        },
+        {
+          "handle": "A0304",
+          "type": "TEXT",
+          "layer": "DIM",
+          "role": "annotation"
+        }
+      ]
+    },
+    {
+      "sheet_id": "sheet-A-04",
+      "number": "A-04",
+      "name": "1-1剖面图",
+      "kind": "section",
+      "path": "atlisp.sheet-graph.v1.json",
+      "layout": "A-04",
+      "content_hash": "ceadaec92aa70c3c91de6afd33d23c8650a37b5164ac0aaf8eaac0699c2c9133",
+      "titleblock_hash": "ac8d21ccb9da2bd69806d1a97bc56ecb0c75290bc6216bd105c553322b28cf42",
+      "entities": [
+        {
+          "handle": "A0401",
+          "type": "INSERT",
+          "layer": "FRAME",
+          "role": "frame"
+        },
+        {
+          "handle": "A0402",
+          "type": "INSERT",
+          "layer": "TITLE",
+          "role": "titleblock"
+        },
+        {
+          "handle": "A0403",
+          "type": "LINE",
+          "layer": "WALL",
+          "role": "entity"
+        },
+        {
+          "handle": "A0404",
+          "type": "DIMENSION",
+          "layer": "DIM",
+          "role": "annotation"
+        }
+      ]
+    },
+    {
+      "sheet_id": "sheet-A-05",
+      "number": "A-05",
+      "name": "门窗表",
+      "kind": "schedule",
+      "path": "atlisp.sheet-graph.v1.json",
+      "layout": "A-05",
+      "content_hash": "a5df09f095d12ed257729238cbf1023466347c5022caa8219d0deaabcdb0483b",
+      "titleblock_hash": "4a893a5b9495fbea76608ffe4368c89a90ff38623eb76faa7c9c940414098487",
+      "entities": [
+        {
+          "handle": "A0501",
+          "type": "INSERT",
+          "layer": "FRAME",
+          "role": "frame"
+        },
+        {
+          "handle": "A0502",
+          "type": "INSERT",
+          "layer": "TITLE",
+          "role": "titleblock"
+        },
+        {
+          "handle": "A0503",
+          "type": "ACAD_TABLE",
+          "layer": "TABLE",
+          "role": "table"
+        }
+      ]
+    },
+    {
+      "sheet_id": "sheet-A-06",
+      "number": "A-06",
+      "name": "墙身节点详图",
+      "kind": "detail",
+      "path": "atlisp.sheet-graph.v1.json",
+      "layout": "A-06",
+      "content_hash": "ee0f88b242313caa4058841bd1bf7ee032bce59d8f2a51380940d8aebed839f0",
+      "titleblock_hash": "5a37d258cc464202fa551d750b50a392d983ce58719d2aba42ee3dd4c339a049",
+      "entities": [
+        {
+          "handle": "A0601",
+          "type": "INSERT",
+          "layer": "FRAME",
+          "role": "frame"
+        },
+        {
+          "handle": "A0602",
+          "type": "INSERT",
+          "layer": "TITLE",
+          "role": "titleblock"
+        },
+        {
+          "handle": "A0603",
+          "type": "LINE",
+          "layer": "WALL",
+          "role": "entity"
+        },
+        {
+          "handle": "A0604",
+          "type": "LEADER",
+          "layer": "DIM",
+          "role": "annotation"
+        }
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "atlisp.design-spec.v2.json",
+      "role": "design_spec",
+      "size": 16683,
+      "sha256": "7d043d8ea5b81d35c9a61e3a2fef45c7ba7fe5054c004d14d28e4affb777f249"
+    },
+    {
+      "path": "atlisp.sheet-graph.v1.json",
+      "role": "sheet_graph",
+      "size": 18494,
+      "sha256": "19d81604ce7401f3755dfdc90a74451fefb15e449c431258aa5ccc4ae73e4f70"
+    },
+    {
+      "path": "fixtures/office-suite.dxf",
+      "role": "drawing",
+      "size": 177,
+      "sha256": "2e1944e882f6460f390b0df8b20c39fbc05384079e6e89eccf5a5260b71ce46c"
+    }
+  ],
+  "changes": [
+    {
+      "id": "chg-1",
+      "type": "add",
+      "target": "sheet-A-02",
+      "summary": "新增一层平面图及轴网/尺寸/房间标注计划",
+      "date": "2026-12-30",
+      "source": "design-spec.v2"
+    },
+    {
+      "id": "chg-2",
+      "type": "add",
+      "target": "table-doors",
+      "summary": "由 project_model.components 派生门窗表",
+      "date": "2026-12-30",
+      "source": "project_model"
+    }
+  ]
+}

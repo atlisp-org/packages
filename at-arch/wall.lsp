@@ -6,9 +6,9 @@
 (defun at-arch:ai-wall (pts th / layer res)
   "AI 入口：由中心线点表与墙厚画双线墙（两端封口）。
   pts: 墙中心线点表（二维或三维点），至少 2 个。
-  t: 墙厚（数字，如 240）。
-  return: 墙图元 ename 列表；参数非法返回 nil。
-  示例: (at-arch:ai-wall '((0 0)(3600 0)(3600 2400)) 240)"
+  th: 墙厚（数字，如 240）。"
+  "墙图元 ename 列表；参数非法返回 nil。"
+  "(at-arch:ai-wall '((0 0)(3600 0)(3600 2400)) 240)"
   (if (or (null pts) (< (length pts) 2) (null th))
       (progn (princ "ai-wall: 参数缺失（pts/t）。") nil)
       (progn
@@ -40,11 +40,11 @@
 (defun at-arch:ai-line2wall (ents th both-side del / layer res e pts)
   "AI 入口：单线变墙。选中折线/多段线，按墙厚偏移生成双线墙。
   ents: ename 列表或选择集（LINE/LWPOLYLINE）。
-  t: 墙厚（数字）。
-  both-side: th 向两侧偏移（默认）；nil 只向一侧偏移 t/2。
-  del: th 删除原线（默认 nil 保留）。
-  return: 新墙 ename 列表；无有效线返回 nil。
-  示例: (at-arch:ai-line2wall (ssget) 240 th nil)"
+  th: 墙厚（数字）。
+  both-side: 非 nil 向两侧偏移生成双线墙（默认）；nil 只向一侧偏移 th/2 生成单线。
+  del: 非 nil 删除原线（默认 nil 保留）。"
+  "新墙 ename 列表；参数缺失或无有效线返回 nil。"
+  "(at-arch:ai-line2wall (ssget) 240 t nil)"
   (if (or (null ents) (null th))
       (progn (princ "ai-line2wall: 参数缺失。") nil)
       (progn
@@ -91,9 +91,9 @@
   "AI 入口：批量修改墙宽。选中墙双线，按新墙厚重新生成。
   ents: ename 列表或选择集（墙的两侧线，可多组）。
   tnew: 新墙厚（数字）。
-  配对规则：同顶点数且逐点距离近似相等的两条线视为一对墙。
-  return: 新墙 ename 列表；没有可配对的线返回 nil。
-  示例: (at-arch:ai-wall-width (ssget) 200)"
+  配对规则：同顶点数且逐点距离近似相等的两条线视为一对墙。"
+  "新墙 ename 列表；没有可配对的线返回 nil。"
+  "(at-arch:ai-wall-width (list (entlast)) 200)"
   (if (or (null ents) (null tnew))
       (progn (princ "ai-wall-width: 参数缺失。") nil)
       (progn
@@ -131,9 +131,9 @@
   "AI 入口：墙体完成面线。选中墙双线，向外偏移生成完成面线。
   ents: ename 列表或选择集（墙的两侧线，单线亦可）。
   d: 偏距（数字，如保温 20、抹灰 10）。
-  成对线各向外偏移 d；单线向两侧各偏移 d。
-  return: 完成面线 ename 列表；无有效线返回 nil。
-  示例: (at-arch:ai-wall-cover (ssget) 20)"
+  成对线各向外偏移 d；单线向两侧各偏移 d。"
+  "完成面线 ename 列表；参数缺失或无有效线返回 nil。"
+  "(at-arch:ai-wall-cover (ssget) 20)"
   (if (or (null ents) (null d))
       (progn (princ "ai-wall-cover: 参数缺失。") nil)
       (progn
@@ -200,9 +200,9 @@
   ents: ename 列表或选择集。
   types: 类型表，元素 \"wall\"/\"column\"/\"door\"/\"window\"/\"all\"。
   图层匹配: wall=>WALL/墙*，column=>COLUMN/柱*，door=>DOOR/门*，
-  window=>WINDOW/窗*（不区分大小写）。
-  return: 被删除的 ename 列表；没有可删实体返回 nil。
-  示例: (at-arch:ai-erase-wall (ssget) '(\"all\"))"
+  window=>WINDOW/窗*（不区分大小写）。"
+  "被删除的 ename 列表；没有可删实体返回 nil。"
+  "(at-arch:ai-erase-wall (ssget) '(\"all\"))"
   (if (null ents)
       (progn (princ "ai-erase-wall: 未选择实体。") nil)
       (progn

@@ -18,4 +18,5 @@
             "format"
             "condition"
             "foracad"
-            "plot")))
+            "plot"
+            "test")))

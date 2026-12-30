@@ -214,10 +214,9 @@ max-radius(图形单位) / visibility(m) / co(ppm) / temp(°C) / ambient-temp / 
 
 (defun at-evac:ai-compare (scenarios / rows results item name params res)
   "运行多场景对比，返回 ((\"rows\" . 二维表) (\"results\" . ((名称 . 结果) ...))).
-scenarios: ((("name" . "场景A") ("params" . params)) ...)。
-示例: (at-evac:ai-compare (list (list (cons \"name\" \"A\") (cons \"params\" p1))))"
-  "alist 或 nil"
-  "(at-evac:ai-compare scenarios)"
+scenarios: 场景列表，每项为 ((\"name\" . 名称) (\"params\" . 参数alist))。"
+  "结果 alist 或 nil：返回 ((\"rows\" . 二维表) (\"results\" . ((名称 . 结果alist) ...)))；rows 首行为表头、每个场景一行（仿真失败记 FAILED），results 仅含仿真成功的场景；scenarios 为空或 nil 时返回 nil。"
+  "(at-evac:ai-compare (list (list (cons \"name\" \"A\") (cons \"params\" nil))))"
   (if (null scenarios)
     (progn (princ "\nat-evac: 场景列表为空。") nil)
     (progn
@@ -400,9 +399,13 @@ scenarios: ((("name" . "场景A") ("params" . params)) ...)。
                             p1 p2 p3 scenarios cmp html rows results)
   "一键生成 CAE 对比演示：40×20m 大空间 + 隔墙 + t² 火灾烟气 + 16 人。
 对比 3 个场景：单出口基线 / 双出口 / 双出口+排烟。
-report-file 非空时写 HTML 报告；返回 (rows/results/report/geometry) alist。
-示例: (at-evac:ai-cae-demo "d:/cae-demo.html")"
-  "alist 或 nil"
+report-file 非空时写 HTML 报告，nil 或空串时不写报告文件。"
+  "结果 alist 或 nil：((\"rows\" . 二维表)
+(\"results\" . ((场景名 . 结果alist) ...))
+(\"report\" . HTML文件路径或nil)
+(\"geometry\" . ((\"boundary\" . ename) (\"obstacles\" . ename列表) (\"exits\" . 出口列表))))；
+rows 首行为表头、3 个场景各一行，results 仅含仿真成功的场景，
+report 在 report-file 为空或写报告失败时为 nil；场景对比失败返回 nil。"
   "(at-evac:ai-cae-demo nil)"
   (setq boundary (entity:make-lwpolyline
                   '((0 0) (40000 0) (40000 20000) (0 20000)) nil 0 1 nil)

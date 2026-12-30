@@ -110,14 +110,14 @@
 
 (defun at-library:ai-audit-drawing (/ tbl names nmap out name n std-id id sugg status
                                         total unknown standard entry)
-  "审查当前图纸的图块合规性（只读，不修改图纸）。
-返回 alist（字符串键）：
+  "审查当前图纸的图块合规性（只读，不修改图纸）。"
+  "返回 alist（字符串键）：
   total / unique / standard / unknown 为计数；
   items 为 ((name . 块名) (count . n) (status . 状态) (id . 图库id)
             (std_node . 标准节点id) (suggestions . (图库id...)))。
 状态为 standard-candidate（标准节点候选，须专业复核）/ library（图库符号）/
-unknown（未入库，suggestions 给图库搜索建议）。
-示例：(at-library:ai-audit-drawing)"
+unknown（未入库，suggestions 给图库搜索建议）。"
+  "(at-library:ai-audit-drawing)"
   (setq tbl (at-library:--insert-counts)
         names (mapcar 'car tbl)
         nmap (at-library:--library-name-map names)
@@ -209,8 +209,9 @@ unknown（未入库，suggestions 给图库搜索建议）。
     (t "null")))
 
 (defun at-library:ai-audit-json (/ res)
-  "返回当前图纸图块合规审查的 JSON 字符串（供 MCP / Agent 调用）。
-示例：(at-library:ai-audit-json)"
+  "返回当前图纸图块合规审查的 JSON 字符串（供 MCP / Agent 调用）。"
+  "JSON 字符串：total/unique/standard/unknown 计数与 items 明细。"
+  "(at-library:ai-audit-json)"
   (setq res (at-library:ai-audit-drawing))
   (at-library:--json-encode res))
 
@@ -234,9 +235,9 @@ unknown（未入库，suggestions 给图库搜索建议）。
 (defun at-library:ai-replace-block (old new / newblk ss i e d n)
   "把当前图纸中所有块名 OLD 的块参照替换为 NEW。
 NEW 可为目标块名，或图库 id（会自动载入块定义）。
-返回替换的块参照数量；目标无法载入时返回 nil。
-只改块参照，不删除旧块定义（避免影响其他引用/属性）。
-示例：(at-library:ai-replace-block \"旧块名\" \"园林/各式亭子/A木亭\")"
+只改块参照，不删除旧块定义（避免影响其他引用/属性）。"
+  "返回替换的块参照数量；目标无法载入时返回 nil。"
+  "(at-library:ai-replace-block \"旧块名\" \"园林/各式亭子/A木亭\")"
   (if (or (null old) (null new) (= old new))
       0
       (progn

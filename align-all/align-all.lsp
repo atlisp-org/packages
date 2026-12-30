@@ -302,9 +302,14 @@ cols 为 0 或 nil 时交互询问列数（0 保留原图行列分组）。"
   (princ))
 
 (defun align-all:ai-grid (ss rowgap colgap cols / items moves dx e p idx n)
-  "AI 调用入口：无交互网格对齐，返回移动图素数量，失败 nil。
-ss 为选择集或图元 ename 列表；rowgap/colgap 缺省用配置值；cols 为 0/nil 时保留原行列分组。
-示例: (align-all:ai-grid (ssget) 2000.0 3000.0 2)"
+  "AI 调用入口：无交互网格对齐，不弹框、不等待输入。
+参数:
+  ss: 选择集或图元 ename 列表
+  rowgap: 行距，nil 或非正数时取配置 align-all:hangju
+  colgap: 列距，nil 或非正数时取配置 align-all:liangju
+  cols: 每行列数，0 或 nil 时保留原行列分组"
+  "实际移动的图素数量（整数，可能为 0）；ss 无效、无有效图素或无法计算排布时返回 nil。"
+  "(align-all:ai-grid (ssget \"_X\" '((0 . \"TEXT\"))) 2000.0 3000.0 2)"
   (setq rowgap (if (and (= 'real (type rowgap)) (> rowgap 0))
                  rowgap
                  (@:get-config 'align-all:hangju)))

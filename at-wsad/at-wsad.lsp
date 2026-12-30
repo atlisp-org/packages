@@ -57,7 +57,7 @@
 	 0 1))
       ))
 (defun @wsad:draw-detail-example ()
-  (@:help '("插入给排水图例样例。"
+  (@:help '("插入给排水详图样例。"
 	    ))
   (if (findfile (strcat @::*prefix* "packages/at-wsad/example-wsad-detail.dwg"))
       (progn

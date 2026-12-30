@@ -58,18 +58,58 @@
 
 ## 待办
 
-- [ ] P1 图形交互增强：路径高亮/标注、校验结果定位到图元。
+- [x] **P1 图形交互增强：路径高亮/标注、校验结果定位到图元**：
+  - `at-wire:ai-mark-path` / `at-wire:ai-highlight-path`：按路径匹配涉及图元并高亮，生成路径线、
+    图元边标签与路径总长标注（图层/颜色/字高可配，无交互）；交互 `at-wire:path` 求路径后自动调用。
+  - `at-wire:ai-locate-issue` / `at-wire:ai-locate-issues` / `at-wire:ai-validate-locate`：
+    按问题项 `ent`/`handle` 定位图元并高亮+缩放视图；交互 `at-wire:check` 校验后自动高亮问题并定位首个。
+  - 纯逻辑辅助 `block-edges`/`path-segments`/`path-entity-match-p`/`block-path-label`，
+    `test.lsp` 增补离线自测。
 - [ ] P1 护套真机测试：图元/块 entmake 在 AutoCAD/ZWCAD 真机验证与样式微调（当前无 CAD 实测）。
-- [ ] P1 BOM 规则配置化：从 CSV/字符串描述完整规则（目前配置仅按规则名，复杂选项走 rules 参数）。
-- [ ] P1 属性新增/写入：`ai-autofill` 目前只修改已有属性，缺属性时支持新增 ATTRIB。
+- [x] **P1 BOM 规则配置化：从 CSV/字符串描述完整规则**：
+  - 新增 `at-wire:bom-rules-parse`（纯逻辑）/`at-wire:bom-rules-load`/`at-wire:bom-rules-from-spec`/
+    `at-wire:ai-bom-rules-parse`：支持规则名列表（兼容旧配置）、内联串
+    `rule=类型;key=value`（换行/`|` 分规则，可省略 `rule=`）、CSV 长表 `rule,key,value`（同规则连续行合并）、
+    CSV 宽表 `rule,选项列...`，以及规则 CSV 文件路径（`.csv`）。
+  - 选项值按键类型解析：列表选项（`types/ids/fields/keywords/parent-codes/assemblies/where-equals/where-in/group-by`）、
+    `map`/`field-map` 键值对、布尔选项；`@wire:bom-rules` 与 `at-wire:ai-bom-rules` 均支持上述描述/文件。
+  - `test.lsp` 增补规则描述解析/应用离线自测（规则名、内联、CSV 长表/宽表、map/field-map、ai-bom-rules）；
+    README 更新格式说明。
+- [x] **P1 属性新增/写入：`ai-autofill` 缺属性时支持新增 ATTRIB**：
+  - 新增 `at-wire:autofill-plan`（纯逻辑，按属性 alist + 目录行区分已有空值改值与缺失新增）、
+    `at-wire:add-attrib`（已存在改值，缺失新增 ATTRIB）、`at-wire:append-attribs`
+    （批量追加缺失 ATTRIB：优先 ActiveX `AddAttribute`，失败回退 entmake 重建块参照保留原属性并追加，
+    新属性置于已有属性下方，不修改块定义）。
+  - `at-wire:ai-autofill` 改为按计划先改已有空属性再批量新增缺失属性，返回值仍为变更属性数；
+    `set-attrib` 原契约不变（只改已有）。`test.lsp` 增补 `autofill-plan` 离线自测，README 更新。
 - [ ] P1 线号连通性检查：同一线号跨多个端点/连接器的一致性校验。
-- [ ] P2 支持按图层/块名白名单过滤扫描范围。
-- [ ] P2 物料表模板与 CSV 导出（对齐 at-stat / at-material 格式）。
+- [x] **P2 支持按图层/块名白名单过滤扫描范围**：
+  - 配置 `@wire:scan-filter`（`layer=模式1,模式2` / `block=模式1,模式2`，分号/换行/`|` 分隔，
+    支持 `* ?` 通配、不区分大小写；键名兼容 `图层`/`层`/`块名`/`块`；图层与块名同时配置需同时满足）。
+  - 新增 `at-wire:scan-filtered (sel filter)`（`nil` 取配置、空串显式不过滤），对选择集/ename/列表/
+    全图扫描结果统一过滤；`at-wire:scan` 保持单参兼容并自动遵循配置，`at-wire:scan-info` 及各 AI/交互入口自动生效。
+  - 纯逻辑辅助 `at-wire:scan-filter-parse` / `at-wire:scan-filter-match-p` / `at-wire:scan-filter`；
+    `test.lsp` 增补白名单解析/命中/空配置离线自测，README 更新配置与示例。
+- [x] **P2 物料表模板与 CSV 导出（对齐 at-stat / at-material 格式）**：
+  - 物料表模板：`at-wire:bom-template-default` / `at-wire:bom-template-parse (spec)` /
+    `at-wire:bom-template (spec)`，支持模板 alist（`title`/`columns`/`fields`/`header`）、列列表与描述串
+    （逗号/换行分隔，`字段=表头` 重命名，`title=标题`），配置 `@wire:bom-template`；
+    默认列 编码/名称/规格/型号/数量/单位/供应商/线长，标题「线束BOM统计」。
+  - 二维表与 CSV：`at-wire:bom-rows->table (rows template)` 输出首行表头的二维表（对齐
+    at-material:bom-rows / at-stat 行转表格式）；`at-wire:csv-cell` / `at-wire:csv-save (rows file)`
+    写 UTF-8 无 BOM CSV（首行表头，逗号分隔，单元格转义对齐 at-material:csv-save）。
+  - AI 入口：`at-wire:ai-bom-template-table (ents rules pt template)`、
+    `at-wire:ai-bom-template-csv (ents rules file template)`（file 空取配置 `@wire:bom-file`）、
+    `at-wire:ai-bom-export-csv (rows file template)`；`at-wire:ai-bom-pipeline-table` 改用默认模板；
+    交互入口 `at-wire:bom-csv-show`（菜单「导出物料表 CSV」）。
+  - `test.lsp` 增补模板解析/二维表/CSV 转义离线自测；README 更新接口、配置与示例；`atlisp-lint` 0 error。
 - [ ] P2 与 at-wire 相关的 CAD 真机实测（需真实线束图纸样本）。
 
 ## 已知限制
 
-- 属性必须在块属性表中已存在，`at-wire:set-attrib` / `ai-autofill` 不新增属性。
+- `at-wire:set-attrib` 只修改已有属性；`at-wire:ai-autofill` / `at-wire:add-attrib` 在属性缺失时
+  新增 ATTRIB（不修改块定义）。ActiveX `AddAttribute` 不可用时回退 entmake 重建块参照，
+  旧 INSERT ename 会失效（调用方需使用函数返回的新 ename 或重新扫描）。
 - 块名识别为前缀通配，未命中的块归类为 `"其他"`，不参与校验/建图/物料统计。
 - 建图以 `E1/E2/...` 端点值和连接器 `位置` 为节点，节点标识统一去空白转大写。
 - 多块并行边按 `networkx:graph-build` 简单图语义处理（后写入覆盖前值）。

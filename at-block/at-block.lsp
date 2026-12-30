@@ -275,13 +275,13 @@
   attname: 块内属性名。
   start: 起始编号(缺省 1)。
   ss: 限定范围(选择集或 ename 列表)；**全图传 nil**（AutoLISP 实参不可省略，少传会报“参数太少”）。
-  return: 按编号顺序的块 ename 列表；未找到匹配块或参数不合法返回 nil。
   说明: 排序规则同 @block:sort-by-snake（成排蛇形，零星车位按列排在最后），
         行容差取 @block:snake-row-tol，成排阈值取 @block:snake-min-row；
-        编号串按编号配置生成（前后缀、@block:overlay-index）。
-  示例: (@block:ai-number-by-snake "车位" "NUMBER" 1 nil)
-        (@block:ai-number-by-snake "车位,车位-无障碍" "NUMBER" 101 nil)
-        (@block:ai-number-by-snake "车位" "NUMBER" 1 (ssget))"
+        编号串按编号配置生成（前后缀、@block:overlay-index）。"
+  "按编号顺序的块 ename 列表(仅含实际写入编号的块)；未找到匹配块或参数不合法返回 nil。"
+  "(@block:ai-number-by-snake \"车位\" \"NUMBER\" 1 nil)
+   (@block:ai-number-by-snake \"车位,车位-无障碍\" \"NUMBER\" 101 nil)
+   (@block:ai-number-by-snake \"车位\" \"NUMBER\" 1 (ssget))"
   (setq names (@block:name-list blkname))
   (setq blks (cond ((null ss) (pickset:to-list (ssget "x" '((0 . "INSERT")))))
                    ((= 'pickset (type ss)) (pickset:to-list ss))

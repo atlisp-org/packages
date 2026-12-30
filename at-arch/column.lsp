@@ -53,9 +53,9 @@ shape: \"r\"矩形 / \"o\"圆 / \"c\"十字 / \"l\"L型 / \"t\"T型。
 pt: 柱中心 (x y)。
 shape: \"r\"方柱 / \"o\"圆柱 / \"c\"十字柱 / \"l\"L型柱 / \"t\"T型柱。
 w: 宽（圆柱为直径）。h: 高（圆柱忽略）。
-label: 柱编号文字（如 \"KZ1\"），nil 不画文字。
-return: 图元 ename 列表（截面+文字）；参数非法返回 nil。
-示例: (at-arch:ai-column '(0 0) \"r\" 400 600 \"KZ1\")"
+label: 柱编号文字（如 \"KZ1\"），nil 不画文字。"
+  "图元 ename 列表（截面+文字）；参数非法返回 nil。"
+  "(at-arch:ai-column '(0 0) \"r\" 400 600 \"KZ1\")"
   (if (or (null pt) (null shape) (null w) (<= w 0))
       (progn (princ "ai-column: 参数缺失（pt/shape/w）。") nil)
       (progn
@@ -110,9 +110,9 @@ return: 图元 ename 列表（截面+文字）；参数非法返回 nil。
 (defun at-arch:ai-pline2column (ents hatch / layer res e n)
   "AI 入口：多段线变柱。选中线/多段线，改到柱图层，可选填充。
 ents: ename 列表或选择集（LINE/LWPOLYLINE/CIRCLE）。
-hatch: t 用 ANSI31 图案填充（默认 nil 不填充）。
-return: 被处理的 ename 列表；无有效实体返回 nil。
-示例: (at-arch:ai-pline2column (ssget) t)"
+hatch: t 用 ANSI31 图案填充（默认 nil 不填充）。"
+  "被处理的 ename 列表（改到柱图层的实体）；未选择实体、没有有效实体或参数为空返回 nil。"
+  "(at-arch:ai-pline2column (ssget) t)"
   (if (null ents)
       (progn (princ "ai-pline2column: 未选择实体。") nil)
       (progn

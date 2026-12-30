@@ -17,5 +17,5 @@
 		 ))))
 
 ;; Local variables:
-;; coding: gb2312
+;; coding: utf-8
 ;; End: 

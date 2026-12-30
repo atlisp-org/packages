@@ -65,9 +65,9 @@
    ents：选择集或 ename 列表，nil=全图
    mode：\"color\"=变指定颜色 / \"map\"=按映射变色 / \"bylayer\"=变随层
    param：mode=color 时颜色数（0~255，>255 真彩色，-1 随层）；
-   mode=map 时映射表 ((原色 . 新色) ...)，如 ((1 . 2) (3 . 4))；mode=bylayer 传 nil
-   \"改动的图元数，失败返回 nil\"
-   \"(at-color:ai-change nil \"color\" 1)\""
+   mode=map 时映射表 ((原色 . 新色) ...)，如 ((1 . 2) (3 . 4))；mode=bylayer 传 nil"
+  "改动的图元数（整数，0 表示没有图元被改动）；ents/mode 无效、未知 mode 或 mode=color 时 param 非数字返回 nil"
+  "(at-color:ai-change nil \"color\" 1)"
   (if (p:picksetp ents)
       (setq ents (pickset:to-list ents)))
   (if (null ents)
@@ -114,9 +114,9 @@
 (defun at-color:ai-by-layer-color (layer color / found df ss n en)
   "AI 入口：按层变色：把指定图层上的全部实体批量变色（color nil=变随层）
    layer：图层名（支持通配符，如 \"WALL*\"）
-   color：颜色数（0~255，>255 真彩色），nil=变随层
-   \"改动的图元数，图层不存在返回 nil\"
-   \"(at-color:ai-by-layer-color \"WALL\" 1)\""
+   color：颜色数（0~255，>255 真彩色），nil=变随层"
+  "改动的图元数，图层不存在返回 nil"
+  "(at-color:ai-by-layer-color \"WALL\" 1)"
   (if (and layer (not (p:stringp layer)))
       (setq layer (symbol-name layer)))
   (if (and color (not (numberp color)))

@@ -9,6 +9,10 @@
 
 (@:define-config '@wire:catalog-file ""
                  "线束物料目录 CSV 路径（含 编码/型号/名称/规格/供应商 等列）；空=未配置")
+(@:define-config '@wire:bom-file ""
+                 "线束物料表 CSV 输出路径；空=导出时需传入路径")
+(@:define-config '@wire:bom-template ""
+                 "物料表模板：列用逗号分隔（如 编码,名称,规格,型号,数量,单位,供应商,线长；字段=表头 可重命名，title=标题 设标题）；空=内置默认")
 
 ;;; ---------------------------------------------------------------
 ;;; 基础工具
@@ -21,11 +25,12 @@
   '("连接器" "虚拟连接器" "护套" "电线" "附件" "管" "物料"))
 
 (defun at-wire:row-field (row key / pair)
-  "取物料行 alist 中字段值（去空白），不存在返回空串。"
+  "取物料行 alist 中字段值（去空白，键先精确后大小写不敏感），不存在返回空串。"
   "字符串"
   "(at-wire:row-field row \"编码\")"
   (setq pair (assoc key row))
-  (if pair (at-wire:trim (cdr pair)) ""))
+  (if (null pair) (setq pair (at-wire:alist-pair-ci row key)))
+  (if pair (at-wire:trim (if (stringp (cdr pair)) (cdr pair) (if (numberp (cdr pair)) (at-wire:num-str (cdr pair)) (if (cdr pair) (vl-princ-to-string (cdr pair)) "")))) ""))
 
 (defun at-wire:try-require (ns / res)
   "内部：尝试加载命名空间，失败不报错（返回 T/nil）。"
@@ -58,6 +63,203 @@ title 标题、header 表头列表、data 二维数据、pt 插入点；成功�
                                                 (list pt title header data)))
                   (if (vl-catch-all-error-p res) (setq res nil))))))
       res)))
+
+;;; ---------------------------------------------------------------
+;;; 物料表模板与 CSV 导出（对齐 at-stat / at-material 格式）
+;;; ---------------------------------------------------------------
+
+(defun at-wire:bom-template-default ()
+  "默认物料表模板（字符串键 alist：title/columns/fields/header）。
+列：编码 名称 规格 型号 数量 单位 供应商 线长，标题 线束BOM统计。"
+  "alist"
+  "(at-wire:bom-template-default)"
+  (list (cons "title" "线束BOM统计")
+        (cons "columns" '(("编码" . "编码") ("名称" . "名称") ("规格" . "规格")
+                          ("型号" . "型号") ("数量" . "数量") ("单位" . "单位")
+                          ("供应商" . "供应商") ("线长" . "线长")))
+        (cons "fields" '("编码" "名称" "规格" "型号" "数量" "单位" "供应商" "线长"))
+        (cons "header" '("编码" "名称" "规格" "型号" "数量" "单位" "供应商" "线长"))))
+
+(defun at-wire:bom-template-split (str / out cur i n ch)
+  "内部：按逗号/中文逗号/换行拆分模板描述。"
+  "字符串列表或 nil"
+  "(at-wire:bom-template-split \"编码,名称\")"
+  (setq out nil cur "" i 1 n (if (stringp str) (strlen str) 0))
+  (while (<= i n)
+    (setq ch (substr str i 1))
+    (if (member ch '("," "，" "\n" "\r"))
+        (progn
+          (if (/= (at-wire:trim cur) "")
+              (setq out (cons (at-wire:trim cur) out)))
+          (setq cur ""))
+      (setq cur (strcat cur ch)))
+    (setq i (1+ i)))
+  (if (/= (at-wire:trim cur) "")
+      (setq out (cons (at-wire:trim cur) out)))
+  (if out (reverse out) nil))
+
+(defun at-wire:bom-template-column (item / s pos field header)
+  "内部：把单个列描述规范化为 (字段 . 表头)；支持 \"字段=表头\" 或配对。"
+  "配对或 nil"
+  "(at-wire:bom-template-column \"编码=料号\") => (\"编码\" . \"料号\")"
+  (cond
+    ((stringp item)
+     (setq s (at-wire:trim item))
+     (if (= s "")
+         nil
+       (progn
+         (setq pos (vl-string-search "=" s))
+         (if pos
+             (progn
+               (setq field (at-wire:trim (substr s 1 pos))
+                     header (at-wire:trim (substr s (+ pos 2))))
+               (if (= field "") nil (cons field (if (= header "") field header))))
+           (cons s s)))))
+    ((and (listp item) (stringp (car item)))
+     (progn
+       (setq field (at-wire:trim (car item))
+             header (cond
+                      ((stringp (cdr item)) (at-wire:trim (cdr item)))
+                      ((and (listp (cdr item)) (stringp (cadr item)))
+                       (at-wire:trim (cadr item)))
+                      (t field)))
+       (if (= field "") nil (cons field (if (= header "") field header)))))
+    (t nil)))
+
+(defun at-wire:bom-template-parse (spec
+                                   / title cols tok pos item fp hp fields
+                                     headers fld hdr idx)
+  "解析物料表模板描述为规范 alist（title/columns/fields/header），纯逻辑。
+spec 可为描述串（逗号/换行分隔，\"字段=表头\" 重命名，title=标题）或模板 alist/列列表。"
+  "模板 alist 或 nil"
+  "(at-wire:bom-template-parse \"title=采购BOM,编码=料号,名称,数量\")"
+  (setq title "线束BOM统计" cols nil)
+  (cond
+    ((stringp spec)
+     (foreach tok (at-wire:bom-template-split spec)
+       (setq pos (vl-string-search "=" tok))
+       (if (and pos (= (strcase (at-wire:trim (substr tok 1 pos))) "TITLE"))
+           (setq title (at-wire:trim (substr tok (+ pos 2))))
+         (progn
+           (setq item (at-wire:bom-template-column tok))
+           (if item (setq cols (append cols (list item))))))))
+    ((listp spec)
+     (if (or (at-wire:alist-pair-ci spec "columns")
+             (at-wire:alist-pair-ci spec "fields")
+             (at-wire:alist-pair-ci spec "header")
+             (at-wire:alist-pair-ci spec "title"))
+         (progn
+           (setq fp (at-wire:alist-pair-ci spec "title"))
+           (if (and fp (stringp (cdr fp)) (/= (at-wire:trim (cdr fp)) ""))
+               (setq title (at-wire:trim (cdr fp))))
+           (setq fp (at-wire:alist-pair-ci spec "columns"))
+           (if (and fp (listp (cdr fp)))
+               (foreach item (cdr fp)
+                 (setq item (at-wire:bom-template-column item))
+                 (if item (setq cols (append cols (list item)))))
+             (progn
+               (setq fp (at-wire:alist-pair-ci spec "fields")
+                     hp (at-wire:alist-pair-ci spec "header")
+                     fields (if (and fp (listp (cdr fp))) (cdr fp) nil)
+                     headers (if (and hp (listp (cdr hp))) (cdr hp) nil))
+               (if (null fields) (setq fields headers))
+               (if (null headers) (setq headers fields))
+               (if fields
+                   (progn
+                     (setq idx 0)
+                     (foreach fld fields
+                       (setq hdr (if (nth idx headers) (nth idx headers) fld))
+                       (setq item (at-wire:bom-template-column (cons fld hdr)))
+                       (if item (setq cols (append cols (list item))))
+                       (setq idx (1+ idx))))))))
+         (foreach item spec
+           (setq item (at-wire:bom-template-column item))
+           (if item (setq cols (append cols (list item))))))))
+  (if cols
+      (progn
+        (setq fields nil headers nil)
+        (foreach item cols
+          (setq fields (append fields (list (car item)))
+                headers (append headers (list (cdr item)))))
+        (list (cons "title" title)
+              (cons "columns" cols)
+              (cons "fields" fields)
+              (cons "header" headers)))
+    nil))
+
+(defun at-wire:bom-template (spec / cfg tpl)
+  "取物料表模板：spec 优先，其次配置 @wire:bom-template，空/无效时用内置默认。"
+  "模板 alist"
+  "(at-wire:bom-template nil)"
+  (setq cfg (@:get-config '@wire:bom-template)
+        tpl nil)
+  (cond
+    ((and spec (not (and (stringp spec) (= (at-wire:trim spec) ""))))
+     (setq tpl (at-wire:bom-template-parse spec)))
+    ((and (stringp cfg) (/= (at-wire:trim cfg) ""))
+     (setq tpl (at-wire:bom-template-parse (at-wire:trim cfg)))))
+  (if tpl tpl (at-wire:bom-template-default)))
+
+(defun at-wire:bom-rows->table (rows template
+                                 / tpl fields header out row cells fld v)
+  "物料行 alist 列表 → 二维表（首行表头，按模板取列，缺省空串），对齐 at-material:bom-rows。
+rows: 行 alist 列表；template: 模板 alist/描述串/nil（取配置或默认）。"
+  "二维表（首行表头，含表头行）"
+  "(at-wire:bom-rows->table rows nil)"
+  (setq tpl (at-wire:bom-template template)
+        fields (at-wire:alist-get-ci tpl "fields"
+                                     '("编码" "名称" "规格" "型号" "数量"
+                                       "单位" "供应商" "线长"))
+        header (at-wire:alist-get-ci tpl "header" fields)
+        out (list (mapcar (function (lambda (h)
+                                      (cond ((stringp h) h)
+                                            ((numberp h) (at-wire:num-str h))
+                                            ((null h) "")
+                                            (t (vl-princ-to-string h)))))
+                          header)))
+  (foreach row rows
+    (if (listp row)
+        (progn
+          (setq cells nil)
+          (foreach fld fields
+            (setq v (at-wire:row-field row fld))
+            (setq cells (append cells (list v))))
+          (setq out (append out (list cells))))))
+  out)
+
+(defun at-wire:csv-cell (x / s)
+  "CSV 单元格转字符串并转义（逗号/引号/换行替换为安全字符，对齐 at-material:csv-cell）。"
+  "字符串"
+  "(at-wire:csv-cell \"a,b\") => \"a，b\""
+  (setq s (cond ((null x) "")
+                ((stringp x) x)
+                ((numberp x) (at-wire:num-str x))
+                (t (vl-princ-to-string x))))
+  (while (vl-string-search "," s) (setq s (vl-string-subst "，" "," s)))
+  (while (vl-string-search "\"" s) (setq s (vl-string-subst "”" "\"" s)))
+  (while (vl-string-search "\n" s) (setq s (vl-string-subst " " "\n" s)))
+  (while (vl-string-search "\r" s) (setq s (vl-string-subst " " "\r" s)))
+  s)
+
+(defun at-wire:csv-save (rows file / fp row path)
+  "二维表写 CSV（UTF-8 无 BOM，首行表头，逗号分隔，对齐 at-material:csv-save）。
+rows: 二维表；file: 输出路径。成功返回文件路径，失败返回 nil。"
+  "字符串或 nil"
+  "(at-wire:csv-save (list (list \"名称\" \"数量\") (list \"A\" \"1\")) \"d:/bom.csv\")"
+  (setq path (if (stringp file) (at-wire:trim file) ""))
+  (if (or (null rows) (= path ""))
+      (progn (princ "\nat-wire: 无数据或路径为空，未写 CSV。") nil)
+    (progn
+      (setq fp (open path "w"))
+      (if (null fp)
+          (progn (princ (strcat "\nat-wire: 无法写入 " path)) nil)
+        (progn
+          (foreach row rows
+            (write-line
+             (at-wire:list-join (mapcar 'at-wire:csv-cell row) ",") fp))
+          (close fp)
+          (princ (strcat "\nat-wire: 已写入 " path))
+          path)))))
 
 ;;; ---------------------------------------------------------------
 ;;; 实体 -> 标准物料行
@@ -336,10 +538,265 @@ catalog 可为行 alist 表 / CSV 路径 / nil（nil 读取配置 @wire:catalog-
           (progn (entupd e) T)
         nil))))
 
-(defun at-wire:ai-autofill (ent catalog / rows attrs code row count val fld cur)
-  "AI 调用入口：按目录行补全块属性（仅填补当前为空的已有属性），
-返回被修改的属性数量。catalog 可为行 alist 表 / CSV 路径 / nil
-（读取配置 @wire:catalog-file）。块上编码缺省时用名称匹配。"
+(defun at-wire:attrib-entities (e / sub ed out)
+  "内部：取 INSERT 下已有 ATTRIB 的 DXF 列表（entget 结果），无属性返回 nil。"
+  "DXF 列表或 nil"
+  "(at-wire:attrib-entities (car (entsel)))"
+  (setq sub (entnext e)
+        out nil)
+  (while (and sub
+              (setq ed (entget sub))
+              (= "ATTRIB" (cdr (assoc 0 ed))))
+    (setq out (cons ed out)
+          sub (entnext sub)))
+  (if out (reverse out) nil))
+
+(defun at-wire:dxf-strip-entity (ed / out p)
+  "内部：去掉图元 DXF 中的句柄/属主/扩展字典等运行时组码，供 entmake 复用。"
+  "DXF 列表"
+  "(at-wire:dxf-strip-entity (entget (entlast)))"
+  (setq out nil)
+  (foreach p ed
+    (if (not (member (car p) '(-1 5 330 102 360)))
+        (setq out (cons p out))))
+  (reverse out))
+
+(defun at-wire:attrib-height (attribs / h v)
+  "内部：从已有 ATTRIB DXF 列表推断文字高度（无则 2.5）。"
+  "实数"
+  "(at-wire:attrib-height (at-wire:attrib-entities (car (entsel))))"
+  (setq h nil)
+  (foreach a attribs
+    (setq v (cdr (assoc 40 a)))
+    (if (and (null h) (numberp v) (> v 0.0))
+        (setq h v)))
+  (if h h 2.5))
+
+(defun at-wire:attrib-style (attribs / s v)
+  "内部：从已有 ATTRIB DXF 列表取文字样式名（无则 Standard）。"
+  "字符串"
+  "(at-wire:attrib-style (at-wire:attrib-entities (car (entsel))))"
+  (setq s nil)
+  (foreach a attribs
+    (setq v (cdr (assoc 7 a)))
+    (if (and (null s) (stringp v) (/= (at-wire:trim v) ""))
+        (setq s v)))
+  (if s s "Standard"))
+
+(defun at-wire:next-attrib-point (ed attribs height / base minx miny p z)
+  "内部：计算新增 ATTRIB 的插入点（置于已有属性下方，无属性用块插入点）。"
+  "三维点"
+  "(at-wire:next-attrib-point ed nil 2.5)"
+  (setq base (cdr (assoc 10 ed)))
+  (if (not (listp base)) (setq base '(0.0 0.0 0.0)))
+  (setq z (if (numberp (caddr base)) (caddr base) 0.0)
+        minx nil
+        miny nil)
+  (foreach a attribs
+    (setq p (cdr (assoc 10 a)))
+    (if (listp p)
+        (progn
+          (if (null minx) (setq minx (car p)) (setq minx (min minx (car p))))
+          (if (null miny) (setq miny (cadr p)) (setq miny (min miny (cadr p)))))))
+  (if (and minx miny)
+      (list minx (- miny (* height 1.6)) z)
+    (list (car base) (cadr base) z)))
+
+(defun at-wire:new-attrib-dxf (tag value pt height style layer)
+  "内部：构造新增 ATTRIB 的 entmake DXF 列表（可见、可编辑）。"
+  "DXF 列表"
+  "(at-wire:new-attrib-dxf \"供应商\" \"示例厂\" '(0 0 0) 2.5 \"Standard\" \"0\")"
+  (list '(0 . "ATTRIB")
+        '(100 . "AcDbEntity")
+        (cons 8 layer)
+        '(100 . "AcDbText")
+        (cons 10 pt)
+        (cons 40 height)
+        (cons 1 value)
+        '(50 . 0.0)
+        '(41 . 1.0)
+        '(51 . 0.0)
+        (cons 7 style)
+        '(71 . 0)
+        '(72 . 0)
+        (cons 11 pt)
+        '(100 . "AcDbAttribute")
+        (cons 2 tag)
+        '(70 . 0)
+        '(73 . 0)
+        '(74 . 0)))
+
+(defun at-wire:ref-add-attrib-activex (e tag val / obj pt res)
+  "内部：尝试用 ActiveX AddAttribute 给块参照追加属性，成功返回 T。"
+  "T 或 nil"
+  "(at-wire:ref-add-attrib-activex (car (entsel)) \"供应商\" \"示例厂\")"
+  (setq obj (vl-catch-all-apply 'vlax-ename->vla-object (list e)))
+  (if (or (null obj) (vl-catch-all-error-p obj))
+      nil
+    (progn
+      (setq pt (cdr (assoc 10 (entget e))))
+      (if (not (listp pt)) (setq pt '(0.0 0.0 0.0)))
+      (setq res (vl-catch-all-apply
+                 'vla-AddAttribute
+                 (list obj 2.5 0 (strcat tag ":")
+                       (vlax-3d-point pt) tag val)))
+      (if (or (null res) (vl-catch-all-error-p res))
+          nil
+        (progn (entupd e) T)))))
+
+(defun at-wire:rebuild-with-attribs (e specs / ed attribs height style layer ed2
+                                     ok newins allattribs pt d tag val sub aed)
+  "内部：用 entmake 重建 INSERT 并追加缺失 ATTRIB（ActiveX 不可用时的回退）。
+成功返回新 INSERT ename（旧块参照已替换），失败返回 nil 且不改动原图元。"
+  "ename 或 nil"
+  "(at-wire:rebuild-with-attribs (car (entsel)) '((\"供应商\" . \"示例厂\")))"
+  (setq ed (entget e)
+        attribs (at-wire:attrib-entities e)
+        height (at-wire:attrib-height attribs)
+        style (at-wire:attrib-style attribs)
+        layer (cdr (assoc 8 ed)))
+  (if (not (stringp layer)) (setq layer (getvar "CLAYER")))
+  (setq ed2 (at-wire:dxf-strip-entity ed))
+  (if (assoc 66 ed2)
+      (setq ed2 (subst (cons 66 1) (assoc 66 ed2) ed2))
+    (setq ed2 (append ed2 (list (cons 66 1)))))
+  (setq ok (entmake ed2))
+  (if (null ok)
+      nil
+    (progn
+      (setq newins (entlast)
+            allattribs attribs)
+      (if (or (null newins)
+              (/= "INSERT" (cdr (assoc 0 (entget newins)))))
+          (setq ok nil))
+      (foreach aed attribs
+        (if (and ok (null (entmake (at-wire:dxf-strip-entity aed))))
+            (setq ok nil)))
+      (foreach sp specs
+        (if ok
+            (progn
+              (setq tag (car sp)
+                    val (cdr sp)
+                    pt (at-wire:next-attrib-point ed allattribs height)
+                    d (at-wire:new-attrib-dxf tag val pt height style layer))
+              (if (entmake d)
+                  (setq allattribs (append allattribs (list d)))
+                (setq ok nil)))))
+      (if (and ok
+               (null (entmake (list '(0 . "SEQEND")
+                                    '(100 . "AcDbEntity")
+                                    (cons 8 layer)
+                                    '(100 . "AcDbSequenceEnd")))))
+          (setq ok nil))
+      (if ok
+          (progn
+            (setq sub (entget newins))
+            (if (and sub (= "INSERT" (cdr (assoc 0 sub))))
+                (progn (entdel e) (entupd newins) newins)
+              (setq ok nil)))
+        (progn
+          (if (and newins
+                   (setq sub (entget newins))
+                   (= "INSERT" (cdr (assoc 0 sub))))
+              (entdel newins))
+          nil)))))
+
+(defun at-wire:append-attribs (ent specs / e attrs clean sp tag val existing
+                               pt attribs height allattribs failed remaining newent)
+  "给块参照追加缺失 ATTRIB（已存在同名/别名属性则跳过，不覆盖值）。
+优先 ActiveX AddAttribute，失败回退 entmake 重建块参照。
+成功返回 INSERT ename（回退重建时为新 ename），失败返回 nil。"
+  "ename 或 nil"
+  "(at-wire:append-attribs (car (entsel)) '((\"供应商\" . \"示例厂\")))"
+  (setq e (at-wire:to-ename ent))
+  (if (or (null e)
+          (/= "INSERT" (cdr (assoc 0 (entget e)))))
+      nil
+    (progn
+      (setq attrs (at-wire:attribs e)
+            clean nil)
+      (foreach sp specs
+        (setq tag (if (stringp (car sp)) (at-wire:trim (car sp)) "")
+              val (if (stringp (cdr sp))
+                      (cdr sp)
+                    (vl-princ-to-string (cdr sp))))
+        (if (and (/= tag "")
+                 (null (at-wire:attr-by-tag attrs tag)))
+            (setq clean (append clean (list (cons tag val))))))
+      (cond
+        ((null clean) e)
+        (t
+         (setq failed nil
+               allattribs (at-wire:attrib-entities e)
+               height (at-wire:attrib-height allattribs)
+               pt (at-wire:next-attrib-point (entget e) allattribs height)
+               remaining clean)
+         (foreach sp clean
+           (if (null failed)
+               (if (at-wire:ref-add-attrib-activex e (car sp) (cdr sp))
+                   (setq remaining (cdr remaining))
+                 (setq failed T))))
+         (if (null failed)
+             (progn (entupd e) e)
+           (progn
+             (setq newent (at-wire:rebuild-with-attribs e remaining))
+             newent)))))))
+
+(defun at-wire:autofill-fields ()
+  "返回 ai-autofill 参与补全的目录字段名列表。"
+  "字符串列表"
+  "(at-wire:autofill-fields)"
+  '("编码" "名称" "规格" "供应商" "线径" "颜色" "长度" "线号" "数量"))
+
+(defun at-wire:autofill-plan (attrs row / sets adds fld val cur)
+  "纯逻辑：根据块属性 alist 与目录行计算补全计划。
+返回 alist：(\"set\" . ((字段 . 值) ...)) 为已有空值属性，
+(\"add\" . ((标签 . 值) ...)) 为缺失需新增 ATTRIB 的属性。"
+  "alist"
+  "(at-wire:autofill-plan attrs row)"
+  (setq sets nil
+        adds nil)
+  (foreach fld (at-wire:autofill-fields)
+    (setq val (at-wire:row-field row fld))
+    (if (/= val "")
+        (progn
+          (setq cur (at-wire:attr-by-tag attrs fld))
+          (cond
+            ((null cur)
+             (setq adds (cons (cons fld val) adds)))
+            ((= (at-wire:trim cur) "")
+             (setq sets (cons (cons fld val) sets)))))))
+  (list (cons "set" (reverse sets))
+        (cons "add" (reverse adds))))
+
+(defun at-wire:add-attrib (ent tag value / e val attrs cur)
+  "写入属性：属性存在时改值，缺失时新增 ATTRIB（不修改块定义）。
+成功返回 T，否则 nil。"
+  "T 或 nil"
+  "(at-wire:add-attrib (car (entsel)) \"供应商\" \"示例厂\")"
+  (setq e (at-wire:to-ename ent)
+        val (if (stringp value) value (vl-princ-to-string value)))
+  (if (and e (stringp tag) (/= (at-wire:trim tag) ""))
+      (progn
+        (setq attrs (at-wire:attribs e)
+              cur (at-wire:attr-by-tag attrs tag))
+        (cond
+          (cur (at-wire:set-attrib e tag val))
+          ((= "ATTRIB" (cdr (assoc 0 (entget e))))
+           (at-wire:set-attrib e tag val))
+          (t
+           (if (at-wire:append-attribs e
+                                       (list (cons (at-wire:trim tag) val)))
+               T
+             nil))))
+    nil))
+
+(defun at-wire:ai-autofill (ent catalog / rows attrs code row count plan
+                             sets adds sp newent)
+  "AI 调用入口：按目录行补全块属性：已有为空的属性改值，缺失的属性新增 ATTRIB。
+返回被修改/新增的属性数量。catalog 可为行 alist 表 / CSV 路径 / nil
+（读取配置 @wire:catalog-file）。块上编码缺省时用名称匹配。
+注：采用 ActiveX 新增失败时会重建块参照，调用方持有的旧 ename 可能失效。"
   "整数"
   "(at-wire:ai-autofill (car (entsel)) nil)"
   (setq rows (at-wire:catalog-rows catalog))
@@ -364,18 +821,18 @@ catalog 可为行 alist 表 / CSV 路径 / nil（nil 读取配置 @wire:catalog-
            (princ (strcat "\nat-wire: 目录中未找到匹配项: " code))
            0)
           (t
-           (foreach pair row
-             (setq fld (car pair)
-                   val (at-wire:trim (cdr pair)))
-             (cond
-               ((and (member fld '("编码" "名称" "规格" "供应商" "线径"
-                                   "颜色" "长度" "线号" "数量"))
-                     (/= val ""))
-                (setq cur (at-wire:attrib ent fld))
-                (cond
-                  ((and (or (null cur) (= (at-wire:trim cur) ""))
-                        (at-wire:set-attrib ent fld val))
-                   (setq count (1+ count)))))))
+           (setq plan (at-wire:autofill-plan attrs row)
+                 sets (cdr (assoc "set" plan))
+                 adds (cdr (assoc "add" plan)))
+           (foreach sp sets
+             (if (at-wire:set-attrib ent (car sp) (cdr sp))
+                 (setq count (1+ count))))
+           (if adds
+               (progn
+                 (setq newent (at-wire:append-attribs ent adds))
+                 (if newent
+                     (setq count (+ count (length adds))
+                           ent newent))))
            count)))))))
 
 ;;; ---------------------------------------------------------------

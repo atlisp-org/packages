@@ -29,8 +29,8 @@
                       (and (numberp got)
                            (<= (abs (- got exp)) tol))))
 
-(defun at-wire:test-run (/ attrs issues rows groups ok res rows2 r lr lr2 recs
-                           problems wire-map ntoks)
+(defun at-wire:test-run (/ attrs issues rows groups ok res rows2 rows3 r lr lr2
+                           recs problems wire-map ntoks edges segs parsed tpl table flt)
   "运行 at-wire 纯逻辑自测，返回 T 表示全部通过。"
   "T 或 nil"
   "(at-wire:test-run)"
@@ -287,6 +287,76 @@
   (setq r (at-wire:aggregate-bom-rows r '("编码" "规格" "型号" "单位")))
   (at-wire:test-check "aggregate 分组行数"
                       (= 4 (length r)))
+  ;; BOM 规则配置化：字符串/CSV 描述完整规则
+  (setq parsed (at-wire:bom-rules-parse
+                "exclude-virtual-connector,exclude-terminal-seal-accessory"))
+  (at-wire:test-check "规则解析 规则名列表"
+                      (and (= 2 (length parsed))
+                           (equal "exclude-virtual-connector"
+                                  (at-wire:rule-type (car parsed)))
+                           (equal "exclude-terminal-seal-accessory"
+                                  (at-wire:rule-type (cadr parsed)))))
+  (setq parsed (at-wire:bom-rules-parse
+                "rule=exclude-ids;ids=C1,W2;fields=编码,名称|rule=unit-qty;factor=3"))
+  (at-wire:test-check "规则解析 内联字符串"
+                      (and (= 2 (length parsed))
+                           (equal "exclude-ids" (at-wire:rule-type (car parsed)))
+                           (equal '("C1" "W2")
+                                  (at-wire:rule-list (car parsed) "ids" nil))
+                           (equal "exclude-ids" (at-wire:rule-type (car parsed)))
+                           (equal "unit-qty" (at-wire:rule-type (cadr parsed)))))
+  (setq r (at-wire:apply-bom-rules
+           rows (at-wire:bom-rules-parse
+                 "rule=exclude-ids;ids=C1,W2;fields=编码,名称")))
+  (at-wire:test-check "规则解析 内联应用"
+                      (= 4 (length r)))
+  (setq rows3 (list (list (cons "类型" "电线") (cons "编码" "W1")
+                          (cons "数量" "2"))))
+  (setq r (at-wire:apply-bom-rules
+           rows3 (at-wire:bom-rules-parse "rule=unit-qty;factor=3")))
+  (at-wire:test-check "规则解析 内联选项应用"
+                      (equal "6" (at-wire:row-field (car r) "数量")))
+  (setq parsed (at-wire:bom-rules-parse
+                "rule,key,value\nexclude-ids,ids,C1;W2\nexclude-ids,fields,编码;名称\nunit-qty,factor,3"))
+  (at-wire:test-check "规则解析 CSV 长表"
+                      (and (= 2 (length parsed))
+                           (equal '("C1" "W2")
+                                  (at-wire:rule-list (car parsed) "ids" nil))
+                           (equal '("编码" "名称")
+                                  (at-wire:rule-list (car parsed) "fields" nil))
+                           (equal "3" (at-wire:rule-opt (cadr parsed) "factor" nil))))
+  (setq parsed (at-wire:bom-rules-parse
+                "rule,types,ids,fields\nunit-qty,电线,,\nexclude-ids,,W1;W2,编码"))
+  (at-wire:test-check "规则解析 CSV 宽表"
+                      (and (= 2 (length parsed))
+                           (equal '("电线")
+                                  (at-wire:rule-list (car parsed) "types" nil))
+                           (equal '("W1" "W2")
+                                  (at-wire:rule-list (cadr parsed) "ids" nil))
+                           (equal '("编码")
+                                  (at-wire:rule-list (cadr parsed) "fields" nil))))
+  (setq parsed (at-wire:bom-rules-parse
+                "rule,key,value\nadd-supplier,map,W1:厂A;W2:厂B"))
+  (setq r (at-wire:apply-bom-rules rows parsed))
+  (at-wire:test-check "规则解析 map 选项"
+                      (and (= 1 (length parsed))
+                           (equal "厂A"
+                                  (at-wire:row-field
+                                   (cdr (assoc "W1"
+                                               (mapcar (function (lambda (x)
+                                                                   (cons (at-wire:row-field x "编码") x)))
+                                                       r)))
+                                   "供应商"))))
+  (setq parsed (at-wire:bom-rules-parse
+                "rule=set-field;field=单位;value=米;field-map=type=类型"))
+  (at-wire:test-check "规则解析 field-map 选项"
+                      (equal "类型" (at-wire:rule-field (car parsed) "type" "默认")))
+  (setq parsed (at-wire:ai-bom-rules "exclude-ids;ids=C1"))
+  (at-wire:test-check "ai-bom-rules 字符串描述"
+                      (and (= 1 (length parsed))
+                           (equal "exclude-ids" (at-wire:rule-type (car parsed)))
+                           (equal '("C1")
+                                  (at-wire:rule-list (car parsed) "ids" nil))))
   ;; 用同编码两行验证求和
   (setq rows2 (list (list (cons "编码" . "W1") (cons "名称" . "电线")
                           (cons "规格" . "0.5") (cons "数量" . "2")
@@ -404,6 +474,26 @@
                               (mapcar (function (lambda (x) (cdr (assoc "code" x))))
                                       problems)))
 
+  ;; 属性补全计划（已有空值改值 / 缺失新增）
+  (setq rows (at-wire:autofill-plan
+              '(("编码" . "C1") ("供应商" . "") ("L" . "100"))
+              '(("编码" . "C1") ("名称" . "连接器") ("规格" . "M1")
+                ("供应商" . "示例厂") ("长度" . "120") ("数量" . "1"))))
+  (at-wire:test-check "autofill-plan 已有空值改值"
+                      (equal '(("供应商" . "示例厂"))
+                             (cdr (assoc "set" rows))))
+  (at-wire:test-check "autofill-plan 缺失新增（已有 L 不长新增长度）"
+                      (and (equal '(("名称" . "连接器")
+                                    ("规格" . "M1")
+                                    ("数量" . "1"))
+                                  (cdr (assoc "add" rows)))
+                           (null (assoc "长度" (cdr (assoc "add" rows))))))
+  (setq rows (at-wire:autofill-plan nil '(("编码" . "") ("颜色" . "红"))))
+  (at-wire:test-check "autofill-plan 空目录值忽略"
+                      (and (null (cdr (assoc "set" rows)))
+                           (equal '(("颜色" . "红"))
+                                  (cdr (assoc "add" rows)))))
+
   ;; 适配字段
   (at-wire:test-check "adapter-field-tags 适配孔径"
                       (member "孔径" (at-wire:adapter-field-tags "适配孔径")))
@@ -411,6 +501,112 @@
                       (equal "C9"
                              (at-wire:adapter-code
                               '(("编码" . "C9") ("型号" . "M1")))))
+
+  ;; 路径高亮/校验定位纯逻辑（不依赖 CAD 图元）
+  (setq attrs '(("E1" . " a ") ("E2" . "b")))
+  (at-wire:test-check "endpoints-from-attrs"
+                      (equal '("a" "b")
+                             (at-wire:endpoints-from-attrs attrs)))
+  (setq edges (at-wire:block-edges "节点长度" attrs))
+  (at-wire:test-check "block-edges 节点长度"
+                      (equal '(("A" "B")) edges))
+  (setq edges (at-wire:block-edges
+               "分支点" '(("E1" . "A") ("E2" . "B") ("E3" . "C"))))
+  (at-wire:test-check "block-edges 分支点"
+                      (and (= 2 (length edges))
+                           (member '("A" "B") edges)
+                           (member '("A" "C") edges)))
+  (setq edges (at-wire:block-edges
+               "连接器" '(("位置" . "J1") ("E1" . "A"))))
+  (at-wire:test-check "block-edges 连接器"
+                      (equal '(("J1" "A")) edges))
+  (setq segs (at-wire:path-segments '("a" " B " "c")))
+  (at-wire:test-check "path-segments"
+                      (equal '(("A" "B") ("B" "C")) segs))
+  (at-wire:test-check "path 反向匹配"
+                      (at-wire:path-entity-match-p
+                       "节点长度" attrs '("B" "A")))
+  (at-wire:test-check "path 不匹配无关图元"
+                      (not (at-wire:path-entity-match-p
+                            "节点长度" attrs '("A" "C"))))
+  (at-wire:test-check "path 单节点匹配"
+                      (at-wire:path-entity-match-p
+                       "连接器" '(("位置" . "J1")) '("J1")))
+  (at-wire:test-check "block-path-label"
+                      (equal "A-B"
+                             (at-wire:block-path-label
+                              "节点长度" attrs '("A" "B"))))
+  (at-wire:test-check "point3 归一化"
+                      (equal '(1.0 2.0 0.0) (at-wire:point3 '(1 2))))
+  (setq res (at-wire:ai-locate-issues nil nil))
+  (at-wire:test-check "locate-issues 空列表"
+                      (and (null (cdr (assoc "ok" res)))
+                           (= 0 (cdr (assoc "count" res)))))
+
+  ;; 物料表模板 / CSV 导出
+  (setq tpl (at-wire:bom-template-parse "title=采购BOM,编码=料号,名称,数量"))
+  (at-wire:test-check "模板 title"
+                      (equal "采购BOM" (cdr (assoc "title" tpl))))
+  (at-wire:test-check "模板 列重命名"
+                      (equal '(("编码" . "料号") ("名称" . "名称") ("数量" . "数量"))
+                             (cdr (assoc "columns" tpl))))
+  (setq table (at-wire:bom-rows->table
+               (list (list (cons "编码" "C-01") (cons "名称" "连接器")
+                           (cons "数量" "2") (cons "供应商" "示例厂")))
+               tpl))
+  (at-wire:test-check "模板 二维表表头"
+                      (equal '("料号" "名称" "数量") (car table)))
+  (at-wire:test-check "模板 二维表行"
+                      (equal '("C-01" "连接器" "2") (cadr table)))
+  (setq tpl (at-wire:bom-template-parse
+             '(("title" . "默认") ("columns" . ("编码" ("名称" . "品名") "数量")))))
+  (at-wire:test-check "模板 alist 解析"
+                      (equal '("编码" "品名" "数量") (cdr (assoc "header" tpl))))
+  (at-wire:test-check "CSV 单元格转义"
+                      (equal "a，b”c d"
+                             (at-wire:csv-cell "a,b\"c\nd")))
+
+  ;; 扫描范围白名单（图层/块名）
+  (setq flt (at-wire:scan-filter-parse
+             "layer=线束*,WIRE-?;block=连接器*,节点长度*"))
+  (at-wire:test-check "scan-filter 解析图层"
+                      (equal '("线束*" "WIRE-?")
+                             (cdr (assoc "layer" flt))))
+  (at-wire:test-check "scan-filter 解析块名"
+                      (equal '("连接器*" "节点长度*")
+                             (cdr (assoc "block" flt))))
+  (at-wire:test-check "scan-filter 空配置无过滤"
+                      (null (at-wire:scan-filter-parse "")))
+  (at-wire:test-check "scan-filter 同时命中"
+                      (at-wire:scan-filter-match-p
+                       "线束-1" "连接器A"
+                       "layer=线束*,WIRE-?;block=连接器*,节点长度*"))
+  (at-wire:test-check "scan-filter 图层不命中"
+                      (not (at-wire:scan-filter-match-p
+                            "其他层" "连接器A"
+                            "layer=线束*;block=连接器*")))
+  (at-wire:test-check "scan-filter 块名不命中"
+                      (not (at-wire:scan-filter-match-p
+                            "线束-1" "电线1"
+                            "layer=线束*;block=连接器*")))
+  (at-wire:test-check "scan-filter 仅块名"
+                      (and (at-wire:scan-filter-match-p
+                            "任意层" "节点长度2" "block=节点长度*")
+                           (not (at-wire:scan-filter-match-p
+                                 "任意层" "连接器A" "block=节点长度*"))))
+  (at-wire:test-check "scan-filter 非 INSERT 块名不匹配"
+                      (not (at-wire:scan-filter-match-p
+                            "线束-1" nil "block=连接器*")))
+  (at-wire:test-check "scan-filter 中文键与 alist"
+                      (at-wire:scan-filter-match-p
+                       "WIRE-1" "连接器A"
+                       '(("图层" . "wire-*") ("块名" . ("连接器*")))))
+  (at-wire:test-check "scan-filter 无过滤谓词恒真"
+                      (at-wire:scan-filter-match-p "任意层" "任意块" nil))
+  (setq flt (at-wire:scan-filter-parse "layer=线束*|block=连接器*"))
+  (at-wire:test-check "scan-filter 竖线分隔并解析后复用"
+                      (at-wire:scan-filter-match-p
+                       "线束-2" "连接器B" flt))
 
   (setq ok (zerop at-wire:*test-fail*))
   (princ (strcat "\n结果: " (itoa at-wire:*test-pass*) " 通过 / "

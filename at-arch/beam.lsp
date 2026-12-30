@@ -32,9 +32,9 @@ return: 图元 ename 列表。"
 (defun at-arch:ai-beam (p1 p2 w / res)
   "AI 入口：两点画梁（双线+中线+封口）。
 p1/p2: 梁两端点（三维点自动取 XY）。
-w: 梁宽（数字，如 300）。
-return: 梁图元 ename 列表；参数非法返回 nil。
-示例: (at-arch:ai-beam '(0 0) '(3600 0) 300)"
+w: 梁宽（数字，如 300）。"
+  "返回新建梁图元 ename 列表（两侧线、两端封口线及中线，共 4~5 个）；p1/p2/w 缺失或 w 不大于 0 时返回 nil。"
+  "(at-arch:ai-beam '(0 0) '(3600 0) 300)"
   (if (or (null p1) (null p2) (null w) (<= w 0))
       (progn (princ "ai-beam: 参数缺失（p1/p2/w）。") nil)
       (progn
@@ -67,9 +67,9 @@ return: 梁图元 ename 列表；参数非法返回 nil。
   "AI 入口：单线变梁。选中折线/多段线，按梁宽生成双线+中线。
 ents: ename 列表或选择集（LINE/LWPOLYLINE）。
 w: 梁宽（数字）。
-del: t 删除原线（默认 nil 保留）。
-return: 新梁图元 ename 列表；无有效线返回 nil。
-示例: (at-arch:ai-line2beam (ssget) 300 nil)"
+del: t 删除原线（默认 nil 保留）。"
+  "新梁图元 ename 列表；无有效线返回 nil。"
+  "(at-arch:ai-line2beam (list (entlast)) 300 nil)"
   (if (or (null ents) (null w))
       (progn (princ "ai-line2beam: 参数缺失。") nil)
       (progn
@@ -109,9 +109,9 @@ return: 新梁图元 ename 列表；无有效线返回 nil。
   "AI 入口：批量修改梁宽。选中梁双线，按新梁宽重新生成。
 ents: ename 列表或选择集（梁的两侧线，可多组）。
 wnew: 新梁宽（数字）。
-配对规则：同顶点数且逐点距离近似相等的两条线视为一对梁。
-return: 新梁图元 ename 列表；没有可配对的线返回 nil。
-示例: (at-arch:ai-beam-width (ssget) 400)"
+配对规则：同顶点数且逐点距离近似相等的两条线视为一对梁。"
+  "新梁图元 ename 列表；没有可配对的线返回 nil。"
+  "(at-arch:ai-beam-width (ssget '((0 . \"LINE LWPOLYLINE\"))) 400)"
   (if (or (null ents) (null wnew))
       (progn (princ "ai-beam-width: 参数缺失。") nil)
       (progn

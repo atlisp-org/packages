@@ -230,9 +230,9 @@
 (defun at-stat:ai-block-list (ss top-n out-file / ents data)
   "AI 调用入口：块统计表（按块名汇总，数量降序），无交互、不弹窗。
   ss: 选择集或 INSERT 图元列表；top-n: 只取前 n（nil = 全部）；
-  out-file: 输出文件路径（.csv/.xlsx，nil = 不写文件）。
-  return: 二维矩阵 ((名称 数量 尺寸WxH) ...)；无数据返回 nil。
-  示例: (at-stat:ai-block-list (ssget \"x\" '((0 . \"INSERT\"))) 10 \"d:/blk.csv\")"
+  out-file: 输出文件路径（.csv/.xlsx，nil = 不写文件）。"
+  "二维矩阵 ((名称 数量 尺寸WxH) ...)；无数据返回 nil。"
+  "示例: (at-stat:ai-block-list (ssget \"x\" '((0 . \"INSERT\"))) 10 \"d:/blk.csv\")"
   (setq ents (at-stat:to-ents ss))
   (if ents
       (progn
@@ -247,9 +247,9 @@
 
 (defun at-stat:ai-text-list (ss out-file / ents data)
   "AI 调用入口：文字统计表（TEXT/MTEXT 按内容汇总），无交互、不弹窗。
-  ss: 选择集或文字图元列表；out-file: 输出文件路径（nil = 不写文件）。
-  return: 二维矩阵 ((内容 数量 样式 字高) ...)；无数据返回 nil。
-  示例: (at-stat:ai-text-list (ssget \"x\" '((0 . \"TEXT,MTEXT\"))) \"d:/txt.csv\")"
+  ss: 选择集或文字图元列表；out-file: 输出文件路径（nil = 不写文件）。"
+  "二维矩阵 ((内容 数量 样式 字高) ...)；无数据返回 nil。"
+  "示例: (at-stat:ai-text-list (ssget \"x\" '((0 . \"TEXT,MTEXT\"))) \"d:/txt.csv\")"
   (setq ents (at-stat:to-ents ss))
   (if ents
       (progn
@@ -262,9 +262,9 @@
 
 (defun at-stat:ai-shape-list (ss tol / ents data)
   "AI 调用入口：同形状统计（按类型 + 尺寸汇总），无交互、不弹窗。
-  ss: 选择集或图元列表；tol: 分组容差（0 = 精确）。
-  return: 二维矩阵 ((类型 尺寸 数量) ...)；无数据返回 nil。
-  示例: (at-stat:ai-shape-list (ssget \"x\" '((0 . \"*\"))) 0.1)"
+  ss: 选择集或图元列表；tol: 分组容差（0 = 精确）。"
+  "二维矩阵 ((类型 尺寸 数量) ...)；无数据返回 nil。"
+  "示例: (at-stat:ai-shape-list (ssget \"x\" '((0 . \"*\"))) 0.1)"
   (setq ents (at-stat:to-ents ss))
   (if ents
       (at-stat:shape-data ents (if (and (numberp tol) tol) (and (numberp tol) tol) 0.0))
@@ -272,9 +272,9 @@
 
 (defun at-stat:ai-total-length (layers out-file / data)
   "AI 调用入口：长度分层统计（按图层汇总线型实体长度），无交互、不弹窗。
-  layers: 图层名列表（nil = 全部图层）；out-file: 输出文件路径（nil = 不写文件）。
-  return: 二维矩阵 ((图层 长度) ...)；无数据返回 nil。
-  示例: (at-stat:ai-total-length '(\"WALL\") nil)"
+  layers: 图层名列表（nil = 全部图层）；out-file: 输出文件路径（nil = 不写文件）。"
+  "二维矩阵 ((图层 长度) ...)；无数据返回 nil。"
+  "示例: (at-stat:ai-total-length '(\"WALL\") nil)"
   (setq data (at-stat:length-by-layer layers))
   (if (and out-file data)
       (at-stat:write-table-file (cons '("图层" "长度") data) out-file))
@@ -283,9 +283,9 @@
 (defun at-stat:ai-by-layer-area (layers factor out-file / data)
   "AI 调用入口：面积分层统计（按图层汇总封闭实体面积 × factor），无交互、不弹窗。
   layers: 图层名列表（nil = 全部）；factor: 换算系数（nil = 0.0001）；
-  out-file: 输出文件路径（nil = 不写文件）。
-  return: 二维矩阵 ((图层 面积) ...)；无数据返回 nil。
-  示例: (at-stat:ai-by-layer-area nil 1.0 \"d:/area.csv\")"
+  out-file: 输出文件路径（nil = 不写文件）。"
+  "二维矩阵 ((图层 面积) ...)；无数据返回 nil。"
+  "示例: (at-stat:ai-by-layer-area nil 1.0 \"d:/area.csv\")"
   (setq data (at-stat:area-by-layer layers factor))
   (if (and out-file data)
       (at-stat:write-table-file (cons '("图层" "面积") data) out-file))

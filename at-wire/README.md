@@ -50,11 +50,12 @@
 
 | 菜单 | 命令 | 说明 |
 |------|------|------|
-| 线束工具 > 校验线束属性 | `(at-wire:check)` | 交互：选择块 → 属性校验 |
-| 线束工具 > 查最短路径 | `(at-wire:path)` | 交互：选择块 → 输入起终点/必经点 |
+| 线束工具 > 校验线束属性 | `(at-wire:check)` | 交互：选择块 → 属性校验，问题图元高亮并定位首个问题 |
+| 线束工具 > 查最短路径 | `(at-wire:path)` | 交互：选择块 → 输入起终点/必经点 → 高亮路径并标注 |
 | 线束工具 > 长度汇总 | `(at-wire:length-summary-show)` | 交互：节点长度/线长汇总 |
 | 线束工具 > 物料分组 | `(at-wire:bom)` | 交互：按编码分组统计 |
 | 线束工具 > 生成物料表 | `(at-wire:bom-show)` | 交互：选块 + 插入点 → 绘制表格 |
+| 线束工具 > 导出物料表 CSV | `(at-wire:bom-csv-show)` | 交互：选块 + CSV 路径 → 按模板导出 |
 | 线束工具 > 生成矩形护套 | `(at-wire:housing)` | 交互：点选左下角、排数/每行孔数/孔径/孔高 → 生成护套 |
 | 线束工具 > BOM 规则统计 | `(at-wire:bom-rules-show)` | 交互：选块 → 按 BOM 规则引擎汇总并打印 |
 | 线束工具 > 计算电线长度 | `(at-wire:wire-lengths-show)` | 交互：选块 → 计算电线长度并打印合计 |
@@ -74,13 +75,17 @@
 | `at-wire:ai-bom` | `ents key-field` | `((值 . 计数) ...)` | 物料按字段（默认编码）分组计数 |
 | `at-wire:ai-bom-table` | `ents pt key-field` | ename 或 nil | 绘制物料统计表（lazy require at-stat/table） |
 | `at-wire:ai-catalog-match` | `code catalog` | 行 alist 或 nil | 从目录 CSV/行表按编码/型号查找 |
-| `at-wire:ai-autofill` | `ent catalog` | 修改属性数（整数） | 按目录行补全块上为空的已有属性 |
+| `at-wire:ai-autofill` | `ent catalog` | 修改/新增属性数（整数） | 按目录行补全块上为空或缺失的属性（缺失时新增 ATTRIB） |
 | `at-wire:ai-housing-spec` | `rows holes-per-row` | alist | 校验护套排数/每行孔数并返回孔位行列坐标（纯逻辑） |
 | `at-wire:ai-housing-generate` | `pt rows holes-per-row hole-w hole-h opts` | ename 列表或 nil | 生成矩形护套（外轮廓 + 圆/方孔 + 标注，无交互） |
 | `at-wire:ai-housing-block` | `pt rows holes-per-row hole-w hole-h opts` | ename 列表或 nil | 创建护套块定义并插入到 pt |
-| `at-wire:ai-bom-rules` | `rules` | 规则列表 | 返回 BOM 规则表（rules 非空原样返回，否则取 `at-wire:bom-rules`） |
+| `at-wire:ai-bom-rules` | `rules` | 规则列表 | 返回 BOM 规则表（列表原样返回；字符串按规则描述/CSV 文件解析；nil 取 `at-wire:bom-rules`） |
+| `at-wire:ai-bom-rules-parse` | `spec` | 规则列表或 nil | 解析 BOM 规则描述（CSV/字符串/规则 CSV 文件路径）为完整规则 |
 | `at-wire:ai-bom-pipeline` | `ents rules` | 行 alist 列表或 nil | 图元行 → 规则过滤/补全 → 分组汇总 BOM 行（编码/名称/规格/型号/数量/单位/供应商/线长） |
-| `at-wire:ai-bom-pipeline-table` | `ents rules pt` | ename 或 nil | 执行 BOM 规则引擎并落表（lazy require at-stat/table） |
+| `at-wire:ai-bom-pipeline-table` | `ents rules pt` | ename 或 nil | 执行 BOM 规则引擎并按默认物料表模板落表（lazy require at-stat/table） |
+| `at-wire:ai-bom-template-table` | `ents rules pt template` | ename 或 nil | 按物料表模板渲染 BOM 规则统计表 |
+| `at-wire:ai-bom-template-csv` | `ents rules file template` | 文件路径或 nil | 按物料表模板导出 BOM CSV（UTF-8 无 BOM，首行表头） |
+| `at-wire:ai-bom-export-csv` | `rows file template` | 文件路径或 nil | 物料行 alist 直接按模板导出 CSV |
 | `at-wire:ai-wire-lengths` | `ents opts` | alist 或 nil | 计算每根电线的原始/余量/总长/裁线/绞后长度及合计 |
 | `at-wire:ai-adapter-match` | `connector-ent catalog` | 行 alist 或 nil | 按连接器块编码/型号/规格/名称匹配目录行 |
 | `at-wire:ai-autofill-adapters` | `connector-ent catalog` | alist 或 nil | 按目录补全块上已有且为空的适配属性（端子/防水栓/附件/卡扣/孔径/外径线径/供应商等） |
@@ -88,8 +93,24 @@
 | `at-wire:ai-wire-number-table` | `ents pt opts` | ename 或 nil | 线号分析结果落表 |
 | `at-wire:ai-short-point-analysis` | `ents opts` | alist 或 nil | 短路点行表（序号/线号/线径/对应端子/剥皮/备注）及问题检查 |
 | `at-wire:ai-short-point-table` | `ents pt` | ename 或 nil | 短路点分析结果落表 |
+| `at-wire:ai-mark-path` | `ents path total-len opts` | alist 或 nil | 高亮路径相关图元并生成路径线/节点边标签/总长标注（无交互） |
+| `at-wire:ai-highlight-path` | `ents start end waypoints opts` | alist 或 nil | 求路径后直接高亮/标注 |
+| `at-wire:ai-locate-issue` | `issue opts` | alist 或 nil | 定位单个问题/图元（高亮 + 缩放，handle 回退） |
+| `at-wire:ai-locate-issues` | `issues opts` | alist | 定位问题列表：高亮全部并缩放首个 |
+| `at-wire:ai-validate-locate` | `sel opts` | alist | 校验并定位问题图元（结果追加 located/locate） |
+| `at-wire:ai-highlight-entity` / `at-wire:ai-highlight-entities` | `ent` / `ents` | ename / 列表或 nil | 无交互高亮图元 |
 
 `sel` / `ents` 参数可为：选择集 / ename / ename 列表 / `nil`（`nil` 扫全图 INSERT）。
+需要限定扫描范围时配置 `@wire:scan-filter`（`at-wire:scan` 自动遵循），
+或调用 `at-wire:scan-filtered` 传入白名单（`nil` 取配置、空串 `""` 表示显式不过滤），例如：
+
+```lisp
+(at-wire:scan-filtered nil "layer=线束*,WIRE-?;block=连接器*,节点长度*")
+```
+
+编写白名单的脚本可先用 `(at-wire:scan-filter-parse spec)` 解析，再用
+`(at-wire:scan-filter-match-p layer block filter)` 离线判断图层/块名是否命中。
+`at-wire:scan-info` 以及各 AI/交互入口在扫描全图时同样遵循该白名单。
 
 ```lisp
 ;; 校验全图线束块
@@ -149,16 +170,26 @@
 | `at-wire:attrib` | 按标签/别名取属性值（大小写不敏感） |
 | `at-wire:type` | 对象类型字符串（标准块名分类或 DXF 类型） |
 | `at-wire:entity-info` | 对象信息 alist（`type`/`dxftype`/`handle`/`name`/`layer`/`point`/`attrs`） |
-| `at-wire:scan` | 选择集/ename/列表/nil → ename 列表 |
+| `at-wire:scan` | 选择集/ename/列表/nil → ename 列表（遵循配置白名单） |
+| `at-wire:scan-filtered` | 选择集/ename/列表/nil + 白名单 → ename 列表 |
+| `at-wire:scan-filter-parse` | 解析图层/块名白名单描述串或 alist（纯逻辑） |
+| `at-wire:scan-filter-match-p` | 判断图层+块名是否命中白名单（纯逻辑） |
+| `at-wire:scan-filter` | 读取配置 `@wire:scan-filter` 解析后的白名单 |
 | `at-wire:validate` | 结构化校验结果 alist（`ok`/`count`/`checked`/`issues`/`summary`） |
 | `at-wire:build-graph` | 构造 networkx 网络图（lazy require networkx） |
 | `at-wire:length-summary` | 类型计数 + 节点长度/线长合计 alist |
 | `at-wire:rows-from-entities` | 实体 → 标准物料行 alist（类型/编码/名称/规格/数量/供应商/位置/线号/线径/颜色/长度） |
 | `at-wire:catalog-load` | 读取目录 CSV |
 | `at-wire:set-attrib` | 修改已有属性值（成功 T） |
+| `at-wire:add-attrib` | 写入属性：已存在改值，缺失新增 ATTRIB（成功 T） |
+| `at-wire:append-attribs` | 批量给块参照追加缺失 ATTRIB，返回 INSERT ename 或 nil |
+| `at-wire:autofill-plan` | 纯逻辑：属性 alist + 目录行 → 已有空值改值/缺失新增计划 |
 | `at-wire:ai-housing-spec` | 护套规格校验与孔位网格坐标（纯逻辑） |
 | `at-wire:housing-geometry` | 护套几何 DXF 列表生成（内部，图元/块共用） |
 | `at-wire:bom-rules` | 当前 BOM 规则表（配置或内置默认） |
+| `at-wire:bom-rules-parse` | 解析规则描述（规则名列表/内联串/CSV 长表/CSV 宽表）为完整规则（纯逻辑） |
+| `at-wire:bom-rules-load` | 读取规则 CSV 文件并解析为完整规则 |
+| `at-wire:bom-rules-from-spec` | 规则描述或规则 CSV 文件路径 → 规则列表 |
 | `at-wire:apply-bom-rules` | 对行列表应用规则列表（纯逻辑） |
 | `at-wire:aggregate-bom-rows` | 按字段分组汇总 BOM 行（纯逻辑） |
 | `at-wire:wire-length-row` | 单根电线长度计算（纯逻辑，输入属性 alist） |
@@ -166,6 +197,16 @@
 | `at-wire:wn-analyze-records` | 线号记录分析（纯逻辑） |
 | `at-wire:short-point-analyze` | 短路点问题分析（纯逻辑） |
 | `at-wire:adapter-code` | 连接器目录匹配编码提取（纯逻辑） |
+| `at-wire:endpoints-from-attrs` | 属性 alist → 端点值列表（纯逻辑） |
+| `at-wire:block-edges` | 线束块按建图规则 → 归一化边列表（纯逻辑） |
+| `at-wire:path-segments` | 路径节点列表 → 相邻段列表（纯逻辑） |
+| `at-wire:path-entity-match-p` | 判断图元（类型+属性）是否属于路径（纯逻辑） |
+| `at-wire:block-path-label` | 图元命中路径的边标签，如 `A-B`（纯逻辑） |
+| `at-wire:bom-template-default` | 默认物料表模板 alist（title/columns/fields/header，纯逻辑） |
+| `at-wire:bom-template-parse` | 解析物料表模板描述串/模板 alist 为规范模板（纯逻辑） |
+| `at-wire:bom-template` | 取物料表模板：入参优先，其次配置 `@wire:bom-template`，默认模板兜底 |
+| `at-wire:bom-rows->table` | 物料行 alist + 模板 → 首行表头二维表（纯逻辑） |
+| `at-wire:csv-cell` / `at-wire:csv-save` | CSV 单元格转义 / 二维表写 UTF-8 无 BOM CSV（对齐 at-material） |
 
 ## 配置项
 
@@ -173,10 +214,13 @@
 |--------|--------|------|
 | `@wire:block-rules` | `""` | 块名规则覆盖，每行 `类型=模式1,模式2`；空=内置默认规则 |
 | `@wire:required-rules` | `""` | 必填属性规则覆盖，每行 `类型=字段1,字段2`（分号或换行分隔）；空=内置默认 |
+| `@wire:scan-filter` | `""` | 扫描范围白名单：`layer=模式1,模式2` / `block=模式1,模式2`（分号/换行/`|` 分隔，支持 `* ?`；图层与块名同时配置需同时满足；空=不过滤） |
 | `@wire:catalog-file` | `""` | 物料目录 CSV 路径（含编码/型号/名称/规格/供应商等列）；空=未配置 |
 | `@wire:housing-opts` | `""` | 护套默认选项覆盖，每行 `key=value`（width/height/margin/col-gap/row-gap/layer/color/text-height/shape/lock-pos/hole-direction/block-name） |
 | `@wire:housing-layer` | `"0"` | 护套图元默认图层（opts `layer`/`图层` 可覆盖） |
-| `@wire:bom-rules` | `""` | BOM 规则列表覆盖：逗号/分号分隔规则名（如 `exclude-virtual-connector,exclude-terminal-seal-accessory`）；空=内置默认 |
+| `@wire:bom-rules` | `""` | BOM 规则覆盖：规则名列表（逗号/分号分隔），或完整规则描述（CSV 长表 `rule,key,value`、CSV 宽表 `rule,选项列...`、内联串 `rule=类型;key=value` 每行/`|` 一条），或规则 CSV 文件路径（`.csv`）；空=内置默认 |
+| `@wire:bom-file` | `""` | 物料表 CSV 输出路径；空=导出时需传入 `file` |
+| `@wire:bom-template` | `""` | 物料表模板：列逗号分隔（`字段=表头` 可重命名，`title=标题` 设标题）；空=内置默认（编码/名称/规格/型号/数量/单位/供应商/线长） |
 
 内置必填规则：
 
@@ -197,6 +241,21 @@
 | `duplicate-pos` | 位置号重复（连接器/虚拟连接器/护套/节点长度） |
 | `duplicate-hole` | 同一位置号下孔位重复（连接器/虚拟连接器） |
 | `wire-pos-ref` | 电线位置号未在节点长度/连接器类块属性值中出现 |
+
+校验定位：`at-wire:ai-locate-issue(s)` 可按问题项 `ent`（失效时用 `handle` 回退）高亮并缩放视图；
+`at-wire:check` 交互校验发现问题时会自动高亮全部问题图元并定位首个问题。
+`at-wire:ai-validate-locate` 一次完成校验 + 定位，返回结果在 validate 基础上追加 `located`/`locate`。
+
+## 图形交互增强
+
+- 路径高亮/标注：`at-wire:ai-mark-path (ents path total-len opts)` 匹配路径涉及图元并高亮，
+  同时生成路径线（LWPOLYLINE）、各图元边标签（如 `A-B`）、首点路径汇总文本（含长度）。
+  `opts` 可选 `layer`（默认 `HARNESS-PATH`）、`color`（默认 2）、`text-height`（默认 2.5）、
+  `annotate`/`highlight`/`polyline`（默认 T）。
+- `at-wire:ai-highlight-path (ents start end waypoints opts)`：求路径 + 高亮/标注一步完成。
+- 交互 `at-wire:path` 求到路径后自动执行高亮/标注，返回契约不变（`(路径 长度)`）。
+- 校验结果定位到图元：`at-wire:ai-locate-issue` / `at-wire:ai-locate-issues` /
+  `at-wire:ai-validate-locate`，见上。
 
 ## 网络建图规则
 
@@ -234,6 +293,35 @@
 每条规则支持 `"types"` 类型过滤、`where-field`/`where-equals`/`where-in`/`where-contains`/`where-nonempty`
 条件过滤、`"field-map"`（逻辑名 → 实际行字段）或 `"<逻辑名>-field"`（如 `"code-field"`）字段映射。
 
+### 规则配置化（CSV / 字符串描述完整规则）
+
+配置 `@wire:bom-rules` 或调用 `at-wire:bom-rules-parse` / `at-wire:ai-bom-rules` 支持以下写法：
+
+```text
+; 1) 规则名列表（兼容旧配置）
+exclude-virtual-connector,exclude-terminal-seal-accessory
+
+; 2) 内联串：每条规则 rule=类型;key=value，换行或 | 分隔；可省略 rule= 直接写 类型;key=value
+rule=exclude-ids;ids=C1,W2;fields=编码,名称|unit-qty;factor=3
+exclude-ids;ids=C1
+
+; 3) CSV 长表：首行 rule,key,value（第二列表头可为 key/option/param/选项/参数/键），同规则名连续行合并
+rule,key,value
+exclude-ids,ids,C1;W2
+exclude-ids,fields,编码;名称
+unit-qty,factor,3
+
+; 4) CSV 宽表：首行 rule,选项列名...
+rule,types,ids,fields
+unit-qty,电线,,
+exclude-ids,,W1;W2,编码
+```
+
+- 列表型选项（`ids`/`fields`/`types`/`keywords`/`parent-codes`/`assemblies`/`assembly-types`/
+  `where-equals`/`where-in`/`group-by`）用 `,;、|` 分隔；`map`/`field-map` 用 `键:值;键:值` 或 `键=值;键=值`；
+  布尔选项接受 `是/否/true/false/1/0`。
+- 配置值以 `.csv` 结尾且非内联描述时按规则 CSV 文件读取（`at-wire:bom-rules-load`），失败回退内置默认。
+
 | rule | 说明 / 主要选项 |
 |------|-----------------|
 | `exclude-parent-code` | 按父编码/编码关系排除物料（默认 `types` = `("电线")`）；`parent-field` 默认 `父编码`、`code-field` 默认 `编码`、`parent-codes` 显式列表、`mode` = `child`（默认）/`parent` |
@@ -250,7 +338,16 @@
 
 - `at-wire:ai-bom-pipeline (ents rules)`：`ents` 图元行 → 规则链过滤/归一化/补全 → 按分组字段汇总，输出标准 BOM 行
   （`编码/名称/规格/型号/数量/单位/供应商/线长` 等，数量与线长求和）；无数据返回 nil 并 princ。
-- `at-wire:ai-bom-pipeline-table (ents rules pt)`：执行 pipeline 并调用 `at-wire:table-make`（lazy require at-stat/table）落表。
+- `at-wire:ai-bom-pipeline-table (ents rules pt)`：执行 pipeline 并按默认物料表模板调用 `at-wire:table-make`（lazy require at-stat/table）落表。
+- 物料表模板与 CSV 导出（对齐 at-stat / at-material 格式）：
+  - 模板：`at-wire:bom-template (spec)` 支持 alist（`title`/`columns`/`fields`/`header`）、列列表或描述串
+    `"title=采购BOM,编码=料号,名称,数量"`（逗号/换行分隔，`字段=表头` 重命名）；`nil` 取 `@wire:bom-template`，
+    默认列 `编码/名称/规格/型号/数量/单位/供应商/线长`、标题「线束BOM统计」。
+  - 二维表：`at-wire:bom-rows->table (rows template)` 返回首行表头的二维表（与 at-material:bom-rows 同形）。
+  - CSV：`at-wire:csv-save (rows file)` 写 UTF-8 无 BOM CSV（首行表头、逗号分隔、单元格转义对齐
+    `at-material:csv-save`）；`at-wire:ai-bom-template-csv (ents rules file template)` 一步完成
+    pipeline → 模板 → CSV，`file` 为空时取 `@wire:bom-file`；`at-wire:ai-bom-export-csv (rows file template)`
+    可直接导出已有物料行。
 - `at-wire:ai-wire-lengths (ents opts)`：
   - 读取电线属性：`L/长度`、`左端余量/左余量`、`右端余量/右余量`、`比例余量/比例`、`允许`、`裁线模式`、`线号` 等（大小写/中英文兼容）。
   - 总长 = `原始长度 + 左余量 + 右余量 + 比例余量`（比例默认按百分比：`原始长度 × 比例 / 100`，`opts "ratio-mode"` 可为 `multiplier`/`absolute`）。
@@ -258,6 +355,7 @@
   - `opts` 可覆盖字段名：`length-field`/`left-field`/`right-field`/`ratio-field`/`allow-field`/`cut-mode-field`/`twist-field`/`wire-field`；数值覆盖：`left-margin`/`right-margin`/`ratio`；`types` 默认为 `("电线")`。
   - 返回 alist：`ok/count/total-length/total-cut/total-twisted/rows/totals`（`rows` 数值为实数；`totals` 含 `count/total-length/total-cut/total-twisted/total-base`）。
 - `at-wire:ai-adapter-match (connector-ent catalog)`：按连接器块 `编码/型号/规格/名称` 匹配目录行（目录可为行表/CSV 路径/nil 读 `@wire:catalog-file`）。
+- `at-wire:ai-autofill (ent catalog)`：匹配目录行后补全块属性，**已有为空**的属性改值、**缺失**的属性新增 ATTRIB（不修改块定义；ActiveX 不可用时重建块参照，旧 ename 失效）
 - `at-wire:ai-autofill-adapters (connector-ent catalog)`：匹配目录行后补全块上**已有且为空**的适配属性
   （端子/防水栓/附件/卡扣/适配孔径/最小最大外径线径/供应商/供方编码/ERP编码 等；支持多值字段如 `端子` 的 `端子1/端子2` 编号属性）；
   返回 `(("ok" . T) ("count" . 修改数) ("row" . 匹配行) ("changes" . (变更...)))`，无匹配返回 nil。

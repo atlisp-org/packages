@@ -52,9 +52,9 @@
 (defun at-stat:ai-text-length (ents prefix suffix layer / res)
   "AI 调用入口：标注线段长度（中点长度文字），无交互、不弹窗。
   ents: 线型图元列表（选择集或 ename 列表）；prefix: 前缀（nil = 无）；
-  suffix: 后缀（nil = 无）；layer: 文字图层（nil = 当前图层）。
-  return: ((实体 长度 文字图元) ...) 列表；无线型实体返回 nil。
-  示例: (at-stat:ai-text-length (ssget \"x\" '((0 . \"LINE\"))) \"L=\" \"\" nil)"
+  suffix: 后缀（nil = 无）；layer: 文字图层（nil = 当前图层）。"
+  "((实体 长度 文字图元) ...) 列表；无线型实体返回 nil。"
+  "示例: (at-stat:ai-text-length (ssget \"x\" '((0 . \"LINE\"))) \"L=\" \"\" nil)"
   (setq res (at-stat:mark-lengths (at-stat:to-ents ents) prefix suffix layer))
   (if res res nil))
 
@@ -152,9 +152,9 @@
   "AI 调用入口：文字输出Excel（按 Y 降序 → X 升序排列），无交互、不弹窗。
   ents: 文字图元列表（选择集或 ename 列表）；out-file: 输出路径（.csv/.xlsx）；
   rows: 行数（cols 为 nil 时按列填充）；cols: 列数（rows 为 nil 时按行分行）；
-  两者皆 nil → 单行。
-  return: 文字内容二维矩阵；无有效文字返回 nil。
-  示例: (at-stat:ai-text2excel (ssget \"x\" '((0 . \"TEXT\"))) \"d:/t.csv\" nil 5)"
+  两者皆 nil → 单行。"
+  "文字内容二维矩阵；无有效文字返回 nil。"
+  "示例: (at-stat:ai-text2excel (ssget \"x\" '((0 . \"TEXT\"))) \"d:/t.csv\" nil 5)"
   (setq data (at-stat:text2excel-data (at-stat:to-ents ents) rows cols))
   (if data
       (progn
@@ -272,9 +272,9 @@
 (defun at-stat:ai-cale-txt (ents op result-pt / d)
   "AI 调用入口：文字计算（文字中数值表达式安全 eval），无交互、不弹窗。
   ents: 文字图元列表（选择集或 ename 列表）；op: \"sum\" 求和 / \"prod\" 连乘；
-  result-pt: 结果点（绘制结果文字，nil = 不绘制）。
-  return: (结果值 有效个数 结果文字图元或nil)；无有效数值文字返回 nil。
-  示例: (at-stat:ai-cale-txt (ssget \"x\" '((0 . \"TEXT\"))) \"sum\" '(0 0 0))"
+  result-pt: 结果点（绘制结果文字，nil = 不绘制）。"
+  "(结果值 有效个数 结果文字图元或nil)；无有效数值文字返回 nil。"
+  "示例: (at-stat:ai-cale-txt (ssget \"x\" '((0 . \"TEXT\"))) \"sum\" '(0 0 0))"
   (setq d (at-stat:cale-mark (at-stat:to-ents ents) op result-pt nil))
   (if d d nil))
 

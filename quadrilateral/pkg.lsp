@@ -13,6 +13,8 @@
   (:url . "http://atlisp.cn")
   (:files . ("quadrilateral"
              "quad-io"
+             "quad-core"
+             "backend"
              ;; you can add file name that you will included in the package.
              ;; lsp file must not input extand name.
              ))))

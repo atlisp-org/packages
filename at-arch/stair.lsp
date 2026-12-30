@@ -11,9 +11,9 @@
 p1: 梯段中心线起点（list x y [z]）。
 p2: 梯段中心线终点（list x y [z]）。
 treads: 踏步数（整数，nil 取 10）。
-width: 梯段宽度（mm，nil 取 1000）。
-return: 创建实体 ename 列表；缺参或两点重合返回 nil。
-示例: (at-arch:ai-stair-plan '(0 0) '(6000 0) 10 1000)"
+width: 梯段宽度（mm，nil 取 1000）。"
+  "创建实体 ename 列表；缺参或两点重合返回 nil。"
+  "(at-arch:ai-stair-plan '(0 0) '(6000 0) 10 1000)"
   (if (or (null p1) (null p2))
       (progn (princ "ai-stair-plan: p1/p2 缺失。") nil)
       (progn
@@ -117,9 +117,9 @@ return: 创建实体 ename 列表；缺参或两点重合返回 nil。
 对角 X、门线与编号文字。
 p1: 轿厢一个对角角点（list x y [z]）。
 p2: 轿厢另一个对角角点（list x y [z]）。
-label: 编号字符串（如 \"D1\"）；nil 不画编号文字。
-return: 创建实体 ename 列表；缺参或两点重合返回 nil。
-示例: (at-arch:ai-elevator '(0 0) '(1600 1600) \"D1\")"
+label: 编号字符串（如 \"D1\"）；nil 不画编号文字。"
+  "创建实体 ename 列表；缺参、两点重合或实体创建失败返回 nil。"
+  "(at-arch:ai-elevator '(0 0) '(1600 1600) \"D1\")"
   (if (or (null p1) (null p2))
       (progn (princ "ai-elevator: p1/p2 缺失。") nil)
       (if (< (distance p1 p2) 1.0)

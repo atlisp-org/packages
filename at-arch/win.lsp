@@ -64,12 +64,12 @@ t: 墙厚。side: 1 朝方向左侧开启 / -1 右侧。leaves: 1 单扇 2 双�
 
 (defun at-arch:ai-door (p1 p2 th side leaves / layer res)
   "AI 入口：两点画门（门框+门扇+开启弧）。
-p1/p2: 门洞两端点。
-t: 墙厚（nil 取 240）。
+p1/p2: 门洞两端点（三维点自动取 XY）。
+th: 墙厚（nil 取 240）。
 side: 1 朝 p1→p2 方向左侧开启 / -1 右侧（nil 取 1）。
-leaves: 1 单扇 / 2 双扇（nil 取 1）。
-return: 图元 ename 列表；参数非法返回 nil。
-示例: (at-arch:ai-door '(0 0) '(900 0) 240 1 1)"
+leaves: 1 单扇 / 2 双扇（nil 取 1）。"
+  "返回新建门图元 ename 列表（门框多段线 + 门扇线与开启弧，单扇 3 个、双扇 5 个）；p1/p2 缺失或门洞长度小于 10 时返回 nil。"
+  "(at-arch:ai-door '(0 0) '(900 0) 240 1 1)"
   (if (or (null p1) (null p2) (< (distance p1 p2) 10))
       (progn (princ "ai-door: 参数缺失或门洞过窄。") nil)
       (progn
@@ -125,9 +125,9 @@ return: 图元 ename 列表；参数非法返回 nil。
 
 (defun at-arch:ai-win (p1 p2 th / layer res)
   "AI 入口：两点画窗（窗框+中线，三线窗符号）。
-p1/p2: 窗洞两端点。t: 墙厚（nil 取 240）。
-return: 图元 ename 列表；参数非法返回 nil。
-示例: (at-arch:ai-win '(0 0) '(1500 0) 240)"
+p1/p2: 窗洞两端点。th: 墙厚（nil 取 240）。"
+  "图元 ename 列表；参数缺失或窗洞过窄返回 nil。"
+  "(at-arch:ai-win '(0 0) '(1500 0) 240)"
   (if (or (null p1) (null p2) (< (distance p1 p2) 10))
       (progn (princ "ai-win: 参数缺失或窗洞过窄。") nil)
       (progn
@@ -163,9 +163,9 @@ return: 图元 ename 列表；参数非法返回 nil。
 ents: 墙线（LINE/LWPOLYLINE，双线墙）ename 列表或选择集。
 pt: 墙上靠近开门中心的一点。
 width: 门宽（nil 取 900）。t: 墙厚（nil 取 240）。
-side: 开启方向 1/-1（nil 取 1）。leaves: 1 单扇 2 双扇（nil 取 1）。
-return: 图元 ename 列表（新墙线+门）；无有效墙线返回 nil。
-示例: (at-arch:ai-hole-door (ssget) '(1800 1200) 900 240 1 1)"
+side: 开启方向 1/-1（nil 取 1）。leaves: 1 单扇 2 双扇（nil 取 1）。"
+  "图元 ename 列表（新墙线+门）；无有效墙线返回 nil。"
+  "(at-arch:ai-hole-door (ssget) '(1800 1200) 900 240 1 1)"
   (if (or (null ents) (null pt))
       (progn (princ "ai-hole-door: 参数缺失。") nil)
       (progn
@@ -278,9 +278,9 @@ return: 图元 ename 列表（新墙线+门）；无有效墙线返回 nil。
   "AI 入口：门窗编号。在每个选中门窗实体的中心放置编号文字。
 ents: ename 列表或选择集（门窗实体）。
 label: 编号字符串（如 \"M1\"）；nil 时按图层自动编号：
-       DOOR 层=>M1...，WINDOW 层=>C1...，其他=>N1...。
-return: 文字 ename 列表；未选择实体返回 nil。
-示例: (at-arch:ai-win-text (ssget) nil)"
+       DOOR 层=>M1...，WINDOW 层=>C1...，其他=>N1...。"
+  "返回文字 ename 列表；未选择实体或没有有效门窗实体返回 nil。"
+  "(at-arch:ai-win-text (ssget \"_X\" '((8 . \"DOOR,WINDOW\"))) nil)"
   (if (null ents)
       (progn (princ "ai-win-text: 未选择实体。") nil)
       (progn
@@ -366,9 +366,9 @@ return: 文字 ename 列表；未选择实体返回 nil。
   "AI 入口：生成门窗表数据（统计门窗编号与尺寸）。
 ents: TEXT 实体 ename 列表或选择集；nil 时自动扫描全图 M*/C* 编号。
 每个编号在 2500 范围内找 DOOR/WINDOW 层门窗实体取其包围盒尺寸；
-编号自带尺寸（如 M0921）时优先采用编号值。
-return: ((编号 宽 高 数量) ...)；没有门窗编号返回 nil。
-示例: (at-arch:ai-win-list nil)"
+编号自带尺寸（如 M0921）时优先采用编号值。"
+  "((编号 宽 高 数量) ...)；没有门窗编号返回 nil。"
+  "(at-arch:ai-win-list nil)"
   (progn
     (if (null entity:getdxf) (require 'entity:*))
     (if ents

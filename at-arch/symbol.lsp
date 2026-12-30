@@ -12,9 +12,9 @@
 (defun at-arch:ai-elev (pt value / layer res h w c1 c2)
   "AI 入口：建筑标高。在 pt 画倒三角标高符号与标高值文字。
 pt: 标高基准点（符号最低点，list x y [z]）。
-value: 标高值字符串（如 \"±0.000\"）；nil 取 0.000。
-return: 创建实体 ename 列表；缺参返回 nil。
-示例: (at-arch:ai-elev '(0 0) \"±0.000\")"
+value: 标高值字符串（如 \"±0.000\"）；nil 取 0.000。"
+  "创建实体 ename 列表；缺参返回 nil。"
+  "(at-arch:ai-elev '(0 0) \"±0.000\")"
   (if (null pt)
       (progn (princ "ai-elev: pt 缺失。") nil)
       (progn
@@ -59,9 +59,9 @@ return: 创建实体 ename 列表；缺参返回 nil。
   "AI 入口：建筑坐标。在 pt 画十字坐标符号与 X=/Y= 坐标文字。
 pt: 坐标点（list x y [z]）。
 x: X 坐标值（数字）；nil 取 pt 的 X 坐标。
-y: Y 坐标值（数字）；nil 取 pt 的 Y 坐标。
-return: 创建实体 ename 列表；缺参返回 nil。
-示例: (at-arch:ai-arch-coord '(1000 2000) nil nil)"
+y: Y 坐标值（数字）；nil 取 pt 的 Y 坐标。"
+  "创建实体 ename 列表（两条十字线 + X=/Y= 坐标文字）；缺参或实体创建失败返回 nil。"
+  "(at-arch:ai-arch-coord '(1000 2000) nil nil)"
   (if (null pt)
       (progn (princ "ai-arch-coord: pt 缺失。") nil)
       (progn
@@ -142,9 +142,9 @@ p1: 折断线起点（list x y [z]）。
 p2: 折断线终点（list x y [z]）。
 teeth: 锯齿数（整数，nil 取 10）。
 amp: 振幅（mm）；nil 取总长 1/12。
-gap: 两线间距（mm）；nil 取 (at-arch:ts 100)。
-return: 创建实体 ename 列表；缺参或两点重合返回 nil。
-示例: (at-arch:ai-break-line '(0 0) '(4000 0) nil nil nil)"
+gap: 两线间距（mm）；nil 取 (at-arch:ts 100)。"
+  "创建实体 ename 列表（两条平行锯齿线）；缺参、两点距离过小或实体创建失败返回 nil。"
+  "(at-arch:ai-break-line '(0 0) '(4000 0) nil nil nil)"
   (if (or (null p1) (null p2))
       (progn (princ "ai-break-line: p1/p2 缺失。") nil)
       (progn
@@ -232,9 +232,9 @@ return: 创建实体 ename 列表；缺参或两点重合返回 nil。
   "AI 入口：剖面符号。生成粗实线剖切线、垂直视线箭头与剖面编号。
 p1: 剖切线起点（视线箭头一侧，list x y [z]）。
 p2: 剖切线终点（list x y [z]）。
-num: 剖面编号字符串（如 \"1-1\"）；nil 取 1-1。
-return: 创建实体 ename 列表；缺参或两点重合返回 nil。
-示例: (at-arch:ai-sec-symbol '(0 0) '(6000 0) \"1-1\")"
+num: 剖面编号字符串（如 \"1-1\"）；nil 取 1-1。"
+  "创建实体 ename 列表；缺参或两点重合返回 nil。"
+  "(at-arch:ai-sec-symbol '(0 0) '(6000 0) \"1-1\")"
   (if (or (null p1) (null p2))
       (progn (princ "ai-sec-symbol: p1/p2 缺失。") nil)
       (progn
@@ -306,9 +306,9 @@ return: 创建实体 ename 列表；缺参或两点重合返回 nil。
 
 (defun at-arch:ai-north (pt / layer r res)
   "AI 入口：指北针。在 pt 画圆形外框、指向北的针与 N 字。
-pt: 指北针中心（list x y [z]）。
-return: 创建实体 ename 列表；缺参返回 nil。
-示例: (at-arch:ai-north '(1000 1000))"
+pt: 指北针中心（list x y [z]）。"
+  "创建实体 ename 列表；缺参返回 nil。"
+  "示例: (at-arch:ai-north '(1000 1000))"
   (if (null pt)
       (progn (princ "ai-north: pt 缺失。") nil)
       (progn

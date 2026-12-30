@@ -10,4 +10,5 @@
         (:OPENSOURCE . 0)
         (:DESCRIPTION . "生成图形所在闭合区域的边界，填充边界等。")
         (:URL . "http://atlisp.cn")
-        (:FILES "boundary")))
+        (:FILES "boundary"
+            "test")))

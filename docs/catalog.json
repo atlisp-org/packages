@@ -495,7 +495,7 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 7,
-      "defuns": 64,
+      "defuns": 65,
       "ai_entries": 12,
       "menus": 1,
       "namespaces": [
@@ -1038,8 +1038,8 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 7,
-      "defuns": 158,
-      "ai_entries": 20,
+      "defuns": 226,
+      "ai_entries": 31,
       "menus": 1,
       "namespaces": [
         "at-wire"
@@ -1057,8 +1057,8 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 5,
-      "defuns": 57,
-      "ai_entries": 5,
+      "defuns": 95,
+      "ai_entries": 8,
       "menus": 1,
       "namespaces": [
         "at-wrap"
@@ -1133,7 +1133,7 @@
       "locale": "CHS",
       "opensource": "1",
       "files": 32,
-      "defuns": 154,
+      "defuns": 155,
       "ai_entries": 9,
       "menus": 0,
       "namespaces": [
@@ -1199,15 +1199,15 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 2,
-      "defuns": 5,
+      "files": 3,
+      "defuns": 9,
       "ai_entries": 0,
       "menus": 5,
       "namespaces": [
         "boundary"
       ],
       "has_plan": true,
-      "has_test": false,
+      "has_test": true,
       "dcl": 0
     },
     {
@@ -1249,13 +1249,13 @@
     {
       "name": "dev-tools",
       "tier": "core",
-      "version": "1.3.98",
+      "version": "1.3.99",
       "category": "DevelopTools",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 23,
-      "defuns": 112,
+      "files": 24,
+      "defuns": 127,
       "ai_entries": 0,
       "menus": 0,
       "namespaces": [
@@ -1264,7 +1264,7 @@
         "dev-tools"
       ],
       "has_plan": true,
-      "has_test": false,
+      "has_test": true,
       "dcl": 0
     },
     {
@@ -1464,15 +1464,15 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 2,
-      "defuns": 4,
+      "files": 3,
+      "defuns": 6,
       "ai_entries": 0,
       "menus": 1,
       "namespaces": [
         "mark-order"
       ],
       "has_plan": true,
-      "has_test": false,
+      "has_test": true,
       "dcl": 0
     },
     {
@@ -1483,8 +1483,8 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 6,
-      "defuns": 36,
+      "files": 7,
+      "defuns": 60,
       "ai_entries": 0,
       "menus": 1,
       "namespaces": [
@@ -1502,15 +1502,15 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 2,
-      "defuns": 1,
+      "files": 3,
+      "defuns": 6,
       "ai_entries": 0,
       "menus": 1,
       "namespaces": [
         "ocr"
       ],
       "has_plan": true,
-      "has_test": false,
+      "has_test": true,
       "dcl": 0
     },
     {
@@ -1636,15 +1636,15 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 4,
-      "defuns": 8,
+      "files": 5,
+      "defuns": 32,
       "ai_entries": 2,
       "menus": 3,
       "namespaces": [
         "quadrilateral"
       ],
       "has_plan": true,
-      "has_test": false,
+      "has_test": true,
       "dcl": 0
     },
     {
@@ -1676,8 +1676,8 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 2,
-      "defuns": 12,
-      "ai_entries": 0,
+      "defuns": 16,
+      "ai_entries": 2,
       "menus": 1,
       "namespaces": [
         "ROUTE-OF-HOLE2SHAPE",
@@ -1695,15 +1695,15 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 2,
-      "defuns": 7,
+      "files": 3,
+      "defuns": 18,
       "ai_entries": 0,
       "menus": 1,
       "namespaces": [
         "saw-blade"
       ],
       "has_plan": true,
-      "has_test": false,
+      "has_test": true,
       "dcl": 0
     },
     {
@@ -1772,7 +1772,7 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 2,
-      "defuns": 2,
+      "defuns": 3,
       "ai_entries": 0,
       "menus": 1,
       "namespaces": [
@@ -1790,11 +1790,12 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 2,
-      "defuns": 1,
-      "ai_entries": 0,
+      "files": 3,
+      "defuns": 8,
+      "ai_entries": 2,
       "menus": 1,
       "namespaces": [
+        "ext",
         "xgjmtxcx"
       ],
       "has_plan": true,

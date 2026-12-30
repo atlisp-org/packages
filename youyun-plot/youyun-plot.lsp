@@ -1,5 +1,6 @@
 (@:add-menu "出图排版" "有云批打" "(youyun-plot:bplot)")
-(defun youyun-plot:bplot (/ mainpath) 
+(defun youyun-plot:bplot (/ mainpath)
+  "初始化有云批量打印运行环境并加载批打模块（菜单入口）。首次运行会创建 Documents\\有云批量打印 目录联接、准备 pdftk 与预设模板，解压资源后加载 有云批量打印.vlx 并调用 C:PDF1。仅支持 Windows，无返回值。"
   ;; (setq mainpath (strcat (getenv "userprofile") "\\Documents\\有云批量打印"))
   (setq mainpath (strcat 
                   (vl-registry-read "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Shell Folders" 

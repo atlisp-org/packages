@@ -46,6 +46,7 @@
   blocks: 块 ename 列表；del-block: t=同时删除原块。
   返回创建的文字 ename 列表，失败返回 nil。"
   "list 或 nil"
+  "(@text:ai-att2text (pickset:to-list (ssget '((0 . \"INSERT\")))) nil)"
   (if (null blocks)
     (progn (princ "@text:ai-att2text: blocks 为空") nil)
     (progn
@@ -107,6 +108,7 @@
   ents: 文字 ename 列表；blk-name: 目标块名。
   返回标记过的 ename 列表，失败返回 nil。"
   "list 或 nil"
+  "(@text:ai-text2att (pickset:to-list (ssget '((0 . \"TEXT,MTEXT\")))) \"TITLE\")"
   (if (or (null ents) (null blk-name))
     (progn (princ "@text:ai-text2att: 缺少参数") nil)
     (progn
@@ -183,8 +185,10 @@
   把源块的属性值刷到同块名的其他块（按属性标签匹配）。
   src: 源块 ename；targets: 目标块 ename 列表；
   attrs: 属性标签列表 (nil=源块全部属性)。
-  返回修改过的目标块 ename 列表，失败返回 nil。"
+  返回修改过的目标块 ename 列表，失败返回 nil。
+  示例: (@text:ai-match-att src (list ent) nil)"
   "list 或 nil"
+  "(@text:ai-match-att src (list ent) nil)"
   (if (or (null src) (null targets))
     (progn (princ "@text:ai-match-att: 缺少参数") nil)
     (progn
@@ -288,8 +292,10 @@
   统计图中某类块的属性值分布。
   blk-name: 块名 (nil=全部块)；
   out-file: CSV 输出文件路径 (nil=在图中画文字表格)。
-  返回 CSV 时为文件路径，画图为文字 ename 列表，失败返回 nil。"
+  返回 CSV 时为文件路径，画图为文字 ename 列表，失败返回 nil。
+  示例: (@text:ai-att-list nil nil)"
   "string 或 list 或 nil"
+  "(@text:ai-att-list nil nil)"
   (progn
     (setq ss (ssget "X"
                     (if blk-name

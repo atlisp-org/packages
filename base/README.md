@@ -50,6 +50,36 @@ Base package, support @lisp package to run.
 | `foracad.lsp` | |
 | `plot.lsp` | |
 | `task.lsp` | 长任务事务包装（`@task:*`）：进度、阶段计时、UNDO 组、系统变量恢复 |
+| `test.lsp` | 纯逻辑/状态自测（`@:test-run`）：任务栈、系统变量恢复、perf 降级 |
+
+## 已知限制
+
+- 安装清单仅包含 `pkg.lsp` 中 `:FILES` 列出的模块；`geometry` / `matrix` /
+  `lib-cl` 等历史 `.lsp` 未纳入安装，需手工 `load` 或后续按模块整理。
+- `format.lsp` 与 `condition.lsp` 存在编译前同名副本（`*-src.lsp`），修改时需
+  保持两份一致；`format` 暂不支持十六进制/迭代与条件格式。
+- `plot:to-pdf` / `plot:to-dev` 为交互/旧接口，可能向 CAD 支持目录拷贝打印配置
+  并弹出提示；脚本与 AI 请优先使用参数化、无交互的 `plot:ai-pdf`。
+- 自测依赖 CAD 的 `getvar` / `setvar` 与命令环境，仅覆盖任务、状态与性能降级
+  （不覆盖打印、DCL 与图元相关功能）。
+
+完整已知问题、扩展点与测试步骤见 [PLAN.md](PLAN.md)。
+
+## 测试
+
+安装 `base` 后在 CAD 临时图纸中执行：
+
+```lisp
+(@:test-run)
+```
+
+逐项打印 `PASS/FAIL` 并返回结果表（覆盖 T1~T10）。静态检查：
+
+```bash
+node /home/vitalgg/atlisp/atlisp-lint/bin/atlisp-lint --file base/test.lsp --only-errors
+node /home/vitalgg/atlisp/atlisp-lint/bin/atlisp-lint --file base/task.lsp --only-errors
+git -c core.whitespace=cr-at-eol diff --check
+```
 
 ## 作者
 

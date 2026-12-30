@@ -107,6 +107,8 @@
   "AI 调用入口：复制指定函数的用法到系统剪贴板，成功返回用法字符串，失败 nil。
 func-name: 函数名字符串，如 \"block:insert\"。
 示例: (at-documents:ai-copy-usage \"block:insert\")"
+  "用法字符串；未找到函数、无用法说明或剪贴板不可用时返回 nil。"
+  "(at-documents:ai-copy-usage \"block:insert\")"
   (if (= 'sym (type func-name)) (setq func-name (vl-symbol-name func-name)))
   (if (not (= 'str (type func-name)))
       (progn
@@ -738,7 +740,9 @@ func-name: 函数名字符串，如 \"block:insert\"。
           nil)))))
 
 (defun at-documents:ai-gen-doc-site (out-dir)
-  "AI 调用入口：由 .libdoc 生成 Markdown 文档站，返回生成的文件路径列表，失败返回 nil。无交互。
-out-dir: 输出目录字符串；nil 时默认输出到 packages/at-documents/site/。
-示例: (at-documents:ai-gen-doc-site \"/tmp/at-documents-site/\")"
+  "AI 调用入口：由 .libdoc 生成 Markdown 文档站，不弹框、不等待输入。
+参数:
+  out-dir: 输出目录字符串；nil 时默认输出到 packages/at-documents/site/"
+  "生成的文件路径列表（字符串列表，含 index.md、各分类页、search.md、search.html）；无可用 .libdoc 数据或输出目录无法写入时返回 nil。"
+  "(at-documents:ai-gen-doc-site \"/tmp/at-documents-site/\")"
   (at-documents:gen-doc-site out-dir))

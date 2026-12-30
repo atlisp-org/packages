@@ -1,6 +1,6 @@
 ;;; ============================================================
 ;;; at-wrap/wrap-geom.lsp — 曲线采样、截取、偏移（纯几何）
-;;; 支持 LINE / LWPOLYLINE / POLYLINE / ARC / CIRCLE / SPLINE
+;;; 支持 LINE / LWPOLYLINE / POLYLINE / ARC / CIRCLE / SPLINE / ELLIPSE / HELIX
 ;;; 说明：不调用 vlax-curve-isCurve（ZWCAD 不可用），按 DXF 类型判断。
 ;;; 入口：at-wrap:curve-points / curve-length / sub-curve-points /
 ;;;       offset-points / opt
@@ -70,12 +70,12 @@
   (setq typ (at-wrap:dxftype ent))
   (if (and typ
            (member typ '("LINE" "LWPOLYLINE" "POLYLINE"
-                         "ARC" "CIRCLE" "SPLINE")))
+                         "ARC" "CIRCLE" "SPLINE" "ELLIPSE" "HELIX")))
       T
     nil))
 
-(defun at-wrap:closed-p (ent / e typ ed flag)
-  "判断曲线是否为闭合曲线（CIRCLE 或闭合的多段线）。"
+(defun at-wrap:closed-p (ent / e typ ed flag a1 a2)
+  "判断曲线是否为闭合曲线（CIRCLE、整椭圆或闭合的多段线）。"
   "T 或 nil"
   "(at-wrap:closed-p (car (entsel)))"
   (setq e (at-wrap:to-ename ent)
@@ -83,6 +83,13 @@
   (cond
     ((null e) nil)
     ((= typ "CIRCLE") T)
+    ((= typ "ELLIPSE")
+     (setq ed (entget e)
+           a1 (cdr (assoc 40 ed))
+           a2 (cdr (assoc 41 ed)))
+     (if (and (numberp a1) (numberp a2)
+              (< (abs (- (- a2 a1) (* 2.0 pi))) 1e-3))
+         T nil))
     ((or (= typ "LWPOLYLINE") (= typ "POLYLINE"))
      (setq ed (entget e)
            flag (cdr (assoc 70 ed)))
@@ -117,6 +124,17 @@
      (foreach x ed
        (if (= 10 (car x))
            (setq out (cons (at-wrap:pt3 (cdr x)) out))))
+     (if out (reverse out) nil))
+    ((= typ "HELIX")
+     ;; HELIX 派生自 SPLINE：取 AcDbHelix 子类标记之前的组码 10 控制点
+     (setq ed (entget e)
+           out nil)
+     (while (and ed
+                 (not (and (consp (car ed)) (= 100 (car (car ed)))
+                           (= "ACDBHELIX" (strcase (cdr (car ed)))))))
+       (if (= 10 (car (car ed)))
+           (setq out (cons (at-wrap:pt3 (cdr (car ed))) out)))
+       (setq ed (cdr ed)))
      (if out (reverse out) nil))
     (t nil)))
 
@@ -167,7 +185,121 @@
        (setq i (1+ i)))
      (if res res (at-wrap:pt3 (car (reverse pts)))))))
 
-(defun at-wrap:fallback-length (e typ / ed cen r a1 a2 sweep pts)
+(defun at-wrap:ellipse-point (cen maj minor ang / ct st)
+  "内部：按参数 ang 计算椭圆上点 P(ang)=cen+maj*cos(ang)+minor*sin(ang)。"
+  "三维点"
+  "(at-wrap:ellipse-point '(0 0 0) '(100 0 0) '(0 50 0) 0.0)"
+  (setq ct (cos ang) st (sin ang))
+  (list (+ (car cen) (* (car maj) ct) (* (car minor) st))
+        (+ (cadr cen) (* (cadr maj) ct) (* (cadr minor) st))
+        (+ (caddr cen) (* (caddr maj) ct) (* (caddr minor) st))))
+
+(defun at-wrap:ellipse-data (e / ed cen majv ratio n nx ny nz nn
+                             mx my mz minor p0 p1)
+  "内部：解析 ELLIPSE 图元，返回 (中心 长轴向量 短轴向量 起始参数 结束参数)。"
+  "列表或 nil"
+  "(at-wrap:ellipse-data (car (entsel)))"
+  (setq ed (entget e))
+  (if (null ed)
+      nil
+    (progn
+      (setq cen (cdr (assoc 10 ed))
+            majv (cdr (assoc 11 ed))
+            ratio (cdr (assoc 42 ed))
+            n (cdr (assoc 210 ed))
+            p0 (cdr (assoc 40 ed))
+            p1 (cdr (assoc 41 ed)))
+      (if (and cen majv)
+          (progn
+            (setq cen (at-wrap:pt3 cen)
+                  majv (at-wrap:pt3 majv)
+                  ratio (if (and (numberp ratio) (> ratio 0.0)) (float ratio) 1.0)
+                  n (if (and (listp n) (>= (length n) 2))
+                        (at-wrap:pt3 n)
+                      '(0.0 0.0 1.0))
+                  nx (car n) ny (cadr n) nz (caddr n)
+                  nn (sqrt (+ (* nx nx) (* ny ny) (* nz nz))))
+            (if (< nn 1e-12)
+                (setq nx 0.0 ny 0.0 nz 1.0 nn 1.0))
+            (setq nx (/ nx nn) ny (/ ny nn) nz (/ nz nn)
+                  mx (car majv) my (cadr majv) mz (caddr majv)
+                  ;; 短轴向量 = ratio * (法线 x 长轴)
+                  minor (list (* ratio (- (* ny mz) (* nz my)))
+                              (* ratio (- (* nz mx) (* nx mz)))
+                              (* ratio (- (* nx my) (* ny mx)))))
+            (if (null p0) (setq p0 0.0))
+            (if (null p1) (setq p1 (+ p0 (* 2.0 pi))))
+            (if (and (numberp p0) (numberp p1) (> (abs (- p1 p0)) 1e-12))
+                (list cen majv minor p0 p1)
+              nil))
+        nil))))
+
+(defun at-wrap:ellipse-arc-length (cen maj minor t0 t1
+                                   / span n i prev cur acc dt tt)
+  "内部：数值积分椭圆参数区间 [t0,t1] 的弧长（分段折线逼近）。"
+  "实数或 nil"
+  "(at-wrap:ellipse-arc-length '(0 0 0) '(100 0 0) '(0 50 0) 0.0 (* 2.0 pi))"
+  (if (or (null cen) (null maj) (null minor)
+          (not (numberp t0)) (not (numberp t1)))
+      nil
+    (progn
+      (setq span (- t1 t0)
+            n (fix (+ 0.5 (* 512.0 (/ (abs span) (* 2.0 pi))))))
+      (if (< n 32) (setq n 32))
+      (if (> n 2048) (setq n 2048))
+      (setq dt (/ span n)
+            prev (at-wrap:ellipse-point cen maj minor t0)
+            i 0
+            acc 0.0)
+      (while (< i n)
+        (setq tt (+ t0 (* dt (1+ i)))
+              cur (at-wrap:ellipse-point cen maj minor tt)
+              acc (+ acc (distance prev cur))
+              prev cur
+              i (1+ i)))
+      acc)))
+
+(defun at-wrap:ellipse-point-at-dist (e d
+                                      / data cen maj minor p0 p1 span n dt
+                                        i prev cur seg acc res)
+  "内部：在 ELLIPSE 上取距起点（参数 p0）弧长 d 处的三维点。"
+  "三维点或 nil"
+  "(at-wrap:ellipse-point-at-dist (car (entsel)) 10.0)"
+  (setq data (at-wrap:ellipse-data e))
+  (if (null data)
+      nil
+    (progn
+      (setq cen (nth 0 data)
+            maj (nth 1 data)
+            minor (nth 2 data)
+            p0 (nth 3 data)
+            p1 (nth 4 data)
+            span (- p1 p0)
+            n (fix (+ 0.5 (* 512.0 (/ (abs span) (* 2.0 pi))))))
+      (if (< n 32) (setq n 32))
+      (if (> n 2048) (setq n 2048))
+      (setq dt (/ span n)
+            acc 0.0
+            i 0
+            res nil
+            prev (at-wrap:ellipse-point cen maj minor p0))
+      (if (<= d 0.0)
+          (setq res prev)
+        (while (and (< i n) (null res))
+          (setq cur (at-wrap:ellipse-point cen maj minor (+ p0 (* dt (1+ i))))
+                seg (distance prev cur))
+          (if (and (> seg 1e-12) (>= (+ acc seg) d))
+              (setq res (at-wrap:ellipse-point
+                         cen maj minor
+                         (+ p0 (* dt (+ i (/ (- d acc) seg))))))
+            (setq acc (+ acc seg)
+                  prev cur
+                  i (1+ i)))))
+      (if (null res)
+          (setq res (at-wrap:ellipse-point cen maj minor p1)))
+      res)))
+
+(defun at-wrap:fallback-length (e typ / ed cen r a1 a2 sweep pts data)
   "内部：按 DXF 数据计算曲线长度（vlax 不可用时的兜底）。"
   "实数或 nil"
   "(at-wrap:fallback-length (entlast) \"LINE\")"
@@ -191,7 +323,14 @@
       ((= typ "CIRCLE")
        (setq r (cdr (assoc 40 ed)))
        (if (numberp r) (* 2.0 pi r) nil))
-      ((member typ '("LWPOLYLINE" "POLYLINE" "SPLINE"))
+      ((= typ "ELLIPSE")
+       (setq data (at-wrap:ellipse-data e))
+       (if data
+           (at-wrap:ellipse-arc-length
+            (nth 0 data) (nth 1 data) (nth 2 data)
+            (nth 3 data) (nth 4 data))
+         nil))
+      ((member typ '("LWPOLYLINE" "POLYLINE" "SPLINE" "HELIX"))
        (setq pts (at-wrap:poly-vertices e typ))
        (if (and pts (>= (length pts) 2))
            (at-wrap:poly-length
@@ -204,7 +343,7 @@
 (defun at-wrap:curve-length (ent / e typ len ep)
   "取曲线长度。
   ent: 曲线图元 ename / VLA 对象，支持 LINE/LWPOLYLINE/POLYLINE/
-       ARC/CIRCLE/SPLINE；非曲线或无效返回 nil。
+       ARC/CIRCLE/SPLINE/ELLIPSE/HELIX；非曲线或无效返回 nil。
   说明: LINE 用两端距离；圆/弧直接按半径与角度计算；多段线/样条优先
         用 vlax-curve，失败时退回顶点折线长度（ZWCAD 兼容）。
   返回: 实数或 nil。
@@ -254,10 +393,12 @@
                    (+ (cadr cen) (* r (sin ang)))
                    (caddr cen)))
          nil))
-      ((member typ '("LWPOLYLINE" "POLYLINE" "SPLINE"))
+      ((= typ "ELLIPSE")
+       (at-wrap:ellipse-point-at-dist e d))
+      ((member typ '("LWPOLYLINE" "POLYLINE" "SPLINE" "HELIX"))
        (setq pts (at-wrap:poly-vertices e typ))
        (if pts
-           (at-wrap:walk-poly pts d (and (not (= typ "SPLINE"))
+           (at-wrap:walk-poly pts d (and (not (member typ '("SPLINE" "HELIX")))
                                          (at-wrap:closed-p e)))
          nil))
       (t nil))))
@@ -309,22 +450,23 @@
       (setq res (cons d1 res))
       (reverse res))))
 
-(defun at-wrap:drop-closed-end (pts / rev)
-  "内部：闭合采样点表若首尾重合则去掉末尾重复点。"
+(defun at-wrap:drop-closed-end (pts / tol rev res)
+  "内部：闭合采样点表若首尾重合（容差 1e-6）则循环去掉末尾重复点。"
   "点表"
   "(at-wrap:drop-closed-end '((0 0) (1 0) (1 1) (0 0)))"
-  (if (and pts (>= (length pts) 2)
-           (equal (car pts) (car (reverse pts)) 1e-6))
-      (progn
-        (setq rev (reverse pts))
-        (reverse (cdr rev)))
-    pts))
+  (setq tol 1e-6
+        res pts)
+  (while (and res (>= (length res) 2)
+              (< (distance (car res) (car (reverse res))) tol))
+    (setq rev (reverse res)
+          res (reverse (cdr rev))))
+  res)
 
 (defun at-wrap:curve-points (ent step / e len typ dists pts)
   "按步长把曲线采样成点表（三维点）。
-  ent: 曲线 ename / VLA，支持 LINE/LWPOLYLINE/POLYLINE/ARC/CIRCLE/SPLINE。
+  ent: 曲线 ename / VLA，支持 LINE/LWPOLYLINE/POLYLINE/ARC/CIRCLE/SPLINE/ELLIPSE/HELIX。
   step: 采样步长（绘图单位）；nil 或 <=0 时按曲线长度取 32 等分。
-  说明: 闭合曲线（CIRCLE/闭合多段线）不重复末尾起点；弧/样条优先
+  说明: 闭合曲线（CIRCLE/整椭圆/闭合多段线）不重复末尾起点；弧/样条/椭圆优先
         vlax-curve-getPointAtDist，失败时按类型兜底。
   返回: 三维点表；非曲线/无法采样返回 nil。
   示例: (at-wrap:curve-points (car (entsel)) 100.0)"
@@ -496,18 +638,29 @@
            (setq mx (+ (car n1) (car n2))
                  my (+ (cadr n1) (cadr n2))
                  ml (sqrt (+ (* mx mx) (* my my))))
-           (if (< ml 1e-9)
-               (setq off (at-wrap:move-pt p n1 dist))
-             (progn
-               (setq bx (/ mx ml)
-                     by (/ my ml)
-                     den (+ (* bx (car n1)) (* by (cadr n1))))
-               ;; 斜接限制：miter length <= 4 * dist
-               (if (< den 0.25) (setq den 0.25))
-               (setq factor (/ dist den))
-               (setq off (list (+ (car p) (* bx factor))
-                               (+ (cadr p) (* by factor))
-                               (caddr p)))))))
+           (cond
+             ;; n1/n2 为零向量（重复点）时退化到另一侧法线，避免斜接失真
+             ((< (sqrt (+ (* (car n1) (car n1))
+                          (* (cadr n1) (cadr n1)))) 1e-9)
+              (if (< (sqrt (+ (* (car n2) (car n2))
+                              (* (cadr n2) (cadr n2)))) 1e-9)
+                  (setq off p)
+                (setq off (at-wrap:move-pt p n2 dist))))
+             ((< (sqrt (+ (* (car n2) (car n2))
+                          (* (cadr n2) (cadr n2)))) 1e-9)
+              (setq off (at-wrap:move-pt p n1 dist)))
+             ((< ml 1e-9)
+              (setq off (at-wrap:move-pt p n1 dist)))
+             (t
+              (setq bx (/ mx ml)
+                    by (/ my ml)
+                    den (+ (* bx (car n1)) (* by (cadr n1))))
+              ;; 斜接限制：miter length <= 4 * dist
+              (if (< den 0.25) (setq den 0.25))
+              (setq factor (/ dist den))
+              (setq off (list (+ (car p) (* bx factor))
+                              (+ (cadr p) (* by factor))
+                              (caddr p)))))))
         (setq res (cons off res)
               i (1+ i)))
       (reverse res))))
@@ -537,6 +690,193 @@
         ((= sd "LEFT") left)
         ((= sd "RIGHT") right)
         (t (list left right))))))
+
+;;; ---------------------------------------------------------------
+;;; 碰撞/重叠检测几何（纯逻辑）
+;;; ---------------------------------------------------------------
+
+(defun at-wrap:cross2 (a b c)
+  "内部：二维叉积 (b-a) x (c-a)，用于线段相交定向判断。"
+  "实数"
+  "(at-wrap:cross2 '(0 0) '(10 0) '(5 5)) => 50.0"
+  (- (* (- (car b) (car a)) (- (cadr c) (cadr a)))
+     (* (- (cadr b) (cadr a)) (- (car c) (car a)))))
+
+(defun at-wrap:on-seg-p (p a b eps / minx maxx miny maxy)
+  "内部：点 p 是否在线段 ab 的包围盒内（配合叉积判断共线点在线段上）。"
+  "T 或 nil"
+  "(at-wrap:on-seg-p '(5 0) '(0 0) '(10 0) 1e-7) => T"
+  (setq minx (min (car a) (car b))
+        maxx (max (car a) (car b))
+        miny (min (cadr a) (cadr b))
+        maxy (max (cadr a) (cadr b)))
+  (if (and (>= (car p) (- minx eps)) (<= (car p) (+ maxx eps))
+           (>= (cadr p) (- miny eps)) (<= (cadr p) (+ maxy eps)))
+      T
+    nil))
+
+(defun at-wrap:seg-intersect-p (a b c d / o1 o2 o3 o4 eps)
+  "判断两条二维线段 ab 与 cd 是否相交（含端点接触/共线重叠）。
+  a/b/c/d: 二维或三维点；返回 T 或 nil。
+  示例: (at-wrap:seg-intersect-p '(0 0) '(10 0) '(5 -5) '(5 5)) => T"
+  "T 或 nil"
+  "(at-wrap:seg-intersect-p '(0 0) '(10 0) '(5 -5) '(5 5))"
+  (setq eps 1e-7
+        o1 (at-wrap:cross2 a b c)
+        o2 (at-wrap:cross2 a b d)
+        o3 (at-wrap:cross2 c d a)
+        o4 (at-wrap:cross2 c d b))
+  (cond
+    ((and (< (* o1 o2) 0.0) (< (* o3 o4) 0.0)) T)
+    ((and (<= (abs o1) eps) (at-wrap:on-seg-p c a b eps)) T)
+    ((and (<= (abs o2) eps) (at-wrap:on-seg-p d a b eps)) T)
+    ((and (<= (abs o3) eps) (at-wrap:on-seg-p a c d eps)) T)
+    ((and (<= (abs o4) eps) (at-wrap:on-seg-p b c d eps)) T)
+    (t nil)))
+
+(defun at-wrap:pt-seg-dist (p a b / dx dy l2 t1 qx qy ddx ddy)
+  "点 p 到二维线段 ab 的最短距离（返回实数）。
+  p/a/b: 二维或三维点。
+  示例: (at-wrap:pt-seg-dist '(5 5) '(0 0) '(10 0)) => 5.0"
+  "实数"
+  "(at-wrap:pt-seg-dist '(5 5) '(0 0) '(10 0))"
+  (setq dx (- (car b) (car a))
+        dy (- (cadr b) (cadr a))
+        l2 (+ (* dx dx) (* dy dy)))
+  (if (< l2 1e-24)
+      (progn
+        (setq ddx (- (car p) (car a))
+              ddy (- (cadr p) (cadr a)))
+        (sqrt (+ (* ddx ddx) (* ddy ddy))))
+    (progn
+      (setq t1 (/ (+ (* (- (car p) (car a)) dx)
+                     (* (- (cadr p) (cadr a)) dy))
+                  l2))
+      (if (< t1 0.0) (setq t1 0.0))
+      (if (> t1 1.0) (setq t1 1.0))
+      (setq qx (+ (car a) (* t1 dx))
+            qy (+ (cadr a) (* t1 dy))
+            ddx (- (car p) qx)
+            ddy (- (cadr p) qy))
+      (sqrt (+ (* ddx ddx) (* ddy ddy))))))
+
+(defun at-wrap:seg-dist (a b c d / res d1 d2 d3 d4)
+  "两条二维线段 ab 与 cd 的最短距离（相交返回 0.0）。
+  示例: (at-wrap:seg-dist '(0 0) '(10 0) '(0 5) '(10 5)) => 5.0"
+  "实数"
+  "(at-wrap:seg-dist '(0 0) '(10 0) '(0 5) '(10 5))"
+  (if (at-wrap:seg-intersect-p a b c d)
+      0.0
+    (progn
+      (setq res (at-wrap:pt-seg-dist a c d)
+            d1 (at-wrap:pt-seg-dist b c d)
+            d2 (at-wrap:pt-seg-dist c a b)
+            d3 (at-wrap:pt-seg-dist d a b))
+      (if (< d1 res) (setq res d1))
+      (if (< d2 res) (setq res d2))
+      (if (< d3 res) (setq res d3))
+      res)))
+
+(defun at-wrap:pts-box (pts / b p)
+  "计算点表的二维包围盒 (minx miny maxx maxy)；无有效点返回 nil。
+  示例: (at-wrap:pts-box '((0 0) (10 5))) => (0.0 0.0 10.0 5.0)"
+  "四元素实数表或 nil"
+  "(at-wrap:pts-box '((0 0) (10 5)))"
+  (setq b nil)
+  (if (listp pts)
+      (foreach p pts
+        (if (and (listp p) (numberp (car p)) (numberp (cadr p)))
+            (if (null b)
+                (setq b (list (float (car p)) (float (cadr p))
+                              (float (car p)) (float (cadr p))))
+              (setq b (list (min (nth 0 b) (car p))
+                            (min (nth 1 b) (cadr p))
+                            (max (nth 2 b) (car p))
+                            (max (nth 3 b) (cadr p))))))))
+  b)
+
+(defun at-wrap:boxes-hit-p (b1 b2 tol
+                            / t1)
+  "判断两个包围盒 (minx miny maxx maxy) 在容差 tol 下是否接触/重叠。"
+  "T 或 nil"
+  "(at-wrap:boxes-hit-p '(0 0 10 10) '(8 8 20 20) 0.0) => T"
+  (setq t1 (if (numberp tol) tol 0.0))
+  (if (and b1 b2
+           (<= (nth 0 b1) (+ (nth 2 b2) t1))
+           (>= (nth 2 b1) (- (nth 0 b2) t1))
+           (<= (nth 1 b1) (+ (nth 3 b2) t1))
+           (>= (nth 3 b1) (- (nth 1 b2) t1)))
+      T
+    nil))
+
+(defun at-wrap:poly-segs (pts closed / n i p q res)
+  "把点表转成线段表 ((p q) ...)，closed 非 nil 时追加闭合段。
+  pts: 点表（>=2 点）；返回 (p q) 线段表或 nil。
+  示例: (at-wrap:poly-segs '((0 0) (10 0) (10 10)) nil)"
+  "线段表或 nil"
+  "(at-wrap:poly-segs '((0 0) (10 0) (10 10)) nil)"
+  (setq n (if (listp pts) (length pts) 0))
+  (if (< n 2)
+      nil
+    (progn
+      (setq i 0 res nil)
+      (while (< i n)
+        (setq p (nth i pts)
+              q (if (= i (1- n))
+                    (if closed (nth 0 pts) nil)
+                  (nth (1+ i) pts)))
+        (if (and p q)
+            (setq res (cons (list p q) res)))
+        (setq i (1+ i)))
+      (if res (reverse res) nil))))
+
+(defun at-wrap:segs-collide-p (segs1 segs2 tol / hit s1 s2 t1)
+  "判断两组线段表在容差 tol 内是否相交或距离 <= tol。"
+  "T 或 nil"
+  "(at-wrap:segs-collide-p (list '((0 0) (10 0))) (list '((5 -5) (5 5))) 0.0) => T"
+  (setq t1 (if (numberp tol) tol 0.0)
+        hit nil)
+  (if (and segs1 segs2)
+      (foreach s1 segs1
+        (foreach s2 segs2
+          (if (and (not hit)
+                   (<= (at-wrap:seg-dist (car s1) (cadr s1)
+                                         (car s2) (cadr s2))
+                       t1))
+              (setq hit T)))))
+  (if hit T nil))
+
+(defun at-wrap:polys-collide-p (pts1 closed1 pts2 closed2 tol
+                                / segs1 segs2 b1 b2 t1)
+  "判断两条折线（点表 + 闭合标志）在容差 tol 内是否碰撞/重叠（纯逻辑）。
+  tol: 距离容差；返回 T 或 nil。
+  示例: (at-wrap:polys-collide-p '((0 0) (10 0)) nil '((5 -5) (5 5)) nil 0.0) => T"
+  "T 或 nil"
+  "(at-wrap:polys-collide-p '((0 0) (10 0)) nil '((5 -5) (5 5)) nil 0.0)"
+  (setq t1 (if (numberp tol) tol 0.0)
+        segs1 (at-wrap:poly-segs pts1 closed1)
+        segs2 (at-wrap:poly-segs pts2 closed2)
+        b1 (at-wrap:pts-box pts1)
+        b2 (at-wrap:pts-box pts2))
+  (if (or (null segs1) (null segs2)
+          (not (at-wrap:boxes-hit-p b1 b2 t1)))
+      nil
+    (at-wrap:segs-collide-p segs1 segs2 t1)))
+
+(defun at-wrap:pts-near-poly-p (pts poly closed tol / segs hit p s t1)
+  "判断点表 pts 中是否有任一点到折线 poly（闭合标志 closed）的距离 <= tol。"
+  "T 或 nil"
+  "(at-wrap:pts-near-poly-p '((5 1)) '((0 0) (10 0)) nil 2.0) => T"
+  (setq t1 (if (numberp tol) tol 0.0)
+        segs (at-wrap:poly-segs poly closed)
+        hit nil)
+  (if (and segs (listp pts))
+      (foreach p pts
+        (foreach s segs
+          (if (and (not hit)
+                   (<= (at-wrap:pt-seg-dist p (car s) (cadr s)) t1))
+              (setq hit T)))))
+  (if hit T nil))
 
 (defun at-wrap:opt (opts key default / pair)
   "从字符串键 alist 中读取选项（键名大小写不敏感）。

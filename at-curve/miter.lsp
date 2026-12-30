@@ -154,8 +154,9 @@ LINE 的索引为 nil；LWPOLYLINE 只返回凸度为 0 的直段。
   "AI 调用入口：在两条直线或多段线直段的交点处生成对称斜接缝。
 e1 e2 为 LINE/LWPOLYLINE 图元名；leg 为两边从交点退让的距离；
 mode 为 \"cut\" 时裁剪原线并画接缝，为 \"mark\" 时只画接缝。
-返回接缝线图元名，失败返回 nil。二维工程图斜接，不是三维钣金展开。
-示例: (at-curve:ai-miter e1 e2 100.0 \"cut\")"
+二维工程图斜接，不是三维钣金展开。"
+  "接缝线图元名，失败返回 nil。"
+  "示例: (at-curve:ai-miter (ssname (ssget \"X\" '((0 . \"LINE\"))) 0) (ssname (ssget \"X\" '((0 . \"LINE\"))) 1) 100.0 \"cut\")"
   (cond
     ((or (null e1) (null e2) (equal e1 e2))
      (princ "\n斜接需要两个不同的图元。")

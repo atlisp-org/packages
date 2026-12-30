@@ -1,0 +1,1340 @@
+{
+  "generated": "2026-12-30T18:33:23+08:00",
+  "mode": "self-test",
+  "cases": [
+    {
+      "metrics": {
+        "summary_accuracy": 1.0,
+        "summary_mismatches": 0,
+        "layers_recall": 1.0,
+        "layers_precision": 1.0,
+        "texts_recall": 1.0,
+        "texts_precision": 1.0,
+        "rooms_recall": 1.0,
+        "rooms_precision": 1.0,
+        "doors_recall": 1.0,
+        "doors_precision": 1.0,
+        "windows_recall": 1.0,
+        "windows_precision": 1.0,
+        "titleblock_recall": 1.0,
+        "tables_recall": 1.0,
+        "issues_recall": 1.0,
+        "issues_precision": 1.0,
+        "issues_f1": 1.0
+      },
+      "subscores": {
+        "sheet": 1.0,
+        "annotation": 1.0,
+        "table": 1.0,
+        "consistency": 1.0,
+        "delivery": 1.0
+      },
+      "checks": [],
+      "failures": [],
+      "warnings": [],
+      "id": "case-001-sample",
+      "industry": "arch",
+      "benchmark_kind": "legacy_facts",
+      "pass": true
+    },
+    {
+      "metrics": {
+        "summary_accuracy": 1.0,
+        "summary_mismatches": 0,
+        "layers_recall": 1.0,
+        "layers_precision": 1.0,
+        "texts_recall": 1.0,
+        "texts_precision": 1.0,
+        "rooms_recall": 1.0,
+        "rooms_precision": 1.0,
+        "doors_recall": 1.0,
+        "doors_precision": 1.0,
+        "windows_recall": 1.0,
+        "windows_precision": 1.0,
+        "titleblock_recall": 1.0,
+        "tables_recall": 1.0,
+        "issues_recall": 1.0,
+        "issues_precision": 1.0,
+        "issues_f1": 1.0
+      },
+      "subscores": {
+        "sheet": 1.0,
+        "annotation": 1.0,
+        "table": 1.0,
+        "consistency": 1.0,
+        "delivery": 1.0
+      },
+      "checks": [],
+      "failures": [],
+      "warnings": [],
+      "id": "case-002-multiframe-tables",
+      "industry": "arch",
+      "benchmark_kind": "legacy_facts",
+      "pass": true
+    },
+    {
+      "metrics": {
+        "summary_accuracy": 1.0,
+        "summary_mismatches": 0,
+        "layers_recall": 1.0,
+        "layers_precision": 1.0,
+        "texts_recall": 1.0,
+        "texts_precision": 1.0,
+        "rooms_recall": 1.0,
+        "rooms_precision": 1.0,
+        "doors_recall": 1.0,
+        "doors_precision": 1.0,
+        "windows_recall": 1.0,
+        "windows_precision": 1.0,
+        "titleblock_recall": 1.0,
+        "tables_recall": 1.0,
+        "issues_recall": 1.0,
+        "issues_precision": 1.0,
+        "issues_f1": 1.0
+      },
+      "subscores": {
+        "sheet": 1.0,
+        "annotation": 1.0,
+        "table": 1.0,
+        "consistency": 1.0,
+        "delivery": 1.0
+      },
+      "checks": [],
+      "failures": [],
+      "warnings": [],
+      "id": "case-003-rooms-openings-issues",
+      "industry": "arch",
+      "benchmark_kind": "legacy_facts",
+      "pass": true
+    },
+    {
+      "metrics": {
+        "summary_accuracy": 1.0,
+        "summary_mismatches": 0,
+        "layers_recall": 1.0,
+        "layers_precision": 1.0,
+        "texts_recall": 1.0,
+        "texts_precision": 1.0,
+        "rooms_recall": 1.0,
+        "rooms_precision": 1.0,
+        "doors_recall": 1.0,
+        "doors_precision": 1.0,
+        "windows_recall": 1.0,
+        "windows_precision": 1.0,
+        "titleblock_recall": 1.0,
+        "tables_recall": 1.0,
+        "issues_recall": 1.0,
+        "issues_precision": 1.0,
+        "issues_f1": 1.0
+      },
+      "subscores": {
+        "sheet": 1.0,
+        "annotation": 1.0,
+        "table": 1.0,
+        "consistency": 1.0,
+        "delivery": 1.0
+      },
+      "checks": [],
+      "failures": [],
+      "warnings": [],
+      "id": "case-004-elec-lighting-circuits",
+      "industry": "elec",
+      "benchmark_kind": "legacy_facts",
+      "pass": true
+    },
+    {
+      "metrics": {
+        "summary_accuracy": 1.0,
+        "summary_mismatches": 0,
+        "layers_recall": 1.0,
+        "layers_precision": 1.0,
+        "texts_recall": 1.0,
+        "texts_precision": 1.0,
+        "rooms_recall": 1.0,
+        "rooms_precision": 1.0,
+        "doors_recall": 1.0,
+        "doors_precision": 1.0,
+        "windows_recall": 1.0,
+        "windows_precision": 1.0,
+        "issues_recall": 1.0,
+        "issues_precision": 1.0,
+        "issues_f1": 1.0
+      },
+      "subscores": {
+        "sheet": 1.0,
+        "annotation": 1.0,
+        "table": 1.0,
+        "consistency": 1.0,
+        "delivery": 1.0
+      },
+      "checks": [],
+      "failures": [],
+      "warnings": [],
+      "id": "case-004-real-autocad-frames",
+      "industry": "arch",
+      "benchmark_kind": "legacy_facts",
+      "pass": true
+    },
+    {
+      "metrics": {
+        "summary_accuracy": 1.0,
+        "summary_mismatches": 0,
+        "layers_recall": 1.0,
+        "layers_precision": 1.0,
+        "texts_recall": 1.0,
+        "texts_precision": 1.0,
+        "rooms_recall": 1.0,
+        "rooms_precision": 1.0,
+        "doors_recall": 1.0,
+        "doors_precision": 1.0,
+        "windows_recall": 1.0,
+        "windows_precision": 1.0,
+        "titleblock_recall": 1.0,
+        "tables_recall": 1.0,
+        "issues_recall": 1.0,
+        "issues_precision": 1.0,
+        "issues_f1": 1.0
+      },
+      "subscores": {
+        "sheet": 1.0,
+        "annotation": 1.0,
+        "table": 1.0,
+        "consistency": 1.0,
+        "delivery": 1.0
+      },
+      "checks": [],
+      "failures": [],
+      "warnings": [],
+      "id": "case-005-elec-load-bom",
+      "industry": "elec",
+      "benchmark_kind": "legacy_facts",
+      "pass": true
+    },
+    {
+      "metrics": {
+        "summary_accuracy": 1.0,
+        "summary_mismatches": 0,
+        "layers_recall": 1.0,
+        "layers_precision": 1.0,
+        "texts_recall": 1.0,
+        "texts_precision": 1.0,
+        "rooms_recall": 1.0,
+        "rooms_precision": 1.0,
+        "doors_recall": 1.0,
+        "doors_precision": 1.0,
+        "windows_recall": 1.0,
+        "windows_precision": 1.0,
+        "titleblock_recall": 1.0,
+        "tables_recall": 1.0,
+        "issues_recall": 1.0,
+        "issues_precision": 1.0,
+        "issues_f1": 1.0
+      },
+      "subscores": {
+        "sheet": 1.0,
+        "annotation": 1.0,
+        "table": 1.0,
+        "consistency": 1.0,
+        "delivery": 1.0
+      },
+      "checks": [],
+      "failures": [],
+      "warnings": [],
+      "id": "case-006-mep-hvac-duct-plan",
+      "industry": "mep",
+      "benchmark_kind": "legacy_facts",
+      "pass": true
+    },
+    {
+      "metrics": {
+        "summary_accuracy": 1.0,
+        "summary_mismatches": 0,
+        "layers_recall": 1.0,
+        "layers_precision": 1.0,
+        "texts_recall": 1.0,
+        "texts_precision": 1.0,
+        "rooms_recall": 1.0,
+        "rooms_precision": 1.0,
+        "doors_recall": 1.0,
+        "doors_precision": 1.0,
+        "windows_recall": 1.0,
+        "windows_precision": 1.0,
+        "titleblock_recall": 1.0,
+        "tables_recall": 1.0,
+        "issues_recall": 1.0,
+        "issues_precision": 1.0,
+        "issues_f1": 1.0
+      },
+      "subscores": {
+        "sheet": 1.0,
+        "annotation": 1.0,
+        "table": 1.0,
+        "consistency": 1.0,
+        "delivery": 1.0
+      },
+      "checks": [],
+      "failures": [],
+      "warnings": [],
+      "id": "case-007-mep-plumbing-water-drain",
+      "industry": "mep",
+      "benchmark_kind": "legacy_facts",
+      "pass": true
+    },
+    {
+      "metrics": {
+        "summary_accuracy": 1.0,
+        "summary_mismatches": 0,
+        "layers_recall": 1.0,
+        "layers_precision": 1.0,
+        "texts_recall": 1.0,
+        "texts_precision": 1.0,
+        "rooms_recall": 1.0,
+        "rooms_precision": 1.0,
+        "doors_recall": 1.0,
+        "doors_precision": 1.0,
+        "windows_recall": 1.0,
+        "windows_precision": 1.0,
+        "titleblock_recall": 1.0,
+        "tables_recall": 1.0,
+        "issues_recall": 1.0,
+        "issues_precision": 1.0,
+        "issues_f1": 1.0
+      },
+      "subscores": {
+        "sheet": 1.0,
+        "annotation": 1.0,
+        "table": 1.0,
+        "consistency": 1.0,
+        "delivery": 1.0
+      },
+      "checks": [],
+      "failures": [],
+      "warnings": [],
+      "id": "case-008-plumb-restroom-water-drain",
+      "industry": "plumb",
+      "benchmark_kind": "legacy_facts",
+      "pass": true
+    },
+    {
+      "metrics": {
+        "summary_accuracy": 1.0,
+        "summary_mismatches": 0,
+        "layers_recall": 1.0,
+        "layers_precision": 1.0,
+        "texts_recall": 1.0,
+        "texts_precision": 1.0,
+        "rooms_recall": 1.0,
+        "rooms_precision": 1.0,
+        "doors_recall": 1.0,
+        "doors_precision": 1.0,
+        "windows_recall": 1.0,
+        "windows_precision": 1.0,
+        "titleblock_recall": 1.0,
+        "tables_recall": 1.0,
+        "issues_recall": 1.0,
+        "issues_precision": 1.0,
+        "issues_f1": 1.0
+      },
+      "subscores": {
+        "sheet": 1.0,
+        "annotation": 1.0,
+        "table": 1.0,
+        "consistency": 1.0,
+        "delivery": 1.0
+      },
+      "checks": [],
+      "failures": [],
+      "warnings": [],
+      "id": "case-009-plumb-drainage-riser-system",
+      "industry": "plumb",
+      "benchmark_kind": "legacy_facts",
+      "pass": true
+    },
+    {
+      "metrics": {
+        "summary_accuracy": 1.0,
+        "summary_mismatches": 0,
+        "layers_recall": 1.0,
+        "layers_precision": 1.0,
+        "texts_recall": 1.0,
+        "texts_precision": 1.0,
+        "rooms_recall": 1.0,
+        "rooms_precision": 1.0,
+        "doors_recall": 1.0,
+        "doors_precision": 1.0,
+        "windows_recall": 1.0,
+        "windows_precision": 1.0,
+        "titleblock_recall": 1.0,
+        "tables_recall": 1.0,
+        "issues_recall": 1.0,
+        "issues_precision": 1.0,
+        "issues_f1": 1.0
+      },
+      "subscores": {
+        "sheet": 1.0,
+        "annotation": 1.0,
+        "table": 1.0,
+        "consistency": 1.0,
+        "delivery": 1.0
+      },
+      "checks": [],
+      "failures": [],
+      "warnings": [],
+      "id": "case-010-struct-beam-column-framing",
+      "industry": "struct",
+      "benchmark_kind": "legacy_facts",
+      "pass": true
+    },
+    {
+      "metrics": {
+        "summary_accuracy": 1.0,
+        "summary_mismatches": 0,
+        "layers_recall": 1.0,
+        "layers_precision": 1.0,
+        "texts_recall": 1.0,
+        "texts_precision": 1.0,
+        "rooms_recall": 1.0,
+        "rooms_precision": 1.0,
+        "doors_recall": 1.0,
+        "doors_precision": 1.0,
+        "windows_recall": 1.0,
+        "windows_precision": 1.0,
+        "titleblock_recall": 1.0,
+        "tables_recall": 1.0,
+        "issues_recall": 1.0,
+        "issues_precision": 1.0,
+        "issues_f1": 1.0
+      },
+      "subscores": {
+        "sheet": 1.0,
+        "annotation": 1.0,
+        "table": 1.0,
+        "consistency": 1.0,
+        "delivery": 1.0
+      },
+      "checks": [],
+      "failures": [],
+      "warnings": [],
+      "id": "case-011-struct-foundation-footing-rebar",
+      "industry": "struct",
+      "benchmark_kind": "legacy_facts",
+      "pass": true
+    },
+    {
+      "metrics": {
+        "summary_accuracy": 1.0,
+        "summary_mismatches": 0,
+        "layers_recall": 1.0,
+        "layers_precision": 1.0,
+        "texts_recall": 1.0,
+        "texts_precision": 1.0,
+        "rooms_recall": 1.0,
+        "rooms_precision": 1.0,
+        "doors_recall": 1.0,
+        "doors_precision": 1.0,
+        "windows_recall": 1.0,
+        "windows_precision": 1.0,
+        "titleblock_recall": 1.0,
+        "tables_recall": 1.0,
+        "issues_recall": 1.0,
+        "issues_precision": 1.0,
+        "issues_f1": 1.0
+      },
+      "subscores": {
+        "sheet": 1.0,
+        "annotation": 1.0,
+        "table": 1.0,
+        "consistency": 1.0,
+        "delivery": 1.0
+      },
+      "checks": [
+        {
+          "id": "sheet.required_present",
+          "category": "sheet",
+          "pass": true,
+          "detail": "全部必需图幅存在"
+        },
+        {
+          "id": "sheet.titleblock_fields",
+          "category": "sheet",
+          "pass": true,
+          "detail": "图签字段完整"
+        },
+        {
+          "id": "sheet.unique_numbers",
+          "category": "sheet",
+          "pass": true,
+          "detail": "图号唯一"
+        },
+        {
+          "id": "sheet.layout_assigned",
+          "category": "sheet",
+          "pass": true,
+          "detail": "图幅布局与声明一致"
+        },
+        {
+          "id": "annotation.dimensions_from_source",
+          "category": "annotation",
+          "pass": true,
+          "detail": "匹配 6/6"
+        },
+        {
+          "id": "annotation.required_texts",
+          "category": "annotation",
+          "pass": true,
+          "detail": "texts_recall=1.0 (阈值 1.0)"
+        },
+        {
+          "id": "table.required_present",
+          "category": "table",
+          "pass": true,
+          "detail": "必需表格完整"
+        },
+        {
+          "id": "annotation.arch_labels",
+          "category": "annotation",
+          "pass": true,
+          "detail": "专业标注 6/6"
+        },
+        {
+          "id": "table.rows_match",
+          "category": "table",
+          "pass": true,
+          "detail": "tables_recall=1.0 (阈值 1.0)"
+        },
+        {
+          "id": "table.schedule_matches_drawing",
+          "category": "table",
+          "pass": true,
+          "detail": "进度表与图面一致"
+        },
+        {
+          "id": "consistency.catalog_titleblock",
+          "category": "consistency",
+          "pass": true,
+          "detail": "目录与图签一致"
+        },
+        {
+          "id": "consistency.dimension_text_measured",
+          "category": "consistency",
+          "pass": true,
+          "detail": "尺寸显示文字与测量值一致"
+        },
+        {
+          "id": "consistency.source_dimensions",
+          "category": "consistency",
+          "pass": true,
+          "detail": "独立源尺寸匹配 6/6，预测尺寸数=6"
+        },
+        {
+          "id": "delivery.issues_precision_recall",
+          "category": "delivery",
+          "pass": true,
+          "detail": "issues recall=1.0, precision=1.0"
+        },
+        {
+          "id": "delivery.layout_delivery",
+          "category": "delivery",
+          "pass": true,
+          "detail": "布局可交付"
+        },
+        {
+          "id": "delivery.provenance",
+          "category": "delivery",
+          "pass": true,
+          "detail": "provenance 完整"
+        },
+        {
+          "id": "delivery.summary_exact",
+          "category": "delivery",
+          "pass": true,
+          "detail": "summary_mismatches=0"
+        }
+      ],
+      "failures": [],
+      "warnings": [],
+      "source_dimensions": "docs/bench/drawings/cases/case-012-arch-office-complete/source-dimensions.json",
+      "source_dimensions_sha256": "7f3b9cb503b3bf58d41fe96385f27cbf27d088c431aea76dc764ab8314b2180e",
+      "source_integrity": true,
+      "id": "case-012-arch-office-complete",
+      "industry": "arch",
+      "benchmark_kind": "complete_construction_drawing",
+      "pass": true
+    },
+    {
+      "metrics": {
+        "summary_accuracy": 1.0,
+        "summary_mismatches": 0,
+        "layers_recall": 1.0,
+        "layers_precision": 1.0,
+        "texts_recall": 1.0,
+        "texts_precision": 1.0,
+        "rooms_recall": 1.0,
+        "rooms_precision": 1.0,
+        "doors_recall": 1.0,
+        "doors_precision": 1.0,
+        "windows_recall": 1.0,
+        "windows_precision": 1.0,
+        "titleblock_recall": 1.0,
+        "tables_recall": 1.0,
+        "issues_recall": 1.0,
+        "issues_precision": 1.0,
+        "issues_f1": 1.0
+      },
+      "subscores": {
+        "sheet": 1.0,
+        "annotation": 1.0,
+        "table": 1.0,
+        "consistency": 1.0,
+        "delivery": 1.0
+      },
+      "checks": [
+        {
+          "id": "sheet.required_present",
+          "category": "sheet",
+          "pass": true,
+          "detail": "全部必需图幅存在"
+        },
+        {
+          "id": "sheet.titleblock_fields",
+          "category": "sheet",
+          "pass": true,
+          "detail": "图签字段完整"
+        },
+        {
+          "id": "sheet.unique_numbers",
+          "category": "sheet",
+          "pass": true,
+          "detail": "图号唯一"
+        },
+        {
+          "id": "sheet.layout_assigned",
+          "category": "sheet",
+          "pass": true,
+          "detail": "图幅布局与声明一致"
+        },
+        {
+          "id": "annotation.dimensions_from_source",
+          "category": "annotation",
+          "pass": true,
+          "detail": "匹配 6/6"
+        },
+        {
+          "id": "annotation.required_texts",
+          "category": "annotation",
+          "pass": true,
+          "detail": "texts_recall=1.0 (阈值 1.0)"
+        },
+        {
+          "id": "table.required_present",
+          "category": "table",
+          "pass": true,
+          "detail": "必需表格完整"
+        },
+        {
+          "id": "annotation.arch_labels",
+          "category": "annotation",
+          "pass": true,
+          "detail": "专业标注 4/4"
+        },
+        {
+          "id": "table.rows_match",
+          "category": "table",
+          "pass": true,
+          "detail": "tables_recall=1.0 (阈值 1.0)"
+        },
+        {
+          "id": "table.schedule_matches_drawing",
+          "category": "table",
+          "pass": true,
+          "detail": "进度表与图面一致"
+        },
+        {
+          "id": "consistency.catalog_titleblock",
+          "category": "consistency",
+          "pass": true,
+          "detail": "目录与图签一致"
+        },
+        {
+          "id": "consistency.dimension_text_measured",
+          "category": "consistency",
+          "pass": true,
+          "detail": "尺寸显示文字与测量值一致"
+        },
+        {
+          "id": "consistency.source_dimensions",
+          "category": "consistency",
+          "pass": true,
+          "detail": "独立源尺寸匹配 6/6，预测尺寸数=6"
+        },
+        {
+          "id": "delivery.issues_precision_recall",
+          "category": "delivery",
+          "pass": true,
+          "detail": "issues recall=1.0, precision=1.0"
+        },
+        {
+          "id": "delivery.layout_delivery",
+          "category": "delivery",
+          "pass": true,
+          "detail": "布局可交付"
+        },
+        {
+          "id": "delivery.provenance",
+          "category": "delivery",
+          "pass": true,
+          "detail": "provenance 完整"
+        },
+        {
+          "id": "delivery.summary_exact",
+          "category": "delivery",
+          "pass": true,
+          "detail": "summary_mismatches=0"
+        }
+      ],
+      "failures": [],
+      "warnings": [],
+      "source_dimensions": "docs/bench/drawings/cases/case-013-arch-residential-complete/source-dimensions.json",
+      "source_dimensions_sha256": "528e495c9436038cdfacf1ef266eb71167dd6548d70eddd271fa79fdd6aa8650",
+      "source_integrity": true,
+      "id": "case-013-arch-residential-complete",
+      "industry": "arch",
+      "benchmark_kind": "complete_construction_drawing",
+      "pass": true
+    },
+    {
+      "metrics": {
+        "summary_accuracy": 1.0,
+        "summary_mismatches": 0,
+        "layers_recall": 1.0,
+        "layers_precision": 1.0,
+        "texts_recall": 1.0,
+        "texts_precision": 1.0,
+        "rooms_recall": 1.0,
+        "rooms_precision": 1.0,
+        "doors_recall": 1.0,
+        "doors_precision": 1.0,
+        "windows_recall": 1.0,
+        "windows_precision": 1.0,
+        "titleblock_recall": 1.0,
+        "tables_recall": 1.0,
+        "issues_recall": 1.0,
+        "issues_precision": 1.0,
+        "issues_f1": 1.0
+      },
+      "subscores": {
+        "sheet": 1.0,
+        "annotation": 1.0,
+        "table": 1.0,
+        "consistency": 1.0,
+        "delivery": 1.0
+      },
+      "checks": [
+        {
+          "id": "sheet.required_present",
+          "category": "sheet",
+          "pass": true,
+          "detail": "全部必需图幅存在"
+        },
+        {
+          "id": "sheet.titleblock_fields",
+          "category": "sheet",
+          "pass": true,
+          "detail": "图签字段完整"
+        },
+        {
+          "id": "sheet.unique_numbers",
+          "category": "sheet",
+          "pass": true,
+          "detail": "图号唯一"
+        },
+        {
+          "id": "sheet.layout_assigned",
+          "category": "sheet",
+          "pass": true,
+          "detail": "图幅布局与声明一致"
+        },
+        {
+          "id": "annotation.dimensions_from_source",
+          "category": "annotation",
+          "pass": true,
+          "detail": "匹配 5/5"
+        },
+        {
+          "id": "annotation.required_texts",
+          "category": "annotation",
+          "pass": true,
+          "detail": "texts_recall=1.0 (阈值 1.0)"
+        },
+        {
+          "id": "table.required_present",
+          "category": "table",
+          "pass": true,
+          "detail": "必需表格完整"
+        },
+        {
+          "id": "annotation.struct_labels",
+          "category": "annotation",
+          "pass": true,
+          "detail": "专业标注 5/5"
+        },
+        {
+          "id": "table.rows_match",
+          "category": "table",
+          "pass": true,
+          "detail": "tables_recall=1.0 (阈值 1.0)"
+        },
+        {
+          "id": "table.schedule_matches_drawing",
+          "category": "table",
+          "pass": true,
+          "detail": "进度表与图面一致"
+        },
+        {
+          "id": "consistency.catalog_titleblock",
+          "category": "consistency",
+          "pass": true,
+          "detail": "目录与图签一致"
+        },
+        {
+          "id": "consistency.dimension_text_measured",
+          "category": "consistency",
+          "pass": true,
+          "detail": "尺寸显示文字与测量值一致"
+        },
+        {
+          "id": "consistency.source_dimensions",
+          "category": "consistency",
+          "pass": true,
+          "detail": "独立源尺寸匹配 5/5，预测尺寸数=5"
+        },
+        {
+          "id": "delivery.issues_precision_recall",
+          "category": "delivery",
+          "pass": true,
+          "detail": "issues recall=1.0, precision=1.0"
+        },
+        {
+          "id": "delivery.layout_delivery",
+          "category": "delivery",
+          "pass": true,
+          "detail": "布局可交付"
+        },
+        {
+          "id": "delivery.provenance",
+          "category": "delivery",
+          "pass": true,
+          "detail": "provenance 完整"
+        },
+        {
+          "id": "delivery.summary_exact",
+          "category": "delivery",
+          "pass": true,
+          "detail": "summary_mismatches=0"
+        }
+      ],
+      "failures": [],
+      "warnings": [],
+      "source_dimensions": "docs/bench/drawings/cases/case-014-struct-frame-complete/source-dimensions.json",
+      "source_dimensions_sha256": "c0b0d381b4ecc75c6f0a38f177c9e22d37b74bbc062ba67e6158b5d693c52308",
+      "source_integrity": true,
+      "id": "case-014-struct-frame-complete",
+      "industry": "struct",
+      "benchmark_kind": "complete_construction_drawing",
+      "pass": true
+    },
+    {
+      "metrics": {
+        "summary_accuracy": 1.0,
+        "summary_mismatches": 0,
+        "layers_recall": 1.0,
+        "layers_precision": 1.0,
+        "texts_recall": 1.0,
+        "texts_precision": 1.0,
+        "rooms_recall": 1.0,
+        "rooms_precision": 1.0,
+        "doors_recall": 1.0,
+        "doors_precision": 1.0,
+        "windows_recall": 1.0,
+        "windows_precision": 1.0,
+        "titleblock_recall": 1.0,
+        "tables_recall": 1.0,
+        "issues_recall": 1.0,
+        "issues_precision": 1.0,
+        "issues_f1": 1.0
+      },
+      "subscores": {
+        "sheet": 1.0,
+        "annotation": 1.0,
+        "table": 1.0,
+        "consistency": 1.0,
+        "delivery": 1.0
+      },
+      "checks": [
+        {
+          "id": "sheet.required_present",
+          "category": "sheet",
+          "pass": true,
+          "detail": "全部必需图幅存在"
+        },
+        {
+          "id": "sheet.titleblock_fields",
+          "category": "sheet",
+          "pass": true,
+          "detail": "图签字段完整"
+        },
+        {
+          "id": "sheet.unique_numbers",
+          "category": "sheet",
+          "pass": true,
+          "detail": "图号唯一"
+        },
+        {
+          "id": "sheet.layout_assigned",
+          "category": "sheet",
+          "pass": true,
+          "detail": "图幅布局与声明一致"
+        },
+        {
+          "id": "annotation.dimensions_from_source",
+          "category": "annotation",
+          "pass": true,
+          "detail": "匹配 6/6"
+        },
+        {
+          "id": "annotation.required_texts",
+          "category": "annotation",
+          "pass": true,
+          "detail": "texts_recall=1.0 (阈值 1.0)"
+        },
+        {
+          "id": "table.required_present",
+          "category": "table",
+          "pass": true,
+          "detail": "必需表格完整"
+        },
+        {
+          "id": "annotation.plumb_labels",
+          "category": "annotation",
+          "pass": true,
+          "detail": "专业标注 4/4"
+        },
+        {
+          "id": "table.rows_match",
+          "category": "table",
+          "pass": true,
+          "detail": "tables_recall=1.0 (阈值 1.0)"
+        },
+        {
+          "id": "table.schedule_matches_drawing",
+          "category": "table",
+          "pass": true,
+          "detail": "进度表与图面一致"
+        },
+        {
+          "id": "consistency.catalog_titleblock",
+          "category": "consistency",
+          "pass": true,
+          "detail": "目录与图签一致"
+        },
+        {
+          "id": "consistency.dimension_text_measured",
+          "category": "consistency",
+          "pass": true,
+          "detail": "尺寸显示文字与测量值一致"
+        },
+        {
+          "id": "consistency.source_dimensions",
+          "category": "consistency",
+          "pass": true,
+          "detail": "独立源尺寸匹配 6/6，预测尺寸数=6"
+        },
+        {
+          "id": "delivery.issues_precision_recall",
+          "category": "delivery",
+          "pass": true,
+          "detail": "issues recall=1.0, precision=1.0"
+        },
+        {
+          "id": "delivery.layout_delivery",
+          "category": "delivery",
+          "pass": true,
+          "detail": "布局可交付"
+        },
+        {
+          "id": "delivery.provenance",
+          "category": "delivery",
+          "pass": true,
+          "detail": "provenance 完整"
+        },
+        {
+          "id": "delivery.summary_exact",
+          "category": "delivery",
+          "pass": true,
+          "detail": "summary_mismatches=0"
+        }
+      ],
+      "failures": [],
+      "warnings": [],
+      "source_dimensions": "docs/bench/drawings/cases/case-015-plumb-restroom-complete/source-dimensions.json",
+      "source_dimensions_sha256": "91f740e4e33418ecab50d365908d0568ca1dbbcca9eabdd4b2cb5238e2482d03",
+      "source_integrity": true,
+      "id": "case-015-plumb-restroom-complete",
+      "industry": "plumb",
+      "benchmark_kind": "complete_construction_drawing",
+      "pass": true
+    },
+    {
+      "metrics": {
+        "summary_accuracy": 1.0,
+        "summary_mismatches": 0,
+        "layers_recall": 1.0,
+        "layers_precision": 1.0,
+        "texts_recall": 1.0,
+        "texts_precision": 1.0,
+        "rooms_recall": 1.0,
+        "rooms_precision": 1.0,
+        "doors_recall": 1.0,
+        "doors_precision": 1.0,
+        "windows_recall": 1.0,
+        "windows_precision": 1.0,
+        "titleblock_recall": 1.0,
+        "tables_recall": 1.0,
+        "issues_recall": 1.0,
+        "issues_precision": 1.0,
+        "issues_f1": 1.0
+      },
+      "subscores": {
+        "sheet": 1.0,
+        "annotation": 1.0,
+        "table": 1.0,
+        "consistency": 1.0,
+        "delivery": 1.0
+      },
+      "checks": [
+        {
+          "id": "sheet.required_present",
+          "category": "sheet",
+          "pass": true,
+          "detail": "全部必需图幅存在"
+        },
+        {
+          "id": "sheet.titleblock_fields",
+          "category": "sheet",
+          "pass": true,
+          "detail": "图签字段完整"
+        },
+        {
+          "id": "sheet.unique_numbers",
+          "category": "sheet",
+          "pass": true,
+          "detail": "图号唯一"
+        },
+        {
+          "id": "sheet.layout_assigned",
+          "category": "sheet",
+          "pass": true,
+          "detail": "图幅布局与声明一致"
+        },
+        {
+          "id": "annotation.dimensions_from_source",
+          "category": "annotation",
+          "pass": true,
+          "detail": "匹配 5/5"
+        },
+        {
+          "id": "annotation.required_texts",
+          "category": "annotation",
+          "pass": true,
+          "detail": "texts_recall=1.0 (阈值 1.0)"
+        },
+        {
+          "id": "table.required_present",
+          "category": "table",
+          "pass": true,
+          "detail": "必需表格完整"
+        },
+        {
+          "id": "annotation.hvac_labels",
+          "category": "annotation",
+          "pass": true,
+          "detail": "专业标注 4/4"
+        },
+        {
+          "id": "table.rows_match",
+          "category": "table",
+          "pass": true,
+          "detail": "tables_recall=1.0 (阈值 1.0)"
+        },
+        {
+          "id": "table.schedule_matches_drawing",
+          "category": "table",
+          "pass": true,
+          "detail": "进度表与图面一致"
+        },
+        {
+          "id": "consistency.catalog_titleblock",
+          "category": "consistency",
+          "pass": true,
+          "detail": "目录与图签一致"
+        },
+        {
+          "id": "consistency.dimension_text_measured",
+          "category": "consistency",
+          "pass": true,
+          "detail": "尺寸显示文字与测量值一致"
+        },
+        {
+          "id": "consistency.source_dimensions",
+          "category": "consistency",
+          "pass": true,
+          "detail": "独立源尺寸匹配 5/5，预测尺寸数=5"
+        },
+        {
+          "id": "delivery.issues_precision_recall",
+          "category": "delivery",
+          "pass": true,
+          "detail": "issues recall=1.0, precision=1.0"
+        },
+        {
+          "id": "delivery.layout_delivery",
+          "category": "delivery",
+          "pass": true,
+          "detail": "布局可交付"
+        },
+        {
+          "id": "delivery.provenance",
+          "category": "delivery",
+          "pass": true,
+          "detail": "provenance 完整"
+        },
+        {
+          "id": "delivery.summary_exact",
+          "category": "delivery",
+          "pass": true,
+          "detail": "summary_mismatches=0"
+        }
+      ],
+      "failures": [],
+      "warnings": [],
+      "source_dimensions": "docs/bench/drawings/cases/case-016-hvac-duct-complete/source-dimensions.json",
+      "source_dimensions_sha256": "973bf3b8c5b987862b503108697c7b53a0f1992c38d1b9f0bd8b0846b6483f65",
+      "source_integrity": true,
+      "id": "case-016-hvac-duct-complete",
+      "industry": "hvac",
+      "benchmark_kind": "complete_construction_drawing",
+      "pass": true
+    },
+    {
+      "metrics": {
+        "summary_accuracy": 1.0,
+        "summary_mismatches": 0,
+        "layers_recall": 1.0,
+        "layers_precision": 1.0,
+        "texts_recall": 1.0,
+        "texts_precision": 1.0,
+        "rooms_recall": 1.0,
+        "rooms_precision": 1.0,
+        "doors_recall": 1.0,
+        "doors_precision": 1.0,
+        "windows_recall": 1.0,
+        "windows_precision": 1.0,
+        "titleblock_recall": 1.0,
+        "tables_recall": 1.0,
+        "issues_recall": 1.0,
+        "issues_precision": 1.0,
+        "issues_f1": 1.0
+      },
+      "subscores": {
+        "sheet": 1.0,
+        "annotation": 1.0,
+        "table": 1.0,
+        "consistency": 1.0,
+        "delivery": 1.0
+      },
+      "checks": [
+        {
+          "id": "sheet.required_present",
+          "category": "sheet",
+          "pass": true,
+          "detail": "全部必需图幅存在"
+        },
+        {
+          "id": "sheet.titleblock_fields",
+          "category": "sheet",
+          "pass": true,
+          "detail": "图签字段完整"
+        },
+        {
+          "id": "sheet.unique_numbers",
+          "category": "sheet",
+          "pass": true,
+          "detail": "图号唯一"
+        },
+        {
+          "id": "sheet.layout_assigned",
+          "category": "sheet",
+          "pass": true,
+          "detail": "图幅布局与声明一致"
+        },
+        {
+          "id": "annotation.dimensions_from_source",
+          "category": "annotation",
+          "pass": true,
+          "detail": "匹配 5/5"
+        },
+        {
+          "id": "annotation.required_texts",
+          "category": "annotation",
+          "pass": true,
+          "detail": "texts_recall=1.0 (阈值 1.0)"
+        },
+        {
+          "id": "table.required_present",
+          "category": "table",
+          "pass": true,
+          "detail": "必需表格完整"
+        },
+        {
+          "id": "annotation.elec_labels",
+          "category": "annotation",
+          "pass": true,
+          "detail": "专业标注 4/4"
+        },
+        {
+          "id": "table.rows_match",
+          "category": "table",
+          "pass": true,
+          "detail": "tables_recall=1.0 (阈值 1.0)"
+        },
+        {
+          "id": "table.schedule_matches_drawing",
+          "category": "table",
+          "pass": true,
+          "detail": "进度表与图面一致"
+        },
+        {
+          "id": "consistency.catalog_titleblock",
+          "category": "consistency",
+          "pass": true,
+          "detail": "目录与图签一致"
+        },
+        {
+          "id": "consistency.dimension_text_measured",
+          "category": "consistency",
+          "pass": true,
+          "detail": "尺寸显示文字与测量值一致"
+        },
+        {
+          "id": "consistency.source_dimensions",
+          "category": "consistency",
+          "pass": true,
+          "detail": "独立源尺寸匹配 5/5，预测尺寸数=5"
+        },
+        {
+          "id": "delivery.issues_precision_recall",
+          "category": "delivery",
+          "pass": true,
+          "detail": "issues recall=1.0, precision=1.0"
+        },
+        {
+          "id": "delivery.layout_delivery",
+          "category": "delivery",
+          "pass": true,
+          "detail": "布局可交付"
+        },
+        {
+          "id": "delivery.provenance",
+          "category": "delivery",
+          "pass": true,
+          "detail": "provenance 完整"
+        },
+        {
+          "id": "delivery.summary_exact",
+          "category": "delivery",
+          "pass": true,
+          "detail": "summary_mismatches=0"
+        }
+      ],
+      "failures": [],
+      "warnings": [],
+      "source_dimensions": "docs/bench/drawings/cases/case-017-elec-lighting-complete/source-dimensions.json",
+      "source_dimensions_sha256": "63c4660ba0614e4d130cbe46b5326b1f6e7e004963fd9ab46d6e67e9f8d71d75",
+      "source_integrity": true,
+      "id": "case-017-elec-lighting-complete",
+      "industry": "elec",
+      "benchmark_kind": "complete_construction_drawing",
+      "pass": true
+    }
+  ],
+  "pass": true,
+  "validation_commands": [
+    "python3 scripts/validate_schemas.py",
+    "python3 scripts/eval_drawings.py --validate-only",
+    "python3 scripts/eval_drawings.py --self-test"
+  ],
+  "unverified_scope": [
+    "基准 case 为离线合成/脱敏期望事实，未在真机 CAD 中执行成套施工图生成、布局出图与 PDF 打印回读",
+    "独立源尺寸来自合成任务书/设计规格，尚未接入外部项目任务书自动抽取",
+    "评测结果仅作机器自检，不替代专业工程师审查"
+  ],
+  "check_matrix": {
+    "path": "docs/bench/drawings/check-matrix.json",
+    "version": 1,
+    "industries": [
+      "arch",
+      "elec",
+      "hvac",
+      "plumb",
+      "struct"
+    ]
+  },
+  "self_test_guards": {
+    "pass": true,
+    "guards": [
+      {
+        "name": "output_backfill_rejected",
+        "pass": true,
+        "detail": "扰动输出尺寸后 consistency.source_dimensions 必须失败"
+      },
+      {
+        "name": "source_origin_backfill_rejected",
+        "pass": true,
+        "detail": "source_dimensions origin 非 independent_source 必须被契约拒绝"
+      },
+      {
+        "name": "industry_check_isolation",
+        "pass": true,
+        "detail": "建筑 case 借用结构专属检查必须被 check-matrix 拒绝"
+      },
+      {
+        "name": "complete_suite_minimums",
+        "pass": true,
+        "detail": "完整套图 case 必须 ≥4 张图且声明独立源尺寸"
+      }
+    ]
+  },
+  "summary": {
+    "total": 18,
+    "passed": 18,
+    "failed": 0
+  },
+  "subscores": {
+    "sheet": 1.0,
+    "annotation": 1.0,
+    "table": 1.0,
+    "consistency": 1.0,
+    "delivery": 1.0
+  },
+  "complete_suite_summary": {
+    "total": 6,
+    "passed": 6,
+    "subscores": {
+      "sheet": 1.0,
+      "annotation": 1.0,
+      "table": 1.0,
+      "consistency": 1.0,
+      "delivery": 1.0
+    }
+  }
+}

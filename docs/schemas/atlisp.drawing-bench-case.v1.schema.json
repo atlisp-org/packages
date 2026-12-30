@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlisp.cn/schemas/atlisp.drawing-bench-case.v1.schema.json",
+  "title": "atlisp.drawing-bench-case.v1",
+  "description": "完整施工图基准套图 case 契约：声明行业/图种/图幅清单/检查矩阵 required_checks/独立源尺寸引用；用于成套施工图完整性、标注、表格、一致性与交付评测。",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "benchmark_kind",
+    "industry",
+    "drawing_types",
+    "required_checks",
+    "sheets",
+    "source_dimensions",
+    "expected_facts"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "benchmark_kind": {
+      "const": "complete_construction_drawing"
+    },
+    "industry": {
+      "type": "string"
+    },
+    "drawing_types": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "required_checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "required_labels": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "required_tables": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "sheets": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "name",
+          "type",
+          "scale",
+          "layout",
+          "titleblock"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "scale": {
+            "type": "string"
+          },
+          "layout": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "titleblock": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "source_dimensions": {
+      "type": "string"
+    },
+    "expected_facts": {
+      "type": "string"
+    },
+    "thresholds": {
+      "type": "object"
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

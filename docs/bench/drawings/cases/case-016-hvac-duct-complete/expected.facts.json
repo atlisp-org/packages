@@ -1,0 +1,705 @@
+{
+  "schema": "atlisp.drawing-facts.v1",
+  "generated": "2026-12-30T10:00:00+08:00",
+  "source": {
+    "drawing": "case-016-hvac-duct-complete.dwg",
+    "path": null,
+    "units": "mm",
+    "scale": "1:100",
+    "cad_platform": "synthetic",
+    "cad_version": "bench-v1",
+    "extractor": "synthetic",
+    "extractor_version": "1.0.0",
+    "privacy": {}
+  },
+  "summary": {
+    "entity_count": 28,
+    "layer_count": 7,
+    "block_count": 5,
+    "frame_count": 5,
+    "text_count": 11,
+    "dimension_count": 5,
+    "table_count": 2,
+    "room_count": 0,
+    "door_count": 0,
+    "window_count": 0,
+    "issue_count": 0
+  },
+  "frames": [
+    {
+      "name": "TK-A3-01",
+      "handle": "2000",
+      "layout": "Layout-Catalog",
+      "bbox": [
+        0,
+        0,
+        420,
+        297
+      ],
+      "scale": "1:100",
+      "titleblock": {
+        "图号": "H-001",
+        "图名": "图纸目录",
+        "比例": "1:100",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      },
+      "confidence": 1.0
+    },
+    {
+      "name": "TK-A3-02",
+      "handle": "2001",
+      "layout": "Layout-Plan",
+      "bbox": [
+        450,
+        0,
+        870,
+        297
+      ],
+      "scale": "1:100",
+      "titleblock": {
+        "图号": "H-101",
+        "图名": "一层风管平面图",
+        "比例": "1:100",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      },
+      "confidence": 1.0
+    },
+    {
+      "name": "TK-A3-03",
+      "handle": "2002",
+      "layout": "Layout-System",
+      "bbox": [
+        900,
+        0,
+        1320,
+        297
+      ],
+      "scale": "1:100",
+      "titleblock": {
+        "图号": "H-201",
+        "图名": "空调系统图",
+        "比例": "1:100",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      },
+      "confidence": 1.0
+    },
+    {
+      "name": "TK-A3-04",
+      "handle": "2003",
+      "layout": "Layout-Detail",
+      "bbox": [
+        1350,
+        0,
+        1770,
+        297
+      ],
+      "scale": "1:20",
+      "titleblock": {
+        "图号": "H-301",
+        "图名": "机房大样图",
+        "比例": "1:20",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      },
+      "confidence": 1.0
+    },
+    {
+      "name": "TK-A3-05",
+      "handle": "2004",
+      "layout": "Layout-Schedule",
+      "bbox": [
+        1800,
+        0,
+        2220,
+        297
+      ],
+      "scale": "1:50",
+      "titleblock": {
+        "图号": "H-401",
+        "图名": "设备表",
+        "比例": "1:50",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      },
+      "confidence": 1.0
+    }
+  ],
+  "layers": [
+    {
+      "name": "DUCT",
+      "color": 4,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 4,
+      "category": "hvac"
+    },
+    {
+      "name": "HVAC",
+      "color": 3,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 4,
+      "category": "hvac"
+    },
+    {
+      "name": "ROOM",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 1,
+      "category": "annotation"
+    },
+    {
+      "name": "TEXT",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 11,
+      "category": "annotation"
+    },
+    {
+      "name": "DIM",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 5,
+      "category": "annotation"
+    },
+    {
+      "name": "TABLE",
+      "color": 7,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 2,
+      "category": "table"
+    },
+    {
+      "name": "TITLE",
+      "color": 7,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 5,
+      "category": "titleblock"
+    }
+  ],
+  "entities": [
+    {
+      "type": "INSERT",
+      "handle": "2000",
+      "layer": "TITLE",
+      "space": "Layout-Catalog",
+      "block": "TK-A3",
+      "attribs": {
+        "图号": "H-001",
+        "图名": "图纸目录"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "2001",
+      "layer": "TITLE",
+      "space": "Layout-Plan",
+      "block": "TK-A3",
+      "attribs": {
+        "图号": "H-101",
+        "图名": "一层风管平面图"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "2002",
+      "layer": "TITLE",
+      "space": "Layout-System",
+      "block": "TK-A3",
+      "attribs": {
+        "图号": "H-201",
+        "图名": "空调系统图"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "2003",
+      "layer": "TITLE",
+      "space": "Layout-Detail",
+      "block": "TK-A3",
+      "attribs": {
+        "图号": "H-301",
+        "图名": "机房大样图"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "2004",
+      "layer": "TITLE",
+      "space": "Layout-Schedule",
+      "block": "TK-A3",
+      "attribs": {
+        "图号": "H-401",
+        "图名": "设备表"
+      }
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "2005",
+      "layer": "WALL",
+      "space": "Model",
+      "bbox": [
+        0,
+        0,
+        12000,
+        8000
+      ]
+    },
+    {
+      "type": "INSERT",
+      "handle": "2006",
+      "layer": "HVAC",
+      "block": "AHU1",
+      "attribs": {
+        "风量": "5000"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "2007",
+      "layer": "HVAC",
+      "block": "FC1",
+      "attribs": {
+        "风量": "1200"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "2008",
+      "layer": "DUCT",
+      "block": "SD",
+      "attribs": {
+        "规格": "400x200"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "2009",
+      "layer": "DUCT",
+      "block": "RD",
+      "attribs": {
+        "规格": "600x300"
+      }
+    },
+    {
+      "type": "TEXT",
+      "handle": "200A",
+      "layer": "TEXT",
+      "text": "空调机组AHU1"
+    },
+    {
+      "type": "TEXT",
+      "handle": "200B",
+      "layer": "TEXT",
+      "text": "风机盘管FC1"
+    },
+    {
+      "type": "TEXT",
+      "handle": "200C",
+      "layer": "TEXT",
+      "text": "送风口SD"
+    },
+    {
+      "type": "TEXT",
+      "handle": "200D",
+      "layer": "TEXT",
+      "text": "回风口RD"
+    },
+    {
+      "type": "TEXT",
+      "handle": "200E",
+      "layer": "TEXT",
+      "text": "AHU1"
+    },
+    {
+      "type": "TEXT",
+      "handle": "200F",
+      "layer": "TEXT",
+      "text": "FC1"
+    },
+    {
+      "type": "TEXT",
+      "handle": "2010",
+      "layer": "TEXT",
+      "text": "SD"
+    },
+    {
+      "type": "TEXT",
+      "handle": "2011",
+      "layer": "TEXT",
+      "text": "RD"
+    },
+    {
+      "type": "TEXT",
+      "handle": "2012",
+      "layer": "TEXT",
+      "text": "800"
+    },
+    {
+      "type": "TEXT",
+      "handle": "2013",
+      "layer": "TEXT",
+      "text": "320"
+    },
+    {
+      "type": "TEXT",
+      "handle": "2014",
+      "layer": "TEXT",
+      "text": "5000"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "2015",
+      "layer": "DIM"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "2016",
+      "layer": "DIM"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "2017",
+      "layer": "DIM"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "2018",
+      "layer": "DIM"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "2019",
+      "layer": "DIM"
+    },
+    {
+      "type": "ACAD_TABLE",
+      "handle": "201B",
+      "layer": "TABLE"
+    },
+    {
+      "type": "ACAD_TABLE",
+      "handle": "201C",
+      "layer": "TABLE"
+    }
+  ],
+  "blocks": [
+    {
+      "name": "TK-A3",
+      "count": 5,
+      "layer": "TITLE",
+      "has_attributes": true,
+      "attrib_tags": [
+        "图号",
+        "图名",
+        "比例",
+        "日期",
+        "版次",
+        "设计"
+      ]
+    },
+    {
+      "name": "AHU1",
+      "count": 1,
+      "layer": "HVAC",
+      "has_attributes": true,
+      "attrib_tags": [
+        "风量"
+      ]
+    },
+    {
+      "name": "FC1",
+      "count": 6,
+      "layer": "HVAC",
+      "has_attributes": true,
+      "attrib_tags": [
+        "风量"
+      ]
+    },
+    {
+      "name": "SD",
+      "count": 12,
+      "layer": "DUCT",
+      "has_attributes": true,
+      "attrib_tags": [
+        "规格"
+      ]
+    },
+    {
+      "name": "RD",
+      "count": 6,
+      "layer": "DUCT",
+      "has_attributes": true,
+      "attrib_tags": [
+        "规格"
+      ]
+    }
+  ],
+  "texts": [
+    {
+      "handle": "200A",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "空调机组AHU1",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "200B",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "风机盘管FC1",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "200C",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "送风口SD",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "200D",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "回风口RD",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "200E",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "AHU1",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "200F",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "FC1",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "2010",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "SD",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "2011",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "RD",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "2012",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "800",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "2013",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "320",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "2014",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "5000",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    }
+  ],
+  "tables": [
+    {
+      "handle": "201B",
+      "layer": "TABLE",
+      "name": "图纸目录",
+      "row_count": 6,
+      "col_count": 3,
+      "rows": [
+        [
+          "序号",
+          "图号",
+          "图名"
+        ],
+        [
+          "1",
+          "H-001",
+          "图纸目录"
+        ],
+        [
+          "2",
+          "H-101",
+          "一层风管平面图"
+        ],
+        [
+          "3",
+          "H-201",
+          "空调系统图"
+        ],
+        [
+          "4",
+          "H-301",
+          "机房大样图"
+        ],
+        [
+          "5",
+          "H-401",
+          "设备表"
+        ]
+      ],
+      "source": "ACAD_TABLE"
+    },
+    {
+      "handle": "201C",
+      "layer": "TABLE",
+      "name": "设备表",
+      "row_count": 5,
+      "col_count": 4,
+      "rows": [
+        [
+          "编号",
+          "名称",
+          "规格",
+          "数量"
+        ],
+        [
+          "AHU1",
+          "空调机组",
+          "5000m3/h",
+          "1"
+        ],
+        [
+          "FC1",
+          "风机盘管",
+          "1200m3/h",
+          "6"
+        ],
+        [
+          "SD",
+          "送风口",
+          "400x200",
+          "12"
+        ],
+        [
+          "RD",
+          "回风口",
+          "600x300",
+          "6"
+        ]
+      ],
+      "source": "ACAD_TABLE"
+    }
+  ],
+  "dimensions": [
+    {
+      "handle": "2015",
+      "layer": "DIM",
+      "type": "RotatedDimension",
+      "key": "风管宽",
+      "text": "800",
+      "measured": 800,
+      "x": 1000,
+      "y": -500
+    },
+    {
+      "handle": "2016",
+      "layer": "DIM",
+      "type": "RotatedDimension",
+      "key": "风管高",
+      "text": "320",
+      "measured": 320,
+      "x": 1500,
+      "y": -500
+    },
+    {
+      "handle": "2017",
+      "layer": "DIM",
+      "type": "RotatedDimension",
+      "key": "风量",
+      "text": "5000",
+      "measured": 5000,
+      "x": 2000,
+      "y": -500
+    },
+    {
+      "handle": "2018",
+      "layer": "DIM",
+      "type": "RotatedDimension",
+      "key": "层高",
+      "text": "4200",
+      "measured": 4200,
+      "x": 2500,
+      "y": -500
+    },
+    {
+      "handle": "2019",
+      "layer": "DIM",
+      "type": "RotatedDimension",
+      "key": "机房面积",
+      "text": "24",
+      "measured": 24,
+      "x": 3000,
+      "y": -500
+    }
+  ],
+  "rooms": [],
+  "doors": [],
+  "windows": [],
+  "grids": [],
+  "issues": [],
+  "provenance": {
+    "pipeline": "synthetic-complete-drawing-set",
+    "vision_used": false,
+    "model": "",
+    "extractor_version": "1.0.0",
+    "note": "合成完整施工图基准，自检结果，不替代专业审查"
+  }
+}

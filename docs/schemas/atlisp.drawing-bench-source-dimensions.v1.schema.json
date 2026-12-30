@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlisp.cn/schemas/atlisp.drawing-bench-source-dimensions.v1.schema.json",
+  "title": "atlisp.drawing-bench-source-dimensions.v1",
+  "description": "完整施工图基准的独立源尺寸契约：尺寸来自任务书/设计规格/标准等独立来源，禁止从输出图纸或期望 facts 反填。",
+  "type": "object",
+  "required": [
+    "schema",
+    "case_id",
+    "origin",
+    "independent",
+    "provenance",
+    "units",
+    "dimensions"
+  ],
+  "properties": {
+    "schema": {
+      "const": "atlisp.drawing-bench-source-dimensions.v1"
+    },
+    "case_id": {
+      "type": "string"
+    },
+    "origin": {
+      "const": "independent_source"
+    },
+    "independent": {
+      "const": true
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "source_type",
+        "ref"
+      ],
+      "properties": {
+        "source_type": {
+          "enum": [
+            "task_brief",
+            "design_spec",
+            "standard",
+            "manual"
+          ]
+        },
+        "ref": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "units": {
+      "type": "string"
+    },
+    "dimensions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "key",
+          "value",
+          "unit"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "tolerance": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

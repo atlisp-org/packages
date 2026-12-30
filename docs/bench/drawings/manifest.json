@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generated": "2026-12-27",
-  "description": "@lisp AI 识图/绘图基准集清单；私有真实图纸不入库，case 记录输入引用与期望事实。",
+  "generated": "2026-12-30",
+  "description": "@lisp AI 识图/绘图与完整施工图基准集清单；私有真实图纸不入库，case 记录输入引用与期望事实。",
   "cases": [
     {
       "id": "case-001-sample",
@@ -86,6 +86,48 @@
       "name": "合成：基础平面布置图（独立基础 J-1~J-3/基础梁 JLL/地梁 DL/轴网/基础表）识图",
       "discipline": "struct",
       "fixture_kind": "synthetic_sample"
+    },
+    {
+      "id": "case-012-arch-office-complete",
+      "path": "cases/case-012-arch-office-complete",
+      "name": "成套施工图（建筑）：办公楼平面/立面/剖面/门窗表/目录/布局",
+      "discipline": "arch",
+      "fixture_kind": "synthetic_complete_set"
+    },
+    {
+      "id": "case-013-arch-residential-complete",
+      "path": "cases/case-013-arch-residential-complete",
+      "name": "成套施工图（建筑）：住宅标准层平面/立面/剖面/门窗表/目录/布局",
+      "discipline": "arch",
+      "fixture_kind": "synthetic_complete_set"
+    },
+    {
+      "id": "case-014-struct-frame-complete",
+      "path": "cases/case-014-struct-frame-complete",
+      "name": "成套施工图（结构）：基础/梁柱平面/配筋详图/构件表/目录/布局",
+      "discipline": "struct",
+      "fixture_kind": "synthetic_complete_set"
+    },
+    {
+      "id": "case-015-plumb-restroom-complete",
+      "path": "cases/case-015-plumb-restroom-complete",
+      "name": "成套施工图（给排水）：给排水平面/排水系统图/大样/设备材料表/目录",
+      "discipline": "plumb",
+      "fixture_kind": "synthetic_complete_set"
+    },
+    {
+      "id": "case-016-hvac-duct-complete",
+      "path": "cases/case-016-hvac-duct-complete",
+      "name": "成套施工图（暖通）：风管平面/空调系统图/机房大样/设备表/目录",
+      "discipline": "hvac",
+      "fixture_kind": "synthetic_complete_set"
+    },
+    {
+      "id": "case-017-elec-lighting-complete",
+      "path": "cases/case-017-elec-lighting-complete",
+      "name": "成套施工图（电气）：照明平面/配电系统图/防雷接地/负荷表/目录",
+      "discipline": "elec",
+      "fixture_kind": "synthetic_complete_set"
     }
   ]
 }

@@ -1,0 +1,54 @@
+{
+  "schema": "atlisp.drawing-bench-source-dimensions.v1",
+  "case_id": "case-016-hvac-duct-complete",
+  "origin": "independent_source",
+  "independent": true,
+  "provenance": {
+    "source_type": "task_brief",
+    "ref": "任务书：一层空调风管 800×320，机组 5000m3/h，层高 4.2m，机房 24m²",
+    "note": "独立源尺寸来自任务书/设计规格，严格与输出 facts 反填分离"
+  },
+  "units": "mm",
+  "dimensions": [
+    {
+      "id": "D1",
+      "key": "风管宽",
+      "value": 800,
+      "unit": "mm",
+      "kind": "linear",
+      "tolerance": 1
+    },
+    {
+      "id": "D2",
+      "key": "风管高",
+      "value": 320,
+      "unit": "mm",
+      "kind": "linear",
+      "tolerance": 1
+    },
+    {
+      "id": "D3",
+      "key": "风量",
+      "value": 5000,
+      "unit": "mm",
+      "kind": "numeric",
+      "tolerance": 1
+    },
+    {
+      "id": "D4",
+      "key": "层高",
+      "value": 4200,
+      "unit": "mm",
+      "kind": "linear",
+      "tolerance": 1
+    },
+    {
+      "id": "D5",
+      "key": "机房面积",
+      "value": 24,
+      "unit": "mm",
+      "kind": "area",
+      "tolerance": 1
+    }
+  ]
+}

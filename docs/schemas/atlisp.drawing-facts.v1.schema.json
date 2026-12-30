@@ -389,6 +389,9 @@
           "type": {
             "type": "string"
           },
+          "key": {
+            "type": "string"
+          },
           "text": {
             "type": [
               "string",

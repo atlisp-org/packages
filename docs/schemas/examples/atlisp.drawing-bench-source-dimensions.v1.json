@@ -1,0 +1,22 @@
+{
+  "schema": "atlisp.drawing-bench-source-dimensions.v1",
+  "case_id": "case-example-complete",
+  "origin": "independent_source",
+  "independent": true,
+  "provenance": {
+    "source_type": "task_brief",
+    "ref": "docs/bench/drawings/cases/case-example-complete/source-dimensions.json",
+    "note": "示例尺寸来自任务书，不从图纸输出反填"
+  },
+  "units": "mm",
+  "dimensions": [
+    {
+      "id": "D1",
+      "key": "总长",
+      "value": 12000,
+      "unit": "mm",
+      "kind": "linear",
+      "tolerance": 1
+    }
+  ]
+}

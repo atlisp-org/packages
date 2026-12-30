@@ -1595,6 +1595,143 @@
       "verification_layer": [
         "offline"
       ]
+    },
+    "at-library:ai-frame": {
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-library/templates.lsp",
+          "note": "优先调用既有 at-library:frame 复用图框库模板，支持 opts 自定义块名/模板文件并返回 template_source/template_version/degraded"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/library-templates.lsp",
+          "note": "覆盖自定义块名、重复块定义不新增、缺失自定义块显式降级与实体返回"
+        }
+      ],
+      "limitations": [
+        "仅完成离线源码/自测脚本审查；未在真机 CAD 验证图框库模板实际插入与跨平台块定义行为"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行 at-library:ai-frame 并归档块定义/实体证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "at-library:ai-legend": {
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-library/templates.lsp",
+          "note": "调用既有 at-library:legend 生成图例，支持 opts 自定义块名表并返回来源/版本/行数据/图元"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/library-templates.lsp",
+          "note": "覆盖图例含自定义块名、来源/版本非空与显式块名列表"
+        }
+      ],
+      "limitations": [
+        "仅完成离线源码/自测脚本审查；未在真机 CAD 验证布局块扫描与图例绘制兼容性"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行 at-library:ai-legend 并校验图例内容与定制块名"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "at-library:ai-bom": {
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-library/templates.lsp",
+          "note": "调用既有 at-library:bom 生成标准件明细表，返回来源/版本/行数据/图元"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/library-templates.lsp",
+          "note": "覆盖明细表含自定义块名与来源/版本非空"
+        }
+      ],
+      "limitations": [
+        "仅完成离线源码/自测脚本审查；未在真机 CAD 验证明细表行汇总与绘制兼容性"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行 at-library:ai-bom 并校验行数据与图元"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "at-library:ai-standard-node": {
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-library/templates.lsp",
+          "note": "复用 std-details 的 std:find/std:insert 插入标准节点，返回节点来源/版本，缺失/库不可用时显式降级"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/library-templates.lsp",
+          "note": "覆盖缺失标准节点返回 degraded=T 与 reason=template-missing（不联网）"
+        }
+      ],
+      "limitations": [
+        "仅完成离线源码/自测脚本审查；未在真机 CAD 验证标准节点库加载与几何插入"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行 at-library:ai-standard-node 并归档节点几何证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@pm:ai-insert-frame-ex": {
+      "maturity": "pilot",
+      "requires": [
+        "at-library:ai-frame"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-pm/insert-frame.lsp",
+          "note": "优先复用 at-library:ai-frame 图库/自定义块图框，缺失时显式降级到既有 @pm:ai-insert-frame 并保留降级原因"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/library-templates.lsp",
+          "note": "覆盖自定义块复用与缺失自定义块显式降级到既有图框入口"
+        }
+      ],
+      "limitations": [
+        "仅完成离线源码/自测脚本审查；未在真机 CAD 验证 at-pm 图框配置复用与降级路径"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行 @pm:ai-insert-frame-ex 并校验降级原因与图元"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
     }
   }
 }

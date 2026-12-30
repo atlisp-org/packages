@@ -679,12 +679,172 @@
                   (setq ents (append ents (list e)))))))))
   ents)
 
+;; ==================== 图库模板复用（图框/图例/明细表/标准节点） ====================
+
+(defun at-arch:plan-try-require (ns / res)
+  "内部：尝试加载命名空间，失败返回 nil（不弹窗、不中断）。"
+  "T 或 nil"
+  "(at-arch:plan-try-require 'at-library:*)"
+  (setq res (vl-catch-all-apply 'require (list ns)))
+  (if (vl-catch-all-error-p res) nil T))
+
+(defun at-arch:plan-tpl-degrade (kind reason / res)
+  "内部：构造模板缺失/降级结果 alist（保留来源/版本字段）。"
+  "alist"
+  "(at-arch:plan-tpl-degrade \"frame\" \"template-missing\")"
+  (list (cons "schema" "atlisp.template-result.v1")
+        (cons "kind" kind)
+        (cons "template_source" "none")
+        (cons "template_version" "")
+        (cons "source" "none")
+        (cons "version" "")
+        (cons "degraded" T)
+        (cons "degraded_reason" reason)
+        (cons "reason" reason)
+        (cons "entities" nil)))
+
+(defun at-arch:plan-templates (spec base / frame-cfg legend-cfg bom-cfg nodes
+                               items item id pt scale res fpt lpt bpt results
+                               degraded node-res tr)
+  "内部：按 spec 可选 template/frame/legend/bom/nodes 调用 at-library 模板入口。
+返回 ((templates . ((frame . res)...)) (degraded . (原因表...)))。"
+  "alist"
+  "(at-arch:plan-templates spec '(0 0))"
+  (setq frame-cfg (at-arch:plan-opt spec "frame" nil)
+        legend-cfg (at-arch:plan-opt spec "legend" nil)
+        bom-cfg (at-arch:plan-opt spec "bom" nil)
+        nodes (at-arch:plan-opt spec "nodes"
+                (at-arch:plan-opt spec "standard-nodes" nil))
+        results nil degraded nil node-res nil)
+  (if (or frame-cfg legend-cfg bom-cfg nodes)
+      (if (null at-library:ai-frame)
+          (at-arch:plan-try-require 'at-library:*)))
+  (if frame-cfg
+      (if (null at-library:ai-frame)
+          (progn
+            (setq tr (at-arch:plan-tpl-degrade "frame" "at-library-unavailable"))
+            (setq results (cons (cons "frame" tr) results)
+                  degraded (cons (list (cons "kind" "frame")
+                                       (cons "reason" "at-library-unavailable"))
+                                 degraded)))
+          (progn
+            (setq fpt (if (listp frame-cfg)
+                          (at-arch:plan-opt frame-cfg "pt" base) base)
+                  tr (vl-catch-all-apply
+                      'at-library:ai-frame
+                      (list (if (listp frame-cfg)
+                                (at-arch:plan-opt frame-cfg "size" "A3")
+                                "A3")
+                            (if (listp frame-cfg)
+                                (at-arch:plan-opt frame-cfg "orient" "横")
+                                "横")
+                            fpt frame-cfg)))
+            (if (vl-catch-all-error-p tr)
+                (setq tr (at-arch:plan-tpl-degrade "frame" "template-call-failed")))
+            (setq results (cons (cons "frame" tr) results))
+            (if (cdr (assoc "degraded" tr))
+                (setq degraded
+                      (cons (list (cons "kind" "frame")
+                                  (cons "reason" (at-arch:plan-str
+                                                  (cdr (assoc "reason" tr)))))
+                            degraded))))))
+  (if legend-cfg
+      (if (null at-library:ai-legend)
+          (progn
+            (setq tr (at-arch:plan-tpl-degrade "legend" "at-library-unavailable"))
+            (setq results (cons (cons "legend" tr) results)
+                  degraded (cons (list (cons "kind" "legend")
+                                       (cons "reason" "at-library-unavailable"))
+                                 degraded)))
+          (progn
+            (setq lpt (if (listp legend-cfg)
+                          (at-arch:plan-opt legend-cfg "pt" base) base)
+                  tr (vl-catch-all-apply 'at-library:ai-legend
+                                         (list lpt legend-cfg)))
+            (if (vl-catch-all-error-p tr)
+                (setq tr (at-arch:plan-tpl-degrade "legend" "template-call-failed")))
+            (setq results (cons (cons "legend" tr) results))
+            (if (cdr (assoc "degraded" tr))
+                (setq degraded
+                      (cons (list (cons "kind" "legend")
+                                  (cons "reason" (at-arch:plan-str
+                                                  (cdr (assoc "reason" tr)))))
+                            degraded))))))
+  (if bom-cfg
+      (if (null at-library:ai-bom)
+          (progn
+            (setq tr (at-arch:plan-tpl-degrade "bom" "at-library-unavailable"))
+            (setq results (cons (cons "bom" tr) results)
+                  degraded (cons (list (cons "kind" "bom")
+                                       (cons "reason" "at-library-unavailable"))
+                                 degraded)))
+          (progn
+            (setq bpt (if (listp bom-cfg)
+                          (at-arch:plan-opt bom-cfg "pt" base) base)
+                  tr (vl-catch-all-apply 'at-library:ai-bom
+                                         (list bpt bom-cfg)))
+            (if (vl-catch-all-error-p tr)
+                (setq tr (at-arch:plan-tpl-degrade "bom" "template-call-failed")))
+            (setq results (cons (cons "bom" tr) results))
+            (if (cdr (assoc "degraded" tr))
+                (setq degraded
+                      (cons (list (cons "kind" "bom")
+                                  (cons "reason" (at-arch:plan-str
+                                                  (cdr (assoc "reason" tr)))))
+                            degraded))))))
+  (if nodes
+      (progn
+        (if (not (listp nodes)) (setq nodes (list nodes)))
+        (if (null at-library:ai-standard-node)
+            (progn
+              (setq node-res
+                    (list (at-arch:plan-tpl-degrade
+                           "standard-node" "at-library-unavailable"))
+                    degraded
+                    (cons (list (cons "kind" "standard-node")
+                                (cons "reason" "at-library-unavailable"))
+                          degraded)))
+            (progn
+              (foreach item nodes
+                (if (stringp item)
+                    (setq id item pt base scale 1.0)
+                    (progn
+                      (setq id (at-arch:plan-opt item "id"
+                                 (at-arch:plan-opt item "ref" nil))
+                            pt (at-arch:plan-opt item "pt" base)
+                            scale (at-arch:plan-opt item "scale" 1.0))))
+                (if (and id (stringp id) (/= id ""))
+                    (progn
+                      (setq tr (vl-catch-all-apply
+                                'at-library:ai-standard-node
+                                (list id pt scale item)))
+                      (if (vl-catch-all-error-p tr)
+                          (setq tr (at-arch:plan-tpl-degrade
+                                    "standard-node" "template-call-failed")))
+                      (setq node-res (append node-res (list tr)))
+                      (if (cdr (assoc "degraded" tr))
+                          (setq degraded
+                                (cons (list (cons "kind" "standard-node")
+                                            (cons "id" id)
+                                            (cons "reason"
+                                                  (at-arch:plan-str
+                                                   (cdr (assoc "reason" tr)))))
+                                      degraded))))
+                    (setq node-res
+                          (append node-res
+                                  (list (at-arch:plan-tpl-degrade
+                                         "standard-node" "template-missing"))))))))
+        (setq results (cons (cons "nodes" node-res) results))))
+  (list (cons "templates" (reverse results))
+        (cons "degraded" (reverse degraded))))
+
 ;; ==================== 组合入口 ====================
 
 (defun at-arch:ai-arch-plan (spec pt / project sheet title base gridres grid ents
                              walls rooms doors windows stairs north tblres tbl
                              model dims dim x y tx ty ox oy cur i sp declared
-                             diments gridinfo sp1 sp2)
+                             diments gridinfo sp1 sp2 tplres tpls tpldeg tr key
+                             tpl-frame tpl-legend tpl-bom tpl-nodes)
   "AI 入口：按参数生成完整建筑平面施工图（轴网/墙/门窗/房间/楼梯 + 轴号/
 尺寸链/房间名与面积/门窗编号/指北针/门窗表），所有实体写 AT_ARCH XDATA。
 spec 为字符串键 alist：project/sheet/title/grid/walls/rooms/doors/windows/
@@ -799,6 +959,19 @@ stairs/table-pt/north-pt。pt 为平面基点（nil 取 (0 0 0)）。
               tbl (car tblres)
               model (cadr tblres))
         (setq ents (append ents tbl))
+        ;; 可选：图框 / 图例 / 明细表 / 标准节点模板复用（at-library 已有能力）
+        (setq tplres (at-arch:plan-templates spec base)
+              tpls (cdr (assoc "templates" tplres))
+              tpldeg (cdr (assoc "degraded" tplres))
+              tpl-frame (cdr (assoc "frame" tpls))
+              tpl-legend (cdr (assoc "legend" tpls))
+              tpl-bom (cdr (assoc "bom" tpls))
+              tpl-nodes (cdr (assoc "nodes" tpls)))
+        (foreach key '("frame" "legend" "bom")
+          (setq tr (cdr (assoc key tpls)))
+          (if tr (setq ents (append ents (cdr (assoc "entities" tr))))))
+        (foreach tr tpl-nodes
+          (if tr (setq ents (append ents (cdr (assoc "entities" tr))))))
         (setq ents (at-arch:plan-unique (vl-remove nil ents)))
         (list (cons "title" title)
               (cons "project" project)
@@ -809,7 +982,13 @@ stairs/table-pt/north-pt。pt 为平面基点（nil 取 (0 0 0)）。
               (cons "table" (if tbl (car tbl) nil))
               (cons "table-model" model)
               (cons "dimensions" diments)
-              (cons "degraded" nil)))))
+              (cons "templates" tpls)
+              (cons "frame" tpl-frame)
+              (cons "legend" tpl-legend)
+              (cons "bom" tpl-bom)
+              (cons "nodes" tpl-nodes)
+              (cons "degraded" (if tpldeg T nil))
+              (cons "degraded_reasons" tpldeg)))))
 
 (defun at-arch:ai-arch-drawing (spec pt / r)
   "AI 入口：建筑平面施工图组合入口的别名（委托 ai-arch-plan）。"

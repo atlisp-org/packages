@@ -1,0 +1,54 @@
+{
+  "schema": "atlisp.drawing-bench-source-dimensions.v1",
+  "case_id": "case-014-struct-frame-complete",
+  "origin": "independent_source",
+  "independent": true,
+  "provenance": {
+    "source_type": "task_brief",
+    "ref": "任务书：二层框架结构，轴距 6.0m/跨度 8.0m，柱 600×600，梁高 600，基础埋深 1.5m",
+    "note": "独立源尺寸来自任务书/设计规格，严格与输出 facts 反填分离"
+  },
+  "units": "mm",
+  "dimensions": [
+    {
+      "id": "D1",
+      "key": "轴距",
+      "value": 6000,
+      "unit": "mm",
+      "kind": "linear",
+      "tolerance": 1
+    },
+    {
+      "id": "D2",
+      "key": "跨度",
+      "value": 8000,
+      "unit": "mm",
+      "kind": "linear",
+      "tolerance": 1
+    },
+    {
+      "id": "D3",
+      "key": "柱截面",
+      "value": 600,
+      "unit": "mm",
+      "kind": "linear",
+      "tolerance": 1
+    },
+    {
+      "id": "D4",
+      "key": "梁高",
+      "value": 600,
+      "unit": "mm",
+      "kind": "linear",
+      "tolerance": 1
+    },
+    {
+      "id": "D5",
+      "key": "基础埋深",
+      "value": 1500,
+      "unit": "mm",
+      "kind": "linear",
+      "tolerance": 1
+    }
+  ]
+}

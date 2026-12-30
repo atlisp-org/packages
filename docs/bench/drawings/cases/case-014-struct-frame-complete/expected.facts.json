@@ -1,0 +1,669 @@
+{
+  "schema": "atlisp.drawing-facts.v1",
+  "generated": "2026-12-30T10:00:00+08:00",
+  "source": {
+    "drawing": "case-014-struct-frame-complete.dwg",
+    "path": null,
+    "units": "mm",
+    "scale": "1:100",
+    "cad_platform": "synthetic",
+    "cad_version": "bench-v1",
+    "extractor": "synthetic",
+    "extractor_version": "1.0.0",
+    "privacy": {}
+  },
+  "summary": {
+    "entity_count": 25,
+    "layer_count": 8,
+    "block_count": 5,
+    "frame_count": 5,
+    "text_count": 8,
+    "dimension_count": 5,
+    "table_count": 2,
+    "room_count": 0,
+    "door_count": 0,
+    "window_count": 0,
+    "issue_count": 0
+  },
+  "frames": [
+    {
+      "name": "TK-A3-01",
+      "handle": "2000",
+      "layout": "Layout-Catalog",
+      "bbox": [
+        0,
+        0,
+        420,
+        297
+      ],
+      "scale": "1:100",
+      "titleblock": {
+        "图号": "S-001",
+        "图名": "结构设计总说明",
+        "比例": "1:100",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      },
+      "confidence": 1.0
+    },
+    {
+      "name": "TK-A3-02",
+      "handle": "2001",
+      "layout": "Layout-Plan",
+      "bbox": [
+        450,
+        0,
+        870,
+        297
+      ],
+      "scale": "1:100",
+      "titleblock": {
+        "图号": "S-101",
+        "图名": "基础平面图",
+        "比例": "1:100",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      },
+      "confidence": 1.0
+    },
+    {
+      "name": "TK-A3-03",
+      "handle": "2002",
+      "layout": "Layout-Plan2",
+      "bbox": [
+        900,
+        0,
+        1320,
+        297
+      ],
+      "scale": "1:100",
+      "titleblock": {
+        "图号": "S-201",
+        "图名": "二层梁柱平面图",
+        "比例": "1:100",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      },
+      "confidence": 1.0
+    },
+    {
+      "name": "TK-A3-04",
+      "handle": "2003",
+      "layout": "Layout-Detail",
+      "bbox": [
+        1350,
+        0,
+        1770,
+        297
+      ],
+      "scale": "1:20",
+      "titleblock": {
+        "图号": "S-301",
+        "图名": "梁柱配筋详图",
+        "比例": "1:20",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      },
+      "confidence": 1.0
+    },
+    {
+      "name": "TK-A3-05",
+      "handle": "2004",
+      "layout": "Layout-Schedule",
+      "bbox": [
+        1800,
+        0,
+        2220,
+        297
+      ],
+      "scale": "1:50",
+      "titleblock": {
+        "图号": "S-401",
+        "图名": "构件表",
+        "比例": "1:50",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      },
+      "confidence": 1.0
+    }
+  ],
+  "layers": [
+    {
+      "name": "WALL",
+      "color": 7,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 2,
+      "category": "struct"
+    },
+    {
+      "name": "COLUMN",
+      "color": 1,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 4,
+      "category": "struct"
+    },
+    {
+      "name": "BEAM",
+      "color": 5,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 4,
+      "category": "struct"
+    },
+    {
+      "name": "ROOM",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 0,
+      "category": "annotation"
+    },
+    {
+      "name": "TEXT",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 8,
+      "category": "annotation"
+    },
+    {
+      "name": "DIM",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 5,
+      "category": "annotation"
+    },
+    {
+      "name": "TABLE",
+      "color": 7,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 2,
+      "category": "table"
+    },
+    {
+      "name": "TITLE",
+      "color": 7,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 5,
+      "category": "titleblock"
+    }
+  ],
+  "entities": [
+    {
+      "type": "INSERT",
+      "handle": "2000",
+      "layer": "TITLE",
+      "space": "Layout-Catalog",
+      "block": "TK-A3",
+      "attribs": {
+        "图号": "S-001",
+        "图名": "结构设计总说明"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "2001",
+      "layer": "TITLE",
+      "space": "Layout-Plan",
+      "block": "TK-A3",
+      "attribs": {
+        "图号": "S-101",
+        "图名": "基础平面图"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "2002",
+      "layer": "TITLE",
+      "space": "Layout-Plan2",
+      "block": "TK-A3",
+      "attribs": {
+        "图号": "S-201",
+        "图名": "二层梁柱平面图"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "2003",
+      "layer": "TITLE",
+      "space": "Layout-Detail",
+      "block": "TK-A3",
+      "attribs": {
+        "图号": "S-301",
+        "图名": "梁柱配筋详图"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "2004",
+      "layer": "TITLE",
+      "space": "Layout-Schedule",
+      "block": "TK-A3",
+      "attribs": {
+        "图号": "S-401",
+        "图名": "构件表"
+      }
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "2005",
+      "layer": "WALL",
+      "space": "Model",
+      "bbox": [
+        0,
+        0,
+        12000,
+        8000
+      ]
+    },
+    {
+      "type": "INSERT",
+      "handle": "2006",
+      "layer": "COLUMN",
+      "block": "KZ1",
+      "attribs": {
+        "截面": "600x600"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "2007",
+      "layer": "COLUMN",
+      "block": "KZ2",
+      "attribs": {
+        "截面": "500x500"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "2008",
+      "layer": "BEAM",
+      "block": "KL1",
+      "attribs": {
+        "截面": "300x600"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "2009",
+      "layer": "BEAM",
+      "block": "L1",
+      "attribs": {
+        "截面": "250x500"
+      }
+    },
+    {
+      "type": "TEXT",
+      "handle": "200A",
+      "layer": "TEXT",
+      "text": "KZ1"
+    },
+    {
+      "type": "TEXT",
+      "handle": "200B",
+      "layer": "TEXT",
+      "text": "KZ2"
+    },
+    {
+      "type": "TEXT",
+      "handle": "200C",
+      "layer": "TEXT",
+      "text": "KL1"
+    },
+    {
+      "type": "TEXT",
+      "handle": "200D",
+      "layer": "TEXT",
+      "text": "L1"
+    },
+    {
+      "type": "TEXT",
+      "handle": "200E",
+      "layer": "TEXT",
+      "text": "框架柱"
+    },
+    {
+      "type": "TEXT",
+      "handle": "200F",
+      "layer": "TEXT",
+      "text": "6000"
+    },
+    {
+      "type": "TEXT",
+      "handle": "2010",
+      "layer": "TEXT",
+      "text": "8000"
+    },
+    {
+      "type": "TEXT",
+      "handle": "2011",
+      "layer": "TEXT",
+      "text": "600"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "2012",
+      "layer": "DIM"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "2013",
+      "layer": "DIM"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "2014",
+      "layer": "DIM"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "2015",
+      "layer": "DIM"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "2016",
+      "layer": "DIM"
+    },
+    {
+      "type": "ACAD_TABLE",
+      "handle": "2018",
+      "layer": "TABLE"
+    },
+    {
+      "type": "ACAD_TABLE",
+      "handle": "2019",
+      "layer": "TABLE"
+    }
+  ],
+  "blocks": [
+    {
+      "name": "TK-A3",
+      "count": 5,
+      "layer": "TITLE",
+      "has_attributes": true,
+      "attrib_tags": [
+        "图号",
+        "图名",
+        "比例",
+        "日期",
+        "版次",
+        "设计"
+      ]
+    },
+    {
+      "name": "KZ1",
+      "count": 4,
+      "layer": "COLUMN",
+      "has_attributes": true,
+      "attrib_tags": [
+        "截面"
+      ]
+    },
+    {
+      "name": "KZ2",
+      "count": 4,
+      "layer": "COLUMN",
+      "has_attributes": true,
+      "attrib_tags": [
+        "截面"
+      ]
+    },
+    {
+      "name": "KL1",
+      "count": 4,
+      "layer": "BEAM",
+      "has_attributes": true,
+      "attrib_tags": [
+        "截面"
+      ]
+    },
+    {
+      "name": "L1",
+      "count": 6,
+      "layer": "BEAM",
+      "has_attributes": true,
+      "attrib_tags": [
+        "截面"
+      ]
+    }
+  ],
+  "texts": [
+    {
+      "handle": "200A",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "KZ1",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "200B",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "KZ2",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "200C",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "KL1",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "200D",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "L1",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "200E",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "框架柱",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "200F",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "6000",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "2010",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "8000",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "2011",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "600",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    }
+  ],
+  "tables": [
+    {
+      "handle": "2018",
+      "layer": "TABLE",
+      "name": "图纸目录",
+      "row_count": 6,
+      "col_count": 3,
+      "rows": [
+        [
+          "序号",
+          "图号",
+          "图名"
+        ],
+        [
+          "1",
+          "S-001",
+          "结构设计总说明"
+        ],
+        [
+          "2",
+          "S-101",
+          "基础平面图"
+        ],
+        [
+          "3",
+          "S-201",
+          "二层梁柱平面图"
+        ],
+        [
+          "4",
+          "S-301",
+          "梁柱配筋详图"
+        ],
+        [
+          "5",
+          "S-401",
+          "构件表"
+        ]
+      ],
+      "source": "ACAD_TABLE"
+    },
+    {
+      "handle": "2019",
+      "layer": "TABLE",
+      "name": "构件表",
+      "row_count": 5,
+      "col_count": 4,
+      "rows": [
+        [
+          "编号",
+          "类型",
+          "截面",
+          "数量"
+        ],
+        [
+          "KZ1",
+          "框架柱",
+          "600x600",
+          "4"
+        ],
+        [
+          "KZ2",
+          "框架柱",
+          "500x500",
+          "4"
+        ],
+        [
+          "KL1",
+          "框架梁",
+          "300x600",
+          "4"
+        ],
+        [
+          "L1",
+          "次梁",
+          "250x500",
+          "6"
+        ]
+      ],
+      "source": "ACAD_TABLE"
+    }
+  ],
+  "dimensions": [
+    {
+      "handle": "2012",
+      "layer": "DIM",
+      "type": "RotatedDimension",
+      "key": "轴距",
+      "text": "6000",
+      "measured": 6000,
+      "x": 1000,
+      "y": -500
+    },
+    {
+      "handle": "2013",
+      "layer": "DIM",
+      "type": "RotatedDimension",
+      "key": "跨度",
+      "text": "8000",
+      "measured": 8000,
+      "x": 1500,
+      "y": -500
+    },
+    {
+      "handle": "2014",
+      "layer": "DIM",
+      "type": "RotatedDimension",
+      "key": "柱截面",
+      "text": "600",
+      "measured": 600,
+      "x": 2000,
+      "y": -500
+    },
+    {
+      "handle": "2015",
+      "layer": "DIM",
+      "type": "RotatedDimension",
+      "key": "梁高",
+      "text": "600",
+      "measured": 600,
+      "x": 2500,
+      "y": -500
+    },
+    {
+      "handle": "2016",
+      "layer": "DIM",
+      "type": "RotatedDimension",
+      "key": "基础埋深",
+      "text": "1500",
+      "measured": 1500,
+      "x": 3000,
+      "y": -500
+    }
+  ],
+  "rooms": [],
+  "doors": [],
+  "windows": [],
+  "grids": [],
+  "issues": [],
+  "provenance": {
+    "pipeline": "synthetic-complete-drawing-set",
+    "vision_used": false,
+    "model": "",
+    "extractor_version": "1.0.0",
+    "note": "合成完整施工图基准，自检结果，不替代专业审查"
+  }
+}

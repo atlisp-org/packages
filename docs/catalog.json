@@ -182,8 +182,8 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 16,
-      "defuns": 308,
+      "files": 17,
+      "defuns": 327,
       "ai_entries": 62,
       "menus": 6,
       "namespaces": [
@@ -1636,10 +1636,10 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 5,
-      "defuns": 32,
-      "ai_entries": 2,
-      "menus": 3,
+      "files": 6,
+      "defuns": 45,
+      "ai_entries": 4,
+      "menus": 4,
       "namespaces": [
         "quadrilateral"
       ],
@@ -1676,7 +1676,7 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 2,
-      "defuns": 16,
+      "defuns": 19,
       "ai_entries": 2,
       "menus": 1,
       "namespaces": [
@@ -1696,8 +1696,8 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 3,
-      "defuns": 18,
-      "ai_entries": 0,
+      "defuns": 24,
+      "ai_entries": 2,
       "menus": 1,
       "namespaces": [
         "saw-blade"
@@ -1752,10 +1752,10 @@
       "required": "",
       "locale": "CHS",
       "opensource": "0",
-      "files": 3,
-      "defuns": 2,
+      "files": 2,
+      "defuns": 1,
       "ai_entries": 0,
-      "menus": 10,
+      "menus": 5,
       "namespaces": [
         "stru"
       ],
@@ -1791,7 +1791,7 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 3,
-      "defuns": 8,
+      "defuns": 12,
       "ai_entries": 2,
       "menus": 1,
       "namespaces": [

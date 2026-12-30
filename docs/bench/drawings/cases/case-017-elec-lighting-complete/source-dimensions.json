@@ -1,0 +1,54 @@
+{
+  "schema": "atlisp.drawing-bench-source-dimensions.v1",
+  "case_id": "case-017-elec-lighting-complete",
+  "origin": "independent_source",
+  "independent": true,
+  "provenance": {
+    "source_type": "task_brief",
+    "ref": "任务书：一层照明配电，配电箱 AP1 容量 30kW，6 回路，灯具 12 套，安装高度 2.8m，照度 300lx",
+    "note": "独立源尺寸来自任务书/设计规格，严格与输出 facts 反填分离"
+  },
+  "units": "mm",
+  "dimensions": [
+    {
+      "id": "D1",
+      "key": "配电箱容量",
+      "value": 30,
+      "unit": "mm",
+      "kind": "numeric",
+      "tolerance": 1
+    },
+    {
+      "id": "D2",
+      "key": "回路数",
+      "value": 6,
+      "unit": "mm",
+      "kind": "count",
+      "tolerance": 0
+    },
+    {
+      "id": "D3",
+      "key": "灯具数量",
+      "value": 12,
+      "unit": "mm",
+      "kind": "count",
+      "tolerance": 0
+    },
+    {
+      "id": "D4",
+      "key": "安装高度",
+      "value": 2800,
+      "unit": "mm",
+      "kind": "linear",
+      "tolerance": 1
+    },
+    {
+      "id": "D5",
+      "key": "照度",
+      "value": 300,
+      "unit": "mm",
+      "kind": "numeric",
+      "tolerance": 1
+    }
+  ]
+}

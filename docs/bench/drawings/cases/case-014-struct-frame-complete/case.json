@@ -1,0 +1,153 @@
+{
+  "id": "case-014-struct-frame-complete",
+  "name": "成套施工图（结构）：基础/梁柱平面/配筋详图/构件表/目录/布局",
+  "benchmark_kind": "complete_construction_drawing",
+  "industry": "struct",
+  "drawing_types": [
+    "catalog",
+    "plan",
+    "detail",
+    "schedule"
+  ],
+  "description": "5 张 A3 成套结构施工图：结构设计总说明兼目录 S-001、基础平面图 S-101、二层梁柱平面图 S-201、梁柱配筋详图 S-301、构件表 S-401；含独立源尺寸（轴距 6000/跨度 8000/柱截面 600/梁高 600/基础埋深 1500）。",
+  "drawing": "case-014-struct-frame-complete.dwg（本地合成成套样本，不入库）",
+  "expected_facts": "expected.facts.json",
+  "source_dimensions": "source-dimensions.json",
+  "required_checks": [
+    "sheet.required_present",
+    "sheet.titleblock_fields",
+    "sheet.unique_numbers",
+    "sheet.layout_assigned",
+    "annotation.dimensions_from_source",
+    "annotation.required_texts",
+    "table.required_present",
+    "annotation.struct_labels",
+    "table.rows_match",
+    "table.schedule_matches_drawing",
+    "consistency.catalog_titleblock",
+    "consistency.dimension_text_measured",
+    "consistency.source_dimensions",
+    "delivery.issues_precision_recall",
+    "delivery.layout_delivery",
+    "delivery.provenance",
+    "delivery.summary_exact"
+  ],
+  "required_labels": [
+    "KZ1",
+    "KZ2",
+    "KL1",
+    "L1",
+    "框架柱"
+  ],
+  "required_tables": [
+    "图纸目录",
+    "构件表"
+  ],
+  "sheets": [
+    {
+      "id": "S01",
+      "number": "S-001",
+      "name": "结构设计总说明",
+      "type": "catalog",
+      "scale": "1:100",
+      "layout": "Layout-Catalog",
+      "required": true,
+      "titleblock": {
+        "图号": "S-001",
+        "图名": "结构设计总说明",
+        "比例": "1:100",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      }
+    },
+    {
+      "id": "S02",
+      "number": "S-101",
+      "name": "基础平面图",
+      "type": "plan",
+      "scale": "1:100",
+      "layout": "Layout-Plan",
+      "required": true,
+      "titleblock": {
+        "图号": "S-101",
+        "图名": "基础平面图",
+        "比例": "1:100",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      }
+    },
+    {
+      "id": "S03",
+      "number": "S-201",
+      "name": "二层梁柱平面图",
+      "type": "plan",
+      "scale": "1:100",
+      "layout": "Layout-Plan2",
+      "required": true,
+      "titleblock": {
+        "图号": "S-201",
+        "图名": "二层梁柱平面图",
+        "比例": "1:100",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      }
+    },
+    {
+      "id": "S04",
+      "number": "S-301",
+      "name": "梁柱配筋详图",
+      "type": "detail",
+      "scale": "1:20",
+      "layout": "Layout-Detail",
+      "required": true,
+      "titleblock": {
+        "图号": "S-301",
+        "图名": "梁柱配筋详图",
+        "比例": "1:20",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      }
+    },
+    {
+      "id": "S05",
+      "number": "S-401",
+      "name": "构件表",
+      "type": "schedule",
+      "scale": "1:50",
+      "layout": "Layout-Schedule",
+      "required": true,
+      "titleblock": {
+        "图号": "S-401",
+        "图名": "构件表",
+        "比例": "1:50",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      }
+    }
+  ],
+  "thresholds": {
+    "summary_exact": true,
+    "layers_recall": 1.0,
+    "texts_recall": 1.0,
+    "titleblock_recall": 1.0,
+    "tables_recall": 1.0,
+    "issues_precision": 1.0,
+    "issues_recall": 1.0,
+    "issues_f1": 1.0,
+    "sheet": 1.0,
+    "annotation": 1.0,
+    "table": 1.0,
+    "consistency": 1.0,
+    "delivery": 1.0
+  },
+  "notes": [
+    "完整施工图基准套图：每套 ≥4 张图，含图框/图签/图纸目录/布局声明",
+    "独立源尺寸来自 source-dimensions.json（任务书/设计规格），禁止从输出 facts 反填",
+    "期望事实为合成数据，仅用于评测脚本与契约自检，自检结果不替代专业审查"
+  ]
+}

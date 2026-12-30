@@ -1,0 +1,62 @@
+{
+  "schema": "atlisp.drawing-bench-source-dimensions.v1",
+  "case_id": "case-012-arch-office-complete",
+  "origin": "independent_source",
+  "independent": true,
+  "provenance": {
+    "source_type": "task_brief",
+    "ref": "任务书：办公楼 12m×8m 一层，层高 3.6m，建筑高度 7.2m，一门一窗洞 1.0m/1.5m",
+    "note": "独立源尺寸来自任务书/设计规格，严格与输出 facts 反填分离"
+  },
+  "units": "mm",
+  "dimensions": [
+    {
+      "id": "D1",
+      "key": "总长",
+      "value": 12000,
+      "unit": "mm",
+      "kind": "linear",
+      "tolerance": 1
+    },
+    {
+      "id": "D2",
+      "key": "总宽",
+      "value": 8000,
+      "unit": "mm",
+      "kind": "linear",
+      "tolerance": 1
+    },
+    {
+      "id": "D3",
+      "key": "层高",
+      "value": 3600,
+      "unit": "mm",
+      "kind": "linear",
+      "tolerance": 1
+    },
+    {
+      "id": "D4",
+      "key": "建筑高度",
+      "value": 7200,
+      "unit": "mm",
+      "kind": "linear",
+      "tolerance": 1
+    },
+    {
+      "id": "D5",
+      "key": "门洞宽度",
+      "value": 1000,
+      "unit": "mm",
+      "kind": "linear",
+      "tolerance": 1
+    },
+    {
+      "id": "D6",
+      "key": "窗洞宽度",
+      "value": 1500,
+      "unit": "mm",
+      "kind": "linear",
+      "tolerance": 1
+    }
+  ]
+}

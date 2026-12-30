@@ -1068,15 +1068,13 @@ pt: 表格插入点(nil 不出表)；csvfile: 不合规清单路径(nil 不写�
       (append (reverse rows) (list (list "" "总计" (itoa total))))
     nil))
 
-(defun at-arch:door-window-table (stats pt / matrix)
-  "内部：用 table:make 落门窗统计表 ACAD_TABLE，列宽由 table:make 按内容自适应。
+(defun at-arch:door-window-table (stats pt / model)
+  "内部：由单一表格模型落门窗统计表 ACAD_TABLE，落图后回读校验。
   stats: ((型号 . 数量)...)；pt: 插入点。return: 表格图元或 nil。
   示例: (at-arch:door-window-table '((\"M1\" . 2)) '(0 0 0))"
   (if (and stats pt)
-      (if (setq matrix (at-arch:door-window-matrix stats))
-          (table:make pt "门窗统计表"
-                      (list "序号" "门窗型号" "数量")
-                      matrix))))
+      (if (setq model (at-arch:door-window-model stats nil nil))
+          (at-arch:table-model-write model pt))))
 
 (defun at-arch:ai-door-window-table (sel pt / stats)
   "AI 入口：统计所选门窗块型号数量并用 table:make 落表，无交互、不弹框。
@@ -1309,26 +1307,23 @@ return: alist：rows((楼层 名称 数量 面积)...) / total / items((楼层 �
   (setq matrix (at-arch:area-report-matrix data))
   (append (list (list "楼层" "房间名称" "数量" "面积(㎡)")) matrix))
 
-(defun at-arch:ai-area-summary (sel pt csvfile / spaces data matrix table csv)
+(defun at-arch:ai-area-summary (sel pt csvfile / spaces data matrix model table csv)
   "AI 入口：汇总 TCH_SPACE 建筑面积，按楼层（Z 或编号/名称命名）分组，
 生成 ACAD_TABLE 与 CSV 报告（均为可选，无交互、不弹框）。
 sel: 选择集/图元列表/nil(全图)；pt: 表格插入点(nil 不出表)；
 csvfile: CSV 文件路径(nil 不写文件)。"
-  "alist：rows/total/table/csv；无房间返回 nil"
+  "alist：rows/total/model/table/csv；无房间返回 nil"
   "(at-arch:ai-area-summary nil '(0 0 0) \"/tmp/area.csv\")"
   (setq spaces (at-arch:space-list sel))
   (if spaces
       (progn
         (setq data (at-arch:area-summary-data spaces)
               matrix (at-arch:area-report-matrix data)
+              model (at-arch:area-report-model data nil nil)
               table nil
               csv nil)
-        (if pt
-            (setq table (table:make
-                         pt
-                         "建筑面积汇总表"
-                         (list "楼层" "房间名称" "数量" "面积(㎡)")
-                         matrix)))
+        (if (and pt model)
+            (setq table (at-arch:table-model-write model pt)))
         (if (and (stringp csvfile) (/= csvfile ""))
             (if (at-arch:write-csv
                  csvfile
@@ -1336,6 +1331,7 @@ csvfile: CSV 文件路径(nil 不写文件)。"
                 (setq csv csvfile)))
         (list (cons "rows" (cdr (assoc "rows" data)))
               (cons "total" (cdr (assoc "total" data)))
+              (cons "model" model)
               (cons "table" table)
               (cons "csv" csv)))))
 

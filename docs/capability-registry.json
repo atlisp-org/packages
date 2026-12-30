@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-30T18:21:17+08:00",
+    "generated": "2026-12-30T18:35:03+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -1857,12 +1857,12 @@
         "csvfile"
       ],
       "source_file": "at-arch/at-arch.lsp",
-      "line": 1312,
+      "line": 1310,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
       "doc": "AI 入口：汇总 TCH_SPACE 建筑面积，按楼层（Z 或编号/名称命名）分组，\n生成 ACAD_TABLE 与 CSV 报告（均为可选，无交互、不弹框）。\nsel: 选择集/图元列表/nil(全图)；pt: 表格插入点(nil 不出表)；\ncsvfile: CSV 文件路径(nil 不写文件)。",
-      "returns": "alist：rows/total/table/csv；无房间返回 nil",
+      "returns": "alist：rows/total/model/table/csv；无房间返回 nil",
       "example": "(at-arch:ai-area-summary nil '(0 0 0) \"/tmp/area.csv\")",
       "maturity": "reference_only",
       "requires": [],
@@ -2295,9 +2295,9 @@
         "pt"
       ],
       "source_file": "at-arch/at-arch.lsp",
-      "line": 1081,
+      "line": 1079,
       "interactive": false,
-      "write": false,
+      "write": true,
       "origin": "pkg-files",
       "doc": "AI 入口：统计所选门窗块型号数量并用 table:make 落表，无交互、不弹框。\n  sel: 选择集 / 图元列表 / nil(全图 INSERT)；pt: 表格插入点。",
       "returns": "表格图元；无门窗、pt 为 nil 或表格生成失败返回 nil。",

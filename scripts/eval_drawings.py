@@ -151,6 +151,17 @@ def eval_facts(pred, exp, thresholds):
             exp_rows = [[norm(c) for c in row] for row in et.get("rows", [])]
             pred_rows = [[norm(c) for c in row] for row in pt.get("rows", [])]
             ok = exp_rows == pred_rows
+        if ok and pt.get("truncated") is True:
+            ok = False
+            warnings.append(f"表格 {et.get('name')!r} 标记 truncated=true（疑似静默截断）")
+        if ok and pt.get("rows") is not None:
+            if pt.get("row_count") != len(pt.get("rows", [])):
+                ok = False
+                warnings.append(f"表格 {et.get('name')!r} row_count 与 rows 长度不一致")
+        if ok and et.get("model_hash") is not None:
+            if norm(pt.get("model_hash")) != norm(et.get("model_hash")):
+                ok = False
+                warnings.append(f"表格 {et.get('name')!r} model_hash 不一致（模型-图面未对齐）")
         if ok:
             table_hit += 1
     if table_total:

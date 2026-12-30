@@ -17,6 +17,7 @@
             "column"
             "wall"
             "win"
+            "table-model"
             "energy"
             "stair"
             "symbol"

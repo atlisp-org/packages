@@ -19,6 +19,7 @@
 | `atlisp.library-reuse.v1` | `at-library:ai-reuse-report` | 图块复用报告 |
 | `atlisp.library-scan-diff.v1` | `at-library:ai-local-scan-diff` | 本地图库增量扫描 |
 | `atlisp.library-audit.v1` | `at-library:ai-library-audit-export` | 图库健康报告 |
+| `atlisp.table-model.v1` | `at-arch:table-model-build/sync` | 施工图表格单一模型（门窗/面积/材料/设备/负荷/配筋/目录/说明/图例）：模型→ACAD_TABLE→回读对齐，禁止静默截断 |
 | `atlisp.drawing-facts.v1` | （新增）识图事实统一契约：实体/图层/图签/文字/表格/尺寸/房间门窗轴网/带证据问题 | AI 识图/审查基准与下游消费（见 `docs/ai-drawing-vision-plan.md`、`docs/bench/drawings/`） |
 | `atlisp.design-spec.v1` | （新增）专业绘图中间规格：意图/图幅/图层/构件/约束/检查 | Spec → at-* 包执行 → 验证闭环 |
 | `atlisp.capability.v1` | `scripts/gen_capability_registry.py` → `docs/capability-registry.json` | 能力注册中心：`meta/packages/entries`，从 pkg.lsp 与 `(defun ns:ai-*)` 抽取并合并 `docs/capability-governance.json` 治理台账（maturity/requires/evidence/limitations/to_verify/verification_layer/registered；`verified` 必须有可追溯 evidence 与 limitations；新增能力先登记后实现） |

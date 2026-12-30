@@ -368,6 +368,22 @@
           },
           "source": {
             "type": "string"
+          },
+          "model_key": {
+            "type": "string"
+          },
+          "model_hash": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "aligned": {
+            "type": "boolean"
+          },
+          "truncated": {
+            "type": "boolean"
           }
         }
       }

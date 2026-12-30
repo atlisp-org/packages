@@ -99,40 +99,42 @@ Agent 最小修复（≤2 次）→ 失败回滚 → 输出已验证/未验证�
 
 ## 4. 可执行计划项
 
+> 说明：下表最后列为该计划项的**主仓**（worker 排期时目标 worktree 仓库）；跨仓协同项拆成 A/B 两个可独立验收的任务，避免单任务跨仓库无法验证。
+
 ### P0：完整施工图最小闭环（先做“一套完整图能生成、能验证”）
 
-| ID | 目标 | 主要改动 / 位置 | 验收 |
-|---|---|---|---|
-| CD-P0-1 | 建立“完整施工图”基准与检查表 | `packages/docs/bench/drawings/` 新增成套施工图 case（建筑平面/立面/剖面/门窗表/图签/目录/布局），扩展 `eval_drawings.py` 输出 sheet/annotation/table/consistency 分项 | 首批 ≥6 套（每套 ≥4 张图）基准；`--validate-only`/`--self-test` 通过；有基线得分报告 |
-| CD-P0-2 | 定义 Sheet Set / 视图 / 关系契约 | `atlisp.design-spec.v2` + `atlisp.sheet-graph.v1`（sheet、view、titleblock、table、annotation、relation），更新 schema/example/validate_schemas.py | schema 校验通过；样例覆盖封面/目录/平面/立面/剖面/表格/图框；缺失字段可定位 |
-| CD-P0-3 | 图框/布局/视口/比例/打印确定性执行 | `at-pm` 图框与目录函数、`mcp-server` 布局/视口/页面设置工具、`at-library` 标准图框；dry-run 输出计划 | 可按 Spec 创建布局、按比例放置视口、回填图签字段、生成图纸目录；失败回滚不残留 |
-| CD-P0-4 | 建筑平面施工图闭环 | `at-arch` 轴网/墙/门窗/房间/楼梯 + 标注能力；MCP 专业对象适配器接通；Agent Spec 生成 | 给定轴网/房间/门窗参数，生成含轴号、尺寸链、房间名、面积、门窗编号、指北针的平面图；facts 回读核心语义 recall/precision ≥0.9 |
-| CD-P0-5 | 施工图完整性与跨图一致性校验 | `drawing-ai-handlers.js` / `review-handlers.js` / `at-validate`：缺图/缺标注/图表不一致/图号重复/目录图签不一致/比例错误/开口归属等规则 | 规则命中带证据和修复建议；基准集合成错误 100% 检出；误报率有记录；drawing_verify 返回分项结果 |
+| ID | 目标 | 主要改动 / 位置 | 验收 | 主仓 |
+|---|---|---|---|---|
+| CD-P0-1 | 建立“完整施工图”基准与检查表 | `packages/docs/bench/drawings/` 新增成套施工图 case（建筑平面/立面/剖面/门窗表/图签/目录/布局），扩展 `packages/scripts/eval_drawings.py` 输出 sheet/annotation/table/consistency 分项 | 首批 ≥6 套（每套 ≥4 张图）基准；`--validate-only`/`--self-test` 通过；有基线得分报告 | packages |
+| CD-P0-2 | 定义 Sheet Set / 视图 / 关系契约 | `atlisp.design-spec.v2` + `atlisp.sheet-graph.v1`（sheet、view、titleblock、table、annotation、relation），更新 schema/example/validate_schemas.py | schema 校验通过；样例覆盖封面/目录/平面/立面/剖面/表格/图框；缺失字段可定位 | packages |
+| CD-P0-3A | 图框/目录/打印确定性执行（包侧） | `at-pm` 图框/图签/目录/批量打印函数补齐无交互 `ai-*` 入口与 dry-run 计划；`at-library` 标准图框；复用 `table:make` | 可按 Spec 创建图框、回填图签字段、生成图纸目录并输出批量打印计划；失败回滚不残留 | packages |
+| CD-P0-3B | 布局/视口/页面设置/图签回填 MCP 工具 | `mcp-server/src/handlers/drawing-ai-handlers.js` / `mcp-tools.js`：布局、视口比例、页面设置、图签属性回填、批量 PDF dry-run + 执行 | MCP 可按 Spec 创建布局、按比例放置视口、回填图签字段；dry-run 列出缺失能力；单测通过 | mcp-server |
+| CD-P0-4A | 建筑平面施工图组合（包侧） | `at-arch` 轴网/墙/门窗/房间/楼梯 + 标注能力串成无交互组合入口：轴号、尺寸链、房间名/面积、门窗编号、指北针、门窗表 | 给定轴网/房间/门窗参数生成完整平面图；facts 回读核心语义 recall/precision ≥0.9；补测试 | packages |
+| CD-P0-4B | MCP 专业对象适配器接通 design_spec_apply | `drawing-ai-handlers.js` `designSpecApply`：墙/轴网/门窗洞口/房间/柱梁板/图框可执行，不支持的返回可解释降级 | 专业对象不再返回 unsupported；执行证据含 handle/bbox；失败回滚；单测覆盖 | mcp-server |
+| CD-P0-5 | 施工图完整性与跨图一致性校验 | `drawing-ai-handlers.js` / `review-handlers.js` / `at-validate` 映射：缺图/缺标注/图表不一致/图号重复/目录图签不一致/比例错误/开口归属等规则 | 规则命中带证据和修复建议；基准集合成错误 100% 检出；误报率有记录；drawing_verify 返回分项结果 | mcp-server |
 
 **P0 出口标准**：至少一条“需求 → 完整小套图（平面 + 门窗表 + 图签 + 目录 + 布局）”端到端流程跑通；基准套图一次生成通过率 ≥80%；失败回滚 100%；假成功 0。
 
 ### P1：施工图深度与专业质量
 
-| ID | 目标 | 主要改动 / 位置 | 验收 |
-|---|---|---|---|
-| CD-P1-1 | 标注规划与避让引擎 | 尺寸链、轴号、房间标注、门窗编号、标高、剖切/索引、引线；文本/标注冲突检测与自动避让 | 标注完整率 ≥95%；重复/漏标/重叠率低于基线阈值；可输出问题清单 |
-| CD-P1-2 | 施工图表格与说明体系 | 门窗表、房间面积表、材料表、设备表、负荷表、配筋表、图纸目录、设计说明/图例模板；`table:make`/ACAD_TABLE 落图 | 表格从 facts 生成，表-图双向一致；修改模型后可同步更新；基准校验通过 |
-| CD-P1-3 | 平立剖、详图与节点大样 | 建筑剖面/楼梯剖面/门窗立面/墙身节点/标准大样库；视图与平面索引关联 | 每个基准套图至少含 1 个剖面/立面 + 2 个节点详图，且索引号与图签/目录一致 |
-| CD-P1-4 | 结构施工图基础 | `at-structure` 基础/柱网/梁板配筋/钢筋表/构件表/框架表；与建筑轴网/柱网共享定位 | 结构平面 + 配筋表/构件表可由 Spec 生成；轴网与建筑一致；核心对象 facts recall/precision ≥0.9 |
-| CD-P1-5 | 机电施工图基础 | 给排水/暖通/电气平面、系统图、立管/回路、设备表；复用 `at-wsad`/`at-hvac`/`at-elec`/`at-bim` | 至少 2 个机电专业可生成“平面 + 系统图/表”；管线/回路连接关系可回读；跨专业轴网一致 |
-| CD-P1-6 | 制图标准与样式适配 | INSUNITS/比例/UCS-WCS/图层命名/线型线宽/文字/标注样式/动态块属性；按 CAD 平台 profile 输出适配结果 | 同一 Spec 在 AutoCAD/ZWCAD/GStarCAD/BricsCAD 冒烟通过；缺标准时不臆造并记录来源 |
+| ID | 目标 | 主要改动 / 位置 | 验收 | 主仓 |
+|---|---|---|---|---|
+| CD-P1-1 | 标注规划与避让引擎 | `at-arch`/`at-text`：尺寸链、轴号、房间标注、门窗编号、标高、剖切/索引、引线；文本/标注冲突检测与自动避让 | 标注完整率 ≥95%；重复/漏标/重叠率低于基线阈值；可输出问题清单 | packages |
+| CD-P1-2 | 施工图表格与说明体系 | `at-arch`/`at-structure`/`at-pm` 等：门窗表、房间面积表、材料表、设备表、负荷表、配筋表、图纸目录、设计说明/图例模板；`table:make`/ACAD_TABLE 落图 | 表格从 facts 生成，表-图双向一致；修改模型后可同步更新；基准校验通过 | packages |
+| CD-P1-3 | 平立剖、详图与节点大样 | `at-arch`/`at-library`/`at-pm`：建筑剖面/楼梯剖面/门窗立面/墙身节点/标准大样库；视图与平面索引关联 | 每个基准套图至少含 1 个剖面/立面 + 2 个节点详图，且索引号与图签/目录一致 | packages |
+| CD-P1-4 | 结构施工图基础 | `at-structure`/`at-arch`：基础/柱网/梁板配筋/钢筋表/构件表/框架表；与建筑轴网/柱网共享定位 | 结构平面 + 配筋表/构件表可由 Spec 生成；轴网与建筑一致；核心对象 facts recall/precision ≥0.9 | packages |
+| CD-P1-5 | 机电施工图基础 | `at-hvac`/`at-elec`/`at-wsad`/`at-bim`：给排水/暖通/电气平面、系统图、立管/回路、设备表 | 至少 2 个机电专业可生成“平面 + 系统图/表”；管线/回路连接关系可回读；跨专业轴网一致 | packages |
+| CD-P1-6 | 制图标准与样式适配 | `mcp-server` standards-readers/review-handlers：INSUNITS/比例/UCS-WCS/图层命名/线型线宽/文字/标注样式/动态块属性；按 CAD 平台 profile 输出适配结果 | 同一 Spec 在 AutoCAD/ZWCAD/GStarCAD/BricsCAD 冒烟通过；缺标准时不臆造并记录来源 | mcp-server |
 
 ### P2：规模化、交付与持续改进
 
-| ID | 目标 | 主要改动 / 位置 | 验收 |
-|---|---|---|---|
-| CD-P2-1 | 标准说明/图例/大样库可配置化 | 将设计说明、通用节点、图例、图框模板做成可引用库（at-library/at-pm/packages 资源） | 新项目可选用标准库并带版本号/来源；模板变更可回归 |
-| CD-P2-2 | 批量图纸集与版本管理 | 多楼层/多子项/多专业批量生成；修订记录、版本号、图号规则；PDF/DWG 批量输出 | 一套 ≥20 张图可一次生成/更新/输出；目录与图签版本一致 |
-| CD-P2-3 | 跨专业协同与碰撞检查 | 建筑-结构-机电轴网/空间/洞口/管线碰撞；开洞与设备占位检查 | 碰撞检查输出证据与修复建议；基准套图误报可控 |
-| CD-P2-4 | 大图纸性能与四平台矩阵 | 大图分页/超时/取消/回滚；AutoCAD/ZWCAD/GStarCAD/BricsCAD 实机矩阵和性能基线 | 大图纸任务不挂死；四平台关键流程通过率 ≥90%，未验证项明确记录 |
-| CD-P2-5 | AI 修复闭环与失败样本库 | 失败样本自动沉淀为基准 case/规则回归；Agent 最小修复 ≤2 次并回滚 | 每次规则更新自动跑回归；失败原因可归类并可追踪到修复任务 |
-
----
+| ID | 目标 | 主要改动 / 位置 | 验收 | 主仓 |
+|---|---|---|---|---|
+| CD-P2-1 | 标准说明/图例/大样库可配置化 | `at-library`/`at-pm`：设计说明、通用节点、图例、图框模板做成可引用库 | 新项目可选用标准库并带版本号/来源；模板变更可回归 | packages |
+| CD-P2-2 | 批量图纸集与版本管理 | `at-pm`：多楼层/多子项/多专业批量生成；修订记录、版本号、图号规则；PDF/DWG 批量输出 | 一套 ≥20 张图可一次生成/更新/输出；目录与图签版本一致 | packages |
+| CD-P2-3 | 跨专业协同与碰撞检查 | `at-bim`/`at-arch`：建筑-结构-机电轴网/空间/洞口/管线碰撞；开洞与设备占位检查 | 碰撞检查输出证据与修复建议；基准套图误报可控 | packages |
+| CD-P2-4 | 大图纸性能与四平台矩阵 | `mcp-server` cad/cad-pool/tests：大图分页/超时/取消/回滚；AutoCAD/ZWCAD/GStarCAD/BricsCAD 实机矩阵和性能基线 | 大图纸任务不挂死；四平台关键流程通过率 ≥90%，未验证项明确记录 | mcp-server |
+| CD-P2-5 | AI 修复闭环与失败样本库 | `agent` cad-designer/verify：失败样本自动沉淀为基准 case/规则回归；Agent 最小修复 ≤2 次并回滚 | 每次规则更新自动跑回归；失败原因可归类并可追踪到修复任务 | agent |
 
 ## 5. 分阶段排期建议
 

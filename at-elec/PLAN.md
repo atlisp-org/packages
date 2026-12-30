@@ -231,3 +231,7 @@
   确认后动态插入并写入属性；取消输入则不插入。插入的设备可直接被
   `@elec:load-stat`（读功率）与回路表（读回路号）统计。
 - 版本 0.1.8。状态：`atlisp-lint` 0 error；离线静态检查通过；CAD 真机 MCP 因 AutoCAD 忙（RPC_E_SERVERCALL_RETRYLATER）未能实测。
+
+## CD-P1-5 电气系统图与回路拓扑（2026-12-30，F7 部分）
+
+- 新增 `elec-system.lsp`：`@elec:ai-system-from-rows` / `@elec:ai-system-diagram` 生成配电箱→回路系统图并写 AT_MEP XDATA，`@elec:ai-mep-topology` 回读节点/回路连接关系，`@elec:ai-mep-selftest` 自测；与给排水/暖通共用轴网与拓扑协议。

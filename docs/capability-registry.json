@@ -1,15 +1,15 @@
 {
   "meta": {
-    "generated": "2026-12-30T18:36:42+08:00",
+    "generated": "2026-12-30T19:45:31+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1181,
+    "entry_count": 1197,
     "maturity_counts": {
       "verified": 3,
       "pilot": 3,
-      "reference_only": 1174,
+      "reference_only": 1190,
       "blocked": 1
     },
     "unregistered_count": 0,
@@ -162,10 +162,10 @@
     },
     {
       "name": "at-elec",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "category": "电气",
       "description": "建筑电气设计工具：回路编号、电缆标注、负荷统计、设备统计与插入等。",
-      "ai_entries": 15
+      "ai_entries": 19
     },
     {
       "name": "at-evac",
@@ -197,10 +197,10 @@
     },
     {
       "name": "at-hvac",
-      "version": "0.0.35",
+      "version": "0.0.36",
       "category": "暖通",
       "description": "暖通系统化绘图工具",
-      "ai_entries": 12
+      "ai_entries": 18
     },
     {
       "name": "at-interior",
@@ -400,10 +400,10 @@
     },
     {
       "name": "at-wsad",
-      "version": "0.0.3",
+      "version": "0.0.4",
       "category": "给排水",
       "description": "建筑给排水专业通用管理系统",
-      "ai_entries": 0
+      "ai_entries": 6
     },
     {
       "name": "at-xdata",
@@ -15823,6 +15823,62 @@
       "verified": false
     },
     {
+      "name": "@elec:ai-mep-selftest",
+      "package": "at-elec",
+      "namespace": "@elec",
+      "local_name": "ai-mep-selftest",
+      "params": [],
+      "source_file": "at-elec/elec-system.lsp",
+      "line": 239,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 自测：由最小回流行生成系统图并回读连接关系，最后清理图元。",
+      "returns": "alist",
+      "example": "(@elec:ai-mep-selftest)",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充离线/CI/真机证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@elec:ai-mep-topology",
+      "package": "at-elec",
+      "namespace": "@elec",
+      "local_name": "ai-mep-topology",
+      "params": [
+        "sel"
+      ],
+      "source_file": "at-elec/elec-system.lsp",
+      "line": 202,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：回读电气系统图写出的 NODE/EDGE 连接关系。\n返回 alist：schema/nodes/edges/connections。",
+      "returns": "alist / nil",
+      "example": "(@elec:ai-mep-topology nil)",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充离线/CI/真机证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
       "name": "@elec:ai-panel-circuits",
       "package": "at-elec",
       "namespace": "@elec",
@@ -15900,6 +15956,66 @@
       "doc": "AI 入口：给已有设备块补充/更新功率与回路号属性，返回块 ename，失败 nil。\n   watt/circuit 为 nil 时保留原属性值（无原值时取模板默认/空串），无交互。\n   示例: (@elec:ai-set-equip-attrs (car (entsel)) 100 \"WL-02\")",
       "returns": "ename 或 nil",
       "example": "(@elec:ai-set-equip-attrs (car (entsel)) 100 \"WL-02\")",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充离线/CI/真机证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@elec:ai-system-diagram",
+      "package": "at-elec",
+      "namespace": "@elec",
+      "local_name": "ai-system-diagram",
+      "params": [
+        "sel",
+        "pt"
+      ],
+      "source_file": "at-elec/elec-system.lsp",
+      "line": 192,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：扫描设备/回路线生成电气系统图（配电箱→回路分支）并写连接关系。\n返回 alist（diagram/degraded/nodes/edges）；无回路数据返回 nil。",
+      "returns": "alist / nil",
+      "example": "(@elec:ai-system-diagram nil '(0 0 0))",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充离线/CI/真机证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@elec:ai-system-from-rows",
+      "package": "at-elec",
+      "namespace": "@elec",
+      "local_name": "ai-system-from-rows",
+      "params": [
+        "rows",
+        "pt"
+      ],
+      "source_file": "at-elec/elec-system.lsp",
+      "line": 124,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：由回路清单行表绘制电气系统图并写 AT_MEP 连接关系。\nrows 为 @elec:ai-circuit-list 同结构 alist 表；pt 为系统图左上起点。\n根节点为配电箱 PANEL，每个非空回路号生成一个分支节点及 PANEL->回路号 边。\n返回 alist：diagram/degraded/nodes/edges。",
+      "returns": "alist / nil",
+      "example": "(@elec:ai-system-from-rows rows '(0 0 0))",
       "maturity": "reference_only",
       "requires": [],
       "evidence": [],
@@ -18800,6 +18916,183 @@
       "doc": "AI 入口：在闭合多段线内绘制螺旋形地暖盘管（无交互）。\n参数:\n  boundary: 闭合多段线图元名\n  spacing: 管间距(mm)，nil 时取配置默认值（150）\n  diameter: 管径(mm)，nil 时取配置默认值（20）",
       "returns": "成功返回生成的多段线图元名；未提供边界、边界不是闭合多段线或绘制失败返回 nil。",
       "example": "(@hvac:ai-floor-heating-spiral (ssname (ssget \"_X\" '((0 . \"LWPOLYLINE\") (70 . 1))) 0) 150 20)",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充离线/CI/真机证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@hvac:ai-mep-drawing",
+      "package": "at-hvac",
+      "namespace": "@hvac",
+      "local_name": "ai-mep-drawing",
+      "params": [
+        "spec",
+        "plan-pt",
+        "sys-pt",
+        "tbl-pt"
+      ],
+      "source_file": "at-hvac/mep.lsp",
+      "line": 510,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：一条命令生成“平面 + 系统图/设备表”，并回读拓扑。返回 alist：\nplan/system/table/topology/degraded/grid。",
+      "returns": "alist / nil",
+      "example": "(@hvac:ai-mep-drawing spec '(0 0 0) '(0 -12000 0) '(16000 0 0))",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充离线/CI/真机证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@hvac:ai-mep-grid-check",
+      "package": "at-hvac",
+      "namespace": "@hvac",
+      "local_name": "ai-mep-grid-check",
+      "params": [
+        "expected"
+      ],
+      "source_file": "at-hvac/mep.lsp",
+      "line": 608,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：检查全图各专业平面写出的 GRID 是否一致。\nexpected 为 nil 时以第一条 GRID 为基准；否则为 grid alist（origin/x/y）。\n返回 alist：ok/count/grids/mismatches。未找到 GRID 时 ok=nil。",
+      "returns": "alist",
+      "example": "(@hvac:ai-mep-grid-check nil)",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充离线/CI/真机证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@hvac:ai-mep-plan",
+      "package": "at-hvac",
+      "namespace": "@hvac",
+      "local_name": "ai-mep-plan",
+      "params": [
+        "spec",
+        "pt"
+      ],
+      "source_file": "at-hvac/mep.lsp",
+      "line": 486,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：按 spec 生成机电平面图（轴网/MEP 设备/管线 + XDATA 关系）。\nspec 为字符串键 alist：discipline/project/grid/nodes/edges。\n返回 alist（plan/degraded/grid/records）；spec 为空返回 nil。",
+      "returns": "alist / nil",
+      "example": "(@hvac:ai-mep-plan spec '(0 0 0))",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充离线/CI/真机证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@hvac:ai-mep-selftest",
+      "package": "at-hvac",
+      "namespace": "@hvac",
+      "local_name": "ai-mep-selftest",
+      "params": [],
+      "source_file": "at-hvac/mep.lsp",
+      "line": 658,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 自测：生成最小给排水平面+系统图+设备表，回读拓扑并校验轴网，最后清理图元。",
+      "returns": "alist",
+      "example": "(@hvac:ai-mep-selftest)",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充离线/CI/真机证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@hvac:ai-mep-system",
+      "package": "at-hvac",
+      "namespace": "@hvac",
+      "local_name": "ai-mep-system",
+      "params": [
+        "spec",
+        "pt"
+      ],
+      "source_file": "at-hvac/mep.lsp",
+      "line": 498,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：按 spec 生成系统图 + 设备表，返回 alist（system/table/degraded）。",
+      "returns": "alist / nil",
+      "example": "(@hvac:ai-mep-system spec '(0 -12000 0))",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充离线/CI/真机证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@hvac:ai-mep-topology",
+      "package": "at-hvac",
+      "namespace": "@hvac",
+      "local_name": "ai-mep-topology",
+      "params": [
+        "sel"
+      ],
+      "source_file": "at-hvac/mep.lsp",
+      "line": 534,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：回读当前图中 AT_MEP 拓扑关系（NODE/EDGE/GRID，含系统图副本）。\nsel 为 nil=全图或 ename 列表/选择集；返回 alist：\nschema/discipline/nodes/edges/connections/grids/system_nodes/system_edges。",
+      "returns": "alist / nil",
+      "example": "(@hvac:ai-mep-topology nil)",
       "maturity": "reference_only",
       "requires": [],
       "evidence": [],
@@ -34687,6 +34980,183 @@
       "doc": "AI 调用入口：按 key-field 分组绘制包覆材料统计表，无交互。\n  ents: 选择集 / ename / ename 表；pt: 表格插入点；\n  key-field: 分组字段（默认 layer，见 at-wrap:ai-wrap-bom）。\n  说明: 优先调用 at-stat:make-table，不可用时回退 table:make（lazy require）。\n  返回: 表格 ename；无数据/缺少表格库/失败返回 nil并 princ。\n  示例: (at-wrap:ai-wrap-bom-table (ssget) '(0 0 0) \"layer\")",
       "returns": "ename 或 nil",
       "example": "(at-wrap:ai-wrap-bom-table (ssget) '(0 0 0) \"layer\")",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充离线/CI/真机证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@wsad:ai-mep-drawing",
+      "package": "at-wsad",
+      "namespace": "@wsad",
+      "local_name": "ai-mep-drawing",
+      "params": [
+        "spec",
+        "plan-pt",
+        "sys-pt",
+        "tbl-pt"
+      ],
+      "source_file": "at-wsad/mep.lsp",
+      "line": 510,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：一条命令生成“平面 + 系统图/设备表”，并回读拓扑。返回 alist：\nplan/system/table/topology/degraded/grid。",
+      "returns": "alist / nil",
+      "example": "(@wsad:ai-mep-drawing spec '(0 0 0) '(0 -12000 0) '(16000 0 0))",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充离线/CI/真机证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@wsad:ai-mep-grid-check",
+      "package": "at-wsad",
+      "namespace": "@wsad",
+      "local_name": "ai-mep-grid-check",
+      "params": [
+        "expected"
+      ],
+      "source_file": "at-wsad/mep.lsp",
+      "line": 608,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：检查全图各专业平面写出的 GRID 是否一致。\nexpected 为 nil 时以第一条 GRID 为基准；否则为 grid alist（origin/x/y）。\n返回 alist：ok/count/grids/mismatches。未找到 GRID 时 ok=nil。",
+      "returns": "alist",
+      "example": "(@wsad:ai-mep-grid-check nil)",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充离线/CI/真机证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@wsad:ai-mep-plan",
+      "package": "at-wsad",
+      "namespace": "@wsad",
+      "local_name": "ai-mep-plan",
+      "params": [
+        "spec",
+        "pt"
+      ],
+      "source_file": "at-wsad/mep.lsp",
+      "line": 486,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：按 spec 生成机电平面图（轴网/MEP 设备/管线 + XDATA 关系）。\nspec 为字符串键 alist：discipline/project/grid/nodes/edges。\n返回 alist（plan/degraded/grid/records）；spec 为空返回 nil。",
+      "returns": "alist / nil",
+      "example": "(@wsad:ai-mep-plan spec '(0 0 0))",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充离线/CI/真机证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@wsad:ai-mep-selftest",
+      "package": "at-wsad",
+      "namespace": "@wsad",
+      "local_name": "ai-mep-selftest",
+      "params": [],
+      "source_file": "at-wsad/mep.lsp",
+      "line": 658,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 自测：生成最小给排水平面+系统图+设备表，回读拓扑并校验轴网，最后清理图元。",
+      "returns": "alist",
+      "example": "(@wsad:ai-mep-selftest)",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充离线/CI/真机证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@wsad:ai-mep-system",
+      "package": "at-wsad",
+      "namespace": "@wsad",
+      "local_name": "ai-mep-system",
+      "params": [
+        "spec",
+        "pt"
+      ],
+      "source_file": "at-wsad/mep.lsp",
+      "line": 498,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：按 spec 生成系统图 + 设备表，返回 alist（system/table/degraded）。",
+      "returns": "alist / nil",
+      "example": "(@wsad:ai-mep-system spec '(0 -12000 0))",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充离线/CI/真机证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@wsad:ai-mep-topology",
+      "package": "at-wsad",
+      "namespace": "@wsad",
+      "local_name": "ai-mep-topology",
+      "params": [
+        "sel"
+      ],
+      "source_file": "at-wsad/mep.lsp",
+      "line": 534,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：回读当前图中 AT_MEP 拓扑关系（NODE/EDGE/GRID，含系统图副本）。\nsel 为 nil=全图或 ename 列表/选择集；返回 alist：\nschema/discipline/nodes/edges/connections/grids/system_nodes/system_edges。",
+      "returns": "alist / nil",
+      "example": "(@wsad:ai-mep-topology nil)",
       "maturity": "reference_only",
       "requires": [],
       "evidence": [],

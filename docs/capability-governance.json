@@ -543,9 +543,13 @@
       "ai-import-rows",
       "ai-insert-equip",
       "ai-load-stat",
+      "ai-mep-selftest",
+      "ai-mep-topology",
       "ai-panel-circuits",
       "ai-power-line",
-      "ai-set-equip-attrs"
+      "ai-set-equip-attrs",
+      "ai-system-diagram",
+      "ai-system-from-rows"
     ],
     "at-evac": [
       "ai-cae-demo",
@@ -653,6 +657,12 @@
       "ai-floor-heating",
       "ai-floor-heating-config",
       "ai-floor-heating-spiral",
+      "ai-mep-drawing",
+      "ai-mep-grid-check",
+      "ai-mep-plan",
+      "ai-mep-selftest",
+      "ai-mep-system",
+      "ai-mep-topology",
       "ai-pipe-network-check"
     ],
     "at-interior": [
@@ -1210,6 +1220,14 @@
       "ai-wire-lengths",
       "ai-wire-number-analysis",
       "ai-wire-number-table"
+    ],
+    "at-wsad": [
+      "ai-mep-drawing",
+      "ai-mep-grid-check",
+      "ai-mep-plan",
+      "ai-mep-selftest",
+      "ai-mep-system",
+      "ai-mep-topology"
     ],
     "at-wrap": [
       "ai-batch-draw",

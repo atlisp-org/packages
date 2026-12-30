@@ -1,0 +1,17 @@
+{
+  "schema": "atlisp.mep-topology.v1",
+  "discipline": "plumb",
+  "nodes": [
+    {"id": "WP1", "type": "EQUIPMENT", "name": "生活水泵", "model": "ISG50", "system": "JW", "qty": 1, "floor": 1, "x": 500, "y": 500, "handle": "1A"},
+    {"id": "F1", "type": "FIXTURE", "name": "洗手盆", "model": "P-01", "system": "JW", "qty": 2, "floor": 1, "x": 5000, "y": 3000, "handle": "1B"}
+  ],
+  "edges": [
+    {"id": "E1", "type": "PIPE", "system": "JW", "from": "WP1", "to": "F1", "size": "DN50", "length": 5000, "handle": "1C"}
+  ],
+  "connections": [{"WP1": "F1"}],
+  "grids": [
+    {"discipline": "plumb", "project": "P1", "id": "G1", "origin": [0, 0], "x": ["3600", "3600"], "y": ["3300", "3300"], "handle": "1D"}
+  ],
+  "system_nodes": [{"id": "WP1", "type": "EQUIPMENT", "name": "生活水泵", "floor": 1}],
+  "system_edges": [{"id": "E1", "from": "WP1", "to": "F1"}]
+}

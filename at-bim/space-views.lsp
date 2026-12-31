@@ -166,9 +166,9 @@ space: SPACE 构件 ename（nil 时取图中第一个 SPACE）；
 origin: 图面基点（二维点，nil → (0,0)）；
 opts 可带 (\"DIRS\" . (\"S\" \"N\" \"E\" \"W\"))、(\"SECTION-AXIS\" . \"Y\")、
 (\"SECTION-POS\" . 实数)（世界坐标，缺省取空间中心）、(\"GAP\" . 间距)。
-布局：平面在 origin 上方，立面行在其下方，剖面行再下一行；各视图坐标归一到原点。
-示例: (at-bim:ai-space-views (car (at-bim:elems 11)) '(0 0) nil)"
+布局：平面在 origin 上方，立面行在其下方，剖面行再下一行；各视图坐标归一到原点。"
   "整数或 nil"
+  "(at-bim:ai-space-views (car (at-bim:elems 11)) '(0 0) nil)"
   (if (null space)
       (setq space (car (at-bim:elems 11))))
   (if (or (null space) (/= (type space) 'ENAME) (null (entget space)))

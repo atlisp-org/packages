@@ -272,6 +272,25 @@ INSERT 插入点，不动图框内几何。
 ```
 
 
+## MUCAD-P0-2 一键排图：识别置信度与低置信复核
+
+`@layout:ai-sheet-plan-detect` 在保持 `atlisp.sheet-plan.v1` 既有字段兼容的前提下，
+为每个识别图框附加可选字段，并在顶层返回 `review_items`：
+
+| 字段 | 说明 |
+|---|---|
+| `sheets[].confidence` | 0~1 置信度：来源基础分 + 显式属性/标签证据加分，重复图号/多候选冲突扣分 |
+| `sheets[].evidence` | 识别证据：`source`（block/text-frame/text/provided）、`handle`/`handles`，以及 `number`/`name`/`scale` 命中的文字或属性（`value`/`text`/`tag`/`via`/`handle`） |
+| `review_items` | 低置信/需复核项：`path`/`kind`/`handle`/`reason`/`confidence`/`suggestion`；`reason` 覆盖 `missing-name`、`missing-scale`、`duplicate-number`、`candidate-conflict`、`low-confidence` |
+
+```lisp
+(setq r (@layout:ai-sheet-plan-detect nil))
+(@layout:--sp-get r "review_items") ; => 低置信复核清单（无问题为 nil）
+```
+
+`@layout:ai-sheet-plan-dry-run` / `@layout:ai-sheet-plan-apply` 仍只消费既有
+`number/name/scale/layout` 字段，新增字段不改变行为。
+
 ## MUCAD-P1-5 布局复制 / 视口定位 / 排图变体
 
 | AI 入口 | 说明 |

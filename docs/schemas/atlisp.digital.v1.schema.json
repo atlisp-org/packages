@@ -73,6 +73,413 @@
     },
     "privacy": {
       "type": "object"
+    },
+    "semantics": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "语义事实抽取结果（可选，兼容 atlisp.digital.v1）：rooms/doors/windows/grids 及证据与复核项。",
+      "properties": {
+        "schema": {
+          "const": "atlisp.digital.semantics.v1"
+        },
+        "rooms": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "handle": {
+                "type": "string"
+              },
+              "layer": {
+                "type": "string"
+              },
+              "bbox": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "area": {
+                "type": "number"
+              },
+              "room": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "width": {
+                "type": "number"
+              },
+              "width_source": {
+                "type": "string",
+                "enum": [
+                  "attribute",
+                  "block_name"
+                ]
+              },
+              "direction": {
+                "type": "string"
+              },
+              "coordinate": {
+                "type": "number"
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "source_handles": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "doors": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "handle": {
+                "type": "string"
+              },
+              "layer": {
+                "type": "string"
+              },
+              "bbox": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "area": {
+                "type": "number"
+              },
+              "room": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "width": {
+                "type": "number"
+              },
+              "width_source": {
+                "type": "string",
+                "enum": [
+                  "attribute",
+                  "block_name"
+                ]
+              },
+              "direction": {
+                "type": "string"
+              },
+              "coordinate": {
+                "type": "number"
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "source_handles": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "windows": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "handle": {
+                "type": "string"
+              },
+              "layer": {
+                "type": "string"
+              },
+              "bbox": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "area": {
+                "type": "number"
+              },
+              "room": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "width": {
+                "type": "number"
+              },
+              "width_source": {
+                "type": "string",
+                "enum": [
+                  "attribute",
+                  "block_name"
+                ]
+              },
+              "direction": {
+                "type": "string"
+              },
+              "coordinate": {
+                "type": "number"
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "source_handles": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "grids": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "handle": {
+                "type": "string"
+              },
+              "layer": {
+                "type": "string"
+              },
+              "bbox": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "area": {
+                "type": "number"
+              },
+              "room": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "width": {
+                "type": "number"
+              },
+              "width_source": {
+                "type": "string",
+                "enum": [
+                  "attribute",
+                  "block_name"
+                ]
+              },
+              "direction": {
+                "type": "string"
+              },
+              "coordinate": {
+                "type": "number"
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "source_handles": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "review_items": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "reason"
+            ],
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "handle": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "suggestion": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "counts": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "rooms": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "doors": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "windows": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "grids": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "review_items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "review_items": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "description": "语义复核项顶层镜像（低置信/缺名/缺宽/未归属/缺轴号等）。",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "reason"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "handle": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "suggestion": {
+            "type": "string"
+          }
+        }
+      }
     }
   }
 }

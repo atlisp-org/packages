@@ -524,6 +524,12 @@
           "handle": {
             "type": "string"
           },
+          "source_handles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "layer": {
             "type": "string"
           },
@@ -555,6 +561,12 @@
           "handle": {
             "type": "string"
           },
+          "source_handles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "type": {
             "type": "string"
           },
@@ -563,6 +575,11 @@
           },
           "width": {
             "type": "number"
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
           },
           "bbox": {
             "type": "array",
@@ -597,6 +614,12 @@
           "handle": {
             "type": "string"
           },
+          "source_handles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "type": {
             "type": "string"
           },
@@ -605,6 +628,11 @@
           },
           "width": {
             "type": "number"
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
           },
           "bbox": {
             "type": "array",
@@ -646,6 +674,55 @@
             "type": "number"
           },
           "handle": {
+            "type": "string"
+          },
+          "source_handles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    },
+    "review_items": {
+      "type": "array",
+      "description": "低置信/缺证据/冲突等待人工复核项，按 kind+handle 与期望比对。",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "handle": {
+            "type": "string"
+          },
+          "source_handles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reason": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "suggestion": {
             "type": "string"
           }
         }

@@ -1,0 +1,21 @@
+{
+  "id": "fixture-dv-p0-3-evidence-metrics",
+  "name": "夹具：识图证据/置信度/复核项指标正反例",
+  "discipline": "arch",
+  "description": "DV-P0-3 指标回归夹具：正例覆盖 handle 与 source_handles 两种证据、置信度分布与 review_items；反例分别缺证据、缺置信度、低置信、漏复核项、多报复核项。",
+  "expected_facts": "expected.facts.json",
+  "thresholds": {
+    "summary_exact": true,
+    "min_provenance_coverage": 1.0,
+    "min_confidence_coverage": 1.0,
+    "min_confidence_mean": 0.8,
+    "low_confidence_threshold": 0.7,
+    "low_confidence_max": 0,
+    "review_items_recall": 1.0,
+    "review_items_precision": 1.0
+  },
+  "notes": [
+    "夹具不登记到 manifest.json，不改变现有 20 个基线的清单与得分",
+    "仅用于 eval_drawings.py --self-test 的新指标正反例守卫"
+  ]
+}

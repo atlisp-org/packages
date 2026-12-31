@@ -9,6 +9,7 @@ docs/bench/drawings/
   manifest.json                  # case 清单
   check-matrix.json              # 行业/图种/required_checks 检查矩阵（专业隔离）
   baseline-report.json           # 基线得分报告（--self-test 生成）
+  fixtures/<fixture-id>/         # 可选指标正反例回归夹具（不登记 manifest）
   cases/<case-id>/
     case.json                    # 输入引用/阈值/任务说明（成套 case 声明行业/图种/图幅/required_checks）
     expected.facts.json          # 期望识图事实（atlisp.drawing-facts.v1）
@@ -115,6 +116,26 @@ python3 scripts/eval_drawings.py --pred-dir /tmp/facts-out --report /tmp/report.
 | `subscores.table` | 必需表格、行列内容、门窗表/进度表与图面一致 | 同上 |
 | `subscores.consistency` | 目录-图签、尺寸文字-测量值、独立源尺寸一致性 | 同上 |
 | `subscores.delivery` | 问题清单、布局出图、provenance、summary 精确一致 | 同上 |
+
+### 识图证据 / 置信度 / 复核项指标（DV-P0-3）
+
+以下指标为**可选指标**：任何 case 未在 `thresholds` 中声明对应阈值时，只输出指标值，
+不改变既有分数与通过判定（旧 case 继续按原阈值通过）。
+
+| 指标 | 含义 | 可选阈值（`case.json.thresholds`） |
+|---|---|---|
+| `provenance_coverage` | `rooms`/`doors`/`windows`/`grids` 语义对象中带非空 `handle` 或非空 `source_handles[]` 的比例 | `min_provenance_coverage`（或直接写 `provenance_coverage`） |
+| `confidence_coverage` | 语义对象中带合法数值 `confidence`（0~1）的比例 | `min_confidence_coverage`（或 `confidence_coverage`） |
+| `confidence_mean` | 语义对象 `confidence` 均值；无对象时为 1.0，有对象但无置信度时为 0.0 | `min_confidence_mean`（或 `confidence_mean`） |
+| `confidence_low_count` | 语义对象中 `confidence < low_confidence_threshold` 的数量（默认阈值 `0.7`，可用 `low_confidence_threshold` 覆盖） | `low_confidence_max`（超过即扣分） |
+| `confidence_stats` | 置信度统计明细：`mean` / `low_count` / `low_threshold` / `coverage` / `total` / `with_confidence` | 仅展示，不直接作阈值 |
+| `review_items_recall/precision/f1` | 顶层 `review_items[]` 按 `kind + handle`（缺 `handle` 时退取首个 `source_handles[]`）多重集合匹配；漏报复核项扣 recall，多余/错报复核项扣 precision | `review_items_recall` / `review_items_precision`（0~1） |
+
+- 语义对象无 `handle` 且无 `source_handles` 时 `provenance_coverage` 下降；缺 `confidence`
+  时 `confidence_coverage` / `confidence_mean` 下降，低置信对象增加 `confidence_low_count`。
+- `--self-test` 会加载 `docs/bench/drawings/fixtures/*/fixture.json` 回归夹具，断言正例通过、
+  反例（缺证据、缺置信度、低置信、漏复核项、多报复核项）扣分，并验证旧 case 去掉
+  `confidence`/`review_items` 后仍通过。夹具不登记进 `manifest.json`，不改变 20 个基线 case。
 
 ## 基线报告与未验证范围
 

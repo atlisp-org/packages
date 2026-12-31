@@ -1,0 +1,70 @@
+{
+  "id": "dv-p0-3-evidence-metrics",
+  "description": "DV-P0-3 provenance / confidence / review_items 指标正反例夹具",
+  "case": "case.json",
+  "expected_facts": "expected.facts.json",
+  "predictions": [
+    {
+      "file": "predictions/positive.json",
+      "guard": "evidence_metrics_positive",
+      "pass": true,
+      "expected_metrics": {
+        "provenance_coverage": 1.0,
+        "confidence_coverage": 1.0,
+        "confidence_mean": 0.875,
+        "confidence_low_count": 0,
+        "review_items_recall": 1.0,
+        "review_items_precision": 1.0
+      }
+    },
+    {
+      "file": "predictions/missing-evidence.json",
+      "guard": "missing_evidence_deducted",
+      "pass": false,
+      "failed_metrics": ["provenance_coverage"],
+      "expected_metrics": {
+        "provenance_coverage": 0.0
+      }
+    },
+    {
+      "file": "predictions/missing-confidence.json",
+      "guard": "missing_confidence_deducted",
+      "pass": false,
+      "failed_metrics": ["confidence_coverage", "confidence_mean"],
+      "expected_metrics": {
+        "confidence_coverage": 0.0,
+        "confidence_mean": 0.0
+      }
+    },
+    {
+      "file": "predictions/low-confidence.json",
+      "guard": "low_confidence_deducted",
+      "pass": false,
+      "failed_metrics": ["confidence_low_count"],
+      "expected_metrics": {
+        "confidence_low_count": 1,
+        "confidence_mean": 0.8167
+      }
+    },
+    {
+      "file": "predictions/missing-review.json",
+      "guard": "missing_review_deducted",
+      "pass": false,
+      "failed_metrics": ["review_items_recall"],
+      "expected_metrics": {
+        "review_items_recall": 0.5,
+        "review_items_precision": 1.0
+      }
+    },
+    {
+      "file": "predictions/extra-review.json",
+      "guard": "extra_review_deducted",
+      "pass": false,
+      "failed_metrics": ["review_items_precision"],
+      "expected_metrics": {
+        "review_items_recall": 1.0,
+        "review_items_precision": 0.6667
+      }
+    }
+  ]
+}

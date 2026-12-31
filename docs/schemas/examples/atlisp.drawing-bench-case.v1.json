@@ -109,7 +109,10 @@
   "source_dimensions": "source-dimensions.json",
   "expected_facts": "expected.facts.json",
   "thresholds": {
-    "summary_exact": true
+    "summary_exact": true,
+    "min_provenance_coverage": 0.9,
+    "min_confidence_coverage": 0.9,
+    "low_confidence_max": 0
   },
   "notes": [
     "示例仅用于 schema 校验"

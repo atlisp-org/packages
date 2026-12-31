@@ -35,8 +35,11 @@ CASE_SCHEMA = SCHEMAS / "atlisp.drawing-bench-case.v1.schema.json"
 SOURCE_DIMS_SCHEMA = SCHEMAS / "atlisp.drawing-bench-source-dimensions.v1.schema.json"
 LIBRARY_SAMPLES_SCHEMA = SCHEMAS / "atlisp.library-samples.v1.schema.json"
 CHECK_MATRIX = BENCH / "check-matrix.json"
+FIXTURES = BENCH / "fixtures"
 
 SUBSCORE_CATEGORIES = ["sheet", "annotation", "table", "consistency", "delivery"]
+SEMANTIC_COLLECTIONS = ("rooms", "doors", "windows", "grids")
+DEFAULT_LOW_CONFIDENCE = 0.7
 VALIDATION_COMMANDS = [
     "python3 scripts/validate_schemas.py",
     "python3 scripts/eval_drawings.py --validate-only",
@@ -152,6 +155,98 @@ def _recommendation_pairs(samples):
         for key in sorted(seen):
             pairs.append({"block": block, "recommendation": key})
     return pairs
+
+
+def _has_handle(value):
+    return isinstance(value, str) and bool(norm(value))
+
+
+def _source_handles(item):
+    raw = item.get("source_handles") if isinstance(item, dict) else None
+    if not isinstance(raw, list):
+        return []
+    return [norm(x) for x in raw if norm(x)]
+
+
+def semantic_has_provenance(item):
+    """语义对象是否带证据：handle 或非空 source_handles 任一即可。"""
+    if not isinstance(item, dict):
+        return False
+    if _has_handle(item.get("handle")):
+        return True
+    return bool(_source_handles(item))
+
+
+def _confidence_value(item):
+    if not isinstance(item, dict):
+        return None
+    val = item.get("confidence")
+    if isinstance(val, bool) or not isinstance(val, (int, float)):
+        return None
+    return float(val)
+
+
+def compute_semantic_metrics(pred, exp, thresholds):
+    """provenance / confidence / review_items 指标（DV-P0-3）。
+
+    只读取 facts 顶层语义对象与 review_items；不修改既有指标。
+    """
+    semantic_items = []
+    for coll in SEMANTIC_COLLECTIONS:
+        for item in pred.get(coll) or []:
+            semantic_items.append(item)
+    prov_hits = sum(1 for item in semantic_items if semantic_has_provenance(item))
+    conf_vals = []
+    covered = 0
+    for item in semantic_items:
+        val = _confidence_value(item)
+        if val is not None:
+            conf_vals.append(val)
+            covered += 1
+    try:
+        low_threshold = float(thresholds.get("low_confidence_threshold", DEFAULT_LOW_CONFIDENCE))
+    except (TypeError, ValueError):
+        low_threshold = DEFAULT_LOW_CONFIDENCE
+    low_count = sum(1 for val in conf_vals if val + 1e-9 < low_threshold)
+    if semantic_items:
+        confidence_mean = round(sum(conf_vals) / len(conf_vals), 4) if conf_vals else 0.0
+    else:
+        confidence_mean = 1.0
+    review_eval = eval_keyed_multiset(
+        exp.get("review_items") or [], pred.get("review_items") or [], review_item_key)
+    review_p = review_eval["precision"]
+    review_r = review_eval["recall"]
+    return {
+        "provenance_coverage": ratio(prov_hits, len(semantic_items)),
+        "confidence_coverage": ratio(covered, len(semantic_items)),
+        "confidence_mean": confidence_mean,
+        "confidence_low_count": low_count,
+        "confidence_stats": {
+            "mean": confidence_mean,
+            "low_count": low_count,
+            "low_threshold": low_threshold,
+            "coverage": ratio(covered, len(semantic_items)),
+            "total": len(semantic_items),
+            "with_confidence": covered,
+        },
+        "review_items_recall": review_r,
+        "review_items_precision": review_p,
+        "review_items_f1": (round(2 * review_p * review_r / (review_p + review_r), 4)
+                            if (review_p + review_r) else 0.0),
+        "review_items_expected": review_eval["expected"],
+        "review_items_predicted": review_eval["predicted"],
+        "review_items_matched": review_eval["matched"],
+    }
+
+
+def review_item_key(item):
+    if not isinstance(item, dict):
+        return (norm(item), "")
+    handle = item.get("handle")
+    if not _has_handle(handle):
+        sh = _source_handles(item)
+        handle = sh[0] if sh else ""
+    return (norm(item.get("kind")), norm(handle))
 
 
 def eval_facts(pred, exp, thresholds):
@@ -294,12 +389,34 @@ def eval_facts(pred, exp, thresholds):
             if not ok_rr:
                 warnings.append(f"library.reuse_rate: expected {exp_rr!r}, actual {pred_rr!r}")
 
+    # DV-P0-3 semantic evidence / confidence / review_items metrics
+    metrics.update(compute_semantic_metrics(pred, exp, thresholds))
+
+    # optional semantic thresholds (only enforced when declared by the case)
+    min_prov = thresholds.get("min_provenance_coverage")
+    if min_prov is not None and metrics["provenance_coverage"] + 1e-9 < float(min_prov):
+        failures.append(f"provenance_coverage={metrics['provenance_coverage']} < 阈值 {min_prov}")
+    min_conf_cov = thresholds.get("min_confidence_coverage")
+    if min_conf_cov is not None and metrics["confidence_coverage"] + 1e-9 < float(min_conf_cov):
+        failures.append(f"confidence_coverage={metrics['confidence_coverage']} < 阈值 {min_conf_cov}")
+    min_conf_mean = thresholds.get("min_confidence_mean")
+    if min_conf_mean is not None and metrics["confidence_mean"] + 1e-9 < float(min_conf_mean):
+        failures.append(f"confidence_mean={metrics['confidence_mean']} < 阈值 {min_conf_mean}")
+    low_max = thresholds.get("low_confidence_max")
+    if low_max is not None and metrics["confidence_low_count"] > float(low_max):
+        failures.append(f"confidence_low_count={metrics['confidence_low_count']} > 阈值 {low_max}")
+
     # thresholds: metric >= target
     for key, target in thresholds.items():
-        if key == "summary_exact" or key in SUBSCORE_CATEGORIES:
+        if key in ("summary_exact", "low_confidence_threshold",
+                   "min_provenance_coverage", "min_confidence_coverage",
+                   "min_confidence_mean", "low_confidence_max"):
             continue
-        if key in metrics and metrics[key] + 1e-9 < float(target):
-            failures.append(f"{key}={metrics[key]} < 阈值 {target}")
+        if key in SUBSCORE_CATEGORIES:
+            continue
+        if key in metrics and isinstance(metrics[key], (int, float)):
+            if metrics[key] + 1e-9 < float(target):
+                failures.append(f"{key}={metrics[key]} < 阈值 {target}")
 
     return {"metrics": metrics, "failures": failures, "warnings": warnings}
 
@@ -880,6 +997,64 @@ def find_pred(case, args, pred_map=None):
     return None
 
 
+NEW_METRIC_THRESHOLD_KEYS = (
+    "provenance_coverage", "min_provenance_coverage",
+    "confidence_coverage", "min_confidence_coverage",
+    "confidence_mean", "min_confidence_mean",
+    "confidence_low_count", "low_confidence_max",
+    "review_items_recall", "review_items_precision",
+)
+
+
+def run_fixture_guards():
+    """运行 docs/bench/drawings/fixtures/*/fixture.json 中的正反例回归夹具。"""
+    guards = []
+    if not FIXTURES.is_dir():
+        return guards
+    for fixture_path in sorted(FIXTURES.glob("*/fixture.json")):
+        base = fixture_path.parent
+        spec = load_json(fixture_path)
+        fid = spec.get("id") or base.name
+        case = load_json(base / spec.get("case", "case.json"))
+        case["_dir"] = base
+        exp = load_json(base / spec.get("expected_facts", "expected.facts.json"))
+        errs = validate_case(case)
+        guards.append({
+            "name": f"fixture_{fid}_contract",
+            "pass": not errs,
+            "detail": "新增夹具契约/期望事实 schema 有效" if not errs else "; ".join(errs),
+        })
+        for pred_spec in spec.get("predictions", []):
+            pred = load_json(base / pred_spec["file"])
+            res = evaluate_case(pred, exp, case)
+            expect_pass = bool(pred_spec.get("pass", True))
+            problems = []
+            if expect_pass and res["failures"]:
+                problems.append("正例未通过: " + "; ".join(res["failures"]))
+            if not expect_pass and not res["failures"]:
+                problems.append("反例未扣分（应失败却通过）")
+            for metric_key in pred_spec.get("failed_metrics", []):
+                if not any(metric_key in f for f in res["failures"]):
+                    problems.append(f"期望失败项含 {metric_key}，实际 {res['failures']}")
+            for metric_key, expected_val in (pred_spec.get("expected_metrics") or {}).items():
+                actual = res["metrics"].get(metric_key)
+                if isinstance(expected_val, (int, float)) and not isinstance(expected_val, bool):
+                    ok = (isinstance(actual, (int, float)) and not isinstance(actual, bool)
+                          and abs(float(actual) - float(expected_val)) <= 1e-6)
+                else:
+                    ok = actual == expected_val
+                if not ok:
+                    problems.append(f"指标 {metric_key} 期望 {expected_val!r}，实际 {actual!r}")
+            guard_name = "fixture_" + str(pred_spec.get("guard") or Path(pred_spec["file"]).stem)
+            guards.append({
+                "name": guard_name,
+                "pass": not problems,
+                "detail": (f"{fid}/{pred_spec['file']} 正反例与指标断言"
+                           if not problems else "; ".join(problems)),
+            })
+    return guards
+
+
 def run_self_test_guards(cases, matrix, require_complete=True):
     guards = []
     complete = [c for c in cases if is_complete_case(c)]
@@ -953,6 +1128,47 @@ def run_self_test_guards(cases, matrix, require_complete=True):
             detected_lib = (res_lib.get("metrics", {}).get("library_block_recall", 1.0) < 1.0)
         guards.append({"name": "library_suggestion_drop_detected", "pass": detected_lib,
                        "detail": "删除未入库块建议或样本后图库基准指标必须失败"})
+    # guard 6: legacy case without new thresholds must still pass unchanged
+    legacy = None
+    legacy_exp = None
+    legacy_candidates = [c for c in cases
+                         if not is_complete_case(c)
+                         and not any(k in c.get("thresholds", {}) for k in NEW_METRIC_THRESHOLD_KEYS)]
+    for c in legacy_candidates:
+        ep = c["_dir"] / c.get("expected_facts", "expected.facts.json")
+        if not ep.exists():
+            continue
+        try:
+            candidate_exp = load_json(ep)
+        except Exception:
+            continue
+        if any(candidate_exp.get(k) for k in SEMANTIC_COLLECTIONS):
+            legacy, legacy_exp = c, candidate_exp
+            break
+    if legacy is None and legacy_candidates:
+        legacy = legacy_candidates[0]
+        legacy_exp = load_json(legacy["_dir"] / legacy.get("expected_facts", "expected.facts.json"))
+    if legacy is not None:
+        stripped = copy.deepcopy(legacy_exp)
+        for coll in SEMANTIC_COLLECTIONS:
+            for item in stripped.get(coll) or []:
+                if isinstance(item, dict):
+                    item.pop("confidence", None)
+                    item.pop("source_handles", None)
+        stripped.pop("review_items", None)
+        res_legacy = evaluate_case(stripped, legacy_exp, legacy)
+        metrics_ok = all(k in res_legacy.get("metrics", {})
+                         for k in ("provenance_coverage", "confidence_stats",
+                                   "review_items_precision", "review_items_recall"))
+        guards.append({
+            "name": "legacy_case_unchanged_pass",
+            "pass": not res_legacy["failures"] and metrics_ok,
+            "detail": ("旧 case 未配置新阈值时，去掉 confidence/review_items 仍按原判定通过"
+                       if not res_legacy["failures"] and metrics_ok
+                       else f"旧 case 兼容性失败: {res_legacy['failures']}"),
+        })
+    # fixtures: new metric positive/negative regression coverage
+    guards.extend(run_fixture_guards())
     return {"pass": all(g["pass"] for g in guards), "guards": guards}
 
 

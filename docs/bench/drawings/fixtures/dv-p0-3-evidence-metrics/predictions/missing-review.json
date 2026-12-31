@@ -1,0 +1,95 @@
+{
+  "schema": "atlisp.drawing-facts.v1",
+  "generated": "2027-01-01T00:00:00+08:00",
+  "source": {
+    "drawing": "synthetic-dv-p0-3-evidence.dwg",
+    "path": null,
+    "units": "mm",
+    "extractor": "synthetic",
+    "extractor_version": "1.0.0"
+  },
+  "summary": {
+    "entity_count": 0,
+    "layer_count": 0,
+    "block_count": 0,
+    "frame_count": 0,
+    "text_count": 0,
+    "dimension_count": 0,
+    "table_count": 0,
+    "room_count": 2,
+    "door_count": 2,
+    "window_count": 1
+  },
+  "frames": [],
+  "layers": [],
+  "entities": [],
+  "texts": [],
+  "dimensions": [],
+  "tables": [],
+  "rooms": [
+    {
+      "id": "R1",
+      "name": "办公室",
+      "handle": "A100",
+      "confidence": 0.92
+    },
+    {
+      "id": "R2",
+      "name": "会议室",
+      "source_handles": [
+        "A101",
+        "A102"
+      ],
+      "confidence": 0.88
+    }
+  ],
+  "doors": [
+    {
+      "type": "M1021",
+      "handle": "B100",
+      "confidence": 0.95
+    },
+    {
+      "type": "M1521",
+      "source_handles": [
+        "B101"
+      ],
+      "confidence": 0.75
+    }
+  ],
+  "windows": [
+    {
+      "type": "C1515",
+      "handle": "C100",
+      "confidence": 0.9
+    }
+  ],
+  "grids": [
+    {
+      "name": "1",
+      "direction": "vertical",
+      "coordinate": 0,
+      "source_handles": [
+        "G100"
+      ],
+      "confidence": 0.85
+    }
+  ],
+  "review_items": [
+    {
+      "path": "rooms[1]",
+      "kind": "room",
+      "handle": "A101",
+      "reason": "room-name-missing",
+      "confidence": 0.6,
+      "suggestion": "补充房间名称"
+    }
+  ],
+  "provenance": {
+    "pipeline": "synthetic-dv-p0-3-fixture",
+    "vision_used": false,
+    "model": "",
+    "extractor_version": "1.0.0",
+    "note": "DV-P0-3 指标夹具，自检结果，不替代专业审查"
+  }
+}

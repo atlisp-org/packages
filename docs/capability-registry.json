@@ -1,14 +1,14 @@
 {
   "meta": {
-    "generated": "2026-12-31T13:13:36+08:00",
+    "generated": "2026-12-31T13:49:53+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1220,
+    "entry_count": 1225,
     "maturity_counts": {
       "verified": 3,
-      "pilot": 14,
+      "pilot": 19,
       "reference_only": 1202,
       "blocked": 1
     },
@@ -214,7 +214,7 @@
       "version": "0.1.5",
       "category": "建筑工程",
       "description": "装修设计工具：柜类平面剖面、天花角线、灯具布置、玻璃隔断、板材截面、焊缝管线等，复现 iMini 装修类命令。",
-      "ai_entries": 33
+      "ai_entries": 38
     },
     {
       "name": "at-lab",
@@ -19966,6 +19966,248 @@
         "补充离线/CI/真机证据并评审成熟度"
       ],
       "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "at-interior:ai-node",
+      "package": "at-interior",
+      "namespace": "at-interior",
+      "local_name": "ai-node",
+      "params": [
+        "kind",
+        "p1",
+        "p2",
+        "opts"
+      ],
+      "source_file": "at-interior/node.lsp",
+      "line": 510,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：统一剖面节点构造生成器（12 类节点，参数化+自动标注+图例+校验）。\n  kind: glass/stone/wood/hard-pack/keel/steel/angle/weld/drawer/\n        linear-light/embed-plate/layers（亦支持中文别名）。\n  p1 p2: 节点基线两端点；opts: 字符串键 alist：\n    thk/base-thk/spacing/gap/height/layers/materials/typ/leg/leg-a/leg-b/\n    anchor-len/bolt-d/w/h/led-w/stud-w/board-thk/n/depth/a/b/c/d 等\n    参数按节点类型取用；scale 出图比例分母（1:scale，缺省 1，字高=text-h*scale）；\n    text-h 基准字高（缺省 2.5）；annotate/legend 缺省 T；legend-pt 图例插入点。\n  参数越界/未知类型返回 nil 且不生成图元；成功返回结果 alist：\n    schema/kind/ok/entities/geometry/annotations/legend/materials/labels/\n    scale/text_height/layers/validation。\n  示例: (at-interior:ai-node \"stone\" '(0 0) '(800 0) '((\"thk\" . 20) (\"scale\" . 10)))",
+      "returns": "结果 alist 或 nil",
+      "example": "(at-interior:ai-node \"wood\" '(0 0) '(1200 0) '((\"thk\" . 18) (\"kind\" . \"ply\")))",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-interior/node.lsp",
+          "note": "统一剖面节点生成入口：12 类节点参数化生成、自动材料标注与图例、生成后几何/图层/标注校验、参数越界生成前拒绝、字高随 scale 出图比例"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/detail-nodes.lsp",
+          "note": "覆盖 12 类节点生成与校验、参数越界拒绝、字高随比例、旧 sec-* 回归"
+        }
+      ],
+      "limitations": [
+        "仅在离线源码/自测脚本审查；真机 CAD 行为待归档证据",
+        "在线图库 24,699 符号检索受网络/配置影响，未联网验证"
+      ],
+      "to_verify": [
+        "真机 CAD 临时图纸执行 12 类节点生成与校验并归档结果",
+        "联网验证图库搜索/插入路径"
+      ],
+      "verification_layer": [
+        "offline"
+      ],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "at-interior:ai-node-audit",
+      "package": "at-interior",
+      "namespace": "at-interior",
+      "local_name": "ai-node-audit",
+      "params": [
+        "ents",
+        "opts"
+      ],
+      "source_file": "at-interior/node.lsp",
+      "line": 173,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：校验节点生成后的几何/图层/标注，返回校验结果 alist。\n  ents: 图元名或图元名表；opts 字符串键可选：layers（允许图层名表）、\n  min-annotations（最少文本标注数，缺省 0）。\n  返回 schema/ok/entity_count/missing/layers/bbox/text_count/annotations/\n  geometry_ok/layer_ok/annotation_ok/errors。",
+      "returns": "alist",
+      "example": "(at-interior:ai-node-audit (at-interior:ai-sec-wood '(0 0) '(1000 0) 18 \"ply\") nil)",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-interior/node.lsp",
+          "note": "校验节点图元几何/图层/标注，返回 geometry_ok/layer_ok/annotation_ok/errors"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/detail-nodes.lsp",
+          "note": "覆盖生成结果校验通过与 0 层图元非法图层检出"
+        }
+      ],
+      "limitations": [
+        "仅离线审查；真机 CAD 图元包围盒/文本回读待验证"
+      ],
+      "to_verify": [
+        "真机 CAD 校验不同图元类型包围盒与标注回读"
+      ],
+      "verification_layer": [
+        "offline"
+      ],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "at-interior:ai-node-insert",
+      "package": "at-interior",
+      "namespace": "at-interior",
+      "local_name": "ai-node-insert",
+      "params": [
+        "ref",
+        "pt",
+        "scale",
+        "opts"
+      ],
+      "source_file": "at-interior/node.lsp",
+      "line": 822,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：插入标准节点库（std-details）或图库符号（24,699 符号），返回溯源结果。\n  ref: 标准节点编号（如 \"PAV-TPZ-PED-001\"）或图库关键字（如 \"双开门\"）；\n  pt: 插入点（缺省 (0 0 0)）；scale: 比例（缺省 1.0）；\n  opts: 字符串键 alist（保留，传给图库检索过滤）。\n  优先复用 at-library:ai-standard-node / std:insert / library:search+insert；\n  缺失或来源不可用时返回 degraded=T 与 reason，不伪造几何。\n  返回 schema/kind/ok/degraded/reason/source/id/name/version/entities/validation。\n  示例: (at-interior:ai-node-insert \"PAV-TPZ-PED-001\" '(0 0 0) 1.0 nil)",
+      "returns": "alist",
+      "example": "(at-interior:ai-node-insert \"PAV-TPZ-PED-001\" '(0 0 0) 1.0 nil)",
+      "maturity": "pilot",
+      "requires": [
+        "std-details",
+        "at-library"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-interior/node.lsp",
+          "note": "插入 std-details 标准节点或图库符号，复用 at-library:ai-standard-node/std:insert/library:search+insert/ai-insert-with-attrs 并返回来源/版本/校验"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/detail-nodes.lsp",
+          "note": "覆盖 std-details 标准节点插入与缺失节点显式降级 template-missing"
+        }
+      ],
+      "limitations": [
+        "本地/在线图库 dwg 插入依赖用户图库配置；未验证所有图库符号与属性填充"
+      ],
+      "to_verify": [
+        "真机 CAD 验证图库在线/本地符号插入与属性回填"
+      ],
+      "verification_layer": [
+        "offline"
+      ],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "at-interior:ai-node-search",
+      "package": "at-interior",
+      "namespace": "at-interior",
+      "local_name": "ai-node-search",
+      "params": [
+        "kw",
+        "opts"
+      ],
+      "source_file": "at-interior/node.lsp",
+      "line": 750,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：节点类型（内置/标准节点库 std-details/图库）统一检索。\n  kw: 关键字（空串=全部）；opts 字符串键 alist：limit（缺省 20）、\n  source=meta/local/online/all（图库来源，缺省 meta；online 需在线图库可用）。\n  返回合并条目 alist 列表（含 source/id/name/...），无匹配返回 nil。\n  示例: (at-interior:ai-node-search \"石材\" '((\"limit\" . 10)))",
+      "returns": "alist 列表或 nil",
+      "example": "(at-interior:ai-node-search \"铺装\" '((\"limit\" . 10)))",
+      "maturity": "pilot",
+      "requires": [
+        "std-details",
+        "at-library"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-interior/node.lsp",
+          "note": "统一检索内置节点类型、std-details 标准节点（std:ai-search）与 at-library 图库（at-library:ai-search-all）"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/detail-nodes.lsp",
+          "note": "覆盖内置节点命中、std-details 标准节点命中和 limit 截断"
+        }
+      ],
+      "limitations": [
+        "在线图库/元数据目录需用户配置，默认仅查元数据源；未联网验证 24,699 符号全量检索"
+      ],
+      "to_verify": [
+        "配置在线图库后验证 online 源检索与降级"
+      ],
+      "verification_layer": [
+        "offline"
+      ],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "at-interior:ai-node-section-link",
+      "package": "at-interior",
+      "namespace": "at-interior",
+      "local_name": "ai-node-section-link",
+      "params": [
+        "kind",
+        "cut-p1",
+        "cut-p2",
+        "detail-pt",
+        "opts"
+      ],
+      "source_file": "at-interior/node.lsp",
+      "line": 1027,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：平面剖切与剖面节点联动：画剖切符/剖面号并在 detail-pt 生成节点。\n  kind: 节点类型（同 at-interior:ai-node）；\n  cut-p1/cut-p2: 平面剖切位置线两端点；detail-pt: 剖面节点生成点；\n  opts: 节点参数 alist，另支持 detail-w（节点基线宽，缺省 1000）、\n  section-id（剖面号，缺省 \"1-1\"）、side（1 左/-1 右，缺省 1）。\n  复用 at-arch:ai-section-cut/ai-section-mark（不可用时降级画剖切线）；\n  返回 schema/kind/ok/section_id/section_entities/node/entities/validation。\n  示例: (at-interior:ai-node-section-link \"stone\" '(0 0) '(3000 0) '(0 5000) '((\"thk\" . 20)))",
+      "returns": "alist 或 nil",
+      "example": "(at-interior:ai-node-section-link \"stone\" '(0 0) '(3000 0) '(0 5000) nil)",
+      "maturity": "pilot",
+      "requires": [
+        "at-arch"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-interior/node.lsp",
+          "note": "平面剖切与剖面节点联动：复用 at-arch:ai-section-cut/ai-section-mark 绘制剖切符/剖面号并生成节点"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/detail-nodes.lsp",
+          "note": "覆盖剖切联动生成、剖面号回读与校验通过"
+        }
+      ],
+      "limitations": [
+        "at-arch 不可用时降级为简单剖切线与圆符号；未与真实平面对象模型联动"
+      ],
+      "to_verify": [
+        "真机 CAD 验证剖切符/剖面号比例与块/图层兼容"
+      ],
+      "verification_layer": [
+        "offline"
+      ],
       "registered": true,
       "verified": false
     },

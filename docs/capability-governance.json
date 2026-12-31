@@ -2188,6 +2188,151 @@
       "verification_layer": [
         "offline"
       ]
+    },
+    "at-interior:ai-node": {
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-interior/node.lsp",
+          "note": "统一剖面节点生成入口：12 类节点参数化生成、自动材料标注与图例、生成后几何/图层/标注校验、参数越界生成前拒绝、字高随 scale 出图比例"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/detail-nodes.lsp",
+          "note": "覆盖 12 类节点生成与校验、参数越界拒绝、字高随比例、旧 sec-* 回归"
+        }
+      ],
+      "limitations": [
+        "仅在离线源码/自测脚本审查；真机 CAD 行为待归档证据",
+        "在线图库 24,699 符号检索受网络/配置影响，未联网验证"
+      ],
+      "to_verify": [
+        "真机 CAD 临时图纸执行 12 类节点生成与校验并归档结果",
+        "联网验证图库搜索/插入路径"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "at-interior:ai-node-audit": {
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-interior/node.lsp",
+          "note": "校验节点图元几何/图层/标注，返回 geometry_ok/layer_ok/annotation_ok/errors"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/detail-nodes.lsp",
+          "note": "覆盖生成结果校验通过与 0 层图元非法图层检出"
+        }
+      ],
+      "limitations": [
+        "仅离线审查；真机 CAD 图元包围盒/文本回读待验证"
+      ],
+      "to_verify": [
+        "真机 CAD 校验不同图元类型包围盒与标注回读"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "at-interior:ai-node-search": {
+      "maturity": "pilot",
+      "requires": [
+        "std-details",
+        "at-library"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-interior/node.lsp",
+          "note": "统一检索内置节点类型、std-details 标准节点（std:ai-search）与 at-library 图库（at-library:ai-search-all）"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/detail-nodes.lsp",
+          "note": "覆盖内置节点命中、std-details 标准节点命中和 limit 截断"
+        }
+      ],
+      "limitations": [
+        "在线图库/元数据目录需用户配置，默认仅查元数据源；未联网验证 24,699 符号全量检索"
+      ],
+      "to_verify": [
+        "配置在线图库后验证 online 源检索与降级"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "at-interior:ai-node-insert": {
+      "maturity": "pilot",
+      "requires": [
+        "std-details",
+        "at-library"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-interior/node.lsp",
+          "note": "插入 std-details 标准节点或图库符号，复用 at-library:ai-standard-node/std:insert/library:search+insert/ai-insert-with-attrs 并返回来源/版本/校验"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/detail-nodes.lsp",
+          "note": "覆盖 std-details 标准节点插入与缺失节点显式降级 template-missing"
+        }
+      ],
+      "limitations": [
+        "本地/在线图库 dwg 插入依赖用户图库配置；未验证所有图库符号与属性填充"
+      ],
+      "to_verify": [
+        "真机 CAD 验证图库在线/本地符号插入与属性回填"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "at-interior:ai-node-section-link": {
+      "maturity": "pilot",
+      "requires": [
+        "at-arch"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-interior/node.lsp",
+          "note": "平面剖切与剖面节点联动：复用 at-arch:ai-section-cut/ai-section-mark 绘制剖切符/剖面号并生成节点"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/detail-nodes.lsp",
+          "note": "覆盖剖切联动生成、剖面号回读与校验通过"
+        }
+      ],
+      "limitations": [
+        "at-arch 不可用时降级为简单剖切线与圆符号；未与真实平面对象模型联动"
+      ],
+      "to_verify": [
+        "真机 CAD 验证剖切符/剖面号比例与块/图层兼容"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
     }
   }
 }

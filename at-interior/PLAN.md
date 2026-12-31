@@ -151,3 +151,25 @@
   （缺省 线长/8）。沿 p1→p2 取 12 段正弦起伏，垂直方向 ±gap/2 生成两条平行
   LWPOLYLINE 折断线；缺点/零长/负参数返回 nil 并 `princ` 提示。图层 `mi-tube`。
 - 已验证：`atlisp-lint --only-errors` 0 错误、`git diff --check` 通过。
+
+## 剖面节点构造生成器（✅ 2026-12-31，MUCAD-P1-2）
+
+- 新增 `node.lsp` 并加入 `pkg.lsp` FILES：`at-interior:ai-node` 统一生成 12 类节点
+  （玻璃/石材/木作/硬包/龙骨/型钢/角钢/焊缝/抽屉/线性灯/预埋板/构造层），
+  复用既有 `ai-sec-*`/`ai-weld`/`ai-drawer-sec` 几何；新增硬包/轻钢龙骨板墙/角钢/
+  线性灯/预埋板/构造层参数化几何；自动材料标注+图例；`ai-node-audit` 校验几何/图层/标注；
+  参数越界统一在生成前拒绝；`scale` 控制字高/图例随出图比例。
+- `ai-node-search`/`ai-node-insert` 复用 `std-details`（`std:ai-search`/`std:find`/
+  `std:insert`/`at-library:ai-standard-node`）与 `at-library` 图库（`library:search`/
+  `library:insert`/`at-library:ai-search-all`/`at-library:ai-insert-with-attrs`），
+  缺失显式降级；`ai-node-section-link` 复用 `at-arch:ai-section-cut`/`ai-section-mark`
+  实现平面剖切联动。
+- 旧 `sec-*`/`ai-sec-*`/`ai-weld`/`ai-drawer-sec`/`ai-wall-pad` 未改动，行为回归见
+  `tests/detail-nodes.lsp`。
+- 真机验证（AutoCAD 24.1s / MCP，临时 Drawing15，不保存关闭）：加载 `node.lsp` 与
+  `tests/detail-nodes.lsp` 后 `(@tests:detail-nodes-run)` → pass 118 / fail 0；
+  覆盖 12 类节点生成与几何/图层/标注校验、参数越界拒绝、1:1/1:5 字高、旧 sec-* 回归、
+  std-details 检索/插入与缺失降级、剖切联动。真机环境缺少 STITCH/SAND/SLANT/CONCRETE
+  填充图案，`mi-hatch`/`mi-hatch-ring` 增加图案不可用时 ANSI31/SOLID 回退（图案存在时行为不变）。
+- 未验证：在线图库 24,699 符号实际联网检索/插入、本地/元数据图库 dwg 属性回填、
+  其他 CAD 平台（ZWCAD/GStarCAD/BricsCAD）与大规模图纸性能。

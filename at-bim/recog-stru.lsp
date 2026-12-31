@@ -32,7 +32,8 @@
     ("ANG-TOL" . 0.05)
     ("BEAM-DEF-H" . 600.0)
     ("WIN-SILL" . 900.0)
-    ("HOST-DIST" . 800.0)))
+    ("HOST-DIST" . 800.0)
+    ("REVIEW-THRESHOLD" . 0.7)))
 
 (defun at-bim:cfg (key / c)
   "读识别配置项（字符串键）；未知键返回 nil。"
@@ -92,10 +93,21 @@
         v)
       v))
 
-(defvar '*at-bim:text-index* nil "文字索引缓存：((x y 内容 图层) ...)")
+(defun at-bim:ent-handle (e / h)
+  "取实体 DXF 5 组码句柄字符串；无效实体返回 nil。"
+  "字符串或 nil"
+  "示例: (at-bim:ent-handle (car (entsel)))"
+  (if e
+      (progn
+        (setq h (cdr (assoc 5 (entget e))))
+        (if (and h (/= h "")) h nil))
+      nil))
+
+(defvar '*at-bim:text-index* nil "文字索引缓存：((x y 内容 图层 handle) ...)")
 
 (defun at-bim:text-index (/ ss i e c out)
-  "建立全部 TEXT/MTEXT 的空间索引（ZWCAD 的 ssget 窗口模式选不到 entmake 文字，改用全库+距离）。"
+  "建立全部 TEXT/MTEXT 的空间索引（ZWCAD 的 ssget 窗口模式选不到 entmake 文字，改用全库+距离）。
+每条记录为 (x y 内容 图层 handle)。"
   "list"
   "示例: (at-bim:text-index)"
   (setq ss (ssget "X" '((0 . "TEXT,MTEXT"))))
@@ -106,15 +118,16 @@
               i (1+ i))
         (setq c (cdr (assoc 10 (entget e))))
         (setq out (cons (list (car c) (cadr c) (at-bim:text-content e)
-                              (cdr (assoc 8 (entget e))))
+                              (cdr (assoc 8 (entget e)))
+                              (at-bim:ent-handle e))
                         out))))
   (reverse out))
 
-(defun at-bim:text-nearby (pt radius layer-pats / best bd d x)
-  "取 pt 半径内最近的文字内容；layer-pats 为 nil 时不限图层。
-首次调用会建文字索引，识别命令开始时置 *at-bim:text-index* 为 nil 以刷新。"
-  "字符串或 nil"
-  "示例: (at-bim:text-nearby '(0 0) 1500.0 nil)"
+(defun at-bim:text-nearby-info (pt radius layer-pats / best bd d x)
+  "取 pt 半径内最近文字的信息 (内容 图层 handle 距离)；无命中返回 nil。
+layer-pats 为 nil 时不限图层。"
+  "list 或 nil"
+  "示例: (at-bim:text-nearby-info '(0 0) 1500.0 nil)"
   (if (null *at-bim:text-index*)
       (setq *at-bim:text-index* (at-bim:text-index)))
   (setq best nil bd nil)
@@ -123,8 +136,51 @@
         (progn
           (setq d (distance (list (car pt) (cadr pt)) (list (car x) (cadr x))))
           (if (and (<= d radius) (or (null bd) (< d bd)))
-              (setq bd d best (nth 2 x))))))
-  best)
+              (setq bd d best x)))))
+  (if best (list (nth 2 best) (nth 3 best) (nth 4 best) bd) nil))
+
+(defun at-bim:text-nearby (pt radius layer-pats / info)
+  "取 pt 半径内最近的文字内容；layer-pats 为 nil 时不限图层。
+首次调用会建文字索引，识别命令开始时置 *at-bim:text-index* 为 nil 以刷新。"
+  "字符串或 nil"
+  "示例: (at-bim:text-nearby '(0 0) 1500.0 nil)"
+  (setq info (at-bim:text-nearby-info pt radius layer-pats))
+  (if info (car info) nil))
+
+;;; ---------------------------------------------------------------- 识别证据
+
+(defvar '*at-bim:recog-evidence* nil
+  "最近识别证据汇总 alist：((\"COLUMN\" . 记录表) ...)。记录表由分析函数生成，统一含
+type/source_handles/basis/confidence/label/status/reviews/detail 等字符串键。")
+
+(defun at-bim:recog-evidence-reset ()
+  "清空最近识别证据汇总，返回 nil。"
+  "nil"
+  "示例: (at-bim:recog-evidence-reset)"
+  (setq *at-bim:recog-evidence* nil))
+
+(defun at-bim:recog-evidence-set (kind records / out)
+  "写入某类识别（kind 为字符串）的证据记录表，保留其它类别。"
+  "证据记录表"
+  "示例: (at-bim:recog-evidence-set \"BEAM\" nil)"
+  (setq out nil)
+  (foreach p *at-bim:recog-evidence*
+    (if (not (equal (car p) kind))
+        (setq out (append out (list p)))))
+  (setq *at-bim:recog-evidence*
+        (append out (list (cons kind records))))
+  records)
+
+(defun at-bim:recog-evidence (kind / p)
+  "读取最近识别证据：kind 为 \"COLUMN\"/\"BEAM\"/\"GRID\"/\"OPENING\" 返回该类记录表；
+kind 为 nil 时返回全部类别 alist。"
+  "list"
+  "示例: (at-bim:recog-evidence \"BEAM\")"
+  (if kind
+      (progn
+        (setq p (assoc kind *at-bim:recog-evidence*))
+        (if p (cdr p) nil))
+      *at-bim:recog-evidence*))
 
 (defun at-bim:parse-ints (s / out cur c)
   "取出字符串里的所有整数。"
@@ -204,18 +260,27 @@
         len (min (nth 3 a) (abs (- tb2 tb1))))
   (if (or (<= hi lo) (< len 1e-6)) 0.0 (/ (- hi lo) len)))
 
+(defun at-bim:review-item (reason message suggestion)
+  "构造识别复核项 alist（reason/message/suggestion 字符串键）。"
+  "alist"
+  "示例: (at-bim:review-item \"beam_no_label\" \"梁缺少编号\" \"补充梁号文字\")"
+  (list (cons "reason" reason)
+        (cons "message" message)
+        (cons "suggestion" suggestion)))
+
 ;;; ---------------------------------------------------------------- 柱
 
-(defun at-bim:ai-recognize-columns (sel level h z
-                                    / ents made bb w d cx cy label dims ww dd)
-  "AI 入口：识别柱（SOLID/闭合多段线 + 柱号文字）并生成 3D 柱，返回 ename 列表。
-sel: 选择集/ename 列表/nil（全图）；level: 楼层 ID；h: 柱高；z: 柱底标高。"
-  "ename 列表"
-  "示例: (at-bim:ai-recognize-columns nil \"L1\" 3000.0 0.0)"
+(defun at-bim:analyze-columns (sel level h z
+                               / ents out e bb w d cx cy info label dims ww dd
+                                 handles conf basis reviews ptype detail)
+  "只读分析柱候选：复用 ai-recognize-columns 的筛选/文字就近规则，不生成实体。
+返回证据记录列表（含 type/source_handles/basis/confidence/label/status/reviews/detail）。"
+  "list"
+  "示例: (at-bim:analyze-columns nil \"L1\" 3000.0 0.0)"
   (setq *at-bim:text-index* nil)
   (setq ents (at-bim:ss-to-list sel))
   (if (null ents) (setq ents (at-bim:ss-to-list (ssget "X" nil))))
-  (setq made nil)
+  (setq out nil)
   (foreach e ents
     (if (and (member (cdr (assoc 0 (entget e))) '("SOLID" "LWPOLYLINE" "POLYLINE"))
              (at-bim:ent-layer-ok e (at-bim:cfg "COL-LAYER"))
@@ -232,18 +297,83 @@ sel: 选择集/ename 列表/nil（全图）；level: 楼层 ID；h: 柱高；z: 
                     (progn
                       (setq cx (/ (+ (nth 0 bb) (nth 2 bb)) 2.0)
                             cy (/ (+ (nth 1 bb) (nth 3 bb)) 2.0))
-                      (setq label (at-bim:text-nearby (list cx cy)
-                                                      (at-bim:cfg "SEARCH-DIST")
-                                                      nil))
-                      (setq dims (if label (at-bim:parse-dim label) nil))
-                      (setq ww w dd d)
+                      (setq info (at-bim:text-nearby-info
+                                  (list cx cy) (at-bim:cfg "SEARCH-DIST") nil))
+                      (setq label (if info (car info) nil)
+                            dims (if (and label (/= label ""))
+                                     (at-bim:parse-dim label)
+                                     nil))
+                      (setq handles (list (at-bim:ent-handle e)))
+                      (if (and info (nth 2 info))
+                          (setq handles (append handles (list (nth 2 info)))))
+                      (setq ptype (cdr (assoc 0 (entget e)))
+                            ww w dd d)
                       (if dims
                           (setq ww (max (float (car dims)) w)
                                 dd (max (float (cadr dims)) d)))
-                      (setq e (at-bim:ai-column (list cx cy) "RECT" ww dd h z
-                                                (list (cons "LEVEL" level)
-                                                      (cons "TYPE" (if label label "COL")))))
-                      (if e (setq made (append made (list e)))))))))))
+                      (setq conf (+ 0.6
+                                    (if (and label (/= label "")) 0.15 0.0)
+                                    (if dims 0.15 0.0)))
+                      (setq basis (strcat "layer:" (cdr (assoc 8 (entget e)))
+                                          "+shape:" ptype
+                                          (if (and label (/= label ""))
+                                              "+label" "+no-label")
+                                          (if dims "+dims" "")))
+                      (setq reviews nil)
+                      (if (null dims)
+                          (setq reviews (list
+                                         (at-bim:review-item
+                                          (if (and label (/= label ""))
+                                              "column_no_dim" "column_no_label")
+                                          (if (and label (/= label ""))
+                                              "柱号文字未解析出截面尺寸，按几何包围盒回退"
+                                              "柱缺少柱号/截面文字，按几何包围盒回退尺寸")
+                                          "补充柱号与截面文字或核对柱图层"))))
+                      (setq detail (list (cons "bbox" bb)
+                                         (cons "center" (list cx cy))
+                                         (cons "bbox_size" (list w d))
+                                         (cons "width" ww)
+                                         (cons "depth" dd)
+                                         (cons "height" h)
+                                         (cons "z" z)))
+                      (setq out (append out
+                                       (list
+                                        (list (cons "type" "COLUMN")
+                                              (cons "level" level)
+                                              (cons "source_handles" handles)
+                                              (cons "basis" basis)
+                                              (cons "confidence" conf)
+                                              (cons "label" (if label label ""))
+                                              (cons "status" "recognized")
+                                              (cons "reviews" reviews)
+                                              (cons "detail" detail))))))))))))
+  out)
+
+(defun at-bim:ai-recognize-columns (sel level h z / recs made e detail rec label cx cy ww dd ev)
+  "AI 入口：识别柱（SOLID/闭合多段线 + 柱号文字）并生成 3D 柱，返回 ename 列表。
+识别证据（命中依据/置信度/源图元 handle）写入 (at-bim:recog-evidence \"COLUMN\")。
+sel: 选择集/ename 列表/nil（全图）；level: 楼层 ID；h: 柱高；z: 柱底标高。"
+  "ename 列表"
+  "示例: (at-bim:ai-recognize-columns nil \"L1\" 3000.0 0.0)"
+  (setq recs (at-bim:analyze-columns sel level h z)
+        made nil ev nil)
+  (foreach rec recs
+    (setq detail (cdr (assoc "detail" rec))
+          label (cdr (assoc "label" rec))
+          cx (car (cdr (assoc "center" detail)))
+          cy (cadr (cdr (assoc "center" detail)))
+          ww (cdr (assoc "width" detail))
+          dd (cdr (assoc "depth" detail)))
+    (setq e (at-bim:ai-column (list cx cy) "RECT" ww dd h z
+                              (list (cons "LEVEL" level)
+                                    (cons "TYPE" (if (and label (/= label ""))
+                                                     label "COL")))))
+    (if e (setq made (append made (list e))))
+    (setq ev (append ev
+                     (list (if e
+                               (append rec (list (cons "made" (at-bim:ent-handle e))))
+                               rec)))))
+  (at-bim:recog-evidence-set "COLUMN" ev)
   (princ (strcat "\n识别柱：" (itoa (length made)) " 个已生成。"))
   made)
 
@@ -307,10 +437,14 @@ sel: 选择集/ename 列表/nil（全图）；level: 楼层 ID；h: 柱高；z: 
                         (progn
                           (setq p1 (at-bim:pt-add2 (car a) lo da 0.0 da)
                                 p2 (at-bim:pt-add2 (car a) hi da 0.0 da))
-                          (list p1 p2 (max (nth 2 a) (nth 2 b)) (max (nth 3 a) (nth 3 b))))))))))))
+                          (list p1 p2 (max (nth 2 a) (nth 2 b)) (max (nth 3 a) (nth 3 b))
+                                (if (and (nth 4 a) (/= (nth 4 a) ""))
+                                    (nth 4 a) (nth 4 b))
+                                (append (if (nth 5 a) (nth 5 a) nil)
+                                        (if (nth 5 b) (nth 5 b) nil))))))))))))
 
 (defun at-bim:merge-beams (beams tol / pool cur out changed rest u)
-  "把共线且首尾相接的梁段合并成一根；beams = ((起点 终点 宽 高) ...)。"
+  "把共线且首尾相接的梁段合并成一根；beams = ((起点 终点 宽 高 梁号 源句柄) ...)。"
   "list"
   "示例: (at-bim:merge-beams beams 50.0)"
   (setq pool beams out nil)
@@ -327,13 +461,13 @@ sel: 选择集/ename 列表/nil（全图）；level: 楼层 ID；h: 柱高；z: 
     (setq out (cons cur out)))
   (reverse out))
 
-(defun at-bim:ai-recognize-beams (sel level z-def / ents infos raw lv made e z b)
-  "AI 入口：识别梁（平行线对 + 梁号文字）并生成 3D 梁，返回 ename 列表。
-共线且首尾相接的梁段会先合并再出构件。
-sel: 选择集/ename 列表/nil（全图）；level: 楼层 ID；
-z-def: 梁底标高（nil 时按层顶 - 梁高自动算）。"
-  "ename 列表"
-  "示例: (at-bim:ai-recognize-beams nil \"L1\" nil)"
+(defun at-bim:analyze-beams (sel level z-def
+                             / ents infos raw lv out e b label dims handles conf basis
+                               reviews detail z)
+  "只读分析梁候选：复用 ai-recognize-beams 的平行线配对/合并/文字就近规则，不生成实体。
+返回证据记录列表（含 type/source_handles/basis/confidence/label/status/reviews/detail）。"
+  "list"
+  "示例: (at-bim:analyze-beams nil \"L1\" nil)"
   (setq *at-bim:text-index* nil)
   (setq ents (at-bim:ss-to-list sel))
   (if (null ents) (setq ents (at-bim:ss-to-list (ssget "X" '((0 . "LINE"))))))
@@ -345,19 +479,82 @@ z-def: 梁底标高（nil 时按层顶 - 梁高自动算）。"
           (setq b (at-bim:line-info-stru e))
           (if b (setq infos (append infos (list (cons e b))))))))
   (setq raw (car (at-bim:beam-scan infos)) lv (at-bim:level-frame level))
-  ;; 合并共线梁段
-  (setq raw (at-bim:merge-beams raw 60.0) made nil)
+  (setq raw (at-bim:merge-beams raw 60.0) out nil)
   (foreach b raw
-    (if z-def (setq z z-def) (setq z (- (+ (car lv) (cadr lv)) (nth 3 b))))
-    (setq e (at-bim:ai-beam (car b) (cadr b) (nth 2 b) (nth 3 b) z
+    (setq label (nth 4 b)
+          dims (if (and label (/= label "")) (at-bim:parse-dim label) nil)
+          handles (if (nth 5 b) (nth 5 b) nil))
+    (if z-def
+        (setq z z-def)
+        (setq z (- (+ (car lv) (cadr lv)) (nth 3 b))))
+    (setq conf (+ 0.6
+                  (if (and label (/= label "")) 0.15 0.0)
+                  (if dims 0.15 0.0)))
+    (setq basis (strcat "layer+parallel-lines"
+                        (if (and label (/= label "")) "+label" "+no-label")
+                        (if dims "+dims" "")))
+    (setq reviews nil)
+    (if (null dims)
+        (setq reviews
+              (list
+               (at-bim:review-item
+                (if (and label (/= label "")) "beam_no_dims" "beam_no_label")
+                (if (and label (/= label ""))
+                    "梁号文字未解析出截面尺寸，按线距/默认梁高回退"
+                    "梁无编号文字，按线距/默认梁高回退")
+                "补充梁号与截面标注（如 KL1(1) 300x600）"))))
+    (setq detail (list (cons "start" (car b))
+                       (cons "end" (cadr b))
+                       (cons "width" (nth 2 b))
+                       (cons "height" (nth 3 b))
+                       (cons "z" z)))
+    (setq out (append out
+                     (list
+                      (list (cons "type" "BEAM")
+                            (cons "level" level)
+                            (cons "source_handles" handles)
+                            (cons "basis" basis)
+                            (cons "confidence" conf)
+                            (cons "label" (if label label ""))
+                            (cons "status" "recognized")
+                            (cons "reviews" reviews)
+                            (cons "detail" detail))))))
+  out)
+
+(defun at-bim:ai-recognize-beams (sel level z-def / recs made e detail rec label ev)
+  "AI 入口：识别梁（平行线对 + 梁号文字）并生成 3D 梁，返回 ename 列表。
+共线且首尾相接的梁段会先合并再出构件；识别证据（命中依据/置信度/源图元 handle）
+写入 (at-bim:recog-evidence \"BEAM\")。
+sel: 选择集/ename 列表/nil（全图）；level: 楼层 ID；
+z-def: 梁底标高（nil 时按层顶 - 梁高自动算）。"
+  "ename 列表"
+  "示例: (at-bim:ai-recognize-beams nil \"L1\" nil)"
+  (setq recs (at-bim:analyze-beams sel level z-def)
+        made nil ev nil)
+  (foreach rec recs
+    (setq detail (cdr (assoc "detail" rec))
+          label (cdr (assoc "label" rec)))
+    (setq e (at-bim:ai-beam (car (cdr (assoc "start" detail)))
+                            (car (cdr (assoc "end" detail)))
+                            (cdr (assoc "width" detail))
+                            (cdr (assoc "height" detail))
+                            (cdr (assoc "z" detail))
                             (list (cons "LEVEL" level)
-                                  (cons "TYPE" (if (nth 4 b) (nth 4 b) "BEAM")))))
-    (if e (setq made (append made (list e)))))
+                                  (cons "TYPE" (if (and label (/= label ""))
+                                                   label "BEAM")))))
+    (if e (setq made (append made (list e))))
+    (setq ev (append ev
+                     (list (if e
+                               (append rec (list (cons "made" (at-bim:ent-handle e))))
+                               rec)))))
+  (at-bim:recog-evidence-set "BEAM" ev)
   (princ (strcat "\n识别梁：生成 " (itoa (length made)) " 根。"))
   made)
-(defun at-bim:beam-scan (infos / groups used raw paired g n i j a b pair mid label dims perp bw bh)
+
+(defun at-bim:beam-scan (infos / groups used raw paired g n i j a b pair mid label dims perp
+                                bw bh lblinfo handles)
   "扫描梁平行线对（按角度分组后只在同角度组内配对），返回 (梁段表 已配对实体表)。
-梁段表元素：(起点 终点 宽 高 梁号文字)；已配对实体表为 ename 列表。"
+梁段表元素：(起点 终点 宽 高 梁号文字 源句柄表)；已配对实体表为 ename 列表。"
   "list"
   "示例: (at-bim:beam-scan nil)"
   (setq groups (at-bim:group-line-infos infos (at-bim:cfg "ANG-TOL"))
@@ -381,14 +578,19 @@ z-def: 梁底标高（nil 时按层顶 - 梁高自动算）。"
             (if mid
                 (progn
                   (setq a (car pair) b (cadr pair) perp (at-bim:perp-dist a b))
-                  (setq label (at-bim:text-nearby
-                               (list (/ (+ (caar mid) (car (cadr mid))) 2.0)
-                                     (/ (+ (cadr (car mid)) (cadr (cadr mid))) 2.0))
-                               (at-bim:cfg "SEARCH-DIST") nil))
+                  (setq lblinfo (at-bim:text-nearby-info
+                                 (list (/ (+ (caar mid) (car (cadr mid))) 2.0)
+                                       (/ (+ (cadr (car mid)) (cadr (cadr mid))) 2.0))
+                                 (at-bim:cfg "SEARCH-DIST") nil))
+                  (setq label (if lblinfo (car lblinfo) nil))
                   (setq dims (if label (at-bim:parse-dim label)))
                   (setq bw perp bh (if dims (float (cadr dims)) (at-bim:cfg "BEAM-DEF-H")))
                   (if dims (setq bw (max bw (float (car dims)))))
-                  (setq raw (cons (list (car mid) (cadr mid) bw bh label) raw))
+                  (setq handles (list (at-bim:ent-handle (car (nth i g)))
+                                      (at-bim:ent-handle (car (nth j g)))))
+                  (if (and lblinfo (nth 2 lblinfo))
+                      (setq handles (append handles (list (nth 2 lblinfo)))))
+                  (setq raw (cons (list (car mid) (cadr mid) bw bh label handles) raw))
                   (setq paired (append paired (list (car (nth i g)) (car (nth j g)))))
                   (setq used (append used (list (car (nth i g)) (car (nth j g))))))
                 (setq used (append used (list (car (nth i g))))))
@@ -402,14 +604,16 @@ z-def: 梁底标高（nil 时按层顶 - 梁高自动算）。"
 
 ;;; ---------------------------------------------------------------- 轴网
 
-(defun at-bim:ai-recognize-grids (sel / ents made a x h v)
-  "AI 入口：识别轴网（长直线按角度分水平/垂直），返回 (水平线表 垂直线表)。
-只返回几何数据，不生成 3D 构件。"
+(defun at-bim:analyze-grids (sel / ents out e a x orient info label handles conf basis
+                                  reviews detail)
+  "只读分析轴网候选（长直线按角度分水平/垂直），不生成实体。
+返回证据记录列表（含 type/source_handles/basis/confidence/label/status/reviews/detail）。"
   "list"
-  "示例: (at-bim:ai-recognize-grids nil)"
+  "示例: (at-bim:analyze-grids nil)"
+  (setq *at-bim:text-index* nil)
   (setq ents (at-bim:ss-to-list sel))
   (if (null ents) (setq ents (at-bim:ss-to-list (ssget "X" '((0 . "LINE"))))))
-  (setq h nil v nil)
+  (setq out nil)
   (foreach e ents
     (if (and (equal (cdr (assoc 0 (entget e))) "LINE")
              (at-bim:ent-layer-ok e (at-bim:cfg "GRID-LAYER")))
@@ -417,16 +621,72 @@ z-def: 梁底标高（nil 时按层顶 - 梁高自动算）。"
           (setq a (at-bim:line-info-stru e))
           (if (and a (> (nth 3 a) 1000.0))
               (progn
-                (setq x (rem (+ (nth 2 a) pi pi) pi))
+                (setq x (rem (+ (nth 2 a) pi pi) pi)
+                      orient nil)
                 (cond
-                  ((or (< x 0.1) (> x (- pi 0.1)))
-                   (setq h (cons e h)))
+                  ((or (< x 0.1) (> x (- pi 0.1))) (setq orient "H"))
                   ((or (< (abs (- x (/ pi 2.0))) 0.1)
                        (< (abs (- x (* 1.5 pi))) 0.1))
-                   (setq v (cons e v)))))))))
-  (setq made (list (reverse h) (reverse v)))
-  (princ (strcat "\n轴网：水平 " (itoa (length (car made)))
-                 " 条，垂直 " (itoa (length (cadr made))) " 条。"))
+                   (setq orient "V")))
+                (if orient
+                    (progn
+                      (setq info (at-bim:text-nearby-info
+                                  (car a) (at-bim:cfg "SEARCH-DIST") nil))
+                      (if (null info)
+                          (setq info (at-bim:text-nearby-info
+                                      (cadr a) (at-bim:cfg "SEARCH-DIST") nil)))
+                      (setq label (if info (car info) nil))
+                      (setq handles (list (at-bim:ent-handle e)))
+                      (if (and info (nth 2 info))
+                          (setq handles (append handles (list (nth 2 info)))))
+                      (setq conf (+ 0.6 (if (and label (/= label "")) 0.3 0.0)))
+                      (setq basis (strcat "layer+long-line+" orient
+                                          (if (and label (/= label ""))
+                                              "+axis-label" "+no-label")))
+                      (setq reviews nil)
+                      (if (null (and label (/= label "")))
+                          (setq reviews
+                                (list
+                                 (at-bim:review-item
+                                  "grid_no_label"
+                                  "轴线端部未找到轴号文字，仅凭图层与长线判定"
+                                  "在轴线端部补充轴号圆圈/文字并核对轴线图层"))))
+                      (setq detail (list (cons "start" (car a))
+                                         (cons "end" (cadr a))
+                                         (cons "length" (nth 3 a))
+                                         (cons "orient" orient)))
+                      (setq out (append out
+                                       (list
+                                        (list (cons "type" "GRID")
+                                              (cons "level" "")
+                                              (cons "_ename" e)
+                                              (cons "orient" orient)
+                                              (cons "source_handles" handles)
+                                              (cons "basis" basis)
+                                              (cons "confidence" conf)
+                                              (cons "label" (if label label ""))
+                                              (cons "status" "recognized")
+                                              (cons "reviews" reviews)
+                                              (cons "detail" detail))))))))))))
+  out)
+
+(defun at-bim:ai-recognize-grids (sel / recs h v made e)
+  "AI 入口：识别轴网（长直线按角度分水平/垂直），返回 (水平线表 垂直线表)。
+只返回几何数据，不生成 3D 构件；识别证据（命中依据/置信度/源图元 handle）
+写入 (at-bim:recog-evidence \"GRID\")。"
+  "list"
+  "示例: (at-bim:ai-recognize-grids nil)"
+  (setq recs (at-bim:analyze-grids sel)
+        h nil v nil)
+  (foreach rec recs
+    (setq e (cdr (assoc "_ename" rec)))
+    (if (equal (cdr (assoc "orient" rec)) "H")
+        (setq h (append h (list e)))
+        (setq v (append v (list e)))))
+  (setq made (list h v))
+  (at-bim:recog-evidence-set "GRID" recs)
+  (princ (strcat "\n轴网：水平 " (itoa (length h))
+                 " 条，垂直 " (itoa (length v)) " 条。"))
   made)
 
 ;;; ---------------------------------------------------------------- 门窗块
@@ -459,15 +719,16 @@ z-def: 梁底标高（nil 时按层顶 - 梁高自动算）。"
         (setq bd d best w)))
   (if best (cons best bd) nil))
 
-(defun at-bim:ai-recognize-openings (sel level / ents walls made kind info host n bb w d)
-  "AI 入口：识别门窗块并在最近的墙上开洞，返回洞口 ID 列表。
-sel: 选择集/ename 列表/nil（全图）；level: 楼层 ID。"
+(defun at-bim:analyze-openings (sel level / ents walls out e kind bb w d info host dist
+                                    handles conf basis reviews detail status)
+  "只读分析门窗块候选：复用 ai-recognize-openings 的图层/包围盒/最近墙规则，不生成洞口。
+未落到墙或超距的块记为 conflict 并附 review 项。返回证据记录列表。"
   "list"
-  "示例: (at-bim:ai-recognize-openings nil \"L1\")"
+  "示例: (at-bim:analyze-openings nil \"L1\")"
   (setq ents (at-bim:ss-to-list sel))
   (if (null ents) (setq ents (at-bim:ss-to-list (ssget "X" '((0 . "INSERT"))))))
   (setq walls (at-bim:elems 1)
-        made nil)
+        out nil)
   (foreach e ents
     (if (equal (cdr (assoc 0 (entget e))) "INSERT")
         (progn
@@ -487,22 +748,222 @@ sel: 选择集/ename 列表/nil（全图）；level: 楼层 ID。"
                                        (max w d)
                                        (if (equal kind "DOOR") 2100.0 1500.0)
                                        (if (equal kind "DOOR") 0.0 (at-bim:cfg "WIN-SILL"))))
-                      (setq host (at-bim:find-host-wall (car info) walls))
-                      (if (and host (< (cdr host) (at-bim:cfg "HOST-DIST")))
+                      (setq host (at-bim:find-host-wall (car info) walls)
+                            dist (if host (cdr host) nil))
+                      (setq handles (list (at-bim:ent-handle e))
+                            reviews nil)
+                      (if (and host (< dist (at-bim:cfg "HOST-DIST")))
                           (progn
-                            (setq n (at-bim:ai-opening (car host) (car info)
-                                                       (cadr info) (caddr info)
-                                                       (cadddr info) kind))
-                            (if n (setq made (append made (list n)))))))))))))
+                            (setq status "recognized"
+                                  conf (cond ((<= dist 200.0) 0.9)
+                                             ((<= dist 500.0) 0.8)
+                                             (T 0.7))
+                                  basis "layer+block-bbox+host-wall")
+                            (if (at-bim:ent-handle (car host))
+                                (setq handles (append handles
+                                                      (list (at-bim:ent-handle (car host)))))))
+                          (progn
+                            (setq status "conflict" conf 0.25
+                                  basis (if host
+                                            "layer+block-bbox+host-too-far"
+                                            "layer+block-bbox+no-host-wall"))
+                            (setq reviews
+                                  (list
+                                   (at-bim:review-item
+                                    "opening_no_wall"
+                                    (if host
+                                        (strcat "门窗块距最近墙 " (rtos dist 2 1)
+                                                " 超过阈值 " (rtos (at-bim:cfg "HOST-DIST") 2 1))
+                                        "门窗块未找到可开洞的墙")
+                                    "将门窗块移动到墙中心线附近或检查墙/门窗图层")))))
+                      (setq detail (list (cons "kind" kind)
+                                         (cons "center" (car info))
+                                         (cons "width" (cadr info))
+                                         (cons "height" (caddr info))
+                                         (cons "sill" (cadddr info))
+                                         (cons "bbox" bb)
+                                         (cons "host_dist" (if host dist nil))))
+                      (setq out (append out
+                                       (list
+                                        (list (cons "type" "OPENING")
+                                              (cons "level" level)
+                                              (cons "_block" e)
+                                              (cons "_host" (if host (car host) nil))
+                                              (cons "source_handles" handles)
+                                              (cons "basis" basis)
+                                              (cons "confidence" conf)
+                                              (cons "label" kind)
+                                              (cons "status" status)
+                                              (cons "reviews" reviews)
+                                              (cons "detail" detail))))))))))))
+  out)
+
+(defun at-bim:ai-recognize-openings (sel level / recs made e detail rec ev)
+  "AI 入口：识别门窗块并在最近的墙上开洞，返回洞口 ID 列表。
+识别证据（命中依据/置信度/源图元 handle）写入 (at-bim:recog-evidence \"OPENING\")，
+未落到墙/超过 HOST-DIST 的块以 conflict 记录并附复核原因。
+sel: 选择集/ename 列表/nil（全图）；level: 楼层 ID。"
+  "list"
+  "示例: (at-bim:ai-recognize-openings nil \"L1\")"
+  (setq recs (at-bim:analyze-openings sel level)
+        made nil ev nil)
+  (foreach rec recs
+    (setq e nil)
+    (if (equal (cdr (assoc "status" rec)) "recognized")
+        (progn
+          (setq detail (cdr (assoc "detail" rec)))
+          (setq e (at-bim:ai-opening
+                   (cdr (assoc "_host" rec))
+                   (car (cdr (assoc "center" detail)))
+                   (cdr (assoc "width" detail))
+                   (cdr (assoc "height" detail))
+                   (cdr (assoc "sill" detail))
+                   (cdr (assoc "kind" detail))))
+          (if e (setq made (append made (list e))))))
+    (setq ev (append ev
+                     (list (if e
+                               (append rec (list (cons "made" (at-bim:ent-handle e))))
+                               rec)))))
+  (at-bim:recog-evidence-set "OPENING" ev)
   (princ (strcat "\n识别门窗：开洞 " (itoa (length made)) " 个。"))
   made)
+
+;;; ---------------------------------------------------------------- 识别报告
+
+(defun at-bim:--rec-public (rec include-detail / out p k)
+  "复制证据记录的公开字段（去掉 _ 内部键与 reviews，按需保留 detail）。"
+  "alist"
+  "示例: (at-bim:--rec-public nil nil)"
+  (setq out nil)
+  (foreach p rec
+    (setq k (car p))
+    (if (and (stringp k)
+             (/= (substr k 1 1) "_")
+             (not (equal k "reviews"))
+             (or include-detail (not (equal k "detail"))))
+        (setq out (append out (list p)))))
+  out)
+
+(defun at-bim:--conf-stats (recs threshold / n sum mn low c)
+  "统计证据记录表的置信度（count/avg/min/low）。"
+  "alist"
+  "示例: (at-bim:--conf-stats nil 0.7)"
+  (setq n (length recs) sum 0.0 mn nil low 0)
+  (foreach rec recs
+    (setq c (cdr (assoc "confidence" rec)))
+    (if (numberp c)
+        (progn
+          (setq sum (+ sum c))
+          (if (or (null mn) (< c mn)) (setq mn c))
+          (if (< c threshold) (setq low (1+ low))))))
+  (list (cons "count" n)
+        (cons "avg" (if (> n 0) (/ sum n) 0.0))
+        (cons "min" (if mn mn 0.0))
+        (cons "low" low)))
+
+(defun at-bim:--rec-review-items (rec threshold / type hs h conf reviews rv out)
+  "把一条证据记录的 reviews 展开成报告 review_items；低置信且无专项复核时补 low_confidence。"
+  "list"
+  "示例: (at-bim:--rec-review-items nil 0.7)"
+  (setq type (cdr (assoc "type" rec))
+        hs (cdr (assoc "source_handles" rec))
+        h (if (and hs (car hs)) (car hs) "")
+        conf (cdr (assoc "confidence" rec))
+        reviews (cdr (assoc "reviews" rec))
+        out nil)
+  (if (and (null reviews) (numberp conf) (< conf threshold))
+      (setq reviews (list (at-bim:review-item
+                           "low_confidence"
+                           (strcat "识别置信度 " (rtos conf 2 2)
+                                   " 低于阈值 " (rtos threshold 2 2))
+                           "人工复核该识别结果"))))
+  (foreach rv reviews
+    (setq out (append out
+                     (list
+                      (list (cons "type" type)
+                            (cons "handle" h)
+                            (cons "source_handles" hs)
+                            (cons "reason" (cdr (assoc "reason" rv)))
+                            (cons "message" (cdr (assoc "message" rv)))
+                            (cons "suggestion" (cdr (assoc "suggestion" rv)))
+                            (cons "confidence" conf))))))
+  out)
+
+(defun at-bim:ai-recognize-report (sel level h opts
+                                   / threshold include-detail z cols beams grids opens
+                                     all objects review-items rec reviews nh nv counts
+                                     overall confidence)
+  "AI 入口：只读识别柱/梁/轴网/门窗并输出证据与低置信/冲突复核报告（不创建/修改图元）。
+sel: 选择集/ename 列表/nil（全图）；level: 楼层 ID；h: 柱高。
+opts: alist，字符串键可选 \"threshold\"（默认 0.7/REVIEW-THRESHOLD）、
+\"include-detail\"（T 时 objects 附带 detail）、\"z\"（柱底标高，默认按楼层）。
+返回 alist（字符串键）：schema/level/threshold/counts/objects/confidence/review_items。
+低置信（< threshold）或冲突（门窗未落到墙、梁无编号/截面文字、柱缺文字、轴网缺轴号）
+进入 review_items；old 识别入口返回值保持不变。证据元数据也可由
+(at-bim:recog-evidence) 读取（各 ai-recognize-* 调用后自动写入）。"
+  "alist"
+  "示例: (at-bim:ai-recognize-report nil \"L1\" 3000.0 nil)"
+  (setq threshold (if opts (cdr (assoc "threshold" opts)) nil))
+  (if (not (numberp threshold))
+      (setq threshold (at-bim:cfg "REVIEW-THRESHOLD")))
+  (if (not (numberp threshold)) (setq threshold 0.7))
+  (setq include-detail (if opts (cdr (assoc "include-detail" opts)) nil))
+  (if (null h) (setq h 3000.0))
+  (setq z (if opts (cdr (assoc "z" opts)) nil))
+  (if (not (numberp z)) (setq z (at-bim:level-elev level)))
+  (if (not (numberp z)) (setq z 0.0))
+  (at-bim:recog-evidence-reset)
+  (setq cols (at-bim:analyze-columns sel level h z)
+        beams (at-bim:analyze-beams sel level nil)
+        grids (at-bim:analyze-grids sel)
+        opens (at-bim:analyze-openings sel level))
+  (at-bim:recog-evidence-set "COLUMN" cols)
+  (at-bim:recog-evidence-set "BEAM" beams)
+  (at-bim:recog-evidence-set "GRID" grids)
+  (at-bim:recog-evidence-set "OPENING" opens)
+  (setq all (append cols beams grids opens)
+        objects nil review-items nil nh 0 nv 0)
+  (foreach rec grids
+    (if (equal (cdr (assoc "orient" rec)) "H")
+        (setq nh (1+ nh))
+        (setq nv (1+ nv))))
+  (foreach rec all
+    (setq objects (append objects (list (at-bim:--rec-public rec include-detail))))
+    (setq reviews (at-bim:--rec-review-items rec threshold))
+    (if reviews
+        (setq review-items (append review-items reviews))))
+  (setq counts (list (cons "COLUMN" (length cols))
+                     (cons "BEAM" (length beams))
+                     (cons "GRID" (length grids))
+                     (cons "GRID_H" nh)
+                     (cons "GRID_V" nv)
+                     (cons "OPENING" (length opens))
+                     (cons "REVIEW" (length review-items))))
+  (setq overall (at-bim:--conf-stats all threshold))
+  (setq confidence
+        (list (cons "threshold" threshold)
+              (cons "overall" overall)
+              (cons "by_type"
+                    (list (cons "COLUMN" (at-bim:--conf-stats cols threshold))
+                          (cons "BEAM" (at-bim:--conf-stats beams threshold))
+                          (cons "GRID" (at-bim:--conf-stats grids threshold))
+                          (cons "OPENING" (at-bim:--conf-stats opens threshold))))))
+  (list (cons "schema" "atlisp.bim-recognize-report.v1")
+        (cons "level" (if level level ""))
+        (cons "threshold" threshold)
+        (cons "counts" counts)
+        (cons "objects" objects)
+        (cons "confidence" confidence)
+        (cons "review_items" review-items)))
 
 ;;; ---------------------------------------------------------------- 一键 & 交互
 
 (defun at-bim:ai-recognize-all (sel level h / cols beams grids opens)
-  "AI 入口：一键识别柱/梁/轴网/门窗并生成构件，返回汇总字符串。"
+  "AI 入口：一键识别柱/梁/轴网/门窗并生成构件，返回汇总字符串。
+调用后四类识别证据汇总在 (at-bim:recog-evidence)；只读报告用 at-bim:ai-recognize-report。"
   "string"
   "示例: (at-bim:ai-recognize-all nil \"L1\" 3000.0)"
+  (at-bim:recog-evidence-reset)
   (setq cols (at-bim:ai-recognize-columns sel level h (at-bim:level-elev level)))
   (setq beams (at-bim:ai-recognize-beams sel level nil))
   (setq grids (at-bim:ai-recognize-grids sel))

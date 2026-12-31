@@ -14,7 +14,7 @@
 | alt-run | vendor | 0.0.3 | 2 | 2 | 0 | 1 | alt-run | ✓ | — |
 | at-3d | core | 0.0.8 | 3 | 47 | 5 | 4 | @3d, at-3d | ✓ | — |
 | at-arch | core | 0.1.8 | 18 | 364 | 68 | 6 | @arch, at-arch | ✓ | ✓ |
-| at-bim | core | 0.8.1 | 32 | 528 | 84 | 52 | at-bim | ✓ | — |
+| at-bim | core | 0.8.1 | 32 | 542 | 85 | 52 | at-bim | ✓ | — |
 | at-block | core | 1.1.22 | 26 | 363 | 60 | 14 | @block, at-block, block | ✓ | — |
 | at-bms | core | 0.1.0 | 9 | 38 | 10 | 4 | at-bms | ✓ | — |
 | at-cnc | core | 0.2.2 | 7 | 61 | 3 | 2 | @cnc, at-cnc | ✓ | ✓ |

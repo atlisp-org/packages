@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2027-01-01T00:22:19+08:00",
+    "generated": "2027-01-01T01:57:34+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -92,14 +92,14 @@
     },
     {
       "name": "at-arch",
-      "version": "0.1.7",
+      "version": "0.1.8",
       "category": "建筑工程",
       "description": "建筑设计工具：房间定位、窗地比检查、车位编号、门窗统计、面积汇总等。",
       "ai_entries": 68
     },
     {
       "name": "at-bim",
-      "version": "0.8.0",
+      "version": "0.8.1",
       "category": "建筑工程",
       "description": "BIM 三维建模：由二维图生成带语义的墙/柱/梁/板/门窗/楼梯/房间，支持楼层、属性集、工程量与 IFC4 导出。已落地 M0 基础设施（能力探测、环境管理、构件语义存取）、墙的三维建模（斜接轮廓、闭合环）、柱/梁/板/楼梯、墙上开洞（门窗）、楼层与显隐、双线识别、柱/梁/轴网/门窗块识别、模型自检/碰撞、属性集与类型模板、工程量明细表、JSON 导入/导出、IFC4 导出（多楼层、任意轮廓、洞口、门窗填充、IfcSpace、测量原点、属性集），以及天正 TCH_* DXF 的自动楼层分析与墙/柱/门窗洞/房间导入，天正 T3 导出 DXF 的 WALL 双线墙识别（补齐南北向墙），楼地面（FLOOR/IfcSlab）、逐层对齐点，当前/外部 DWG 一键导出 IFC（DXFOUT/AccoreConsole + TCH/T3 自动识别），T3 柱/门窗块洞口、标准 IfcElementQuantity，IfcDoorType/IfcWindowType，导入构件默认材质，T3 共线墙缺口推断洞口、圆/多段线柱，墙体 IfcMaterialLayerSet，ARC/LWPOLYLINE bulge 弧墙近似，多层墙体材料构造，批量 DXF/DWG→IFC（文件/目录），T3 图层材质映射，ROOM 图层房间边界 → IfcSpace，以及墙体材料层交互配置。BOM 工程量清单（按楼层/类别/规格/截面/材质汇总数量与单量/总量，支持 TSV/CSV 导出）。上下层结构栅格自动对齐（柱心/墙轴线/门窗洞口投票，导入默认 AUTO，历史模型可 ai-level-align-fix 一键修复）。",
       "ai_entries": 84
@@ -169,7 +169,7 @@
     },
     {
       "name": "at-elec",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "category": "电气",
       "description": "建筑电气设计工具：回路编号、电缆标注、负荷统计、设备统计与插入等。",
       "ai_entries": 31
@@ -211,7 +211,7 @@
     },
     {
       "name": "at-interior",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "category": "建筑工程",
       "description": "装修设计工具：柜类平面剖面、天花角线、灯具布置、玻璃隔断、板材截面、焊缝管线等，复现 iMini 装修类命令。",
       "ai_entries": 38
@@ -239,14 +239,14 @@
     },
     {
       "name": "at-layout",
-      "version": "1.0.14",
+      "version": "1.0.15",
       "category": "布局",
       "description": "布局工具",
       "ai_entries": 46
     },
     {
       "name": "at-library",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "category": "图块相关",
       "description": "在线图库（2.4 万个专业符号）与本地文件夹图库检索插入，本地库支持多根目录浏览、多选批量插入、选中即预览与图元采集入库（导出 dwg + 元数据 CSV）；自动修正插入点偏移与单位比例；图例生成、标准件明细表、图库文件批量归一化；图块合规审查（ATLIB-CHECK）与一键替换；重复块检测、图块推荐与复用报告（reuse）；AI 图框/图例/明细表/标准节点模板复用入口（templates）返回模板来源与版本并显式降级。",
       "ai_entries": 28
@@ -365,14 +365,14 @@
     },
     {
       "name": "at-stat",
-      "version": "0.0.16",
+      "version": "0.0.17",
       "category": "Common",
       "description": "统计图元并绘制表格；支持闭合多段线批量面积周长标注、面积分摊多方案、FIELD 字段联动统计表与苗木按属性规格分组统计。",
       "ai_entries": 32
     },
     {
       "name": "at-structure",
-      "version": "0.0.28",
+      "version": "0.0.29",
       "category": "结构",
       "description": "结构绘图工具，查钢筋面积等。",
       "ai_entries": 47
@@ -386,14 +386,14 @@
     },
     {
       "name": "at-validate",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "category": "开发工具",
       "description": "运行时包验证工具：括号匹配检查、未定义函数检测、重复定义检测、依赖检查等。",
       "ai_entries": 20
     },
     {
       "name": "at-wire",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "category": "电气",
       "description": "线束图纸块识别、属性校验、网络建图与路径、物料统计、护套参数化、BOM 规则、线号/短路点分析",
       "ai_entries": 31
@@ -407,7 +407,7 @@
     },
     {
       "name": "at-wsad",
-      "version": "0.0.5",
+      "version": "0.0.6",
       "category": "给排水",
       "description": "建筑给排水专业通用管理系统",
       "ai_entries": 16

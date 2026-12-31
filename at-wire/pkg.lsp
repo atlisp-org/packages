@@ -3,7 +3,7 @@
         (:FULL-NAME . "@线束工具")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.2.0")
+        (:VERSION . "0.2.1")
         (:LOCALE . "CHS")
         (:CATEGORY . "电气")
         (:REQUIRED . "base")

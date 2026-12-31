@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-31T21:05:57+08:00",
+    "generated": "2026-12-31T22:30:25+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -302,7 +302,7 @@
     },
     {
       "name": "at-pm",
-      "version": "1.5.35",
+      "version": "1.5.36",
       "category": "图档管理",
       "description": "@lisp工程管理:基于自定义图框的工程管理、生成图纸目录、批量签名、批量打印、业务逻辑管理等。",
       "ai_entries": 29
@@ -28270,11 +28270,11 @@
         "spec",
         "opts"
       ],
-      "source_file": "at-pm/cdp22-tmp-sheet-set.lsp",
-      "line": 1605,
+      "source_file": "at-pm/sheet-set.lsp",
+      "line": 1675,
       "interactive": false,
       "write": true,
-      "origin": "unlisted",
+      "origin": "pkg-files",
       "doc": "AI 调用入口：批量生成/修订并发布图纸集（默认原地修订，显式 keep_old 才保留旧版）。\nspec/opts 字符串键：\n  dir（目标目录）、project、revision（必填）、expected_revision、parent_fingerprint、\n  changes（修订时必填，字符串或列表）、keep_old（默认 nil=原地覆盖）、\n  sheets（显式图纸清单）和/或 batch（多楼层/多子项/多专业矩阵）、\n  date、template_dwg、outputs（默认 (\"dwg\" \"pdf\")）、dry_run、validator。\n流程：校验 spec/过期修订 → staging 生成 → 校验 → 备份 + .pending.json → 原子替换；\n失败/中断自动回滚，范围外文件不写入不删除。返回 alist（成功 ok=T + 报告字段）。",
       "returns": "alist",
       "example": "(@pm:ai-sheet-set-apply '((\"dir\" . \"d:/out/set\") (\"revision\" . \"1\") (\"sheets\" . ...)) nil)",
@@ -28299,11 +28299,11 @@
       "params": [
         "spec"
       ],
-      "source_file": "at-pm/cdp22-tmp-sheet-set.lsp",
-      "line": 662,
+      "source_file": "at-pm/sheet-set.lsp",
+      "line": 672,
       "interactive": false,
       "write": false,
-      "origin": "unlisted",
+      "origin": "pkg-files",
       "doc": "AI 调用入口：展开多楼层/多子项/多专业批量图纸清单。\nspec 字符串键：sheets（显式清单）、batch（批量矩阵：floors/subprojects/\ndisciplines/sheet_types；sheet_types 为 ((\"code\" . \"P\") (\"name\" . \"平面图\")) 或字符串）。\n返回图纸 alist 列表（每条含 id/drawing_no/name/discipline/floor/subproject/revision/date）。",
       "returns": "list",
       "example": "(@pm:ai-sheet-set-expand '((\"batch\" . ((\"floors\" . (\"1F\" \"2F\")) (\"disciplines\" . (\"建筑\"))))))",
@@ -28330,11 +28330,11 @@
         "outdir",
         "opts"
       ],
-      "source_file": "at-pm/cdp22-tmp-sheet-set.lsp",
-      "line": 2008,
+      "source_file": "at-pm/sheet-set.lsp",
+      "line": 2081,
       "interactive": false,
-      "write": true,
-      "origin": "unlisted",
+      "write": false,
+      "origin": "pkg-files",
       "doc": "AI 调用入口：批量输出图纸集的 DWG/PDF 到打印目录。\ndir: 图纸集目录；outdir: 输出目录；opts 字符串键：formats（默认 (\"dwg\" \"pdf\")）、\nonly（只输出指定图号列表）、include_catalog（默认 T）。\n先校验图纸集，再经 staging 复制并校验哈希，仅覆盖目标文件、不动输出目录范围外文件。\n返回 ((\"ok\" . T/nil) (\"copied\" . n) (\"files\" . list) (\"errors\" . rows))。",
       "returns": "alist",
       "example": "(@pm:ai-sheet-set-export \"d:/out/sheet-set\" \"d:/out/print\" '((\"formats\" . (\"pdf\"))))",
@@ -28359,11 +28359,11 @@
       "params": [
         "dir"
       ],
-      "source_file": "at-pm/cdp22-tmp-sheet-set.lsp",
-      "line": 1994,
+      "source_file": "at-pm/sheet-set.lsp",
+      "line": 2067,
       "interactive": false,
       "write": false,
-      "origin": "unlisted",
+      "origin": "pkg-files",
       "doc": "AI 调用入口：读取当前图纸集 manifest。\ndir: 图纸集目录或 manifest.json 路径。返回解析后的 alist，失败返回 nil。",
       "returns": "alist 或 nil",
       "example": "(@pm:ai-sheet-set-read \"d:/out/sheet-set\")",
@@ -28388,11 +28388,11 @@
       "params": [
         "dir"
       ],
-      "source_file": "at-pm/cdp22-tmp-sheet-set.lsp",
-      "line": 1490,
+      "source_file": "at-pm/sheet-set.lsp",
+      "line": 1560,
       "interactive": false,
       "write": false,
-      "origin": "unlisted",
+      "origin": "pkg-files",
       "doc": "AI 调用入口：恢复中断/失败的图纸集发布事务（读取 .pending.json 回滚）。\ndir: 图纸集目录。返回 ((\"ok\" . T/nil) (\"recovered\" . n) (\"errors\" . rows))。",
       "returns": "alist",
       "example": "(@pm:ai-sheet-set-recover \"d:/out/sheet-set\")",
@@ -28417,11 +28417,11 @@
       "params": [
         "dir"
       ],
-      "source_file": "at-pm/cdp22-tmp-sheet-set.lsp",
-      "line": 1284,
+      "source_file": "at-pm/sheet-set.lsp",
+      "line": 1354,
       "interactive": false,
-      "write": true,
-      "origin": "unlisted",
+      "write": false,
+      "origin": "pkg-files",
       "doc": "AI 调用入口：校验图纸集 manifest、文件哈希、目录与图签版本一致性。\ndir: 图纸集目录（或 manifest.json 路径）。返回 alist：\n((\"ok\" . T/nil) (\"checked\" . n) (\"errors\" . rows) (\"unverified\" . strings)\n (\"command\" . \"...\") (\"fingerprint\" . \"...\") (\"revision\" . \"...\"))。",
       "returns": "alist",
       "example": "(@pm:ai-sheet-set-verify \"d:/out/sheet-set\")",

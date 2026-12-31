@@ -1,0 +1,38 @@
+{
+  "schema": "atlisp.sheet-plan.v1",
+  "number_prefix": "ID-",
+  "start_number": 1,
+  "legend": true,
+  "catalog": true,
+  "layout_prefix": "A2-",
+  "layout_mode": "multi",
+  "arrangement": "grid",
+  "name_max_chars": 12,
+  "frame_block": "A2-STD-FRAME",
+  "viewport_scale_link": true,
+  "layer_state_link": true,
+  "linetype_link": true,
+  "layers": {
+    "frame": "A-FRAME",
+    "view": "A-VIEW",
+    "anno": "A-ANNO",
+    "legend": "A-LEGEND",
+    "table": "A-TABLE"
+  },
+  "nested_offsets": [
+    {
+      "number": [
+        10.0,
+        0.0
+      ],
+      "name": [
+        10.0,
+        20.0
+      ],
+      "scale": [
+        10.0,
+        40.0
+      ]
+    }
+  ]
+}

@@ -26,4 +26,5 @@
             "vp-extra"
             "detail"
             "plot"
-            "layout-extra2")))
+            "layout-extra2"
+            "sheet-plan")))

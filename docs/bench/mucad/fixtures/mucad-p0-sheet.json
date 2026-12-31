@@ -9,10 +9,10 @@
   "scale": "1:50",
   "parent_fixture": "mucad-p0-plan",
   "p0_capabilities": [
-    "at-layout:ai-sheet-plan-detect",
-    "at-layout:ai-sheet-plan-dry-run",
-    "at-layout:ai-sheet-plan-apply",
-    "at-layout:ai-sheet-plan-export-rule"
+    "@layout:ai-sheet-plan-detect",
+    "@layout:ai-sheet-plan-dry-run",
+    "@layout:ai-sheet-plan-apply",
+    "@layout:ai-sheet-plan-export-rule"
   ],
   "input": {
     "sheets": [

@@ -1,15 +1,15 @@
 {
   "meta": {
-    "generated": "2026-12-31T20:58:15+08:00",
+    "generated": "2026-12-31T21:05:57+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1254,
+    "entry_count": 1257,
     "maturity_counts": {
       "verified": 3,
       "pilot": 44,
-      "reference_only": 1206,
+      "reference_only": 1209,
       "blocked": 1
     },
     "planned_entry_count": 8,
@@ -102,7 +102,7 @@
       "version": "0.8.0",
       "category": "建筑工程",
       "description": "BIM 三维建模：由二维图生成带语义的墙/柱/梁/板/门窗/楼梯/房间，支持楼层、属性集、工程量与 IFC4 导出。已落地 M0 基础设施（能力探测、环境管理、构件语义存取）、墙的三维建模（斜接轮廓、闭合环）、柱/梁/板/楼梯、墙上开洞（门窗）、楼层与显隐、双线识别、柱/梁/轴网/门窗块识别、模型自检/碰撞、属性集与类型模板、工程量明细表、JSON 导入/导出、IFC4 导出（多楼层、任意轮廓、洞口、门窗填充、IfcSpace、测量原点、属性集），以及天正 TCH_* DXF 的自动楼层分析与墙/柱/门窗洞/房间导入，天正 T3 导出 DXF 的 WALL 双线墙识别（补齐南北向墙），楼地面（FLOOR/IfcSlab）、逐层对齐点，当前/外部 DWG 一键导出 IFC（DXFOUT/AccoreConsole + TCH/T3 自动识别），T3 柱/门窗块洞口、标准 IfcElementQuantity，IfcDoorType/IfcWindowType，导入构件默认材质，T3 共线墙缺口推断洞口、圆/多段线柱，墙体 IfcMaterialLayerSet，ARC/LWPOLYLINE bulge 弧墙近似，多层墙体材料构造，批量 DXF/DWG→IFC（文件/目录），T3 图层材质映射，ROOM 图层房间边界 → IfcSpace，以及墙体材料层交互配置。BOM 工程量清单（按楼层/类别/规格/截面/材质汇总数量与单量/总量，支持 TSV/CSV 导出）。上下层结构栅格自动对齐（柱心/墙轴线/门窗洞口投票，导入默认 AUTO，历史模型可 ai-level-align-fix 一键修复）。",
-      "ai_entries": 81
+      "ai_entries": 84
     },
     {
       "name": "at-block",
@@ -3840,7 +3840,7 @@
       "local_name": "ai-compat",
       "params": [],
       "source_file": "at-bim/compat.lsp",
-      "line": 218,
+      "line": 223,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -4402,6 +4402,33 @@
       "verified": false
     },
     {
+      "name": "at-bim:ai-interop-selftest",
+      "package": "at-bim",
+      "namespace": "at-bim",
+      "local_name": "ai-interop-selftest",
+      "params": [],
+      "source_file": "at-bim/interop-selftest.lsp",
+      "line": 129,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：在当前图形内运行协同导入（材质映射 + 空间平立剖）自测并返回单行报告。\n测试后删除新建图元并恢复项目 LData；建议在空图形中运行。",
+      "returns": "string",
+      "example": "示例: (at-bim:ai-interop-selftest)",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充离线/CI/真机证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
       "name": "at-bim:ai-level-align",
       "package": "at-bim",
       "namespace": "at-bim",
@@ -4679,6 +4706,37 @@
       "doc": "AI 入口：只显示指定楼层的构件，其余隐藏；level 为 nil 时全部显示。返回处理数量。",
       "returns": "整数",
       "example": "示例: (at-bim:ai-level-visibility \"L2\")",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充离线/CI/真机证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "at-bim:ai-map-materials",
+      "package": "at-bim",
+      "namespace": "at-bim",
+      "local_name": "ai-map-materials",
+      "params": [
+        "sel",
+        "mapping",
+        "opts"
+      ],
+      "source_file": "at-bim/material-map.lsp",
+      "line": 190,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：按映射表把图元映射到 CAD 材质图层/颜色/填充，返回映射图元数。\nsel: 选择集 / ename / ename 列表 / nil=全图；mapping: nil=默认表或自定义映射表；\nopts 可带 (\"HATCH\" . nil) 关闭填充创建。闭合曲线会建图案填充并记录句柄，重复调用复用同一填充。",
+      "returns": "整数",
+      "example": "示例: (at-bim:ai-map-materials (ssget) nil nil)",
       "maturity": "reference_only",
       "requires": [],
       "evidence": [],
@@ -5777,6 +5835,36 @@
       "doc": "AI 入口：按给定闭合边界创建 SPACE（IfcSpace），返回 ename；失败 nil。\n与 ai-space 的区别：使用真实房间多边形，而不是面积/周长反算矩形。",
       "returns": "ename 或 nil",
       "example": "示例: (at-bim:ai-space-pts '((0 0) (6000 0) (6000 4000) (0 4000)) 2900.0 0.0 \"ROOM1\" nil)",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充离线/CI/真机证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "at-bim:ai-space-views",
+      "package": "at-bim",
+      "namespace": "at-bim",
+      "local_name": "ai-space-views",
+      "params": [
+        "space",
+        "origin",
+        "opts"
+      ],
+      "source_file": "at-bim/space-views.lsp",
+      "line": 160,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：由简单空间（SPACE）生成平面+立面+剖面示意，返回生成图元总数；失败 nil。\nspace: SPACE 构件 ename（nil 时取图中第一个 SPACE）；\norigin: 图面基点（二维点，nil → (0,0)）；\nopts 可带 (\"DIRS\" . (\"S\" \"N\" \"E\" \"W\"))、(\"SECTION-AXIS\" . \"Y\")、\n(\"SECTION-POS\" . 实数)（世界坐标，缺省取空间中心）、(\"GAP\" . 间距)。\n布局：平面在 origin 上方，立面行在其下方，剖面行再下一行；各视图坐标归一到原点。\n示例: (at-bim:ai-space-views (car (at-bim:elems 11)) '(0 0) nil)",
+      "returns": "整数或 nil",
       "maturity": "reference_only",
       "requires": [],
       "evidence": [],

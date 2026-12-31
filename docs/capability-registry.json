@@ -1,14 +1,14 @@
 {
   "meta": {
-    "generated": "2026-12-31T20:50:31+08:00",
+    "generated": "2026-12-31T20:58:15+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1240,
+    "entry_count": 1254,
     "maturity_counts": {
       "verified": 3,
-      "pilot": 30,
+      "pilot": 44,
       "reference_only": 1206,
       "blocked": 1
     },
@@ -169,10 +169,10 @@
     },
     {
       "name": "at-elec",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "category": "电气",
       "description": "建筑电气设计工具：回路编号、电缆标注、负荷统计、设备统计与插入等。",
-      "ai_entries": 26
+      "ai_entries": 31
     },
     {
       "name": "at-evac",
@@ -407,10 +407,10 @@
     },
     {
       "name": "at-wsad",
-      "version": "0.0.4",
+      "version": "0.0.5",
       "category": "给排水",
       "description": "建筑给排水专业通用管理系统",
-      "ai_entries": 6
+      "ai_entries": 15
     },
     {
       "name": "at-xdata",
@@ -15770,6 +15770,52 @@
       "verified": false
     },
     {
+      "name": "@elec:ai-circuit-clash",
+      "package": "at-elec",
+      "namespace": "@elec",
+      "local_name": "ai-circuit-clash",
+      "params": [
+        "routes",
+        "obstacles"
+      ],
+      "source_file": "at-elec/elec-route.lsp",
+      "line": 557,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：电气回路/桥架碰撞与避让报告（路线交叉 + 与障碍物碰撞）。\nroutes 为 nil（扫描 ELEC-CIRCUIT/ELEC-TRAY 带 EDGE 图元）或路线 alist；\nobstacles 同 wsad（rect/circle）。返回 alist：schema/total/pairs/degraded。",
+      "returns": "alist",
+      "example": "(@elec:ai-circuit-clash nil nil)",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-elec/elec-route.lsp",
+          "note": "源码实现无交互入口 @elec:ai-circuit-clash，共用 AT_MEP XDATA 拓扑协议"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/mep-piping.lsp",
+          "note": "离线自测脚本 @tests:mep-p2-1 调用包内自测入口覆盖正常/碰撞/降级路径"
+        }
+      ],
+      "limitations": [
+        "仅完成源码静态审查与离线自测；未在 AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机回归，复杂图纸与碰撞避让交互未验证"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行自测入口并归档证据",
+        "补充多平台与真实电气/给排水图纸回归"
+      ],
+      "verification_layer": [
+        "offline"
+      ],
+      "registered": true,
+      "verified": false
+    },
+    {
       "name": "@elec:ai-circuit-list",
       "package": "at-elec",
       "namespace": "@elec",
@@ -15795,6 +15841,54 @@
         "补充离线/CI/真机证据并评审成熟度"
       ],
       "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@elec:ai-circuit-route",
+      "package": "at-elec",
+      "namespace": "@elec",
+      "local_name": "ai-circuit-route",
+      "params": [
+        "from",
+        "to",
+        "circuit",
+        "opts"
+      ],
+      "source_file": "at-elec/elec-route.lsp",
+      "line": 179,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：绘制单条回路走向（正交折线，遇障碍自动换向避让）并写 EDGE。\nfrom/to 起止点；circuit 回路号；opts 可传 obstacles/layer/system/id/\nfrom-id/to-id/size。返回 alist：entity/id/points/length/degraded。",
+      "returns": "alist 或 nil",
+      "example": "(@elec:ai-circuit-route '(0 0) '(3000 2000) \"WL-01\" nil)",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-elec/elec-route.lsp",
+          "note": "源码实现无交互入口 @elec:ai-circuit-route，共用 AT_MEP XDATA 拓扑协议"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/mep-piping.lsp",
+          "note": "离线自测脚本 @tests:mep-p2-1 调用包内自测入口覆盖正常/碰撞/降级路径"
+        }
+      ],
+      "limitations": [
+        "仅完成源码静态审查与离线自测；未在 AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机回归，复杂图纸与碰撞避让交互未验证"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行自测入口并归档证据",
+        "补充多平台与真实电气/给排水图纸回归"
+      ],
+      "verification_layer": [
+        "offline"
+      ],
       "registered": true,
       "verified": false
     },
@@ -16399,6 +16493,95 @@
       "verified": false
     },
     {
+      "name": "@elec:ai-route-circuits",
+      "package": "at-elec",
+      "namespace": "@elec",
+      "local_name": "ai-route-circuits",
+      "params": [
+        "sel",
+        "opts"
+      ],
+      "source_file": "at-elec/elec-route.lsp",
+      "line": 318,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：按设备回路号自动连接配电箱→插座/开关/灯具并回读拓扑。\nsel 为 nil 或选择集/图元表；opts 可传 points（P0-3 点位 alist 表，字段\nid/pt/circuit/name/model）、panel（alist id/pt/name，或 ename）、\nobstacles/layer/circuit-tag。无配电箱时按同回路链式连接并明确降级。\n返回 alist：routes/edges/nodes/circuits/degraded。",
+      "returns": "alist",
+      "example": "(@elec:ai-route-circuits nil nil)",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-elec/elec-route.lsp",
+          "note": "源码实现无交互入口 @elec:ai-route-circuits，共用 AT_MEP XDATA 拓扑协议"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/mep-piping.lsp",
+          "note": "离线自测脚本 @tests:mep-p2-1 调用包内自测入口覆盖正常/碰撞/降级路径"
+        }
+      ],
+      "limitations": [
+        "仅完成源码静态审查与离线自测；未在 AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机回归，复杂图纸与碰撞避让交互未验证"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行自测入口并归档证据",
+        "补充多平台与真实电气/给排水图纸回归"
+      ],
+      "verification_layer": [
+        "offline"
+      ],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@elec:ai-route-selftest",
+      "package": "at-elec",
+      "namespace": "@elec",
+      "local_name": "ai-route-selftest",
+      "params": [],
+      "source_file": "at-elec/elec-route.lsp",
+      "line": 614,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 自测：回路走向避让/桥架/回路连线+拓扑/碰撞/无配电箱降级，最后清理。",
+      "returns": "alist",
+      "example": "(@elec:ai-route-selftest)",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-elec/elec-route.lsp",
+          "note": "源码实现无交互入口 @elec:ai-route-selftest，共用 AT_MEP XDATA 拓扑协议"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/mep-piping.lsp",
+          "note": "离线自测脚本 @tests:mep-p2-1 调用包内自测入口覆盖正常/碰撞/降级路径"
+        }
+      ],
+      "limitations": [
+        "仅完成源码静态审查与离线自测；未在 AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机回归，复杂图纸与碰撞避让交互未验证"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行自测入口并归档证据",
+        "补充多平台与真实电气/给排水图纸回归"
+      ],
+      "verification_layer": [
+        "offline"
+      ],
+      "registered": true,
+      "verified": false
+    },
+    {
       "name": "@elec:ai-set-equip-attrs",
       "package": "at-elec",
       "namespace": "@elec",
@@ -16486,6 +16669,53 @@
         "补充离线/CI/真机证据并评审成熟度"
       ],
       "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@elec:ai-tray",
+      "package": "at-elec",
+      "namespace": "@elec",
+      "local_name": "ai-tray",
+      "params": [
+        "pts",
+        "width",
+        "opts"
+      ],
+      "source_file": "at-elec/elec-route.lsp",
+      "line": 467,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：绘制电缆桥架（中心线 + 双侧边线 + 横档）并写 EDGE(TRAY)。\npts 路径顶点；width 桥架宽度（默认 300）；opts 可传 layer/rung-spacing/\nid/system/from-id/to-id/layer。返回 alist：entity/entities/id/width/length/degraded。",
+      "returns": "alist 或 nil",
+      "example": "(@elec:ai-tray '((0 0) (5000 0)) 300.0 nil)",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-elec/elec-route.lsp",
+          "note": "源码实现无交互入口 @elec:ai-tray，共用 AT_MEP XDATA 拓扑协议"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/mep-piping.lsp",
+          "note": "离线自测脚本 @tests:mep-p2-1 调用包内自测入口覆盖正常/碰撞/降级路径"
+        }
+      ],
+      "limitations": [
+        "仅完成源码静态审查与离线自测；未在 AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机回归，复杂图纸与碰撞避让交互未验证"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行自测入口并归档证据",
+        "补充多平台与真实电气/给排水图纸回归"
+      ],
+      "verification_layer": [
+        "offline"
+      ],
       "registered": true,
       "verified": false
     },
@@ -37141,6 +37371,431 @@
         "补充离线/CI/真机证据并评审成熟度"
       ],
       "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@wsad:ai-pipe-clash",
+      "package": "at-wsad",
+      "namespace": "@wsad",
+      "local_name": "ai-pipe-clash",
+      "params": [
+        "routes",
+        "obstacles"
+      ],
+      "source_file": "at-wsad/piping.lsp",
+      "line": 438,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：管线碰撞/避让报告（管线间交叉 + 管线与障碍物碰撞）。\nroutes 为 nil=扫描 MEP-PIPE 图层带 EDGE XDATA 的管线，或路线 alist 表\n（((\"id\" . \"E1\") (\"system\" . \"JW\") (\"points\" . ((0 0) (10 0)))) ...)）；\nobstacles 为障碍物表（rect: min/max 或 circle: center/radius）。\n返回 alist：schema/total/pairs/degraded，每条碰撞含 suggestion 避让建议。",
+      "returns": "alist",
+      "example": "(@wsad:ai-pipe-clash nil nil)",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-wsad/piping.lsp",
+          "note": "源码实现无交互入口 @wsad:ai-pipe-clash，共用 AT_MEP XDATA 拓扑协议"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/mep-piping.lsp",
+          "note": "离线自测脚本 @tests:mep-p2-1 调用包内自测入口覆盖正常/碰撞/降级路径"
+        }
+      ],
+      "limitations": [
+        "仅完成源码静态审查与离线自测；未在 AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机回归，复杂图纸与碰撞避让交互未验证"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行自测入口并归档证据",
+        "补充多平台与真实电气/给排水图纸回归"
+      ],
+      "verification_layer": [
+        "offline"
+      ],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@wsad:ai-pipe-cleanout",
+      "package": "at-wsad",
+      "namespace": "@wsad",
+      "local_name": "ai-pipe-cleanout",
+      "params": [
+        "id",
+        "pt",
+        "opts"
+      ],
+      "source_file": "at-wsad/piping.lsp",
+      "line": 248,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：绘制检查口符号并写 NODE(CLEANOUT)；返回节点 alist 或 nil。",
+      "returns": "alist 或 nil",
+      "example": "(@wsad:ai-pipe-cleanout \"C1\" '(1000 0) nil)",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-wsad/piping.lsp",
+          "note": "源码实现无交互入口 @wsad:ai-pipe-cleanout，共用 AT_MEP XDATA 拓扑协议"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/mep-piping.lsp",
+          "note": "离线自测脚本 @tests:mep-p2-1 调用包内自测入口覆盖正常/碰撞/降级路径"
+        }
+      ],
+      "limitations": [
+        "仅完成源码静态审查与离线自测；未在 AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机回归，复杂图纸与碰撞避让交互未验证"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行自测入口并归档证据",
+        "补充多平台与真实电气/给排水图纸回归"
+      ],
+      "verification_layer": [
+        "offline"
+      ],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@wsad:ai-pipe-leader",
+      "package": "at-wsad",
+      "namespace": "@wsad",
+      "local_name": "ai-pipe-leader",
+      "params": [
+        "pt",
+        "text",
+        "opts"
+      ],
+      "source_file": "at-wsad/piping.lsp",
+      "line": 315,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：万能管线引线标注（点位→引线→水平引线→文字）。\npt 为被标注点；text 可为字符串或 alist（系统/管径/材质/标高）；\nopts 可传 offset=(dx dy) 默认 (900 600)、layer 默认 MEP-ANNO、height 默认 250。\n返回 alist：label/entities；pt 非法或文字为空返回 nil。",
+      "returns": "alist 或 nil",
+      "example": "(@wsad:ai-pipe-leader '(1000 0) '((\"系统\" . \"JW\") (\"管径\" . \"DN50\")) nil)",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-wsad/piping.lsp",
+          "note": "源码实现无交互入口 @wsad:ai-pipe-leader，共用 AT_MEP XDATA 拓扑协议"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/mep-piping.lsp",
+          "note": "离线自测脚本 @tests:mep-p2-1 调用包内自测入口覆盖正常/碰撞/降级路径"
+        }
+      ],
+      "limitations": [
+        "仅完成源码静态审查与离线自测；未在 AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机回归，复杂图纸与碰撞避让交互未验证"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行自测入口并归档证据",
+        "补充多平台与真实电气/给排水图纸回归"
+      ],
+      "verification_layer": [
+        "offline"
+      ],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@wsad:ai-pipe-node",
+      "package": "at-wsad",
+      "namespace": "@wsad",
+      "local_name": "ai-pipe-node",
+      "params": [
+        "id",
+        "typ",
+        "name",
+        "model",
+        "system",
+        "qty",
+        "floor",
+        "pt",
+        "opts"
+      ],
+      "source_file": "at-wsad/piping.lsp",
+      "line": 189,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 内部：创建带 NODE XDATA 的管线节点符号与标注。",
+      "returns": "alist 或 nil",
+      "example": "(@wsad:ai-pipe-node \"R1\" \"RISER\" \"立管\" \"DN100\" \"JW\" 1 1 '(0 0) nil)",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-wsad/piping.lsp",
+          "note": "源码实现无交互入口 @wsad:ai-pipe-node，共用 AT_MEP XDATA 拓扑协议"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/mep-piping.lsp",
+          "note": "离线自测脚本 @tests:mep-p2-1 调用包内自测入口覆盖正常/碰撞/降级路径"
+        }
+      ],
+      "limitations": [
+        "仅完成源码静态审查与离线自测；未在 AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机回归，复杂图纸与碰撞避让交互未验证"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行自测入口并归档证据",
+        "补充多平台与真实电气/给排水图纸回归"
+      ],
+      "verification_layer": [
+        "offline"
+      ],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@wsad:ai-pipe-penetration",
+      "package": "at-wsad",
+      "namespace": "@wsad",
+      "local_name": "ai-pipe-penetration",
+      "params": [
+        "id",
+        "pt",
+        "opts"
+      ],
+      "source_file": "at-wsad/piping.lsp",
+      "line": 269,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：绘制穿墙套管/穿线点符号并写 NODE(PENETRATION)；返回节点 alist 或 nil。",
+      "returns": "alist 或 nil",
+      "example": "(@wsad:ai-pipe-penetration \"P1\" '(2000 0) '((\"size\" . \"DN80\")))",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-wsad/piping.lsp",
+          "note": "源码实现无交互入口 @wsad:ai-pipe-penetration，共用 AT_MEP XDATA 拓扑协议"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/mep-piping.lsp",
+          "note": "离线自测脚本 @tests:mep-p2-1 调用包内自测入口覆盖正常/碰撞/降级路径"
+        }
+      ],
+      "limitations": [
+        "仅完成源码静态审查与离线自测；未在 AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机回归，复杂图纸与碰撞避让交互未验证"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行自测入口并归档证据",
+        "补充多平台与真实电气/给排水图纸回归"
+      ],
+      "verification_layer": [
+        "offline"
+      ],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@wsad:ai-pipe-riser",
+      "package": "at-wsad",
+      "namespace": "@wsad",
+      "local_name": "ai-pipe-riser",
+      "params": [
+        "id",
+        "pt",
+        "opts"
+      ],
+      "source_file": "at-wsad/piping.lsp",
+      "line": 226,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：绘制给排水立管符号（双圆+立管号）并写 NODE(RISER)。\nopts 可传 system/size/floor/layer/scale/name。\n返回 alist：entity/entities/id/type/xdata。",
+      "returns": "alist 或 nil",
+      "example": "(@wsad:ai-pipe-riser \"R1\" '(0 0) '((\"system\" . \"JW\") (\"size\" . \"DN100\")))",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-wsad/piping.lsp",
+          "note": "源码实现无交互入口 @wsad:ai-pipe-riser，共用 AT_MEP XDATA 拓扑协议"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/mep-piping.lsp",
+          "note": "离线自测脚本 @tests:mep-p2-1 调用包内自测入口覆盖正常/碰撞/降级路径"
+        }
+      ],
+      "limitations": [
+        "仅完成源码静态审查与离线自测；未在 AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机回归，复杂图纸与碰撞避让交互未验证"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行自测入口并归档证据",
+        "补充多平台与真实电气/给排水图纸回归"
+      ],
+      "verification_layer": [
+        "offline"
+      ],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@wsad:ai-pipe-route",
+      "package": "at-wsad",
+      "namespace": "@wsad",
+      "local_name": "ai-pipe-route",
+      "params": [
+        "pts",
+        "size",
+        "system",
+        "from",
+        "to",
+        "opts"
+      ],
+      "source_file": "at-wsad/piping.lsp",
+      "line": 156,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：绘制给排水管线（多段线）并写 AT_MEP EDGE 连接关系。\npts 顶点表；size 管径如 \"DN50\"；system 系统如 \"JW\"/\"PW\"/\"FL\"；\nfrom/to 起止节点编号；opts 可传 ((\"layer\" . \"MEP-PIPE\") (\"id\" . \"E1\"))。\n返回 alist：entity/id/length/degraded；pts 少于 2 点返回 nil。",
+      "returns": "alist 或 nil",
+      "example": "(@wsad:ai-pipe-route '((0 0) (3000 0)) \"DN50\" \"JW\" \"P1\" \"P2\" nil)",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-wsad/piping.lsp",
+          "note": "源码实现无交互入口 @wsad:ai-pipe-route，共用 AT_MEP XDATA 拓扑协议"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/mep-piping.lsp",
+          "note": "离线自测脚本 @tests:mep-p2-1 调用包内自测入口覆盖正常/碰撞/降级路径"
+        }
+      ],
+      "limitations": [
+        "仅完成源码静态审查与离线自测；未在 AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机回归，复杂图纸与碰撞避让交互未验证"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行自测入口并归档证据",
+        "补充多平台与真实电气/给排水图纸回归"
+      ],
+      "verification_layer": [
+        "offline"
+      ],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@wsad:ai-pipe-topology",
+      "package": "at-wsad",
+      "namespace": "@wsad",
+      "local_name": "ai-pipe-topology",
+      "params": [
+        "sel"
+      ],
+      "source_file": "at-wsad/piping.lsp",
+      "line": 504,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：回读给排水管线/节点拓扑（atlisp.mep-topology.v1）。\n复用 @wsad:ai-mep-topology，并补充未实现拓扑/缺失 XDATA 的明确降级说明。\n返回 alist：schema/discipline/nodes/edges/connections/grids/system_nodes/system_edges/degraded。",
+      "returns": "alist",
+      "example": "(@wsad:ai-pipe-topology nil)",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-wsad/piping.lsp",
+          "note": "源码实现无交互入口 @wsad:ai-pipe-topology，共用 AT_MEP XDATA 拓扑协议"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/mep-piping.lsp",
+          "note": "离线自测脚本 @tests:mep-p2-1 调用包内自测入口覆盖正常/碰撞/降级路径"
+        }
+      ],
+      "limitations": [
+        "仅完成源码静态审查与离线自测；未在 AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机回归，复杂图纸与碰撞避让交互未验证"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行自测入口并归档证据",
+        "补充多平台与真实电气/给排水图纸回归"
+      ],
+      "verification_layer": [
+        "offline"
+      ],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@wsad:ai-piping-selftest",
+      "package": "at-wsad",
+      "namespace": "@wsad",
+      "local_name": "ai-piping-selftest",
+      "params": [],
+      "source_file": "at-wsad/piping.lsp",
+      "line": 562,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 自测：立管/检查口/穿线点/管线/引线/碰撞/拓扑回读，最后清理全部图元。",
+      "returns": "alist",
+      "example": "(@wsad:ai-piping-selftest)",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-wsad/piping.lsp",
+          "note": "源码实现无交互入口 @wsad:ai-piping-selftest，共用 AT_MEP XDATA 拓扑协议"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/mep-piping.lsp",
+          "note": "离线自测脚本 @tests:mep-p2-1 调用包内自测入口覆盖正常/碰撞/降级路径"
+        }
+      ],
+      "limitations": [
+        "仅完成源码静态审查与离线自测；未在 AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机回归，复杂图纸与碰撞避让交互未验证"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行自测入口并归档证据",
+        "补充多平台与真实电气/给排水图纸回归"
+      ],
+      "verification_layer": [
+        "offline"
+      ],
       "registered": true,
       "verified": false
     },

@@ -3,7 +3,7 @@
         (:FULL-NAME . "@lisp给排水")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.0.4")
+        (:VERSION . "0.0.5")
         (:LOCALE . "CHS")
         (:CATEGORY . "给排水")
         (:REQUIRED . "at-pm")
@@ -12,6 +12,7 @@
         (:URL . "http://atlisp.cn")
         (:FILES "at-wsad"
             "mep"
+            "piping"
             "readme-wsad.dwg"
             "example-wsad-plan.dwg"
             "example-wsad-system.dwg"

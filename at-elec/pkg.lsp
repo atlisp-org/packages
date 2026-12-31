@@ -3,7 +3,7 @@
         (:FULL-NAME . "@lisp建筑电气")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.2.1")
+        (:VERSION . "0.2.2")
         (:LOCALE . "CHS")
         (:CATEGORY . "电气")
         (:REQUIRED . "at-pm")
@@ -24,4 +24,5 @@
             "elec-table"
             "elec-imv"
             "elec-interlock"
-            "elec-system")))
+            "elec-system"
+            "elec-route")))

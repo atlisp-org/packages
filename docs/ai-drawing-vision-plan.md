@@ -52,7 +52,10 @@
    规则问题映射 `issues[]`。
 2. **规则接入**：`at-validate` 规则结果映射为 `issues[]`（`rule_id/severity/evidence/source`）。
 3. **基准扩充**：按 `docs/bench/drawings/README.md` 增补建筑/结构/机电/图签/表格算例；
-   `case.json` 阈值先实测基线再收紧。
+   `case.json` 阈值先实测基线再收紧。真实图纸样板由
+   `packages/scripts/import_kb_samples.py` 从 `atlisp-dwg-kb` 提取 JSON/知识图谱生成本机私有
+   样本集（`atlisp.drawing-facts.v1` 期望事实 + 可选 PNG），用 `eval_drawings.py --bench-dir`
+   统一评测；源 DWG 与图纸文字不入公开仓库。
 4. **Spec 执行器**：`cad-designer` 输出 `atlisp.design-spec.v1`，优先调用 `at-bim`
    （墙/柱/门窗/轴网/房间）、`at-arch`、`at-library`、`server` 图库等成熟 `ai-*` 入口。
 5. **验证闭环**：执行后依次跑 `drawing_facts` 重新提取 → 规则 → 截图 VLM → 差异；
@@ -67,6 +70,7 @@
 > 目标：把「能画出图元」升级为「能按专业逻辑完成可审查、可回滚、可量化验收的施工图/方案图」。
 > 分工：`mcp-server` 负责 Spec 执行引擎、事实提取、事务与校验；`agent` 负责需求澄清、专业规划、Spec 生成、修复闭环；`packages`/`lib`/`kernel` 提供确定性专业能力；`atlisp-lint`/`atlispcc` 提供代码门控。
 > 对应仓计划：`mcp-server/docs/PLAN-2026-11.md` §十、`agent/docs/development-plan-20261205.md` §十二。
+> 完整施工图专项计划见 [`complete-construction-drawing-plan-20261230.md`](complete-construction-drawing-plan-20261230.md)。
 
 ### 6.1 目标架构
 

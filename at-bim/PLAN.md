@@ -974,3 +974,19 @@ at-bim 写出的是 `IfcStyledItem`（线性 RGB），两边调色板一致。
 - 🔄 仍未完成（外部阻塞，不伪造）：先行版上传需 atlisp.cn 凭证与联网发布；
   AutoCAD 2024 / GStarCAD 2025 / BricsCAD V24 真机不可用（当前只连 ZWCAD 24.1s）。
   因此 M5 里程碑与上述两项保持 🔄，待凭证/真机环境补齐后上传先行版并回填 §7.1。
+
+## MUCAD-P2-2 三维协同评估与导入（✅ 2026-12-31）
+
+- 技术评估见 `docs/SU-INTEROP-FEASIBILITY.md`：SULINK/`.skp` 闭源路径不做逆向，
+  SketchUp SDK 需专有许可与原生桥接模块，当前纯 AutoLISP 离线包不采用；
+  **保留 IFC/BIM 主路线 + DXF 轻量协同入口**，给出许可证与成本对比。
+- 最小切片 1：`material-map.lsp`，`ai-map-materials` 按 BIM `MATERIAL`/源图层名
+  （大小写不敏感）映射到 CAD 材质图层、颜色与 ANSI 图案填充；闭合曲线填充句柄
+  记录在实体 LData，重复调用幂等；BIM 构件回写 `MAT-LAYER`/`MAT-HATCH`；
+  支持默认表与自定义简写/完整映射表；菜单「材质映射图层填充」。
+- 最小切片 2：`space-views.lsp`，`ai-space-views` 由 SPACE（OUTLINE+Z+H）生成
+  平面+四向立面（背向观察者墙面投影）+剖面示意，支持 `DIRS`/`SECTION-AXIS`/
+  `SECTION-POS`/`GAP`，布局归一到 origin；菜单「空间平立剖」。
+- 自测：`interop-selftest.lsp` 提供 `ai-interop-selftest`（映射/幂等/未命中/
+  BIM 材质/空间平立剖/非法输入，自动清理并恢复项目 LData）；`ai-compat` 增加
+  `interop` 检查分组；lint 0 error。

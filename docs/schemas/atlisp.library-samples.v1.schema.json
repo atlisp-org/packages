@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlisp.cn/schemas/atlisp.library-samples.v1.schema.json",
+  "title": "atlisp.library-samples.v1",
+  "description": "图库符号/标准节点/未入库块样本清单与统计：由 at-library:ai-library-samples-export 产出，可脱敏后接入识图/绘图基准（私有块名与本地路径不入公开仓库）。",
+  "type": "object",
+  "required": [
+    "schema",
+    "summary",
+    "samples",
+    "reuse"
+  ],
+  "properties": {
+    "schema": {
+      "const": "atlisp.library-samples.v1"
+    },
+    "generated": {
+      "type": "string"
+    },
+    "source": {
+      "type": ["object", "null"],
+      "properties": {
+        "drawing": {"type": ["string", "null"]},
+        "privacy": {"type": "object"}
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "total",
+        "unique",
+        "library",
+        "standard_candidate",
+        "unknown",
+        "with_recommendation",
+        "failed",
+        "reuse_rate"
+      ],
+      "properties": {
+        "total": {"type": "integer", "minimum": 0},
+        "unique": {"type": "integer", "minimum": 0},
+        "library": {"type": "integer", "minimum": 0},
+        "standard_candidate": {"type": "integer", "minimum": 0},
+        "unknown": {"type": "integer", "minimum": 0},
+        "with_recommendation": {"type": "integer", "minimum": 0},
+        "failed": {"type": "integer", "minimum": 0},
+        "reuse_rate": {"type": "number"}
+      }
+    },
+    "samples": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["block", "count", "status"],
+        "properties": {
+          "block": {"type": "string"},
+          "count": {"type": "integer", "minimum": 0},
+          "status": {
+            "enum": ["library", "standard-candidate", "unknown"]
+          },
+          "source": {"type": ["string", "null"]},
+          "id": {"type": ["string", "null"]},
+          "std_node": {"type": ["string", "null"]},
+          "suggestions": {
+            "type": ["array", "null"],
+            "items": {"type": "string"}
+          },
+          "candidates": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "object",
+              "required": ["source", "id"],
+              "properties": {
+                "source": {"type": "string"},
+                "id": {"type": "string"},
+                "name": {"type": "string"},
+                "score": {"type": "number"}
+              }
+            }
+          },
+          "fallback_reason": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "reuse": {
+      "type": "object",
+      "required": [
+        "schema",
+        "total",
+        "unique",
+        "reusable",
+        "unknown",
+        "reuse_rate",
+        "items"
+      ],
+      "properties": {
+        "schema": {"const": "atlisp.library-reuse.v1"},
+        "total": {"type": "integer", "minimum": 0},
+        "unique": {"type": "integer", "minimum": 0},
+        "reusable": {"type": "integer", "minimum": 0},
+        "unknown": {"type": "integer", "minimum": 0},
+        "reuse_rate": {"type": "number"},
+        "items": {"type": "array"}
+      }
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "path"],
+        "properties": {
+          "id": {"type": "string"},
+          "path": {"type": "string"}
+        }
+      }
+    }
+  }
+}

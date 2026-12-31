@@ -1,0 +1,62 @@
+{
+  "schema": "atlisp.drawing-bench-source-dimensions.v1",
+  "case_id": "case-015-plumb-restroom-complete",
+  "origin": "independent_source",
+  "independent": true,
+  "provenance": {
+    "source_type": "task_brief",
+    "ref": "任务书：公共卫生间 3.6m×6.0m，层高 3.6m，4 层立管高度 14.4m，给水 DN50/排水 DN100",
+    "note": "独立源尺寸来自任务书/设计规格，严格与输出 facts 反填分离"
+  },
+  "units": "mm",
+  "dimensions": [
+    {
+      "id": "D1",
+      "key": "开间",
+      "value": 3600,
+      "unit": "mm",
+      "kind": "linear",
+      "tolerance": 1
+    },
+    {
+      "id": "D2",
+      "key": "进深",
+      "value": 6000,
+      "unit": "mm",
+      "kind": "linear",
+      "tolerance": 1
+    },
+    {
+      "id": "D3",
+      "key": "层高",
+      "value": 3600,
+      "unit": "mm",
+      "kind": "linear",
+      "tolerance": 1
+    },
+    {
+      "id": "D4",
+      "key": "给水管径",
+      "value": 50,
+      "unit": "mm",
+      "kind": "linear",
+      "tolerance": 1
+    },
+    {
+      "id": "D5",
+      "key": "排水管径",
+      "value": 100,
+      "unit": "mm",
+      "kind": "linear",
+      "tolerance": 1
+    },
+    {
+      "id": "D6",
+      "key": "立管高度",
+      "value": 14400,
+      "unit": "mm",
+      "kind": "linear",
+      "tolerance": 1
+    }
+  ]
+}

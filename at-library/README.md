@@ -57,6 +57,13 @@
 | `(at-library:ai-audit-drawing)` | 图块合规审查（只读）：返回 total/unique/standard/unknown 与逐块 items（状态/标准节点/建议） |
 | `(at-library:ai-audit-json)` | 同上，返回 JSON 字符串（MCP `library_audit` 调用） |
 | `(at-library:ai-replace-block "旧块名" "园林/各式亭子/A木亭")` | 把图纸里块名「旧块名」的块参照全部替换为目标块/图库 id，返回替换数量 |
+| `(at-library:ai-library-samples)` | 汇总当前图纸图库符号/标准节点/未入库块样本清单与统计（`atlisp.library-samples.v1`），复用 `ai-audit-drawing`/`ai-recommend-block`/`ai-reuse-report`/`ai-search-all` |
+| `(at-library:ai-library-samples-export "d:/out/library-samples.json")` | 导出上一函数结果为 JSON 文件，返回路径或 nil |
+| `(at-library:ai-reuse-feedback "d:/tmp/reuse-feedback.jsonl")` | 把当前图纸未入库/无推荐块样本按块名去重追加到本地 JSONL（仅本机，不入公共仓库） |
+| `(at-library:ai-frame "A3" "横" '(0 0 0) nil)` | AI 图框入口：复用图框库模板，返回 `template_source`/`template_version`/`degraded`；opts 可指定自定义块名 `("block" . "块名")` |
+| `(at-library:ai-legend '(0 0 0) nil)` | AI 图例入口：调用既有 `at-library:legend`，返回来源/版本/行数与图元；opts `("blocks" . ("块名"...))` 可指定自定义块名 |
+| `(at-library:ai-bom '(0 0 0) nil)` | AI 明细表入口：调用既有 `at-library:bom`，返回来源/版本/行数据与图元 |
+| `(at-library:ai-standard-node "PAV-TPZ-PED-001" '(0 0 0) 1.0 nil)` | AI 标准节点入口：复用 std-details 的 `std:find`/`std:insert`，返回节点来源/版本，缺失时显式降级 |
 
 ## 本地文件夹图库
 
@@ -233,8 +240,34 @@
 | 复用报告 | `(at-library:ai-reuse-report ss)` | total/unique/reusable/unknown/reuse_rate/items |
 | 交互报告 | `ATLIB-REUSE` / `(at-library:reuse-report)` | 打印复用率与块明细 |
 
+### 图库样本与复用反馈（LB-P1-1）
+
+- `(at-library:ai-library-samples)`：只读汇总当前图纸的图库符号、标准节点候选、未入库块及
+  推荐候选（复用 `ai-audit-drawing` / `ai-recommend-block` / `ai-reuse-report` / `ai-search-all`），
+  返回 schema `atlisp.library-samples.v1` 的字符串键 alist。
+- `(at-library:ai-library-samples-export path)`：写入 UTF-8 JSON，供
+  `scripts/gen_library_bench.py` 脱敏生成识图/绘图基准（私有块名、本地路径不进入公开基准）。
+- `(at-library:ai-reuse-feedback path)`：把未入库/无推荐（`failed`/`library_miss`）块样本
+  追加沉淀到本地 JSONL，按块名去重；重复运行不会重复追加。
+
 ### 企业图库增量与健康报告（B5）
 - `(at-library:ai-local-scan-diff roots depth)`：本地库新增/删除/变更文件清单（缓存指纹：
   大小 + 修改时间），更新扫描缓存；schema `atlisp.library-scan-diff.v1`。
 - `(at-library:ai-library-audit-export path)`：导出图块审查 + 复用报告 JSON，
   schema `atlisp.library-audit.v1`。
+
+
+### AI 图框/图例/明细表模板复用（LB-P1-2）
+
+- `(at-library:ai-frame size orient pt opts)`：优先调用既有 `at-library:frame` 复用图框库模板；
+  `opts` 可带 `("block" . "自定义块名")` 复用当前图纸已有块定义（不重复定义）或
+  `("file" . "模板.dwg")`；统一返回 `template_source`/`template_version`（兼容别名
+  `source`/`version`）、`degraded`/`degraded_reason`，模板缺失或图库不可用时显式降级。
+- `(at-library:ai-legend pt opts)` / `(at-library:ai-bom pt opts)`：调用既有 `at-library:legend` /
+  `at-library:bom`，扫描当前布局（含自定义块名）并回传模板来源/版本、行数据与新建图元；
+  布局无块参照时返回 `degraded=T` 与原因。
+- `(at-library:ai-standard-node id pt scale opts)`：复用 `std-details` 标准节点库，
+  返回节点元数据版本/来源；节点不存在时 `reason="template-missing"`（不联网）。
+- `at-pm` 的 `(@pm:ai-insert-frame-ex ...)` 与 `at-arch:ai-arch-plan` 的
+  `spec` 可选 `frame`/`legend`/`bom`/`nodes` 字段接入上述入口；图库缺失时
+  `at-pm` 显式降级到纯 LISP 图框，`at-arch` 在结果 `degraded_reasons` 中列出原因。

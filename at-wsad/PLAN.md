@@ -128,3 +128,7 @@ done
 ### 回归关注点
 - 改动 `at-wsad.lsp` 后至少确认 5 个菜单命令仍可用、5 个资源文件仍被 `pkg.lsp`
   收录、`block:insert` 签名未变；不要改名包目录/`:NAME`。
+
+## CD-P1-5 机电施工图基础（2026-12-30）
+
+- 新增 `mep.lsp`：`@wsad:ai-mep-plan` 生成给排水平面（轴网/设备/管线 + AT_MEP XDATA），`@wsad:ai-mep-system` 生成系统图+设备表，`@wsad:ai-mep-drawing` 一次生成平面+系统图/设备表并回读拓扑，`@wsad:ai-mep-topology` 回读节点/边/连接关系与设备编号，`@wsad:ai-mep-grid-check` 校验跨专业轴网一致，`@wsad:ai-mep-selftest` 自测。未实现拓扑（非 GRAPH/app 未知类型/缺失端点）在 degraded 中明确降级。

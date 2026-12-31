@@ -182,9 +182,9 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 16,
-      "defuns": 308,
-      "ai_entries": 62,
+      "files": 18,
+      "defuns": 364,
+      "ai_entries": 68,
       "menus": 6,
       "namespaces": [
         "@arch",
@@ -202,10 +202,10 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 29,
-      "defuns": 506,
-      "ai_entries": 81,
-      "menus": 49,
+      "files": 32,
+      "defuns": 528,
+      "ai_entries": 84,
+      "menus": 52,
       "namespaces": [
         "at-bim"
       ],
@@ -394,20 +394,20 @@
     {
       "name": "at-elec",
       "tier": "core",
-      "version": "0.1.8",
+      "version": "0.2.2",
       "category": "电气",
       "required": "at-pm",
       "locale": "CHS",
       "opensource": "0",
-      "files": 5,
-      "defuns": 101,
-      "ai_entries": 15,
+      "files": 10,
+      "defuns": 204,
+      "ai_entries": 31,
       "menus": 2,
       "namespaces": [
         "@elec"
       ],
       "has_plan": true,
-      "has_test": false,
+      "has_test": true,
       "dcl": 0
     },
     {
@@ -489,14 +489,14 @@
     {
       "name": "at-hvac",
       "tier": "core",
-      "version": "0.0.35",
+      "version": "0.0.36",
       "category": "暖通",
       "required": "at-pm",
       "locale": "CHS",
       "opensource": "0",
-      "files": 7,
-      "defuns": 65,
-      "ai_entries": 12,
+      "files": 8,
+      "defuns": 95,
+      "ai_entries": 18,
       "menus": 1,
       "namespaces": [
         "@hvac",
@@ -514,9 +514,9 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 10,
-      "defuns": 153,
-      "ai_entries": 33,
+      "files": 11,
+      "defuns": 179,
+      "ai_entries": 38,
       "menus": 5,
       "namespaces": [
         "@interior",
@@ -593,29 +593,29 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 17,
-      "defuns": 170,
-      "ai_entries": 36,
+      "files": 20,
+      "defuns": 248,
+      "ai_entries": 46,
       "menus": 3,
       "namespaces": [
         "@layout",
         "at-layout"
       ],
       "has_plan": true,
-      "has_test": false,
+      "has_test": true,
       "dcl": 0
     },
     {
       "name": "at-library",
       "tier": "core",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "category": "图块相关",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 13,
-      "defuns": 193,
-      "ai_entries": 21,
+      "files": 14,
+      "defuns": 213,
+      "ai_entries": 28,
       "menus": 20,
       "namespaces": [
         "at-library"
@@ -754,8 +754,8 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 9,
-      "defuns": 94,
-      "ai_entries": 9,
+      "defuns": 96,
+      "ai_entries": 11,
       "menus": 14,
       "namespaces": [
         "@",
@@ -768,14 +768,14 @@
     {
       "name": "at-pm",
       "tier": "core",
-      "version": "1.5.35",
+      "version": "1.5.36",
       "category": "图档管理",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 26,
-      "defuns": 162,
-      "ai_entries": 23,
+      "files": 28,
+      "defuns": 256,
+      "ai_entries": 29,
       "menus": 9,
       "namespaces": [
         "@",
@@ -783,7 +783,7 @@
         "string"
       ],
       "has_plan": true,
-      "has_test": false,
+      "has_test": true,
       "dcl": 0
     },
     {
@@ -1070,14 +1070,14 @@
     {
       "name": "at-wsad",
       "tier": "core",
-      "version": "0.0.3",
+      "version": "0.0.5",
       "category": "给排水",
       "required": "at-pm",
       "locale": "CHS",
       "opensource": "0",
-      "files": 2,
-      "defuns": 5,
-      "ai_entries": 0,
+      "files": 4,
+      "defuns": 58,
+      "ai_entries": 15,
       "menus": 1,
       "namespaces": [
         "@wsad"
@@ -1636,10 +1636,10 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 5,
-      "defuns": 32,
-      "ai_entries": 2,
-      "menus": 3,
+      "files": 6,
+      "defuns": 45,
+      "ai_entries": 4,
+      "menus": 4,
       "namespaces": [
         "quadrilateral"
       ],
@@ -1676,7 +1676,7 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 2,
-      "defuns": 16,
+      "defuns": 19,
       "ai_entries": 2,
       "menus": 1,
       "namespaces": [
@@ -1696,8 +1696,8 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 3,
-      "defuns": 18,
-      "ai_entries": 0,
+      "defuns": 24,
+      "ai_entries": 2,
       "menus": 1,
       "namespaces": [
         "saw-blade"
@@ -1791,7 +1791,7 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 3,
-      "defuns": 8,
+      "defuns": 12,
       "ai_entries": 2,
       "menus": 1,
       "namespaces": [

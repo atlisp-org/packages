@@ -231,3 +231,34 @@
   确认后动态插入并写入属性；取消输入则不插入。插入的设备可直接被
   `@elec:load-stat`（读功率）与回路表（读回路号）统计。
 - 版本 0.1.8。状态：`atlisp-lint` 0 error；离线静态检查通过；CAD 真机 MCP 因 AutoCAD 忙（RPC_E_SERVERCALL_RETRYLATER）未能实测。
+
+## CD-P1-5 电气系统图与回路拓扑（2026-12-30，F7 部分）
+
+- 新增 `elec-system.lsp`：`@elec:ai-system-from-rows` / `@elec:ai-system-diagram` 生成配电箱→回路系统图并写 AT_MEP XDATA，`@elec:ai-mep-topology` 回读节点/回路连接关系，`@elec:ai-mep-selftest` 自测；与给排水/暖通共用轴网与拓扑协议。
+
+## EQ-P1-5 设备表（IMV）标准化与位号区间展开（✅ 2026-12-31，0.2.0）
+
+- 新增 `elec-imv.lsp`（已加入 `pkg.lsp` `:FILES`）：`@elec:ai-imv-normalize` /
+  `@elec:ai-imv-file` / `@elec:ai-imv-expand-tags` / `@elec:ai-imv-json`。
+- 表头中英别名归一、CSV/TSV 解析（引号/转义/CRLF/UTF-8+BOM）、位号区间展开
+  （M01-M07、QF1-QF5、M1-M10、M01-03、多段分隔）、重号/缺控制方式/缺功率/功率非法/
+  安全分类模糊检查、缺列与非法行不静默截断；空文件/坏格式/缺列返回结构化错误。
+- 输出标准化行 alist 列表 + 问题清单 + 稳定 JSON（可写文件），供负荷统计、回路表与
+  表格生成复用。
+- 夹具 `tests/fixtures/imv/`（8 个 CSV/TSV，含区间/重号/缺列/中英表头/非法行/空文件/坏格式/BOM）。
+- 自测 `at-elec/test.lsp` `(@elec:test-imv)`；状态：`atlisp-lint` 0 error，CAD 真机 MCP 通过。
+
+## EQ-P2-1 电气联锁离线状态机校验（✅ 2026-12-31，0.2.1）
+
+- 新增 `elec-interlock.lsp`（已加入 `pkg.lsp` `:FILES`）：`@elec:interlock-simulate` /
+  `@elec:ai-interlock-simulate` / `@elec:ai-interlock-run-case` / `@elec:ai-interlock-selftest`。
+- 用字符串键 alist 描述规则（换向延时、急停/漏保/超温锁存、复位前提）与动作
+  （forward/reverse/stop/reset/estop/estop_release/leakage_trip/leakage_clear/
+  overtemp/overtemp_clear/tick），离线模拟急停、漏保跳闸、超温锁存、正反转互锁与换向延时；
+  每步输出 outcome 与输出快照，最终给出用例结论与违规清单，确保双方向输出永不同时为真。
+- 非法规则/动作返回结构化错误（UNKNOWN_RULE/UNKNOWN_ACTION/BAD_RULE_VALUE/
+  BAD_ACTION_VALUE/BAD_ACTION/BAD_ACTIONS），不抛异常、不弹模态框。
+- 夹具 `tests/fixtures/interlock/cases.json`（正常/异常/边界/非法输入）与离线校验
+  `scripts/validate_electrical_interlock.py --self-test` / `scripts/test_validate_electrical_interlock.py`
+  共用同一语义。
+- 自测 `at-elec/test.lsp` `(@elec:test-interlock)`；状态：`atlisp-lint` 0 error。

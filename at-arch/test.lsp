@@ -16,7 +16,8 @@
   (at-arch:test-check name
     (and (numberp got) (<= (abs (- got exp)) tol))))
 
-(defun at-arch:test-run (/ p xs pieces lens pair cell r rows g row reg ua ua-orig)
+(defun at-arch:test-run (/ p xs pieces lens pair cell r rows g row reg ua ua-orig
+                          m m2 m3 bad d actual dw am)
   (setq at-arch:*test-pass* 0
         at-arch:*test-fail* 0
         at-arch:*test-fails* nil)
@@ -239,6 +240,112 @@
   (at-arch:test-near "旧全局 at-arch:w/ua 覆盖兼容"
     (at-arch:w/ua-limit "办公室") 0.5 1e-9)
   (at-arch:w/ua-set ua-orig)
+
+
+  ;; CD-P1-2 表格单一模型：无静默截断、回读对齐与差异检测
+  (setq m (at-arch:table-model-build
+           "material" "mat-1" "材料表"
+           (list "名称" "规格" "数量")
+           (list (list "C30" "P6" "12") (list "HRB400" "Φ20" "3.5"))
+           "material-facts" "A-101" 1))
+  (at-arch:test-check "table-model 构造有效"
+    (at-arch:table-model-valid-p m))
+  (at-arch:test-check "table-model 行列数"
+    (and (= 2 (cdr (assoc "row_count" m)))
+         (= 3 (cdr (assoc "col_count" m)))
+         (= 2 (cdr (assoc "source_count" m)))
+         (null (cdr (assoc "truncated" m)))))
+  (setq m2 (at-arch:table-model-build
+            "notes" "n-1" "说明"
+            (list "项目")
+            (list (list "a" "extra1" "extra2"))
+            nil nil 1))
+  (at-arch:test-check "table-model 超宽行补表头不截断"
+    (and (= 3 (cdr (assoc "col_count" m2)))
+         (= 3 (length (cdr (assoc "headers" m2))))
+         (= 3 (length (car (cdr (assoc "rows" m2)))))
+         (= "extra2" (nth 2 (car (cdr (assoc "rows" m2)))))))
+  (setq bad (subst (cons "truncated" T) (assoc "truncated" m) m))
+  (at-arch:test-check "table-model 检出 truncated"
+    (member "truncated" (at-arch:table-model-validate bad)))
+  (setq bad (subst (cons "rows" (list (car (cdr (assoc "rows" m)))))
+                   (assoc "rows" m)
+                   (subst (cons "row_count" 1) (assoc "row_count" m) m)))
+  (at-arch:test-check "table-model 检出丢行/静默截断"
+    (and (member "row-count" (at-arch:table-model-validate bad))
+         (member "silent-truncation" (at-arch:table-model-validate bad))))
+  (setq m3 (at-arch:table-model-build
+            "material" "mat-1" "材料表"
+            (list "名称" "规格" "数量")
+            (list (list "C30" "P6" "12") (list "HRB400" "Φ20" "4.0"))
+            "material-facts" "A-101" 1))
+  (at-arch:test-check "table-model 内容变化哈希变化"
+    (not (equal (cdr (assoc "hash" m)) (cdr (assoc "hash" m3)))))
+  (at-arch:test-check "table-model-table-args 输出三点"
+    (equal (list "材料表" (list "名称" "规格" "数量")
+                 (list (list "C30" "P6" "12") (list "HRB400" "Φ20" "3.5")))
+           (at-arch:table-model-table-args m)))
+  (setq d (at-arch:table-model-diff m m))
+  (at-arch:test-check "table-model-diff 一致"
+    (cdr (assoc "ok" d)))
+  (setq d (at-arch:table-model-diff m m3))
+  (at-arch:test-check "table-model-diff 检出单元格差异"
+    (and (null (cdr (assoc "ok" d)))
+         (= 1 (length (cdr (assoc "cell_diffs" d))))))
+  (setq actual (list (cons "title" "材料表")
+                     (cons "headers" (list "名称" "规格" "数量"))
+                     (cons "rows" (list (list "C30" "P6" "12")))))
+  (setq d (at-arch:table-model-diff m actual))
+  (at-arch:test-check "table-model-diff 检出缺失行"
+    (and (null (cdr (assoc "ok" d)))
+         (equal (list 1) (cdr (assoc "missing_rows" d)))))
+  (setq dw (at-arch:door-window-model '(("M1" . 2) ("C1" . 1)) "dw-1" "A-101"))
+  (at-arch:test-check "door-window-model 3 行 3 列"
+    (and dw (= 3 (cdr (assoc "row_count" dw)))
+         (= 3 (cdr (assoc "col_count" dw)))
+         (= "dw-1" (cdr (assoc "key" dw)))))
+  (setq am (at-arch:area-report-model
+            (list (cons "rows" (list (list "1" "办公室" 2 30.0)))
+                  (cons "total" 30.0))
+            nil nil))
+  (at-arch:test-check "area-report-model 2 行 4 列"
+    (and am (= 2 (cdr (assoc "row_count" am)))
+         (= 4 (cdr (assoc "col_count" am)))))
+  (at-arch:test-check "table-model 空 headers 返回 nil"
+    (null (at-arch:table-model-build "x" "k" "t" nil nil nil nil 1)))
+  (setq m (at-arch:table-model-build "load" "l-1" "负荷表"
+            (list "回路" "功率")
+            (list (list "WL1" 3.5)) nil nil 1))
+  (at-arch:test-check "table-model 格式化数字单元格"
+    (and m (= "3.5" (cadr (car (cdr (assoc "rows" m)))))))
+
+  ;; CD-P0-4A 建筑平面组合：门窗表统计与尺寸链纯逻辑
+  (setq rows (at-arch:plan-dw-stats
+              (list (list (cons "code" "M1021") (cons "width" 1000)
+                          (cons "height" 2100))
+                    (list (cons "code" "M1021") (cons "width" 1000)
+                          (cons "height" 2100)))
+              (list (list (cons "code" "C1515") (cons "width" 1500)
+                          (cons "height" 1500)))))
+  (at-arch:test-check "plan-dw-stats 2 种门窗"
+    (= 2 (length rows)))
+  (at-arch:test-check "plan-dw-stats 合并同型号计数"
+    (equal (list "M1021" "1000" "2100" "2")
+           (assoc "M1021" (mapcar '(lambda (r) (cons (car r) r)) rows))))
+  (at-arch:test-check "plan-dw-stats 空输入返回 nil"
+    (null (at-arch:plan-dw-stats nil nil)))
+  (setq dims (list (list (cons "key" "X1") (cons "measured" 3600))
+                   (list (cons "key" "X2") (cons "measured" 3600))
+                   (list (cons "key" "总长") (cons "measured" 7200))))
+  (setq chain (at-arch:plan-dim-chain dims nil))
+  (at-arch:test-near "plan-dim-chain X 链求和" (cdr (assoc "sum-x" chain)) 7200 1e-9)
+  (at-arch:test-check "plan-dim-chain 一致"
+    (car (at-arch:plan-dim-consistent dims nil)))
+  (setq dims (list (list (cons "key" "X1") (cons "measured" 3600))
+                   (list (cons "key" "X2") (cons "measured" 3000))
+                   (list (cons "key" "总长") (cons "measured" 7200))))
+  (at-arch:test-check "plan-dim-chain 不一致检出"
+    (null (car (at-arch:plan-dim-consistent dims nil))))
 
   (princ (strcat "\n结果: " (itoa at-arch:*test-pass*) " 通过 / "
                  (itoa at-arch:*test-fail*) " 失败"))

@@ -17,6 +17,8 @@
             "column"
             "wall"
             "win"
+            "table-model"
+            "arch-plan"
             "energy"
             "stair"
             "symbol"

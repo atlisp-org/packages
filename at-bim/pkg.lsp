@@ -21,6 +21,7 @@
             "pset"
             "clip"
             "material"
+            "material-map"
             "rebar"
             "mep"
             "check"
@@ -29,6 +30,7 @@
             "io"
             "schedule"
             "elev"
+            "space-views"
             "json-in"
             "dxf"
             "dxf-t3"
@@ -37,4 +39,5 @@
             "progress"
             "clash-report"
             "model-diff"
-            "compat")))
+            "compat"
+            "interop-selftest")))

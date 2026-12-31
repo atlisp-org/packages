@@ -164,3 +164,33 @@ ZWCAD 2026（`.55`，Drawing8）实测：
 
 ## 2.9 企业图库增量/健康报告（2026-12-25，B5）
 - `ai-local-scan-diff`、`ai-library-audit-export` 已加入 `reuse.lsp`；lint 0 error。
+
+## 2.11 图库样本/复用反馈基准接入（2026-12-30，LB-P1-1）✅
+- `reuse.lsp` 新增无交互入口：
+  - `at-library:ai-library-samples`：复用 `ai-audit-drawing` / `ai-recommend-block` /
+    `ai-reuse-report` / `ai-search-all`，产出图库符号、标准节点、未入库块及推荐候选
+    样本清单与统计（`atlisp.library-samples.v1`）。
+  - `at-library:ai-library-samples-export`：导出 JSON 供基准生成脚本使用。
+  - `at-library:ai-reuse-feedback`：按块名去重把未知/无推荐块样本追加本地 JSONL 沉淀
+    （仅本机，不入公共仓库）。
+- `scripts/gen_library_bench.py` 由导出脱敏生成 `docs/bench/drawings/library-samples.json`
+  与 `case-018-library-block-audit`（块识别/未入库块建议）、
+  `case-019-library-reuse-drawing`（图库优先绘图 Spec），并保留已有基准清单。
+- `eval_drawings.py` 新增图库块状态识别、未入库块建议召回/精度与复用率一致性指标。
+
+
+## 2.12 AI 图框/图例/明细表复用图库模板（LB-P1-2，2026-12-30）✅
+- 新增 `templates.lsp`（加入 pkg.lsp :FILES，版本 0.2.2）：
+  - `at-library:ai-frame`：优先调用既有 `at-library:frame` 复用图框库模板，支持
+    `opts` 自定义块名（复用已有块定义、不重复定义）或模板文件；返回
+    `template_source`/`template_version` 与 `degraded`/`degraded_reason`，缺失显式降级。
+  - `at-library:ai-legend` / `ai-bom`：调用既有 `at-library:legend` / `at-library:bom`，
+    返回来源/版本/行数据/新建图元；`ai-legend` 支持 `opts` 显式自定义块名表。
+  - `at-library:ai-standard-node`：复用 `std-details` 的 `std:find`/`std:insert`，
+    返回节点来源/版本，缺失或库不可用时显式降级。
+- `legend.lsp` 抽出 `at-library:--legend-render`，既有 `at-library:legend` 契约不变。
+- `at-pm` 新增 `@pm:ai-insert-frame-ex`（优先图库/自定义块，缺失降级到纯 LISP 图框）；
+  `at-arch:ai-arch-plan` 的 spec 可选 `frame`/`legend`/`bom`/`nodes` 接入模板复用并回传
+  模板结果与 `degraded_reasons`。
+- 测试：`tests/library-templates.lsp`（自定义块名、缺失模板、重复块定义、来源/版本、
+  at-pm/at-arch 组合入口）。

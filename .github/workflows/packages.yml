@@ -18,6 +18,8 @@ jobs:
         run: |
           python3 scripts/gen_catalog.py
           git diff --exit-code docs/catalog.json docs/packages.md docs/plan-status.md scripts/package-tiers.json
+      - name: MUCAD P0 fixtures / registry / tests gate
+        run: make mucad-check
       - name: Install atlisp-lint
         run: npm install -g @atlisp/lint || true
       - name: Compile manifest dry-run

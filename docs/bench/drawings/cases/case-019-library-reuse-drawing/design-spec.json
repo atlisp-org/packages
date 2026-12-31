@@ -1,0 +1,136 @@
+{
+  "schema": "atlisp.design-spec.v1",
+  "generated": "2026-12-30T00:00:00+08:00",
+  "intent": "优先复用图库符号与标准节点绘制图库样本示意平面；未入库自定义块明确记录降级原因后才允许自绘。",
+  "mode": "create",
+  "discipline": "arch",
+  "units": "mm",
+  "scale": "1:100",
+  "sheet": {
+    "size": "A3",
+    "orientation": "landscape",
+    "titleblock": {
+      "图名": "图库复用案例",
+      "比例": "1:100"
+    },
+    "layer_map": {
+      "library": "LIB-BLOCK",
+      "annotation": "LIB-ANNO"
+    }
+  },
+  "coordinate_system": {
+    "origin": [
+      0,
+      0
+    ],
+    "rotation": 0
+  },
+  "layers": [
+    {
+      "name": "LIB-BLOCK",
+      "color": 7,
+      "linetype": "Continuous",
+      "category": "library"
+    },
+    {
+      "name": "LIB-ANNO",
+      "color": 2,
+      "linetype": "Continuous",
+      "category": "annotation"
+    }
+  ],
+  "elements": [
+    {
+      "id": "lib-1",
+      "type": "library",
+      "layer": "LIB-BLOCK",
+      "library_ref": "建筑/门/单开门",
+      "ref": "建筑/门/单开门",
+      "library_source": "online",
+      "library_version": "online-index",
+      "params": {
+        "source_block": "M1021",
+        "count": 2
+      }
+    },
+    {
+      "id": "lib-2",
+      "type": "library",
+      "layer": "LIB-BLOCK",
+      "library_ref": "电气/灯具/LED灯盘",
+      "ref": "电气/灯具/LED灯盘",
+      "library_source": "online",
+      "library_version": "online-index",
+      "params": {
+        "source_block": "LAMP-LED-18W",
+        "count": 1
+      }
+    },
+    {
+      "id": "lib-3",
+      "type": "standard_node",
+      "layer": "LIB-BLOCK",
+      "library_ref": "PAV-TPZ-PED-001",
+      "ref": "PAV-TPZ-PED-001",
+      "library_source": "std-details",
+      "library_version": "std-details:0.1.0",
+      "params": {
+        "source_block": "园林-通用做法-PAV-TPZ-PED-001 人行透水砖铺装构造",
+        "count": 1
+      }
+    },
+    {
+      "id": "lib-4",
+      "type": "library",
+      "layer": "LIB-BLOCK",
+      "library_ref": "建筑/门/双开门",
+      "ref": "建筑/门/双开门",
+      "library_source": "library",
+      "library_version": "suggested-candidate",
+      "fallback_reason": "library_miss",
+      "params": {
+        "source_block": "未知块-01",
+        "suggestion": "建筑/门/双开门"
+      }
+    },
+    {
+      "id": "lib-5",
+      "type": "custom_symbol",
+      "layer": "LIB-BLOCK",
+      "library_ref": null,
+      "fallback_reason": "no_candidate",
+      "params": {
+        "source_block": "未知块-02",
+        "action": "self_draw_and_review"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "k1",
+      "kind": "entity_count",
+      "params": {
+        "layer": "LIB-BLOCK",
+        "type": "INSERT",
+        "min": 1
+      },
+      "required": true
+    },
+    {
+      "id": "k2",
+      "kind": "library_ref_required",
+      "params": {
+        "allow_fallback_reason": [
+          "library_miss",
+          "no_candidate"
+        ]
+      },
+      "required": true
+    }
+  ],
+  "provenance": {
+    "generated_by": "scripts/gen_library_bench.py",
+    "prompt_version": "library-reuse-bench-v1",
+    "source_request": "图库样本与复用反馈接入识图/绘图基准（脱敏合成）"
+  }
+}

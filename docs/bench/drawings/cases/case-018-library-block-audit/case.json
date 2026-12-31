@@ -1,0 +1,24 @@
+{
+  "id": "case-018-library-block-audit",
+  "name": "图库：块识别与未入库块建议（脱敏样本）",
+  "discipline": "arch",
+  "description": "从 at-library 图库样本导出生成：识别图库符号/标准节点候选/未入库块，并评测未入库块的图库/标准节点建议召回与精度。",
+  "drawing": "input.dwg（脱敏合成样本，不入库）",
+  "expected_facts": "expected.facts.json",
+  "library_samples": "../../library-samples.json",
+  "thresholds": {
+    "summary_exact": true,
+    "layers_recall": 1.0,
+    "texts_recall": 1.0,
+    "library_block_recall": 1.0,
+    "library_block_precision": 1.0,
+    "unknown_recommend_recall": 1.0,
+    "unknown_recommend_precision": 1.0,
+    "library_reuse_rate_match": 1.0
+  },
+  "notes": [
+    "样本由 scripts/gen_library_bench.py 从 ai-library-samples-export 脱敏生成",
+    "未入库块名已替换为「未知块-NN」，私有图块与本地路径不入库",
+    "仅用于机器自检，不替代专业工程师复核"
+  ]
+}

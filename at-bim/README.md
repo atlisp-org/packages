@@ -225,7 +225,10 @@ T3 导入同样支持 `("ALIGNS" ...)` / `("ALIGN-MODE" ...)`；默认 AUTO 时 
 | `at-bim:ai-pipe pts dia opts` | 3D 管线：逐段圆柱，注册为 `PIPE`，IFC 导出为 `IfcPipeSegment` + `IfcSweptDiskSolid` |
 | `at-bim:ai-equipment blk pt opts` | 设备：插入图块并注册为 `EQUIPMENT`，IFC 导出为 `IfcFurnishingElement` |
 | `at-bim:ai-material sel name` / `ai-material-list` | 材质：存 `MATERIAL`，导出 `IfcMaterial` + `IfcRelAssociatesMaterial` |
-| `at-bim:clip-box-ui` / `rebar-ui` / `pipe-ui` / `equipment-ui` / `material-ui` | 交互入口 |
+| `at-bim:ai-map-materials sel mapping opts` | SU/BIM 材质→CAD 图层/颜色/填充映射：按 `MATERIAL` 或源图层名匹配，闭合曲线建 ANSI 填充（幂等），BIM 构件回写 `MAT-LAYER`/`MAT-HATCH` |
+| `at-bim:ai-space-views space origin opts` | 简单空间→平立剖：生成归一化平面、四向立面（背向墙面投影）与剖面示意到 `BIM-PLAN`/`BIM-ELEV`/`BIM-SECT` |
+| `at-bim:ai-interop-selftest` | 协同导入自测（材质映射 + 空间平立剖，自动清理） |
+| `at-bim:clip-box-ui` / `rebar-ui` / `pipe-ui` / `equipment-ui` / `material-ui` / `map-materials-ui` / `space-views-ui` | 交互入口 |
 
 实测：墙+柱+梁+管+设备 5 个构件 → IFC 142 实体、0 schema/EXPRESS 错误，
 含 `IfcPipeSegment` / `IfcFurnishingElement` / `IfcMaterial`；梁 132 个钢筋图元、柱 68 个。
@@ -1164,6 +1167,9 @@ python3 at-bim/scripts/release_preflight.py
 | `rebar.lsp` | M4-4 3D 钢筋 |
 | `mep.lsp` | M4-5 管线与设备 |
 | `material.lsp` | M4-7 材质 |
+| `material-map.lsp` | MUCAD-P2-2 SU/BIM 材质→CAD 图层/颜色/填充映射 |
+| `space-views.lsp` | MUCAD-P2-2 简单空间→平面/立面/剖面示意投影 |
+| `interop-selftest.lsp` | 协同导入最小切片自测（自动清理） |
 | `level.lsp` | M2-5 楼层 + M4-1 显隐 + 楼层对齐点 |
 | `check.lsp` | M2-7 自检 + M4-3 碰撞 |
 | `io.lsp` | M2-3 平面重绘 + M3-3/4/6 明细表/JSON/IFC |
@@ -1186,7 +1192,8 @@ python3 at-bim/scripts/release_preflight.py
 | `progress.lsp` | 构件进度/4D 元数据（phase/status/percent/start/end）与进度汇总 |
 | `clash-report.lsp` | 碰撞结构化报告（JSON/CSV，`atlisp.bim-clash.v1`） |
 | `model-diff.lsp` | 两版模型 JSON 差异比对（`atlisp.bim-diff.v1`） |
-| `compat.lsp` | 多 CAD 兼容性自测入口 `at-bim:ai-compat`（自动清理） |
+| `compat.lsp` | 多 CAD 兼容性自测入口 `at-bim:ai-compat`（自动清理，含 interop 分组） |
+| `docs/SU-INTEROP-FEASIBILITY.md` | MUCAD-P2-2 三维协同/SU 导入可行性与许可证/成本报告 |
 | `scripts/release_preflight.py` | 发布前本地预检（FILES/版本/lint/registry/契约/compile dry-run） |
 | `PLAN.md` | 开发计划（里程碑、功能清单、风险、排期） |
 | `IFC-PLAN.md` | IFC 生成专项计划（数据流 / 映射 / 验收 / P0-P2） |

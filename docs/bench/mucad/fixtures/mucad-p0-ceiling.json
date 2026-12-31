@@ -1,0 +1,174 @@
+{
+  "schema": "atlisp.mucad-fixture.v1",
+  "id": "mucad-p0-ceiling",
+  "category": "ceiling",
+  "title": "全屋天花布置（叠级/灯槽/筒灯/空调风口）",
+  "description": "由两居室平面派生天花夹具：客厅叠级跌级、卧室平顶、厨卫铝扣板、筒灯与空调风口定位。",
+  "source": "derived_from_plan",
+  "units": "mm",
+  "scale": "1:50",
+  "parent_fixture": "mucad-p0-plan",
+  "p0_capabilities": [
+    "at-interior:ai-interior-plan"
+  ],
+  "input": {
+    "base_plan": "mucad-p0-plan",
+    "default_height": 2800,
+    "zones": [
+      {
+        "room": "客厅",
+        "type": "叠级吊顶",
+        "drop": 250,
+        "cove": true
+      },
+      {
+        "room": "主卧",
+        "type": "平顶",
+        "drop": 150,
+        "cove": false
+      },
+      {
+        "room": "厨房",
+        "type": "铝扣板",
+        "drop": 300,
+        "cove": false
+      },
+      {
+        "room": "卫生间",
+        "type": "铝扣板",
+        "drop": 300,
+        "cove": false
+      }
+    ],
+    "lights": [
+      {
+        "room": "客厅",
+        "kind": "筒灯",
+        "count": 6
+      },
+      {
+        "room": "主卧",
+        "kind": "筒灯",
+        "count": 4
+      },
+      {
+        "room": "厨房",
+        "kind": "平板灯",
+        "count": 2
+      }
+    ],
+    "vents": [
+      {
+        "room": "客厅",
+        "kind": "风口",
+        "count": 2
+      },
+      {
+        "room": "主卧",
+        "kind": "风口",
+        "count": 1
+      }
+    ]
+  },
+  "expected": {
+    "layers": [
+      "I-CEIL",
+      "I-CEIL-LIGHT",
+      "I-CEIL-VENT"
+    ],
+    "entities": [
+      {
+        "kind": "ceiling",
+        "name": "客厅-叠级吊顶",
+        "room": "客厅",
+        "layer": "I-CEIL"
+      },
+      {
+        "kind": "ceiling",
+        "name": "主卧-平顶",
+        "room": "主卧",
+        "layer": "I-CEIL"
+      },
+      {
+        "kind": "ceiling",
+        "name": "厨房-铝扣板",
+        "room": "厨房",
+        "layer": "I-CEIL"
+      },
+      {
+        "kind": "ceiling",
+        "name": "卫生间-铝扣板",
+        "room": "卫生间",
+        "layer": "I-CEIL"
+      },
+      {
+        "kind": "light",
+        "name": "客厅-筒灯-6",
+        "room": "客厅",
+        "layer": "I-CEIL-LIGHT"
+      },
+      {
+        "kind": "light",
+        "name": "主卧-筒灯-4",
+        "room": "主卧",
+        "layer": "I-CEIL-LIGHT"
+      },
+      {
+        "kind": "light",
+        "name": "厨房-平板灯-2",
+        "room": "厨房",
+        "layer": "I-CEIL-LIGHT"
+      },
+      {
+        "kind": "vent",
+        "name": "客厅-风口-2",
+        "room": "客厅",
+        "layer": "I-CEIL-VENT"
+      },
+      {
+        "kind": "vent",
+        "name": "主卧-风口-1",
+        "room": "主卧",
+        "layer": "I-CEIL-VENT"
+      }
+    ],
+    "texts": [
+      "客厅",
+      "主卧",
+      "厨房",
+      "卫生间",
+      "2.550",
+      "2.650",
+      "2.500"
+    ],
+    "annotations": [
+      {
+        "kind": "elevation",
+        "text": "2.550"
+      },
+      {
+        "kind": "elevation",
+        "text": "2.650"
+      },
+      {
+        "kind": "elevation",
+        "text": "2.500"
+      }
+    ]
+  },
+  "thresholds": {
+    "layers_recall": 1.0,
+    "layers_precision": 1.0,
+    "entities_recall": 1.0,
+    "entities_precision": 1.0,
+    "texts_recall": 1.0,
+    "annotations_recall": 1.0
+  },
+  "negative_cases": [
+    {
+      "id": "drop-exceeds-height",
+      "description": "吊顶跌级大于层高",
+      "expect": "拒绝并返回错误原因"
+    }
+  ]
+}

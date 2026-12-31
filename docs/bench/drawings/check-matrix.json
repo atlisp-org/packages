@@ -1,0 +1,222 @@
+{
+  "version": 1,
+  "generated": "2026-12-30",
+  "description": "完整施工图基准检查矩阵：按专业隔离 required_checks 与图种，分项落入 sheet/annotation/table/consistency/delivery。",
+  "categories": [
+    "sheet",
+    "annotation",
+    "table",
+    "consistency",
+    "delivery"
+  ],
+  "common_allowed_checks": [
+    "sheet.required_present",
+    "sheet.titleblock_fields",
+    "sheet.unique_numbers",
+    "sheet.layout_assigned",
+    "annotation.dimensions_from_source",
+    "annotation.required_texts",
+    "table.required_present",
+    "table.rows_match",
+    "table.schedule_matches_drawing",
+    "consistency.catalog_titleblock",
+    "consistency.dimension_text_measured",
+    "consistency.source_dimensions",
+    "delivery.issues_precision_recall",
+    "delivery.layout_delivery",
+    "delivery.provenance",
+    "delivery.summary_exact"
+  ],
+  "industries": {
+    "arch": {
+      "allowed_drawing_types": [
+        "catalog",
+        "plan",
+        "elevation",
+        "section",
+        "schedule",
+        "cover",
+        "detail",
+        "layout"
+      ],
+      "required_sheet_types": [
+        "catalog",
+        "plan",
+        "elevation",
+        "section",
+        "schedule"
+      ],
+      "required_checks": [
+        "sheet.required_present",
+        "sheet.titleblock_fields",
+        "sheet.unique_numbers",
+        "sheet.layout_assigned",
+        "annotation.dimensions_from_source",
+        "annotation.required_texts",
+        "annotation.arch_labels",
+        "table.required_present",
+        "table.rows_match",
+        "table.schedule_matches_drawing",
+        "consistency.catalog_titleblock",
+        "consistency.dimension_text_measured",
+        "consistency.source_dimensions",
+        "delivery.issues_precision_recall",
+        "delivery.layout_delivery",
+        "delivery.provenance",
+        "delivery.summary_exact"
+      ],
+      "allowed_checks": [
+        "annotation.arch_labels"
+      ]
+    },
+    "struct": {
+      "allowed_drawing_types": [
+        "catalog",
+        "plan",
+        "detail",
+        "schedule",
+        "section",
+        "system"
+      ],
+      "required_sheet_types": [
+        "catalog",
+        "plan",
+        "detail",
+        "schedule"
+      ],
+      "required_checks": [
+        "sheet.required_present",
+        "sheet.titleblock_fields",
+        "sheet.unique_numbers",
+        "sheet.layout_assigned",
+        "annotation.dimensions_from_source",
+        "annotation.required_texts",
+        "annotation.struct_labels",
+        "table.required_present",
+        "table.rows_match",
+        "table.schedule_matches_drawing",
+        "consistency.catalog_titleblock",
+        "consistency.dimension_text_measured",
+        "consistency.source_dimensions",
+        "delivery.issues_precision_recall",
+        "delivery.layout_delivery",
+        "delivery.provenance",
+        "delivery.summary_exact"
+      ],
+      "allowed_checks": [
+        "annotation.struct_labels"
+      ]
+    },
+    "plumb": {
+      "allowed_drawing_types": [
+        "catalog",
+        "plan",
+        "system",
+        "detail",
+        "schedule"
+      ],
+      "required_sheet_types": [
+        "catalog",
+        "plan",
+        "system",
+        "schedule"
+      ],
+      "required_checks": [
+        "sheet.required_present",
+        "sheet.titleblock_fields",
+        "sheet.unique_numbers",
+        "sheet.layout_assigned",
+        "annotation.dimensions_from_source",
+        "annotation.required_texts",
+        "annotation.plumb_labels",
+        "table.required_present",
+        "table.rows_match",
+        "table.schedule_matches_drawing",
+        "consistency.catalog_titleblock",
+        "consistency.dimension_text_measured",
+        "consistency.source_dimensions",
+        "delivery.issues_precision_recall",
+        "delivery.layout_delivery",
+        "delivery.provenance",
+        "delivery.summary_exact"
+      ],
+      "allowed_checks": [
+        "annotation.plumb_labels"
+      ]
+    },
+    "hvac": {
+      "allowed_drawing_types": [
+        "catalog",
+        "plan",
+        "system",
+        "detail",
+        "schedule"
+      ],
+      "required_sheet_types": [
+        "catalog",
+        "plan",
+        "system",
+        "schedule"
+      ],
+      "required_checks": [
+        "sheet.required_present",
+        "sheet.titleblock_fields",
+        "sheet.unique_numbers",
+        "sheet.layout_assigned",
+        "annotation.dimensions_from_source",
+        "annotation.required_texts",
+        "annotation.hvac_labels",
+        "table.required_present",
+        "table.rows_match",
+        "table.schedule_matches_drawing",
+        "consistency.catalog_titleblock",
+        "consistency.dimension_text_measured",
+        "consistency.source_dimensions",
+        "delivery.issues_precision_recall",
+        "delivery.layout_delivery",
+        "delivery.provenance",
+        "delivery.summary_exact"
+      ],
+      "allowed_checks": [
+        "annotation.hvac_labels"
+      ]
+    },
+    "elec": {
+      "allowed_drawing_types": [
+        "catalog",
+        "plan",
+        "system",
+        "detail",
+        "schedule"
+      ],
+      "required_sheet_types": [
+        "catalog",
+        "plan",
+        "system",
+        "schedule"
+      ],
+      "required_checks": [
+        "sheet.required_present",
+        "sheet.titleblock_fields",
+        "sheet.unique_numbers",
+        "sheet.layout_assigned",
+        "annotation.dimensions_from_source",
+        "annotation.required_texts",
+        "annotation.elec_labels",
+        "table.required_present",
+        "table.rows_match",
+        "table.schedule_matches_drawing",
+        "consistency.catalog_titleblock",
+        "consistency.dimension_text_measured",
+        "consistency.source_dimensions",
+        "delivery.issues_precision_recall",
+        "delivery.layout_delivery",
+        "delivery.provenance",
+        "delivery.summary_exact"
+      ],
+      "allowed_checks": [
+        "annotation.elec_labels"
+      ]
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "schema": "atlisp.table-model.v1",
+  "kind": "door-window",
+  "key": "door-window",
+  "title": "门窗统计表",
+  "headers": ["序号", "门窗型号", "数量"],
+  "rows": [
+    ["1", "C1", "2"],
+    ["2", "M1", "1"],
+    ["", "总计", "3"]
+  ],
+  "row_count": 3,
+  "col_count": 3,
+  "source_count": 3,
+  "truncated": false,
+  "source": "door-window-data",
+  "sheet": "A-101",
+  "revision": 1,
+  "hash": "TM123456"
+}

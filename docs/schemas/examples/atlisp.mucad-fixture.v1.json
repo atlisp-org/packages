@@ -1,0 +1,32 @@
+{
+  "schema": "atlisp.mucad-fixture.v1",
+  "id": "mucad-p0-example-plan",
+  "category": "plan",
+  "title": "示例：两居室室内平面夹具",
+  "description": "用于展示室内对标夹具契约的最小合成样例。",
+  "source": "synthetic_offline",
+  "units": "mm",
+  "scale": "1:50",
+  "p0_capabilities": ["at-interior:ai-interior-plan"],
+  "input": {
+    "rooms": [{"name": "客厅", "rect": [0, 0, 4200, 3600]}],
+    "walls": [{"start": [0, 0], "end": [4200, 0], "thickness": 200}]
+  },
+  "expected": {
+    "layers": ["WALL", "ROOM"],
+    "entities": [
+      {"kind": "wall", "name": "W-1", "layer": "WALL"},
+      {"kind": "room", "name": "客厅", "layer": "ROOM"}
+    ],
+    "rooms": [{"name": "客厅", "area": 15.12}],
+    "texts": ["客厅"]
+  },
+  "thresholds": {
+    "layers_recall": 1.0,
+    "layers_precision": 1.0,
+    "entities_recall": 1.0,
+    "entities_precision": 1.0,
+    "rooms_recall": 1.0,
+    "texts_recall": 1.0
+  }
+}

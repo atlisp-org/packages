@@ -1,0 +1,24 @@
+{
+  "id": "case-019-library-reuse-drawing",
+  "name": "图库：优先复用图库符号的绘图 Spec（脱敏样本）",
+  "discipline": "arch",
+  "description": "图库优先绘图复用案例：图库/标准节点元素携带 library_ref、来源与版本；图库未命中时携带 fallback_reason 才降级自绘。",
+  "drawing": "input.dwg（脱敏合成样本，不入库）",
+  "expected_facts": "expected.facts.json",
+  "design_spec": "design-spec.json",
+  "library_samples": "../../library-samples.json",
+  "thresholds": {
+    "summary_exact": true,
+    "layers_recall": 1.0,
+    "texts_recall": 1.0,
+    "library_block_recall": 1.0,
+    "library_block_precision": 1.0,
+    "unknown_recommend_recall": 1.0,
+    "unknown_recommend_precision": 1.0,
+    "library_reuse_rate_match": 1.0
+  },
+  "notes": [
+    "design-spec.json 通过 atlisp.design-spec.v1 契约校验",
+    "library_ref 优先复用在线图库/标准节点；未命中记录 fallback_reason"
+  ]
+}

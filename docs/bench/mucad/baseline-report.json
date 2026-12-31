@@ -1,0 +1,248 @@
+{
+  "generated": "2026-12-31T13:02:03+08:00",
+  "schema": "atlisp.mucad-fixture.v1",
+  "mode": "self-test",
+  "cases": [
+    {
+      "metrics": {
+        "layers_recall": 1.0,
+        "layers_precision": 1.0,
+        "entities_recall": 1.0,
+        "entities_precision": 1.0,
+        "points_recall": 1.0,
+        "points_precision": 1.0,
+        "sheets_recall": 1.0,
+        "sheets_precision": 1.0,
+        "rooms_recall": 1.0,
+        "texts_recall": 1.0,
+        "annotations_recall": 1.0
+      },
+      "failures": [],
+      "pass": true,
+      "id": "mucad-p0-plan",
+      "category": "plan",
+      "p0_capabilities": [
+        "at-interior:ai-interior-plan",
+        "at-interior:ai-interior-cleanup"
+      ]
+    },
+    {
+      "metrics": {
+        "layers_recall": 1.0,
+        "layers_precision": 1.0,
+        "entities_recall": 1.0,
+        "entities_precision": 1.0,
+        "points_recall": 1.0,
+        "points_precision": 1.0,
+        "sheets_recall": 1.0,
+        "sheets_precision": 1.0,
+        "rooms_recall": 1.0,
+        "texts_recall": 1.0,
+        "annotations_recall": 1.0
+      },
+      "failures": [],
+      "pass": true,
+      "id": "mucad-p0-ceiling",
+      "category": "ceiling",
+      "p0_capabilities": [
+        "at-interior:ai-interior-plan"
+      ]
+    },
+    {
+      "metrics": {
+        "layers_recall": 1.0,
+        "layers_precision": 1.0,
+        "entities_recall": 1.0,
+        "entities_precision": 1.0,
+        "points_recall": 1.0,
+        "points_precision": 1.0,
+        "sheets_recall": 1.0,
+        "sheets_precision": 1.0,
+        "rooms_recall": 1.0,
+        "texts_recall": 1.0,
+        "annotations_recall": 1.0
+      },
+      "failures": [],
+      "pass": true,
+      "id": "mucad-p0-elevation",
+      "category": "elevation",
+      "p0_capabilities": [
+        "at-interior:ai-elevation-from-plan"
+      ]
+    },
+    {
+      "metrics": {
+        "layers_recall": 1.0,
+        "layers_precision": 1.0,
+        "entities_recall": 1.0,
+        "entities_precision": 1.0,
+        "points_recall": 1.0,
+        "points_precision": 1.0,
+        "sheets_recall": 1.0,
+        "sheets_precision": 1.0,
+        "rooms_recall": 1.0,
+        "texts_recall": 1.0,
+        "annotations_recall": 1.0
+      },
+      "failures": [],
+      "pass": true,
+      "id": "mucad-p0-section",
+      "category": "section",
+      "p0_capabilities": [
+        "at-interior:ai-section-from-plan"
+      ]
+    },
+    {
+      "metrics": {
+        "layers_recall": 1.0,
+        "layers_precision": 1.0,
+        "entities_recall": 1.0,
+        "entities_precision": 1.0,
+        "points_recall": 1.0,
+        "points_precision": 1.0,
+        "sheets_recall": 1.0,
+        "sheets_precision": 1.0,
+        "rooms_recall": 1.0,
+        "texts_recall": 1.0,
+        "annotations_recall": 1.0
+      },
+      "failures": [],
+      "pass": true,
+      "id": "mucad-p0-mep",
+      "category": "mep",
+      "p0_capabilities": [
+        "@elec:ai-place-points",
+        "@wsad:ai-place-points"
+      ]
+    },
+    {
+      "metrics": {
+        "layers_recall": 1.0,
+        "layers_precision": 1.0,
+        "entities_recall": 1.0,
+        "entities_precision": 1.0,
+        "points_recall": 1.0,
+        "points_precision": 1.0,
+        "sheets_recall": 1.0,
+        "sheets_precision": 1.0,
+        "rooms_recall": 1.0,
+        "texts_recall": 1.0,
+        "annotations_recall": 1.0
+      },
+      "failures": [],
+      "pass": true,
+      "id": "mucad-p0-sheet",
+      "category": "sheet",
+      "p0_capabilities": [
+        "at-layout:ai-sheet-plan-detect",
+        "at-layout:ai-sheet-plan-dry-run",
+        "at-layout:ai-sheet-plan-apply",
+        "at-layout:ai-sheet-plan-export-rule"
+      ]
+    }
+  ],
+  "pass": true,
+  "manifest_errors": [],
+  "self_test_guards": {
+    "pass": true,
+    "guards": [
+      {
+        "name": "all_six_categories_present",
+        "pass": true,
+        "detail": "categories=['ceiling', 'elevation', 'mep', 'plan', 'section', 'sheet']"
+      },
+      {
+        "name": "expected_baseline_self_pass",
+        "pass": true,
+        "detail": "6 套夹具期望基线均通过阈值"
+      },
+      {
+        "name": "plan_entity_drop_detected",
+        "pass": true,
+        "detail": "mucad-p0-plan 扰动后 fail=True"
+      },
+      {
+        "name": "ceiling_text_drop_detected",
+        "pass": true,
+        "detail": "mucad-p0-ceiling 扰动后 fail=True"
+      },
+      {
+        "name": "elevation_annotation_drop_detected",
+        "pass": true,
+        "detail": "mucad-p0-elevation 扰动后 fail=True"
+      },
+      {
+        "name": "section_entity_drop_detected",
+        "pass": true,
+        "detail": "mucad-p0-section 扰动后 fail=True"
+      },
+      {
+        "name": "mep_point_drop_detected",
+        "pass": true,
+        "detail": "mucad-p0-mep 扰动后 fail=True"
+      },
+      {
+        "name": "sheet_sheet_drop_detected",
+        "pass": true,
+        "detail": "mucad-p0-sheet 扰动后 fail=True"
+      },
+      {
+        "name": "layer_drop_detected",
+        "pass": true,
+        "detail": "mucad-p0-plan 扰动后 fail=True"
+      },
+      {
+        "name": "fixture_capabilities_registered",
+        "pass": true,
+        "detail": "所有夹具 P0 能力均已登记（含 planned）"
+      },
+      {
+        "name": "planned_verified_without_evidence_rejected",
+        "pass": true,
+        "detail": "errors=['planned p:ai-fake: maturity=verified 必须提供 evidence（无证据不得标 verified）']"
+      }
+    ]
+  },
+  "summary": {
+    "total": 6,
+    "passed": 6,
+    "failed": 0
+  },
+  "validation_commands": [
+    "python3 scripts/validate_schemas.py",
+    "python3 scripts/eval_mucad.py --validate-only",
+    "python3 scripts/eval_mucad.py --self-test",
+    "python3 scripts/test_eval_mucad.py",
+    "python3 scripts/gen_capability_registry.py --check",
+    "python3 scripts/eval_drawings.py --validate-only",
+    "python3 scripts/eval_drawings.py --self-test"
+  ],
+  "unverified_scope": [
+    "6 套夹具为离线合成期望基线，P0 新 ai-* 入口（工作台/排图/点位/标注/平立剖）尚未实现，未在真机 CAD 执行生成与回读",
+    "评测只校验夹具契约、期望基线自比对与输出扰动可检出，不替代专业工程师审查",
+    "多 CAD 平台（AutoCAD/ZWCAD/GStarCAD/BricsCAD）与大型项目图纸性能尚未验证"
+  ],
+  "categories": [
+    "ceiling",
+    "elevation",
+    "mep",
+    "plan",
+    "section",
+    "sheet"
+  ],
+  "fixture_count": 6,
+  "capability_summary": {
+    "referenced": [
+      "@elec:ai-place-points",
+      "@wsad:ai-place-points",
+      "at-interior:ai-elevation-from-plan",
+      "at-interior:ai-interior-cleanup",
+      "at-interior:ai-interior-plan",
+      "at-interior:ai-section-from-plan",
+      "at-layout:ai-sheet-plan-apply",
+      "at-layout:ai-sheet-plan-detect",
+      "at-layout:ai-sheet-plan-dry-run",
+      "at-layout:ai-sheet-plan-export-rule"
+    ]
+  }
+}

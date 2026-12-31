@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlisp.cn/schemas/atlisp.mep-topology.v1.schema.json",
+  "title": "atlisp.mep-topology.v1",
+  "description": "机电平面/系统图回读契约：节点（设备编号/名称/型号/系统）、管线边（from/to 连接关系）、轴网 GRID 与系统图副本。由 at-wsad/at-hvac/at-elec 的 ai-mep-topology 返回。",
+  "type": "object",
+  "required": ["schema", "discipline", "nodes", "edges", "connections", "grids", "system_nodes", "system_edges"],
+  "properties": {
+    "schema": {"const": "atlisp.mep-topology.v1"},
+    "discipline": {"type": ["string", "null"]},
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "name", "model", "system"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "type": {"type": "string"},
+          "name": {"type": "string"},
+          "model": {"type": "string"},
+          "system": {"type": "string"},
+          "qty": {"type": "number"},
+          "floor": {"type": "number"},
+          "x": {"type": "number"},
+          "y": {"type": "number"},
+          "handle": {"type": "string"}
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "system", "from", "to"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "type": {"type": "string"},
+          "system": {"type": "string"},
+          "from": {"type": "string"},
+          "to": {"type": "string"},
+          "size": {"type": "string"},
+          "length": {"type": "number"},
+          "handle": {"type": "string"}
+        }
+      }
+    },
+    "connections": {
+      "type": "array",
+      "description": "每条边的 from -> to 连接对，序列化为对象 {from: to}。",
+      "items": {"type": "object"}
+    },
+    "grids": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["discipline", "project", "id", "origin", "x", "y"],
+        "properties": {
+          "discipline": {"type": "string"},
+          "project": {"type": "string"},
+          "id": {"type": "string"},
+          "origin": {"type": "array", "items": {"type": "number"}, "minItems": 2},
+          "x": {"type": "array", "items": {"type": "string"}},
+          "y": {"type": "array", "items": {"type": "string"}},
+          "handle": {"type": "string"}
+        }
+      }
+    },
+    "system_nodes": {"type": "array", "items": {"type": "object"}},
+    "system_edges": {"type": "array", "items": {"type": "object"}}
+  }
+}

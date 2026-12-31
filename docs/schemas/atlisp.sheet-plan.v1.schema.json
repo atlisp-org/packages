@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlisp.cn/schemas/atlisp.sheet-plan.v1.schema.json",
+  "title": "atlisp.sheet-plan.v1",
+  "description": "一键排图规则与计划契约：图框/视口/图名/图号/比例识别（属性块/普通文字/嵌套块）、图层状态/出图规则/图例/图号前缀/起始图号/长图名/排布方式。",
+  "type": "object",
+  "required": [
+    "schema",
+    "number_prefix",
+    "start_number",
+    "legend",
+    "catalog",
+    "layout_prefix",
+    "layout_mode",
+    "arrangement",
+    "layers"
+  ],
+  "properties": {
+    "schema": {
+      "const": "atlisp.sheet-plan.v1"
+    },
+    "number_prefix": {
+      "type": "string"
+    },
+    "start_number": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "legend": {
+      "type": "boolean"
+    },
+    "catalog": {
+      "type": "boolean"
+    },
+    "layout_prefix": {
+      "type": "string"
+    },
+    "layout_mode": {
+      "enum": [
+        "multi",
+        "sheet-set",
+        "single"
+      ]
+    },
+    "arrangement": {
+      "enum": [
+        "grid",
+        "single",
+        "stack"
+      ]
+    },
+    "name_max_chars": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "frame_block": {
+      "type": "string"
+    },
+    "viewport_scale_link": {
+      "type": "boolean"
+    },
+    "layer_state_link": {
+      "type": "boolean"
+    },
+    "linetype_link": {
+      "type": "boolean"
+    },
+    "layers": {
+      "type": "object",
+      "required": [
+        "frame",
+        "view",
+        "anno",
+        "legend",
+        "table"
+      ],
+      "properties": {
+        "frame": {
+          "type": "string"
+        },
+        "view": {
+          "type": "string"
+        },
+        "anno": {
+          "type": "string"
+        },
+        "legend": {
+          "type": "string"
+        },
+        "table": {
+          "type": "string"
+        }
+      }
+    },
+    "nested_offsets": {
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "ops": {
+      "type": "array"
+    },
+    "sheets": {
+      "type": "array"
+    }
+  }
+}

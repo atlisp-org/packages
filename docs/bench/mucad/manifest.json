@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "schema": "atlisp.mucad-fixture.v1",
+  "generated": "2026-12-31",
+  "description": "@lisp 对标慕速 P0 室内夹具清单：平面/天花/立面/剖面/水电/排图 6 套，离线合成，期望结果作为基线（禁止输出反填）。",
+  "fixtures": [
+    {
+      "id": "mucad-p0-plan",
+      "category": "plan",
+      "path": "fixtures/mucad-p0-plan.json",
+      "title": "两居室室内平面（墙/门窗/房间/柜体/家具）"
+    },
+    {
+      "id": "mucad-p0-ceiling",
+      "category": "ceiling",
+      "path": "fixtures/mucad-p0-ceiling.json",
+      "title": "全屋天花布置（叠级/灯槽/筒灯/空调风口）"
+    },
+    {
+      "id": "mucad-p0-elevation",
+      "category": "elevation",
+      "path": "fixtures/mucad-p0-elevation.json",
+      "title": "客厅/主卧立面（门窗/柜体/踢脚/楼板/索引）"
+    },
+    {
+      "id": "mucad-p0-section",
+      "category": "section",
+      "path": "fixtures/mucad-p0-section.json",
+      "title": "室内剖面（剖切位/方向/楼板/吊顶/柜体/索引）"
+    },
+    {
+      "id": "mucad-p0-mep",
+      "category": "mep",
+      "path": "fixtures/mucad-p0-mep.json",
+      "title": "水电点位（卧室/客厅/卫生间/厨房强弱电与给排水）"
+    },
+    {
+      "id": "mucad-p0-sheet",
+      "category": "sheet",
+      "path": "fixtures/mucad-p0-sheet.json",
+      "title": "排图（平面/天花/立面/剖面/水电成图与图框回填）"
+    }
+  ]
+}

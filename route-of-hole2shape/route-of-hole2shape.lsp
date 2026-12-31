@@ -474,10 +474,11 @@
 
 ;; AI 调用入口：无交互生成单条刀路，返回刀路 ename，失败返回 nil。
 (defun route-of-hole2shape:ai-route (pt-c ent-pl clockwise offset closeto? / ent-route)
-  "AI 调用入口：由孔心点 pt-c、多段线 ename ent-pl 生成刀路，返回刀路 ename，失败返回 nil。
+  "AI 调用入口：由孔心点 pt-c、多段线 ename ent-pl 生成刀路；不弹框、不等待交互输入。
 clockwise 为 T 表示顺时针、nil 表示逆时针；offset 为偏移量，nil 时读取配置；
-closeto? 为 T 时连接曲线上最近点，nil 时连接最近顶点。不弹框、不等待交互输入。
-示例: (route-of-hole2shape:ai-route '(50 50 0) (car (entsel)) T 3.0 T)"
+closeto? 为 T 时连接曲线上最近点，nil 时连接最近顶点。"
+  "刀路 ename；失败返回 nil。"
+  "(route-of-hole2shape:ai-route '(50 50 0) (car (entsel)) T 3.0 T)"
   (if (and pt-c
 	   (listp pt-c)
 	   (numberp (car pt-c))
@@ -498,9 +499,9 @@ closeto? 为 T 时连接曲线上最近点，nil 时连接最近顶点。不弹�
 				     shape% shape-work pts hole% pt-c hpts shape-p ent-route)
   "AI 调用入口：由形状 LWPOLYLINE ename 列表 shapes 与孔列表 holes 批量生成刀路。
 holes 可为 CIRCLE ename 列表、点列表或单个 ename/点；位于某形状内部的孔逐个生成刀路，
-无内部孔的圆拟合多段线从其圆心生成刀路。clockwise/offset/closeto? 同 ai-route。
-返回成功生成的刀路 ename 列表，跳过无效或不满足条件的形状。不弹框、不等待交互输入。
-示例: (route-of-hole2shape:ai-auto (list (car (entsel))) nil T 3.0 T)"
+无内部孔的圆拟合多段线从其圆心生成刀路。clockwise/offset/closeto? 同 ai-route；不弹框、不等待交互输入。"
+  "成功生成的刀路 ename 列表，跳过无效或不满足条件的形状。"
+  "(route-of-hole2shape:ai-auto (list (car (entsel))) nil T 3.0 T)"
   (if (and shapes (not (listp shapes))) (setq shapes (list shapes)))
   (if (and holes
 	   (or (not (listp holes)) (numberp (car holes))))

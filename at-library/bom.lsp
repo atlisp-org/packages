@@ -102,7 +102,7 @@
 		  (cons 7 (getvar "TEXTSTYLE")) (cons 410 (getvar "CTAB")))))
 
 (defun at-library:--hline (x1 x2 y)
-  (entity:make-line (list x1 y) (list x2 y)))
+  (entity:make-line (list x1 y 0.0) (list x2 y 0.0)))
 
 (defun at-library:--grid (pt all-rows colw rowh hgt / x0 y0 total x acc i y)
   "画一个带框线的表格（all-rows 首行是表头），返回底边 y。"
@@ -118,11 +118,11 @@
     (setq y (- y rowh))
     (at-library:--hline x0 (+ x0 total) y))
   ;; 竖线：左边界 + 每一列的分隔线
-  (entity:make-line (list x0 y0) (list x0 y))
+  (entity:make-line (list x0 y0 0.0) (list x0 y 0.0))
   (setq acc 0)
   (foreach w colw
     (setq acc (+ acc w))
-    (entity:make-line (list (+ x0 acc) y0) (list (+ x0 acc) y)))
+    (entity:make-line (list (+ x0 acc) y0 0.0) (list (+ x0 acc) y 0.0)))
   y)
 
 (defun at-library:bom (pt / rows headers colw hgt old n)

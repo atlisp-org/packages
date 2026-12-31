@@ -52,7 +52,7 @@ t: 墙厚。side: 1 朝方向左侧开启 / -1 右侧。leaves: 1 单扇 2 双�
                        (list (at-arch:line p2 P layer 0)
                              (at-arch:arc p2 (/ W 2.0) P
                               (at-arch:vadd p2 (at-arch:vscale dir
-                                       (- (/ W 2.0))) layer))))))
+                                       (- (/ W 2.0)))) layer)))))
             (progn
               (setq P (at-arch:vadd p1 (at-arch:vscale n (* W side))))
               (setq res (append res

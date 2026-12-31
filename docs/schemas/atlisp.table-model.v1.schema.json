@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "atlisp.table-model.v1",
+  "description": "施工图表格单一模型契约：由模型/facts 生成 ACAD_TABLE 并可回读对齐，禁止静默截断。",
+  "type": "object",
+  "required": [
+    "schema",
+    "kind",
+    "key",
+    "title",
+    "headers",
+    "rows",
+    "row_count",
+    "col_count",
+    "source_count",
+    "truncated",
+    "hash"
+  ],
+  "properties": {
+    "schema": {"const": "atlisp.table-model.v1"},
+    "kind": {"type": "string"},
+    "key": {"type": "string"},
+    "title": {"type": "string"},
+    "headers": {"type": "array", "items": {"type": "string"}},
+    "rows": {
+      "type": "array",
+      "items": {"type": "array", "items": {"type": "string"}}
+    },
+    "row_count": {"type": "integer", "minimum": 0},
+    "col_count": {"type": "integer", "minimum": 0},
+    "source_count": {"type": "integer", "minimum": 0},
+    "truncated": {"type": "boolean"},
+    "hash": {"type": "string"},
+    "source": {"type": "string"},
+    "sheet": {"type": "string"},
+    "revision": {"type": "integer", "minimum": 1},
+    "handle": {"type": "string"},
+    "layer": {"type": "string"},
+    "layout": {"type": "string"}
+  }
+}

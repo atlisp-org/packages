@@ -1,0 +1,153 @@
+{
+  "id": "case-013-arch-residential-complete",
+  "name": "成套施工图（建筑）：住宅标准层平面/立面/剖面/门窗表/目录/布局",
+  "benchmark_kind": "complete_construction_drawing",
+  "industry": "arch",
+  "drawing_types": [
+    "catalog",
+    "plan",
+    "elevation",
+    "section",
+    "schedule"
+  ],
+  "description": "5 张 A3 成套住宅建筑图：图纸目录 A-002、标准层平面图 A-102、南立面图 A-202、1-1 剖面图 A-302、门窗表 A-402；含图签/目录/布局与独立源尺寸（总长 18000/总宽 9000/层高 3000/建筑高度 18000 等）。",
+  "drawing": "case-013-arch-residential-complete.dwg（本地合成成套样本，不入库）",
+  "expected_facts": "expected.facts.json",
+  "source_dimensions": "source-dimensions.json",
+  "required_checks": [
+    "sheet.required_present",
+    "sheet.titleblock_fields",
+    "sheet.unique_numbers",
+    "sheet.layout_assigned",
+    "annotation.dimensions_from_source",
+    "annotation.required_texts",
+    "table.required_present",
+    "annotation.arch_labels",
+    "table.rows_match",
+    "table.schedule_matches_drawing",
+    "consistency.catalog_titleblock",
+    "consistency.dimension_text_measured",
+    "consistency.source_dimensions",
+    "delivery.issues_precision_recall",
+    "delivery.layout_delivery",
+    "delivery.provenance",
+    "delivery.summary_exact"
+  ],
+  "required_labels": [
+    "客厅",
+    "卧室",
+    "M0921",
+    "C1815"
+  ],
+  "required_tables": [
+    "图纸目录",
+    "门窗表"
+  ],
+  "sheets": [
+    {
+      "id": "S01",
+      "number": "A-002",
+      "name": "图纸目录",
+      "type": "catalog",
+      "scale": "1:100",
+      "layout": "Layout-Catalog",
+      "required": true,
+      "titleblock": {
+        "图号": "A-002",
+        "图名": "图纸目录",
+        "比例": "1:100",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      }
+    },
+    {
+      "id": "S02",
+      "number": "A-102",
+      "name": "标准层平面图",
+      "type": "plan",
+      "scale": "1:100",
+      "layout": "Layout-Plan",
+      "required": true,
+      "titleblock": {
+        "图号": "A-102",
+        "图名": "标准层平面图",
+        "比例": "1:100",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      }
+    },
+    {
+      "id": "S03",
+      "number": "A-202",
+      "name": "南立面图",
+      "type": "elevation",
+      "scale": "1:100",
+      "layout": "Layout-Elevation",
+      "required": true,
+      "titleblock": {
+        "图号": "A-202",
+        "图名": "南立面图",
+        "比例": "1:100",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      }
+    },
+    {
+      "id": "S04",
+      "number": "A-302",
+      "name": "1-1剖面图",
+      "type": "section",
+      "scale": "1:100",
+      "layout": "Layout-Section",
+      "required": true,
+      "titleblock": {
+        "图号": "A-302",
+        "图名": "1-1剖面图",
+        "比例": "1:100",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      }
+    },
+    {
+      "id": "S05",
+      "number": "A-402",
+      "name": "门窗表",
+      "type": "schedule",
+      "scale": "1:50",
+      "layout": "Layout-Schedule",
+      "required": true,
+      "titleblock": {
+        "图号": "A-402",
+        "图名": "门窗表",
+        "比例": "1:50",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      }
+    }
+  ],
+  "thresholds": {
+    "summary_exact": true,
+    "layers_recall": 1.0,
+    "texts_recall": 1.0,
+    "titleblock_recall": 1.0,
+    "tables_recall": 1.0,
+    "issues_precision": 1.0,
+    "issues_recall": 1.0,
+    "issues_f1": 1.0,
+    "sheet": 1.0,
+    "annotation": 1.0,
+    "table": 1.0,
+    "consistency": 1.0,
+    "delivery": 1.0
+  },
+  "notes": [
+    "完整施工图基准套图：每套 ≥4 张图，含图框/图签/图纸目录/布局声明",
+    "独立源尺寸来自 source-dimensions.json（任务书/设计规格），禁止从输出 facts 反填",
+    "期望事实为合成数据，仅用于评测脚本与契约自检，自检结果不替代专业审查"
+  ]
+}

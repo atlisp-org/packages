@@ -213,6 +213,11 @@
                          (vl-string-search "WALL" s)
                          (vl-string-search "COLUMN" s)))
               checks))
+  ;; 8. 三维协同导入最小切片（材质映射 + 空间平立剖）
+  (setq cr (at-bim:compat-call 'at-bim:interop-checks nil))
+  (if (and (car cr) (listp (car cr)))
+      (setq checks (append checks (car cr)))
+      (setq checks (append checks (list (cons "interop" nil)))))
   (reverse checks))
 
 (defun at-bim:ai-compat (/ old-env old-ents old-proj old-count jpath ipath

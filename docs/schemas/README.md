@@ -26,6 +26,7 @@
 | `atlisp.design-spec.v2` | `atlisp.design-spec.v1` 的施工图升级版 | 唯一 `project_model` + Sheet Set（`sheets/views/titleblock/tables/annotations/relations/references/revision/changes`），覆盖封面/目录/平面/立面/剖面/表格/详图 |
 | `atlisp.sheet-graph.v1` | 施工图回读事实图 | Sheet/View/Table/Annotation/Relation/Reference/Revision 及实体 handle、图框、图签绑定；由 manifest 验证内容哈希 |
 | `atlisp.project-manifest.v1` | 施工图交付 Manifest | 绑定 `model_hash`、每张图 `content_hash`/`titleblock_hash`、实体 handle 与交付文件 `size`+`sha256`；离线可校验篡改 |
+| `atlisp.mucad-fixture.v1` | `scripts/eval_mucad.py` → `docs/bench/mucad/fixtures/*.json` | 慕速对标阶段 0 室内夹具契约：6 类（平面/天花/立面/剖面/水电/排图）输入、期望基线、阈值、失败用例与 P0 能力引用 |
 | `atlisp.capability.v1` | `scripts/gen_capability_registry.py` → `docs/capability-registry.json` | 能力注册中心：`meta/packages/entries`，从 pkg.lsp 与 `(defun ns:ai-*)` 抽取并合并 `docs/capability-governance.json` 治理台账（maturity/requires/evidence/limitations/to_verify/verification_layer/registered；`verified` 必须有可追溯 evidence 与 limitations；新增能力先登记后实现） |
 | `atlisp.compliance-rule.v1` | `scripts/gen_compliance_rules.py` → `docs/compliance-rules.json` | 合规规则资产：从 at-validate/at-proxy/at-pm/at-bms/at-library 源码抽取规则 ID/违规码/阈值/出处/校核状态（`status`、`needs_mapping`） |
 | `atlisp.ai-work-queue.v1` | `scripts/gen_ai_work_queue.py` → `docs/ai-work-queue.json` | AI 工程自举工作队列：registry 缺 doc/returns/example、合规待映射规则、基准覆盖缺口（供 Agent/Worker 消费） |
@@ -40,6 +41,9 @@ python3 scripts/validate_schemas.py --manifest docs/schemas/examples/atlisp.proj
 python3 scripts/test_validate_schemas.py           # 契约与篡改校验 unittest
 python3 scripts/eval_drawings.py --validate-only   # 识图/绘图基准 case 契约校验
 python3 scripts/eval_drawings.py --self-test       # 基准评测脚本自检
+python3 scripts/eval_mucad.py --validate-only     # 慕速 P0 室内夹具/能力登记契约校验
+python3 scripts/eval_mucad.py --self-test         # 6 套室内夹具全量自动跑 + 回归守卫
+python3 scripts/test_eval_mucad.py                # 室内夹具/planned 能力治理 unittest
 python3 scripts/gen_capability_registry.py         # 重新生成能力注册中心（含治理校验）
 python3 scripts/gen_capability_registry.py --check # 校验 docs/capability-registry.json 是否过期且治理合规
 python3 scripts/gen_capability_registry.py --check --report /tmp/capability-report.json  # 输出验证命令与未验证范围

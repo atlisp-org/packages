@@ -82,6 +82,31 @@
               ]
             }
           }
+        },
+        "planned_entry_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "planned_maturity_counts": {
+          "type": "object",
+          "properties": {
+            "verified": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "pilot": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "reference_only": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "blocked": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
         }
       }
     },
@@ -271,6 +296,100 @@
           }
         },
         "description": "能力条目：源码扫描字段 + 治理字段；maturity != verified 表示尚未完成证据闭环。"
+      }
+    },
+    "planned_entries": {
+      "type": "array",
+      "description": "治理台账 planned 中登记但尚未在源码实现的 ai-* 能力（如慕速 P0 目标）；遵循相同成熟度/证据规则，无证据不得标 verified，实现后须移入 entries 对应的 capabilities/baseline。",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "package",
+          "title",
+          "maturity",
+          "requires",
+          "evidence",
+          "limitations",
+          "to_verify",
+          "verification_layer",
+          "registered",
+          "verified",
+          "planned"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "package": {
+            "type": "string"
+          },
+          "namespace": {
+            "type": "string"
+          },
+          "local_name": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "maturity": {
+            "enum": [
+              "verified",
+              "pilot",
+              "reference_only",
+              "blocked"
+            ]
+          },
+          "requires": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "layer",
+                "kind",
+                "ref"
+              ]
+            }
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "to_verify": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "verification_layer": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "offline",
+                "ci",
+                "real_cad"
+              ]
+            }
+          },
+          "registered": {
+            "type": "boolean"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "planned": {
+            "const": true
+          }
+        }
       }
     }
   }

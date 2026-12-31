@@ -1356,6 +1356,439 @@
       "ai-status"
     ]
   },
+  "planned": {
+    "at-workbench:ai-workbench-config": {
+      "package": "at-workbench",
+      "title": "统一工作台配置只读查询",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P0 目标定义（尚未实现源码入口）"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-sheet.json",
+          "note": "对应室内夹具与期望基线已登记"
+        }
+      ],
+      "limitations": [
+        "尚未实现 at-workbench 包与 ai-workbench-config 源码入口；仅完成计划与夹具契约登记"
+      ],
+      "to_verify": [
+        "实现 at-workbench：ai-workbench-config",
+        "补充 docstring+示例+离线测试",
+        "真机 CAD 验证配置读取并归档证据"
+      ],
+      "verification_layer": []
+    },
+    "at-layout:ai-sheet-plan-detect": {
+      "package": "at-layout",
+      "title": "一键排图：图框/视口/图名检测",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P0 目标定义（尚未实现源码入口）"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-sheet.json",
+          "note": "对应室内夹具与期望基线已登记"
+        }
+      ],
+      "limitations": [
+        "尚未实现 ai-sheet-plan-detect 源码入口；排图夹具仅离线期望基线"
+      ],
+      "to_verify": [
+        "实现图框识别（属性块/普通文字/嵌套块）",
+        "补充空图/缺图框/非法比例失败路径测试",
+        "真机 CAD 验证并归档证据"
+      ],
+      "verification_layer": []
+    },
+    "at-layout:ai-sheet-plan-dry-run": {
+      "package": "at-layout",
+      "title": "一键排图：dry-run 计划",
+      "maturity": "reference_only",
+      "requires": [
+        "at-layout:ai-sheet-plan-detect"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P0 目标定义（尚未实现源码入口）"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-sheet.json",
+          "note": "对应室内夹具与期望基线已登记"
+        }
+      ],
+      "limitations": [
+        "尚未实现 ai-sheet-plan-dry-run 源码入口；依赖 detect 能力"
+      ],
+      "to_verify": [
+        "实现 dry-run 计划输出与 apply 一致性测试",
+        "真机 CAD 验证并归档证据"
+      ],
+      "verification_layer": []
+    },
+    "at-layout:ai-sheet-plan-apply": {
+      "package": "at-layout",
+      "title": "一键排图：布局/视口/图号回填 apply",
+      "maturity": "reference_only",
+      "requires": [
+        "at-layout:ai-sheet-plan-dry-run"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P0 目标定义（尚未实现源码入口）"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-sheet.json",
+          "note": "对应室内夹具与期望基线已登记"
+        }
+      ],
+      "limitations": [
+        "尚未实现 ai-sheet-plan-apply 源码入口；幂等与失败回滚未验证"
+      ],
+      "to_verify": [
+        "实现 apply（布局/视口/图号/图例/图框回填）与幂等/回滚测试",
+        "真机 CAD 验证并归档证据"
+      ],
+      "verification_layer": []
+    },
+    "at-layout:ai-sheet-plan-export-rule": {
+      "package": "at-layout",
+      "title": "一键排图：规则导出",
+      "maturity": "reference_only",
+      "requires": [
+        "at-layout:ai-sheet-plan-detect"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P0 目标定义（尚未实现源码入口）"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-sheet.json",
+          "note": "对应室内夹具与期望基线已登记"
+        }
+      ],
+      "limitations": [
+        "尚未实现 ai-sheet-plan-export-rule 源码入口；规则往返未验证"
+      ],
+      "to_verify": [
+        "实现规则 JSON 导入导出往返测试",
+        "真机 CAD 验证并归档证据"
+      ],
+      "verification_layer": []
+    },
+    "@elec:ai-place-points": {
+      "package": "at-elec",
+      "title": "室内电气点位规则引擎",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P0 目标定义（尚未实现源码入口）"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-mep.json",
+          "note": "对应室内夹具与期望基线已登记"
+        }
+      ],
+      "limitations": [
+        "尚未实现 @elec:ai-place-points 源码入口；卧室/客厅/卫生间/厨房点位规则与避让未真机验证"
+      ],
+      "to_verify": [
+        "实现电气点位规则匹配/避让/编号/跳过原因",
+        "补充空选择/缺基准块/非法规则测试",
+        "真机 CAD 验证并归档证据"
+      ],
+      "verification_layer": []
+    },
+    "@wsad:ai-place-points": {
+      "package": "at-wsad",
+      "title": "室内给排水点位规则引擎",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P0 目标定义（尚未实现源码入口）"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-mep.json",
+          "note": "对应室内夹具与期望基线已登记"
+        }
+      ],
+      "limitations": [
+        "尚未实现 @wsad:ai-place-points 源码入口；厨房/卫生间给排水点位规则未真机验证"
+      ],
+      "to_verify": [
+        "实现给排水点位规则匹配/避让/编号/跳过原因",
+        "补充失败路径测试",
+        "真机 CAD 验证并归档证据"
+      ],
+      "verification_layer": []
+    },
+    "at-interior:ai-interior-plan": {
+      "package": "at-interior",
+      "title": "室内平立剖统一对象模型与参数化平面更新",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P0 目标定义（尚未实现源码入口）"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-plan.json",
+          "note": "对应室内夹具与期望基线已登记"
+        }
+      ],
+      "limitations": [
+        "尚未实现 ai-interior-plan 源码入口；统一对象模型与重生成未验证"
+      ],
+      "to_verify": [
+        "实现墙/洞口/房间/柜体/天花参数化更新",
+        "补充空图/非法输入/重复执行测试",
+        "真机 CAD 验证并归档证据"
+      ],
+      "verification_layer": []
+    },
+    "at-interior:ai-annotate-sheet": {
+      "package": "at-interior",
+      "title": "场景化自动标注与材料引线",
+      "maturity": "reference_only",
+      "requires": [
+        "at-interior:ai-interior-plan"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P0 目标定义（尚未实现源码入口）"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-elevation.json",
+          "note": "对应室内夹具与期望基线已登记"
+        }
+      ],
+      "limitations": [
+        "尚未实现 ai-annotate-sheet 源码入口；尺寸链/材料引线漏标与重叠指标未真机验证"
+      ],
+      "to_verify": [
+        "实现标注编排与 dry-run 计划",
+        "补充缺边界/未闭合/多义标注诊断测试",
+        "真机 CAD 验证并归档证据"
+      ],
+      "verification_layer": []
+    },
+    "at-interior:ai-elevation-from-plan": {
+      "package": "at-interior",
+      "title": "由平面生成立面",
+      "maturity": "reference_only",
+      "requires": [
+        "at-interior:ai-interior-plan"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P0 目标定义（尚未实现源码入口）"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-elevation.json",
+          "note": "对应室内夹具与期望基线已登记"
+        }
+      ],
+      "limitations": [
+        "尚未实现 ai-elevation-from-plan 源码入口；立面与平面对象关联未验证"
+      ],
+      "to_verify": [
+        "实现单框/门窗/柜体/踢脚/楼板/索引生成",
+        "补充缺失墙/空房间失败路径测试",
+        "真机 CAD 验证并归档证据"
+      ],
+      "verification_layer": []
+    },
+    "at-interior:ai-section-from-plan": {
+      "package": "at-interior",
+      "title": "由平面生成剖面",
+      "maturity": "reference_only",
+      "requires": [
+        "at-interior:ai-interior-plan"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P0 目标定义（尚未实现源码入口）"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-section.json",
+          "note": "对应室内夹具与期望基线已登记"
+        }
+      ],
+      "limitations": [
+        "尚未实现 ai-section-from-plan 源码入口；剖切位/方向与索引关联未验证"
+      ],
+      "to_verify": [
+        "实现剖切位/方向/剖面图元/索引生成",
+        "补充越界剖切/空剖面拒绝测试",
+        "真机 CAD 验证并归档证据"
+      ],
+      "verification_layer": []
+    },
+    "at-interior:ai-interior-cleanup": {
+      "package": "at-interior",
+      "title": "室内平面清理（闭合检查/完成面/门窗转换）",
+      "maturity": "reference_only",
+      "requires": [
+        "at-interior:ai-interior-plan"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P0 目标定义（尚未实现源码入口）"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-plan.json",
+          "note": "对应室内夹具与期望基线已登记"
+        }
+      ],
+      "limitations": [
+        "尚未实现 ai-interior-cleanup 源码入口；闭合检查与转换未验证"
+      ],
+      "to_verify": [
+        "实现墙体闭合检查/修剪/完成面/门窗转换",
+        "补充非法输入与回归测试",
+        "真机 CAD 验证并归档证据"
+      ],
+      "verification_layer": []
+    }
+  },
   "capabilities": {
     "at-edit:ai-square": {
       "maturity": "verified",

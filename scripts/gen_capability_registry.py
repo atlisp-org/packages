@@ -16,6 +16,11 @@ atlisp.capability-governance.v1). Every scanned ai-* entry must be registered
 in that ledger (baseline or capabilities) and receives maturity/requires/
 evidence/limitations/to_verify/verification_layer fields. `verified` without
 traceable evidence is rejected by the governance gate.
+
+Planned capabilities (not yet in source, e.g. MUCAD P0 entries) live under the
+ledger's `planned` object and are emitted to `planned_entries`; they follow the
+same maturity/evidence rules and must be moved into `capabilities` once the
+matching `(defun ns:ai-*)` is implemented.
 """
 from __future__ import annotations
 
@@ -49,6 +54,9 @@ VERIFICATION_COMMANDS = [
     "python3 scripts/validate_schemas.py",
     "python3 scripts/eval_drawings.py --validate-only",
     "python3 scripts/eval_drawings.py --self-test",
+    "python3 scripts/eval_mucad.py --validate-only",
+    "python3 scripts/eval_mucad.py --self-test",
+    "python3 scripts/test_eval_mucad.py",
     "python3 scripts/capability_router.py --capability <name> --environment ci --mode execute --json",
 ]
 
@@ -425,6 +433,132 @@ def apply_governance(entry: dict, governance) -> dict:
     return entry
 
 
+def _planned_entries(governance):
+    """Return normalized planned-entry records from the governance ledger."""
+    if not isinstance(governance, dict):
+        return []
+    raw = governance.get("planned")
+    if not isinstance(raw, dict):
+        return []
+    out = []
+    for name in sorted(raw):
+        rec = raw.get(name)
+        if not isinstance(rec, dict):
+            continue
+        item = json.loads(json.dumps(rec))
+        item["name"] = name
+        if ":" in name:
+            ns, local = name.split(":", 1)
+        else:
+            ns, local = "", name
+        item.setdefault("namespace", ns)
+        item.setdefault("local_name", local)
+        item["planned"] = True
+        item["registered"] = True
+        item.setdefault("requires", [])
+        item.setdefault("evidence", [])
+        item.setdefault("limitations", [])
+        item.setdefault("to_verify", [])
+        item.setdefault("verification_layer", [])
+        item.setdefault("maturity", "reference_only")
+        item["verified"] = item.get("maturity") == "verified"
+        out.append(item)
+    return out
+
+
+def validate_planned_governance(doc: dict, governance, root: Path = ROOT):
+    """Validate `planned` entries in the ledger (same evidence gate as entries)."""
+    errors = []
+    if not isinstance(governance, dict):
+        return errors
+    raw = governance.get("planned")
+    if raw is None:
+        return errors
+    if not isinstance(raw, dict):
+        return ["治理台账 planned 必须是对象"]
+    entries = doc.get("entries") or []
+    names = {e.get("name") for e in entries}
+    planned_names = set(raw)
+    packages = {p.get("name") for p in doc.get("packages") or []}
+    # Future packages may only exist as planned entries; accept any declared package.
+    planned_packages = {r.get("package") for r in raw.values() if isinstance(r, dict)}
+    for name in sorted(planned_names):
+        rec = raw.get(name)
+        if not isinstance(rec, dict):
+            errors.append(f"planned {name}: 必须是对象")
+            continue
+        if name in names:
+            errors.append(
+                f"planned {name}: 源码中已实现，请从 planned 移到 capabilities/baseline"
+            )
+        pkg = rec.get("package")
+        if not isinstance(pkg, str) or not pkg.strip():
+            errors.append(f"planned {name}: 缺少 package")
+        elif pkg not in packages and pkg not in planned_packages:
+            errors.append(f"planned {name}: package {pkg!r} 不存在")
+        if not isinstance(rec.get("title"), str) or not rec.get("title", "").strip():
+            errors.append(f"planned {name}: 缺少 title 说明")
+        maturity = rec.get("maturity", "reference_only")
+        if maturity not in MATURITIES:
+            errors.append(f"planned {name}: maturity 非法 {maturity!r}")
+        for field in ("requires", "limitations", "to_verify", "verification_layer"):
+            if not _is_str_list(rec.get(field, [])):
+                errors.append(f"planned {name}: {field} 必须是非空字符串数组")
+        layers = rec.get("verification_layer") if isinstance(rec.get("verification_layer"), list) else []
+        for layer in layers:
+            if not isinstance(layer, str) or layer not in VERIFICATION_LAYERS:
+                errors.append(f"planned {name}: verification_layer 非法 {layer!r}")
+        for req in (rec.get("requires") or []):
+            if not isinstance(req, str) or not req.strip():
+                continue
+            if ":" in req:
+                if req not in names and req not in planned_names:
+                    errors.append(f"planned {name}: requires 引用了未知能力 {req!r}")
+            elif req not in packages and req not in names:
+                errors.append(f"planned {name}: requires 引用了未知包/能力 {req!r}")
+        evidence = rec.get("evidence", [])
+        if not isinstance(evidence, list):
+            errors.append(f"planned {name}: evidence 必须是数组")
+            evidence = []
+        ev_layers = set()
+        for idx, ev in enumerate(evidence):
+            if not isinstance(ev, dict):
+                errors.append(f"planned {name}: evidence[{idx}] 必须是对象")
+                continue
+            layer = ev.get("layer")
+            if layer not in VERIFICATION_LAYERS:
+                errors.append(f"planned {name}: evidence[{idx}].layer 非法 {layer!r}")
+            else:
+                ev_layers.add(layer)
+            if not isinstance(ev.get("kind"), str) or not ev.get("kind", "").strip():
+                errors.append(f"planned {name}: evidence[{idx}].kind 缺失")
+            ref = ev.get("ref")
+            if not isinstance(ref, str) or not ref.strip():
+                errors.append(f"planned {name}: evidence[{idx}].ref 缺失")
+            else:
+                ref_path = Path(ref)
+                target = Path(root) / ref_path
+                if ref_path.is_absolute() or ".." in ref_path.parts:
+                    errors.append(f"planned {name}: evidence[{idx}].ref 必须是仓库内相对路径 {ref!r}")
+                elif not target.is_file():
+                    errors.append(f"planned {name}: evidence[{idx}].ref 文件不存在 {ref!r}")
+        if maturity == "verified":
+            if not evidence:
+                errors.append(f"planned {name}: maturity=verified 必须提供 evidence（无证据不得标 verified）")
+            if not layers:
+                errors.append(f"planned {name}: maturity=verified 必须声明 verification_layer")
+            if not (rec.get("limitations") or []):
+                errors.append(f"planned {name}: maturity=verified 必须写明 limitations（验证范围/未验证项）")
+            layer_set = set(layers)
+            if evidence and not layer_set.issubset(ev_layers):
+                errors.append(f"planned {name}: verification_layer 缺少对应 evidence: {sorted(layer_set - ev_layers)}")
+            if evidence and not ev_layers.issubset(layer_set):
+                errors.append(f"planned {name}: evidence.layer 未在 verification_layer 声明: {sorted(ev_layers - layer_set)}")
+        if maturity == "blocked" and not (rec.get("limitations") or []):
+            errors.append(f"planned {name}: maturity=blocked 必须写明 limitations 原因")
+    return errors
+
+
 def _is_str_list(v) -> bool:
     return isinstance(v, list) and all(isinstance(x, str) and x.strip() for x in v)
 
@@ -518,6 +652,7 @@ def validate_governance(doc: dict, governance, root: Path = ROOT):
                 errors.append(f"{name}: evidence.layer 未在 verification_layer 声明: {sorted(ev_layers - layer_set)}")
         if maturity == "blocked" and not (e.get("limitations") or []):
             errors.append(f"{name}: maturity=blocked 必须写明 limitations 原因")
+    errors.extend(validate_planned_governance(doc, governance, root))
     return errors
 
 
@@ -544,6 +679,7 @@ def build_report(doc: dict, errors=None, warnings=None, status: str = "pass") ->
         "registry": {
             "packages": len(doc.get("packages") or []),
             "entries": len(entries),
+            "planned_entries": len(doc.get("planned_entries") or []),
             "registered": sum(1 for e in entries if e.get("registered")),
             "unregistered": sum(1 for e in entries if not e.get("registered")),
         },
@@ -654,6 +790,10 @@ def build_registry(root: Path = ROOT, only_package: str | None = None, governanc
     for e in entries:
         apply_governance(e, governance)
         maturity_counts[e["maturity"]] = maturity_counts.get(e["maturity"], 0) + 1
+    planned_entries = _planned_entries(governance)
+    planned_counts = {m: 0 for m in MATURITIES}
+    for e in planned_entries:
+        planned_counts[e["maturity"]] = planned_counts.get(e["maturity"], 0) + 1
     return {
         "meta": {
             "generated": datetime.now().astimezone().isoformat(timespec="seconds"),
@@ -663,6 +803,8 @@ def build_registry(root: Path = ROOT, only_package: str | None = None, governanc
             "package_count": len(packages),
             "entry_count": len(entries),
             "maturity_counts": maturity_counts,
+            "planned_entry_count": len(planned_entries),
+            "planned_maturity_counts": planned_counts,
             "unregistered_count": sum(1 for e in entries if not e.get("registered")),
             "governance": {
                 "ledger": "docs/capability-governance.json",
@@ -672,6 +814,7 @@ def build_registry(root: Path = ROOT, only_package: str | None = None, governanc
         },
         "packages": packages,
         "entries": entries,
+        "planned_entries": planned_entries,
     }
 
 
@@ -687,11 +830,19 @@ def filter_package(doc, package: str):
     for e in doc["entries"]:
         m = e.get("maturity", "reference_only")
         counts[m] = counts.get(m, 0) + 1
+    planned = [e for e in (doc.get("planned_entries") or [])
+               if e.get("package") == package]
+    pcounts = {m: 0 for m in MATURITIES}
+    for e in planned:
+        pcounts[e.get("maturity", "reference_only")] = pcounts.get(e.get("maturity", "reference_only"), 0) + 1
     doc["meta"] = dict(doc["meta"], package_count=len(doc["packages"]),
                        entry_count=len(doc["entries"]),
                        maturity_counts=counts,
+                       planned_entry_count=len(planned),
+                       planned_maturity_counts=pcounts,
                        unregistered_count=sum(1 for e in doc["entries"]
                                               if not e.get("registered")))
+    doc["planned_entries"] = planned
     return doc
 
 

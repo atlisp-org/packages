@@ -1,0 +1,134 @@
+{
+  "schema": "atlisp.mucad-fixture.v1",
+  "id": "mucad-p0-section",
+  "category": "section",
+  "title": "室内剖面（剖切位/方向/楼板/吊顶/柜体/索引）",
+  "description": "由平面生成室内剖面夹具：穿过主卧衣柜与客厅的剖切，输出剖面图元、索引号与平面对象关联。",
+  "source": "derived_from_plan",
+  "units": "mm",
+  "scale": "1:50",
+  "parent_fixture": "mucad-p0-plan",
+  "p0_capabilities": [
+    "at-interior:ai-section-from-plan"
+  ],
+  "input": {
+    "base_plan": "mucad-p0-plan",
+    "cuts": [
+      {
+        "id": "SE-01",
+        "start": [
+          -500,
+          1800
+        ],
+        "end": [
+          8900,
+          1800
+        ],
+        "direction": "north"
+      },
+      {
+        "id": "SE-02",
+        "start": [
+          5400,
+          -500
+        ],
+        "end": [
+          5400,
+          6500
+        ],
+        "direction": "east"
+      }
+    ],
+    "storey_height": 2800,
+    "ceiling_drop": 200
+  },
+  "expected": {
+    "layers": [
+      "A-SECT",
+      "A-SECT-CEIL",
+      "A-SECT-FURN",
+      "A-SECT-ANNO",
+      "A-SECT-INDEX"
+    ],
+    "entities": [
+      {
+        "kind": "section",
+        "name": "SE-01",
+        "room": "客厅",
+        "layer": "A-SECT"
+      },
+      {
+        "kind": "section",
+        "name": "SE-02",
+        "room": "主卧",
+        "layer": "A-SECT"
+      },
+      {
+        "kind": "slab",
+        "name": "楼板-SE-01",
+        "layer": "A-SECT"
+      },
+      {
+        "kind": "ceiling",
+        "name": "吊顶-SE-01",
+        "layer": "A-SECT-CEIL"
+      },
+      {
+        "kind": "cabinet",
+        "name": "G-2",
+        "room": "主卧",
+        "layer": "A-SECT-FURN"
+      },
+      {
+        "kind": "index",
+        "name": "索引-SE-01",
+        "layer": "A-SECT-INDEX"
+      },
+      {
+        "kind": "index",
+        "name": "索引-SE-02",
+        "layer": "A-SECT-INDEX"
+      }
+    ],
+    "texts": [
+      "SE-01",
+      "SE-02",
+      "1-1剖面",
+      "2-2剖面"
+    ],
+    "annotations": [
+      {
+        "kind": "section-index",
+        "text": "SE-01"
+      },
+      {
+        "kind": "section-index",
+        "text": "SE-02"
+      },
+      {
+        "kind": "elevation",
+        "text": "2.800"
+      }
+    ]
+  },
+  "thresholds": {
+    "layers_recall": 1.0,
+    "layers_precision": 1.0,
+    "entities_recall": 1.0,
+    "entities_precision": 1.0,
+    "texts_recall": 1.0,
+    "annotations_recall": 1.0
+  },
+  "negative_cases": [
+    {
+      "id": "cut-outside",
+      "description": "剖切位落在平面外",
+      "expect": "拒绝并提示剖切位越界"
+    },
+    {
+      "id": "empty-section",
+      "description": "剖切未穿过任何对象",
+      "expect": "拒绝且不生成空剖面"
+    }
+  ]
+}

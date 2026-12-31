@@ -260,3 +260,31 @@ CAD 真机 MCP 验证（AutoCAD 24.1s 临时文档，未保存）：炸开 `read
 
 夹具位于 `tests/fixtures/imv/`（中文/英文表头、CSV/TSV、区间位号、重号/缺列/非法行、
 空文件、坏格式、UTF-8 BOM）；自测见 `at-elec/test.lsp` 的 `(@elec:test-imv)`。
+
+## 电气联锁离线状态机校验（EQ-P2-1，0.2.1）
+
+`elec-interlock.lsp` 提供离线联锁状态机校验入口，不依赖 CAD 图形，适合在改图/出图前
+批量验证控制逻辑夹具：
+
+- 规则（字符串键 alist）：`direction_change_delay_ms`（默认 200）、`estop_latch`、
+  `leakage_latch`、`overtemp_latch`、`reset_requires_conditions_clear`、
+  `estop_reset_requires_release`（布尔默认 T）。
+- 动作：`forward` / `reverse` / `stop` / `reset` / `estop` / `estop_release` /
+  `leakage_trip` / `leakage_clear` / `overtemp` / `overtemp_clear` / `tick`（`tick` 需非负 `ms`）。
+- 模拟结果：每步 `ok/code/message`（`OK`、`ESTOP_TRIP`、`DENIED_TRIP`、`INTERLOCK_REVERSAL`、
+  `INTERLOCK_DELAY`、`ESTOP_PRESSED`、`LEAKAGE_ACTIVE`、`OVERTEMP_ACTIVE` 等）与输出快照
+  `motor_fwd/motor_rev/trip/alarm`，最终 `final` 状态；双方向输出互锁恒成立。
+- 非法规则/动作返回 `status="error"` + `error.code`，不抛异常、不影响既有命令。
+
+```lisp
+(@elec:ai-interlock-simulate nil '("forward" "estop" "forward" "estop_release" "reset" "forward"))
+(@elec:ai-interlock-selftest)
+```
+
+```bash
+python3 scripts/validate_electrical_interlock.py --self-test
+python3 scripts/test_validate_electrical_interlock.py
+```
+
+夹具位于 `tests/fixtures/interlock/cases.json`（正常/异常/边界/非法输入）；
+自测见 `at-elec/test.lsp` 的 `(@elec:test-interlock)`。

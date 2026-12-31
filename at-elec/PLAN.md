@@ -247,3 +247,18 @@
   表格生成复用。
 - 夹具 `tests/fixtures/imv/`（8 个 CSV/TSV，含区间/重号/缺列/中英表头/非法行/空文件/坏格式/BOM）。
 - 自测 `at-elec/test.lsp` `(@elec:test-imv)`；状态：`atlisp-lint` 0 error，CAD 真机 MCP 通过。
+
+## EQ-P2-1 电气联锁离线状态机校验（✅ 2026-12-31，0.2.1）
+
+- 新增 `elec-interlock.lsp`（已加入 `pkg.lsp` `:FILES`）：`@elec:interlock-simulate` /
+  `@elec:ai-interlock-simulate` / `@elec:ai-interlock-run-case` / `@elec:ai-interlock-selftest`。
+- 用字符串键 alist 描述规则（换向延时、急停/漏保/超温锁存、复位前提）与动作
+  （forward/reverse/stop/reset/estop/estop_release/leakage_trip/leakage_clear/
+  overtemp/overtemp_clear/tick），离线模拟急停、漏保跳闸、超温锁存、正反转互锁与换向延时；
+  每步输出 outcome 与输出快照，最终给出用例结论与违规清单，确保双方向输出永不同时为真。
+- 非法规则/动作返回结构化错误（UNKNOWN_RULE/UNKNOWN_ACTION/BAD_RULE_VALUE/
+  BAD_ACTION_VALUE/BAD_ACTION/BAD_ACTIONS），不抛异常、不弹模态框。
+- 夹具 `tests/fixtures/interlock/cases.json`（正常/异常/边界/非法输入）与离线校验
+  `scripts/validate_electrical_interlock.py --self-test` / `scripts/test_validate_electrical_interlock.py`
+  共用同一语义。
+- 自测 `at-elec/test.lsp` `(@elec:test-interlock)`；状态：`atlisp-lint` 0 error。

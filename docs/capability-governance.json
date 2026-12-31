@@ -2724,6 +2724,122 @@
       "verification_layer": [
         "offline"
       ]
+    },
+    "@elec:ai-interlock-simulate": {
+      "package": "at-elec",
+      "title": "电气联锁离线状态机模拟（急停/漏保/超温/正反转互锁）",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-elec/elec-interlock.lsp",
+          "note": "源码实现字符串键规则/动作状态机、快照与结构化错误返回"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "scripts/test_validate_electrical_interlock.py",
+          "note": "离线单测覆盖正常/异常/边界用例、非法输入报错、夹具篡改检出与 CLI 行为"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "tests/fixtures/interlock/cases.json",
+          "note": "正常/异常/边界状态机夹具与非法输入用例"
+        }
+      ],
+      "limitations": [
+        "仅完成离线状态机与夹具测试验证；未在 AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机执行并结合实际电气控制图验证"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行入口并归档证据",
+        "补充多平台与真实控制逻辑回归"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@elec:ai-interlock-run-case": {
+      "package": "at-elec",
+      "title": "电气联锁夹具单用例执行与期望校验",
+      "maturity": "pilot",
+      "requires": [
+        "@elec:ai-interlock-simulate"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-elec/elec-interlock.lsp",
+          "note": "源码实现字符串键规则/动作状态机、快照与结构化错误返回"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "scripts/test_validate_electrical_interlock.py",
+          "note": "离线单测覆盖正常/异常/边界用例、非法输入报错、夹具篡改检出与 CLI 行为"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "tests/fixtures/interlock/cases.json",
+          "note": "正常/异常/边界状态机夹具与非法输入用例"
+        }
+      ],
+      "limitations": [
+        "仅完成离线夹具单用例校验；未在真机 CAD 验证夹具读取与真实控制图一致"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行单用例入口并归档证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@elec:ai-interlock-selftest": {
+      "package": "at-elec",
+      "title": "电气联锁内置状态机自测（正常/异常/边界/非法输入）",
+      "maturity": "pilot",
+      "requires": [
+        "@elec:ai-interlock-run-case"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-elec/elec-interlock.lsp",
+          "note": "源码实现字符串键规则/动作状态机、快照与结构化错误返回"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "scripts/test_validate_electrical_interlock.py",
+          "note": "离线单测覆盖正常/异常/边界用例、非法输入报错、夹具篡改检出与 CLI 行为"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "tests/fixtures/interlock/cases.json",
+          "note": "正常/异常/边界状态机夹具与非法输入用例"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-elec/test.lsp",
+          "note": "(@elec:test-interlock) 自测覆盖内置夹具与非法输入结构化错误"
+        }
+      ],
+      "limitations": [
+        "仅完成内置夹具离线自测；未在真机 CAD 临时图纸执行并验证与既有命令互不影响"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行 (@elec:ai-interlock-selftest) 并归档结果"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
     }
   }
 }

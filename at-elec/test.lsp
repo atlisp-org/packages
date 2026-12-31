@@ -190,4 +190,131 @@
         (cons "fail" @elec:test-fail)
         (cons "fails" (reverse @elec:test-fails))))
 
+
+(defun @elec:test-outcomes (res / out step)
+  "内部：提取状态机结果每步 code 列表。"
+  "字符串列表"
+  "(@elec:test-outcomes res)"
+  (setq out nil)
+  (foreach step (@elec:interlock-aget res "steps" nil)
+    (setq out (append out (list (@elec:interlock-aget step "code" "")))))
+  out)
+
+(defun @elec:test-interlock (/ res st fails)
+  "运行电气联锁离线状态机（EQ-P2-1）自测，覆盖正常/异常/边界/非法输入。"
+  "alist"
+  "(@elec:test-interlock)"
+  (setq @elec:test-pass 0
+        @elec:test-fail 0
+        @elec:test-fails nil)
+  (princ "\n=== EQ-P2-1 电气联锁离线状态机自测 ===")
+
+  ;; 正常：启停 + 换向延时后反转
+  (setq res (@elec:interlock-simulate
+             nil '("forward" "stop" (("action" . "tick") ("ms" . 250)) "reverse")))
+  (@elec:test-check "正常启停换向 status=ok"
+    (= (@elec:interlock-aget res "status" "") "ok"))
+  (@elec:test-check "正常启停换向 outcomes"
+    (equal (@elec:test-outcomes res) '("OK" "OK" "OK" "OK")))
+  (setq st (@elec:interlock-aget res "final" nil))
+  (@elec:test-check "正常换向后反转吸合正转断开"
+    (and (@elec:interlock-aget st "motor_rev" nil)
+         (not (@elec:interlock-aget st "motor_fwd" nil))
+         (not (@elec:interlock-aget st "trip" nil))))
+
+  ;; 异常：急停立即断开并锁存，释放未复位禁止启动
+  (setq res (@elec:interlock-simulate
+             nil '("forward" "estop" "forward" "estop_release" "forward")))
+  (@elec:test-check "急停锁存 outcomes"
+    (equal (@elec:test-outcomes res)
+           '("OK" "ESTOP_TRIP" "DENIED_TRIP" "ESTOP_RELEASE" "DENIED_TRIP")))
+  (setq st (@elec:interlock-aget res "final" nil))
+  (@elec:test-check "急停后电机停止且 trip/锁存为真"
+    (and (not (@elec:interlock-aget st "motor_fwd" nil))
+         (@elec:interlock-aget st "trip" nil)
+         (@elec:interlock-aget st "estop_latched" nil)))
+
+  ;; 异常：急停按钮未释放复位被拒，释放后复位成功
+  (setq res (@elec:interlock-simulate
+             nil '("estop" "reset" "estop_release" "reset" "forward")))
+  (@elec:test-check "急停未释放复位被拒"
+    (equal (@elec:test-outcomes res)
+           '("ESTOP_TRIP" "ESTOP_PRESSED" "ESTOP_RELEASE" "RESET_OK" "OK")))
+  (@elec:test-check "急停释放复位后正转恢复"
+    (@elec:interlock-aget (@elec:interlock-aget res "final" nil) "motor_fwd" nil))
+
+  ;; 异常：漏保跳闸锁存，故障消除前禁止复位
+  (setq res (@elec:interlock-simulate
+             nil '("forward" "leakage_trip" "reset" "leakage_clear"
+                   "forward" "reset" "forward")))
+  (@elec:test-check "漏保跳闸锁存 outcomes"
+    (equal (@elec:test-outcomes res)
+           '("OK" "LEAKAGE_TRIP" "LEAKAGE_ACTIVE" "LEAKAGE_CLEAR"
+             "DENIED_TRIP" "RESET_OK" "OK")))
+
+  ;; 异常：超温锁存，温度恢复后仍需复位
+  (setq res (@elec:interlock-simulate
+             nil '("forward" "overtemp" "overtemp_clear" "forward" "reset" "forward")))
+  (@elec:test-check "超温锁存 outcomes"
+    (equal (@elec:test-outcomes res)
+           '("OK" "OVERTEMP_TRIP" "OVERTEMP_CLEAR" "DENIED_TRIP" "RESET_OK" "OK")))
+
+  ;; 异常：正反转互锁，反向运行中禁止直接正转
+  (setq res (@elec:interlock-simulate nil '("forward" "reverse")))
+  (@elec:test-check "正反转互锁拒绝直接换向"
+    (equal (@elec:test-outcomes res) '("OK" "INTERLOCK_REVERSAL")))
+  (setq st (@elec:interlock-aget res "final" nil))
+  (@elec:test-check "互锁后正转保持、反转未吸合"
+    (and (@elec:interlock-aget st "motor_fwd" nil)
+         (not (@elec:interlock-aget st "motor_rev" nil))))
+
+  ;; 边界：换向延时恰好 200ms 允许，199ms 拒绝后再补 1ms 允许
+  (setq res (@elec:interlock-simulate
+             nil (list "forward" "stop" '(("action" . "tick") ("ms" . 200)) "reverse")))
+  (@elec:test-check "换向延时恰好 200ms 允许"
+    (equal (@elec:test-outcomes res) '("OK" "OK" "OK" "OK")))
+  (setq res (@elec:interlock-simulate
+             nil (list "forward" "stop" '(("action" . "tick") ("ms" . 199))
+                       "reverse" '(("action" . "tick") ("ms" . 1)) "reverse")))
+  (@elec:test-check "换向延时 199ms 拒绝、补齐 200ms 允许"
+    (equal (@elec:test-outcomes res)
+           '("OK" "OK" "OK" "INTERLOCK_DELAY" "OK" "OK")))
+
+  ;; 边界：超温锁存可配置关闭
+  (setq res (@elec:interlock-simulate
+             '(("overtemp_latch" . nil))
+             '("overtemp" "overtemp_clear" "forward")))
+  (@elec:test-check "overtemp_latch=false 恢复即清故障"
+    (and (equal (@elec:test-outcomes res) '("OVERTEMP_TRIP" "OVERTEMP_CLEAR" "OK"))
+         (not (@elec:interlock-aget (@elec:interlock-aget res "final" nil) "trip" nil))))
+
+  ;; 非法输入返回结构化错误
+  (setq res (@elec:interlock-simulate nil '("bogus")))
+  (@elec:test-check "未知动作返回 UNKNOWN_ACTION"
+    (and (= (@elec:interlock-aget res "status" "") "error")
+         (= (@elec:interlock-aget (@elec:interlock-aget res "error" nil) "code" "")
+            "UNKNOWN_ACTION")))
+  (setq res (@elec:interlock-simulate '(("x" . 1)) nil))
+  (@elec:test-check "未知规则返回 UNKNOWN_RULE"
+    (and (= (@elec:interlock-aget res "status" "") "error")
+         (= (@elec:interlock-aget (@elec:interlock-aget res "error" nil) "code" "")
+            "UNKNOWN_RULE")))
+  (setq res (@elec:interlock-simulate
+             nil (list '(("action" . "tick") ("ms" . -1)))))
+  (@elec:test-check "负数 tick 返回 BAD_ACTION_VALUE"
+    (and (= (@elec:interlock-aget res "status" "") "error")
+         (= (@elec:interlock-aget (@elec:interlock-aget res "error" nil) "code" "")
+            "BAD_ACTION_VALUE")))
+
+  ;; 内置夹具批量自测
+  (setq fails (@elec:ai-interlock-selftest))
+  (@elec:test-check "内置夹具自测 0 失败"
+    (and (= (@elec:interlock-aget fails "fail" -1) 0)
+         (= (@elec:interlock-aget fails "pass" 0)
+            (@elec:interlock-aget fails "case_count" -1))))
+
+  (list (cons "pass" @elec:test-pass)
+        (cons "fail" @elec:test-fail)
+        (cons "fails" (reverse @elec:test-fails))))
+
 (princ)

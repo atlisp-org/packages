@@ -446,9 +446,10 @@
                 T))))
       nil))
 (defun saw-blade:ai-draw-circle (pt-O m n / mm nn)
-  "AI 调用入口：无交互（不取点、不弹模态框）绘制圆锯片，返回图元名列表，失败返回 nil。
-参数: pt-O 圆心点；m 定位孔数（nil 取配置 saw-blade:hole-number）；n 锯齿数（nil 取配置 saw-blade:tooth-number）。
-示例: (saw-blade:ai-draw-circle '(0 0 0) 6 12)"
+  "AI 调用入口：无交互（不取点、不弹模态框）绘制圆锯片。
+参数: pt-O 圆心点；m 定位孔数（nil 取配置 saw-blade:hole-number）；n 锯齿数（nil 取配置 saw-blade:tooth-number）。"
+  "图元名列表；失败返回 nil。"
+  "(saw-blade:ai-draw-circle '(0 0 0) 6 12)"
   (setq mm (if (null m) (@::get-config 'saw-blade:hole-number) m)
         nn (if (null n) (@::get-config 'saw-blade:tooth-number) n))
   (cond
@@ -465,9 +466,10 @@
      (saw-blade:with-undo
       '(lambda () (saw-blade:draw-circle-ents pt-O mm nn))))))
 (defun saw-blade:ai-draw-sawtooth (pt-start pt-end tooth-step / step)
-  "AI 调用入口：无交互（不取点、不弹模态框）绘制直排锯齿，返回图元名列表，失败返回 nil。
-参数: pt-start 起点；pt-end 终点；tooth-step 齿距（nil 取配置 saw-blade:tooth-step）。
-示例: (saw-blade:ai-draw-sawtooth '(0 0 0) '(50 0 0) 10)"
+  "AI 调用入口：无交互（不取点、不弹模态框）绘制直排锯齿。
+参数: pt-start 起点；pt-end 终点；tooth-step 齿距（nil 取配置 saw-blade:tooth-step）。"
+  "图元名列表；失败返回 nil。"
+  "(saw-blade:ai-draw-sawtooth '(0 0 0) '(50 0 0) 10)"
   (setq step (if (null tooth-step) (@::get-config 'saw-blade:tooth-step) tooth-step))
   (cond
     ((not (saw-blade:point-p pt-start))

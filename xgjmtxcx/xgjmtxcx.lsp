@@ -18,9 +18,9 @@
   (ext:process-running-p (xgjmtxcx:exe-path)))
 
 (defun xgjmtxcx:ai-status ( / app found)
-  "AI 调用入口：查询型钢截面特性外部程序状态，返回字符串键 alist。
-键：\"exists\"（文件是否存在）、\"path\"（程序路径）、\"running\"（是否运行）。
-示例: (xgjmtxcx:ai-status)"
+  "AI 调用入口：查询型钢截面特性外部程序状态。"
+  "字符串键 alist，键：\"exists\"（文件是否存在）、\"path\"（程序路径）、\"running\"（是否运行）。"
+  "(xgjmtxcx:ai-status)"
   (setq app (xgjmtxcx:exe-path)
         found (findfile app))
   (list (cons "exists" (if found T nil))
@@ -28,9 +28,9 @@
         (cons "running" (xgjmtxcx:running-p))))
 
 (defun xgjmtxcx:ai-launch ()
-  "AI 调用入口：无交互启动型钢截面特性外部程序，不弹模态框。
-已运行或启动成功返回 T；失败时用 princ 输出原因并返回 nil。
-示例: (xgjmtxcx:ai-launch)"
+  "AI 调用入口：无交互启动型钢截面特性外部程序，不弹模态框。"
+  "已运行或启动成功返回 T；失败时用 princ 输出原因并返回 nil。"
+  "(xgjmtxcx:ai-launch)"
   (if (ext:launch (xgjmtxcx:exe-path)
                   "bin/xgjmtxcxgj_v1.0.exe"
                   "型钢截面特性程序")

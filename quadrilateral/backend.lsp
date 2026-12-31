@@ -259,15 +259,16 @@
       nil))
 
 (defun quadrilateral:ai-find-quads ()
-  "AI 调用入口：只识别不标注，返回四边形顶点序列表（每项 4 个 3D 点），未识别返回 nil。
-示例: (quadrilateral:ai-find-quads)"
+  "AI 调用入口：只识别不标注当前图纸中的四边形。"
+  "四边形顶点序列表（每项 4 个 3D 点）；未识别返回 nil。"
+  "(quadrilateral:ai-find-quads)"
   (quadrilateral:collect-quads))
 
 (defun quadrilateral:ai-annotate (scale1 / evalcode quads limited)
-  "AI 调用入口：识别并标注当前图纸中的四边形（无交互弹窗，带 UNDO 分组与失败回滚），
-返回已创建的标注图元表；执行码无效、未识别或失败回滚时返回 nil。
-参数 scale1：绘图比例，nil 时读取配置 quadrilateral:scale。
-示例: (quadrilateral:ai-annotate nil)"
+  "AI 调用入口：识别并标注当前图纸中的四边形（无交互弹窗，带 UNDO 分组与失败回滚）。
+参数 scale1：绘图比例，nil 时读取配置 quadrilateral:scale。"
+  "已创建的标注图元表；执行码无效、未识别或失败回滚时返回 nil。"
+  "(quadrilateral:ai-annotate nil)"
   (setq evalcode (@:get-config 'quadrilateral:evalcode))
   (if (and (/= evalcode "DEMO")
            (/= evalcode (@:get-eval-code "quadrilateral")))

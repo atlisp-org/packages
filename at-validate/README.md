@@ -31,6 +31,8 @@
 | `rules-sample.lsp` | 规则文件示例（含图签规则） |
 | `governance.lsp` | 图纸治理规则包（图层命名/块库/标注样式/图签版本/实体图层）+ 统一 JSON/意见书报告 |
 | `governance-sample.lsp` | 图纸治理规则示例（数据文件） |
+| `facts.lsp` | 语义事实复核清单（rooms/doors/windows/grids + review_items 一致性复核） |
+| `test.lsp` | 语义事实复核纯逻辑自测（不绘图，运行 `(at-validate:test-run)`） |
 
 ## 作者
 
@@ -39,7 +41,7 @@
 
 ## 版本
 
-- 0.4.0
+- 0.5.1
 
 ## 许可证
 
@@ -226,6 +228,40 @@ CSV 375 字节）。补充实测：半径 12000 mm、bulge 0.4142 的圆弧 → 
 (at-validate:ai-review-table items '(0 0 0))
 ```
 
+## 语义事实复核清单（facts.lsp，0.5.1）
+
+无交互只读入口 `at-validate:ai-review-facts (facts opts)`，接收语义事实 alist，
+兼容 `at-digital` 的 `semantics` 子对象（或顶层字段）以及 `atlisp.drawing-facts.v1`
+顶层 `rooms/doors/windows/grids/review_items`；键可用字符串或符号，集合元素为字符串键 alist。
+
+| 规则 | rule_id | 说明 |
+|---|---|---|
+| 房间 | `FACT-ROOM-NAME-EMPTY` / `FACT-ROOM-NAME-DUPLICATE` | 空房名、重复房名（记录首次出现位置） |
+| 门 | `FACT-DOOR-ROOM-MISSING` / `FACT-DOOR-ROOM-UNKNOWN` / `FACT-DOOR-WIDTH-MISSING` / `FACT-DOOR-WIDTH-AMBIGUOUS` | 门未关联房间/关联未知房间/宽度缺失或非法/宽度来源含混（如 `block_name`/guess） |
+| 窗 | `FACT-WINDOW-ROOM-MISSING` / `FACT-WINDOW-ROOM-UNKNOWN` / `FACT-WINDOW-WIDTH-MISSING` / `FACT-WINDOW-WIDTH-AMBIGUOUS` | 同门 |
+| 轴网 | `FACT-GRID-NAME-MISSING` / `FACT-GRID-NAME-DUPLICATE` | 轴号缺失、重复轴号 |
+| 置信度 | `FACT-CONFIDENCE-LOW` | 任一集合对象 `confidence` 低于阈值（默认 0.7，可 opts 覆盖） |
+| 复核项 | `FACT-REVIEW-ITEM` | `review_items[]` 转为标准问题项（保留 kind/reason/handle/path/suggestion） |
+
+每条 issue 带 `rule_id/severity/message/evidence/confidence/suggestion`；返回
+`schema=atlisp.facts-review.v1`、`issues`、`summary`（`total/issue_count/threshold/by_severity/by_rule/counts/governance_merged/governance_issue_count`）、`governance`、`skipped`。
+`opts` 可为数值（直接作为阈值）或 alist：`threshold`、`include-governance`（非 nil 时
+懒调用 `at-validate:ai-governance-check` 并把 violations 合并为 issues）、`governance-opts`
+（透传治理检查 opts）；不改变原治理检查入口行为。`facts` 为空或非 alist 返回 nil。
+
+```lisp
+(setq facts '((("rooms" . ((("name" . "办公室") ("confidence" . 0.95))
+                           (("name" . "") ("handle" . "A2"))))
+               ("doors" . ((("room" . "") ("width" . nil)))))))
+(at-validate:ai-review-facts facts nil)
+(at-validate:ai-review-facts facts '((("threshold" . 0.8))
+                                     ("include-governance" . T)))
+```
+
+自测：CAD 中加载 `at-validate/test.lsp` 后执行 `(at-validate:test-run)`
+（不绘图，覆盖各规则/阈值/空输入/治理合并；AutoCAD 24.1s 临时文档 26 项通过）。
+未验证：ZWCAD/GStarCAD/BricsCAD 与其他真实项目语义事实抽取链路。
+
 ## AI 调用（at-validate）
 
 | 函数 | 参数 | 返回 | 说明 |
@@ -240,6 +276,7 @@ CSV 375 字节）。补充实测：半径 12000 mm、bulge 0.4142 的圆弧 → 
 | `at-validate:ai-review-table` | `items pt` | 表格 ename | 问题汇总表 |
 | `at-validate:ai-locate` / `ai-locate-entity` | `item` / `ent` | 包围盒 | 无交互定位/高亮 |
 | `at-validate:ai-copy-value` | `item` | 文本 | 复制问题值到剪贴板 |
+| `at-validate:ai-review-facts` | `facts opts` | issues + summary alist | 语义事实一致性复核（facts.lsp） |
 
 菜单「图审引导」：逐条审查 / 问题汇总表 / 打印问题汇总。
 

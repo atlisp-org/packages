@@ -55,7 +55,7 @@
 | at-stat | core | 0.0.17 | 13 | 226 | 32 | 9 | at-stat | ✓ | ✓ |
 | at-structure | core | 0.0.29 | 28 | 255 | 47 | 29 | @, @structure, MJ… | ✓ | ✓ |
 | at-text | core | 1.2.6 | 38 | 402 | 74 | 15 | @, @text, at-text | ✓ | — |
-| at-validate | core | 0.4.1 | 12 | 120 | 20 | 8 | @validate, at-validate | ✓ | — |
+| at-validate | core | 0.5.1 | 14 | 141 | 21 | 8 | @validate, at-validate | ✓ | ✓ |
 | at-wire | core | 0.2.1 | 7 | 226 | 31 | 1 | at-wire | ✓ | ✓ |
 | at-wrap | core | 0.1.0 | 5 | 95 | 8 | 1 | at-wrap | ✓ | ✓ |
 | at-wsad | core | 0.0.6 | 4 | 59 | 16 | 1 | @wsad | ✓ | — |

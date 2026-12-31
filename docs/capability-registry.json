@@ -1,14 +1,14 @@
 {
   "meta": {
-    "generated": "2027-01-01T02:19:59+08:00",
+    "generated": "2027-01-01T02:22:48+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1259,
+    "entry_count": 1260,
     "maturity_counts": {
       "verified": 3,
-      "pilot": 45,
+      "pilot": 46,
       "reference_only": 1210,
       "blocked": 1
     },
@@ -386,10 +386,10 @@
     },
     {
       "name": "at-validate",
-      "version": "0.4.1",
+      "version": "0.5.1",
       "category": "开发工具",
       "description": "运行时包验证工具：括号匹配检查、未定义函数检测、重复定义检测、依赖检查等。",
-      "ai_entries": 20
+      "ai_entries": 21
     },
     {
       "name": "at-wire",
@@ -36026,6 +36026,59 @@
         "补充离线/CI/真机证据并评审成熟度"
       ],
       "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "at-validate:ai-review-facts",
+      "package": "at-validate",
+      "namespace": "at-validate",
+      "local_name": "ai-review-facts",
+      "params": [
+        "facts",
+        "opts"
+      ],
+      "source_file": "at-validate/facts.lsp",
+      "line": 393,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：对语义事实做一致性复核，返回结构化 issues 与 summary（只读、不弹框）。\n   facts: 语义事实 alist，兼容 at-digital semantics（顶层或 semantics 子对象）与\n          atlisp.drawing-facts.v1 顶层 rooms/doors/windows/grids/review_items 字段；\n          键可用字符串或符号，集合元素为字符串键 alist。\n   opts: 可选 alist（或直接传数值作为置信度阈值），字符串键：\n         threshold（默认 0.7，低于该值的 confidence 记入问题）、\n         include-governance（非 nil 时合并 ai-governance-check 违规行）、\n         governance-opts（透传给 ai-governance-check 的 opts）。\n   复核规则：房间空名/重名；门窗未关联房间/关联未知房间/宽度缺失或含混来源；\n   轴网缺号/重号；confidence 低于阈值；review_items 转标准问题项。\n   每条 issue 含 rule_id/severity/message/evidence/confidence/suggestion；\n   summary 含 total/issue_count/by_severity/by_rule/threshold/counts。\n   失败（facts 为空或非 alist）返回 nil。",
+      "returns": "alist 或 nil",
+      "example": "(at-validate:ai-review-facts '((\"rooms\" . ((\"name\" . \"办公室\") (\"name\" . \"办公室\"))) (\"doors\" . ((\"room\" . \"\") (\"width\" . nil)))) nil)",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-validate/facts.lsp",
+          "note": "语义事实复核入口：rooms/doors/windows/grids 一致性规则与 review_items 转换"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "at-validate/test.lsp",
+          "note": "纯逻辑自测覆盖空房名/重名/门关联/宽度缺失与含混来源/轴网缺号重号/低置信/review_items/阈值/治理合并"
+        },
+        {
+          "layer": "offline",
+          "kind": "doc",
+          "ref": "at-validate/README.md",
+          "note": "README 记录入口参数、规则覆盖与返回结构"
+        }
+      ],
+      "limitations": [
+        "仅完成离线逻辑自测与单机 AutoCAD 临时文档回归；ZWCAD/GStarCAD/BricsCAD 与大型真实项目图纸未验证",
+        "规则为确定性一致性复核，不替代专业审图；真实语义事实需由 at-digital/mcp-server 抽取后传入"
+      ],
+      "to_verify": [
+        "在 ZWCAD/GStarCAD/BricsCAD 临时图纸执行 at-validate:ai-review-facts 回归",
+        "用真实项目语义事实与 ai-governance-check 合并场景归档真机证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ],
       "registered": true,
       "verified": false
     },

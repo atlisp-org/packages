@@ -1,0 +1,549 @@
+{
+  "schema": "atlisp.electrical-interlock.v1",
+  "version": 1,
+  "date": "2026-12-31",
+  "description": "at-elec 电气联锁离线状态机夹具：急停、漏保跳闸、超温锁存、正反转互锁与换向延时（正常/异常/边界/非法输入）。规则与动作使用与 LISP 端一致的字符串键 alist/JSON 语义。",
+  "rules": {
+    "direction_change_delay_ms": 200,
+    "estop_latch": true,
+    "leakage_latch": true,
+    "overtemp_latch": true,
+    "reset_requires_conditions_clear": true,
+    "estop_reset_requires_release": true
+  },
+  "cases": [
+    {
+      "id": "normal-start-stop",
+      "category": "normal",
+      "description": "正常启动正转后停止，输出全部断开",
+      "actions": [
+        "forward",
+        "stop"
+      ],
+      "expect": {
+        "status": "ok",
+        "outcomes": [
+          "OK",
+          "OK"
+        ],
+        "violations": [],
+        "final": {
+          "motor_fwd": false,
+          "motor_rev": false,
+          "running": false,
+          "trip": false
+        }
+      }
+    },
+    {
+      "id": "normal-forward-then-stop-reverse-delay",
+      "category": "normal",
+      "description": "正转停止并等待换向延时后反转正常启动",
+      "actions": [
+        "forward",
+        "stop",
+        {
+          "action": "tick",
+          "ms": 250
+        },
+        "reverse"
+      ],
+      "expect": {
+        "status": "ok",
+        "outcomes": [
+          "OK",
+          "OK",
+          "OK",
+          "OK"
+        ],
+        "violations": [],
+        "final": {
+          "motor_fwd": false,
+          "motor_rev": true,
+          "trip": false
+        }
+      }
+    },
+    {
+      "id": "normal-estop-release-reset-run",
+      "category": "normal",
+      "description": "急停后释放并复位，重新启动正转成功",
+      "actions": [
+        "forward",
+        "estop",
+        "estop_release",
+        "reset",
+        "forward"
+      ],
+      "expect": {
+        "status": "ok",
+        "outcomes": [
+          "OK",
+          "ESTOP_TRIP",
+          "ESTOP_RELEASE",
+          "RESET_OK",
+          "OK"
+        ],
+        "violations": [],
+        "final": {
+          "motor_fwd": true,
+          "motor_rev": false,
+          "trip": false,
+          "estop_pressed": false,
+          "estop_latched": false
+        }
+      }
+    },
+    {
+      "id": "abnormal-estop-immediate-trip-latch",
+      "category": "abnormal",
+      "description": "运行中急停立即断开输出并锁存，释放后未复位仍禁止启动",
+      "actions": [
+        "forward",
+        "estop",
+        "forward",
+        "estop_release",
+        "forward",
+        "reset",
+        "forward"
+      ],
+      "expect": {
+        "status": "ok",
+        "outcomes": [
+          "OK",
+          "ESTOP_TRIP",
+          "DENIED_TRIP",
+          "ESTOP_RELEASE",
+          "DENIED_TRIP",
+          "RESET_OK",
+          "OK"
+        ],
+        "violations": [
+          "DENIED_TRIP",
+          "DENIED_TRIP"
+        ],
+        "final": {
+          "motor_fwd": true,
+          "motor_rev": false,
+          "trip": false,
+          "estop_latched": false
+        }
+      }
+    },
+    {
+      "id": "abnormal-estop-reset-blocked-while-pressed",
+      "category": "abnormal",
+      "description": "急停按钮未释放时复位被拒绝，释放后才允许复位",
+      "actions": [
+        "forward",
+        "estop",
+        "reset",
+        "estop_release",
+        "reset"
+      ],
+      "expect": {
+        "status": "ok",
+        "outcomes": [
+          "OK",
+          "ESTOP_TRIP",
+          "ESTOP_PRESSED",
+          "ESTOP_RELEASE",
+          "RESET_OK"
+        ],
+        "violations": [
+          "ESTOP_PRESSED"
+        ],
+        "final": {
+          "motor_fwd": false,
+          "trip": false,
+          "estop_pressed": false,
+          "estop_latched": false
+        }
+      }
+    },
+    {
+      "id": "abnormal-leakage-trip-latch",
+      "category": "abnormal",
+      "description": "漏保跳闸断开输出并锁存，故障未消除前复位被拒绝",
+      "actions": [
+        "forward",
+        "leakage_trip",
+        "reset",
+        "leakage_clear",
+        "forward",
+        "reset",
+        "forward"
+      ],
+      "expect": {
+        "status": "ok",
+        "outcomes": [
+          "OK",
+          "LEAKAGE_TRIP",
+          "LEAKAGE_ACTIVE",
+          "LEAKAGE_CLEAR",
+          "DENIED_TRIP",
+          "RESET_OK",
+          "OK"
+        ],
+        "violations": [
+          "LEAKAGE_ACTIVE",
+          "DENIED_TRIP"
+        ],
+        "final": {
+          "motor_fwd": true,
+          "trip": false,
+          "leakage_active": false,
+          "leakage_latched": false
+        }
+      }
+    },
+    {
+      "id": "abnormal-overtemp-latch",
+      "category": "abnormal",
+      "description": "超温锁存：温度恢复后仍保持故障，必须复位才能再启动",
+      "actions": [
+        "forward",
+        "overtemp",
+        "overtemp_clear",
+        "forward",
+        "reset",
+        "forward"
+      ],
+      "expect": {
+        "status": "ok",
+        "outcomes": [
+          "OK",
+          "OVERTEMP_TRIP",
+          "OVERTEMP_CLEAR",
+          "DENIED_TRIP",
+          "RESET_OK",
+          "OK"
+        ],
+        "violations": [
+          "DENIED_TRIP"
+        ],
+        "final": {
+          "motor_fwd": true,
+          "trip": false,
+          "overtemp_active": false,
+          "overtemp_latched": false
+        }
+      }
+    },
+    {
+      "id": "abnormal-overtemp-reset-blocked-while-hot",
+      "category": "abnormal",
+      "description": "超温条件未消除时复位被拒绝",
+      "actions": [
+        "overtemp",
+        "reset",
+        "overtemp_clear",
+        "reset"
+      ],
+      "expect": {
+        "status": "ok",
+        "outcomes": [
+          "OVERTEMP_TRIP",
+          "OVERTEMP_ACTIVE",
+          "OVERTEMP_CLEAR",
+          "RESET_OK"
+        ],
+        "violations": [
+          "OVERTEMP_ACTIVE"
+        ],
+        "final": {
+          "trip": false,
+          "overtemp_latched": false
+        }
+      }
+    },
+    {
+      "id": "abnormal-forward-reverse-interlock",
+      "category": "abnormal",
+      "description": "正转运行中直接给反转命令被互锁拒绝，正转保持、反转不吸合",
+      "actions": [
+        "forward",
+        "reverse",
+        "stop",
+        {
+          "action": "tick",
+          "ms": 200
+        }
+      ],
+      "expect": {
+        "status": "ok",
+        "outcomes": [
+          "OK",
+          "INTERLOCK_REVERSAL",
+          "OK",
+          "OK"
+        ],
+        "violations": [
+          "INTERLOCK_REVERSAL"
+        ],
+        "final": {
+          "motor_fwd": false,
+          "motor_rev": false,
+          "trip": false
+        }
+      }
+    },
+    {
+      "id": "abnormal-reverse-forward-interlock",
+      "category": "abnormal",
+      "description": "反转运行中直接给正转命令被互锁拒绝",
+      "actions": [
+        "reverse",
+        "forward"
+      ],
+      "expect": {
+        "status": "ok",
+        "outcomes": [
+          "OK",
+          "INTERLOCK_REVERSAL"
+        ],
+        "violations": [
+          "INTERLOCK_REVERSAL"
+        ],
+        "final": {
+          "motor_fwd": false,
+          "motor_rev": true,
+          "trip": false
+        }
+      }
+    },
+    {
+      "id": "boundary-reversal-delay-exact",
+      "category": "boundary",
+      "description": "换向延时恰好等于阈值（200ms）允许反向启动",
+      "actions": [
+        "forward",
+        "stop",
+        {
+          "action": "tick",
+          "ms": 200
+        },
+        "reverse"
+      ],
+      "rules": {
+        "direction_change_delay_ms": 200
+      },
+      "expect": {
+        "status": "ok",
+        "outcomes": [
+          "OK",
+          "OK",
+          "OK",
+          "OK"
+        ],
+        "violations": [],
+        "final": {
+          "motor_fwd": false,
+          "motor_rev": true,
+          "trip": false
+        }
+      }
+    },
+    {
+      "id": "boundary-reversal-delay-just-short",
+      "category": "boundary",
+      "description": "换向延时 199ms 不足被拒绝，再补 1ms 达到阈值后允许",
+      "actions": [
+        "forward",
+        "stop",
+        {
+          "action": "tick",
+          "ms": 199
+        },
+        "reverse",
+        {
+          "action": "tick",
+          "ms": 1
+        },
+        "reverse"
+      ],
+      "rules": {
+        "direction_change_delay_ms": 200
+      },
+      "expect": {
+        "status": "ok",
+        "outcomes": [
+          "OK",
+          "OK",
+          "OK",
+          "INTERLOCK_DELAY",
+          "OK",
+          "OK"
+        ],
+        "violations": [
+          "INTERLOCK_DELAY"
+        ],
+        "final": {
+          "motor_fwd": false,
+          "motor_rev": true,
+          "trip": false
+        }
+      }
+    },
+    {
+      "id": "boundary-tick-zero",
+      "category": "boundary",
+      "description": "tick=0 为合法边界输入，时间不前进",
+      "actions": [
+        {
+          "action": "tick",
+          "ms": 0
+        },
+        "forward"
+      ],
+      "expect": {
+        "status": "ok",
+        "outcomes": [
+          "OK",
+          "OK"
+        ],
+        "final": {
+          "motor_fwd": true,
+          "time_ms": 0
+        }
+      }
+    },
+    {
+      "id": "boundary-latch-disabled-rule",
+      "category": "boundary",
+      "description": "规则可关闭超温锁存（overtemp_latch=false），温度恢复即清故障",
+      "actions": [
+        "overtemp",
+        "overtemp_clear",
+        "forward"
+      ],
+      "rules": {
+        "overtemp_latch": false
+      },
+      "expect": {
+        "status": "ok",
+        "outcomes": [
+          "OVERTEMP_TRIP",
+          "OVERTEMP_CLEAR",
+          "OK"
+        ],
+        "violations": [],
+        "final": {
+          "motor_fwd": true,
+          "trip": false,
+          "overtemp_latched": false
+        }
+      }
+    },
+    {
+      "id": "boundary-idempotent-estop-and-release",
+      "category": "boundary",
+      "description": "重复急停与未按下时释放保持幂等且不误清锁存",
+      "actions": [
+        "estop_release",
+        "estop",
+        "estop",
+        "reset",
+        "estop_release",
+        "reset"
+      ],
+      "expect": {
+        "status": "ok",
+        "outcomes": [
+          "ESTOP_RELEASE",
+          "ESTOP_TRIP",
+          "ESTOP_TRIP",
+          "ESTOP_PRESSED",
+          "ESTOP_RELEASE",
+          "RESET_OK"
+        ],
+        "violations": [
+          "ESTOP_PRESSED"
+        ],
+        "final": {
+          "trip": false,
+          "estop_latched": false
+        }
+      }
+    }
+  ],
+  "invalid_cases": [
+    {
+      "id": "invalid-unknown-action",
+      "description": "未知动作必须报错",
+      "actions": [
+        "forward",
+        "launch"
+      ],
+      "expect_error": "UNKNOWN_ACTION"
+    },
+    {
+      "id": "invalid-unknown-rule",
+      "description": "未知规则键必须报错",
+      "rules": {
+        "magic_interlock": true
+      },
+      "actions": [
+        "forward"
+      ],
+      "expect_error": "UNKNOWN_RULE"
+    },
+    {
+      "id": "invalid-negative-delay",
+      "description": "换向延时为负数必须报错",
+      "rules": {
+        "direction_change_delay_ms": -1
+      },
+      "actions": [
+        "forward"
+      ],
+      "expect_error": "BAD_RULE_VALUE"
+    },
+    {
+      "id": "invalid-bool-rule-type",
+      "description": "布尔规则收到字符串必须报错",
+      "rules": {
+        "estop_latch": "yes"
+      },
+      "actions": [
+        "forward"
+      ],
+      "expect_error": "BAD_RULE_VALUE"
+    },
+    {
+      "id": "invalid-tick-missing-ms",
+      "description": "tick 缺少 ms 必须报错",
+      "actions": [
+        {
+          "action": "tick"
+        }
+      ],
+      "expect_error": "BAD_ACTION_VALUE"
+    },
+    {
+      "id": "invalid-tick-negative",
+      "description": "tick 为负数必须报错",
+      "actions": [
+        {
+          "action": "tick",
+          "ms": -5
+        }
+      ],
+      "expect_error": "BAD_ACTION_VALUE"
+    },
+    {
+      "id": "invalid-malformed-action",
+      "description": "动作既非字符串也非含 action 的对象必须报错",
+      "actions": [
+        123
+      ],
+      "expect_error": "BAD_ACTION"
+    },
+    {
+      "id": "invalid-actions-type",
+      "description": "actions 不是列表必须报错",
+      "actions": "forward",
+      "expect_error": "BAD_ACTIONS"
+    }
+  ]
+}

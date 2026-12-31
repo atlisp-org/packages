@@ -1,0 +1,210 @@
+{
+  "schema": "atlisp.mucad-fixture.v1",
+  "id": "mucad-p0-sheet",
+  "category": "sheet",
+  "title": "排图（平面/天花/立面/剖面/水电成图与图框回填）",
+  "description": "排图夹具：将前 5 套夹具成果排布到布局，回填图号/图名/比例/图例/目录，并验证识别、dry-run、apply 与规则导出。",
+  "source": "synthetic_offline",
+  "units": "mm",
+  "scale": "1:50",
+  "parent_fixture": "mucad-p0-plan",
+  "p0_capabilities": [
+    "@layout:ai-sheet-plan-detect",
+    "@layout:ai-sheet-plan-dry-run",
+    "@layout:ai-sheet-plan-apply",
+    "@layout:ai-sheet-plan-export-rule"
+  ],
+  "input": {
+    "sheets": [
+      {
+        "number": "ID-01",
+        "name": "室内平面图",
+        "scale": "1:50",
+        "layout": "A2-ID-01",
+        "source": "mucad-p0-plan"
+      },
+      {
+        "number": "ID-02",
+        "name": "天花布置图",
+        "scale": "1:50",
+        "layout": "A2-ID-02",
+        "source": "mucad-p0-ceiling"
+      },
+      {
+        "number": "ID-03",
+        "name": "室内立面图",
+        "scale": "1:50",
+        "layout": "A2-ID-03",
+        "source": "mucad-p0-elevation"
+      },
+      {
+        "number": "ID-04",
+        "name": "室内剖面图",
+        "scale": "1:50",
+        "layout": "A2-ID-04",
+        "source": "mucad-p0-section"
+      },
+      {
+        "number": "ID-05",
+        "name": "水电点位图",
+        "scale": "1:50",
+        "layout": "A2-ID-05",
+        "source": "mucad-p0-mep"
+      }
+    ],
+    "frame": {
+      "block": "A2-STD-FRAME",
+      "template_source": "at-library"
+    },
+    "rule": {
+      "number_prefix": "ID-",
+      "start_number": 1,
+      "legend": true,
+      "catalog": true
+    }
+  },
+  "expected": {
+    "layers": [
+      "A-FRAME",
+      "A-VIEW",
+      "A-ANNO",
+      "A-LEGEND",
+      "A-TABLE"
+    ],
+    "entities": [
+      {
+        "kind": "frame",
+        "name": "ID-01",
+        "layer": "A-FRAME"
+      },
+      {
+        "kind": "frame",
+        "name": "ID-02",
+        "layer": "A-FRAME"
+      },
+      {
+        "kind": "frame",
+        "name": "ID-03",
+        "layer": "A-FRAME"
+      },
+      {
+        "kind": "frame",
+        "name": "ID-04",
+        "layer": "A-FRAME"
+      },
+      {
+        "kind": "frame",
+        "name": "ID-05",
+        "layer": "A-FRAME"
+      },
+      {
+        "kind": "viewport",
+        "name": "VP-ID-01",
+        "layer": "A-VIEW"
+      },
+      {
+        "kind": "legend",
+        "name": "图例",
+        "layer": "A-LEGEND"
+      },
+      {
+        "kind": "catalog",
+        "name": "图纸目录",
+        "layer": "A-TABLE"
+      }
+    ],
+    "texts": [
+      "ID-01",
+      "ID-02",
+      "ID-03",
+      "ID-04",
+      "ID-05",
+      "室内平面图",
+      "天花布置图",
+      "室内立面图",
+      "室内剖面图",
+      "水电点位图"
+    ],
+    "sheets": [
+      {
+        "number": "ID-01",
+        "name": "室内平面图",
+        "scale": "1:50",
+        "layout": "A2-ID-01"
+      },
+      {
+        "number": "ID-02",
+        "name": "天花布置图",
+        "scale": "1:50",
+        "layout": "A2-ID-02"
+      },
+      {
+        "number": "ID-03",
+        "name": "室内立面图",
+        "scale": "1:50",
+        "layout": "A2-ID-03"
+      },
+      {
+        "number": "ID-04",
+        "name": "室内剖面图",
+        "scale": "1:50",
+        "layout": "A2-ID-04"
+      },
+      {
+        "number": "ID-05",
+        "name": "水电点位图",
+        "scale": "1:50",
+        "layout": "A2-ID-05"
+      }
+    ],
+    "annotations": [
+      {
+        "kind": "titleblock",
+        "text": "ID-01/室内平面图/1:50"
+      },
+      {
+        "kind": "titleblock",
+        "text": "ID-02/天花布置图/1:50"
+      },
+      {
+        "kind": "titleblock",
+        "text": "ID-03/室内立面图/1:50"
+      },
+      {
+        "kind": "titleblock",
+        "text": "ID-04/室内剖面图/1:50"
+      },
+      {
+        "kind": "titleblock",
+        "text": "ID-05/水电点位图/1:50"
+      }
+    ]
+  },
+  "thresholds": {
+    "layers_recall": 1.0,
+    "layers_precision": 1.0,
+    "entities_recall": 1.0,
+    "entities_precision": 1.0,
+    "texts_recall": 1.0,
+    "sheets_recall": 1.0,
+    "sheets_precision": 1.0,
+    "annotations_recall": 1.0
+  },
+  "negative_cases": [
+    {
+      "id": "missing-frame",
+      "description": "图纸中缺少图框",
+      "expect": "detect 返回空计划并提示缺图框"
+    },
+    {
+      "id": "invalid-scale",
+      "description": "非法视口比例 0 或负数",
+      "expect": "拒绝并返回错误"
+    },
+    {
+      "id": "idempotent-apply",
+      "description": "重复 apply 同一规则",
+      "expect": "幂等，不重复创建布局/图框"
+    }
+  ]
+}

@@ -1,0 +1,449 @@
+{
+  "schema": "atlisp.mucad-fixture.v1",
+  "id": "mucad-p0-plan",
+  "category": "plan",
+  "title": "两居室室内平面（墙/门窗/房间/柜体/家具）",
+  "description": "合成两居室平面：客厅、主卧、次卧、厨房、卫生间；含门洞、窗洞、厨柜、衣柜与床。用于验证室内平面对象模型与参数化更新。",
+  "source": "synthetic_offline",
+  "units": "mm",
+  "scale": "1:50",
+  "parent_fixture": null,
+  "p0_capabilities": [
+    "at-interior:ai-interior-plan",
+    "at-interior:ai-interior-cleanup"
+  ],
+  "input": {
+    "origin": [
+      0,
+      0
+    ],
+    "rooms": [
+      {
+        "name": "客厅",
+        "rect": [
+          0,
+          0,
+          4800,
+          3600
+        ]
+      },
+      {
+        "name": "主卧",
+        "rect": [
+          4800,
+          0,
+          8400,
+          3600
+        ]
+      },
+      {
+        "name": "厨房",
+        "rect": [
+          0,
+          3600,
+          3000,
+          6000
+        ]
+      },
+      {
+        "name": "卫生间",
+        "rect": [
+          3000,
+          3600,
+          4800,
+          6000
+        ]
+      },
+      {
+        "name": "次卧",
+        "rect": [
+          4800,
+          3600,
+          8400,
+          6000
+        ]
+      }
+    ],
+    "walls": [
+      {
+        "id": "W-1",
+        "start": [
+          0,
+          0
+        ],
+        "end": [
+          8400,
+          0
+        ],
+        "thickness": 200
+      },
+      {
+        "id": "W-2",
+        "start": [
+          8400,
+          0
+        ],
+        "end": [
+          8400,
+          6000
+        ],
+        "thickness": 200
+      },
+      {
+        "id": "W-3",
+        "start": [
+          8400,
+          6000
+        ],
+        "end": [
+          0,
+          6000
+        ],
+        "thickness": 200
+      },
+      {
+        "id": "W-4",
+        "start": [
+          0,
+          6000
+        ],
+        "end": [
+          0,
+          0
+        ],
+        "thickness": 200
+      },
+      {
+        "id": "W-5",
+        "start": [
+          4800,
+          0
+        ],
+        "end": [
+          4800,
+          6000
+        ],
+        "thickness": 120
+      },
+      {
+        "id": "W-6",
+        "start": [
+          0,
+          3600
+        ],
+        "end": [
+          4800,
+          3600
+        ],
+        "thickness": 120
+      },
+      {
+        "id": "W-7",
+        "start": [
+          3000,
+          3600
+        ],
+        "end": [
+          3000,
+          6000
+        ],
+        "thickness": 120
+      }
+    ],
+    "doors": [
+      {
+        "id": "D-1",
+        "room": "主卧",
+        "width": 900,
+        "position": [
+          4800,
+          1800
+        ]
+      },
+      {
+        "id": "D-2",
+        "room": "厨房",
+        "width": 800,
+        "position": [
+          1500,
+          3600
+        ]
+      },
+      {
+        "id": "D-3",
+        "room": "卫生间",
+        "width": 750,
+        "position": [
+          3900,
+          3600
+        ]
+      },
+      {
+        "id": "D-4",
+        "room": "次卧",
+        "width": 800,
+        "position": [
+          6600,
+          3600
+        ]
+      }
+    ],
+    "windows": [
+      {
+        "id": "C-1",
+        "room": "客厅",
+        "width": 1800,
+        "position": [
+          0,
+          1800
+        ]
+      },
+      {
+        "id": "C-2",
+        "room": "主卧",
+        "width": 1500,
+        "position": [
+          8400,
+          1800
+        ]
+      },
+      {
+        "id": "C-3",
+        "room": "厨房",
+        "width": 1200,
+        "position": [
+          1500,
+          6000
+        ]
+      }
+    ],
+    "cabinets": [
+      {
+        "id": "G-1",
+        "room": "厨房",
+        "rect": [
+          0,
+          3600,
+          2400,
+          4200
+        ],
+        "kind": "橱柜"
+      },
+      {
+        "id": "G-2",
+        "room": "主卧",
+        "rect": [
+          7800,
+          0,
+          8400,
+          2400
+        ],
+        "kind": "衣柜"
+      }
+    ],
+    "furniture": [
+      {
+        "id": "F-1",
+        "room": "客厅",
+        "kind": "沙发",
+        "rect": [
+          300,
+          600,
+          2400,
+          1500
+        ]
+      },
+      {
+        "id": "F-2",
+        "room": "主卧",
+        "kind": "双人床",
+        "rect": [
+          5400,
+          1200,
+          7200,
+          3300
+        ]
+      },
+      {
+        "id": "F-3",
+        "room": "次卧",
+        "kind": "单人床",
+        "rect": [
+          5200,
+          3800,
+          6400,
+          5800
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "layers": [
+      "A-WALL",
+      "A-DOOR",
+      "A-WIND",
+      "A-FURN",
+      "A-CABI",
+      "A-ROOM"
+    ],
+    "entities": [
+      {
+        "kind": "wall",
+        "name": "W-1",
+        "layer": "A-WALL"
+      },
+      {
+        "kind": "wall",
+        "name": "W-2",
+        "layer": "A-WALL"
+      },
+      {
+        "kind": "wall",
+        "name": "W-3",
+        "layer": "A-WALL"
+      },
+      {
+        "kind": "wall",
+        "name": "W-4",
+        "layer": "A-WALL"
+      },
+      {
+        "kind": "wall",
+        "name": "W-5",
+        "layer": "A-WALL"
+      },
+      {
+        "kind": "wall",
+        "name": "W-6",
+        "layer": "A-WALL"
+      },
+      {
+        "kind": "wall",
+        "name": "W-7",
+        "layer": "A-WALL"
+      },
+      {
+        "kind": "door",
+        "name": "D-1",
+        "room": "主卧",
+        "layer": "A-DOOR"
+      },
+      {
+        "kind": "door",
+        "name": "D-2",
+        "room": "厨房",
+        "layer": "A-DOOR"
+      },
+      {
+        "kind": "door",
+        "name": "D-3",
+        "room": "卫生间",
+        "layer": "A-DOOR"
+      },
+      {
+        "kind": "door",
+        "name": "D-4",
+        "room": "次卧",
+        "layer": "A-DOOR"
+      },
+      {
+        "kind": "window",
+        "name": "C-1",
+        "room": "客厅",
+        "layer": "A-WIND"
+      },
+      {
+        "kind": "window",
+        "name": "C-2",
+        "room": "主卧",
+        "layer": "A-WIND"
+      },
+      {
+        "kind": "window",
+        "name": "C-3",
+        "room": "厨房",
+        "layer": "A-WIND"
+      },
+      {
+        "kind": "cabinet",
+        "name": "G-1",
+        "room": "厨房",
+        "layer": "A-CABI"
+      },
+      {
+        "kind": "cabinet",
+        "name": "G-2",
+        "room": "主卧",
+        "layer": "A-CABI"
+      },
+      {
+        "kind": "furniture",
+        "name": "F-1",
+        "room": "客厅",
+        "layer": "A-FURN"
+      },
+      {
+        "kind": "furniture",
+        "name": "F-2",
+        "room": "主卧",
+        "layer": "A-FURN"
+      },
+      {
+        "kind": "furniture",
+        "name": "F-3",
+        "room": "次卧",
+        "layer": "A-FURN"
+      }
+    ],
+    "rooms": [
+      {
+        "name": "客厅",
+        "area": 17.28
+      },
+      {
+        "name": "主卧",
+        "area": 12.96
+      },
+      {
+        "name": "厨房",
+        "area": 7.2
+      },
+      {
+        "name": "卫生间",
+        "area": 4.32
+      },
+      {
+        "name": "次卧",
+        "area": 8.64
+      }
+    ],
+    "texts": [
+      "客厅",
+      "主卧",
+      "厨房",
+      "卫生间",
+      "次卧"
+    ],
+    "issues": []
+  },
+  "thresholds": {
+    "layers_recall": 1.0,
+    "layers_precision": 1.0,
+    "entities_recall": 1.0,
+    "entities_precision": 1.0,
+    "rooms_recall": 1.0,
+    "texts_recall": 1.0
+  },
+  "negative_cases": [
+    {
+      "id": "empty-plan",
+      "description": "空房间/空墙输入",
+      "expect": "返回 nil 并给出可解释原因，不创建图元"
+    },
+    {
+      "id": "open-wall",
+      "description": "未闭合墙体",
+      "expect": "cleanup 报告缺口，不崩溃"
+    }
+  ]
+}

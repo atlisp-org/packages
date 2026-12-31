@@ -166,12 +166,16 @@
                                  (+ mx (* (car o) w cs))
                                  (+ my (* (cadr o) h cs))
                                  cs))
-                        (if v (setq res (cons v res))))
+                        (if v
+                            (progn
+                              (if (member (type @layout:vp-transfer-style) '(SUBR USUBR))
+                                  (@layout:vp-transfer-style vport v))
+                              (setq res (cons v res)))))
                       (if res
                           (progn
                             (entdel vport)
                             (princ (strcat "\n已拆分为 " (itoa (length res))
-                                           " 个子视口"))
+                                           " 个子视口（继承图层/锁定/显示/图层状态）"))
                             (reverse res))
                           (progn
                             (princ "\n@layout:ai-vport-split: 创建子视口失败")

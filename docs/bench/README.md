@@ -1,3 +1,11 @@
+# 慕速对标 P0 室内夹具（docs/bench/mucad）
+
+- 6 套离线合成夹具（平面/天花/立面/剖面/水电/排图），契约 `atlisp.mucad-fixture.v1`。
+- 评测：`python3 scripts/eval_mucad.py --validate-only` / `--self-test`；
+  门禁汇总 `make mucad-check`（含 `validate_schemas.py`、能力注册表 `--check`、unittest）。
+- P0 新 `ai-*` 能力登记在能力治理台账 `planned` 段，未实现/无真机证据时默认 `reference_only`，不标 verified。
+- 详见 `docs/bench/mucad/README.md` 与 `docs/bench/mucad/baseline-report.json`。
+
 # 大图性能基准（B2）
 
 - 脚本：`docs/bench/extract-bench.lsp`，入口 `(at-digital:bench-extract n)`。

@@ -1,0 +1,426 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlisp.cn/schemas/atlisp.design-spec.v2.schema.json",
+  "title": "atlisp.design-spec.v2",
+  "description": "完整施工图绘图规格 v2：唯一 project_model 作为单一事实源，声明 Sheet Set、视图、图签、表格计划、标注计划、关系、引用、修订与变更；执行结果回读为 atlisp.sheet-graph.v1 并由 atlisp.project-manifest.v1 绑定指纹。",
+  "type": "object",
+  "required": [
+    "schema",
+    "generated",
+    "intent",
+    "mode",
+    "discipline",
+    "units",
+    "project_model",
+    "sheets",
+    "views",
+    "titleblock",
+    "tables",
+    "annotations",
+    "relations",
+    "references",
+    "revision",
+    "changes",
+    "checks"
+  ],
+  "properties": {
+    "schema": {"const": "atlisp.design-spec.v2"},
+    "generated": {"type": "string", "minLength": 1},
+    "intent": {"type": "string", "minLength": 1},
+    "mode": {"enum": ["create", "modify", "annotate"]},
+    "discipline": {"type": "string", "minLength": 1, "description": "arch/struct/mep/hvac/elec/plumb/site/interior/generic 等"},
+    "units": {"type": "string", "minLength": 1},
+    "scale": {"type": "string"},
+    "project_model": {
+      "type": "object",
+      "description": "唯一项目模型：楼层、轴网、空间、构件、系统、材料与制图标准；所有图页/表格/标注/目录只从该模型派生。",
+      "required": ["id", "name", "discipline", "units", "floors", "grids", "spaces", "components"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "name": {"type": "string", "minLength": 1},
+        "discipline": {"type": "string", "minLength": 1},
+        "units": {"type": "string", "minLength": 1},
+        "coordinate_system": {
+          "type": "object",
+          "properties": {
+            "origin": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+            "rotation": {"type": "number"},
+            "grid_x_spacing": {"type": "number", "minimum": 0},
+            "grid_y_spacing": {"type": "number", "minimum": 0}
+          }
+        },
+        "floors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "elevation"],
+            "properties": {
+              "id": {"type": "string", "minLength": 1},
+              "name": {"type": "string", "minLength": 1},
+              "elevation": {"type": "number"},
+              "height": {"type": "number", "minimum": 0}
+            }
+          }
+        },
+        "grids": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "direction", "coordinate"],
+            "properties": {
+              "id": {"type": "string", "minLength": 1},
+              "label": {"type": "string"},
+              "direction": {"enum": ["vertical", "horizontal"]},
+              "coordinate": {"type": "number"},
+              "floor": {"type": "string"}
+            }
+          }
+        },
+        "spaces": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "floor"],
+            "properties": {
+              "id": {"type": "string", "minLength": 1},
+              "name": {"type": "string", "minLength": 1},
+              "floor": {"type": "string", "minLength": 1},
+              "area": {"type": "number", "minimum": 0},
+              "number": {"type": "string"}
+            }
+          }
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "type", "floor"],
+            "properties": {
+              "id": {"type": "string", "minLength": 1},
+              "type": {
+                "enum": ["wall", "column", "beam", "slab", "door", "window", "stair", "foundation", "equipment", "pipe", "duct", "other"]
+              },
+              "floor": {"type": "string", "minLength": 1},
+              "layer": {"type": "string"},
+              "geometry": {"type": "object"},
+              "params": {"type": "object"},
+              "ref": {"type": "string"},
+              "source": {"type": "string"}
+            }
+          }
+        },
+        "systems": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "type", "name"],
+            "properties": {
+              "id": {"type": "string", "minLength": 1},
+              "type": {"type": "string", "minLength": 1},
+              "name": {"type": "string", "minLength": 1},
+              "components": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        },
+        "materials": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name"],
+            "properties": {
+              "id": {"type": "string", "minLength": 1},
+              "name": {"type": "string", "minLength": 1},
+              "spec": {"type": "string"}
+            }
+          }
+        },
+        "standards": {
+          "type": "object",
+          "properties": {
+            "profile": {"type": "string"},
+            "source": {"type": "string"},
+            "layer_table": {"type": "object"},
+            "text_style": {"type": "string"},
+            "dim_style": {"type": "string"}
+          }
+        }
+      }
+    },
+    "sheets": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Sheet Set 图纸清单；kind 覆盖封面(cover)/目录(catalog|index)/平面(plan)/立面(elevation)/剖面(section)/表格(schedule|table)/详图(detail) 等。",
+      "items": {
+        "type": "object",
+        "required": ["id", "number", "name", "kind", "size", "orientation", "layout", "titleblock"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "number": {"type": "string", "minLength": 1},
+          "name": {"type": "string", "minLength": 1},
+          "kind": {
+            "enum": ["cover", "catalog", "index", "plan", "elevation", "section", "detail", "schedule", "table", "system", "notes", "site", "other"]
+          },
+          "size": {"type": "string", "minLength": 1},
+          "orientation": {"enum": ["landscape", "portrait"]},
+          "scale": {"type": "string"},
+          "layout": {"type": "string", "minLength": 1},
+          "status": {"enum": ["planned", "generated", "verified", "failed"]},
+          "titleblock": {
+            "type": "object",
+            "required": ["template", "fields"],
+            "properties": {
+              "template": {"type": "string", "minLength": 1},
+              "fields": {"type": "object"}
+            }
+          },
+          "frame": {
+            "type": "object",
+            "required": ["template"],
+            "properties": {
+              "template": {"type": "string", "minLength": 1},
+              "size": {"type": "string"},
+              "orientation": {"enum": ["landscape", "portrait"]},
+              "layers": {"type": "array", "items": {"type": "string"}}
+            }
+          },
+          "view_ids": {"type": "array", "items": {"type": "string"}},
+          "table_ids": {"type": "array", "items": {"type": "string"}},
+          "annotation_ids": {"type": "array", "items": {"type": "string"}},
+          "source": {"type": "string"},
+          "revision": {"type": "string"}
+        }
+      }
+    },
+    "views": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "sheet_id", "kind", "name", "scale"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "sheet_id": {"type": "string", "minLength": 1},
+          "kind": {"enum": ["plan", "elevation", "section", "detail", "system", "schedule", "3d", "other"]},
+          "name": {"type": "string", "minLength": 1},
+          "scale": {"type": "string", "minLength": 1},
+          "source": {"type": "string"},
+          "target_ref": {"type": "string"},
+          "cut": {
+            "type": "object",
+            "properties": {
+              "axis": {"type": "string"},
+              "position": {"type": "number"},
+              "direction": {"type": "string"},
+              "cut_z": {"type": "number"}
+            }
+          },
+          "viewport": {
+            "type": "object",
+            "properties": {
+              "x": {"type": "number"},
+              "y": {"type": "number"},
+              "width": {"type": "number", "minimum": 0},
+              "height": {"type": "number", "minimum": 0},
+              "scale": {"type": "string"}
+            }
+          },
+          "status": {"enum": ["planned", "generated", "verified", "failed"]}
+        }
+      }
+    },
+    "titleblock": {
+      "type": "object",
+      "description": "图签/图框模板计划（图框字段由项目模型与图页派生）。",
+      "required": ["template", "fields"],
+      "properties": {
+        "template": {"type": "string", "minLength": 1},
+        "size": {"type": "string"},
+        "orientation": {"enum": ["landscape", "portrait"]},
+        "fields": {"type": "object"},
+        "frame": {
+          "type": "object",
+          "properties": {
+            "template": {"type": "string"},
+            "layers": {"type": "array", "items": {"type": "string"}}
+          }
+        }
+      }
+    },
+    "tables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "sheet_id", "kind", "title"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "sheet_id": {"type": "string", "minLength": 1},
+          "kind": {"enum": ["drawing_index", "door_window", "room_area", "material", "equipment", "load", "rebar", "schedule", "legend", "notes", "other"]},
+          "title": {"type": "string", "minLength": 1},
+          "model_ref": {"type": "string"},
+          "columns": {"type": "array", "items": {"type": "string"}},
+          "rows": {"type": "array", "items": {"type": "array"}},
+          "source": {"type": "string"},
+          "status": {"enum": ["planned", "generated", "verified", "failed"]}
+        }
+      }
+    },
+    "annotations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "sheet_id", "kind", "text"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "sheet_id": {"type": "string", "minLength": 1},
+          "view_id": {"type": "string"},
+          "kind": {"enum": ["dimension", "axis_label", "room_label", "door_window_label", "elevation_mark", "section_mark", "index_mark", "leader", "text", "other"]},
+          "text": {"type": "string"},
+          "target_ref": {"type": "string"},
+          "layer": {"type": "string"},
+          "source": {"type": "string"}
+        }
+      }
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "from", "to"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "type": {"enum": ["host", "room", "system", "sheet_view", "sheet_table", "sheet_annotation", "table_entity", "view_entity", "reference", "other"]},
+          "from": {"type": "string", "minLength": 1},
+          "to": {"type": "string", "minLength": 1},
+          "label": {"type": "string"},
+          "evidence": {"type": "string"}
+        }
+      }
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "path"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "kind": {"enum": ["template", "standard", "xref", "source_drawing", "fixture", "other"]},
+          "path": {"type": "string", "minLength": 1},
+          "role": {"type": "string"},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "size": {"type": "integer", "minimum": 0},
+          "source": {"type": "string"}
+        }
+      }
+    },
+    "revision": {
+      "type": "object",
+      "required": ["id", "number", "date"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "number": {"type": "string", "minLength": 1},
+        "date": {"type": "string", "minLength": 1},
+        "description": {"type": "string"},
+        "author": {"type": "string"},
+        "status": {"enum": ["draft", "issued", "superseded"]}
+      }
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "target", "summary"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "type": {"enum": ["add", "update", "delete", "rename"]},
+          "target": {"type": "string", "minLength": 1},
+          "summary": {"type": "string", "minLength": 1},
+          "date": {"type": "string"},
+          "source": {"type": "string"}
+        }
+      }
+    },
+    "layers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "color": {"type": ["string", "integer"]},
+          "linetype": {"type": "string"},
+          "lineweight": {"type": "number"},
+          "category": {"type": "string"}
+        }
+      }
+    },
+    "elements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+          "id": {"type": "string"},
+          "type": {"type": "string"},
+          "layer": {"type": "string"},
+          "params": {"type": "object"},
+          "geometry": {"type": "object"},
+          "text": {"type": "string"},
+          "ref": {"type": "string"},
+          "source": {"type": "string"},
+          "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+        }
+      }
+    },
+    "constraints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+          "id": {"type": "string"},
+          "type": {"type": "string"},
+          "target": {"type": ["string", "array", "null"]},
+          "value": {"type": ["number", "string", "array", "null"]},
+          "description": {"type": "string"}
+        }
+      }
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["op"],
+        "properties": {
+          "id": {"type": "string"},
+          "op": {"enum": ["create", "update", "delete"]},
+          "target": {"type": ["string", "null"]},
+          "element": {"type": ["object", "null"]},
+          "params": {"type": "object"}
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind"],
+        "properties": {
+          "id": {"type": "string"},
+          "kind": {"type": "string"},
+          "params": {"type": "object"},
+          "description": {"type": "string"},
+          "required": {"type": "boolean"}
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "generated_by": {"type": "string"},
+        "model": {"type": "string"},
+        "prompt_version": {"type": "string"},
+        "source_request": {"type": "string"}
+      }
+    }
+  }
+}

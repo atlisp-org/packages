@@ -1,0 +1,3 @@
+Tag	Name	Model	Power (W)	Control Mode	Safety Category	Qty
+M01-M03	Fan	FV-100	250	Auto	SIL1	1
+QF1-QF2	Breaker	NM1-63	0	Manual	SIL2	1

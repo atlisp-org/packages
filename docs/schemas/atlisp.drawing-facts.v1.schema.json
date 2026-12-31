@@ -295,6 +295,84 @@
             "items": {
               "type": "string"
             }
+          },
+          "library": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "library",
+                  "standard-candidate",
+                  "unknown"
+                ]
+              },
+              "source": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "std_node": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "suggestions": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "string"
+                }
+              },
+              "candidates": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "source",
+                    "id"
+                  ],
+                  "properties": {
+                    "source": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "score": {
+                      "type": "number"
+                    }
+                  }
+                }
+              },
+              "fallback_reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
           }
         }
       }
@@ -368,6 +446,22 @@
           },
           "source": {
             "type": "string"
+          },
+          "model_key": {
+            "type": "string"
+          },
+          "model_hash": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "aligned": {
+            "type": "boolean"
+          },
+          "truncated": {
+            "type": "boolean"
           }
         }
       }
@@ -387,6 +481,9 @@
             "type": "string"
           },
           "type": {
+            "type": "string"
+          },
+          "key": {
             "type": "string"
           },
           "text": {
@@ -615,6 +712,111 @@
         },
         "note": {
           "type": "string"
+        }
+      }
+    },
+    "library": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "图库样本/复用结果（可选）：与 atlisp.library-samples.v1 同构，用于图库块识别与未入库块建议评测。",
+      "properties": {
+        "schema": {
+          "const": "atlisp.library-samples.v1"
+        },
+        "summary": {
+          "type": "object"
+        },
+        "samples": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "block",
+              "count",
+              "status"
+            ],
+            "properties": {
+              "block": {
+                "type": "string"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "status": {
+                "enum": [
+                  "library",
+                  "standard-candidate",
+                  "unknown"
+                ]
+              },
+              "source": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "std_node": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "suggestions": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "string"
+                }
+              },
+              "candidates": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "source",
+                    "id"
+                  ],
+                  "properties": {
+                    "source": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "score": {
+                      "type": "number"
+                    }
+                  }
+                }
+              },
+              "fallback_reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "reuse": {
+          "type": "object"
         }
       }
     }

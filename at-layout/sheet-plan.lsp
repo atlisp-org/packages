@@ -1,0 +1,1199 @@
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; at-layout/sheet-plan.lsp — MUCAD-P0-2 一键排图引擎
+;;
+;; 契约: atlisp.sheet-plan.v1
+;;   - 图框/视口/图名/图号/比例识别：属性块、普通 TEXT/MTEXT、嵌套块相对位置学习
+;;   - 规则: 图层状态/出图规则/图例/图号前缀/起始图号/长图名/排布方式/多布局/图纸集
+;;   - 无交互入口:
+;;       (@layout:ai-sheet-plan-detect spec)
+;;       (@layout:ai-sheet-plan-dry-run plan-or-spec rule)
+;;       (@layout:ai-sheet-plan-apply plan-or-spec rule opts)
+;;       (@layout:ai-sheet-plan-export-rule rule path)
+;;   - dry-run 与 apply 共用同一 ops 计划；apply 幂等（xdata 标记）、失败回滚不残留。
+;; Author: VitalGG
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+(vl-load-com)
+
+(defun @layout:--sp-get (al key default / r)
+  "内部：读取字符串键 alist 的值，缺失返回 default。"
+  (if (listp al)
+      (progn
+        (setq r (assoc key al))
+        (if r (cdr r) default))
+      default))
+
+(defun @layout:--sp-put (al key val / old)
+  "内部：设置字符串键 alist 的值。"
+  (setq old (assoc key al))
+  (if old
+      (subst (cons key val) old al)
+      (append al (list (cons key val)))))
+
+(defun @layout:--sp-trim (s / a b n)
+  "内部：去除字符串首尾空白。"
+  (if (not (stringp s))
+      ""
+      (progn
+        (setq a 1 n (strlen s))
+        (while (and (<= a n)
+                    (member (substr s a 1) '(" " "\t" "\r" "\n")))
+          (setq a (1+ a)))
+        (setq b n)
+        (while (and (>= b a)
+                    (member (substr s b 1) '(" " "\t" "\r" "\n")))
+          (setq b (1- b)))
+        (if (> b a) (substr s a (- b a -1)) (if (= a b) (substr s a 1) "")))))
+
+(defun @layout:--sp-clean (s / i n out ch nx)
+  "内部：清理 MTEXT 控制符，把换行/\\P 统一为 |，全角冒号转半角。"
+  (if (not (stringp s))
+      ""
+      (progn
+        (setq i 1 n (strlen s) out "")
+        (while (<= i n)
+          (setq ch (substr s i 1)
+                nx (if (< i n) (substr s (1+ i) 1) ""))
+          (cond
+            ((and (= ch "\\") (or (= nx "P") (= nx "p")))
+             (setq out (strcat out "|") i (+ i 2)))
+            ((and (= ch "\\") (member nx '("\\" "{" "}")))
+             (setq i (1+ i)))
+            ((member ch '("{" "}"))
+             (setq i (1+ i)))
+            ((or (= ch "\r") (= ch "\n"))
+             (setq out (strcat out "|") i (1+ i)))
+            ((= ch (chr 65306))
+             (setq out (strcat out ":") i (1+ i)))
+            (t
+             (setq out (strcat out ch) i (1+ i)))))
+        out)))
+
+(defun @layout:--sp-split (s sep / out cur i n ch)
+  "内部：按单字符 sep 拆分字符串。"
+  (setq out nil cur "" i 1 n (strlen s))
+  (while (<= i n)
+    (setq ch (substr s i 1))
+    (cond
+      ((= ch sep)
+       (setq out (cons cur out) cur ""))
+      (t (setq cur (strcat cur ch))))
+    (setq i (1+ i)))
+  (reverse (cons cur out)))
+
+(defun @layout:--sp-num (s / i n ch ok seen-dot dot-count)
+  "内部：严格解析正数；含非法字符、<=0 或 NaN 返回 nil。"
+  (if (numberp s)
+      (if (> s 0.0) (float s) nil)
+      (if (not (stringp s))
+          nil
+          (progn
+            (setq s (@layout:--sp-trim s) i 1 n (strlen s)
+                  ok T seen-dot nil dot-count 0)
+            (while (and (<= i n) ok)
+              (setq ch (substr s i 1))
+              (cond
+                ((and (>= (ascii ch) 48) (<= (ascii ch) 57))
+                 (setq ok T))
+                ((and (= ch ".") (not seen-dot))
+                 (setq seen-dot T dot-count (1+ dot-count)))
+                (t (setq ok nil)))
+              (setq i (1+ i)))
+            (if (not ok)
+                nil
+                (progn
+                  (setq i (atof s))
+                  (if (and (numberp i) (> i 0.0)) (float i) nil)))))))
+
+(defun @layout:--sp-scale (s / str parts a b na nb)
+  "内部：解析比例字符串为规范 '1:N'/N:1'；0/负数/非法返回 nil。"
+  (cond
+    ((numberp s)
+     (if (> s 0.0) (strcat "1:" (@layout:--sp-fmt-num s)) nil))
+    ((not (stringp s)) nil)
+    (t
+     (setq str (@layout:--sp-clean s))
+     (if (= str "")
+         nil
+         (progn
+           (setq parts (@layout:--sp-split str ":"))
+           (if (= (length parts) 2)
+               (progn
+                 (setq a (@layout:--sp-num (car parts))
+                       b (@layout:--sp-num (cadr parts)))
+                 (if (and a b)
+                     (strcat (@layout:--sp-fmt-num a) ":" (@layout:--sp-fmt-num b))
+                     nil))
+               (progn
+                 (setq a (@layout:--sp-num str))
+                 (if a (strcat "1:" (@layout:--sp-fmt-num a)) nil))))))))
+
+(defun @layout:--sp-fmt-num (v / n s)
+  "内部：数值转简洁字符串（最多 6 位小数，去尾零）。"
+  (setq n (float v))
+  (if (= n (fix n))
+      (itoa (fix n))
+      (progn
+        (setq s (rtos n 2 6))
+        (if (vl-string-search "." s)
+            (progn
+              (while (and (> (strlen s) 1) (= (substr s (strlen s) 1) "0"))
+                (setq s (substr s 1 (1- (strlen s)))))
+              (if (= (substr s (strlen s) 1) ".")
+                  (setq s (substr s 1 (1- (strlen s)))))))
+        s)))
+
+(defun @layout:--sp-scale-den (sc / parts a b v)
+  "内部：比例字符串 -> 分母实数（1:50 -> 50.0）；非法 nil。"
+  (setq parts (if (stringp sc) (@layout:--sp-split sc ":") nil))
+  (if (and parts (= (length parts) 2))
+      (progn
+        (setq a (@layout:--sp-num (car parts))
+              b (@layout:--sp-num (cadr parts)))
+        (if (and a b) (/ b a) nil))
+      nil))
+
+(defun @layout:--sp-find-val (s keys / segs seg k up pos val after)
+  "内部：从 '图号: ID-01|图名: ...' 文本中按关键字提取值。"
+  (setq segs (@layout:--sp-split (@layout:--sp-clean s) "|") val nil)
+  (foreach seg segs
+    (if (null val)
+        (foreach k keys
+          (if (null val)
+              (progn
+                (setq up (strcase seg)
+                      pos (vl-string-search (strcase k) up))
+                (if pos
+                    (progn
+                      (setq after (substr seg (+ pos (strlen k) 1)))
+                      (setq after (@layout:--sp-trim after))
+                      (if (and (> (strlen after) 0)
+                               (member (substr after 1 1) '(":" "：" "=")))
+                          (setq after (@layout:--sp-trim (substr after 2))))
+                      (if (> (strlen after) 0) (setq val after)))))))))
+  val)
+
+(defun @layout:--sp-has-digit (s / i n ch ok)
+  (setq i 1 n (strlen s) ok nil)
+  (while (and (<= i n) (not ok))
+    (setq ch (substr s i 1))
+    (if (and (>= (ascii ch) 48) (<= (ascii ch) 57)) (setq ok T))
+    (setq i (1+ i)))
+  ok)
+
+(defun @layout:--sp-num-like (s / up)
+  (setq s (@layout:--sp-trim s))
+  (if (and (> (strlen s) 0)
+           (<= (strlen s) 32)
+           (@layout:--sp-has-digit s)
+           (not (vl-string-search ":" s))
+           (not (vl-string-search "图" s))
+           (not (vl-string-search "名" s)))
+      (if (or (vl-string-search "-" s)
+              (vl-string-search "_" s)
+              (vl-string-search "." s)
+              (<= (strlen s) 8))
+          s
+          nil)
+      nil))
+
+(defun @layout:--sp-number-p (s / i n ch ok)
+  "内部：字符串是否为合法图号字符（字母数字-_./）。"
+  (setq i 1 n (strlen s) ok (and (> n 0) (<= n 32)))
+  (while (and (<= i n) ok)
+    (setq ch (substr s i 1))
+    (if (null (or (and (>= (ascii ch) 48) (<= (ascii ch) 57))
+                  (and (>= (ascii ch) 65) (<= (ascii ch) 90))
+                  (and (>= (ascii ch) 97) (<= (ascii ch) 122))
+                  (member ch '("-" "_" "." "/"))))
+        (setq ok nil))
+    (setq i (1+ i)))
+  (if ok (and (@layout:--sp-has-digit s) T) nil))
+
+(defun @layout:--sp-parse-items (items / num name scale used buf item tag s x y v parts)
+  "内部：items=((tag text x y) ...) -> (number name scale offsets)。"
+  (setq num nil name nil scale nil used nil offsets nil)
+  (foreach item items
+    (setq tag (strcase (if (stringp (car item)) (car item) ""))
+          s (cadr item) x (caddr item) y (cadddr item))
+    (if (stringp s)
+        (progn
+          ;; 1) 属性标签/块内标签直接映射
+          (cond
+            ((or (vl-string-search "图号" tag)
+                 (vl-string-search "编号" tag)
+                 (vl-string-search "NUMBER" tag)
+                 (vl-string-search "NO" tag)
+                 (vl-string-search "DWGNO" tag))
+             (setq v (@layout:--sp-trim s))
+             (if (and (null num) (@layout:--sp-number-p v)) (setq num v)))
+            ((or (vl-string-search "图名" tag)
+                 (vl-string-search "名称" tag)
+                 (vl-string-search "TITLE" tag)
+                 (vl-string-search "NAME" tag))
+             (if (and (null name) (> (strlen (@layout:--sp-trim s)) 0))
+                 (setq name (@layout:--sp-trim s))))
+            ((or (vl-string-search "比例" tag)
+                 (vl-string-search "SCALE" tag)
+                 (vl-string-search "SC" tag))
+             (setq v (@layout:--sp-scale s))
+             (if (and (null scale) v) (setq scale v))))
+          ;; 2) 文本内标签 "图号: ID-01"
+          (setq v (@layout:--sp-find-val s '("图纸编号" "图号" "编号" "NUMBER" "DWGNO" "NO.")))
+          (if (and (null num) v)
+              (progn
+                (setq v (@layout:--sp-trim v))
+                (if (@layout:--sp-number-p v) (setq num v))))
+          (setq v (@layout:--sp-find-val s '("图纸名称" "图名" "名称" "TITLE" "NAME")))
+          (if (and (null name) v (> (strlen (@layout:--sp-trim v)) 0))
+            (setq name (@layout:--sp-trim v)))
+          (setq v (@layout:--sp-find-val s '("比例" "SCALE")))
+          (if v (progn (setq v (@layout:--sp-scale v)) (if (and (null scale) v) (setq scale v))))
+          ;; 3) 组合行 "ID-01/室内平面图/1:50"
+          (if (and (null num) (vl-string-search "/" (@layout:--sp-clean s)))
+              (progn
+                (setq parts (@layout:--sp-split (@layout:--sp-clean s) "/"))
+                (foreach p parts
+                  (setq p (@layout:--sp-trim p))
+                  (cond
+                    ((and (null num) (@layout:--sp-number-p p)) (setq num p))
+                    ((and (null scale) (vl-string-search ":" p)) (if (@layout:--sp-scale p) (setq scale (@layout:--sp-scale p))))
+                    ((and (null name) (> (strlen p) 0) (not (@layout:--sp-has-digit p))) (setq name p))))))
+          ;; 4) 无标签纯文本兜底
+          (if (null num)
+              (progn (setq v (@layout:--sp-num-like s))
+                     (if (and v (@layout:--sp-number-p v)) (setq num v))))
+          (if (and (null scale) (vl-string-search ":" (@layout:--sp-clean s)))
+              (progn (setq v (@layout:--sp-scale (@layout:--sp-clean s)))
+                     (if v (setq scale v)))))))
+  ;; 记录识别字段的相对位置（嵌套块相对位置学习）
+  (foreach item items
+    (setq s (cadr item) x (caddr item) y (cadddr item))
+    (if (listp item)
+        (progn
+          (if (and num (= (car item) "number") (numberp x) (numberp y))
+              (setq offsets (cons (cons "number" (list (- x) (- y))) offsets)))
+          (if (and name (= (car item) "name") (numberp x) (numberp y))
+              (setq offsets (cons (cons "name" (list (- x) (- y))) offsets)))
+          (if (and scale (= (car item) "scale") (numberp x) (numberp y))
+              (setq offsets (cons (cons "scale" (list (- x) (- y))) offsets))))))
+  (list num name scale (reverse offsets)))
+
+(defun @layout:--sp-block-items (bname insx insy depth / bd rec basex basey e ed typ
+                                 p sub x y out item)
+  "内部：递归读取块定义内 TEXT/MTEXT/ATTDEF/嵌套 INSERT（相对位置学习）。"
+  (setq out nil)
+  (if (and bname (> depth -1) (<= depth 4))
+      (progn
+        (setq bd (tblsearch "BLOCK" bname))
+        (if bd
+            (progn
+              (setq basex (cadr (assoc 10 bd))
+                    basey (caddr (assoc 10 bd))
+                    e (cdr (assoc -2 bd)))
+              (while (and e (/= "ENDBLK" (cdr (assoc 0 (entget e)))))
+                (setq ed (entget e) typ (cdr (assoc 0 ed)))
+                (cond
+                  ((member typ '("TEXT" "MTEXT" "ATTDEF"))
+                   (setq p (assoc 10 ed)
+                         x (if p (+ insx (- (cadr p) basex)) insx)
+                         y (if p (+ insy (- (caddr p) basey)) insy))
+                   (if (stringp (cdr (assoc 1 ed)))
+                       (setq out (cons
+                                  (list (if (= typ "ATTDEF")
+                                            (if (assoc 2 ed) (cdr (assoc 2 ed)) "")
+                                            "")
+                                        (@layout:--sp-clean (cdr (assoc 1 ed)))
+                                        x y)
+                                  out))))
+                  ((= typ "INSERT")
+                   (setq p (assoc 10 ed)
+                         x (if p (+ insx (- (cadr p) basex)) insx)
+                         y (if p (+ insy (- (caddr p) basey)) insy)
+                         sub (@layout:--sp-block-items
+                              (cdr (assoc 2 ed)) x y (1+ depth)))
+                   (if sub (setq out (append sub out)))))
+                (setq e (entnext e)))))
+        (reverse out))))
+
+(defun @layout:--sp-model-insert-items (e / ed typ attrs nxt item out p)
+  "内部：读取模型空间 INSERT 的属性 + 块内文本。"
+  (setq ed (entget e) out nil)
+  (setq item (@layout:--sp-block-items (cdr (assoc 2 ed))
+                                       (cadr (assoc 10 ed))
+                                       (caddr (assoc 10 ed)) 0))
+  (if item (setq out (append out item)))
+  (if (= 1 (cdr (assoc 66 ed)))
+      (progn
+        (setq nxt (entnext e))
+        (while (and nxt (/= "SEQEND" (cdr (assoc 0 (entget nxt)))))
+          (setq ed (entget nxt))
+          (if (= "ATTRIB" (cdr (assoc 0 ed)))
+              (setq out (cons (list (if (assoc 2 ed) (cdr (assoc 2 ed)) "")
+                                    (@layout:--sp-clean (cdr (assoc 1 ed)))
+                                    (cadr (assoc 10 ed))
+                                    (caddr (assoc 10 ed)))
+                              out)))
+          (setq nxt (entnext nxt)))))
+  (reverse out))
+
+(defun @layout:--sp-poly-bbox (ed / typ pts x y minx miny maxx maxy)
+  "内部：LWPOLYLINE/POLYLINE 包围盒。"
+  (setq typ (cdr (assoc 0 ed)) pts nil)
+  (if (= typ "LWPOLYLINE")
+      (foreach g ed (if (= 10 (car g)) (setq pts (cons (cdr g) pts))))
+      (if (= typ "POLYLINE")
+          (setq pts (@layout:--sp-vertices (entnext (cdr (assoc -1 ed)))))))
+  (if pts
+      (progn
+        (setq minx nil miny nil maxx nil maxy nil)
+        (foreach p pts
+          (if (listp p)
+              (progn
+                (setq x (car p) y (cadr p))
+                (if (numberp x)
+                    (progn
+                      (if (or (null minx) (< x minx)) (setq minx x))
+                      (if (or (null maxx) (> x maxx)) (setq maxx x))))
+                (if (numberp y)
+                    (progn
+                      (if (or (null miny) (< y miny)) (setq miny y))
+                      (if (or (null maxy) (> y maxy)) (setq maxy y)))))))
+        (if (and minx miny maxx maxy) (list minx miny maxx maxy) nil))))
+
+(defun @layout:--sp-vertices (e / out ed)
+  (setq out nil)
+  (while (and e (/= "SEQEND" (cdr (assoc 0 (entget e)))))
+    (setq ed (entget e))
+    (if (= "VERTEX" (cdr (assoc 0 ed)))
+        (setq out (cons (assoc 10 ed) out)))
+    (setq e (entnext e)))
+  (mapcar 'cdr (reverse out)))
+
+(defun @layout:--sp-in-rect (x y bb / m)
+  (setq m (if bb (* 0.05 (max (- (nth 2 bb) (car bb)) (- (nth 3 bb) (cadr bb)))) 10.0))
+  (and (>= x (- (car bb) m)) (<= x (+ (nth 2 bb) m))
+       (>= y (- (cadr bb) m)) (<= y (+ (nth 3 bb) m))))
+
+(defun @layout:--sp-sort-sheets (sheets / sorted pair)
+  (setq sorted (vl-sort sheets
+                        '(lambda (a b)
+                           (setq a (@layout:--sp-get a "number" "")
+                                 b (@layout:--sp-get b "number" ""))
+                           (< (strcase a) (strcase b)))))
+  sorted)
+
+(defun @layout:--sp-default-rule ()
+  '(("schema" . "atlisp.sheet-plan.v1")
+    ("number_prefix" . "ID-")
+    ("start_number" . 1)
+    ("legend" . T)
+    ("catalog" . T)
+    ("layout_prefix" . "A2-")
+    ("layout_mode" . "multi")
+    ("arrangement" . "grid")
+    ("name_max_chars" . 12)
+    ("frame_block" . "A2-STD-FRAME")
+    ("viewport_scale_link" . T)
+    ("layer_state_link" . T)
+    ("linetype_link" . T)
+    ("layers" . (("frame" . "A-FRAME") ("view" . "A-VIEW")
+                 ("anno" . "A-ANNO") ("legend" . "A-LEGEND")
+                 ("table" . "A-TABLE")))
+    ("nested_offsets" . nil)))
+
+(defun @layout:--sp-rule (rule / base p)
+  "内部：合并规则默认值。"
+  (setq base (@layout:--sp-default-rule))
+  (foreach p rule
+    (if (and (consp p) (stringp (car p)))
+        (setq base (@layout:--sp-put base (car p) (cdr p)))))
+  base)
+
+(defun @layout:--sp-layer (rule key / layers v def)
+  (setq layers (@layout:--sp-get rule "layers" nil)
+        def (cond ((= key "frame") "A-FRAME")
+                  ((= key "view") "A-VIEW")
+                  ((= key "anno") "A-ANNO")
+                  ((= key "legend") "A-LEGEND")
+                  ((= key "table") "A-TABLE")
+                  (t "0"))
+        v (@layout:--sp-get layers key nil))
+  (if (and (stringp v) (/= v "")) v def))
+
+(defun @layout:--sp-normalize-sheets (raw rule / out i n prefix start item number name scale layout err)
+  (setq out nil err nil prefix (@layout:--sp-get rule "number_prefix" "ID-")
+        start (if (numberp (@layout:--sp-get rule "start_number" 1))
+                  (fix (@layout:--sp-get rule "start_number" 1)) 1)
+        i 0)
+  (foreach item raw
+    (if (listp item)
+        (progn
+          (setq number (@layout:--sp-trim (@layout:--sp-get item "number" ""))
+                name (@layout:--sp-trim (@layout:--sp-get item "name" ""))
+                scale (@layout:--sp-scale (@layout:--sp-get item "scale" ""))
+                layout (@layout:--sp-trim (@layout:--sp-get item "layout" "")))
+          (if (= number "")
+              (setq number (strcat prefix
+                                   (if (< (+ start i) 10) "0" "")
+                                   (itoa (+ start i)))))
+          (if (= layout "")
+              (setq layout (strcat (@layout:--sp-get rule "layout_prefix" "A2-") number)))
+          (cond
+            ((= name "") (setq err (list "error" "missing-name" "number" number)))
+            ((null scale) (setq err (list "error" "invalid-scale" "number" number)))
+            ((not (@layout:--sp-number-p number))
+             (setq err (list "error" "invalid-number" "number" number)))
+            (t
+             (setq out (cons
+                        (list (cons "number" number)
+                              (cons "name" name)
+                              (cons "scale" scale)
+                              (cons "layout" layout)
+                              (cons "source" (@layout:--sp-get item "source" "")))
+                        out)))))
+    (setq i (1+ i)))
+  (if err
+      (list nil err)
+      (list (reverse out) nil))))
+
+(defun @layout:--sp-block-relative (items e / ed insx insy out tag s x y)
+  "内部：学习块图框内图号/图名/比例相对插入点的偏移。"
+  (setq ed (entget e)
+        insx (cadr (assoc 10 ed)) insy (caddr (assoc 10 ed)) out nil)
+  (foreach item items
+    (setq tag (strcase (if (stringp (car item)) (car item) ""))
+          s (@layout:--sp-clean (cadr item))
+          x (caddr item) y (cadddr item))
+    (cond
+      ((or (vl-string-search "图号" tag) (vl-string-search "编号" tag)
+           (vl-string-search "NUMBER" tag) (vl-string-search "图号" s)
+           (vl-string-search "图纸编号" s))
+       (if (numberp x)
+           (setq out (cons (cons "number" (list (- x insx) (- y insy))) out))))
+      ((or (vl-string-search "图名" tag) (vl-string-search "名称" tag)
+           (vl-string-search "TITLE" tag) (vl-string-search "图名" s))
+       (if (numberp x)
+           (setq out (cons (cons "name" (list (- x insx) (- y insy))) out))))
+      ((or (vl-string-search "比例" tag) (vl-string-search "SCALE" tag)
+           (vl-string-search "比例" s) (vl-string-search ":" s))
+       (if (numberp x)
+           (setq out (cons (cons "scale" (list (- x insx) (- y insy))) out))))))
+  (reverse out))
+
+(defun @layout:--sp-scan-drawing (rule / ss i e ed typ items bb alltexts
+                                  polys inserts ins-items res parsed offsets learned
+                                  num name sc lay sheet texts found empty)
+  "内部：扫描模型空间识别图框（属性块/普通文字/嵌套块）。"
+  (setq ss (ssget "_X" '((410 . "Model")))
+        alltexts nil polys nil inserts nil i 0)
+  (setq empty (if ss nil T))
+  (if ss
+      (progn
+        (while (< i (sslength ss))
+          (setq e (ssname ss i)
+                ed (entget e)
+                typ (cdr (assoc 0 ed)))
+          (cond
+            ((member typ '("TEXT" "MTEXT"))
+             (setq alltexts (cons (list "" (@layout:--sp-clean (cdr (assoc 1 ed)))
+                                        (cadr (assoc 10 ed)) (caddr (assoc 10 ed)))
+                                  alltexts)))
+            ((= typ "INSERT")
+             (setq inserts (cons e inserts)))
+            ((member typ '("LWPOLYLINE" "POLYLINE"))
+             (setq bb (@layout:--sp-poly-bbox ed))
+             (if (and bb (> (- (nth 2 bb) (car bb)) 50.0)
+                        (> (- (nth 3 bb) (cadr bb)) 50.0))
+                 (setq polys (cons (list e bb) polys)))))
+          (setq i (1+ i)))
+        ;; 1) 块图框（属性/嵌套块）
+        (foreach e (reverse inserts)
+          (setq ins-items (@layout:--sp-model-insert-items e)
+                parsed (@layout:--sp-parse-items ins-items)
+                num (nth 0 parsed) name (nth 1 parsed) sc (nth 2 parsed)
+                offsets (nth 3 parsed))
+          (if (and num name sc)
+              (progn
+                (setq lay (strcat (@layout:--sp-get rule "layout_prefix" "A2-") num))
+                (setq parsed (@layout:--sp-block-relative ins-items e))
+                (setq res (cons (list (cons "number" num)
+                                      (cons "name" name)
+                                      (cons "scale" sc)
+                                      (cons "layout" lay)
+                                      (cons "source" "block")
+                                      (cons "offsets" parsed))
+                                res))
+                (if parsed (setq learned (append parsed learned))))))
+        ;; 2) 普通文字图框（多段线框 + 附近 TEXT/MTEXT）
+        (foreach pb (reverse polys)
+          (setq items nil)
+          (foreach t alltexts
+            (if (@layout:--sp-in-rect (caddr t) (cadddr t) (cadr pb))
+                (setq items (cons t items))))
+          (if items
+              (progn
+                (setq parsed (@layout:--sp-parse-items (reverse items))
+                      num (nth 0 parsed) name (nth 1 parsed) sc (nth 2 parsed))
+                (if (and num name sc)
+                    (progn
+                      (setq lay (strcat (@layout:--sp-get rule "layout_prefix" "A2-") num))
+                      (setq res (cons (list (cons "number" num)
+                                            (cons "name" name)
+                                            (cons "scale" sc)
+                                            (cons "layout" lay)
+                                            (cons "source" "text-frame"))
+                                      res)))))))
+        ;; 3) 仅文字标签（无外框线但存在图号/图名/比例）兜底
+        (if (null res)
+            (progn
+              (setq parsed (@layout:--sp-parse-items alltexts)
+                    num (nth 0 parsed) name (nth 1 parsed) sc (nth 2 parsed))
+              (if (and num name sc)
+                  (setq res (list (list (cons "number" num)
+                                        (cons "name" name)
+                                        (cons "scale" sc)
+                                        (cons "layout" (strcat (@layout:--sp-get rule "layout_prefix" "A2-") num))
+                                        (cons "source" "text"))))))))
+  (list (reverse res) learned empty)))
+
+(defun @layout:ai-sheet-plan-detect (spec / rule raw sheets norm err scan res learned empty)
+  "AI 调用入口：识别图框/视口/图名/图号/比例，返回 atlisp.sheet-plan.v1 计划。
+  spec 可为 nil 或 alist：(\"sheets\" . (...)) 直接采用给定清单（夹具/离线计划），
+  (\"rule\" . ...) 覆盖识别规则；屏幕识别支持属性块、普通 TEXT/MTEXT、嵌套块相对位置。
+  空图/缺图框返回 ok=nil 与 error/missing_frame，非法比例返回 invalid-scale。
+  示例: (@layout:ai-sheet-plan-detect nil)"
+  "alist / nil"
+  "(@layout:ai-sheet-plan-detect '((\"rule\" . ((\"number_prefix\" . \"ID-\")))))"
+  (setq rule (@layout:--sp-rule (if (listp spec) (@layout:--sp-get spec "rule" nil) nil))
+        raw (if (listp spec) (@layout:--sp-get spec "sheets" nil) nil))
+  (if raw
+      (progn
+        (setq norm (@layout:--sp-normalize-sheets raw rule)
+              sheets (car norm) err (cadr norm))
+        (if err
+            (list (cons "schema" "atlisp.sheet-plan.v1")
+                  (cons "ok" nil)
+                  (cons "error" (car (cdr err)))
+                  (cons "detail" err)
+                  (cons "sheets" nil))
+            (list (cons "schema" "atlisp.sheet-plan.v1")
+                  (cons "ok" T)
+                  (cons "sheets" sheets)
+                  (cons "rule" rule)
+                  (cons "source" "provided"))))
+      (progn
+        (setq scan (@layout:--sp-scan-drawing rule)
+              res (nth 0 scan) learned (nth 1 scan) empty (nth 2 scan))
+        (cond
+          ((and res (> (length res) 0))
+           (setq rule (@layout:--sp-put rule "nested_offsets" (reverse learned)))
+           (list (cons "schema" "atlisp.sheet-plan.v1")
+                 (cons "ok" T)
+                 (cons "sheets" (@layout:--sp-sort-sheets res))
+                 (cons "rule" rule)
+                 (cons "source" "drawing")
+                 (cons "missing_frame" nil)
+                 (cons "learned_offsets" (reverse learned))))
+          (empty
+           (list (cons "schema" "atlisp.sheet-plan.v1")
+                 (cons "ok" nil)
+                 (cons "error" "empty-drawing")
+                 (cons "missing_frame" T)
+                 (cons "sheets" nil)))
+          (t
+           (list (cons "schema" "atlisp.sheet-plan.v1")
+                 (cons "ok" nil)
+                 (cons "error" "missing-frame")
+                 (cons "missing_frame" T)
+                 (cons "sheets" nil)))))))
+
+(defun @layout:--sp-plan-sheets (plan-or-spec rule / p rule2 sheets norm)
+  "内部：从计划/输入/当前图纸得到规范化 sheets。"
+  (setq rule2 (@layout:--sp-rule rule))
+  (cond
+    ((and (listp plan-or-spec) (assoc "schema" plan-or-spec))
+     (setq p plan-or-spec))
+    ((listp plan-or-spec)
+     (setq p (@layout:ai-sheet-plan-detect plan-or-spec)))
+    (t (setq p (@layout:ai-sheet-plan-detect nil))))
+  (if (not (@layout:--sp-get p "ok" nil))
+      (list nil p rule2)
+      (progn
+        (setq sheets (if (assoc "sheets" p) (@layout:--sp-get p "sheets" nil) nil))
+        (if (and (listp plan-or-spec) (assoc "sheets" plan-or-spec) (null (assoc "schema" plan-or-spec)))
+            (progn
+              (setq norm (@layout:--sp-normalize-sheets sheets rule2)
+                    sheets (car norm))))
+        (list sheets p rule2))))
+
+(defun @layout:--sp-wrap (s maxch / out i n chunk)
+  "内部：长图名按 maxch 字符换行（返回行表）。"
+  (if (or (null (stringp s)) (<= (strlen s) maxch))
+      (list s)
+      (progn
+        (setq out nil i 1 n (strlen s))
+        (while (<= i n)
+          (setq chunk (substr s i maxch))
+          (setq out (cons chunk out))
+          (setq i (+ i maxch)))
+        (reverse out))))
+
+(defun @layout:--sp-ops (sheets rule / ops i sheet number name scale layout)
+  "内部：构造确定性操作计划（dry-run 与 apply 共用）。"
+  (setq ops nil i 0)
+  (foreach lname (list (@layout:--sp-layer rule "frame")
+                       (@layout:--sp-layer rule "view")
+                       (@layout:--sp-layer rule "anno")
+                       (@layout:--sp-layer rule "legend")
+                       (@layout:--sp-layer rule "table"))
+    (setq ops (cons (list (cons "op" "ensure-layer") (cons "name" lname)) ops)))
+  (foreach sheet sheets
+    (setq number (@layout:--sp-get sheet "number" "")
+          name (@layout:--sp-get sheet "name" "")
+          scale (@layout:--sp-get sheet "scale" "1:1")
+          layout (@layout:--sp-get sheet "layout" ""))
+    (if (= layout "")
+        (setq layout (strcat (@layout:--sp-get rule "layout_prefix" "A2-") number)))
+    (setq ops (cons (list (cons "op" "ensure-layout")
+                          (cons "layout" layout) (cons "number" number))
+                    ops))
+    (setq ops (cons (list (cons "op" "ensure-frame")
+                          (cons "layout" layout) (cons "number" number)
+                          (cons "layer" (@layout:--sp-layer rule "frame"))
+                          (cons "block" (@layout:--sp-get rule "frame_block" "")))
+                    ops))
+    (setq ops (cons (list (cons "op" "ensure-viewport")
+                          (cons "layout" layout) (cons "number" number)
+                          (cons "name" (strcat "VP-" number))
+                          (cons "layer" (@layout:--sp-layer rule "view"))
+                          (cons "scale" scale)
+                          (cons "lock" (@layout:--sp-get rule "viewport_scale_link" T)))
+                    ops))
+    (setq ops (cons (list (cons "op" "ensure-titleblock")
+                          (cons "layout" layout) (cons "number" number)
+                          (cons "name" name) (cons "scale" scale)
+                          (cons "layer" (@layout:--sp-layer rule "anno"))
+                          (cons "name_max_chars" (@layout:--sp-get rule "name_max_chars" 12)))
+                    ops))
+    (if (and (= i 0) (@layout:--sp-get rule "legend" nil))
+        (setq ops (cons (list (cons "op" "ensure-legend")
+                              (cons "layout" layout)
+                              (cons "layer" (@layout:--sp-layer rule "legend")))
+                        ops)))
+    (if (and (= i 0) (@layout:--sp-get rule "catalog" nil))
+        (setq ops (cons (list (cons "op" "ensure-catalog")
+                              (cons "layout" layout)
+                              (cons "layer" (@layout:--sp-layer rule "table"))
+                              (cons "sheets" sheets))
+                        ops)))
+    (setq i (1+ i)))
+  (reverse ops))
+
+(defun @layout:--sp-summary (sheets rule / layers ents texts anns)
+  (setq layers nil)
+  (foreach k '("frame" "view" "anno" "legend" "table")
+    (setq layers (cons (@layout:--sp-layer rule k) layers)))
+  (setq layers (reverse layers) ents nil texts nil anns nil)
+  (foreach sheet sheets
+    (setq ents (cons (list (cons "kind" "frame")
+                           (cons "name" (@layout:--sp-get sheet "number" ""))
+                           (cons "layer" (@layout:--sp-layer rule "frame"))) ents))
+    (setq ents (cons (list (cons "kind" "viewport")
+                           (cons "name" (strcat "VP-" (@layout:--sp-get sheet "number" "")))
+                           (cons "layer" (@layout:--sp-layer rule "view"))) ents))
+    (setq texts (cons (@layout:--sp-get sheet "number" "") texts))
+    (setq texts (cons (@layout:--sp-get sheet "name" "") texts))
+    (setq anns (cons (list (cons "kind" "titleblock")
+                           (cons "text" (strcat (@layout:--sp-get sheet "number" "") "/"
+                                                (@layout:--sp-get sheet "name" "") "/"
+                                                (@layout:--sp-get sheet "scale" "")))) anns)))
+  (if (@layout:--sp-get rule "legend" nil)
+      (setq ents (cons (list (cons "kind" "legend") (cons "name" "图例")
+                             (cons "layer" (@layout:--sp-layer rule "legend"))) ents)))
+  (if (@layout:--sp-get rule "catalog" nil)
+      (setq ents (cons (list (cons "kind" "catalog") (cons "name" "图纸目录")
+                             (cons "layer" (@layout:--sp-layer rule "table"))) ents)))
+  (list layers (reverse ents) (reverse texts) (reverse anns)))
+
+(defun @layout:ai-sheet-plan-dry-run (plan-or-spec rule / tri sheets p r ops sum ordered)
+  "AI 调用入口：生成排图 dry-run 计划（不修改图纸）。
+  plan-or-spec 可为 detect 返回的计划、含 sheets 的输入 alist 或 nil（扫描当前图）。
+  rule 覆盖 atlisp.sheet-plan.v1 规则；非法比例/缺图框/空图返回 ok=nil。
+  返回: ((\"schema\" . \"atlisp.sheet-plan.v1\") (\"ok\" . T) (\"ops\" . ...) ...)。
+  示例: (@layout:ai-sheet-plan-dry-run (@layout:ai-sheet-plan-detect nil) nil)"
+  "alist / nil"
+  "(@layout:ai-sheet-plan-dry-run nil nil)"
+  (setq tri (@layout:--sp-plan-sheets plan-or-spec rule))
+  (cond
+    ((null (car tri))
+     (list (cons "schema" "atlisp.sheet-plan.v1")
+           (cons "ok" nil)
+           (cons "error" (@layout:--sp-get (cadr tri) "error" "invalid-input"))
+           (cons "sheets" nil)
+           (cons "ops" nil)))
+    (t
+     (setq sheets (car tri) p (cadr tri) r (@layout:--sp-rule rule))
+     (if (and (listp p) (assoc "rule" p))
+         (setq r (@layout:--sp-rule (append (@layout:--sp-get p "rule" nil) r))))
+     (setq ops (@layout:--sp-ops sheets r)
+           sum (@layout:--sp-summary sheets r)
+           ordered (@layout:--sp-sort-sheets sheets))
+     (list (cons "schema" "atlisp.sheet-plan.v1")
+           (cons "ok" T)
+           (cons "sheets" ordered)
+           (cons "layers" (car sum))
+           (cons "entities" (cadr sum))
+           (cons "texts" (caddr sum))
+           (cons "annotations" (cadddr sum))
+           (cons "ops" ops)
+           (cons "layout_mode" (@layout:--sp-get r "layout_mode" "multi"))
+           (cons "arrangement" (@layout:--sp-get r "arrangement" "grid"))
+           (cons "rule" r)))))
+
+;; ---------------- apply 实体创建 / 幂等 / 回滚 ----------------
+
+(defun @layout:--sp-regapp ()
+  "内部：注册排图 xdata 应用名。"
+  (if (null (tblsearch "APPID" "ATLISP_SHEET_PLAN"))
+      (entmake '((0 . "APPID") (2 . "ATLISP_SHEET_PLAN"))))
+  T)
+
+(defun @layout:--sp-xdata (key)
+  (list -3 (list "ATLISP_SHEET_PLAN" (cons 1000 key))))
+
+(defun @layout:--sp-mark (e key / dat x rec)
+  "内部：给实体附加排图 xdata 标记。"
+  (if (and e (/= e nil))
+      (progn
+        (@layout:--sp-regapp)
+        (setq dat (entget e '("ATLISP_SHEET_PLAN")))
+        (if (null (assoc -3 dat))
+            (progn
+              (setq dat (append dat (list (@layout:--sp-xdata key))))
+              (entmod dat)))
+        e)
+      nil))
+
+(defun @layout:--sp-safe-entget (e / r)
+  (if (and e (not (vl-catch-all-error-p (vl-catch-all-apply 'entget (list e '("ATLISP_SHEET_PLAN"))))))
+      (vl-catch-all-apply 'entget (list e '("ATLISP_SHEET_PLAN")))
+      nil))
+
+(defun @layout:--sp-key-of (e / dat x rec out p)
+  "内部：从实体 xdata 读取排图 key。"
+  (setq dat (@layout:--sp-safe-entget e) out nil)
+  (if dat
+      (progn
+        (setq x (assoc -3 dat))
+        (if x
+            (foreach app (cdr x)
+              (if (= (car app) "ATLISP_SHEET_PLAN")
+                  (foreach g (cdr app)
+                    (if (= (car g) 1000) (setq out (cdr g)))))))))
+  out)
+
+(defun @layout:--sp-find-key (layout key / ss i e out)
+  "内部：查找布局内带标记 key 的实体（返回第一个）。"
+  (setq ss (ssget "_X" (list (cons 410 layout))) i 0 out nil)
+  (if ss
+      (progn
+        (while (and (< i (sslength ss)) (null out))
+          (setq e (ssname ss i))
+          (if (equal key (@layout:--sp-key-of e)) (setq out e))
+          (setq i (1+ i)))))
+  out)
+
+(defun @layout:--sp-make-layer (name / e)
+  "内部：确保图层存在。"
+  (if (and (stringp name) (/= name ""))
+      (progn
+        (if (null (tblsearch "LAYER" name))
+            (entmake (list '(0 . "LAYER") '(100 . "AcDbSymbolTableRecord")
+                           '(100 . "AcDbLayerTableRecord") (cons 2 name)
+                           '(70 . 0) '(62 . 7) '(6 . "Continuous"))))
+        (tblsearch "LAYER" name)))
+  name)
+
+(defun @layout:--sp-emake (dxf layout key / full e dat)
+  "内部：带标记创建图元（失败返回 nil）。"
+  (setq full (vl-remove nil dxf))
+  (setq e (vl-catch-all-apply 'entmakex (list full)))
+  (if (or (null e) (vl-catch-all-error-p e))
+      nil
+      (progn
+        (@layout:--sp-regapp)
+        (setq dat (entget e '("ATLISP_SHEET_PLAN")))
+        (if dat (entmod (append dat (list (@layout:--sp-xdata key)))))
+        (setq *@layout:--sp-created* (cons e *@layout:--sp-created*))
+        e)))
+
+(defun @layout:--sp-rect-dxf (layer x1 y1 x2 y2 / )
+  (list '(0 . "LWPOLYLINE") '(100 . "AcDbEntity") (cons 8 layer)
+        '(100 . "AcDbPolyline") '(90 . 4) '(70 . 1)
+        (cons 10 (list x1 y1)) (cons 10 (list x2 y1))
+        (cons 10 (list x2 y2)) (cons 10 (list x1 y2))))
+
+(defun @layout:--sp-text-dxf (layer x y h s / )
+  (list '(0 . "TEXT") '(100 . "AcDbEntity") (cons 8 layer)
+        '(100 . "AcDbText") (cons 10 (list x y 0.0)) (cons 40 h)
+        (cons 1 s) '(7 . "Standard")))
+
+(defun @layout:--sp-update-text (e s / dat)
+  "内部：幂等更新 TEXT 内容。"
+  (if (and e (stringp s))
+      (progn
+        (setq dat (entget e))
+        (if (and dat (= "TEXT" (cdr (assoc 0 dat))))
+            (progn (entmod (subst (cons 1 s) (assoc 1 dat) dat)) (entupd e)))))
+  e)
+
+(defun @layout:--sp-layout-vp (layout x y w h mx my sc / doc lays cur ps vp dat ob ok)
+  "内部：在当前/指定布局创建视口（通过 ActiveX）。"
+  (setq doc (vla-get-activedocument (vlax-get-acad-object))
+        lays (vla-get-layouts doc))
+  (setq cur (getvar "CTAB"))
+  (if (and layout (/= layout cur))
+      (setvar "CTAB" layout))
+  (setq ok nil)
+  (setq vp (vl-catch-all-apply
+            'vla-addpviewport
+            (list (vla-get-paperspace doc)
+                  (vlax-3d-point (list (float x) (float y) 0.0))
+                  (float w) (float h))))
+  (if (not (vl-catch-all-error-p vp))
+      (progn
+        (setq ob vp vp (vlax-vla-object->ename vp))
+        (vl-catch-all-apply 'vla-put-customscale (list ob sc))
+        (vl-catch-all-apply 'vla-put-target
+                            (list ob (vlax-3d-point (list (float mx) (float my) 0.0))))
+        (if vp (setq *@layout:--sp-created* (cons vp *@layout:--sp-created*)))
+        (setq ok vp)))
+  (if (and layout (/= layout cur))
+      (vl-catch-all-apply 'setvar (list "CTAB" cur)))
+  ok)
+
+(defun @layout:--sp-create-op (op rule state / typ layout key e e2 layer x y w h sc num name
+                               sheets old dat created layouts origctab block ok p)
+  "内部：执行单个 op，返回新实体（或 t），失败 nil。state=((created . ...) (layouts . ...))"
+  (setq typ (@layout:--sp-get op "op" "")
+        layout (@layout:--sp-get op "layout" ""))
+  (cond
+    ((= typ "ensure-layer")
+     (@layout:--sp-make-layer (@layout:--sp-get op "name" ""))
+     t)
+    ((= typ "ensure-layout")
+     (if (not (member layout (layout:list)))
+         (progn
+           (vla-add (vla-get-layouts (vla-get-activedocument (vlax-get-acad-object))) layout)
+           (setq *@layout:--sp-layouts* (cons layout *@layout:--sp-layouts*))))
+     t)
+    ((= typ "ensure-frame")
+     (setq layer (@layout:--sp-get op "layer" "A-FRAME")
+           num (@layout:--sp-get op "number" "")
+           key (strcat "frame|" layout "|" num))
+     (setq e (@layout:--sp-find-key layout key))
+     (if (null e)
+         (progn
+           (setq old (getvar "CTAB"))
+           (if (/= old layout) (setvar "CTAB" layout))
+           (setq e (@layout:--sp-emake
+                    (@layout:--sp-rect-dxf layer 0.0 0.0 594.0 420.0) layout key))
+           (if (/= old layout) (setvar "CTAB" old))))
+     e)
+    ((= typ "ensure-viewport")
+     (setq layer (@layout:--sp-get op "layer" "A-VIEW")
+           num (@layout:--sp-get op "number" "")
+           name (@layout:--sp-get op "name" (strcat "VP-" num))
+           sc (@layout:--sp-scale-den (@layout:--sp-get op "scale" "1:1"))
+           key (strcat "vp|" layout "|" name))
+     (setq e (@layout:--sp-find-key layout key))
+     (if (or (null e) (null sc))
+         (if (null sc)
+             nil
+             (progn
+               (setq old (getvar "CTAB"))
+               (if (/= old layout) (setvar "CTAB" layout))
+               (setq e (@layout:--sp-layout-vp layout 30.0 70.0 534.0 310.0 0.0 0.0 (/ 1.0 sc)))
+               (if e
+                   (progn
+                     (setq dat (entget e))
+                     (setq dat (@layout:--sp-putdxf dat 8 layer))
+                     (entmod dat)
+                     (setq dat (entget e))
+                     (if (null (assoc -3 dat))
+                         (progn
+                           (@layout:--sp-regapp)
+                           (entmod (append dat (list (@layout:--sp-xdata key))))))
+                     (if (@layout:--sp-get op "lock" nil)
+                         (progn
+                           (setq dat (entget e))
+                           (entmod (@layout:--sp-putdxf dat 90 (logior (@layout:--sp-getdxf dat 90 0) 16384)))))))
+               (if (/= old layout) (setvar "CTAB" old))
+               e))
+         e))
+    ((= typ "ensure-titleblock")
+     (setq layer (@layout:--sp-get op "layer" "A-ANNO")
+           num (@layout:--sp-get op "number" "")
+           name (@layout:--sp-get op "name" "")
+           sc (@layout:--sp-get op "scale" "1:1")
+           key (strcat "tb|" layout "|" num)
+           old (getvar "CTAB"))
+     (if (/= old layout) (setvar "CTAB" layout))
+     (setq e (@layout:--sp-find-key layout key))
+     (if (null e)
+         (setq e (@layout:--sp-emake
+                  (@layout:--sp-text-dxf layer 40.0 40.0 3.5
+                                         (strcat num "/" name "/" sc))
+                  layout key))
+         (@layout:--sp-update-text e (strcat num "/" name "/" sc)))
+     ;; 单独图号、图名、比例文本
+     (foreach pair (list (list "num" 20.0 num) (list "name" 15.0 name) (list "scale" 10.0 sc))
+       (setq key (strcat "t-" (car pair) "|" layout "|" num)
+             e2 (@layout:--sp-find-key layout key))
+       (if (null e2)
+           (setq e2 (@layout:--sp-emake
+                     (@layout:--sp-text-dxf layer 360.0 (cadr pair) 3.5 (caddr pair))
+                     layout key))
+           (@layout:--sp-update-text e2 (caddr pair))))
+     (if (/= old layout) (setvar "CTAB" old))
+     e)
+    ((= typ "ensure-legend")
+     (setq layer (@layout:--sp-get op "layer" "A-LEGEND")
+           old (getvar "CTAB"))
+     (if (/= old layout) (setvar "CTAB" layout))
+     (setq key (strcat "legend|" layout))
+     (if (null (@layout:--sp-find-key layout key))
+         (progn
+           (setq e (@layout:--sp-emake (@layout:--sp-rect-dxf layer 430.0 20.0 580.0 140.0) layout key))
+           (if e (setq created (cons e created)))
+           (setq e2 (@layout:--sp-emake (@layout:--sp-text-dxf layer 440.0 125.0 4.0 "图例")
+                                         layout (strcat "legend-t|" layout)))
+           (if e2 (setq created (cons e2 created)))))
+     (if (/= old layout) (setvar "CTAB" old))
+     t)
+    ((= typ "ensure-catalog")
+     (setq layer (@layout:--sp-get op "layer" "A-TABLE")
+           sheets (@layout:--sp-get op "sheets" nil)
+           old (getvar "CTAB"))
+     (if (/= old layout) (setvar "CTAB" layout))
+     (setq key (strcat "catalog|" layout))
+     (if (null (@layout:--sp-find-key layout key))
+         (progn
+           (setq e (@layout:--sp-emake (@layout:--sp-rect-dxf layer 430.0 160.0 580.0 400.0) layout key))
+           (if e (setq created (cons e created)))
+           (setq e2 (@layout:--sp-emake (@layout:--sp-text-dxf layer 440.0 380.0 4.0 "图纸目录")
+                                         layout (strcat "catalog-t|" layout)))
+           (if e2 (setq created (cons e2 created)))
+           (setq p 0)
+           (foreach sh sheets
+             (setq e2 (@layout:--sp-emake
+                       (@layout:--sp-text-dxf layer 440.0 (- 370.0 (* p 12.0)) 2.5
+                                              (strcat (@layout:--sp-get sh "number" "")
+                                                      " "
+                                                      (@layout:--sp-get sh "name" "")))
+                       layout (strcat "catalog-r|" layout "|" (itoa p))))
+             (if e2 (setq created (cons e2 created)))
+             (setq p (1+ p)))))
+     (if (/= old layout) (setvar "CTAB" old))
+     t)
+    (t t)))
+
+(defun @layout:--sp-putdxf (dat code val / old)
+  (setq old (assoc code dat))
+  (if old (subst (cons code val) old dat) (append dat (list (cons code val)))))
+
+(defun @layout:--sp-getdxf (dat code def / old)
+  (setq old (assoc code dat))
+  (if old (cdr old) def))
+
+(defun @layout:ai-sheet-plan-apply (plan-or-spec rule opts / dry sheets r ops state created
+                                    layouts origctab ok res i op e failn err failed)
+  "AI 调用入口：按 dry-run 计划实际排图（布局/视口/图号/图例/图框/目录）。
+  plan-or-spec/rule 同 dry-run；opts 可含 (\"layout_mode\" . \"sheet-set\")
+  或 (\"fail_after\" . n) 用于诊断回滚。重复执行幂等（xdata 标记复用），
+  任一步失败会清理本次新建实体与布局，不残留、不调用嵌套 UNDO。
+  返回: 含 ok/ops/sheets/layouts/entities/created 等 alist；失败返回 ok=nil。
+  示例: (@layout:ai-sheet-plan-apply nil nil nil)"
+  "alist / nil"
+  "(@layout:ai-sheet-plan-apply (@layout:ai-sheet-plan-detect nil) nil nil)"
+  (setq dry (@layout:ai-sheet-plan-dry-run plan-or-spec rule))
+  (if (not (@layout:--sp-get dry "ok" nil))
+      (progn
+        (princ (strcat "\n@layout:ai-sheet-plan-apply: "
+                       (@layout:--sp-get dry "error" "invalid-plan")))
+        dry)
+      (progn
+        (setq sheets (@layout:--sp-get dry "sheets" nil)
+              r (@layout:--sp-get dry "rule" nil)
+              ops (@layout:--sp-get dry "ops" nil)
+              origctab (getvar "CTAB")
+              state nil created nil layouts nil
+              *@layout:--sp-created* nil
+              *@layout:--sp-layouts* nil
+              failn (if (listp opts) (@layout:--sp-get opts "fail_after" nil) nil)
+              i 0 ok T failed nil)
+        (if (and (listp opts) (@layout:--sp-get opts "layout_mode" nil))
+            (setq r (@layout:--sp-put r "layout_mode" (@layout:--sp-get opts "layout_mode" nil))))
+        (foreach op ops
+          (if ok
+              (progn
+                (if (and failn (numberp failn) (>= i failn))
+                    (setq ok nil err "simulated-failure")
+                    (progn
+                      (setq e (@layout:--sp-create-op op r state))
+                      (if (and e (vl-catch-all-error-p e)) (setq e nil))
+                      (if (null e)
+                          (setq ok nil
+                                err (strcat "failed-op:" (@layout:--sp-get op "op" "")))
+                          (setq i (1+ i))))))))
+        (if (not ok)
+            (progn
+              ;; 回滚：先删本次新建实体，再删本次新建布局；不调用 UNDO
+              (foreach en *@layout:--sp-created*
+                (if en (vl-catch-all-apply 'entdel (list en))))
+              (vl-catch-all-apply 'setvar (list "CTAB" origctab))
+              (foreach lay *@layout:--sp-layouts*
+                (if (and lay (member lay (layout:list)) (not (member lay (list origctab))))
+                    (progn
+                      (if (and (member lay (layout:list)) (> (length (layout:list)) 1))
+                          (vl-catch-all-apply
+                           'vla-delete
+                           (list (vla-item (vla-get-layouts (vla-get-activedocument (vlax-get-acad-object))) lay))))
+                      )))
+              (vl-catch-all-apply 'setvar (list "CTAB" origctab))
+              (list (cons "schema" "atlisp.sheet-plan.v1")
+                    (cons "ok" nil)
+                    (cons "error" (if err err "apply-failed"))
+                    (cons "rolled_back" T)
+                    (cons "created" 0)
+                    (cons "ops" ops)
+                    (cons "sheets" sheets)))
+            (progn
+              (vl-catch-all-apply 'setvar (list "CTAB" origctab))
+              (setq res (@layout:--sp-summary sheets r))
+              (list (cons "schema" "atlisp.sheet-plan.v1")
+                    (cons "ok" T)
+                    (cons "sheets" sheets)
+                    (cons "layouts" (vl-remove-if-not
+                                     '(lambda (lay) (@layout:layout-p lay))
+                                     (mapcar '(lambda (s) (@layout:--sp-get s "layout" "")) sheets)))
+                    (cons "ops" ops)
+                    (cons "layers" (car res))
+                    (cons "entities" (cadr res))
+                    (cons "texts" (caddr res))
+                    (cons "annotations" (cadddr res))
+                    (cons "layout_mode" (@layout:--sp-get r "layout_mode" "multi"))
+                    (cons "rule" r)
+                    (cons "created" (length *@layout:--sp-created*))))))))
+
+;; ---------------- JSON 导出 ----------------
+
+(defun @layout:--sp-json (v / out p first)
+  (cond
+    ((null v) "null")
+    ((eq v T) "true")
+    ((numberp v)
+     (if (= v (fix v)) (itoa (fix v)) (rtos v 2 6)))
+    ((stringp v) (strcat "\"" (@layout:--sp-json-esc v) "\""))
+    ((and (listp v) (consp (car v)) (stringp (car (car v))))
+     (progn
+       (setq out "{" first T)
+       (foreach p v
+         (if (and (consp p) (stringp (car p)))
+             (progn
+               (setq out (strcat out (if first "" ",")
+                                 "\"" (@layout:--sp-json-esc (car p)) "\":"
+                                 (@layout:--sp-json (cdr p))))
+               (setq first nil))))
+       (strcat out "}")))
+    ((listp v)
+     (progn
+       (setq out "[" first T)
+       (foreach p v
+         (setq out (strcat out (if first "" ",") (@layout:--sp-json p)))
+         (setq first nil))
+       (strcat out "]")))
+    ((symbolp v) (strcat "\"" (@layout:--sp-json-esc (vl-symbol-name v)) "\""))
+    (t (strcat "\"" (@layout:--sp-json-esc (vl-princ-to-string v)) "\""))))
+
+(defun @layout:ai-sheet-plan-export-rule (rule path / r doc json f ok)
+  "AI 调用入口：导出 atlisp.sheet-plan.v1 规则 JSON（含嵌套块相对位置等学习结果）。
+  rule 为规则 alist 或 nil（默认规则）；path 为输出文件路径（nil 时仅返回 JSON）。
+  成功返回 ((\"ok\" . T) (\"schema\" . \"atlisp.sheet-plan.v1\") (\"json\" . ...) ...)，
+  写文件失败返回 nil。
+  示例: (@layout:ai-sheet-plan-export-rule nil \"d:/tmp/sheet-plan-rule.json\")"
+  "alist / nil"
+  "(@layout:ai-sheet-plan-export-rule nil \"d:/tmp/sheet-plan-rule.json\")"
+  (setq r (@layout:--sp-rule rule))
+  (setq r (@layout:--sp-put r "schema" "atlisp.sheet-plan.v1"))
+  (setq json (@layout:--sp-json r) ok T)
+  (if (and (stringp path) (/= path ""))
+      (progn
+        (setq f (vl-catch-all-apply 'open (list path "w")))
+        (if (or (null f) (vl-catch-all-error-p f))
+            (progn (princ "\n@layout:ai-sheet-plan-export-rule: 无法写入文件") (setq ok nil))
+            (progn (write-line json f) (close f)))))
+  (if ok
+      (list (cons "schema" "atlisp.sheet-plan.v1")
+            (cons "ok" T)
+            (cons "path" path)
+            (cons "json" json)
+            (cons "rule" r))
+      nil))
+
+
+;; ---------------- MUCAD-P1-5 排图变体（复用 P0-2 引擎） ----------------
+
+(defun @layout:sheet-plan-variant-rule (variant rule / v base map p prefix)
+  "返回按排图变体合并后的规则；变体：plan/elevation/ceiling/door/detail/cabinet。
+变体只预置 layout_prefix/variant 等默认值，其余规则仍由 P0-2 引擎处理。"
+  "规则 alist / nil"
+  "(@layout:sheet-plan-variant-rule \"elevation\" nil)"
+  (setq v (strcase (if (stringp variant) variant "plan"))
+        base (@layout:--sp-rule rule))
+  (setq map '(("PLAN" . "A2-") ("ELEVATION" . "EL-") ("CEILING" . "CL-")
+              ("DOOR" . "DR-") ("DETAIL" . "DT-") ("CABINET" . "CB-")))
+  (setq p (assoc v map))
+  (if p
+      (progn
+        (setq prefix (cdr p))
+        (setq base (@layout:--sp-put base "variant" (strcase v)))
+        (setq base (@layout:--sp-put base "variant_prefix" prefix))
+        base)
+      nil))
+
+(defun @layout:ai-sheet-plan-variant-dry-run (variant spec rule / vrule)
+  "AI 调用入口：按排图变体生成 dry-run 计划（复用 P0-2 引擎与规则）。
+variant: plan/elevation/ceiling/door/detail/cabinet；spec/rule 同 dry-run。"
+  "alist / nil"
+  "(@layout:ai-sheet-plan-variant-dry-run \"ceiling\" spec nil)"
+  (setq vrule (@layout:sheet-plan-variant-rule variant rule))
+  (if (null vrule)
+      (progn (princ "\n@layout:ai-sheet-plan-variant-dry-run: 未知排图变体") nil)
+      (progn
+        (setq r (@layout:--sp-rule rule))
+        (setq r (@layout:--sp-put r "layout_prefix" (@layout:--sp-get vrule "variant_prefix" "A2-")))
+        (setq r (@layout:--sp-put r "variant" (@layout:--sp-get vrule "variant" "PLAN")))
+        (@layout:ai-sheet-plan-dry-run spec r))))
+
+(defun @layout:ai-sheet-plan-variant-apply (variant spec rule opts / vrule r res)
+  "AI 调用入口：按排图变体执行排图（复用 P0-2 apply：幂等/回滚不残留）。
+variant: plan/elevation/ceiling/door/detail/cabinet；spec/rule/opts 同 apply。
+返回 apply 结果 alist，并补 \"variant\" 字段；未知变体返回 nil。"
+  "alist / nil"
+  "(@layout:ai-sheet-plan-variant-apply \"elevation\" spec nil nil)"
+  (setq vrule (@layout:sheet-plan-variant-rule variant rule))
+  (if (null vrule)
+      (progn (princ "\n@layout:ai-sheet-plan-variant-apply: 未知排图变体") nil)
+      (progn
+        (setq r (@layout:--sp-rule rule))
+        (setq r (@layout:--sp-put r "layout_prefix" (@layout:--sp-get vrule "variant_prefix" "A2-")))
+        (setq r (@layout:--sp-put r "variant" (@layout:--sp-get vrule "variant" "PLAN")))
+        (setq res (@layout:ai-sheet-plan-apply spec r opts))
+        (if res
+            (@layout:--sp-put res "variant" (@layout:--sp-get vrule "variant" "PLAN"))
+            nil))))
+
+(princ "\n[at-layout] 一键排图引擎 sheet-plan 已加载")
+(princ)

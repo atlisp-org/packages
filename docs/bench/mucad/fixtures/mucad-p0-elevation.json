@@ -1,0 +1,147 @@
+{
+  "schema": "atlisp.mucad-fixture.v1",
+  "id": "mucad-p0-elevation",
+  "category": "elevation",
+  "title": "客厅/主卧立面（门窗/柜体/踢脚/楼板/索引）",
+  "description": "由平面对象生成立面夹具：客厅电视墙（门洞/窗/踢脚/楼板）、主卧衣柜立面，并带索引编号与平面对象关联。",
+  "source": "derived_from_plan",
+  "units": "mm",
+  "scale": "1:50",
+  "parent_fixture": "mucad-p0-plan",
+  "p0_capabilities": [
+    "at-interior:ai-elevation-from-plan"
+  ],
+  "input": {
+    "base_plan": "mucad-p0-plan",
+    "views": [
+      {
+        "id": "EL-01",
+        "room": "客厅",
+        "wall": "W-4",
+        "direction": "east"
+      },
+      {
+        "id": "EL-02",
+        "room": "主卧",
+        "wall": "W-2",
+        "direction": "west"
+      }
+    ],
+    "storey_height": 2800,
+    "skirting_height": 100
+  },
+  "expected": {
+    "layers": [
+      "A-ELEV",
+      "A-ELEV-FURN",
+      "A-ELEV-ANNO",
+      "A-ELEV-INDEX"
+    ],
+    "entities": [
+      {
+        "kind": "elevation",
+        "name": "EL-01",
+        "room": "客厅",
+        "layer": "A-ELEV"
+      },
+      {
+        "kind": "elevation",
+        "name": "EL-02",
+        "room": "主卧",
+        "layer": "A-ELEV"
+      },
+      {
+        "kind": "window",
+        "name": "C-1",
+        "room": "客厅",
+        "layer": "A-ELEV"
+      },
+      {
+        "kind": "window",
+        "name": "C-2",
+        "room": "主卧",
+        "layer": "A-ELEV"
+      },
+      {
+        "kind": "cabinet",
+        "name": "G-2",
+        "room": "主卧",
+        "layer": "A-ELEV-FURN"
+      },
+      {
+        "kind": "skirting",
+        "name": "踢脚-客厅",
+        "room": "客厅",
+        "layer": "A-ELEV"
+      },
+      {
+        "kind": "skirting",
+        "name": "踢脚-主卧",
+        "room": "主卧",
+        "layer": "A-ELEV"
+      },
+      {
+        "kind": "slab",
+        "name": "楼板-客厅",
+        "room": "客厅",
+        "layer": "A-ELEV"
+      },
+      {
+        "kind": "index",
+        "name": "索引-EL-01",
+        "room": "客厅",
+        "layer": "A-ELEV-INDEX"
+      },
+      {
+        "kind": "index",
+        "name": "索引-EL-02",
+        "room": "主卧",
+        "layer": "A-ELEV-INDEX"
+      }
+    ],
+    "texts": [
+      "EL-01",
+      "EL-02",
+      "客厅立面",
+      "主卧立面"
+    ],
+    "annotations": [
+      {
+        "kind": "elevation",
+        "text": "2.800"
+      },
+      {
+        "kind": "elevation",
+        "text": "0.000"
+      },
+      {
+        "kind": "index",
+        "text": "EL-01"
+      },
+      {
+        "kind": "index",
+        "text": "EL-02"
+      }
+    ]
+  },
+  "thresholds": {
+    "layers_recall": 1.0,
+    "layers_precision": 1.0,
+    "entities_recall": 1.0,
+    "entities_precision": 1.0,
+    "texts_recall": 1.0,
+    "annotations_recall": 1.0
+  },
+  "negative_cases": [
+    {
+      "id": "missing-wall",
+      "description": "立面引用不存在的墙对象",
+      "expect": "返回 nil 与诊断原因"
+    },
+    {
+      "id": "empty-room",
+      "description": "空房间生成立面",
+      "expect": "拒绝并提示无可用立面边界"
+    }
+  ]
+}

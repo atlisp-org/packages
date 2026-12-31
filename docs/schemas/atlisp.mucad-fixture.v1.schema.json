@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlisp.cn/schemas/atlisp.mucad-fixture.v1.schema.json",
+  "title": "atlisp.mucad-fixture.v1",
+  "description": "室内对标基准夹具契约（慕速对标阶段 0）：6 类室内夹具（plan/ceiling/elevation/section/mep/sheet）的输入、期望结果、P0 能力引用与验收阈值。夹具为离线合成数据，不包含私有图纸；期望结果作为评测基线，禁止由输出反填。",
+  "type": "object",
+  "required": [
+    "schema",
+    "id",
+    "category",
+    "title",
+    "description",
+    "source",
+    "units",
+    "p0_capabilities",
+    "input",
+    "expected",
+    "thresholds"
+  ],
+  "properties": {
+    "schema": {
+      "const": "atlisp.mucad-fixture.v1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^mucad-p0-[a-z0-9-]+$"
+    },
+    "category": {
+      "enum": ["plan", "ceiling", "elevation", "section", "mep", "sheet"]
+    },
+    "title": {"type": "string", "minLength": 1},
+    "description": {"type": "string", "minLength": 1},
+    "source": {"enum": ["synthetic_offline", "derived_from_plan"]},
+    "units": {"const": "mm"},
+    "scale": {"type": "string"},
+    "parent_fixture": {"type": ["string", "null"]},
+    "p0_capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "input": {
+      "type": "object",
+      "minProperties": 1
+    },
+    "expected": {
+      "type": "object",
+      "required": ["layers"],
+      "properties": {
+        "layers": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["kind", "name"],
+            "properties": {
+              "kind": {"type": "string"},
+              "name": {"type": "string"},
+              "room": {"type": ["string", "null"]},
+              "layer": {"type": ["string", "null"]}
+            }
+          }
+        },
+        "rooms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": {"type": "string"},
+              "area": {"type": ["number", "null"]}
+            }
+          }
+        },
+        "texts": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["type", "room"],
+            "properties": {
+              "type": {"type": "string"},
+              "room": {"type": "string"},
+              "height": {"type": ["number", "null"]},
+              "count": {"type": ["integer", "null"]}
+            }
+          }
+        },
+        "annotations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["kind", "text"],
+            "properties": {
+              "kind": {"type": "string"},
+              "text": {"type": "string"}
+            }
+          }
+        },
+        "sheets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["number", "name"],
+            "properties": {
+              "number": {"type": "string"},
+              "name": {"type": "string"},
+              "scale": {"type": ["string", "null"]},
+              "layout": {"type": ["string", "null"]}
+            }
+          }
+        },
+        "issues": {
+          "type": "array",
+          "items": {"type": "string"}
+        }
+      }
+    },
+    "thresholds": {
+      "type": "object",
+      "required": ["layers_recall", "entities_recall"],
+      "properties": {
+        "layers_recall": {"type": "number", "minimum": 0, "maximum": 1},
+        "layers_precision": {"type": "number", "minimum": 0, "maximum": 1},
+        "entities_recall": {"type": "number", "minimum": 0, "maximum": 1},
+        "entities_precision": {"type": "number", "minimum": 0, "maximum": 1},
+        "rooms_recall": {"type": "number", "minimum": 0, "maximum": 1},
+        "texts_recall": {"type": "number", "minimum": 0, "maximum": 1},
+        "points_recall": {"type": "number", "minimum": 0, "maximum": 1},
+        "points_precision": {"type": "number", "minimum": 0, "maximum": 1},
+        "annotations_recall": {"type": "number", "minimum": 0, "maximum": 1},
+        "sheets_recall": {"type": "number", "minimum": 0, "maximum": 1},
+        "sheets_precision": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    },
+    "negative_cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "description", "expect"],
+        "properties": {
+          "id": {"type": "string"},
+          "description": {"type": "string"},
+          "expect": {"type": "string"}
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {"type": "string"}
+    }
+  }
+}

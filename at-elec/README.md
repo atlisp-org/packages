@@ -30,6 +30,9 @@
 | `@elec:ai-power-line pts towers` | 折线电杆线，每节点短竖线 + 横担，返回图元表 |
 | `@elec:ai-insert-equip name pt watt circuit` | 按属性模板插入设备块（自动补功率/回路号属性），返回块 ename 或 nil |
 | `@elec:ai-set-equip-attrs ent watt circuit` | 给已有设备块补充/更新功率、回路号属性，返回块 ename 或 nil |
+| `@elec:ai-imv-normalize text` | 解析标准化 CSV/TSV 设备表文本，返回 `status/format/columns/input_rows/row_count/valid_rows/rows/issues/error/json`；空文件/坏格式/缺列返回结构化 `error` |
+| `@elec:ai-imv-file path out-json` | 解析设备表文件（UTF-8），`out-json` 非空时写出 JSON 报告；返回结果 alist（含 `source`/`json`/`json_file`） |
+| `@elec:ai-imv-expand-tags spec` | 展开位号区间（`M01-M07`、`QF1-QF5`、`M01-03`），返回位号列表；非法区间保留原 token |
 
 ```lisp
 ;; 全图设备负荷
@@ -65,6 +68,7 @@
 | `ai.lsp` | AI 无交互入口 |
 | `elec-extra.lsp` | 电气辅助（电池连线、电力线，简化版） |
 | `elec-table.lsp` | 回路清单 / 配电箱关联 / BOM 汇总 / 表格落图 / 导入校验 |
+| `elec-imv.lsp` | 设备表（IMV）表头别名归一 / CSV-TSV 解析 / 位号区间展开 / 问题清单 / JSON |
 | `readme-elec.dwg` | |
 | `example-elec.dwg` | |
 | `开关.dwg` / `插座.dwg` / `灯具.dwg` / `配电箱.dwg` / `断路器.dwg` / `电表.dwg` | 随包内置设备最小图块库（F3） |
@@ -229,3 +233,58 @@ CAD 真机 MCP 验证（AutoCAD 24.1s 临时文档，未保存）：炸开 `read
 ;; 修改已有设备的功率与回路号
 (@elec:ai-set-equip-attrs (car (entsel)) 60 "WL-02")
 ```
+
+## 设备表（IMV）标准化与位号区间展开（EQ-P1-5，0.2.0）
+
+`elec-imv.lsp` 提供设备表 CSV/TSV 标准化入口，供负荷统计、回路表与表格生成复用：
+
+- 表头中英别名归一：位号/代号/TAG、名称/设备/NAME、型号/规格/MODEL、功率/POWER(KW 换算 W)、
+  控制方式/CONTROL、安全分类/SAFETY、数量/QTY、回路号/CIRCUIT、安装位置/LOCATION、备注/REMARK。
+- CSV/TSV 支持引号字段、`""` 转义、CRLF、UTF-8/BOM；记录原始行号；列数不匹配的非法行
+  保留并报 `MALFORMED_ROW`，多余单元格保留在 `列N` 字段，不静默截断。
+- 位号区间展开：`M01-M07`、`QF1-QF5`、`M1-M10`、`QF-1-QF-5`、`M01-03`；支持多段规格以
+  `; , 、` 分隔；倒置/过大区间保留原 token 并报 `BAD_RANGE`/`RANGE_TOO_LARGE`。
+- 问题清单：`DUPLICATE_TAG`（重号）、`MISSING_CONTROL`、`MISSING_POWER`、`BAD_POWER`、
+  `AMBIGUOUS_SAFETY`（安全分类空/待定/未知/其他等模糊值）、`MISSING_TAG`、
+  `MISSING_COLUMN`、`MALFORMED_ROW`、`BAD_QUANTITY`、`UNKNOWN_COLUMN`、`DUPLICATE_HEADER`。
+- 结构化错误：空文件 `EMPTY_FILE`、未闭合引号 `MALFORMED_CSV`、缺必需列 `MISSING_COLUMNS`、
+  文件不可读 `FILE_NOT_FOUND`，返回 `status="error"` + `error` alist，不抛异常。
+- 输出：标准化行表 `rows`（全字段 alist）、`issues` 问题清单与稳定 JSON 字符串 `json`；
+  `@elec:ai-imv-file` 可同步写出 JSON 报告文件。
+
+```lisp
+(@elec:ai-imv-normalize "位号,名称,功率,控制方式\nM01-M03,灯,40,手动")
+(@elec:ai-imv-expand-tags "QF1-QF5")
+(@elec:ai-imv-file "C:/data/equip.tsv" "C:/data/equip.report.json")
+```
+
+夹具位于 `tests/fixtures/imv/`（中文/英文表头、CSV/TSV、区间位号、重号/缺列/非法行、
+空文件、坏格式、UTF-8 BOM）；自测见 `at-elec/test.lsp` 的 `(@elec:test-imv)`。
+
+## 电气联锁离线状态机校验（EQ-P2-1，0.2.1）
+
+`elec-interlock.lsp` 提供离线联锁状态机校验入口，不依赖 CAD 图形，适合在改图/出图前
+批量验证控制逻辑夹具：
+
+- 规则（字符串键 alist）：`direction_change_delay_ms`（默认 200）、`estop_latch`、
+  `leakage_latch`、`overtemp_latch`、`reset_requires_conditions_clear`、
+  `estop_reset_requires_release`（布尔默认 T）。
+- 动作：`forward` / `reverse` / `stop` / `reset` / `estop` / `estop_release` /
+  `leakage_trip` / `leakage_clear` / `overtemp` / `overtemp_clear` / `tick`（`tick` 需非负 `ms`）。
+- 模拟结果：每步 `ok/code/message`（`OK`、`ESTOP_TRIP`、`DENIED_TRIP`、`INTERLOCK_REVERSAL`、
+  `INTERLOCK_DELAY`、`ESTOP_PRESSED`、`LEAKAGE_ACTIVE`、`OVERTEMP_ACTIVE` 等）与输出快照
+  `motor_fwd/motor_rev/trip/alarm`，最终 `final` 状态；双方向输出互锁恒成立。
+- 非法规则/动作返回 `status="error"` + `error.code`，不抛异常、不影响既有命令。
+
+```lisp
+(@elec:ai-interlock-simulate nil '("forward" "estop" "forward" "estop_release" "reset" "forward"))
+(@elec:ai-interlock-selftest)
+```
+
+```bash
+python3 scripts/validate_electrical_interlock.py --self-test
+python3 scripts/test_validate_electrical_interlock.py
+```
+
+夹具位于 `tests/fixtures/interlock/cases.json`（正常/异常/边界/非法输入）；
+自测见 `at-elec/test.lsp` 的 `(@elec:test-interlock)`。

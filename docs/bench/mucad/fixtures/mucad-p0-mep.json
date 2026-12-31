@@ -1,0 +1,289 @@
+{
+  "schema": "atlisp.mucad-fixture.v1",
+  "id": "mucad-p0-mep",
+  "category": "mep",
+  "title": "水电点位（卧室/客厅/卫生间/厨房强弱电与给排水）",
+  "description": "合成水电点位夹具：按空间规则布置插座/开关/灯具/给水/排水点，含高度、数量、避让与跳过原因。",
+  "source": "synthetic_offline",
+  "units": "mm",
+  "scale": "1:50",
+  "parent_fixture": "mucad-p0-plan",
+  "p0_capabilities": [
+    "@elec:ai-place-points",
+    "@wsad:ai-place-points"
+  ],
+  "input": {
+    "base_plan": "mucad-p0-plan",
+    "rooms": [
+      {
+        "name": "主卧",
+        "rect": [
+          4800,
+          0,
+          8400,
+          3600
+        ],
+        "kind": "卧室"
+      },
+      {
+        "name": "客厅",
+        "rect": [
+          0,
+          0,
+          4800,
+          3600
+        ],
+        "kind": "客厅"
+      },
+      {
+        "name": "卫生间",
+        "rect": [
+          3000,
+          3600,
+          4800,
+          6000
+        ],
+        "kind": "卫生间"
+      },
+      {
+        "name": "厨房",
+        "rect": [
+          0,
+          3600,
+          3000,
+          6000
+        ],
+        "kind": "厨房"
+      }
+    ],
+    "obstacles": [
+      {
+        "room": "客厅",
+        "rect": [
+          300,
+          600,
+          2400,
+          1500
+        ],
+        "kind": "沙发"
+      },
+      {
+        "room": "主卧",
+        "rect": [
+          5400,
+          1200,
+          7200,
+          3300
+        ],
+        "kind": "双人床"
+      }
+    ],
+    "rules": {
+      "electrical": [
+        {
+          "type": "五孔插座",
+          "room_kind": "卧室",
+          "height": 300,
+          "count": 2
+        },
+        {
+          "type": "空调插座",
+          "room_kind": "卧室",
+          "height": 2200,
+          "count": 1
+        },
+        {
+          "type": "五孔插座",
+          "room_kind": "客厅",
+          "height": 300,
+          "count": 3
+        },
+        {
+          "type": "开关",
+          "room_kind": "客厅",
+          "height": 1300,
+          "count": 1
+        },
+        {
+          "type": "防水插座",
+          "room_kind": "卫生间",
+          "height": 1300,
+          "count": 1
+        },
+        {
+          "type": "五孔插座",
+          "room_kind": "厨房",
+          "height": 1100,
+          "count": 2
+        }
+      ],
+      "plumbing": [
+        {
+          "type": "给水点",
+          "room_kind": "卫生间",
+          "height": 500,
+          "count": 2
+        },
+        {
+          "type": "排水点",
+          "room_kind": "卫生间",
+          "height": 0,
+          "count": 1
+        },
+        {
+          "type": "给水点",
+          "room_kind": "厨房",
+          "height": 450,
+          "count": 1
+        },
+        {
+          "type": "排水点",
+          "room_kind": "厨房",
+          "height": 0,
+          "count": 1
+        }
+      ]
+    }
+  },
+  "expected": {
+    "layers": [
+      "E-POINT",
+      "E-WIRE",
+      "P-WATER",
+      "P-DRAIN"
+    ],
+    "entities": [
+      {
+        "kind": "outlet",
+        "name": "五孔插座",
+        "room": "主卧",
+        "layer": "E-POINT"
+      },
+      {
+        "kind": "outlet",
+        "name": "空调插座",
+        "room": "主卧",
+        "layer": "E-POINT"
+      },
+      {
+        "kind": "switch",
+        "name": "开关",
+        "room": "客厅",
+        "layer": "E-POINT"
+      },
+      {
+        "kind": "outlet",
+        "name": "防水插座",
+        "room": "卫生间",
+        "layer": "E-POINT"
+      },
+      {
+        "kind": "water",
+        "name": "给水点",
+        "room": "厨房",
+        "layer": "P-WATER"
+      },
+      {
+        "kind": "drain",
+        "name": "排水点",
+        "room": "厨房",
+        "layer": "P-DRAIN"
+      }
+    ],
+    "points": [
+      {
+        "type": "五孔插座",
+        "room": "主卧",
+        "height": 300,
+        "count": 2
+      },
+      {
+        "type": "空调插座",
+        "room": "主卧",
+        "height": 2200,
+        "count": 1
+      },
+      {
+        "type": "五孔插座",
+        "room": "客厅",
+        "height": 300,
+        "count": 3
+      },
+      {
+        "type": "开关",
+        "room": "客厅",
+        "height": 1300,
+        "count": 1
+      },
+      {
+        "type": "防水插座",
+        "room": "卫生间",
+        "height": 1300,
+        "count": 1
+      },
+      {
+        "type": "五孔插座",
+        "room": "厨房",
+        "height": 1100,
+        "count": 2
+      },
+      {
+        "type": "给水点",
+        "room": "卫生间",
+        "height": 500,
+        "count": 2
+      },
+      {
+        "type": "排水点",
+        "room": "卫生间",
+        "height": 0,
+        "count": 1
+      },
+      {
+        "type": "给水点",
+        "room": "厨房",
+        "height": 450,
+        "count": 1
+      },
+      {
+        "type": "排水点",
+        "room": "厨房",
+        "height": 0,
+        "count": 1
+      }
+    ],
+    "texts": [
+      "主卧",
+      "客厅",
+      "卫生间",
+      "厨房"
+    ],
+    "issues": []
+  },
+  "thresholds": {
+    "layers_recall": 1.0,
+    "layers_precision": 1.0,
+    "entities_recall": 1.0,
+    "entities_precision": 1.0,
+    "points_recall": 1.0,
+    "points_precision": 1.0,
+    "texts_recall": 1.0
+  },
+  "negative_cases": [
+    {
+      "id": "no-base-block",
+      "description": "缺少基准图块",
+      "expect": "跳过该房间并报告原因"
+    },
+    {
+      "id": "invalid-rule",
+      "description": "非法高度/数量规则",
+      "expect": "拒绝规则并返回错误"
+    },
+    {
+      "id": "obstacle-collision",
+      "description": "点位与家具障碍重叠",
+      "expect": "自动避让，0 重叠"
+    }
+  ]
+}

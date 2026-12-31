@@ -179,18 +179,34 @@
 
 ;; ==================== 通用工具：填充/图层 ====================
 
-(defun mi-hatch (ent pat scale / h)
-  "单外边界填充，返回填充图元名"
-  (setq h (entity:addhatch (list ent) nil pat))
-  (if scale (vla-put-patternscale h scale))
-  (vlax-vla-object->ename h)
+(defun mi-hatch (ent pat scale / h ok)
+  "单外边界填充，返回填充图元名（图案不可用时回退 ANSI31/SOLID）。"
+  (setq h (vl-catch-all-apply 'entity:addhatch (list (list ent) nil pat)))
+  (if (or (vl-catch-all-error-p h) (null h))
+    (progn
+      (setq h (vl-catch-all-apply 'entity:addhatch (list (list ent) nil "ANSI31")))
+      (if (or (vl-catch-all-error-p h) (null h))
+        (setq h (vl-catch-all-apply 'entity:addhatch (list (list ent) nil "SOLID"))))))
+  (if (or (vl-catch-all-error-p h) (null h))
+    nil
+    (progn
+      (setq ok (vl-catch-all-apply 'vla-put-patternscale (list h scale)))
+      (vlax-vla-object->ename h)))
 )
 
 (defun mi-hatch-ring (out-ent in-ent pat scale / h)
-  "环带填充（外边界+内边界），返回填充图元名"
-  (setq h (entity:addhatch (list out-ent) (list in-ent) pat))
-  (if scale (vla-put-patternscale h scale))
-  (vlax-vla-object->ename h)
+  "环带填充（外边界+内边界），返回填充图元名（图案不可用时回退 ANSI31/SOLID）。"
+  (setq h (vl-catch-all-apply 'entity:addhatch (list (list out-ent) (list in-ent) pat)))
+  (if (or (vl-catch-all-error-p h) (null h))
+    (progn
+      (setq h (vl-catch-all-apply 'entity:addhatch (list (list out-ent) (list in-ent) "ANSI31")))
+      (if (or (vl-catch-all-error-p h) (null h))
+        (setq h (vl-catch-all-apply 'entity:addhatch (list (list out-ent) (list in-ent) "SOLID"))))))
+  (if (or (vl-catch-all-error-p h) (null h))
+    nil
+    (progn
+      (if scale (vl-catch-all-apply 'vla-put-patternscale (list h scale)))
+      (vlax-vla-object->ename h)))
 )
 
 (defun mi-fill-spec (kind)

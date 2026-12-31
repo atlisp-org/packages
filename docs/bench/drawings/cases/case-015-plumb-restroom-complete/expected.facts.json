@@ -1,0 +1,672 @@
+{
+  "schema": "atlisp.drawing-facts.v1",
+  "generated": "2026-12-30T10:00:00+08:00",
+  "source": {
+    "drawing": "case-015-plumb-restroom-complete.dwg",
+    "path": null,
+    "units": "mm",
+    "scale": "1:100",
+    "cad_platform": "synthetic",
+    "cad_version": "bench-v1",
+    "extractor": "synthetic",
+    "extractor_version": "1.0.0",
+    "privacy": {}
+  },
+  "summary": {
+    "entity_count": 26,
+    "layer_count": 7,
+    "block_count": 4,
+    "frame_count": 5,
+    "text_count": 9,
+    "dimension_count": 6,
+    "table_count": 2,
+    "room_count": 0,
+    "door_count": 0,
+    "window_count": 0,
+    "issue_count": 0
+  },
+  "frames": [
+    {
+      "name": "TK-A3-01",
+      "handle": "2000",
+      "layout": "Layout-Catalog",
+      "bbox": [
+        0,
+        0,
+        420,
+        297
+      ],
+      "scale": "1:100",
+      "titleblock": {
+        "图号": "P-001",
+        "图名": "图纸目录",
+        "比例": "1:100",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      },
+      "confidence": 1.0
+    },
+    {
+      "name": "TK-A3-02",
+      "handle": "2001",
+      "layout": "Layout-Plan",
+      "bbox": [
+        450,
+        0,
+        870,
+        297
+      ],
+      "scale": "1:100",
+      "titleblock": {
+        "图号": "P-101",
+        "图名": "给排水平面图",
+        "比例": "1:100",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      },
+      "confidence": 1.0
+    },
+    {
+      "name": "TK-A3-03",
+      "handle": "2002",
+      "layout": "Layout-System",
+      "bbox": [
+        900,
+        0,
+        1320,
+        297
+      ],
+      "scale": "1:100",
+      "titleblock": {
+        "图号": "P-201",
+        "图名": "排水系统图",
+        "比例": "1:100",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      },
+      "confidence": 1.0
+    },
+    {
+      "name": "TK-A3-04",
+      "handle": "2003",
+      "layout": "Layout-Detail",
+      "bbox": [
+        1350,
+        0,
+        1770,
+        297
+      ],
+      "scale": "1:20",
+      "titleblock": {
+        "图号": "P-301",
+        "图名": "卫生间大样图",
+        "比例": "1:20",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      },
+      "confidence": 1.0
+    },
+    {
+      "name": "TK-A3-05",
+      "handle": "2004",
+      "layout": "Layout-Schedule",
+      "bbox": [
+        1800,
+        0,
+        2220,
+        297
+      ],
+      "scale": "1:50",
+      "titleblock": {
+        "图号": "P-401",
+        "图名": "设备材料表",
+        "比例": "1:50",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      },
+      "confidence": 1.0
+    }
+  ],
+  "layers": [
+    {
+      "name": "PIPE",
+      "color": 4,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 4,
+      "category": "plumb"
+    },
+    {
+      "name": "PLUMB",
+      "color": 3,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 4,
+      "category": "plumb"
+    },
+    {
+      "name": "ROOM",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 1,
+      "category": "annotation"
+    },
+    {
+      "name": "TEXT",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 9,
+      "category": "annotation"
+    },
+    {
+      "name": "DIM",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 6,
+      "category": "annotation"
+    },
+    {
+      "name": "TABLE",
+      "color": 7,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 2,
+      "category": "table"
+    },
+    {
+      "name": "TITLE",
+      "color": 7,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 5,
+      "category": "titleblock"
+    }
+  ],
+  "entities": [
+    {
+      "type": "INSERT",
+      "handle": "2000",
+      "layer": "TITLE",
+      "space": "Layout-Catalog",
+      "block": "TK-A3",
+      "attribs": {
+        "图号": "P-001",
+        "图名": "图纸目录"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "2001",
+      "layer": "TITLE",
+      "space": "Layout-Plan",
+      "block": "TK-A3",
+      "attribs": {
+        "图号": "P-101",
+        "图名": "给排水平面图"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "2002",
+      "layer": "TITLE",
+      "space": "Layout-System",
+      "block": "TK-A3",
+      "attribs": {
+        "图号": "P-201",
+        "图名": "排水系统图"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "2003",
+      "layer": "TITLE",
+      "space": "Layout-Detail",
+      "block": "TK-A3",
+      "attribs": {
+        "图号": "P-301",
+        "图名": "卫生间大样图"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "2004",
+      "layer": "TITLE",
+      "space": "Layout-Schedule",
+      "block": "TK-A3",
+      "attribs": {
+        "图号": "P-401",
+        "图名": "设备材料表"
+      }
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "2005",
+      "layer": "WALL",
+      "space": "Model",
+      "bbox": [
+        0,
+        0,
+        3600,
+        6000
+      ]
+    },
+    {
+      "type": "INSERT",
+      "handle": "2006",
+      "layer": "PIPE",
+      "block": "JL1",
+      "attribs": {
+        "规格": "DN50"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "2007",
+      "layer": "PIPE",
+      "block": "WL1",
+      "attribs": {
+        "规格": "DN100"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "2008",
+      "layer": "PLUMB",
+      "block": "FL1",
+      "attribs": {
+        "规格": "DN50"
+      }
+    },
+    {
+      "type": "TEXT",
+      "handle": "2009",
+      "layer": "TEXT",
+      "text": "给水立管JL1"
+    },
+    {
+      "type": "TEXT",
+      "handle": "200A",
+      "layer": "TEXT",
+      "text": "排水立管WL1"
+    },
+    {
+      "type": "TEXT",
+      "handle": "200B",
+      "layer": "TEXT",
+      "text": "地漏"
+    },
+    {
+      "type": "TEXT",
+      "handle": "200C",
+      "layer": "TEXT",
+      "text": "DN50"
+    },
+    {
+      "type": "TEXT",
+      "handle": "200D",
+      "layer": "TEXT",
+      "text": "JL1"
+    },
+    {
+      "type": "TEXT",
+      "handle": "200E",
+      "layer": "TEXT",
+      "text": "WL1"
+    },
+    {
+      "type": "TEXT",
+      "handle": "200F",
+      "layer": "TEXT",
+      "text": "FL1"
+    },
+    {
+      "type": "TEXT",
+      "handle": "2010",
+      "layer": "TEXT",
+      "text": "3600"
+    },
+    {
+      "type": "TEXT",
+      "handle": "2011",
+      "layer": "TEXT",
+      "text": "6000"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "2012",
+      "layer": "DIM"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "2013",
+      "layer": "DIM"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "2014",
+      "layer": "DIM"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "2015",
+      "layer": "DIM"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "2016",
+      "layer": "DIM"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "2017",
+      "layer": "DIM"
+    },
+    {
+      "type": "ACAD_TABLE",
+      "handle": "2019",
+      "layer": "TABLE"
+    },
+    {
+      "type": "ACAD_TABLE",
+      "handle": "201A",
+      "layer": "TABLE"
+    }
+  ],
+  "blocks": [
+    {
+      "name": "TK-A3",
+      "count": 5,
+      "layer": "TITLE",
+      "has_attributes": true,
+      "attrib_tags": [
+        "图号",
+        "图名",
+        "比例",
+        "日期",
+        "版次",
+        "设计"
+      ]
+    },
+    {
+      "name": "JL1",
+      "count": 1,
+      "layer": "PIPE",
+      "has_attributes": true,
+      "attrib_tags": [
+        "规格"
+      ]
+    },
+    {
+      "name": "WL1",
+      "count": 1,
+      "layer": "PIPE",
+      "has_attributes": true,
+      "attrib_tags": [
+        "规格"
+      ]
+    },
+    {
+      "name": "FL1",
+      "count": 4,
+      "layer": "PLUMB",
+      "has_attributes": true,
+      "attrib_tags": [
+        "规格"
+      ]
+    }
+  ],
+  "texts": [
+    {
+      "handle": "2009",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "给水立管JL1",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "200A",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "排水立管WL1",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "200B",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "地漏",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "200C",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "DN50",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "200D",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "JL1",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "200E",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "WL1",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "200F",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "FL1",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "2010",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "3600",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "2011",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "6000",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    }
+  ],
+  "tables": [
+    {
+      "handle": "2019",
+      "layer": "TABLE",
+      "name": "图纸目录",
+      "row_count": 6,
+      "col_count": 3,
+      "rows": [
+        [
+          "序号",
+          "图号",
+          "图名"
+        ],
+        [
+          "1",
+          "P-001",
+          "图纸目录"
+        ],
+        [
+          "2",
+          "P-101",
+          "给排水平面图"
+        ],
+        [
+          "3",
+          "P-201",
+          "排水系统图"
+        ],
+        [
+          "4",
+          "P-301",
+          "卫生间大样图"
+        ],
+        [
+          "5",
+          "P-401",
+          "设备材料表"
+        ]
+      ],
+      "source": "ACAD_TABLE"
+    },
+    {
+      "handle": "201A",
+      "layer": "TABLE",
+      "name": "设备材料表",
+      "row_count": 5,
+      "col_count": 4,
+      "rows": [
+        [
+          "编号",
+          "名称",
+          "规格",
+          "数量"
+        ],
+        [
+          "JL1",
+          "给水立管",
+          "DN50",
+          "1"
+        ],
+        [
+          "WL1",
+          "排水立管",
+          "DN100",
+          "1"
+        ],
+        [
+          "FL1",
+          "地漏",
+          "DN50",
+          "4"
+        ],
+        [
+          "DN50",
+          "给水管",
+          "DN50",
+          "30"
+        ]
+      ],
+      "source": "ACAD_TABLE"
+    }
+  ],
+  "dimensions": [
+    {
+      "handle": "2012",
+      "layer": "DIM",
+      "type": "RotatedDimension",
+      "key": "开间",
+      "text": "3600",
+      "measured": 3600,
+      "x": 1000,
+      "y": -500
+    },
+    {
+      "handle": "2013",
+      "layer": "DIM",
+      "type": "RotatedDimension",
+      "key": "进深",
+      "text": "6000",
+      "measured": 6000,
+      "x": 1500,
+      "y": -500
+    },
+    {
+      "handle": "2014",
+      "layer": "DIM",
+      "type": "RotatedDimension",
+      "key": "层高",
+      "text": "3600",
+      "measured": 3600,
+      "x": 2000,
+      "y": -500
+    },
+    {
+      "handle": "2015",
+      "layer": "DIM",
+      "type": "RotatedDimension",
+      "key": "给水管径",
+      "text": "50",
+      "measured": 50,
+      "x": 2500,
+      "y": -500
+    },
+    {
+      "handle": "2016",
+      "layer": "DIM",
+      "type": "RotatedDimension",
+      "key": "排水管径",
+      "text": "100",
+      "measured": 100,
+      "x": 3000,
+      "y": -500
+    },
+    {
+      "handle": "2017",
+      "layer": "DIM",
+      "type": "RotatedDimension",
+      "key": "立管高度",
+      "text": "14400",
+      "measured": 14400,
+      "x": 3500,
+      "y": -500
+    }
+  ],
+  "rooms": [],
+  "doors": [],
+  "windows": [],
+  "grids": [],
+  "issues": [],
+  "provenance": {
+    "pipeline": "synthetic-complete-drawing-set",
+    "vision_used": false,
+    "model": "",
+    "extractor_version": "1.0.0",
+    "note": "合成完整施工图基准，自检结果，不替代专业审查"
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "id": "case-015-plumb-restroom-complete",
+  "name": "成套施工图（给排水）：给排水平面/排水系统图/大样/设备材料表/目录",
+  "benchmark_kind": "complete_construction_drawing",
+  "industry": "plumb",
+  "drawing_types": [
+    "catalog",
+    "plan",
+    "system",
+    "detail",
+    "schedule"
+  ],
+  "description": "5 张 A3 成套给排水施工图：图纸目录 P-001、给排水平面图 P-101、排水系统图 P-201、卫生间大样图 P-301、设备材料表 P-401；含独立源尺寸（开间 3600/进深 6000/层高 3600/给水管径 50/排水管径 100/立管高度 14400）。",
+  "drawing": "case-015-plumb-restroom-complete.dwg（本地合成成套样本，不入库）",
+  "expected_facts": "expected.facts.json",
+  "source_dimensions": "source-dimensions.json",
+  "required_checks": [
+    "sheet.required_present",
+    "sheet.titleblock_fields",
+    "sheet.unique_numbers",
+    "sheet.layout_assigned",
+    "annotation.dimensions_from_source",
+    "annotation.required_texts",
+    "table.required_present",
+    "annotation.plumb_labels",
+    "table.rows_match",
+    "table.schedule_matches_drawing",
+    "consistency.catalog_titleblock",
+    "consistency.dimension_text_measured",
+    "consistency.source_dimensions",
+    "delivery.issues_precision_recall",
+    "delivery.layout_delivery",
+    "delivery.provenance",
+    "delivery.summary_exact"
+  ],
+  "required_labels": [
+    "给水立管JL1",
+    "排水立管WL1",
+    "地漏",
+    "DN50"
+  ],
+  "required_tables": [
+    "图纸目录",
+    "设备材料表"
+  ],
+  "sheets": [
+    {
+      "id": "S01",
+      "number": "P-001",
+      "name": "图纸目录",
+      "type": "catalog",
+      "scale": "1:100",
+      "layout": "Layout-Catalog",
+      "required": true,
+      "titleblock": {
+        "图号": "P-001",
+        "图名": "图纸目录",
+        "比例": "1:100",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      }
+    },
+    {
+      "id": "S02",
+      "number": "P-101",
+      "name": "给排水平面图",
+      "type": "plan",
+      "scale": "1:100",
+      "layout": "Layout-Plan",
+      "required": true,
+      "titleblock": {
+        "图号": "P-101",
+        "图名": "给排水平面图",
+        "比例": "1:100",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      }
+    },
+    {
+      "id": "S03",
+      "number": "P-201",
+      "name": "排水系统图",
+      "type": "system",
+      "scale": "1:100",
+      "layout": "Layout-System",
+      "required": true,
+      "titleblock": {
+        "图号": "P-201",
+        "图名": "排水系统图",
+        "比例": "1:100",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      }
+    },
+    {
+      "id": "S04",
+      "number": "P-301",
+      "name": "卫生间大样图",
+      "type": "detail",
+      "scale": "1:20",
+      "layout": "Layout-Detail",
+      "required": true,
+      "titleblock": {
+        "图号": "P-301",
+        "图名": "卫生间大样图",
+        "比例": "1:20",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      }
+    },
+    {
+      "id": "S05",
+      "number": "P-401",
+      "name": "设备材料表",
+      "type": "schedule",
+      "scale": "1:50",
+      "layout": "Layout-Schedule",
+      "required": true,
+      "titleblock": {
+        "图号": "P-401",
+        "图名": "设备材料表",
+        "比例": "1:50",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      }
+    }
+  ],
+  "thresholds": {
+    "summary_exact": true,
+    "layers_recall": 1.0,
+    "texts_recall": 1.0,
+    "titleblock_recall": 1.0,
+    "tables_recall": 1.0,
+    "issues_precision": 1.0,
+    "issues_recall": 1.0,
+    "issues_f1": 1.0,
+    "sheet": 1.0,
+    "annotation": 1.0,
+    "table": 1.0,
+    "consistency": 1.0,
+    "delivery": 1.0
+  },
+  "notes": [
+    "完整施工图基准套图：每套 ≥4 张图，含图框/图签/图纸目录/布局声明",
+    "独立源尺寸来自 source-dimensions.json（任务书/设计规格），禁止从输出 facts 反填",
+    "期望事实为合成数据，仅用于评测脚本与契约自检，自检结果不替代专业审查"
+  ]
+}

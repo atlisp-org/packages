@@ -1,0 +1,856 @@
+{
+  "schema": "atlisp.drawing-facts.v1",
+  "generated": "2026-12-30T10:00:00+08:00",
+  "source": {
+    "drawing": "case-012-arch-office-complete.dwg",
+    "path": null,
+    "units": "mm",
+    "scale": "1:100",
+    "cad_platform": "synthetic",
+    "cad_version": "bench-v1",
+    "extractor": "synthetic",
+    "extractor_version": "1.0.0",
+    "privacy": {}
+  },
+  "summary": {
+    "entity_count": 34,
+    "layer_count": 8,
+    "block_count": 4,
+    "frame_count": 5,
+    "text_count": 10,
+    "dimension_count": 6,
+    "table_count": 2,
+    "room_count": 3,
+    "door_count": 2,
+    "window_count": 2,
+    "issue_count": 0
+  },
+  "frames": [
+    {
+      "name": "TK-A3-01",
+      "handle": "2000",
+      "layout": "Layout-Catalog",
+      "bbox": [
+        0,
+        0,
+        420,
+        297
+      ],
+      "scale": "1:100",
+      "titleblock": {
+        "图号": "A-001",
+        "图名": "图纸目录",
+        "比例": "1:100",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      },
+      "confidence": 1.0
+    },
+    {
+      "name": "TK-A3-02",
+      "handle": "2001",
+      "layout": "Layout-Plan",
+      "bbox": [
+        450,
+        0,
+        870,
+        297
+      ],
+      "scale": "1:100",
+      "titleblock": {
+        "图号": "A-101",
+        "图名": "一层平面图",
+        "比例": "1:100",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      },
+      "confidence": 1.0
+    },
+    {
+      "name": "TK-A3-03",
+      "handle": "2002",
+      "layout": "Layout-Elevation",
+      "bbox": [
+        900,
+        0,
+        1320,
+        297
+      ],
+      "scale": "1:100",
+      "titleblock": {
+        "图号": "A-201",
+        "图名": "南立面图",
+        "比例": "1:100",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      },
+      "confidence": 1.0
+    },
+    {
+      "name": "TK-A3-04",
+      "handle": "2003",
+      "layout": "Layout-Section",
+      "bbox": [
+        1350,
+        0,
+        1770,
+        297
+      ],
+      "scale": "1:100",
+      "titleblock": {
+        "图号": "A-301",
+        "图名": "1-1剖面图",
+        "比例": "1:100",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      },
+      "confidence": 1.0
+    },
+    {
+      "name": "TK-A3-05",
+      "handle": "2004",
+      "layout": "Layout-Schedule",
+      "bbox": [
+        1800,
+        0,
+        2220,
+        297
+      ],
+      "scale": "1:50",
+      "titleblock": {
+        "图号": "A-401",
+        "图名": "门窗表",
+        "比例": "1:50",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      },
+      "confidence": 1.0
+    }
+  ],
+  "layers": [
+    {
+      "name": "WALL",
+      "color": 7,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 2,
+      "category": "arch"
+    },
+    {
+      "name": "DOOR",
+      "color": 3,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 2,
+      "category": "arch"
+    },
+    {
+      "name": "WINDOW",
+      "color": 4,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 2,
+      "category": "arch"
+    },
+    {
+      "name": "ROOM",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 3,
+      "category": "annotation"
+    },
+    {
+      "name": "TEXT",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 10,
+      "category": "annotation"
+    },
+    {
+      "name": "DIM",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 6,
+      "category": "annotation"
+    },
+    {
+      "name": "TABLE",
+      "color": 7,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 2,
+      "category": "table"
+    },
+    {
+      "name": "TITLE",
+      "color": 7,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 5,
+      "category": "titleblock"
+    }
+  ],
+  "entities": [
+    {
+      "type": "INSERT",
+      "handle": "2000",
+      "layer": "TITLE",
+      "space": "Layout-Catalog",
+      "block": "TK-A3",
+      "attribs": {
+        "图号": "A-001",
+        "图名": "图纸目录"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "2001",
+      "layer": "TITLE",
+      "space": "Layout-Plan",
+      "block": "TK-A3",
+      "attribs": {
+        "图号": "A-101",
+        "图名": "一层平面图"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "2002",
+      "layer": "TITLE",
+      "space": "Layout-Elevation",
+      "block": "TK-A3",
+      "attribs": {
+        "图号": "A-201",
+        "图名": "南立面图"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "2003",
+      "layer": "TITLE",
+      "space": "Layout-Section",
+      "block": "TK-A3",
+      "attribs": {
+        "图号": "A-301",
+        "图名": "1-1剖面图"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "2004",
+      "layer": "TITLE",
+      "space": "Layout-Schedule",
+      "block": "TK-A3",
+      "attribs": {
+        "图号": "A-401",
+        "图名": "门窗表"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "3001",
+      "layer": "DOOR",
+      "block": "M1021",
+      "attribs": {
+        "宽": "1000"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "3002",
+      "layer": "DOOR",
+      "block": "M1521",
+      "attribs": {
+        "宽": "1500"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "3003",
+      "layer": "WINDOW",
+      "block": "C1515",
+      "attribs": {
+        "宽": "1500"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "3004",
+      "layer": "WINDOW",
+      "block": "C1515",
+      "attribs": {
+        "宽": "1500"
+      }
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "2005",
+      "layer": "WALL",
+      "space": "Model",
+      "bbox": [
+        0,
+        0,
+        12000,
+        8000
+      ]
+    },
+    {
+      "type": "INSERT",
+      "handle": "2006",
+      "layer": "DOOR",
+      "block": "M1021",
+      "attribs": {
+        "宽": "1000"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "2007",
+      "layer": "DOOR",
+      "block": "M1521",
+      "attribs": {
+        "宽": "1500"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "2008",
+      "layer": "WINDOW",
+      "block": "C1515",
+      "attribs": {
+        "宽": "1500"
+      }
+    },
+    {
+      "type": "TEXT",
+      "handle": "2009",
+      "layer": "TEXT",
+      "text": "办公室"
+    },
+    {
+      "type": "TEXT",
+      "handle": "200A",
+      "layer": "TEXT",
+      "text": "会议室"
+    },
+    {
+      "type": "TEXT",
+      "handle": "200B",
+      "layer": "TEXT",
+      "text": "门厅"
+    },
+    {
+      "type": "TEXT",
+      "handle": "200C",
+      "layer": "TEXT",
+      "text": "M1021"
+    },
+    {
+      "type": "TEXT",
+      "handle": "200D",
+      "layer": "TEXT",
+      "text": "M1521"
+    },
+    {
+      "type": "TEXT",
+      "handle": "200E",
+      "layer": "TEXT",
+      "text": "C1515"
+    },
+    {
+      "type": "TEXT",
+      "handle": "200F",
+      "layer": "TEXT",
+      "text": "12000"
+    },
+    {
+      "type": "TEXT",
+      "handle": "2010",
+      "layer": "TEXT",
+      "text": "8000"
+    },
+    {
+      "type": "TEXT",
+      "handle": "2011",
+      "layer": "TEXT",
+      "text": "3600"
+    },
+    {
+      "type": "TEXT",
+      "handle": "2012",
+      "layer": "TEXT",
+      "text": "7200"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "2013",
+      "layer": "DIM"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "2014",
+      "layer": "DIM"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "2015",
+      "layer": "DIM"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "2016",
+      "layer": "DIM"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "2017",
+      "layer": "DIM"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "2018",
+      "layer": "DIM"
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "201A",
+      "layer": "ROOM",
+      "bbox": [
+        0,
+        0,
+        6000,
+        8000
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "201B",
+      "layer": "ROOM",
+      "bbox": [
+        6000,
+        0,
+        4000,
+        8000
+      ]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "201C",
+      "layer": "ROOM",
+      "bbox": [
+        10000,
+        0,
+        2000,
+        8000
+      ]
+    },
+    {
+      "type": "ACAD_TABLE",
+      "handle": "201D",
+      "layer": "TABLE"
+    },
+    {
+      "type": "ACAD_TABLE",
+      "handle": "201E",
+      "layer": "TABLE"
+    }
+  ],
+  "blocks": [
+    {
+      "name": "TK-A3",
+      "count": 5,
+      "layer": "TITLE",
+      "has_attributes": true,
+      "attrib_tags": [
+        "图号",
+        "图名",
+        "比例",
+        "日期",
+        "版次",
+        "设计"
+      ]
+    },
+    {
+      "name": "M1021",
+      "count": 1,
+      "layer": "DOOR",
+      "has_attributes": true,
+      "attrib_tags": [
+        "宽"
+      ]
+    },
+    {
+      "name": "M1521",
+      "count": 1,
+      "layer": "DOOR",
+      "has_attributes": true,
+      "attrib_tags": [
+        "宽"
+      ]
+    },
+    {
+      "name": "C1515",
+      "count": 2,
+      "layer": "WINDOW",
+      "has_attributes": true,
+      "attrib_tags": [
+        "宽"
+      ]
+    }
+  ],
+  "texts": [
+    {
+      "handle": "2009",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "办公室",
+      "x": 3000,
+      "y": 4000,
+      "height": 3
+    },
+    {
+      "handle": "200A",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "会议室",
+      "x": 8000,
+      "y": 4000,
+      "height": 3
+    },
+    {
+      "handle": "200B",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "门厅",
+      "x": 11000,
+      "y": 4000,
+      "height": 3
+    },
+    {
+      "handle": "200C",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "M1021",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "200D",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "M1521",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "200E",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "C1515",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "200F",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "12000",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "2010",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "8000",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "2011",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "3600",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "2012",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "7200",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    }
+  ],
+  "tables": [
+    {
+      "handle": "201D",
+      "layer": "TABLE",
+      "name": "图纸目录",
+      "row_count": 6,
+      "col_count": 3,
+      "rows": [
+        [
+          "序号",
+          "图号",
+          "图名"
+        ],
+        [
+          "1",
+          "A-001",
+          "图纸目录"
+        ],
+        [
+          "2",
+          "A-101",
+          "一层平面图"
+        ],
+        [
+          "3",
+          "A-201",
+          "南立面图"
+        ],
+        [
+          "4",
+          "A-301",
+          "1-1剖面图"
+        ],
+        [
+          "5",
+          "A-401",
+          "门窗表"
+        ]
+      ],
+      "source": "ACAD_TABLE"
+    },
+    {
+      "handle": "201E",
+      "layer": "TABLE",
+      "name": "门窗表",
+      "row_count": 4,
+      "col_count": 3,
+      "rows": [
+        [
+          "编号",
+          "名称",
+          "数量"
+        ],
+        [
+          "M1021",
+          "单开门",
+          "1"
+        ],
+        [
+          "M1521",
+          "双开门",
+          "1"
+        ],
+        [
+          "C1515",
+          "普通窗",
+          "2"
+        ]
+      ],
+      "source": "ACAD_TABLE"
+    }
+  ],
+  "dimensions": [
+    {
+      "handle": "2013",
+      "layer": "DIM",
+      "type": "RotatedDimension",
+      "key": "总长",
+      "text": "12000",
+      "measured": 12000,
+      "x": 1000,
+      "y": -500
+    },
+    {
+      "handle": "2014",
+      "layer": "DIM",
+      "type": "RotatedDimension",
+      "key": "总宽",
+      "text": "8000",
+      "measured": 8000,
+      "x": 1500,
+      "y": -500
+    },
+    {
+      "handle": "2015",
+      "layer": "DIM",
+      "type": "RotatedDimension",
+      "key": "层高",
+      "text": "3600",
+      "measured": 3600,
+      "x": 2000,
+      "y": -500
+    },
+    {
+      "handle": "2016",
+      "layer": "DIM",
+      "type": "RotatedDimension",
+      "key": "建筑高度",
+      "text": "7200",
+      "measured": 7200,
+      "x": 2500,
+      "y": -500
+    },
+    {
+      "handle": "2017",
+      "layer": "DIM",
+      "type": "RotatedDimension",
+      "key": "门洞宽度",
+      "text": "1000",
+      "measured": 1000,
+      "x": 3000,
+      "y": -500
+    },
+    {
+      "handle": "2018",
+      "layer": "DIM",
+      "type": "RotatedDimension",
+      "key": "窗洞宽度",
+      "text": "1500",
+      "measured": 1500,
+      "x": 3500,
+      "y": -500
+    }
+  ],
+  "rooms": [
+    {
+      "id": "R1",
+      "name": "办公室",
+      "handle": "201A",
+      "layer": "ROOM",
+      "area": 48.0,
+      "bbox": [
+        0,
+        0,
+        6000,
+        8000
+      ],
+      "confidence": 1.0
+    },
+    {
+      "id": "R2",
+      "name": "会议室",
+      "handle": "201B",
+      "layer": "ROOM",
+      "area": 32.0,
+      "bbox": [
+        6000,
+        0,
+        4000,
+        8000
+      ],
+      "confidence": 1.0
+    },
+    {
+      "id": "R3",
+      "name": "门厅",
+      "handle": "201C",
+      "layer": "ROOM",
+      "area": 16.0,
+      "bbox": [
+        10000,
+        0,
+        2000,
+        8000
+      ],
+      "confidence": 1.0
+    }
+  ],
+  "doors": [
+    {
+      "handle": "3001",
+      "type": "M1021",
+      "layer": "DOOR",
+      "width": 1000,
+      "bbox": [
+        1000,
+        0,
+        2000,
+        0
+      ],
+      "room": "办公室",
+      "width_source": "attribute"
+    },
+    {
+      "handle": "3002",
+      "type": "M1521",
+      "layer": "DOOR",
+      "width": 1500,
+      "bbox": [
+        6000,
+        0,
+        7500,
+        0
+      ],
+      "room": "会议室",
+      "width_source": "attribute"
+    }
+  ],
+  "windows": [
+    {
+      "handle": "3003",
+      "type": "C1515",
+      "layer": "WINDOW",
+      "width": 1500,
+      "bbox": [
+        3500,
+        0,
+        5000,
+        0
+      ],
+      "room": "办公室",
+      "width_source": "attribute"
+    },
+    {
+      "handle": "3004",
+      "type": "C1515",
+      "layer": "WINDOW",
+      "width": 1500,
+      "bbox": [
+        8000,
+        0,
+        9500,
+        0
+      ],
+      "room": "会议室",
+      "width_source": "attribute"
+    }
+  ],
+  "grids": [],
+  "issues": [],
+  "provenance": {
+    "pipeline": "synthetic-complete-drawing-set",
+    "vision_used": false,
+    "model": "",
+    "extractor_version": "1.0.0",
+    "note": "合成完整施工图基准，自检结果，不替代专业审查"
+  }
+}

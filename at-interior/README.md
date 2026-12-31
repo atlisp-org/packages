@@ -194,3 +194,28 @@ CAD 命令行：`@I at-interior`，或
 
 `combo` 为门+侧窗组合（门宽取 900 与总宽一半的较小值），mini_znmf 合并到此入口。
 成功返回图元表，尺寸无效返回 `nil` 并 `princ` 提示；图层 `mi-mf`。
+
+## 剖面节点构造生成器（node.lsp，MUCAD-P1-2）
+
+统一节点生成入口：12 类节点参数化生成、自动材料标注与图例、生成后几何/图层/标注校验、
+参数越界拒绝、字高/图例随出图比例（`scale` 为比例分母，1:scale）。
+
+| 函数 | 参数 | 说明 |
+|---|---|---|
+| `at-interior:ai-node` | `kind p1 p2 opts` | 统一节点生成入口；kind：`glass`/`stone`/`wood`/`hard-pack`/`keel`/`steel`/`angle`/`weld`/`drawer`/`linear-light`/`embed-plate`/`layers`（支持中文别名）；opts 字符串键 alist（thk/base-thk/spacing/gap/height/layers/materials/typ/leg/...、scale、text-h、annotate、legend、legend-pt）；成功返回含 entities/geometry/annotations/legend/materials/validation 的结果 alist，参数越界或未知类型返回 nil 且不生成图元 |
+| `at-interior:ai-node-audit` | `ents opts` | 校验节点图元几何/图层/标注，返回 ok/geometry_ok/layer_ok/annotation_ok/layers/bbox/text_count/errors |
+| `at-interior:ai-node-search` | `kw opts` | 统一检索内置节点类型、std-details 标准节点与 at-library 图库（复用 `std:ai-search`/`at-library:ai-search-all`） |
+| `at-interior:ai-node-insert` | `ref pt scale opts` | 插入 std-details 标准节点或图库符号（复用 `at-library:ai-standard-node`/`std:insert`/`library:search`+`library:insert`/`at-library:ai-insert-with-attrs`），返回来源/版本/图元/校验，缺失显式降级 |
+| `at-interior:ai-node-section-link` | `kind cut-p1 cut-p2 detail-pt opts` | 平面剖切联动：绘制剖切符/剖面号（复用 `at-arch:ai-section-cut`/`ai-section-mark`，不可用时降级）并在 detail-pt 生成节点 |
+
+```lisp
+(at-interior:ai-node "stone" '(0 0) '(800 0) '(("thk" . 20) ("scale" . 10)))
+(at-interior:ai-node "keel" '(0 0) '(3000 0) '(("height" . 3000) ("spacing" . 600)))
+(at-interior:ai-node "layers" '(0 0) '(3000 0) '(("layers" . (20 30 50)) ("materials" . ("stone" "conc" "ply"))))
+(at-interior:ai-node-audit (at-interior:ai-sec-wood '(0 0) '(1000 0) 18 "ply") nil)
+(at-interior:ai-node-search "铺装" '(("limit" . 10)))
+(at-interior:ai-node-insert "PAV-TPZ-PED-001" '(0 0 0) 1.0 nil)
+(at-interior:ai-node-section-link "stone" '(0 0) '(3000 0) '(0 5000) '(("thk" . 20)))
+```
+
+自测脚本：CAD 中加载 `tests/detail-nodes.lsp` 后运行 `(@tests:detail-nodes-run)`。

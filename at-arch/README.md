@@ -463,3 +463,26 @@ C(%) = (A窗 / A地) × τ × θ × η × 100
 (@arch:ai-stairs '(0 0) 1200 3000 10 0 nil)
 (@arch:ai-opening '(0 0) '(1200 600) nil)
 ```
+
+## AI 调用：建筑平面施工图组合（CD-P0-4A）
+
+| 函数 | 参数 | 说明 |
+|------|------|------|
+| `at-arch:ai-arch-plan` | `spec pt` | 按轴网/墙/房间/门窗/楼梯参数一次生成完整平面、尺寸链、编号、指北针与门窗表（实体写 `AT_ARCH` XDATA），返回结果 alist |
+| `at-arch:ai-arch-drawing` | `spec pt` | `ai-arch-plan` 的别名入口 |
+| `at-arch:ai-arch-plan-facts` | `sel` | 从图元 XDATA/几何回读核心语义 facts（rooms/doors/windows/axes/grid/dimensions/tables/source_links） |
+| `at-arch:ai-arch-plan-check` | `spec facts threshold` | 对比期望与回读 facts 计算 recall/precision，默认阈值 0.9 |
+| `at-arch:ai-arch-dim-check` | `facts` | 校验尺寸链、轴网间距、标注文字与门窗表宽高跨视图一致 |
+| `at-arch:ai-arch-selftest` | 无 | 生成最小平面、回读校验后清理图元，返回 ok/recall/precision/dim_ok |
+
+```lisp
+(setq r (at-arch:ai-arch-plan
+          (list (cons "project" "P1") (cons "sheet" "A-101")
+                (cons "grid" (list (cons "x" '(3600 3600)) (cons "y" '(3300 3300))))
+                (cons "rooms" (list (list (cons "id" "R1") (cons "name" "办公室")
+                                          (cons "x" 0) (cons "y" 0) (cons "w" 3600) (cons "h" 6600))))
+                (cons "doors" (list (list (cons "id" "D1") (cons "code" "M1021")
+                                          (cons "cx" 1200) (cons "cy" 0)
+                                          (cons "width" 1000) (cons "height" 2100)))))
+          '(0 0 0)))
+```

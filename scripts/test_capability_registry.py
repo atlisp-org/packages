@@ -10,6 +10,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -18,6 +19,7 @@ REGISTRY = ROOT / "docs" / "capability-registry.json"
 SCHEMA = ROOT / "docs" / "schemas" / "atlisp.capability.v1.schema.json"
 EXAMPLE = ROOT / "docs" / "schemas" / "examples" / "atlisp.capability.v1.json"
 SCRIPT = Path(__file__).resolve().parent / "gen_capability_registry.py"
+ROUTER_SCRIPT = Path(__file__).resolve().parent / "capability_router.py"
 
 REPRESENTATIVE_PACKAGES = {
     "at-digital", "at-validate", "at-proxy", "at-bim", "at-library",
@@ -52,6 +54,14 @@ def load_validator():
 def load_generator():
     sys.path.insert(0, str(SCRIPT.parent))
     spec = importlib.util.spec_from_file_location("gen_capability_registry", SCRIPT)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def load_router():
+    sys.path.insert(0, str(ROUTER_SCRIPT.parent))
+    spec = importlib.util.spec_from_file_location("capability_router", ROUTER_SCRIPT)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -157,6 +167,235 @@ class CapabilityRegistryTest(unittest.TestCase):
         self.assertTrue(self.entries_by_name["at-validate:ai-review-walk"]["interactive"])
 
 
+class GovernanceTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.gen = load_generator()
+        cls.doc = load_json(REGISTRY)
+        cls.ledger = load_json(ROOT / "docs" / "capability-governance.json")
+
+    def _entry(self, **kw):
+        base = {
+            "name": "p:ai-demo", "package": "p", "namespace": "p",
+            "local_name": "ai-demo", "params": [], "source_file": "p/a.lsp",
+            "line": 1, "interactive": False, "write": False, "origin": "pkg-files",
+            "maturity": "reference_only", "requires": [], "evidence": [],
+            "limitations": ["未验证"], "to_verify": ["补充证据"],
+            "verification_layer": [], "registered": True, "verified": False,
+        }
+        base.update(kw)
+        return base
+
+    def _doc(self, entry):
+        return {"meta": {}, "packages": [{"name": "p"}], "entries": [entry]}
+
+    def _gov(self):
+        return {
+            "meta": {"schema": "atlisp.capability-governance.v1"},
+            "defaults": self.ledger["defaults"],
+            "baseline": {"p": ["ai-demo"]},
+            "capabilities": {},
+        }
+
+    def test_governance_fields_present_on_every_entry(self):
+        allowed = {"verified", "pilot", "reference_only", "blocked"}
+        for e in self.doc["entries"]:
+            self.assertIn(e["maturity"], allowed, e["name"])
+            self.assertTrue(e["registered"], e["name"])
+            self.assertEqual(e["verified"], e["maturity"] == "verified", e["name"])
+            for field in ("requires", "evidence", "limitations", "to_verify", "verification_layer"):
+                self.assertIsInstance(e[field], list, f"{e['name']}.{field}")
+            if e["maturity"] == "verified":
+                self.assertTrue(e["evidence"], e["name"])
+                self.assertTrue(e["limitations"], e["name"])
+                self.assertTrue(e["verification_layer"], e["name"])
+                for ev in e["evidence"]:
+                    self.assertTrue((ROOT / ev["ref"]).is_file(), ev["ref"])
+
+    def test_meta_governance_counts(self):
+        meta = self.doc["meta"]
+        counts = {"verified": 0, "pilot": 0, "reference_only": 0, "blocked": 0}
+        for e in self.doc["entries"]:
+            counts[e["maturity"]] += 1
+        self.assertEqual(meta["maturity_counts"], counts)
+        self.assertEqual(meta["unregistered_count"], 0)
+        self.assertEqual(meta["governance"]["schema"], "atlisp.capability-governance.v1")
+        self.assertEqual(meta["governance"]["default_maturity"], "reference_only")
+
+    def test_real_registry_passes_governance_gate(self):
+        errors = self.gen.validate_governance(self.doc, self.ledger, ROOT)
+        self.assertEqual(errors, [])
+
+    def test_verified_without_evidence_rejected(self):
+        entry = self._entry(maturity="verified", verified=True, evidence=[],
+                            limitations=["未验证"], verification_layer=[])
+        errors = self.gen.validate_governance(self._doc(entry), self._gov(), ROOT)
+        joined = "\n".join(errors)
+        self.assertIn("无证据不得标 verified", joined)
+        self.assertIn("verification_layer", joined)
+
+    def test_verified_evidence_file_must_exist(self):
+        entry = self._entry(
+            maturity="verified", verified=True,
+            evidence=[{"layer": "real_cad", "kind": "cad_trace", "ref": "missing/trace.json"}],
+            limitations=["仅测试最小场景"], verification_layer=["real_cad"])
+        errors = self.gen.validate_governance(self._doc(entry), self._gov(), ROOT)
+        self.assertTrue(any("文件不存在" in e for e in errors), errors)
+
+    def test_verified_with_existing_evidence_and_layer_passes(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "evidence.json").write_text("{}", encoding="utf-8")
+            entry = self._entry(
+                maturity="verified", verified=True,
+                evidence=[{"layer": "real_cad", "kind": "cad_trace", "ref": "evidence.json"}],
+                limitations=["仅测试最小场景"], verification_layer=["real_cad"])
+            errors = self.gen.validate_governance(self._doc(entry), self._gov(), root)
+            self.assertEqual(errors, [])
+
+    def test_unregistered_capability_rejected(self):
+        entry = self._entry(registered=False)
+        errors = self.gen.validate_governance(self._doc(entry), self._gov(), ROOT)
+        self.assertTrue(any("未在 docs/capability-governance.json 登记" in e for e in errors), errors)
+
+    def test_baseline_and_default_maturity(self):
+        gov = {
+            "meta": {"schema": "atlisp.capability-governance.v1"},
+            "defaults": {"maturity": "reference_only", "requires": [], "evidence": [],
+                         "limitations": ["默认未验证"], "to_verify": ["待验证"],
+                         "verification_layer": []},
+            "baseline": {"p": ["ai-old"]},
+            "capabilities": {"p:ai-old": {"maturity": "pilot", "limitations": ["离线"],
+                                           "to_verify": ["真机"]}},
+        }
+        old = {"name": "p:ai-old", "package": "p", "local_name": "ai-old"}
+        new = {"name": "p:ai-new", "package": "p", "local_name": "ai-new"}
+        self.gen.apply_governance(old, gov)
+        self.gen.apply_governance(new, gov)
+        self.assertEqual(old["maturity"], "pilot")
+        self.assertTrue(old["registered"])
+        self.assertEqual(new["maturity"], "reference_only")
+        self.assertFalse(new["registered"])
+
+    def test_requires_unknown_target_rejected(self):
+        entry = self._entry(requires=["p:ai-missing"])
+        errors = self.gen.validate_governance(self._doc(entry), self._gov(), ROOT)
+        self.assertTrue(any("requires" in e for e in errors), errors)
+
+    def test_report_contains_commands_and_unverified_scope(self):
+        report = self.gen.build_report(self.doc)
+        self.assertEqual(report["status"], "pass")
+        self.assertTrue(report["verification_commands"])
+        self.assertIn("unverified_scope", report)
+        self.assertGreater(report["unverified_scope"]["count"], 0)
+        self.assertTrue(report["unverified_scope"]["entries_with_to_verify"])
+
+
+class RouterTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.router = load_router()
+        cls.doc = load_json(REGISTRY)
+        cls.entries = {e["name"]: e for e in cls.doc["entries"]}
+
+    def _registry(self, entries):
+        return {"meta": {}, "packages": [], "entries": entries}
+
+    def _entry(self, name, maturity, **kw):
+        base = {
+            "name": name, "package": "p", "local_name": name.split(":", 1)[1],
+            "interactive": False, "write": False, "registered": True,
+            "maturity": maturity, "requires": [], "evidence": [],
+            "limitations": ["未验证"], "to_verify": [], "verification_layer": [],
+        }
+        base.update(kw)
+        return base
+
+    def test_verified_real_cad_allowed(self):
+        d = self.router.route_capability(
+            "at-edit:ai-square", self.doc, environment="real_cad", mode="execute")
+        self.assertEqual(d["decision"], "allow")
+        self.assertEqual(d["maturity"], "verified")
+        self.assertGreater(d["evidence_count"], 0)
+
+    def test_pilot_degrades_and_can_be_forced(self):
+        d = self.router.route_capability(
+            "at-site:ai-tower-crane", self.doc, environment="ci", mode="execute")
+        self.assertEqual(d["decision"], "degrade")
+        self.assertEqual(d["fallback"]["action"], "dry_run")
+        ok = self.router.route_capability(
+            "at-site:ai-tower-crane", self.doc, environment="ci", mode="execute",
+            allow_pilot=True)
+        self.assertEqual(ok["decision"], "allow")
+
+    def test_reference_only_rejected_in_execute(self):
+        d = self.router.route_capability(
+            "@pm:ai-drawing-meta", self.doc, environment="ci", mode="execute")
+        self.assertEqual(d["decision"], "reject")
+        dry = self.router.route_capability(
+            "@pm:ai-drawing-meta", self.doc, environment="ci", mode="dry_run")
+        self.assertEqual(dry["decision"], "degrade")
+        forced = self.router.route_capability(
+            "@pm:ai-drawing-meta", self.doc, environment="ci", mode="execute",
+            allow_reference=True)
+        self.assertEqual(forced["decision"], "degrade")
+
+    def test_blocked_rejected(self):
+        d = self.router.route_capability(
+            "at-library:ai-make-sld", self.doc, environment="ci", mode="execute")
+        self.assertEqual(d["decision"], "reject")
+        self.assertIn("阻塞", d["reason"])
+
+    def test_requires_propagates_degrade_and_reject(self):
+        reg = self._registry([
+            self._entry("p:ai-base", "pilot"),
+            self._entry("p:ai-parent", "verified", requires=["p:ai-base"],
+                        verification_layer=["real_cad"]),
+            self._entry("p:ai-blocked", "blocked", limitations=["阻塞原因"]),
+            self._entry("p:ai-blocked-parent", "verified", requires=["p:ai-blocked"],
+                        verification_layer=["real_cad"]),
+            self._entry("p:ai-interactive", "verified", interactive=True,
+                        verification_layer=["real_cad"]),
+            self._entry("p:ai-unregistered", "reference_only", registered=False),
+        ])
+        d = self.router.route_capability("p:ai-parent", reg, environment="real_cad", mode="execute")
+        self.assertEqual(d["decision"], "degrade")
+        self.assertTrue(any(x["decision"] == "degrade" for x in d["dependencies"]))
+        b = self.router.route_capability("p:ai-blocked-parent", reg, environment="real_cad", mode="execute")
+        self.assertEqual(b["decision"], "reject")
+        self.assertIn("依赖能力不可用", b["reason"])
+        i = self.router.route_capability("p:ai-interactive", reg, environment="real_cad", mode="execute")
+        self.assertEqual(i["decision"], "reject")
+        u = self.router.route_capability("p:ai-unregistered", reg, environment="ci", mode="execute")
+        self.assertEqual(u["decision"], "reject")
+
+    def test_verified_without_real_cad_layer_degrades_on_real_cad(self):
+        reg = self._registry([
+            self._entry("p:ai-verified-offline", "verified", verification_layer=["offline"]),
+        ])
+        d = self.router.route_capability("p:ai-verified-offline", reg,
+                                         environment="real_cad", mode="execute")
+        self.assertEqual(d["decision"], "degrade")
+        ci = self.router.route_capability("p:ai-verified-offline", reg,
+                                          environment="ci", mode="execute")
+        self.assertEqual(ci["decision"], "allow")
+
+    def test_unknown_capability_rejected(self):
+        d = self.router.route_capability("nope:ai-missing", self.doc, environment="ci", mode="execute")
+        self.assertFalse(d["found"])
+        self.assertEqual(d["decision"], "reject")
+
+    def test_real_registry_governed_entries_route_expected(self):
+        # at-site:ai-site-export (pilot) requires at-site:ai-tower-crane (pilot)
+        d = self.router.route_capability("at-site:ai-site-export", self.doc,
+                                         environment="ci", mode="execute")
+        self.assertEqual(d["decision"], "degrade")
+        allow = self.router.route_capability("at-site:ai-site-export", self.doc,
+                                             environment="ci", mode="execute",
+                                             allow_pilot=True)
+        self.assertEqual(allow["decision"], "allow")
+
+
 class ParserTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -194,6 +433,55 @@ class ParserTest(unittest.TestCase):
         ind = next(r for r in recs if r["name"] == "at-x:ai-indirect")
         self.assertTrue(ind["write"])
         self.assertFalse(ind["interactive"])
+
+    def test_registry_dedupes_entries_and_skips_whole_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pkg = root / "pkg-a"
+            pkg.mkdir()
+            (pkg / "pkg.lsp").write_text(
+                '(@::def-pkg \'((:NAME . "pkg-a")\n'
+                '  (:VERSION . "1.0")\n'
+                '  (:CATEGORY . "test")\n'
+                '  (:DESCRIPTION . "demo")\n'
+                '  (:FILES "main")))\n',
+                encoding="utf-8",
+            )
+            (pkg / "main.lsp").write_text(
+                '(defun @a:ai-one (x)\n'
+                '  "doc" "ret" "ex"\n'
+                '  x)\n',
+                encoding="utf-8",
+            )
+            (pkg / "extra.lsp").write_text(
+                '(defun @a:ai-one (x)\n'
+                '  "dup" "ret" "ex"\n'
+                '  x)\n'
+                '(defun @a:ai-two (x)\n'
+                '  "doc" "ret" "ex"\n'
+                '  x)\n',
+                encoding="utf-8",
+            )
+            (pkg / "pkg-a-whole.lsp").write_text(
+                '(defun @a:ai-one (x)\n'
+                '  "whole" "ret" "ex"\n'
+                '  x)\n'
+                '(defun @a:ai-three (x)\n'
+                '  "whole" "ret" "ex"\n'
+                '  x)\n',
+                encoding="utf-8",
+            )
+            doc = self.gen.build_registry(root)
+            names = [e["name"] for e in doc["entries"]]
+            self.assertEqual(len(names), len(set(names)))
+            self.assertEqual(set(names), {"@a:ai-one", "@a:ai-two"})
+            one = next(e for e in doc["entries"] if e["name"] == "@a:ai-one")
+            self.assertEqual(one["source_file"], "pkg-a/main.lsp")
+            self.assertEqual(one["origin"], "pkg-files")
+            two = next(e for e in doc["entries"] if e["name"] == "@a:ai-two")
+            self.assertEqual(two["origin"], "unlisted")
+            self.assertEqual(doc["packages"][0]["ai_entries"], 2)
+            self.assertEqual(doc["meta"]["entry_count"], 2)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,3268 @@
+{
+  "meta": {
+    "schema": "atlisp.capability-governance.v1",
+    "version": "1.0.0",
+    "updated": "2026-12-31",
+    "description": "能力成熟度与证据治理台账。新增 ai-* 能力须先在本文件 baseline/capabilities 登记；verified 必须有可追溯 evidence、limitations 与 verification_layer。"
+  },
+  "defaults": {
+    "maturity": "reference_only",
+    "requires": [],
+    "evidence": [],
+    "limitations": [
+      "尚未完成可追溯验证（默认参考实现）"
+    ],
+    "to_verify": [
+      "补充离线/CI/真机证据并评审成熟度"
+    ],
+    "verification_layer": []
+  },
+  "baseline": {
+    "agan-cal": [
+      "ai-convert",
+      "ai-history",
+      "ai-report"
+    ],
+    "aigc": [
+      "ai-ask",
+      "ai-build-prompt",
+      "ai-current-model",
+      "ai-history",
+      "ai-history-add",
+      "ai-history-insert",
+      "ai-list-models",
+      "ai-model-hint",
+      "ai-prompt-template",
+      "ai-running-models",
+      "ai-set-model",
+      "ai-set-prompt-template"
+    ],
+    "al-plate": [
+      "ai-cone-unfold"
+    ],
+    "align-all": [
+      "ai-grid"
+    ],
+    "at-3d": [
+      "ai-axon-depth",
+      "ai-axonometric",
+      "ai-hatch-section",
+      "ai-label-section",
+      "ai-triangulate"
+    ],
+    "at-arch": [
+      "ai-arch-coord",
+      "ai-arch-dim-check",
+      "ai-arch-drawing",
+      "ai-arch-plan",
+      "ai-arch-plan-check",
+      "ai-arch-plan-facts",
+      "ai-arch-selftest",
+      "ai-area-summary",
+      "ai-arrow",
+      "ai-axis-line",
+      "ai-axis-text",
+      "ai-axis-update",
+      "ai-balloon",
+      "ai-balloon-set",
+      "ai-beam",
+      "ai-beam-width",
+      "ai-break-line",
+      "ai-bridge",
+      "ai-column",
+      "ai-cyl-break",
+      "ai-datum",
+      "ai-daylight-check",
+      "ai-door",
+      "ai-door-window-table",
+      "ai-elev",
+      "ai-elevation-frame",
+      "ai-elevator",
+      "ai-energy-brochure",
+      "ai-energy-check",
+      "ai-energy-form",
+      "ai-erase-wall",
+      "ai-foundation-pit",
+      "ai-ground-mark",
+      "ai-hole",
+      "ai-hole-cut",
+      "ai-hole-door",
+      "ai-hole-mark",
+      "ai-hole-toggle",
+      "ai-index-symbol",
+      "ai-inner-frame",
+      "ai-leader-symbol",
+      "ai-line2beam",
+      "ai-line2wall",
+      "ai-north",
+      "ai-opening",
+      "ai-panel-3view",
+      "ai-parking-number",
+      "ai-pline2column",
+      "ai-rect-grid",
+      "ai-rect-midline",
+      "ai-rect-split",
+      "ai-room-rename",
+      "ai-sec-symbol",
+      "ai-section-cut",
+      "ai-section-mark",
+      "ai-shape-check",
+      "ai-stair-plan",
+      "ai-stairs",
+      "ai-stamp",
+      "ai-symmetry",
+      "ai-timber-frame",
+      "ai-wall",
+      "ai-wall-cover",
+      "ai-wall-width",
+      "ai-win",
+      "ai-win-list",
+      "ai-win-text",
+      "ai-window-floor-report"
+    ],
+    "at-bim": [
+      "ai-batch-dir-to-ifc",
+      "ai-batch-to-ifc",
+      "ai-beam",
+      "ai-bom",
+      "ai-bom-csv",
+      "ai-clash",
+      "ai-clash-export",
+      "ai-clash-report",
+      "ai-clear-model",
+      "ai-clip-box",
+      "ai-clip-reset",
+      "ai-column",
+      "ai-compat",
+      "ai-dwg-to-ifc",
+      "ai-dxf-report",
+      "ai-dxf-t3-report",
+      "ai-elevation",
+      "ai-equipment",
+      "ai-export-ifc",
+      "ai-export-json",
+      "ai-export-twin",
+      "ai-floor",
+      "ai-floor-pts",
+      "ai-floor-rooms",
+      "ai-flow",
+      "ai-ifc-demo",
+      "ai-ifc-selftest",
+      "ai-import-dxf",
+      "ai-import-dxf-mep",
+      "ai-import-dxf-t3",
+      "ai-import-json",
+      "ai-interop-selftest",
+      "ai-level-align",
+      "ai-level-align-apply",
+      "ai-level-align-auto",
+      "ai-level-align-fix",
+      "ai-level-align-grid",
+      "ai-level-align-list",
+      "ai-level-copy",
+      "ai-level-list",
+      "ai-level-list-from",
+      "ai-level-visibility",
+      "ai-map-materials",
+      "ai-material",
+      "ai-material-list",
+      "ai-material-of",
+      "ai-mep-box",
+      "ai-model-diff",
+      "ai-model-diff-export",
+      "ai-model-diff-json",
+      "ai-opening",
+      "ai-opening-ex",
+      "ai-pipe",
+      "ai-plan",
+      "ai-probe",
+      "ai-progress-get",
+      "ai-progress-list",
+      "ai-progress-report",
+      "ai-progress-set",
+      "ai-pset-apply-type",
+      "ai-pset-batch",
+      "ai-pset-get",
+      "ai-pset-set",
+      "ai-pset-text",
+      "ai-rebar",
+      "ai-recognize-all",
+      "ai-recognize-beams",
+      "ai-recognize-columns",
+      "ai-recognize-grids",
+      "ai-recognize-openings",
+      "ai-schedule",
+      "ai-schedule-csv",
+      "ai-section",
+      "ai-sensor",
+      "ai-set-wall-layers",
+      "ai-set-wall-layers-spec",
+      "ai-slab",
+      "ai-space",
+      "ai-space-pts",
+      "ai-space-views",
+      "ai-stair",
+      "ai-sync",
+      "ai-wall",
+      "ai-wall-from-lines"
+    ],
+    "at-block": [
+      "ai-attdef-add",
+      "ai-attrib-addsub",
+      "ai-attrib-clear",
+      "ai-attrib-color",
+      "ai-attrib-height",
+      "ai-attrib-increment",
+      "ai-attrib-layer",
+      "ai-attrib-list",
+      "ai-attrib-set-value",
+      "ai-attrib-width",
+      "ai-base-circle",
+      "ai-batch-xref",
+      "ai-bbox",
+      "ai-blk-along-line",
+      "ai-blk-insertion",
+      "ai-blk-rename",
+      "ai-blk-rename-pattern",
+      "ai-blk-replace",
+      "ai-block->lisp",
+      "ai-block-angle-brush",
+      "ai-block-cluster",
+      "ai-block-color",
+      "ai-block-connect-one",
+      "ai-block-explodable",
+      "ai-block-flipm",
+      "ai-block-flipm-line",
+      "ai-block-flips",
+      "ai-block-layer",
+      "ai-block-see",
+      "ai-blocks->lisp",
+      "ai-blocks-align-line",
+      "ai-blocks-connect",
+      "ai-def-add",
+      "ai-def-delete",
+      "ai-deftext-addsub",
+      "ai-deftext-height",
+      "ai-deftext-width",
+      "ai-dtbl",
+      "ai-explode-blocks",
+      "ai-export-block",
+      "ai-find-attrib",
+      "ai-find-blocks",
+      "ai-group-delete",
+      "ai-group-list",
+      "ai-group-make",
+      "ai-group-rename",
+      "ai-multi-scale",
+      "ai-name-leader",
+      "ai-number-along-path",
+      "ai-number-by-route",
+      "ai-number-by-snake",
+      "ai-overlap-blocks",
+      "ai-points-to-blocks",
+      "ai-random-blocks",
+      "ai-redefine",
+      "ai-region-blocks",
+      "ai-step-blocks",
+      "ai-xref-repath",
+      "ai-xref-visible",
+      "ai-xref2blk"
+    ],
+    "at-bms": [
+      "ai-device-ledger",
+      "ai-energy-points",
+      "ai-export",
+      "ai-export-rules",
+      "ai-handover-fragment",
+      "ai-import-rules",
+      "ai-point-list",
+      "ai-scene-matrix",
+      "ai-scene-table",
+      "ai-validation"
+    ],
+    "at-cnc": [
+      "ai-gear",
+      "ai-profile-section",
+      "ai-sprocket"
+    ],
+    "at-color": [
+      "ai-by-layer-color",
+      "ai-change",
+      "ai-color-mode"
+    ],
+    "at-curve": [
+      "ai-connect-nearest",
+      "ai-length-table",
+      "ai-midline",
+      "ai-miter",
+      "ai-pl-chamfer"
+    ],
+    "at-digital": [
+      "ai-export",
+      "ai-export-dir",
+      "ai-export-rich",
+      "ai-extract",
+      "ai-handover-build",
+      "ai-handover-verify",
+      "ai-push",
+      "ai-quality-summary",
+      "ai-queue-add",
+      "ai-queue-flush",
+      "ai-queue-list"
+    ],
+    "at-dim": [
+      "ai-batch-dim",
+      "ai-block-length-dims",
+      "ai-bzmc",
+      "ai-coord-export",
+      "ai-coord-import",
+      "ai-coord-label",
+      "ai-coord-list",
+      "ai-cut-dim",
+      "ai-dim-addsub",
+      "ai-dim-align",
+      "ai-dim-aligned->rotated",
+      "ai-dim-angle",
+      "ai-dim-arc",
+      "ai-dim-break",
+      "ai-dim-center",
+      "ai-dim-chain",
+      "ai-dim-check",
+      "ai-dim-devide",
+      "ai-dim-diameter",
+      "ai-dim-dissociate",
+      "ai-dim-divide",
+      "ai-dim-eq",
+      "ai-dim-ext",
+      "ai-dim-fix",
+      "ai-dim-flip",
+      "ai-dim-frame",
+      "ai-dim-home",
+      "ai-dim-line",
+      "ai-dim-mask",
+      "ai-dim-merge",
+      "ai-dim-missing-fix",
+      "ai-dim-move",
+      "ai-dim-move-by",
+      "ai-dim-nudge",
+      "ai-dim-outline",
+      "ai-dim-parallel",
+      "ai-dim-points",
+      "ai-dim-polyline",
+      "ai-dim-radius",
+      "ai-dim-radius-multi",
+      "ai-dim-range",
+      "ai-dim-reassoc",
+      "ai-dim-restore",
+      "ai-dim-room",
+      "ai-dim-scale",
+      "ai-dim-set-style",
+      "ai-dim-text-align",
+      "ai-dim-text-color",
+      "ai-dim-text-height",
+      "ai-dim-total",
+      "ai-dim-z",
+      "ai-elevation",
+      "ai-index-name",
+      "ai-label-block-lengths",
+      "ai-leader-note",
+      "ai-leader2mleader",
+      "ai-line-length-text",
+      "ai-missing-dims",
+      "ai-mleader-align",
+      "ai-multi-note",
+      "ai-node-dim-audit",
+      "ai-node-length-dims",
+      "ai-offset-level",
+      "ai-revcloud",
+      "ai-revcloud-rect",
+      "ai-roughness",
+      "ai-roughness-edit",
+      "ai-set-origin",
+      "ai-slope-text",
+      "ai-station",
+      "ai-sum-dim",
+      "ai-text-leader",
+      "ai-tolerance",
+      "ai-tolerance-apply",
+      "ai-tolerance-insert",
+      "ai-tolerance-text"
+    ],
+    "at-documents": [
+      "ai-copy-usage",
+      "ai-gen-doc-site"
+    ],
+    "at-edit": [
+      "ai-add-vertex",
+      "ai-angle-copy",
+      "ai-angle-line",
+      "ai-arc-3pt",
+      "ai-arc-corner",
+      "ai-arc-segments",
+      "ai-arc-to-circle",
+      "ai-arc-to-sector",
+      "ai-array-param",
+      "ai-block-brush",
+      "ai-block-wipeout",
+      "ai-boundary",
+      "ai-boundary-grid",
+      "ai-break-along",
+      "ai-break-at",
+      "ai-break-inter",
+      "ai-callout",
+      "ai-centered-rect",
+      "ai-centerline",
+      "ai-chamfer-corner",
+      "ai-chk-open",
+      "ai-circle-clean",
+      "ai-circle-to-arc",
+      "ai-circle-to-polygon",
+      "ai-circle2donut",
+      "ai-circumcircle",
+      "ai-clip-window",
+      "ai-concentric",
+      "ai-connect-same",
+      "ai-copy-along-curve",
+      "ai-copy-at-vertices",
+      "ai-copy-by",
+      "ai-copy-by-block",
+      "ai-copy-to-clayer",
+      "ai-copy-to-mid",
+      "ai-cross",
+      "ai-curve2pline",
+      "ai-cut-distance",
+      "ai-delete-vertex",
+      "ai-direction-copy",
+      "ai-distort-line",
+      "ai-divide-line",
+      "ai-divide-vertex",
+      "ai-donut2circle",
+      "ai-double-line-trim",
+      "ai-double-rect",
+      "ai-draw-angle",
+      "ai-draworder",
+      "ai-dy-offset",
+      "ai-erase-wipeout",
+      "ai-excopy",
+      "ai-exerase",
+      "ai-exmirror",
+      "ai-exmove",
+      "ai-explode-block",
+      "ai-exscale",
+      "ai-extend-both",
+      "ai-extend-to",
+      "ai-extend2point",
+      "ai-extrim",
+      "ai-extrude-vertex",
+      "ai-fillet-pl",
+      "ai-fillet-reverse",
+      "ai-fillet-vertex",
+      "ai-fix-line",
+      "ai-four-param",
+      "ai-frame-trim",
+      "ai-inset-rect",
+      "ai-inter-copy",
+      "ai-join",
+      "ai-line-to-circle",
+      "ai-line-to-pl",
+      "ai-line-to-rect",
+      "ai-line-union",
+      "ai-line-with-circles",
+      "ai-link-points",
+      "ai-lw-arc",
+      "ai-match-props",
+      "ai-midline",
+      "ai-mirror-move",
+      "ai-mline",
+      "ai-move-by",
+      "ai-move-to-mid",
+      "ai-mstretch",
+      "ai-multi-offset",
+      "ai-multimerge",
+      "ai-object-convert",
+      "ai-offset-both",
+      "ai-osnap",
+      "ai-parallel-line",
+      "ai-partial-offset",
+      "ai-paste-block",
+      "ai-pattern-line",
+      "ai-perp-bisector",
+      "ai-perp-curve",
+      "ai-perp-from",
+      "ai-pl-reverse",
+      "ai-pl-to-spline",
+      "ai-pline-batch",
+      "ai-pline-bool",
+      "ai-pline-excavate",
+      "ai-pline-partial-ltype",
+      "ai-pline-solid",
+      "ai-pljoin",
+      "ai-polyout",
+      "ai-pwidth",
+      "ai-quick-block",
+      "ai-quick-fillet",
+      "ai-rect-3pt",
+      "ai-rect-angled",
+      "ai-rect-diagonals",
+      "ai-rect-to-circle",
+      "ai-rectang",
+      "ai-region",
+      "ai-region2pline",
+      "ai-rotate-blocks",
+      "ai-rotate-center",
+      "ai-scale-xy",
+      "ai-scaled-circle",
+      "ai-self-break",
+      "ai-semicircle",
+      "ai-set-diameter",
+      "ai-sharp-corners",
+      "ai-short-line",
+      "ai-smart-line",
+      "ai-solid-circle",
+      "ai-solid-star",
+      "ai-spline",
+      "ai-square",
+      "ai-star",
+      "ai-start-point",
+      "ai-thin-rect",
+      "ai-trace-copy",
+      "ai-trans-reg",
+      "ai-triangle",
+      "ai-two-point-circle",
+      "ai-upright",
+      "ai-vertex-circles",
+      "ai-view-twist",
+      "ai-width-line",
+      "ai-wipeout",
+      "ai-wipeout-frame",
+      "ai-z0",
+      "ai-z0-all",
+      "ai-zoom-detail"
+    ],
+    "at-elec": [
+      "ai-battery-line",
+      "ai-bom-rows",
+      "ai-bom-table",
+      "ai-cable-label",
+      "ai-circuit-list",
+      "ai-circuit-table",
+      "ai-circut-numbering",
+      "ai-clipboard-import",
+      "ai-equip-stat",
+      "ai-import-rows",
+      "ai-imv-expand-tags",
+      "ai-imv-file",
+      "ai-imv-json",
+      "ai-imv-normalize",
+      "ai-insert-equip",
+      "ai-load-stat",
+      "ai-mep-selftest",
+      "ai-mep-topology",
+      "ai-panel-circuits",
+      "ai-power-line",
+      "ai-set-equip-attrs",
+      "ai-system-diagram",
+      "ai-system-from-rows"
+    ],
+    "at-evac": [
+      "ai-cae-demo",
+      "ai-compare",
+      "ai-simulate",
+      "ai-simulate-grid"
+    ],
+    "at-green": [
+      "ai-material-decl",
+      "ai-score"
+    ],
+    "at-hatch": [
+      "ai-check",
+      "ai-clip",
+      "ai-custom-pattern",
+      "ai-fill-circle",
+      "ai-fill-rect",
+      "ai-fix-pattern",
+      "ai-hatch",
+      "ai-hatch-assoc",
+      "ai-hatch-assoc-create",
+      "ai-hatch-boundary",
+      "ai-hatch-capture",
+      "ai-hatch-isolate",
+      "ai-hatch-move",
+      "ai-hatch-out",
+      "ai-hatch-reassoc",
+      "ai-hatch-scale",
+      "ai-hatch-select",
+      "ai-hatch-to-boundary-layer",
+      "ai-inherit",
+      "ai-pat-preview",
+      "ai-pattern-table",
+      "ai-pline2solid",
+      "ai-preset-hatch",
+      "ai-solid2hatch",
+      "ai-superhatch"
+    ],
+    "at-hotel": [
+      "ai-ceiling-plan",
+      "ai-ceiling-plan-clear",
+      "ai-ceiling-plans",
+      "ai-check-report",
+      "ai-demo",
+      "ai-door-schedule",
+      "ai-door-window-add",
+      "ai-door-window-autotag",
+      "ai-door-window-list",
+      "ai-door-window-scan",
+      "ai-door-window-tag",
+      "ai-export-workbook",
+      "ai-ffe-catalog",
+      "ai-ffe-catalog-autoload",
+      "ai-ffe-catalog-load",
+      "ai-ffe-catalog-path",
+      "ai-ffe-catalog-reset",
+      "ai-ffe-catalog-save-path",
+      "ai-ffe-clear",
+      "ai-ffe-custom-catalog",
+      "ai-ffe-place",
+      "ai-ffe-place-block",
+      "ai-ffe-schedule",
+      "ai-finish-batch-set",
+      "ai-finish-get",
+      "ai-finish-legend",
+      "ai-finish-legend-clear",
+      "ai-finish-plan",
+      "ai-finish-plan-clear",
+      "ai-finish-plans",
+      "ai-finish-quantity",
+      "ai-finish-schedule",
+      "ai-finish-set",
+      "ai-finish-summary",
+      "ai-hardware-summary",
+      "ai-opening-add",
+      "ai-opening-clear",
+      "ai-opening-detail-list",
+      "ai-opening-list",
+      "ai-opening-schedule",
+      "ai-room-array",
+      "ai-room-batch-update",
+      "ai-room-check",
+      "ai-room-check-one",
+      "ai-room-clone",
+      "ai-room-define",
+      "ai-room-get",
+      "ai-room-label",
+      "ai-room-label-clear",
+      "ai-room-labels",
+      "ai-room-list",
+      "ai-room-mirror",
+      "ai-room-schedule",
+      "ai-wall-elevation",
+      "ai-wall-elevation-clear"
+    ],
+    "at-hvac": [
+      "ai-bom-pipeline",
+      "ai-bom-rows",
+      "ai-bom-table",
+      "ai-equip-balance",
+      "ai-equip-bom",
+      "ai-fengji-info",
+      "ai-fengji-list",
+      "ai-fengji-stat",
+      "ai-floor-heating",
+      "ai-floor-heating-config",
+      "ai-floor-heating-spiral",
+      "ai-mep-drawing",
+      "ai-mep-grid-check",
+      "ai-mep-plan",
+      "ai-mep-selftest",
+      "ai-mep-system",
+      "ai-mep-topology",
+      "ai-pipe-network-check"
+    ],
+    "at-interior": [
+      "ai-back-holes",
+      "ai-cabinet",
+      "ai-cabinet-elev",
+      "ai-cabinet-sec",
+      "ai-ceiling-step",
+      "ai-closet",
+      "ai-curtain",
+      "ai-drawer-sec",
+      "ai-elec-line",
+      "ai-elev-frame",
+      "ai-flex",
+      "ai-gdgpm",
+      "ai-glass-wall",
+      "ai-gypsum-sec",
+      "ai-jianxian-elev",
+      "ai-jianxian-plan",
+      "ai-light-plan",
+      "ai-mfdb",
+      "ai-mfpm",
+      "ai-panel",
+      "ai-pipe-break",
+      "ai-pipe-double",
+      "ai-pipe-single",
+      "ai-rock-wool",
+      "ai-sec-glass",
+      "ai-sec-steel",
+      "ai-sec-steel-frame",
+      "ai-sec-stone",
+      "ai-sec-stone-wall",
+      "ai-sec-wood",
+      "ai-tube",
+      "ai-wall-pad",
+      "ai-weld"
+    ],
+    "at-landscape": [
+      "ai-add-path",
+      "ai-area",
+      "ai-elev-color",
+      "ai-grass",
+      "ai-interp-elev",
+      "ai-jzd",
+      "ai-mileage",
+      "ai-mm-list",
+      "ai-plant-text",
+      "ai-railway",
+      "ai-random-elevation",
+      "ai-remove-path",
+      "ai-river",
+      "ai-section-lines",
+      "ai-shrub-edge",
+      "ai-slope-ticks",
+      "ai-tree-line"
+    ],
+    "at-layer": [
+      "ai-brush-layer",
+      "ai-by-color",
+      "ai-copy-name",
+      "ai-ent-to-current",
+      "ai-erase-by-layer",
+      "ai-extract",
+      "ai-free-all",
+      "ai-freeze",
+      "ai-hide",
+      "ai-import-csv",
+      "ai-invert",
+      "ai-isolate",
+      "ai-isolate-current",
+      "ai-kill-dollar",
+      "ai-layer-current",
+      "ai-layer-from-text",
+      "ai-layers-from-file",
+      "ai-ldorder",
+      "ai-lock",
+      "ai-lock-others",
+      "ai-lock-reactor",
+      "ai-make-layers",
+      "ai-match-layer",
+      "ai-merge",
+      "ai-off-all",
+      "ai-off-in-block",
+      "ai-off-nonplot",
+      "ai-off-prefix",
+      "ai-on-all",
+      "ai-plot-toggle",
+      "ai-prefix-suffix",
+      "ai-props-table",
+      "ai-rename",
+      "ai-restore-state",
+      "ai-save-state",
+      "ai-set-all",
+      "ai-set-current",
+      "ai-set-props",
+      "ai-show-hidden",
+      "ai-state-list",
+      "ai-strcase",
+      "ai-thaw",
+      "ai-toggle-state",
+      "ai-un-isolate",
+      "ai-unlock",
+      "ai-unlock-all",
+      "ai-vp-freeze",
+      "ai-vp-thaw",
+      "ai-vplayer",
+      "ai-vplayer-apply",
+      "ai-vplayer-match",
+      "ai-vplayer-query"
+    ],
+    "at-layout": [
+      "ai-align-drawing",
+      "ai-detail",
+      "ai-detail-clip",
+      "ai-detail-symbol",
+      "ai-jbqt",
+      "ai-layout-isolate",
+      "ai-layout-merge",
+      "ai-layout-rename",
+      "ai-ms-exp",
+      "ai-ms-scale",
+      "ai-ps-scale",
+      "ai-regen",
+      "ai-space",
+      "ai-tab-add",
+      "ai-tab-del",
+      "ai-tab-rename",
+      "ai-tab-sort",
+      "ai-vp-outline",
+      "ai-vp-scale",
+      "ai-vp-sync",
+      "ai-vplayer",
+      "ai-vplayer-apply",
+      "ai-vplayer-invert",
+      "ai-vplayer-iso",
+      "ai-vplayer-off",
+      "ai-vplayer-on",
+      "ai-vplayer-query",
+      "ai-vport-close",
+      "ai-vport-grey",
+      "ai-vport-lock",
+      "ai-vport-size",
+      "ai-vport-split",
+      "ai-vport-twist",
+      "ai-vport-ungrey",
+      "ai-vports-grid",
+      "ai-vports-grid-ex"
+    ],
+    "at-library": [
+      "ai-audit-drawing",
+      "ai-audit-json",
+      "ai-collect-meta",
+      "ai-collect-symbol",
+      "ai-duplicate-blocks",
+      "ai-export-symbol",
+      "ai-insert-with-attrs",
+      "ai-library-audit-export",
+      "ai-local-insert",
+      "ai-local-preview",
+      "ai-local-scan",
+      "ai-local-scan-diff",
+      "ai-local-search",
+      "ai-local-search-filter",
+      "ai-local-variants",
+      "ai-make-sld",
+      "ai-recommend-block",
+      "ai-replace-block",
+      "ai-reuse-report",
+      "ai-search-all",
+      "ai-slb-names"
+    ],
+    "at-linetype": [
+      "ai-apply-ltype",
+      "ai-jb-vd",
+      "ai-line-edit",
+      "ai-lt-key",
+      "ai-lt-out",
+      "ai-lt-scale",
+      "ai-ltype",
+      "ai-mkshape",
+      "ai-reverse",
+      "ai-shp2blk",
+      "ai-std-name",
+      "ai-tree-group",
+      "ai-tree-style"
+    ],
+    "at-material": [
+      "ai-bom-pipeline",
+      "ai-bom-table",
+      "ai-check",
+      "ai-report"
+    ],
+    "at-math": [
+      "ai-cale",
+      "ai-mark-ranges",
+      "ai-range-numbers",
+      "ai-sqm-to-mu",
+      "ai-sum-prefix",
+      "ai-text-sqm-to-mu",
+      "ai-two-col",
+      "ai-two-col-stat"
+    ],
+    "at-number": [
+      "ai-chinese",
+      "ai-circled",
+      "ai-ganzhi",
+      "ai-number",
+      "ai-number-along-line",
+      "ai-number-seq",
+      "ai-number-user-attribs",
+      "ai-number-vertices",
+      "ai-pile-coords",
+      "ai-pile-coords",
+      "ai-random-delta",
+      "ai-randomize-text",
+      "ai-subset-sum",
+      "ai-text-chinese",
+      "ai-user-sequence"
+    ],
+    "at-planning": [
+      "ai-calc",
+      "ai-index",
+      "ai-room-info"
+    ],
+    "at-plot": [
+      "ai-plot-all",
+      "ai-plot-all-core",
+      "ai-plot-all-opts",
+      "ai-plot-dir",
+      "ai-plot-pdf",
+      "ai-plot-queue",
+      "ai-screenshot",
+      "ai-screenshot-frame",
+      "ai-split-by-layout"
+    ],
+    "at-pm": [
+      "ai-atom-name",
+      "ai-config",
+      "ai-detect-frames",
+      "ai-drawing-meta",
+      "ai-frame-ratio",
+      "ai-has",
+      "ai-import-oldframe",
+      "ai-insert-frame",
+      "ai-insert-tukuang",
+      "ai-match-oldframes",
+      "ai-merge-dwgs",
+      "ai-meta-json",
+      "ai-migrate-oldframes",
+      "ai-oldframe-pairs",
+      "ai-open-folder",
+      "ai-page-number",
+      "ai-paper-width",
+      "ai-revision-audit",
+      "ai-sheet-set-apply",
+      "ai-sheet-set-expand",
+      "ai-sheet-set-export",
+      "ai-sheet-set-read",
+      "ai-sheet-set-recover",
+      "ai-sheet-set-verify",
+      "ai-title-fields",
+      "ai-title-missing",
+      "ai-title-read",
+      "ai-title-write",
+      "ai-uri"
+    ],
+    "at-proxy": [
+      "ai-convert",
+      "ai-purge",
+      "ai-risk-json",
+      "ai-risk-report"
+    ],
+    "at-purge": [
+      "ai-break-erase",
+      "ai-clean-lines",
+      "ai-del-dicts",
+      "ai-quick",
+      "ai-union-lines"
+    ],
+    "at-runtime": [
+      "ai-sysvars"
+    ],
+    "at-scale": [
+      "ai-apply",
+      "ai-check-frame",
+      "ai-dims",
+      "ai-h",
+      "ai-mm",
+      "ai-prof",
+      "ai-set",
+      "ai-total",
+      "ai-viewport",
+      "ai-vp-apply",
+      "ai-vp-get",
+      "ai-vp-h"
+    ],
+    "at-select": [
+      "ai-anonymous-blocks",
+      "ai-by-area",
+      "ai-by-attribute",
+      "ai-by-content",
+      "ai-by-diameter",
+      "ai-by-dim",
+      "ai-by-dimtext",
+      "ai-by-dynprop",
+      "ai-by-hatch",
+      "ai-by-hatch-pattern",
+      "ai-by-length",
+      "ai-by-multi",
+      "ai-by-style",
+      "ai-by-text-height",
+      "ai-by-text-width",
+      "ai-chain",
+      "ai-dynamic-blocks",
+      "ai-fastsel",
+      "ai-getsel",
+      "ai-in-boundary",
+      "ai-invert",
+      "ai-quick",
+      "ai-quick-colors",
+      "ai-select-region",
+      "ai-selection-count",
+      "ai-touch"
+    ],
+    "at-session": [
+      "ai-backup-current",
+      "ai-convert-encoding",
+      "ai-export-by-layer",
+      "ai-file-name",
+      "ai-make-folder",
+      "ai-open-dir",
+      "ai-plt-to-dwg",
+      "ai-purge-dwgs",
+      "ai-quick-save",
+      "ai-rename-dwgs",
+      "ai-save-dxf",
+      "ai-save-partial",
+      "ai-save-timestamped",
+      "ai-seal-drawing",
+      "ai-search-files",
+      "ai-unseal-drawing"
+    ],
+    "at-site": [
+      "ai-site-export",
+      "ai-site-fence",
+      "ai-site-quantities",
+      "ai-site-road",
+      "ai-site-temp-area",
+      "ai-tower-crane"
+    ],
+    "at-stat": [
+      "ai-area-allocate",
+      "ai-area-analyze",
+      "ai-area-net",
+      "ai-area-perimeter",
+      "ai-area-text",
+      "ai-block-list",
+      "ai-by-layer-area",
+      "ai-cale-txt",
+      "ai-clipboard2table",
+      "ai-dim-rect",
+      "ai-dxf",
+      "ai-entity-info",
+      "ai-excel2table",
+      "ai-export-poly",
+      "ai-export-tri",
+      "ai-field-table",
+      "ai-hatch-area",
+      "ai-hatch-area-table",
+      "ai-import-tri",
+      "ai-line-gap",
+      "ai-measure",
+      "ai-mmtj",
+      "ai-number-areas",
+      "ai-point-area",
+      "ai-rows2table",
+      "ai-shape-list",
+      "ai-text-export",
+      "ai-text-length",
+      "ai-text-list",
+      "ai-text2excel",
+      "ai-total-length",
+      "ai-wall-area"
+    ],
+    "at-structure": [
+      "ai-anchor",
+      "ai-antenna",
+      "ai-centroid",
+      "ai-edge-plate",
+      "ai-fastener",
+      "ai-fastener-text",
+      "ai-gusset",
+      "ai-haunch",
+      "ai-hole-array",
+      "ai-member-table",
+      "ai-notch",
+      "ai-overlimit",
+      "ai-overlimit-accel",
+      "ai-plate-weight",
+      "ai-portal-frame-from-texts",
+      "ai-portal-frame-table",
+      "ai-rebar-dot",
+      "ai-rebar-label",
+      "ai-rebar-row",
+      "ai-rebar-row-spacing",
+      "ai-rebar-set",
+      "ai-rebar-table",
+      "ai-retaining-wall",
+      "ai-seismic-sheet",
+      "ai-slab-rebar",
+      "ai-slab-rebar-text",
+      "ai-stat-beam-size",
+      "ai-steel-area",
+      "ai-steel-area-text",
+      "ai-steel-draw",
+      "ai-steel-profile",
+      "ai-steel-profile-double",
+      "ai-steel-profile-double-draw",
+      "ai-steel-profile-draw",
+      "ai-steel-profile-list",
+      "ai-steel-profile-text",
+      "ai-steel-section",
+      "ai-steel-section-text",
+      "ai-stirrup",
+      "ai-stirrup-edit",
+      "ai-stirrup-label",
+      "ai-takeoff",
+      "ai-takeoff-reorder-table",
+      "ai-takeoff-table",
+      "ai-takeoff-zoned",
+      "ai-weld",
+      "ai-weld"
+    ],
+    "at-text": [
+      "ai-align-arc",
+      "ai-align-line",
+      "ai-att-list",
+      "ai-att2text",
+      "ai-attr-refresh",
+      "ai-char",
+      "ai-char-at",
+      "ai-char-table",
+      "ai-cht",
+      "ai-copy-modify",
+      "ai-exedit",
+      "ai-exp-text",
+      "ai-fanjian",
+      "ai-find",
+      "ai-find-multi",
+      "ai-find-same",
+      "ai-fix-fonts",
+      "ai-geometry-to-text",
+      "ai-insert-char",
+      "ai-insert-datetime",
+      "ai-join-text",
+      "ai-justify",
+      "ai-keep-only",
+      "ai-match-angle",
+      "ai-match-att",
+      "ai-match-content",
+      "ai-match-height",
+      "ai-match-style",
+      "ai-match-x",
+      "ai-match-y",
+      "ai-mtext-background",
+      "ai-mtext-spacing",
+      "ai-overlap-list",
+      "ai-pad-decimal",
+      "ai-paint-text",
+      "ai-random-place",
+      "ai-reverse",
+      "ai-sedit",
+      "ai-shell-text",
+      "ai-split",
+      "ai-suffix-increment",
+      "ai-swap-text",
+      "ai-table",
+      "ai-table-align",
+      "ai-tbox",
+      "ai-tbox-refresh",
+      "ai-tbox-refresh-all",
+      "ai-text-along",
+      "ai-text-arrow",
+      "ai-text-avoid",
+      "ai-text-circle",
+      "ai-text-content",
+      "ai-text-export",
+      "ai-text-import",
+      "ai-text-input",
+      "ai-text-lib",
+      "ai-text-line",
+      "ai-text-mirror",
+      "ai-text-order",
+      "ai-text-props",
+      "ai-text-sort",
+      "ai-text-substr",
+      "ai-text-to-geometry",
+      "ai-text2att",
+      "ai-text2clipboard",
+      "ai-text2mtext",
+      "ai-title-line",
+      "ai-transpose",
+      "ai-underline",
+      "ai-use-myfonts",
+      "ai-vertical",
+      "ai-vertical-text",
+      "ai-word-insert",
+      "ai-word-replace"
+    ],
+    "at-validate": [
+      "ai-check",
+      "ai-check-sheet",
+      "ai-copy-value",
+      "ai-dwg-check",
+      "ai-fire-check",
+      "ai-fire-sheet",
+      "ai-governance-check",
+      "ai-governance-json",
+      "ai-governance-sheet",
+      "ai-highlight-entity",
+      "ai-highlight-item",
+      "ai-locate",
+      "ai-locate-entity",
+      "ai-relation-check",
+      "ai-report-sheet",
+      "ai-report-table",
+      "ai-review-items",
+      "ai-review-summary",
+      "ai-review-table",
+      "ai-review-walk"
+    ],
+    "at-wire": [
+      "ai-adapter-match",
+      "ai-autofill",
+      "ai-autofill-adapters",
+      "ai-bom",
+      "ai-bom-export-csv",
+      "ai-bom-pipeline",
+      "ai-bom-pipeline-table",
+      "ai-bom-rules",
+      "ai-bom-rules-parse",
+      "ai-bom-table",
+      "ai-bom-template-csv",
+      "ai-bom-template-table",
+      "ai-catalog-match",
+      "ai-highlight-entities",
+      "ai-highlight-entity",
+      "ai-highlight-path",
+      "ai-housing-block",
+      "ai-housing-generate",
+      "ai-housing-spec",
+      "ai-locate-issue",
+      "ai-locate-issues",
+      "ai-mark-path",
+      "ai-path",
+      "ai-short-point-analysis",
+      "ai-short-point-table",
+      "ai-validate",
+      "ai-validate-lengths",
+      "ai-validate-locate",
+      "ai-wire-lengths",
+      "ai-wire-number-analysis",
+      "ai-wire-number-table"
+    ],
+    "at-wsad": [
+      "ai-mep-drawing",
+      "ai-mep-grid-check",
+      "ai-mep-plan",
+      "ai-mep-selftest",
+      "ai-mep-system",
+      "ai-mep-topology"
+    ],
+    "at-wrap": [
+      "ai-batch-draw",
+      "ai-draw",
+      "ai-length-summary",
+      "ai-material-usage",
+      "ai-overlap-check",
+      "ai-strip",
+      "ai-wrap-bom",
+      "ai-wrap-bom-table"
+    ],
+    "at-xdata": [
+      "ai-appids",
+      "ai-export-csv",
+      "ai-export-json",
+      "ai-get",
+      "ai-remove",
+      "ai-remove-all",
+      "ai-set"
+    ],
+    "base": [
+      "ai-pdf",
+      "ai-pdf-command",
+      "ai-pdf-ctb-exists-p",
+      "ai-pdf-layout-restore",
+      "ai-pdf-layout-state",
+      "ai-pdf-orient",
+      "ai-pdf-safe-get",
+      "ai-pdf-safe-put",
+      "ai-pdf-scale-str"
+    ],
+    "composing": [
+      "ai-nest",
+      "ai-nest-draw",
+      "ai-nest-stats"
+    ],
+    "dim-leader": [
+      "ai-compute",
+      "ai-export",
+      "ai-run"
+    ],
+    "fonts": [
+      "ai-auto-fix",
+      "ai-auto-fix-all",
+      "ai-bigfont-check",
+      "ai-diagnose",
+      "ai-fix-bigfont",
+      "ai-fix-inline",
+      "ai-font-list",
+      "ai-fontalt-check",
+      "ai-fontalt-fix",
+      "ai-inline-check",
+      "ai-rebar-conv",
+      "ai-style",
+      "ai-style-hz",
+      "ai-style-khz",
+      "ai-unify"
+    ],
+    "ole": [
+      "ai-image2ole",
+      "ai-ole-crop"
+    ],
+    "pdftk": [
+      "ai-batch-stamp"
+    ],
+    "prefabricated-building": [
+      "ai-prefab-bom",
+      "ai-prefab-export",
+      "ai-prefab-status-get",
+      "ai-prefab-status-set",
+      "ai-rate",
+      "ai-rate-table"
+    ],
+    "psk-tools": [
+      "ai-crossing-elbow",
+      "ai-layer-apply",
+      "ai-layer-ensure",
+      "ai-layer-template-get",
+      "ai-network-build",
+      "ai-network-check",
+      "ai-network-components",
+      "ai-network-path",
+      "ai-pipe-section",
+      "ai-pl-to-pipe",
+      "ai-pl-to-pipe-medium"
+    ],
+    "qrencode": [
+      "ai-ean13",
+      "ai-make"
+    ],
+    "quadrilateral": [
+      "ai-annotate",
+      "ai-export",
+      "ai-find-quads",
+      "ai-import"
+    ],
+    "road-cross": [
+      "ai-road"
+    ],
+    "route-of-hole2shape": [
+      "ai-auto",
+      "ai-route"
+    ],
+    "saw-blade": [
+      "ai-draw-circle",
+      "ai-draw-sawtooth"
+    ],
+    "std-details": [
+      "ai-export-review",
+      "ai-search"
+    ],
+    "xgjmtxcx": [
+      "ai-launch",
+      "ai-status"
+    ]
+  },
+  "planned": {
+    "at-workbench:ai-workbench-config": {
+      "package": "at-workbench",
+      "title": "统一工作台配置只读查询",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P0 目标定义（尚未实现源码入口）"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-sheet.json",
+          "note": "对应室内夹具与期望基线已登记"
+        }
+      ],
+      "limitations": [
+        "尚未实现 at-workbench 包与 ai-workbench-config 源码入口；仅完成计划与夹具契约登记"
+      ],
+      "to_verify": [
+        "实现 at-workbench：ai-workbench-config",
+        "补充 docstring+示例+离线测试",
+        "真机 CAD 验证配置读取并归档证据"
+      ],
+      "verification_layer": []
+    },
+    "@elec:ai-place-points": {
+      "package": "at-elec",
+      "title": "室内电气点位规则引擎",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P0 目标定义（尚未实现源码入口）"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-mep.json",
+          "note": "对应室内夹具与期望基线已登记"
+        }
+      ],
+      "limitations": [
+        "尚未实现 @elec:ai-place-points 源码入口；卧室/客厅/卫生间/厨房点位规则与避让未真机验证"
+      ],
+      "to_verify": [
+        "实现电气点位规则匹配/避让/编号/跳过原因",
+        "补充空选择/缺基准块/非法规则测试",
+        "真机 CAD 验证并归档证据"
+      ],
+      "verification_layer": []
+    },
+    "@wsad:ai-place-points": {
+      "package": "at-wsad",
+      "title": "室内给排水点位规则引擎",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P0 目标定义（尚未实现源码入口）"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-mep.json",
+          "note": "对应室内夹具与期望基线已登记"
+        }
+      ],
+      "limitations": [
+        "尚未实现 @wsad:ai-place-points 源码入口；厨房/卫生间给排水点位规则未真机验证"
+      ],
+      "to_verify": [
+        "实现给排水点位规则匹配/避让/编号/跳过原因",
+        "补充失败路径测试",
+        "真机 CAD 验证并归档证据"
+      ],
+      "verification_layer": []
+    },
+    "at-interior:ai-interior-plan": {
+      "package": "at-interior",
+      "title": "室内平立剖统一对象模型与参数化平面更新",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P0 目标定义（尚未实现源码入口）"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-plan.json",
+          "note": "对应室内夹具与期望基线已登记"
+        }
+      ],
+      "limitations": [
+        "尚未实现 ai-interior-plan 源码入口；统一对象模型与重生成未验证"
+      ],
+      "to_verify": [
+        "实现墙/洞口/房间/柜体/天花参数化更新",
+        "补充空图/非法输入/重复执行测试",
+        "真机 CAD 验证并归档证据"
+      ],
+      "verification_layer": []
+    },
+    "at-interior:ai-annotate-sheet": {
+      "package": "at-interior",
+      "title": "场景化自动标注与材料引线",
+      "maturity": "reference_only",
+      "requires": [
+        "at-interior:ai-interior-plan"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P0 目标定义（尚未实现源码入口）"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-elevation.json",
+          "note": "对应室内夹具与期望基线已登记"
+        }
+      ],
+      "limitations": [
+        "尚未实现 ai-annotate-sheet 源码入口；尺寸链/材料引线漏标与重叠指标未真机验证"
+      ],
+      "to_verify": [
+        "实现标注编排与 dry-run 计划",
+        "补充缺边界/未闭合/多义标注诊断测试",
+        "真机 CAD 验证并归档证据"
+      ],
+      "verification_layer": []
+    },
+    "at-interior:ai-elevation-from-plan": {
+      "package": "at-interior",
+      "title": "由平面生成立面",
+      "maturity": "reference_only",
+      "requires": [
+        "at-interior:ai-interior-plan"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P0 目标定义（尚未实现源码入口）"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-elevation.json",
+          "note": "对应室内夹具与期望基线已登记"
+        }
+      ],
+      "limitations": [
+        "尚未实现 ai-elevation-from-plan 源码入口；立面与平面对象关联未验证"
+      ],
+      "to_verify": [
+        "实现单框/门窗/柜体/踢脚/楼板/索引生成",
+        "补充缺失墙/空房间失败路径测试",
+        "真机 CAD 验证并归档证据"
+      ],
+      "verification_layer": []
+    },
+    "at-interior:ai-section-from-plan": {
+      "package": "at-interior",
+      "title": "由平面生成剖面",
+      "maturity": "reference_only",
+      "requires": [
+        "at-interior:ai-interior-plan"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P0 目标定义（尚未实现源码入口）"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-section.json",
+          "note": "对应室内夹具与期望基线已登记"
+        }
+      ],
+      "limitations": [
+        "尚未实现 ai-section-from-plan 源码入口；剖切位/方向与索引关联未验证"
+      ],
+      "to_verify": [
+        "实现剖切位/方向/剖面图元/索引生成",
+        "补充越界剖切/空剖面拒绝测试",
+        "真机 CAD 验证并归档证据"
+      ],
+      "verification_layer": []
+    },
+    "at-interior:ai-interior-cleanup": {
+      "package": "at-interior",
+      "title": "室内平面清理（闭合检查/完成面/门窗转换）",
+      "maturity": "reference_only",
+      "requires": [
+        "at-interior:ai-interior-plan"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P0 目标定义（尚未实现源码入口）"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-plan.json",
+          "note": "对应室内夹具与期望基线已登记"
+        }
+      ],
+      "limitations": [
+        "尚未实现 ai-interior-cleanup 源码入口；闭合检查与转换未验证"
+      ],
+      "to_verify": [
+        "实现墙体闭合检查/修剪/完成面/门窗转换",
+        "补充非法输入与回归测试",
+        "真机 CAD 验证并归档证据"
+      ],
+      "verification_layer": []
+    }
+  },
+  "capabilities": {
+    "at-edit:ai-square": {
+      "maturity": "verified",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "real_cad",
+          "kind": "cad_trace",
+          "ref": "scripts/evidence/capability-real-cad-20261230.json",
+          "note": "AutoCAD 24.1s 空白临时文档 (at-edit:ai-square '(0 0) 100 0 nil) 返回 1 个 LWPOLYLINE 图元，测试后不保存关闭"
+        }
+      ],
+      "limitations": [
+        "仅验证 AutoCAD 24.1s 单图元创建基本场景；未验证 ZWCAD/GStarCAD/BricsCAD 及复杂图纸/系统变量影响"
+      ],
+      "to_verify": [
+        "补充 ZWCAD/GStarCAD/BricsCAD 真机回归"
+      ],
+      "verification_layer": [
+        "real_cad"
+      ]
+    },
+    "@text:ai-table": {
+      "maturity": "verified",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "real_cad",
+          "kind": "cad_trace",
+          "ref": "scripts/evidence/capability-real-cad-20261230.json",
+          "note": "AutoCAD 24.1s 临时文档 (@text:ai-table '(0 0) 2 2 300 1200 nil nil) 返回 6 个图元 (LINE)，测试后不保存关闭"
+        }
+      ],
+      "limitations": [
+        "仅验证 AutoCAD 24.1s 2x2 最小表格；未验证中文样式/动态表格/多平台"
+      ],
+      "to_verify": [
+        "补充多平台与中文样式真机回归"
+      ],
+      "verification_layer": [
+        "real_cad"
+      ]
+    },
+    "@cnc:ai-sprocket": {
+      "maturity": "verified",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "real_cad",
+          "kind": "cad_trace",
+          "ref": "scripts/evidence/capability-real-cad-20261230.json",
+          "note": "AutoCAD 24.1s 临时文档 (@cnc:ai-sprocket '(0 0) 12.7 19 7.92) 返回 41 个图元列表，测试后不保存关闭"
+        }
+      ],
+      "limitations": [
+        "仅验证 AutoCAD 24.1s 单组参数；未验证齿形精度、闭合轮廓与多平台"
+      ],
+      "to_verify": [
+        "补充齿形几何精度与多平台真机回归"
+      ],
+      "verification_layer": [
+        "real_cad"
+      ]
+    },
+    "at-validate:ai-governance-check": {
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "doc",
+          "ref": "at-validate/README.md",
+          "note": "README 记录入口参数与 atlisp.governance.v1 返回结构"
+        },
+        {
+          "layer": "offline",
+          "kind": "report",
+          "ref": "docs/schemas/examples/atlisp.governance.v1.json",
+          "note": "治理报告契约示例"
+        }
+      ],
+      "limitations": [
+        "仅完成离线文档/契约审查；未完成跨 CAD 真机回归，代理/质量懒加载路径与大图性能未验证"
+      ],
+      "to_verify": [
+        "在 AutoCAD/ZWCAD 临时图纸执行 ai-governance-check 并保存真机证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "at-site:ai-tower-crane": {
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-site/crane.lsp",
+          "note": "源码静态审查入口参数/返回值，尚未完成真机证据归档"
+        }
+      ],
+      "limitations": [
+        "仅完成源码静态审查；覆盖圆/臂线几何与多平台未做真机复核"
+      ],
+      "to_verify": [
+        "在 AutoCAD/ZWCAD 临时图纸执行并归档输出图元证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "at-site:ai-site-export": {
+      "maturity": "pilot",
+      "requires": [
+        "at-site:ai-tower-crane"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-site/site.lsp",
+          "note": "导出入口静态审查；依赖场地绘图能力有可用输入"
+        }
+      ],
+      "limitations": [
+        "依赖 at-site:ai-tower-crane 等场地绘图结果；仅离线静态审查，未做真机导出校验"
+      ],
+      "to_verify": [
+        "真机生成场地要素后执行导出并校验 atlisp.site.v1 JSON"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "at-library:ai-make-sld": {
+      "maturity": "blocked",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-library/collect.lsp",
+          "note": "实现依赖 MSLIDE 命令与当前视图"
+        }
+      ],
+      "limitations": [
+        "依赖 MSLIDE 交互命令与当前视图，后台/CAD 自动化环境可能不可用，禁止自动路由"
+      ],
+      "to_verify": [
+        "评估跨 CAD 无界面替代方案后再解阻"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "at-library:ai-library-samples": {
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-library/reuse.lsp",
+          "note": "复用 ai-audit-drawing/ai-recommend-block/ai-reuse-report/ai-search-all 汇总图库符号、标准节点与未入库块样本，符合 atlisp.library-samples.v1"
+        },
+        {
+          "layer": "offline",
+          "kind": "report",
+          "ref": "docs/bench/drawings/library-samples.json",
+          "note": "脱敏样本清单与统计输出，由 scripts/gen_library_bench.py 校验生成"
+        }
+      ],
+      "limitations": [
+        "仅完成离线源码/契约与基准生成校验；未在 AutoCAD/ZWCAD 等真机图纸上验证块识别与推荐候选召回"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行 ai-library-samples 并归档脱敏样本证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "at-library:ai-library-samples-export": {
+      "maturity": "pilot",
+      "requires": [
+        "at-library:ai-library-samples"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-library/reuse.lsp",
+          "note": "将 ai-library-samples 结果编码为 UTF-8 JSON 写入指定路径并返回路径或 nil"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "scripts/test_gen_library_bench.py",
+          "note": "离线测试覆盖脱敏导出输入到图库基准清单的可复现生成与 --check 校验"
+        }
+      ],
+      "limitations": [
+        "仅完成离线文件编码/生成流程校验；未在真机 CAD 验证文件写入路径与字符编码兼容性"
+      ],
+      "to_verify": [
+        "在真机 CAD 导出 JSON 并跑通 gen_library_bench.py --input 流程"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "at-library:ai-reuse-feedback": {
+      "maturity": "pilot",
+      "requires": [
+        "at-library:ai-library-samples"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-library/reuse.lsp",
+          "note": "按块名去重把未入库/无推荐块样本追加到本地 JSONL，重复运行不重复追加，私有块不入公共仓库"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.library-samples.v1.schema.json",
+          "note": "样本契约包含 fallback_reason/candidates 字段供反馈沉淀筛选"
+        }
+      ],
+      "limitations": [
+        "仅完成离线静态审查与基准生成校验；未在真机 CAD 验证本地 JSONL 追加/去重与异常路径处理"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸连续执行两次 ai-reuse-feedback，验证去重与失败重试行为"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "at-library:ai-frame": {
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-library/templates.lsp",
+          "note": "优先调用既有 at-library:frame 复用图框库模板，支持 opts 自定义块名/模板文件并返回 template_source/template_version/degraded"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/library-templates.lsp",
+          "note": "覆盖自定义块名、重复块定义不新增、缺失自定义块显式降级与实体返回"
+        }
+      ],
+      "limitations": [
+        "仅完成离线源码/自测脚本审查；未在真机 CAD 验证图框库模板实际插入与跨平台块定义行为"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行 at-library:ai-frame 并归档块定义/实体证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "at-library:ai-legend": {
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-library/templates.lsp",
+          "note": "调用既有 at-library:legend 生成图例，支持 opts 自定义块名表并返回来源/版本/行数据/图元"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/library-templates.lsp",
+          "note": "覆盖图例含自定义块名、来源/版本非空与显式块名列表"
+        }
+      ],
+      "limitations": [
+        "仅完成离线源码/自测脚本审查；未在真机 CAD 验证布局块扫描与图例绘制兼容性"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行 at-library:ai-legend 并校验图例内容与定制块名"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "at-library:ai-bom": {
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-library/templates.lsp",
+          "note": "调用既有 at-library:bom 生成标准件明细表，返回来源/版本/行数据/图元"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/library-templates.lsp",
+          "note": "覆盖明细表含自定义块名与来源/版本非空"
+        }
+      ],
+      "limitations": [
+        "仅完成离线源码/自测脚本审查；未在真机 CAD 验证明细表行汇总与绘制兼容性"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行 at-library:ai-bom 并校验行数据与图元"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "at-library:ai-standard-node": {
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-library/templates.lsp",
+          "note": "复用 std-details 的 std:find/std:insert 插入标准节点，返回节点来源/版本，缺失/库不可用时显式降级"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/library-templates.lsp",
+          "note": "覆盖缺失标准节点返回 degraded=T 与 reason=template-missing（不联网）"
+        }
+      ],
+      "limitations": [
+        "仅完成离线源码/自测脚本审查；未在真机 CAD 验证标准节点库加载与几何插入"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行 at-library:ai-standard-node 并归档节点几何证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@layout:ai-sheet-plan-detect": {
+      "package": "at-layout",
+      "title": "一键排图：图框/视口/图名检测",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P0 目标定义（尚未实现源码入口）"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-sheet.json",
+          "note": "对应室内夹具与期望基线已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-layout/sheet-plan.lsp",
+          "note": "已实现一键排图引擎无交互入口"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "at-layout/test.lsp",
+          "note": "离线/真机自测覆盖识别、dry-run、幂等、回滚、非法输入"
+        }
+      ],
+      "limitations": [
+        "已在源码/离线契约与自测脚本覆盖；真机 CAD 四平台未全部验证"
+      ],
+      "to_verify": [
+        "AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机执行并归档证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@layout:ai-sheet-plan-dry-run": {
+      "package": "at-layout",
+      "title": "一键排图：dry-run 计划",
+      "maturity": "pilot",
+      "requires": [
+        "@layout:ai-sheet-plan-detect"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P0 目标定义（尚未实现源码入口）"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-sheet.json",
+          "note": "对应室内夹具与期望基线已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-layout/sheet-plan.lsp",
+          "note": "已实现一键排图引擎无交互入口"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "at-layout/test.lsp",
+          "note": "离线/真机自测覆盖识别、dry-run、幂等、回滚、非法输入"
+        }
+      ],
+      "limitations": [
+        "已在源码/离线契约与自测脚本覆盖；真机 CAD 四平台未全部验证"
+      ],
+      "to_verify": [
+        "AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机执行并归档证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@layout:ai-sheet-plan-apply": {
+      "package": "at-layout",
+      "title": "一键排图：布局/视口/图号回填 apply",
+      "maturity": "pilot",
+      "requires": [
+        "@layout:ai-sheet-plan-dry-run"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P0 目标定义（尚未实现源码入口）"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-sheet.json",
+          "note": "对应室内夹具与期望基线已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-layout/sheet-plan.lsp",
+          "note": "已实现一键排图引擎无交互入口"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "at-layout/test.lsp",
+          "note": "离线/真机自测覆盖识别、dry-run、幂等、回滚、非法输入"
+        }
+      ],
+      "limitations": [
+        "已在源码/离线契约与自测脚本覆盖；真机 CAD 四平台未全部验证"
+      ],
+      "to_verify": [
+        "AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机执行并归档证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@layout:ai-sheet-plan-export-rule": {
+      "package": "at-layout",
+      "title": "一键排图：规则导出",
+      "maturity": "pilot",
+      "requires": [
+        "@layout:ai-sheet-plan-detect"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P0 目标定义（尚未实现源码入口）"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-sheet.json",
+          "note": "对应室内夹具与期望基线已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-layout/sheet-plan.lsp",
+          "note": "已实现一键排图引擎无交互入口"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "at-layout/test.lsp",
+          "note": "离线/真机自测覆盖识别、dry-run、幂等、回滚、非法输入"
+        }
+      ],
+      "limitations": [
+        "已在源码/离线契约与自测脚本覆盖；真机 CAD 四平台未全部验证"
+      ],
+      "to_verify": [
+        "AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机执行并归档证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "at-interior:ai-node": {
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-interior/node.lsp",
+          "note": "统一剖面节点生成入口：12 类节点参数化生成、自动材料标注与图例、生成后几何/图层/标注校验、参数越界生成前拒绝、字高随 scale 出图比例"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/detail-nodes.lsp",
+          "note": "覆盖 12 类节点生成与校验、参数越界拒绝、字高随比例、旧 sec-* 回归"
+        }
+      ],
+      "limitations": [
+        "仅在离线源码/自测脚本审查；真机 CAD 行为待归档证据",
+        "在线图库 24,699 符号检索受网络/配置影响，未联网验证"
+      ],
+      "to_verify": [
+        "真机 CAD 临时图纸执行 12 类节点生成与校验并归档结果",
+        "联网验证图库搜索/插入路径"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "at-interior:ai-node-audit": {
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-interior/node.lsp",
+          "note": "校验节点图元几何/图层/标注，返回 geometry_ok/layer_ok/annotation_ok/errors"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/detail-nodes.lsp",
+          "note": "覆盖生成结果校验通过与 0 层图元非法图层检出"
+        }
+      ],
+      "limitations": [
+        "仅离线审查；真机 CAD 图元包围盒/文本回读待验证"
+      ],
+      "to_verify": [
+        "真机 CAD 校验不同图元类型包围盒与标注回读"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "at-interior:ai-node-search": {
+      "maturity": "pilot",
+      "requires": [
+        "std-details",
+        "at-library"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-interior/node.lsp",
+          "note": "统一检索内置节点类型、std-details 标准节点（std:ai-search）与 at-library 图库（at-library:ai-search-all）"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/detail-nodes.lsp",
+          "note": "覆盖内置节点命中、std-details 标准节点命中和 limit 截断"
+        }
+      ],
+      "limitations": [
+        "在线图库/元数据目录需用户配置，默认仅查元数据源；未联网验证 24,699 符号全量检索"
+      ],
+      "to_verify": [
+        "配置在线图库后验证 online 源检索与降级"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "at-interior:ai-node-insert": {
+      "maturity": "pilot",
+      "requires": [
+        "std-details",
+        "at-library"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-interior/node.lsp",
+          "note": "插入 std-details 标准节点或图库符号，复用 at-library:ai-standard-node/std:insert/library:search+insert/ai-insert-with-attrs 并返回来源/版本/校验"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/detail-nodes.lsp",
+          "note": "覆盖 std-details 标准节点插入与缺失节点显式降级 template-missing"
+        }
+      ],
+      "limitations": [
+        "本地/在线图库 dwg 插入依赖用户图库配置；未验证所有图库符号与属性填充"
+      ],
+      "to_verify": [
+        "真机 CAD 验证图库在线/本地符号插入与属性回填"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "at-interior:ai-node-section-link": {
+      "maturity": "pilot",
+      "requires": [
+        "at-arch"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-interior/node.lsp",
+          "note": "平面剖切与剖面节点联动：复用 at-arch:ai-section-cut/ai-section-mark 绘制剖切符/剖面号并生成节点"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/detail-nodes.lsp",
+          "note": "覆盖剖切联动生成、剖面号回读与校验通过"
+        }
+      ],
+      "limitations": [
+        "at-arch 不可用时降级为简单剖切线与圆符号；未与真实平面对象模型联动"
+      ],
+      "to_verify": [
+        "真机 CAD 验证剖切符/剖面号比例与块/图层兼容"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@layout:ai-layout-copy-from-dwg": {
+      "package": "at-layout",
+      "title": "跨文件布局复制（图框/视口/模型图元 1:1）",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P1-5 目标定义"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-sheet.json",
+          "note": "复用室内排图夹具基线"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-layout/layout-copy.lsp",
+          "note": "实现 layout-copy.lsp 无交互入口"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "at-layout/test.lsp",
+          "note": "(@layout:test-p1-5) 自测覆盖布局复制状态与模型图元"
+        }
+      ],
+      "limitations": [
+        "已在离线契约与自测脚本覆盖；真机跨 CAD 平台与 dwg 交互未全部验证"
+      ],
+      "to_verify": [
+        "AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机执行并归档证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@layout:ai-sheet-plan-variant-dry-run": {
+      "package": "at-layout",
+      "title": "排图变体：dry-run 计划",
+      "maturity": "pilot",
+      "requires": [
+        "@layout:ai-sheet-plan-dry-run"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P1-5 目标定义"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-sheet.json",
+          "note": "复用室内排图夹具基线"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-layout/sheet-plan.lsp",
+          "note": "实现排图变体封装，复用 P0-2 dry-run 引擎"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "at-layout/test.lsp",
+          "note": "(@layout:test-p1-5) 覆盖 plan/elevation/ceiling/door/detail/cabinet 变体"
+        }
+      ],
+      "limitations": [
+        "已在离线契约与自测脚本覆盖；真机 CAD 排图变体未全部验证"
+      ],
+      "to_verify": [
+        "AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机执行并归档证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@layout:ai-sheet-plan-variant-apply": {
+      "package": "at-layout",
+      "title": "排图变体：apply 执行（幂等/回滚）",
+      "maturity": "pilot",
+      "requires": [
+        "@layout:ai-sheet-plan-variant-dry-run",
+        "@layout:ai-sheet-plan-apply"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P1-5 目标定义"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-sheet.json",
+          "note": "复用室内排图夹具基线"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-layout/sheet-plan.lsp",
+          "note": "实现排图变体封装，复用 P0-2 apply 引擎"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "at-layout/test.lsp",
+          "note": "(@layout:test-p1-5) 覆盖变体 apply 幂等/回滚"
+        }
+      ],
+      "limitations": [
+        "已在离线契约与自测脚本覆盖；真机 CAD 排图变体未全部验证"
+      ],
+      "to_verify": [
+        "AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机执行并归档证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@layout:ai-vp-locate-model": {
+      "package": "at-layout",
+      "title": "视口内定位模型视图（不删图元）",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P1-5 目标定义"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-sheet.json",
+          "note": "复用室内排图夹具基线"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-layout/layout-copy.lsp",
+          "note": "只修改视口 Target 定位模型视图"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "at-layout/test.lsp",
+          "note": "(@layout:test-p1-5) 覆盖视口定位不增删图元"
+        }
+      ],
+      "limitations": [
+        "已在离线契约与自测脚本覆盖；真机 CAD 视口交互未全部验证"
+      ],
+      "to_verify": [
+        "AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机执行并归档证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@layout:ai-vp-pan-model": {
+      "package": "at-layout",
+      "title": "视口内平移模型视图（不删图元）",
+      "maturity": "pilot",
+      "requires": [
+        "@layout:ai-vp-locate-model"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P1-5 目标定义"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-sheet.json",
+          "note": "复用室内排图夹具基线"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-layout/layout-copy.lsp",
+          "note": "相对平移 Target，不增删图元"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "at-layout/test.lsp",
+          "note": "(@layout:test-p1-5) 覆盖视口平移不增删图元"
+        }
+      ],
+      "limitations": [
+        "已在离线契约与自测脚本覆盖；真机 CAD 视口交互未全部验证"
+      ],
+      "to_verify": [
+        "AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机执行并归档证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@layout:ai-vp-scale-match-title": {
+      "package": "at-layout",
+      "title": "视口比例与图名块比例联动",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P1-5 目标定义"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-sheet.json",
+          "note": "复用室内排图夹具基线"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-layout/layout-copy.lsp",
+          "note": "按图名块属性或文字比例设置视口比例"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "at-layout/test.lsp",
+          "note": "(@layout:test-p1-5) 覆盖比例匹配与非法输入"
+        }
+      ],
+      "limitations": [
+        "已在离线契约与自测脚本覆盖；真机 CAD 图名块样式差异未全部验证"
+      ],
+      "to_verify": [
+        "AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机执行并归档证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@plot:ai-plot-plan": {
+      "package": "at-plot",
+      "title": "批量打印计划（与按布局拆图输出一致）",
+      "maturity": "pilot",
+      "requires": [
+        "@plot:ai-split-by-layout"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P1-5 目标定义"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-sheet.json",
+          "note": "复用室内排图夹具基线"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-plot/split-layout.lsp",
+          "note": "按布局拆图同规则生成 dwg/pdf/setup 打印任务"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "at-plot/PLAN.md",
+          "note": "批量打印计划与核对入口已登记"
+        }
+      ],
+      "limitations": [
+        "已在离线契约与自测脚本覆盖；真机 CAD 实际打印输出未全部验证"
+      ],
+      "to_verify": [
+        "AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机执行并归档证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@plot:ai-plot-plan-verify": {
+      "package": "at-plot",
+      "title": "批量打印计划与实际输出核对",
+      "maturity": "pilot",
+      "requires": [
+        "@plot:ai-plot-plan"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P1-5 目标定义"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-sheet.json",
+          "note": "复用室内排图夹具基线"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-plot/split-layout.lsp",
+          "note": "逐项核对计划 PDF 与实际输出（缺项/多项）"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "at-plot/PLAN.md",
+          "note": "批量打印计划核对入口已登记"
+        }
+      ],
+      "limitations": [
+        "已在离线契约与自测脚本覆盖；真机 CAD 实际打印输出未全部验证"
+      ],
+      "to_verify": [
+        "AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机执行并归档证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@elec:ai-interlock-simulate": {
+      "package": "at-elec",
+      "title": "电气联锁离线状态机模拟（急停/漏保/超温/正反转互锁）",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-elec/elec-interlock.lsp",
+          "note": "源码实现字符串键规则/动作状态机、快照与结构化错误返回"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "scripts/test_validate_electrical_interlock.py",
+          "note": "离线单测覆盖正常/异常/边界用例、非法输入报错、夹具篡改检出与 CLI 行为"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "tests/fixtures/interlock/cases.json",
+          "note": "正常/异常/边界状态机夹具与非法输入用例"
+        }
+      ],
+      "limitations": [
+        "仅完成离线状态机与夹具测试验证；未在 AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机执行并结合实际电气控制图验证"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行入口并归档证据",
+        "补充多平台与真实控制逻辑回归"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@elec:ai-interlock-run-case": {
+      "package": "at-elec",
+      "title": "电气联锁夹具单用例执行与期望校验",
+      "maturity": "pilot",
+      "requires": [
+        "@elec:ai-interlock-simulate"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-elec/elec-interlock.lsp",
+          "note": "源码实现字符串键规则/动作状态机、快照与结构化错误返回"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "scripts/test_validate_electrical_interlock.py",
+          "note": "离线单测覆盖正常/异常/边界用例、非法输入报错、夹具篡改检出与 CLI 行为"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "tests/fixtures/interlock/cases.json",
+          "note": "正常/异常/边界状态机夹具与非法输入用例"
+        }
+      ],
+      "limitations": [
+        "仅完成离线夹具单用例校验；未在真机 CAD 验证夹具读取与真实控制图一致"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行单用例入口并归档证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@elec:ai-interlock-selftest": {
+      "package": "at-elec",
+      "title": "电气联锁内置状态机自测（正常/异常/边界/非法输入）",
+      "maturity": "pilot",
+      "requires": [
+        "@elec:ai-interlock-run-case"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-elec/elec-interlock.lsp",
+          "note": "源码实现字符串键规则/动作状态机、快照与结构化错误返回"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "scripts/test_validate_electrical_interlock.py",
+          "note": "离线单测覆盖正常/异常/边界用例、非法输入报错、夹具篡改检出与 CLI 行为"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "tests/fixtures/interlock/cases.json",
+          "note": "正常/异常/边界状态机夹具与非法输入用例"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-elec/test.lsp",
+          "note": "(@elec:test-interlock) 自测覆盖内置夹具与非法输入结构化错误"
+        }
+      ],
+      "limitations": [
+        "仅完成内置夹具离线自测；未在真机 CAD 临时图纸执行并验证与既有命令互不影响"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行 (@elec:ai-interlock-selftest) 并归档结果"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@elec:ai-circuit-route": {
+      "package": "elec",
+      "title": "电气单个回路配电路由绘制",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-elec/elec-route.lsp",
+          "note": "源码实现无交互入口 @elec:ai-circuit-route，共用 AT_MEP XDATA 拓扑协议"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/mep-piping.lsp",
+          "note": "离线自测脚本 @tests:mep-p2-1 调用包内自测入口覆盖正常/碰撞/降级路径"
+        }
+      ],
+      "limitations": [
+        "仅完成源码静态审查与离线自测；未在 AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机回归，复杂图纸与碰撞避让交互未验证"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行自测入口并归档证据",
+        "补充多平台与真实电气/给排水图纸回归"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@elec:ai-route-circuits": {
+      "package": "elec",
+      "title": "按配电箱/回路自动分组并绘制插座开关灯具连线与系统关系",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-elec/elec-route.lsp",
+          "note": "源码实现无交互入口 @elec:ai-route-circuits，共用 AT_MEP XDATA 拓扑协议"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/mep-piping.lsp",
+          "note": "离线自测脚本 @tests:mep-p2-1 调用包内自测入口覆盖正常/碰撞/降级路径"
+        }
+      ],
+      "limitations": [
+        "仅完成源码静态审查与离线自测；未在 AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机回归，复杂图纸与碰撞避让交互未验证"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行自测入口并归档证据",
+        "补充多平台与真实电气/给排水图纸回归"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@elec:ai-tray": {
+      "package": "elec",
+      "title": "电气桥架/梯架平面绘制",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-elec/elec-route.lsp",
+          "note": "源码实现无交互入口 @elec:ai-tray，共用 AT_MEP XDATA 拓扑协议"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/mep-piping.lsp",
+          "note": "离线自测脚本 @tests:mep-p2-1 调用包内自测入口覆盖正常/碰撞/降级路径"
+        }
+      ],
+      "limitations": [
+        "仅完成源码静态审查与离线自测；未在 AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机回归，复杂图纸与碰撞避让交互未验证"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行自测入口并归档证据",
+        "补充多平台与真实电气/给排水图纸回归"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@elec:ai-circuit-clash": {
+      "package": "elec",
+      "title": "配电管线与障碍物碰撞检测及避让建议报告",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-elec/elec-route.lsp",
+          "note": "源码实现无交互入口 @elec:ai-circuit-clash，共用 AT_MEP XDATA 拓扑协议"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/mep-piping.lsp",
+          "note": "离线自测脚本 @tests:mep-p2-1 调用包内自测入口覆盖正常/碰撞/降级路径"
+        }
+      ],
+      "limitations": [
+        "仅完成源码静态审查与离线自测；未在 AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机回归，复杂图纸与碰撞避让交互未验证"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行自测入口并归档证据",
+        "补充多平台与真实电气/给排水图纸回归"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@elec:ai-route-selftest": {
+      "package": "elec",
+      "title": "电气配电路由/桥架/碰撞拓扑自测",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-elec/elec-route.lsp",
+          "note": "源码实现无交互入口 @elec:ai-route-selftest，共用 AT_MEP XDATA 拓扑协议"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/mep-piping.lsp",
+          "note": "离线自测脚本 @tests:mep-p2-1 调用包内自测入口覆盖正常/碰撞/降级路径"
+        }
+      ],
+      "limitations": [
+        "仅完成源码静态审查与离线自测；未在 AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机回归，复杂图纸与碰撞避让交互未验证"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行自测入口并归档证据",
+        "补充多平台与真实电气/给排水图纸回归"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@wsad:ai-pipe-route": {
+      "package": "wsad",
+      "title": "给排水管线走向绘制与 AT_MEP 拓扑写入",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-wsad/piping.lsp",
+          "note": "源码实现无交互入口 @wsad:ai-pipe-route，共用 AT_MEP XDATA 拓扑协议"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/mep-piping.lsp",
+          "note": "离线自测脚本 @tests:mep-p2-1 调用包内自测入口覆盖正常/碰撞/降级路径"
+        }
+      ],
+      "limitations": [
+        "仅完成源码静态审查与离线自测；未在 AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机回归，复杂图纸与碰撞避让交互未验证"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行自测入口并归档证据",
+        "补充多平台与真实电气/给排水图纸回归"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@wsad:ai-pipe-node": {
+      "package": "wsad",
+      "title": "给排水节点（立管/检查口/穿线点）通用写入",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-wsad/piping.lsp",
+          "note": "源码实现无交互入口 @wsad:ai-pipe-node，共用 AT_MEP XDATA 拓扑协议"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/mep-piping.lsp",
+          "note": "离线自测脚本 @tests:mep-p2-1 调用包内自测入口覆盖正常/碰撞/降级路径"
+        }
+      ],
+      "limitations": [
+        "仅完成源码静态审查与离线自测；未在 AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机回归，复杂图纸与碰撞避让交互未验证"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行自测入口并归档证据",
+        "补充多平台与真实电气/给排水图纸回归"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@wsad:ai-pipe-riser": {
+      "package": "wsad",
+      "title": "给排水立管绘制与节点登记",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-wsad/piping.lsp",
+          "note": "源码实现无交互入口 @wsad:ai-pipe-riser，共用 AT_MEP XDATA 拓扑协议"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/mep-piping.lsp",
+          "note": "离线自测脚本 @tests:mep-p2-1 调用包内自测入口覆盖正常/碰撞/降级路径"
+        }
+      ],
+      "limitations": [
+        "仅完成源码静态审查与离线自测；未在 AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机回归，复杂图纸与碰撞避让交互未验证"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行自测入口并归档证据",
+        "补充多平台与真实电气/给排水图纸回归"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@wsad:ai-pipe-cleanout": {
+      "package": "wsad",
+      "title": "给排水检查口绘制与节点登记",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-wsad/piping.lsp",
+          "note": "源码实现无交互入口 @wsad:ai-pipe-cleanout，共用 AT_MEP XDATA 拓扑协议"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/mep-piping.lsp",
+          "note": "离线自测脚本 @tests:mep-p2-1 调用包内自测入口覆盖正常/碰撞/降级路径"
+        }
+      ],
+      "limitations": [
+        "仅完成源码静态审查与离线自测；未在 AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机回归，复杂图纸与碰撞避让交互未验证"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行自测入口并归档证据",
+        "补充多平台与真实电气/给排水图纸回归"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@wsad:ai-pipe-penetration": {
+      "package": "wsad",
+      "title": "给排水穿墙/穿楼板穿线点绘制与节点登记",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-wsad/piping.lsp",
+          "note": "源码实现无交互入口 @wsad:ai-pipe-penetration，共用 AT_MEP XDATA 拓扑协议"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/mep-piping.lsp",
+          "note": "离线自测脚本 @tests:mep-p2-1 调用包内自测入口覆盖正常/碰撞/降级路径"
+        }
+      ],
+      "limitations": [
+        "仅完成源码静态审查与离线自测；未在 AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机回归，复杂图纸与碰撞避让交互未验证"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行自测入口并归档证据",
+        "补充多平台与真实电气/给排水图纸回归"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@wsad:ai-pipe-leader": {
+      "package": "wsad",
+      "title": "万能管线引线标注",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-wsad/piping.lsp",
+          "note": "源码实现无交互入口 @wsad:ai-pipe-leader，共用 AT_MEP XDATA 拓扑协议"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/mep-piping.lsp",
+          "note": "离线自测脚本 @tests:mep-p2-1 调用包内自测入口覆盖正常/碰撞/降级路径"
+        }
+      ],
+      "limitations": [
+        "仅完成源码静态审查与离线自测；未在 AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机回归，复杂图纸与碰撞避让交互未验证"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行自测入口并归档证据",
+        "补充多平台与真实电气/给排水图纸回归"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@wsad:ai-pipe-clash": {
+      "package": "wsad",
+      "title": "给排水管线碰撞检测及避让建议报告",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-wsad/piping.lsp",
+          "note": "源码实现无交互入口 @wsad:ai-pipe-clash，共用 AT_MEP XDATA 拓扑协议"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/mep-piping.lsp",
+          "note": "离线自测脚本 @tests:mep-p2-1 调用包内自测入口覆盖正常/碰撞/降级路径"
+        }
+      ],
+      "limitations": [
+        "仅完成源码静态审查与离线自测；未在 AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机回归，复杂图纸与碰撞避让交互未验证"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行自测入口并归档证据",
+        "补充多平台与真实电气/给排水图纸回归"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@wsad:ai-pipe-topology": {
+      "package": "wsad",
+      "title": "给排水管线拓扑回读与未实现拓扑明确降级",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-wsad/piping.lsp",
+          "note": "源码实现无交互入口 @wsad:ai-pipe-topology，共用 AT_MEP XDATA 拓扑协议"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/mep-piping.lsp",
+          "note": "离线自测脚本 @tests:mep-p2-1 调用包内自测入口覆盖正常/碰撞/降级路径"
+        }
+      ],
+      "limitations": [
+        "仅完成源码静态审查与离线自测；未在 AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机回归，复杂图纸与碰撞避让交互未验证"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行自测入口并归档证据",
+        "补充多平台与真实电气/给排水图纸回归"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@wsad:ai-piping-selftest": {
+      "package": "wsad",
+      "title": "给排水管线深化全流程自测",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-wsad/piping.lsp",
+          "note": "源码实现无交互入口 @wsad:ai-piping-selftest，共用 AT_MEP XDATA 拓扑协议"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "tests/mep-piping.lsp",
+          "note": "离线自测脚本 @tests:mep-p2-1 调用包内自测入口覆盖正常/碰撞/降级路径"
+        }
+      ],
+      "limitations": [
+        "仅完成源码静态审查与离线自测；未在 AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机回归，复杂图纸与碰撞避让交互未验证"
+      ],
+      "to_verify": [
+        "在真机 CAD 临时图纸执行自测入口并归档证据",
+        "补充多平台与真实电气/给排水图纸回归"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "generated": "2026-12-30T00:00:00+08:00",
+  "mode": "library-bench-generation",
+  "input": "docs/bench/drawings/library-fixture.json",
+  "stats": {
+    "total": 6,
+    "unique": 5,
+    "library": 3,
+    "standard_candidate": 1,
+    "unknown": 2,
+    "with_recommendation": 1,
+    "failed": 1,
+    "reuse_rate": 0.8333
+  },
+  "reuse": {
+    "total": 6,
+    "unique": 5,
+    "reusable": 5,
+    "unknown": 1,
+    "reuse_rate": 0.8333
+  },
+  "cases": [
+    "case-018-library-block-audit",
+    "case-019-library-reuse-drawing"
+  ],
+  "outputs": [
+    "library-samples.json",
+    "library-bench-report.json",
+    "cases/case-018-library-block-audit/case.json",
+    "cases/case-018-library-block-audit/expected.facts.json",
+    "cases/case-019-library-reuse-drawing/case.json",
+    "cases/case-019-library-reuse-drawing/expected.facts.json",
+    "cases/case-019-library-reuse-drawing/design-spec.json",
+    "manifest.json"
+  ],
+  "validation_commands": [
+    "python3 scripts/validate_schemas.py",
+    "python3 scripts/eval_drawings.py --validate-only",
+    "python3 scripts/eval_drawings.py --self-test",
+    "python3 scripts/gen_library_bench.py --check",
+    "python3 scripts/test_gen_library_bench.py"
+  ],
+  "unverified_scope": [
+    "基准样本来自脱敏/合成导出，未在真机 CAD 中对每张真实图纸重新抽取事实",
+    "在线图库检索与标准节点推荐按导出快照固化，离线生成不访问在线图库服务",
+    "私有 DWG 与私有图块本体不入库，本地失败样本仅通过 at-library:ai-reuse-feedback 留存在本机",
+    "评测仅作机器契约自检，不替代专业工程师对图库符号/标准节点的复核"
+  ]
+}

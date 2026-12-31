@@ -195,3 +195,22 @@ model 视图参数）；拆分子视口重算 `view height` 而非仅平移中�
 ## 补充（2026-12-08）
 
 - 视口旋转 `@layout:ai-vport-twist` 经 CAD 实测：30° → TwistAngle 0.523599，状态提升为完整实现。
+
+
+## 2026-12-31 MUCAD-P1-5 布局视口与排图变体（已完成）
+
+- 新增 `layout-copy.lsp`：
+  - `@layout:ai-layout-copy-from-dwg src-dwg layout-name target-name`：跨文件复制布局，
+    克隆图纸空间图框/文字/块实体与视口（位置/尺寸/比例/目标/旋转/锁定/显示/图层/图层状态），
+    并把源模型空间以 1:1 块参照导入当前模型空间。
+  - `@layout:ai-vp-locate-model` / `@layout:ai-vp-pan-model`：视口内定位/平移模型视图，
+    只改 Target，不增删图元。
+  - `@layout:ai-vp-scale-match-title`：按图名块属性或文字中的比例联动视口比例。
+  - `@layout:vp-transfer-style`：视口样式属性复制（拆分/克隆用）。
+- `@layout:ai-vport-split` 拆分子视口时继承父视口图层/锁定/显示/旋转/图层状态，失败保留父视口。
+- `sheet-plan.lsp` 新增排图变体封装：`@layout:sheet-plan-variant-rule`、
+  `@layout:ai-sheet-plan-variant-dry-run`、`@layout:ai-sheet-plan-variant-apply`，
+  预置 plan/elevation/ceiling/door/detail/cabinet，全部复用 P0-2 引擎（dry-run/apply/幂等/回滚）。
+- `at-plot/split-layout.lsp` 新增 `@plot:ai-plot-plan` 与 `@plot:ai-plot-plan-verify`，
+  生成与实际拆图输出同名的批量打印计划并核对实际 PDF 列表。
+- `test.lsp` 新增 `(@layout:test-p1-5)` 自测：视口定位/平移/比例匹配/拆分保属性不丢图元/变体。

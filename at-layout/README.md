@@ -270,3 +270,15 @@ INSERT 插入点，不动图框内几何。
 ```lisp
 (@layout:ai-vport-twist (car (@layout:vports)) 30)
 ```
+
+
+## MUCAD-P1-5 布局复制 / 视口定位 / 排图变体
+
+| AI 入口 | 说明 |
+|---|---|
+| `@layout:ai-layout-copy-from-dwg src-dwg layout-name target-name` | 跨文件复制布局（图框/文字/视口/模型图元 1:1） |
+| `@layout:ai-vp-locate-model vport model-pt` | 视口模型视图定位到指定模型点（不丢图元） |
+| `@layout:ai-vp-pan-model vport dx dy` | 按模型坐标增量平移视口内视图（不丢图元） |
+| `@layout:ai-vp-scale-match-title vport title` | 按图名块/文字中的比例设置视口比例 |
+| `@layout:ai-sheet-plan-variant-dry-run variant spec rule` | 排图变体 dry-run（plan/elevation/ceiling/door/detail/cabinet） |
+| `@layout:ai-sheet-plan-variant-apply variant spec rule opts` | 排图变体实际排图（复用 P0-2 引擎） |

@@ -1,0 +1,676 @@
+{
+  "schema": "atlisp.drawing-facts.v1",
+  "generated": "2026-12-30T10:00:00+08:00",
+  "source": {
+    "drawing": "case-017-elec-lighting-complete.dwg",
+    "path": null,
+    "units": "mm",
+    "scale": "1:100",
+    "cad_platform": "synthetic",
+    "cad_version": "bench-v1",
+    "extractor": "synthetic",
+    "extractor_version": "1.0.0",
+    "privacy": {}
+  },
+  "summary": {
+    "entity_count": 27,
+    "layer_count": 7,
+    "block_count": 5,
+    "frame_count": 5,
+    "text_count": 10,
+    "dimension_count": 5,
+    "table_count": 2,
+    "room_count": 0,
+    "door_count": 0,
+    "window_count": 0,
+    "issue_count": 0
+  },
+  "frames": [
+    {
+      "name": "TK-A3-01",
+      "handle": "2000",
+      "layout": "Layout-Catalog",
+      "bbox": [
+        0,
+        0,
+        420,
+        297
+      ],
+      "scale": "1:100",
+      "titleblock": {
+        "图号": "E-001",
+        "图名": "图纸目录",
+        "比例": "1:100",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      },
+      "confidence": 1.0
+    },
+    {
+      "name": "TK-A3-02",
+      "handle": "2001",
+      "layout": "Layout-Plan",
+      "bbox": [
+        450,
+        0,
+        870,
+        297
+      ],
+      "scale": "1:100",
+      "titleblock": {
+        "图号": "E-101",
+        "图名": "一层照明平面图",
+        "比例": "1:100",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      },
+      "confidence": 1.0
+    },
+    {
+      "name": "TK-A3-03",
+      "handle": "2002",
+      "layout": "Layout-System",
+      "bbox": [
+        900,
+        0,
+        1320,
+        297
+      ],
+      "scale": "1:100",
+      "titleblock": {
+        "图号": "E-201",
+        "图名": "配电系统图",
+        "比例": "1:100",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      },
+      "confidence": 1.0
+    },
+    {
+      "name": "TK-A3-04",
+      "handle": "2003",
+      "layout": "Layout-Plan2",
+      "bbox": [
+        1350,
+        0,
+        1770,
+        297
+      ],
+      "scale": "1:100",
+      "titleblock": {
+        "图号": "E-301",
+        "图名": "防雷接地平面图",
+        "比例": "1:100",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      },
+      "confidence": 1.0
+    },
+    {
+      "name": "TK-A3-05",
+      "handle": "2004",
+      "layout": "Layout-Schedule",
+      "bbox": [
+        1800,
+        0,
+        2220,
+        297
+      ],
+      "scale": "1:50",
+      "titleblock": {
+        "图号": "E-401",
+        "图名": "负荷表",
+        "比例": "1:50",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      },
+      "confidence": 1.0
+    }
+  ],
+  "layers": [
+    {
+      "name": "ELEC",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 6,
+      "category": "elec"
+    },
+    {
+      "name": "LIGHT",
+      "color": 3,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 12,
+      "category": "elec"
+    },
+    {
+      "name": "ROOM",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 0,
+      "category": "annotation"
+    },
+    {
+      "name": "TEXT",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 10,
+      "category": "annotation"
+    },
+    {
+      "name": "DIM",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 5,
+      "category": "annotation"
+    },
+    {
+      "name": "TABLE",
+      "color": 7,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 2,
+      "category": "table"
+    },
+    {
+      "name": "TITLE",
+      "color": 7,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 5,
+      "category": "titleblock"
+    }
+  ],
+  "entities": [
+    {
+      "type": "INSERT",
+      "handle": "2000",
+      "layer": "TITLE",
+      "space": "Layout-Catalog",
+      "block": "TK-A3",
+      "attribs": {
+        "图号": "E-001",
+        "图名": "图纸目录"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "2001",
+      "layer": "TITLE",
+      "space": "Layout-Plan",
+      "block": "TK-A3",
+      "attribs": {
+        "图号": "E-101",
+        "图名": "一层照明平面图"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "2002",
+      "layer": "TITLE",
+      "space": "Layout-System",
+      "block": "TK-A3",
+      "attribs": {
+        "图号": "E-201",
+        "图名": "配电系统图"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "2003",
+      "layer": "TITLE",
+      "space": "Layout-Plan2",
+      "block": "TK-A3",
+      "attribs": {
+        "图号": "E-301",
+        "图名": "防雷接地平面图"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "2004",
+      "layer": "TITLE",
+      "space": "Layout-Schedule",
+      "block": "TK-A3",
+      "attribs": {
+        "图号": "E-401",
+        "图名": "负荷表"
+      }
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "2005",
+      "layer": "WALL",
+      "space": "Model",
+      "bbox": [
+        0,
+        0,
+        12000,
+        8000
+      ]
+    },
+    {
+      "type": "INSERT",
+      "handle": "2006",
+      "layer": "ELEC",
+      "block": "AP1",
+      "attribs": {
+        "容量": "30"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "2007",
+      "layer": "ELEC",
+      "block": "WL1",
+      "attribs": {
+        "回路": "6"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "2008",
+      "layer": "ELEC",
+      "block": "LAMP",
+      "attribs": {}
+    },
+    {
+      "type": "INSERT",
+      "handle": "2009",
+      "layer": "ELEC",
+      "block": "SWITCH",
+      "attribs": {}
+    },
+    {
+      "type": "TEXT",
+      "handle": "200A",
+      "layer": "TEXT",
+      "text": "配电箱AP1"
+    },
+    {
+      "type": "TEXT",
+      "handle": "200B",
+      "layer": "TEXT",
+      "text": "照明回路WL1"
+    },
+    {
+      "type": "TEXT",
+      "handle": "200C",
+      "layer": "TEXT",
+      "text": "灯具"
+    },
+    {
+      "type": "TEXT",
+      "handle": "200D",
+      "layer": "TEXT",
+      "text": "开关"
+    },
+    {
+      "type": "TEXT",
+      "handle": "200E",
+      "layer": "TEXT",
+      "text": "AP1"
+    },
+    {
+      "type": "TEXT",
+      "handle": "200F",
+      "layer": "TEXT",
+      "text": "WL1"
+    },
+    {
+      "type": "TEXT",
+      "handle": "2010",
+      "layer": "TEXT",
+      "text": "SL1"
+    },
+    {
+      "type": "TEXT",
+      "handle": "2011",
+      "layer": "TEXT",
+      "text": "30"
+    },
+    {
+      "type": "TEXT",
+      "handle": "2012",
+      "layer": "TEXT",
+      "text": "2800"
+    },
+    {
+      "type": "TEXT",
+      "handle": "2013",
+      "layer": "TEXT",
+      "text": "300"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "2014",
+      "layer": "DIM"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "2015",
+      "layer": "DIM"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "2016",
+      "layer": "DIM"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "2017",
+      "layer": "DIM"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "2018",
+      "layer": "DIM"
+    },
+    {
+      "type": "ACAD_TABLE",
+      "handle": "201A",
+      "layer": "TABLE"
+    },
+    {
+      "type": "ACAD_TABLE",
+      "handle": "201B",
+      "layer": "TABLE"
+    }
+  ],
+  "blocks": [
+    {
+      "name": "TK-A3",
+      "count": 5,
+      "layer": "TITLE",
+      "has_attributes": true,
+      "attrib_tags": [
+        "图号",
+        "图名",
+        "比例",
+        "日期",
+        "版次",
+        "设计"
+      ]
+    },
+    {
+      "name": "AP1",
+      "count": 1,
+      "layer": "ELEC",
+      "has_attributes": true,
+      "attrib_tags": [
+        "容量"
+      ]
+    },
+    {
+      "name": "WL1",
+      "count": 1,
+      "layer": "ELEC",
+      "has_attributes": true,
+      "attrib_tags": [
+        "回路"
+      ]
+    },
+    {
+      "name": "LAMP",
+      "count": 12,
+      "layer": "ELEC",
+      "has_attributes": false,
+      "attrib_tags": []
+    },
+    {
+      "name": "SWITCH",
+      "count": 6,
+      "layer": "ELEC",
+      "has_attributes": false,
+      "attrib_tags": []
+    }
+  ],
+  "texts": [
+    {
+      "handle": "200A",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "配电箱AP1",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "200B",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "照明回路WL1",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "200C",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "灯具",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "200D",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "开关",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "200E",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "AP1",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "200F",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "WL1",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "2010",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "SL1",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "2011",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "30",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "2012",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "2800",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    },
+    {
+      "handle": "2013",
+      "layer": "TEXT",
+      "type": "TEXT",
+      "content": "300",
+      "x": 100,
+      "y": 100,
+      "height": 3
+    }
+  ],
+  "tables": [
+    {
+      "handle": "201A",
+      "layer": "TABLE",
+      "name": "图纸目录",
+      "row_count": 6,
+      "col_count": 3,
+      "rows": [
+        [
+          "序号",
+          "图号",
+          "图名"
+        ],
+        [
+          "1",
+          "E-001",
+          "图纸目录"
+        ],
+        [
+          "2",
+          "E-101",
+          "一层照明平面图"
+        ],
+        [
+          "3",
+          "E-201",
+          "配电系统图"
+        ],
+        [
+          "4",
+          "E-301",
+          "防雷接地平面图"
+        ],
+        [
+          "5",
+          "E-401",
+          "负荷表"
+        ]
+      ],
+      "source": "ACAD_TABLE"
+    },
+    {
+      "handle": "201B",
+      "layer": "TABLE",
+      "name": "负荷表",
+      "row_count": 4,
+      "col_count": 4,
+      "rows": [
+        [
+          "编号",
+          "名称",
+          "容量kW",
+          "备注"
+        ],
+        [
+          "AP1",
+          "配电箱",
+          "30",
+          "总容量"
+        ],
+        [
+          "WL1",
+          "照明回路",
+          "12",
+          "6回路"
+        ],
+        [
+          "SL1",
+          "插座回路",
+          "18",
+          "2回路"
+        ]
+      ],
+      "source": "ACAD_TABLE"
+    }
+  ],
+  "dimensions": [
+    {
+      "handle": "2014",
+      "layer": "DIM",
+      "type": "RotatedDimension",
+      "key": "配电箱容量",
+      "text": "30",
+      "measured": 30,
+      "x": 1000,
+      "y": -500
+    },
+    {
+      "handle": "2015",
+      "layer": "DIM",
+      "type": "RotatedDimension",
+      "key": "回路数",
+      "text": "6",
+      "measured": 6,
+      "x": 1500,
+      "y": -500
+    },
+    {
+      "handle": "2016",
+      "layer": "DIM",
+      "type": "RotatedDimension",
+      "key": "灯具数量",
+      "text": "12",
+      "measured": 12,
+      "x": 2000,
+      "y": -500
+    },
+    {
+      "handle": "2017",
+      "layer": "DIM",
+      "type": "RotatedDimension",
+      "key": "安装高度",
+      "text": "2800",
+      "measured": 2800,
+      "x": 2500,
+      "y": -500
+    },
+    {
+      "handle": "2018",
+      "layer": "DIM",
+      "type": "RotatedDimension",
+      "key": "照度",
+      "text": "300",
+      "measured": 300,
+      "x": 3000,
+      "y": -500
+    }
+  ],
+  "rooms": [],
+  "doors": [],
+  "windows": [],
+  "grids": [],
+  "issues": [],
+  "provenance": {
+    "pipeline": "synthetic-complete-drawing-set",
+    "vision_used": false,
+    "model": "",
+    "extractor_version": "1.0.0",
+    "note": "合成完整施工图基准，自检结果，不替代专业审查"
+  }
+}

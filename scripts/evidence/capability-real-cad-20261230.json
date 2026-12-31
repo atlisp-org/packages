@@ -1,0 +1,23 @@
+{
+  "schema": "atlisp.capability-evidence.v1",
+  "generated": "2026-12-30",
+  "environment": "real_cad",
+  "platform": "AutoCAD 24.1s (LMS Tech)",
+  "method": "MCP eval_lisp_with_result (new_document 空白临时文档, 测试后 close_dwg save=false)",
+  "document": "Drawing52.dwg",
+  "entity_count_after_tests": "48",
+  "cases": {
+    "at-edit:ai-square": {
+      "call": "(at-edit:ai-square '(0 0) 100 0 nil)",
+      "result": "(1 LIST 1 LWPOLYLINE 0)"
+    },
+    "@text:ai-table": {
+      "call": "(@text:ai-table '(0 0) 2 2 300 1200 nil nil)",
+      "result": "(1 6 LINE)"
+    },
+    "@cnc:ai-sprocket": {
+      "call": "(@cnc:ai-sprocket '(0 0) 12.7 19 7.92)",
+      "result": "(1 LIST 41)"
+    }
+  }
+}

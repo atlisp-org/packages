@@ -54,3 +54,7 @@
 
 ## 4. 验证
 - `atlisp-lint` 0 error；CAD 内跑 `@hvac:ai-fengji-stat`/`ai-equip-bom`；ESC/错误后系统变量与图元可回滚。
+
+## CD-P1-5 机电施工图基础（2026-12-30）
+
+- 新增 `mep.lsp`：`@hvac:ai-mep-plan` 生成暖通平面（轴网/设备/风管 + AT_MEP XDATA），`@hvac:ai-mep-system` 生成系统图+设备表，`@hvac:ai-mep-drawing` 一次生成平面+系统图/设备表并回读拓扑，`@hvac:ai-mep-topology` 回读连接关系，`@hvac:ai-mep-grid-check` 校验跨专业轴网一致，`@hvac:ai-mep-selftest` 自测。

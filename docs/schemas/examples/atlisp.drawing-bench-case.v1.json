@@ -1,0 +1,117 @@
+{
+  "id": "case-example-complete",
+  "name": "示例：完整施工图基准 case",
+  "benchmark_kind": "complete_construction_drawing",
+  "industry": "arch",
+  "drawing_types": [
+    "catalog",
+    "plan",
+    "elevation",
+    "section",
+    "schedule"
+  ],
+  "required_checks": [
+    "sheet.required_present",
+    "annotation.dimensions_from_source",
+    "table.rows_match",
+    "consistency.catalog_titleblock",
+    "delivery.layout_delivery"
+  ],
+  "required_labels": [
+    "办公室"
+  ],
+  "required_tables": [
+    "图纸目录",
+    "门窗表"
+  ],
+  "sheets": [
+    {
+      "id": "S01",
+      "number": "A-001",
+      "name": "图纸目录",
+      "type": "catalog",
+      "scale": "1:100",
+      "layout": "Layout-Catalog",
+      "titleblock": {
+        "图号": "A-001",
+        "图名": "图纸目录",
+        "比例": "1:100",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      }
+    },
+    {
+      "id": "S02",
+      "number": "A-101",
+      "name": "一层平面图",
+      "type": "plan",
+      "scale": "1:100",
+      "layout": "Layout-Plan",
+      "titleblock": {
+        "图号": "A-101",
+        "图名": "一层平面图",
+        "比例": "1:100",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      }
+    },
+    {
+      "id": "S03",
+      "number": "A-201",
+      "name": "立面图",
+      "type": "elevation",
+      "scale": "1:100",
+      "layout": "Layout-Elevation",
+      "titleblock": {
+        "图号": "A-201",
+        "图名": "立面图",
+        "比例": "1:100",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      }
+    },
+    {
+      "id": "S04",
+      "number": "A-301",
+      "name": "剖面图",
+      "type": "section",
+      "scale": "1:100",
+      "layout": "Layout-Section",
+      "titleblock": {
+        "图号": "A-301",
+        "图名": "剖面图",
+        "比例": "1:100",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      }
+    },
+    {
+      "id": "S05",
+      "number": "A-401",
+      "name": "门窗表",
+      "type": "schedule",
+      "scale": "1:50",
+      "layout": "Layout-Schedule",
+      "titleblock": {
+        "图号": "A-401",
+        "图名": "门窗表",
+        "比例": "1:50",
+        "日期": "2026-12-30",
+        "版次": "1",
+        "设计": "示例"
+      }
+    }
+  ],
+  "source_dimensions": "source-dimensions.json",
+  "expected_facts": "expected.facts.json",
+  "thresholds": {
+    "summary_exact": true
+  },
+  "notes": [
+    "示例仅用于 schema 校验"
+  ]
+}

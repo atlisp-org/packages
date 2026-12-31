@@ -83,6 +83,23 @@ python3 scripts/test_gen_library_bench.py
 `library_reuse_rate_match`。未入库/无推荐块样本可用
 `(at-library:ai-reuse-feedback "/本地/路径/reuse-feedback.jsonl")` 在本机沉淀，重复运行按块名去重。
 
+## 负向与边界基准（DV-P1-4）
+
+以下 3 个 case 为离线合成脱敏的负向/边界场景，均为 `legacy_facts` 型（无 `input.dwg`、
+不涉及完整施工图 `required_checks`，因此无需登记 `check-matrix.json` 行业矩阵），
+但通过 `thresholds` 启用 DV-P0-3 的证据/置信度/复核项阈值：
+
+| case | 专业 | 场景 | 期望事实与阈值要点 |
+|---|---|---|---|
+| `case-020-exploded-blocks-nonstandard-layers` | 建筑 `arch` | 炸开图块（LINE/ARC）+ 非标准图层（0/WIN_旧/T-PLAN-OLD）门窗识别 | 保留炸开门窗的 `source_handles`；完整块门窗按块名+属性识别；低置信炸开对象进入 `review_items`；`min_provenance_coverage=1`、`min_confidence_coverage=1`、`min_confidence_mean>=0.75`、`low_confidence_max=2`、`review_items_recall/precision=1` |
+| `case-021-low-confidence-nameless-rooms` | 建筑 `arch` | 低置信房间 / 缺名文字（仅数值文字 3600 误命中）/ 未归属门 | 缺名房间保留空 `name` 与 `source_handles`，不把数值文字当房名；低置信房间与未归属门进入 `review_items`；`min_confidence_mean>=0.65`、`low_confidence_max=3`、`review_items_recall/precision=1` |
+| `case-022-conflicting-duplicate-grids-frames` | 结构 `struct` | 重复图号且图名冲突图框 / 缺图名图框 / 冲突重复轴号 / 缺轴号文字轴网 | 保留各图框与轴网 `source_handles`/`confidence`；重复图号、缺图名、冲突轴号、缺轴号均进入 `review_items`；`min_confidence_mean>=0.7`、`low_confidence_max=2`、`review_items_recall/precision=1` |
+
+`--self-test` 额外守卫 `boundary_evidence_review_enforced_<case-id>` 会验证：
+删除期望事实中的 `review_items`、语义对象 `confidence` 或 `handle`/`source_handles`
+后必须分别被 `review_items_recall` / `confidence_coverage` / `provenance_coverage` 扣分，
+防止负向基准退化为只做自比对。
+
 ## 评测
 
 ```bash
@@ -139,7 +156,7 @@ python3 scripts/eval_drawings.py --pred-dir /tmp/facts-out --report /tmp/report.
 
 ## 基线报告与未验证范围
 
-- 基线得分报告：`docs/bench/drawings/baseline-report.json`（全部 20 个 case（含 2 个图库 case）/ 6 套完整施工图通过，
+- 基线得分报告：`docs/bench/drawings/baseline-report.json`（全部 23 个 case（含 2 个图库 case、3 个负向边界 case）/ 6 套完整施工图通过，
   五个分项均为 1.0）。
 - 未验证范围（也写入报告 `unverified_scope`）：基准为离线合成/脱敏期望事实，未在真机 CAD 中执行
   成套施工图生成、布局出图与 PDF 打印回读；独立源尺寸尚未接入外部项目任务书自动抽取；

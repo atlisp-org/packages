@@ -1,0 +1,312 @@
+{
+  "schema": "atlisp.drawing-facts.v1",
+  "generated": "2027-01-01T00:00:00+08:00",
+  "source": {
+    "drawing": "synthetic-exploded-blocks-nonstandard-layers.dwg",
+    "path": null,
+    "units": "mm",
+    "scale": "1:100",
+    "cad_platform": "AutoCAD",
+    "cad_version": "24.1s",
+    "extractor": "synthetic",
+    "extractor_version": "1.0.0",
+    "privacy": {}
+  },
+  "summary": {
+    "entity_count": 14,
+    "layer_count": 4,
+    "block_count": 3,
+    "frame_count": 1,
+    "text_count": 3,
+    "dimension_count": 0,
+    "table_count": 0,
+    "room_count": 1,
+    "door_count": 2,
+    "window_count": 2,
+    "issue_count": 0
+  },
+  "frames": [
+    {
+      "name": "A3-20",
+      "handle": "F001",
+      "layout": "Model",
+      "bbox": [0, 0, 420, 297],
+      "scale": "1:100",
+      "titleblock": {
+        "图号": "A-201",
+        "图名": "一层平面图",
+        "比例": "1:100",
+        "日期": "2027-01-01",
+        "版次": "1"
+      },
+      "confidence": 0.95
+    }
+  ],
+  "layers": [
+    {
+      "name": "0",
+      "color": 7,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 3
+    },
+    {
+      "name": "T-PLAN-OLD",
+      "color": 3,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 2
+    },
+    {
+      "name": "WIN_旧",
+      "color": 4,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 5
+    },
+    {
+      "name": "TEXT-临时",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 4
+    }
+  ],
+  "entities": [
+    {
+      "type": "LINE",
+      "handle": "E101",
+      "layer": "0",
+      "bbox": [1000, 0, 1500, 0]
+    },
+    {
+      "type": "LINE",
+      "handle": "E102",
+      "layer": "0",
+      "bbox": [1500, 0, 1500, 900]
+    },
+    {
+      "type": "ARC",
+      "handle": "E103",
+      "layer": "0",
+      "bbox": [1000, 0, 1500, 900]
+    },
+    {
+      "type": "INSERT",
+      "handle": "E301",
+      "layer": "T-PLAN-OLD",
+      "block": "M0921",
+      "attribs": {
+        "宽": "900"
+      }
+    },
+    {
+      "type": "LINE",
+      "handle": "E201",
+      "layer": "WIN_旧",
+      "bbox": [3000, 0, 4500, 0]
+    },
+    {
+      "type": "LINE",
+      "handle": "E202",
+      "layer": "WIN_旧",
+      "bbox": [3000, 120, 4500, 120]
+    },
+    {
+      "type": "LINE",
+      "handle": "E203",
+      "layer": "WIN_旧",
+      "bbox": [3000, 0, 3000, 120]
+    },
+    {
+      "type": "LINE",
+      "handle": "E204",
+      "layer": "WIN_旧",
+      "bbox": [4500, 0, 4500, 120]
+    },
+    {
+      "type": "INSERT",
+      "handle": "E302",
+      "layer": "WIN_旧",
+      "block": "C1212",
+      "attribs": {
+        "宽": "1200"
+      }
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "E401",
+      "layer": "T-PLAN-OLD",
+      "bbox": [0, 0, 6000, 6000]
+    },
+    {
+      "type": "INSERT",
+      "handle": "F001",
+      "layer": "TEXT-临时",
+      "block": "TK-A3",
+      "attribs": {
+        "图号": "A-201",
+        "图名": "一层平面图"
+      }
+    },
+    {
+      "type": "TEXT",
+      "handle": "T101",
+      "layer": "TEXT-临时",
+      "text": "M1021"
+    },
+    {
+      "type": "TEXT",
+      "handle": "T102",
+      "layer": "TEXT-临时",
+      "text": "C1515"
+    },
+    {
+      "type": "TEXT",
+      "handle": "T103",
+      "layer": "TEXT-临时",
+      "text": "办公室"
+    }
+  ],
+  "blocks": [
+    {
+      "name": "M0921",
+      "count": 1,
+      "layer": "T-PLAN-OLD",
+      "has_attributes": true,
+      "attrib_tags": ["宽", "编号"]
+    },
+    {
+      "name": "C1212",
+      "count": 1,
+      "layer": "WIN_旧",
+      "has_attributes": true,
+      "attrib_tags": ["宽"]
+    },
+    {
+      "name": "TK-A3",
+      "count": 1,
+      "layer": "TEXT-临时",
+      "has_attributes": true,
+      "attrib_tags": ["图号", "图名", "比例", "日期", "版次"]
+    }
+  ],
+  "texts": [
+    {
+      "handle": "T101",
+      "layer": "TEXT-临时",
+      "type": "TEXT",
+      "content": "M1021",
+      "x": 1250,
+      "y": -200,
+      "height": 250
+    },
+    {
+      "handle": "T102",
+      "layer": "TEXT-临时",
+      "type": "TEXT",
+      "content": "C1515",
+      "x": 3750,
+      "y": -200,
+      "height": 250
+    },
+    {
+      "handle": "T103",
+      "layer": "TEXT-临时",
+      "type": "TEXT",
+      "content": "办公室",
+      "x": 3000,
+      "y": 3000,
+      "height": 300
+    }
+  ],
+  "tables": [],
+  "dimensions": [],
+  "rooms": [
+    {
+      "id": "R1",
+      "name": "办公室",
+      "handle": "E401",
+      "source_handles": ["E401", "T103"],
+      "layer": "T-PLAN-OLD",
+      "area": 36.0,
+      "bbox": [0, 0, 6000, 6000],
+      "confidence": 0.9
+    }
+  ],
+  "doors": [
+    {
+      "type": "M1021",
+      "source_handles": ["E101", "E102", "E103"],
+      "layer": "0",
+      "width": 1000,
+      "room": null,
+      "bbox": [1000, 0, 1500, 900],
+      "confidence": 0.62
+    },
+    {
+      "handle": "E301",
+      "type": "M0921",
+      "layer": "T-PLAN-OLD",
+      "width": 900,
+      "width_source": "attribute",
+      "room": "办公室",
+      "bbox": [3200, 0, 3300, 900],
+      "confidence": 0.9
+    }
+  ],
+  "windows": [
+    {
+      "type": "C1515",
+      "source_handles": ["E201", "E202", "E203", "E204"],
+      "layer": "WIN_旧",
+      "width": 1500,
+      "room": null,
+      "bbox": [3000, 0, 4500, 120],
+      "confidence": 0.66
+    },
+    {
+      "handle": "E302",
+      "type": "C1212",
+      "layer": "WIN_旧",
+      "width": 1200,
+      "width_source": "attribute",
+      "room": "办公室",
+      "bbox": [4800, 0, 6000, 120],
+      "confidence": 0.88
+    }
+  ],
+  "grids": [],
+  "review_items": [
+    {
+      "path": "doors[0]",
+      "kind": "door",
+      "handle": "E101",
+      "source_handles": ["E101", "E102", "E103"],
+      "reason": "exploded-block-low-confidence",
+      "confidence": 0.62,
+      "suggestion": "核对炸开门块几何与相邻标注 M1021，确认门编号/宽度并关联所属房间"
+    },
+    {
+      "path": "windows[0]",
+      "kind": "window",
+      "handle": "E201",
+      "source_handles": ["E201", "E202", "E203", "E204"],
+      "reason": "exploded-block-low-confidence",
+      "confidence": 0.66,
+      "suggestion": "核对炸开窗块几何与相邻标注 C1515，确认窗编号/宽度并关联所属房间"
+    }
+  ],
+  "issues": [],
+  "provenance": {
+    "pipeline": "synthetic-negative-boundary-case",
+    "vision_used": false,
+    "model": "",
+    "extractor_version": "1.0.0",
+    "note": "合成脱敏负向/边界基准用例，自检结果，不替代专业审查"
+  }
+}

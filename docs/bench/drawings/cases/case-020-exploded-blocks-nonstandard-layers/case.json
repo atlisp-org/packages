@@ -1,0 +1,35 @@
+{
+  "id": "case-020-exploded-blocks-nonstandard-layers",
+  "name": "负向边界：炸开图块 + 非标准图层命名的门窗识别",
+  "discipline": "arch",
+  "description": "建筑平面中出现被炸开的门窗几何（LINE/ARC）并散落在 0 层/临时图层，同时存在位于非标准图层的完整门窗块。期望事实要求基于块名/属性/相邻编号文字保守识别门窗，保留 source_handles 证据链，低置信炸开对象进入 review_items，不臆造房间归属。",
+  "drawing": "input.dwg（本地合成脱敏样本，不入库）",
+  "expected_facts": "expected.facts.json",
+  "scenario_tags": [
+    "negative_boundary",
+    "exploded_blocks",
+    "nonstandard_layers",
+    "doors_windows"
+  ],
+  "thresholds": {
+    "summary_exact": true,
+    "layers_recall": 1.0,
+    "texts_recall": 1.0,
+    "rooms_recall": 1.0,
+    "doors_recall": 1.0,
+    "windows_recall": 1.0,
+    "min_provenance_coverage": 1.0,
+    "min_confidence_coverage": 1.0,
+    "min_confidence_mean": 0.75,
+    "low_confidence_threshold": 0.7,
+    "low_confidence_max": 2,
+    "review_items_recall": 1.0,
+    "review_items_precision": 1.0
+  },
+  "notes": [
+    "合成脱敏基准：门窗几何炸开且图层为 0/WIN_旧/T-PLAN-OLD，不含真实客户数据",
+    "炸开的门 M1021 与窗 C1515 按相邻编号文字候选识别，置信度低于 0.7 并进入 review_items",
+    "非标准图层上的完整块 M0921/C1212 仍按块名+属性识别，房间归属仅关联可确定对象",
+    "仅用于机器自检，不替代专业工程师复核"
+  ]
+}

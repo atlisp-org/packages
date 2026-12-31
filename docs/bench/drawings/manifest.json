@@ -142,6 +142,27 @@
       "name": "图库：优先复用图库符号的绘图 Spec（脱敏样本）",
       "discipline": "arch",
       "fixture_kind": "synthetic_library_sample"
+    },
+    {
+      "id": "case-020-exploded-blocks-nonstandard-layers",
+      "path": "cases/case-020-exploded-blocks-nonstandard-layers",
+      "name": "负向边界：炸开图块 + 非标准图层命名的门窗识别",
+      "discipline": "arch",
+      "fixture_kind": "synthetic_negative_boundary"
+    },
+    {
+      "id": "case-021-low-confidence-nameless-rooms",
+      "path": "cases/case-021-low-confidence-nameless-rooms",
+      "name": "负向边界：低置信房间与缺名文字/数值文字误命中场景",
+      "discipline": "arch",
+      "fixture_kind": "synthetic_negative_boundary"
+    },
+    {
+      "id": "case-022-conflicting-duplicate-grids-frames",
+      "path": "cases/case-022-conflicting-duplicate-grids-frames",
+      "name": "负向边界：冲突/重复轴号与重复/缺图名图框识别",
+      "discipline": "struct",
+      "fixture_kind": "synthetic_negative_boundary"
     }
   ]
 }

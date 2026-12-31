@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-30T21:59:52+08:00",
+  "generated": "2027-01-01T02:25:22+08:00",
   "mode": "self-test",
   "cases": [
     {
@@ -22,7 +22,25 @@
         "tables_recall": 1.0,
         "issues_recall": 1.0,
         "issues_precision": 1.0,
-        "issues_f1": 1.0
+        "issues_f1": 1.0,
+        "provenance_coverage": 1.0,
+        "confidence_coverage": 0.25,
+        "confidence_mean": 1.0,
+        "confidence_low_count": 0,
+        "confidence_stats": {
+          "mean": 1.0,
+          "low_count": 0,
+          "low_threshold": 0.7,
+          "coverage": 0.25,
+          "total": 4,
+          "with_confidence": 1
+        },
+        "review_items_recall": 1.0,
+        "review_items_precision": 1.0,
+        "review_items_f1": 1.0,
+        "review_items_expected": 0,
+        "review_items_predicted": 0,
+        "review_items_matched": 0
       },
       "subscores": {
         "sheet": 1.0,
@@ -59,7 +77,25 @@
         "tables_recall": 1.0,
         "issues_recall": 1.0,
         "issues_precision": 1.0,
-        "issues_f1": 1.0
+        "issues_f1": 1.0,
+        "provenance_coverage": 1.0,
+        "confidence_coverage": 0.25,
+        "confidence_mean": 0.975,
+        "confidence_low_count": 0,
+        "confidence_stats": {
+          "mean": 0.975,
+          "low_count": 0,
+          "low_threshold": 0.7,
+          "coverage": 0.25,
+          "total": 8,
+          "with_confidence": 2
+        },
+        "review_items_recall": 1.0,
+        "review_items_precision": 1.0,
+        "review_items_f1": 1.0,
+        "review_items_expected": 0,
+        "review_items_predicted": 0,
+        "review_items_matched": 0
       },
       "subscores": {
         "sheet": 1.0,
@@ -96,7 +132,25 @@
         "tables_recall": 1.0,
         "issues_recall": 1.0,
         "issues_precision": 1.0,
-        "issues_f1": 1.0
+        "issues_f1": 1.0,
+        "provenance_coverage": 1.0,
+        "confidence_coverage": 0.3,
+        "confidence_mean": 0.95,
+        "confidence_low_count": 0,
+        "confidence_stats": {
+          "mean": 0.95,
+          "low_count": 0,
+          "low_threshold": 0.7,
+          "coverage": 0.3,
+          "total": 10,
+          "with_confidence": 3
+        },
+        "review_items_recall": 1.0,
+        "review_items_precision": 1.0,
+        "review_items_f1": 1.0,
+        "review_items_expected": 0,
+        "review_items_predicted": 0,
+        "review_items_matched": 0
       },
       "subscores": {
         "sheet": 1.0,
@@ -133,7 +187,25 @@
         "tables_recall": 1.0,
         "issues_recall": 1.0,
         "issues_precision": 1.0,
-        "issues_f1": 1.0
+        "issues_f1": 1.0,
+        "provenance_coverage": 1.0,
+        "confidence_coverage": 1.0,
+        "confidence_mean": 1.0,
+        "confidence_low_count": 0,
+        "confidence_stats": {
+          "mean": 1.0,
+          "low_count": 0,
+          "low_threshold": 0.7,
+          "coverage": 1.0,
+          "total": 0,
+          "with_confidence": 0
+        },
+        "review_items_recall": 1.0,
+        "review_items_precision": 1.0,
+        "review_items_f1": 1.0,
+        "review_items_expected": 0,
+        "review_items_predicted": 0,
+        "review_items_matched": 0
       },
       "subscores": {
         "sheet": 1.0,
@@ -168,7 +240,25 @@
         "dimensions_precision": 1.0,
         "issues_recall": 1.0,
         "issues_precision": 1.0,
-        "issues_f1": 1.0
+        "issues_f1": 1.0,
+        "provenance_coverage": 1.0,
+        "confidence_coverage": 1.0,
+        "confidence_mean": 1.0,
+        "confidence_low_count": 0,
+        "confidence_stats": {
+          "mean": 1.0,
+          "low_count": 0,
+          "low_threshold": 0.7,
+          "coverage": 1.0,
+          "total": 0,
+          "with_confidence": 0
+        },
+        "review_items_recall": 1.0,
+        "review_items_precision": 1.0,
+        "review_items_f1": 1.0,
+        "review_items_expected": 0,
+        "review_items_predicted": 0,
+        "review_items_matched": 0
       },
       "subscores": {
         "sheet": 1.0,
@@ -205,7 +295,25 @@
         "tables_recall": 1.0,
         "issues_recall": 1.0,
         "issues_precision": 1.0,
-        "issues_f1": 1.0
+        "issues_f1": 1.0,
+        "provenance_coverage": 1.0,
+        "confidence_coverage": 1.0,
+        "confidence_mean": 1.0,
+        "confidence_low_count": 0,
+        "confidence_stats": {
+          "mean": 1.0,
+          "low_count": 0,
+          "low_threshold": 0.7,
+          "coverage": 1.0,
+          "total": 0,
+          "with_confidence": 0
+        },
+        "review_items_recall": 1.0,
+        "review_items_precision": 1.0,
+        "review_items_f1": 1.0,
+        "review_items_expected": 0,
+        "review_items_predicted": 0,
+        "review_items_matched": 0
       },
       "subscores": {
         "sheet": 1.0,
@@ -242,7 +350,25 @@
         "tables_recall": 1.0,
         "issues_recall": 1.0,
         "issues_precision": 1.0,
-        "issues_f1": 1.0
+        "issues_f1": 1.0,
+        "provenance_coverage": 1.0,
+        "confidence_coverage": 0.0,
+        "confidence_mean": 0.0,
+        "confidence_low_count": 0,
+        "confidence_stats": {
+          "mean": 0.0,
+          "low_count": 0,
+          "low_threshold": 0.7,
+          "coverage": 0.0,
+          "total": 2,
+          "with_confidence": 0
+        },
+        "review_items_recall": 1.0,
+        "review_items_precision": 1.0,
+        "review_items_f1": 1.0,
+        "review_items_expected": 0,
+        "review_items_predicted": 0,
+        "review_items_matched": 0
       },
       "subscores": {
         "sheet": 1.0,
@@ -279,7 +405,25 @@
         "tables_recall": 1.0,
         "issues_recall": 1.0,
         "issues_precision": 1.0,
-        "issues_f1": 1.0
+        "issues_f1": 1.0,
+        "provenance_coverage": 1.0,
+        "confidence_coverage": 0.0,
+        "confidence_mean": 0.0,
+        "confidence_low_count": 0,
+        "confidence_stats": {
+          "mean": 0.0,
+          "low_count": 0,
+          "low_threshold": 0.7,
+          "coverage": 0.0,
+          "total": 2,
+          "with_confidence": 0
+        },
+        "review_items_recall": 1.0,
+        "review_items_precision": 1.0,
+        "review_items_f1": 1.0,
+        "review_items_expected": 0,
+        "review_items_predicted": 0,
+        "review_items_matched": 0
       },
       "subscores": {
         "sheet": 1.0,
@@ -316,7 +460,25 @@
         "tables_recall": 1.0,
         "issues_recall": 1.0,
         "issues_precision": 1.0,
-        "issues_f1": 1.0
+        "issues_f1": 1.0,
+        "provenance_coverage": 1.0,
+        "confidence_coverage": 0.0,
+        "confidence_mean": 0.0,
+        "confidence_low_count": 0,
+        "confidence_stats": {
+          "mean": 0.0,
+          "low_count": 0,
+          "low_threshold": 0.7,
+          "coverage": 0.0,
+          "total": 2,
+          "with_confidence": 0
+        },
+        "review_items_recall": 1.0,
+        "review_items_precision": 1.0,
+        "review_items_f1": 1.0,
+        "review_items_expected": 0,
+        "review_items_predicted": 0,
+        "review_items_matched": 0
       },
       "subscores": {
         "sheet": 1.0,
@@ -353,7 +515,25 @@
         "tables_recall": 1.0,
         "issues_recall": 1.0,
         "issues_precision": 1.0,
-        "issues_f1": 1.0
+        "issues_f1": 1.0,
+        "provenance_coverage": 1.0,
+        "confidence_coverage": 1.0,
+        "confidence_mean": 1.0,
+        "confidence_low_count": 0,
+        "confidence_stats": {
+          "mean": 1.0,
+          "low_count": 0,
+          "low_threshold": 0.7,
+          "coverage": 1.0,
+          "total": 0,
+          "with_confidence": 0
+        },
+        "review_items_recall": 1.0,
+        "review_items_precision": 1.0,
+        "review_items_f1": 1.0,
+        "review_items_expected": 0,
+        "review_items_predicted": 0,
+        "review_items_matched": 0
       },
       "subscores": {
         "sheet": 1.0,
@@ -390,7 +570,25 @@
         "tables_recall": 1.0,
         "issues_recall": 1.0,
         "issues_precision": 1.0,
-        "issues_f1": 1.0
+        "issues_f1": 1.0,
+        "provenance_coverage": 1.0,
+        "confidence_coverage": 0.0,
+        "confidence_mean": 0.0,
+        "confidence_low_count": 0,
+        "confidence_stats": {
+          "mean": 0.0,
+          "low_count": 0,
+          "low_threshold": 0.7,
+          "coverage": 0.0,
+          "total": 3,
+          "with_confidence": 0
+        },
+        "review_items_recall": 1.0,
+        "review_items_precision": 1.0,
+        "review_items_f1": 1.0,
+        "review_items_expected": 0,
+        "review_items_predicted": 0,
+        "review_items_matched": 0
       },
       "subscores": {
         "sheet": 1.0,
@@ -427,7 +625,25 @@
         "tables_recall": 1.0,
         "issues_recall": 1.0,
         "issues_precision": 1.0,
-        "issues_f1": 1.0
+        "issues_f1": 1.0,
+        "provenance_coverage": 1.0,
+        "confidence_coverage": 0.0,
+        "confidence_mean": 0.0,
+        "confidence_low_count": 0,
+        "confidence_stats": {
+          "mean": 0.0,
+          "low_count": 0,
+          "low_threshold": 0.7,
+          "coverage": 0.0,
+          "total": 3,
+          "with_confidence": 0
+        },
+        "review_items_recall": 1.0,
+        "review_items_precision": 1.0,
+        "review_items_f1": 1.0,
+        "review_items_expected": 0,
+        "review_items_predicted": 0,
+        "review_items_matched": 0
       },
       "subscores": {
         "sheet": 1.0,
@@ -464,7 +680,25 @@
         "tables_recall": 1.0,
         "issues_recall": 1.0,
         "issues_precision": 1.0,
-        "issues_f1": 1.0
+        "issues_f1": 1.0,
+        "provenance_coverage": 1.0,
+        "confidence_coverage": 0.4286,
+        "confidence_mean": 1.0,
+        "confidence_low_count": 0,
+        "confidence_stats": {
+          "mean": 1.0,
+          "low_count": 0,
+          "low_threshold": 0.7,
+          "coverage": 0.4286,
+          "total": 7,
+          "with_confidence": 3
+        },
+        "review_items_recall": 1.0,
+        "review_items_precision": 1.0,
+        "review_items_f1": 1.0,
+        "review_items_expected": 0,
+        "review_items_predicted": 0,
+        "review_items_matched": 0
       },
       "subscores": {
         "sheet": 1.0,
@@ -607,7 +841,25 @@
         "tables_recall": 1.0,
         "issues_recall": 1.0,
         "issues_precision": 1.0,
-        "issues_f1": 1.0
+        "issues_f1": 1.0,
+        "provenance_coverage": 1.0,
+        "confidence_coverage": 0.4,
+        "confidence_mean": 1.0,
+        "confidence_low_count": 0,
+        "confidence_stats": {
+          "mean": 1.0,
+          "low_count": 0,
+          "low_threshold": 0.7,
+          "coverage": 0.4,
+          "total": 5,
+          "with_confidence": 2
+        },
+        "review_items_recall": 1.0,
+        "review_items_precision": 1.0,
+        "review_items_f1": 1.0,
+        "review_items_expected": 0,
+        "review_items_predicted": 0,
+        "review_items_matched": 0
       },
       "subscores": {
         "sheet": 1.0,
@@ -750,7 +1002,25 @@
         "tables_recall": 1.0,
         "issues_recall": 1.0,
         "issues_precision": 1.0,
-        "issues_f1": 1.0
+        "issues_f1": 1.0,
+        "provenance_coverage": 1.0,
+        "confidence_coverage": 1.0,
+        "confidence_mean": 1.0,
+        "confidence_low_count": 0,
+        "confidence_stats": {
+          "mean": 1.0,
+          "low_count": 0,
+          "low_threshold": 0.7,
+          "coverage": 1.0,
+          "total": 0,
+          "with_confidence": 0
+        },
+        "review_items_recall": 1.0,
+        "review_items_precision": 1.0,
+        "review_items_f1": 1.0,
+        "review_items_expected": 0,
+        "review_items_predicted": 0,
+        "review_items_matched": 0
       },
       "subscores": {
         "sheet": 1.0,
@@ -893,7 +1163,25 @@
         "tables_recall": 1.0,
         "issues_recall": 1.0,
         "issues_precision": 1.0,
-        "issues_f1": 1.0
+        "issues_f1": 1.0,
+        "provenance_coverage": 1.0,
+        "confidence_coverage": 1.0,
+        "confidence_mean": 1.0,
+        "confidence_low_count": 0,
+        "confidence_stats": {
+          "mean": 1.0,
+          "low_count": 0,
+          "low_threshold": 0.7,
+          "coverage": 1.0,
+          "total": 0,
+          "with_confidence": 0
+        },
+        "review_items_recall": 1.0,
+        "review_items_precision": 1.0,
+        "review_items_f1": 1.0,
+        "review_items_expected": 0,
+        "review_items_predicted": 0,
+        "review_items_matched": 0
       },
       "subscores": {
         "sheet": 1.0,
@@ -1036,7 +1324,25 @@
         "tables_recall": 1.0,
         "issues_recall": 1.0,
         "issues_precision": 1.0,
-        "issues_f1": 1.0
+        "issues_f1": 1.0,
+        "provenance_coverage": 1.0,
+        "confidence_coverage": 1.0,
+        "confidence_mean": 1.0,
+        "confidence_low_count": 0,
+        "confidence_stats": {
+          "mean": 1.0,
+          "low_count": 0,
+          "low_threshold": 0.7,
+          "coverage": 1.0,
+          "total": 0,
+          "with_confidence": 0
+        },
+        "review_items_recall": 1.0,
+        "review_items_precision": 1.0,
+        "review_items_f1": 1.0,
+        "review_items_expected": 0,
+        "review_items_predicted": 0,
+        "review_items_matched": 0
       },
       "subscores": {
         "sheet": 1.0,
@@ -1179,7 +1485,25 @@
         "tables_recall": 1.0,
         "issues_recall": 1.0,
         "issues_precision": 1.0,
-        "issues_f1": 1.0
+        "issues_f1": 1.0,
+        "provenance_coverage": 1.0,
+        "confidence_coverage": 1.0,
+        "confidence_mean": 1.0,
+        "confidence_low_count": 0,
+        "confidence_stats": {
+          "mean": 1.0,
+          "low_count": 0,
+          "low_threshold": 0.7,
+          "coverage": 1.0,
+          "total": 0,
+          "with_confidence": 0
+        },
+        "review_items_recall": 1.0,
+        "review_items_precision": 1.0,
+        "review_items_f1": 1.0,
+        "review_items_expected": 0,
+        "review_items_predicted": 0,
+        "review_items_matched": 0
       },
       "subscores": {
         "sheet": 1.0,
@@ -1325,7 +1649,25 @@
         "library_block_precision": 1.0,
         "unknown_recommend_recall": 1.0,
         "unknown_recommend_precision": 1.0,
-        "library_reuse_rate_match": 1.0
+        "library_reuse_rate_match": 1.0,
+        "provenance_coverage": 1.0,
+        "confidence_coverage": 1.0,
+        "confidence_mean": 1.0,
+        "confidence_low_count": 0,
+        "confidence_stats": {
+          "mean": 1.0,
+          "low_count": 0,
+          "low_threshold": 0.7,
+          "coverage": 1.0,
+          "total": 0,
+          "with_confidence": 0
+        },
+        "review_items_recall": 1.0,
+        "review_items_precision": 1.0,
+        "review_items_f1": 1.0,
+        "review_items_expected": 0,
+        "review_items_predicted": 0,
+        "review_items_matched": 0
       },
       "subscores": {
         "sheet": 1.0,
@@ -1365,7 +1707,25 @@
         "library_block_precision": 1.0,
         "unknown_recommend_recall": 1.0,
         "unknown_recommend_precision": 1.0,
-        "library_reuse_rate_match": 1.0
+        "library_reuse_rate_match": 1.0,
+        "provenance_coverage": 1.0,
+        "confidence_coverage": 1.0,
+        "confidence_mean": 1.0,
+        "confidence_low_count": 0,
+        "confidence_stats": {
+          "mean": 1.0,
+          "low_count": 0,
+          "low_threshold": 0.7,
+          "coverage": 1.0,
+          "total": 0,
+          "with_confidence": 0
+        },
+        "review_items_recall": 1.0,
+        "review_items_precision": 1.0,
+        "review_items_f1": 1.0,
+        "review_items_expected": 0,
+        "review_items_predicted": 0,
+        "review_items_matched": 0
       },
       "subscores": {
         "sheet": 1.0,
@@ -1379,6 +1739,168 @@
       "warnings": [],
       "id": "case-019-library-reuse-drawing",
       "industry": "arch",
+      "benchmark_kind": "legacy_facts",
+      "pass": true
+    },
+    {
+      "metrics": {
+        "summary_accuracy": 1.0,
+        "summary_mismatches": 0,
+        "layers_recall": 1.0,
+        "layers_precision": 1.0,
+        "texts_recall": 1.0,
+        "texts_precision": 1.0,
+        "rooms_recall": 1.0,
+        "rooms_precision": 1.0,
+        "doors_recall": 1.0,
+        "doors_precision": 1.0,
+        "windows_recall": 1.0,
+        "windows_precision": 1.0,
+        "dimensions_recall": 1.0,
+        "dimensions_precision": 1.0,
+        "titleblock_recall": 1.0,
+        "issues_recall": 1.0,
+        "issues_precision": 1.0,
+        "issues_f1": 1.0,
+        "provenance_coverage": 1.0,
+        "confidence_coverage": 1.0,
+        "confidence_mean": 0.792,
+        "confidence_low_count": 2,
+        "confidence_stats": {
+          "mean": 0.792,
+          "low_count": 2,
+          "low_threshold": 0.7,
+          "coverage": 1.0,
+          "total": 5,
+          "with_confidence": 5
+        },
+        "review_items_recall": 1.0,
+        "review_items_precision": 1.0,
+        "review_items_f1": 1.0,
+        "review_items_expected": 2,
+        "review_items_predicted": 2,
+        "review_items_matched": 2
+      },
+      "subscores": {
+        "sheet": 1.0,
+        "annotation": 1.0,
+        "table": 1.0,
+        "consistency": 1.0,
+        "delivery": 1.0
+      },
+      "checks": [],
+      "failures": [],
+      "warnings": [],
+      "id": "case-020-exploded-blocks-nonstandard-layers",
+      "industry": "arch",
+      "benchmark_kind": "legacy_facts",
+      "pass": true
+    },
+    {
+      "metrics": {
+        "summary_accuracy": 1.0,
+        "summary_mismatches": 0,
+        "layers_recall": 1.0,
+        "layers_precision": 1.0,
+        "texts_recall": 1.0,
+        "texts_precision": 1.0,
+        "rooms_recall": 1.0,
+        "rooms_precision": 1.0,
+        "doors_recall": 1.0,
+        "doors_precision": 1.0,
+        "windows_recall": 1.0,
+        "windows_precision": 1.0,
+        "dimensions_recall": 1.0,
+        "dimensions_precision": 1.0,
+        "titleblock_recall": 1.0,
+        "issues_recall": 1.0,
+        "issues_precision": 1.0,
+        "issues_f1": 1.0,
+        "provenance_coverage": 1.0,
+        "confidence_coverage": 1.0,
+        "confidence_mean": 0.678,
+        "confidence_low_count": 3,
+        "confidence_stats": {
+          "mean": 0.678,
+          "low_count": 3,
+          "low_threshold": 0.7,
+          "coverage": 1.0,
+          "total": 5,
+          "with_confidence": 5
+        },
+        "review_items_recall": 1.0,
+        "review_items_precision": 1.0,
+        "review_items_f1": 1.0,
+        "review_items_expected": 3,
+        "review_items_predicted": 3,
+        "review_items_matched": 3
+      },
+      "subscores": {
+        "sheet": 1.0,
+        "annotation": 1.0,
+        "table": 1.0,
+        "consistency": 1.0,
+        "delivery": 1.0
+      },
+      "checks": [],
+      "failures": [],
+      "warnings": [],
+      "id": "case-021-low-confidence-nameless-rooms",
+      "industry": "arch",
+      "benchmark_kind": "legacy_facts",
+      "pass": true
+    },
+    {
+      "metrics": {
+        "summary_accuracy": 1.0,
+        "summary_mismatches": 0,
+        "layers_recall": 1.0,
+        "layers_precision": 1.0,
+        "texts_recall": 1.0,
+        "texts_precision": 1.0,
+        "rooms_recall": 1.0,
+        "rooms_precision": 1.0,
+        "doors_recall": 1.0,
+        "doors_precision": 1.0,
+        "windows_recall": 1.0,
+        "windows_precision": 1.0,
+        "dimensions_recall": 1.0,
+        "dimensions_precision": 1.0,
+        "titleblock_recall": 1.0,
+        "issues_recall": 1.0,
+        "issues_precision": 1.0,
+        "issues_f1": 1.0,
+        "provenance_coverage": 1.0,
+        "confidence_coverage": 1.0,
+        "confidence_mean": 0.7125,
+        "confidence_low_count": 2,
+        "confidence_stats": {
+          "mean": 0.7125,
+          "low_count": 2,
+          "low_threshold": 0.7,
+          "coverage": 1.0,
+          "total": 4,
+          "with_confidence": 4
+        },
+        "review_items_recall": 1.0,
+        "review_items_precision": 1.0,
+        "review_items_f1": 1.0,
+        "review_items_expected": 4,
+        "review_items_predicted": 4,
+        "review_items_matched": 4
+      },
+      "subscores": {
+        "sheet": 1.0,
+        "annotation": 1.0,
+        "table": 1.0,
+        "consistency": 1.0,
+        "delivery": 1.0
+      },
+      "checks": [],
+      "failures": [],
+      "warnings": [],
+      "id": "case-022-conflicting-duplicate-grids-frames",
+      "industry": "struct",
       "benchmark_kind": "legacy_facts",
       "pass": true
     }
@@ -1432,12 +1954,67 @@
         "name": "library_suggestion_drop_detected",
         "pass": true,
         "detail": "删除未入库块建议或样本后图库基准指标必须失败"
+      },
+      {
+        "name": "legacy_case_unchanged_pass",
+        "pass": true,
+        "detail": "旧 case 未配置新阈值时，去掉 confidence/review_items 仍按原判定通过"
+      },
+      {
+        "name": "boundary_evidence_review_enforced_case-020-exploded-blocks-nonstandard-layers",
+        "pass": true,
+        "detail": "case-020-exploded-blocks-nonstandard-layers 期望事实证据/置信度/复核项要求可被扣分检测"
+      },
+      {
+        "name": "boundary_evidence_review_enforced_case-021-low-confidence-nameless-rooms",
+        "pass": true,
+        "detail": "case-021-low-confidence-nameless-rooms 期望事实证据/置信度/复核项要求可被扣分检测"
+      },
+      {
+        "name": "boundary_evidence_review_enforced_case-022-conflicting-duplicate-grids-frames",
+        "pass": true,
+        "detail": "case-022-conflicting-duplicate-grids-frames 期望事实证据/置信度/复核项要求可被扣分检测"
+      },
+      {
+        "name": "fixture_dv-p0-3-evidence-metrics_contract",
+        "pass": true,
+        "detail": "新增夹具契约/期望事实 schema 有效"
+      },
+      {
+        "name": "fixture_evidence_metrics_positive",
+        "pass": true,
+        "detail": "dv-p0-3-evidence-metrics/predictions/positive.json 正反例与指标断言"
+      },
+      {
+        "name": "fixture_missing_evidence_deducted",
+        "pass": true,
+        "detail": "dv-p0-3-evidence-metrics/predictions/missing-evidence.json 正反例与指标断言"
+      },
+      {
+        "name": "fixture_missing_confidence_deducted",
+        "pass": true,
+        "detail": "dv-p0-3-evidence-metrics/predictions/missing-confidence.json 正反例与指标断言"
+      },
+      {
+        "name": "fixture_low_confidence_deducted",
+        "pass": true,
+        "detail": "dv-p0-3-evidence-metrics/predictions/low-confidence.json 正反例与指标断言"
+      },
+      {
+        "name": "fixture_missing_review_deducted",
+        "pass": true,
+        "detail": "dv-p0-3-evidence-metrics/predictions/missing-review.json 正反例与指标断言"
+      },
+      {
+        "name": "fixture_extra_review_deducted",
+        "pass": true,
+        "detail": "dv-p0-3-evidence-metrics/predictions/extra-review.json 正反例与指标断言"
       }
     ]
   },
   "summary": {
-    "total": 20,
-    "passed": 20,
+    "total": 23,
+    "passed": 23,
     "failed": 0
   },
   "subscores": {

@@ -1,0 +1,31 @@
+{
+  "id": "case-022-conflicting-duplicate-grids-frames",
+  "name": "负向边界：冲突/重复轴号与重复/缺图名图框识别",
+  "discipline": "struct",
+  "description": "结构图纸存在重复图号且图名不一致的两个图框、缺图名图框，以及同坐标冲突轴号与缺轴号文字的轴网。期望事实要求保留各对象 source_handles/confidence，重复冲突与缺失信息全部进入 review_items，不静默合并或臆造编号。",
+  "drawing": "input.dwg（本地合成脱敏样本，不入库）",
+  "expected_facts": "expected.facts.json",
+  "scenario_tags": [
+    "negative_boundary",
+    "duplicate_frame_number",
+    "missing_frame_title",
+    "conflicting_grid_labels"
+  ],
+  "thresholds": {
+    "summary_exact": true,
+    "layers_recall": 1.0,
+    "texts_recall": 1.0,
+    "min_provenance_coverage": 1.0,
+    "min_confidence_coverage": 1.0,
+    "min_confidence_mean": 0.7,
+    "low_confidence_threshold": 0.7,
+    "low_confidence_max": 2,
+    "review_items_recall": 1.0,
+    "review_items_precision": 1.0
+  },
+  "notes": [
+    "合成脱敏基准：图框 F102 与 F101 均为图号 S-101 且图名不同，F103 缺图名",
+    "轴网 G103 与 G102 在 x=6000 冲突且重复轴号 1，G104 缺轴号文字",
+    "不含真实客户数据；仅用于机器自检，不替代专业工程师复核"
+  ]
+}

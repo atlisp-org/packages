@@ -1167,6 +1167,61 @@ def run_self_test_guards(cases, matrix, require_complete=True):
                        if not res_legacy["failures"] and metrics_ok
                        else f"旧 case 兼容性失败: {res_legacy['failures']}"),
         })
+    # guard 7: negative/boundary cases with review_items must enforce provenance/confidence/review
+    for boundary_case in cases:
+        bp = boundary_case["_dir"] / boundary_case.get("expected_facts", "expected.facts.json")
+        if not bp.exists():
+            continue
+        try:
+            bexp = load_json(bp)
+        except Exception:
+            continue
+        if not isinstance(bexp, dict) or not bexp.get("review_items"):
+            continue
+        bthresholds = boundary_case.get("thresholds", {})
+        problems = []
+        missing_thresholds = [k for k in (
+            "min_provenance_coverage", "min_confidence_coverage",
+            "review_items_recall", "review_items_precision") if k not in bthresholds]
+        if missing_thresholds:
+            problems.append(f"缺少阈值 {missing_thresholds}")
+        semantic_items = [item for coll in SEMANTIC_COLLECTIONS
+                          for item in (bexp.get(coll) or []) if isinstance(item, dict)]
+        if not semantic_items:
+            problems.append("缺少语义对象")
+        if any(not semantic_has_provenance(item) for item in semantic_items):
+            problems.append("期望语义对象存在缺 handle/source_handles 的对象")
+        if any(_confidence_value(item) is None for item in semantic_items):
+            problems.append("期望语义对象存在缺 confidence 的对象")
+        if semantic_items:
+            no_review = copy.deepcopy(bexp)
+            no_review["review_items"] = []
+            res_nr = evaluate_case(no_review, bexp, boundary_case)
+            if not any("review_items_recall" in f for f in res_nr["failures"]):
+                problems.append("删除 review_items 后未被 review_items_recall 扣分")
+            no_conf = copy.deepcopy(bexp)
+            first_sem = next(item for coll in SEMANTIC_COLLECTIONS
+                             for item in (no_conf.get(coll) or [])
+                             if isinstance(item, dict) and _confidence_value(item) is not None)
+            first_sem.pop("confidence", None)
+            res_nc = evaluate_case(no_conf, bexp, boundary_case)
+            if not any("confidence_coverage" in f for f in res_nc["failures"]):
+                problems.append("删除语义对象 confidence 后未被 confidence_coverage 扣分")
+            no_prov = copy.deepcopy(bexp)
+            first_prov = next(item for coll in SEMANTIC_COLLECTIONS
+                              for item in (no_prov.get(coll) or [])
+                              if isinstance(item, dict) and semantic_has_provenance(item))
+            first_prov.pop("handle", None)
+            first_prov.pop("source_handles", None)
+            res_np = evaluate_case(no_prov, bexp, boundary_case)
+            if not any("provenance_coverage" in f for f in res_np["failures"]):
+                problems.append("删除语义对象 handle/source_handles 后未被 provenance_coverage 扣分")
+        guards.append({
+            "name": f"boundary_evidence_review_enforced_{boundary_case.get('id')}",
+            "pass": not problems,
+            "detail": (f"{boundary_case.get('id')} 期望事实证据/置信度/复核项要求可被扣分检测"
+                       if not problems else "; ".join(problems)),
+        })
     # fixtures: new metric positive/negative regression coverage
     guards.extend(run_fixture_guards())
     return {"pass": all(g["pass"] for g in guards), "guards": guards}

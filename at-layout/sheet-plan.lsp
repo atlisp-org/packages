@@ -3,6 +3,8 @@
 ;;
 ;; 契约: atlisp.sheet-plan.v1
 ;;   - 图框/视口/图名/图号/比例识别：属性块、普通 TEXT/MTEXT、嵌套块相对位置学习
+;;   - 识别结果附带 confidence/evidence（来源+命中文字/属性+handle），
+;;     缺图名/缺比例/重复图号/多候选冲突/低置信写入 review_items（可选字段，旧契约兼容）
 ;;   - 规则: 图层状态/出图规则/图例/图号前缀/起始图号/长图名/排布方式/多布局/图纸集
 ;;   - 无交互入口:
 ;;       (@layout:ai-sheet-plan-detect spec)
@@ -15,6 +17,7 @@
 
 (vl-load-com)
 
+;; PURE-BEGIN（仅纯字符串/alist 逻辑，供离线 SBCL 回归脚本提取）
 (defun @layout:--sp-get (al key default / r)
   "内部：读取字符串键 alist 的值，缺失返回 default。"
   (if (listp al)
@@ -210,12 +213,41 @@
     (setq i (1+ i)))
   (if ok (and (@layout:--sp-has-digit s) T) nil))
 
-(defun @layout:--sp-parse-items (items / num name scale used buf item tag s x y v parts)
-  "内部：items=((tag text x y) ...) -> (number name scale offsets)。"
-  (setq num nil name nil scale nil used nil offsets nil)
+(defun @layout:--sp-witness (value text tag via handle / w)
+  "内部：构造字段命中证据（值/命中文本或属性/标签/方式/handle）。"
+  (setq w (list (cons "value" value)
+                (cons "text" (if (stringp text) text ""))
+                (cons "via" via)))
+  (if (and (stringp tag) (/= tag ""))
+      (setq w (append w (list (cons "tag" tag)))))
+  (if (and (stringp handle) (/= handle ""))
+      (setq w (append w (list (cons "handle" handle)))))
+  w)
+
+(defun @layout:--sp-add-cand (v cands / key dup x)
+  "内部：候选值去重追加（返回新列表）。"
+  (if (null v)
+      cands
+      (progn
+        (setq key (if (stringp v) (strcase v) v)
+              dup nil)
+        (foreach x cands
+          (if (if (and (stringp key) (stringp x))
+                  (= key (strcase x))
+                  (= key x))
+              (setq dup T)))
+        (if dup cands (cons v cands)))))
+
+(defun @layout:--sp-parse-items (items / num name scale offsets item tag s x y v parts h
+                                  num-ev name-ev sc-ev num-cands name-cands sc-cands
+                                  used)
+  "内部：items=((tag text x y handle?) ...) -> (number name scale offsets witnesses candidates)。"
+  (setq num nil name nil scale nil offsets nil
+        num-ev nil name-ev nil sc-ev nil
+        num-cands nil name-cands nil sc-cands nil used nil)
   (foreach item items
     (setq tag (strcase (if (stringp (car item)) (car item) ""))
-          s (cadr item) x (caddr item) y (cadddr item))
+          s (cadr item) x (caddr item) y (cadddr item) h (nth 4 item))
     (if (stringp s)
         (progn
           ;; 1) 属性标签/块内标签直接映射
@@ -226,29 +258,64 @@
                  (vl-string-search "NO" tag)
                  (vl-string-search "DWGNO" tag))
              (setq v (@layout:--sp-trim s))
-             (if (and (null num) (@layout:--sp-number-p v)) (setq num v)))
+             (if (@layout:--sp-number-p v)
+                 (progn
+                   (setq num-cands (@layout:--sp-add-cand v num-cands))
+                   (if (null num)
+                       (setq num v
+                             num-ev (@layout:--sp-witness v s tag "attribute" h))))))
             ((or (vl-string-search "图名" tag)
                  (vl-string-search "名称" tag)
                  (vl-string-search "TITLE" tag)
                  (vl-string-search "NAME" tag))
-             (if (and (null name) (> (strlen (@layout:--sp-trim s)) 0))
-                 (setq name (@layout:--sp-trim s))))
+             (if (> (strlen (@layout:--sp-trim s)) 0)
+                 (progn
+                   (setq v (@layout:--sp-trim s)
+                         name-cands (@layout:--sp-add-cand v name-cands))
+                   (if (null name)
+                       (setq name v
+                             name-ev (@layout:--sp-witness v s tag "attribute" h))))))
             ((or (vl-string-search "比例" tag)
                  (vl-string-search "SCALE" tag)
                  (vl-string-search "SC" tag))
              (setq v (@layout:--sp-scale s))
-             (if (and (null scale) v) (setq scale v))))
+             (if v
+                 (progn
+                   (setq sc-cands (@layout:--sp-add-cand v sc-cands))
+                   (if (null scale)
+                       (setq scale v
+                             sc-ev (@layout:--sp-witness v s tag "attribute" h)))))))
           ;; 2) 文本内标签 "图号: ID-01"
           (setq v (@layout:--sp-find-val s '("图纸编号" "图号" "编号" "NUMBER" "DWGNO" "NO.")))
-          (if (and (null num) v)
+          (if v
               (progn
                 (setq v (@layout:--sp-trim v))
-                (if (@layout:--sp-number-p v) (setq num v))))
+                (if (@layout:--sp-number-p v)
+                    (progn
+                      (setq num-cands (@layout:--sp-add-cand v num-cands))
+                      (if (null num)
+                          (setq num v
+                                num-ev (@layout:--sp-witness v s "" "label" h)))))))
           (setq v (@layout:--sp-find-val s '("图纸名称" "图名" "名称" "TITLE" "NAME")))
-          (if (and (null name) v (> (strlen (@layout:--sp-trim v)) 0))
-            (setq name (@layout:--sp-trim v)))
+          (if v
+              (progn
+                (setq v (@layout:--sp-trim v))
+                (if (> (strlen v) 0)
+                    (progn
+                      (setq name-cands (@layout:--sp-add-cand v name-cands))
+                      (if (null name)
+                          (setq name v
+                                name-ev (@layout:--sp-witness v s "" "label" h)))))))
           (setq v (@layout:--sp-find-val s '("比例" "SCALE")))
-          (if v (progn (setq v (@layout:--sp-scale v)) (if (and (null scale) v) (setq scale v))))
+          (if v
+              (progn
+                (setq v (@layout:--sp-scale v))
+                (if v
+                    (progn
+                      (setq sc-cands (@layout:--sp-add-cand v sc-cands))
+                      (if (null scale)
+                          (setq scale v
+                                sc-ev (@layout:--sp-witness v s "" "label" h)))))))
           ;; 3) 组合行 "ID-01/室内平面图/1:50"
           (if (and (null num) (vl-string-search "/" (@layout:--sp-clean s)))
               (progn
@@ -256,16 +323,34 @@
                 (foreach p parts
                   (setq p (@layout:--sp-trim p))
                   (cond
-                    ((and (null num) (@layout:--sp-number-p p)) (setq num p))
-                    ((and (null scale) (vl-string-search ":" p)) (if (@layout:--sp-scale p) (setq scale (@layout:--sp-scale p))))
-                    ((and (null name) (> (strlen p) 0) (not (@layout:--sp-has-digit p))) (setq name p))))))
+                    ((and (null num) (@layout:--sp-number-p p))
+                     (setq num p
+                           num-cands (@layout:--sp-add-cand p num-cands)
+                           num-ev (@layout:--sp-witness p s "" "slash" h)))
+                    ((and (null scale) (vl-string-search ":" p))
+                     (if (@layout:--sp-scale p)
+                         (setq scale (@layout:--sp-scale p)
+                               sc-cands (@layout:--sp-add-cand scale sc-cands)
+                               sc-ev (@layout:--sp-witness scale s "" "slash" h))))
+                    ((and (null name) (> (strlen p) 0) (not (@layout:--sp-has-digit p)))
+                     (setq name p
+                           name-cands (@layout:--sp-add-cand p name-cands)
+                           name-ev (@layout:--sp-witness p s "" "slash" h)))))))
           ;; 4) 无标签纯文本兜底
           (if (null num)
-              (progn (setq v (@layout:--sp-num-like s))
-                     (if (and v (@layout:--sp-number-p v)) (setq num v))))
+              (progn
+                (setq v (@layout:--sp-num-like s))
+                (if (and v (@layout:--sp-number-p v))
+                    (setq num v
+                          num-cands (@layout:--sp-add-cand v num-cands)
+                          num-ev (@layout:--sp-witness v s "" "bare" h)))))
           (if (and (null scale) (vl-string-search ":" (@layout:--sp-clean s)))
-              (progn (setq v (@layout:--sp-scale (@layout:--sp-clean s)))
-                     (if v (setq scale v)))))))
+              (progn
+                (setq v (@layout:--sp-scale (@layout:--sp-clean s)))
+                (if v
+                    (setq scale v
+                          sc-cands (@layout:--sp-add-cand v sc-cands)
+                          sc-ev (@layout:--sp-witness v s "" "scale" h))))))))
   ;; 记录识别字段的相对位置（嵌套块相对位置学习）
   (foreach item items
     (setq s (cadr item) x (caddr item) y (cadddr item))
@@ -277,11 +362,217 @@
               (setq offsets (cons (cons "name" (list (- x) (- y))) offsets)))
           (if (and scale (= (car item) "scale") (numberp x) (numberp y))
               (setq offsets (cons (cons "scale" (list (- x) (- y))) offsets))))))
-  (list num name scale (reverse offsets)))
+  (if num-ev (setq used (cons (cons "number" num-ev) used)))
+  (if name-ev (setq used (cons (cons "name" name-ev) used)))
+  (if sc-ev (setq used (cons (cons "scale" sc-ev) used)))
+  (list num name scale (reverse offsets)
+        (reverse used)
+        (list (cons "number" (reverse num-cands))
+              (cons "name" (reverse name-cands))
+              (cons "scale" (reverse sc-cands)))))
+
+(defun @layout:--sp-witnesses-list (wits / out k w)
+  "内部：取 witnesses alist 中的证据项列表（number/name/scale 顺序）。"
+  (setq out nil)
+  (foreach k '("number" "name" "scale")
+    (setq w (@layout:--sp-get wits k nil))
+    (if w (setq out (cons w out))))
+  (reverse out))
+
+(defun @layout:--sp-strong-via-p (via)
+  "内部：证据方式是否为显式属性/标签/组合行（强证据）。"
+  (if (member via '("attribute" "label" "slash")) T nil))
+
+(defun @layout:--sp-wits-strong-p (wits / ok w)
+  "内部：是否存在显式标签/属性强证据。"
+  (setq ok nil)
+  (foreach w (@layout:--sp-witnesses-list wits)
+    (if (not ok)
+        (if (@layout:--sp-strong-via-p (@layout:--sp-get w "via" ""))
+            (setq ok T))))
+  (if ok T nil))
+
+(defun @layout:--sp-evidence (source handle wits / handles w h k)
+  "内部：构造图框识别证据（来源/主 handle/关联 handles/命中字段）。"
+  (setq handles nil)
+  (if (and (stringp handle) (/= handle ""))
+      (setq handles (cons handle handles)))
+  (foreach w (@layout:--sp-witnesses-list wits)
+    (setq h (@layout:--sp-get w "handle" nil))
+    (if (and (stringp h) (/= h "") (not (member h handles)))
+        (setq handles (cons h handles))))
+  (list (cons "source" source)
+        (cons "handle" (if (stringp handle) handle ""))
+        (cons "handles" (reverse handles))
+        (cons "number" (@layout:--sp-get wits "number" nil))
+        (cons "name" (@layout:--sp-get wits "name" nil))
+        (cons "scale" (@layout:--sp-get wits "scale" nil))))
+
+(defun @layout:--sp-confidence (source wits / score via)
+  "内部：按来源与证据方式计算 0~1 置信度（可解释、确定性）。"
+  (setq score (cond
+                ((= source "block") 0.5)
+                ((= source "text-frame") 0.45)
+                ((= source "text") 0.35)
+                ((= source "provided") 1.0)
+                (t 0.3)))
+  (foreach w (@layout:--sp-witnesses-list wits)
+    (setq via (@layout:--sp-get w "via" ""))
+    (cond
+      ((member via '("attribute" "label")) (setq score (+ score 0.15)))
+      ((member via '("slash" "scale" "bare")) (setq score (+ score 0.08)))))
+  (if (> score 1.0) (setq score 1.0))
+  (if (< score 0.0) (setq score 0.0))
+  score)
+
+(defun @layout:--sp-floor (conf)
+  "内部：置信度下限 0.2。"
+  (if (< conf 0.2) 0.2 conf))
+
+(defun @layout:--sp-conflict-fields (cands / out field lst)
+  "内部：返回存在多候选值的字段名列表。"
+  (setq out nil)
+  (foreach field '("number" "name" "scale")
+    (setq lst (@layout:--sp-get cands field nil))
+    (if (and lst (> (length lst) 1))
+        (setq out (cons field out))))
+  (reverse out))
+
+(defun @layout:--sp-review (path kind handle number reason confidence suggestion / it)
+  "内部：构造标准 review_item（path/kind/handle/reason/confidence/suggestion）。"
+  (setq it (list (cons "path" path)
+                 (cons "kind" kind)
+                 (cons "handle" (if (stringp handle) handle ""))
+                 (cons "reason" reason)
+                 (cons "confidence" confidence)
+                 (cons "suggestion" suggestion)))
+  (if (and (stringp number) (/= number ""))
+      (setq it (append it (list (cons "number" number)))))
+  it)
+
+(defun @layout:--sp-distinct (vals / out v)
+  "内部：去重并忽略空字符串（保持顺序）。"
+  (setq out nil)
+  (foreach v vals
+    (if (and (not (member v out))
+             (or (not (stringp v)) (/= v "")))
+        (setq out (cons v out))))
+  (reverse out))
+
+(defun @layout:--sp-conflict-reviews (prefix handle number source cands conf / out field lst it)
+  "内部：为同一候选的多个字段候选值生成 candidate-conflict 复核项。"
+  (setq out nil)
+  (foreach field (@layout:--sp-conflict-fields cands)
+    (setq lst (@layout:--sp-get cands field nil))
+    (setq it (@layout:--sp-review
+              (strcat prefix "[" (if (stringp number) number "") "]." field)
+              "sheet" handle number "candidate-conflict" conf
+              "同一图框存在多个候选值，已按首个识别值采用，请人工复核"))
+    (setq it (@layout:--sp-put it "field" field))
+    (setq it (@layout:--sp-put it "source" source))
+    (setq it (@layout:--sp-put it "candidates" lst))
+    (setq out (cons it out)))
+  (reverse out))
+
+(defun @layout:--sp-candidate-review (handle number source field reason conf wits / it)
+  "内部：为缺图名/缺比例的候选图框生成复核项（含证据）。"
+  (setq it (@layout:--sp-review
+            (strcat "sheet_candidates[" (if (stringp number) number "") "]." field)
+            "sheet" handle number reason conf
+            (if (= reason "missing-name")
+                "图框缺少图名，请补充图名属性/文字或人工复核"
+                "图框缺少比例，请补充比例属性/文字或人工复核")))
+  (setq it (@layout:--sp-put it "field" field))
+  (setq it (@layout:--sp-put it "source" source))
+  (setq it (@layout:--sp-put it "evidence" (@layout:--sp-evidence source handle wits)))
+  it)
+
+(defun @layout:--sp-first-handle (wits items / h it)
+  "内部：优先取图号命中的图元 handle，否则取首个带 handle 的文本项。"
+  (setq h (@layout:--sp-get (@layout:--sp-get wits "number" nil) "handle" nil))
+  (if (and (stringp h) (/= h ""))
+      h
+      (progn
+        (setq h nil)
+        (foreach it items
+          (if (and (null h) (stringp (nth 4 it)) (/= (nth 4 it) ""))
+              (setq h (nth 4 it))))
+        h)))
+
+(defun @layout:--sp-finalize-sheets (sheets / out reviews i j a b num anum other_handles
+                                     other_names other_scales dup conf pen ev h myname
+                                     myscale allnames allscales it)
+  "内部：对识别图框做重复图号/同号异图名比例冲突复核，并回写调整后置信度。"
+  (setq out nil reviews nil i 0)
+  (foreach a sheets
+    (setq num (@layout:--sp-trim (@layout:--sp-get a "number" ""))
+          anum (strcase num)
+          myname (@layout:--sp-trim (@layout:--sp-get a "name" ""))
+          myscale (@layout:--sp-get a "scale" "")
+          other_handles nil other_names nil other_scales nil dup nil j 0)
+    (foreach b sheets
+      (if (/= i j)
+          (if (= (strcase (@layout:--sp-trim (@layout:--sp-get b "number" ""))) anum)
+              (progn
+                (setq dup T
+                      ev (@layout:--sp-get b "evidence" nil)
+                      h (if ev (@layout:--sp-get ev "handle" "") "")
+                      other_handles (cons h other_handles)
+                      other_names (cons (@layout:--sp-trim (@layout:--sp-get b "name" "")) other_names)
+                      other_scales (cons (@layout:--sp-get b "scale" "") other_scales)))))
+      (setq j (1+ j)))
+    (setq allnames (@layout:--sp-distinct (cons myname other_names))
+          allscales (@layout:--sp-distinct (cons myscale other_scales))
+          conf (@layout:--sp-get a "confidence" 1.0))
+    (if (not (numberp conf)) (setq conf 1.0))
+    (setq pen 0.0)
+    (if dup (setq pen (+ pen 0.15)))
+    (if (> (length allnames) 1) (setq pen (+ pen 0.05)))
+    (if (> (length allscales) 1) (setq pen (+ pen 0.05)))
+    (if (> pen 0.0) (setq conf (@layout:--sp-floor (- conf pen))))
+    (setq ev (@layout:--sp-get a "evidence" nil)
+          h (if ev (@layout:--sp-get ev "handle" "") ""))
+    (if dup
+        (progn
+          (setq it (@layout:--sp-review
+                    (strcat "sheets[" (if (= num "") "UNKNOWN" num) "].number")
+                    "sheet" h num "duplicate-number" conf
+                    "图号重复，请为重复图框分配唯一图号或复核识别结果"))
+          (setq it (@layout:--sp-put it "duplicates" (reverse other_handles)))
+          (setq reviews (cons it reviews))))
+    (if (> (length allnames) 1)
+        (progn
+          (setq it (@layout:--sp-review
+                    (strcat "sheets[" (if (= num "") "UNKNOWN" num) "].name")
+                    "sheet" h num "candidate-conflict" conf
+                    "同一图号存在多个图名候选，请复核图框识别结果"))
+          (setq it (@layout:--sp-put it "field" "name"))
+          (setq it (@layout:--sp-put it "candidates" allnames))
+          (setq reviews (cons it reviews))))
+    (if (> (length allscales) 1)
+        (progn
+          (setq it (@layout:--sp-review
+                    (strcat "sheets[" (if (= num "") "UNKNOWN" num) "].scale")
+                    "sheet" h num "candidate-conflict" conf
+                    "同一图号存在多个比例候选，请复核图框识别结果"))
+          (setq it (@layout:--sp-put it "field" "scale"))
+          (setq it (@layout:--sp-put it "candidates" allscales))
+          (setq reviews (cons it reviews))))
+    (if (< conf 0.7)
+        (progn
+          (setq it (@layout:--sp-review
+                    (strcat "sheets[" (if (= num "") "UNKNOWN" num) "].confidence")
+                    "sheet" h num "low-confidence" conf
+                    "识别置信度较低，请复核图框图号/图名/比例"))
+          (setq reviews (cons it reviews))))
+    (setq out (cons (@layout:--sp-put a "confidence" conf) out))
+    (setq i (1+ i)))
+  (list (reverse out) (reverse reviews)))
+;; PURE-END
 
 (defun @layout:--sp-block-items (bname insx insy depth / bd rec basex basey e ed typ
-                                 p sub x y out item)
-  "内部：递归读取块定义内 TEXT/MTEXT/ATTDEF/嵌套 INSERT（相对位置学习）。"
+                                 p sub x y h out item)
+  "内部：递归读取块定义内 TEXT/MTEXT/ATTDEF/嵌套 INSERT（相对位置学习 + handle）。"
   (setq out nil)
   (if (and bname (> depth -1) (<= depth 4))
       (progn
@@ -292,7 +583,7 @@
                     basey (caddr (assoc 10 bd))
                     e (cdr (assoc -2 bd)))
               (while (and e (/= "ENDBLK" (cdr (assoc 0 (entget e)))))
-                (setq ed (entget e) typ (cdr (assoc 0 ed)))
+                (setq ed (entget e) typ (cdr (assoc 0 ed)) h (cdr (assoc 5 ed)))
                 (cond
                   ((member typ '("TEXT" "MTEXT" "ATTDEF"))
                    (setq p (assoc 10 ed)
@@ -304,7 +595,7 @@
                                             (if (assoc 2 ed) (cdr (assoc 2 ed)) "")
                                             "")
                                         (@layout:--sp-clean (cdr (assoc 1 ed)))
-                                        x y)
+                                        x y h)
                                   out))))
                   ((= typ "INSERT")
                    (setq p (assoc 10 ed)
@@ -332,7 +623,8 @@
               (setq out (cons (list (if (assoc 2 ed) (cdr (assoc 2 ed)) "")
                                     (@layout:--sp-clean (cdr (assoc 1 ed)))
                                     (cadr (assoc 10 ed))
-                                    (caddr (assoc 10 ed)))
+                                    (caddr (assoc 10 ed))
+                                    (cdr (assoc 5 ed)))
                               out)))
           (setq nxt (entnext nxt)))))
   (reverse out))
@@ -374,6 +666,14 @@
   (setq m (if bb (* 0.05 (max (- (nth 2 bb) (car bb)) (- (nth 3 bb) (cadr bb)))) 10.0))
   (and (>= x (- (car bb) m)) (<= x (+ (nth 2 bb) m))
        (>= y (- (cadr bb) m)) (<= y (+ (nth 3 bb) m))))
+
+(defun @layout:--sp-handle (e / ed)
+  "内部：读取图元 handle 字符串（失败返回 nil）。"
+  (if e
+      (progn
+        (setq ed (entget e))
+        (if ed (cdr (assoc 5 ed)) nil))
+      nil))
 
 (defun @layout:--sp-sort-sheets (sheets / sorted pair)
   (setq sorted (vl-sort sheets
@@ -450,7 +750,15 @@
                               (cons "name" name)
                               (cons "scale" scale)
                               (cons "layout" layout)
-                              (cons "source" (@layout:--sp-get item "source" "")))
+                              (cons "source" (@layout:--sp-get item "source" ""))
+                              (cons "confidence" 1.0)
+                              (cons "evidence"
+                                    (list (cons "source" "provided")
+                                          (cons "handle" "")
+                                          (cons "handles" nil)
+                                          (cons "number" (@layout:--sp-witness number number "" "provided" nil))
+                                          (cons "name" (@layout:--sp-witness name name "" "provided" nil))
+                                          (cons "scale" (@layout:--sp-witness scale scale "" "provided" nil)))))
                         out)))))
     (setq i (1+ i)))
   (if err
@@ -483,10 +791,11 @@
 
 (defun @layout:--sp-scan-drawing (rule / ss i e ed typ items bb alltexts
                                   polys inserts ins-items res parsed offsets learned
-                                  num name sc lay sheet texts found empty)
-  "内部：扫描模型空间识别图框（属性块/普通文字/嵌套块）。"
+                                  num name sc lay sheet texts found empty reviews
+                                  handle wits cands cfields conf ev ins-handle p-handle)
+  "内部：扫描模型空间识别图框（属性块/普通文字/嵌套块），带证据/置信度/复核项。"
   (setq ss (ssget "_X" '((410 . "Model")))
-        alltexts nil polys nil inserts nil i 0)
+        alltexts nil polys nil inserts nil i 0 res nil learned nil reviews nil)
   (setq empty (if ss nil T))
   (if ss
       (progn
@@ -497,7 +806,8 @@
           (cond
             ((member typ '("TEXT" "MTEXT"))
              (setq alltexts (cons (list "" (@layout:--sp-clean (cdr (assoc 1 ed)))
-                                        (cadr (assoc 10 ed)) (caddr (assoc 10 ed)))
+                                        (cadr (assoc 10 ed)) (caddr (assoc 10 ed))
+                                        (cdr (assoc 5 ed)))
                                   alltexts)))
             ((= typ "INSERT")
              (setq inserts (cons e inserts)))
@@ -509,22 +819,47 @@
           (setq i (1+ i)))
         ;; 1) 块图框（属性/嵌套块）
         (foreach e (reverse inserts)
-          (setq ins-items (@layout:--sp-model-insert-items e)
+          (setq ins-handle (@layout:--sp-handle e)
+                ins-items (@layout:--sp-model-insert-items e)
                 parsed (@layout:--sp-parse-items ins-items)
                 num (nth 0 parsed) name (nth 1 parsed) sc (nth 2 parsed)
-                offsets (nth 3 parsed))
-          (if (and num name sc)
-              (progn
-                (setq lay (strcat (@layout:--sp-get rule "layout_prefix" "A2-") num))
-                (setq parsed (@layout:--sp-block-relative ins-items e))
-                (setq res (cons (list (cons "number" num)
-                                      (cons "name" name)
-                                      (cons "scale" sc)
-                                      (cons "layout" lay)
-                                      (cons "source" "block")
-                                      (cons "offsets" parsed))
-                                res))
-                (if parsed (setq learned (append parsed learned))))))
+                wits (nth 4 parsed) cands (nth 5 parsed)
+                cfields (@layout:--sp-conflict-fields cands)
+                conf (@layout:--sp-confidence "block" wits)
+                ev (@layout:--sp-evidence "block" ins-handle wits))
+          (if cfields
+              (setq conf (@layout:--sp-floor (- conf (* 0.1 (length cfields))))))
+          (cond
+            ((and num name sc)
+             (setq lay (strcat (@layout:--sp-get rule "layout_prefix" "A2-") num))
+             (setq offsets (@layout:--sp-block-relative ins-items e))
+             (setq res (cons (list (cons "number" num)
+                                   (cons "name" name)
+                                   (cons "scale" sc)
+                                   (cons "layout" lay)
+                                   (cons "source" "block")
+                                   (cons "confidence" conf)
+                                   (cons "evidence" ev)
+                                   (cons "offsets" offsets))
+                             res))
+             (if cfields
+                 (setq reviews (append (@layout:--sp-conflict-reviews
+                                        "sheets" ins-handle num "block" cands conf)
+                                       reviews)))
+             (if offsets (setq learned (append offsets learned))))
+            ((and num (or (null name) (null sc)) (@layout:--sp-wits-strong-p wits))
+             (if (null name)
+                 (setq reviews (cons (@layout:--sp-candidate-review
+                                      ins-handle num "block" "name" "missing-name" conf wits)
+                                     reviews)))
+             (if (null sc)
+                 (setq reviews (cons (@layout:--sp-candidate-review
+                                      ins-handle num "block" "scale" "missing-scale" conf wits)
+                                     reviews)))
+             (if cfields
+                 (setq reviews (append (@layout:--sp-conflict-reviews
+                                        "sheet_candidates" ins-handle num "block" cands conf)
+                                       reviews))))))
         ;; 2) 普通文字图框（多段线框 + 附近 TEXT/MTEXT）
         (foreach pb (reverse polys)
           (setq items nil)
@@ -533,34 +868,92 @@
                 (setq items (cons tx items))))
           (if items
               (progn
-                (setq parsed (@layout:--sp-parse-items (reverse items))
-                      num (nth 0 parsed) name (nth 1 parsed) sc (nth 2 parsed))
-                (if (and num name sc)
-                    (progn
-                      (setq lay (strcat (@layout:--sp-get rule "layout_prefix" "A2-") num))
-                      (setq res (cons (list (cons "number" num)
-                                            (cons "name" name)
-                                            (cons "scale" sc)
-                                            (cons "layout" lay)
-                                            (cons "source" "text-frame"))
-                                      res)))))))
+                (setq p-handle (@layout:--sp-handle (car pb))
+                      parsed (@layout:--sp-parse-items (reverse items))
+                      num (nth 0 parsed) name (nth 1 parsed) sc (nth 2 parsed)
+                      wits (nth 4 parsed) cands (nth 5 parsed)
+                      cfields (@layout:--sp-conflict-fields cands)
+                      conf (@layout:--sp-confidence "text-frame" wits)
+                      ev (@layout:--sp-evidence "text-frame" p-handle wits))
+                (if cfields
+                    (setq conf (@layout:--sp-floor (- conf (* 0.1 (length cfields))))))
+                (cond
+                  ((and num name sc)
+                   (setq lay (strcat (@layout:--sp-get rule "layout_prefix" "A2-") num))
+                   (setq res (cons (list (cons "number" num)
+                                         (cons "name" name)
+                                         (cons "scale" sc)
+                                         (cons "layout" lay)
+                                         (cons "source" "text-frame")
+                                         (cons "confidence" conf)
+                                         (cons "evidence" ev))
+                                   res))
+                   (if cfields
+                       (setq reviews (append (@layout:--sp-conflict-reviews
+                                              "sheets" p-handle num "text-frame" cands conf)
+                                             reviews))))
+                  ((and num (or (null name) (null sc)) (@layout:--sp-wits-strong-p wits))
+                   (if (null name)
+                       (setq reviews (cons (@layout:--sp-candidate-review
+                                            p-handle num "text-frame" "name" "missing-name" conf wits)
+                                           reviews)))
+                   (if (null sc)
+                       (setq reviews (cons (@layout:--sp-candidate-review
+                                            p-handle num "text-frame" "scale" "missing-scale" conf wits)
+                                           reviews)))
+                   (if cfields
+                       (setq reviews (append (@layout:--sp-conflict-reviews
+                                              "sheet_candidates" p-handle num "text-frame" cands conf)
+                                             reviews)))))))
         ;; 3) 仅文字标签（无外框线但存在图号/图名/比例）兜底
         (if (null res)
             (progn
               (setq parsed (@layout:--sp-parse-items alltexts)
-                    num (nth 0 parsed) name (nth 1 parsed) sc (nth 2 parsed))
-              (if (and num name sc)
-                  (setq res (list (list (cons "number" num)
-                                        (cons "name" name)
-                                        (cons "scale" sc)
-                                        (cons "layout" (strcat (@layout:--sp-get rule "layout_prefix" "A2-") num))
-                                        (cons "source" "text")))))))))
-  (list (reverse res) learned empty))
+                    num (nth 0 parsed) name (nth 1 parsed) sc (nth 2 parsed)
+                    wits (nth 4 parsed) cands (nth 5 parsed)
+                    cfields (@layout:--sp-conflict-fields cands)
+                    conf (@layout:--sp-confidence "text" wits)
+                    handle (@layout:--sp-first-handle wits alltexts)
+                    ev (@layout:--sp-evidence "text" handle wits))
+              (if cfields
+                  (setq conf (@layout:--sp-floor (- conf (* 0.1 (length cfields))))))
+              (cond
+                ((and num name sc)
+                 (setq res (list (list (cons "number" num)
+                                       (cons "name" name)
+                                       (cons "scale" sc)
+                                       (cons "layout" (strcat (@layout:--sp-get rule "layout_prefix" "A2-") num))
+                                       (cons "source" "text")
+                                       (cons "confidence" conf)
+                                       (cons "evidence" ev))))
+                 (if cfields
+                     (setq reviews (append (@layout:--sp-conflict-reviews
+                                            "sheets" handle num "text" cands conf)
+                                           reviews))))
+                ((and num (or (null name) (null sc)) (@layout:--sp-wits-strong-p wits))
+                 (if (null name)
+                     (setq reviews (cons (@layout:--sp-candidate-review
+                                          handle num "text" "name" "missing-name" conf wits)
+                                         reviews)))
+                 (if (null sc)
+                     (setq reviews (cons (@layout:--sp-candidate-review
+                                          handle num "text" "scale" "missing-scale" conf wits)
+                                         reviews)))
+                 (if cfields
+                     (setq reviews (append (@layout:--sp-conflict-reviews
+                                            "sheet_candidates" handle num "text" cands conf)
+                                           reviews))))))))))
+  (list (reverse res) learned empty (reverse reviews)))
 
-(defun @layout:ai-sheet-plan-detect (spec / rule raw sheets norm err scan res learned empty)
+(defun @layout:ai-sheet-plan-detect (spec / rule raw sheets norm err scan res learned
+                                     empty reviews fin ordered)
   "AI 调用入口：识别图框/视口/图名/图号/比例，返回 atlisp.sheet-plan.v1 计划。
   spec 可为 nil 或 alist：(\"sheets\" . (...)) 直接采用给定清单（夹具/离线计划），
   (\"rule\" . ...) 覆盖识别规则；屏幕识别支持属性块、普通 TEXT/MTEXT、嵌套块相对位置。
+  每个识别图框含 confidence(0~1) 与 evidence：source=block/text-frame/text/provided、
+  handle/handles、number/name/scale 命中的文字或属性(value/text/via/handle)；
+  缺图名/缺比例/重复图号/多候选冲突写入顶层 review_items（path/kind/handle/reason/
+  confidence/suggestion），既有字段与 dry-run/apply 行为不变。
   空图/缺图框返回 ok=nil 与 error/missing_frame，非法比例返回 invalid-scale。
   示例: (@layout:ai-sheet-plan-detect nil)"
   "alist / nil"
@@ -571,42 +964,56 @@
       (progn
         (setq norm (@layout:--sp-normalize-sheets raw rule)
               sheets (car norm) err (cadr norm))
-        (if err
-            (list (cons "schema" "atlisp.sheet-plan.v1")
-                  (cons "ok" nil)
-                  (cons "error" (car (cdr err)))
-                  (cons "detail" err)
-                  (cons "sheets" nil))
-            (list (cons "schema" "atlisp.sheet-plan.v1")
-                  (cons "ok" T)
-                  (cons "sheets" sheets)
-                  (cons "rule" rule)
-                  (cons "source" "provided"))))
+        (cond
+          (err
+           (list (cons "schema" "atlisp.sheet-plan.v1")
+                 (cons "ok" nil)
+                 (cons "error" (car (cdr err)))
+                 (cons "detail" err)
+                 (cons "sheets" nil)
+                 (cons "review_items" nil)))
+          (t
+           (setq fin (@layout:--sp-finalize-sheets sheets)
+                 sheets (car fin) reviews (cadr fin))
+           (list (cons "schema" "atlisp.sheet-plan.v1")
+                 (cons "ok" T)
+                 (cons "sheets" sheets)
+                 (cons "rule" rule)
+                 (cons "source" "provided")
+                 (cons "review_items" reviews)))))
       (progn
         (setq scan (@layout:--sp-scan-drawing rule)
-              res (nth 0 scan) learned (nth 1 scan) empty (nth 2 scan))
+              res (nth 0 scan) learned (nth 1 scan) empty (nth 2 scan)
+              reviews (nth 3 scan))
         (cond
           ((and res (> (length res) 0))
+           (setq ordered (@layout:--sp-sort-sheets res)
+                 fin (@layout:--sp-finalize-sheets ordered)
+                 ordered (car fin)
+                 reviews (append (cadr fin) reviews))
            (setq rule (@layout:--sp-put rule "nested_offsets" (reverse learned)))
            (list (cons "schema" "atlisp.sheet-plan.v1")
                  (cons "ok" T)
-                 (cons "sheets" (@layout:--sp-sort-sheets res))
+                 (cons "sheets" ordered)
                  (cons "rule" rule)
                  (cons "source" "drawing")
                  (cons "missing_frame" nil)
-                 (cons "learned_offsets" (reverse learned))))
+                 (cons "learned_offsets" (reverse learned))
+                 (cons "review_items" reviews)))
           (empty
            (list (cons "schema" "atlisp.sheet-plan.v1")
                  (cons "ok" nil)
                  (cons "error" "empty-drawing")
                  (cons "missing_frame" T)
-                 (cons "sheets" nil)))
+                 (cons "sheets" nil)
+                 (cons "review_items" reviews)))
           (t
            (list (cons "schema" "atlisp.sheet-plan.v1")
                  (cons "ok" nil)
                  (cons "error" "missing-frame")
                  (cons "missing_frame" T)
-                 (cons "sheets" nil)))))))
+                 (cons "sheets" nil)
+                 (cons "review_items" reviews)))))))
 
 (defun @layout:--sp-plan-sheets (plan-or-spec rule / p rule2 sheets norm)
   "内部：从计划/输入/当前图纸得到规范化 sheets。"

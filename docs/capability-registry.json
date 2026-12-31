@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2027-01-01T02:25:49+08:00",
+    "generated": "2027-01-01T02:26:55+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -23771,7 +23771,7 @@
         "opts"
       ],
       "source_file": "at-layout/sheet-plan.lsp",
-      "line": 1010,
+      "line": 1417,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -23835,11 +23835,11 @@
         "spec"
       ],
       "source_file": "at-layout/sheet-plan.lsp",
-      "line": 560,
+      "line": 948,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：识别图框/视口/图名/图号/比例，返回 atlisp.sheet-plan.v1 计划。\n  spec 可为 nil 或 alist：(\"sheets\" . (...)) 直接采用给定清单（夹具/离线计划），\n  (\"rule\" . ...) 覆盖识别规则；屏幕识别支持属性块、普通 TEXT/MTEXT、嵌套块相对位置。\n  空图/缺图框返回 ok=nil 与 error/missing_frame，非法比例返回 invalid-scale。\n  示例: (@layout:ai-sheet-plan-detect nil)",
+      "doc": "AI 调用入口：识别图框/视口/图名/图号/比例，返回 atlisp.sheet-plan.v1 计划。\n  spec 可为 nil 或 alist：(\"sheets\" . (...)) 直接采用给定清单（夹具/离线计划），\n  (\"rule\" . ...) 覆盖识别规则；屏幕识别支持属性块、普通 TEXT/MTEXT、嵌套块相对位置。\n  每个识别图框含 confidence(0~1) 与 evidence：source=block/text-frame/text/provided、\n  handle/handles、number/name/scale 命中的文字或属性(value/text/via/handle)；\n  缺图名/缺比例/重复图号/多候选冲突写入顶层 review_items（path/kind/handle/reason/\n  confidence/suggestion），既有字段与 dry-run/apply 行为不变。\n  空图/缺图框返回 ok=nil 与 error/missing_frame，非法比例返回 invalid-scale。\n  示例: (@layout:ai-sheet-plan-detect nil)",
       "returns": "alist / nil",
       "example": "(@layout:ai-sheet-plan-detect '((\"rule\" . ((\"number_prefix\" . \"ID-\")))))",
       "maturity": "pilot",
@@ -23898,7 +23898,7 @@
         "rule"
       ],
       "source_file": "at-layout/sheet-plan.lsp",
-      "line": 719,
+      "line": 1126,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -23963,7 +23963,7 @@
         "path"
       ],
       "source_file": "at-layout/sheet-plan.lsp",
-      "line": 1120,
+      "line": 1527,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -24030,7 +24030,7 @@
         "opts"
       ],
       "source_file": "at-layout/sheet-plan.lsp",
-      "line": 1180,
+      "line": 1587,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -24097,7 +24097,7 @@
         "rule"
       ],
       "source_file": "at-layout/sheet-plan.lsp",
-      "line": 1166,
+      "line": 1573,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

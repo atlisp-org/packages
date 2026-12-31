@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://atlisp.cn/schemas/atlisp.sheet-plan.v1.schema.json",
   "title": "atlisp.sheet-plan.v1",
-  "description": "一键排图规则与计划契约：图框/视口/图名/图号/比例识别（属性块/普通文字/嵌套块）、图层状态/出图规则/图例/图号前缀/起始图号/长图名/排布方式。",
+  "description": "一键排图规则与计划契约：图框/视口/图名/图号/比例识别（属性块/普通文字/嵌套块）、图层状态/出图规则/图例/图号前缀/起始图号/长图名/排布方式。可选字段 confidence/evidence/review_items 记录识别置信度、命中证据与低置信复核项，旧字段保持兼容。",
   "type": "object",
   "required": [
     "schema",
@@ -102,7 +102,215 @@
       "type": "array"
     },
     "sheets": {
-      "type": "array"
+      "type": "array",
+      "items": {
+        "type": "object",
+        "description": "识别或给定的图框；confidence/evidence 为可选增强字段，number/name/scale/layout/source/offsets 保持兼容。",
+        "properties": {
+          "number": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "scale": {
+            "type": "string"
+          },
+          "layout": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "offsets": {
+            "type": "array"
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "识别置信度（0~1）：来源基础分 + 显式属性/标签证据加分，冲突/重复扣分。"
+          },
+          "evidence": {
+            "type": "object",
+            "description": "识别证据：来源、源图元 handle、关联 handles、图号/图名/比例命中的文字或属性。",
+            "required": [
+              "source"
+            ],
+            "properties": {
+              "source": {
+                "enum": [
+                  "block",
+                  "text-frame",
+                  "text",
+                  "provided"
+                ]
+              },
+              "handle": {
+                "type": "string"
+              },
+              "handles": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "number": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "tag": {
+                    "type": "string"
+                  },
+                  "via": {
+                    "enum": [
+                      "attribute",
+                      "label",
+                      "slash",
+                      "scale",
+                      "bare",
+                      "provided"
+                    ]
+                  },
+                  "handle": {
+                    "type": "string"
+                  }
+                }
+              },
+              "name": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "tag": {
+                    "type": "string"
+                  },
+                  "via": {
+                    "enum": [
+                      "attribute",
+                      "label",
+                      "slash",
+                      "scale",
+                      "bare",
+                      "provided"
+                    ]
+                  },
+                  "handle": {
+                    "type": "string"
+                  }
+                }
+              },
+              "scale": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "tag": {
+                    "type": "string"
+                  },
+                  "via": {
+                    "enum": [
+                      "attribute",
+                      "label",
+                      "slash",
+                      "scale",
+                      "bare",
+                      "provided"
+                    ]
+                  },
+                  "handle": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "review_items": {
+      "type": "array",
+      "description": "低置信复核项：缺图名/缺比例/重复图号/多候选冲突/低置信图框，含 path/kind/handle/reason/confidence/suggestion。",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "kind",
+          "reason",
+          "confidence",
+          "suggestion"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "sheet"
+            ]
+          },
+          "handle": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "missing-name",
+              "missing-scale",
+              "duplicate-number",
+              "candidate-conflict",
+              "low-confidence"
+            ]
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "suggestion": {
+            "type": "string"
+          },
+          "field": {
+            "enum": [
+              "number",
+              "name",
+              "scale"
+            ]
+          },
+          "source": {
+            "enum": [
+              "block",
+              "text-frame",
+              "text",
+              "provided"
+            ]
+          },
+          "candidates": {
+            "type": "array"
+          },
+          "duplicates": {
+            "type": "array"
+          },
+          "evidence": {
+            "type": "object"
+          }
+        }
+      }
     }
   }
 }

@@ -63,7 +63,7 @@
      (entlast))))
 
 (defun @layout:test-run (/ res out origctab sheets dry1 dry2 app1 app2 rd f json path p
-                          ro outfile e i)
+                          ro outfile e i blksheet ev rv dupok)
   "运行一键排图引擎自测（成功/空图/缺图框/非法比例/幂等/回滚/规则导出）。"
   "((名称 结果) ...)"
   "(@layout:test-run)"
@@ -71,10 +71,29 @@
   ;; 1) 三套夹具识别准确率 100%（属性块/普通文字/嵌套块）
   (setq sheets '(("number" . "ID-01") ("name" . "室内平面图") ("scale" . "1:50")))
   (setq res (@layout:test--check "detect-provided" (@layout:--sp-get (@layout:ai-sheet-plan-detect (list (cons "sheets" (list sheets)))) "ok" nil) res))
+  ;; 重复图号写入 review_items（兼容旧字段）
+  (setq out (@layout:ai-sheet-plan-detect (list (cons "sheets" (list sheets sheets))))
+        dupok nil)
+  (foreach rv (@layout:--sp-get out "review_items" nil)
+    (if (= "duplicate-number" (@layout:--sp-get rv "reason" "")) (setq dupok T)))
+  (setq res (@layout:test--check "review-duplicate-number"
+             (and (@layout:--sp-get out "ok" nil) dupok) res))
   (setq e (@layout:test--mk-frame "block" "ID-01" "室内平面图" "1:50"))
   (setq out (@layout:ai-sheet-plan-detect nil))
   (setq res (@layout:test--check "fixture-block"
              (and (member "ID-01" (mapcar '(lambda (s) (@layout:--sp-get s "number" "")) (@layout:--sp-get out "sheets" nil))) T) res))
+  ;; 高置信分支：属性块完整命中 + confidence/evidence
+  (setq blksheet nil)
+  (foreach s (@layout:--sp-get out "sheets" nil)
+    (if (= "ID-01" (@layout:--sp-get s "number" "")) (setq blksheet s)))
+  (setq ev (@layout:--sp-get blksheet "evidence" nil))
+  (setq res (@layout:test--check "fixture-block-confidence"
+             (and blksheet
+                  (numberp (@layout:--sp-get blksheet "confidence" nil))
+                  (>= (@layout:--sp-get blksheet "confidence" 0) 0.85)
+                  (= "block" (@layout:--sp-get ev "source" ""))
+                  (> (strlen (@layout:--sp-get ev "handle" "")) 0)
+                  (@layout:--sp-get ev "number" nil)) res))
   (entdel e)
   (setq e (@layout:test--mk-frame "text" "ID-02" "天花布置图" "1:50"))
   (setq out (@layout:ai-sheet-plan-detect nil))

@@ -34,7 +34,7 @@
 | at-lab | core | 0.0.37 | 20 | 39 | 0 | 7 | @lab, at-lab | ✓ | ✓ |
 | at-landscape | core | 0.1.4 | 7 | 95 | 17 | 5 | @land, at-landscape | ✓ | — |
 | at-layer | core | 1.2.23 | 10 | 184 | 52 | 9 | @layer | ✓ | — |
-| at-layout | core | 1.0.15 | 20 | 248 | 46 | 3 | @layout, at-layout | ✓ | ✓ |
+| at-layout | core | 1.0.15 | 20 | 264 | 46 | 3 | @layout, at-layout | ✓ | ✓ |
 | at-library | core | 0.2.3 | 14 | 216 | 28 | 20 | at-library | ✓ | — |
 | at-linetype | core | 0.1.11 | 8 | 75 | 13 | 3 | at-linetype | ✓ | — |
 | at-material | core | 0.0.3 | 4 | 60 | 4 | 1 | at-material | ✓ | — |

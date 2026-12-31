@@ -1,14 +1,14 @@
 {
   "meta": {
-    "generated": "2027-01-01T01:57:34+08:00",
+    "generated": "2027-01-01T02:21:21+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1258,
+    "entry_count": 1259,
     "maturity_counts": {
       "verified": 3,
-      "pilot": 44,
+      "pilot": 45,
       "reference_only": 1210,
       "blocked": 1
     },
@@ -102,7 +102,7 @@
       "version": "0.8.1",
       "category": "建筑工程",
       "description": "BIM 三维建模：由二维图生成带语义的墙/柱/梁/板/门窗/楼梯/房间，支持楼层、属性集、工程量与 IFC4 导出。已落地 M0 基础设施（能力探测、环境管理、构件语义存取）、墙的三维建模（斜接轮廓、闭合环）、柱/梁/板/楼梯、墙上开洞（门窗）、楼层与显隐、双线识别、柱/梁/轴网/门窗块识别、模型自检/碰撞、属性集与类型模板、工程量明细表、JSON 导入/导出、IFC4 导出（多楼层、任意轮廓、洞口、门窗填充、IfcSpace、测量原点、属性集），以及天正 TCH_* DXF 的自动楼层分析与墙/柱/门窗洞/房间导入，天正 T3 导出 DXF 的 WALL 双线墙识别（补齐南北向墙），楼地面（FLOOR/IfcSlab）、逐层对齐点，当前/外部 DWG 一键导出 IFC（DXFOUT/AccoreConsole + TCH/T3 自动识别），T3 柱/门窗块洞口、标准 IfcElementQuantity，IfcDoorType/IfcWindowType，导入构件默认材质，T3 共线墙缺口推断洞口、圆/多段线柱，墙体 IfcMaterialLayerSet，ARC/LWPOLYLINE bulge 弧墙近似，多层墙体材料构造，批量 DXF/DWG→IFC（文件/目录），T3 图层材质映射，ROOM 图层房间边界 → IfcSpace，以及墙体材料层交互配置。BOM 工程量清单（按楼层/类别/规格/截面/材质汇总数量与单量/总量，支持 TSV/CSV 导出）。上下层结构栅格自动对齐（柱心/墙轴线/门窗洞口投票，导入默认 AUTO，历史模型可 ai-level-align-fix 一键修复）。",
-      "ai_entries": 84
+      "ai_entries": 85
     },
     {
       "name": "at-block",
@@ -5429,11 +5429,11 @@
         "h"
       ],
       "source_file": "at-bim/recog-stru.lsp",
-      "line": 502,
+      "line": 961,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：一键识别柱/梁/轴网/门窗并生成构件，返回汇总字符串。",
+      "doc": "AI 入口：一键识别柱/梁/轴网/门窗并生成构件，返回汇总字符串。\n调用后四类识别证据汇总在 (at-bim:recog-evidence)；只读报告用 at-bim:ai-recognize-report。",
       "returns": "string",
       "example": "(at-bim:ai-recognize-all nil \"L1\" 3000.0)",
       "maturity": "reference_only",
@@ -5460,11 +5460,11 @@
         "z-def"
       ],
       "source_file": "at-bim/recog-stru.lsp",
-      "line": 330,
+      "line": 524,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：识别梁（平行线对 + 梁号文字）并生成 3D 梁，返回 ename 列表。\n共线且首尾相接的梁段会先合并再出构件。\nsel: 选择集/ename 列表/nil（全图）；level: 楼层 ID；\nz-def: 梁底标高（nil 时按层顶 - 梁高自动算）。",
+      "doc": "AI 入口：识别梁（平行线对 + 梁号文字）并生成 3D 梁，返回 ename 列表。\n共线且首尾相接的梁段会先合并再出构件；识别证据（命中依据/置信度/源图元 handle）\n写入 (at-bim:recog-evidence \"BEAM\")。\nsel: 选择集/ename 列表/nil（全图）；level: 楼层 ID；\nz-def: 梁底标高（nil 时按层顶 - 梁高自动算）。",
       "returns": "ename 列表",
       "example": "(at-bim:ai-recognize-beams nil \"L1\" nil)",
       "maturity": "reference_only",
@@ -5492,11 +5492,11 @@
         "z"
       ],
       "source_file": "at-bim/recog-stru.lsp",
-      "line": 209,
+      "line": 352,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：识别柱（SOLID/闭合多段线 + 柱号文字）并生成 3D 柱，返回 ename 列表。\nsel: 选择集/ename 列表/nil（全图）；level: 楼层 ID；h: 柱高；z: 柱底标高。",
+      "doc": "AI 入口：识别柱（SOLID/闭合多段线 + 柱号文字）并生成 3D 柱，返回 ename 列表。\n识别证据（命中依据/置信度/源图元 handle）写入 (at-bim:recog-evidence \"COLUMN\")。\nsel: 选择集/ename 列表/nil（全图）；level: 楼层 ID；h: 柱高；z: 柱底标高。",
       "returns": "ename 列表",
       "example": "(at-bim:ai-recognize-columns nil \"L1\" 3000.0 0.0)",
       "maturity": "reference_only",
@@ -5521,11 +5521,11 @@
         "sel"
       ],
       "source_file": "at-bim/recog-stru.lsp",
-      "line": 405,
+      "line": 673,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 入口：识别轴网（长直线按角度分水平/垂直），返回 (水平线表 垂直线表)。\n只返回几何数据，不生成 3D 构件。",
+      "doc": "AI 入口：识别轴网（长直线按角度分水平/垂直），返回 (水平线表 垂直线表)。\n只返回几何数据，不生成 3D 构件；识别证据（命中依据/置信度/源图元 handle）\n写入 (at-bim:recog-evidence \"GRID\")。",
       "returns": "list",
       "example": "(at-bim:ai-recognize-grids nil)",
       "maturity": "reference_only",
@@ -5551,11 +5551,11 @@
         "level"
       ],
       "source_file": "at-bim/recog-stru.lsp",
-      "line": 462,
+      "line": 801,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：识别门窗块并在最近的墙上开洞，返回洞口 ID 列表。\nsel: 选择集/ename 列表/nil（全图）；level: 楼层 ID。",
+      "doc": "AI 入口：识别门窗块并在最近的墙上开洞，返回洞口 ID 列表。\n识别证据（命中依据/置信度/源图元 handle）写入 (at-bim:recog-evidence \"OPENING\")，\n未落到墙/超过 HOST-DIST 的块以 conflict 记录并附复核原因。\nsel: 选择集/ename 列表/nil（全图）；level: 楼层 ID。",
       "returns": "list",
       "example": "(at-bim:ai-recognize-openings nil \"L1\")",
       "maturity": "reference_only",
@@ -5568,6 +5568,59 @@
         "补充离线/CI/真机证据并评审成熟度"
       ],
       "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "at-bim:ai-recognize-report",
+      "package": "at-bim",
+      "namespace": "at-bim",
+      "local_name": "ai-recognize-report",
+      "params": [
+        "sel",
+        "level",
+        "h",
+        "opts"
+      ],
+      "source_file": "at-bim/recog-stru.lsp",
+      "line": 892,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：只读识别柱/梁/轴网/门窗并输出证据与低置信/冲突复核报告（不创建/修改图元）。\nsel: 选择集/ename 列表/nil（全图）；level: 楼层 ID；h: 柱高。\nopts: alist，字符串键可选 \"threshold\"（默认 0.7/REVIEW-THRESHOLD）、\n\"include-detail\"（T 时 objects 附带 detail）、\"z\"（柱底标高，默认按楼层）。\n返回 alist（字符串键）：schema/level/threshold/counts/objects/confidence/review_items。\n低置信（< threshold）或冲突（门窗未落到墙、梁无编号/截面文字、柱缺文字、轴网缺轴号）\n进入 review_items；old 识别入口返回值保持不变。证据元数据也可由\n(at-bim:recog-evidence) 读取（各 ai-recognize-* 调用后自动写入）。",
+      "returns": "alist",
+      "example": "(at-bim:ai-recognize-report nil \"L1\" 3000.0 nil)",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "at-bim/scripts/test_recog_report.py",
+          "note": "离线静态/单元测试：校验报告入口 doc/returns/example、只读约束、证据元数据字段与旧入口签名兼容"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-bim/recog-stru.lsp",
+          "note": "静态审查 ai-recognize-* 证据记录写入与 ai-recognize-report 只读汇总实现"
+        },
+        {
+          "layer": "offline",
+          "kind": "doc",
+          "ref": "at-bim/README.md",
+          "note": "README 记录识别证据元数据、报告返回结构与离线测试命令"
+        }
+      ],
+      "limitations": [
+        "仅完成离线静态/单元验证；未在 CAD 真机创建样例图元回读 report/old 返回，也未验证复杂图纸与多平台差异"
+      ],
+      "to_verify": [
+        "在 AutoCAD/ZWCAD 临时图纸构造柱/梁/轴网/门窗样例，执行 ai-recognize-report 与旧 ai-recognize-* 回读证据和返回值并归档"
+      ],
+      "verification_layer": [
+        "offline"
+      ],
       "registered": true,
       "verified": false
     },
@@ -28334,7 +28387,7 @@
       "source_file": "at-pm/sheet-set.lsp",
       "line": 2081,
       "interactive": false,
-      "write": false,
+      "write": true,
       "origin": "pkg-files",
       "doc": "AI 调用入口：批量输出图纸集的 DWG/PDF 到打印目录。\ndir: 图纸集目录；outdir: 输出目录；opts 字符串键：formats（默认 (\"dwg\" \"pdf\")）、\nonly（只输出指定图号列表）、include_catalog（默认 T）。\n先校验图纸集，再经 staging 复制并校验哈希，仅覆盖目标文件、不动输出目录范围外文件。\n返回 ((\"ok\" . T/nil) (\"copied\" . n) (\"files\" . list) (\"errors\" . rows))。",
       "returns": "alist",
@@ -28421,7 +28474,7 @@
       "source_file": "at-pm/sheet-set.lsp",
       "line": 1354,
       "interactive": false,
-      "write": false,
+      "write": true,
       "origin": "pkg-files",
       "doc": "AI 调用入口：校验图纸集 manifest、文件哈希、目录与图签版本一致性。\ndir: 图纸集目录（或 manifest.json 路径）。返回 alist：\n((\"ok\" . T/nil) (\"checked\" . n) (\"errors\" . rows) (\"unverified\" . strings)\n (\"command\" . \"...\") (\"fingerprint\" . \"...\") (\"revision\" . \"...\"))。",
       "returns": "alist",

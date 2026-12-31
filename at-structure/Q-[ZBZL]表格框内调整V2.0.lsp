@@ -13,7 +13,7 @@
 (if (= L_pdx nil) (setq L_pdx "*pdx*"))
         (princ "\n请选择对象<空格或者回车设置>：")
         (while (= nil ss_tab )
-               (setq tab (ssget(list (cons 0 "LWPOLYLINE")(cons 8 L_tab))))        
+               (setq tab (ssget(list (cons 0 "LWPOLYLINE")(cons 8 L_tab))))
                (if (= nil tab) (dcl_ZBZL_Form1) (ZBZL))
         )
 )
@@ -45,7 +45,7 @@
      ((= dZBZL 4) (setq DL (QYD:dist)) (dcl_ZBZL_Form1))
      ((= dZBZL 5) (setq PDL (QYD:dist)) (dcl_ZBZL_Form1))
      ((= dZBZL 6) (setq s_sym (ssget)) (setq L_tab (QYD:SQTY 8 s_sym L_tab ",")) (dcl_ZBZL_Form1)) ;78.拾取图元类型，图层(按钮)
-     ((= dZBZL 7) (setq s_sym (ssget)) (setq L_cLu (QYD:SQTY 8 s_sym L_cLu ",")) (dcl_ZBZL_Form1)) 
+     ((= dZBZL 7) (setq s_sym (ssget)) (setq L_cLu (QYD:SQTY 8 s_sym L_cLu ",")) (dcl_ZBZL_Form1))
      ((= dZBZL 8) (setq s_sym (ssget)) (setq L_pdx (QYD:SQTY 8 s_sym L_pdx ",")) (dcl_ZBZL_Form1))
   )
  )
@@ -69,8 +69,8 @@
 )
 
 ;;;两点距离柱程序
-(defun ZBZL()  
-  (if tab    
+(defun ZBZL()
+  (if tab
  (progn
    (setq oldmcdecho (getvar "cmdecho"))
    (setvar "cmdecho" 0)
@@ -86,14 +86,14 @@
      (setq p2 (vlax-safearray->list p2)) ;_右上角
      (command "..zoom" p1 p2)
      (setq ss1 (ssget "_w" (mapcar '+ p1 (list 0 ht)) p2 (list (cons -4 "<not")(cons 8 "配箍校核")(cons -4 "not>")(cons -4 "<not")(cons 8 L_tab)(cons -4 "not>"))))
-     (setq ss2 (ssget "_p" (list                                 
-                             (cons 0 "*LINE")(cons 8 L_cLu) 
+     (setq ss2 (ssget "_p" (list
+                             (cons 0 "*LINE")(cons 8 L_cLu)
                              (cons -4 "<not")
-                             (cons -4 "<and") 
-                             (cons 8 L_pdx) 
+                             (cons -4 "<and")
+                             (cons 8 L_pdx)
                              (cons -4 "<not") (cons 90 2)(cons -4 "not>")
                              (cons -4 "and>")
-                             (cons -4 "not>")                             
+                             (cons -4 "not>")
                              )
                  )
       )
@@ -102,14 +102,14 @@
 		(* 0.5 (+(car p1) (car p2)))
 	        (cadr (mapcar '+ p1 (list 0 ht)))
 	)
-)      
+)
       (command "_u")
 ;;;柱框中下点
   (if (/= ss2 nil)
     (progn
       (setq &ss1 (MJ:GetssBox ss2));64.选择集的实体外矩形框 by gxl
       (setq p1 (car &ss1))
-      (setq p2 (cadr &ss1))        
+      (setq p2 (cadr &ss1))
      )
    )
 (setq pz
@@ -119,7 +119,7 @@
 	)
 )
 
-     (command "move" ss1 """non" pz "non"pb1 ) 
+     (command "move" ss1 """non" pz "non"pb1 )
    )
    (setvar "cmdecho" oldmcdecho)
    (princ "\n完成")
@@ -156,7 +156,7 @@
     (setq l1 (cons (vlax-safearray->list ll) l1)
 	      l2 (cons (vlax-safearray->list ur) l2)
     )
-  
+
   (mapcar '(lambda (a b) (apply 'mapcar (cons a b)))
 	      '(min max)
 	       (list l1 l2)
@@ -286,7 +286,7 @@
      (setq s_sym_i (QYD:dxf n (ssname s_sym in0)));77.获取图元对应的DXF码属性
      (setq s_sym_0 (strcat s_sym_0","s_sym_i))
      (setq in0 (1+ in0)
-   ) 
+   )
    (setq s_sym_list (QYD:Split s_sym_0 '(","))) ;12.用分隔符列表解释字符串成表
    (setq s_sym_list (QYD:delsame s_sym_list))     ;;48. [功能] 删除表中相同图元
     (setq s_sym_1 (QYD:List_str s_sym_list chrm));59a.连结表中字符串

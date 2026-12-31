@@ -4,7 +4,7 @@
 (defun seismic:menu-period-of-ground-motion(/ res)
   (setq res (ui:input "特征周期值" '(("地震分组" (1 2 3) "设计地震分组")("场地类别" ("I0" "I1" "II" "III" "IV") "场地类别"))))
   (alert (strcat "地震分组：第 " (itoa (cdr (assoc "地震分组" res))) " 组    场地类别: " (cdr (assoc "场地类别" res))"\n"
-		 "地震特征周期值为: " 
+		 "地震特征周期值为: "
 		 (rtos (seismic:period-of-ground-motion
 			(cdr (assoc "地震分组" res))
 			(vl-position (cdr (assoc "场地类别" res))'("I0" "I1" "II" "III" "IV")))
@@ -20,7 +20,7 @@
 		       2 2)))
   )
 (defun seismic:menu-gap-of-seismic(/ res)
-  
+
   (setq res (ui:input "防震缝宽度计算" '(("结构类型" ("框架结构""框架-剪力墙结构""剪力墙结构"))
 					 ("设防烈度" (6 7 8 9) "抗震设防烈度")
 					 ("建筑物高度" 33.0 ))))
@@ -51,14 +51,14 @@
 
 (defun seismic:amax (liedu duoyu-or-hanyu / table)
   "水平地震影响系数最大值,参数：烈度 6 7 7.5 8 8.5 9,多遇罕遇 T or nil."
-  
+
   (setq table '((0.04 0.08 0.12 0.16 0.24 0.32)
 		(0.28 0.50 0.72 0.90 1.20 1.40)))
   (nth (vl-position liedu '(6 7 7.500 8 8.500 9))
        (if duoyu-or-hanyu
 	   (car table)
 	 (cadr table))))
-  
+
 (defun seismic:gap-of-seismic(liedu type-of-stru height / table)
   "防震缝宽度，参数：烈度，结构类型，建筑物高度"
   ""
@@ -73,5 +73,5 @@
 		 )))
     1000
     ))
-  
-  
+
+

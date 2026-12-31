@@ -1,13 +1,13 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; 这是使用开发工具 dev-tools 自动创建的程序源文件 
+;; 这是使用开发工具 dev-tools 自动创建的程序源文件
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; 定义配置项 'ocr:first 用于 应用包 ocr 的 第一个配置项 first 
+;; 定义配置项 'ocr:first 用于 应用包 ocr 的 第一个配置项 first
 (@:define-config 'ocr:first "我是配置项 ocr:first 的值" "这个配置项的用途说明。")
 ;; (@:get-config 'ocr:first) ;; 获取配置顶的值
 ;; (@:set-config 'ocr:first  "新设的值") ;; 设置配置顶的值
 ;; OCR 服务地址（默认与 routes.py 挂载在 /ocr 前缀下的路由一致）
 (@:define-config 'ocr:service-url "http://localhost:5000/ocr/ocr" "OCR 服务接口地址（完整 URL，POST JSON: {\"filepath\":\"...\"}）。")
-;; 向系统中添加菜单 
+;; 向系统中添加菜单
 (@:add-menu "ocr" "识别文字" "(ocr:viewport)" )
 
 (defun ocr:json-escape (s / i c out)

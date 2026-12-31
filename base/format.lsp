@@ -5,8 +5,8 @@
   ;;" @ 带正号 v 从参数中取得小数的位数 # 剩余的参数的个数。"
   ;;" A 字符串 S 可 read 读回。"
   ;;"TODO: X 16进制, O 8进制, B 二进制, R 任意进制。"
-  ;;"TODO: 迭代 ~{ ~} ，条件格式化 ~[ ~] " 
-  
+  ;;"TODO: 迭代 ~{ ~} ，条件格式化 ~[ ~] "
+
   (defun to-string (para)
     (cond
       ((= 'INT (type-of para)) (itoa para))
@@ -41,7 +41,7 @@
 	   (setq number1 (to-string (length variables)))
 	   (setq variables (cdr variables))
 	   )
-	  
+
 	  ((and (> (ascii ctrl-string) 47)
 		(> 58 (ascii ctrl-string)))
 	   ;; 数字
@@ -68,7 +68,7 @@
 	  ((= (ascii "D")(ascii (strcase (substr ctrl-string 1 1))))
 	   ;; 整数及小数
 	   (if (/= "" number1) ; 处理占位符
-	       (progn 
+	       (progn
 		 (setq tmp-str  (to-string (car variables)))
 		 (if (> (atoi number1)(strlen tmp-str))
 		     (repeat (- (atoi number1)(strlen tmp-str))
@@ -83,7 +83,7 @@
 	       (setq tmp-str (rtos (car variables) 2 3))
 	       (setq tmp-str (rtos (car variables) 2 (atoi number2))))
 	   (if (/= "" number1) ; 处理占位符
-	       (progn 
+	       (progn
 		 (if (> (atoi number1)(strlen tmp-str))
 		     (repeat (- (atoi number1) (strlen tmp-str))
 			     (setq result (strcat result " "))))))
@@ -97,14 +97,14 @@
 	       (setq tmp-str (rtos (car variables) 1 3))
 	       (setq tmp-str (rtos (car variables) 1 (atoi number2))))
 	   (if (/= "" number1) ; 处理占位符
-	       (progn 
+	       (progn
 		 (if (>  (atoi number1)(strlen tmp-str))
 		     (repeat (- (atoi number1) (strlen tmp-str))
 			     (setq result (strcat result " "))))))
 	   (setq result (strcat result tmp-str))
 	   (setq tmp-str "")
 	   (setq variables (cdr variables))
-	   (init-flag))	  
+	   (init-flag))
 	  ((= (ascii "$")(ascii (strcase (substr ctrl-string 1 1))))
 	   ;; 货币
 	   (if (= "" number1)
@@ -112,11 +112,11 @@
 	       (setq result (strcat result (rtos (car variables) 2 (atoi number1)))))
 	   (setq variables (cdr variables))
 	   (init-flag))
-	  
+
 	  )
 	(cond
 	  ((=  (ascii "~") (ascii ctrl-string)) ;; 处理指令，当连续时，输出~
-	   (setq flag-instruct T))	
+	   (setq flag-instruct T))
 	  (t
 	   (setq result (strcat result (substr ctrl-string 1 1)))
 	   )))
@@ -132,4 +132,4 @@
      (write-line result stream))
     )
   )
-  
+

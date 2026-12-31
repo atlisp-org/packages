@@ -7,7 +7,7 @@
   (@::prompt "请选择要进行分堆的图形:")
   (setq res (pickset:cluster(ssget)(@:get-config '@select:cluster-gap)))
   (mapcar '(lambda(x)
-	     (entity:putdxf 
+	     (entity:putdxf
 	      (apply 'entity:make-rectangle
 		     (pickset:getbox
 		      (ssget "w" (car x)(cadr x))
@@ -18,5 +18,5 @@
 	      ))
 	  res)
   )
-  
-  
+
+

@@ -25,9 +25,9 @@
 		(prompt "\n"))
 	    )
 	  hvac-jfsqs))
-    
-    
-    
+
+
+
 (defun @hvac:make-equip-bom ()
   (@::help '("生成设备表"))
   (setq hequips (pickset:to-list (ssget '((0  . "TCH_DBHEQUIPMENT")))))
@@ -49,7 +49,7 @@
 		 hvac-jfsqs)
 	 ))
       (progn
-	(setq tbl 
+	(setq tbl
 	      (table:make
 	       '(0 0 0)
 	       "主要设备表"
@@ -62,6 +62,6 @@
 		       (mapcar 'cdr bom)
 		 '("铜制""铜制""铜制""铜制""铜制""铜制"))))
 	(ui:dyndraw tbl '(0 0 0)))))
-  
-    
-  
+
+
+

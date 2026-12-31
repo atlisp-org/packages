@@ -12,7 +12,7 @@
     (defun *error* ( msg )
         (if (and (= 'vla-object (type dbx)) (not (vlax-object-released-p dbx)))
             (vlax-release-object dbx)
-        )   
+        )
         (if (not (wcmatch (strcase msg t) "*break,*cancel*,*exit*"))
             (princ (strcat "\n错误: " msg))
         )

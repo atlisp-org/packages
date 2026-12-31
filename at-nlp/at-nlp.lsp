@@ -1,7 +1,7 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; 这是使用开发工具 dev-tools 自动创建的程序源文件 
+;; 这是使用开发工具 dev-tools 自动创建的程序源文件
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; 向系统中添加菜单 
+;; 向系统中添加菜单
 (@:add-menu "@试验室" "关于NLP" '(@nlp:about))
 (defun @nlp:about ()
   (@:help (strcat "使用自然语言与 CAD 进行交互，如 绘图，修改颜色等\n"
@@ -171,7 +171,7 @@
     (cons dxf (atoi str)))
    ((<= 10 dxf 39)
     (cons dxf (point:2d->3d(mapcar 'atof (string:to-list str ",")))))
-   (t 
+   (t
     (cons dxf str))))
 
 (defun at-nlp:gen-code (res-corpus / res)
@@ -179,7 +179,7 @@
   "更新选择集"
   (defun at-nlp:entmod (res / att-pairs)
     (setq att-pairs (at-nlp:parse-attribute res))
-    (mapcar 'entmod 
+    (mapcar 'entmod
 	    (mapcar '(lambda(lst-ent)
 		       (foreach att-pair att-pairs
 				(if (assoc (car att-pair) lst-ent)
@@ -200,7 +200,7 @@
 	    (list 'ssget)
 	    (if (= "x" (cdr (assoc 'prep res)))
 		(list (cdr (assoc 'prep res))))
-	    (list 
+	    (list
 	     (cons 'quote
 		   (list
 		    (append

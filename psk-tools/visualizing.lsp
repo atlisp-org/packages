@@ -30,7 +30,7 @@
 ;;; 绘制双线风管
 (defun psk-draw-duct (p1 p2 d / a)
   (setq $addnew-layer $psk-layer-duct)
-  
+
   (setq a (angle p1 p2))
   (p-make-line
     (polar p1 (- a $pi/2) (* 0.5 d))
@@ -390,7 +390,7 @@
       (p-make-line p12 (polar p12 a2 pad))
     )
   )
-  
+
 ;;;  (if (> d3 d4)
 ;;;    (if	(equal 0. (p-angle-include (- a1 $pi/2) a3) 1e-3)
 ;;;      (p-make-line p12 (polar p12 a2 pad))
@@ -408,7 +408,7 @@
 ;;;;;;(defun c:tt (/ en p ss view)
 ;;;;;;  (d-solve-selection (ssget '((-3 ("MYPROPS_ROUTER,MYPROPS_PARTSRC")))))
 ;;;;;;  (setq view (p-get-viewdir))
-;;;;;;  (setq p (trans (getpoint "指定基点:")  1 0) 
+;;;;;;  (setq p (trans (getpoint "指定基点:")  1 0)
 ;;;;;;	p (p-wcs->view p view))
 ;;;;;;
 ;;;;;;  (setq	en (entlast)
@@ -682,7 +682,7 @@
   (if (null $psk-drafts)
     (setq $psk-drafts (ssadd))
   )
-  
+
   (if comp
     (progn
       (foreach e (psk-comp-getdrafts comp (p-ss->enames $psk-drafts))

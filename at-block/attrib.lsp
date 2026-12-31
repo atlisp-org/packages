@@ -17,7 +17,7 @@
 		     (entity:putdxf targetatt 41 (entity:getdxf srcatt 41))
 		     (entity:putdxf targetatt 72 (entity:getdxf srcatt 72))
 		     (entity:putdxf targetatt 74 (entity:getdxf srcatt 74))
-		     
+
 		     (entity:putdxf targetatt 40
 		      (* (/ (entity:getdxf srcatt 40)
 			    (entity:getdxf srcblk 41))
@@ -34,4 +34,4 @@
 		    (block:get-attrib-ents blk))))
 		(pickset:to-list blks))))
   (princ))
-	
+

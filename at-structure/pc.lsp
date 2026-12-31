@@ -1,9 +1,9 @@
 (@:add-menu "装配式" "PC板统计" "(list-rec-wxh:pc-slab)" )
 (defun @:get-lwpoints (en0 / ddlist dd1 tmplist )
   "生成多段线的点序"
-  (setq ddlist nil) 
+  (setq ddlist nil)
   (setq tmplist (entget en0))
-  (repeat 
+  (repeat
    (cdr (assoc 90 (entget en0))) ;;计算节点数
    (setq dd1 (cdr (assoc 10 tmplist))) ;;取顶点数据
    (setq tmplist (member (assoc 10 tmplist) tmplist))
@@ -51,8 +51,8 @@
 				(apply 'min (mapcar 'cadr tmp-pts))
 				)))))
       (setq i% (1+ i%)))
-      
-    (entity:make-text 
+
+    (entity:make-text
      (format nil "~dx~d"
 	     (min (- (apply 'max (mapcar 'car result-pts))
 		     (apply 'min (mapcar 'car result-pts))
@@ -113,8 +113,8 @@
 				(apply 'min (mapcar 'cadr tmp-pts))
 				)))))
       (setq i% (1+ i%)))
-      
-    (entity:make-text 
+
+    (entity:make-text
      (format nil "DBS1:~dx~d"
 	     (round (min (- (apply 'max (mapcar 'car result-pts))
 			  (apply 'min (mapcar 'car result-pts))

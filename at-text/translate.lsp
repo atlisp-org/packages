@@ -46,7 +46,7 @@
   ;;去除非英文
   (setq txts (vl-remove-if
 	      '(lambda(x)
-		(> 
+		(>
 		 (apply 'max
 		  (string:s2l-ansi
 		   (text:remove-fmt (string:subst-all "%0A" "\\P" (text:get-mtext x)))))

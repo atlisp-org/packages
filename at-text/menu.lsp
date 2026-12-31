@@ -1,4 +1,4 @@
-(@:add-menus 
+(@:add-menus
  '(("文本"
     ("文本设置" (@text:setup))
     ("文字排版" (@text:multi-text-align))
@@ -22,7 +22,7 @@
     ("沿曲线文字" (c:curvetext))
     ("曲线对齐文字" (c:curvetext-align))
     )
-   ("文本2" 
+   ("文本2"
     ("按行合并" (@text:join-in-line))
     ("文本加框" (@text:menu-draw-box))
     ("删文本框" (@text:menu-remove-box))

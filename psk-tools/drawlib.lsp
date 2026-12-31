@@ -308,7 +308,7 @@
   (setq $addnew-linetype "BYBLOCK")
   (setq p1 (polar $psk-block-base a1 (* w 0.5)))
   (psk-draw-rectangle-inner p1 a1 b a)
-  
+
   (setq $addnew-linetype "BYLAYER")
 )
 ;; 天圆地方风管
@@ -348,7 +348,7 @@
     p2
     (polar p2 (+ $pi/4 $psk-block-angle) -150)
   )
-  
+
   (setq p4 (polar p3 (+ $pi/2 $psk-block-angle) (* 0.2 d)))
   (p-make-ellipse p4 (mapcar '- p3 p4) 0.4)
   (setq p4 (polar p3 (+ $pi/2 $psk-block-angle) (* -0.2 d)))

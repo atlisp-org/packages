@@ -47,7 +47,7 @@
   return: nil(重叠块被选中并缩放)。"
   (@::prompt "定位相互重叠的同名块")
   (defun *error* (msg)
-    ;; 重启动处理 
+    ;; 重启动处理
     (if (= 'file (type dcl_fp))
 	(close (dcl_fp)))
     (princ (strcat msg ))
@@ -93,7 +93,7 @@
   return: nil(第一重叠堆被缩放定位并选中其中一块)。"
   (@::prompt "定位相互重叠的块(块外围尺寸对角线长度不大于设定值)")
   (defun *error* (msg)
-    ;; 重启动处理 
+    ;; 重启动处理
     (if (= 'file (type dcl_fp))
 	(close (dcl_fp)))
     (princ (strcat msg ))

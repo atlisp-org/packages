@@ -43,19 +43,19 @@
     (setq oba (cdr (assoc 0 (entget (nth 0 list_ent)))))
     (cond
      ((or (= oba "REGION") (= oba "LWPOLYLINE") (= oba "LINE") (= oba "CIRCLE") (= oba "ARC"))
-      
+
       (mapcar '(lambda (x y) (vla-put-LinetypeScale (vlax-ename->vla-object x) (* y bl))) list_ent list_bl)
       )
      ((= oba "HATCH")
-      
+
       (mapcar '(lambda (x y) (vla-put-PatternScale (vlax-ename->vla-object x) (* y bl))) list_ent list_bl)
       )
      ((= oba "INSERT")
-      
+
       (mapcar '(lambda (x y) (vla-put-xscalefactor (vlax-ename->vla-object x) (* y bl))) list_ent (nth 0 list_bl))
       (mapcar '(lambda (x y) (vla-put-yscalefactor (vlax-ename->vla-object x) (* y bl))) list_ent (nth 1 list_bl))
       (mapcar '(lambda (x y) (vla-put-zscalefactor (vlax-ename->vla-object x) (* y bl))) list_ent (nth 2 list_bl))
-      
+
       )
      ((or (= oba "TEXT")(= oba "MTEXT"))
       (mapcar '(lambda (x y) (vla-put-Height (vlax-ename->vla-object x) (* y bl))) list_ent list_bl)
@@ -68,7 +68,7 @@
     )
   (defun @lab:dyn-text-update(str / );;子函数,更新临时文字
     (if color(princ)(setq color 1))
-    
+
 					;(setq str (rtos bl))
     (if text;文字显示
 	(progn
@@ -150,11 +150,11 @@
 	     ((and (= 2 a) (or (= 100 aa) (= 68 aa)))	;2表示键盘输入,'(2 100)表示d键,'(2 68)表示D键
 	      (setq flag_dynamic nil);;关闭动态比例
 	      (setq bl (* bl 2))
-	      
+
 	      (@lab:dyn-bl-update oba bl)
-	      
+
 	      (@lab:dyn-text-update (rtos bl));;更新文字
-	      
+
 	      )
 					;按键w或者W字高缩小一倍
 	     ((and (= 2 a) (or (= 120 aa) (= 88 aa)))	;2表示键盘输入,'(2 120)表示x键,'(2 88)表示X键
@@ -240,38 +240,38 @@
          (ss pt0 / a aa bl color flag_circulate flag_dynamic
           flag_secondClick list_bl list_ent mouse oba point_base)
     (setq list_ent (pickset_2list ss))
-    
+
     (setq oba (cdr (assoc 0 (entget (nth 0 list_ent)))))
     (cond
      ((or (= oba "REGION") (= oba "LWPOLYLINE") (= oba "LINE") (= oba "CIRCLE") (= oba "ARC"))
-      
-      
+
+
       (setq list_bl (mapcar '(lambda (x) (vla-get-LinetypeScale(vlax-ename->vla-object x))) list_ent) )
       )
      ((= oba "HATCH")
-      
-      
+
+
       (setq list_bl (mapcar '(lambda (x) (vla-get-PatternScale(vlax-ename->vla-object x))) list_ent) )
       )
      ((= oba "INSERT")
-      
-      (setq list_bl (list 
+
+      (setq list_bl (list
 		     (mapcar '(lambda (x) (vla-get-xscalefactor(vlax-ename->vla-object x))) list_ent)
 		     (mapcar '(lambda (x) (vla-get-yscalefactor(vlax-ename->vla-object x))) list_ent)
 		     (mapcar '(lambda (x) (vla-get-zscalefactor(vlax-ename->vla-object x))) list_ent)
 		     ))
-      
+
       )
      ((or (= oba "TEXT")(= oba "MTEXT"))
       (setq list_bl (mapcar '(lambda (x) (vla-get-Height(vlax-ename->vla-object x))) list_ent) )
       )
      ((wcmatch oba "*DIMENSION")
-					;(vla-put-ScaleFactor obj bl)				
+					;(vla-put-ScaleFactor obj bl)
       (setq list_bl (mapcar '(lambda (x) (vla-get-ScaleFactor(vlax-ename->vla-object x))) list_ent) )
       )
      )
-    
-    
+
+
     (setq flag_dynamic nil);;默认启用动态比例
     (setq flag_secondClick nil) ;第二次鼠标左键，结束程序
     (setq bl 1)
@@ -284,7 +284,7 @@
        ((and (= 2 a) (or (= 100 aa) (= 68 aa)))	;2表示键盘输入,'(2 100)表示d键,'(2 68)表示D键
 	(setq flag_dynamic nil);;关闭动态比例
 	(setq bl (* bl 2))
-	
+
 	(@lab:dyn-bl-update-batch list_ent list_bl bl)
 	(@lab:dyn-text-update (rtos bl));;更新文字
 	)
@@ -356,8 +356,8 @@
     (if text (entdel text));删除临时文字
     (princ)
     )
-  
-  
+
+
   (if (setq ss_first (ssget "I"))
 					;预先选择的情况
       (progn
@@ -396,7 +396,7 @@
 	)
       )
     )
-  
-  
+
+
 					;(error_end)
   )

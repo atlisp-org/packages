@@ -19,7 +19,7 @@
       (princ (strcat "\n未找到或下载失败: " app-name "\n")))
   (princ))
 
-  
+
 ;; Local variables:
 ;; coding: gb2312
 ;; End:

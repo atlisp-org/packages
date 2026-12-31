@@ -35,7 +35,7 @@
 			pts))
   (setq ents
 	(append
-	 (list 
+	 (list
 	 ;;底线
 	 (entity:putdxf
 	  (entity:make-lwpolyline

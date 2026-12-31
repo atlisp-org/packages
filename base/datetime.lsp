@@ -41,7 +41,7 @@
       (if (= 0 (mod year 4))
 	  T
 	  nil)))
-  
+
 (defun-q datetime:mktime (lst / )
   ;;        '(0 31 28 31  30  31  30  31  31  30  31 30  31))
   "计算某一时间(列表)到1970年01月01日经过的秒数,适合转换vl-file-systime的结果"

@@ -1,5 +1,5 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; 这是使用开发工具 dev-tools 自动创建的程序源文件 
+;; 这是使用开发工具 dev-tools 自动创建的程序源文件
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (defpackage :@cnc
   (:use :cl)
@@ -584,7 +584,7 @@ base 为 XY 基准偏移，thickness 为工件厚度，feed 为进给。失败�
         cnt)
     nil))
 
-;; 向系统中添加菜单 
+;; 向系统中添加菜单
 (@::add-menus '("@CNC"
 	       ("生成G代码" (at-cnc::gen-gcode))
 	       ("配置@CNC" (at-cnc::setup))
@@ -678,7 +678,7 @@ FILENAME 为字符串时打开/写入/关闭文件一次完成；为 nil 时若 
   (@:help '("用 Candle 打开生成的nc文件进行CAM"))
   (if (= "" (@:get-config '@cnc::candle))
       (if (setq path (getfiled "Candle 文件" "D:\\" "exe" 8))
-	  
+
 	  (@:set-config '@cnc::candle path))
     )
   (if (findfile(@:get-config '@cnc::candle))
@@ -784,7 +784,7 @@ FILENAME 为字符串时打开/写入/关闭文件一次完成；为 nil 时若 
 				  "Y" (at-cnc::n2s (cadr pt)) " "
 				  "R" (if (> (abs (car bulges)) 1)"-" "")
 				  (at-cnc::n2s (distance pre-pt co))" "
-				  "Z-"				
+				  "Z-"
 				  (if (and (entity:getdxf route 39)
 					   (/= (entity:getdxf route 39) 0))
 				      (at-cnc::n2s (abs (entity:getdxf route 39)))
@@ -806,7 +806,7 @@ FILENAME 为字符串时打开/写入/关闭文件一次完成；为 nil 时若 
 			     (if (and (entity:getdxf route 39)
 				      (/= (entity:getdxf route 39) 0))
 				 (at-cnc::n2s (abs (entity:getdxf route 39)))
-			       (at-cnc::n2s (@:get-config '@cnc::thickness)))           
+			       (at-cnc::n2s (@:get-config '@cnc::thickness)))
 			     "F" (itoa cnc-f)" "
 			     ))
 		  (progn
@@ -828,7 +828,7 @@ FILENAME 为字符串时打开/写入/关闭文件一次完成；为 nil 时若 
 			     "F" (itoa cnc-f)" "
 			     )))
 		  )
-	      
+
 	      ;; 不闭合的曲线，需要抬起后回到起点
 	      (at-cnc::gc (strcat "G90 G00 " (at-cnc::post-get "retract-z")))
 	      )
@@ -852,7 +852,7 @@ FILENAME 为字符串时打开/写入/关闭文件一次完成；为 nil 时若 
   ;; 开启U轴马达
   ;; (if (= 1 (@:get-config '@cnc::U-axis))
   ;;     (at-cnc::umotor-on (@:get-config '@cnc::umotor-speed)))
-  
+
   ;; 需重新定刀
   (if (and (at-cnc::post-get "u-pause"))
       (if (> (- (entity:getdxf ent 40)
@@ -1040,7 +1040,7 @@ FILENAME 为字符串时打开/写入/关闭文件一次完成；为 nil 时若 
   (if (= 1 (@:get-config '@cnc::init))
       (if (at-cnc::post-get "init")
 	  (at-cnc::gc (at-cnc::post-get "init"))))
-  
+
   ;; 开启主轴马达
   (at-cnc::motor-on (@:get-config '@cnc::motor-speed))
   ;; (if (= 1 (@:get-config '@cnc::U-axis))

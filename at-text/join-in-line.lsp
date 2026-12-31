@@ -13,7 +13,7 @@
 	      (list:group-by
 	       txts
 	       '(lambda(x y)
-		  (equal 
+		  (equal
 		   (cadr (entity:getdxf x 10))
 		   (cadr (entity:getdxf y 10))
 		   (* 0.5 (entity:getdxf x 40))))))
@@ -27,4 +27,4 @@
 		 (mapcar 'entdel (cdr txts%)))
 	(princ)
 	)))
-  
+

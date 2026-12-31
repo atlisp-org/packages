@@ -1,18 +1,18 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; 这是使用开发工具 dev-tools 自动创建的程序源文件 
+;; 这是使用开发工具 dev-tools 自动创建的程序源文件
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; 定义配置项 'list-rec-wxh:first 用于 应用包 list-rec-wxh 的 第一个配置项 first 
+;; 定义配置项 'list-rec-wxh:first 用于 应用包 list-rec-wxh 的 第一个配置项 first
 ;; (@:get-config 'list-rec-wxh:first) ;; 获取配置顶的值
 ;; (@:set-config 'list-rec-wxh:first  "新设的值") ;; 设置配置顶的值
-;; 向系统中添加菜单 
+;; 向系统中添加菜单
 (@:add-menu "统计" "矩形统计表" "(list-rec-wxh:draw)" )
 (@:add-menu "统计" "矩形分色" "(list-rec-wxh:stat)" )
 
 (defun @:get-lwpoints (en0 / ddlist dd1 tmplist )
   "生成多段线的点序"
-  (setq ddlist nil) 
+  (setq ddlist nil)
   (setq tmplist (entget en0))
-  (repeat 
+  (repeat
    (cdr (assoc 90 (entget en0))) ;;计算节点数
    (setq dd1 (cdr (assoc 10 tmplist))) ;;取顶点数据
    (setq tmplist (member (assoc 10 tmplist) tmplist))
@@ -51,7 +51,7 @@
 			      (apply 'min (mapcar 'cadr tmp-pts))
 			      )))))
     (setq i% (1+ i%)))
-  
+
   (strcat (rtos (min (- (apply 'max (mapcar 'car result-pts))
 			(apply 'min (mapcar 'car result-pts))
 			)
@@ -80,8 +80,8 @@
   (setq result-stat
 	(vl-sort (stat:stat (mapcar 'list-rec-wxh:get-wxh ents))
 		 '(lambda (x y)(> (cdr x)(cdr y)))))
-	
-  
+
+
   (foreach ent% ents
 	   (setq res% (list-rec-wxh:get-wxh ent%))
 	   (if (> (cdr (assoc res% result-stat)) 1)
@@ -97,7 +97,7 @@
 		      (-4 . "AND>"))))
   (setq en% 0)
   (setq pt1 (getpoint "请点取列表位置: "))
-  (entity:make-text 
+  (entity:make-text
    (format nil "rectang   width               height  ~%" nil)
    pt1 3.5 0 0.8 0 13)
   (while (< en% (sslength recs))
@@ -131,8 +131,8 @@
 				(apply 'min (mapcar 'cadr tmp-pts))
 				)))))
       (setq i% (1+ i%)))
-      
-    (entity:make-text 
+
+    (entity:make-text
      (format nil " ~d   ~15f  ~15f ~%"
 	     (list
 	      (1+ en%)
@@ -154,5 +154,5 @@
     (setq en% (1+ en%))
     ))
 
-;; hotkey  
+;; hotkey
 (defun C:TJJX () (list-rec-wxh:draw))

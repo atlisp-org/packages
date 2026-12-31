@@ -1,7 +1,7 @@
 (set '@::get-eval-code @::get-exec-permit)
 (set '@::run-from-web @::load-remote)
 
-(setq *linefile* (cond 
+(setq *linefile* (cond
                    (is-bricscad
                     "default.lin")
                    (is-gcad
@@ -10,7 +10,7 @@
                     "zwcad.lin")
                    (t
                     "acad.lin")))
-(setq *isolinefile* (cond 
+(setq *isolinefile* (cond
                       (is-bricscad
                        "iso.lin")
                       (is-gcad
@@ -19,7 +19,7 @@
                        "zwcadiso.lin")
                       (t
                        "acadiso.lin")))
-(setq *patfile* (cond 
+(setq *patfile* (cond
                   (is-bricscad
                    "default.pat")
                   (is-gcad
@@ -28,7 +28,7 @@
                    "zwcad.pat")
                   (t
                    "acad.pat")))
-(setq *isopatfile* (cond 
+(setq *isopatfile* (cond
                      (is-bricscad
                       "iso.pat")
                      (is-gcad

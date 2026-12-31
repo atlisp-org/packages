@@ -1,4 +1,4 @@
- 
+
 (defun @block:explode-cliped (blkref / *error*) ;; pts ent0 ents-x objs-x )
   (defun *error*(msg)
     (pop-var)
@@ -10,7 +10,7 @@
   (if (setq pts (block:get-clip-boundary blkref))
       (progn
 	(if (= 1
-	       (entity:getdxf 
+	       (entity:getdxf
 		(setq ent-sf (entity:getdxf (entity:getdxf (entity:getdxf blkref 360) 360)360)) 290))
 	    (setq flag-out t)
 	    (setq flag-out nil))
@@ -24,7 +24,7 @@
 	;; (vla-delete (e2o blkref))
 	;;绘制剪裁范围框，用于人工核查
 	(setq border
-	      (entity:putdxf 
+	      (entity:putdxf
 	       (entity:make-lwpolyline
 		pts nil 0 1 0)
 	       62 1))
@@ -36,7 +36,7 @@
 	(if flag-out
 	    (setq offset-value (* -1 offset-value)))
 	(setq obj-trim (car (vlax-safearray->list (vlax-variant-value (vla-offset (e2o  border) offset-value)))))
-	
+
 	(setq pts-trim (curve:get-points (o2e obj-trim)))
 	(setq pts-trim (append pts-trim (list (car pts-trim))))
 	(vla-delete obj-trim)
@@ -67,7 +67,7 @@
 	))
   (pop-var)
   )
- 
+
 (defun @block:menu-explode-cliped ()
   (@::prompt "炸开剪裁块")
   (mapcar '@block:explode-cliped

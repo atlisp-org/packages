@@ -5,11 +5,11 @@
 	   (setq pt1 (getpoint pt0 "请输入相对插入点的距离和方向点:"))
 	   (setq ang (angle pt0 pt1)
 		 dist (distance pt0 pt1)))
-      (progn 
+      (progn
 	(setq blk (tblnext "block" t))
 	(while blk
 	  (block:insert (cdr (assoc 2 blk)) "" pt0 0 1)
 	  (setq pt0 (polar pt0 ang dist))
 	  (setq blk (tblnext "block"))))))
 
-  
+

@@ -1,7 +1,7 @@
 (defun prefabricated-building:stat-slab ()
   "统计形及板长"
   (setq slabs (pickset:to-list(block:ssget nil "slab*" nil)))
-  
+
   ;;按板宽分组
   ;; (setq slabs (list:sort
   ;; 	       slabs
@@ -42,7 +42,7 @@
   ;; 			      (/ (block:get-dynprop x  "距离1") 10.0))))))
   ;; 		     w)))
   ;; 		slabs))
-  
+
   (setq table-data
 	(mapcar '(lambda(x / slab)
 		   (setq slab (string:to-list (car x) "-"))
@@ -60,4 +60,4 @@
 		    '("型号""板宽W" "板跨La(mm)""板净跨L""个数""备注")
 		    table-data))
   (ui:dyndraw ent-tbl '(0 0 0)))
-  
+

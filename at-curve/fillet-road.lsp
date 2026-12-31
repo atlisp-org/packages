@@ -32,7 +32,7 @@
 				   rad))
 	       (setq pt4 (polar pt3 (angle (car n4)(car n3))
 				(distance (car n4)(car n2))))))
-	   (setq pt-n2 
+	   (setq pt-n2
     		 (polar O (+ (angle (car n1)(car n2))
 			     (* (m:sign (geometry:turn-right-p
 					 (car n1)(car n2)(car n3)))
@@ -69,7 +69,7 @@
 				   rad))
 		  (setq pt4 (polar pt3 (angle (car n3)(car n2))
 				   (distance (car n3)(car n2))))))
-	    (setq pt-n2 
+	    (setq pt-n2
     		  (polar O (+ (angle (car n1)(car n2))
 			      (* (m:sign (geometry:turn-right-p
 					  (car n1)(car n2)(car n3)))
@@ -88,15 +88,15 @@
 			      (cons x y)))
 		     (curve:pline-3dpoints ent)
 		     (curve:pline-convexity ent)))
-  
+
   (setq n1 (car segs))
   (setq res (cons n1 nil))
   (setq segs (cdr segs))
-  
+
   (setq n2 (car segs))
   (setq res (cons n2 res))
   (setq segs (cdr segs))
-  
+
   (setq n3 (car segs))
   (setq res (cons n3 res))
   (setq segs (cdr segs))
@@ -194,7 +194,7 @@
     (setq n2 (cadr res))
     (setq n3 (car res))
     (setq segs (cdr segs)))
-  
+
   (if (= 1 (entity:getdxf ent 70))
       (repeat
        3
@@ -255,7 +255,7 @@
 		      (cons (cadr pts-fillet)
 			    (cdr n3))
 		      res))
-	   )))  
+	   )))
        (setq res (cons n4 (reverse (cdr (reverse res)))))
        (setq n1 (caddr res))
        (setq n2 (cadr res))

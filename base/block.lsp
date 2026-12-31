@@ -70,7 +70,7 @@
 	;;获取动态块的属性
 	(setq props (vlax-invoke oblk 'getdynamicblockproperties))
 	;;获取属性名
-	(list 
+	(list
 	 (mapcar '(lambda (x) (vlax-get x 'propertyName)) props)
 	 ;;获取所有属性的当前值
 	 (mapcar '(lambda (x) (vlax-get x 'Value)) props)
@@ -91,7 +91,7 @@
 					    (nth n (cadr props))))))
 	  (setq n (1+ n)))
   lst)
-  
+
 (defun block:set-dynprop (blk prp val)
   "设置动态块特性值"
   (setq prp (strcase prp))
@@ -121,20 +121,20 @@
   ;; It then inserts the block.
   (setq acadObj (vlax-get-acad-object))
   (setq doc (vla-get-ActiveDocument acadObj))
-  
+
   ;; Create the block
   (setq insertionPnt (vlax-3d-point 0 0 0))
   (setq blockObj (vla-Add (vla-get-Blocks doc) insertionPnt "CircleBlock"))
-  
+
   ;; Add a circle to the block
   (setq center (vlax-3d-point 0 0 0)
         radius 1)
   (setq circleObj (vla-AddCircle blockObj center radius))
-  
+
   ;; Insert the block
   (setq insertionPnt (vlax-3d-point 2 2 0))
   (setq modelSpace (vla-get-ModelSpace doc))
   (setq blockRefObj (vla-InsertBlock modelSpace insertionPnt "CircleBlock" 1 1 1 0))
-  
+
   (vla-ZoomAll acadObj)
   )

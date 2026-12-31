@@ -36,7 +36,7 @@
 	  (substr str 2)))
 
 (defun consp (alist)
-  "Verifies that an item is cons." 
+  "Verifies that an item is cons."
   (if (and (listp alist)
 	   (not alisp))
       T
@@ -55,4 +55,4 @@
   (setq x (1+ x)))
 ;; Local variables:
 ;; coding: gb2312
-;; End: 
+;; End:

@@ -14,7 +14,7 @@
 (@:add-menu "通用打印" "配置" "(@plot:setup)")
 (defun @plot:setup (/ res)
   "通用打印基本信息"
-  (setq res 
+  (setq res
 	(ui:input "配置信息"
 		  (mapcar '(lambda (x) (list (strcase (vl-symbol-name (car x)) T)(cadr x)(cddr x)))
 			  (vl-remove-if '(lambda (x) (not (wcmatch (vl-symbol-name (car x)) "`@PLOT:*")));;大写
@@ -119,12 +119,12 @@ w/h 为图框实际宽高；返回点对 (图幅名 . 方向)，方向 L=横 P=�
                       best-scale s))))))
   best)
 (@:add-menu "通用打印" "识别PL图框" "(@plot:frame-recognition-by-polyline)")
-;; 
+;;
 (defun @:get-rec-points (en0 / ddlist dd1 tmplist )
   "生成多段线的点序"
-  (setq ddlist nil) 
+  (setq ddlist nil)
   (setq tmplist (entget en0))
-  (repeat 
+  (repeat
    (cdr (assoc 90 (entget en0))) ;;计算节点数
    (setq dd1 (cdr (assoc 10 tmplist))) ;;取顶点数据
    (setq tmplist (member (assoc 10 tmplist) tmplist))
@@ -205,7 +205,7 @@ w/h 为图框实际宽高；返回点对 (图幅名 . 方向)，方向 L=横 P=�
   ;;最小最大判断
   (if (< (* (apply 'min @plot:height-of-frame)
 	    (apply 'min @plot:scale-of-frame))
-	 len 
+	 len
 	 (* (apply 'max @plot:height-of-frame)
 	    (apply 'max @plot:scale-of-frame)
 	    (apply 'max @plot:ratio-of-w/h)))
@@ -218,9 +218,9 @@ w/h 为图框实际宽高；返回点对 (图幅名 . 方向)，方向 L=横 P=�
 		     (* (nth i @plot:height-of-frame)
 			(nth j @plot:scale-of-frame))
 		     (* 0.001 len))
-	      (setq flag-hit T)    
-	    (progn 
-	      (setq k 0) 
+	      (setq flag-hit T)
+	    (progn
+	      (setq k 0)
 	      (while (and (null flag-hit)
 			  (< k (length @plot:ratio-of-w/h)))
 		(if (equal len
@@ -229,7 +229,7 @@ w/h 为图框实际宽高；返回点对 (图幅名 . 方向)，方向 L=横 P=�
 			      (nth k @plot:ratio-of-w/h))
 			   (* 0.0019 len))
 		    (setq flag-hit T))
-		
+
 	    (setq k (1+ k))
 	    )))
 	  (setq j (1+ j)))
@@ -305,7 +305,7 @@ w/h 为图框实际宽高；返回点对 (图幅名 . 方向)，方向 L=横 P=�
 	(setq frames (vl-remove-if-not
 		      '(lambda (y / x)
 			 (setq x (car y))
-			 (and 
+			 (and
 			  (equal (distance (car x)(caddr x))
 				 (distance (cadr x)(cadddr x))
 				 (* 0.001 (distance (car x)(caddr x))))
@@ -324,8 +324,8 @@ w/h 为图框实际宽高；返回点对 (图幅名 . 方向)，方向 L=横 P=�
 	       (mapcar '(lambda (y / x)
 			  ;; 比例条件
 			  (setq x (car y))
-			  (cons 
-			   (vl-sort 
+			  (cons
+			   (vl-sort
 			    x
 			    '(lambda (pt1 pt2)
 			       (if (and (equal (car pt1)(car pt2) 0.001)
@@ -369,7 +369,7 @@ w/h 为图框实际宽高；返回点对 (图幅名 . 方向)，方向 L=横 P=�
     	  (line:length lt)
 	  fuzz)
    ;; ;; 宽高比
-   (@plot:framep (vl-sort 
+   (@plot:framep (vl-sort
     		  (append (entity:getdxf bm '(10 11))
 			  (entity:getdxf tp '(10 11)))
 		  '(lambda (pt1 pt2)
@@ -403,7 +403,7 @@ w/h 为图框实际宽高；返回点对 (图幅名 . 方向)，方向 L=横 P=�
 				   '(8 . "temp-frames")
 				   '(-4 . "NOT>")))))
   (@:log "INFO" (strcat "发现 " (itoa(length segments)) "条线。"))
- 
+
   (setq segments (vl-remove-if-not
 		  '(lambda (x)(@plot:frame-length? (line:length x)))
 		  segments))
@@ -414,11 +414,11 @@ w/h 为图框实际宽高；返回点对 (图幅名 . 方向)，方向 L=横 P=�
 		  (setq ang (apply 'angle (entity:getdxf x '(10 11))))
 		  (while (>= ang pi)
 		    (setq ang (- ang pi)))
-		  (or 
+		  (or
 		   (equal ang  0 0.001)
 		   (equal ang  pi 0.001)))
 	       segments))
-  
+
   (@:log "INFO" (strcat "seg-h: "(itoa (length seg-h)) ))
   (@:log "INFO" "正在进行边框线排序...")
   (setq seg-h
@@ -449,8 +449,8 @@ w/h 为图框实际宽高；返回点对 (图幅名 . 方向)，方向 L=横 P=�
 	    (setq frame (list (nth bm% seg-h)
 			      (nth tp% seg-h)
 			      ))
-	    (setq frame-pts 
-		  (vl-sort 
+	    (setq frame-pts
+		  (vl-sort
 		   (append (entity:getdxf (car frame) '(10 11))
 				 (entity:getdxf (cadr frame) '(10 11)))
 		   '(lambda (pt1 pt2)
@@ -458,7 +458,7 @@ w/h 为图框实际宽高；返回点对 (图幅名 . 方向)，方向 L=横 P=�
 			  (and (equal (car pt1)(car pt2) 0.001)
 			       (< (cadr pt1)(cadr pt2)))))))
 	    ;; 验证有水平线。
-	    (setq seg-v1 
+	    (setq seg-v1
 		  (ssget "F" (entity:getdxf (car frame) '(10 11))
 			 ;;frame-pts
 			 (list '(0 . "LINE")
@@ -480,7 +480,7 @@ w/h 为图框实际宽高；返回点对 (图幅名 . 方向)，方向 L=横 P=�
 			   )
 		      (setq @plot:*frames*
 			    (append @plot:*frames* (list (cons frame-pts  (entity:getdxf (car seg-v1) 410)) )))
-		  
+
 		    ))))
 	)
       (setq tp% (1+ tp%)))

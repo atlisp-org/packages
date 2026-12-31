@@ -18,7 +18,7 @@
       (command "-style" "Standard" (@:get-config '@text:fonts)
 	       0 0.72 0 "n" "n" "n")))
 (defun @text:multi-text-align (/ A ALL B C L M N P VAL X0 XYZ_NEW Y Y0 Z)
-  (@::prompt 
+  (@::prompt
    "对多个乱序排列的单行文本左对齐.并按行距整齐排列。")
   (setq a (ssget (list (cons 0 "text"))))
   (setq n (sslength a))
@@ -95,9 +95,9 @@
 ;;;  (setq ti% 0)
 ;;;   (if (/= s1 nil)
 ;;;       (progn
-;;; 	(while 
-;;; 	    (<= 
-;;; 	     ti% 
+;;; 	(while
+;;; 	    (<=
+;;; 	     ti%
 ;;; 	     (- (sslength s1) 1)
 ;;; 	     )
 ;;; 	  (setq ename(ssname s1 ti%))
@@ -108,7 +108,7 @@
 ;;; 	  (setq f (assoc 10 e))	;如上
 ;;; 	  (setq en e)
 ;;; 	  (if (= (cdr f) 0) (setq p11n (cons 11 (cdr p10))))
-;;; 
+;;;
 ;;; 	  (if (/= (cdr f ) 0)
 ;;; 	      (progn
 ;;; 		(setq p10n (cons 10 (cdr p11)))	;将对齐点位构成其始点表赋给p10n
@@ -119,7 +119,7 @@
 ;;; 	  (setq fn (cons 72 fn))			;(72 . 0) 为左齐
 ;;; 	  (setq fn1 (assoc 72 en))		;取旧的对齐方式
 ;;; 	  (setq e (subst fn fn1 e))		;更换旧的对齐方式为左齐
-;;; 
+;;;
 ;;; 	  (entmod e)
 ;;; 	  (setq ti%(+ 1 ti%))
 ;;; 	  )  ;end while
@@ -148,13 +148,13 @@
 (defun @text:a2t(/ s1 ename ti% p11 p10 f en p11n p10n fn fn1 attribtext)
   (@::prompt "将属性转化为单行文本.")
   (setq  s1  (ssget  '((0 . "ATTDEF"))))		;构造针对TEXT的选择集
-  (setq attribtext '((0 . "TEXT") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbText") )  ) 
+  (setq attribtext '((0 . "TEXT") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbText") )  )
   (setq ti% 0)
   (if (/= s1 nil)
       (progn
-	(while 
-	    (<= 
-	     ti% 
+	(while
+	    (<=
+	     ti%
 	     (- (sslength s1) 1)
 	     )
 	  (setq ename(ssname s1 ti%))
@@ -178,17 +178,17 @@
   )
 
 ;;单行文字以左上角为基点转多行文字
-;;根据<<动态修改单行文字宽度范围>>修改而来   
+;;根据<<动态修改单行文字宽度范围>>修改而来
 ;;修改：孤帆
 (defun @text:to-mtext( / #height #layer #pnt1 #read #string #text #textwidth Textwidth dl e1 e2 ell ename entext i ss text y #Pnt2)
-  (setq ss (ssget '((0 . "TEXT"))) 
-        i  0 
+  (setq ss (ssget '((0 . "TEXT")))
+        i  0
         dl nil
 	Textwidth 0
 	);setq
 					;(setq #Pnt1 (getpoint "\输入左上角插入点: "))
   (if ss
-      (progn 
+      (progn
         (repeat (sslength ss)
                 (setq ename (ssname ss i)
 		      box (getbox ename)
@@ -218,9 +218,9 @@
       (princ "\n未选中任何文字！")
       );if
   (setq #String text)
-  (setq #Text (@text:MText #Pnt1 #String Textwidth #Layer 1 #Height #textstyle)) 
+  (setq #Text (@text:MText #Pnt1 #String Textwidth #Layer 1 #Height #textstyle))
 					;(setq enText (vlax-vla-object->ename #Text))
-					;(command "explode" enText)   
+					;(command "explode" enText)
   (redraw)
   (princ)
   )
@@ -252,7 +252,7 @@
                      ) ;_ cond
 	) ;_ setq
   (setq #Object (vla-addmtext #Space #Insertion #Width #String))
-  (if #Height (vla-put-Height #Object #Height) ) 
+  (if #Height (vla-put-Height #Object #Height) )
   (and #Layer
        (tblsearch "layer" #Layer)
        (vla-put-layer #Object #Layer)
@@ -262,7 +262,7 @@
          (vla-move #Object
                    (vla-get-InsertionPoint #Object)
                    #Insertion
-		   ) 
+		   )
          )
 	)
   (vla-put-StyleName #Object #style)
@@ -275,10 +275,10 @@
 			   (cdr (assoc "后缀:" res))
 			   (pickset:to-list (ssget '((0 . "TEXT")))))
   (princ))
-    
+
 (defun @text:add-prefix-suffix (str-prefix str-suffix lst-ent)
   (mapcar '(lambda (x)
-	     (entity:putdxf x 1 
+	     (entity:putdxf x 1
 			    (strcat str-prefix (entity:getdxf x 1) str-suffix)))
 	  lst-ent))
 

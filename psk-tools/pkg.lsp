@@ -1,6 +1,6 @@
 (@:def-pkg '((:NAME . "psk-tools")
         (:TIER . "vendor")
-        (:LOCALE . "CHS") 
+        (:LOCALE . "CHS")
         (:OPENSOURCE . 0)
         (:FULL-NAME . "管道求解工具")
         (:AUTHOR . "vectra")

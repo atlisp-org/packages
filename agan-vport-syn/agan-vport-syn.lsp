@@ -1,8 +1,8 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; This file was created by @lisp DEV-tools
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; define a first config item  'agan-vport-syn:first for package agan-vport-syn 's configitem first 
-;; (@:get-config 'agan-vport-syn:first) 
+;; define a first config item  'agan-vport-syn:first for package agan-vport-syn 's configitem first
+;; (@:get-config 'agan-vport-syn:first)
 ;; (@:set-config 'agan-vport-syn:first  "New Value")
 ;; Add menu in @lisp panel
 (@:add-menu "布局工具" "阿甘对图" "(agan-vport-syn:load)")

@@ -42,7 +42,7 @@
   )
 
 (defun file:list-to-stream (out_file intlist / ADODB)
-  (setq INTLIST  
+  (setq INTLIST
 	(vlax-make-variant
 	 (vlax-safearray-fill
 	  (vlax-make-safearray 17 (CONS 0 (1- (LENGTH INTLIST))))

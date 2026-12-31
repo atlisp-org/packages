@@ -53,7 +53,7 @@
 ;;  - All English prompts/dialog labels translated to Chinese.          ;;
 ;;----------------------------------------------------------------------;;
 (defun c:text-mask ( / *error* key sel tmp )
-    
+
     (defun *error* ( msg )
         (if (< 0 dch)
             (setq dch (unload_dialog dch))
@@ -239,7 +239,7 @@
                             )
                             (action_tile "trn" "(fn2 (setq trn $value))")
                             (action_tile "msk" "(fn3 (setq msk $value))")
-                        
+
                             (set_tile    "off" (rtos off 2))
                             (action_tile "off"
                                 (vl-prin1-to-string
@@ -267,7 +267,7 @@
                                 )
                             )
                             (action_tile "pik" "(done_dialog 2)")
-                         
+
                             (setq dcf (start_dialog))
                         )
                     )

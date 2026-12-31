@@ -14,7 +14,7 @@
   (SETQ QAREA (RTOS (GETVAR "AREA") 2 2))
   (SETQ PT (GETPOINT"\nPick the point you want to write area:"))
   (COMMAND "TEXT" PT "" "" QAREA)
-;;  
+;;
   (SETVAR "OSMODE" OLDOS)
   (SETVAR "CMDECHO" 1)
   (setq *error* olderr)
@@ -22,7 +22,7 @@
   )
 ;;; 两点与直线段实体的交点
 (defun @:?inters2P&L (p1 p2 line / )
-  (inters p1 p2 
+  (inters p1 p2
           (reverse (cdr (reverse (cdr (assoc 10 line)))))
           (reverse (cdr (reverse (cdr (assoc 11 line)))))
           )
@@ -37,4 +37,4 @@
   )
 ;; Local variables:
 ;; coding: gb2312
-;; End: 
+;; End:

@@ -37,7 +37,7 @@
 					 (angle (entity:getdxf line% 10)
 						(entity:getdxf line% 11)))))
 			(while (> ang pi)(setq ang (- ang pi)))
-			
+
 			(if (equal ang (* 0.5 pi) 0.07)
 			    (progn
 			      (entity:putdxf line% 10
@@ -87,7 +87,7 @@
 					 (angle (entity:getdxf line% 10)
 						(entity:getdxf line% 11)))))
 			(while (> ang  pi)(setq ang (- ang pi)))
-			
+
 			(if (equal ang (* 0.5 pi) 0.07)
 			    (progn
 			      (if (> (distance (entity:getdxf l2 10) pt-b)
@@ -127,7 +127,7 @@
 					    height))))
 			      (entdel l2)
 			      )))))
-	 
+
 	 )))
   )
 

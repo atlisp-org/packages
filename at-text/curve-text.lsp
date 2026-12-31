@@ -159,9 +159,9 @@
                 )
                 (   t  )
             )
-        )        
+        )
     )
-    
+
     (if (< 15.0 (atof (getvar 'ACADVER)))
         (vla-appenditems (vla-add (vla-get-groups acdoc) "*")
             (vlax-make-variant
@@ -216,7 +216,7 @@
 
 (defun @text:selection-or-text ( msg pred / en g1 g2 gr result )
     (setq pred (eval pred))
-    
+
     (if msg
         (princ msg)
         (princ (setq msg "\n选择对象或输入文本: "))
@@ -783,7 +783,7 @@
         )
         (princ)
     )
-    
+
     (cond
         (   (not (@text:curve-align:writedcl dcl))
             (princ "\n无法写入 DCL 文件。")
@@ -796,7 +796,7 @@
         )
         (   t
             (mapcar 'set '(typ jus off rot red bak mtp) lst)
-            
+
             (set_tile typ "1")
             (
                 (setq typ:fun
@@ -851,7 +851,7 @@
                     )
                 )
             )
-         
+
             (if (= 1 (start_dialog))
                 (setq lst (list typ jus off rot red bak mtp))
             )
@@ -995,7 +995,7 @@
 ;;----------------------------------------------------------------------;;
 
 (defun @text:curve-align:writeconfig ( cfg lst / _tostring des )
- 
+
     (defun _tostring ( x / dim )
         (cond
             (   (= 'int (type x))
@@ -1011,7 +1011,7 @@
             (   (vl-prin1-to-string x))
         )
     )
-    
+
     (if (setq des (open cfg "w"))
         (progn
             (foreach x lst (write-line (_tostring x) des))

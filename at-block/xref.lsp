@@ -1,4 +1,4 @@
-(@:add-menus 
+(@:add-menus
   '((_ "Block Reference Operations")
     ((_ "Move xref to layer") (@block:xref-layer))
     ((_ "Reload selected") (@block:xfr))
@@ -11,26 +11,26 @@
     ((_ "Bind all") (@block:bdcz))
     ((_ "XRef to block") (@block:xref-to-insert))
     ((_ "Command help") (@block:help-xref-hk))))
-(defun @block:xref-layer (/ xrefs) 
+(defun @block:xref-layer (/ xrefs)
   (@::prompt "将外部参照移至同一个图层，以便于锁定。图层名在设置中进行设置。")
   (setq xrefs (pickset:to-list (ssget "x" '((0 . "insert")))))
   ;; 去除非外参照块
-  (setq xrefs (vl-remove-if-not 
-                '(lambda (x) 
-                   (and 
+  (setq xrefs (vl-remove-if-not
+                '(lambda (x)
+                   (and
                      (assoc 1 (tblsearch "block" (entity:getdxf x 2)))
-                     (findfile 
+                     (findfile
                        (cdr (assoc 1 (tblsearch "block" (entity:getdxf x 2)))))))
                 xrefs))
   ;;到此 xrefs 就是所有的外部参照图元了。
   (layer:lock (@:get-config '@block:xref-layer) nil)
-  (mapcar 
-    '(lambda (xref%) 
+  (mapcar
+    '(lambda (xref%)
        ;; 如果不存在参照名的图层则建立
-       (if (null (tblsearch "layer" (@:get-config '@block:xref-layer))) 
+       (if (null (tblsearch "layer" (@:get-config '@block:xref-layer)))
          (layer:make (@:get-config '@block:xref-layer) nil nil nil))
        ;;如果参照名与参照的图层名不同则修改
-       (if (/= (@:get-config '@block:xref-layer) (entity:getdxf xref% 8)) 
+       (if (/= (@:get-config '@block:xref-layer) (entity:getdxf xref% 8))
          (entity:putdxf xref% 8 (@:get-config '@block:xref-layer))))
     xrefs)
   (layer:lock (@:get-config '@block:xref-layer) t))
@@ -42,10 +42,10 @@
 ;;XFDA        拆离所有
 ;;XFB        绑定选定
 ;;BDCZ        绑定所有
-(defun @block:help-xref-hk () 
-  (alert 
-    (strcat "\n重载选定参照文件 命令：XFR" "\n重新加载所有外部参照 命令：CZCZ" "\n卸载选定参照文件 命令：XFX" 
-            "\n卸载所有外部参照 命令：XFXA" "\n拆离选定参照文件 命令：XFD" "\n拆离所有外部参照 命令：XFDA" "\n绑定选定参照文件 命令：XFB" 
+(defun @block:help-xref-hk ()
+  (alert
+    (strcat "\n重载选定参照文件 命令：XFR" "\n重新加载所有外部参照 命令：CZCZ" "\n卸载选定参照文件 命令：XFX"
+            "\n卸载所有外部参照 命令：XFXA" "\n拆离选定参照文件 命令：XFD" "\n拆离所有外部参照 命令：XFDA" "\n绑定选定参照文件 命令：XFB"
             "\n绑定所有外部参照 命令：BDCZ")))
 
 (Defun @block:XFR ()  ;定义“重载选定参照文件”命令
@@ -53,10 +53,10 @@
 
   (princ "\n选定要重新载入的参照文件:")
 
-  (if (setq SS (ssget)) 
-    (progn 
+  (if (setq SS (ssget))
+    (progn
       (setq Rnames "")
-      (repeat (setq I (sslength SS)) 
+      (repeat (setq I (sslength SS))
         (setq E (ssname SS (setq I (1- I))))
         (setq ELIST (entget E))
         (setq Rname (cdr (assoc 2 ELIST))) ;_参照名
@@ -77,10 +77,10 @@
 
   (princ "\n选择要卸载的外部参照对象:")
 
-  (if (setq SS (ssget)) 
-    (progn 
+  (if (setq SS (ssget))
+    (progn
       (setq Rnames "")
-      (repeat (setq I (sslength SS)) 
+      (repeat (setq I (sslength SS))
         (setq E (ssname SS (setq I (1- I))))
         (setq ELIST (entget E))
         (setq Rname (cdr (assoc 2 ELIST))) ;_参照名
@@ -101,10 +101,10 @@
 
   (princ "\n选择要拆离的外部参照对象:")
 
-  (if (setq SS (ssget)) 
-    (progn 
+  (if (setq SS (ssget))
+    (progn
       (setq Rnames "")
-      (repeat (setq I (sslength SS)) 
+      (repeat (setq I (sslength SS))
         (setq E (ssname SS (setq I (1- I))))
         (setq ELIST (entget E))
         (setq Rname (cdr (assoc 2 ELIST))) ;_参照名
@@ -125,17 +125,17 @@
 
   (princ "\n选择要绑定的外部参照对象:")
 
-  (if (setq SS (ssget)) 
-    (progn 
+  (if (setq SS (ssget))
+    (progn
       (setq Rnames "")
       (setq oldBT (getvar "BINDTYPE"))
       (setq BT (if (null BT) oldBT BT))
-      (setq BT_tmp (getstring 
+      (setq BT_tmp (getstring
                      (strcat "输入绑定类型[绑定(N)/插入(Y)]<" (itoa BT) ">: ")))
       (if (null BT_tmp) (setq BT_tmp BT))
       (setq BT (atoi BT_tmp))
       (setvar "BINDTYPE" BT)
-      (repeat (setq I (sslength SS)) 
+      (repeat (setq I (sslength SS))
         (setq E (ssname SS (setq I (1- I))))
         (setq ELIST (entget E))
         (setq Rname (cdr (assoc 2 ELIST))) ;_参照名
@@ -151,7 +151,7 @@
   (setvar "cmdecho" 0) ;命令执行过程不回显提示和输入
   (setq oldBT (getvar "BINDTYPE"))
   (setq BT (if (null BT) oldBT BT))
-  (setq BT_tmp (getstring 
+  (setq BT_tmp (getstring
                  (strcat "输入绑定类型[绑定(0)/插入(1)]<" (itoa BT) ">: ")))
   (if (null BT_tmp) (setq BT_tmp BT))
   (setq BT (atoi BT_tmp))

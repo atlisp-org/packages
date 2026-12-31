@@ -1,5 +1,5 @@
 ;;;下面程序用以获得椭圆的变换矩阵。
-(defun Mat:GetEllipseTransMatrix (e / dxf Nrm Cen Maj Mnr ptb DX DY DZ mat)        
+(defun Mat:GetEllipseTransMatrix (e / dxf Nrm Cen Maj Mnr ptb DX DY DZ mat)
   (defun AppendToMatrix (mat org)
     (append
       (mapcar 'append mat (mapcar 'list org))
@@ -41,9 +41,9 @@
 )
 
 ;;;=====================================================
-;;;功能: 画一个椭圆或者椭圆弧                             
-;;;参数: 中心，长轴，短轴和旋转角度，起始角度，终点角度 
-;;;返回: 一个椭圆实体                                   
+;;;功能: 画一个椭圆或者椭圆弧
+;;;参数: 中心，长轴，短轴和旋转角度，起始角度，终点角度
+;;;返回: 一个椭圆实体
 ;;;=====================================================
 (defun Make-Ellipse (cen a b ang an1 an2 / m n an)
   (if (> b a)
@@ -96,5 +96,5 @@
   (setq ret (ELL:5PEllipse p1 p2 p3 p4 p5))
   (apply 'Ell:Make-Ellipse ret)
   (princ)
-)  
+)
 

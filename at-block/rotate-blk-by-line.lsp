@@ -2,7 +2,7 @@
   (@:prompt '("选择块内一条直线，按该直线水平旋转块."
 	      "输入Y旋转所有同名块。"
 	      ))
-  (if (and 
+  (if (and
        (setq lineblk (nentsel "请选择块内一条直线:"))
        (setq line (car lineblk))
        (setq blkref (car (last lineblk)))
@@ -45,4 +45,4 @@
 	 (m:fix-angle (* -1 ang))
 	 )
 	)))
-  
+

@@ -1,4 +1,4 @@
-(@:def-pkg 
+(@:def-pkg
 '((:name . "align-array")
         (:TIER . "vendor")
   (:full-name . "对齐排列")
@@ -8,7 +8,7 @@
   (:locale . "CHS")
   (:category . "排版")
   (:required . "base")
-  (:opensource . 0) 
+  (:opensource . 0)
   (:description . "对齐排列、图框排版")
   (:url . "http://atlisp.cn")
   (:files . ("align-array"

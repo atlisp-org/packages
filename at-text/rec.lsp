@@ -114,9 +114,9 @@
       (foreach x pts (entmake (list '(0 . "CIRCLE") (cons 62 color) (cons 10 x) (cons 40 r))))
       )
     )
-  
+
 ;;;;------------------------------------------------------------------------------------
-  
+
   (setq ss (ssget '((0 . "DIMENSION")))
 	ss-enlst (vl-remove-if-not (function (lambda (x) (equal (type x) 'ename))) (mapcar 'cadr (ssnamex ss)))
 	)

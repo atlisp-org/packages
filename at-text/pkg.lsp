@@ -1,6 +1,6 @@
 (@::def-pkg '((:NAME . "at-text")
         (:TIER . "core")
-        (:LOCALE . "CHS") 
+        (:LOCALE . "CHS")
         (:OPENSOURCE . 0)
         (:FULL-NAME . "@lisp文本")
         (:AUTHOR . "VitalGG")

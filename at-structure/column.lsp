@@ -1,6 +1,6 @@
 (defun at-structure:draw-stirrup (pt-base b h)
   "绘制箍筋，b h为矩形箍内相对纵筋的宽和高，如果一个为0，则绘制单肢箍"
-  
+
   (setq pt5 (polar pt-base (* 1.25 pi) (* 18 (sqrt 2))))
   (entity:make-point pt-base)
   (cond
@@ -44,7 +44,7 @@
 (defun at-structure:draw-edge-rebar (start end count dia / delta)
     (if (> count 0)
 	(progn
-	  (setq delta 
+	  (setq delta
 		(if (> count 1)
 		    (/ (distance start end)
 		       (1- count))
@@ -87,11 +87,11 @@
 	 (polar pt2 (* 0.25 pi) 150))
    (strcat (itoa (nth 0 rebar-config))"\U+0084"
 	   (itoa (nth 1 rebar-config))))
-   		 
+
   ;; b 中间纵筋
   (setq delta (/ (- width (* 2.0 cover))
 		 (1+ (nth 2 rebar-config))))
-		  
+
   (at-structure:draw-edge-rebar
    (polar pt1 0 delta)
    (polar pt1 0 (* delta (nth 2 rebar-config)))
@@ -184,4 +184,4 @@
    (setq pt-base (getpoint "base point:"))
    500 550 40 '(4 25 3 22 2 20 8))
   )
-  
+

@@ -24,7 +24,7 @@
   (close fp)
   (setq fp (open (strcat @:*prefix-config* "frames-ratio.db")"a"))
   (write-line
-   (rtos 
+   (rtos
     (/
      (car (mapcar '- pt2 pt1))
      (cadr (mapcar '- pt2 pt1)))
@@ -52,10 +52,10 @@
     (if (and (= "LWPOLYLINE" (entity:getdxf en-in-blk 0))
 	     (@plot:framep(curve:get-points en-in-blk)))
 	(setq frameblks (cons
-			 (cons 
+			 (cons
 			  blk
 			  (curve:get-points en-in-blk))
 			 frameblks)))))
   frameblks
   )
-  
+

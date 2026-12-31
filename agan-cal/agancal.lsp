@@ -118,7 +118,7 @@
       (vlax-put-property regex "Pattern" "[^0-9\\+\\-\\*\\/\\.\\(\\)\\=]") ;匹配数字和运算符
       (setq text (vlax-invoke-method regex "Replace" text ""))
       (if (/= text "")
-       (if (= Num "");表达式加括号 
+       (if (= Num "");表达式加括号
         (if (wcmatch text "*`+*,*`-*,*`**,*`/*")
          (setq Num (strcat"(" text ")") TN nil)
          (setq Num text TN nil)

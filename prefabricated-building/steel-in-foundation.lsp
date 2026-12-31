@@ -41,7 +41,7 @@
 	    (entity:getdxf component 50))
 	 295))
        8 (@:get-config 'prefabricated-building:layer-of-steelfoundation))))))
-	
+
 (defun prefabricated-building:draw-steel-in-foundation ()
   (@:help (list "点位绘筋"))
   (setq pts
@@ -56,7 +56,7 @@
 	     (@:get-config 'prefabricated-building:layer-of-steelfoundation)))
 	  (entity:make-circle
 	   pts 20)))
-  
+
 (defun prefabricated-building:delete-steel-in-foundation ()
   (mapcar 'entdel
 	  (pickset:to-list

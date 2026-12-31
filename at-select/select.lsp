@@ -36,15 +36,15 @@
 	  (< shortline-value 0)
 	  )
       (setq shortline-value (getreal "请输入短线限值:")))
-	    
-		    
+
+
   (if (@::get-config 'curve:types)
       (setq filters (list
 		     (cons 0
 			   (@::get-config 'curve:types))))
       (setq filters '((0 . "*polyline,line"))))
 
-  
+
   (setq s1
 	(vl-remove-if
 	 '(lambda(x)
@@ -113,21 +113,21 @@
 (defun at-select:select-samelens-lines (/ ent1 s1 filters lengths)
   (@::prompt '("选择定长线，即给定的固定长度的线。"))
   (while (null
-	  (and 
+	  (and
 	   (setq lengths (getstring t "请输入线长度值(以空格或,号分隔多值):"))
 	   (setq lengths (vl-remove nil (string:split lengths '(" " "," "，"))))
 	   (apply 'and (mapcar 'string:numberp lengths))
 	   (setq lengths (mapcar 'read lengths))
 	   ))
     (prompt "输入错误，请重新输入!\n"))
-  k		    
+  k
   (if (@::get-config 'curve:types)
       (setq filters (list
 		     (cons 0
 			   (@::get-config 'curve:types))))
       (setq filters '((0 . "*polyline,line"))))
 
-  
+
   (setq s1
 	(vl-remove-if-not
 	 '(lambda(x)

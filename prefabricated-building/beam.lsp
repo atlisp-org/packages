@@ -6,7 +6,7 @@
 		  (mapcar '(lambda(x)
 			    (* 10
 			     (round
-			      (/ 
+			      (/
 			       (+ 160 (curve:length x))
 			       10))))
 			  beams)))
@@ -35,7 +35,7 @@
 		    '("梁长La""个数""净跨L" "底筋""备注")
 		    table-data))
   (ui:dyndraw ent-tbl '(0 0 0)))
-  
+
 (defun prefabricated-building:dim-beam ()
   "注梁净跨"
   (setq beams (pickset:to-list(ssget '((0 . "LWPOLYLINE")(8 . "GJ")))))
@@ -47,11 +47,11 @@
 		     )
 		 0
 		 (* 0.5 pi)))
-	    (entity:putdxf 
+	    (entity:putdxf
 	    (entity:make-text
 	     (itoa (fix (* 10
 			   (round
-			    (/ 
+			    (/
 			     (- (curve:length x) 160)
 			     10)))))
 	     (polar (point:mid (car pts)(last pts))
@@ -64,4 +64,4 @@
 	  beams))
 
 
-  
+

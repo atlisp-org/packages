@@ -2,18 +2,18 @@
 (@:define-config '@text:order-suffix "" "文字后缀内容")
 (@:define-config '@text:order-startnum "1" "文字起始序号")
 
-(defun @text:menu-add-order (/ *error* @dclfiled @dclfiledame @dclid ent errorsave k 
-                             loop mod1 mod2 mod3 mod4 num num_ obj return# ss str1 str 
+(defun @text:menu-add-order (/ *error* @dclfiled @dclfiledame @dclid ent errorsave k
+                             loop mod1 mod2 mod3 mod4 num num_ obj return# ss str1 str
                              textaddstring1_1 textaddstring2_1 textaddstring3_1
-                            ) 
+                            )
   (vl-load-com)
   (setq errorsave *error*)
-  (defun *error* (msg) 
+  (defun *error* (msg)
     (unload_dialog @dclid)
     (vl-file-delete @dclfiledame)
     (setq *error* errorsave)
   )
-  (defun get_dzmjjsbdc_main () 
+  (defun get_dzmjjsbdc_main ()
     (setq textaddstring1_1 (get_tile "textaddstring1")
           textaddstring2_1 (get_tile "textaddstring2")
           textaddstring3_1 (get_tile "textaddstring3")
@@ -26,7 +26,7 @@
   (setq @dclfiledame (vl-filename-mktemp nil nil ".dcl")
         @dclfiled    (open @dclfiledame "w")
   )
-  (write-line 
+  (write-line
     "dzmjjsbdc:dialog { label = \"文本加前后缀\" ;
                             :row {:edit_box {key=\"textaddstring1\";label=\"前缀\";width=10;}
                                     :edit_box {key=\"textaddstring2\";label=\"后缀\";width=10;}
@@ -65,18 +65,18 @@
 
   (setq return# (start_dialog))
   (if (= return# 1)
-    (progn 
+    (progn
       (@:set-config '@text:order-prefix textaddstring1_1)
       (@:set-config '@text:order-suffix textaddstring2_1)
       (@:set-config '@text:order-startnum textaddstring3_1)
     )
   )
   (list mod1 mod2 mod3 mod4)
-  (cond 
+  (cond
     ((= return# 1)
-     (if 
-       (setq num (vl-remove nil 
-                            (mapcar '(lambda (x) (if (< 47 x 59) x nil)) 
+     (if
+       (setq num (vl-remove nil
+                            (mapcar '(lambda (x) (if (< 47 x 59) x nil))
                                     (vl-string->list textaddstring3_1)
                             )
                  )
@@ -84,16 +84,16 @@
        (setq num (atoi (apply 'strcat (mapcar 'chr num))))
      )
      (setq loop t)
-     (while loop 
+     (while loop
        (princ "\n选择文本<退出>")
-       (cond 
+       (cond
          ((setq ss (ssget ":s" '((0 . "text"))))
-          (repeat (setq k (sslength ss)) 
+          (repeat (setq k (sslength ss))
             (setq ent  (ssname ss (setq k (1- k)))
                   obj  (vlax-ename->vla-object ent)
                   str1 (vla-get-textstring obj)
                   num_ (if num (rtos num 2 0) "")
-                  str  (cond 
+                  str  (cond
                          ((= mod1 "1")
                           (list num_ textaddstring1_1 str1 textaddstring2_1)
                          )
@@ -109,7 +109,7 @@
                        )
             )
             (vla-put-textstring obj (apply 'strcat str))
-            (if num 
+            (if num
               (setq num (1+ num))
             )
           )

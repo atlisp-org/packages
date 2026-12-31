@@ -7,7 +7,7 @@
     'base:sysvar
     "autosnap;snapmode;blipmode;cmdecho;clayer;delobj;luprec;orthomode;osmode;plinewid;textstyle;filedia"
   (_"push vars list"))
-  
+
 (defun push-var (varlst)
   "当前变量状态入栈, 参数支持单个字符串，符号，nil(默认变量表) "
   (if (= 'list (type (car varlst)))
@@ -17,7 +17,7 @@
       (setq varlst (@:string-to-list (@:get-config 'base:sysvar) ";")))
   (if (null varlst)
       (setq varlst '("autosnap";捕捉标记
-		     "snapmode"; 
+		     "snapmode";
 		     "blipmode";光标痕迹
 		     "cmdecho";普通命令的提示
 		     "clayer";图层
@@ -34,7 +34,7 @@
   (setq varlst (vl-remove-if 'null varlst));;删除空元
   (if (= 'list (type varlst))
       (setq @:*var-stack*
-	    (append 
+	    (append
 	     (list (mapcar '(lambda (x) (cons x (getvar x))) varlst))
 	     @:*var-stack*))))
 

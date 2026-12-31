@@ -1,11 +1,11 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; 这是使用开发工具 dev-tools 自动创建的程序源文件 
+;; 这是使用开发工具 dev-tools 自动创建的程序源文件
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; 定义配置项 'at-sidebar:first 用于 应用包 at-sidebar 的 第一个配置项 first 
+;; 定义配置项 'at-sidebar:first 用于 应用包 at-sidebar 的 第一个配置项 first
 ;; (@:define-config 'at-sidebar:first "我是配置项 at-sidebar:first 的值" "这个配置项的用途说明。")
 ;; (@:get-config 'at-sidebar:first) ;; 获取配置顶的值
 ;; (@:set-config 'at-sidebar:first  "新设的值") ;; 设置配置顶的值
-;; 向系统中添加菜单 
+;; 向系统中添加菜单
 (@:add-menu "@侧边栏" "加载侧边栏" "(at-sidebar:load)" )
 (@:add-menu "@侧边栏" "编译侧边栏" "(at-sidebar:compile)" )
 
@@ -105,7 +105,7 @@
 		 (t
 		 "AutoCAD"))
 		".dll"))
-  
+
   (progn
     (@::@log "INFO" "编译 at-sidebar")
     (if (or (system:which "dotnet")
@@ -138,7 +138,7 @@
        (progn
 	 (command "-hatch" "s" rec "" "")
 	 (vla-regen *DOC* acAllViewports)
-	 (command "-plot" "y" "" "PublishToWeb PNG.pc3" "200x200" 
+	 (command "-plot" "y" "" "PublishToWeb PNG.pc3" "200x200"
 		  "P" "n" "w" (car box)(cadr box) "f" "c" "y" (@:get-config 'base:ctb) "y" "a"
 		  (strcat @::*prefix*"pattern/" (getvar "hpname")".png")  "n" "y" )
 	 (mapcar 'entdel (pickset:to-list (ssget "x" '((0 . "hatch")))))
@@ -178,7 +178,7 @@
        (progn
 	 (command "-hatch" "s" rec "" "")
 	 (vla-regen *DOC* acAllViewports)
-	 (command "-plot" "y" "" "PublishToWeb PNG.pc3" "200x200" 
+	 (command "-plot" "y" "" "PublishToWeb PNG.pc3" "200x200"
 		  "P" "n" "w" (car box)(cadr box) "f" "c" "y" (@:get-config 'base:ctb) "y" "a"
 		  (strcat @::*prefix*"pattern/" (getvar "hpname")".png")  "n" "y" )
 	 (mapcar 'entdel (pickset:to-list (ssget "x" '((0 . "hatch")))))
@@ -203,7 +203,7 @@
 	 (@::timestamp)
 	 )
 	))
-  
+
   (if (findfile dwgfile)
       (progn
 	(block:insert (last (@::path blkname))
@@ -231,7 +231,7 @@
 	(close patfp))
     (@::@log "WARN" "下载 pat 文件失败")
     )
-  
+
   (if (findfile patfile)
       (progn
 	(setvar "hpname" patname)

@@ -4,7 +4,7 @@
 (defun psy-c->k (tt) (+ tt 273.15))
 ;;; 开氏温标转化为摄式温标
 (defun psy-k->c (tt) (- tt 273.15))
-;;; 干球温度(K)求饱和水蒸气分压Pws (Pa) 
+;;; 干球温度(K)求饱和水蒸气分压Pws (Pa)
 ;;;_$ (psy-db->pws (psy-c->k -1))
 ;;;562.823
 ;;;_$ (psy-db->pws (psy-c->k 10))
@@ -127,7 +127,7 @@
 ;;; (psy-pw->w (psy-rh->pw (psy-db->pws (psy-c->k 26.)) 0.6))
 ;;; 12.6388
 (defun psy-pw->w (pw)
-   (/ (* 0.62198 pw) (- $psy-ap pw) 1e-3) 
+   (/ (* 0.62198 pw) (- $psy-ap pw) 1e-3)
 )
 ;;; 由含湿量(g/kg)计算水蒸气分压(Pa)
 ;;; (psy-w->pw 12.6388)

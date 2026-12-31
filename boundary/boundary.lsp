@@ -1,13 +1,13 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; 这是使用开发工具 dev-tools 自动创建的程序源文件 
+;; 这是使用开发工具 dev-tools 自动创建的程序源文件
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; 定义配置项 'boundary:first 用于 应用包 boundary 的 第一个配置项 first 
+;; 定义配置项 'boundary:first 用于 应用包 boundary 的 第一个配置项 first
 (@::define-config 'boundary:blkname "gc124" "要生成边界的块名")
 (@::define-config 'boundary:layer "tmp-boundary" "生成的边界所在的图层")
 (@::define-config 'boundary:color 2 "生成的边界所在的图层的颜色")
 ;; (@:get-config 'boundary:first) ;; 获取配置顶的值
 ;; (@:set-config 'boundary:first  "新设的值") ;; 设置配置顶的值
-;; 向系统中添加菜单 
+;; 向系统中添加菜单
 (@:add-menu "边界" "生成边界" "(boundary:make-by-blk)" )
 (@:add-menu "边界" "填充边界" "(boundary:hatch)" )
 (@:add-menu "边界" "删除边界" "(boundary:remove-boundary)" )

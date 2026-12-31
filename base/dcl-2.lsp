@@ -158,7 +158,7 @@
                                   (("无属性控件" "end")) ;以"end"作为单个组件定义的结束，生成dcl文件时，以“}“代替
                                   )
 	)
-;;;----------------------------------------------------------------------------------------------        
+;;;----------------------------------------------------------------------------------------------
   (setq listResult nil)
   (setvar "dimzin" 8)
   (foreach listMemberOfInput listInput
@@ -277,7 +277,7 @@
 	     )
     listValues
     )
-;;;----------------------------------------------------------------------------------------------                 
+;;;----------------------------------------------------------------------------------------------
   (setq strFileFullName (vl-filename-mktemp (strcat strDCLFileName ".dcl")))
   (setq objectFile (open strFileFullName "w"))
   (setq listFormatedInput (listFormatInputList listInputDefinements))
@@ -616,11 +616,11 @@
                                                  (list objectBlockEntity  'listBlockBoundingBoxMinPoint 'listBlockBoundingBoxMaxPoint ))
 			     ) ;判断块是否存在边框，若块含无限长直线等时，则不存在边框
        (AddText_AlignmentMiddle listBlockCenterPoint 3 0 "本块无缩略图" 0.8 "standard")
-       
+
        (progn
 	 (setq listBlockBoundingBoxMinPoint (vlax-safearray->list listBlockBoundingBoxMinPoint) )
 	 (setq listBlockBoundingBoxMaxPoint (vlax-safearray->list listBlockBoundingBoxMaxPoint) )
-	 
+
 	 (if (> (car listBlockBoundingBoxMaxPoint)  (car listBlockBoundingBoxMinPoint) )
 	     (setq floatBlockWidthScale (/ floatMaxBlockWidth
 					   (- (car listBlockBoundingBoxMaxPoint) (car listBlockBoundingBoxMinPoint) )
@@ -637,13 +637,13 @@
 	     (setq   floatBlockHighScale 0)
 	     )
 					;计算块缩略图允许放置范围的边框长宽与块外框长宽的比值
-	 
+
 	 (cond
 	   ((= (+ floatBlockWidthScale floatBlockHighScale) 0)  (setq floatBlockScale 1)) ;块为单点时,缩放比例取为1
 	   ((=  floatBlockWidthScale 0)  (setq floatBlockScale floatBlockHighScale) ) ;块为竖直短线时
 	   ((=  floatBlockHighScale 0)  (setq floatBlockScale floatBlockWidthScale) ) ;块为水平短线时
 	   ((> floatBlockWidthScale floatBlockHighScale )  (setq floatBlockScale floatBlockHighScale) ) ;数值较小者为块的控制缩放比例
-	   (T  (setq floatBlockScale floatBlockWidthScale) )  
+	   (T  (setq floatBlockScale floatBlockWidthScale) )
 	   )
 	 (setq listBlockEntityDXF (entget strEntityName))
 	 (entmod (subst (cons 41 floatBlockScale) (assoc 41 listBlockEntityDXF) listBlockEntityDXF ) )
@@ -759,7 +759,7 @@
     (setq strNumberOfSSSingleBlockName (itoa intNumberOfSSSingleBlockName))
     (AddText_AlignmentMiddle pt2 floatTextHigh 0 strBlockName 0.8 "standard")
     (AddText_AlignmentMiddle pt3 floatTextHigh 0 strNumberOfSSSingleBlockName 1.0 "standard")
-    
+
     (if (vl-catch-all-error-p (vl-catch-all-apply 'PrintBlockMiniature (list x y1 strBlockName)))
 	(AddText_AlignmentLeft (list (+ x 1) (+ y1 2)) 3 0 "生成块缩略图时出错" 0.8 "standard")
 	)
@@ -772,8 +772,8 @@
     (setq blocknumbersum (+ blocknumbersum intNumberOfSSSingleBlockName))
     (setq i (1+ i))
     )
-  (setq intNumberOfSSSingleBlockName (itoa blocknumbersum))               
-  (setq strNumberOfSSSingleBlockName (itoa blocknumber))          
+  (setq intNumberOfSSSingleBlockName (itoa blocknumbersum))
+  (setq strNumberOfSSSingleBlockName (itoa blocknumber))
   (setq   y1 (- (- y (* 10 (+ 1 ListLength))) 7 )
 	  )
   (setq pt5 (list x1 y1 0)

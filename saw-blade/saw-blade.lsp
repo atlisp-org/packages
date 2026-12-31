@@ -1,5 +1,5 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; 这是使用开发工具 dev-tools 自动创建的程序源文件 
+;; 这是使用开发工具 dev-tools 自动创建的程序源文件
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (@:define-config 'saw-blade:outer-diameter 700.0 "圆盘外径")
 (@:define-config 'saw-blade:inner-diameter 100.25 "圆盘内径")
@@ -102,7 +102,7 @@
 				   r))
 	       (setq pt4 (polar pt3 (angle (car n4)(car n3))
 				(distance (car n4)(car n2))))))
-	   (setq pt-n2 
+	   (setq pt-n2
     		 (polar O (+ (angle (car n1)(car n2))
 			     (* (m:sign (geometry:turn-right-p
 					 (car n1)(car n2)(car n3)))
@@ -144,7 +144,7 @@
 				    r))
 		   (setq pt4 (polar pt3 (angle (car n3)(car n2))
 				    (distance (car n3)(car n2))))))
-	    (setq pt-n2 
+	    (setq pt-n2
     		  (polar O (+ (angle (car n1)(car n2))
 			      (* (m:sign (geometry:turn-right-p
 					  (car n1)(car n2)(car n3)))
@@ -192,11 +192,11 @@
   (setq n1 (car segs))
   (setq res (cons n1 nil))
   (setq segs (cdr segs))
-  
+
   (setq n2 (car segs))
   (setq res (cons n2 res))
   (setq segs (cdr segs))
-  
+
   (setq n3 (car segs))
   (setq res (cons n3 res))
   (setq segs (cdr segs))
@@ -300,7 +300,7 @@
     (setq n2 (cadr res))
     (setq n3 (car res))
     (setq segs (cdr segs)))
-  
+
   (setq res (reverse res))
   (entity:make-lwpline-bold (mapcar (quote car)
 				    res)

@@ -1,10 +1,10 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; This file was created by @lisp DEV-tools
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; define a first config item  'road-cross:first for package road-cross 's configitem first 
+;; define a first config item  'road-cross:first for package road-cross 's configitem first
 
 (@:define-config 'road-cross:first "I'm th default value for road-cross:first" "This Item 's Explain.")
-;; (@:get-config 'road-cross:first) 
+;; (@:get-config 'road-cross:first)
 ;; (@:set-config 'road-cross:first  "New Value")
 ;; Add menu in @lisp panel
 (@:add-menu "十字路口" "绘制道路1" "(road-cross:rd)" )

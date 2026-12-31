@@ -14,7 +14,7 @@
 (setq at-nlp:*entity*
       (mapcar
        '(lambda(x)
-	  (cons (car x) (cons (cdr x) 
+	  (cons (car x) (cons (cdr x)
 			      'entity)))
        '(("圆弧" . "arc")
 	 ("弧" . "arc")
@@ -37,7 +37,7 @@
 (setq at-nlp:*attribute*
       (mapcar
        '(lambda(x)
-	  (cons (car x) (cons (cdr x) 
+	  (cons (car x) (cons (cdr x)
 			      'attribute)))
        '(
 	 ("块名" . 2)
@@ -61,7 +61,7 @@
 (setq at-nlp:*color*
       (mapcar
        '(lambda(x)
-	  (cons (car x) (cons (cdr x) 
+	  (cons (car x) (cons (cdr x)
 			      'color)))
        '(("红" . 1)
 	 ("黄" . 2)
@@ -76,7 +76,7 @@
 (setq at-nlp:*linetype*
       (mapcar
        '(lambda(x)
-	  (cons (car x) (cons (cdr x) 
+	  (cons (car x) (cons (cdr x)
 			      'linetype)))
        '(("实线" . "Continuous")
 	 ("虚线" . "HIDDEN")
@@ -99,7 +99,7 @@
 	 ("不小于" . ">=")
 	 ("不等于" . "/=")
 	 ("不大于" . "<=")
-	 
+
 	 ("=" . "=")
 	 ("为" . "=")
 	 )))
@@ -115,7 +115,7 @@
 (setq at-nlp:*prep*
       (mapcar
        '(lambda(x)
-	  (cons (car x) (cons (cdr x) 
+	  (cons (car x) (cons (cdr x)
 			      'prep)))
        '(("的" . "prep")
 	 ("了" . "prep")

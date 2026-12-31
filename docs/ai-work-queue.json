@@ -9,9 +9,9 @@
       "benchmark_manifest": "docs/bench/drawings/manifest.json"
     },
     "summary": {
-      "total": 17,
+      "total": 16,
       "by_kind": {
-        "example-missing": 9,
+        "example-missing": 8,
         "returns-missing": 8
       },
       "registry_entries": 1257,
@@ -20,19 +20,6 @@
     }
   },
   "items": [
-    {
-      "id": "example:at-bim:ai-space-views",
-      "kind": "example-missing",
-      "priority": "P2",
-      "title": "为 at-bim:ai-space-views 补可执行的调用示例",
-      "evidence": {
-        "entry": "at-bim:ai-space-views",
-        "package": "at-bim",
-        "source_file": "at-bim/space-views.lsp",
-        "line": 160
-      },
-      "acceptance": "example 非空且通过 check-call-form 参数/入口校验"
-    },
     {
       "id": "example:quadrilateral:ai-annotate",
       "kind": "example-missing",

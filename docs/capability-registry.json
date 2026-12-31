@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2026-12-31T22:38:13+08:00",
+    "generated": "2026-12-31T22:42:47+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -5863,8 +5863,9 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 入口：由简单空间（SPACE）生成平面+立面+剖面示意，返回生成图元总数；失败 nil。\nspace: SPACE 构件 ename（nil 时取图中第一个 SPACE）；\norigin: 图面基点（二维点，nil → (0,0)）；\nopts 可带 (\"DIRS\" . (\"S\" \"N\" \"E\" \"W\"))、(\"SECTION-AXIS\" . \"Y\")、\n(\"SECTION-POS\" . 实数)（世界坐标，缺省取空间中心）、(\"GAP\" . 间距)。\n布局：平面在 origin 上方，立面行在其下方，剖面行再下一行；各视图坐标归一到原点。\n示例: (at-bim:ai-space-views (car (at-bim:elems 11)) '(0 0) nil)",
+      "doc": "AI 入口：由简单空间（SPACE）生成平面+立面+剖面示意，返回生成图元总数；失败 nil。\nspace: SPACE 构件 ename（nil 时取图中第一个 SPACE）；\norigin: 图面基点（二维点，nil → (0,0)）；\nopts 可带 (\"DIRS\" . (\"S\" \"N\" \"E\" \"W\"))、(\"SECTION-AXIS\" . \"Y\")、\n(\"SECTION-POS\" . 实数)（世界坐标，缺省取空间中心）、(\"GAP\" . 间距)。\n布局：平面在 origin 上方，立面行在其下方，剖面行再下一行；各视图坐标归一到原点。",
       "returns": "整数或 nil",
+      "example": "(at-bim:ai-space-views (car (at-bim:elems 11)) '(0 0) nil)",
       "maturity": "reference_only",
       "requires": [],
       "evidence": [],

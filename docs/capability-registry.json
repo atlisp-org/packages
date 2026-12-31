@@ -1,15 +1,15 @@
 {
   "meta": {
-    "generated": "2026-12-31T19:06:50+08:00",
+    "generated": "2026-12-31T20:11:16+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1233,
+    "entry_count": 1237,
     "maturity_counts": {
       "verified": 3,
       "pilot": 27,
-      "reference_only": 1202,
+      "reference_only": 1206,
       "blocked": 1
     },
     "planned_entry_count": 8,
@@ -169,10 +169,10 @@
     },
     {
       "name": "at-elec",
-      "version": "0.1.9",
+      "version": "0.2.0",
       "category": "电气",
       "description": "建筑电气设计工具：回路编号、电缆标注、负荷统计、设备统计与插入等。",
-      "ai_entries": 19
+      "ai_entries": 23
     },
     {
       "name": "at-evac",
@@ -15931,6 +15931,123 @@
       "doc": "AI 入口：校验回路表行数据（行 alist 列表或二维表，二维表首行为表头）。\n   必需列：@elec:table-required-fields（回路号/设备/功率）。\n   检查：缺列（必需列）、重复回路号、功率非数字。\n   返回 ((\"ok\" . 通过行数) (\"errors\" . (\"第 n 行: ...\"...)) (\"rows\" . 规范化行表))。\n   说明：错误行仍保留在 rows 中便于修正；重复回路号报在第 2 条及之后的行。",
       "returns": "alist",
       "example": "(@elec:ai-import-rows '(((\"回路号\" . \"WL-01\") (\"设备\" . \"灯\") (\"功率\" . 10))))",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充离线/CI/真机证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@elec:ai-imv-expand-tags",
+      "package": "at-elec",
+      "namespace": "@elec",
+      "local_name": "ai-imv-expand-tags",
+      "params": [
+        "spec"
+      ],
+      "source_file": "at-elec/elec-imv.lsp",
+      "line": 908,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：展开位号规格串，返回位号列表；空/非法返回原 token 列表。",
+      "returns": "字符串列表",
+      "example": "(@elec:ai-imv-expand-tags \"M01-M07\")",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充离线/CI/真机证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@elec:ai-imv-file",
+      "package": "at-elec",
+      "namespace": "@elec",
+      "local_name": "ai-imv-file",
+      "params": [
+        "path",
+        "out-json"
+      ],
+      "source_file": "at-elec/elec-imv.lsp",
+      "line": 929,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：解析 CSV/TSV 设备表文件；out-json 非空时写 UTF-8 JSON 报告。\n   返回结果 alist（含 source、json，写成功时含 json_file）；失败返回结构化错误。",
+      "returns": "alist",
+      "example": "(@elec:ai-imv-file \"equip.tsv\" \"equip.report.json\")",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充离线/CI/真机证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@elec:ai-imv-json",
+      "package": "at-elec",
+      "namespace": "@elec",
+      "local_name": "ai-imv-json",
+      "params": [
+        "res"
+      ],
+      "source_file": "at-elec/elec-imv.lsp",
+      "line": 921,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：把解析结果转为 JSON 字符串（已有 json 字段时直接返回）。",
+      "returns": "字符串",
+      "example": "(@elec:ai-imv-json (@elec:ai-imv-normalize \"位号,名称,功率,控制方式\\nM01,灯,40,手动\"))",
+      "maturity": "reference_only",
+      "requires": [],
+      "evidence": [],
+      "limitations": [
+        "尚未完成可追溯验证（默认参考实现）"
+      ],
+      "to_verify": [
+        "补充离线/CI/真机证据并评审成熟度"
+      ],
+      "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@elec:ai-imv-normalize",
+      "package": "at-elec",
+      "namespace": "@elec",
+      "local_name": "ai-imv-normalize",
+      "params": [
+        "text"
+      ],
+      "source_file": "at-elec/elec-imv.lsp",
+      "line": 914,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：解析并标准化 CSV/TSV 设备表文本，返回结果 alist（rows/issues/json/error）。\n   输入为空或格式错误返回 status=error 的结构化错误，不抛异常。",
+      "returns": "alist",
+      "example": "(@elec:ai-imv-normalize \"位号,名称,功率,控制方式\\nM01-M02,灯,40,手动\")",
       "maturity": "reference_only",
       "requires": [],
       "evidence": [],

@@ -223,7 +223,8 @@ def parse_docstrings(text: str, pos: int):
     end_pos = pos
     while len(strings) < 3:
         strings.append("")
-    return strings[0], strings[1], strings[2], end_pos
+    example = re.sub(r"^\s*示例\s*[:：]\s*", "", strings[2])
+    return strings[0], strings[1], example, end_pos
 
 
 def scan_defuns(text: str):

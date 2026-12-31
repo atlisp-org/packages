@@ -528,9 +528,9 @@
         ;; 2) 普通文字图框（多段线框 + 附近 TEXT/MTEXT）
         (foreach pb (reverse polys)
           (setq items nil)
-          (foreach t alltexts
-            (if (@layout:--sp-in-rect (caddr t) (cadddr t) (cadr pb))
-                (setq items (cons t items))))
+          (foreach tx alltexts
+            (if (@layout:--sp-in-rect (caddr tx) (cadddr tx) (cadr pb))
+                (setq items (cons tx items))))
           (if items
               (progn
                 (setq parsed (@layout:--sp-parse-items (reverse items))
@@ -554,8 +554,8 @@
                                         (cons "name" name)
                                         (cons "scale" sc)
                                         (cons "layout" (strcat (@layout:--sp-get rule "layout_prefix" "A2-") num))
-                                        (cons "source" "text"))))))))
-  (list (reverse res) learned empty)))
+                                        (cons "source" "text")))))))))
+  (list (reverse res) learned empty))
 
 (defun @layout:ai-sheet-plan-detect (spec / rule raw sheets norm err scan res learned empty)
   "AI 调用入口：识别图框/视口/图名/图号/比例，返回 atlisp.sheet-plan.v1 计划。

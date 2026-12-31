@@ -64,7 +64,7 @@
   示例: (at-stat:ai-export-tri '((0 0 0) (10 0 0) (0 10 0))
                                '((1 2 3)) \"d:/tri.csv\")"
   "文件路径 / nil"
-  "示例: (at-stat:ai-export-tri pts faces \"d:/tri.csv\")"
+  "(at-stat:ai-export-tri pts faces \"d:/tri.csv\")"
   (if (or (null pts) (not (listp pts)) (null file) (/= 'str (type file)))
       (progn (princ "\nat-stat:ai-export-tri: 点表或文件路径无效") nil)
       (progn
@@ -163,7 +163,7 @@
   文件打不开或没有有效数据返回 nil。
   示例: (at-stat:ai-import-tri \"d:/tri.csv\")"
   "(点表 . 面表) / nil"
-  "示例: (at-stat:ai-import-tri \"d:/tri.csv\")"
+  "(at-stat:ai-import-tri \"d:/tri.csv\")"
   (setq rows (at-stat:csv-read file))
   (if (null rows)
       (progn (princ "\nat-stat:ai-import-tri: 读不到数据") nil)

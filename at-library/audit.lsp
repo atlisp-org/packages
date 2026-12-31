@@ -92,12 +92,43 @@
         (setq i (1+ i))))
   (reverse tbl))
 
-(defun at-library:--library-name-map (names / out lens line pos id sn pair)
+(defun at-library:--local-rows (/ f)
+  "仅读取本地图库索引缓存（不联网更新）；未缓存返回 nil。"
+  "行表或 nil"
+  "(at-library:--local-rows)"
+  (if (and (boundp '*library:rows*) *library:rows*)
+      *library:rows*
+      (progn
+        (setq f (library:index-file))
+        (if (and f (findfile f))
+            (progn
+              (library:--load-file f)
+              (if (boundp '*library:rows*) *library:rows*))
+            nil))))
+
+(defun at-library:--local-search (kw limit / rows qlow res pair item n)
+  "在已缓存的本地图库索引中按关键字检索（不触发联网更新）。"
+  "alist 列表"
+  "(at-library:--local-search \"门\" 3)"
+  (setq rows (at-library:--local-rows)
+        qlow (vl-string-trim " \t" (strcase (if kw kw "") T))
+        res nil n 0)
+  (foreach pair rows
+    (if (< n limit)
+        (if (vl-string-search qlow (car pair))
+            (progn
+              (setq item (library:--parse (cdr pair))
+                    res (cons item res)
+                    n (1+ n))))))
+  (reverse res))
+
+(defun at-library:--library-name-map (names / out lens line pos id sn pair rows)
   "一次性把块名映射到图库 id（单遍扫描 *library:rows*，比逐个 by-block-name 快）。
 返回 alist：((块名 . 图库id) ...)。"
-  (if (null *library:rows*) (library:load))
-  (setq lens (mapcar 'strlen names))
-  (foreach pair *library:rows*
+  "(at-library:--library-name-map (list \"门\"))"
+  (setq rows (at-library:--local-rows)
+        lens (mapcar 'strlen names))
+  (foreach pair rows
     (setq line (cdr pair)
           pos (vl-string-search "\t" line)
           id (if pos (substr line 1 pos) line))
@@ -143,7 +174,7 @@ unknown（未入库，suggestions 给图库搜索建议）。"
             unknown (+ unknown n))
       (setq sugg
             (mapcar (function (lambda (it) (cdr (assoc "id" it))))
-                    (library:search name *at-library:audit-max-suggest* nil)))))
+                    (at-library:--local-search name *at-library:audit-max-suggest*)))))
     (setq entry (list (cons "name" name)
                       (cons "count" n)
                       (cons "status" status)

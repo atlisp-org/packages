@@ -69,7 +69,7 @@
   len)
 
 (defun @elec:er-seg-intersect (p1 p2 p3 p4 / x1 y1 x2 y2 x3 y3 x4 y4
-                               den rx ry t u)
+                               den rx ry tt u)
   "两线段交点，平行/共线返回 nil。"
   "2D 点或 nil"
   "(@elec:er-seg-intersect '(0 0) '(10 10) '(0 10) '(10 0))"
@@ -82,11 +82,11 @@
       nil
       (progn
         (setq rx (- x3 x1) ry (- y3 y1)
-              t (/ (- (* rx (- y4 y3)) (* ry (- x4 x3))) den)
+              tt (/ (- (* rx (- y4 y3)) (* ry (- x4 x3))) den)
               u (/ (- (* rx (- y2 y1)) (* ry (- x2 x1))) den))
-        (if (and (>= t -1e-9) (<= t (+ 1.0 1e-9))
+        (if (and (>= tt -1e-9) (<= tt (+ 1.0 1e-9))
                  (>= u -1e-9) (<= u (+ 1.0 1e-9)))
-            (list (+ x1 (* t (- x2 x1))) (+ y1 (* t (- y2 y1))) 0.0)
+            (list (+ x1 (* tt (- x2 x1))) (+ y1 (* tt (- y2 y1))) 0.0)
           nil))))
 
 (defun @elec:er-seg-rect-p (p1 p2 minp maxp / e1 e2 e3 e4 hit)

@@ -226,8 +226,7 @@ params 字符串键 alist：
   roads      车道表：alist（width/height/radius，单位 m）或闭合多段线 ename 表
 返回：violations / rows / category / area-limit / egress-limit / road-rules。"
   "alist 或 nil"
-  "(at-validate:ai-fire-check '((\"category\" . \"公共\")
-   (\"fire-areas\" . areas) (\"corridors\" . paths)))"
+  "(at-validate:ai-fire-check '((\"category\" . \"公共\") (\"fire-areas\" . nil) (\"corridors\" . nil)))"
   (setq tab (at-validate:fire-active-rules)
         category (cdr (assoc "category" params)))
   (if (or (null category) (= category ""))
@@ -387,7 +386,7 @@ params 字符串键 alist：
 params 同 at-validate:ai-fire-check；pt 为插入点；pdf 为空不导出。
 返回 sheet alist（含 fire 结果）或 nil。"
   "alist 或 nil"
-  "(at-validate:ai-fire-sheet params '(0 0 0) \"d:/fire.pdf\")"
+  "(at-validate:ai-fire-sheet '((\"category\" . \"公共\") (\"fire-areas\" . nil) (\"corridors\" . nil)) '(0 0 0) nil)"
   (if (null at-validate:ai-report-sheet)
       (progn (princ "\nat-validate: 未加载 report.lsp，无法出意见书。") nil)
     (progn

@@ -11,7 +11,7 @@
   pline-ent 闭合折线 ename；height 偏出高度(缺省3600)；side 0=外扩(默认，
     自动按质心判定) / 1=内收；thk 角部方柱边长(缺省200)。"
   "成功返回图元名表，失败返回 nil"
-  "示例: (at-interior:ai-elev-frame (car (entsel \"选折线: \")) 3600 0 200)"
+  "(at-interior:ai-elev-frame (car (entsel \"选折线: \")) 3600 0 200)"
   (if (null pline-ent)
     (progn (princ "\n缺少折线") nil)
     (progn
@@ -75,7 +75,7 @@
   p1 p2 对角点；offset 内缩距离(缺省500)；灯槽宽固定 50；
   elev 标高值(缺省3000，文本显示 3 位小数)。"
   "成功返回图元名表，失败返回 nil"
-  "示例: (at-interior:ai-jianxian-plan '(0 0) '(6000 4000) 500 3000)"
+  "(at-interior:ai-jianxian-plan '(0 0) '(6000 4000) 500 3000)"
   (if (or (null p1) (null p2))
     (progn (princ "\n缺少对角点") nil)
     (progn
@@ -122,7 +122,7 @@
   p1 p2 地线起终点；h1 主顶面标高(缺省3600)；dist 灯槽距墙体水平距离
   (缺省300)；drop 下吊高度(缺省400)；thk 石膏板厚(缺省12)。"
   "成功返回图元名表，失败返回 nil"
-  "示例: (at-interior:ai-jianxian-elev '(0 0) '(5000 0) 3600 300 400 12)"
+  "(at-interior:ai-jianxian-elev '(0 0) '(5000 0) 3600 300 400 12)"
   (if (or (null p1) (null p2))
     (progn (princ "\n缺少起点或终点") nil)
     (progn
@@ -188,7 +188,7 @@
   rod-gap 吊杆间距(缺省1000，自 p1 起 200 首吊)。主龙骨在 -drop+50，
   板顶在 -drop，板底在 -drop-12。"
   "成功返回图元名表，失败返回 nil"
-  "示例: (at-interior:ai-gypsum-sec '(0 0) '(6000 0) 150 1000)"
+  "(at-interior:ai-gypsum-sec '(0 0) '(6000 0) 150 1000)"
   (if (or (null p1) (null p2))
     (progn (princ "\n缺少起点或终点") nil)
     (progn
@@ -236,7 +236,7 @@
   "电线平面：多点折线(端点重合自动闭合)+可选开关符号(圆r15+引线+刀杆+S1)。
   lamp-pts 折线点表(≥2点)；switch 开关位置点(nil=不画开关)。"
   "成功返回图元名表，失败返回 nil"
-  "示例: (at-interior:ai-elec-line '((100 100) (500 100) (500 400)) '(600 500))"
+  "(at-interior:ai-elec-line '((100 100) (500 100) (500 400)) '(600 500))"
   (if (or (null lamp-pts) (< (length lamp-pts) 2))
     (progn (princ "\n电线点不足两个") nil)
     (progn
@@ -284,7 +284,7 @@
   "灯具平面：沿闭合曲线按等距布置灯具符号(圆r50+斜十字)，或 INSERT 块。
   pline-ent 闭合曲线 ename；dist 间距(缺省1000)；blk 灯具块名(可空)。"
   "成功返回图元名表，失败返回 nil"
-  "示例: (at-interior:ai-light-plan (car (entsel \"选曲线: \")) 1000 nil)"
+  "(at-interior:ai-light-plan (car (entsel \"选曲线: \")) 1000 nil)"
   (if (null pline-ent)
     (progn (princ "\n缺少曲线") nil)
     (progn

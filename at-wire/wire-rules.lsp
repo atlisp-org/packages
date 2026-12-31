@@ -1225,9 +1225,9 @@ total-twisted/total-base。无电线对象返回 nil 并 princ 原因。
   "AI 调用入口：根据连接器块的 编码/型号/规格/名称 在目录行表/CSV 中匹配连接器行。无交互。
 catalog 可为行 alist 表 / CSV 路径 / nil（读 @wire:catalog-file）。
 返回匹配行 alist 或 nil；失败 princ 原因。
-示例: (at-wire:ai-adapter-match (car (entsel)) nil)"
+示例: (at-wire:ai-adapter-match (entlast) nil)"
   "行 alist 或 nil"
-  "(at-wire:ai-adapter-match (car (entsel)) nil)"
+  "(at-wire:ai-adapter-match (entlast) nil)"
   (setq rows (at-wire:catalog-rows catalog))
   (cond
     ((null rows)
@@ -1328,9 +1328,9 @@ catalog 可为行 alist 表 / CSV 路径 / nil（读 @wire:catalog-file）。
 仅修改块上已有且为空的属性，不新增属性，不写图元以外的数据。
 返回 alist：((\"ok\" . T/nil) (\"count\" . 修改数) (\"row\" . 匹配行) (\"changes\" . 变更列表))；
 无匹配返回 nil 并 princ 原因。
-示例: (at-wire:ai-autofill-adapters (car (entsel)) nil)"
+示例: (at-wire:ai-autofill-adapters (entlast) nil)"
   "alist 或 nil"
-  "(at-wire:ai-autofill-adapters (car (entsel)) nil)"
+  "(at-wire:ai-autofill-adapters (entlast) nil)"
   (setq rows (at-wire:catalog-rows catalog))
   (cond
     ((null rows)

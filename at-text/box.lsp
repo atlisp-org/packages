@@ -24,11 +24,11 @@
 	      (list 0 pi (* 0.5 pi) (* 1.5 pi)) 0.001))
 	(progn
 	  (setq newent1
-		(car(vlax-safearray->list (vlax-variant-value 
+		(car(vlax-safearray->list (vlax-variant-value
 					   (vla-offset (e2o newent)
 						       (@:get-config '@text:box-offset))))))
 	  (entdel newent)
-	  
+
 	  (vla-move newent1
 		    (apply 'vlax-3d-point (apply 'point:mid box))
 		    (apply 'vlax-3d-point (apply 'point:mid (entity:getbox ent (@:get-config '@text:box-offset)))))
@@ -49,7 +49,7 @@
 	      (list 0 pi (* 0.5 pi) (* 1.5 pi)) 0.001))
 	(progn
 	  (setq newent1
-		(car(vlax-safearray->list (vlax-variant-value 
+		(car(vlax-safearray->list (vlax-variant-value
 					   (vla-offset (e2o newent)
 						       (@:get-config '@text:box-offset))))))
 	  (entdel newent)

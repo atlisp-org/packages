@@ -24,7 +24,7 @@
        '("FP85" "卧式暗装风机盘管FP-85"4520 7670 84 850)
        '("FP102" "卧式暗装风机盘管FP-102" 5420 8850 118 1020)
        '("FP136" "卧式暗装风机盘管FP-136" 7200 10800 156 1360)))
-      
+
 (defun @hvac:fengji-info()
   (alert "卧式暗装风机盘管FP-51,冷量=2890W,热量=4820W,N=59W,风量=510m3/h
 卧式暗装风机盘管FP-85,冷量=4520W,热量=7670W,N=84W,风量=850m3/h
@@ -90,7 +90,7 @@
   (@:load-module 'pkgman)
   (if @::require-down
       (@::require-down "at-hvac/readme-hvac.dwg"))
-    
+
   (if (findfile (strcat @::*prefix* "packages/at-hvac/readme-hvac.dwg"))
       (progn
 	(setq readme-hvac

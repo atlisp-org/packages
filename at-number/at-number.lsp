@@ -1,12 +1,12 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; 这是使用开发工具 dev-tools 自动创建的程序源文件 
+;; 这是使用开发工具 dev-tools 自动创建的程序源文件
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; 定义配置项 'at-number:first 用于 应用包 at-number 的 第一个配置项 first 
+;; 定义配置项 'at-number:first 用于 应用包 at-number 的 第一个配置项 first
 (@:define-config '@number:layer "number"  "编号文字所在图层")
 (@:define-config '@number:order "yx"  "编号的位置顺序")
 (@:define-config '@number:fontsize 2.5  "编号的字体大小，实际值为该值乘以@lisp绘图比例。")
 ;; (@:define-config '@number:layer "number"  "编号文字所在图层")
-;; 向系统中添加菜单 
+;; 向系统中添加菜单
 (@:add-menus
  '("编号工具"
    ("编号设置" (at-number:setup))
@@ -25,15 +25,15 @@
       (layer:make (@::get-config '@number:layer) 1 nil nil))
   (if (null (setq ents (cadr (ssgetfirst))))
       (setq ents (ssget)))
-  
+
   (setq ents
 	(pickset:sort-by-box
 	 (pickset:to-list ents)
 	 (@::get-config '@number:order) (mapcar '@::scale  '(1e-2 1e-2))))
-  
+
   (setq i 0)
   (mapcar '(lambda(x)
-	    (entity:putdxf 
+	    (entity:putdxf
 	     (entity:make-text (itoa (setq i (1+ i)))
 	      (point:centroid (entity:getbox x 0))
 	      (@::scale (@::get-config '@number:fontsize))

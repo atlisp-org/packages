@@ -1,11 +1,11 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; 这是使用开发工具 dev-tools 自动创建的程序源文件 
+;; 这是使用开发工具 dev-tools 自动创建的程序源文件
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; 定义配置项 'at-documents:first 用于 应用包 at-documents 的 第一个配置项 first 
+;; 定义配置项 'at-documents:first 用于 应用包 at-documents 的 第一个配置项 first
 ;;(@:define-config 'at-documents:first "我是配置项 at-documents:first 的值" "这个配置项的用途说明。")
 ;; (@:get-config 'at-documents:first) ;; 获取配置顶的值
 ;; (@:set-config 'at-documents:first  "新设的值") ;; 设置配置顶的值
-;; 向系统中添加菜单 
+;; 向系统中添加菜单
 (@:add-devmenu  (_"Support") "@通用函数库" "(at-documents:lib-manager-dialog)" )
 (if (findfile "packages/base/base-whole-dev.lsp")
     (load "packages/base/base-whole-dev.lsp")
@@ -136,7 +136,7 @@ func-name: 函数名字符串，如 \"block:insert\"。
                   usage)
               nil)))))))
 
-(defun at-documents:lib-manager-dialog (/ dcl-tmp dcl_fp dcl_id pkg para% libdocs-list curr-page 
+(defun at-documents:lib-manager-dialog (/ dcl-tmp dcl_fp dcl_id pkg para% libdocs-list curr-page
 				 page-up page-down saved-category saved-search
 				 dialog-open shown-once action-code
 				 @:package-callback-accept @:package-callback-libdoc-name
@@ -155,10 +155,10 @@ func-name: 函数名字符串，如 \"block:insert\"。
 	     (if (= 10 char%)
 		 (repeat (* 4 curr-ind%)
 			 (setq res (cons 32 res)))))
-	       
+
     (vl-list->string (reverse res))
     )
-				 
+
   (defun page-up ()
     (setq curr-page (1- curr-page))
     (show-libdocs-list))
@@ -199,7 +199,7 @@ func-name: 函数名字符串，如 \"block:insert\"。
          src-text
          (_"复制源码")))))
   (defun list-libdoc-by-category ( / i%)
-    ;; (set_tile "author" "0")		
+    ;; (set_tile "author" "0")
     (setq saved-category (atoi (get_tile "category")))
     (setq saved-search (get_tile "search_box"))
     (if (= 0 saved-category)
@@ -215,7 +215,7 @@ func-name: 函数名字符串，如 \"block:insert\"。
     (setq saved-search (get_tile "search_box"))
     (setq saved-category (atoi (get_tile "category")))
     (setq search-str (strcase saved-search T))
-    (setq libdocs-list 
+    (setq libdocs-list
 	  (vl-remove nil (mapcar '(lambda (x)
 				   (if (or (vl-string-search search-str (strcase (car x) T))
 					   (vl-string-search search-str (strcase (cadr x) T))
@@ -288,7 +288,7 @@ func-name: 函数名字符串，如 \"block:insert\"。
 	  )
   (write-line ":spacer{} ok_cancel; }" dcl_fp)
   (close dcl_fp)
-  
+
   (setq dcl_id (load_dialog dcl-tmp))
   (if (or (null dcl_id) (< dcl_id 0))
       (progn
@@ -344,7 +344,7 @@ func-name: 函数名字符串，如 \"block:insert\"。
   (if (setq files (vl-directory-files (strcat @:*prefix* "packages\\base\\") "lib-*.to-gendoc.lsp" 1))
       (foreach file% files
 	       (vl-file-delete (strcat @:*prefix* "packages\\base\\" file%))))
-  
+
   ;; 删除空文档
   (if (setq files (vl-directory-files (strcat @:*prefix* "packages\\at-documents\\") "*.libdoc" 1))
       (foreach file% files
@@ -374,7 +374,7 @@ func-name: 函数名字符串，如 \"block:insert\"。
 		     (vl-remove
 		      nil
 		      (mapcar '(lambda (x)
-				 (if 
+				 (if
 				     (wcmatch x (strcat category% ":*"))
 				     x nil))
 				 (mapcar 'car @:*libdoc*)))
@@ -408,7 +408,7 @@ func-name: 函数名字符串，如 \"block:insert\"。
 			(strcat "\""str"\"")
 		      str)
 		    ",1,false")
-	    fp))  
+	    fp))
   (close fp))
 (defun @doc:gen-openai-pkg (/ fp)
   (@:package-update)
@@ -462,12 +462,12 @@ func-name: 函数名字符串，如 \"block:insert\"。
 			      "\n* 版本:\n"(@:to-string (@:pkg pkg% ':version))
 			      "\n* 简介:\n   "(@:to-string (@:pkg pkg% ':DESCRIPTION))
 			      "\n更多内容请访问 http://atlisp.cn/package-info/"
-			      (@:pkg pkg% ':name) 
+			      (@:pkg pkg% ':name)
 			      )))))))
 			(strcat "\""str"\"")
 		      str)
 		    ",1,false")
-	    fp))  
+	    fp))
   (close fp))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;

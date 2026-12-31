@@ -18,7 +18,7 @@
   (setq strs lst-str)
   ;;(mapcar '(lambda(x)(string:parse-by-lst x '(":" " " "("")"))) lst-str)
   (dcl:dialog "example")
-  
+
   (progn
     (dcl:begin-cluster "column" "")
     (write-line (strcat ":text{label=\""
@@ -55,7 +55,7 @@
     (setq lens nil)(setq j 0)
     (repeat (apply 'max (mapcar 'length strs))
 	    (setq lens
-		  (cons 
+		  (cons
 		   (apply 'max (mapcar '(lambda(x) (if (nth j x)(string:bytelength (nth j x)) 0)) strs))
 		   lens))
 	    (setq j (1+ j)))
@@ -65,13 +65,13 @@
     (foreach str strs
 	     (set_tile (strcat "str" (itoa (setq i (1+ i))))
 		       (string:from-lst (mapcar '(lambda(y z)(align-str y z)) lens str) " | "))))
-  
+
   (action_tile "sepa" "(update-strs)")
   (action_tile "trim" "(update-strs)")
   (set_tile "title" "文本转表格")
   (dcl:show)
   (setq @:tmp-result strs)
-  
+
   (table:make
    (getpoint "表格插入点:")
    "分隔结果"

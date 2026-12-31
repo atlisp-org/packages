@@ -11,7 +11,7 @@
 (defun @:check-consistency (contents order / ti% tmplist)
   "检查某键值的唯一性。返回值为整数。"
   (setq tmplist '())
-  (foreach ti% contents 
+  (foreach ti% contents
 	   (if (= nil (member (cdr (assoc order ti%)) tmplist))
 	       (setq tmplist (append tmplist (list (cdr (assoc order ti%)))))))
   (length tmplist)

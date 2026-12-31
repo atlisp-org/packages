@@ -63,9 +63,9 @@
 	     "Textbackcolor3=#3B4453 ;展开背景颜色"
 	     "Separator=Black"
 	     ;; (strcat "Isaddlp= "(itoa (@::get-config 'lpsidemenu:isaddlp))" ;是否加载LP菜单，1加载，0不加载")
-	     
+
 	     ;; (strcat "Width="(itoa (@::get-config 'lpsidemenu:width)) " ;面板宽度")
-	     
+
 	     ;; "nWidth=100"
 	     ;; "Imgwidth=20"  "Textheight=12 ;文字高度"
 	     ;; (strcat "Textcolor=" (@::get-config 'lpsidemenu:menugroup-color) " ;菜单组文字颜色")

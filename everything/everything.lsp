@@ -1,5 +1,5 @@
 (@:add-menu "外部程序" "Everything" "(everything:start)" )
-(defpackage :everything 
+(defpackage :everything
   (:use :cl)
   (:export :open)
   )

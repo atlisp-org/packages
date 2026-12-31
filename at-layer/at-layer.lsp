@@ -46,7 +46,7 @@
   (setq layer nil )
   (setq ti% 0)
   (if (/= ss nil)
-      (progn 
+      (progn
         (while
             (<= ti% (- (sslength ss) 1))
           (setq ename (ssname ss ti%))

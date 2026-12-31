@@ -11,7 +11,7 @@
   (setq blk-src(car (pickset:to-list(ssget ":E:S" '((0 . "insert"))))))
   (@:prompt "请选择目标块:")
   (if (eq (vla-get-isdynamicblock (e2o blk-src)) :vlax-true)
-      (progn 
+      (progn
 	(setq blk-targets
 	      (vl-remove-if-not
 	       (function(lambda(x)
@@ -27,7 +27,7 @@
 	  (pickset:to-list
 	   (ssget (list '(0 . "insert")
 			(cons 2 (entity:getdxf blk-src 2)))))))
-   
+
   (setq pt-base (entity:getdxf blk-src 10))
   (setq rotate-base (entity:getdxf blk-src 50))
   (setq scale-base (entity:getdxf blk-src 41));; '(41 42 43)))

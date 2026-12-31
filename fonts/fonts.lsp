@@ -109,7 +109,7 @@
   (setq lst-missing
 	(cons (list (cdr (assoc 3 st))(cdr (assoc 4 st)))
 	      nil))
-  
+
   (while (setq st (tblnext "style"))
     (setq lst-missing
 	  (cons (list (cdr (assoc 3 st))(cdr (assoc 4 st)))

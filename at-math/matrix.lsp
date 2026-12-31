@@ -33,8 +33,8 @@
       (progn (alert "分析失败，请确认行列对齐。") nil)
       )
   )
-  
-;; (@:add-menu "数学" "行列计算" "(@m:matrix-cal)") 
+
+;; (@:add-menu "数学" "行列计算" "(@m:matrix-cal)")
 (defun @m:matrix-cal (/ fontsize cal-symble number-matrix ss i% res-matrix)
   (@::prompt (strcat "选择一组行列对齐的数据，按输入的运算符对每行进行运算，得到结果表。"))
   (initget 1 "+ - * /")
@@ -58,7 +58,7 @@
 			   nil)
 		       ))))
   (setq number-matrix (@m:form-matrix entlist-text))
-  
+
   (mapcar '(lambda (x) (apply (read cal-symble) x)) number-matrix)
   )
 (defun @m:get-entmatrix ()
@@ -81,7 +81,7 @@
 			   T
 			   nil)
 		       )))))
-(@:add-menu "数学" "行列运算" "(@m:menu-calc-matrix)") 
+(@:add-menu "数学" "行列运算" "(@m:menu-calc-matrix)")
 (defun @m:menu-calc-matrix (/ *error* result dcl-tmp dcl-fp dcl_id matrix-num num-format column-id)
   "多列计算,自定公式进行计算。"
   (defun *error* (msg)
@@ -114,7 +114,7 @@
 		 ":text{label=\"    A B C D F 代表列，列号没有 E T ，因为 E 代表欧拉数, T 代表真。  \";}"
 		 ":image{ height=0.1; color=1; fixed_height=true;}"
 		 ":text{key=\"title\";}"
-		 
+
 		 ;; ":row{:button{label=\"sin\";}:button{label=\"cos\";}:button{label=\"log\";}:button{label=\"ln\";}}"
 		 ;; ":row{:button{label=\"Calc\";}:button{label=\"Insert to dwg\";}}"
 		 ":list_box{key=\"matrix\";width=" (itoa (+ 4 (* 5(length num-format))(apply '+ (mapcar '(lambda(x)(apply '+ x)) num-format))))  ";}"

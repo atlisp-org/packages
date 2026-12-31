@@ -2,7 +2,7 @@
   (@::prompt  "从文字中提取有物理量的数据,结果保存至变量@:tmp-result")
   (setq txts (mapcar 'text:get-mtext (pickset:to-list(ssget '((0 . "*text"))))))
   (setq lst-str
-	(apply 'append 
+	(apply 'append
 	       (mapcar '(lambda(x)
 			 (string:auto-split
 			  (text:remove-fmt (string:subst-all "," "\\P"  x))))

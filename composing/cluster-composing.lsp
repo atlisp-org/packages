@@ -12,7 +12,7 @@
 	  1))
   (setq clusters (pickset:cluster (ssget) gap))
   ;;显示分堆结果。如果不正确，重新设置间隙重排。
-  
+
   (setq pt-s (getpoint))
   ;; (setq aim-boxs (mapcar '(lambda(x)
   ;; 			   (entity:make-rectangle
@@ -32,7 +32,7 @@
        (point:to-ax (polar pt-s (angle pt-s pt-e) (* i step)))))
     (pickset:to-list ss%))
    (setq i (1+ i)))
-  
+
   (princ))
 (defun composing:cluster-gap (/ clustergap gap)
   (@::prompt "请选择要排版的图形:")
@@ -75,18 +75,18 @@
   (setq i 0)
   (setq step (/ (distance pt-s pt-e)(1- (length ents))))
   (foreach
-   ent% ents 
+   ent% ents
    (setq pt0 (point:centroid (entity:getbox ent% 0.1)))
    (vla-move (e2o ent%)
 	     (point:to-ax pt0)
 	     (point:to-ax (polar pt-s (angle pt-s pt-e) (* i step))))
    (setq i (1+ i)))
-  
+
   (princ))
 
 (defun composing:entity-gap ()
   (@::prompt "单一图形排版，将选择的图形，按直线排版，图形间隙固定。")
-  
+
   (setq ents (pickset:to-list (ssget) ))
   (if (setq pt-s (getpoint (@::prompt"请点击起始点:")))
       (progn
@@ -109,7 +109,7 @@
   (@::prompt "分堆排版，将选择的图形分堆后，按直线排版。")
   (setq clusters (pickset:cluster (ssget) 1))
   ;;显示分堆结果。如果不正确，重新设置间隙重排。
-  
+
   (setq pt-s (getpoint))
   ;; (setq aim-boxs (mapcar '(lambda(x)
   ;; 			   (entity:make-rectangle
@@ -129,7 +129,7 @@
        (point:to-ax (polar pt-s (angle pt-s pt-e) (* i step)))))
     (pickset:to-list ss%))
    (setq i (1+ i)))
-  
+
   (princ))
 (defun composing:group-gap ()
   (@::prompt "请选择要排版的图形:")

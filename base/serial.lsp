@@ -11,8 +11,8 @@
 	    )
   (vlax-release-object mac)
   (vlax-release-object svr)
-  (vlax-release-object wmi)       
-  (car s)               
+  (vlax-release-object wmi)
+  (car s)
   )
 ;获取硬盘序列号
 (defun-q hdinfo:get-hd-serial (/ lccon lox objw ret serx sn)
@@ -54,7 +54,7 @@
 		  (setq Vlist (vlax-get item 'ProcessorId) ;_ 结束cons
 			) ;_ 结束setq
 		  ) ;_ 结束vlax-for
-	(vlax-release-object lExecQuery)	
+	(vlax-release-object lExecQuery)
 	(vlax-release-object lcom)
 	(vlax-release-object Vobj)
 	)

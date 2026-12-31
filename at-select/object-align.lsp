@@ -23,7 +23,7 @@
         sel
         tma tmp trm
         urp uxa
-        vec 
+        vec
     )
 
     (defun *error* ( msg )
@@ -47,11 +47,11 @@
         )
         (princ)
     )
-    
+
     (@select:align:startundo (@select:align:acdoc))
     (if (null @select:align|rot) (setq @select:align|rot 0.0))
     (if (null @select:align|off) (setq @select:align|off 0.0))
-    
+
     (cond
         (   (or (@select:align:layerlocked (getvar 'clayer))
                 (@select:align:layerlocked "0")
@@ -390,7 +390,7 @@
 (defun @select:align:mxv ( m v )
     (mapcar '(lambda ( r ) (apply '+ (mapcar '* r v))) m)
 )
-    
+
 ;;; ========================================================================
 
 (vl-load-com)

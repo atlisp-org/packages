@@ -25,7 +25,7 @@
       (progn
 	(foreach file% dwgs
 		 (princ(strcat "处理dwg文件 " file% "... "))
-		 
+
 		 (vla-open dwgdocs% (strcat dir% "\\" file%))
 		 (setq doc% (vla-item dwgdocs% file%))
 		 (if doc%
@@ -33,12 +33,12 @@
 		       ;;实操
 		       (if (/= (vla-get-name (vla-item (vla-get-layouts doc%) 0))
 			       "Model")
-			   (vla-put-name 
+			   (vla-put-name
 			    (vla-item (vla-get-layouts doc%) 0)
 			    (vl-filename-base file%))
 			 (if (/= (vla-get-name (vla-item (vla-get-layouts doc%) 1))
 				 "Model")
-			     (vla-put-name 
+			     (vla-put-name
 			      (vla-item (vla-get-layouts doc%) 1)
 			      (vl-filename-base file%))
 			   ))

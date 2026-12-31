@@ -6,7 +6,7 @@
 
 (@:def-pkg '((:name . "structure-tools")
         (:TIER . "vendor")
-        (:LOCALE . "CHS") 
+        (:LOCALE . "CHS")
         (:OPENSOURCE . 0)
 	     (:full-name . "结构计算工具集")
 	     (:author . "网络收集")
@@ -20,4 +20,4 @@
 
 ;; Local variables:
 ;; coding: gb2312
-;; End: 
+;; End:

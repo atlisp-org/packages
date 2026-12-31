@@ -15,7 +15,7 @@
 		(nth (atoi (get_tile "ctbName")) list-ctb))
   (done_dialog))
 (setq list-ctb '())
-(defun @:set-ctb (/ path-ctb fn dcl_fp update-ctb-dialog) 
+(defun @:set-ctb (/ path-ctb fn dcl_fp update-ctb-dialog)
   "选择打印样式表。"
   (defun update-ctb-dialog ()
     (@:set-config 'base:ctb
@@ -55,7 +55,7 @@
 		       (- (length list-ctb)
 			  (length (member (@:get-config 'base:ctb)
 					  list-ctb)))))
-  
+
   (action_tile "accept" "(update-ctb-dialog)")
   (start_dialog)
   (unload_dialog dcl_id)
@@ -87,7 +87,7 @@
 			  (strcat (getvar "roamablerootprefix") "Plotters\\PMP Files\\VitalPDFzw.pmp"))
 	    (vl-file-copy (strcat (@:package-path "base") "VitalPDFzw.pc5")
 			  (strcat (getvar "roamablerootprefix") "Plotters\\VitalPDFzw.pc5"))
-	    
+
 	    (sleep 3)))))
    (is-gcad
     (if (null (and
@@ -102,7 +102,7 @@
 			    (strcat (system:dir (getvar "roamablerootprefix")) "Plot\\VitalPDFg.pc3"))
 	      )
 	  (progn
-	    (@::load-module 'pkgman)	      
+	    (@::load-module 'pkgman)
 	    (@::down-pkg-file (@:uri) "base/VitalPDFg.pc3" @:*edition*)
 	    (@::down-pkg-file (@:uri) "base/VitalPDFg.pmp" @:*edition*)
 	    (@::alert "下载PDF打印配置文件，请稍候...")
@@ -110,7 +110,7 @@
 			  (strcat(system:dir  (getvar "roamablerootprefix")) "Plot\\PMP\\VitalPDFg.pmp"))
 	    (vl-file-copy (strcat (@:package-path "base") "VitalPDFg.pc3")
 			  (system:dir (strcat (getvar "roamablerootprefix")) "Plot\\VitalPDFg.pc3"))
-	    
+
 	    (sleep 3)))))
    ((null (and
 	       (findfile (strcat (getvar "roamablerootprefix") "Plotters\\VitalPDF.pc3"))
@@ -132,21 +132,21 @@
 			  (strcat (getvar "roamablerootprefix") "Plotters\\PMP Files\\VitalPDF.pmp"))
 	    (vl-file-copy (strcat (@:package-path "base") "VitalPDF.pc3")
 			  (strcat (getvar "roamablerootprefix") "Plotters\\VitalPDF.pc3"))
-	    
+
 	    (sleep 3)))))
-  
+
   (cond
    (is-zwcad (setq path-ctb (strcat (getvar "roamablerootprefix") "Printstyle\\")))
    (is-gcad (setq path-ctb (strcat (getvar "roamablerootprefix") "PrintStyles\\")))
    (t (setq path-ctb (strcat (getvar "roamablerootprefix") "Plotters\\Plot Styles\\"))))
-  
+
   (if (null (findfile (strcat path-ctb (@:get-config 'base:ctb))))
       (progn
 	(princ (strcat "没有发现打印样式表文件: " (@:get-config 'base:ctb) "\n 将使用 monochrome.ctb."))
 	(@:set-config 'base:ctb "monochrome.ctb")
 	))
-  
-  
+
+
   (push-var nil)
   (setvar "filedia" 0)
   ;;(command "ucs" "w")
@@ -171,7 +171,7 @@
       )
   (pop-var))
 
-(defun plot:to-dev ( tufu zongheng p1 p2 
+(defun plot:to-dev ( tufu zongheng p1 p2
 		    / minpoint maxpoint oldosmode )
   "打印到设备。参数： 图幅 纵横 第一点 第二点 输出文件名。"
   (push-var nil)
@@ -181,7 +181,7 @@
   (setq minpoint (list (min (nth 0 p1) (nth 0 p2))
 		       (1- (min (nth 1 p1) (nth 1 p2)))
 		       0))
-  
+
   (setq maxpoint (list (1+ (max (nth 0 p1) (nth 0 p2)))
 		       (max (nth 1 p1) (nth 1 p2))
 		       0))

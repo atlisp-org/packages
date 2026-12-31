@@ -43,15 +43,15 @@
   )
 
 (defun try-str-sort (lst n / a b lst-ret str_ac str_sort strs)
-  (setq 
+  (setq
    strs(mapcar '(lambda(x)(nth n x))lst)
    str_ac(mapcar 'cons strs lst)
    str_sort(acad_strlsort strs)
    )
   (if str_sort
-      (progn 
+      (progn
 	(while(setq a(car str_sort))
-	  (setq 
+	  (setq
 	   str_sort(cdr str_sort)
 	   b(assoc a str_ac)
 	   n(vl-position b str_ac);寻找索引
@@ -73,14 +73,14 @@
 					;(command"shell" "copy C:\\Windows\\System32\\vbscript.dll C:\\Windows\\")
 	(command"shell" "regsvr32 vbscript.dll")
 	(setq reg (vlax-create-object "vbscript.regexp"))
-	(if (null reg) 
-	    (progn 
+	(if (null reg)
+	    (progn
 	      (setq file32 "C:\\Windows\\System32\\vbscript.dll"
 		    file "C:\\Windows\\System\\vbscript.dll"
 		    vbsfile32(findfile file32)
 		    vbsfile(findfile file)
 		    )
-	      (cond 
+	      (cond
 		((and vbsfile32 (null vbsfile))(vl-file-copy vbsfile32 file))
 		((and vbsfile (null vbsfile32))(vl-file-copy vbsfile file32))
 		)
@@ -98,13 +98,13 @@
   (vlax-put-property reg 'pattern str2);lisp \\
   ;; 	1.(vlax-invoke-method reg 'test str)判断字符串是否与正则表达式匹配
   (if (vlax-invoke-method reg 'test str1)
-      ;; 	2.(vlax-invoke-method reg 'Execute str)生成匹配集合	  
+      ;; 	2.(vlax-invoke-method reg 'Execute str)生成匹配集合
       (progn (setq matchcollect (vlax-invoke-method reg 'Execute str1))
-	     ;; 	3.打印匹配的每个集合元素的value		
+	     ;; 	3.打印匹配的每个集合元素的value
 	     (vlax-for match_item matchcollect (setq lst(cons(eval (vlax-get-property match_item 'value))lst)))
 	     )
       )
-	;;; 	4.替换匹配的值	(vlax-invoke-method reg 'Replace str "replace")	生成str副本  	
+	;;; 	4.替换匹配的值	(vlax-invoke-method reg 'Replace str "replace")	生成str副本
   (setq lst(reverse lst))
   (if bull
       (setq lst(vlax-invoke-method reg 'Replace str1 str3)))

@@ -87,7 +87,7 @@
   (foreach n% dxf-common
 	   (if (= name (cdr n%))
 	       (setq dxf (car n%))))
-  (if dxf 
+  (if dxf
       (@:stat-entity dxf nil)))
 
 (defun @:menu-stat-text (/ ssfilter)
@@ -104,14 +104,14 @@
   (if @:tmp-stat-result (stat:draw)))
 
 (defun @stat:telec-equip ()
-  (@::prompt (strcat 
+  (@::prompt (strcat
 	   "统计电气设备。用于天正电气带计算机名的设备块。"))
   (setq @:tmp-stat-result  ;; 统计结果
 	(stat:stat         ;; 统计函数
 	 (mapcar (function
 		  (lambda (x) ;; 匿名函数：从选择集列表中取出要统计的项。
 		    (car
-		     (string:to-list 
+		     (string:to-list
 		      (block:get-effectivename x)
 		      "(")
 		     ))) ;; 示例: 从图元取出图名。
@@ -125,7 +125,7 @@
 	    (62 . "颜色号")
 	    (48 . "线型比例")
 	    (40 . "半径"))))
-      
+
 (defun @stat:region-by-layer ()
   (@::prompt (strcat "按不同的图层统计面域的面积。"))
   (setq @:tmp-stat-result

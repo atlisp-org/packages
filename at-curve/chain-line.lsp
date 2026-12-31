@@ -1,9 +1,9 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; This file was created by @lisp DEV-tools
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; define a first config item  'at-line:first for package at-line 's configitem first 
+;; define a first config item  'at-line:first for package at-line 's configitem first
 ;(@:define-config 'at-line:first "I'm th default value for at-line:first" "This Item 's Explain.")
-;; (@:get-config 'at-line:first) 
+;; (@:get-config 'at-line:first)
 ;; (@:set-config 'at-line:first  "New Value")
 ;; Add menu in @lisp panel
 (defun at-curve:link-end (/ segments segment-pts)
@@ -18,7 +18,7 @@
 				 (list (car (line:get-lwpoints x))
 				       (last (line:get-lwpoints x))))))
 			    segments))
-  
+
   (entity:make-lwpline-bold (at-curve::left-points segment-pts) nil 0 0 0)
   (entity:make-lwpline-bold (at-curve::right-points segment-pts) nil 0 0 0)
   )

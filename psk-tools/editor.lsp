@@ -97,7 +97,7 @@
 ;;;                   (setq rt (p-bst-find p bst 0.1))
 ;;;                 )
 ;;;               )
-               
+
 	       (if
 		 (and rt
 		      (= 1 (length rt))
@@ -375,22 +375,22 @@
 )
 
 ;; 将指定直线设置为管口
-(defun c:port (/ en serv) 
-  (if 
-    (and 
+(defun c:port (/ en serv)
+  (if
+    (and
       (setq en (entsel "\n选择接管:"))
-;;;      (setq serv (p-getkword1 
+;;;      (setq serv (p-getkword1
 ;;;                   "选择服务介质"
 ;;;                   $psk-services
 ;;;                   "CHS"
 ;;;                 )
 ;;;      )
-      (setq serv (getstring 
+      (setq serv (getstring
                    "选择服务介质"
                    )
       )
     )
-    (p-xprop-set 
+    (p-xprop-set
       (car en)
       "PSK-PORT"
       (list (cons "SERV" serv))
@@ -653,17 +653,17 @@
 ;;;((".TYPE" . "DUCT-RECT") ("SERV" . "SE") ("W" . 500) ("H" . 320) ("ERF" . 0.8) ("EL") ("AL"))
 (defun psk-get-createvalue (tp / e r v)
   (p-get $psk-path-createvaluelast tp)
-;;;  (setq r                         (p-get $psk-path-createvaluelast tp) 
-;;;        r                         (mapcar (function list) r) 
-;;;        $psk-path-createvaluelast (p-set 
+;;;  (setq r                         (p-get $psk-path-createvaluelast tp)
+;;;        r                         (mapcar (function list) r)
+;;;        $psk-path-createvaluelast (p-set
 ;;;                                    $psk-path-createvaluelast
 ;;;                                    (cons ".TYPE" tp)
 ;;;                                  )
-;;;        r                         (mapcar 
-;;;                                    (function 
-;;;                                      (lambda (e) 
-;;;                                        (if 
-;;;                                          (setq v (p-get 
+;;;        r                         (mapcar
+;;;                                    (function
+;;;                                      (lambda (e)
+;;;                                        (if
+;;;                                          (setq v (p-get
 ;;;                                                    $psk-path-createvaluelast
 ;;;                                                    (car e)
 ;;;                                                  )
@@ -676,8 +676,8 @@
 ;;;                                    r
 ;;;                                  )
 ;;;  )
-;;;  (if (wcmatch tp "DUCT*") 
-;;;    (p-set 
+;;;  (if (wcmatch tp "DUCT*")
+;;;    (p-set
 ;;;      r
 ;;;      (cons "SERV" (p-get $psk-path-createvaluelast "SERVD"))
 ;;;    )
@@ -852,7 +852,7 @@
               )
             )
           )
-          
+
           (setq old (p-setvars (list (cons 'clayer $addnew-layer))))
           (if (wcmatch (psk-comp-gettype comp) "DUCT*")
             (psk-create-ductvert
@@ -874,7 +874,7 @@
           (p-setvars old)
         )
       )
-      
+
       (list rt (propertybag-result rt))
     )
   )

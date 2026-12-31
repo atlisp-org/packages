@@ -1,7 +1,7 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; 这是使用开发工具 dev-tools 自动创建的程序源文件 
+;; 这是使用开发工具 dev-tools 自动创建的程序源文件
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; 定义配置项 'at-planning:first 用于 应用包 at-planning 的 第一个配置项 first 
+;; 定义配置项 'at-planning:first 用于 应用包 at-planning 的 第一个配置项 first
 (@:define-config '@planning:land-layer "用地红线,用地界线" "用地红线图层。")
 (@:define-config '@planning:building-layer "建筑轮廓" "建筑基底轮廓线图层。")
 (@:define-config '@planning:green-layer "绿地线" "绿地图层。")
@@ -15,13 +15,13 @@
 (@:define-config '@planning:greening-rate-limit 20 "绿地率限值")
 (@:define-config '@planning:floor-num 3 "建筑层数，当没有给出建筑面积时，按占地面积x层数计入总面积")
 
-;; 向系统中添加菜单 
+;; 向系统中添加菜单
 (@:add-menus
  '("规划"
    ("规划设置"(at-planning:setup))
    ("指定范围"(at-planning:set-range))
    ("生成绿地"(at-planning:gen-greenland))
-   
+
    ("用地面积"(at-planning:land-area))
    ("绿地面积" (at-planning:area-of-green))
    ("填充物件" (at-planning:hatch-zone))
@@ -81,7 +81,7 @@
 					))))
 	(setq @planning:*greening-area* (mapcar '(lambda(x)(vla-get-area (e2o x))) green-curve))
 	(setq @planning:*green-all-area* (at-planning:sum @planning:*greening-area*))
-	
+
 	;; 林荫车位折减
 	(setq lst-car (pickset:to-list
                        (ssget"w" at-planning:range-pt1 at-planning:range-pt2
@@ -333,11 +333,11 @@
 		     (list "其中：地下" "个" (itoa @planning:*parking-underground*) "")
 		     )))
 		  '(0 0 0))
-      
+
       )))
 (defun at-planning:input (/  res)
   (@::help "需要手动输入总图中无法计算的数据")
-  (setq res 
+  (setq res
 	(ui:input
 	 "建筑数据"
 	 (list (list "地上建筑面积" (if @planning:*building-overground-area*  @planning:*building-overground-area* 0.0))
@@ -351,7 +351,7 @@
    (setq @planning:*plot-area* (cdr (assoc "计容面积" res)))
    (setq @planning:*parking-underground* (cdr (assoc "地下车位数" res)))
    ))
-  
+
 (defun at-planning:gen-greenland ()
   (@::help "在点击位置生成闭合的绿地曲线")
   (command  "boundary" (getpoint) "")

@@ -1,11 +1,11 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; 这是使用开发工具 dev-tools 自动创建的程序源文件 
+;; 这是使用开发工具 dev-tools 自动创建的程序源文件
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; 定义配置项 'at-structure:first 用于 应用包 at-structure 的 第一个配置项 first 
+;; 定义配置项 'at-structure:first 用于 应用包 at-structure 的 第一个配置项 first
 ;;(@:define-config 'at-structure:first "我是配置项 at-structure:first 的值" "这个配置项的用途说明。")
 ;; (@:get-config 'at-structure:first) ;; 获取配置顶的值
 ;; (@:set-config 'at-structure:first  "新设的值") ;; 设置配置顶的值
-;; 向系统中添加菜单 
+;; 向系统中添加菜单
 (@:add-menu "结构工具" "动态查面积" "(at-structure:query-steelbar)" )
 (@:add-menu "结构工具" "查钢筋面积" "(at-structure:menu-get-area)" )
 (@:add-menu "结构工具" "画点钢筋" "(at-structure:menu-draw-one-rebar)" )
@@ -52,16 +52,16 @@
     (setq nxd (string:parse-by-lst steelbar-str '("%%132" "%%130" "%%131"))) ;;钢筋符号
     (if (= 2 (length nxd )) ; nxd = (list 根数  直径)
 	(cons * (list (if (= "" (car nxd)) 1.0 (atof (car nxd))) 0.25 pi (atof (cadr nxd)) (atof (cadr nxd))))))
-  (setq steelbar-str (vl-string-left-trim "GN BTXY&:" steelbar-str)) 
+  (setq steelbar-str (vl-string-left-trim "GN BTXY&:" steelbar-str))
   (if (vl-string-search "@" steelbar-str)
       (progn;; 箍筋/板筋/墙筋
 	(setq steelbar-lst  (string:parse-by-lst steelbar-str '("@"))) ;; 间距符号
 	(setq gujin-steel (string:parse-by-lst (car steelbar-lst) '("/")))
-	(if (setq gujin-zhishu 
+	(if (setq gujin-zhishu
 		  (cadr (string:parse-by-lst (cadr steelbar-lst) '("(" ")"))))
 	    (setq gujin-zhishu (atoi gujin-zhishu))
 	  (setq gujin-zhishu 1))
-	
+
 	(eval (cons *
 		    (cons
 		     (cons /
@@ -102,7 +102,7 @@
 	   (if (eq "" (nth 3 colu))
 	       (setq rebar-config
 		     (mapcar  'read
-			      (append 
+			      (append
 			       (string:to-list (nth 4 colu) "%%132")
 			       (string:to-list (nth 5 colu) "%%132")
 			       (string:to-list (nth 6 colu) "%%132")
@@ -136,5 +136,5 @@
 	    50 0 0.7 0 "lb")
 	   (setq pt-base (polar pt-base 0 (* 2 b)))
 	   ))
-	    
-	    
+
+

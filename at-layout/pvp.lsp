@@ -61,13 +61,13 @@
 			    "" 'xtypeOut 'xdataOut))
 	(@:skip-speak)
 	(@:prompt "请框选择目标视口:")
-	
+
 	(if (setq dist-layouts (ssget '((0 . "VIEWPORT"))))
 	    ;;清除原来的冻结状态
 	    (progn
 	      (@:cmd "vplayer" "t" "*" "S" dist-layouts "" "")
 	      (foreach dst (pickset:to-list dist-layouts)
-		       
+
 		       (vla-setXdata (e2o dst)
 				     xtypeOut xdataOut)
 		       (vla-display (e2o dst) :vlax-false)

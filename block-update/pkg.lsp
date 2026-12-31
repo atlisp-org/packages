@@ -1,4 +1,4 @@
-(@:def-pkg 
+(@:def-pkg
 '((:name . "block-update")
         (:TIER . "vendor")
   (:full-name . "块更新")
@@ -8,7 +8,7 @@
   (:locale . "CHS")
   (:category . "定向开发")
   (:required . "base")
-  (:opensource . 0) 
+  (:opensource . 0)
   (:description . "从某个文件夹中更新最新图块的定义。")
   (:url . "http://atlisp.cn")
   (:files . ("block-update"

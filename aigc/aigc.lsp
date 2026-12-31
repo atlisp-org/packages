@@ -48,19 +48,19 @@
 (defun aigc:gen-content (/ req str-req req-box fontsize ent-mtext response prompt)
   (@:help "选择一个文本，根据文本的条件和要求生成内容（测试版）")
   (@:prompt "请选择一个文本:")
-  (if 
-    (and 
+  (if
+    (and
       (setq req (car (pickset:to-list (ssget ":S" '((0 . "*text"))))))
       (setq str-req (text:remove-fmt (text:get-mtext req))))
-   
-    (progn 
+
+    (progn
       (@:load-module 'aibot)
       (setq req-box (entity:getbox req 0))
       (setq fontsize (entity:getdxf req 40))
 
-      (setq ent-mtext (entity:make-mtext 
+      (setq ent-mtext (entity:make-mtext
                         "{\\C2;正在生成内容 .... }"
-                        (polar 
+                        (polar
                           (car req-box)
                           (* 1.5 pi)
                           fontsize)
@@ -71,11 +71,11 @@
       (redraw ent-mtext)
       (setq prompt (aigc:ai-build-prompt "gen" str-req))
       (if (setq response (@:aigc prompt))
-        (progn 
+        (progn
           (aigc:ai-history-add str-req response "gen")
           (setq response (text:from-markdown response))
           (vla-put-textstring (e2o ent-mtext) response))
-        (progn 
+        (progn
           (@:prompt "生成内容被 中断。")
           (entdel ent-mtext))))
     )
@@ -114,7 +114,7 @@
       (if (ui:confirm "本地没有运行Ollama,是否部署?")
 	  (aigc:Local-deployment))
       ))
-      
+
 (defun aigc:check-drawing ()
   (@::prompt '("审查图纸中是否有不合规的地方，以及图纸分析"
 	       "如：引用标准是否过期"

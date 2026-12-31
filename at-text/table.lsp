@@ -28,7 +28,7 @@
 	   (if (= (length row)(length (car result)))
 	       (setq result (append result (list row)))
 	     (progn
-	       (setq i 0) ;;first row 
+	       (setq i 0) ;;first row
 	       (setq j 0) ;; current row
 	       (setq row-tmp '())
 	       (repeat (length (car result))
@@ -46,5 +46,5 @@
    	      "TITLE" nil
 	      (mapcar '(lambda (x) (mapcar '(lambda (y) (if (= 'ename (type y)) (entity:getdxf y 1) y)) x)) result))
   ;; (princ (mapcar '(lambda (x) (mapcar '(lambda (y) (if (= 'ename (type y)) (entity:getdxf y 1) y)) x)) result))
-	
+
   )

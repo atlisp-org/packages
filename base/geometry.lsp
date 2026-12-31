@@ -36,7 +36,7 @@
   )
 (defun geometry:ucs (base angle1)
   (command ".ucs" base (polar base angle1 10000) (polar base (+ (* 0.25 pi) angle1) 25000))
-  
+
   )
 (defun geometry:angle (segment / pt1 pt2  dist-o)
   "直线(线段)与坐标轴xyz的夹角列表"
@@ -49,7 +49,7 @@
 	 (+ (* (- (car pt2)(car pt1))(- (car pt2)(car pt1)))
 	    (* (- (cadr pt2)(cadr pt1))(- (cadr pt2)(cadr pt1)))
 	    (* (- (caddr pt2)(caddr pt1))(- (caddr pt2)(caddr pt1))))))
-  
+
   (list (/ (- (car pt2)(car pt1))
 	   dist-o)
 	(/ (- (cadr pt2)(cadr pt1))
@@ -95,7 +95,7 @@
 	(atan (/ (cadr (getvar "ucsxdir"))(car (getvar "ucsxdir"))))
 	(+ pi (atan (/ (cadr (getvar "ucsxdir"))(car (getvar "ucsxdir")))))
       )))
-     
+
 (defun geometry:point-3d->2d (pt)
   (cons (car pt)(cadr pt)))
 (defun geometry:on-segment (pt segment)
@@ -177,7 +177,7 @@
 	 )
        (reverse (cdr pp))
        )
-     )  
+     )
     )
   )
 (defun geometry:convexhull-by-graham-scan (pts / d i p0)
@@ -194,7 +194,7 @@
 	     ((< (cadr p1) (cadr p2)))
 	     ((equal (cadr p1) (cadr p2) 1e-8)
 	      (< (car p1) (car p2))
-	      ))))) 
+	      )))))
   (setq p0 (car pts)) ;根据坐标排序结果选取Y值最小，同时X最小的点作为凸包的第一个点
   ;;按极角排序
   (setq pts
@@ -210,7 +210,7 @@
   ;;构造凸包算法
   (setq pt-hull (list (cadr pts) (car pts) p0)) ;构建初始凸包点集
   (foreach curpt (cddr pts)  ;遍历剩余点
-	   (setq pt-hull (cons curpt pt-hull))  ;当前点入栈   
+	   (setq pt-hull (cons curpt pt-hull))  ;当前点入栈
 	   (while (and (caddr pt-hull)
 		       (geometry:turn-right-p (caddr pt-hull) (cadr pt-hull) curpt))
 	     (setq pt-hull (cons curpt (cddr pt-hull))) ;判断这时候的凸包前三点是否左转，如果非左转，将第二点删除
@@ -224,7 +224,7 @@
     "矢量叉积"
     (- (* (car p1) (cadr p2)) (* (car p2) (cadr p1)))
     )
-  
+
   (defun det (p1 p2 p3)
     "定义三点的行列式,即三点之倍面积"
     (+ (det2 p1 p2) (det2 p2 p3) (det2 p3 p1))
@@ -251,7 +251,7 @@
     "矢量叉积"
     (- (* (car p1) (cadr p2)) (* (car p2) (cadr p1)))
     )
-  
+
   (defun det (p1 p2 p3)
     "定义三点的行列式,即三点之倍面积"
     (+ (det2 p1 p2) (det2 p2 p3) (det2 p3 p1))

@@ -8,7 +8,7 @@
 	(setq lwpls (ssdel lwpl lwpls))
 	;;(setq lwpls (vl-remove lwpl lwpls))
 	;; 多段线的相交点
-	
+
 	(setq pts (curve:inters lwpl lwpls acExtendNone))
 	;; 对交点排序
 	(setq pts

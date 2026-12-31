@@ -34,7 +34,7 @@
    )
   (princ))
 
-   
+
    ;;  (strcat (getvar "dwgprefix")
    ;;  (vl-filename-base (getvar "dwgname"))
    ;;  "-"

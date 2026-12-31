@@ -1,11 +1,11 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; 这是使用开发工具 dev-tools 自动创建的程序源文件 
+;; 这是使用开发工具 dev-tools 自动创建的程序源文件
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; 定义配置项 'at-3d:first 用于 应用包 at-3d 的 第一个配置项 first 
+;; 定义配置项 'at-3d:first 用于 应用包 at-3d 的 第一个配置项 first
 ;; (@:define-config 'at-3d:first "我是配置项 at-3d:first 的值" "这个配置项的用途说明。")
 ;; (@:get-config 'at-3d:first) ;; 获取配置顶的值
 ;; (@:set-config 'at-3d:first  "新设的值") ;; 设置配置顶的值
-;; 向系统中添加菜单 
+;; 向系统中添加菜单
 (@:add-menu "3D相关" "选点剖切" "(at-3d:slice-by-pts)")
 (@:add-menu "3D相关" "路径剖切" "(at-3d:slice-by-route)")
 (defpackage :at-3d
@@ -13,7 +13,7 @@
   (:export :slice-by-pts
            :z-by-length
            :z-by-length-ui
-           :slice-by-route) 
+           :slice-by-route)
   )
 ;; ---- @lisp base 兼容层：老 base（无 perf/state）时安静降级 ----
 (if (not (member (type @:perf-record) '(SUBR USUBR)))
@@ -436,7 +436,7 @@ index: 序号（nil 当 1）；text: 自定义文字（nil 自动生成）；hei
   (@:help '("将一个曲面用过多个点的平面剖切"))
   (@:prompt "请选择需要剖切的曲面:")
   (setq surfaces (ssget '((0 . "surface"))))
-  
+
   (@:prompt "请选择用于剖切的控制的点:")
   (setq pts (pickset:to-list(ssget '((0 . "point")))))
   (setq slicesurfaces (mapcar 'read (ui:select-multi "请选择切面方式"
@@ -501,7 +501,7 @@ index: 序号（nil 当 1）；text: 自定义文字（nil 自动生成）；hei
 	 (if (eq "SURFACE" (entity:getdxf (entlast) 0))
 	     (setq surfaces (ssadd (entlast) surfaces)))
 	 (setq sec-planes (append sec-planes (list surface-yz)))))
-   
+
    (if (member 3 slicesurfaces)
        (progn
 	 (command "slice" surfaces "" "3"
@@ -529,7 +529,7 @@ index: 序号（nil 当 1）；text: 自定义文字（nil 自动生成）；hei
 	     (setq surfaces (ssadd (entlast) surfaces)))
 	 (if surface-vr
 	     (setq sec-planes (append sec-planes (list surface-vr))))))
-   
+
    )
   (if sec-planes (at-3d:annotate-planes sec-planes))
   (entdel ent-last)
@@ -542,7 +542,7 @@ index: 序号（nil 当 1）；text: 自定义文字（nil 自动生成）；hei
   (@:help '("将一个曲面用曲线路径剖切"))
   (@:prompt "请选择需要剖切的曲面:")
   (setq surfaces (ssget '((0 . "surface"))))
-  
+
   (@:prompt "请选择用于剖切的路径曲线:")
   (setq route  (car (pickset:to-list (ssget ":S" '((0 . "*line"))))))
   (setq n (getint (@:prompt "请输入分段数:")))
@@ -601,7 +601,7 @@ index: 序号（nil 当 1）；text: 自定义文字（nil 自动生成）；hei
 	 (if (= "SURFACE" (entity:getdxf (entlast) 0))
 	     (setq surfaces (ssadd (entlast) surfaces)))
 	 (setq sec-planes (append sec-planes (list surface-yz)))))
-   
+
    (if (member 3 slicesurfaces)
        (progn
 	 (command "slice" surfaces "" "3"
@@ -629,7 +629,7 @@ index: 序号（nil 当 1）；text: 自定义文字（nil 自动生成）；hei
 	     (setq surfaces (ssadd (entlast) surfaces)))
 	 (if surface-vr
 	     (setq sec-planes (append sec-planes (list surface-vr))))))
-   
+
    )
   (if sec-planes (at-3d:annotate-planes sec-planes))
   (entdel ent-last)

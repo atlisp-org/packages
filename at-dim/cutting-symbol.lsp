@@ -101,10 +101,10 @@
       (setq pt0 (getpoint pt0 (@:speak"指定起点：")))
     )
   (@:prompt (strcat "\n指定箭头方向,或符号:<" cutn  ">,右键向视"))
-  
+
   (setq l0
 	(entity:putdxf
-	 (entity:putdxf 
+	 (entity:putdxf
 	  (entity:make-line pt0 pt0)
 	  62 8)
 	 6 "DASHED"))
@@ -126,12 +126,12 @@
 	  0 0)
 	 62 4)
 	)
-  
+
   (setq cuttext1
 	(entity:make-text cutn   pt0 (* cscale 4)  0 0.8 0  "MM"))
   (xdata:put cuttext1 "CUTNUMBER" cutn)
-  
-  
+
+
   (entmake (cdr (entget cutline1)))
   (setq cutline2 (entlast))
   (entmake (cdr (entget cuttext1)))
@@ -182,7 +182,7 @@
 	       (entdel l0)
 	       (setq cutdetail-text
 		     (entity:make-text (strcat cutn "-"cutn ) data (* cscale 4)  0 0.8 0  "MM"))
-	       
+
 	       (setq box (text:box cutdetail-text))
 	       (setq cutdetail-l1
 		     (entity:make-lwpolyline
@@ -204,9 +204,9 @@
 				  (* cscale 1)))
 			      (list (car box)(cadr box)))
 		      nil
-		      0 
+		      0
 		      0 0))
-	       
+
 	       )
 	      ((= cutmode 2)
 	       (setq loopit nil)
@@ -216,7 +216,7 @@
 	       (entdel l0)
 	       (setq cutdetail-text
 		     (entity:make-text (strcat cutn"-"cutn) data (* cscale 4)  0 0.8 0  "MM"))
-	       
+
 	       (setq box (text:box cutdetail-text))
 	       (setq cutdetail-l1
 		     (entity:make-lwpolyline
@@ -238,7 +238,7 @@
 				  (* cscale 1.5)))
 			      (list (car box)(cadr box)))
 		      nil
-		      0 
+		      0
 		      0 0))
 	       (@:prompt "\n指定插入点:")
 	       )
@@ -276,7 +276,7 @@
 		   ;; 文字位置
 		   (entity:putdxf cuttext1  11
 				  (polar pt0(m:fix-angle (- r (* 0.5 pi))) (* cscale 6)))
-		   
+
 		   (entity:putdxf cuttext1 50 (m:fix-angle (- r (* 0.5 pi))))
 		   (curve:put-points cutline2
 				     (list (polar pt(m:fix-angle(+ r pi)) (* cscale 4))
@@ -342,7 +342,7 @@
 				    (m:fix-angle r)))
 		   )
 	       ))
-	    
+
 	    ((or(= code 11) (= code 25));; 鼠标右击
 	     (if (= cutmode 1)
 		 (progn
@@ -387,7 +387,7 @@
 					     pt0
 					     (polar pt0(m:fix-angle (- r (* 0.5 pi))) (* cscale 2))
 					     (polar pt0(m:fix-angle (- r (* 0.5 pi))) (* cscale 4)))
-				       
+
 				       )
 		     (entity:putdxf cuttext1 1 (strcat cutn ))
 		     (mapcar '(lambda(x)

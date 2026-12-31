@@ -2,7 +2,7 @@
 ;;;  (if (= 'ename (type fit))
 ;;;    (setq fit (psk-comp-load fit))
 ;;;  )
-;;;  
+;;;
 ;;;  (if (= "FIT" (psk-comp-getname fit))
 ;;;    (progn
 ;;;      (setq ename (p-get fit -1)
@@ -56,7 +56,7 @@
     (progn
       (setq newp (mapcar '+ offset (p-dxf insert 10)))
       (p-entmod insert (cons 10 newp))
-      
+
       (cons offset (cdr (mapcar 'psk-port-pos ports)))
     )
   )
@@ -159,7 +159,7 @@
 
 (defun psk-create-reducer (p len a d1 d2 al prop / p1 p2 v1 v2)
   (setq
-    p1 (polar p a (/ len -2.))	
+    p1 (polar p a (/ len -2.))
     p2 (polar p a (/ len 2.))
     v1 (polar '(0 0) a -1.)
     v2 (polar '(0 0) a 1.)

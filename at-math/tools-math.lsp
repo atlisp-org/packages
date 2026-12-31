@@ -12,7 +12,7 @@
       (atof tmp)))
 (@:add-menu "数学" "∑求和" "(@m:text-sum)")
 (defun @m:text-sum ( / s1 si% ti% ename total )
-  (@::prompt 
+  (@::prompt
    "求多个数字单行文本的和。支持纯单行文本和天正文本。")
   (prompt "请选择一个或多个数字单行文本")
   (setq s1 (pickset:to-list (ssget '((0 . "text,tch_text")))))
@@ -26,7 +26,7 @@
 ;;; 数字求积
 (@:add-menu "数学" "∏求积" "(@m:text-mul)")
 (defun @m:text-mul ( / s1  ti% ename total )
-  (@::prompt 
+  (@::prompt
    "求多个数字单行文本的积。支持单行文本和天正文本。")
   (prompt "请选择一个或多个数字单行文本")
   (setq s1 (pickset:to-list (ssget '((0 . "text,tch_text")))))
@@ -40,7 +40,7 @@
 ;;; 数字求积
 (@:add-menu "数学" "算术均值" "(@m:avg)")
 (defun @m:avg ( / s1  ti% ename total )
-  (@::prompt 
+  (@::prompt
    "求多个数字单行文本的算术均值。支持单行文本和天正文本。")
   (prompt "请选择一个或多个数字单行文本")
   (setq s1 (pickset:to-list (ssget '((0 . "text,tch_text")))))
@@ -54,8 +54,8 @@
   (if (= 0 (atoi (last (@:string-to-list str "."))))
       (car (@:string-to-list str "."))
       str))
-	     
-	     
+
+
 ;;;;;;;;;;;;;;;;;;;;;;;
 ;;文本数据筛选
 (@:add-menu "数学" "数据筛选" "(@m:sx)")
@@ -103,7 +103,7 @@
 			     ">: ")))
        (setq prec (@::get-config
 				    '@::num-precision)))
-			     
+
   (setq s1 (pickset:to-list (ssget '((0 . "text")))))
   (setq s1 (vl-remove-if-not '(lambda(x)(string:numberp
 					 (entity:getdxf
@@ -119,9 +119,9 @@
   ;; (setq ti% 0)
   ;; (if (/= s1 nil)
   ;;     (progn
-  ;;       (while 
-  ;;           (<= 
-  ;;            ti% 
+  ;;       (while
+  ;;           (<=
+  ;;            ti%
   ;;            (- (sslength s1) 1)
   ;;            )
   ;;         (setq ename(ssname s1 ti%))
@@ -130,7 +130,7 @@
   ;;         (setq fn (rtos (* (atof (cdr (assoc 1 e))) num) 2 (fix prec)))
   ;;         (setq fn1 (cons 1 fn))
   ;;         (setq e (subst fn1 (assoc 1 e) e))
-          
+
   ;;         (entmod e)
   ;;         (setq ti%(+ 1 ti%))
   ;;         )
@@ -139,7 +139,7 @@
   ;; (setq s1 nil)
   (princ)
   )
-  
+
 (@:add-menu "数学" "插编号1~20" "(@:insert-numbers)")
 (defun @:insert-numbers (/ mulu-path fp% mulu% i% insert-point% page-number% zhuanye ml-ruler)
   (push-var nil)
@@ -148,7 +148,7 @@
   (setq i% 0)(setq page-number% 1)
   (setvar "osmode" 0)
   (setvar "autosnap" 0)
-  (while (< i% 20) 
+  (while (< i% 20)
     ;;(setq mulu% (@:string-to-list mulu-s% ","))
     (entity:make-text (itoa page-number%)
 		      (polar insert-point% (* 1.5 pi) (* i% 800))
@@ -184,9 +184,9 @@
     )
   (setq res-matrix '())
   (foreach matrix number-lst
-	   (if res-matrix 
+	   (if res-matrix
 	       (setq res-matrix
-		     (mapcar (read cal-symble) res-matrix 
+		     (mapcar (read cal-symble) res-matrix
 			     (mapcar
 			      '(lambda (x) (filter-num (entity:getdxf x 1)))
 			       matrix)))

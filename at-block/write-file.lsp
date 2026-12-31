@@ -3,7 +3,7 @@
   (setq cmdecho (getvar "CMDECHO"))
   (setvar "CMDECHO" 0)
   (setq path (@:path-win-format (@:get-config '@block:lib)))
-  
+
   (if (/= path nil)
       (progn
 	(if (= (substr path (strlen path) 1) "\\")
@@ -14,13 +14,13 @@
 	  )
 	(@:prompt "请选择要写出的块:")
 	(setq blk-lst
-	      (mapcar 
+	      (mapcar
 	       '(lambda(x)
 		  (entity:getdxf x 2))
 	       (pickset:to-list (ssget '((0 . "insert"))))))
 	(setq lst
 	      (vl-remove-if  '(lambda(x)
-			       (or 
+			       (or
 				(wcmatch x "`**")
 				(wcmatch x "_*")))
 			     blk-lst))
@@ -34,7 +34,7 @@
 		 )
 	)
       )
-  
+
   (setvar "CMDECHO" cmdecho)
   (princ)
   )

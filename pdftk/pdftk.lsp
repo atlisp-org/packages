@@ -1,13 +1,13 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; This file was created by @lisp DEV-tools
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; define a first config item  'pdftk:first for package pdftk 's configitem first 
+;; define a first config item  'pdftk:first for package pdftk 's configitem first
 (@:define-config 'pdftk:stamp "D:\\Design\\standard\\stamp.pdf" "用于加为戳记的pdf文件")
 (@:define-config 'pdftk:background "D:\\Design\\standard\\background.pdf" "用于作为水印的pdf文件。被加水印的PDF文件须为透明背景。")
 (@:define-config 'pdftk:pre-folder "D:\\" "选择pdf文件路径时，最后一次操作的文件位置。")
 (if (null (findfile (@:get-config 'pdftk:stamp)))
     (@::mkdir (@::path (vl-filename-directory(@:get-config 'pdftk:stamp)))))
-;; (@:get-config 'pdftk:first) 
+;; (@:get-config 'pdftk:first)
 ;; (@:set-config 'pdftk:first  "New Value")
 ;; Add menu in @lisp panel
 (@::add-menus '("PDF相关"
@@ -26,11 +26,11 @@
 	       ))
 (or @:enable-start
     (@:check-pgp)
-    (@:patch-pgp) 
+    (@:patch-pgp)
     )
 (defun pdftk:setup (/ res)
   "pdf tools"
-  (setq res 
+  (setq res
 	(ui:input "配置信息"
 		  (mapcar '(lambda (x) (list (strcase (vl-symbol-name (car x)) T)(cadr x)(cddr x)))
 			  (vl-remove-if '(lambda (x) (not (wcmatch (vl-symbol-name (car x)) "PDFTK:*")))
@@ -124,12 +124,12 @@
 					     "-" filename-bk))))
 		(sleep 1))
 	    )
-	
+
 	(if (findfile file-bk)(vl-file-delete file-bk))
 	(if (findfile file-blk-utf8)(vl-file-delete file-bk-utf8))
 	(if (findfile (strcat folder "\\" filetmp))
 	    (vl-file-delete (strcat folder "\\" filetmp)))
-	
+
 	(setvar "cmdecho" 1)
 	(if (findfile  (strcat folder "\\..\\"))
 	    (system:explorer (strcat folder "\\..\\" )))
@@ -167,7 +167,7 @@
 		 " /MIN /B  "
 		 @:*prefix* app
 		 " \"" pdf-filename "\" "
-		 "burst " 
+		 "burst "
 		 ))
 	(setvar "cmdecho" 1)
 	))
@@ -199,9 +199,9 @@
 		      (ui:select-multi "请选择用户权限:" (mapcar '(lambda (x) (strcat (car x) ": " (last x))) permission))))
 	(if (null permissions)
 	    (setq permissions '("")))
-	
+
 	(while (and pw
-		    (or 
+		    (or
 		     (not (eq (cdr (assoc "所有者密码:" pw))(cdr (assoc "所有者密码2:" pw))))
 		     (not (eq (cdr (assoc "用户密码:" pw))(cdr (assoc "用户密码2:" pw))))))
 	  (alert "请注意所有者或用户的两次输入必须相同。所有者和用户的密码可以不同。")

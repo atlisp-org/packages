@@ -1,7 +1,7 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; 这是使用开发工具 dev-tools 自动创建的程序源文件 
+;; 这是使用开发工具 dev-tools 自动创建的程序源文件
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; 定义配置项 'at-arch:first 用于 应用包 at-arch 的 第一个配置项 first 
+;; 定义配置项 'at-arch:first 用于 应用包 at-arch 的 第一个配置项 first
 (@:define-config '@arch:parking-blk "车位*,*车位*,机械车位*,*机械停车*,停车位*" "车位图块名(支持通配符，多个用逗号分隔)")
 (@:define-config '@arch:parking-layer "*停车位*,*车位*" "车位所在图层(支持通配符，多个用逗号分隔)；用于识别命名不规范的块")
 (@:define-config '@arch:parking-size "2200,3700,4600,6200" "车位识别尺寸范围：最小宽,最大宽,最小深,最大深(单位同图纸)")
@@ -19,7 +19,7 @@
 
 ;; (@:get-config 'at-arch:first) ;; 获取配置顶的值
 ;; (@:set-config 'at-arch:first  "新设的值") ;; 设置配置顶的值
-;; 向系统中添加菜单 
+;; 向系统中添加菜单
 (@:add-menus
  '(("@建筑"
     ("建筑设置" "(at-arch:setup)" )
@@ -572,7 +572,7 @@ return: alist：\"code\" 编号 / \"name\" 名称 / \"useArea\" 使用面积 /
   (if (null spaces)
       (setq spaces (ssget "x" (list '(0 . "TCH_SPACE") (cons other code)))))
   (if spaces
-      (progn 
+      (progn
 	(if(setq corner (entity:getbox (ssname spaces 0) 100))
 	    (command "zoom" "w" (car corner) (cadr corner)))
 	(princ (strcat "选中房间的总净面积："
@@ -976,7 +976,7 @@ pt: 表格插入点(nil 不出表)；csvfile: 不合规清单路径(nil 不写�
   (setq s1
 	(vl-remove-if-not
 	 '(lambda(x)
-	   (and 
+	   (and
 	    (equal
 	     (entity:getdxf x 41)
 	     (entity:getdxf ent1 41)

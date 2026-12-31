@@ -560,7 +560,7 @@
 ;; 确保指定图层存在并返回，不存在时使用conf参数进行图层的创建
 ;;;(defun p-layer-get (name conf / layer layers)
 ;;;  (setq layers (vla-get-layers (vla-get-activedocument (vlax-get-acad-object))))
-;;;  
+;;;
 ;;;  (if (vl-catch-all-error-p
 ;;;	(setq layer
 ;;;	       (vl-catch-all-apply
@@ -576,15 +576,15 @@
 ;;;
 ;;;      (p-linetype-get (cadr conf))
 ;;;      (vl-catch-all-apply 'vla-put-linetype (list layer (cadr conf)))
-;;;      
+;;;
 ;;;      (vl-catch-all-apply 'vla-put-lineweight (list layer (* 100 (atof (caddr conf)))))
-;;;      
+;;;
 ;;;      (if (and (not (null (nth 3 conf)))
 ;;;	       (= "FALSE" (strcase (nth 3 conf)))
 ;;;	  )
 ;;;	(vl-catch-all-apply 'vla-put-plottable (list layer :vlax-false))
 ;;;      )
-;;;      
+;;;
 ;;;      (vl-catch-all-apply 'vla-put-description (list layer (nth 4 conf)))
 ;;;      ;;(vl-catch-all-apply 'vla-put-plotstylename (list layer (nth 4 conf)))
 ;;;    )
@@ -2103,7 +2103,7 @@
 )
 
 
-;; 
+;;
 (defun p-directory-make	(folder / folders cur)
   (setq	folder	(vl-string-trim "\\/" folder)
 	folders	(p-string-tokenize folder "\\/")

@@ -480,7 +480,7 @@
                     )
                 )
             )
-            
+
             (while (not (member dclflag '(1 0)))
                 (cond
                     (   (not (new_dialog "numinc" dclID))
@@ -496,11 +496,11 @@
                         )
                     )
                     (   (eval (read (vl-list->string '(40 110 117 109 105 110 99 58 109 105 115 99 41))))
-                        
+
                         ;;-----------------------------------------------------------------------------------------------;;
                         ;;                                        Top of Dialog                                          ;;
                         ;;-----------------------------------------------------------------------------------------------;;
-                     
+
                         (set_tile "dyn-flg" dyn-flg)
                         (action_tile "dyn-flg" "(setq dyn-flg $value)")
 
@@ -526,13 +526,13 @@
                                 )
                             )
                         )
-                     
+
                         ;;-----------------------------------------------------------------------------------------------;;
                         ;;                                     Right 格式设置 Panel                                    ;;
                         ;;-----------------------------------------------------------------------------------------------;;
-                     
+
                         (@text:inc:makelist "txt-lay" _layers)
-                     
+
                         (set_tile "txt-lay"
                             (itoa
                                 (cond
@@ -546,7 +546,7 @@
                         ;;-----------------------------------------------------------------------------------------------;;
 
                         (@text:inc:MakeList "txt-sty" _styles)
-                     
+
                         (set_tile "txt-sty"
                             (itoa
                                 (cond
@@ -576,9 +576,9 @@
                             txt-sty
                         )
                         (action_tile "txt-sty" "(txt-sty-fun (setq txt-sty (nth (atoi $value) _styles)))")
-                     
+
                         ;;-----------------------------------------------------------------------------------------------;;
-                     
+
                         (@text:inc:MakeList "txt-aln" (if (= "obj-mtx" obj-typ) _Attachment _Alignment))
 
                         (set_tile "txt-aln"
@@ -634,7 +634,7 @@
                         )
                         (mode_tile  "txt-sze" (atoi txt-bst))
                         (mode_image "txt-pik" (atoi txt-bst))
-                     
+
                         (action_tile "txt-bst"
                             (vl-prin1-to-string
                                 (quote
@@ -715,7 +715,7 @@
                                             (mode_tile  "msk-trn" 1)
                                             (mode_color "msk-col" -15)
                                         )
-                                    )      
+                                    )
                                 )
                             )
                             msk-use
@@ -823,7 +823,7 @@
                         ;;-----------------------------------------------------------------------------------------------;;
 
                         (@text:inc:makelist "bor-lay" _layers)
-                     
+
                         (set_tile "bor-lay"
                             (itoa
                                 (cond
@@ -875,7 +875,7 @@
                         ;;-----------------------------------------------------------------------------------------------;;
                         ;;                                    Bottom-Middle Array Panel                                  ;;
                         ;;-----------------------------------------------------------------------------------------------;;
-                     
+
                         (set_tile "arr-use" arr-use)
                         (
                             (setq arr-use-fun
@@ -923,7 +923,7 @@
                         (action_tile "arr-use" "(arr-use-fun (setq arr-use $value))")
 
                         ;;-----------------------------------------------------------------------------------------------;;
-                     
+
                         (set_tile "arr-qty" arr-qty)
                         (action_tile "arr-qty" "(setq arr-qty $value)")
 
@@ -952,7 +952,7 @@
                             )
                             arr-typ
                         )
-                     
+
                         (foreach tile
                            '(
                                 "arr-aln"
@@ -989,7 +989,7 @@
                                     )
                                 )
                             )
-                        )                                            
+                        )
 
                         (
                             (setq blk-scl-fun
@@ -1023,7 +1023,7 @@
                                                 ScaleVars
                                             )
                                         )
-                                    ) 
+                                    )
                                 )
                             )
                         )
@@ -1038,7 +1038,7 @@
                             (setq obj-typ "obj-txt")
                         )
                         (set_tile obj-typ "1")
-                     
+
                         (
                             (setq obj-typ-fun
                                 (lambda ( typ )
@@ -1156,7 +1156,7 @@
                             )
                             (action_tile tile "(obj-typ-fun (setq obj-typ $key))")
                         )
-                     
+
                         (if _blocks
                             (progn
                                 (@text:inc:makelist "blk-nme" (setq blocks (mapcar 'car _blocks)))
@@ -1449,7 +1449,7 @@
                                         )
                                     )
                                 )
-                            )  
+                            )
                         )
                     )
                     (   (= 4 dclflag)
@@ -1565,7 +1565,7 @@
                             )
                         )
                     )
-                    
+
                     (setq prop
                         (if
                             (and
@@ -1581,7 +1581,7 @@
                         (setq mtx-bak :vlax-true)
                         (setq mtx-bak :vlax-false)
                     )
-                    
+
                     (setq create-obj
                         (cond
                             (   (= "obj-txt" obj-typ)
@@ -1643,7 +1643,7 @@
                                             )
                                         )
                                     )
-                                    
+
                                     (vla-put-backgroundfill obj mtx-bak)
                                     obj
                                 )
@@ -1676,7 +1676,7 @@
                             (= "1" bor-enc)
                             (= "bor-off" bor-typ)
                             off-ed1#
-                        )                       
+                        )
                         (setq off-ed1# (* txt-sze# (1- off-ed1#)))
                     )
 
@@ -1697,7 +1697,7 @@
                             bor
                         )
                     )
-                    
+
                     (cond
                         (   (= "1" arr-use)
                             (if (setq p1 (getpoint "\n指定阵列基点: "))
@@ -1764,7 +1764,7 @@
                                         (setq p1 (mapcar '+ p1 v1))
                                     )
                                 )
-                            )        
+                            )
                         )
                         (   (= "1" dyn-flg)
                             (while (/= 5 (car (setq gr (grread t 13 0)))))
@@ -1777,7 +1777,7 @@
                                 )
                                 (setq bor (create-bor obj prop))
                             )
-                         
+
                             (princ
                                 (setq msg
                                     (strcat
@@ -1850,7 +1850,7 @@
 
                                                     (vla-delete obj)
                                                     (if bor (vla-delete bor))
-                                                 
+
                                                     (while
                                                         (setq ent
                                                             (@text:inc:selectif "\n选择曲线 : <退出>: "
@@ -1983,7 +1983,7 @@
 
                                                     (vla-delete obj)
                                                     (if bor (vla-delete bor))
-                                                 
+
                                                     (@text:inc:increment symb inc-str)
 
                                                     (setq obj (create-obj (cadr (grread t 13 0)) (strcat pre-str mid-str suf-str)))
@@ -2017,7 +2017,7 @@
                                                 )
                                                 (   (= g2 9)  ;; Tab
                                                     (setq txt-rot (rem (+ pi pi txt-rot) (+ pi pi)))
-                                                 
+
                                                     (if
                                                         (vl-some
                                                             (function
@@ -2072,7 +2072,7 @@
                                                             (chr 186)
                                                         )
                                                     )
-                                                 
+
                                                     (if bor
                                                         (vla-rotate bor (vlax-get-property obj prop)
                                                             (- txt-rot
@@ -2098,7 +2098,7 @@
                                                             (@text:inc:increment symb inc-str)
                                                         )
                                                     )
-                                                 
+
                                                     (setq obj (create-obj (cadr (grread t 13 0)) (strcat pre-str mid-str suf-str)))
                                                     (if
                                                         (and
@@ -2126,9 +2126,9 @@
                                                     (princ msg)
                                                 )
                                                 (   (member g2 '(13 32))  ;; Enter/Space
-                                                 
+
                                                     (vla-delete obj)
-                                                    (if bor (vla-delete bor))      
+                                                    (if bor (vla-delete bor))
                                                     nil
                                                 )
                                                 (   (princ (strcat "\n无效按键。" msg))   )
@@ -2166,7 +2166,7 @@
                                     (rtos (rem (+ 360.0 (* 180.0 (/ txt-rot pi))) 360) 2 2) (chr 186)
                                 )
                             )
-                         
+
                             (while
                                 (progn
                                     (initget
@@ -2214,7 +2214,7 @@
                                             t
                                         )
                                         (   (= "Curve" pt)
-                                                  
+
                                             (while
                                                 (setq ent
                                                     (@text:inc:selectif "\n选择曲线 : <退出>: "
@@ -2259,7 +2259,7 @@
                                             t
                                         )
                                         (   (= "rOtation" pt)
-                                         
+
                                             (setq txt-rot
                                                 (cond
                                                     (
@@ -2626,7 +2626,7 @@
 
             (setq rtn (set_tile "lst" "0"))
             (action_tile "lst"  "(setq rtn $value)")
-         
+
             (setq rtn
                 (if (= 1 (start_dialog))
                     (read (strcat "(" rtn ")"))
@@ -3111,7 +3111,7 @@
                         -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15
                         -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15 -15
                     )
-                )                
+                )
                 (mapcar 'vector_image x y x y l)
                 (setq x (mapcar '(lambda ( a ) (+ a 32)) x))
             )
@@ -3130,7 +3130,7 @@
 ;;-----------------------------------------------------------------------------------------------;;
 
 (defun @text:inc:getsavepath ( / tmp )
-    (cond      
+    (cond
         (   (setq tmp (getvar 'roamablerootprefix))
             (strcat (@text:inc:fixdir tmp) "\\Support")
         )
@@ -3814,7 +3814,7 @@
     (mapcar 'set_tile (mapcar 'vl-list->string '((100 99 108) (97 117 116)))
         (list
             (strcat
-                (vl-list->string 
+                (vl-list->string
                    '(
                         073 110 099 114 101 109 101 110
                         116 097 108 032 078 117 109 098
@@ -3969,7 +3969,7 @@
             0
         )
     )
-    
+
     (setq num (+ (distof str) (distof inc)))
 
     (if (minusp (distof str))
@@ -4061,9 +4061,9 @@
 )
 
 ;;-----------------------------------------------------------------------------------------------;;
-        
+
 (defun @text:inc:aligntocurve ( obj prp ent bor / a1 fac fl g1 g2 gr ll msg mtx p1 ur xa )
-    
+
     (setq fac
         (if (= "AcDbBlockReference" (vla-get-objectname obj))
             (progn
@@ -4079,7 +4079,7 @@
             (vla-get-height obj)
         )
     )
-    
+
     (setq msg
         (princ
             (strcat
@@ -4101,7 +4101,7 @@
             )
         )
     )
-    
+
     (while
         (progn
             (setq gr (grread t 15 0)
@@ -4191,7 +4191,7 @@
         )
     )
     (redraw)
-    fl  
+    fl
 )
 
 ;;-----------------------------------------------------------------------------------------------;;
@@ -4258,7 +4258,7 @@
                     (mapcar '/ (apply 'mapcar (cons '+ lst)) (list len len))
                 )
                 (length lst)
-            )              
+            )
         )
         (_group (vlax-get obj 'coordinates))
     )
@@ -4398,7 +4398,7 @@
 ;;-----------------------------------------------------------------------------------------------;;
 
 ;; The following function is based on code by gile
- 
+
 (defun @text:inc:gettextbox ( enx off / b h j l m n o p r w )
     (if
         (setq l

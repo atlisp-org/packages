@@ -1,7 +1,7 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; This file was created by @lisp DEV-tools
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; define a first config item  'at-dim:first for package at-dim 's configitem first 
+;; define a first config item  'at-dim:first for package at-dim 's configitem first
 (@:define-config '@dim:layer "dim-coor" "标注图层，为空时为当前图层")
 (@:define-config '@dim:arrow "" "箭头样式")
 (@:define-config '@dim:units 3 "标注精度，小数位")
@@ -24,7 +24,7 @@
 (@:define-config '@dim:slope-font "complex" "选线标斜率文字样式字体")
 (@:define-config '@dim:slope-dimstyle "坡度标注" "选线标斜率标注样式名")
 (@:define-config '@dim:slope-dimstyle-template "((70 . 0) (3 . \"\") (41 . 5.0) (42 . 0.625) (43 . 3.75) (44 . 1.25) (73 . 0) (74 . 0) (77 . 1) (78 . 8) (140 . 5.0) (141 . 2.5) (143 . 0.0393701) (147 . 0.625) (171 . 3) (172 . 1) (271 . 0) (272 . 0) (274 . 3) (278 . 44) (283 . 0) (284 . 8))" "选线标斜率标注样式模板(DXF 组码 alist 字符串，供 F7 样式库复用)")
-;; (@:get-config 'at-dim:first) 
+;; (@:get-config 'at-dim:first)
 ;; (@:set-config 'at-dim:first  "New Value")
 ;; Add menu in @lisp panel
 (@:add-menu "标注" "标注设置" "(@dim:setup)" )

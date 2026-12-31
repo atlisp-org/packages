@@ -66,7 +66,7 @@
   (foreach
    wall walls
    (block:set-attributes wall
-			 (list (cons 
+			 (list (cons
 				"ORDER"
 				(itoa (setq i (1+ i))))))))
 
@@ -84,7 +84,7 @@
   (setq pr (polar ptb rot w))
   (setq a-eqs (pickset:to-list
 	     (ssget "CP"
-		    (list 
+		    (list
 		     (polar pr (- rot (* 0.5 pi)) 80)
 		     (polar pl (- rot (* 0.5 pi)) 80)
 		     (polar pl (- rot (* 0.5 pi)) 180)
@@ -92,7 +92,7 @@
 		    '((2 . "$equip$*")))))
   (setq b-eqs (pickset:to-list
 	     (ssget "CP"
-		    (list 
+		    (list
 		     (polar pr (+ rot (* 0.5 pi)) 80)
 		     (polar pl (+ rot (* 0.5 pi)) 80)
 		     (polar pl (+ rot (* 0.5 pi)) 180)
@@ -183,7 +183,7 @@
 	   (polar pt-center (* 0.25 pi) (* 1.414 44))
 	   )))
        ;;  TODO 电箱
-       
+
        ;;接线盒
        (setq pt-center2	(polar (polar pt-base 0 (if aorb dis-w
 						    (- (* 2 w) dis-w)
@@ -216,7 +216,7 @@
   ;;  (polar pt-base 4.25 2930)
   ;;  250 0 0.8 0 "LB")
   ;; 图框
-  
+
   (setq tk
 	(vla-insertblock *MS* (point:to-ax (polar pt-base 5.42698 4535))
 			 "图框-图集" 0.2 0.2 0.2 0))
@@ -225,7 +225,7 @@
   (block:set-attributes tk (list (cons "图名" (strcat "构件号: "
    						      (cdr(assoc "ORDER" (block:get-attributes wall)))
    						      " , 类型: " (entity:getdxf wall 2)))))
-  
+
   (vla-insertblock *MS* (point:to-ax pt-base)
 			 "GJ-elec-dim" 1.0 1.0 1.0 0)
   ;; A
@@ -327,5 +327,5 @@
    wall walls
    (prefabricated-building:draw-wall wall
 				     (polar pt1 0 (* (setq i (1+ i)) 12000)))
-   
+
    ))

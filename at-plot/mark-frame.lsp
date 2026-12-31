@@ -51,9 +51,9 @@
 	      (cons 43 bold)
 	      '(38 . 0.0)
 	      '(39 . 0.0)))
-  
+
   (foreach x plist
-	   (setq lst-dxf (append lst-dxf 
+	   (setq lst-dxf (append lst-dxf
 				 (list (cons 10 x)
 				       (cons 40 bold)
 				       (cons 41 bold)

@@ -114,7 +114,7 @@
       (setq r (psk-comp-idenequip comp))
       (setq r (psk-comp-iden comp))
     )
-    
+
     (if	r
       (setq done (1+ done))
       (setq skip (1+ skip))

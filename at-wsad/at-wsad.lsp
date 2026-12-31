@@ -20,7 +20,7 @@
 	    (progn
 	      (vla-explode (e2o readme-wsad))
 	      (vla-delete (e2o readme-wsad))))))
-	
+
   )
 (defun @wsad:draw-plan-example ()
   (@:help '("插入给排水平面图样例。"

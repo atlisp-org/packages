@@ -18,7 +18,7 @@
 (defun c:chain-sel ( / df en ex fl fz in l1 l2 s1 s2 sf vl )
 
     (setq fz 1e-8) ;; 点比较容差
-    
+
     (while (setq df (tblnext "layer" (not df)))
         (if
             (or
@@ -28,7 +28,7 @@
             (setq ex (cons (cons 8 (@select:chain-escape-wildcards (cdr (assoc 2 df)))) ex))
         )
     )
-    
+
     (setq sf
         (append
             (list
@@ -78,7 +78,7 @@
             )
         )
     )
-    
+
     (if (setq s1 (ssget "_X" sf))
         (if (setq en (ssget "_+.:E:S" sf))
             (progn
@@ -132,7 +132,7 @@
         )
     )
 )
-        
+
 ;;----------------------------------------------------------------------;;
 
 (vl-load-com)

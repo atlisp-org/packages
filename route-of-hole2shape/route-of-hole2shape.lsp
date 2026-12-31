@@ -201,7 +201,7 @@
       (progn
 	(setq pt-closeto (last ent-pts))
 	(setq ent-pts (reverse ent-pts)))))
-			  
+
    ;; 最近点是否与顶点重合
   (setq i -3)
   (while (and
@@ -222,7 +222,7 @@
   ;; (if (= (car (reverse ent-pts))
   ;; 	 (cadr (reverse ent-pts)))
   ;;     (setq ent-pts (reverse (cdr (reverse ent-pts)))))
-  
+
   ;; 修正 凸度
   (if (equal (apply 'min (mapcar '(lambda(x)(distance x pt-closeto)) ent-pts))
 	     0.0 0.0000001)
@@ -231,20 +231,20 @@
 	(if (route-of-hole2shape:closed-p ent-shape)
 	    (progn
 	      (if (equal 0.0 (distance pt-closeto (car ent-pts)) 0.0000001)
-		  (progn 
+		  (progn
 		    (setq ent-pts (append (cdr ent-pts)(list (car ent-pts))))
 		    (setq convexity (append (cdr convexity)(list (car convexity)))))
 		    )
 	      (setq new-convexity (append (list 0) convexity (list 0)))
 	      (setq new-pts (append (list pt-c pt-closeto) ent-pts )))
-	  (progn 
+	  (progn
 	    (setq new-convexity (append (list 0) convexity))
 	    (setq new-pts (append (list pt-c pt-closeto) (reverse (cdr (reverse ent-pts))))))))
       (progn
 	(setq new-convexity
 	      (if (= 0 (last convexity))
 		  (setq convexity (append (list 0 0) convexity (list 0)))
-		(progn 
+		(progn
 		  (setq O (curve:bulge2O (last ent-pts)(car ent-pts)(last convexity)))
 		  (setq convexity
 			(append (list 0)
@@ -305,7 +305,7 @@
 	  (setq off offset))
 	(o2e(car (vlax-safearray->list(vlax-variant-value (vla-Offset (e2o ent) off))))))
     (o2e(vla-copy (e2o ent)))))
-  
+
 
 ;; 点到曲线的最小距离点
 (defun route-of-hole2shape:pt-closeto-curve (pt ent)
@@ -421,15 +421,15 @@
   (foreach x  (pickset:to-list
 	       (ssget "x" (list '(0 . "lwpolyline")
 				(cons 8 (@:get-config 'ROUTE-OF-HOLE2SHAPE:layer)))))
-	   
+
 	     ;;(if route-of-hole2shape:*show-clockwise*
 	   (progn
-	     
+
 	     (if (curve:clockwisep x)
 		 (entity:putdxf x 62 1)
 	       (entity:putdxf x 62 2)))
 	   ;;(setq route-of-hole2shape:*show-clockwise* nil)
-		   
+
 	       ;; (progn
 	       ;; 	 (entity:putdxf x 62 256)
 	       ;; 	 (setq route-of-hole2shape:*show-clockwise* T)

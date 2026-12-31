@@ -16,7 +16,7 @@
 	  (/= "F" (arxload "geomcal" "F")))
       (cal str)))
 
-      
+
 (defun @m:cal-text ()
   (@::prompt "选择一个公式文字，并进行计算。")
   (setq @m:*result*

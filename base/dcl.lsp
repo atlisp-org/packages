@@ -10,7 +10,7 @@
 (defun dcl:row (node)
   (strcat ": row {"
 	  node "}"))
-       
+
 (defun dcl:column (node)
   (strcat ": column {"
 	  node "}"))
@@ -20,4 +20,4 @@
 	  (if hight (strcat "width=" hight ";") "")
 	  "}"))
 
-       
+

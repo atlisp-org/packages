@@ -1,11 +1,11 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; 这是使用开发工具 dev-tools 自动创建的程序源文件 
+;; 这是使用开发工具 dev-tools 自动创建的程序源文件
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; 定义配置项 'cmd-ext:first 用于 应用包 cmd-ext 的 第一个配置项 first 
+;; 定义配置项 'cmd-ext:first 用于 应用包 cmd-ext 的 第一个配置项 first
 ;;(@:define-config 'cmd-ext:first "我是配置项 cmd-ext:first 的值" "这个配置项的用途说明。")
 ;; (@:get-config 'cmd-ext:first) ;; 获取配置顶的值
 ;; (@:set-config 'cmd-ext:first  "新设的值") ;; 设置配置顶的值
-;; 向系统中添加菜单 
+;; 向系统中添加菜单
 ;;(@:add-menu "命令扩展" "第一个功能" "(cmd-ext:hello)" )
 
 ;; @:*hidden-voices*
@@ -322,7 +322,7 @@
 	("缩放视图"   ZOOM)
 	("分析曲面连续性"  ANALYSISZEBRA)
 
-	;; ; The following are alternative aliases and aliases as supplied 
+	;; ; The following are alternative aliases and aliases as supplied
 	;; ;  in AutoCAD Release 13.
 
 	;; AV,        DSVIEWER

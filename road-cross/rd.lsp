@@ -1,12 +1,12 @@
 
 ;;-------------------------------------------------------------------------
-;;作者:lee50310  日期:2020年 10月25日 开始撰写 
+;;作者:lee50310  日期:2020年 10月25日 开始撰写
 ;;               日期:2020年 11月08日 增加画线找寻路宽程式 draw_line_obj.lsp
 ;;               日期:2020年 11月14日 修改测
 ;;               日期:2020年 11月16日 修改测试完成
 ;;               日期:2020年 11月22日 修正 cad2010无法执行,在实体图过慢
-;;               日期:2020年 11月28日 修正 line 段开程式有时不能断开问题 
-;;               日期:2020年 12月15日 修正 修正绘好后回前画面 
+;;               日期:2020年 11月28日 修正 line 段开程式有时不能断开问题
+;;               日期:2020年 12月15日 修正 修正绘好后回前画面
 ;;程式功能: 指令 rd 道路绘制  路宽滑鼠第1,2点决定
 ;;              srd 道路绘制  路宽键盘输入设定
 ;;		  	    sld 画一线取得道路宽(想在既有道路间补上一条路  若补上的路横跨三条大小不等的路 执行wed指令 画一条穿越这三条路的线 让电脑计算取得这三个路宽值 再绘制横跨的路)
@@ -18,19 +18,19 @@
 ;;绘制新道路
 ;;道路宽由1,2点拉出 绘制道路
 (defun road-cross:rd()
-  
-  (setq sno 1 gen 1)          ;sno=1 道路宽由滑鼠1,2点拉出距离决定 
+
+  (setq sno 1 gen 1)          ;sno=1 道路宽由滑鼠1,2点拉出距离决定
   (Draw_the_road)
-  
-  );end_defun_rd 
+
+  );end_defun_rd
 ;;-----------------------------------------------------------------------------
 ;;绘制新道路
 					;输入道路宽,绘制道路
 (defun road-cross:srd()
-  
-  (setq sno 2 gen 1)           ;sno=2 输入道路宽 
+
+  (setq sno 2 gen 1)           ;sno=2 输入道路宽
   (Draw_the_road)
-  
+
   );end_defun_srd
 ;;-------------------------------------------------------------------------
 ;;画线补路
@@ -39,31 +39,31 @@
   (setq gen 2 )               ;;表画线补路
   (drl)                       ;;在既有道路上划一线取线内找到的路宽值
   (Draw_the_road)             ;;绘制道路
-  (c:prd)                     ;;列出找到的路宽度直 
+  (c:prd)                     ;;列出找到的路宽度直
   )
 
 					;----------------------------------------------------------------------------
 ;;道路路宽由滑鼠点击荧幕1 ,2 点距离决定
 (defun draw_rd()
-  
+
   (princ)
   (princ "\n  <<<   点击开始绘制路面 画制方式: 道路宽(按滑鼠左键)由滑鼠1,2点决定 第3点拉出方向及距离 ,距离确定按滑鼠左键,完成道路按空白键    >>>")
   (setq pt1 (getpoint "\n道路绘制 第一点"))                       ;第一点
   (setq pt2 (getpoint pt1 "\n道路绘制 第二点" ))                  ;第二点
   (setq ww (distance pt1 pt2))                           ;1,2点距离为mline宽度
-  
+
   (setq pt3  (polar pt1 (angle pt1 pt2) (* ww 0.5) ))	 ;第三点
-  
+
   ww                                                     ;宽度值回传
-  
-  );end_defun_draw_rd 
+
+  );end_defun_draw_rd
 ;;--------------------------------------------------------------------
 ;;道路 路宽输入设定
 (defun draw_srd( )
-  
+
   (princ)
   (princ "\n  <<<   开始绘制路面 画制方式: 请输入路宽 按Enter 后 (按滑鼠左键)点击图面拉出方向及距离 ,距离确定按滑鼠左键,完成道路按空白键    >>>\n")
-  (if (= sw nil) (setq sw 10  ) )                                    ;宽度初设 10         
+  (if (= sw nil) (setq sw 10  ) )                                    ;宽度初设 10
   (setq ww (getreal (strcat "默认宽度按[Space/Enter] 或 输入路宽<" (rtos sw) ">:")))
   (if (= ww nil)
       (progn
@@ -75,70 +75,70 @@
         (princ (strcat "\n<<<   ***   路宽=" (rtos ww 2 1)   "  倒圆角值=" (rtos kng 2 1) "  滑鼠点击荧幕 开始画 ***   >>>"))
         )
       )
-  
+
   (setq pt3 (getpoint "\n 道路绘制 第一点"))                ;第一点
   ww                                              ;宽度值回传
-  
-  )  ;end_defun_draw_srd 
+
+  )  ;end_defun_draw_srd
 ;;---------------------------------------------------------------------------
 ;;参数输入设定
 ;;寻找道路宽容许误差范围值设定
 (
  defun c:std()
- (princ "\n ***   寻找道路宽容许误差设定   ***")     
- (if (= zng nil) (setq zng 0.02 ) )                 ;默认误差值 0.02         
+ (princ "\n ***   寻找道路宽容许误差设定   ***")
+ (if (= zng nil) (setq zng 0.02 ) )                 ;默认误差值 0.02
  (setq z% (getreal (strcat "\n 默认误差值按 Enter 或 输入误差值 < " (rtos zng 2 2) " >:")))
  (if (= z% nil)
-     (setq z% zng )        
+     (setq z% zng )
      (setq zng z%)
      )
- 
+
 
  ;;道路线倒圆角输入设定
- 
- (princ "\n ***   道路线倒圆角值设定   ***")     
- (if (= eng nil) (setq eng 3 ) )                 ;倒圆角初设 3         
+
+ (princ "\n ***   道路线倒圆角值设定   ***")
+ (if (= eng nil) (setq eng 3 ) )                 ;倒圆角初设 3
  (setq kng (getint (strcat "\n 默认倒圆角按 Enter 或 输入倒圆角 < " (rtos eng) " >:")))
  (if (= kng nil)
-     (setq kng eng )        
+     (setq kng eng )
      (setq eng kng)
      )
- 
+
  )  ;end_defun_std
 					;------------------------------------------------------------------------------------
 ;; 参数设定
 ;;寻找道路宽容许误差范围值设定
 (defun stda()
-  
-  (if (= zng nil) (setq zng 0.02 ) )             ;默认误差值 0.02         
-  
+
+  (if (= zng nil) (setq zng 0.02 ) )             ;默认误差值 0.02
+
   (if (= z% nil)
-      (setq z% zng )        
+      (setq z% zng )
       (setq zng z%)
       )
-  
+
   ;;---------------------
   ;;道路线倒圆角输入设定
-  
-  (if (= eng nil) (setq eng 3 ) )                 ;倒圆角初设 3         
-  
+
+  (if (= eng nil) (setq eng 3 ) )                 ;倒圆角初设 3
+
   (if (= kng nil)
-      (setq kng eng )        
+      (setq kng eng )
       (setq eng kng)
       )
-  
+
   )  ;end_defun_std
-					;------------------------------------------------------------------------------------	   
+					;------------------------------------------------------------------------------------
 
 (defun Draw_the_road (/ dic vl ov LastEntity  ss s1 blk en mb1 mb2 xel )
 
   (vl-load-com)
   (SaveVars (list "osmode" "cmdecho" "orthomode" "DIMDEC"))  ;;储存目前的系统变数
   (setvar "osmode" 0)		                       ;; 关闭目标捕捉状态
-  (setvar "orthomode" 0)                            ;; 关闭垂直正交  
+  (setvar "orthomode" 0)                            ;; 关闭垂直正交
   (setvar "WHIPARC" 1)                               ;;打开真圆度
-  
-  
+
+
   (if (equal (tblobjname "LAYER" "地形地貌,HTE") nil)   ;确定当前是否有地形地貌的层，如没有则执行下面操作
       (progn
 	(BF-Ent-MakeLayer "HDE" 1 "Continuous" )        ;新建HDE的层，颜色为1，线型为Continuous
@@ -149,163 +149,163 @@
       )
 
   (BF-ent-ActiveLayer "地形地貌")                    ;;"地形地貌"层设目前
-  
+
   (set_mline)                                        ;; 设定mline线型
 
   (cond ((= sno 1)(stda)(setq ww (draw_rd)))                  ;;;(取倒圆角值及误差值)   (道路宽由1,2点拉出 绘制道路)
         ((= sno 2)(stda)(setq ww (draw_srd)))                 ;;;(取倒圆角值及误差值)   (输入道路宽,绘制道路)
         ((t       (stda)(setq ww (draw_rd))))                 ;;;(取倒圆角值及误差值)   (若其他值 道路宽由1,2点拉出 绘制道路 )
 	)
-  
+
   (command "_mline"  "S"  ww "")                      ;设定mline宽度
-  
-  
-  
+
+
+
   (mapcar 'setvar vl ov)
   (setq vl '("CMDECHO" "PEDITACCEPT" "QAFLAGS")
         ov (mapcar 'getvar vl))
   (setq LastEntity (entlast))
-  
-  
-  (command "_.mline" pt3)                              
-  
+
+
+  (command "_.mline" pt3)
+
   (while (= 1 (logand 1 (getvar 'CMDACTIVE)))
-    
+
     (command pause)
-    
+
     );;end_while
-  
+
   (princ)
   (princ "\n<.....程式执行中请稍后..........>")
-  
+
   (setq en (entlast))
   (obj_min_box en)                                           ;物件最小包围框 p1, p2 点
   (scal_x p1 p2 1.4)                                         ;将包围框的两点对角距离 放大1.4倍 ,对角两点: pt1 pt2
-  (command "zoom" "w" pt1 pt2)                               ;将视窗缩放至物体大小 
+  (command "zoom" "w" pt1 pt2)                               ;将视窗缩放至物体大小
 
 
   (mapcar 'setvar vl ov)
-  
+
   (setq en (entlast))
   (command "_.chprop" en ""  "_layer" "地形地貌" "")    ;将物件更换到 "地形地貌" 层
-  
+
   (command "_EXPLODE" en  "" )                          ;;炸开
-  (setq sal  (ssget "_P" (list (cons 8 "地形地貌")(cons 0 "LINE")))) 
+  (setq sal  (ssget "_P" (list (cons 8 "地形地貌")(cons 0 "LINE"))))
   ;;因取到的 sal 有时含中心线,有时未含中心线 故下个步骤需再对sal做判断一次
   (if (= (ssget "_P" (list (cons 8 "地形地貌")(cons 62 1))) nil) (setq t2 1) (setq t2 0))  ;判断 sal是否有含中心线 t2=1 未含 ,t2=0 有含
   (setq ss3 (ssget "C" pt1 pt2 ))                        ;;选取两侧道路线+中心线
   (command "_EXPLODE" ss3  "" )                          ;;炸开
   (setq ss3 (ssget "C" pt1 pt2 ))                        ;;再选一次
   (setq ss4 (ssget "_P" (list (cons 8 "地形地貌")(cons 0 "LINE")))) ;;从ss3中再过滤只取线 *****
-  (setq ss1 (ssget "_P" (list (cons 8 "地形地貌")(cons 62 1))))    ;选取中心线	
-  
+  (setq ss1 (ssget "_P" (list (cons 8 "地形地貌")(cons 62 1))))    ;选取中心线
+
   ;; 注:当绘制新路或补路(无横跨道路) SAL 与 SS4 集合物数量相等 , 补一条路(有横跨道路)   SS4 > SAL
   ;;    因此判别两集合物数量大小可确认当下做何种动作
   ;;    SS4 > SAL 补一条路(有横跨道路) 则 设 ben=2  ,  否则 SS4 = SAL 绘制新路或补路(无横跨道路) ben=1
-  (if (> (sslength ss4) (sslength sal)) (setq ben 2) (setq ben 1))		
-  
-  
-  (cond 
-    
+  (if (> (sslength ss4) (sslength sal)) (setq ben 2) (setq ben 1))
+
+
+  (cond
+
     ((= ben 1)
-     
-     
+
+
      (setq ss (DEL_OBJ sal ss4))    ;;从 ss3选集中  删除内含sal集合物,剩其他道路线           *****
-     
-     (setq ssc (DEL_OBJ ss1 sal))                                 ;;纯道路外框双线 		                                               
-     
+
+     (setq ssc (DEL_OBJ ss1 sal))                                 ;;纯道路外框双线
+
      (setq ss3 (ssget "C" pt1 pt2 ))                        ;;选取两侧道路线+中心线
      (setq ss4 (ssget "_P" (list (cons 8 "地形地貌")(cons 0 "LINE")))) ;;从ss3中再过滤只取线(因弧执行断开时会错误)
      (setq ss2 (DEL_OBJ ss1 ss4))                           ;;路两侧道路集合物 (无中心线)
-     
+
      )
-    
-    ((= ben 2)	
-     
+
+    ((= ben 2)
+
      (setq ss7 (DEL_OBJ sal ss4))    ;;从 ss4选集中  删除内含sal集合物,剩其他道路线 (注:若sal (t2=0)有含中心线这里会被去除 )         *****
      (if (= t2 1)(setq ss (DEL_OBJ ss1 ss7))(setq ss ss7))  ;;若 t2=1 需去除中心线
-     
-     (setq ssc (DEL_OBJ ss1 sal))                                 ;;纯道路外框双线 
-     
 
-     ;;----------------------------------------------找出与补路有相交的道路线	 
-     
-     
+     (setq ssc (DEL_OBJ ss1 sal))                                 ;;纯道路外框双线
+
+
+     ;;----------------------------------------------找出与补路有相交的道路线
+
+
      (progn
-       (setq  obj_a nil) 
+       (setq  obj_a nil)
        (setq eel (tt ssc ss))                                ;;求出道路的双线与其他线 是否有相交
        (vl-cmdf "_draworder" ssc "" "b")                     ;;将纯道路外框双线至于最下方 (参数 "b" 最下方 )
-       
-       
-       (setq  obj_a (ssadd))                                 ;;由交点串列找到物体 
+
+
+       (setq  obj_a (ssadd))                                 ;;由交点串列找到物体
        (foreach  x  eel
 		 (setq mm (ssname (ssget "C" x x ) 0))
 		 (setq obj_a (ssadd  mm obj_a))		               ;;物体加入选集内
-		 
+
 	         )
-       
+
        )
 
      ;;---------------------------------------------	找出与补路有相交的道路线 存obj_a
-     
+
      (setq ss2 (add_obj obj_a ssc))                          ;; 将与他交集的道路 加入纯道路线 集合物中
-     
+
      )
-    ) 
-  
-  
-  
+    )
+
+
+
   (break_all ss2)                                        ;;将两侧道路线断开
-  
-  (sel_obj ss1)                                               ;求中线 前段起始点 pd1 及末段结束点 pd2		
+
+  (sel_obj ss1)                                               ;求中线 前段起始点 pd1 及末段结束点 pd2
   (setq pbel  (list pd1 pd2))
-  
-  
+
+
   (setq ss3 (ssget "C" pt1 pt2 ))                        ;;因扣除及断开后 ss3,ss2 被清除
-  (setq ss4 (ssget "_P" (list (cons 8 "地形地貌")(cons 0 "LINE")))) ;;从ss3中再过滤只取线	*****	
+  (setq ss4 (ssget "_P" (list (cons 8 "地形地貌")(cons 0 "LINE")))) ;;从ss3中再过滤只取线	*****
   (setq ss2 (DEL_OBJ ss1 ss4))                           ;;再一次取得 段开后 SS2 物件
-  
-  
-  
-  ;;这边由中心线 cent 交点数判断  (cent > 3)是绘制新道路 还是(cent < 3)在绘好的路面 从两侧路面中拉出一条连接路	
-  (setq cent (Take_inters ss1 ) )                         ;中心线交点 
-  
-  
-  (cond 
+
+
+
+  ;;这边由中心线 cent 交点数判断  (cent > 3)是绘制新道路 还是(cent < 3)在绘好的路面 从两侧路面中拉出一条连接路
+  (setq cent (Take_inters ss1 ) )                         ;中心线交点
+
+
+  (cond
     ((= gen 1)                                             ;;(gen/=2 创建新路)    (gen=2 画线取距离值)
      (if (and (/= cent nil) (> (length cent) 3))          ;;绘制新路线(cent \= nil)
-	 (Add_route_processing)                              ;;绘制新道路找出去除路中不必要线段的选取点                                                        
-         (Pull_a_route)                                      ;;两路之间拉出一条路找出去除路中不必要线段的选取点                                  
-	 
+	 (Add_route_processing)                              ;;绘制新道路找出去除路中不必要线段的选取点
+         (Pull_a_route)                                      ;;两路之间拉出一条路找出去除路中不必要线段的选取点
+
 	 ) ;end_if
-     )	
-    
-    
+     )
+
+
     ((= gen 2)(Pull_a_route))                                ;;在既有的道路上画线取各路宽值
-    
-    )	
-  
-  
+
+    )
+
+
   (command "erase" ss1 "")                               ;删除道路中心线
-  
+
   ;;------------------------------------------
   ;; tel :存放中心线与道路线共同交点串列	例: tel=((3330.46 497.587 0.0) (3383.14 527.11 0.0) (3360.46 444.06 0.0) (3413.14 473.583 0.0))
   ;;道路线与中心线会在起始，结束及十字路口线的4个中点产生交点 ,因此找到这些交点便可将道路内不需要的线去除
 
   (del_line tel)                                        ;依串列点找路中对应的的线段 并去除之
-  
-  (setq ss3 (ssget "C" pt1 pt2 ))                       ;;选取两侧道路线+中心线                   
+
+  (setq ss3 (ssget "C" pt1 pt2 ))                       ;;选取两侧道路线+中心线
   (setq ss4 (ssget "_P" (list (cons 8 "地形地貌")(cons 0 "LINE")))) ;;从ss3中再过滤只取线	****
   (pj ss4)                                              ;;把ss3选择集内 line 线接合为 pline线 ****
-  
+
   (sel_Fillet "地形地貌" kng)                            ;只有指定的层才 倒圆角=kng   函程式( sel_Fillet "依据层名"  倒圆角值)
-  
+
   (command "zoom" "p")                                  ;;显示前一画面范围
 
   (RestoreVars)                                          ;;还原储存的系统变数
   (princ)
   (princ (strcat "\n<<< 道路宽 = " (rtos ww 2 1) " >>> <<< 倒圆角值 = " (rtos kng 2 1)" >>>"))
-  (princ)  
+  (princ)
   )  ;end_defun_Draw_the_road
 
 (defun road-cross:help ()
@@ -320,24 +320,24 @@
 ;;<<<<****  处理绘制新道路后 去除路中所有不必要线的选择串列点  ****>>>-----start
 (defun Add_route_processing()
 
-  (progn		
-    (setq rd_no 1) 
-    (setq road (Take_inters ss2 ) )                         ;两侧道路线交点        
-    (setq ss3 (ssget "C" pt1 pt2 ))                                                            
+  (progn
+    (setq rd_no 1)
+    (setq road (Take_inters ss2 ) )                         ;两侧道路线交点
+    (setq ss3 (ssget "C" pt1 pt2 ))
     (setq ss4 (ssget "_P" (list (cons 8 "地形地貌")(cons 0 "LINE")))) ;;从ss3中再过滤只取线	  ****
     (setq rocen(Take_inters ss4 ) )                         ;两侧道路线+中心线所形成的交点    ****
-    
-    
+
+
     (setq sel (remove_ab cent rocen))                      ;去除中心线剩两侧道路线+其他交点
     (setq tel (remove_ab road sel))                        ;再去两侧道路线交点所剩下的点 就是在十字路口要去除的交点
     (setq  vet (ssadd))
     (foreach  x  pbel
 	      (setq mm (ssname (ssget "C" x x ) 0))
 	      (setq vet (ssadd  mm vet))		               ;;将头尾两端的封口线加入选集内
-	      (command "erase" vet "")                      ;;删除头尾线                     
+	      (command "erase" vet "")                      ;;删除头尾线
 	      )
-    
-    );end_progn  
+
+    );end_progn
   );end_defun_Add_route_processing
 
 ;;<<<<****  处理绘制新道路后 去除路中所有不必要线的选择串列点  ****>>>-----end
@@ -346,37 +346,37 @@
 (defun Pull_a_route()
 
 
-  (progn                                           
-    
-    (setq rd_no 2) 
-    
+  (progn
+
+    (setq rd_no 2)
+
     (vl-cmdf "_draworder" ss1 "" "b")                         ;;将物体至于最下方 (参数 "b" 最下方 )
-    ;;说明 将中心线放置于两头尾线的下方 这样下个步骤才能确保选到头尾线	  
-    
+    ;;说明 将中心线放置于两头尾线的下方 这样下个步骤才能确保选到头尾线
+
     (foreach  x  pbel                                      ;;pbel=头尾端串列点 ,由点去选择到实际线
 	      (setq mm (ssname (ssget "C" x x ) 0))
 	      (setq ss1 (ssadd  mm ss1))		               ;;将头尾两端的封口线也加入中心线选集内
 	      )
-    
+
 
     (setq ss3 (ssget "C" pt1 pt2 ))                         ;;选取两侧道路线+中心线                    ;;
     (setq ss4 (ssget "_P" (list (cons 8 "地形地貌")(cons 0 "LINE"))))       ;;过滤只取线
     (setq ss2 (DEL_OBJ ss1 ss4))                           ;;路两侧道路集合物由  ss3 扣除 ss1 所得 ***
-    
+
     (break_all ss2)                                        ;;把所有交点处线断开
     (setq ss3 (ssget "C" pt1 pt2 ))                        ;;因扣除及断开后 ss3,ss2 被清除  @@@
     (setq ss4 (ssget "_P" (list (cons 8 "地形地貌")(cons 0 "LINE"))))       ;;过滤只取线            ****
     (setq ss2 (DEL_OBJ ss1 ss4))                           ;;故需再作依次取得 SS2 物件 @@@@         ****
-    
-    
+
+
     (setq tel (tt ss1 ss2))                                 ;;求出路中心线与道路的双线 所产生的交点串列(这些交点可当做去除物件选取点)
-    
-    (setq qel (find_rd  tel))                               ;在两路中 拉出单一道路判断中间横越时是否有十字路口  
+
+    (setq qel (find_rd  tel))                               ;在两路中 拉出单一道路判断中间横越时是否有十字路口
 					;若有一处则 点串列 tel 需补上路口中心上下垂直两端点 以此类推
     (if (/= qel nil)(setq tel qel))                        ;有十字路口 则 将qel存入tel 否则 tel维持不变
-    
-    
-    );end_progn         
+
+
+    );end_progn
 
   );end_defun_Pull_a_route
 
@@ -384,21 +384,21 @@
 
 
 ;;-----------------------------------------------------------------------
-;; 适用在两路之间拉出一条路 
+;; 适用在两路之间拉出一条路
 ;; 从 e1 线集合物找出与 e2 线集合物 的所有相交点
 (defun tt(e1 e2 / i n1 n2 e1 e2 obj1 obj2 ipt)
 
   (setq lst nil)
 
-  (setq i   0 
+  (setq i   0
         n1  (sslength e1)
         n2  (sslength e2)
-	
+
 	)
-  (repeat n1 
+  (repeat n1
 	  (setq obj1 (vlax-ename->vla-object (ssname e1 i)))
 	  (setq j 0)
-	  (repeat n2 
+	  (repeat n2
 		  (setq obj2 (vlax-ename->vla-object (ssname e2 j))
 			ipt  (vlax-variant-value (vla-intersectwith obj1 obj2 0))
 			)
@@ -414,13 +414,13 @@
 		  )
 	  (setq i (+ i 1))
 	  )
-  
-  (setq lst (Remove_Dup lst))      ;;去除重复项 
+
+  (setq lst (Remove_Dup lst))      ;;去除重复项
   lst                        ;;回应点串值
   )
 
-					;----------------------------------- 
-;;取出中心线段的起始与终止点        
+					;-----------------------------------
+;;取出中心线段的起始与终止点
 (defun get_cen_line( bb / i ev )
 
   (setq  i 0  kel nil)
@@ -429,13 +429,13 @@
           (setq kel (cons ev kel))
 	  (setq ev (cdr(assoc 11 (entget (ssname bb i )))))
           (setq kel (cons ev kel))
-	  
+
 	  (setq i(+ i 1))
 
 	  )
 
   kel                                ;;回应点串值
-  
+
   );end_defun
 
 ;;----------------------------------
@@ -454,7 +454,7 @@
 		      )
 		)
                )
-	   
+
 	   )
   s                                        ;回应找到接近点
   );end_defun
@@ -463,11 +463,11 @@
 ;;-------------------------------------------------------------------
 ;;取出集合线第一条起始点,最后一条结束点
 (defun sel_obj(v1)
-  (setq nb nil)  
+  (setq nb nil)
   (repeat (setq i(sslength v1))
 	  (setq na (ssname v1 (setq i (1- i))))
 	  (setq nb (cons na nb))
-	  
+
 	  )
   (setq pd2 (cdr(assoc 11 (entget(car nb)))))
   (setq pd1 (cdr(assoc 10 (entget(car (reverse nb))))))
@@ -489,7 +489,7 @@
 		      (vl-remove-if-not '(lambda (x) (= (car x) n)) (entget  vr) )
 		      )
 	  )
-    
+
     );end_progn
   ptx                    ;回应点串列值
   )
@@ -497,11 +497,11 @@
 ;;-------------------------------------------------------------------
 ;;指定项v1 加入选择集 v2中
 (defun add_obj(v1 v2)
-  
+
   (repeat (setq i(sslength v1))
 	  (setq je (ssname v1 (setq i (1- i))))
 	  (setq v2 (ssadd je v2))
-	  
+
 	  )
   v2
   )
@@ -509,11 +509,11 @@
 ;;-------------------------------------------------------------------
 ;;指定项v1 从选择集v2中 移除
 (defun del_obj(v1 v2)
-  
+
   (repeat (setq i(sslength v1))
 	  (setq de (ssname v1 (setq i (1- i))))
 	  (setq v2 (ssdel de v2))
-	  
+
 	  )
   v2
   )
@@ -521,7 +521,7 @@
 ;;-------------------------------------------------------------------
 ;;指定项从串列中移除
 (defun del_line(v)
-  
+
   (foreach x1   v
            (setq ee (ssget "C" x1 x1 ))
 	   (command "erase" ee "")
@@ -539,7 +539,7 @@
   )
 ;;--------------------------------------------------------------------
 					;新建图层 颜色 线形
-(defun BF-Ent-MakeLayer  (v1 v2 v3 )  
+(defun BF-Ent-MakeLayer  (v1 v2 v3 )
 
   (vl-cmdf "-layer" "_N" v1 "_C"  v2 v1 "_L" v3 v1 "")
 
@@ -553,11 +553,11 @@
 
 
 ;;--------------------------------------------------------------------
-;;倒圆角 
+;;倒圆角
 ;;;;对指定图层所选取范围内的 pline 线 进行倒圆角处理。
 ;;;;例:  (sel_Fillet "地形地貌" 3)
 ;;
-(defun sel_Fillet ( v1 v2 / bn sel ent)  
+(defun sel_Fillet ( v1 v2 / bn sel ent)
   (and
    (or (/= 4
            (logand 4
@@ -580,7 +580,7 @@
   (repeat (setq i(sslength sel))
 	  (setq ent (ssname sel (setq i (1- i))))
 	  (command "._fillet" "_P" ent  )
-	  
+
 	  )
   (command "-purge" "z")  ;删除长度为0的线
   )
@@ -594,16 +594,16 @@
   (command "area" "o" s1)                                      ;计算物体面积
   (setq obj_area (getvar "area"))                              ;取得物体面积值
   (setq txt_area (rtos obj_area 2 2))
-  
+
   ;;求画出多边形外框的中心点
   (setq ptlist nil)
   (vla-GetBoundingBox (vlax-ename->vla-object s1) 'll 'rr)  ;得到物件的包围盒
   (setq box (list (vlax-safearray->list ll) (vlax-safearray->list rr)))  ;取矩形框 box=(左下点,右上点)
-  (setq ptlist (append box ptlist))        
+  (setq ptlist (append box ptlist))
   (setq ssbox (mapcar '(lambda (x) (apply 'mapcar (cons x ptlist))) (list 'min 'max))) ;;依(左下点,右上点)两点求出矩形框四个对角点
-  
+
   (setq p (apply 'mapcar (cons (function (lambda (a b) (/ (+ a b) 2))) ssbox))) ;;求出矩型包围框中心点，p点
-  
+
 
   )
 
@@ -614,19 +614,19 @@
       )
   )
 ;;-----------------------------------------------------------------
-;;将物体的包围框放大 
+;;将物体的包围框放大
 ;;因物体取最小包围框还无法含盖住，故需将含盖距离提高1.4倍左右 才能含盖所选的物件
-;;  物体圈选范围  参数 pw:中心点 v1,v2物体最小包围框的两点(距离) ，v3:要放大的倍数 
+;;  物体圈选范围  参数 pw:中心点 v1,v2物体最小包围框的两点(距离) ，v3:要放大的倍数
 ;; 所求对角两点: pt1 pt2
 (defun  scal_x (v1 v2 v3)
-  
+
   (setq ang (angle v1 v2))
   (setq md   (* (distance v1 v2 ) 0.5))                                ;;求中线长度
   (setq pw   (polar v1 (angle v1 v2) md))                              ;;求中点
-  (setq ds1  (* (distance v1 v2) v3))                                  ;; 
+  (setq ds1  (* (distance v1 v2) v3))                                  ;;
   (setq pt1  (polar pw   (angle v1 v2) (* ds1 0.5)))                   ;;因左右都放大故 ds1除2
   (setq pt2  (polar pw   (angle v2 v1) (* ds1 0.5)))
-  
+
 
   )
 
@@ -666,21 +666,21 @@
   (setvar "cmlstyle" "STANDARD")
   )
 
-;;------------------------------------------------------------------------------------ 
+;;------------------------------------------------------------------------------------
 ;;载入相关程式
 (defun load_Sub_lsp()
   ;; (setvar "SECURELOAD" 0)                            ;;关闭安载入档案安全考量提示讯息   0:关闭 1:打开
   (load "./DATA/draw_line_obj.lsp")                  ;;载入画线取路宽程式      执行指令: (drl)   回应取回的路宽串列值: uel
   (load "./DATA/set_mline2.lsp")                     ;;载入mline线型设定程式   执行指令: (set_mline)
   (load "./data/Take_inters.lsp")                    ;取两线相交点          执行指令: (Take_inters ss )  回应值: 交点串列 lst 中
-  (load "./data/find_rd.lsp") 	                   ;在两路中 拉出单一道路判断中间横越时是否有十字路口 
+  (load "./data/find_rd.lsp") 	                   ;在两路中 拉出单一道路判断中间横越时是否有十字路口
 					;若有一处则 点串列 tel 需补上路口中心上下垂直两端点 以此类推
-					;执行: (find_rd)  会用到的点串列 tel   回应: tel (若有十字路口tel会补上下垂直点)													  
-  (load "./data/breakall.LSP")                       ;将选的line线断开程式  执行指令: (break_all ss1) 
+					;执行: (find_rd)  会用到的点串列 tel   回应: tel (若有十字路口tel会补上下垂直点)
+  (load "./data/breakall.LSP")                       ;将选的line线断开程式  执行指令: (break_all ss1)
 					; 例: (setq ss1 (ssget "X" '((0 . "LINE")(62 . 0))))  (breakall SS1)  则自动执行
   ;;(setvar "SECURELOAD" 1)                            ;;打开安载入档案安全考量提示讯息   0:关闭 1:打开
-  (setq load_chack 1)                                ;已载入相关lisp 程式                                   
-  ) 
+  (setq load_chack 1)                                ;已载入相关lisp 程式
+  )
 
 					;-------------------------------------------------------------------------------------
 					; 用途: 储存目前的系统变数
@@ -720,10 +720,10 @@
 ;;mline 复线型式
 ;; 1.双线实线两端头尾垂直封闭
 ;; 2.有中心线 实线 ,颜色 红色  (ps:中心现颜色红色勿更改 程式搜寻中心线依据)
-;; 3.中心线实(Continuous) 线勿更改成虚线(HIDDEN) 原因虚线在做两线相交,交点判断若线刚好穿越虚线中空处会造成误判成无交点     
+;; 3.中心线实(Continuous) 线勿更改成虚线(HIDDEN) 原因虚线在做两线相交,交点判断若线刚好穿越虚线中空处会造成误判成无交点
 ;;----------------------------------------------------------------------------------
 (defun set_mline(/ mlDict mlList)
-  (if (= nil (member (cons 3 "VENP")(dictsearch (namedobjdict) "ACAD_MLINESTYLE"))) 
+  (if (= nil (member (cons 3 "VENP")(dictsearch (namedobjdict) "ACAD_MLINESTYLE")))
       (progn
 	(setq mlDict (cdr(assoc -1(dictsearch (namedobjdict) "ACAD_MLINESTYLE"))))
 	(setq mlList (list'(0 . "MLINESTYLE")
@@ -742,7 +742,7 @@
                           (cons 49  0.0)           ;中线偏移
                           (cons 62  1)             ;颜色:中心线红色
                           (cons 6  "Continuous")   ;线型:实线
-                          (cons 49  -0.5)          ;下底线偏移         
+                          (cons 49  -0.5)          ;下底线偏移
                           (cons 62  256)           ;下底线颜色
                           (cons 6  "BYLAYER")      ;下底线线型
 			  ); end list
@@ -764,20 +764,20 @@
 ;;-------------------------------------------------------------------------
 
 ;;;=======================[ BreakObjects.lsp ]=============================
-;;; Author: Copyright?2006-2019 Charles Alan Butler 
-;;; Contact @  www.TheSwamp.org    
+;;; Author: Copyright?2006-2019 Charles Alan Butler
+;;; Contact @  www.TheSwamp.org
 ;;; Version:  2.3  June 6,2019
 ;;; Purpose: Break All selected objects
 ;;;    permitted objects are lines, lwplines, plines, splines,
-;;;    ellipse, circles & arcs 
-;;;                            
+;;;    ellipse, circles & arcs
+;;;
 ;;;  Function  c:BreakAll -      Break all objects selected with each other
 
 
 (setq Brics (wcmatch  (getvar 'acadver) "*BricsCAD*" )) ; test for BricsCAD 06.06.19
 
 ;;+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-;;               M A I N   S U B R O U T I N E                   
+;;               M A I N   S U B R O U T I N E
 ;;+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 (defun break_with (ss2brk ss2brkwith self Gap / cmd intpts lst masterlist ss ssobjs
@@ -790,13 +790,13 @@
   ;;            note that plined will break at each vertex
   ;;
   ;; return list of enames of new objects
-  
+
   (vl-load-com)
-  
+
   (princ "\nCalculating Break Points, Please Wait.\n")
 
   ;;+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-  ;;                S U B   F U N C T I O N S                      
+  ;;                S U B   F U N C T I O N S
   ;;+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
   ;;  return T if entity is on a locked layer
@@ -804,7 +804,7 @@
     (setq entlst (tblsearch "LAYER" (cdr (assoc 8 (entget ename)))))
     (= 4 (logand 4 (cdr (assoc 70 entlst))))
     )
-  
+
   ;;  return a list of objects from a selection set
   ;;  (defun ssget->vla-list (ss)
   ;;  (mapcar 'vlax-ename->vla-object (vl-remove-if 'listp (mapcar 'cadr (ssnamex ss ))))
@@ -816,16 +816,16 @@
       )
     allobj
     )
-  
+
   ;;  return a list of lists grouped by 3 from a flat list
   (defun list->3pair (old / new)
     (while (setq new (cons (list (car old) (cadr old) (caddr old)) new)
                  old (cdddr old)))
     (reverse new)
     )
-  
+
   ;;=====================================
-  ;;  return a list of intersect points  
+  ;;  return a list of intersect points
   ;;=====================================
   (defun get_interpts (obj1 obj2 / iplist)
     (if (not (vl-catch-all-error-p
@@ -841,21 +841,21 @@
 
 
   ;;========================================
-  ;;  Break entity at break points in list  
+  ;;  Break entity at break points in list
   ;;========================================
   ;;   New as per version 1.8 [BrkGap] --- This subroutine has been re-written
   ;;  Loop through the break points breaking the entity
   ;;  If the entity is not a closed entity then a new object is created
-  ;;  This object is added to a list. When break points don't fall on the current 
-  ;;  entity the list of new entities are searched to locate the entity that the 
+  ;;  This object is added to a list. When break points don't fall on the current
+  ;;  entity the list of new entities are searched to locate the entity that the
   ;;  point is on so it can be broken.
-  ;;  "Break with a Gap" has been added to this routine. The problem faced with 
+  ;;  "Break with a Gap" has been added to this routine. The problem faced with
   ;;  this method is that sections to be removed may lap if the break points are
-  ;;  too close to each other. The solution is to create a list of break point pairs 
+  ;;  too close to each other. The solution is to create a list of break point pairs
   ;;  representing the gap to be removed and test to see if there i an overlap. If
-  ;;  there is then merge the break point pairs into one large gap. This way the 
+  ;;  there is then merge the break point pairs into one large gap. This way the
   ;;  points will always fall on an object with one exception. If the gap is too near
-  ;;  the end of an object one break point will be off the end and therefore that 
+  ;;  the end of an object one break point will be off the end and therefore that
   ;;  point will need to be replaced with the end point.
   ;;    NOTE: in ACAD2000 the (vlax-curve-getdistatpoint function has proven unreliable
   ;;  so I have used (vlax-curve-getdistatparam in most cases
@@ -866,7 +866,7 @@
                     )
     (or BrkGap (setq BrkGap 0.0)) ; default to 0
     (setq BrkGap (/ BrkGap 2.0)) ; if Gap use 1/2 per side of break point
-    
+
     (setq obj2break ent
           brkobjlst (list ent)
           enttype   (cdr (assoc 0 (entget ent)))
@@ -896,7 +896,7 @@
 				   ) brkptlst))
 	  ;; sort primary list on distance
 	  (setq brkptlst (vl-sort brkptlst '(lambda (a1 a2) (< (cadr a1) (cadr a2)))))
-	  
+
 	  (if GapFlg ; gap > 0
 	      ;; Brkptlst starts as the break point and then a list of pairs of points
 	      ;;  is creates as the break points
@@ -905,10 +905,10 @@
 		;;  ((idx# stpoint distance)(idx# endpoint distance)...)
 		(setq idx 0)
 		(foreach brkpt brkptlst
-			 
+
 			 ;; ----------------------------------------------------------
-			 ;;  create start break point, then create end break point    
-			 ;;  ((idx# startpoint distance)(idx# endpoint distance)...)  
+			 ;;  create start break point, then create end break point
+			 ;;  ((idx# startpoint distance)(idx# endpoint distance)...)
 			 ;; ----------------------------------------------------------
 			 (setq dist (cadr brkpt)) ; distance to center of gap
 			 ;;  subtract gap to get start point of break gap
@@ -958,7 +958,7 @@
 			 ;; -------------------------------------------------------
 			 (setq idx (1+ IDX))
 			 ) ; foreach brkpt brkptlst
-		
+
 
 		(setq dlst (reverse dlst))
 		;;  remove the points of the gap segments that overlap
@@ -996,14 +996,14 @@
 		     ;;  ignore previous endpoint and present start point
 		     (setq result (cons (nth (1+(* idx 2)) dlst) result)) ; get present end point
 		     )
-		    ;; Break Gap does Not Overlap previous point 
+		    ;; Break Gap does Not Overlap previous point
 		    (t
 		     (setq result (cons (nth (* idx 2) dlst) result)) ; get this start point
 		     (setq result (cons (nth (1+(* idx 2)) dlst) result)) ; get this end point
 		     )
 		    ) ; end cond stmt
 		  ) ; while
-		
+
 		;;  setup brkptlst with pair of break pts ((p1 p2)(p3 p4)...)
 		;;  one of the pair of points will be on the object that
 		;;  needs to be broken
@@ -1017,8 +1017,8 @@
 	      )
 	  ;;   -----------------------------------------------------
 
-	  ;; (if (equal  a ent) (princ)) ; debug CAB  
-	  
+	  ;; (if (equal  a ent) (princ)) ; debug CAB
+
 	  (foreach brkpt (reverse brkptlst)
 		   (if GapFlg ; gap > 0
 		       (setq brkptS (car brkpt)
@@ -1080,9 +1080,9 @@
 		       ;; 		 )
 		       ;; (setq brkptE (vlax-curve-getPointAtDist obj2break
 		       ;; 						    (- (vlax-curve-getDistAtPoint obj2break brkptS) 0.00001)))
-		       
+
 		       ;; 	    )|;
-		       (if (and closedobj 
+		       (if (and closedobj
 				(not (setq brkptE (vlax-curve-getPointAtDist obj2break
 									     (+ (vlax-curve-getdistatparam obj2break
 													   ;;(vlax-curve-getparamatpoint obj2break brkpts)) 0.00001))))
@@ -1099,9 +1099,9 @@
 																    (vlax-curve-getclosestpointto obj2break brkpts))))) 0.00001)))
 			   )
 		       ) ; endif
-		   
+
 		   ;; (if (null brkptE) (princ)) ; debug
-		   
+
 		   (setq LastEnt (GetLastEnt))
 		   (command "._break" obj2break "_non" (trans brkptS 0 1) "_non" (trans brkptE 0 1))
 		   (and *BrkVerbose* (princ (setq *brkcnt* (1+ *brkcnt*))) (princ "\r"))
@@ -1113,7 +1113,7 @@
 		   )
 	  )
 	) ; endif brkptlst
-    
+
     ) ; defun break_obj
 
   ;;====================================
@@ -1141,11 +1141,11 @@
     new
     )
 
-  
+
   ;;+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-  ;;         S T A R T  S U B R O U T I N E   H E R E              
+  ;;         S T A R T  S U B R O U T I N E   H E R E
   ;;+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-  
+
   (setq LastEntInDatabase (GetLastEnt))
   (if (and ss2brk ss2brkwith)
       (progn
@@ -1178,7 +1178,7 @@
 		     )
 		 )
 
-	
+
 	(and *BrkVerbose* (princ "\nBreaking Objects.\n"))
 	(setq *brkcnt* 0) ; break counter
 	;;  masterlist = ((ent brkpts)(ent brkpts)...)
@@ -1195,16 +1195,16 @@
   (GetNewEntities LastEntInDatabase) ; return list of enames of new objects
   )
 ;;+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-;;      E N D   O F    M A I N   S U B R O U T I N E             
+;;      E N D   O F    M A I N   S U B R O U T I N E
 ;;+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 
 ;;+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-;;           M A I N   S U B   F U N C T I O N S                 
+;;           M A I N   S U B   F U N C T I O N S
 ;;+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 ;;======================
-;;  Redraw ss with mode 
+;;  Redraw ss with mode
 ;;======================
 (defun ssredraw (ss mode / i num)
   (setq i -1)
@@ -1214,7 +1214,7 @@
   )
 
 ;;===========================================================================
-;;  get all objects touching entities in the sscross                         
+;;  get all objects touching entities in the sscross
 ;;  limited obj types to "LINE,ARC,SPLINE,LWPOLYLINE,POLYLINE,CIRCLE,ELLIPSE"
 ;;  returns a list of enames
 ;;===========================================================================
@@ -1252,13 +1252,13 @@
 
 
 ;;+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-;;          E N D   M A I N    F U N C T I O N S                 
+;;          E N D   M A I N    F U N C T I O N S
 ;;+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 
 
 ;;===============================================
-;;   Break all objects selected with each other  
+;;   Break all objects selected with each other
 ;;===============================================
 (defun Break_All ( ss / cmd ss NewEnts AllEnts tmp)
 
@@ -1283,28 +1283,28 @@
 					;******************************************************************************************************************************************************************
 					;******************************************************************************************************************************************************************
 
-					;------------------------------------------------------------------------------------- 
+					;-------------------------------------------------------------------------------------
 ;; BY LEE50310  日期 109 / 11/ 08日
 ;;
 ;;在既有的道路上画线取距离值(路宽值)
 ;;需用到函数 (tt v1 v2) 求 v1与v2 交点串列
-;;           (sort-x-min-li pcl))  将点串列 做 x点由小排到大 
-;; 
-;;画线取路宽 
-					;------------------------------------------------------------------------------------- 
+;;           (sort-x-min-li pcl))  将点串列 做 x点由小排到大
+;;
+;;画线取路宽
+					;-------------------------------------------------------------------------------------
 (defun drl( / sst ssa ssb pc1 n i m1 m2 d1)
-  
+
   (princ "\n<<<  在既有的道路上画线取各路宽值   >>>")
-  
+
   ;;       (setvar "orthomode" 1)                                       ;打开垂直正交
-  (setq px1 (getpoint "\n画线取得路宽  第一点: "))				
+  (setq px1 (getpoint "\n画线取得路宽  第一点: "))
   (setq px2 (getpoint px1 "\n画线取得路宽  第二点: "))
   (grdraw px1 px2 2 1)
   (redraw)
-  
-  ;;		(setvar "orthomode" 0)                                           ;关闭垂直正交  
+
+  ;;		(setvar "orthomode" 0)                                           ;关闭垂直正交
   (setq sst (ssget "_f" (list px1 px2) ))                          ;画线取物
-  
+
   (command "line" px1 px2 "")
   (setq ssb (ssadd ))
   (setq ssb (ssadd (entlast) ssb))                                  ;将图元转选集
@@ -1317,37 +1317,37 @@
   (if (/= (rem n 2) 0)                                                    ;判断 n值是否为偶数
       (setq n(1- n))                                                  ;因道路两线都是偶数成对 若为奇数将值-1
       ) ;end_if
-  
-  (setq pcl (sort-x-min-li pcl))                                 ;做 x点由小排到大	
+
+  (setq pcl (sort-x-min-li pcl))                                 ;做 x点由小排到大
   (setq i 0 uel nil)
   (while (/= i n)
-    
+
     (setq m1 (nth i pcl))
     (setq m2 (nth (1+ i) pcl))
     (setq d1 (read(rtos(distance m1 m2) 2 2 )))                    ;距离取到小数点第一位
-    (setq uel (cons d1 uel))                                       ;距离值串列 
+    (setq uel (cons d1 uel))                                       ;距离值串列
     (setq i (+ i 2))                                               ;水平两条路为例 i=(0,1)为道路 (1,2)为路与路间距需跳过 故 i+2 ,(2,3)为道路
-    
+
     ) ;end_while
-  
-  (setq uel (Remove_Dup uel))                                    ;;去除重复项 
-  (setq uel (reverse uel))                                       				
-  
+
+  (setq uel (Remove_Dup uel))                                    ;;去除重复项
+  (setq uel (reverse uel))
+
   (command "erase" ssb "")
-  
+
   ) ;end_defun
 
 ;;------------------------------------------------------------------
 ;;列出找到的路宽值
-(defun road-cross:prd()  
-  (if (= (length uel) 0)                 
+(defun road-cross:prd()
+  (if (= (length uel) 0)
       (setq uel (cons ww uel))          ; 若uel串列为空值将目前道路绘制路宽设给uel
-      ) 
-  (setq nn (length uel) ke "") 
+      )
+  (setq nn (length uel) ke "")
   (foreach x uel
-	   (setq ke (strcat ke (rtos x 2 2) "(m)  "))                
+	   (setq ke (strcat ke (rtos x 2 2) "(m)  "))
 	   )
-  
+
   (setq taw (strcat "\n找到共" (rtos nn )  "条路,路宽值分别为 = " ke))
   (princ  taw )
   (prin1)
@@ -1357,95 +1357,95 @@
 					;******************************************************************************************************************************************************************
 					;******************************************************************************************************************************************************************
 
-					;------------------------------------------------------------------------------------- 
+					;-------------------------------------------------------------------------------------
 ;; BY LEE50310  日期 109 / 11/ 08日
-;;在两路中 拉出单一道路判断中间横越时是否有十字路口 若有一处则 点串列 vel 需补上路口中心上下垂直两端点 以此类推 
+;;在两路中 拉出单一道路判断中间横越时是否有十字路口 若有一处则 点串列 vel 需补上路口中心上下垂直两端点 以此类推
 ;;方便后续 vel 点串列 消除十字路口线水平线时也能消除垂直线
 ;;找寻两点距离宽 判定为路宽 是依据 假设道路路宽定义范围  1.5m <= 路宽 <= 20m 之间
-					;------------------------------------------------------------------------------------- 
+					;-------------------------------------------------------------------------------------
 (defun find_rd(vel)
 
-  (if (> (length vel) 7)              ;若外拉的一条道路[(中心+头尾=6点交点)]线 交点值须有8 点已上表示中间有横越到路产生十字路口   
+  (if (> (length vel) 7)              ;若外拉的一条道路[(中心+头尾=6点交点)]线 交点值须有8 点已上表示中间有横越到路产生十字路口
 
       (progn
-	
+
 	(setq zeb (nth+ 4 vel 0))  ;因点串列 vel 前4点为头尾线交点 故从第5点以后开始找寻 可能产生十字路口的任2点
-        (setq zeb (sort-x-min-li zeb))  ;串列点需做 x点由小排到大		 
-	
+        (setq zeb (sort-x-min-li zeb))  ;串列点需做 x点由小排到大
+
 
 	(if (= gen nil)(progn (setq gen 1)(setq ww (getdist "\n 选取路宽两点距离或输入既有道路宽: "))))
 
         (setq   mel nil yel nil  rel nil)
-	
-	
+
+
 	(cond ((= gen 1)                                                                              ;gen=1 路宽值就是原本绘制的道路宽
-               
-               (setq rd_min (- ww (* ww z%))  rd_max (+ ww (* ww z%)))                 ; 容许误差范围 
-	       (Vertical_point)                                                        ;找到两点十字路宽加入上下垂直点 
+
+               (setq rd_min (- ww (* ww z%))  rd_max (+ ww (* ww z%)))                 ; 容许误差范围
+	       (Vertical_point)                                                        ;找到两点十字路宽加入上下垂直点
 	       )
-	      
+
 	      ((= gen 2)                                                                             ;gen=2 有执行过画线找既有路宽 路宽值存于uel
-	       (if (= (length uel) 0)                 
+	       (if (= (length uel) 0)
 		   (setq uel (cons ww uel))                                                       ; 若uel串列为空值将目前道路绘制路宽设给uel
-		   )				
+		   )
 	       (foreach  x  uel                                                                ;例:找到三条路宽 uel=(10.2 15.6 20)
 			 (setq rd_min (- x (* x z%))  rd_max (+ x (* x z%)))                     ;在交点串列中找两点距离为路宽时加入容许误差范围寻找
-					;例: 实际路宽 20  在 19.6 >= 找两点距离路宽值<= 20.4	的范围内,都被认定是道路宽					
+					;例: 实际路宽 20  在 19.6 >= 找两点距离路宽值<= 20.4	的范围内,都被认定是道路宽
 			 (Vertical_point)                                                        ;依找到两交点路宽就是十字路口需在交点串列中补上下垂直点
 					;交点串列中有路宽水平两点及垂值两点 就可由这四点去消除十字路口,口字的四条线
 			 )
-	       
+
 	       )
 	      );end_cond
 	(setq mel (Remove_Dup mel))                                ;;去除重复项         @@@@
 	;; (setq mel (sort-x-min-li mel))                           ;做 x点由小排到大	   @@@@
 	(setq vel (append vel mel))                                ;将十字路口补上垂直点
-	vel	                                              ;回应值	
-	
+	vel	                                              ;回应值
+
 	);end_progn
-      
-      
+
+
       );end_if
-  
+
   )
 					;-----------------------------------------------------------------------------
 					;找到两点十字路口的宽度距离,在距离的中点加入上下垂直点
 (defun Vertical_point ( / c1 c2 wt)
   (setq i 0)
   (while (/= i (- (length zeb) 1) )
-    
+
     (setq c1 (nth i zeb))
-    (setq c2 (nth (+ i 1) zeb ))				 
+    (setq c2 (nth (+ i 1) zeb ))
     (setq wt (distance c1 c2))
-    
+
     (if (setq vv(and (>= wt rd_min )(<= wt rd_max )))           ; 例: 1.5m <= 路宽 <= 20m
 	(progn                                        ;找到两点有十字路宽
 	  (prod_line c1 c2)
 	  (setq wt (distance c1 c2))
 	  (setq mel (cons pe1 mel))             ;将上垂直点加入
 	  (setq mel (cons pe2 mel))             ;将下垂直点加入
-	  
+
 	  );end_progn
-	
-        );end_if	
+
+        );end_if
     (setq i (+ i 1))
-    
+
     );end_while
-  
+
   );end_progn
 					;----------------------------------------------------------
 					;依水平路宽两点求出中点上下垂直点
 (defun  prod_line(v1 v2 / w g pm wh )
-  (setq pe1 nil pe2 nil)  
-  (setq u (/ pi 180))                            ;弪度值与度转换 
+  (setq pe1 nil pe2 nil)
+  (setq u (/ pi 180))                            ;弪度值与度转换
   (setq w (*(distance v1 v2) 0.5))
   (setq g (angle v1 v2))
   (setq pm (polar v1 g w))                       ;水平中点
-  (setq wh (* ww 0.5))                           ;垂直宽*0.5 	
-  
+  (setq wh (* ww 0.5))                           ;垂直宽*0.5
+
   (setq pe1 (polar pm (+ g (* pi  0.5)) wh))     ;垂直点
   (setq pe2 (polar pm (+ g (* pi -0.5)) wh))     ;垂直点
-  
+
   );end_defun
 
 ;;------------------------------------------------------------
@@ -1454,11 +1454,11 @@
 ;; 返回从第n个位置开始的子列表，然后
 ;; 由num指定的项目数
 ;;使用范例:
-;;  (nth+ 0 '(1 2 3 4 5) 2)  ;回应> (1 2)  说明 从串列数的 第0位开始取2位 
-;;  (nth+ 3 '(1 2 3 4 5) 2)  ;回应> (4 5)  说明 从串列数的 第3位开始取2位 
-;;  (nth+ 4 '(1 2 3 4 5) 5)  ;回应> (5)    
-;;  (nth+ 6 '(1 2 3 4 5) 2)) ;回应> nil    
-;;  (nth+ 2 '(1 2 3 4 5) 0)) ;回应> (3 4 5) 说明 从串列数的 第2位开始取到最后 
+;;  (nth+ 0 '(1 2 3 4 5) 2)  ;回应> (1 2)  说明 从串列数的 第0位开始取2位
+;;  (nth+ 3 '(1 2 3 4 5) 2)  ;回应> (4 5)  说明 从串列数的 第3位开始取2位
+;;  (nth+ 4 '(1 2 3 4 5) 5)  ;回应> (5)
+;;  (nth+ 6 '(1 2 3 4 5) 2)) ;回应> nil
+;;  (nth+ 2 '(1 2 3 4 5) 0)) ;回应> (3 4 5) 说明 从串列数的 第2位开始取到最后
 ;;例 vel = ((5646.96 539.269 0.0) (5646.64 542.96 0.0) (5570.21 536.454 0.0) (5570.52 532.763 0.0) (5639.97 540.533 0.0) (5572.3 534.773 0.0))
 ;;要取得vel点串列第4项到最后的数
 ;; 执行: (NTH+ 4 vel 0)      ;回应> ((5639.97 540.533 0.0) (5572.3 534.773 0.0))
@@ -1513,7 +1513,7 @@
 
 ;;----------------------------------------------------------------------------------
 ;;
-;;取交点+去除重复点 
+;;取交点+去除重复点
 ;;
 ;;-----------------------------------------------------------------------------------
 
@@ -1544,12 +1544,12 @@
       )
     (setq n1 (1+ n1))
     )
-  
-  (setq lst (Remove_Dup lst))      ;;去除重复项 
+
+  (setq lst (Remove_Dup lst))      ;;去除重复项
   lst                              ;;回应值
   )
 ;;------------------------------------------------------------
-;; 删除表重复元素 
+;; 删除表重复元素
 ;;使用方式: (_RemoveDuplicates  lst)
 ;;
 

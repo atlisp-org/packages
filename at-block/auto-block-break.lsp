@@ -144,7 +144,7 @@
         )
         (princ)
     )
-    
+
     (while
         (progn
             (setvar 'errno 0)
@@ -202,7 +202,7 @@
         )
         (princ)
     )
-    
+
     (setq rot (= "ON" (getenv "LMac\\ABBRotation")))
     (if (setq sel (ssget "_:L" '((0 . "INSERT"))))
         (progn
@@ -247,7 +247,7 @@
         )
         out
     )
-  
+
     (if (and (= 'ename (type ent))
              (setq enx (entget ent))
              (= "INSERT" (cdr (assoc 0 enx)))
@@ -487,7 +487,7 @@
 
 ;;; 块名称 - Lee Mac
 ;;; 返回块引用的真实名称
-                        
+
 (defun @block:abb:blockname ( obj )
     (if (vlax-property-available-p obj 'effectivename)
         (defun @block:abb:blockname ( obj ) (vla-get-effectivename obj))

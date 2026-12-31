@@ -1,12 +1,12 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; 这是使用开发工具 dev-tools 自动创建的程序源文件 
+;; 这是使用开发工具 dev-tools 自动创建的程序源文件
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; 定义配置项 'at-arch:first 用于 应用包 at-arch 的 第一个配置项 first 
+;; 定义配置项 'at-arch:first 用于 应用包 at-arch 的 第一个配置项 first
 (@:define-config '@block:block-name "块名" "用于排号的块名称。可填多个，用逗号/分号/空格分隔，如 \"车位,车位-无障碍\"，多块名统一连续编号。")
 (@:define-config '@block:attribute-name "属性名" "用于排号的块内属性的名称。")
 (@:define-config '@block:attribute-prefix "" "用于排号的块内属性值前缀。")
 (@:define-config '@block:attribute-suffix "" "用于排号的块内属性值后缀。")
-(@::define-config '@block:overlay-index 0 "覆盖用于排号的块内属性原值,0全覆盖;n,替换原内容的以-分隔的第n部分。") 
+(@::define-config '@block:overlay-index 0 "覆盖用于排号的块内属性原值,0全覆盖;n,替换原内容的以-分隔的第n部分。")
 (@:define-config '@block:xref-layer "xref-lock" "用于放置外部参照的图层名。")
 (@:define-config '@block:sort-order "xY" "排序规则。xyXY任意两两组合(两个轴不可重复,如 xY/yX),例如yX,y在前表示y坐标优先，大X表示从右到左排序。填 snake(或 S/蛇形) 则按行蛇形排序。非法值回退默认 xY 并提示。")
 (@:define-config '@block:sort-fuzz "10,10" "按位置排序时，坐标的容差。逗号用于分隔不同轴的容差。")
@@ -54,7 +54,7 @@
    '((_ "Block name leader") (@block:name-leader))
    ))
 ;; (@:add-menu "块操作" "连续插块" "(@block:menu-inserts)")
-(defun @block:config (/ res) 
+(defun @block:config (/ res)
   (setq @::tmp-search-str "@BLOCK")
   (@::edit-config-dialog))
 (defun @block:setup (/ block-name attribute-name en0 lst-att i% opt% initget% )
@@ -79,7 +79,7 @@
 		     (alert "所输入的属性名不是当前选中的块的属性。")))
 		)
 	      (alert (strcat "当前要进行编号的属性块为 \n  " (@:get-config '@block:block-name) " \n"
-			     "当前要进行编号的属性名为 \n  " (@:get-config '@block:attribute-name) 
+			     "当前要进行编号的属性名为 \n  " (@:get-config '@block:attribute-name)
 			     ))
 	      (princ)
 	      )
@@ -94,7 +94,7 @@
 		    (if (/= "" (setq attribute-name (getstring (strcat "请输入要进行编号的图块的属性名 < " (@:get-config '@block:attribute-name) " >: "))))
 			(@:set-config '@block:attribute-name attribute-name))
 	      (princ))))
-  
+
 	    ))
 
 (defun @block:name-list (x / lst res)
@@ -347,34 +347,34 @@
 		  "步骤: \n"
 		  "      1. 单选源块；\n"
 		  "      2. 框选目标块。"))
-  
+
   (setq blk-src (car (entsel "请选择源块: ")))
   (princ "\n")
   (prompt "请选择目标块:")
   ;; 选择块并将选择集转换为块图元列表
-  (setq blks-target (pickset:to-list (ssget '((0 . "insert"))))) 
+  (setq blks-target (pickset:to-list (ssget '((0 . "insert")))))
   ;; 取源块的dxf 组码 2 的值，并将该值 设置目标块的组码 2 的值.
   (mapcar '(lambda (x) (entity:putdxf x 2
 			(entity:getdxf blk-src 2)))
 	  blks-target))
-		  
+
 (defun @block:explodable (/ blk )
   (@::prompt (strcat "将目标块设置为可分解. \n"
 		  "步骤: \n"
 		  "      1. 单选设置为可分解的块；\n"))
-  
+
   (setq blk (car (entsel "请选择块: ")))
   (if (= "INSERT" (entity:getdxf blk 0))
       (vla-put-explodable
        (vla-item *BLKS* (block:get-effectivename blk))
        :vlax-true)
   ))
-		  
+
 (defun @block:explode-disable (/ blk )
   (@::prompt (strcat "将目标块设置为不可分解. \n"
 		  "步骤: \n"
 		  "      1. 单选设置为不可分解的块；\n"))
-  
+
   (setq blk (car (entsel "请选择块: ")))
   (if (= "INSERT" (entity:getdxf blk 0))
       (vla-put-explodable
@@ -392,7 +392,7 @@
   "属性块大纲，用于快速切换块视图"
   (@::prompt "属性块大纲，用于快速切换块视图\n不支持动态块。")
   (defun *error* (msg)
-    ;; 重启动处理 
+    ;; 重启动处理
     (if (= 'file (type dcl_fp))
 	(close (dcl_fp)))
     (princ (strcat msg ))
@@ -402,7 +402,7 @@
   (setq frames (vl-sort
 		frames
 		'(lambda (x y)
-		  (< 
+		  (<
 		   (cdr (assoc (@:get-config '@block:attribute-name) (block:get-attributes x)))
 		   (cdr (assoc (@:get-config '@block:attribute-name) (block:get-attributes y)))))))
   (setq per-page (@:get-config '@:outline-per-page))
@@ -467,7 +467,7 @@
 		   (setq c% (1+ c%))(setq i% (1+ i%))
 		   (if (or (and flag-col  (= 0 (rem j% per-page)))
 			   (= j% (length frames)))
-		       (progn 
+		       (progn
 			 (write-line "}" dcl_fp)
 			 (setq flag-col nil)))
 		   )
@@ -479,11 +479,11 @@
 	;;  		dcl_fp))
 	(write-line " :spacer {} ok_cancel; }" dcl_fp)
 	(close dcl_fp)
-	
+
 	(setq dcl_id (load_dialog dcl-tmp))
 	(if (not (new_dialog "panel" dcl_id))
 	    (exit))
-	
+
 	(action_tile "accept" "(done_dialog 1)")
 	(action_tile "prev" "(page-up)")
 	(action_tile "next" "(page-down)")
@@ -503,7 +503,7 @@
   (@:prompt "请框选范围.如果没有给定范围，则选中所有同名块.")
   (if (null(setq blks (pickset:to-list (ssget '((0 . "INSERT"))))))
       (setq blks (pickset:to-list (ssget "x" '((0 . "INSERT"))))))
-  
+
   (setq blks (vl-remove-if '(lambda (x) (/= (block:get-effectivename blk)
 					 (block:get-effectivename x)))
 			   blks))
@@ -601,7 +601,7 @@
 (defun @block:menu-inserts ( )
   "连续插块"
   ;; 选择块名。
-  
+
   )
 (defun @block:explode-all (/ blks )
   (@::prompt "将框选区域内的块全部分解。")

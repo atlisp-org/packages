@@ -13,7 +13,7 @@
 	  (string:subst-all
 	   "&quot;" "\""
 	   expr)))
-	
+
   (@:help '("生成 @lisp 屏幕菜单"))
   (if (and (getvar "lispsys")
 	   (> (getvar "lispsys") 0))
@@ -37,11 +37,11 @@
 		  "-"
 		  "</Item>"
 		  )
-		 fp)		
+		 fp)
 	    (write-line
 	     (strcat
 	      "<Item Shortcut=\"\" "
-	      "Command=\""(expr2str(cadr menu)) "\" " 
+	      "Command=\""(expr2str(cadr menu)) "\" "
 	      "indexNum=\"" (itoa (setq i (1+ i))) "\">"
 	      (car menu)
 	      "</Item>"
@@ -78,7 +78,7 @@
 	(if (/= 'subr (type @:down-file))
 	    (@:load-module 'pkgman))
 	(@:down-pkg-file (@:uri) (strcat "sidebar/Cmd_atlisp.xml") "stable")))
-  
+
   (setvar "cmdecho" 0)
   (command "netload" (strcat (@:package-path "sidebar")"CAD_ScreenMenu.dll"))
   (setvar "cmdecho" 1)

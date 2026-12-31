@@ -1,4 +1,4 @@
-(@:def-pkg 
+(@:def-pkg
 '((:name . "quadrilateral")
         (:TIER . "vendor")
   (:full-name . "四边形标注")
@@ -8,7 +8,7 @@
   (:locale . "CHS")
   (:category . "定向开发")
   (:required . "base")
-  (:opensource . 0) 
+  (:opensource . 0)
   (:description . "四边形标注，找出四边形，并标注边长和对角长度。")
   (:url . "http://atlisp.cn")
   (:files . ("quadrilateral"

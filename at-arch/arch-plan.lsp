@@ -26,6 +26,10 @@
 (vl-load-com)
 (if (null entity:getdxf) (require 'entity:*))
 (if (null layer:make) (require 'layer:*))
+;; 低置信度复核阈值（可在调用前 setq 调整；ai-arch-plan-check 亦可用
+;; spec 的 "review-threshold" / "confidence-threshold" 覆盖）
+(if (null at-arch:*plan-review-threshold*)
+    (setq at-arch:*plan-review-threshold* 0.7))
 
 ;; ==================== 基础工具 ====================
 
@@ -996,17 +1000,609 @@ stairs/table-pt/north-pt。pt 为平面基点（nil 取 (0 0 0)）。
   "(at-arch:ai-arch-drawing spec '(0 0 0))"
   (at-arch:ai-arch-plan spec pt))
 
+;; ==================== 回读校验纯逻辑（置信度/来源覆盖/差异明细） ====================
+;; ARCH-PLAN-FACTS-PURE-BEGIN
+(defun at-arch:plan-pget (alist key default / hit)
+  "纯函数：读取字符串键 alist 字段，缺失返回 default。"
+  (setq hit (assoc key alist))
+  (if hit (cdr hit) default))
+
+(defun at-arch:plan-aset (alist key val / hit)
+  "纯函数：设置 alist 字符串键字段（存在替换，缺失追加）。"
+  (setq hit (assoc key alist))
+  (if hit
+      (subst (cons key val) hit alist)
+      (append alist (list (cons key val)))))
+
+(defun at-arch:plan-roundn (x digits / p)
+  "纯函数：非负数四舍五入到 digits 位（2 或 4）。"
+  (if (not (numberp x))
+      0.0
+      (progn
+        (setq p (if (= digits 4) 10000.0 100.0))
+        (/ (float (fix (+ (* (float x) p) 0.5))) p))))
+
+(defun at-arch:plan-pnum (v default / n)
+  "纯函数：数值/数字字符串转实数，非法返回 default。"
+  (setq n (cond ((numberp v) (float v))
+                ((and (stringp v) (/= (vl-string-trim " " v) "")) (atof v))
+                (t nil)))
+  (if (numberp n) n default))
+
+(defun at-arch:plan-blank-p (v)
+  "纯函数：nil 或空白字符串。"
+  (or (null v) (and (stringp v) (= (vl-string-trim " " v) ""))))
+
+(defun at-arch:plan-trim (v)
+  "纯函数：值转去空白字符串。"
+  (cond ((stringp v) (vl-string-trim " " v))
+        ((null v) "")
+        (t (vl-princ-to-string v))))
+
+(defun at-arch:plan-role (typ / u)
+  "纯函数：XDATA 记录类型转来源角色。"
+  (setq u (strcase (if (stringp typ) typ "")))
+  (cond ((= u "ROOM") "room")
+        ((= u "DOOR") "door")
+        ((= u "WINDOW") "window")
+        ((= u "AXIS") "axis")
+        ((= u "GRID") "grid")
+        ((= u "WALL") "wall")
+        ((= u "STAIR") "stair")
+        ((= u "DIM") "dimension")
+        ((= u "TABLE") "table")
+        ((= u "LINK") "link")
+        (t (if (= u "") "" (strcase u)))))
+
+(defun at-arch:plan-source-id (typ vals / u)
+  "纯函数：从 XDATA 记录提取对象来源编号/标签。"
+  (setq u (strcase (if (stringp typ) typ "")))
+  (cond ((= u "TABLE") (if (> (length vals) 4) (nth 4 vals) ""))
+        ((= u "LINK") (if (> (length vals) 4) (nth 4 vals) ""))
+        ((member u '("ROOM" "DOOR" "WINDOW" "AXIS" "WALL" "STAIR" "DIM"))
+         (if (> (length vals) 3) (nth 3 vals) ""))
+        (t "")))
+
+(defun at-arch:plan-source-record (handle typ vals / proj sheet role id ok link)
+  "纯函数：由实体 handle 与 AT_ARCH XDATA 构造来源链接记录。"
+  (setq proj (if (and (> (length vals) 1) (stringp (nth 1 vals))) (nth 1 vals) "")
+        sheet (if (and (> (length vals) 2) (stringp (nth 2 vals))) (nth 2 vals) "")
+        role (at-arch:plan-role typ)
+        id (at-arch:plan-source-id typ vals))
+  (if (= (strcase (if (stringp typ) typ "")) "LINK")
+      (progn
+        (if (and (> (length vals) 3) (stringp (nth 3 vals)))
+            (setq role (nth 3 vals)))
+        (if (and (> (length vals) 4) (stringp (nth 4 vals)))
+            (setq id (nth 4 vals)))))
+  (setq ok (and (not (at-arch:plan-blank-p handle))
+                (not (at-arch:plan-blank-p proj))
+                (not (at-arch:plan-blank-p sheet)))
+        link (if ok (strcat proj "|" sheet "|" role "|" id) nil))
+  (list (cons "handle" handle)
+        (cons "type" (if (stringp typ) typ ""))
+        (cons "project" proj)
+        (cons "sheet" sheet)
+        (cons "role" role)
+        (cons "id" id)
+        (cons "source" (list proj sheet))
+        (cons "link" link)
+        (cons "ok" (if ok t nil))))
+
+(defun at-arch:plan-normalize-source-links (facts / out sl handle src proj sheet
+                                             role id ok link)
+  "纯函数：补齐 facts.source_links 的 project/sheet/role/id/link/ok 字段。"
+  (foreach sl (at-arch:plan-pget facts "source_links" nil)
+    (setq handle (at-arch:plan-pget sl "handle" nil)
+          src (at-arch:plan-pget sl "source" nil)
+          proj (at-arch:plan-pget sl "project" nil)
+          sheet (at-arch:plan-pget sl "sheet" nil)
+          role (at-arch:plan-pget sl "role" "")
+          id (at-arch:plan-pget sl "id" ""))
+    (if (and (null proj) (listp src) (> (length src) 0)) (setq proj (car src)))
+    (if (and (null sheet) (listp src) (> (length src) 1)) (setq sheet (cadr src)))
+    (setq ok (at-arch:plan-pget
+              sl "ok"
+              (if (and (not (at-arch:plan-blank-p handle))
+                       (not (at-arch:plan-blank-p proj))
+                       (not (at-arch:plan-blank-p sheet)))
+                  T nil))
+          link (at-arch:plan-pget
+                sl "link"
+                (if ok
+                    (strcat (if (stringp proj) proj "")
+                            "|" (if (stringp sheet) sheet "")
+                            "|" (if (stringp role) role "")
+                            "|" (if (stringp id) id ""))
+                    nil)))
+    (setq sl (at-arch:plan-aset sl "handle" handle)
+          sl (at-arch:plan-aset sl "project" (if (stringp proj) proj ""))
+          sl (at-arch:plan-aset sl "sheet" (if (stringp sheet) sheet ""))
+          sl (at-arch:plan-aset sl "role" (if (stringp role) role ""))
+          sl (at-arch:plan-aset sl "id" (if (stringp id) id ""))
+          sl (at-arch:plan-aset sl "source"
+                                (if (or (not (at-arch:plan-blank-p proj))
+                                        (not (at-arch:plan-blank-p sheet)))
+                                    (list proj sheet)
+                                    src))
+          sl (at-arch:plan-aset sl "link" link)
+          sl (at-arch:plan-aset sl "ok" (if ok t nil)))
+    (setq out (cons sl out)))
+  (reverse out))
+
+(defun at-arch:plan-find-source (handle slinks / rec s)
+  "纯函数：按 handle 查找来源链接记录。"
+  (foreach s slinks
+    (if (and (null rec)
+             (not (at-arch:plan-blank-p handle))
+             (equal (at-arch:plan-pget s "handle" nil) handle))
+        (setq rec s)))
+  rec)
+
+(defun at-arch:plan-object-confidence (obj typ src / c w)
+  "纯函数：按来源链接与关键属性完整度计算对象置信度（0..1）。"
+  (setq c 1.0)
+  (if (at-arch:plan-blank-p (at-arch:plan-pget obj "handle" nil))
+      (setq c (- c 0.35)))
+  (if (or (null src) (not (at-arch:plan-pget src "ok" nil)))
+      (setq c (- c 0.35)))
+  (cond
+    ((= typ "room")
+     (if (at-arch:plan-blank-p (at-arch:plan-pget obj "name" ""))
+         (setq c (- c 0.35)))
+     (if (at-arch:plan-blank-p (at-arch:plan-pget obj "id" ""))
+         (setq c (- c 0.20))))
+    ((member typ '("door" "window"))
+     (if (at-arch:plan-blank-p
+          (at-arch:plan-pget obj "code" (at-arch:plan-pget obj "type" "")))
+         (setq c (- c 0.35)))
+     (setq w (at-arch:plan-pnum (at-arch:plan-pget obj "width" nil) nil))
+     (if (or (null w) (<= w 0.0)) (setq c (- c 0.35))))
+    ((= typ "axis")
+     (if (at-arch:plan-blank-p (at-arch:plan-pget obj "label" ""))
+         (setq c (- c 0.35)))
+     (if (at-arch:plan-blank-p (at-arch:plan-pget obj "direction" ""))
+         (setq c (- c 0.10))))
+    ((member typ '("wall" "stair"))
+     (if (at-arch:plan-blank-p (at-arch:plan-pget obj "id" ""))
+         (setq c (- c 0.35))))
+    ((= typ "dim")
+     (if (at-arch:plan-blank-p (at-arch:plan-pget obj "key" ""))
+         (setq c (- c 0.35)))
+     (if (null (at-arch:plan-pget obj "measured" nil))
+         (setq c (- c 0.20))))
+    ((= typ "table")
+     (if (at-arch:plan-blank-p (at-arch:plan-pget obj "key" ""))
+         (setq c (- c 0.35)))
+     (if (at-arch:plan-blank-p (at-arch:plan-pget obj "name" ""))
+         (setq c (- c 0.20)))
+     (if (null (at-arch:plan-pget obj "rows" nil))
+         (setq c (- c 0.15)))))
+  (at-arch:plan-roundn
+   (cond ((< c 0.0) 0.0) ((> c 1.0) 1.0) (t c)) 2))
+
+(defun at-arch:plan-annotate-object (obj typ slinks / handle src conf ok link sh)
+  "纯函数：给语义对象补充 confidence/source_link/source_handles。"
+  (setq handle (at-arch:plan-pget obj "handle" nil)
+        src (at-arch:plan-find-source handle slinks)
+        conf (at-arch:plan-object-confidence obj typ src)
+        ok (and src (at-arch:plan-pget src "ok" nil))
+        link (if ok (at-arch:plan-pget src "link" nil) nil)
+        sh (if (not (at-arch:plan-blank-p handle)) (list handle) nil))
+  (setq obj (at-arch:plan-aset obj "confidence" conf)
+        obj (at-arch:plan-aset obj "source_link" link)
+        obj (at-arch:plan-aset obj "source_handles" sh))
+  obj)
+
+(defun at-arch:plan-make-review (path typ obj reason threshold / handle)
+  "纯函数：构造统一 review_items 条目（证据/原因/置信度/建议）。"
+  (setq handle (at-arch:plan-pget obj "handle" nil))
+  (list (cons "path" path)
+        (cons "kind" typ)
+        (cons "handle" (if (at-arch:plan-blank-p handle) nil handle))
+        (cons "source_handles" (at-arch:plan-pget obj "source_handles" nil))
+        (cons "reason" reason)
+        (cons "confidence"
+              (at-arch:plan-pnum (at-arch:plan-pget obj "confidence" 0.0) 0.0))
+        (cons "suggestion"
+              (if (= reason "missing-source-link")
+                  "补充项目/图号来源链接或人工核对该对象来源"
+                  "人工复核低置信对象的几何与属性"))))
+
+(defun at-arch:plan-annotate-list (objs typ slinks threshold path / idx out ann rv
+                                   reason link conf)
+  "纯函数：批量标注语义对象并生成低置信/缺来源复核项。"
+  (setq idx 0 out nil rv nil)
+  (foreach obj objs
+    (setq ann (at-arch:plan-annotate-object obj typ slinks)
+          link (at-arch:plan-pget ann "source_link" nil)
+          conf (at-arch:plan-pnum (at-arch:plan-pget ann "confidence" 0.0) 0.0))
+    (if (or (null link) (< conf threshold))
+        (progn
+          (setq reason (if (null link) "missing-source-link" "low-confidence")
+                rv (cons (at-arch:plan-make-review
+                          (strcat path "[" (itoa idx) "]") typ ann reason threshold)
+                         rv))))
+    (setq out (cons ann out)
+          idx (1+ idx)))
+  (list (cons "objects" (reverse out))
+        (cons "review_items" (reverse rv))))
+
+(defun at-arch:plan-dedupe-reviews (reviews / seen out rec key kind handle reason)
+  "纯函数：按 kind+handle+reason 去重复核项。"
+  (foreach rec reviews
+    (setq kind (at-arch:plan-pget rec "kind" "")
+          handle (at-arch:plan-pget rec "handle" "")
+          reason (at-arch:plan-pget rec "reason" ""))
+    (setq key (strcat (if (stringp kind) kind "") "|"
+                      (if (stringp handle) handle "") "|"
+                      (if (stringp reason) reason "")))
+    (if (not (member key seen))
+        (setq seen (cons key seen) out (cons rec out))))
+  (reverse out))
+
+(defun at-arch:plan-enrich-facts (facts threshold / th slinks out reviews types pair
+                                  key typ orig res objs n l lc s c gridobj oldrev
+                                  total linked low sum minc maxc mean ratio bytype
+                                  stats cov summary)
+  "纯函数：标注 facts 语义对象置信度/来源链接，汇总覆盖统计与 review_items。"
+  (setq th (if (numberp threshold) (float threshold) 0.7)
+        slinks (at-arch:plan-normalize-source-links facts)
+        out (at-arch:plan-aset facts "source_links" slinks)
+        reviews nil
+        types '(("rooms" . "room") ("doors" . "door") ("windows" . "window")
+                ("axes" . "axis") ("walls" . "wall") ("stairs" . "stair")
+                ("dimensions" . "dim") ("tables" . "table")))
+  (foreach pair types
+    (setq key (car pair)
+          typ (cdr pair)
+          orig (at-arch:plan-pget out key nil)
+          res (at-arch:plan-annotate-list orig typ slinks th key))
+    (setq out (at-arch:plan-aset out key (at-arch:plan-pget res "objects" nil))
+          reviews (append reviews (at-arch:plan-pget res "review_items" nil))))
+  (setq gridobj (at-arch:plan-pget out "grid" nil))
+  (if gridobj
+      (progn
+        (setq gridobj (at-arch:plan-annotate-object gridobj "grid" slinks)
+              out (at-arch:plan-aset out "grid" gridobj))
+        (if (or (null (at-arch:plan-pget gridobj "source_link" nil))
+                (< (at-arch:plan-pnum (at-arch:plan-pget gridobj "confidence" 0.0) 0.0) th))
+            (setq reviews
+                  (append reviews
+                          (list (at-arch:plan-make-review
+                                 "grid" "grid" gridobj
+                                 (if (null (at-arch:plan-pget gridobj "source_link" nil))
+                                     "missing-source-link" "low-confidence")
+                                 th)))))))
+  (setq oldrev (at-arch:plan-pget facts "review_items" nil)
+        reviews (at-arch:plan-dedupe-reviews (append oldrev reviews)))
+  (setq total 0 linked 0 low 0 sum 0.0 minc nil maxc nil bytype nil)
+  (foreach pair types
+    (setq key (car pair)
+          typ (cdr pair)
+          objs (at-arch:plan-pget out key nil)
+          n (length objs) l 0 lc 0 s 0.0)
+    (foreach o objs
+      (setq c (at-arch:plan-pnum (at-arch:plan-pget o "confidence" 0.0) 0.0)
+            s (+ s c)
+            l (if (not (at-arch:plan-blank-p (at-arch:plan-pget o "source_link" nil)))
+                  (1+ l) l)
+            lc (if (< c th) (1+ lc) lc))
+      (if (or (null minc) (< c minc)) (setq minc c))
+      (if (or (null maxc) (> c maxc)) (setq maxc c)))
+    (if (> n 0)
+        (progn
+          (setq bytype (cons (list (cons "name" key)
+                                   (cons "type" typ)
+                                   (cons "count" n)
+                                   (cons "source_linked" l)
+                                   (cons "source_missing" (- n l))
+                                   (cons "source_coverage"
+                                         (at-arch:plan-roundn (/ (float l) (float n)) 4))
+                                   (cons "confidence_mean"
+                                         (at-arch:plan-roundn (/ s (float n)) 2))
+                                   (cons "low_confidence" lc))
+                             bytype))
+          (setq total (+ total n)
+                linked (+ linked l)
+                low (+ low lc)
+                sum (+ sum s)))))
+  (if gridobj
+      (progn
+        (setq c (at-arch:plan-pnum (at-arch:plan-pget gridobj "confidence" 0.0) 0.0))
+        (setq total (1+ total)
+              linked (if (not (at-arch:plan-blank-p (at-arch:plan-pget gridobj "source_link" nil)))
+                         (1+ linked) linked)
+              low (if (< c th) (1+ low) low)
+              sum (+ sum c))
+        (if (or (null minc) (< c minc)) (setq minc c))
+        (if (or (null maxc) (> c maxc)) (setq maxc c))
+        (setq bytype
+              (cons (list (cons "name" "grid")
+                          (cons "type" "grid")
+                          (cons "count" 1)
+                          (cons "source_linked"
+                                (if (not (at-arch:plan-blank-p
+                                          (at-arch:plan-pget gridobj "source_link" nil)))
+                                    1 0))
+                          (cons "source_missing"
+                                (if (not (at-arch:plan-blank-p
+                                          (at-arch:plan-pget gridobj "source_link" nil)))
+                                    0 1))
+                          (cons "source_coverage"
+                                (if (not (at-arch:plan-blank-p
+                                          (at-arch:plan-pget gridobj "source_link" nil)))
+                                    1.0 0.0))
+                          (cons "confidence_mean" c)
+                          (cons "low_confidence" (if (< c th) 1 0)))
+                    bytype))))
+  (if (= total 0)
+      (setq mean 1.0 ratio 1.0 minc 1.0 maxc 1.0)
+      (setq mean (at-arch:plan-roundn (/ sum (float total)) 2)
+            ratio (at-arch:plan-roundn (/ (float linked) (float total)) 4)
+            minc (at-arch:plan-roundn (if (null minc) 1.0 minc) 2)
+            maxc (at-arch:plan-roundn (if (null maxc) 1.0 maxc) 2)))
+  (setq stats (list (cons "count" total)
+                    (cons "mean" mean)
+                    (cons "min" minc)
+                    (cons "max" maxc)
+                    (cons "low_count" low)
+                    (cons "threshold" th))
+        cov (list (cons "object_count" total)
+                  (cons "source_linked" linked)
+                  (cons "source_missing" (- total linked))
+                  (cons "source_coverage" ratio)
+                  (cons "by_type" (reverse bytype))
+                  (cons "threshold" th)))
+  (setq summary (at-arch:plan-pget out "summary" nil))
+  (if summary
+      (setq summary (at-arch:plan-aset summary "review_count" (length reviews))
+            summary (at-arch:plan-aset summary "confidence_mean" mean)
+            summary (at-arch:plan-aset summary "source_coverage" ratio)
+            out (at-arch:plan-aset out "summary" summary)))
+  (setq out (at-arch:plan-aset out "review_items" reviews)
+        out (at-arch:plan-aset out "confidence_stats" stats)
+        out (at-arch:plan-aset out "coverage" cov)
+        out (at-arch:plan-aset out "source_coverage" ratio)
+        out (at-arch:plan-aset out "review_threshold" th))
+  out)
+
+(defun at-arch:plan-item-key (typ obj / id name code)
+  "纯函数：语义对象匹配键（房间 id/name，门窗编号）。"
+  (cond
+    ((= typ "room")
+     (setq id (at-arch:plan-pget obj "id" "")
+           name (at-arch:plan-pget obj "name" ""))
+     (if (not (at-arch:plan-blank-p id))
+         (at-arch:plan-trim id)
+         (at-arch:plan-trim name)))
+    ((member typ '("door" "window"))
+     (setq code (at-arch:plan-pget obj "code" nil))
+     (if (at-arch:plan-blank-p code)
+         (setq code (at-arch:plan-pget obj "type" nil)))
+     (if (at-arch:plan-blank-p code)
+         (setq code (at-arch:plan-pget obj "id" "")))
+     (at-arch:plan-trim code))
+    (t (at-arch:plan-trim (at-arch:plan-pget obj "id" "")))))
+
+(defun at-arch:plan-item-attrs (typ obj / name w h out)
+  "纯函数：提取期望/实际用于属性比对的字段。"
+  (setq out nil)
+  (cond
+    ((= typ "room")
+     (setq name (at-arch:plan-pget obj "name" ""))
+     (if (not (at-arch:plan-blank-p name))
+         (setq out (cons (cons "name" name) out))))
+    ((member typ '("door" "window"))
+     (setq w (at-arch:plan-pnum (at-arch:plan-pget obj "width" nil) nil)
+           h (at-arch:plan-pnum (at-arch:plan-pget obj "height" nil) nil))
+     (if (and w (> w 0.0)) (setq out (cons (cons "width" w) out)))
+     (if (and h (> h 0.0)) (setq out (cons (cons "height" h) out)))))
+  out)
+
+(defun at-arch:plan-attr-diff (typ exp obj / fields a f ev av)
+  "纯函数：比对期望属性与实际属性，返回属性不符明细。"
+  (setq fields nil)
+  (foreach a (at-arch:plan-item-attrs typ exp)
+    (setq f (car a) ev (cdr a))
+    (cond
+      ((= f "name")
+       (setq av (at-arch:plan-pget obj "name" ""))
+       (if (not (equal (at-arch:plan-trim ev) (at-arch:plan-trim av)))
+           (setq fields (cons (list (cons "field" f)
+                                    (cons "expected" ev)
+                                    (cons "actual" av))
+                              fields))))
+      (t
+       (setq av (at-arch:plan-pnum (at-arch:plan-pget obj f nil) nil))
+       (if (or (null av) (> (abs (- (float ev) (float av))) 0.01))
+           (setq fields (cons (list (cons "field" f)
+                                    (cons "expected" ev)
+                                    (cons "actual" av))
+                              fields))))))
+  (reverse fields))
+
+(defun at-arch:plan-make-diff (typ status key exp obj fields / handle conf sh)
+  "纯函数：构造差异明细（类型/状态/键/证据 handle/属性字段）。"
+  (setq handle (if obj
+                   (at-arch:plan-pget obj "handle" nil)
+                   (at-arch:plan-pget exp "handle" nil))
+        conf (if obj
+                 (at-arch:plan-pnum (at-arch:plan-pget obj "confidence" 0.0) 0.0)
+                 0.0)
+        sh (if (not (at-arch:plan-blank-p handle)) (list handle) nil))
+  (list (cons "type" typ)
+        (cons "status" status)
+        (cons "key" key)
+        (cons "handle" (if (at-arch:plan-blank-p handle) nil handle))
+        (cons "source_handles" sh)
+        (cons "confidence" conf)
+        (cons "fields" fields)
+        (cons "expected" exp)
+        (cons "actual" obj)
+        (cons "message" (strcat typ " " key " " status))))
+
+(defun at-arch:plan-remove-first (item lst / out done x)
+  "纯函数：从表中移除首个 equal item。"
+  (setq out nil done nil)
+  (foreach x lst
+    (if (and (not done) (equal x item))
+        (setq done T)
+        (setq out (cons x out))))
+  (reverse out))
+
+(defun at-arch:plan-index-objs (objs / i out)
+  "纯函数：对象表附加下标。"
+  (setq i 0 out nil)
+  (foreach o objs
+    (setq out (cons (list i o) out) i (1+ i)))
+  (reverse out))
+
+(defun at-arch:plan-check-type (typ label expected predicted / rem hit diffs reviews
+                                idx expkey found pair xobj fdiff ediff rv ohandle
+                                missing-n extra-n attr-n predkey)
+  "纯函数：按对象类型匹配期望/回读，输出 missing/extra/attribute 明细。"
+  (setq rem (at-arch:plan-index-objs predicted)
+        hit 0 diffs nil reviews nil
+        missing-n 0 extra-n 0 attr-n 0)
+  (foreach exp expected
+    (setq expkey (at-arch:plan-item-key typ exp)
+          found nil)
+    (foreach pair rem
+      (if (and (null found)
+               (= (strcase expkey)
+                  (strcase (at-arch:plan-item-key typ (cadr pair)))))
+          (setq found pair)))
+    (if found
+        (progn
+          (setq rem (at-arch:plan-remove-first found rem)
+                hit (1+ hit)
+                xobj (cadr found)
+                fdiff (at-arch:plan-attr-diff typ exp xobj))
+          (if fdiff
+              (progn
+                (setq attr-n (1+ attr-n)
+                      ediff (at-arch:plan-make-diff typ "attribute" expkey exp xobj fdiff)
+                      diffs (cons ediff diffs)
+                      rv (list (cons "path" (strcat label ":" expkey))
+                               (cons "kind" typ)
+                               (cons "handle" (at-arch:plan-pget xobj "handle" nil))
+                               (cons "source_handles" (at-arch:plan-pget xobj "source_handles" nil))
+                               (cons "reason" "attribute-mismatch")
+                               (cons "confidence"
+                                     (at-arch:plan-pnum (at-arch:plan-pget xobj "confidence" 0.0) 0.0))
+                               (cons "suggestion"
+                                     (strcat "核对 " typ " " expkey " 的属性与期望是否一致")))
+                      reviews (cons rv reviews)))))
+        (progn
+          (setq missing-n (1+ missing-n)
+                ediff (at-arch:plan-make-diff typ "missing" expkey exp nil nil)
+                diffs (cons ediff diffs)
+                ohandle (at-arch:plan-pget exp "handle" nil)
+                rv (list (cons "path" (strcat label ":" expkey))
+                         (cons "kind" typ)
+                         (cons "handle" (if (at-arch:plan-blank-p ohandle) nil ohandle))
+                         (cons "source_handles"
+                               (if (at-arch:plan-blank-p ohandle) nil (list ohandle)))
+                         (cons "reason" "missing")
+                         (cons "confidence" 0.0)
+                         (cons "suggestion" (strcat "补充或重新生成缺失的 " typ " " expkey)))
+                reviews (cons rv reviews)))))
+  (foreach pair rem
+    (setq xobj (cadr pair)
+          predkey (at-arch:plan-item-key typ xobj)
+          extra-n (1+ extra-n)
+          ediff (at-arch:plan-make-diff typ "extra" predkey nil xobj nil)
+          diffs (cons ediff diffs)
+          rv (list (cons "path" (strcat label ":" predkey))
+                   (cons "kind" typ)
+                   (cons "handle" (at-arch:plan-pget xobj "handle" nil))
+                   (cons "source_handles" (at-arch:plan-pget xobj "source_handles" nil))
+                   (cons "reason" "extra")
+                   (cons "confidence"
+                         (at-arch:plan-pnum (at-arch:plan-pget xobj "confidence" 0.0) 0.0))
+                   (cons "suggestion" (strcat "确认多余的 " typ " " predkey " 是否应删除或更新规格")))
+          reviews (cons rv reviews)))
+  (list (cons "matched" hit)
+        (cons "diffs" (reverse diffs))
+        (cons "reviews" (reverse reviews))
+        (cons "metric" (list (cons "name" label)
+                             (cons "expected" (length expected))
+                             (cons "predicted" (length predicted))
+                             (cons "matched" hit)
+                             (cons "missing" missing-n)
+                             (cons "extra" extra-n)
+                             (cons "attribute_mismatches" attr-n)))))
+
+(defun at-arch:plan-check (spec facts threshold review-threshold / th rth enriched
+                           exp-rooms exp-doors exp-windows pred-rooms pred-doors
+                           pred-windows res hit total-m total-p diffs reviews
+                           metrics rec recall precision minv review-items
+                           missing-c extra-c attr-c stats cov pair)
+  "纯函数：期望规格 vs facts 回读的 recall/precision + 差异明细/覆盖统计。"
+  (setq th (if (numberp threshold) (float threshold) 0.9)
+        rth (if (numberp review-threshold) (float review-threshold) 0.7)
+        enriched (at-arch:plan-enrich-facts facts rth)
+        exp-rooms (at-arch:plan-pget spec "rooms" nil)
+        exp-doors (at-arch:plan-pget spec "doors" nil)
+        exp-windows (at-arch:plan-pget spec "windows" nil)
+        pred-rooms (at-arch:plan-pget enriched "rooms" nil)
+        pred-doors (at-arch:plan-pget enriched "doors" nil)
+        pred-windows (at-arch:plan-pget enriched "windows" nil)
+        hit 0 total-m 0 total-p 0 diffs nil reviews nil metrics nil)
+  (foreach pair (list (list "room" "rooms" exp-rooms pred-rooms)
+                      (list "door" "doors" exp-doors pred-doors)
+                      (list "window" "windows" exp-windows pred-windows))
+    (setq res (at-arch:plan-check-type (car pair) (cadr pair) (caddr pair) (cadddr pair))
+          hit (+ hit (at-arch:plan-pget res "matched" 0))
+          total-m (+ total-m (length (caddr pair)))
+          total-p (+ total-p (length (cadddr pair)))
+          diffs (append diffs (at-arch:plan-pget res "diffs" nil))
+          reviews (append reviews (at-arch:plan-pget res "reviews" nil))
+          metrics (cons (at-arch:plan-pget res "metric" nil) metrics)))
+  (setq recall (if (= total-m 0) 1.0 (/ (float hit) (float total-m)))
+        precision (if (= total-p 0) 1.0 (/ (float hit) (float total-p)))
+        minv (min recall precision))
+  (setq missing-c 0 extra-c 0 attr-c 0)
+  (foreach rec diffs
+    (cond ((= (at-arch:plan-pget rec "status" "") "missing") (setq missing-c (1+ missing-c)))
+          ((= (at-arch:plan-pget rec "status" "") "extra") (setq extra-c (1+ extra-c)))
+          ((= (at-arch:plan-pget rec "status" "") "attribute") (setq attr-c (1+ attr-c)))))
+  (setq review-items (at-arch:plan-dedupe-reviews
+                      (append (at-arch:plan-pget enriched "review_items" nil) reviews))
+        stats (at-arch:plan-pget enriched "confidence_stats" nil)
+        cov (at-arch:plan-pget enriched "coverage" nil))
+  (list (cons "ok" (if (and (>= minv th) (null diffs)) t nil))
+        (cons "recall" recall)
+        (cons "precision" precision)
+        (cons "threshold" th)
+        (cons "metrics" (reverse metrics))
+        (cons "mismatches" (mapcar '(lambda (x) (at-arch:plan-pget x "message" "")) diffs))
+        (cons "diffs" diffs)
+        (cons "diff_counts" (list (cons "missing" missing-c)
+                                  (cons "extra" extra-c)
+                                  (cons "attribute" attr-c)))
+        (cons "review_items" review-items)
+        (cons "confidence_stats" stats)
+        (cons "coverage" cov)
+        (cons "source_coverage" (at-arch:plan-pget cov "source_coverage" 1.0))
+        (cons "review_threshold" rth)))
+;; ARCH-PLAN-FACTS-PURE-END
+
 ;; ==================== facts 回读与校验 ====================
 
 (defun at-arch:ai-arch-plan-facts (sel / ents xd vals typ e handle layer out
                                    entities texts layers grid axes walls rooms
                                    doors windows stairs dims north tables
                                    trows tblkey tablemap item k cur summary
-                                   seen key proj sheet line rec cur)
+                                   seen key proj sheet line rec slinks)
   "AI 入口：回读当前图纸 AT_ARCH 语义 facts（实体/文字/图层/轴网/房间/门窗/
 尺寸/门窗表/来源链接）。sel 为 nil(全图) 或 ename 表/选择集。
 返回 alist（schema/source/summary/entities/texts/layers/axes/grid/rooms/
-doors/windows/stairs/dimensions/north/tables/source_links）。"
+doors/windows/stairs/dimensions/north/tables/source_links/review_items/
+confidence_stats/coverage/review_threshold）；每个语义对象附 confidence/
+source_link/source_handles，缺来源链接或低于 at-arch:*plan-review-threshold*
+（默认 0.7）的对象进入 review_items。"
   "alist / nil"
   "(at-arch:ai-arch-plan-facts nil)"
   (vl-load-com)
@@ -1017,7 +1613,7 @@ doors/windows/stairs/dimensions/north/tables/source_links）。"
       (setq ents (at-arch:plan-sel-list sel)))
   (setq entities nil texts nil layers nil grid nil axes nil walls nil rooms nil
         doors nil windows nil stairs nil dims nil north nil tables nil
-        trows nil seen nil)
+        trows nil seen nil slinks nil)
   (foreach e ents
     (if (and e (entget e))
         (progn
@@ -1025,6 +1621,14 @@ doors/windows/stairs/dimensions/north/tables/source_links）。"
                 layer (cdr (assoc 8 (entget e)))
                 vals (at-arch:plan-get-xdata e)
                 typ (car vals))
+          (if vals
+              (setq slinks (cons (at-arch:plan-source-record handle typ vals) slinks))
+              (setq slinks (cons (list (cons "handle" handle)
+                                       (cons "source" nil)
+                                       (cons "project" "")
+                                       (cons "sheet" "")
+                                       (cons "ok" nil))
+                                 slinks)))
           (if layer (setq layers (cons layer layers)))
           (if (member (cdr (assoc 0 (entget e))) '("TEXT" "MTEXT"))
               (setq texts (cons (list (cons "content" (cdr (assoc 1 (entget e))))
@@ -1202,7 +1806,8 @@ doors/windows/stairs/dimensions/north/tables/source_links）。"
     (setq tables (cons item tables)))
   (setq tables (reverse tables))
   (setq layers (vl-remove nil layers))
-  (list (cons "schema" "atlisp.drawing-facts.v1")
+  (at-arch:plan-enrich-facts
+   (list (cons "schema" "atlisp.drawing-facts.v1")
         (cons "source" (list (cons "drawing" "current")
                              (cons "units" "mm")
                              (cons "extractor" "at-arch:ai-arch-plan-facts")
@@ -1230,11 +1835,10 @@ doors/windows/stairs/dimensions/north/tables/source_links）。"
         (cons "dimensions" (reverse dims))
         (cons "north" north)
         (cons "tables" tables)
-        (cons "source_links"
-              (mapcar '(lambda (x)
-                         (list (cons "handle" (cdr (assoc "handle" x)))
-                               (cons "source" (cdr (assoc "xdata" x)))))
-                      (reverse entities)))))
+        (cons "source_links" (reverse slinks)))
+   (if (numberp at-arch:*plan-review-threshold*)
+       (float at-arch:*plan-review-threshold*)
+       0.7)))
 
 (defun at-arch:ai-arch-dim-check (facts / dimensions grid x y dims sumx sumy
                                   totalx totaly ok mism item key measured
@@ -1318,65 +1922,34 @@ doors/windows/stairs/dimensions/north/tables/source_links）。"
         (cons "chain-x" sumx) (cons "chain-y" sumy)
         (cons "total-x" totalx) (cons "total-y" totaly)))
 
-(defun at-arch:ai-arch-plan-check (spec facts threshold / exp-rooms exp-doors
-                                   exp-windows exp-axes exp-dims pred-rooms
-                                   pred-doors pred-windows pred-axes pred-dims
-                                   thresholds total-m total-p hit
-                                   recall precision metrics mismatches item
-                                   key)
-  "AI 入口：对比 spec 期望语义与 facts 回读，计算 recall/precision。
-spec 为 ai-arch-plan 输入；facts nil 时自动回读全图；threshold 默认 0.9。
-返回 alist（ok/recall/precision/threshold/metrics/mismatches）。"
+(defun at-arch:ai-arch-plan-check (spec facts threshold / review-th r)
+  "AI 入口：对比 spec 期望语义与 facts 回读，计算 recall/precision 并给出
+按对象类型（room/door/window）的差异明细（missing/extra/attribute 与证据
+handle）、置信度/来源覆盖统计与 review_items。spec 为 ai-arch-plan 输入；
+facts nil 时自动回读全图；threshold 默认 0.9（可传入覆盖）。低置信复核阈值
+取 spec 的 review-threshold/confidence-threshold，否则用
+at-arch:*plan-review-threshold*（默认 0.7）。
+返回 alist（ok/recall/precision/threshold/metrics/mismatches，兼容旧字段；
+新增 diffs/diff_counts/review_items/confidence_stats/coverage/
+source_coverage/review_threshold）。"
   "alist"
   "(at-arch:ai-arch-plan-check spec nil 0.9)"
   (if (null facts) (setq facts (at-arch:ai-arch-plan-facts nil)))
-  (if (null threshold) (setq threshold 0.9))
-  (setq exp-rooms nil exp-doors nil exp-windows nil exp-axes nil exp-dims nil)
-  (foreach item (at-arch:plan-opt spec "rooms" nil)
-    (setq exp-rooms (cons (list (at-arch:plan-opt item "id" "")
-                                (at-arch:plan-opt item "name" "")) exp-rooms)))
-  (foreach item (at-arch:plan-opt spec "doors" nil)
-    (setq exp-doors (cons (at-arch:plan-opt item "code" "") exp-doors)))
-  (foreach item (at-arch:plan-opt spec "windows" nil)
-    (setq exp-windows (cons (at-arch:plan-opt item "code" "") exp-windows)))
-  (setq pred-rooms (mapcar '(lambda (r) (list (cdr (assoc "id" r)) (cdr (assoc "name" r))))
-                           (cdr (assoc "rooms" facts)))
-        pred-doors (mapcar '(lambda (r) (cdr (assoc "code" r))) (cdr (assoc "doors" facts)))
-        pred-windows (mapcar '(lambda (r) (cdr (assoc "code" r))) (cdr (assoc "windows" facts))))
-  ;; 通用多重集匹配
-  (setq total-m 0 total-p 0 hit 0 mismatches nil metrics nil)
-  (foreach pair (list (list "rooms" exp-rooms pred-rooms)
-                      (list "doors" exp-doors pred-doors)
-                      (list "windows" exp-windows pred-windows))
-    (setq key 0)
-    (setq item (reverse (cadr pair)))
-    (foreach x item
-      (setq rec nil)
-      (foreach p (reverse (caddr pair))
-        (if (and (null rec) (equal p x))
-            (setq rec p)))
-      (if rec (setq key (1+ key))))
-    (setq hit (+ hit key)
-          total-m (+ total-m (length (cadr pair)))
-          total-p (+ total-p (length (caddr pair))))
-    (setq metrics (cons (list (cons "name" (car pair))
-                              (cons "expected" (length (cadr pair)))
-                              (cons "predicted" (length (caddr pair)))
-                              (cons "matched" key))
-                        metrics)))
-  (setq recall (if (= total-m 0) 1.0 (/ (float hit) (float total-m)))
-        precision (if (= total-p 0) 1.0 (/ (float hit) (float total-p))))
-  (list (cons "ok" (if (>= (min recall precision) threshold) t nil))
-        (cons "recall" recall)
-        (cons "precision" precision)
-        (cons "threshold" threshold)
-        (cons "metrics" (reverse metrics))
-        (cons "mismatches" (reverse mismatches))))
+  (setq review-th (at-arch:plan-opt spec "review-threshold" nil))
+  (if (null review-th)
+      (setq review-th (at-arch:plan-opt spec "confidence-threshold" nil)))
+  (if (null review-th)
+      (setq review-th (if (numberp at-arch:*plan-review-threshold*)
+                          at-arch:*plan-review-threshold*
+                          0.7)))
+  (setq r (at-arch:plan-check spec facts threshold review-th))
+  r)
 
 (defun at-arch:ai-arch-selftest (/ spec res facts check dimchk ents ok)
   "AI 自测：生成最小建筑平面（轴网/墙/房间/门窗/楼梯/标注/门窗表），
-回读 facts 校验语义 recall/precision≥0.9 与跨视图尺寸一致，最后清理图元。
-返回 alist（ok/entities/recall/precision/dim_ok/rooms/doors/windows）。"
+回读 facts 校验语义 recall/precision≥0.9、无差异明细与跨视图尺寸一致，最后清理图元。
+返回 alist（ok/entities/recall/precision/diffs/review_items/confidence_mean/
+source_coverage/dim_ok/rooms/doors/windows）。"
   "alist"
   "(at-arch:ai-arch-selftest)"
   (setq spec
@@ -1425,6 +1998,11 @@ spec 为 ai-arch-plan 输入；facts nil 时自动回读全图；threshold 默�
         (cons "entities" (length ents))
         (cons "recall" (cdr (assoc "recall" check)))
         (cons "precision" (cdr (assoc "precision" check)))
+        (cons "diffs" (cdr (assoc "diffs" check)))
+        (cons "review_items" (cdr (assoc "review_items" check)))
+        (cons "confidence_mean"
+              (cdr (assoc "mean" (cdr (assoc "confidence_stats" check)))))
+        (cons "source_coverage" (cdr (assoc "source_coverage" check)))
         (cons "dim_ok" (cdr (assoc "ok" dimchk)))
         (cons "dim_mismatches" (cdr (assoc "mismatches" dimchk)))
         (cons "rooms" (length (cdr (assoc "rooms" facts))))

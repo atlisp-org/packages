@@ -177,7 +177,7 @@
     {
       "name": "at-arch",
       "tier": "core",
-      "version": "0.1.7",
+      "version": "0.1.8",
       "category": "建筑工程",
       "required": "base",
       "locale": "CHS",
@@ -197,7 +197,7 @@
     {
       "name": "at-bim",
       "tier": "core",
-      "version": "0.8.0",
+      "version": "0.8.1",
       "category": "建筑工程",
       "required": "base",
       "locale": "CHS",
@@ -322,7 +322,7 @@
       "locale": "CHS",
       "opensource": "0",
       "files": 8,
-      "defuns": 95,
+      "defuns": 137,
       "ai_entries": 11,
       "menus": 3,
       "namespaces": [
@@ -394,7 +394,7 @@
     {
       "name": "at-elec",
       "tier": "core",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "category": "电气",
       "required": "at-pm",
       "locale": "CHS",
@@ -509,7 +509,7 @@
     {
       "name": "at-interior",
       "tier": "core",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "category": "建筑工程",
       "required": "base",
       "locale": "CHS",
@@ -588,7 +588,7 @@
     {
       "name": "at-layout",
       "tier": "core",
-      "version": "1.0.14",
+      "version": "1.0.15",
       "category": "布局",
       "required": "base",
       "locale": "CHS",
@@ -608,13 +608,13 @@
     {
       "name": "at-library",
       "tier": "core",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "category": "图块相关",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
       "files": 14,
-      "defuns": 213,
+      "defuns": 216,
       "ai_entries": 28,
       "menus": 20,
       "namespaces": [
@@ -946,7 +946,7 @@
     {
       "name": "at-stat",
       "tier": "core",
-      "version": "0.0.16",
+      "version": "0.0.17",
       "category": "Common",
       "required": "base",
       "locale": "CHS",
@@ -965,7 +965,7 @@
     {
       "name": "at-structure",
       "tier": "core",
-      "version": "0.0.28",
+      "version": "0.0.29",
       "category": "结构",
       "required": "base",
       "locale": "CHS",
@@ -1012,7 +1012,7 @@
     {
       "name": "at-validate",
       "tier": "core",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "category": "开发工具",
       "required": "base",
       "locale": "CHS",
@@ -1032,7 +1032,7 @@
     {
       "name": "at-wire",
       "tier": "core",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "category": "电气",
       "required": "base",
       "locale": "CHS",
@@ -1070,14 +1070,14 @@
     {
       "name": "at-wsad",
       "tier": "core",
-      "version": "0.0.5",
+      "version": "0.0.6",
       "category": "给排水",
       "required": "at-pm",
       "locale": "CHS",
       "opensource": "0",
       "files": 4,
-      "defuns": 58,
-      "ai_entries": 15,
+      "defuns": 59,
+      "ai_entries": 16,
       "menus": 1,
       "namespaces": [
         "@wsad"
@@ -1752,10 +1752,10 @@
       "required": "",
       "locale": "CHS",
       "opensource": "0",
-      "files": 3,
-      "defuns": 2,
+      "files": 2,
+      "defuns": 1,
       "ai_entries": 0,
-      "menus": 10,
+      "menus": 5,
       "namespaces": [
         "stru"
       ],

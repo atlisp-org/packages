@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated": "2027-01-01T02:16:25+08:00",
+    "generated": "2027-01-01T02:18:27+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
@@ -8566,7 +8566,7 @@
         "opts"
       ],
       "source_file": "at-digital/extract.lsp",
-      "line": 421,
+      "line": 1163,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -8596,11 +8596,11 @@
         "opts"
       ],
       "source_file": "at-digital/extract.lsp",
-      "line": 384,
+      "line": 1116,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
-      "doc": "AI 入口：图纸深度抽取（图层/块/Xref/图签/标注/文字/质量），兼容 atlisp.digital.v1。\n   ss: 选择集/nil=全图；opts 字符串键：detail（0/1，默认 1 含 entities）、\n   title-tags、title-block-patterns、quality（默认 T）、use-library。\n   返回完整 alist，不修改图纸。",
+      "doc": "AI 入口：图纸深度抽取（图层/块/Xref/图签/标注/文字/质量/语义事实），兼容 atlisp.digital.v1。\n   ss: 选择集/nil=全图；opts 字符串键：detail（0/1，默认 1 含 entities）、\n   title-tags、title-block-patterns、quality（默认 T）、use-library、\n   semantics（默认 T，nil 跳过语义推导）。\n   新增 semantics 字段：rooms/doors/windows/grids + 证据（handle/bbox/source_handles/\n   confidence）与 review_items（低置信/缺名/缺宽/未归属复核项），并镜像顶层\n   review_items；旧字段保持不变。返回完整 alist，不修改图纸。\n   示例: (at-digital:ai-extract nil '((\"detail\" . 0)))，\n   取语义: (cdr (assoc \"semantics\" (at-digital:ai-extract nil nil)))",
       "returns": "alist 或 nil",
       "example": "(at-digital:ai-extract nil nil)",
       "maturity": "reference_only",

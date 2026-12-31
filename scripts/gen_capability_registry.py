@@ -299,6 +299,24 @@ def verify_entry_line(text: str, rec: dict, source_file: str) -> None:
 CALL_RE = re.compile(r"\(([A-Za-z0-9_@:*?+.-]+)")
 
 
+def dedupe_package_records(records):
+    """Collapse duplicate defuns before flag propagation.
+
+    Prefer the definition declared in pkg.lsp :FILES; keep the first
+    deterministic occurrence otherwise. Duplicate copies in unlisted/temp files
+    must not alter flags of the canonical definition.
+    """
+    deduped = {}
+    for rec in records:
+        name = rec["name"]
+        prev = deduped.get(name)
+        if prev is None:
+            deduped[name] = rec
+        elif prev.get("_origin") != "pkg-files" and rec.get("_origin") == "pkg-files":
+            deduped[name] = rec
+    return list(deduped.values())
+
+
 def propagate_package_flags(records):
     """Propagate interactive/write flags across same-package function calls."""
     by_name = {}
@@ -738,6 +756,7 @@ def build_registry(root: Path = ROOT, only_package: str | None = None, governanc
                 rec["_source_file"] = rel
                 rec["_origin"] = origin
                 pkg_records.append(rec)
+        pkg_records = dedupe_package_records(pkg_records)
         propagate_package_flags(pkg_records)
         for rec in pkg_records:
             if not (rec["namespace"] and rec["local_name"].startswith("ai-")):

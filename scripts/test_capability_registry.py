@@ -483,6 +483,42 @@ class ParserTest(unittest.TestCase):
             self.assertEqual(doc["packages"][0]["ai_entries"], 2)
             self.assertEqual(doc["meta"]["entry_count"], 2)
 
+    def test_duplicate_unlisted_helper_does_not_taint_flags(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pkg = root / "pkg-a"
+            pkg.mkdir()
+            (pkg / "pkg.lsp").write_text(
+                '(@::def-pkg \'((:NAME . "pkg-a")\n'
+                '  (:VERSION . "1.0")\n'
+                '  (:CATEGORY . "test")\n'
+                '  (:DESCRIPTION . "demo")\n'
+                '  (:FILES "main")))\n',
+                encoding="utf-8",
+            )
+            (pkg / "main.lsp").write_text(
+                '(defun @a:helper (x) x)\n'
+                '(defun @a:ai-call (x)\n'
+                '  "doc" "ret" "ex"\n'
+                '  (@a:helper x))\n',
+                encoding="utf-8",
+            )
+            (pkg / "main-copy.lsp").write_text(
+                '(defun @a:helper (x) (entmake (list (cons 0 "LINE"))))\n'
+                '(defun @a:ai-call (x)\n'
+                '  "copy" "ret" "ex"\n'
+                '  (@a:helper x))\n',
+                encoding="utf-8",
+            )
+            doc = self.gen.build_registry(root)
+            self.assertEqual(len(doc["entries"]), 1)
+            entry = doc["entries"][0]
+            self.assertEqual(entry["name"], "@a:ai-call")
+            self.assertEqual(entry["source_file"], "pkg-a/main.lsp")
+            self.assertEqual(entry["origin"], "pkg-files")
+            self.assertFalse(entry["write"])
+            self.assertFalse(entry["interactive"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

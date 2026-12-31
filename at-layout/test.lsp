@@ -119,3 +119,96 @@
 (defun c:TEST-SHEET-PLAN () (@layout:test-run) (princ))
 (princ "\n[at-layout] 一键排图自测已加载: (@layout:test-run)")
 (princ)
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; MUCAD-P1-5 布局视口与排图变体自测
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+(defun @layout:test--p15-ok (name ok res)
+  (cons (list name (if ok "OK" "NIL")) res))
+
+(defun @layout:test-p1-5 (/ res lay vp vps tgt1 tgt2 tx n0 e1 sc other pflags
+                           sheets var dry ap v rule out)
+  "运行 MUCAD-P1-5 自测：视口定位/平移/比例匹配、拆分保留属性且不丢图元、排图变体。"
+  "((名称 结果) ...)"
+  "(@layout:test-p1-5)"
+  (setq res nil
+        lay (@layout:unique-name "P15TEST"))
+  (vla-add (vla-get-layouts *doc*) lay)
+  (setvar "CTAB" lay)
+  ;; 夹具：图纸空间文字 + 视口
+  (setq tx (entmakex (list '(0 . "TEXT") '(8 . "0") '(10 10.0 10.0 0.0)
+                           '(40 . 2.5) '(1 . "比例: 1:50") '(7 . "Standard"))))
+  (setq vp (@layout:make-vp lay '(200.0 150.0 0.0) 100.0 80.0 0.0 0.0 0.02))
+  (setq res (@layout:test--p15-ok "make-vp" (and vp (@layout:vp-p vp)) res))
+  (setq n0 (length (@layout:layout-ents lay)))
+  ;; 定位模型
+  (@layout:ai-vp-locate-model vp '(1000.0 500.0 0.0))
+  (setq tgt1 (vlax-safearray->list
+              (vlax-variant-value (vla-get-target (e2o vp)))))
+  (setq res (@layout:test--p15-ok "vp-locate"
+              (and (equal (car tgt1) 1000.0 1e-6) (equal (cadr tgt1) 500.0 1e-6)) res))
+  ;; 平移模型
+  (@layout:ai-vp-pan-model vp 50.0 -25.0)
+  (setq tgt2 (vlax-safearray->list
+              (vlax-variant-value (vla-get-target (e2o vp)))))
+  (setq res (@layout:test--p15-ok "vp-pan"
+              (and (equal (car tgt2) 1050.0 1e-6) (equal (cadr tgt2) 475.0 1e-6)) res))
+  (setq res (@layout:test--p15-ok "vp-no-entity-loss"
+              (and (entget tx) (= n0 (length (@layout:layout-ents lay)))) res))
+  ;; 比例匹配图名块文字
+  (setq sc (@layout:ai-vp-scale-match-title vp tx))
+  (setq res (@layout:test--p15-ok "vp-scale-match"
+              (and (equal sc "1:50" 1e-6)
+                   (equal (vla-get-customscale (e2o vp)) 0.02 1e-6)) res))
+  ;; 拆分：继承图层/锁定/显示，且不丢图纸空间图元
+  (@layout:ai-vport-lock (list vp) t)
+  (setq pflags (cdr (assoc 90 (entget vp))))
+  (setq vps (@layout:ai-vport-split vp 2))
+  (setq res (@layout:test--p15-ok "vp-split-count" (= 2 (length vps)) res))
+  (setq ok t)
+  (foreach v vps
+    (if (not (and (entget v)
+                  (equal (vla-get-customscale (e2o v)) 0.02 1e-6)
+                  (equal (cdr (assoc 8 (entget v))) "0")
+                  (equal (cdr (assoc 90 (entget v))) pflags)))
+        (setq ok nil)))
+  (setq res (@layout:test--p15-ok "vp-split-keep-props" ok res))
+  (setq res (@layout:test--p15-ok "vp-split-no-entity-loss"
+              (and (entget tx) (= n0 (length (@layout:layout-ents lay)))) res))
+  ;; 跨文件复制：非法源返回 nil（参数保护）
+  (setq res (@layout:test--p15-ok "layout-copy-guard"
+              (null (@layout:ai-layout-copy-from-dwg "no-such-file.dwg" "布局1" "X")) res))
+  ;; 排图变体：5 类变体 dry-run 均复用 P0-2 引擎并生成对应布局前缀
+  (setq sheets (list (list (cons "number" "V-01") (cons "name" "测试图")
+                           (cons "scale" "1:50"))))
+  (foreach var '("elevation" "ceiling" "door" "detail" "cabinet")
+    (setq dry (@layout:ai-sheet-plan-variant-dry-run
+               var (list (cons "sheets" sheets)) nil))
+    (setq rule (@layout:--sp-get dry "rule" nil)
+          out nil)
+    (foreach op (@layout:--sp-get dry "ops" nil)
+      (if (= "ensure-layout" (@layout:--sp-get op "op" "")) (setq out op)))
+    (setq res (@layout:test--p15-ok (strcat "variant-" var)
+                (and (@layout:--sp-get dry "ok" nil)
+                     (= (strcase var) (strcase (@layout:--sp-get rule "variant" "")))
+                     out T) res)))
+  ;; 变体 apply 走同一引擎（幂等）
+  (setq ap (@layout:ai-sheet-plan-variant-apply
+            "cabinet" (list (cons "sheets" sheets)) nil nil))
+  (setq res (@layout:test--p15-ok "variant-apply"
+              (and (@layout:--sp-get ap "ok" nil)
+                   (= "CABINET" (@layout:--sp-get ap "variant" ""))) res))
+  ;; 清理：删除测试布局及图元
+  (if (@layout:layout-p lay)
+      (progn
+        (foreach en (append (@layout:layout-ents lay) (@layout:vp-list lay))
+          (if en (vl-catch-all-apply 'entdel (list en))))
+        (setq other (car (vl-remove lay (layout:list))))
+        (if (and other (/= (getvar "CTAB") other))
+            (setvar "CTAB" other))
+        (if (> (length (layout:list)) 1)
+            (vl-catch-all-apply 'vla-delete
+                                (list (vla-item (vla-get-layouts *doc*) lay))))))
+  (reverse res))
+
+(defun c:TEST-P1-5 () (@layout:test-p1-5) (princ))

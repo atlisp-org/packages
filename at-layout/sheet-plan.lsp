@@ -89,7 +89,7 @@
           nil
           (progn
             (setq s (@layout:--sp-trim s) i 1 n (strlen s)
-                  ok (= n 0) seen-dot nil dot-count 0)
+                  ok T seen-dot nil dot-count 0)
             (while (and (<= i n) ok)
               (setq ch (substr s i 1))
               (cond
@@ -105,7 +105,7 @@
                   (setq i (atof s))
                   (if (and (numberp i) (> i 0.0)) (float i) nil)))))))
 
-(defun @layout:--sp-scale (s / str parts i parts2 a b na nb out)
+(defun @layout:--sp-scale (s / str parts a b na nb)
   "内部：解析比例字符串为规范 '1:N'/N:1'；0/负数/非法返回 nil。"
   (cond
     ((numberp s)
@@ -113,7 +113,8 @@
     ((not (stringp s)) nil)
     (t
      (setq str (@layout:--sp-clean s))
-     (if (/= str "")
+     (if (= str "")
+         nil
          (progn
            (setq parts (@layout:--sp-split str ":"))
            (if (= (length parts) 2)
@@ -121,14 +122,11 @@
                  (setq a (@layout:--sp-num (car parts))
                        b (@layout:--sp-num (cadr parts)))
                  (if (and a b)
-                     (progn
-                       (setq na (@layout:--sp-fmt-num a) nb (@layout:--sp-fmt-num b))
-                       (strcat na ":" nb))
+                     (strcat (@layout:--sp-fmt-num a) ":" (@layout:--sp-fmt-num b))
                      nil))
                (progn
                  (setq a (@layout:--sp-num str))
-                 (if a (strcat "1:" (@layout:--sp-fmt-num a)) nil)))))
-         nil))))
+                 (if a (strcat "1:" (@layout:--sp-fmt-num a)) nil))))))))
 
 (defun @layout:--sp-fmt-num (v / n s)
   "内部：数值转简洁字符串（最多 6 位小数，去尾零）。"
@@ -457,7 +455,7 @@
     (setq i (1+ i)))
   (if err
       (list nil err)
-      (list (reverse out) nil)))
+      (list (reverse out) nil))))
 
 (defun @layout:--sp-block-relative (items e / ed insx insy out tag s x y)
   "内部：学习块图框内图号/图名/比例相对插入点的偏移。"
@@ -557,7 +555,7 @@
                                         (cons "scale" sc)
                                         (cons "layout" (strcat (@layout:--sp-get rule "layout_prefix" "A2-") num))
                                         (cons "source" "text"))))))))
-  (list (reverse res) learned empty))
+  (list (reverse res) learned empty)))
 
 (defun @layout:ai-sheet-plan-detect (spec / rule raw sheets norm err scan res learned empty)
   "AI 调用入口：识别图框/视口/图名/图号/比例，返回 atlisp.sheet-plan.v1 计划。
@@ -817,14 +815,18 @@
         (tblsearch "LAYER" name)))
   name)
 
-(defun @layout:--sp-emake (dxf layout key / full e)
+(defun @layout:--sp-emake (dxf layout key / full e dat)
   "内部：带标记创建图元（失败返回 nil）。"
-  (setq full (append (list (cons 410 layout) (@layout:--sp-xdata key)) dxf))
-  (setq full (vl-remove nil full))
+  (setq full (vl-remove nil dxf))
   (setq e (vl-catch-all-apply 'entmakex (list full)))
-  (if (vl-catch-all-error-p e)
+  (if (or (null e) (vl-catch-all-error-p e))
       nil
-      (progn (if e (setq *@layout:--sp-created* (cons e *@layout:--sp-created*))) e)))
+      (progn
+        (@layout:--sp-regapp)
+        (setq dat (entget e '("ATLISP_SHEET_PLAN")))
+        (if dat (entmod (append dat (list (@layout:--sp-xdata key)))))
+        (setq *@layout:--sp-created* (cons e *@layout:--sp-created*))
+        e)))
 
 (defun @layout:--sp-rect-dxf (layer x1 y1 x2 y2 / )
   (list '(0 . "LWPOLYLINE") '(100 . "AcDbEntity") (cons 8 layer)
@@ -884,8 +886,7 @@
      (if (not (member layout (layout:list)))
          (progn
            (vla-add (vla-get-layouts (vla-get-activedocument (vlax-get-acad-object))) layout)
-           (setq *@layout:--sp-layouts* (cons layout *@layout:--sp-layouts*)))))
-
+           (setq *@layout:--sp-layouts* (cons layout *@layout:--sp-layouts*))))
      t)
     ((= typ "ensure-frame")
      (setq layer (@layout:--sp-get op "layer" "A-FRAME")
@@ -1034,17 +1035,18 @@
               i 0 ok T failed nil)
         (if (and (listp opts) (@layout:--sp-get opts "layout_mode" nil))
             (setq r (@layout:--sp-put r "layout_mode" (@layout:--sp-get opts "layout_mode" nil))))
-        (catch 'sp-abort
-          (foreach op ops
-            (if (and ok failn (numberp failn) (>= i failn))
-                (progn (setq ok nil err "simulated-failure")
-                       (throw 'sp-abort nil)))
-            (setq e (@layout:--sp-create-op op r state))
-            (if (and e (vl-catch-all-error-p e)) (setq e nil))
-            (if (null e)
-                (progn (setq ok nil err (strcat "failed-op:" (@layout:--sp-get op "op" "")))
-                       (throw 'sp-abort nil)))
-            (setq i (1+ i))))
+        (foreach op ops
+          (if ok
+              (progn
+                (if (and failn (numberp failn) (>= i failn))
+                    (setq ok nil err "simulated-failure")
+                    (progn
+                      (setq e (@layout:--sp-create-op op r state))
+                      (if (and e (vl-catch-all-error-p e)) (setq e nil))
+                      (if (null e)
+                          (setq ok nil
+                                err (strcat "failed-op:" (@layout:--sp-get op "op" "")))
+                          (setq i (1+ i))))))))
         (if (not ok)
             (progn
               ;; 回滚：先删本次新建实体，再删本次新建布局；不调用 UNDO
@@ -1139,6 +1141,59 @@
             (cons "json" json)
             (cons "rule" r))
       nil))
+
+
+;; ---------------- MUCAD-P1-5 排图变体（复用 P0-2 引擎） ----------------
+
+(defun @layout:sheet-plan-variant-rule (variant rule / v base map p prefix)
+  "返回按排图变体合并后的规则；变体：plan/elevation/ceiling/door/detail/cabinet。
+变体只预置 layout_prefix/variant 等默认值，其余规则仍由 P0-2 引擎处理。"
+  "规则 alist / nil"
+  "(@layout:sheet-plan-variant-rule \"elevation\" nil)"
+  (setq v (strcase (if (stringp variant) variant "plan"))
+        base (@layout:--sp-rule rule))
+  (setq map '(("PLAN" . "A2-") ("ELEVATION" . "EL-") ("CEILING" . "CL-")
+              ("DOOR" . "DR-") ("DETAIL" . "DT-") ("CABINET" . "CB-")))
+  (setq p (assoc v map))
+  (if p
+      (progn
+        (setq prefix (cdr p))
+        (setq base (@layout:--sp-put base "variant" (strcase v)))
+        (setq base (@layout:--sp-put base "variant_prefix" prefix))
+        base)
+      nil))
+
+(defun @layout:ai-sheet-plan-variant-dry-run (variant spec rule / vrule)
+  "AI 调用入口：按排图变体生成 dry-run 计划（复用 P0-2 引擎与规则）。
+variant: plan/elevation/ceiling/door/detail/cabinet；spec/rule 同 dry-run。"
+  "alist / nil"
+  "(@layout:ai-sheet-plan-variant-dry-run \"ceiling\" spec nil)"
+  (setq vrule (@layout:sheet-plan-variant-rule variant rule))
+  (if (null vrule)
+      (progn (princ "\n@layout:ai-sheet-plan-variant-dry-run: 未知排图变体") nil)
+      (progn
+        (setq r (@layout:--sp-rule rule))
+        (setq r (@layout:--sp-put r "layout_prefix" (@layout:--sp-get vrule "variant_prefix" "A2-")))
+        (setq r (@layout:--sp-put r "variant" (@layout:--sp-get vrule "variant" "PLAN")))
+        (@layout:ai-sheet-plan-dry-run spec r))))
+
+(defun @layout:ai-sheet-plan-variant-apply (variant spec rule opts / vrule r res)
+  "AI 调用入口：按排图变体执行排图（复用 P0-2 apply：幂等/回滚不残留）。
+variant: plan/elevation/ceiling/door/detail/cabinet；spec/rule/opts 同 apply。
+返回 apply 结果 alist，并补 \"variant\" 字段；未知变体返回 nil。"
+  "alist / nil"
+  "(@layout:ai-sheet-plan-variant-apply \"elevation\" spec nil nil)"
+  (setq vrule (@layout:sheet-plan-variant-rule variant rule))
+  (if (null vrule)
+      (progn (princ "\n@layout:ai-sheet-plan-variant-apply: 未知排图变体") nil)
+      (progn
+        (setq r (@layout:--sp-rule rule))
+        (setq r (@layout:--sp-put r "layout_prefix" (@layout:--sp-get vrule "variant_prefix" "A2-")))
+        (setq r (@layout:--sp-put r "variant" (@layout:--sp-get vrule "variant" "PLAN")))
+        (setq res (@layout:ai-sheet-plan-apply spec r opts))
+        (if res
+            (@layout:--sp-put res "variant" (@layout:--sp-get vrule "variant" "PLAN"))
+            nil))))
 
 (princ "\n[at-layout] 一键排图引擎 sheet-plan 已加载")
 (princ)

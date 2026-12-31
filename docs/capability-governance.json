@@ -2,7 +2,7 @@
   "meta": {
     "schema": "atlisp.capability-governance.v1",
     "version": "1.0.0",
-    "updated": "2026-12-30",
+    "updated": "2026-12-31",
     "description": "能力成熟度与证据治理台账。新增 ai-* 能力须先在本文件 baseline/capabilities 登记；verified 必须有可追溯 evidence、limitations 与 verification_layer。"
   },
   "defaults": {
@@ -2329,6 +2329,393 @@
       ],
       "to_verify": [
         "真机 CAD 验证剖切符/剖面号比例与块/图层兼容"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@layout:ai-layout-copy-from-dwg": {
+      "package": "at-layout",
+      "title": "跨文件布局复制（图框/视口/模型图元 1:1）",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P1-5 目标定义"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-sheet.json",
+          "note": "复用室内排图夹具基线"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-layout/layout-copy.lsp",
+          "note": "实现 layout-copy.lsp 无交互入口"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "at-layout/test.lsp",
+          "note": "(@layout:test-p1-5) 自测覆盖布局复制状态与模型图元"
+        }
+      ],
+      "limitations": [
+        "已在离线契约与自测脚本覆盖；真机跨 CAD 平台与 dwg 交互未全部验证"
+      ],
+      "to_verify": [
+        "AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机执行并归档证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@layout:ai-sheet-plan-variant-dry-run": {
+      "package": "at-layout",
+      "title": "排图变体：dry-run 计划",
+      "maturity": "pilot",
+      "requires": [
+        "@layout:ai-sheet-plan-dry-run"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P1-5 目标定义"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-sheet.json",
+          "note": "复用室内排图夹具基线"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-layout/sheet-plan.lsp",
+          "note": "实现排图变体封装，复用 P0-2 dry-run 引擎"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "at-layout/test.lsp",
+          "note": "(@layout:test-p1-5) 覆盖 plan/elevation/ceiling/door/detail/cabinet 变体"
+        }
+      ],
+      "limitations": [
+        "已在离线契约与自测脚本覆盖；真机 CAD 排图变体未全部验证"
+      ],
+      "to_verify": [
+        "AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机执行并归档证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@layout:ai-sheet-plan-variant-apply": {
+      "package": "at-layout",
+      "title": "排图变体：apply 执行（幂等/回滚）",
+      "maturity": "pilot",
+      "requires": [
+        "@layout:ai-sheet-plan-variant-dry-run",
+        "@layout:ai-sheet-plan-apply"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P1-5 目标定义"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-sheet.json",
+          "note": "复用室内排图夹具基线"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-layout/sheet-plan.lsp",
+          "note": "实现排图变体封装，复用 P0-2 apply 引擎"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "at-layout/test.lsp",
+          "note": "(@layout:test-p1-5) 覆盖变体 apply 幂等/回滚"
+        }
+      ],
+      "limitations": [
+        "已在离线契约与自测脚本覆盖；真机 CAD 排图变体未全部验证"
+      ],
+      "to_verify": [
+        "AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机执行并归档证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@layout:ai-vp-locate-model": {
+      "package": "at-layout",
+      "title": "视口内定位模型视图（不删图元）",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P1-5 目标定义"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-sheet.json",
+          "note": "复用室内排图夹具基线"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-layout/layout-copy.lsp",
+          "note": "只修改视口 Target 定位模型视图"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "at-layout/test.lsp",
+          "note": "(@layout:test-p1-5) 覆盖视口定位不增删图元"
+        }
+      ],
+      "limitations": [
+        "已在离线契约与自测脚本覆盖；真机 CAD 视口交互未全部验证"
+      ],
+      "to_verify": [
+        "AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机执行并归档证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@layout:ai-vp-pan-model": {
+      "package": "at-layout",
+      "title": "视口内平移模型视图（不删图元）",
+      "maturity": "pilot",
+      "requires": [
+        "@layout:ai-vp-locate-model"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P1-5 目标定义"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-sheet.json",
+          "note": "复用室内排图夹具基线"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-layout/layout-copy.lsp",
+          "note": "相对平移 Target，不增删图元"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "at-layout/test.lsp",
+          "note": "(@layout:test-p1-5) 覆盖视口平移不增删图元"
+        }
+      ],
+      "limitations": [
+        "已在离线契约与自测脚本覆盖；真机 CAD 视口交互未全部验证"
+      ],
+      "to_verify": [
+        "AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机执行并归档证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@layout:ai-vp-scale-match-title": {
+      "package": "at-layout",
+      "title": "视口比例与图名块比例联动",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P1-5 目标定义"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-sheet.json",
+          "note": "复用室内排图夹具基线"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-layout/layout-copy.lsp",
+          "note": "按图名块属性或文字比例设置视口比例"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "at-layout/test.lsp",
+          "note": "(@layout:test-p1-5) 覆盖比例匹配与非法输入"
+        }
+      ],
+      "limitations": [
+        "已在离线契约与自测脚本覆盖；真机 CAD 图名块样式差异未全部验证"
+      ],
+      "to_verify": [
+        "AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机执行并归档证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@plot:ai-plot-plan": {
+      "package": "at-plot",
+      "title": "批量打印计划（与按布局拆图输出一致）",
+      "maturity": "pilot",
+      "requires": [
+        "@plot:ai-split-by-layout"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P1-5 目标定义"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-sheet.json",
+          "note": "复用室内排图夹具基线"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-plot/split-layout.lsp",
+          "note": "按布局拆图同规则生成 dwg/pdf/setup 打印任务"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "at-plot/PLAN.md",
+          "note": "批量打印计划与核对入口已登记"
+        }
+      ],
+      "limitations": [
+        "已在离线契约与自测脚本覆盖；真机 CAD 实际打印输出未全部验证"
+      ],
+      "to_verify": [
+        "AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机执行并归档证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "@plot:ai-plot-plan-verify": {
+      "package": "at-plot",
+      "title": "批量打印计划与实际输出核对",
+      "maturity": "pilot",
+      "requires": [
+        "@plot:ai-plot-plan"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P1-5 目标定义"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-sheet.json",
+          "note": "复用室内排图夹具基线"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-plot/split-layout.lsp",
+          "note": "逐项核对计划 PDF 与实际输出（缺项/多项）"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "at-plot/PLAN.md",
+          "note": "批量打印计划核对入口已登记"
+        }
+      ],
+      "limitations": [
+        "已在离线契约与自测脚本覆盖；真机 CAD 实际打印输出未全部验证"
+      ],
+      "to_verify": [
+        "AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机执行并归档证据"
       ],
       "verification_layer": [
         "offline"

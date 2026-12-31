@@ -227,7 +227,7 @@ layout 为 nil 时取当前布局，layer 为 nil 时用 \"ML_OUTLINE\"。
 ;; ===================== 4. 视口锁定或解锁 vport-lock =====================
 
 (defun @layout:ai-vport-lock (vp-list lock / lst e dat ok)
-  "AI 调用入口：锁定(lock=t)或解锁(lock=nil)一组视口(DXF 70 bit 16)。
+  "AI 调用入口：锁定(lock=t)或解锁(lock=nil)一组视口(DXF 90 bit 16384)。
 vp-list 为视口 ename 列表（或选择集）。
 成功返回已修改视口 ename 列表，失败返回 nil。
 示例: (@layout:ai-vport-lock (@layout:vports) t)"
@@ -242,16 +242,21 @@ vp-list 为视口 ename 列表（或选择集）。
           (if (@layout:vp-p e)
               (progn
                 (setq dat (entget e))
+                (setq dat (@layout:set-dxf
+                           dat 90
+                           (if (numberp (cdr (assoc 90 dat)))
+                               (cdr (assoc 90 dat))
+                               0)))
                 (if lock
-                    (setq dat (subst (cons 70 (logior (cdr (assoc 70 dat))
-                                                      16))
-                                     (assoc 70 dat)
-                                     dat))
-                    (setq dat (subst (cons 70 (logand (cdr (assoc 70 dat))
-                                                      (@layout:bit-not 16)))
-                                     (assoc 70 dat)
-                                     dat)))
+                    (setq dat (@layout:set-dxf
+                               dat 90
+                               (logior (cdr (assoc 90 dat)) 16384)))
+                    (setq dat (@layout:set-dxf
+                               dat 90
+                               (logand (cdr (assoc 90 dat))
+                                       (@layout:bit-not 16384)))))
                 (entmod dat)
+                (entupd e)
                 (setq ok (cons e ok)))))
         (if ok
             (progn

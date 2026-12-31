@@ -373,3 +373,66 @@ setup 可用 @plot:layout-page-setup 生成，nil 时按该 dwg 布局尺寸自�
   (if (null jobs)
       (progn (princ "\n[at-plot] 打印队列为空。") nil)
     (@plot:run-plot-queue jobs)))
+
+
+;;; ---------- MUCAD-P1-5 批量打印计划与实际输出核对 ----------
+
+(defun @plot:ai-plot-plan (out-dir / doc names jobs name dwg pdf setup)
+  "AI 调用入口：按当前图纸布局生成确定性批量打印计划（与按布局拆图输出一致）。
+out-dir: 输出目录；每布局生成 <目录><安全布局名>.dwg 与同名 .pdf 任务，
+setup 来自 @plot:layout-page-setup。返回 ((ok . T) (jobs . (...)))；无布局 nil。
+示例: (@plot:ai-plot-plan \"D:/Layouts\")"
+  "alist / nil"
+  "(@plot:ai-plot-plan \"D:/Layouts\")"
+  (if (or (not (stringp out-dir)) (= out-dir ""))
+      (progn (princ "\n[at-plot] 输出目录无效。") nil)
+      (progn
+        (setq doc (vla-get-activedocument (vlax-get-acad-object))
+              out-dir (if (vl-string-search "/" out-dir)
+                          (strcat out-dir)
+                          (strcat out-dir "\\"))
+              names (@plot:layouts-names doc)
+              jobs nil)
+        (if (null names)
+            (progn (princ "\n[at-plot] 未找到布局。") nil)
+            (progn
+              (setq out-dir (vl-string-right-trim "\\/" out-dir))
+              (foreach name names
+                (setq dwg (strcat out-dir "\\" (@plot:safe-name name) ".dwg")
+                      pdf (strcat out-dir "\\" (@plot:safe-name name) ".pdf")
+                      setup (@plot:layout-page-setup
+                             (vla-item (vla-get-layouts doc) name)))
+                (setq jobs (@plot:plot-queue-add jobs dwg pdf setup)))
+              (list (cons "ok" T)
+                    (cons "out-dir" out-dir)
+                    (cons "jobs" jobs)))))))
+
+(defun @plot:ai-plot-plan-verify (plan actual / planned actualp missing extra ok)
+  "AI 调用入口：核对批量打印计划与实际输出文件是否一致。
+plan: @plot:ai-plot-plan 的返回；actual: 实际生成的 PDF 路径表。
+返回 ((ok . T/nil) (planned . (...)) (actual . (...)) (missing . (...)) (extra . (...)))。"
+  "alist / nil"
+  "(@plot:ai-plot-plan-verify plan (list \"D:/out/A.pdf\"))"
+  (if (or (null plan) (not (listp plan)))
+      (progn (princ "\n[at-plot] 打印计划无效。") nil)
+      (progn
+        (setq planned nil actualp nil ok T missing nil extra nil)
+        (foreach job (@plot:queue-opt plan "jobs" nil)
+          (setq planned (append planned (list (@plot:queue-opt job "pdf" nil)))))
+        (if (listp actual)
+            (foreach f actual
+              (if (stringp f)
+                  (setq actualp (append actualp (list f))))))
+        (foreach p planned
+          (if (not (member p actualp))
+              (progn (setq ok nil missing (append missing (list p))))))
+        (foreach f actualp
+          (if (not (member f planned))
+              (progn (setq ok nil extra (append extra (list f))))))
+        (list (cons "ok" ok)
+              (cons "planned" planned)
+              (cons "actual" actualp)
+              (cons "missing" missing)
+              (cons "extra" extra)))))
+
+(princ)

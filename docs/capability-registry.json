@@ -1,14 +1,14 @@
 {
   "meta": {
-    "generated": "2026-12-31T13:49:53+08:00",
+    "generated": "2026-12-31T19:06:50+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1225,
+    "entry_count": 1233,
     "maturity_counts": {
       "verified": 3,
-      "pilot": 19,
+      "pilot": 27,
       "reference_only": 1202,
       "blocked": 1
     },
@@ -242,7 +242,7 @@
       "version": "1.0.14",
       "category": "布局",
       "description": "布局工具",
-      "ai_entries": 40
+      "ai_entries": 46
     },
     {
       "name": "at-library",
@@ -298,7 +298,7 @@
       "version": "0.0.21",
       "category": "打印输出",
       "description": "@lisp 打印输出辅助工具，含批量打印、多图打印、智能识别图框。",
-      "ai_entries": 9
+      "ai_entries": 11
     },
     {
       "name": "at-pm",
@@ -22686,7 +22686,7 @@
         "pt"
       ],
       "source_file": "at-layout/layout-extra2.lsp",
-      "line": 353,
+      "line": 357,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -22785,7 +22785,7 @@
         "layer"
       ],
       "source_file": "at-layout/layout-extra2.lsp",
-      "line": 447,
+      "line": 451,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -22834,6 +22834,70 @@
         "补充离线/CI/真机证据并评审成熟度"
       ],
       "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@layout:ai-layout-copy-from-dwg",
+      "package": "at-layout",
+      "namespace": "@layout",
+      "local_name": "ai-layout-copy-from-dwg",
+      "params": [
+        "src-dwg",
+        "layout-name",
+        "target-name"
+      ],
+      "source_file": "at-layout/layout-copy.lsp",
+      "line": 208,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：跨文件复制布局（图框/文字/视口/模型图元 1:1）。\nsrc-dwg: 源 DWG 完整路径；layout-name: 源布局名；\ntarget-name: 目标布局名（nil=沿用 layout-name，重名自动加后缀）。\n源布局的图纸空间实体（含图框/文字/块参照）按 DXF 克隆，视口按原位置、\n原尺寸、原比例/目标/旋转/锁定/显示/图层及图层状态重建；源模型空间图元\n以 1:1 块参照插入当前模型空间（已存在同名块则复用），保证视口内模型可见。\n成功返回 alist：((ok . T) (layout . 名) (entities . n) (viewports . n)\n(skipped . n) (model-block . ename))；失败返回 nil。",
+      "returns": "alist / nil",
+      "example": "(@layout:ai-layout-copy-from-dwg \"D:/a.dwg\" \"布局1\" \"复制布局\")",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P1-5 目标定义"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-sheet.json",
+          "note": "复用室内排图夹具基线"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-layout/layout-copy.lsp",
+          "note": "实现 layout-copy.lsp 无交互入口"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "at-layout/test.lsp",
+          "note": "(@layout:test-p1-5) 自测覆盖布局复制状态与模型图元"
+        }
+      ],
+      "limitations": [
+        "已在离线契约与自测脚本覆盖；真机跨 CAD 平台与 dwg 交互未全部验证"
+      ],
+      "to_verify": [
+        "AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机执行并归档证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ],
       "registered": true,
       "verified": false
     },
@@ -23058,7 +23122,7 @@
         "opts"
       ],
       "source_file": "at-layout/sheet-plan.lsp",
-      "line": 1009,
+      "line": 1010,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -23122,9 +23186,9 @@
         "spec"
       ],
       "source_file": "at-layout/sheet-plan.lsp",
-      "line": 562,
+      "line": 560,
       "interactive": false,
-      "write": true,
+      "write": false,
       "origin": "pkg-files",
       "doc": "AI 调用入口：识别图框/视口/图名/图号/比例，返回 atlisp.sheet-plan.v1 计划。\n  spec 可为 nil 或 alist：(\"sheets\" . (...)) 直接采用给定清单（夹具/离线计划），\n  (\"rule\" . ...) 覆盖识别规则；屏幕识别支持属性块、普通 TEXT/MTEXT、嵌套块相对位置。\n  空图/缺图框返回 ok=nil 与 error/missing_frame，非法比例返回 invalid-scale。\n  示例: (@layout:ai-sheet-plan-detect nil)",
       "returns": "alist / nil",
@@ -23185,9 +23249,9 @@
         "rule"
       ],
       "source_file": "at-layout/sheet-plan.lsp",
-      "line": 721,
+      "line": 719,
       "interactive": false,
-      "write": true,
+      "write": false,
       "origin": "pkg-files",
       "doc": "AI 调用入口：生成排图 dry-run 计划（不修改图纸）。\n  plan-or-spec 可为 detect 返回的计划、含 sheets 的输入 alist 或 nil（扫描当前图）。\n  rule 覆盖 atlisp.sheet-plan.v1 规则；非法比例/缺图框/空图返回 ok=nil。\n  返回: ((\"schema\" . \"atlisp.sheet-plan.v1\") (\"ok\" . T) (\"ops\" . ...) ...)。\n  示例: (@layout:ai-sheet-plan-dry-run (@layout:ai-sheet-plan-detect nil) nil)",
       "returns": "alist / nil",
@@ -23250,7 +23314,7 @@
         "path"
       ],
       "source_file": "at-layout/sheet-plan.lsp",
-      "line": 1118,
+      "line": 1120,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -23306,6 +23370,140 @@
       "verified": false
     },
     {
+      "name": "@layout:ai-sheet-plan-variant-apply",
+      "package": "at-layout",
+      "namespace": "@layout",
+      "local_name": "ai-sheet-plan-variant-apply",
+      "params": [
+        "variant",
+        "spec",
+        "rule",
+        "opts"
+      ],
+      "source_file": "at-layout/sheet-plan.lsp",
+      "line": 1180,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：按排图变体执行排图（复用 P0-2 apply：幂等/回滚不残留）。\nvariant: plan/elevation/ceiling/door/detail/cabinet；spec/rule/opts 同 apply。\n返回 apply 结果 alist，并补 \"variant\" 字段；未知变体返回 nil。",
+      "returns": "alist / nil",
+      "example": "(@layout:ai-sheet-plan-variant-apply \"elevation\" spec nil nil)",
+      "maturity": "pilot",
+      "requires": [
+        "@layout:ai-sheet-plan-variant-dry-run",
+        "@layout:ai-sheet-plan-apply"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P1-5 目标定义"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-sheet.json",
+          "note": "复用室内排图夹具基线"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-layout/sheet-plan.lsp",
+          "note": "实现排图变体封装，复用 P0-2 apply 引擎"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "at-layout/test.lsp",
+          "note": "(@layout:test-p1-5) 覆盖变体 apply 幂等/回滚"
+        }
+      ],
+      "limitations": [
+        "已在离线契约与自测脚本覆盖；真机 CAD 排图变体未全部验证"
+      ],
+      "to_verify": [
+        "AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机执行并归档证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@layout:ai-sheet-plan-variant-dry-run",
+      "package": "at-layout",
+      "namespace": "@layout",
+      "local_name": "ai-sheet-plan-variant-dry-run",
+      "params": [
+        "variant",
+        "spec",
+        "rule"
+      ],
+      "source_file": "at-layout/sheet-plan.lsp",
+      "line": 1166,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：按排图变体生成 dry-run 计划（复用 P0-2 引擎与规则）。\nvariant: plan/elevation/ceiling/door/detail/cabinet；spec/rule 同 dry-run。",
+      "returns": "alist / nil",
+      "example": "(@layout:ai-sheet-plan-variant-dry-run \"ceiling\" spec nil)",
+      "maturity": "pilot",
+      "requires": [
+        "@layout:ai-sheet-plan-dry-run"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P1-5 目标定义"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-sheet.json",
+          "note": "复用室内排图夹具基线"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-layout/sheet-plan.lsp",
+          "note": "实现排图变体封装，复用 P0-2 dry-run 引擎"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "at-layout/test.lsp",
+          "note": "(@layout:test-p1-5) 覆盖 plan/elevation/ceiling/door/detail/cabinet 变体"
+        }
+      ],
+      "limitations": [
+        "已在离线契约与自测脚本覆盖；真机 CAD 排图变体未全部验证"
+      ],
+      "to_verify": [
+        "AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机执行并归档证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ],
+      "registered": true,
+      "verified": false
+    },
+    {
       "name": "@layout:ai-space",
       "package": "at-layout",
       "namespace": "@layout",
@@ -23314,7 +23512,7 @@
         "mode"
       ],
       "source_file": "at-layout/layout-extra2.lsp",
-      "line": 436,
+      "line": 440,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -23452,6 +23650,69 @@
       "verified": false
     },
     {
+      "name": "@layout:ai-vp-locate-model",
+      "package": "at-layout",
+      "namespace": "@layout",
+      "local_name": "ai-vp-locate-model",
+      "params": [
+        "vport",
+        "model-pt"
+      ],
+      "source_file": "at-layout/layout-copy.lsp",
+      "line": 103,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：把视口的模型视图中心定位到模型点 model-pt（只平移视图，不删图元）。\n成功返回视口 ename，失败 nil。示例: (@layout:ai-vp-locate-model vp '(1000 500 0))",
+      "returns": "视口 ename / nil",
+      "example": "(@layout:ai-vp-locate-model (car (@layout:vports)) '(0 0 0))",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P1-5 目标定义"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-sheet.json",
+          "note": "复用室内排图夹具基线"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-layout/layout-copy.lsp",
+          "note": "只修改视口 Target 定位模型视图"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "at-layout/test.lsp",
+          "note": "(@layout:test-p1-5) 覆盖视口定位不增删图元"
+        }
+      ],
+      "limitations": [
+        "已在离线契约与自测脚本覆盖；真机 CAD 视口交互未全部验证"
+      ],
+      "to_verify": [
+        "AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机执行并归档证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ],
+      "registered": true,
+      "verified": false
+    },
+    {
       "name": "@layout:ai-vp-outline",
       "package": "at-layout",
       "namespace": "@layout",
@@ -23482,6 +23743,72 @@
       "verified": false
     },
     {
+      "name": "@layout:ai-vp-pan-model",
+      "package": "at-layout",
+      "namespace": "@layout",
+      "local_name": "ai-vp-pan-model",
+      "params": [
+        "vport",
+        "dx",
+        "dy"
+      ],
+      "source_file": "at-layout/layout-copy.lsp",
+      "line": 123,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：在当前比例下按模型坐标增量 (dx dy) 平移视口内模型视图。\n只修改视口 Target，不移动/删除任何图元。返回视口 ename，失败 nil。\n示例: (@layout:ai-vp-pan-model vp 500 0)",
+      "returns": "视口 ename / nil",
+      "example": "(@layout:ai-vp-pan-model (car (@layout:vports)) 100 0)",
+      "maturity": "pilot",
+      "requires": [
+        "@layout:ai-vp-locate-model"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P1-5 目标定义"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-sheet.json",
+          "note": "复用室内排图夹具基线"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-layout/layout-copy.lsp",
+          "note": "相对平移 Target，不增删图元"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "at-layout/test.lsp",
+          "note": "(@layout:test-p1-5) 覆盖视口平移不增删图元"
+        }
+      ],
+      "limitations": [
+        "已在离线契约与自测脚本覆盖；真机 CAD 视口交互未全部验证"
+      ],
+      "to_verify": [
+        "AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机执行并归档证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ],
+      "registered": true,
+      "verified": false
+    },
+    {
       "name": "@layout:ai-vp-scale",
       "package": "at-layout",
       "namespace": "@layout",
@@ -23508,6 +23835,69 @@
         "补充离线/CI/真机证据并评审成熟度"
       ],
       "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@layout:ai-vp-scale-match-title",
+      "package": "at-layout",
+      "namespace": "@layout",
+      "local_name": "ai-vp-scale-match-title",
+      "params": [
+        "vport",
+        "title"
+      ],
+      "source_file": "at-layout/layout-copy.lsp",
+      "line": 178,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：按图名块/文字中的比例设置视口比例（图名块比例联动）。\nvport: 视口 ename；title: 图框 INSERT ename、TEXT/MTEXT ename 或比例字符串（如 \"1:50\"）。\n成功返回规范比例字符串 \"1:N\"，失败 nil；只改视口比例，不删图元。\n示例: (@layout:ai-vp-scale-match-title vp title-ename)",
+      "returns": "规范比例字符串 / nil",
+      "example": "(@layout:ai-vp-scale-match-title (car (@layout:vports)) \"1:50\")",
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P1-5 目标定义"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-sheet.json",
+          "note": "复用室内排图夹具基线"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-layout/layout-copy.lsp",
+          "note": "按图名块属性或文字比例设置视口比例"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "at-layout/test.lsp",
+          "note": "(@layout:test-p1-5) 覆盖比例匹配与非法输入"
+        }
+      ],
+      "limitations": [
+        "已在离线契约与自测脚本覆盖；真机 CAD 图名块样式差异未全部验证"
+      ],
+      "to_verify": [
+        "AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机执行并归档证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ],
       "registered": true,
       "verified": false
     },
@@ -23553,7 +23943,7 @@
         "layers-state"
       ],
       "source_file": "at-layout/vport.lsp",
-      "line": 384,
+      "line": 389,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -23582,7 +23972,7 @@
         "vport"
       ],
       "source_file": "at-layout/vport.lsp",
-      "line": 453,
+      "line": 458,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -23641,7 +24031,7 @@
         "vports"
       ],
       "source_file": "at-layout/vport.lsp",
-      "line": 774,
+      "line": 779,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -23670,7 +24060,7 @@
         "vports"
       ],
       "source_file": "at-layout/vport.lsp",
-      "line": 704,
+      "line": 709,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -23699,7 +24089,7 @@
         "vports"
       ],
       "source_file": "at-layout/vport.lsp",
-      "line": 739,
+      "line": 744,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -23728,7 +24118,7 @@
         "vport"
       ],
       "source_file": "at-layout/vport.lsp",
-      "line": 430,
+      "line": 435,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -23757,7 +24147,7 @@
         "vports"
       ],
       "source_file": "at-layout/layout-extra2.lsp",
-      "line": 315,
+      "line": 319,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -23788,7 +24178,7 @@
         "gray"
       ],
       "source_file": "at-layout/vport.lsp",
-      "line": 534,
+      "line": 539,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -23822,7 +24212,7 @@
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
-      "doc": "AI 调用入口：锁定(lock=t)或解锁(lock=nil)一组视口(DXF 70 bit 16)。\nvp-list 为视口 ename 列表（或选择集）。\n成功返回已修改视口 ename 列表，失败返回 nil。\n示例: (@layout:ai-vport-lock (@layout:vports) t)",
+      "doc": "AI 调用入口：锁定(lock=t)或解锁(lock=nil)一组视口(DXF 90 bit 16384)。\nvp-list 为视口 ename 列表（或选择集）。\n成功返回已修改视口 ename 列表，失败返回 nil。\n示例: (@layout:ai-vport-lock (@layout:vports) t)",
       "returns": "已修改视口 ename 列表 / nil",
       "example": "示例: (@layout:ai-vport-lock (@layout:vports) t)",
       "maturity": "reference_only",
@@ -23849,7 +24239,7 @@
         "h"
       ],
       "source_file": "at-layout/layout-extra2.lsp",
-      "line": 254,
+      "line": 258,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -23909,7 +24299,7 @@
         "ang"
       ],
       "source_file": "at-layout/layout-extra2.lsp",
-      "line": 205,
+      "line": 209,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -23938,7 +24328,7 @@
         "layers"
       ],
       "source_file": "at-layout/vport.lsp",
-      "line": 605,
+      "line": 610,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -26480,6 +26870,135 @@
         "补充离线/CI/真机证据并评审成熟度"
       ],
       "verification_layer": [],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@plot:ai-plot-plan",
+      "package": "at-plot",
+      "namespace": "@plot",
+      "local_name": "ai-plot-plan",
+      "params": [
+        "out-dir"
+      ],
+      "source_file": "at-plot/split-layout.lsp",
+      "line": 380,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：按当前图纸布局生成确定性批量打印计划（与按布局拆图输出一致）。\nout-dir: 输出目录；每布局生成 <目录><安全布局名>.dwg 与同名 .pdf 任务，\nsetup 来自 @plot:layout-page-setup。返回 ((ok . T) (jobs . (...)))；无布局 nil。\n示例: (@plot:ai-plot-plan \"D:/Layouts\")",
+      "returns": "alist / nil",
+      "example": "(@plot:ai-plot-plan \"D:/Layouts\")",
+      "maturity": "pilot",
+      "requires": [
+        "@plot:ai-split-by-layout"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P1-5 目标定义"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-sheet.json",
+          "note": "复用室内排图夹具基线"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-plot/split-layout.lsp",
+          "note": "按布局拆图同规则生成 dwg/pdf/setup 打印任务"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "at-plot/PLAN.md",
+          "note": "批量打印计划与核对入口已登记"
+        }
+      ],
+      "limitations": [
+        "已在离线契约与自测脚本覆盖；真机 CAD 实际打印输出未全部验证"
+      ],
+      "to_verify": [
+        "AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机执行并归档证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ],
+      "registered": true,
+      "verified": false
+    },
+    {
+      "name": "@plot:ai-plot-plan-verify",
+      "package": "at-plot",
+      "namespace": "@plot",
+      "local_name": "ai-plot-plan-verify",
+      "params": [
+        "plan",
+        "actual"
+      ],
+      "source_file": "at-plot/split-layout.lsp",
+      "line": 410,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 调用入口：核对批量打印计划与实际输出文件是否一致。\nplan: @plot:ai-plot-plan 的返回；actual: 实际生成的 PDF 路径表。\n返回 ((ok . T/nil) (planned . (...)) (actual . (...)) (missing . (...)) (extra . (...)))。",
+      "returns": "alist / nil",
+      "example": "(@plot:ai-plot-plan-verify plan (list \"D:/out/A.pdf\"))",
+      "maturity": "pilot",
+      "requires": [
+        "@plot:ai-plot-plan"
+      ],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "plan",
+          "ref": "docs/mucad-benchmark-plan-20261231.md",
+          "note": "慕速对标计划 MUCAD-P1-5 目标定义"
+        },
+        {
+          "layer": "offline",
+          "kind": "schema",
+          "ref": "docs/schemas/atlisp.mucad-fixture.v1.schema.json",
+          "note": "离线夹具契约已登记"
+        },
+        {
+          "layer": "offline",
+          "kind": "fixture",
+          "ref": "docs/bench/mucad/fixtures/mucad-p0-sheet.json",
+          "note": "复用室内排图夹具基线"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-plot/split-layout.lsp",
+          "note": "逐项核对计划 PDF 与实际输出（缺项/多项）"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "at-plot/PLAN.md",
+          "note": "批量打印计划核对入口已登记"
+        }
+      ],
+      "limitations": [
+        "已在离线契约与自测脚本覆盖；真机 CAD 实际打印输出未全部验证"
+      ],
+      "to_verify": [
+        "AutoCAD/ZWCAD/GStarCAD/BricsCAD 真机执行并归档证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ],
       "registered": true,
       "verified": false
     },

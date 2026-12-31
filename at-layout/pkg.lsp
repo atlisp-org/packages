@@ -27,4 +27,5 @@
             "detail"
             "plot"
             "layout-extra2"
-            "sheet-plan")))
+            "sheet-plan"
+            "layout-copy")))

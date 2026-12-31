@@ -23,3 +23,9 @@
 - `vla-GetImage` 在部分 CAD 版本不可用，此时截图返回 nil。
 - 布局拆图依赖 `vla-SaveAs` 新文档，图纸较大时耗时。
 - 未做 CAD 实机验证（仅静态 lint 通过）。
+
+
+## 2026-12-31 MUCAD-P1-5
+
+- 新增 `@plot:ai-plot-plan out-dir`：按当前图纸布局生成与实际按布局拆图输出同名的打印计划（dwg/pdf/setup）。
+- 新增 `@plot:ai-plot-plan-verify plan actual`：核对打印计划与实际输出列表（缺项/多项），保证计划与输出一致。

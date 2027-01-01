@@ -2,7 +2,7 @@
   "meta": {
     "schema": "atlisp.capability-governance.v1",
     "version": "1.0.0",
-    "updated": "2026-12-31",
+    "updated": "2027-01-01",
     "description": "能力成熟度与证据治理台账。新增 ai-* 能力须先在本文件 baseline/capabilities 登记；verified 必须有可追溯 evidence、limitations 与 verification_layer。"
   },
   "defaults": {
@@ -374,6 +374,7 @@
       "ai-node-dim-audit",
       "ai-node-length-dims",
       "ai-offset-level",
+      "ai-restore-exploded-dim",
       "ai-revcloud",
       "ai-revcloud-rect",
       "ai-roughness",
@@ -409,6 +410,7 @@
       "ai-break-along",
       "ai-break-at",
       "ai-break-inter",
+      "ai-break-inter-trim",
       "ai-callout",
       "ai-centered-rect",
       "ai-centerline",

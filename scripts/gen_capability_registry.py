@@ -61,6 +61,7 @@ VERIFICATION_COMMANDS = [
 ]
 
 DEFUN_RE = re.compile(r"\(defun[ \t\r\n]+([^\s()]+)[ \t\r\n]*\(")
+DEFUN_HEADER_RE = re.compile(r"\(defun[ \t]+([^\s()]+)")
 
 # Heuristic: an ai-* entry is interactive when its body calls interactive input APIs.
 INTERACTIVE_PATTERNS = [
@@ -227,6 +228,18 @@ def parse_docstrings(text: str, pos: int):
     return strings[0], strings[1], example, end_pos
 
 
+def line_number_at(text: str, pos: int) -> int:
+    """Return the 1-based line number for pos using `str.splitlines()` rules.
+
+    Registry consumers (and test_entry_fields_and_source_lines) index source
+    lines with `splitlines()`, which also splits on form-feed/vertical-tab and
+    Unicode line separators. Counting only "\\n" would drift on such files.
+    """
+    if pos <= 0:
+        return 1
+    return len(text[:pos].splitlines()) + 1
+
+
 def scan_defuns(text: str):
     """Return all defun records found in a LISP source string."""
     masked = mask_lisp(text)
@@ -252,7 +265,7 @@ def scan_defuns(text: str):
             code_start = pend + 1
         body = masked[code_start:end + 1]
         body_text = code_strings[code_start:end + 1]
-        line = text.count("\n", 0, m.start()) + 1
+        line = line_number_at(text, m.start())
         records.append({
             "name": name,
             "namespace": ns,
@@ -289,14 +302,79 @@ def verify_entry_line(text: str, rec: dict, source_file: str) -> None:
             f"{source_file}: line {line_no} out of range for {rec['name']}"
         )
     line = lines[line_no - 1]
-    if "(defun" not in line or rec["local_name"] not in line:
+    header = DEFUN_HEADER_RE.search(mask_lisp(line))
+    if not header or header.group(1) != rec["name"]:
         raise ValueError(
             f"{source_file}:{line_no}: expected (defun header for {rec['name']}, "
             f"got {line.strip()!r}"
         )
 
 
+def validate_registry_lines(doc: dict, root: Path = ROOT):
+    """Return errors for registry entries whose `line` does not point at their defun.
+
+    Mirrors test_entry_fields_and_source_lines so `--check` reports the exact
+    stale entries when a source file changed without regenerating the registry.
+    """
+    errors = []
+    if not isinstance(doc, dict):
+        return ["capability registry 必须是 JSON 对象"]
+    cache = {}
+    for e in doc.get("entries") or []:
+        if not isinstance(e, dict):
+            errors.append("entries 元素必须是对象")
+            continue
+        name = e.get("name", "?")
+        src = e.get("source_file")
+        line_no = e.get("line")
+        if not isinstance(src, str) or not src.strip():
+            errors.append(f"{name}: 缺少 source_file")
+            continue
+        src_path = Path(src)
+        if src_path.is_absolute() or ".." in src_path.parts:
+            errors.append(f"{name}: source_file 必须是仓库内相对路径 {src!r}")
+            continue
+        if src not in cache:
+            try:
+                cache[src] = (Path(root) / src_path).read_text(encoding="utf-8", errors="ignore")
+            except OSError:
+                cache[src] = None
+        text = cache[src]
+        if text is None:
+            errors.append(f"{name}: source_file 不存在 {src!r}")
+            continue
+        lines = text.splitlines()
+        if not isinstance(line_no, int) or isinstance(line_no, bool) or not 1 <= line_no <= len(lines):
+            errors.append(f"{name}: line {line_no!r} 超出 {src} 行范围")
+            continue
+        line = lines[line_no - 1]
+        header = DEFUN_HEADER_RE.search(mask_lisp(line))
+        if not header or header.group(1) != name:
+            errors.append(
+                f"{name}: {src}:{line_no} 未指向对应 (defun 定义行，实际为 {line.strip()!r}"
+            )
+    return errors
+
+
 CALL_RE = re.compile(r"\(([A-Za-z0-9_@:*?+.-]+)")
+
+
+def dedupe_package_records(records):
+    """Collapse duplicate defuns before flag propagation.
+
+    Prefer the definition declared in pkg.lsp :FILES; keep the first
+    deterministic occurrence otherwise. Duplicate copies in unlisted/temp files
+    must not alter flags of the canonical definition.
+    """
+    deduped = {}
+    for rec in records:
+        name = rec["name"]
+        prev = deduped.get(name)
+        if prev is None:
+            deduped[name] = rec
+        elif prev.get("_origin") != "pkg-files" and rec.get("_origin") == "pkg-files":
+            deduped[name] = rec
+    return list(deduped.values())
 
 
 def propagate_package_flags(records):
@@ -738,6 +816,7 @@ def build_registry(root: Path = ROOT, only_package: str | None = None, governanc
                 rec["_source_file"] = rel
                 rec["_origin"] = origin
                 pkg_records.append(rec)
+        pkg_records = dedupe_package_records(pkg_records)
         propagate_package_flags(pkg_records)
         for rec in pkg_records:
             if not (rec["namespace"] and rec["local_name"].startswith("ai-")):
@@ -899,6 +978,13 @@ def main(argv=None) -> int:
         if args.package:
             existing = filter_package(existing, args.package)
         stale = normalize_for_check(existing) != normalize_for_check(doc)
+        line_errors = validate_registry_lines(existing, root)
+        if line_errors:
+            print(f"LINES: {len(line_errors)} 条能力入口的源码行号未指向 (defun 定义行", file=sys.stderr)
+            for err in line_errors[:10]:
+                print(f"  ! {err}", file=sys.stderr)
+            if len(line_errors) > 10:
+                print(f"  ... 另有 {len(line_errors) - 10} 条", file=sys.stderr)
         if stale:
             print("STALE: docs/capability-registry.json 与源码不一致，"
                   "请重新运行 python3 scripts/gen_capability_registry.py", file=sys.stderr)

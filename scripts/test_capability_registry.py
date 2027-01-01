@@ -139,6 +139,10 @@ class CapabilityRegistryTest(unittest.TestCase):
             self.assertIn("(defun", lines[e["line"] - 1])
             self.assertIn(e["local_name"], lines[e["line"] - 1])
 
+    def test_registry_source_lines_are_validated(self):
+        gen = load_generator()
+        self.assertEqual(gen.validate_registry_lines(self.doc, ROOT), [])
+
     def test_key_entries_metadata(self):
         gov = self.entries_by_name["at-validate:ai-governance-check"]
         self.assertEqual(gov["package"], "at-validate")
@@ -434,6 +438,41 @@ class ParserTest(unittest.TestCase):
         self.assertTrue(ind["write"])
         self.assertFalse(ind["interactive"])
 
+    def test_line_number_matches_splitlines_with_unusual_separators(self):
+        src = ';; comment\fcontinued\n(defun @a:ai-formfeed () "d" "r" "e" x)\n'
+        recs = self.gen.scan_defuns(src)
+        self.assertEqual(len(recs), 1)
+        rec = recs[0]
+        lines = src.splitlines()
+        self.assertEqual(rec["line"], lines.index('(defun @a:ai-formfeed () "d" "r" "e" x)') + 1)
+        self.assertIn("(defun", lines[rec["line"] - 1])
+        self.gen.verify_entry_line(src, rec, "pkg-a/a.lsp")
+
+    def test_verify_entry_line_requires_exact_defun_name(self):
+        src = '(defun @a:ai-demo2 () "d" "r" "e" x)\n(defun @a:ai-demo () "d" "r" "e" x)\n'
+        rec = {"name": "@a:ai-demo", "local_name": "ai-demo", "line": 1}
+        with self.assertRaises(ValueError):
+            self.gen.verify_entry_line(src, rec, "pkg-a/a.lsp")
+        rec["line"] = 2
+        self.gen.verify_entry_line(src, rec, "pkg-a/a.lsp")
+
+    def test_validate_registry_lines_reports_stale_line(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "a.lsp").write_text(
+                ';; shifted\n(defun @a:ai-demo () "d" "r" "e" x)\n',
+                encoding="utf-8",
+            )
+            doc = {"entries": [{
+                "name": "@a:ai-demo", "local_name": "ai-demo",
+                "source_file": "a.lsp", "line": 1,
+            }]}
+            errors = self.gen.validate_registry_lines(doc, root)
+            self.assertEqual(len(errors), 1, errors)
+            self.assertIn("未指向对应 (defun 定义行", errors[0])
+            doc["entries"][0]["line"] = 2
+            self.assertEqual(self.gen.validate_registry_lines(doc, root), [])
+
     def test_registry_dedupes_entries_and_skips_whole_file(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -482,6 +521,42 @@ class ParserTest(unittest.TestCase):
             self.assertEqual(two["origin"], "unlisted")
             self.assertEqual(doc["packages"][0]["ai_entries"], 2)
             self.assertEqual(doc["meta"]["entry_count"], 2)
+
+    def test_duplicate_unlisted_helper_does_not_taint_flags(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pkg = root / "pkg-a"
+            pkg.mkdir()
+            (pkg / "pkg.lsp").write_text(
+                '(@::def-pkg \'((:NAME . "pkg-a")\n'
+                '  (:VERSION . "1.0")\n'
+                '  (:CATEGORY . "test")\n'
+                '  (:DESCRIPTION . "demo")\n'
+                '  (:FILES "main")))\n',
+                encoding="utf-8",
+            )
+            (pkg / "main.lsp").write_text(
+                '(defun @a:helper (x) x)\n'
+                '(defun @a:ai-call (x)\n'
+                '  "doc" "ret" "ex"\n'
+                '  (@a:helper x))\n',
+                encoding="utf-8",
+            )
+            (pkg / "main-copy.lsp").write_text(
+                '(defun @a:helper (x) (entmake (list (cons 0 "LINE"))))\n'
+                '(defun @a:ai-call (x)\n'
+                '  "copy" "ret" "ex"\n'
+                '  (@a:helper x))\n',
+                encoding="utf-8",
+            )
+            doc = self.gen.build_registry(root)
+            self.assertEqual(len(doc["entries"]), 1)
+            entry = doc["entries"][0]
+            self.assertEqual(entry["name"], "@a:ai-call")
+            self.assertEqual(entry["source_file"], "pkg-a/main.lsp")
+            self.assertEqual(entry["origin"], "pkg-files")
+            self.assertFalse(entry["write"])
+            self.assertFalse(entry["interactive"])
 
 
 if __name__ == "__main__":

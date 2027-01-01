@@ -773,9 +773,9 @@
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 28,
-      "defuns": 256,
-      "ai_entries": 29,
+      "files": 31,
+      "defuns": 442,
+      "ai_entries": 41,
       "menus": 9,
       "namespaces": [
         "@",

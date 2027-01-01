@@ -43,7 +43,7 @@
 | at-number | core | 0.0.9 | 8 | 85 | 15 | 7 | @at-number, at-number | ✓ | — |
 | at-planning | core | 0.1.3 | 4 | 24 | 3 | 1 | @planning, at-planning | ✓ | — |
 | at-plot | core | 0.0.21 | 9 | 96 | 11 | 14 | @, @plot | ✓ | — |
-| at-pm | core | 1.5.36 | 31 | 442 | 41 | 9 | @, @pm, string | ✓ | ✓ |
+| at-pm | core | 1.5.36 | 28 | 256 | 29 | 9 | @, @pm, string | ✓ | ✓ |
 | at-proxy | core | 0.2.0 | 5 | 68 | 4 | 5 | at-proxy | ✓ | — |
 | at-purge | core | 0.0.8 | 4 | 85 | 5 | 7 | @, @purge, at-purge | ✓ | — |
 | at-runtime | core | 0.4.1 | 3 | 39 | 1 | 2 | @, @runtime | ✓ | — |

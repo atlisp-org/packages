@@ -21,9 +21,9 @@
 | at-color | core | 0.1.3 | 4 | 74 | 3 | 7 | @color, at-color | ✓ | — |
 | at-curve | core | 0.1.39 | 17 | 69 | 5 | 2 | @curve, at-curve | ✓ | — |
 | at-digital | core | 0.4.0 | 8 | 137 | 11 | 3 | at-digital | ✓ | — |
-| at-dim | core | 0.0.41 | 26 | 370 | 76 | 35 | @dim, at-dim | ✓ | — |
+| at-dim | core | 0.0.42 | 27 | 397 | 77 | 36 | @dim, at-dim | ✓ | — |
 | at-documents | core | 0.6.42 | 2 | 21 | 2 | 0 | @doc, at-documents | ✓ | — |
-| at-edit | core | 0.2.10 | 17 | 568 | 145 | 27 | at-edit | ✓ | — |
+| at-edit | core | 0.2.11 | 17 | 576 | 146 | 27 | at-edit | ✓ | — |
 | at-elec | core | 0.2.3 | 10 | 204 | 31 | 2 | @elec | ✓ | ✓ |
 | at-evac | core | 0.2.0 | 12 | 139 | 4 | 1 | at-evac | ✓ | ✓ |
 | at-green | core | 0.0.1 | 2 | 22 | 2 | 1 | at-green | ✓ | — |
@@ -93,7 +93,7 @@
 | saw-blade | vendor | 0.0.5 | 3 | 24 | 2 | 1 | saw-blade | ✓ | ✓ |
 | sidebar | vendor | 0.0.15 | 2 | 2 | 0 | 0 | sidebar | ✓ | — |
 | std-details | core | 0.2.0 | 5 | 61 | 2 | 0 | std | ✓ | — |
-| structure-tools | vendor | 1.0.2 | 2 | 1 | 0 | 5 | stru | ✓ | — |
+| structure-tools | vendor | 1.0.2 | 3 | 2 | 0 | 10 | stru | ✓ | — |
 | svg2dxf | lab | 0.0.1 | 2 | 3 | 0 | 1 | svg2dxf | ✓ | — |
 | xgjmtxcx | vendor | 0.0.3 | 3 | 12 | 2 | 1 | ext, xgjmtxcx | ✓ | — |
 | youyun-plot | lab | 3.4.6 | 2 | 1 | 0 | 1 | youyun-plot | ✓ | — |

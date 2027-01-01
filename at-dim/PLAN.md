@@ -311,3 +311,42 @@ CAD 实测（2026-12-08，ZWCAD 24.1s）：折线 (0,0)-(100,0)-(150,50) 间距 
     `at-dim:--target-layer` WALL→WALL-DIM、WALL-DIM→WALL-DIM、0→0-DIM；
     `at-dim:--ensure-layer` 支持空格中文层名，空层名返回 nil 不抛错。
   - 测试实体与图层已清理（当前 Drawing1 0 实体）；`./validate-all.sh at-dim --no-audit` 0 error。
+
+## 论坛需求：炸开尺寸还原（dim-restore.lsp，2027-01-01 ✅）
+
+来源：明经论坛新主题《炸碎尺寸还原》（thread-195805，正文未抓取，按标题最小需求落地）。
+
+- 新增 `dim-restore.lsp`（已加入 `:FILES`，版本 0.0.41 → 0.0.42）：
+  - `at-dim:ai-restore-exploded-dim (ents opts)`：AI 无交互入口，`ents` 可为选择集/单个
+    ename/ename 列表；`opts` 支持 `("layer" . 图层)`、`("keep-text" . T)`；返回新
+    DIMENSION ename 列表，失败/无匹配返回 nil，并 princ 汇总恢复/跳过数量。
+  - `at-dim:restore-exploded-dim`：交互入口，`ssget` 选炸开图元 → 调 AI 入口 → 打印
+    恢复/跳过数量；菜单「标注增强」加「炸开尺寸还原」。
+  - 支持两种炸开形态：直接散图元（LINE/LWPOLYLINE/SOLID/小箭头块 INSERT/TEXT/MTEXT）
+    与 `*D...` 匿名块 INSERT（读块定义图元按 INSERT 变换，不修改块定义，成功后只删
+    INSERT）。
+  - 识别：数值文字为线索，按图层 + 包围盒邻近性连通分组；组内最长 LINE/LWPOLYLINE 段
+    为尺寸线，两条近似平行且与尺寸线相交的尺寸界线求交点得 p1/p2，文字插入点为 txtpt；
+    近水平/垂直用 `at-dim:make-rotated-dim`（0 或 π/2），其余用 `at-dim:make-aligned`。
+  - 属性沿用原图层/颜色/线型/文字样式（或 `layer` 覆盖并自动建层）；`keep-text` 为 T 且
+    原文字与实测显示不同则写组码 1（如 `L=100`），默认组码 1 为空按实测显示。
+  - 创建失败不删除任何原图元；成功后只删除已消费图元；整体走 `at-dim:undo-begin` /
+    `at-dim:undo-end` 单次 UNDO 分组。
+  - 范围限制：仅水平/垂直/旋转线性标注与对齐标注；角度/半径/直径/坐标标注不在本期，
+    识别不了跳过计数且不删除。
+- CAD 实测（2027-01-01，AutoCAD 24.1s via atlisp-mcp eval_lisp_with_result）：
+  - 线性：DIM-TEST 100 水平标注 EXPLODE 后还原 1 个 DIMENSION，42=100.0、8=DIM-TEST，
+    原 6 散图元删除。
+  - 对齐 30° + 原文字 `L=100`：还原 42=100.0、方向 0.523599、keep-text T 时组码 1=`L=100`，
+    默认组码 1 为空。
+  - 多组与保护：两个相距较远线性标注 + 无关 LINE/TEXT → 返回 2 个 DIMENSION（42 均 100.0），
+    无关 LINE/TEXT 原 ename 存活。
+  - 匿名块 `*D3` INSERT（含 LINE/SOLID/MTEXT/POINT）→ 返回 1 个 DIMENSION、42=100.0、
+    8=DIM-TEST，原 INSERT 删除，块定义未改。
+  - 异常：空选择集、普通 LINE+TEXT(100)、碎图元 → nil，实体数量/句柄不变，无未捕获错误。
+  - 补充：垂直标注还原 42=100.0、方向 1.5708，`layer` 覆盖自动建层 `DIM-OVR`；
+    回归 `at-dim:ai-dim-reassoc` 对完整 DIMENSION 仍返回 1 并恢复组码 1 为 `100`。
+- 说明：MCP 的 eval_lisp_with_result 自带外层 UNDO Begin/End 包装，无法在该通道内单独
+  验证一次 `U` 的回退效果；代码按仓库既有 `at-dim:undo-begin/undo-end` 模式整体分组，
+  交互命令在真实 CAD 命令行/菜单执行时一次 `U` 回退整组新建与删除。
+- 状态：`./validate-all.sh at-dim --no-audit` 0 error。

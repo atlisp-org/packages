@@ -33,6 +33,7 @@ CAD 命令行：`@I at-edit` 或 `(@:package-install "at-edit")`。
 | `at-edit:extrim` | 全能修剪（多边界） |
 | `at-edit:clip-window` | 框选矩形裁剪（保留框内/框外，文字块填充不炸开） |
 | `at-edit:break-inter` | 交点断开 |
+| `at-edit:break-inter-trim` | 交点断开并删框内（全部交点打断 + 闭合围框裁剪，支持直线/弧线混合） |
 | `at-edit:break-at` | 连续点打断 |
 | `at-edit:extend2point` | 延长或修剪到两点连线 |
 | `at-edit:fix-line` | 框选修补单线（删短线、连断线） |
@@ -86,6 +87,7 @@ CAD 命令行：`@I at-edit` 或 `(@:package-install "at-edit")`。
 | `at-edit:ai-extrim` | targets boundaries [extend] | 修剪目标到边界 |
 | `at-edit:ai-clip-window` | ents pt1 pt2 keep-inside | 矩形框裁剪，保留框内/框外 |
 | `at-edit:ai-break-inter` | ents | 实体两两在交点断开 |
+| `at-edit:ai-break-inter-trim` | ents fence [opts] | 全部交点（含围框交点）打断并按闭合围框删除框内片段；fence 为闭合多段线/圆或 `(p1 p2)`，opts 缺省保留框外，`("keep" . "inside")` 保留框内 |
 | `at-edit:ai-break-at` | ent pts | 沿实体在点列表处打断 |
 | `at-edit:ai-extend2point` | p1 p2 targets | 以两点连线为界延长/修剪 |
 | `at-edit:ai-fix-line` | corner1 corner2 [minlen] [tol] | 框内删短线并串接 |
@@ -459,4 +461,26 @@ LWPOLYLINE 逐段裁剪，`双框内剪` 已按内框矩形裁剪直线/多段�
 ```lisp
 (at-edit:ai-rectang '(0 0) '(10 0) '(10 5) nil 1.0 "rectangle")
 (at-edit:ai-rectang '(0 0) '(10 0) 5 1.0 nil nil)
+```
+
+## 交点断开并删框内（transform.lsp，2027-01-01）
+
+来源：论坛主题《[原创]批量打断交点+删除打断后框选内的线》（thread-77519），
+适合修剪井字型梁线（直线与弧线混合）。
+
+| 命令 / 函数 | 参数 | 说明 |
+|---|---|---|
+| `at-edit:ai-break-inter-trim` | `ents fence opts` | 曲线两两求交并连同围框交点一次性打断，再按闭合围框删除框内（或框内保留）片段；文字/块/填充/点等非曲线原样保留，围框图元不删除，全程一次 undo |
+| `at-edit:break-inter-trim` | — | 交互入口：ssget 过滤曲线 → 选闭合围框或回车用矩形两角点 → 打印保留/删除数量 |
+
+- `fence` 支持闭合 `LWPOLYLINE`/`POLYLINE`、`CIRCLE` 图元名，或矩形两点点表 `(p1 p2)`（临时矩形在撤销组内创建并清理）。
+- `opts` 为 alist，`("keep" . "outside")` 缺省保留框外、删除框内；`("keep" . "inside")` 保留框内。
+- 未闭合/无效围框、空选择集返回 `nil` 并 `princ` 提示；空输入不抛未捕获错误。
+- 弧线片段保留凸度（LWPOLYLINE），`at-edit:segs-mid` 对带凸度段取真实弧中点判定内外。
+
+```lisp
+;; 先选曲线与闭合围框图元名，保留框外
+(at-edit:ai-break-inter-trim (list v1 v2 h1 h2) rect nil)
+;; 矩形两点围框，保留框内
+(at-edit:ai-break-inter-trim (ssget) '((50 -20) (150 120)) '(("keep" . "inside")))
 ```

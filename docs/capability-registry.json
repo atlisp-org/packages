@@ -1,13 +1,13 @@
 {
   "meta": {
-    "generated": "2027-01-01T02:31:23+08:00",
+    "generated": "2027-01-01T17:36:14+08:00",
     "schema": "atlisp.capability.v1",
     "version": "1.0.0",
     "source": "packages/*/pkg.lsp + packages/*/*.lsp (defun ns:ai-*)",
     "package_count": 93,
-    "entry_count": 1260,
+    "entry_count": 1262,
     "maturity_counts": {
-      "verified": 3,
+      "verified": 5,
       "pilot": 46,
       "reference_only": 1210,
       "blocked": 1
@@ -148,10 +148,10 @@
     },
     {
       "name": "at-dim",
-      "version": "0.0.41",
+      "version": "0.0.42",
       "category": "标注",
       "description": "标注斜率，线长，坐标标注等；标注增强（合并/对齐/分段/房间/图名）；表面粗糙度；批量标注",
-      "ai_entries": 76
+      "ai_entries": 77
     },
     {
       "name": "at-documents",
@@ -162,10 +162,10 @@
     },
     {
       "name": "at-edit",
-      "version": "0.2.10",
+      "version": "0.2.11",
       "category": "通用",
       "description": "全能编辑工具：缩放/移动/复制/镜像增强、动态偏移、全能修剪、打断、多段线编辑、布尔运算、轮廓提取、变形、遮罩等，复现 iMini 编辑类命令。",
-      "ai_entries": 145
+      "ai_entries": 146
     },
     {
       "name": "at-elec",
@@ -10801,6 +10801,60 @@
       "verified": false
     },
     {
+      "name": "at-dim:ai-restore-exploded-dim",
+      "package": "at-dim",
+      "namespace": "at-dim",
+      "local_name": "ai-restore-exploded-dim",
+      "params": [
+        "ents",
+        "opts"
+      ],
+      "source_file": "at-dim/dim-restore.lsp",
+      "line": 611,
+      "interactive": false,
+      "write": true,
+      "origin": "pkg-files",
+      "doc": "AI 入口：把炸开的线性/对齐标注图元重组为原生 DIMENSION；opts 支持 layer/keep-text。",
+      "returns": "DIMENSION ename 列表 或 nil",
+      "example": "(at-dim:ai-restore-exploded-dim (pickset:to-list (ssget)) nil)",
+      "maturity": "verified",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "real_cad",
+          "kind": "cad_trace",
+          "ref": "scripts/evidence/capability-real-cad-20270101.json",
+          "note": "AutoCAD 24.1s 临时文档合成水平/对齐(keep-text)炸开标注还原：返回 DIMENSION、42/8/1 组码与删除原散图元符合预期"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-dim/dim-restore.lsp",
+          "note": "实现炸开线性/对齐标注识别、匿名块读取、保守跳过与单次 UNDO 分组"
+        },
+        {
+          "layer": "offline",
+          "kind": "doc",
+          "ref": "at-dim/README.md",
+          "note": "README/PLAN 记录入口、参数、范围限制与离线/真机验证记录"
+        }
+      ],
+      "limitations": [
+        "仅在 AutoCAD 24.1s 临时空白文档验证合成散图元的线性/对齐(keep-text)场景；未验证真实 EXPLODE 匿名块、复杂真实图纸与 ZWCAD/GStarCAD/BricsCAD",
+        "MCP 通道外层有 UNDO 包装，一次 U 回滚交互行为未在页面命令行复核"
+      ],
+      "to_verify": [
+        "在 ZWCAD/GStarCAD/BricsCAD 及真实炸开标注/匿名块样本上回归",
+        "在 CAD 交互命令行验证一次 U 回退新建与删除"
+      ],
+      "verification_layer": [
+        "real_cad",
+        "offline"
+      ],
+      "registered": true,
+      "verified": true
+    },
+    {
       "name": "at-dim:ai-revcloud",
       "package": "at-dim",
       "namespace": "at-dim",
@@ -11713,7 +11767,7 @@
         "pts"
       ],
       "source_file": "at-edit/transform.lsp",
-      "line": 1150,
+      "line": 1174,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -11742,7 +11796,7 @@
         "ents"
       ],
       "source_file": "at-edit/transform.lsp",
-      "line": 1108,
+      "line": 1132,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -11761,6 +11815,61 @@
       "verification_layer": [],
       "registered": true,
       "verified": false
+    },
+    {
+      "name": "at-edit:ai-break-inter-trim",
+      "package": "at-edit",
+      "namespace": "at-edit",
+      "local_name": "ai-break-inter-trim",
+      "params": [
+        "ents",
+        "fence",
+        "opts"
+      ],
+      "source_file": "at-edit/transform.lsp",
+      "line": 1611,
+      "interactive": false,
+      "write": false,
+      "origin": "pkg-files",
+      "doc": "AI 入口：全部交点打断并按闭合围框删除框内片段，返回保留的图元名列表。\n   ents: 选择集/图元名/图元名列表；仅切割曲线，文字/块/填充/点等原样保留。\n   fence: 闭合 LWPOLYLINE/POLYLINE/CIRCLE 图元名，或矩形两点点表 (p1 p2)。\n   opts: alist，(\"keep\" . \"outside\") 缺省保留框外，\"inside\" 保留框内。\n   全程一次 undo 记录；空输入/无效未闭合围框返回 nil 并 princ 提示。",
+      "returns": "图元名列表或 nil",
+      "example": "(at-edit:ai-break-inter-trim (list line1 line2) rect nil)",
+      "maturity": "verified",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "real_cad",
+          "kind": "cad_trace",
+          "ref": "scripts/evidence/capability-real-cad-20270101.json",
+          "note": "AutoCAD 24.1s 临时文档井字梁+闭合 LWPOLYLINE 围框：返回 19 保留片段、框内中点 0、TEXT/外围 LINE/围框保留"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-edit/transform.lsp",
+          "note": "实现交点断开+围框删框内/保留框内，弧线凸度片段与单次 UNDO 包裹"
+        },
+        {
+          "layer": "offline",
+          "kind": "doc",
+          "ref": "at-edit/README.md",
+          "note": "README/PLAN 记录入口、围框/opts 参数、保护与验证记录"
+        }
+      ],
+      "limitations": [
+        "本次真机验证仅覆盖直线井字梁与闭合 LWPOLYLINE 围框（文字/外围线/围框保护）；弧线混合、矩形两点围框、保留框内与一次 U 回滚尚未逐项真机复核",
+        "未验证多平台与超大图元集性能"
+      ],
+      "to_verify": [
+        "在 AutoCAD/ZWCAD 真机补弧线混合、矩形两点围框、keep=inside 与 U 回滚断言",
+        "记录大图元集性能基线"
+      ],
+      "verification_layer": [
+        "real_cad",
+        "offline"
+      ],
+      "registered": true,
+      "verified": true
     },
     {
       "name": "at-edit:ai-callout",
@@ -12092,7 +12201,7 @@
         "keep-inside"
       ],
       "source_file": "at-edit/transform.lsp",
-      "line": 1049,
+      "line": 1073,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -12781,7 +12890,7 @@
         "side"
       ],
       "source_file": "at-edit/transform.lsp",
-      "line": 856,
+      "line": 880,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -12842,7 +12951,7 @@
         "n"
       ],
       "source_file": "at-edit/transform.lsp",
-      "line": 606,
+      "line": 630,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -12871,7 +12980,7 @@
         "ents"
       ],
       "source_file": "at-edit/transform.lsp",
-      "line": 697,
+      "line": 721,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -12903,7 +13012,7 @@
         "copy"
       ],
       "source_file": "at-edit/transform.lsp",
-      "line": 654,
+      "line": 678,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -12934,7 +13043,7 @@
         "p2"
       ],
       "source_file": "at-edit/transform.lsp",
-      "line": 574,
+      "line": 598,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -12996,7 +13105,7 @@
         "scale-text"
       ],
       "source_file": "at-edit/transform.lsp",
-      "line": 536,
+      "line": 560,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -13087,7 +13196,7 @@
         "targets"
       ],
       "source_file": "at-edit/transform.lsp",
-      "line": 1184,
+      "line": 1208,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -13118,7 +13227,7 @@
         "extend"
       ],
       "source_file": "at-edit/transform.lsp",
-      "line": 948,
+      "line": 972,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -13278,7 +13387,7 @@
         "tol"
       ],
       "source_file": "at-edit/transform.lsp",
-      "line": 1306,
+      "line": 1330,
       "interactive": false,
       "write": true,
       "origin": "pkg-files",
@@ -13868,7 +13977,7 @@
         "disp"
       ],
       "source_file": "at-edit/transform.lsp",
-      "line": 749,
+      "line": 773,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -13899,7 +14008,7 @@
         "side"
       ],
       "source_file": "at-edit/transform.lsp",
-      "line": 894,
+      "line": 918,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",
@@ -14894,7 +15003,7 @@
         "ang"
       ],
       "source_file": "at-edit/transform.lsp",
-      "line": 794,
+      "line": 818,
       "interactive": false,
       "write": false,
       "origin": "pkg-files",

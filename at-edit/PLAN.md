@@ -274,3 +274,22 @@ INSERT/ELLIPSE/SPLINE，其余类型跳过并计入 `skipped`。
 - 落实 P2 `mini_BlockWipeouts`（给块添加遮罩）：在 `pline.lsp` 新增 `at-edit:ai-block-wipeout`、`at-edit:block-wipeout`、`C:BLOCKWIPEOUT`，菜单「迷你编辑 > 块内边界生成遮罩」。
 - 输入支持块名 / 块参照图元 / 选择集 / 列表；遍历块定义内闭合 LWPOLYLINE/POLYLINE/CIRCLE/ELLIPSE/SPLINE 边界，临时复制到模型空间用 WIPEOUT 命令生成遮罩后写回块定义，并把遮罩置于块绘制顺序底层；可选删除原边界，跳过外部参照块与无闭合边界的块。
 - `atlisp-lint` 0 error。
+
+## 论坛需求：批量打断交点 + 删除框内线（✅ 2027-01-01）
+
+- 来源：`reports/forum-3-insights-20270101.md`「交点断开并删框内线」（thread-77519）。
+- 修改 `transform.lsp`：新增 `at-edit:ai-break-inter-trim (ents fence opts)`、`at-edit:break-inter-trim`，
+  及内部辅助 `bt-rect-p` / `bt-fence-closed-p` / `bt-seg-lin` / `bt-segs-lin` / `bt-opt-inside` / `bt-run`；
+  增加菜单项「交点断开并删框内」；`pkg.lsp` 版本 0.2.10 → 0.2.11。
+- 实现：曲线两两求交并连同围框（闭合 LWPOLYLINE/POLYLINE/CIRCLE 或矩形两点临时框）交点一次性打断；
+  片段用 `at-edit:segs-mid` + `at-edit:pt-inside` 判定内外，按 `opts`（缺省保留框外）保留/删除；
+  非曲线图元原样保留、围框图元本身保留；一次 `undo-start/undo-end` 包裹；临时矩形在撤销组内清理。
+  `at-edit:segs-mid` 更新为带凸度段取真实弧中点；`at-edit:break-or-cut` 清理 fallback 时的临时单片段。
+- 静态验证：`cd packages && ./validate-all.sh at-edit --no-audit` → 0 error（STATUS: PASSED）。
+- CAD 实测（2027-01-01，AutoCAD 24.1s，atlisp-mcp eval_lisp_with_result）：
+  - 井字梁直线 + 闭合 LWPOLYLINE 围框：返回 16 个片段，框内中点 0 个，框外总长 1160.0（理论 1160，误差 0），围框保留；
+  - 弧线混合（ARC r=80 半圆 + LINE 穿弧 + 围框）：返回 9 个片段，框内中点 0 个，带凸度段 5 个，
+    总长 324.164（理论 324.164，误差 0.0）；
+  - 保护：框外无交点 LINE 原 ename 保留、框内 LINE 删除、TEXT/INSERT/HATCH 原样保留、围框图元保留；
+  - 回滚/异常：执行一次 U 后实体数 5→3 且原图元恢复、新片段消失；空选择集/空围框/未闭合多段线/非法点表均返回 nil 且不报错；
+    矩形两点围框模式正常返回 4 片段且无临时矩形残留。

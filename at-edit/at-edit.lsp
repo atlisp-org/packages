@@ -29,6 +29,7 @@
     ("全能修剪" "(at-edit:extrim)")
     ("框选裁剪" "(at-edit:clip-window)")
     ("交点断开" "(at-edit:break-inter)")
+    ("交点断开并删框内" "(at-edit:break-inter-trim)")
     ("连续点打断" "(at-edit:break-at)")
     ("延长或修剪到两点连线" "(at-edit:extend2point)")
     ("框选修补单线" "(at-edit:fix-line)")

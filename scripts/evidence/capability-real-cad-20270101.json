@@ -1,0 +1,27 @@
+{
+  "schema": "atlisp.capability-evidence.v1",
+  "generated": "2027-01-01",
+  "environment": "real_cad",
+  "platform": "AutoCAD 24.1s (LMS Tech) / T20天正 V8.0",
+  "method": "MCP eval_lisp_with_result（从共享路径 w:/atlisp 加载最新源码；临时空白 Drawing 文档；测试后清理图元）",
+  "cases": {
+    "at-dim:ai-restore-exploded-dim": {
+      "call": "(at-dim:ai-restore-exploded-dim (ssget \"_X\" '((8 . \"DIM-TEST\"))) nil)",
+      "scenario": "合成炸开线性标注散图元（2 界线 LINE + 尺寸线 LINE + TEXT \"100\"，层 DIM-TEST）",
+      "result": "(1 DIMENSION DIM-TEST 100.0 1 0)",
+      "note": "返回 1 个 DIMENSION，组码 42=100.0、8=DIM-TEST，原 4 散图元已删除，skip=0；另测 30° 对齐标注 + keep-text T 返回 (1 DIMENSION 100.0 L=100 DIM-TEST2 0)"
+    },
+    "at-edit:ai-break-inter-trim": {
+      "call": "(at-edit:ai-break-inter-trim ents fence nil)",
+      "scenario": "3 条竖线 + 2 条横线井字梁 + 闭合 LWPOLYLINE 围框 (50,-20)-(150,120) + 框内 TEXT + 框外无关 LINE",
+      "result": "(19 19 0 TEXT-IN-RES TEXT-VALID OUT-IN-RES OUT-VALID FENCE-VALID)",
+      "note": "返回 19 个有效保留片段，retained 片段中点位于框内数量 0，TEXT/外围 LINE/围框均保留"
+    },
+    "lib:svg:export": {
+      "call": "(svg:export (ssget \"_X\") \"w:/atlisp/tmp/svg_test.svg\")",
+      "scenario": "LINE / 带凸度 LWPOLYLINE / CIRCLE / ARC / ELLIPSE / 中文 TEXT(含 &) / 两行 MTEXT / 嵌套块 INSERT",
+      "result": "((LINE LWPOLYLINE CIRCLE ARC ELLIPSE TEXT MTEXT INSERT) 8 w:/atlisp/tmp/svg_test.svg W:\\atlisp\\tmp\\svg_test.svg)",
+      "note": "输出 3088 字节合法 SVG；ElementTree 解析通过，viewBox=\"0 0 222.5 110\"，含 circle/text/path/polyline；中文与 &amp; 转义正确；MTEXT \\P 拆成两个 tspan"
+    }
+  }
+}

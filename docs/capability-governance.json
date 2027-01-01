@@ -2,7 +2,7 @@
   "meta": {
     "schema": "atlisp.capability-governance.v1",
     "version": "1.0.0",
-    "updated": "2026-12-31",
+    "updated": "2027-01-01",
     "description": "能力成熟度与证据治理台账。新增 ai-* 能力须先在本文件 baseline/capabilities 登记；verified 必须有可追溯 evidence、limitations 与 verification_layer。"
   },
   "defaults": {
@@ -3330,6 +3330,78 @@
         "补充多平台与真实电气/给排水图纸回归"
       ],
       "verification_layer": [
+        "offline"
+      ]
+    },
+    "at-dim:ai-restore-exploded-dim": {
+      "maturity": "verified",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "real_cad",
+          "kind": "cad_trace",
+          "ref": "scripts/evidence/capability-real-cad-20270101.json",
+          "note": "AutoCAD 24.1s 临时文档合成水平/对齐(keep-text)炸开标注还原：返回 DIMENSION、42/8/1 组码与删除原散图元符合预期"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-dim/dim-restore.lsp",
+          "note": "实现炸开线性/对齐标注识别、匿名块读取、保守跳过与单次 UNDO 分组"
+        },
+        {
+          "layer": "offline",
+          "kind": "doc",
+          "ref": "at-dim/README.md",
+          "note": "README/PLAN 记录入口、参数、范围限制与离线/真机验证记录"
+        }
+      ],
+      "limitations": [
+        "仅在 AutoCAD 24.1s 临时空白文档验证合成散图元的线性/对齐(keep-text)场景；未验证真实 EXPLODE 匿名块、复杂真实图纸与 ZWCAD/GStarCAD/BricsCAD",
+        "MCP 通道外层有 UNDO 包装，一次 U 回滚交互行为未在页面命令行复核"
+      ],
+      "to_verify": [
+        "在 ZWCAD/GStarCAD/BricsCAD 及真实炸开标注/匿名块样本上回归",
+        "在 CAD 交互命令行验证一次 U 回退新建与删除"
+      ],
+      "verification_layer": [
+        "real_cad",
+        "offline"
+      ]
+    },
+    "at-edit:ai-break-inter-trim": {
+      "maturity": "verified",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "real_cad",
+          "kind": "cad_trace",
+          "ref": "scripts/evidence/capability-real-cad-20270101.json",
+          "note": "AutoCAD 24.1s 临时文档井字梁+闭合 LWPOLYLINE 围框：返回 19 保留片段、框内中点 0、TEXT/外围 LINE/围框保留"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-edit/transform.lsp",
+          "note": "实现交点断开+围框删框内/保留框内，弧线凸度片段与单次 UNDO 包裹"
+        },
+        {
+          "layer": "offline",
+          "kind": "doc",
+          "ref": "at-edit/README.md",
+          "note": "README/PLAN 记录入口、围框/opts 参数、保护与验证记录"
+        }
+      ],
+      "limitations": [
+        "本次真机验证仅覆盖直线井字梁与闭合 LWPOLYLINE 围框（文字/外围线/围框保护）；弧线混合、矩形两点围框、保留框内与一次 U 回滚尚未逐项真机复核",
+        "未验证多平台与超大图元集性能"
+      ],
+      "to_verify": [
+        "在 AutoCAD/ZWCAD 真机补弧线混合、矩形两点围框、keep=inside 与 U 回滚断言",
+        "记录大图元集性能基线"
+      ],
+      "verification_layer": [
+        "real_cad",
         "offline"
       ]
     }

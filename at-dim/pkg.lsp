@@ -3,7 +3,7 @@
         (:FULL-NAME . "@lisp标注")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.0.41")
+        (:VERSION . "0.0.42")
         (:LOCALE . "CHS")
         (:CATEGORY . "标注")
         (:REQUIRED . "base")
@@ -34,4 +34,5 @@
             "dim-extra"
             "dim-audit"
             "node-dims"
-            "dim-layer-auto")))
+            "dim-layer-auto"
+            "dim-restore")))

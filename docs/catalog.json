@@ -335,15 +335,15 @@
     {
       "name": "at-dim",
       "tier": "core",
-      "version": "0.0.41",
+      "version": "0.0.42",
       "category": "标注",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
-      "files": 26,
-      "defuns": 370,
-      "ai_entries": 76,
-      "menus": 35,
+      "files": 27,
+      "defuns": 397,
+      "ai_entries": 77,
+      "menus": 36,
       "namespaces": [
         "@dim",
         "at-dim"
@@ -375,14 +375,14 @@
     {
       "name": "at-edit",
       "tier": "core",
-      "version": "0.2.10",
+      "version": "0.2.11",
       "category": "通用",
       "required": "base",
       "locale": "CHS",
       "opensource": "0",
       "files": 17,
-      "defuns": 568,
-      "ai_entries": 145,
+      "defuns": 576,
+      "ai_entries": 146,
       "menus": 27,
       "namespaces": [
         "at-edit"
@@ -1752,10 +1752,10 @@
       "required": "",
       "locale": "CHS",
       "opensource": "0",
-      "files": 2,
-      "defuns": 1,
+      "files": 3,
+      "defuns": 2,
       "ai_entries": 0,
-      "menus": 5,
+      "menus": 10,
       "namespaces": [
         "stru"
       ],

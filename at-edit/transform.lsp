@@ -25,6 +25,7 @@
       ("全能修剪" "(at-edit:extrim)")
       ("框选裁剪" "(at-edit:clip-window)")
       ("交点断开" "(at-edit:break-inter)")
+      ("交点断开并删框内" "(at-edit:break-inter-trim)")
       ("连续点打断" "(at-edit:break-at)")
       ("延长或修剪到两点连线" "(at-edit:extend2point)")
       ("框选修补单线" "(at-edit:fix-line)")))))
@@ -185,17 +186,36 @@
   "(at-edit:pt-inside '(1 1) (at-edit:ent-segs (car (entsel))))"
   (= 1 (logand 1 (at-edit:segs-cross pt segs))))
 
-(defun at-edit:segs-mid (segs / n s)
-  "段列表中部段的中间点（用于判断片段在内/外）"
+(defun at-edit:segs-mid (segs / n s p1 p2 b o r a1 sweep)
+  "段列表中部段的中间点（用于判断片段在内/外，带凸度时取弧中点）"
   "二维点或 nil"
   "(at-edit:segs-mid (at-edit:ent-segs (car (entsel))))"
   (if (null segs)
     nil
     (progn
       (setq n (length segs)
-            s (nth (/ n 2) segs))
-      (list (/ (+ (car (car s)) (car (cadr s))) 2.0)
-            (/ (+ (cadr (car s)) (cadr (cadr s))) 2.0)))))
+            s (nth (/ n 2) segs)
+            p1 (car s)
+            p2 (cadr s)
+            b (if (caddr s) (caddr s) 0.0))
+      (if (equal b 0.0 1e-12)
+        (list (/ (+ (car p1) (car p2)) 2.0)
+              (/ (+ (cadr p1) (cadr p2)) 2.0))
+        (progn
+          (setq o (vl-catch-all-apply 'curve:bulge2o (list p1 p2 b)))
+          (if (vl-catch-all-error-p o)
+            (setq o nil)
+            (setq o (at-edit:2d o)))
+          (if (null o)
+            (list (/ (+ (car p1) (car p2)) 2.0)
+                  (/ (+ (cadr p1) (cadr p2)) 2.0))
+            (progn
+              (setq r (at-edit:2d-dist o p1)
+                    a1 (angle o p1))
+              (if (> b 0.0)
+                (setq sweep (at-edit:ang-diff a1 (angle o p2)))
+                (setq sweep (- (at-edit:ang-diff (angle o p2) a1))))
+              (polar o (+ a1 (* 0.5 sweep)) r))))))))
 
 (defun at-edit:seg-rev (s)
   "段反向（起终点互换，凸度取反）"
@@ -461,7 +481,11 @@
   "新图元列表或 nil"
   "(at-edit:break-or-cut (car (entsel)) '((5 0)))"
   (setq pieces (at-edit:cut-ent ent pts))
-  (if (or (null pieces) (= 1 (length pieces)))
+  (if (and pieces (= 1 (length pieces)))
+    (progn
+      (if (at-edit:valid-ent (car pieces)) (at-edit:del-ent (car pieces)))
+      (setq pieces nil)))
+  (if (null pieces)
     (progn
       (setq pieces (vl-catch-all-apply 'at-edit:break-ent (list ent pts)))
       (if (vl-catch-all-error-p pieces) (setq pieces nil))))
@@ -1358,5 +1382,287 @@ keep-inside 为 T 保留框内，nil 保留框外。"
         (setq minl (getreal "\n删除短于该长度的线段 <5>: ")
               tol (getreal "\n端点连接容差 <0.01>: "))
         (at-edit:ai-fix-line c1 c2 (if minl minl 5.0) (if tol tol 0.01))))))
+
+;; ------------------------------------------------------------
+;; 15. 交点断开并删框内
+;; ------------------------------------------------------------
+
+(defun at-edit:bt-rect-p (fence / p1 p2)
+  "围框参数是否为矩形两点点表 (p1 p2)"
+  "T 或 nil"
+  "(at-edit:bt-rect-p '((0 0) (10 10)))"
+  (if (and (listp fence) (= (length fence) 2))
+    (progn
+      (setq p1 (car fence)
+            p2 (cadr fence))
+      (if (and (listp p1) (listp p2)
+               (>= (length p1) 2) (>= (length p2) 2)
+               (numberp (car p1)) (numberp (cadr p1))
+               (numberp (car p2)) (numberp (cadr p2)))
+        t nil))
+    nil))
+
+(defun at-edit:bt-fence-closed-p (ent / ty d segs)
+  "围框图元是否为闭合 LWPOLYLINE/POLYLINE/CIRCLE"
+  "T 或 nil"
+  "(at-edit:bt-fence-closed-p (car (entsel)))"
+  (setq ty (at-edit:ent-type ent))
+  (cond
+    ((null ty) nil)
+    ((= ty "CIRCLE") t)
+    ((member ty '("LWPOLYLINE" "POLYLINE"))
+     (setq d (vl-catch-all-apply 'entget (list ent)))
+     (if (or (null d) (vl-catch-all-error-p d))
+       nil
+       (if (= 1 (logand 1 (if (cdr (assoc 70 d)) (cdr (assoc 70 d)) 0)))
+         t
+         (progn
+           (setq segs (at-edit:ent2segs ent))
+           (if (and segs (>= (length segs) 2)
+                    (< (at-edit:2d-dist (car (car segs))
+                                        (cadr (at-edit:last-item segs))) 1e-6))
+             t nil)))))
+    (t nil)))
+
+(defun at-edit:bt-seg-lin (seg / p1 p2 b o r a1 sweep n i res p q)
+  "把单段（可带凸度）线性化采样为若干直线段，供点在多边形内判定使用"
+  "段列表"
+  "(at-edit:bt-seg-lin (car (at-edit:ent2segs (car (entsel)))))"
+  (setq p1 (car seg)
+        p2 (cadr seg)
+        b (if (caddr seg) (caddr seg) 0.0))
+  (if (equal b 0.0 1e-12)
+    (list (list p1 p2 0.0))
+    (progn
+      (setq o (vl-catch-all-apply 'curve:bulge2o (list p1 p2 b)))
+      (if (vl-catch-all-error-p o) (setq o nil) (setq o (at-edit:2d o)))
+      (setq r (if o (at-edit:2d-dist o p1) 0.0))
+      (if (or (null o) (< r 1e-12))
+        (list (list p1 p2 0.0))
+        (progn
+          (setq a1 (angle o p1))
+          (if (> b 0.0)
+            (setq sweep (at-edit:ang-diff a1 (angle o p2)))
+            (setq sweep (- (at-edit:ang-diff (angle o p2) a1))))
+          (setq n (max 16 (fix (/ (* (abs sweep) 32.0) pi)))
+                res '()
+                i 0)
+          (while (< i n)
+            (setq p (polar o (+ a1 (* sweep (/ (float i) (float n)))) r)
+                  q (polar o (+ a1 (* sweep (/ (float (1+ i)) (float n)))) r))
+            (setq res (append res (list (list p q 0.0))))
+            (setq i (1+ i)))
+          res)))))
+
+(defun at-edit:bt-segs-lin (segs / res s)
+  "把段列表中的带凸度段线性化为直线段列表"
+  "段列表"
+  "(at-edit:bt-segs-lin (at-edit:ent2segs (car (entsel))))"
+  (setq res '())
+  (foreach s segs
+    (if s (setq res (append res (at-edit:bt-seg-lin s)))))
+  res)
+
+(defun at-edit:bt-opt-inside (opts / v s)
+  "解析 opts 的 keep 选项：\"inside\" 返回 T（保留框内），其余缺省 nil（保留框外）"
+  "T 或 nil"
+  "(at-edit:bt-opt-inside '((\"keep\" . \"inside\")))"
+  (setq v nil)
+  (if (listp opts)
+    (progn
+      (setq v (cdr (assoc "keep" opts)))
+      (if (null v) (setq v (cdr (assoc 'keep opts))))))
+  (if (eq (type v) 'str)
+    (progn
+      (setq s (strcase v))
+      (if (= s "INSIDE") t nil))
+    nil))
+
+(defun at-edit:bt-run (norm fence keep-inside
+                       / fence-ent temp-fence fsegs ty segs
+                       curves others res cuts pts e o pc piece inside mid
+                       pieces kept delcnt result)
+  "执行交点打断并按围框删除片段的核心（一次 undo 包裹，内部函数）"
+  "保留图元列表或 nil"
+  "(at-edit:bt-run ents rect nil)"
+  (setq res '() kept 0 delcnt 0 cuts '() curves '() others '()
+        fence-ent nil temp-fence nil)
+  (at-edit:undo-start)
+  (setq result
+    (vl-catch-all-apply
+     (function
+      (lambda ()
+        (cond
+          ((at-edit:bt-rect-p fence)
+           (setq temp-fence
+                 (vl-catch-all-apply
+                  'entity:make-rectangle
+                  (list (at-edit:2d (car fence)) (at-edit:2d (cadr fence)))))
+           (if (or (null temp-fence) (vl-catch-all-error-p temp-fence)
+                   (not (at-edit:valid-ent temp-fence)))
+             (setq temp-fence nil)
+             (setq fence-ent temp-fence)))
+          ((eq (type fence) 'pickset)
+           (setq fence-ent (car (pickset:to-list fence))))
+          ((eq (type fence) 'ename)
+           (setq fence-ent fence))
+          ((and (listp fence) (= (length fence) 1)
+                (eq (type (car fence)) 'ename))
+           (setq fence-ent (car fence))))
+        (if (or (null fence-ent) (not (at-edit:valid-ent fence-ent))
+                (not (at-edit:bt-fence-closed-p fence-ent)))
+          (progn
+            (princ "\nat-edit:ai-break-inter-trim: 围框无效或未闭合。")
+            nil)
+          (progn
+            (setq segs (vl-catch-all-apply 'at-edit:ent2segs (list fence-ent)))
+            (if (vl-catch-all-error-p segs) (setq segs nil))
+            (setq fsegs (at-edit:bt-segs-lin segs))
+            (if (null fsegs)
+              (progn
+                (princ "\nat-edit:ai-break-inter-trim: 围框无法取段。")
+                nil)
+              (progn
+                (foreach e norm
+                  (setq ty (at-edit:ent-type e))
+                  (cond
+                    ((and fence-ent (equal e fence-ent))
+                     (setq res (append res (list e))))
+                    ((member ty '("LINE" "LWPOLYLINE" "POLYLINE" "ARC"
+                                  "CIRCLE" "SPLINE" "ELLIPSE"))
+                     (if (not (member e curves))
+                       (setq curves (append curves (list e)))))
+                    (t
+                     (if (not (member e others))
+                       (setq others (append others (list e))
+                             res (append res (list e)))))))
+                (foreach e curves
+                  (setq pts '())
+                  (foreach o curves
+                    (if (not (equal o e))
+                      (setq pts (append pts (at-edit:int-pts e o)))))
+                  (if fence-ent
+                    (setq pts (append pts (at-edit:int-pts e fence-ent))))
+                  (setq cuts (append cuts
+                                    (list (cons e
+                                                (at-edit:uniq-pts pts 1e-6))))))
+                (foreach pc cuts
+                  (setq e (car pc)
+                        pts (cdr pc)
+                        pieces nil)
+                  (if (and pts (at-edit:valid-ent e))
+                    (progn
+                      (setq pieces
+                            (vl-catch-all-apply
+                             'at-edit:break-or-cut
+                             (list e pts)))
+                      (if (vl-catch-all-error-p pieces)
+                        (setq pieces nil))))
+                  (if (and pieces (> (length pieces) 1))
+                    (progn
+                      (at-edit:del-ent e)
+                      (foreach piece pieces
+                        (if (at-edit:valid-ent piece)
+                          (progn
+                            (setq segs (at-edit:ent2segs piece)
+                                  mid (at-edit:segs-mid segs)
+                                  inside (if mid
+                                           (at-edit:pt-inside mid fsegs)
+                                           nil))
+                            (if (if keep-inside inside (not inside))
+                              (setq res (append res (list piece))
+                                    kept (1+ kept))
+                              (progn
+                                (at-edit:del-ent piece)
+                                (setq delcnt (1+ delcnt))))))))
+                    (progn
+                      (if pieces
+                        (foreach piece pieces
+                          (if (and (at-edit:valid-ent piece)
+                                   (not (equal piece e)))
+                            (at-edit:del-ent piece))))
+                      (if (at-edit:valid-ent e)
+                        (progn
+                          (setq segs (at-edit:ent2segs e)
+                                mid (at-edit:segs-mid segs)
+                                inside (if mid
+                                         (at-edit:pt-inside mid fsegs)
+                                         nil))
+                          (if (if keep-inside inside (not inside))
+                            (setq res (append res (list e))
+                                  kept (1+ kept))
+                            (progn
+                              (at-edit:del-ent e)
+                              (setq delcnt (1+ delcnt)))))))))
+                (princ (strcat "\nat-edit:ai-break-inter-trim: 保留 "
+                               (itoa (length res)) " 个，删除 "
+                               (itoa delcnt) " 个片段。"))
+                res))))))))
+  (if (and temp-fence (at-edit:valid-ent temp-fence))
+    (at-edit:del-ent temp-fence))
+  (at-edit:undo-end)
+  (if (vl-catch-all-error-p result)
+    (progn
+      (princ (strcat "\nat-edit:ai-break-inter-trim: "
+                     (vl-catch-all-error-message result)))
+      nil)
+    result))
+
+(defun at-edit:ai-break-inter-trim (ents fence opts / norm keep-inside)
+  "AI 入口：全部交点打断并按闭合围框删除框内片段，返回保留的图元名列表。
+   ents: 选择集/图元名/图元名列表；仅切割曲线，文字/块/填充/点等原样保留。
+   fence: 闭合 LWPOLYLINE/POLYLINE/CIRCLE 图元名，或矩形两点点表 (p1 p2)。
+   opts: alist，(\"keep\" . \"outside\") 缺省保留框外，\"inside\" 保留框内。
+   全程一次 undo 记录；空输入/无效未闭合围框返回 nil 并 princ 提示。"
+  "图元名列表或 nil"
+  "(at-edit:ai-break-inter-trim (list line1 line2) rect nil)"
+  (setq norm (at-edit:norm-ents ents)
+        keep-inside (at-edit:bt-opt-inside opts))
+  (cond
+    ((null norm)
+     (princ "\nat-edit:ai-break-inter-trim: 选择集为空。")
+     nil)
+    ((null fence)
+     (princ "\nat-edit:ai-break-inter-trim: 围框为空。")
+     nil)
+    ((at-edit:bt-rect-p fence)
+     (if (equal (at-edit:2d (car fence)) (at-edit:2d (cadr fence)) 1e-9)
+       (progn
+         (princ "\nat-edit:ai-break-inter-trim: 围框两点重合。")
+         nil)
+       (at-edit:bt-run norm fence keep-inside)))
+    ((or (eq (type fence) 'ename)
+         (eq (type fence) 'pickset)
+         (and (listp fence) (= (length fence) 1)
+              (eq (type (car fence)) 'ename)))
+     (at-edit:bt-run norm fence keep-inside))
+    (t
+     (princ "\nat-edit:ai-break-inter-trim: 围框参数无效。")
+     nil)))
+
+(defun at-edit:break-inter-trim (/ ss ents fe p1 p2 res)
+  "交互入口：交点断开并删框内。先选曲线，再选闭合围框或回车用矩形两角点。"
+  "保留的图元列表或 nil"
+  "(at-edit:break-inter-trim)"
+  (at-edit:ensure-libs)
+  (prompt "\n选择要处理的曲线: ")
+  (setq ss (ssget '((0 . "LINE,LWPOLYLINE,POLYLINE,ARC,CIRCLE,SPLINE,ELLIPSE"))))
+  (if (null ss)
+    (progn
+      (princ "\nat-edit:break-inter-trim: 未选择曲线。")
+      nil)
+    (progn
+      (setq ents (pickset:to-list ss))
+      (setq fe (entsel "\n选择闭合围框(多段线/圆) <回车用矩形两角点>: "))
+      (if fe
+        (setq res (at-edit:ai-break-inter-trim ents (car fe) nil))
+        (if (setq p1 (getpoint "\n矩形第一角点: "))
+          (if (setq p2 (getpoint p1 "\n矩形对角点: "))
+            (setq res (at-edit:ai-break-inter-trim
+                       ents (list p1 p2) nil)))))
+      (if res
+        (princ (strcat "\n保留 " (itoa (length res)) " 个图元。"))
+        (princ "\n未保留任何图元或操作失败。"))
+      res)))
 
 (princ)

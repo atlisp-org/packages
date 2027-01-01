@@ -8,7 +8,7 @@
 |------|----|
 | 标识名 | `at-dim` |
 | 显示名 | @lisp标注 |
-| 版本 | 0.0.41 |
+| 版本 | 0.0.42 |
 | 分类 | 标注 |
 | 语言 | CHS |
 | 作者 | VitalGG |
@@ -38,6 +38,7 @@
 | 修复Z坐标 | `@dim:fixdims` | 全图标注/引线/直线的 Z 坐标压平到 0 |
 | 切换延伸线 | `@dim:dimext` | 批量开关标注延伸线（1st/2nd/Both/None） |
 | 标注换层开关 | `c:dim-auto-layer-toggle` | 开关「执行原生标注命令时自动切到标注层、结束后恢复原层」的命令反应器 |
+| 炸开尺寸还原 | `at-dim:restore-exploded-dim` | 选择被 EXPLODE 的线性/对齐标注图元（含 *D 匿名块），重组为原生 DIMENSION |
 
 ## 菜单：标注增强（`dim-core.lsp` / `dim-tools-ext.lsp`）
 
@@ -90,6 +91,7 @@ Agent / MCP 可直接调用下列**无交互**入口（全部走形参，失败�
 | `at-dim:ai-node-length-dims` | `ents opts` | DIMENSION ename 列表/nil | 为带长度属性的节点块创建真实尺寸（端点坐标优先，否则包围盒较长边） |
 | `at-dim:ai-node-dim-audit` | `ents opts` | alist | 核对节点长度属性与实际标注/几何跨度，返回 total/missing/mismatch/ok |
 | `at-dim:ai-sum-dim` | `ents opts` | alist | 标注求和；`opts` 支持按图层/块分组（`group`）与输出文字/表格（`mode`/`pt`），返回 count/total/groups/entity |
+| `at-dim:ai-restore-exploded-dim` | `ents opts` | DIMENSION ename 列表/nil | 把炸开的线性/对齐标注图元重组为原生标注；`opts` 支持 `layer`/`keep-text` |
 
 ```lisp
 ;; 示例：放置“去除材料”粗糙度符号，并读取块内 RA 属性
@@ -312,6 +314,7 @@ Agent / MCP 可直接调用下列**无交互**入口（全部走形参，失败�
 | `dim-extra.lsp` | 839 | 标注附加：选字注释/多点注释/设定原点/标注外形/用字标线/下料标注 + 值改EQ/固定值/缩放值/解除关联/值加填充/值加外框/改值颜色/改值字高 |
 | `dim-audit.lsp` | 359 | 漏标尺寸检查与补标、属性块长度文字标注（菜单「标注检查」） |
 | `node-dims.lsp` | 480 | 节点长度真实尺寸标注与核对（长度属性/端点坐标/包围盒跨度；菜单「标注检查」） |
+| `dim-restore.lsp` | 660 | 炸开尺寸还原：识别散图元/*D 匿名块，重组为原生线性/对齐 DIMENSION（失败不删除、单次 UNDO 分组） |
 
 ## 使用示例
 
@@ -641,3 +644,52 @@ CSV 以 CAD 系统代码页（中文 CAD 为 GBK）写出。
   组码 8=`WALL-DIM` 且命令结束后 `CLAYER` 恢复 `WALL`、`WALL-DIM` 自动创建；显式
   `DIM-TEST` 层命中并自动建层；`LINE` 不换层；取消/结束回调切换恢复；重复
   enable/disable 与 toggle 正常；空/含空格中文层名 ensure-layer 正常、空层名返回 nil。
+
+
+## 炸开尺寸还原（dim-restore.lsp，2027-01-01）
+
+菜单「标注增强」新增「炸开尺寸还原」。把被 `_.EXPLODE` 炸开的线性/对齐标注
+（LINE/LWPOLYLINE/SOLID/TRACE/小箭头 INSERT/TEXT/MTEXT，或 `*D...` 匿名块 INSERT）
+识别并重组为原生 `DIMENSION`，不新建包、不改动 `dim-reassoc`/`dim-rebuild` 行为。
+
+| 函数 | 参数 | 返回 | 说明 |
+|---|---|---|---|
+| `at-dim:ai-restore-exploded-dim` | `ents opts` | DIMENSION ename 列表/nil | AI 无交互入口；`ents` 接受选择集/单个 ename/ename 列表；`opts` 为 alist，支持 `("layer" . 图层)`（缺省沿用原图层）、`("keep-text" . T)`（保留原文字显示覆盖写入组码 1） |
+| `at-dim:restore-exploded-dim` | — | DIMENSION ename 列表/nil | 交互入口：`ssget` 选择炸开图元 → 调 AI 入口 → 打印恢复/跳过数量（不弹模态框） |
+
+识别逻辑：以 TEXT/MTEXT 数值文字（文字高度为尺度参考）为线索，按图层 + 包围盒
+邻近性连通分组；组内取最长 LINE/LWPOLYLINE 段作为尺寸线，找两条近似平行且与尺寸线
+相交的尺寸界线，用交点作为测量点 p1/p2、文字插入点为 txtpt；近水平/垂直用
+`at-dim:make-rotated-dim`（0 或 π/2），其余用 `at-dim:make-aligned`。
+匿名块直接读取块定义内图元（按 INSERT 插入点/旋转/比例变换，不修改块定义），
+成功还原后只删除该 INSERT。
+
+范围限制：仅支持水平/垂直/旋转线性标注与对齐标注；角度/半径/直径/坐标标注不在
+本期范围，识别不了即跳过计数且不删除任何原图元；创建失败不删除任何原图元。
+成功后删除该组已消费散图元，整个流程使用 `at-dim:undo-begin`/`at-dim:undo-end`
+一次 UNDO 分组。opts 的 `keep-text` 仅在原文字与实测显示不同（如 `L=100`）时写组码 1，
+默认不保留时组码 1 为空、按实测值显示。
+
+### 验证记录（2027-01-01，AutoCAD 24.1s via atlisp-mcp）
+
+```lisp
+;; 1) 线性标注：DIM-TEST 层 100 长水平标注 EXPLODE 后还原
+(at-dim:ai-restore-exploded-dim ss nil)
+;; => 1 个 DIMENSION，组码 42=100.0，组码 8="DIM-TEST"，原 6 个散图元已删除
+;; 2) 对齐标注 30°（原文字 "L=100"）
+(at-dim:ai-restore-exploded-dim ss '((keep-text . T)))
+;; => 1 个 DIMENSION，42=100.0，方向 0.523599(30°)，组码 1="L=100"
+(at-dim:ai-restore-exploded-dim ss nil)
+;; => 1 个 DIMENSION，42=100.0，组码 1=""（默认按实测显示）
+;; 3) 两个相距较远炸开线性标注 + 无关 LINE/TEXT
+(at-dim:ai-restore-exploded-dim ss nil)
+;; => 2 个 DIMENSION，42=(100.0 100.0)，无关 LINE/TEXT 原 ename 均存活
+;; 4) 匿名块 *D3 INSERT
+(at-dim:ai-restore-exploded-dim ss nil)
+;; => 1 个 DIMENSION，42=100.0，组码 8="DIM-TEST"，原 INSERT 已删除
+;; 空选择集 / 普通 LINE+TEXT(100) / 多段碎图元 => nil，实体数量与句柄保持不变
+;; 垂直标注 + opts layer: 42=100.0，方向 1.5708，自动创建 DIM-OVR 图层
+;; 回归：at-dim:ai-dim-reassoc 对完整 DIMENSION 仍返回 1 并把组码 1 恢复为 "100"
+```
+
+静态检查：`cd packages && ./validate-all.sh at-dim --no-audit` 0 error。

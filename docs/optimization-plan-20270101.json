@@ -1,0 +1,2029 @@
+{
+  "schema": "atlisp.optimization-plan.v1",
+  "generated_at": "2027-01-01T17:36:38+08:00",
+  "root": "/home/vitalgg/atlisp/packages",
+  "source": {
+    "analysis_schema": "atlisp.project-analysis.v1",
+    "analysis_generated_at": "2027-01-01T17:36:38+08:00",
+    "analysis_path": "/home/vitalgg/atlisp/packages/docs/project-analysis-20270101.json",
+    "findings": 67,
+    "findings_scheduled_scope": 67,
+    "summary": {
+      "packages": 93,
+      "findings_total": 67
+    }
+  },
+  "policy": {
+    "max_parallel": 4,
+    "max_tasks": 0,
+    "priorities": [
+      "P0",
+      "P1",
+      "P2"
+    ]
+  },
+  "summary": {
+    "tasks": 67,
+    "deferred": 0,
+    "waves": 18,
+    "by_priority": {
+      "P0": 0,
+      "P1": 8,
+      "P2": 59
+    },
+    "by_kind": {
+      "files-missing-resource": 5,
+      "missing-tests": 34,
+      "plan-open": 3,
+      "planned-capability": 1,
+      "todo-debt": 8,
+      "unlisted-source": 16
+    },
+    "warnings": 0
+  },
+  "warnings": [],
+  "tasks": [
+    {
+      "id": "opt:files-missing-resource:agan-cal",
+      "finding_id": "files-missing-resource:agan-cal",
+      "kind": "files-missing-resource",
+      "priority": "P1",
+      "package": "agan-cal",
+      "scope": "packages/agan-cal",
+      "title": "agan-cal: :FILES 声明的资源文件缺失",
+      "action": "补齐资源文件或确认是否为可选外部依赖",
+      "evidence": "缺失: AganCal.dll, AganCal18.dll",
+      "acceptance": "补齐缺失资源，或在 pkg.lsp/README/PLAN 中明确其为可选外部依赖并校验",
+      "effort": "M",
+      "score": 545,
+      "commands": [
+        "./validate-all.sh agan-cal --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:agan-cal"
+      ],
+      "depends_on": [],
+      "wave": 1,
+      "statement": "planned",
+      "position": 1
+    },
+    {
+      "id": "opt:files-missing-resource:agan-vport-syn",
+      "finding_id": "files-missing-resource:agan-vport-syn",
+      "kind": "files-missing-resource",
+      "priority": "P1",
+      "package": "agan-vport-syn",
+      "scope": "packages/agan-vport-syn",
+      "title": "agan-vport-syn: :FILES 声明的资源文件缺失",
+      "action": "补齐资源文件或确认是否为可选外部依赖",
+      "evidence": "缺失: aganvportsyn-10.dll, aganvportsyn.dll",
+      "acceptance": "补齐缺失资源，或在 pkg.lsp/README/PLAN 中明确其为可选外部依赖并校验",
+      "effort": "M",
+      "score": 545,
+      "commands": [
+        "./validate-all.sh agan-vport-syn --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:agan-vport-syn"
+      ],
+      "depends_on": [],
+      "wave": 1,
+      "statement": "planned",
+      "position": 2
+    },
+    {
+      "id": "opt:files-missing-resource:game-wzq",
+      "finding_id": "files-missing-resource:game-wzq",
+      "kind": "files-missing-resource",
+      "priority": "P1",
+      "package": "game-wzq",
+      "scope": "packages/game-wzq",
+      "title": "game-wzq: :FILES 声明的资源文件缺失",
+      "action": "补齐资源文件或确认是否为可选外部依赖",
+      "evidence": "缺失: wzq.fas, wzq.zelx",
+      "acceptance": "补齐缺失资源，或在 pkg.lsp/README/PLAN 中明确其为可选外部依赖并校验",
+      "effort": "M",
+      "score": 545,
+      "commands": [
+        "./validate-all.sh game-wzq --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:game-wzq"
+      ],
+      "depends_on": [],
+      "wave": 1,
+      "statement": "planned",
+      "position": 3
+    },
+    {
+      "id": "opt:files-missing-resource:psk-tools",
+      "finding_id": "files-missing-resource:psk-tools",
+      "kind": "files-missing-resource",
+      "priority": "P1",
+      "package": "psk-tools",
+      "scope": "packages/psk-tools",
+      "title": "psk-tools: :FILES 声明的资源文件缺失",
+      "action": "补齐资源文件或确认是否为可选外部依赖",
+      "evidence": "缺失: functions.fas, psk.fas",
+      "acceptance": "补齐缺失资源，或在 pkg.lsp/README/PLAN 中明确其为可选外部依赖并校验",
+      "effort": "M",
+      "score": 545,
+      "commands": [
+        "./validate-all.sh psk-tools --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:psk-tools"
+      ],
+      "depends_on": [],
+      "wave": 1,
+      "statement": "planned",
+      "position": 4
+    },
+    {
+      "id": "opt:files-missing-resource:sidebar",
+      "finding_id": "files-missing-resource:sidebar",
+      "kind": "files-missing-resource",
+      "priority": "P1",
+      "package": "sidebar",
+      "scope": "packages/sidebar",
+      "title": "sidebar: :FILES 声明的资源文件缺失",
+      "action": "补齐资源文件或确认是否为可选外部依赖",
+      "evidence": "缺失: CAD_ScreenMenu.dll",
+      "acceptance": "补齐缺失资源，或在 pkg.lsp/README/PLAN 中明确其为可选外部依赖并校验",
+      "effort": "M",
+      "score": 545,
+      "commands": [
+        "./validate-all.sh sidebar --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:sidebar"
+      ],
+      "depends_on": [],
+      "wave": 2,
+      "statement": "planned",
+      "position": 5
+    },
+    {
+      "id": "opt:plan-open:at-wire",
+      "finding_id": "plan-open:at-wire",
+      "kind": "plan-open",
+      "priority": "P1",
+      "package": "at-wire",
+      "scope": "packages/at-wire",
+      "title": "at-wire: PLAN.md 有 3 个未完成复选框项",
+      "action": "逐项确认状态：完成则勾选并补测试，放弃则记录原因",
+      "evidence": "P1 护套真机测试：图元/块 entmake 在 AutoCAD/ZWCAD 真机验证与样式微调（当前无 CAD 实测）。；P1 线号连通性检查：同一线号跨多个端点/连接器的一致性校验。；P2 与 at-wire 相关的 CAD 真机实测（需真实线束图纸样本）。",
+      "acceptance": "逐项确认 PLAN 复选框：完成则勾选并补证据，放弃则记录原因",
+      "effort": "M",
+      "score": 530,
+      "commands": [
+        "./validate-all.sh at-wire --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-wire"
+      ],
+      "depends_on": [],
+      "wave": 2,
+      "statement": "planned",
+      "position": 6
+    },
+    {
+      "id": "opt:plan-open:at-wrap",
+      "finding_id": "plan-open:at-wrap",
+      "kind": "plan-open",
+      "priority": "P1",
+      "package": "at-wrap",
+      "scope": "packages/at-wrap",
+      "title": "at-wrap: PLAN.md 有 1 个未完成复选框项",
+      "action": "逐项确认状态：完成则勾选并补测试，放弃则记录原因",
+      "evidence": "P2 三维曲线：Z 变化路径的包覆带（当前偏移在 XY 平面按切向法线，Z 沿用原曲线点）。",
+      "acceptance": "逐项确认 PLAN 复选框：完成则勾选并补证据，放弃则记录原因",
+      "effort": "M",
+      "score": 530,
+      "commands": [
+        "./validate-all.sh at-wrap --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-wrap"
+      ],
+      "depends_on": [],
+      "wave": 2,
+      "statement": "planned",
+      "position": 7
+    },
+    {
+      "id": "opt:plan-open:networkx",
+      "finding_id": "plan-open:networkx",
+      "kind": "plan-open",
+      "priority": "P1",
+      "package": "networkx",
+      "scope": "packages/networkx",
+      "title": "networkx: PLAN.md 有 1 个未完成复选框项",
+      "action": "逐项确认状态：完成则勾选并补测试，放弃则记录原因",
+      "evidence": "P2 与 CAD 图元联动示例（点/多段线网络建图）。",
+      "acceptance": "逐项确认 PLAN 复选框：完成则勾选并补证据，放弃则记录原因",
+      "effort": "M",
+      "score": 530,
+      "commands": [
+        "./validate-all.sh networkx --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:networkx"
+      ],
+      "depends_on": [],
+      "wave": 2,
+      "statement": "planned",
+      "position": 8
+    },
+    {
+      "id": "opt:planned-capability",
+      "finding_id": "planned-capability",
+      "kind": "planned-capability",
+      "priority": "P2",
+      "package": "",
+      "scope": "docs/capability-registry.json",
+      "title": "能力治理台账有 8 个已登记计划能力待实现",
+      "action": "按 docs/capability-governance.json 的 to_verify 实现入口并补充离线/真机证据",
+      "evidence": "计划入口: @elec:ai-place-points, @wsad:ai-place-points, at-interior:ai-annotate-sheet, at-interior:ai-elevation-from-plan, at-interior:ai-interior-cleanup, at-interior:ai-interior-plan, at-interior:ai-section-from-plan, at-workbench:ai-workbench-config",
+      "acceptance": "实现已登记计划能力入口并补齐离线/真机证据，registry --check 通过",
+      "effort": "L",
+      "score": 140,
+      "commands": [
+        "python3 scripts/gen_capability_registry.py",
+        "python3 scripts/gen_capability_registry.py --check",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "shared:artifacts",
+        "*"
+      ],
+      "depends_on": [],
+      "wave": 3,
+      "statement": "planned",
+      "position": 9
+    },
+    {
+      "id": "opt:missing-tests:at-3d",
+      "finding_id": "missing-tests:at-3d",
+      "kind": "missing-tests",
+      "priority": "P2",
+      "package": "at-3d",
+      "scope": "packages/at-3d",
+      "title": "at-3d: 核心包缺少测试入口",
+      "action": "补充纯逻辑自测/离线测试脚本，或在 PLAN.md 说明依赖 CAD 真机验证",
+      "evidence": "未找到 test*.lsp 或 tests/ 目录",
+      "acceptance": "补充可离线运行的自测或说明依赖 CAD 真机验证的原因，validate 通过",
+      "effort": "M",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-3d --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-3d"
+      ],
+      "depends_on": [],
+      "wave": 4,
+      "statement": "planned",
+      "position": 10
+    },
+    {
+      "id": "opt:missing-tests:at-bim",
+      "finding_id": "missing-tests:at-bim",
+      "kind": "missing-tests",
+      "priority": "P2",
+      "package": "at-bim",
+      "scope": "packages/at-bim",
+      "title": "at-bim: 核心包缺少测试入口",
+      "action": "补充纯逻辑自测/离线测试脚本，或在 PLAN.md 说明依赖 CAD 真机验证",
+      "evidence": "未找到 test*.lsp 或 tests/ 目录",
+      "acceptance": "补充可离线运行的自测或说明依赖 CAD 真机验证的原因，validate 通过",
+      "effort": "M",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-bim --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-bim"
+      ],
+      "depends_on": [],
+      "wave": 4,
+      "statement": "planned",
+      "position": 11
+    },
+    {
+      "id": "opt:missing-tests:at-block",
+      "finding_id": "missing-tests:at-block",
+      "kind": "missing-tests",
+      "priority": "P2",
+      "package": "at-block",
+      "scope": "packages/at-block",
+      "title": "at-block: 核心包缺少测试入口",
+      "action": "补充纯逻辑自测/离线测试脚本，或在 PLAN.md 说明依赖 CAD 真机验证",
+      "evidence": "未找到 test*.lsp 或 tests/ 目录",
+      "acceptance": "补充可离线运行的自测或说明依赖 CAD 真机验证的原因，validate 通过",
+      "effort": "M",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-block --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-block"
+      ],
+      "depends_on": [],
+      "wave": 4,
+      "statement": "planned",
+      "position": 12
+    },
+    {
+      "id": "opt:missing-tests:at-bms",
+      "finding_id": "missing-tests:at-bms",
+      "kind": "missing-tests",
+      "priority": "P2",
+      "package": "at-bms",
+      "scope": "packages/at-bms",
+      "title": "at-bms: 核心包缺少测试入口",
+      "action": "补充纯逻辑自测/离线测试脚本，或在 PLAN.md 说明依赖 CAD 真机验证",
+      "evidence": "未找到 test*.lsp 或 tests/ 目录",
+      "acceptance": "补充可离线运行的自测或说明依赖 CAD 真机验证的原因，validate 通过",
+      "effort": "M",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-bms --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-bms"
+      ],
+      "depends_on": [],
+      "wave": 4,
+      "statement": "planned",
+      "position": 13
+    },
+    {
+      "id": "opt:missing-tests:at-color",
+      "finding_id": "missing-tests:at-color",
+      "kind": "missing-tests",
+      "priority": "P2",
+      "package": "at-color",
+      "scope": "packages/at-color",
+      "title": "at-color: 核心包缺少测试入口",
+      "action": "补充纯逻辑自测/离线测试脚本，或在 PLAN.md 说明依赖 CAD 真机验证",
+      "evidence": "未找到 test*.lsp 或 tests/ 目录",
+      "acceptance": "补充可离线运行的自测或说明依赖 CAD 真机验证的原因，validate 通过",
+      "effort": "M",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-color --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-color"
+      ],
+      "depends_on": [],
+      "wave": 5,
+      "statement": "planned",
+      "position": 14
+    },
+    {
+      "id": "opt:missing-tests:at-curve",
+      "finding_id": "missing-tests:at-curve",
+      "kind": "missing-tests",
+      "priority": "P2",
+      "package": "at-curve",
+      "scope": "packages/at-curve",
+      "title": "at-curve: 核心包缺少测试入口",
+      "action": "补充纯逻辑自测/离线测试脚本，或在 PLAN.md 说明依赖 CAD 真机验证",
+      "evidence": "未找到 test*.lsp 或 tests/ 目录",
+      "acceptance": "补充可离线运行的自测或说明依赖 CAD 真机验证的原因，validate 通过",
+      "effort": "M",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-curve --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-curve"
+      ],
+      "depends_on": [],
+      "wave": 5,
+      "statement": "planned",
+      "position": 15
+    },
+    {
+      "id": "opt:missing-tests:at-digital",
+      "finding_id": "missing-tests:at-digital",
+      "kind": "missing-tests",
+      "priority": "P2",
+      "package": "at-digital",
+      "scope": "packages/at-digital",
+      "title": "at-digital: 核心包缺少测试入口",
+      "action": "补充纯逻辑自测/离线测试脚本，或在 PLAN.md 说明依赖 CAD 真机验证",
+      "evidence": "未找到 test*.lsp 或 tests/ 目录",
+      "acceptance": "补充可离线运行的自测或说明依赖 CAD 真机验证的原因，validate 通过",
+      "effort": "M",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-digital --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-digital"
+      ],
+      "depends_on": [],
+      "wave": 5,
+      "statement": "planned",
+      "position": 16
+    },
+    {
+      "id": "opt:missing-tests:at-dim",
+      "finding_id": "missing-tests:at-dim",
+      "kind": "missing-tests",
+      "priority": "P2",
+      "package": "at-dim",
+      "scope": "packages/at-dim",
+      "title": "at-dim: 核心包缺少测试入口",
+      "action": "补充纯逻辑自测/离线测试脚本，或在 PLAN.md 说明依赖 CAD 真机验证",
+      "evidence": "未找到 test*.lsp 或 tests/ 目录",
+      "acceptance": "补充可离线运行的自测或说明依赖 CAD 真机验证的原因，validate 通过",
+      "effort": "M",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-dim --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-dim"
+      ],
+      "depends_on": [],
+      "wave": 5,
+      "statement": "planned",
+      "position": 17
+    },
+    {
+      "id": "opt:missing-tests:at-documents",
+      "finding_id": "missing-tests:at-documents",
+      "kind": "missing-tests",
+      "priority": "P2",
+      "package": "at-documents",
+      "scope": "packages/at-documents",
+      "title": "at-documents: 核心包缺少测试入口",
+      "action": "补充纯逻辑自测/离线测试脚本，或在 PLAN.md 说明依赖 CAD 真机验证",
+      "evidence": "未找到 test*.lsp 或 tests/ 目录",
+      "acceptance": "补充可离线运行的自测或说明依赖 CAD 真机验证的原因，validate 通过",
+      "effort": "M",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-documents --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-documents"
+      ],
+      "depends_on": [],
+      "wave": 6,
+      "statement": "planned",
+      "position": 18
+    },
+    {
+      "id": "opt:missing-tests:at-edit",
+      "finding_id": "missing-tests:at-edit",
+      "kind": "missing-tests",
+      "priority": "P2",
+      "package": "at-edit",
+      "scope": "packages/at-edit",
+      "title": "at-edit: 核心包缺少测试入口",
+      "action": "补充纯逻辑自测/离线测试脚本，或在 PLAN.md 说明依赖 CAD 真机验证",
+      "evidence": "未找到 test*.lsp 或 tests/ 目录",
+      "acceptance": "补充可离线运行的自测或说明依赖 CAD 真机验证的原因，validate 通过",
+      "effort": "M",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-edit --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-edit"
+      ],
+      "depends_on": [],
+      "wave": 6,
+      "statement": "planned",
+      "position": 19
+    },
+    {
+      "id": "opt:missing-tests:at-green",
+      "finding_id": "missing-tests:at-green",
+      "kind": "missing-tests",
+      "priority": "P2",
+      "package": "at-green",
+      "scope": "packages/at-green",
+      "title": "at-green: 核心包缺少测试入口",
+      "action": "补充纯逻辑自测/离线测试脚本，或在 PLAN.md 说明依赖 CAD 真机验证",
+      "evidence": "未找到 test*.lsp 或 tests/ 目录",
+      "acceptance": "补充可离线运行的自测或说明依赖 CAD 真机验证的原因，validate 通过",
+      "effort": "M",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-green --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-green"
+      ],
+      "depends_on": [],
+      "wave": 6,
+      "statement": "planned",
+      "position": 20
+    },
+    {
+      "id": "opt:missing-tests:at-hatch",
+      "finding_id": "missing-tests:at-hatch",
+      "kind": "missing-tests",
+      "priority": "P2",
+      "package": "at-hatch",
+      "scope": "packages/at-hatch",
+      "title": "at-hatch: 核心包缺少测试入口",
+      "action": "补充纯逻辑自测/离线测试脚本，或在 PLAN.md 说明依赖 CAD 真机验证",
+      "evidence": "未找到 test*.lsp 或 tests/ 目录",
+      "acceptance": "补充可离线运行的自测或说明依赖 CAD 真机验证的原因，validate 通过",
+      "effort": "M",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-hatch --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-hatch"
+      ],
+      "depends_on": [],
+      "wave": 6,
+      "statement": "planned",
+      "position": 21
+    },
+    {
+      "id": "opt:missing-tests:at-hvac",
+      "finding_id": "missing-tests:at-hvac",
+      "kind": "missing-tests",
+      "priority": "P2",
+      "package": "at-hvac",
+      "scope": "packages/at-hvac",
+      "title": "at-hvac: 核心包缺少测试入口",
+      "action": "补充纯逻辑自测/离线测试脚本，或在 PLAN.md 说明依赖 CAD 真机验证",
+      "evidence": "未找到 test*.lsp 或 tests/ 目录",
+      "acceptance": "补充可离线运行的自测或说明依赖 CAD 真机验证的原因，validate 通过",
+      "effort": "M",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-hvac --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-hvac"
+      ],
+      "depends_on": [],
+      "wave": 7,
+      "statement": "planned",
+      "position": 22
+    },
+    {
+      "id": "opt:missing-tests:at-interior",
+      "finding_id": "missing-tests:at-interior",
+      "kind": "missing-tests",
+      "priority": "P2",
+      "package": "at-interior",
+      "scope": "packages/at-interior",
+      "title": "at-interior: 核心包缺少测试入口",
+      "action": "补充纯逻辑自测/离线测试脚本，或在 PLAN.md 说明依赖 CAD 真机验证",
+      "evidence": "未找到 test*.lsp 或 tests/ 目录",
+      "acceptance": "补充可离线运行的自测或说明依赖 CAD 真机验证的原因，validate 通过",
+      "effort": "M",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-interior --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-interior"
+      ],
+      "depends_on": [],
+      "wave": 7,
+      "statement": "planned",
+      "position": 23
+    },
+    {
+      "id": "opt:missing-tests:at-landscape",
+      "finding_id": "missing-tests:at-landscape",
+      "kind": "missing-tests",
+      "priority": "P2",
+      "package": "at-landscape",
+      "scope": "packages/at-landscape",
+      "title": "at-landscape: 核心包缺少测试入口",
+      "action": "补充纯逻辑自测/离线测试脚本，或在 PLAN.md 说明依赖 CAD 真机验证",
+      "evidence": "未找到 test*.lsp 或 tests/ 目录",
+      "acceptance": "补充可离线运行的自测或说明依赖 CAD 真机验证的原因，validate 通过",
+      "effort": "M",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-landscape --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-landscape"
+      ],
+      "depends_on": [],
+      "wave": 7,
+      "statement": "planned",
+      "position": 24
+    },
+    {
+      "id": "opt:missing-tests:at-layer",
+      "finding_id": "missing-tests:at-layer",
+      "kind": "missing-tests",
+      "priority": "P2",
+      "package": "at-layer",
+      "scope": "packages/at-layer",
+      "title": "at-layer: 核心包缺少测试入口",
+      "action": "补充纯逻辑自测/离线测试脚本，或在 PLAN.md 说明依赖 CAD 真机验证",
+      "evidence": "未找到 test*.lsp 或 tests/ 目录",
+      "acceptance": "补充可离线运行的自测或说明依赖 CAD 真机验证的原因，validate 通过",
+      "effort": "M",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-layer --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-layer"
+      ],
+      "depends_on": [],
+      "wave": 7,
+      "statement": "planned",
+      "position": 25
+    },
+    {
+      "id": "opt:missing-tests:at-library",
+      "finding_id": "missing-tests:at-library",
+      "kind": "missing-tests",
+      "priority": "P2",
+      "package": "at-library",
+      "scope": "packages/at-library",
+      "title": "at-library: 核心包缺少测试入口",
+      "action": "补充纯逻辑自测/离线测试脚本，或在 PLAN.md 说明依赖 CAD 真机验证",
+      "evidence": "未找到 test*.lsp 或 tests/ 目录",
+      "acceptance": "补充可离线运行的自测或说明依赖 CAD 真机验证的原因，validate 通过",
+      "effort": "M",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-library --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-library"
+      ],
+      "depends_on": [],
+      "wave": 8,
+      "statement": "planned",
+      "position": 26
+    },
+    {
+      "id": "opt:missing-tests:at-linetype",
+      "finding_id": "missing-tests:at-linetype",
+      "kind": "missing-tests",
+      "priority": "P2",
+      "package": "at-linetype",
+      "scope": "packages/at-linetype",
+      "title": "at-linetype: 核心包缺少测试入口",
+      "action": "补充纯逻辑自测/离线测试脚本，或在 PLAN.md 说明依赖 CAD 真机验证",
+      "evidence": "未找到 test*.lsp 或 tests/ 目录",
+      "acceptance": "补充可离线运行的自测或说明依赖 CAD 真机验证的原因，validate 通过",
+      "effort": "M",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-linetype --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-linetype"
+      ],
+      "depends_on": [],
+      "wave": 8,
+      "statement": "planned",
+      "position": 27
+    },
+    {
+      "id": "opt:missing-tests:at-material",
+      "finding_id": "missing-tests:at-material",
+      "kind": "missing-tests",
+      "priority": "P2",
+      "package": "at-material",
+      "scope": "packages/at-material",
+      "title": "at-material: 核心包缺少测试入口",
+      "action": "补充纯逻辑自测/离线测试脚本，或在 PLAN.md 说明依赖 CAD 真机验证",
+      "evidence": "未找到 test*.lsp 或 tests/ 目录",
+      "acceptance": "补充可离线运行的自测或说明依赖 CAD 真机验证的原因，validate 通过",
+      "effort": "M",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-material --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-material"
+      ],
+      "depends_on": [],
+      "wave": 8,
+      "statement": "planned",
+      "position": 28
+    },
+    {
+      "id": "opt:missing-tests:at-nlp",
+      "finding_id": "missing-tests:at-nlp",
+      "kind": "missing-tests",
+      "priority": "P2",
+      "package": "at-nlp",
+      "scope": "packages/at-nlp",
+      "title": "at-nlp: 核心包缺少测试入口",
+      "action": "补充纯逻辑自测/离线测试脚本，或在 PLAN.md 说明依赖 CAD 真机验证",
+      "evidence": "未找到 test*.lsp 或 tests/ 目录",
+      "acceptance": "补充可离线运行的自测或说明依赖 CAD 真机验证的原因，validate 通过",
+      "effort": "M",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-nlp --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-nlp"
+      ],
+      "depends_on": [],
+      "wave": 8,
+      "statement": "planned",
+      "position": 29
+    },
+    {
+      "id": "opt:missing-tests:at-number",
+      "finding_id": "missing-tests:at-number",
+      "kind": "missing-tests",
+      "priority": "P2",
+      "package": "at-number",
+      "scope": "packages/at-number",
+      "title": "at-number: 核心包缺少测试入口",
+      "action": "补充纯逻辑自测/离线测试脚本，或在 PLAN.md 说明依赖 CAD 真机验证",
+      "evidence": "未找到 test*.lsp 或 tests/ 目录",
+      "acceptance": "补充可离线运行的自测或说明依赖 CAD 真机验证的原因，validate 通过",
+      "effort": "M",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-number --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-number"
+      ],
+      "depends_on": [],
+      "wave": 9,
+      "statement": "planned",
+      "position": 30
+    },
+    {
+      "id": "opt:missing-tests:at-planning",
+      "finding_id": "missing-tests:at-planning",
+      "kind": "missing-tests",
+      "priority": "P2",
+      "package": "at-planning",
+      "scope": "packages/at-planning",
+      "title": "at-planning: 核心包缺少测试入口",
+      "action": "补充纯逻辑自测/离线测试脚本，或在 PLAN.md 说明依赖 CAD 真机验证",
+      "evidence": "未找到 test*.lsp 或 tests/ 目录",
+      "acceptance": "补充可离线运行的自测或说明依赖 CAD 真机验证的原因，validate 通过",
+      "effort": "M",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-planning --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-planning"
+      ],
+      "depends_on": [],
+      "wave": 9,
+      "statement": "planned",
+      "position": 31
+    },
+    {
+      "id": "opt:missing-tests:at-plot",
+      "finding_id": "missing-tests:at-plot",
+      "kind": "missing-tests",
+      "priority": "P2",
+      "package": "at-plot",
+      "scope": "packages/at-plot",
+      "title": "at-plot: 核心包缺少测试入口",
+      "action": "补充纯逻辑自测/离线测试脚本，或在 PLAN.md 说明依赖 CAD 真机验证",
+      "evidence": "未找到 test*.lsp 或 tests/ 目录",
+      "acceptance": "补充可离线运行的自测或说明依赖 CAD 真机验证的原因，validate 通过",
+      "effort": "M",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-plot --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-plot"
+      ],
+      "depends_on": [],
+      "wave": 9,
+      "statement": "planned",
+      "position": 32
+    },
+    {
+      "id": "opt:missing-tests:at-proxy",
+      "finding_id": "missing-tests:at-proxy",
+      "kind": "missing-tests",
+      "priority": "P2",
+      "package": "at-proxy",
+      "scope": "packages/at-proxy",
+      "title": "at-proxy: 核心包缺少测试入口",
+      "action": "补充纯逻辑自测/离线测试脚本，或在 PLAN.md 说明依赖 CAD 真机验证",
+      "evidence": "未找到 test*.lsp 或 tests/ 目录",
+      "acceptance": "补充可离线运行的自测或说明依赖 CAD 真机验证的原因，validate 通过",
+      "effort": "M",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-proxy --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-proxy"
+      ],
+      "depends_on": [],
+      "wave": 9,
+      "statement": "planned",
+      "position": 33
+    },
+    {
+      "id": "opt:missing-tests:at-purge",
+      "finding_id": "missing-tests:at-purge",
+      "kind": "missing-tests",
+      "priority": "P2",
+      "package": "at-purge",
+      "scope": "packages/at-purge",
+      "title": "at-purge: 核心包缺少测试入口",
+      "action": "补充纯逻辑自测/离线测试脚本，或在 PLAN.md 说明依赖 CAD 真机验证",
+      "evidence": "未找到 test*.lsp 或 tests/ 目录",
+      "acceptance": "补充可离线运行的自测或说明依赖 CAD 真机验证的原因，validate 通过",
+      "effort": "M",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-purge --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-purge"
+      ],
+      "depends_on": [],
+      "wave": 10,
+      "statement": "planned",
+      "position": 34
+    },
+    {
+      "id": "opt:missing-tests:at-runtime",
+      "finding_id": "missing-tests:at-runtime",
+      "kind": "missing-tests",
+      "priority": "P2",
+      "package": "at-runtime",
+      "scope": "packages/at-runtime",
+      "title": "at-runtime: 核心包缺少测试入口",
+      "action": "补充纯逻辑自测/离线测试脚本，或在 PLAN.md 说明依赖 CAD 真机验证",
+      "evidence": "未找到 test*.lsp 或 tests/ 目录",
+      "acceptance": "补充可离线运行的自测或说明依赖 CAD 真机验证的原因，validate 通过",
+      "effort": "M",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-runtime --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-runtime"
+      ],
+      "depends_on": [],
+      "wave": 10,
+      "statement": "planned",
+      "position": 35
+    },
+    {
+      "id": "opt:missing-tests:at-scale",
+      "finding_id": "missing-tests:at-scale",
+      "kind": "missing-tests",
+      "priority": "P2",
+      "package": "at-scale",
+      "scope": "packages/at-scale",
+      "title": "at-scale: 核心包缺少测试入口",
+      "action": "补充纯逻辑自测/离线测试脚本，或在 PLAN.md 说明依赖 CAD 真机验证",
+      "evidence": "未找到 test*.lsp 或 tests/ 目录",
+      "acceptance": "补充可离线运行的自测或说明依赖 CAD 真机验证的原因，validate 通过",
+      "effort": "M",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-scale --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-scale"
+      ],
+      "depends_on": [],
+      "wave": 10,
+      "statement": "planned",
+      "position": 36
+    },
+    {
+      "id": "opt:missing-tests:at-select",
+      "finding_id": "missing-tests:at-select",
+      "kind": "missing-tests",
+      "priority": "P2",
+      "package": "at-select",
+      "scope": "packages/at-select",
+      "title": "at-select: 核心包缺少测试入口",
+      "action": "补充纯逻辑自测/离线测试脚本，或在 PLAN.md 说明依赖 CAD 真机验证",
+      "evidence": "未找到 test*.lsp 或 tests/ 目录",
+      "acceptance": "补充可离线运行的自测或说明依赖 CAD 真机验证的原因，validate 通过",
+      "effort": "M",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-select --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-select"
+      ],
+      "depends_on": [],
+      "wave": 10,
+      "statement": "planned",
+      "position": 37
+    },
+    {
+      "id": "opt:missing-tests:at-session",
+      "finding_id": "missing-tests:at-session",
+      "kind": "missing-tests",
+      "priority": "P2",
+      "package": "at-session",
+      "scope": "packages/at-session",
+      "title": "at-session: 核心包缺少测试入口",
+      "action": "补充纯逻辑自测/离线测试脚本，或在 PLAN.md 说明依赖 CAD 真机验证",
+      "evidence": "未找到 test*.lsp 或 tests/ 目录",
+      "acceptance": "补充可离线运行的自测或说明依赖 CAD 真机验证的原因，validate 通过",
+      "effort": "M",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-session --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-session"
+      ],
+      "depends_on": [],
+      "wave": 11,
+      "statement": "planned",
+      "position": 38
+    },
+    {
+      "id": "opt:missing-tests:at-sidebar",
+      "finding_id": "missing-tests:at-sidebar",
+      "kind": "missing-tests",
+      "priority": "P2",
+      "package": "at-sidebar",
+      "scope": "packages/at-sidebar",
+      "title": "at-sidebar: 核心包缺少测试入口",
+      "action": "补充纯逻辑自测/离线测试脚本，或在 PLAN.md 说明依赖 CAD 真机验证",
+      "evidence": "未找到 test*.lsp 或 tests/ 目录",
+      "acceptance": "补充可离线运行的自测或说明依赖 CAD 真机验证的原因，validate 通过",
+      "effort": "M",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-sidebar --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-sidebar"
+      ],
+      "depends_on": [],
+      "wave": 11,
+      "statement": "planned",
+      "position": 39
+    },
+    {
+      "id": "opt:missing-tests:at-site",
+      "finding_id": "missing-tests:at-site",
+      "kind": "missing-tests",
+      "priority": "P2",
+      "package": "at-site",
+      "scope": "packages/at-site",
+      "title": "at-site: 核心包缺少测试入口",
+      "action": "补充纯逻辑自测/离线测试脚本，或在 PLAN.md 说明依赖 CAD 真机验证",
+      "evidence": "未找到 test*.lsp 或 tests/ 目录",
+      "acceptance": "补充可离线运行的自测或说明依赖 CAD 真机验证的原因，validate 通过",
+      "effort": "M",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-site --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-site"
+      ],
+      "depends_on": [],
+      "wave": 11,
+      "statement": "planned",
+      "position": 40
+    },
+    {
+      "id": "opt:missing-tests:at-text",
+      "finding_id": "missing-tests:at-text",
+      "kind": "missing-tests",
+      "priority": "P2",
+      "package": "at-text",
+      "scope": "packages/at-text",
+      "title": "at-text: 核心包缺少测试入口",
+      "action": "补充纯逻辑自测/离线测试脚本，或在 PLAN.md 说明依赖 CAD 真机验证",
+      "evidence": "未找到 test*.lsp 或 tests/ 目录",
+      "acceptance": "补充可离线运行的自测或说明依赖 CAD 真机验证的原因，validate 通过",
+      "effort": "M",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-text --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-text"
+      ],
+      "depends_on": [],
+      "wave": 11,
+      "statement": "planned",
+      "position": 41
+    },
+    {
+      "id": "opt:missing-tests:at-wsad",
+      "finding_id": "missing-tests:at-wsad",
+      "kind": "missing-tests",
+      "priority": "P2",
+      "package": "at-wsad",
+      "scope": "packages/at-wsad",
+      "title": "at-wsad: 核心包缺少测试入口",
+      "action": "补充纯逻辑自测/离线测试脚本，或在 PLAN.md 说明依赖 CAD 真机验证",
+      "evidence": "未找到 test*.lsp 或 tests/ 目录",
+      "acceptance": "补充可离线运行的自测或说明依赖 CAD 真机验证的原因，validate 通过",
+      "effort": "M",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-wsad --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-wsad"
+      ],
+      "depends_on": [],
+      "wave": 12,
+      "statement": "planned",
+      "position": 42
+    },
+    {
+      "id": "opt:missing-tests:at-xdata",
+      "finding_id": "missing-tests:at-xdata",
+      "kind": "missing-tests",
+      "priority": "P2",
+      "package": "at-xdata",
+      "scope": "packages/at-xdata",
+      "title": "at-xdata: 核心包缺少测试入口",
+      "action": "补充纯逻辑自测/离线测试脚本，或在 PLAN.md 说明依赖 CAD 真机验证",
+      "evidence": "未找到 test*.lsp 或 tests/ 目录",
+      "acceptance": "补充可离线运行的自测或说明依赖 CAD 真机验证的原因，validate 通过",
+      "effort": "M",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-xdata --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-xdata"
+      ],
+      "depends_on": [],
+      "wave": 12,
+      "statement": "planned",
+      "position": 43
+    },
+    {
+      "id": "opt:unlisted-source:at-arch",
+      "finding_id": "unlisted-source:at-arch",
+      "kind": "unlisted-source",
+      "priority": "P2",
+      "package": "at-arch",
+      "scope": "packages/at-arch",
+      "title": "at-arch: 1 个 .lsp 未列入 :FILES（不会随包安装）",
+      "action": "确认是否应加入 :FILES，或归档/删除无用源码",
+      "evidence": "文件: 窗地比",
+      "acceptance": "确认源码是否应加入 :FILES，或归档/删除无用文件，避免漏装",
+      "effort": "S",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-arch --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-arch"
+      ],
+      "depends_on": [],
+      "wave": 12,
+      "statement": "planned",
+      "position": 44
+    },
+    {
+      "id": "opt:unlisted-source:at-cnc",
+      "finding_id": "unlisted-source:at-cnc",
+      "kind": "unlisted-source",
+      "priority": "P2",
+      "package": "at-cnc",
+      "scope": "packages/at-cnc",
+      "title": "at-cnc: 1 个 .lsp 未列入 :FILES（不会随包安装）",
+      "action": "确认是否应加入 :FILES，或归档/删除无用源码",
+      "evidence": "文件: refer",
+      "acceptance": "确认源码是否应加入 :FILES，或归档/删除无用文件，避免漏装",
+      "effort": "S",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-cnc --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-cnc"
+      ],
+      "depends_on": [],
+      "wave": 12,
+      "statement": "planned",
+      "position": 45
+    },
+    {
+      "id": "opt:unlisted-source:at-curve",
+      "finding_id": "unlisted-source:at-curve",
+      "kind": "unlisted-source",
+      "priority": "P2",
+      "package": "at-curve",
+      "scope": "packages/at-curve",
+      "title": "at-curve: 1 个 .lsp 未列入 :FILES（不会随包安装）",
+      "action": "确认是否应加入 :FILES，或归档/删除无用源码",
+      "evidence": "文件: de-chamfer",
+      "acceptance": "确认源码是否应加入 :FILES，或归档/删除无用文件，避免漏装",
+      "effort": "S",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-curve --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-curve"
+      ],
+      "depends_on": [
+        "opt:missing-tests:at-curve"
+      ],
+      "wave": 13,
+      "statement": "planned",
+      "position": 46
+    },
+    {
+      "id": "opt:unlisted-source:at-dim",
+      "finding_id": "unlisted-source:at-dim",
+      "kind": "unlisted-source",
+      "priority": "P2",
+      "package": "at-dim",
+      "scope": "packages/at-dim",
+      "title": "at-dim: 1 个 .lsp 未列入 :FILES（不会随包安装）",
+      "action": "确认是否应加入 :FILES，或归档/删除无用源码",
+      "evidence": "文件: merge-dim",
+      "acceptance": "确认源码是否应加入 :FILES，或归档/删除无用文件，避免漏装",
+      "effort": "S",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-dim --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-dim"
+      ],
+      "depends_on": [
+        "opt:missing-tests:at-dim"
+      ],
+      "wave": 13,
+      "statement": "planned",
+      "position": 47
+    },
+    {
+      "id": "opt:unlisted-source:at-lab",
+      "finding_id": "unlisted-source:at-lab",
+      "kind": "unlisted-source",
+      "priority": "P2",
+      "package": "at-lab",
+      "scope": "packages/at-lab",
+      "title": "at-lab: 1 个 .lsp 未列入 :FILES（不会随包安装）",
+      "action": "确认是否应加入 :FILES，或归档/删除无用源码",
+      "evidence": "文件: 自动生成里程文件",
+      "acceptance": "确认源码是否应加入 :FILES，或归档/删除无用文件，避免漏装",
+      "effort": "S",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-lab --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-lab"
+      ],
+      "depends_on": [],
+      "wave": 13,
+      "statement": "planned",
+      "position": 48
+    },
+    {
+      "id": "opt:unlisted-source:at-pm",
+      "finding_id": "unlisted-source:at-pm",
+      "kind": "unlisted-source",
+      "priority": "P2",
+      "package": "at-pm",
+      "scope": "packages/at-pm",
+      "title": "at-pm: 3 个 .lsp 未列入 :FILES（不会随包安装）",
+      "action": "确认是否应加入 :FILES，或归档/删除无用源码",
+      "evidence": "文件: config, mj-req, switch-frame",
+      "acceptance": "确认源码是否应加入 :FILES，或归档/删除无用文件，避免漏装",
+      "effort": "S",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-pm --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-pm"
+      ],
+      "depends_on": [],
+      "wave": 13,
+      "statement": "planned",
+      "position": 49
+    },
+    {
+      "id": "opt:unlisted-source:at-proxy",
+      "finding_id": "unlisted-source:at-proxy",
+      "kind": "unlisted-source",
+      "priority": "P2",
+      "package": "at-proxy",
+      "scope": "packages/at-proxy",
+      "title": "at-proxy: 1 个 .lsp 未列入 :FILES（不会随包安装）",
+      "action": "确认是否应加入 :FILES，或归档/删除无用源码",
+      "evidence": "文件: sample-height-table",
+      "acceptance": "确认源码是否应加入 :FILES，或归档/删除无用文件，避免漏装",
+      "effort": "S",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-proxy --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-proxy"
+      ],
+      "depends_on": [
+        "opt:missing-tests:at-proxy"
+      ],
+      "wave": 14,
+      "statement": "planned",
+      "position": 50
+    },
+    {
+      "id": "opt:unlisted-source:at-structure",
+      "finding_id": "unlisted-source:at-structure",
+      "kind": "unlisted-source",
+      "priority": "P2",
+      "package": "at-structure",
+      "scope": "packages/at-structure",
+      "title": "at-structure: 3 个 .lsp 未列入 :FILES（不会随包安装）",
+      "action": "确认是否应加入 :FILES，或归档/删除无用源码",
+      "evidence": "文件: Q-[ZBZL]表格框内调整V2.0, detail-steelbar, pc",
+      "acceptance": "确认源码是否应加入 :FILES，或归档/删除无用文件，避免漏装",
+      "effort": "S",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-structure --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-structure"
+      ],
+      "depends_on": [],
+      "wave": 14,
+      "statement": "planned",
+      "position": 51
+    },
+    {
+      "id": "opt:unlisted-source:at-text",
+      "finding_id": "unlisted-source:at-text",
+      "kind": "unlisted-source",
+      "priority": "P2",
+      "package": "at-text",
+      "scope": "packages/at-text",
+      "title": "at-text: 2 个 .lsp 未列入 :FILES（不会随包安装）",
+      "action": "确认是否应加入 :FILES，或归档/删除无用源码",
+      "evidence": "文件: rec, text-on-line",
+      "acceptance": "确认源码是否应加入 :FILES，或归档/删除无用文件，避免漏装",
+      "effort": "S",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-text --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-text"
+      ],
+      "depends_on": [
+        "opt:missing-tests:at-text"
+      ],
+      "wave": 14,
+      "statement": "planned",
+      "position": 52
+    },
+    {
+      "id": "opt:unlisted-source:at-validate",
+      "finding_id": "unlisted-source:at-validate",
+      "kind": "unlisted-source",
+      "priority": "P2",
+      "package": "at-validate",
+      "scope": "packages/at-validate",
+      "title": "at-validate: 1 个 .lsp 未列入 :FILES（不会随包安装）",
+      "action": "确认是否应加入 :FILES，或归档/删除无用源码",
+      "evidence": "文件: profiles",
+      "acceptance": "确认源码是否应加入 :FILES，或归档/删除无用文件，避免漏装",
+      "effort": "S",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh at-validate --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-validate"
+      ],
+      "depends_on": [],
+      "wave": 14,
+      "statement": "planned",
+      "position": 53
+    },
+    {
+      "id": "opt:unlisted-source:base",
+      "finding_id": "unlisted-source:base",
+      "kind": "unlisted-source",
+      "priority": "P2",
+      "package": "base",
+      "scope": "packages/base",
+      "title": "base: 22 个 .lsp 未列入 :FILES（不会随包安装）",
+      "action": "确认是否应加入 :FILES，或归档/删除无用源码",
+      "evidence": "文件: 2d-paiban, block, condition-src, datetime, dcl, dcl-2, file, format-src",
+      "acceptance": "确认源码是否应加入 :FILES，或归档/删除无用文件，避免漏装",
+      "effort": "S",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh base --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:base"
+      ],
+      "depends_on": [],
+      "wave": 15,
+      "statement": "planned",
+      "position": 54
+    },
+    {
+      "id": "opt:unlisted-source:block-view",
+      "finding_id": "unlisted-source:block-view",
+      "kind": "unlisted-source",
+      "priority": "P2",
+      "package": "block-view",
+      "scope": "packages/block-view",
+      "title": "block-view: 1 个 .lsp 未列入 :FILES（不会随包安装）",
+      "action": "确认是否应加入 :FILES，或归档/删除无用源码",
+      "evidence": "文件: BlockView-cn",
+      "acceptance": "确认源码是否应加入 :FILES，或归档/删除无用文件，避免漏装",
+      "effort": "S",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh block-view --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:block-view"
+      ],
+      "depends_on": [],
+      "wave": 15,
+      "statement": "planned",
+      "position": 55
+    },
+    {
+      "id": "opt:unlisted-source:dev-tools",
+      "finding_id": "unlisted-source:dev-tools",
+      "kind": "unlisted-source",
+      "priority": "P2",
+      "package": "dev-tools",
+      "scope": "packages/dev-tools",
+      "title": "dev-tools: 6 个 .lsp 未列入 :FILES（不会随包安装）",
+      "action": "确认是否应加入 :FILES，或归档/删除无用源码",
+      "evidence": "文件: dev-tools, dev-tools.zh_CN, dev-tools.zh_TW, gettext, make-compat-cl, make-constants-to-json",
+      "acceptance": "确认源码是否应加入 :FILES，或归档/删除无用文件，避免漏装",
+      "effort": "S",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh dev-tools --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:dev-tools"
+      ],
+      "depends_on": [],
+      "wave": 15,
+      "statement": "planned",
+      "position": 56
+    },
+    {
+      "id": "opt:unlisted-source:networkx",
+      "finding_id": "unlisted-source:networkx",
+      "kind": "unlisted-source",
+      "priority": "P2",
+      "package": "networkx",
+      "scope": "packages/networkx",
+      "title": "networkx: 2 个 .lsp 未列入 :FILES（不会随包安装）",
+      "action": "确认是否应加入 :FILES，或归档/删除无用源码",
+      "evidence": "文件: point-connect, points-shortestpath",
+      "acceptance": "确认源码是否应加入 :FILES，或归档/删除无用文件，避免漏装",
+      "effort": "S",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh networkx --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:networkx"
+      ],
+      "depends_on": [
+        "opt:plan-open:networkx"
+      ],
+      "wave": 15,
+      "statement": "planned",
+      "position": 57
+    },
+    {
+      "id": "opt:unlisted-source:psk-tools",
+      "finding_id": "unlisted-source:psk-tools",
+      "kind": "unlisted-source",
+      "priority": "P2",
+      "package": "psk-tools",
+      "scope": "packages/psk-tools",
+      "title": "psk-tools: 22 个 .lsp 未列入 :FILES（不会随包安装）",
+      "action": "确认是否应加入 :FILES，或归档/删除无用源码",
+      "evidence": "文件: analysis, blockmgr, bom, bst, comp, comp-fit, comp-part, comp-partset",
+      "acceptance": "确认源码是否应加入 :FILES，或归档/删除无用文件，避免漏装",
+      "effort": "S",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh psk-tools --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:psk-tools"
+      ],
+      "depends_on": [
+        "opt:files-missing-resource:psk-tools"
+      ],
+      "wave": 16,
+      "statement": "planned",
+      "position": 58
+    },
+    {
+      "id": "opt:unlisted-source:structure-tools",
+      "finding_id": "unlisted-source:structure-tools",
+      "kind": "unlisted-source",
+      "priority": "P2",
+      "package": "structure-tools",
+      "scope": "packages/structure-tools",
+      "title": "structure-tools: 1 个 .lsp 未列入 :FILES（不会随包安装）",
+      "action": "确认是否应加入 :FILES，或归档/删除无用源码",
+      "evidence": "文件: structure-tools-whole",
+      "acceptance": "确认源码是否应加入 :FILES，或归档/删除无用文件，避免漏装",
+      "effort": "S",
+      "score": 120,
+      "commands": [
+        "./validate-all.sh structure-tools --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:structure-tools"
+      ],
+      "depends_on": [],
+      "wave": 16,
+      "statement": "planned",
+      "position": 59
+    },
+    {
+      "id": "opt:todo-debt:at-block",
+      "finding_id": "todo-debt:at-block",
+      "kind": "todo-debt",
+      "priority": "P2",
+      "package": "at-block",
+      "scope": "packages/at-block",
+      "title": "at-block: 3 处 TODO/FIXME 标记",
+      "action": "逐项评估：实现、转 PLAN 条目或删除过时注释",
+      "evidence": "at-block.lsp:542 [TODO] ;; TODO: 平移已有块; at-block.lsp:579 [TODO] ;; TODO: 平移已有块; write-file.lsp:27 [TODO] ;; TODO: 可以列出选择",
+      "acceptance": "逐项处理 TODO/FIXME：实现、转 PLAN 条目或删除过时注释",
+      "effort": "S",
+      "score": 115,
+      "commands": [
+        "./validate-all.sh at-block --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-block"
+      ],
+      "depends_on": [
+        "opt:missing-tests:at-block"
+      ],
+      "wave": 16,
+      "statement": "planned",
+      "position": 60
+    },
+    {
+      "id": "opt:todo-debt:at-curve",
+      "finding_id": "todo-debt:at-curve",
+      "kind": "todo-debt",
+      "priority": "P2",
+      "package": "at-curve",
+      "scope": "packages/at-curve",
+      "title": "at-curve: 1 处 TODO/FIXME 标记",
+      "action": "逐项评估：实现、转 PLAN 条目或删除过时注释",
+      "evidence": "notch.lsp:6 [TODO] ;; TODO: 颜色 图层 线型，宽度 同原线",
+      "acceptance": "逐项处理 TODO/FIXME：实现、转 PLAN 条目或删除过时注释",
+      "effort": "S",
+      "score": 115,
+      "commands": [
+        "./validate-all.sh at-curve --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-curve"
+      ],
+      "depends_on": [
+        "opt:unlisted-source:at-curve"
+      ],
+      "wave": 16,
+      "statement": "planned",
+      "position": 61
+    },
+    {
+      "id": "opt:todo-debt:at-elec",
+      "finding_id": "todo-debt:at-elec",
+      "kind": "todo-debt",
+      "priority": "P2",
+      "package": "at-elec",
+      "scope": "packages/at-elec",
+      "title": "at-elec: 1 处 TODO/FIXME 标记",
+      "action": "逐项评估：实现、转 PLAN 条目或删除过时注释",
+      "evidence": "elec-imv.lsp:600 [TODO] \"TBD\" \"UNKNOWN\" \"OTHER\" \"TODO\")",
+      "acceptance": "逐项处理 TODO/FIXME：实现、转 PLAN 条目或删除过时注释",
+      "effort": "S",
+      "score": 115,
+      "commands": [
+        "./validate-all.sh at-elec --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-elec"
+      ],
+      "depends_on": [],
+      "wave": 17,
+      "statement": "planned",
+      "position": 62
+    },
+    {
+      "id": "opt:todo-debt:at-sidebar",
+      "finding_id": "todo-debt:at-sidebar",
+      "kind": "todo-debt",
+      "priority": "P2",
+      "package": "at-sidebar",
+      "scope": "packages/at-sidebar",
+      "title": "at-sidebar: 2 处 TODO/FIXME 标记",
+      "action": "逐项评估：实现、转 PLAN 条目或删除过时注释",
+      "evidence": "at-sidebar.lsp:191 [TODO] ;; TODO: 下载pat; at-sidebar.lsp:217 [TODO] ;; TODO: 下载pat",
+      "acceptance": "逐项处理 TODO/FIXME：实现、转 PLAN 条目或删除过时注释",
+      "effort": "S",
+      "score": 115,
+      "commands": [
+        "./validate-all.sh at-sidebar --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:at-sidebar"
+      ],
+      "depends_on": [
+        "opt:missing-tests:at-sidebar"
+      ],
+      "wave": 17,
+      "statement": "planned",
+      "position": 63
+    },
+    {
+      "id": "opt:todo-debt:base",
+      "finding_id": "todo-debt:base",
+      "kind": "todo-debt",
+      "priority": "P2",
+      "package": "base",
+      "scope": "packages/base",
+      "title": "base: 4 处 TODO/FIXME 标记",
+      "action": "逐项评估：实现、转 PLAN 条目或删除过时注释",
+      "evidence": "format-src.lsp:7 [TODO] ;;\"TODO: X 16进制, O 8进制, B 二进制, R 任意进制。\"; format-src.lsp:8 [TODO] ;;\"TODO: 迭代 ~{ ~} ，条件格式化 ~[ ~] \"; format.lsp:7 [TODO] ;;\"TODO: X 16进制, O 8进制, B 二进制, R 任意进制。\"",
+      "acceptance": "逐项处理 TODO/FIXME：实现、转 PLAN 条目或删除过时注释",
+      "effort": "S",
+      "score": 115,
+      "commands": [
+        "./validate-all.sh base --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:base"
+      ],
+      "depends_on": [
+        "opt:unlisted-source:base"
+      ],
+      "wave": 17,
+      "statement": "planned",
+      "position": 64
+    },
+    {
+      "id": "opt:todo-debt:dev-tools",
+      "finding_id": "todo-debt:dev-tools",
+      "kind": "todo-debt",
+      "priority": "P2",
+      "package": "dev-tools",
+      "scope": "packages/dev-tools",
+      "title": "dev-tools: 2 处 TODO/FIXME 标记",
+      "action": "逐项评估：实现、转 PLAN 条目或删除过时注释",
+      "evidence": "menu.lsp:86 [TODO] ;; TODO: 这里加统计代码; project.lsp:303 [TODO] ;; TODO: 去空格转中文",
+      "acceptance": "逐项处理 TODO/FIXME：实现、转 PLAN 条目或删除过时注释",
+      "effort": "S",
+      "score": 115,
+      "commands": [
+        "./validate-all.sh dev-tools --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:dev-tools"
+      ],
+      "depends_on": [
+        "opt:unlisted-source:dev-tools"
+      ],
+      "wave": 17,
+      "statement": "planned",
+      "position": 65
+    },
+    {
+      "id": "opt:todo-debt:prefabricated-building",
+      "finding_id": "todo-debt:prefabricated-building",
+      "kind": "todo-debt",
+      "priority": "P2",
+      "package": "prefabricated-building",
+      "scope": "packages/prefabricated-building",
+      "title": "prefabricated-building: 1 处 TODO/FIXME 标记",
+      "action": "逐项评估：实现、转 PLAN 条目或删除过时注释",
+      "evidence": "gen-detail.lsp:185 [TODO] ;; TODO 电箱",
+      "acceptance": "逐项处理 TODO/FIXME：实现、转 PLAN 条目或删除过时注释",
+      "effort": "S",
+      "score": 115,
+      "commands": [
+        "./validate-all.sh prefabricated-building --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:prefabricated-building"
+      ],
+      "depends_on": [],
+      "wave": 18,
+      "statement": "planned",
+      "position": 66
+    },
+    {
+      "id": "opt:todo-debt:psk-tools",
+      "finding_id": "todo-debt:psk-tools",
+      "kind": "todo-debt",
+      "priority": "P2",
+      "package": "psk-tools",
+      "scope": "packages/psk-tools",
+      "title": "psk-tools: 9 处 TODO/FIXME 标记",
+      "action": "逐项评估：实现、转 PLAN 条目或删除过时注释",
+      "evidence": "analysis.lsp:38 [TODO] ;; TODO:; blockmgr.lsp:156 [TODO] ;; TODO: UCS下插入管口位置方向出错; comp-path.lsp:361 [TODO] $psk-angle-tolerance ;; TODO: config toler param",
+      "acceptance": "逐项处理 TODO/FIXME：实现、转 PLAN 条目或删除过时注释",
+      "effort": "S",
+      "score": 115,
+      "commands": [
+        "./validate-all.sh psk-tools --no-audit",
+        "git diff --check"
+      ],
+      "conflicts": [
+        "pkg:psk-tools"
+      ],
+      "depends_on": [
+        "opt:unlisted-source:psk-tools"
+      ],
+      "wave": 18,
+      "statement": "planned",
+      "position": 67
+    }
+  ],
+  "waves": [
+    {
+      "index": 1,
+      "count": 4,
+      "task_ids": [
+        "opt:files-missing-resource:agan-cal",
+        "opt:files-missing-resource:agan-vport-syn",
+        "opt:files-missing-resource:game-wzq",
+        "opt:files-missing-resource:psk-tools"
+      ],
+      "packages": [
+        "packages/agan-cal",
+        "packages/agan-vport-syn",
+        "packages/game-wzq",
+        "packages/psk-tools"
+      ]
+    },
+    {
+      "index": 2,
+      "count": 4,
+      "task_ids": [
+        "opt:files-missing-resource:sidebar",
+        "opt:plan-open:at-wire",
+        "opt:plan-open:at-wrap",
+        "opt:plan-open:networkx"
+      ],
+      "packages": [
+        "packages/at-wire",
+        "packages/at-wrap",
+        "packages/networkx",
+        "packages/sidebar"
+      ]
+    },
+    {
+      "index": 3,
+      "count": 1,
+      "task_ids": [
+        "opt:planned-capability"
+      ],
+      "packages": [
+        "docs/capability-registry.json"
+      ]
+    },
+    {
+      "index": 4,
+      "count": 4,
+      "task_ids": [
+        "opt:missing-tests:at-3d",
+        "opt:missing-tests:at-bim",
+        "opt:missing-tests:at-block",
+        "opt:missing-tests:at-bms"
+      ],
+      "packages": [
+        "packages/at-3d",
+        "packages/at-bim",
+        "packages/at-block",
+        "packages/at-bms"
+      ]
+    },
+    {
+      "index": 5,
+      "count": 4,
+      "task_ids": [
+        "opt:missing-tests:at-color",
+        "opt:missing-tests:at-curve",
+        "opt:missing-tests:at-digital",
+        "opt:missing-tests:at-dim"
+      ],
+      "packages": [
+        "packages/at-color",
+        "packages/at-curve",
+        "packages/at-digital",
+        "packages/at-dim"
+      ]
+    },
+    {
+      "index": 6,
+      "count": 4,
+      "task_ids": [
+        "opt:missing-tests:at-documents",
+        "opt:missing-tests:at-edit",
+        "opt:missing-tests:at-green",
+        "opt:missing-tests:at-hatch"
+      ],
+      "packages": [
+        "packages/at-documents",
+        "packages/at-edit",
+        "packages/at-green",
+        "packages/at-hatch"
+      ]
+    },
+    {
+      "index": 7,
+      "count": 4,
+      "task_ids": [
+        "opt:missing-tests:at-hvac",
+        "opt:missing-tests:at-interior",
+        "opt:missing-tests:at-landscape",
+        "opt:missing-tests:at-layer"
+      ],
+      "packages": [
+        "packages/at-hvac",
+        "packages/at-interior",
+        "packages/at-landscape",
+        "packages/at-layer"
+      ]
+    },
+    {
+      "index": 8,
+      "count": 4,
+      "task_ids": [
+        "opt:missing-tests:at-library",
+        "opt:missing-tests:at-linetype",
+        "opt:missing-tests:at-material",
+        "opt:missing-tests:at-nlp"
+      ],
+      "packages": [
+        "packages/at-library",
+        "packages/at-linetype",
+        "packages/at-material",
+        "packages/at-nlp"
+      ]
+    },
+    {
+      "index": 9,
+      "count": 4,
+      "task_ids": [
+        "opt:missing-tests:at-number",
+        "opt:missing-tests:at-planning",
+        "opt:missing-tests:at-plot",
+        "opt:missing-tests:at-proxy"
+      ],
+      "packages": [
+        "packages/at-number",
+        "packages/at-planning",
+        "packages/at-plot",
+        "packages/at-proxy"
+      ]
+    },
+    {
+      "index": 10,
+      "count": 4,
+      "task_ids": [
+        "opt:missing-tests:at-purge",
+        "opt:missing-tests:at-runtime",
+        "opt:missing-tests:at-scale",
+        "opt:missing-tests:at-select"
+      ],
+      "packages": [
+        "packages/at-purge",
+        "packages/at-runtime",
+        "packages/at-scale",
+        "packages/at-select"
+      ]
+    },
+    {
+      "index": 11,
+      "count": 4,
+      "task_ids": [
+        "opt:missing-tests:at-session",
+        "opt:missing-tests:at-sidebar",
+        "opt:missing-tests:at-site",
+        "opt:missing-tests:at-text"
+      ],
+      "packages": [
+        "packages/at-session",
+        "packages/at-sidebar",
+        "packages/at-site",
+        "packages/at-text"
+      ]
+    },
+    {
+      "index": 12,
+      "count": 4,
+      "task_ids": [
+        "opt:missing-tests:at-wsad",
+        "opt:missing-tests:at-xdata",
+        "opt:unlisted-source:at-arch",
+        "opt:unlisted-source:at-cnc"
+      ],
+      "packages": [
+        "packages/at-arch",
+        "packages/at-cnc",
+        "packages/at-wsad",
+        "packages/at-xdata"
+      ]
+    },
+    {
+      "index": 13,
+      "count": 4,
+      "task_ids": [
+        "opt:unlisted-source:at-curve",
+        "opt:unlisted-source:at-dim",
+        "opt:unlisted-source:at-lab",
+        "opt:unlisted-source:at-pm"
+      ],
+      "packages": [
+        "packages/at-curve",
+        "packages/at-dim",
+        "packages/at-lab",
+        "packages/at-pm"
+      ]
+    },
+    {
+      "index": 14,
+      "count": 4,
+      "task_ids": [
+        "opt:unlisted-source:at-proxy",
+        "opt:unlisted-source:at-structure",
+        "opt:unlisted-source:at-text",
+        "opt:unlisted-source:at-validate"
+      ],
+      "packages": [
+        "packages/at-proxy",
+        "packages/at-structure",
+        "packages/at-text",
+        "packages/at-validate"
+      ]
+    },
+    {
+      "index": 15,
+      "count": 4,
+      "task_ids": [
+        "opt:unlisted-source:base",
+        "opt:unlisted-source:block-view",
+        "opt:unlisted-source:dev-tools",
+        "opt:unlisted-source:networkx"
+      ],
+      "packages": [
+        "packages/base",
+        "packages/block-view",
+        "packages/dev-tools",
+        "packages/networkx"
+      ]
+    },
+    {
+      "index": 16,
+      "count": 4,
+      "task_ids": [
+        "opt:unlisted-source:psk-tools",
+        "opt:unlisted-source:structure-tools",
+        "opt:todo-debt:at-block",
+        "opt:todo-debt:at-curve"
+      ],
+      "packages": [
+        "packages/at-block",
+        "packages/at-curve",
+        "packages/psk-tools",
+        "packages/structure-tools"
+      ]
+    },
+    {
+      "index": 17,
+      "count": 4,
+      "task_ids": [
+        "opt:todo-debt:at-elec",
+        "opt:todo-debt:at-sidebar",
+        "opt:todo-debt:base",
+        "opt:todo-debt:dev-tools"
+      ],
+      "packages": [
+        "packages/at-elec",
+        "packages/at-sidebar",
+        "packages/base",
+        "packages/dev-tools"
+      ]
+    },
+    {
+      "index": 18,
+      "count": 2,
+      "task_ids": [
+        "opt:todo-debt:prefabricated-building",
+        "opt:todo-debt:psk-tools"
+      ],
+      "packages": [
+        "packages/prefabricated-building",
+        "packages/psk-tools"
+      ]
+    }
+  ],
+  "deferred": []
+}

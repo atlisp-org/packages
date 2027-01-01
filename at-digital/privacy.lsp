@@ -92,7 +92,31 @@
       out
       (append out (list (cons key val)))))
 
-(defun at-digital:apply-privacy (rec opts / lvl tags layers mask-text out layers2 ents e nredact hit l b)
+(defun at-digital:--priv-mask-sem-list (lst mask-text layers / out rec lay hit nm)
+  "对语义记录列表脱敏：敏感图层改 REDACTED，mask-text 时名称/房间引用改 ***。"
+  "list"
+  "(at-digital:--priv-mask-sem-list nil nil nil)"
+  (setq out nil)
+  (foreach rec lst
+    (setq lay (cdr (assoc "layer" rec))
+          hit nil)
+    (foreach pat layers
+      (if (and (null hit) lay (at-digital:--wild-p lay pat)) (setq hit T)))
+    (if hit (setq rec (at-digital:--assoc-set rec "layer" "REDACTED")))
+    (if mask-text
+        (progn
+          (setq nm (cdr (assoc "name" rec)))
+          (if (and nm (stringp nm) (/= nm ""))
+              (setq rec (at-digital:--assoc-set rec "name" "***")))
+          (if (assoc "room" rec)
+              (progn
+                (setq nm (cdr (assoc "room" rec)))
+                (if (and nm (stringp nm) (/= nm ""))
+                    (setq rec (at-digital:--assoc-set rec "room" "***")))))))
+    (setq out (cons rec out)))
+  (reverse out))
+
+(defun at-digital:apply-privacy (rec opts / lvl tags layers mask-text out layers2 ents e nredact hit l b sem)
   "对 ai-extract 结果应用分级/脱敏；未指定隐私选项时原样返回。
 返回 rec，附加 privacy 字段（level/redacted）。
 影响：layers（过滤/重命名匹配图层）、blocks/xref path（confidential 清空外部路径）、
@@ -131,6 +155,16 @@ entities（text/attributes/layer 脱敏）、text_stats（confidential 清空样
         (foreach e ents
           (setq out (cons (at-digital:--priv-mask-record e opts lvl tags layers mask-text) out)))
         (setq rec (at-digital:--assoc-set rec "entities" (reverse out)))
+        ;; 语义事实：房间/轴号名称脱敏、敏感图层名替换
+        (setq sem (cdr (assoc "semantics" rec)))
+        (if sem
+            (progn
+              (foreach k '("rooms" "doors" "windows" "grids")
+                (setq sem (at-digital:--assoc-set
+                           sem k
+                           (at-digital:--priv-mask-sem-list
+                            (cdr (assoc k sem)) mask-text layers))))
+              (setq rec (at-digital:--assoc-set rec "semantics" sem))))
         ;; 文字统计：confidential 清空样本/字体名亦保留统计
         (if (equal lvl "confidential")
             (progn

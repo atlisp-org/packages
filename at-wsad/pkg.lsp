@@ -3,7 +3,7 @@
         (:FULL-NAME . "@lisp给排水")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.0.5")
+        (:VERSION . "0.0.6")
         (:LOCALE . "CHS")
         (:CATEGORY . "给排水")
         (:REQUIRED . "at-pm")

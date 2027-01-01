@@ -197,6 +197,16 @@ model 视图参数）；拆分子视口重算 `view height` 而非仅平移中�
 - 视口旋转 `@layout:ai-vport-twist` 经 CAD 实测：30° → TwistAngle 0.523599，状态提升为完整实现。
 
 
+## 2027-01-01 AI 识图计划 DV-P1-1 图框识别置信度与低置信复核（已完成）
+
+- `sheet-plan.lsp`：`@layout:ai-sheet-plan-detect` 为识别图框增加 `confidence` 与
+  `evidence`（来源 block/text-frame/text/provided、handle/handles、命中图号/图名/比例
+  的文字或属性与方式），顶层增加 `review_items`（缺图名/缺比例/重复图号/多候选冲突/低置信），
+  旧字段与 dry-run/apply 行为保持兼容。
+- `docs/schemas/atlisp.sheet-plan.v1.schema.json` 补充上述可选字段说明。
+- `scripts/test_layout_sheet_plan.py` 离线回归覆盖高/低置信、缺字段、冲突、重复图号与契约校验；
+  `at-layout/test.lsp` 同步补充真机自测检查项。
+
 ## 2026-12-31 MUCAD-P1-5 布局视口与排图变体（已完成）
 
 - 新增 `layout-copy.lsp`：

@@ -19,7 +19,7 @@
 | 数字化交付 → 上传平台 | `at-digital:push` | `at-digital:ai-push` | POST JSON 到平台（Bearer token） |
 | 数字化交付 → 数据摘要 | `at-digital:summary` | `at-digital:type-counts` | 按图元类型计数 |
 | —（质量检查） | `at-digital:quality-check` | `at-digital:ai-quality-summary` | 质量评分/问题列表（图层命名/空属性/重复块/代理/可选图库未知块） |
-| —（深度抽取） | — | `at-digital:ai-extract` | 深度抽取 alist（含 `layers/blocks/xrefs/title/dimensions/text_stats/quality`） |
+| —（深度抽取） | — | `at-digital:ai-extract` | 深度抽取 alist（含 `layers/blocks/xrefs/title/dimensions/text_stats/quality/semantics`） |
 | —（深度导出） | — | `at-digital:ai-export-rich` | 深度抽取 → UTF-8 JSON 文件 |
 | —（批量导出） | `at-digital:batch-export` | `at-digital:ai-export-dir` | 目录 DWG → JSON；外部 DWG 走 AccoreConsole，无环境明确记入 failed |
 | 数字化交付 → 竣工交付包 | `at-digital:handover-build` | `at-digital:ai-handover-build` | 生成 `atlisp.handover.v1` manifest + 图纸 JSON/IFC/检查/BOM + 文件摘要 |
@@ -50,9 +50,17 @@
 - `dimensions`：`count/by_style/overrides/types`
 - `text_stats`：`count/by_style/min_height/max_height`
 - `quality`：`score/counts/issues`
+- `semantics`：保守语义事实（`schema=atlisp.digital.semantics.v1`）
+  - `rooms`：闭合多段线/圆（ROOM/SPACE/WALL/AREA/房间/墙/空间 图层）→ `id/name/type/handle/layer/bbox/area/confidence/source_handles`；名称取 bbox 内非数值文字
+  - `doors` / `windows`：INSERT 按图层/块名/属性编号（如 `M1021`/`C1515`/`DOOR`/`WINDOW`）匹配，
+    宽度取属性或编号前两位×100，关联最小包含房间（`room`），含 `width_source/bbox/confidence/source_handles`
+  - `grids`：GRID/AXIS/轴网/轴线 图层的正交 LINE，配附近短轴号文字 → `direction/coordinate/name/handle/confidence/source_handles`
+  - `review_items`（同时镜像顶层）：缺名称/缺宽度/未归属房间/缺轴号等低置信项，含 `path/kind/handle/reason/confidence/suggestion`，不臆造内容
+  - 离线回归：`python3 scripts/test_digital_semantics.py`（SBCL 执行纯推导块 + 旧字段/契约兼容检查）
 
 `opts` 字符串键：`detail`（0 时不输出 `entities`）、`title-tags`、
-`title-block-patterns`、`quality`（nil 跳过）、`use-library`（已加载 `at-library` 时检查未知块）。
+`title-block-patterns`、`quality`（nil 跳过）、`use-library`（已加载 `at-library` 时检查未知块）、
+`semantics`（默认 T，nil 跳过语义推导）。
 
 ### 质量评分（quality.lsp）
 
@@ -133,7 +141,8 @@ JSON 可解析；lint 0 error。
 `security-level`（public/internal/confidential）、`redact-text`（T 脱敏文本）、
 `redact-tags`（属性标签通配，分号/逗号分隔）、`redact-layers`（图层名通配）。
 `confidential` 默认脱敏全部属性值、文本值、块/Xref 路径；`entities` 中脱敏值 `***`、
-敏感图层 `REDACTED`；结果附 `privacy` 字段，交付 manifest 附 `security` 字段。
+敏感图层 `REDACTED`；`semantics` 中房间/轴号名称与房间引用同步脱敏、敏感图层改 `REDACTED`；
+结果附 `privacy` 字段，交付 manifest 附 `security` 字段。
 
 ```lisp
 (at-digital:ai-export-rich nil "w:/out/redacted.json"

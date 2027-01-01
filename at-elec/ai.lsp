@@ -441,9 +441,9 @@
   sel 为选择集/ename/ename 列表；prefix 为 nil 时取配置；start 为 nil 时取配置。
   方向/偏移/图层/编组取配置 @elec:circut-direction / offset / layer / group，
   编号文字自动放入指定图层并与回路线编组；可用 @elec:circut-numbering-core 覆盖。
-  示例: (@elec:ai-circut-numbering (ssget '((0 . \"*line\"))) \"WL\" 1)"
+  示例: (@elec:ai-circut-numbering (ssget \"_X\" '((0 . \"*line\"))) \"WL\" 1)"
   "整数"
-  "(@elec:ai-circut-numbering (ssget '((0 . \"*line\"))) \"WL\" 1)"
+  "(@elec:ai-circut-numbering (ssget \"_X\" '((0 . \"*line\"))) \"WL\" 1)"
   (@elec:circut-numbering-core sel prefix start nil nil nil nil))
 
 (defun @elec:ai-cable-label (ent cable-type / pts pt ang len txt style)

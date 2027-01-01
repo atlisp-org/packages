@@ -1,0 +1,314 @@
+{
+  "schema": "atlisp.drawing-facts.v1",
+  "generated": "2027-01-01T00:00:00+08:00",
+  "source": {
+    "drawing": "synthetic-low-confidence-nameless-rooms.dwg",
+    "path": null,
+    "units": "mm",
+    "scale": "1:100",
+    "cad_platform": "AutoCAD",
+    "cad_version": "24.1s",
+    "extractor": "synthetic",
+    "extractor_version": "1.0.0",
+    "privacy": {}
+  },
+  "summary": {
+    "entity_count": 10,
+    "layer_count": 5,
+    "block_count": 3,
+    "frame_count": 1,
+    "text_count": 3,
+    "dimension_count": 1,
+    "table_count": 0,
+    "room_count": 3,
+    "door_count": 1,
+    "window_count": 1,
+    "issue_count": 0
+  },
+  "frames": [
+    {
+      "name": "A3-21",
+      "handle": "F201",
+      "layout": "Model",
+      "bbox": [0, 0, 420, 297],
+      "scale": "1:100",
+      "titleblock": {
+        "图号": "A-202",
+        "图名": "二层平面图",
+        "比例": "1:100",
+        "日期": "2027-01-01",
+        "版次": "1"
+      },
+      "confidence": 0.94
+    }
+  ],
+  "layers": [
+    {
+      "name": "A-WALL",
+      "color": 7,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 3
+    },
+    {
+      "name": "A-TEXT",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 4
+    },
+    {
+      "name": "A-DOOR",
+      "color": 3,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 1
+    },
+    {
+      "name": "A-WINDOW",
+      "color": 4,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 1
+    },
+    {
+      "name": "A-DIM",
+      "color": 2,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 1
+    }
+  ],
+  "entities": [
+    {
+      "type": "LWPOLYLINE",
+      "handle": "R201",
+      "layer": "A-WALL",
+      "bbox": [0, 0, 6000, 3000]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "R202",
+      "layer": "A-WALL",
+      "bbox": [6000, 0, 11000, 3000]
+    },
+    {
+      "type": "LWPOLYLINE",
+      "handle": "R203",
+      "layer": "A-WALL",
+      "bbox": [0, 3000, 11000, 4200]
+    },
+    {
+      "type": "INSERT",
+      "handle": "D201",
+      "layer": "A-DOOR",
+      "block": "M1021",
+      "attribs": {
+        "宽": "1000"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "W201",
+      "layer": "A-WINDOW",
+      "block": "C1515",
+      "attribs": {
+        "宽": "1500"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "F201",
+      "layer": "A-TEXT",
+      "block": "TK-A3",
+      "attribs": {
+        "图号": "A-202",
+        "图名": "二层平面图"
+      }
+    },
+    {
+      "type": "TEXT",
+      "handle": "T201",
+      "layer": "A-TEXT",
+      "text": "会议室"
+    },
+    {
+      "type": "TEXT",
+      "handle": "T202",
+      "layer": "A-TEXT",
+      "text": "3600"
+    },
+    {
+      "type": "TEXT",
+      "handle": "T203",
+      "layer": "A-TEXT",
+      "text": "走廊"
+    },
+    {
+      "type": "DIMENSION",
+      "handle": "DM201",
+      "layer": "A-DIM"
+    }
+  ],
+  "blocks": [
+    {
+      "name": "M1021",
+      "count": 1,
+      "layer": "A-DOOR",
+      "has_attributes": true,
+      "attrib_tags": ["宽", "编号"]
+    },
+    {
+      "name": "C1515",
+      "count": 1,
+      "layer": "A-WINDOW",
+      "has_attributes": true,
+      "attrib_tags": ["宽"]
+    },
+    {
+      "name": "TK-A3",
+      "count": 1,
+      "layer": "A-TEXT",
+      "has_attributes": true,
+      "attrib_tags": ["图号", "图名", "比例", "日期", "版次"]
+    }
+  ],
+  "texts": [
+    {
+      "handle": "T201",
+      "layer": "A-TEXT",
+      "type": "TEXT",
+      "content": "会议室",
+      "x": 3000,
+      "y": 1500,
+      "height": 300
+    },
+    {
+      "handle": "T202",
+      "layer": "A-TEXT",
+      "type": "TEXT",
+      "content": "3600",
+      "x": 8500,
+      "y": 1500,
+      "height": 300
+    },
+    {
+      "handle": "T203",
+      "layer": "A-TEXT",
+      "type": "TEXT",
+      "content": "走廊",
+      "x": 5500,
+      "y": 3600,
+      "height": 300
+    }
+  ],
+  "tables": [],
+  "dimensions": [
+    {
+      "handle": "DM201",
+      "layer": "A-DIM",
+      "type": "RotatedDimension",
+      "text": "3600",
+      "measured": 3600,
+      "x": 8500,
+      "y": -500
+    }
+  ],
+  "rooms": [
+    {
+      "id": "R1",
+      "name": "会议室",
+      "handle": "R201",
+      "source_handles": ["R201", "T201"],
+      "layer": "A-WALL",
+      "area": 18.0,
+      "bbox": [0, 0, 6000, 3000],
+      "confidence": 0.91
+    },
+    {
+      "id": "R2",
+      "name": "",
+      "source_handles": ["R202", "T202"],
+      "layer": "A-WALL",
+      "area": 15.0,
+      "bbox": [6000, 0, 11000, 3000],
+      "confidence": 0.43
+    },
+    {
+      "id": "R3",
+      "name": "走廊",
+      "handle": "R203",
+      "source_handles": ["R203", "T203"],
+      "layer": "A-WALL",
+      "area": 6.0,
+      "bbox": [0, 3000, 11000, 4200],
+      "confidence": 0.61
+    }
+  ],
+  "doors": [
+    {
+      "handle": "D201",
+      "type": "M1021",
+      "layer": "A-DOOR",
+      "width": 1000,
+      "width_source": "attribute",
+      "room": null,
+      "bbox": [5800, 0, 6800, 0],
+      "confidence": 0.54
+    }
+  ],
+  "windows": [
+    {
+      "handle": "W201",
+      "type": "C1515",
+      "layer": "A-WINDOW",
+      "width": 1500,
+      "width_source": "attribute",
+      "room": "会议室",
+      "bbox": [2200, 0, 3700, 0],
+      "confidence": 0.9
+    }
+  ],
+  "grids": [],
+  "review_items": [
+    {
+      "path": "rooms[1]",
+      "kind": "room",
+      "handle": "R202",
+      "source_handles": ["R202", "T202"],
+      "reason": "room-name-missing",
+      "confidence": 0.43,
+      "suggestion": "在房间内补充可识别房名文字（当前仅命中数值 3600，未作为房名）"
+    },
+    {
+      "path": "rooms[2]",
+      "kind": "room",
+      "handle": "R203",
+      "source_handles": ["R203", "T203"],
+      "reason": "room-low-confidence",
+      "confidence": 0.61,
+      "suggestion": "复核走廊边界与房名文字匹配关系"
+    },
+    {
+      "path": "doors[0]",
+      "kind": "door",
+      "handle": "D201",
+      "reason": "door-room-unassigned",
+      "confidence": 0.54,
+      "suggestion": "关联门所属房间并复核门洞位置"
+    }
+  ],
+  "issues": [],
+  "provenance": {
+    "pipeline": "synthetic-negative-boundary-case",
+    "vision_used": false,
+    "model": "",
+    "extractor_version": "1.0.0",
+    "note": "合成脱敏负向/边界基准用例，自检结果，不替代专业审查"
+  }
+}

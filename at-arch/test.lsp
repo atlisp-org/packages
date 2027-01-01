@@ -17,7 +17,7 @@
     (and (numberp got) (<= (abs (- got exp)) tol))))
 
 (defun at-arch:test-run (/ p xs pieces lens pair cell r rows g row reg ua ua-orig
-                          m m2 m3 bad d actual dw am)
+                          m m2 m3 bad d actual dw am ff dd)
   (setq at-arch:*test-pass* 0
         at-arch:*test-fail* 0
         at-arch:*test-fails* nil)
@@ -346,6 +346,58 @@
                    (list (cons "key" "总长") (cons "measured" 7200))))
   (at-arch:test-check "plan-dim-chain 不一致检出"
     (null (car (at-arch:plan-dim-consistent dims nil))))
+
+  ;; DV-P1-2 回读 facts 置信度/来源覆盖/差异明细纯逻辑
+  (setq ff (list
+            (cons "schema" "atlisp.drawing-facts.v1")
+            (cons "summary" (list (cons "room_count" 1)))
+            (cons "rooms" (list (list (cons "id" "R1") (cons "name" "办公室")
+                                      (cons "handle" "H1"))))
+            (cons "source_links" (list (list (cons "handle" "H1")
+                                             (cons "source" '("P" "A-101")))))))
+  (setq ff (at-arch:plan-enrich-facts ff 0.7))
+  (at-arch:test-near "plan-enrich-facts 置信度"
+    (cdr (assoc "confidence" (car (cdr (assoc "rooms" ff))))) 1.0 1e-9)
+  (at-arch:test-near "plan-enrich-facts 来源覆盖"
+    (cdr (assoc "source_coverage" ff)) 1.0 1e-9)
+  (at-arch:test-check "plan-enrich-facts 无复核项"
+    (null (cdr (assoc "review_items" ff))))
+  (setq ff (list
+            (cons "rooms" (list (list (cons "id" "R1") (cons "name" "办公室")
+                                      (cons "handle" "H1"))))
+            (cons "source_links" (list (list (cons "handle" "H1")
+                                             (cons "source" '("" "")))))))
+  (setq ff (at-arch:plan-enrich-facts ff 0.7))
+  (at-arch:test-check "plan-enrich-facts 缺来源进入复核"
+    (and (= 1 (length (cdr (assoc "review_items" ff))))
+         (= "missing-source-link"
+            (cdr (assoc "reason" (car (cdr (assoc "review_items" ff))))))))
+  (setq dd (at-arch:plan-check
+            (list (cons "rooms" (list (list (cons "id" "R1") (cons "name" "办公室"))))
+                  (cons "doors" (list (list (cons "code" "M1021") (cons "width" 900)))))
+            (list (cons "rooms" (list (list (cons "id" "R1") (cons "name" "办公室")
+                                            (cons "handle" "H1")
+                                            (cons "confidence" 1.0)
+                                            (cons "source_handles" '("H1")))))
+                  (cons "doors" (list (list (cons "code" "M1021") (cons "width" 1000)
+                                            (cons "height" 2100)
+                                            (cons "handle" "D1")
+                                            (cons "confidence" 1.0)
+                                            (cons "source_handles" '("D1")))))
+                  (cons "source_links" (list (list (cons "handle" "H1")
+                                                   (cons "source" '("P" "A-101")))
+                                             (list (cons "handle" "D1")
+                                                   (cons "source" '("P" "A-101"))))))
+            0.9 0.7))
+  (at-arch:test-check "plan-check 输出属性不符明细"
+    (and (null (cdr (assoc "ok" dd)))
+         (= 1 (length (cdr (assoc "diffs" dd))))
+         (= "attribute" (cdr (assoc "status" (car (cdr (assoc "diffs" dd))))))
+         (= "D1" (cdr (assoc "handle" (car (cdr (assoc "diffs" dd))))))))
+  (at-arch:test-check "plan-check 保留旧字段"
+    (and (assoc "recall" dd) (assoc "precision" dd)
+         (assoc "metrics" dd) (assoc "mismatches" dd)
+         (numberp (cdr (assoc "source_coverage" dd)))))
 
   (princ (strcat "\n结果: " (itoa at-arch:*test-pass*) " 通过 / "
                  (itoa at-arch:*test-fail*) " 失败"))

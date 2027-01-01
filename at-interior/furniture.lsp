@@ -10,7 +10,7 @@
   p1 p2 背边(墙线)起终点；depth 深度(缺省600)；doors 门数(缺省2)；
   side 0左/1右(缺省0)。挂衣杆线位于 0.55*depth 处。"
   "成功返回图元名表，失败返回 nil"
-  "示例: (at-interior:ai-closet '(0 0) '(2400 0) 600 3 0)"
+  "(at-interior:ai-closet '(0 0) '(2400 0) 600 3 0)"
   (if (or (null p1) (null p2))
     (progn (princ "\n缺少起点或终点") nil)
     (progn
@@ -53,7 +53,7 @@
   p1 p2 底边起终点；depth 深度(缺省550)；drawers 抽屉数(缺省0)；
   doors 门数(缺省0，0=门区均分3个开放格)；side 0左/1右(缺省0)。"
   "成功返回图元名表，失败返回 nil"
-  "示例: (at-interior:ai-cabinet '(0 0) '(3000 0) 550 2 2 0)"
+  "(at-interior:ai-cabinet '(0 0) '(3000 0) 550 2 2 0)"
   (if (or (null p1) (null p2))
     (progn (princ "\n缺少起点或终点") nil)
     (progn
@@ -126,7 +126,7 @@
   "柜体立面：轮廓+门分格线+顶部拉手短线。
   p1 p2 底边起终点；height 柜高(缺省800)；doors 门数(缺省2，1=不分格)。"
   "成功返回图元名表，失败返回 nil"
-  "示例: (at-interior:ai-cabinet-elev '(0 0) '(1200 0) 800 2)"
+  "(at-interior:ai-cabinet-elev '(0 0) '(1200 0) 800 2)"
   (if (or (null p1) (null p2))
     (progn (princ "\n缺少起点或终点") nil)
     (progn
@@ -167,7 +167,7 @@
   p1 p2 底边起终点；height 柜高(缺省800)；shelves 搁板数(缺省3)；
   back-thk 背板厚(缺省9，0=不画)。"
   "成功返回图元名表，失败返回 nil"
-  "示例: (at-interior:ai-cabinet-sec '(0 0) '(500 0) 800 3 9)"
+  "(at-interior:ai-cabinet-sec '(0 0) '(500 0) 800 3 9)"
   (if (or (null p1) (null p2))
     (progn (princ "\n缺少起点或终点") nil)
     (progn
@@ -213,7 +213,7 @@
   (缺省600)；trim 四周收口线条宽(缺省50)；cab-h 底部柜体高(缺省800，
     0=不画柜体)。尺寸无效返回 nil。"
   "成功返回图元名表，失败返回 nil"
-  "示例: (at-interior:ai-panel '(0 0) '(2400 0) 2400 600 50 800)"
+  "(at-interior:ai-panel '(0 0) '(2400 0) 2400 600 50 800)"
   (if (or (null p1) (null p2))
     (progn (princ "\n缺少起点或终点") nil)
     (progn
@@ -301,7 +301,7 @@
   p1 p2 窗/墙线起终点；box-depth 盒深(缺省200)；gap 窗帘与盒前沿间隙
   (缺省100)；cord 1=画拉绳(0.8W处垂线+拉环圆)。"
   "成功返回图元名表，失败返回 nil"
-  "示例: (at-interior:ai-curtain '(0 0) '(1800 0) 200 100 1)"
+  "(at-interior:ai-curtain '(0 0) '(1800 0) 200 100 1)"
   (if (or (null p1) (null p2))
     (progn (princ "\n缺少起点或终点") nil)
     (progn
@@ -346,7 +346,7 @@
   p1 p2 隔墙线起终点；thickness 隔断厚(缺省100)；door-w 门宽(缺省900，
     0=无门)；door-pos 门洞中心位置比例 0~1(缺省0.5)。"
   "成功返回图元名表，失败返回 nil"
-  "示例: (at-interior:ai-glass-wall '(0 0) '(4000 0) 100 900 0.5)"
+  "(at-interior:ai-glass-wall '(0 0) '(4000 0) 100 900 0.5)"
   (if (or (null p1) (null p2))
     (progn (princ "\n缺少起点或终点") nil)
     (progn
@@ -374,10 +374,10 @@
                 b2 (mi-off p2 (mi-scale n (- t2))))
           (if (> (mi-len (mi-vec a1 a2)) 1.0)
             (setq ents (append ents (list
-                  (mi-hatch (mi-rect a1 a2 thickness 0) "SLANT" 2.0)))))
+                  (mi-hatch (mi-rect a1 a2 thickness 0) "ANSI31" 2.0)))))
           (if (> (mi-len (mi-vec b1 b2)) 1.0)
             (setq ents (append ents (list
-                  (mi-hatch (mi-rect b1 b2 thickness 0) "SLANT" 2.0)))))
+                  (mi-hatch (mi-rect b1 b2 thickness 0) "ANSI31" 2.0)))))
           ;; 门框边梃
           (setq ents (append ents (list
                 (mi-line (mi-off d1 (mi-scale n (- t2)))
@@ -394,7 +394,7 @@
               b1 (mi-off p2 (mi-scale n (- t2))))
             (if (> (mi-len (mi-vec a1 b1)) 1.0)
               (setq ents (append ents (list
-                    (mi-hatch (mi-rect a1 b1 thickness 0) "SLANT" 2.0))))))))
+                    (mi-hatch (mi-rect a1 b1 thickness 0) "ANSI31" 2.0))))))))
       ents)))
 
 (defun at-interior:glass-wall ()
@@ -421,7 +421,7 @@
   typ \"sec\" 剖面(缺省，高低轮廓+对齐线+搁板) / \"plan\" 平面
   (外轮廓+低/高柜分界+门分格+拉手)。尺寸无效返回 nil。"
   "成功返回图元名表，失败返回 nil"
-  "示例: (at-interior:ai-gdgpm '(0 0) '(2400 0) 800 2100 900 600 2 \"sec\")"
+  "(at-interior:ai-gdgpm '(0 0) '(2400 0) 800 2100 900 600 2 \"sec\")"
   (if (or (null p1) (null p2))
     (progn (princ "\n缺少起点或终点") nil)
     (progn

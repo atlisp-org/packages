@@ -11,7 +11,7 @@
     base 8，高 leg 缺省6) / butt=对接焊缝(宽3折线+V符号)；
   leg 角焊缝高度(缺省6)。"
   "成功返回图元名表，失败返回 nil"
-  "示例: (at-interior:ai-weld '(0 0) '(2000 0) \"fillet\" 6)"
+  "(at-interior:ai-weld '(0 0) '(2000 0) \"fillet\" 6)"
   (if (or (null p1) (null p2))
     (progn (princ "\n缺少起点或终点") nil)
     (progn
@@ -72,7 +72,7 @@
   "软管：两条 DASHED 偏移线(±radius)+两端管件(长40，宽2r+16)。
   p1 p2 软管中心线起终点；radius 软管半径(缺省25)。"
   "成功返回图元名表，失败返回 nil"
-  "示例: (at-interior:ai-flex '(0 0) '(1000 0) 25)"
+  "(at-interior:ai-flex '(0 0) '(1000 0) 25)"
   (if (or (null p1) (null p2))
     (progn (princ "\n缺少起点或终点") nil)
     (progn
@@ -117,7 +117,7 @@
   (缺省按 radius*2 生成，如 \"DN100\")；branch 支管长度(缺省0=不画，
     在内顶点沿角平分线外方向画宽 2r 短管)。"
   "成功返回图元名表，失败返回 nil"
-  "示例: (at-interior:ai-tube '((0 0) (600 0) (600 600)) 50 \"DN100\" 0)"
+  "(at-interior:ai-tube '((0 0) (600 0) (600 600)) 50 \"DN100\" 0)"
   (if (or (null pts) (< (length pts) 2))
     (progn (princ "\n管线点不足两个") nil)
     (progn
@@ -188,7 +188,7 @@
   "背板开孔：底边线+均布圆孔(r5，圆心 r1.5 同心圆)，自 x=50 起。
   p1 p2 底边起终点；gap 孔间距(缺省300)。"
   "成功返回图元名表，失败返回 nil"
-  "示例: (at-interior:ai-back-holes '(0 0) '(1200 0) 300)"
+  "(at-interior:ai-back-holes '(0 0) '(1200 0) 300)"
   (if (or (null p1) (null p2))
     (progn (princ "\n缺少起点或终点") nil)
     (progn

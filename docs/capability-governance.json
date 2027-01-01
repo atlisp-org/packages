@@ -1241,6 +1241,7 @@
       "ai-wire-number-table"
     ],
     "at-wsad": [
+      "ai-demo-spec",
       "ai-mep-drawing",
       "ai-mep-grid-check",
       "ai-mep-plan",
@@ -1654,6 +1655,39 @@
     }
   },
   "capabilities": {
+    "at-bim:ai-recognize-report": {
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "at-bim/scripts/test_recog_report.py",
+          "note": "离线静态/单元测试：校验报告入口 doc/returns/example、只读约束、证据元数据字段与旧入口签名兼容"
+        },
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-bim/recog-stru.lsp",
+          "note": "静态审查 ai-recognize-* 证据记录写入与 ai-recognize-report 只读汇总实现"
+        },
+        {
+          "layer": "offline",
+          "kind": "doc",
+          "ref": "at-bim/README.md",
+          "note": "README 记录识别证据元数据、报告返回结构与离线测试命令"
+        }
+      ],
+      "limitations": [
+        "仅完成离线静态/单元验证；未在 CAD 真机创建样例图元回读 report/old 返回，也未验证复杂图纸与多平台差异"
+      ],
+      "to_verify": [
+        "在 AutoCAD/ZWCAD 临时图纸构造柱/梁/轴网/门窗样例，执行 ai-recognize-report 与旧 ai-recognize-* 回读证据和返回值并归档"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
     "at-edit:ai-square": {
       "maturity": "verified",
       "requires": [],
@@ -1739,6 +1773,41 @@
       ],
       "to_verify": [
         "在 AutoCAD/ZWCAD 临时图纸执行 ai-governance-check 并保存真机证据"
+      ],
+      "verification_layer": [
+        "offline"
+      ]
+    },
+    "at-validate:ai-review-facts": {
+      "maturity": "pilot",
+      "requires": [],
+      "evidence": [
+        {
+          "layer": "offline",
+          "kind": "source",
+          "ref": "at-validate/facts.lsp",
+          "note": "语义事实复核入口：rooms/doors/windows/grids 一致性规则与 review_items 转换"
+        },
+        {
+          "layer": "offline",
+          "kind": "test",
+          "ref": "at-validate/test.lsp",
+          "note": "纯逻辑自测覆盖空房名/重名/门关联/宽度缺失与含混来源/轴网缺号重号/低置信/review_items/阈值/治理合并"
+        },
+        {
+          "layer": "offline",
+          "kind": "doc",
+          "ref": "at-validate/README.md",
+          "note": "README 记录入口参数、规则覆盖与返回结构"
+        }
+      ],
+      "limitations": [
+        "仅完成离线逻辑自测与单机 AutoCAD 临时文档回归；ZWCAD/GStarCAD/BricsCAD 与大型真实项目图纸未验证",
+        "规则为确定性一致性复核，不替代专业审图；真实语义事实需由 at-digital/mcp-server 抽取后传入"
+      ],
+      "to_verify": [
+        "在 ZWCAD/GStarCAD/BricsCAD 临时图纸执行 at-validate:ai-review-facts 回归",
+        "用真实项目语义事实与 ai-governance-check 合并场景归档真机证据"
       ],
       "verification_layer": [
         "offline"

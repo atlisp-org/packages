@@ -10,7 +10,7 @@
   p1 p2 底边起终点；thk 板厚(缺省18)；kind 材料：
   wood=实木(STITCH) / ply=多层板(细STITCH) / solid=实心(SOLID)。"
   "成功返回图元名表，失败返回 nil"
-  "示例: (at-interior:ai-sec-wood '(0 0) '(1200 0) 18 \"ply\")"
+  "(at-interior:ai-sec-wood '(0 0) '(1200 0) 18 \"ply\")"
   (if (or (null p1) (null p2))
     (progn (princ "\n缺少起点或终点") nil)
     (progn
@@ -45,9 +45,9 @@
 
 (defun at-interior:ai-sec-glass (p1 p2 typ / ents)
   "玻璃截面：单片6mm 或 双片6+6(片间空腔14)。
-  p1 p2 底边起终点；typ 1=单片(缺省) / 2=双片。SLANT 斜纹填充。"
+  p1 p2 底边起终点；typ 1=单片(缺省) / 2=双片。ANSI31 斜纹填充。"
   "成功返回图元名表，失败返回 nil"
-  "示例: (at-interior:ai-sec-glass '(0 0) '(1500 0) 2)"
+  "(at-interior:ai-sec-glass '(0 0) '(1500 0) 2)"
   (if (or (null p1) (null p2))
     (progn (princ "\n缺少起点或终点") nil)
     (progn
@@ -81,7 +81,7 @@
   "石材截面：石板矩形(SAND)+背面挂件(30短线+r5圆，自 x=50 起均布)。
   p1 p2 底边起终点；thk 石板厚(缺省20)；hanger-gap 挂件间距(缺省600)。"
   "成功返回图元名表，失败返回 nil"
-  "示例: (at-interior:ai-sec-stone '(0 0) '(800 0) 20 600)"
+  "(at-interior:ai-sec-stone '(0 0) '(800 0) 20 600)"
   (if (or (null p1) (null p2))
     (progn (princ "\n缺少起点或终点") nil)
     (progn
@@ -122,7 +122,7 @@
   plate: a=板厚(缺省10)；i/h: a=总高(缺省200) b=翼缘宽(缺省100)
   c=翼缘厚(缺省10) d=腹板厚(缺省6)。"
   "成功返回图元名表，失败返回 nil"
-  "示例: (at-interior:ai-sec-steel '(0 0) '(200 0) \"h\" 200 100 10 6)"
+  "(at-interior:ai-sec-steel '(0 0) '(200 0) \"h\" 200 100 10 6)"
   (if (or (null p1) (null p2))
     (progn (princ "\n缺少起点或终点") nil)
     (progn
@@ -172,7 +172,7 @@
   "钢框截面：外框矩形+内矩形+环带 SOLID 填充（框腿厚 leg）。
   p1 p2 底边起终点；height 框高(缺省150)；leg 框腿厚(缺省8)。"
   "成功返回图元名表，失败返回 nil"
-  "示例: (at-interior:ai-sec-steel-frame '(0 0) '(1500 0) 150 8)"
+  "(at-interior:ai-sec-steel-frame '(0 0) '(1500 0) 150 8)"
   (if (or (null p1) (null p2))
     (progn (princ "\n缺少起点或终点") nil)
     (progn
@@ -217,7 +217,7 @@
   p1 p2 底边(地线)起终点；thk 石板厚(缺省20)；gap C型钢与石板间隙
   (缺省20)；c-int C型钢间距(缺省1000)。"
   "成功返回图元名表，失败返回 nil"
-  "示例: (at-interior:ai-sec-stone-wall '(0 0) '(3000 0) 20 20 1000)"
+  "(at-interior:ai-sec-stone-wall '(0 0) '(3000 0) 20 20 1000)"
   (if (or (null p1) (null p2))
     (progn (princ "\n缺少起点或终点") nil)
     (progn

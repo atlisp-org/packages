@@ -8,7 +8,7 @@
 (defun at-stat:field-num-str (x)
   "数字转字段格式码中的紧凑字符串（整数不带小数点）。"
   "字符串；非数字返回空串"
-  "示例: (at-stat:field-num-str 0.0001) => \"0.0001\""
+  "(at-stat:field-num-str 0.0001) => \"0.0001\""
   (cond
    ((null x) "")
    ((= 'str (type x)) x)
@@ -21,7 +21,7 @@
 (defun at-stat:field-opt (opts key default / kn p res cn)
   "读取 alist 选项（支持符号/字符串键，大小写不敏感），未提供返回 default。"
   "任意值"
-  "示例: (at-stat:field-opt '((area-prec . 2)) 'area-prec 4) => 2"
+  "(at-stat:field-opt '((area-prec . 2)) 'area-prec 4) => 2"
   (setq kn (strcase (cond ((eq 'sym (type key)) (vl-symbol-name key))
                           ((eq 'str (type key)) key)
                           (t ""))))
@@ -39,7 +39,7 @@
   "规范化字段属性类型：area/length/layer/text/name/radius/custom。
   kind: 字符串或符号，支持中文别名（面积/长度/图层/内容/名称/半径）。"
   "字符串；未知返回 nil"
-  "示例: (at-stat:field-kind-normalize \"面积\") => \"area\""
+  "(at-stat:field-kind-normalize \"面积\") => \"area\""
   (setq s (strcase (cond ((null kind) "")
                          ((eq 'str (type kind)) (at-stat:trim kind))
                          ((eq 'sym (type kind)) (vl-symbol-name kind))
@@ -60,7 +60,7 @@
   "构造 FIELD 数值格式码：%lu2%pr<prec>（factor 非 1 时追加 %ct8[factor]）。
   prec: 小数位（nil/非法按 2）；factor: 单位换算系数（nil/1 不追加）。"
   "格式码字符串"
-  "示例: (at-stat:field-fmt 4 0.0001) => \"%lu2%pr4%ct8[0.0001]\""
+  "(at-stat:field-fmt 4 0.0001) => \"%lu2%pr4%ct8[0.0001]\""
   (setq p (if (and (numberp prec) (>= prec 0) (<= prec 8)) (fix prec) 2))
   (setq s (strcat "%lu2%pr" (itoa p)))
   (if (and (numberp factor) (/= factor 0.0) (/= factor 1.0))
@@ -72,7 +72,7 @@
   id: ObjectID 或对象 ID 字符串；prop: 属性名（如 Area/Length/Layer）；
   fmt: 格式码（如 %lu2%pr4%ct8[0.0001]，nil/空串为不指定格式）。"
   "FIELD 表达式字符串；参数无效返回 nil"
-  "示例: (at-stat:field-build \"12345\" \"Area\" \"%lu2%pr4\")"
+  "(at-stat:field-build \"12345\" \"Area\" \"%lu2%pr4\")"
   (setq ids (cond ((null id) "")
                   ((= 'str (type id)) id)
                   ((numberp id) (if (= id (fix id)) (itoa (fix id))
@@ -91,7 +91,7 @@
 (defun at-stat:field-objid (ent / obj doc util r)
   "取图元 ObjectID 字符串（供 FIELD 表达式 \\_ObjId 引用），失败返回 nil。"
   "字符串或 nil"
-  "示例: (at-stat:field-objid (car (entsel)))"
+  "(at-stat:field-objid (car (entsel)))"
   (if (and ent (= 'ename (type ent)))
       (progn
         (setq obj (vl-catch-all-apply 'vlax-ename->vla-object (list ent)))
@@ -120,7 +120,7 @@
 (defun at-stat:field-object-p (ent / typ)
   "判断图元是否为有效 ename。"
   "T 或 nil"
-  "示例: (at-stat:field-object-p (car (entsel)))"
+  "(at-stat:field-object-p (car (entsel)))"
   (and ent (= 'ename (type ent))
        (setq typ (entity:getdxf ent 0))
        (and (= 'str (type typ)) (/= "" typ))))
@@ -128,7 +128,7 @@
 (defun at-stat:field-prop-name (typ kind / t2)
   "按图元类型与字段类别选择 ActiveX/FIELD 属性名；不支持返回 nil。"
   "属性名字符串或 nil"
-  "示例: (at-stat:field-prop-name \"LWPOLYLINE\" \"area\") => \"Area\""
+  "(at-stat:field-prop-name \"LWPOLYLINE\" \"area\") => \"Area\""
   (setq t2 (strcase (if (= 'str (type typ)) typ "")))
   (cond
    ((= kind "area")
@@ -162,7 +162,7 @@
   radius-prec(4)、radius-factor(1.0)、prop（自定义属性名）、format（格式码）。
   返回: FIELD 表达式字符串；不支持该属性或取不到 ObjectID 返回 nil。"
   "字符串或 nil"
-  "示例: (at-stat:field-expr (car (entsel)) \"area\" '((area-prec . 4)))"
+  "(at-stat:field-expr (car (entsel)) \"area\" '((area-prec . 4)))"
   (setq k (at-stat:field-kind-normalize kind))
   (if (and k (at-stat:field-object-p ent))
       (progn
@@ -198,7 +198,7 @@
 (defun at-stat:field-layer (ent / l)
   "取图元图层名（缺省返回空串）。"
   "字符串"
-  "示例: (at-stat:field-layer (car (entsel)))"
+  "(at-stat:field-layer (car (entsel)))"
   (setq l (entity:getdxf ent 8))
   (if (= 'str (type l)) l ""))
 
@@ -210,7 +210,7 @@
   返回: (展示矩阵 字段单元格表)；字段单元格表为 ((行索引 列索引 FIELD表达式) ...)，
   行列索引按数据区 0 起算（不含标题行/表头行）；无有效图元返回 nil。"
   "列表 (矩阵 字段表) 或 nil"
-  "示例: (at-stat:field-table-data (at-stat:all-closed-ents) nil)"
+  "(at-stat:field-table-data (at-stat:all-closed-ents) nil)"
   (setq ents (at-stat:to-ents ents))
   (setq area-f (at-stat:field-opt opts 'area-factor 0.0001)
         len-f (at-stat:field-opt opts 'len-factor 1.0)
@@ -251,7 +251,7 @@
   "绘制统计表并把字段单元格写入 FIELD 表达式（失败保留静态数值）。
   title/header/data/pt 同 at-stat:make-table；fields 见 field-table-data。"
   "表格 ename；失败返回 nil"
-  "示例: (at-stat:field-table-draw \"字段表\" '(\"编号\") '((\"1\")) nil '(0 0 0))"
+  "(at-stat:field-table-draw \"字段表\" '(\"编号\") '((\"1\")) nil '(0 0 0))"
   (if (null data)
       (progn (princ "\nat-stat: 无数据，未绘制字段表。") nil)
       (progn
@@ -285,7 +285,7 @@
   表格列：编号/类型/图层/面积/长度；图层/面积/长度列为 FIELD 表达式，
   修改源对象后执行 UPDATEFIELD/REGEN 自动刷新。"
   "表格 ename；未给图元/未给插入点/无有效图元/绘制表格失败时返回 nil；字段单元格写入失败仍返回表格（保留静态数值）"
-  "示例: (at-stat:ai-field-table (at-stat:all-closed-ents) '(0 0 0) nil)"
+  "(at-stat:ai-field-table (at-stat:all-closed-ents) '(0 0 0) nil)"
   (setq ents (at-stat:to-ents ents))
   (if (or (null ents) (null pt))
       (progn (princ "\nat-stat: 缺少图元或插入点，未绘制字段表。") nil)

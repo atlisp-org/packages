@@ -630,7 +630,7 @@ name: 可选块名提示（ents 无法取得块名且该名称是已定义块时
 file: 输出 DWG 路径（自动补 .dwg 扩展名；目录不存在会创建）。
 成功返回导出路径，失败返回 nil 并 princ。"
   "字符串或 nil"
-  "(at-library:ai-export-symbol (ssget) nil \"D:/lib/门/双开门.dwg\")"
+  "(at-library:ai-export-symbol (ssget \"_X\") nil \"D:/lib/门/双开门.dwg\")"
   (setq path (at-library:collect-dwg-path file))
   (cond
    ((null path)

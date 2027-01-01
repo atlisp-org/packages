@@ -125,13 +125,11 @@
     (entity:make-line (list (+ x0 acc) y0 0.0) (list (+ x0 acc) y 0.0)))
   y)
 
-(defun at-library:bom (pt / rows headers colw hgt old n)
-  "在当前布局生成标准件明细表（序号/名称/规格/标准号/数量）。
-
-参数：pt 表格左上角点；返回数据行数
-示例：(at-library:bom (getpoint \"\\n明细表位置: \"))"
+(defun at-library:--bom-draw (pt / rows headers colw hgt old n)
+  "在当前布局按指定左上角点绘制标准件明细表，返回数据行数（无交互）。"
+  "integer"
+  "(at-library:--bom-draw '(0 0 0))"
   (require 'entity:*)
-  (if (null pt) (setq pt (getpoint "\n明细表位置: ")))
   (setq rows (at-library:--bom-rows))
   (cond
    ((null pt) (princ "\n已取消。") 0)
@@ -149,3 +147,12 @@
     (setq n (length rows))
     (princ (strcat "\n明细表已生成，共 " (itoa n) " 行。"))
     n)))
+
+(defun at-library:bom (pt / )
+  "在当前布局生成标准件明细表（序号/名称/规格/标准号/数量）。
+
+参数：pt 表格左上角点；返回数据行数
+示例：(at-library:bom (getpoint \"\\n明细表位置: \"))"
+  (require 'entity:*)
+  (if (null pt) (setq pt (getpoint "\n明细表位置: ")))
+  (at-library:--bom-draw pt))

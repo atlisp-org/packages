@@ -21,6 +21,7 @@
 | 深度抽取（图层/块/Xref/图签/标注/文字） | `at-digital:ai-extract` / `ai-export-rich`（extract.lsp） | ✅ 2026-12-25 |
 | 数据质量评分 | `at-digital:quality-summary` / `ai-quality-summary` / `quality-check`（quality.lsp） | ✅ 2026-12-25 |
 | 数据质量检查（含重复块） | `at-digital:--duplicate-block-issues` / `quality-summary`（quality.lsp） | ✅ 2026-12-28 |
+| 语义事实抽取（rooms/doors/windows/grids + 证据/复核） | `at-digital:ai-extract`（semantics）/ `at-digital:derive-semantics`（extract.lsp） | ✅ 2027-01-01 |
 | 目录批量导出 | `at-digital:ai-export-dir` / `batch-export`（batch.lsp） | ✅ 2026-12-25 |
 | UTF-8 JSON 输出 | `at-digital:open-write`（digital.lsp） | ✅ 2026-12-25 |
 | 数字化竣工交付包 + 校验 | `at-digital:ai-handover-build` / `ai-handover-verify`（handover.lsp） | ✅ 2026-12-25 |
@@ -103,3 +104,19 @@
   （坐标按 `@digital:quality-dup-tol`（默认 `1e-4`）取整比较），每条重复插入记一条 issue，
   默认权重 `duplicate-block=3`，旧有 `LAYER-NAME`/`EMPTY-ATTR`/`UNKNOWN-BLOCK`/`PROXY`
   及评分公式/返回结构保持不变。
+
+### DV-P0-1 语义事实抽取（2027-01-01）
+
+- `ai-extract` 追加可选 `semantics`（`atlisp.digital.semantics.v1`）与顶层 `review_items`：
+  - `rooms`：ROOM/SPACE/WALL/AREA/房间/墙/空间 图层的闭合多段线/圆，名称取 bbox 内非数值
+    TEXT/MTEXT（优先靠近中心），`area/bbox/confidence/source_handles(边界+名称文字)`；
+  - `doors/windows`：INSERT 按图层（DOOR/WINDOW/门窗）与块名/属性（`M1021`/`C1515`/`DOOR`）保守识别，
+    宽度取属性或编号前两位×100（`width_source=attribute|block_name`），关联最小包含面积房间；
+  - `grids`：GRID/AXIS/轴网/轴线 图层正交 LINE + 附近短轴号文字（轴号不重复分配），
+    记录 `direction/coordinate/name/source_handles`；
+  - 证据不足（缺名称/缺宽度/未归属房间/缺轴号）不臆造，写入 `review_items`
+    （`path/kind/handle/reason/confidence/suggestion`）；未命中规则的块/线不输出。
+- 纯推导 `at-digital:derive-semantics` 接收规范化图元记录，`scripts/test_digital_semantics.py`
+  用 SBCL 离线回归 87 项断言 + 旧 `atlisp.digital.v1` 字段/示例兼容校验；隐私脱敏覆盖语义名称/图层。
+- 未验证范围：真机 CAD 端 `--sem-prim` 的 ActiveX 包围盒与门窗外形几何（结果退化为插入点）
+  未在本次离线测试中覆盖，需 CAD 实测。

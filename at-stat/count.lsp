@@ -8,7 +8,7 @@
 (defun at-stat:layer-ents (layers / ss)
   "取模型空间指定图层的图元（layers: 图层名列表，nil = 全部图层）。"
   "图元列表"
-  "示例: (at-stat:layer-ents '(\"WALL\" \"DOOR\"))"
+  "(at-stat:layer-ents '(\"WALL\" \"DOOR\"))"
   (if (null string:from-list) (require 'string:*))
   (setq ss (ssget "x"
                   (list (cons 8
@@ -21,7 +21,7 @@
   "块统计数据：按块名汇总 INSERT（数量 + 合并外尺寸）。
   ents: INSERT 图元列表。"
   "二维矩阵: ((名称 数量 尺寸WxH) ...)，按数量降序"
-  "示例: (at-stat:block-data (at-stat:pick-ents \"选: \" '((0 . \"INSERT\"))))"
+  "(at-stat:block-data (at-stat:pick-ents \"选: \" '((0 . \"INSERT\"))))"
   (if (null block:get-effectivename) (require 'block:*))
   (setq res nil)
   (foreach ent ents
@@ -43,7 +43,7 @@
   "文字统计数据：按内容汇总 TEXT/MTEXT（数量/样式/字高）。
   ents: 文字图元列表。"
   "二维矩阵: ((内容 数量 样式 字高) ...)，按数量降序"
-  "示例: (at-stat:text-data (at-stat:pick-ents \"选: \" '((0 . \"TEXT,MTEXT\"))))"
+  "(at-stat:text-data (at-stat:pick-ents \"选: \" '((0 . \"TEXT,MTEXT\"))))"
   (if (null text:get-mtext) (require 'text:*))
   (setq res nil)
   (foreach ent ents
@@ -67,7 +67,7 @@
   "同形状统计数据：按类型(面积/长度) + 尺寸(面积值或长度值)汇总。
   ents: 图元列表；tol: 分组容差（0 或 nil = 精确）。"
   "二维矩阵: ((类型 尺寸 数量) ...)，按数量降序"
-  "示例: (at-stat:shape-data (at-stat:pick-ents \"选: \" '((0 . \"*\"))) 0.1)"
+  "(at-stat:shape-data (at-stat:pick-ents \"选: \" '((0 . \"*\"))) 0.1)"
   (setq res nil)
   (foreach ent ents
     (cond
@@ -93,7 +93,7 @@
   "长度分层数据：按图层汇总线型实体长度。
   layers: 图层名列表，nil = 全部图层。"
   "二维矩阵: ((图层 长度) ...)，按长度降序"
-  "示例: (at-stat:length-by-layer '(\"WALL\"))"
+  "(at-stat:length-by-layer '(\"WALL\"))"
   (setq res nil)
   (foreach ent (at-stat:layer-ents layers)
     (if (setq dim (at-stat:ent-length ent))
@@ -108,7 +108,7 @@
   "面积分层数据：按图层汇总封闭实体面积 × 换算系数。
   layers: 图层名列表，nil = 全部；factor: 换算系数（nil = 0.0001，即 mm2→m2）。"
   "二维矩阵: ((图层 面积) ...)，按面积降序"
-  "示例: (at-stat:area-by-layer nil 1.0)"
+  "(at-stat:area-by-layer nil 1.0)"
   (if (null factor) (setq factor 0.0001))
   (setq res nil)
   (foreach ent (at-stat:layer-ents layers)
@@ -127,7 +127,7 @@
 (defun at-stat:split-str (str sep / i pos res seg)
   "按分隔符（单字符）分割字符串，跳过空段。"
   "字符串列表"
-  "示例: (at-stat:split-str \"a,b, c ,\" \",\") => (\"a\" \"b\" \"c\")"
+  "(at-stat:split-str \"a,b, c ,\" \",\") => (\"a\" \"b\" \"c\")"
   (if (or (null str) (= 0 (strlen str)))
       nil
       (progn
@@ -146,7 +146,7 @@
 (defun at-stat:pick-layers (/ str)
   "交互输入图层名（逗号分隔；空 = 全部图层；Esc = 取消）。"
   "图层名列表；取消返回 nil"
-  "示例: (at-stat:pick-layers)"
+  "(at-stat:pick-layers)"
   (setq str (getstring t "\n输入图层名(逗号分隔, 空=全部): "))
   (if str
       (at-stat:split-str str ",")
@@ -232,7 +232,7 @@
   ss: 选择集或 INSERT 图元列表；top-n: 只取前 n（nil = 全部）；
   out-file: 输出文件路径（.csv/.xlsx，nil = 不写文件）。"
   "二维矩阵 ((名称 数量 尺寸WxH) ...)；无数据返回 nil。"
-  "示例: (at-stat:ai-block-list (ssget \"x\" '((0 . \"INSERT\"))) 10 \"d:/blk.csv\")"
+  "(at-stat:ai-block-list (ssget \"x\" '((0 . \"INSERT\"))) 10 \"d:/blk.csv\")"
   (setq ents (at-stat:to-ents ss))
   (if ents
       (progn
@@ -249,7 +249,7 @@
   "AI 调用入口：文字统计表（TEXT/MTEXT 按内容汇总），无交互、不弹窗。
   ss: 选择集或文字图元列表；out-file: 输出文件路径（nil = 不写文件）。"
   "二维矩阵 ((内容 数量 样式 字高) ...)；无数据返回 nil。"
-  "示例: (at-stat:ai-text-list (ssget \"x\" '((0 . \"TEXT,MTEXT\"))) \"d:/txt.csv\")"
+  "(at-stat:ai-text-list (ssget \"x\" '((0 . \"TEXT,MTEXT\"))) \"d:/txt.csv\")"
   (setq ents (at-stat:to-ents ss))
   (if ents
       (progn
@@ -264,7 +264,7 @@
   "AI 调用入口：同形状统计（按类型 + 尺寸汇总），无交互、不弹窗。
   ss: 选择集或图元列表；tol: 分组容差（0 = 精确）。"
   "二维矩阵 ((类型 尺寸 数量) ...)；无数据返回 nil。"
-  "示例: (at-stat:ai-shape-list (ssget \"x\" '((0 . \"*\"))) 0.1)"
+  "(at-stat:ai-shape-list (ssget \"x\" '((0 . \"*\"))) 0.1)"
   (setq ents (at-stat:to-ents ss))
   (if ents
       (at-stat:shape-data ents (if (and (numberp tol) tol) (and (numberp tol) tol) 0.0))
@@ -274,7 +274,7 @@
   "AI 调用入口：长度分层统计（按图层汇总线型实体长度），无交互、不弹窗。
   layers: 图层名列表（nil = 全部图层）；out-file: 输出文件路径（nil = 不写文件）。"
   "二维矩阵 ((图层 长度) ...)；无数据返回 nil。"
-  "示例: (at-stat:ai-total-length '(\"WALL\") nil)"
+  "(at-stat:ai-total-length '(\"WALL\") nil)"
   (setq data (at-stat:length-by-layer layers))
   (if (and out-file data)
       (at-stat:write-table-file (cons '("图层" "长度") data) out-file))
@@ -285,7 +285,7 @@
   layers: 图层名列表（nil = 全部）；factor: 换算系数（nil = 0.0001）；
   out-file: 输出文件路径（nil = 不写文件）。"
   "二维矩阵 ((图层 面积) ...)；无数据返回 nil。"
-  "示例: (at-stat:ai-by-layer-area nil 1.0 \"d:/area.csv\")"
+  "(at-stat:ai-by-layer-area nil 1.0 \"d:/area.csv\")"
   (setq data (at-stat:area-by-layer layers factor))
   (if (and out-file data)
       (at-stat:write-table-file (cons '("图层" "面积") data) out-file))

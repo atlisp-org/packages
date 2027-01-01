@@ -3,7 +3,7 @@
         (:FULL-NAME . "统计表格")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.0.16")
+        (:VERSION . "0.0.17")
         (:LOCALE . "CHS")
         (:CATEGORY . "Common")
         (:REQUIRED . "base")

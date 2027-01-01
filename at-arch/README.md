@@ -470,10 +470,10 @@ C(%) = (A窗 / A地) × τ × θ × η × 100
 |------|------|------|
 | `at-arch:ai-arch-plan` | `spec pt` | 按轴网/墙/房间/门窗/楼梯参数一次生成完整平面、尺寸链、编号、指北针与门窗表（实体写 `AT_ARCH` XDATA），返回结果 alist |
 | `at-arch:ai-arch-drawing` | `spec pt` | `ai-arch-plan` 的别名入口 |
-| `at-arch:ai-arch-plan-facts` | `sel` | 从图元 XDATA/几何回读核心语义 facts（rooms/doors/windows/axes/grid/dimensions/tables/source_links） |
-| `at-arch:ai-arch-plan-check` | `spec facts threshold` | 对比期望与回读 facts 计算 recall/precision，默认阈值 0.9 |
+| `at-arch:ai-arch-plan-facts` | `sel` | 从图元 XDATA/几何回读核心语义 facts（rooms/doors/windows/axes/grid/dimensions/tables/source_links）；每个语义对象附 `confidence`/`source_link`/`source_handles`，返回 `review_items`（缺来源链接或低置信）、`confidence_stats`、`coverage`、`review_threshold` |
+| `at-arch:ai-arch-plan-check` | `spec facts threshold` | 对比期望与回读 facts 计算 recall/precision（默认阈值 0.9），并按 room/door/window 输出 `diffs`（missing/extra/attribute + 证据 handle）、`diff_counts`、`review_items`、`confidence_stats`、`coverage` 与 `source_coverage`；低置信阈值可用 spec 的 `review-threshold`/`confidence-threshold` 或 `at-arch:*plan-review-threshold*`（默认 0.7）配置 |
 | `at-arch:ai-arch-dim-check` | `facts` | 校验尺寸链、轴网间距、标注文字与门窗表宽高跨视图一致 |
-| `at-arch:ai-arch-selftest` | 无 | 生成最小平面、回读校验后清理图元，返回 ok/recall/precision/dim_ok |
+| `at-arch:ai-arch-selftest` | 无 | 生成最小平面、回读校验后清理图元，返回 ok/recall/precision/diffs/review_items/confidence_mean/source_coverage/dim_ok |
 
 ```lisp
 (setq r (at-arch:ai-arch-plan
@@ -485,4 +485,17 @@ C(%) = (A窗 / A地) × τ × θ × η × 100
                                           (cons "cx" 1200) (cons "cy" 0)
                                           (cons "width" 1000) (cons "height" 2100)))))
           '(0 0 0)))
+;; 回读与差异明细校验（离线/无交互调用）
+(setq facts (at-arch:ai-arch-plan-facts nil))
+(setq chk (at-arch:ai-arch-plan-check spec facts 0.9))
+;; chk 兼容旧字段 ok/recall/precision/threshold/metrics/mismatches，
+;; 新增 diffs（type/status/key/handle/fields）、review_items、coverage 等
+```
+低置信/缺来源复核示例（阈值可配置）：
+
+```lisp
+(setq at-arch:*plan-review-threshold* 0.8)
+(setq chk (at-arch:ai-arch-plan-check
+            (append spec (list (cons "review-threshold" 0.8) (cons "confidence-threshold" 0.8)))
+            nil 0.9))
 ```

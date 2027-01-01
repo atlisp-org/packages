@@ -483,12 +483,67 @@
                         (list (cons "mode" "text") (cons "rows" data))))))
   res)
 
+(defun @wsad:ai-demo-spec ()
+  "AI 入口：返回一套可直接生成给排水施工图的示例 spec（标准层平面+系统图+设备表）。
+包含 3×3 轴网、6 个设备/洁具节点（生活水泵/水箱/洗手盆/地漏/雨水斗）与 5 条管线。"
+  "alist"
+  "(@wsad:ai-demo-spec)"
+  (list
+   (cons "discipline" "plumb")
+   (cons "project" "DEMO-L1")
+   (cons "grid" (list (cons "id" "G1")
+                      (cons "origin" '(0 0))
+                      (cons "x" '(3600 3600 3600))
+                      (cons "y" '(3300 3300 3300))))
+   (cons "nodes" (list
+                  (list (cons "id" "TANK1") (cons "type" "EQUIPMENT")
+                        (cons "name" "生活水箱") (cons "model" "V=12m3")
+                        (cons "system" "JW") (cons "qty" 1)
+                        (cons "floor" 1) (cons "x" 1000) (cons "y" 5000))
+                  (list (cons "id" "WP1") (cons "type" "EQUIPMENT")
+                        (cons "name" "生活水泵") (cons "model" "ISG50")
+                        (cons "system" "JW") (cons "qty" 1)
+                        (cons "floor" 1) (cons "x" 1800) (cons "y" 1800))
+                  (list (cons "id" "F1") (cons "type" "FIXTURE")
+                        (cons "name" "洗手盆") (cons "model" "P-01")
+                        (cons "system" "JW") (cons "qty" 2)
+                        (cons "floor" 1) (cons "x" 5400) (cons "y" 4800))
+                  (list (cons "id" "F2") (cons "type" "FIXTURE")
+                        (cons "name" "洗手盆") (cons "model" "P-01")
+                        (cons "system" "JW") (cons "qty" 2)
+                        (cons "floor" 1) (cons "x" 9000) (cons "y" 4800))
+                  (list (cons "id" "D1") (cons "type" "FIXTURE")
+                        (cons "name" "地漏") (cons "model" "DN50")
+                        (cons "system" "YL") (cons "qty" 2)
+                        (cons "floor" 1) (cons "x" 7200) (cons "y" 2400))
+                  (list (cons "id" "R1") (cons "type" "FIXTURE")
+                        (cons "name" "雨水斗") (cons "model" "DN100")
+                        (cons "system" "YL") (cons "qty" 1)
+                        (cons "floor" 1) (cons "x" 10800) (cons "y" 6600))))
+   (cons "edges" (list
+                  (list (cons "id" "E1") (cons "type" "PIPE")
+                        (cons "system" "JW") (cons "from" "TANK1")
+                        (cons "to" "WP1") (cons "size" "DN100"))
+                  (list (cons "id" "E2") (cons "type" "PIPE")
+                        (cons "system" "JW") (cons "from" "WP1")
+                        (cons "to" "F1") (cons "size" "DN50")
+                        (cons "pts" '((1800 1800) (5400 1800) (5400 4800))))
+                  (list (cons "id" "E3") (cons "type" "PIPE")
+                        (cons "system" "JW") (cons "from" "F1")
+                        (cons "to" "F2") (cons "size" "DN32"))
+                  (list (cons "id" "E4") (cons "type" "DRAIN")
+                        (cons "system" "YL") (cons "from" "D1")
+                        (cons "to" "R1") (cons "size" "DN100"))
+                  (list (cons "id" "E5") (cons "type" "DRAIN")
+                        (cons "system" "YL") (cons "from" "F2")
+                        (cons "to" "D1") (cons "size" "DN75"))))))
+
 (defun @wsad:ai-mep-plan (spec pt / r)
   "AI 入口：按 spec 生成机电平面图（轴网/MEP 设备/管线 + XDATA 关系）。
 spec 为字符串键 alist：discipline/project/grid/nodes/edges。
 返回 alist（plan/degraded/grid/records）；spec 为空返回 nil。"
   "alist / nil"
-  "(@wsad:ai-mep-plan spec '(0 0 0))"
+  "(@wsad:ai-mep-plan (@wsad:ai-demo-spec) '(0 0 0))"
   (if (null spec)
       (progn (princ "\n[wsad] spec 为空，无法生成平面。") nil)
     (progn
@@ -498,7 +553,7 @@ spec 为字符串键 alist：discipline/project/grid/nodes/edges。
 (defun @wsad:ai-mep-system (spec pt / r)
   "AI 入口：按 spec 生成系统图 + 设备表，返回 alist（system/table/degraded）。"
   "alist / nil"
-  "(@wsad:ai-mep-system spec '(0 -12000 0))"
+  "(@wsad:ai-mep-system (@wsad:ai-demo-spec) '(0 -12000 0))"
   (if (null spec)
       (progn (princ "\n[wsad] spec 为空，无法生成系统图。") nil)
     (progn
@@ -511,7 +566,7 @@ spec 为字符串键 alist：discipline/project/grid/nodes/edges。
   "AI 入口：一条命令生成“平面 + 系统图/设备表”，并回读拓扑。返回 alist：
 plan/system/table/topology/degraded/grid。"
   "alist / nil"
-  "(@wsad:ai-mep-drawing spec '(0 0 0) '(0 -12000 0) '(16000 0 0))"
+  "(@wsad:ai-mep-drawing (@wsad:ai-demo-spec) '(0 0 0) '(0 -12000 0) '(16000 0 0))"
   (if (null spec)
       (progn (princ "\n[wsad] spec 为空，无法生成机电施工图。") nil)
     (progn
@@ -656,36 +711,16 @@ expected 为 nil 时以第一条 GRID 为基准；否则为 grid alist（origin/
             (cons "grids" out) (cons "mismatches" (reverse mism))))))
 
 (defun @wsad:ai-mep-selftest (/ spec res topo grid n m ok)
-  "AI 自测：生成最小给排水平面+系统图+设备表，回读拓扑并校验轴网，最后清理图元。"
+  "AI 自测：生成给排水平面+系统图+设备表，回读拓扑并校验轴网，最后清理图元。"
   "alist"
   "(@wsad:ai-mep-selftest)"
-  (setq spec (list
-              (cons "discipline" "plumb")
-              (cons "project" "SELFTEST")
-              (cons "grid" (list (cons "id" "G1")
-                                 (cons "origin" '(0 0))
-                                 (cons "x" '(3600 3600))
-                                 (cons "y" '(3300 3300))))
-              (cons "nodes" (list
-                             (list (cons "id" "WP1") (cons "type" "EQUIPMENT")
-                                   (cons "name" "生活水泵") (cons "model" "ISG50")
-                                   (cons "system" "JW") (cons "qty" 1)
-                                   (cons "floor" 1) (cons "x" 1000) (cons "y" 1000))
-                             (list (cons "id" "F1") (cons "type" "FIXTURE")
-                                   (cons "name" "洗手盆") (cons "model" "P-01")
-                                   (cons "system" "JW") (cons "qty" 2)
-                                   (cons "floor" 1) (cons "x" 6000) (cons "y" 4000))))
-              (cons "edges" (list
-                             (list (cons "id" "E1") (cons "type" "PIPE")
-                                   (cons "system" "JW") (cons "from" "WP1")
-                                   (cons "to" "F1") (cons "size" "DN50")
-                                   (cons "pts" '((1000 1000) (6000 1000) (6000 4000))))))))
-  (setq res (@wsad:ai-mep-drawing spec '(0 0 0) '(0 -12000 0) '(16000 0 0))
+  (setq spec (@wsad:ai-demo-spec)
+        res (@wsad:ai-mep-drawing spec '(0 0 0) '(0 -12000 0) '(16000 0 0))
         topo (cdr (assoc "topology" res))
         n (length (cdr (assoc "nodes" topo)))
         m (length (cdr (assoc "edges" topo)))
         grid (@wsad:ai-mep-grid-check nil)
-        ok (and (= n 2) (= m 1) (cdr (assoc "ok" grid))))
+        ok (and (= n 6) (= m 5) (cdr (assoc "ok" grid))))
   (foreach key '("plan" "system" "table")
     (foreach e (cdr (assoc key res))
       (if (and e (entget e)) (vl-catch-all-apply 'entdel (list e)))))

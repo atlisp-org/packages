@@ -32,7 +32,7 @@
 (defun at-stat:to-str (x)
   "任意值转字符串（表格/CSV 单元用），nil 变空串。"
   "字符串"
-  "示例: (at-stat:to-str 3.14159) => \"3.14159\""
+  "(at-stat:to-str 3.14159) => \"3.14159\""
   (cond ((null x) "")
         ((= 'str (type x)) x)
         ((numberp x) (rtos x 2 4))
@@ -42,7 +42,7 @@
   "数字格式化字符串（2 型小数，精度 prec，缺省 2 位）。
    临时将 DIMZIN 置 0，保证输出固定小数位尾零（如 1.0000 而非 1）。"
   "字符串"
-  "示例: (at-stat:fmt 3.14159 3) => \"3.142\""
+  "(at-stat:fmt 3.14159 3) => \"3.142\""
   (if (numberp num)
       (progn
         (setq p (if (and (numberp prec) (>= prec 0) (<= prec 8)) prec 2)
@@ -56,7 +56,7 @@
 (defun at-stat:take (lst n / res)
   "取列表前 n 项（n 为 nil 或 >= 长度时返回原列表）。"
   "列表"
-  "示例: (at-stat:take '(1 2 3 4) 2) => (1 2)"
+  "(at-stat:take '(1 2 3 4) 2) => (1 2)"
   (if (and (numberp n) (>= n 0) (< n (length lst)))
       (progn
         (setq res nil)
@@ -70,7 +70,7 @@
 (defun at-stat:chunk (lst n / res cur)
   "按每行 n 个把列表分块（最后一块可不足 n 个）。"
   "二维列表"
-  "示例: (at-stat:chunk '(1 2 3 4 5) 2) => ((1 2) (3 4) (5))"
+  "(at-stat:chunk '(1 2 3 4 5) 2) => ((1 2) (3 4) (5))"
   (setq res nil cur nil)
   (foreach x lst
     (setq cur (cons x cur))
@@ -86,7 +86,7 @@
 (defun at-stat:pline-verts (ent / res pt b d p)
   "取多段线（LWPOLYLINE/POLYLINE）顶点：((x y) . 凸度) 列表。"
   "顶点列表"
-  "示例: (at-stat:pline-verts (car (entsel)))"
+  "(at-stat:pline-verts (car (entsel)))"
   (cond
    ((= "LWPOLYLINE" (entity:getdxf ent 0))
     (progn
@@ -104,7 +104,7 @@
           (setq b (cdr x)))))
       (if pt
           (setq res (cons (cons (list (car pt) (cadr pt)) b) res)))
-      (reverse res))
+      (reverse res)))
    ((= "POLYLINE" (entity:getdxf ent 0))
     (progn
       (setq res nil
@@ -116,13 +116,13 @@
         (if (null b) (setq b 0.0))
         (setq res (cons (cons (list (car p) (cadr p)) b) res))
         (setq ent (entnext ent)))
-      (reverse res))
-   (t nil)))))
+      (reverse res)))
+   (t nil)))
 
 (defun at-stat:closed-p (ent / typ)
   "判断实体是否为封闭区域（闭合多段线/填充/实体/面域/闭合样条/整椭圆）。"
   "T 或 nil"
-  "示例: (at-stat:closed-p (car (entsel)))"
+  "(at-stat:closed-p (car (entsel)))"
   (if (and ent (= 'ename (type ent)))
       (progn
         (setq typ (entity:getdxf ent 0))
@@ -139,7 +139,7 @@
 (defun at-stat:lwpl-area (ent / vs n i p q pt1 pt2 b1 c r th seg area)
   "闭合多段线面积（含圆弧段，凸度公式，返回绝对值）。"
   "面积；未闭合返回 nil"
-  "示例: (at-stat:lwpl-area (car (entsel)))"
+  "(at-stat:lwpl-area (car (entsel)))"
   (if (not (at-stat:closed-p ent))
       nil
       (progn
@@ -171,7 +171,7 @@
 (defun at-stat:quad-area (p1 p2 p3 p4)
   "四边形面积（对角线叉积，返回绝对值）。"
   "面积"
-  "示例: (at-stat:quad-area '(0 0) (4 0) (4 3) (0 3)) => 12.0"
+  "(at-stat:quad-area '(0 0) (4 0) (4 3) (0 3)) => 12.0"
   (abs (* 0.5
           (- (* (- (car p2) (car p1)) (- (cadr p4) (cadr p1)))
              (* (- (car p4) (car p1)) (- (cadr p2) (cadr p1)))))))
@@ -179,7 +179,7 @@
 (defun at-stat:curve-area (ent / obj len n i pts p1 p2 area)
   "闭合曲线面积采样近似（鞋带公式，返回绝对值）。"
   "面积"
-  "示例: (at-stat:curve-area (car (entsel)))"
+  "(at-stat:curve-area (car (entsel)))"
   (setq obj (e2o ent)
         len (vlax-curve-getdistatparam obj (vlax-curve-getendparam obj))
         n 256 pts nil area 0.0 i 0)
@@ -199,7 +199,7 @@
 (defun at-stat:ent-area (ent / r)
   "封闭实体面积（闭合多段线/填充/实体/面域/闭合样条/整椭圆，绝对值）。"
   "面积；非封闭或出错返回 nil"
-  "示例: (at-stat:ent-area (car (entsel)))"
+  "(at-stat:ent-area (car (entsel)))"
   (cond
    ((null ent) nil)
    ((= 'str (type ent)) (if (setq ent (nameent ent))
@@ -229,7 +229,7 @@
 (defun at-stat:ent-length (ent / r)
   "线型实体长度（LINE/LWPOLYLINE/POLYLINE/ARC/CIRCLE/SPLINE/ELLIPSE）。"
   "长度；不支持的类型返回 nil"
-  "示例: (at-stat:ent-length (car (entsel)))"
+  "(at-stat:ent-length (car (entsel)))"
   (cond
    ((null ent) nil)
    ((= "LINE" (entity:getdxf ent 0))
@@ -246,7 +246,7 @@
 (defun at-stat:centroid (ent / b)
   "实体中心点：多段线用顶点形心，其他用包围盒中心。"
   "点坐标"
-  "示例: (at-stat:centroid (car (entsel)))"
+  "(at-stat:centroid (car (entsel)))"
   (cond
    ((or (= "LWPOLYLINE" (entity:getdxf ent 0))
         (= "POLYLINE" (entity:getdxf ent 0)))
@@ -262,7 +262,7 @@
 (defun at-stat:pt-in-poly (pt pts / i p1 p2 in)
   "2D 点是否在 2D 闭合点列内部（射线法）。"
   "T 或 nil"
-  "示例: (at-stat:pt-in-poly '(5 5) '((0 0) (10 0) (10 10) (0 10)))"
+  "(at-stat:pt-in-poly '(5 5) '((0 0) (10 0) (10 10) (0 10)))"
   (if (< (length pts) 3)
       nil
       (progn
@@ -285,7 +285,7 @@
 (defun at-stat:pt-in-ent-p (pt ent / pt2 ray far n)
   "点是否在封闭实体内部（2D 判定，取 X/Y 坐标）。"
   "T 或 nil"
-  "示例: (at-stat:pt-in-ent-p (getpoint) (car (entsel)))"
+  "(at-stat:pt-in-ent-p (getpoint) (car (entsel)))"
   (if (or (null ent) (not (at-stat:closed-p ent)))
       nil
       (progn
@@ -317,7 +317,7 @@
 (defun at-stat:all-closed-ents ( / ss)
   "取模型空间所有封闭区域实体。"
   "图元列表"
-  "示例: (at-stat:all-closed-ents)"
+  "(at-stat:all-closed-ents)"
   (setq ss (ssget "x"
                   '((0 . "LWPOLYLINE,POLYLINE,HATCH,SOLID,3DFACE,REGION,SPLINE,ELLIPSE"))))
   (vl-remove-if-not 'at-stat:closed-p (pickset:to-list ss)))
@@ -326,7 +326,7 @@
   "找包含点 pt 的闭合边界（取最内层，即面积最小者）。
   pt: 点；ents: 候选封闭实体列表，nil 时全图查找。"
   "边界 ename；未找到返回 nil"
-  "示例: (at-stat:find-boundary (getpoint) nil)"
+  "(at-stat:find-boundary (getpoint) nil)"
   (if (null ents)
       (setq ents (at-stat:all-closed-ents)))
   (setq best nil best-area nil)
@@ -344,7 +344,7 @@
 (defun at-stat:merge-box (b1 b2 / p1 p2)
   "合并两个包围盒 (p1 p2)。"
   "包围盒；入参为 nil 时返回另一个"
-  "示例: (at-stat:merge-box (entity:getbox e1 0) (entity:getbox e2 0))"
+  "(at-stat:merge-box (entity:getbox e1 0) (entity:getbox e2 0))"
   (if (null b1) b2
       (if (null b2) b1
           (progn
@@ -355,7 +355,7 @@
 (defun at-stat:box-size-str (box)
   "包围盒尺寸字符串 WxH（绘图单位）。"
   "字符串"
-  "示例: (at-stat:box-size-str '((0 0) (4 3))) => \"4.00x3.00\""
+  "(at-stat:box-size-str '((0 0) (4 3))) => \"4.00x3.00\""
   (if (null box)
       ""
       (strcat (at-stat:fmt (- (car (cadr box)) (car (car box))) 2)
@@ -365,7 +365,7 @@
 (defun at-stat:ensure-layer (name)
   "图层不存在则创建，并设为当前图层。"
   "T"
-  "示例: (at-stat:ensure-layer \"STAT\")"
+  "(at-stat:ensure-layer \"STAT\")"
   (if (null name)
       nil
       (progn
@@ -379,7 +379,7 @@
 (defun at-stat:ent-layer (ent layer / ed)
   "设置图元图层。"
   "T"
-  "示例: (at-stat:ent-layer (car (entsel)) \"0\")"
+  "(at-stat:ent-layer (car (entsel)) \"0\")"
   (if (and ent layer (/= (entity:getdxf ent 8) layer))
       (progn
         (setq ed (entget ent))
@@ -393,7 +393,7 @@
   "在图中绘制统计表（基于 table:make）。
   title: 标题；header: 表头列表；data: 二维矩阵；pt: 插入点。"
   "表格 ename；data 为空返回 nil"
-  "示例: (at-stat:make-table \"统计\" '(\"名称\" \"数量\") '((\"A\" 3)) '(0 0 0))"
+  "(at-stat:make-table \"统计\" '(\"名称\" \"数量\") '((\"A\" 3)) '(0 0 0))"
   (if (null data)
       (progn (princ "\nat-stat: 无数据，未绘制表格。") nil)
       (progn
@@ -410,7 +410,7 @@
   "二维表写入 CSV 文件（第一行作表头）。
   data: 二维矩阵（数字/字符串）；file: 路径。"
   "成功返回文件路径，失败返回 nil"
-  "示例: (at-stat:to-csv '((\"A\" 1)) \"d:/stat.csv\")"
+  "(at-stat:to-csv '((\"A\" 1)) \"d:/stat.csv\")"
   (defun *error* (msg)
     (if (and fp (eq 'int (type fp))) (close fp))
     (princ (strcat "\nat-stat: 写 CSV 失败: " msg))
@@ -431,7 +431,7 @@
 (defun at-stat:ext (file / ext)
   "取文件扩展名（大写，不含点）。"
   "字符串；无扩展名返回 nil"
-  "示例: (at-stat:ext \"a/b.CSV\") => \"CSV\""
+  "(at-stat:ext \"a/b.CSV\") => \"CSV\""
   (setq ext (if (stringp file) (vl-filename-extension file) nil))
   (if (and ext (> (strlen ext) 1))
       (strcase (substr ext 2))
@@ -440,7 +440,7 @@
 (defun at-stat:excel-col (i)
   "Excel 列号转列字母（1=A，26=Z，27=AA）。"
   "字符串"
-  "示例: (at-stat:excel-col 27) => \"AA\""
+  "(at-stat:excel-col 27) => \"AA\""
   (if (<= i 26)
       (chr (+ 64 i))
       (strcat (at-stat:excel-col (/ (1- i) 26))
@@ -450,7 +450,7 @@
 (defun at-stat:excel-set-row (xl row rownum / addr)
   "把一行（列表）写入 Excel 指定行。"
   "T"
-  "示例: (at-stat:excel-set-row xl '(\"A\" 1) 1)"
+  "(at-stat:excel-set-row xl '(\"A\" 1) 1)"
   (setq addr (strcat (at-stat:excel-col 1) (itoa rownum)))
   (if (> (length row) 1)
       (setq addr (strcat addr ":" (at-stat:excel-col (length row)) (itoa rownum))))
@@ -461,7 +461,7 @@
   "用 Excel COM 写二维表到 xlsx（需安装 Excel，Excel 后台运行）。
   data: 二维矩阵；file: 路径。"
   "成功返回文件路径，失败返回 nil"
-  "示例: (at-stat:write-xlsx '((\"A\" 1)) \"d:/stat.xlsx\")"
+  "(at-stat:write-xlsx '((\"A\" 1)) \"d:/stat.xlsx\")"
   (defun *error* (msg)
     (if xl (vl-catch-all-apply 'vlax-release-object (list xl)))
     (princ (strcat "\nat-stat: 写 Excel 失败: " msg))
@@ -486,7 +486,7 @@
   "二维表写文件：.csv 写 CSV；其他扩展名优先 Excel COM，失败回退 CSV。
   data: 二维矩阵（第一行表头）；file: 路径。"
   "实际写入的文件路径；失败返回 nil"
-  "示例: (at-stat:write-table-file '((\"A\" 1)) \"d:/stat.xlsx\")"
+  "(at-stat:write-table-file '((\"A\" 1)) \"d:/stat.xlsx\")"
   (if (null data)
       (progn (princ "\nat-stat: 无数据，未写文件。") nil)
       (progn
@@ -512,20 +512,20 @@
 (defun at-stat:ss-ents (ss)
   "选择集转图元 ename 列表（ss 为 nil 返回空表）。"
   "图元列表"
-  "示例: (at-stat:ss-ents (ssget '((0 . \"*\"))))"
+  "(at-stat:ss-ents (ssget '((0 . \"*\"))))"
   (if ss (pickset:to-list ss) nil))
 
 (defun at-stat:pick-ents (msg filter / ss)
   "交互选择图元（ssget），返回 ename 列表，取消返回 nil。"
   "图元列表"
-  "示例: (at-stat:pick-ents \"选择图元: \" '((0 . \"*\")))"
+  "(at-stat:pick-ents \"选择图元: \" '((0 . \"*\")))"
   (setq ss (ssget filter))
   (if ss (pickset:to-list ss) nil))
 
 (defun at-stat:to-ents (x)
   "选择集(pickset)或列表转图元 ename 列表（其他返回 nil）。"
   "图元列表"
-  "示例: (at-stat:to-ents (ssget \"x\" '((0 . \"*\"))))"
+  "(at-stat:to-ents (ssget \"x\" '((0 . \"*\"))))"
   (cond
    ((null x) nil)
    ((eq 'pickset (type x)) (pickset:to-list x))
@@ -535,7 +535,7 @@
 (defun at-stat:trim (str)
   "去除字符串两端空白（空格/制表符/换行）。"
   "字符串"
-  "示例: (at-stat:trim \"  abc \") => \"abc\""
+  "(at-stat:trim \"  abc \") => \"abc\""
   (if (and str (= 'str (type str)))
       (vl-string-trim " \t\r\n" str)
       ""))
@@ -543,7 +543,7 @@
 (defun at-stat:str-replace (old new str / res i p)
   "把 str 中所有 old 替换为 new（精确匹配，未找到返回原串）。"
   "字符串"
-  "示例: (at-stat:str-replace \"a\" \"b\" \"abc\") => \"bbc\""
+  "(at-stat:str-replace \"a\" \"b\" \"abc\") => \"bbc\""
   (if (or (null str) (null old) (= 0 (strlen old))
           (null (vl-string-search old str)))
       str
@@ -559,7 +559,7 @@
 (defun at-stat:clean-text (str)
   "规范文字内容：换行符(\\n \\r \\P)转空格并去除两端空白。"
   "字符串"
-  "示例: (at-stat:clean-text \"a\\nb\") => \"a b\""
+  "(at-stat:clean-text \"a\\nb\") => \"a b\""
   (at-stat:trim
    (at-stat:str-replace "\P" " "
     (at-stat:str-replace "\r\n" " "

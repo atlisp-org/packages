@@ -10,7 +10,7 @@
   ents: 线型图元列表；prefix/suffix: 前后缀（nil = 无）；
   layer: 文字图层（nil = 当前图层）。"
   "((实体 长度 文字图元) ...) 列表"
-  "示例: (at-stat:mark-lengths (at-stat:pick-ents \"选: \" '((0 . \"LINE\"))) \"L=\" \"\" nil)"
+  "(at-stat:mark-lengths (at-stat:pick-ents \"选: \" '((0 . \"LINE\"))) \"L=\" \"\" nil)"
   (if (null entity:make-text) (require 'entity:*))
   (if (null curve:midpoint) (require 'curve:*))
   (setq res nil)
@@ -54,7 +54,7 @@
   ents: 线型图元列表（选择集或 ename 列表）；prefix: 前缀（nil = 无）；
   suffix: 后缀（nil = 无）；layer: 文字图层（nil = 当前图层）。"
   "((实体 长度 文字图元) ...) 列表；无线型实体返回 nil。"
-  "示例: (at-stat:ai-text-length (ssget \"x\" '((0 . \"LINE\"))) \"L=\" \"\" nil)"
+  "(at-stat:ai-text-length (ssget \"x\" '((0 . \"LINE\"))) \"L=\" \"\" nil)"
   (setq res (at-stat:mark-lengths (at-stat:to-ents ents) prefix suffix layer))
   (if res res nil))
 
@@ -63,7 +63,7 @@
 (defun at-stat:transpose (m / n res i r row)
   "二维矩阵转置（缺项补空串）。"
   "二维矩阵"
-  "示例: (at-stat:transpose '((1 2) (3 4) (5))) => ((1 3 5) (2 4 \"\"))"
+  "(at-stat:transpose '((1 2) (3 4) (5))) => ((1 3 5) (2 4 \"\"))"
   (if (null m)
       nil
       (progn
@@ -86,7 +86,7 @@
   两者皆 nil → 单行。
   返回: 文字内容二维矩阵。"
   "二维矩阵"
-  "示例: (at-stat:text2excel-data (at-stat:pick-ents \"选: \" '((0 . \"TEXT\"))) nil 5)"
+  "(at-stat:text2excel-data (at-stat:pick-ents \"选: \" '((0 . \"TEXT\"))) nil 5)"
   (if (null text:get-mtext) (require 'text:*))
   (setq lst nil)
   (foreach ent ents
@@ -121,7 +121,7 @@
 (defun at-stat:pick-file (msg / file)
   "交互选择保存文件（csv/xlsx），返回路径；取消返回 nil。"
   "字符串"
-  "示例: (at-stat:pick-file \"另存为:\")"
+  "(at-stat:pick-file \"另存为:\")"
   (setq file (getfiled msg (strcat (getvar "dwgprefix") "stat.")
                        "CSV 文件 (*.csv)|*.csv|Excel 文件 (*.xlsx)|*.xlsx|所有文件 (*.*)|*.*||"))
   (if file file nil))
@@ -154,7 +154,7 @@
   rows: 行数（cols 为 nil 时按列填充）；cols: 列数（rows 为 nil 时按行分行）；
   两者皆 nil → 单行。"
   "文字内容二维矩阵；无有效文字返回 nil。"
-  "示例: (at-stat:ai-text2excel (ssget \"x\" '((0 . \"TEXT\"))) \"d:/t.csv\" nil 5)"
+  "(at-stat:ai-text2excel (ssget \"x\" '((0 . \"TEXT\"))) \"d:/t.csv\" nil 5)"
   (setq data (at-stat:text2excel-data (at-stat:to-ents ents) rows cols))
   (if data
       (progn
@@ -168,7 +168,7 @@
   "安全计算文字数值表达式：仅允许 0-9 . + - * / ( ) 空格。
   str: 文字内容。"
   "数值；含其他字符或表达式非法返回 nil"
-  "示例: (at-stat:eval-txt-num \"1+2*3\") => 7.0"
+  "(at-stat:eval-txt-num \"1+2*3\") => 7.0"
   (if (null str)
       nil
       (progn
@@ -206,7 +206,7 @@
   ents: 文字图元列表；op: \"sum\" 求和 / \"prod\" 连乘（其他 = 求和）。
   返回: (结果值 有效个数)；无有效数值文字返回 nil。"
   "(数值 整数)"
-  "示例: (at-stat:cale-data (at-stat:pick-ents \"选: \" '((0 . \"TEXT\"))) \"sum\")"
+  "(at-stat:cale-data (at-stat:pick-ents \"选: \" '((0 . \"TEXT\"))) \"sum\")"
   (if (null text:get-mtext) (require 'text:*))
   (setq res 0.0 n 0 first t)
   (foreach ent ents
@@ -236,7 +236,7 @@
   ents: 文字图元列表；op: \"sum\"/\"prod\"；result-pt: 结果点（nil = 不绘制）；
   layer: 结果文字图层（nil = 当前图层）。"
   "(结果值 有效个数 结果文字图元或nil)；无有效数值文字返回 nil"
-  "示例: (at-stat:cale-mark (at-stat:pick-ents \"选: \" '((0 . \"TEXT\"))) \"sum\" nil nil)"
+  "(at-stat:cale-mark (at-stat:pick-ents \"选: \" '((0 . \"TEXT\"))) \"sum\" nil nil)"
   (if (null (setq d (at-stat:cale-data ents op)))
       (progn
         (princ "\nat-stat: 未找到有效数值文字。")
@@ -274,7 +274,7 @@
   ents: 文字图元列表（选择集或 ename 列表）；op: \"sum\" 求和 / \"prod\" 连乘；
   result-pt: 结果点（绘制结果文字，nil = 不绘制）。"
   "(结果值 有效个数 结果文字图元或nil)；无有效数值文字返回 nil。"
-  "示例: (at-stat:ai-cale-txt (ssget \"x\" '((0 . \"TEXT\"))) \"sum\" '(0 0 0))"
+  "(at-stat:ai-cale-txt (ssget \"x\" '((0 . \"TEXT\"))) \"sum\" '(0 0 0))"
   (setq d (at-stat:cale-mark (at-stat:to-ents ents) op result-pt nil))
   (if d d nil))
 
@@ -285,7 +285,7 @@
   ents: TEXT/MTEXT 图元列表。
   返回二维列表 ((内容 图层 样式 字高 X Y) ...)；无有效文字返回 nil。"
   "list 或 nil"
-  "示例: (at-stat:text-rows (at-stat:pick-ents \"选: \" '((0 . \"TEXT\"))))"
+  "(at-stat:text-rows (at-stat:pick-ents \"选: \" '((0 . \"TEXT\"))))"
   (if (null text:get-mtext) (require 'text:*))
   (setq res nil)
   (foreach ent ents
@@ -321,7 +321,7 @@
   keywords 为空表示全部命中。
   返回 t 或 nil。"
   "t 或 nil"
-  "示例: (at-stat:text-keyword-hit-p \"DN100\" '(\"dn\")) => T"
+  "(at-stat:text-keyword-hit-p \"DN100\" '(\"dn\")) => T"
   (if (null keywords)
       t
       (progn
@@ -339,7 +339,7 @@
   keywords: 关键字列表（nil=全部）；mode: \"include\"/\"exclude\"。
   返回 t 或 nil。"
   "t 或 nil"
-  "示例: (at-stat:text-row-pass-p '(\"DN100\" \"PIPE\" nil nil 0 0)
+  "(at-stat:text-row-pass-p '(\"DN100\" \"PIPE\" nil nil 0 0)
           '(\"PIPE\") '(\"DN\") \"include\") => T"
   (setq layer (nth 1 row) content (car row))
   (setq hit (if layers (if (member layer layers) t nil) t))
@@ -358,8 +358,7 @@
   mode: \"include\"（默认，任一关键字命中）/\"exclude\"（排除关键字）。
   返回二维矩阵（含表头：内容/图层/样式/字高/X/Y）；无数据返回 nil 且不写文件。"
   "list 或 nil"
-  "示例: (at-stat:ai-text-export (ssget \"x\" '((0 . \"TEXT\"))) \"d:/t.csv\"
-          '(\"PIPE\") '(\"DN\") \"include\")"
+  "(at-stat:ai-text-export (ssget \"x\" '((0 . \"TEXT\"))) \"d:/t.csv\" '(\"PIPE\") '(\"DN\") \"include\")"
   (setq rows (at-stat:text-rows (at-stat:to-ents ss)))
   (setq data nil)
   (foreach row rows

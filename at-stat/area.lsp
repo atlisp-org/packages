@@ -8,7 +8,7 @@
 (defun at-stat:hatch-perimeter (ent / ed inb cur start len s)
   "HATCH 周长：各边界路径直线段求和（凸度忽略，近似值）。"
   "周长；解析失败返回 nil"
-  "示例: (at-stat:hatch-perimeter (car (entsel)))"
+  "(at-stat:hatch-perimeter (car (entsel)))"
   (setq ed (entget ent) inb nil cur nil start nil len 0.0)
   (foreach s ed
     (cond
@@ -35,7 +35,7 @@
   "封闭实体周长：多段线/样条/圆/弧/椭圆用 vlax-curve；
   SOLID/3DFACE 按边求和；HATCH 按边界路径解析（近似）；REGION 尝试采样。"
   "周长；非封闭或出错返回 nil"
-  "示例: (at-stat:ent-perimeter (car (entsel)))"
+  "(at-stat:ent-perimeter (car (entsel)))"
   (if (not (at-stat:closed-p ent))
       nil
       (cond
@@ -64,7 +64,7 @@
   ents: 图元列表；factor: 换算系数（nil = 0.0001）；
   layer: 文字图层（nil = 当前图层）。"
   "((实体 面积 文字图元) ...) 列表"
-  "示例: (at-stat:mark-areas (at-stat:all-closed-ents) 0.0001 \"STAT\")"
+  "(at-stat:mark-areas (at-stat:all-closed-ents) 0.0001 \"STAT\")"
   (if (null factor) (setq factor 0.0001))
   (if (null entity:make-text) (require 'entity:*))
   (setq res nil)
@@ -102,7 +102,7 @@
   ents: 封闭实体列表（选择集或 ename 列表）；factor: 换算系数（nil = 0.0001）；
   layer: 文字图层（nil = 当前图层）。"
   "((实体 面积 文字图元) ...) 列表；无封闭实体返回 nil。"
-  "示例: (at-stat:ai-area-text (at-stat:all-closed-ents) 0.0001 \"STAT\")"
+  "(at-stat:ai-area-text (at-stat:all-closed-ents) 0.0001 \"STAT\")"
   (setq res (at-stat:mark-areas (at-stat:to-ents ents) factor layer))
   (if res res nil))
 
@@ -112,7 +112,7 @@
   "点选标面积：为每个点找包含它的闭合边界，在点处绘制面积文字（× factor）。
   pts: 点列表；factor: 换算系数（nil = 0.0001）；layer: 文字图层（nil = 当前）。"
   "((点 面积 边界图元 文字图元) ...) 列表"
-  "示例: (at-stat:mark-point-areas '((5000 4000)) 0.0001 nil)"
+  "(at-stat:mark-point-areas '((5000 4000)) 0.0001 nil)"
   (if (null factor) (setq factor 0.0001))
   (if (null entity:make-text) (require 'entity:*))
   (setq res nil)
@@ -150,7 +150,7 @@
   pts: 点列表（每点位于一个封闭区域内）；factor: 换算系数（nil = 0.0001）；
   layer: 文字图层（nil = 当前图层）。"
   "((点 面积 边界图元 文字图元) ...) 列表；未找到边界返回 nil。"
-  "示例: (at-stat:ai-point-area '((5000 4000) (9000 6000)) 0.0001 nil)"
+  "(at-stat:ai-point-area '((5000 4000) (9000 6000)) 0.0001 nil)"
   (setq res (at-stat:mark-point-areas pts factor layer))
   (if res res nil))
 
@@ -163,7 +163,7 @@
   openings: 洞口图元列表（LINE/曲线取长度，INSERT 取包围盒 X 宽），nil = 无洞口。
   返回: 二维矩阵 ((编号 面积 墙面面积) ... 洞口扣除行 合计行)。"
   "二维矩阵"
-  "示例: (at-stat:wall-area-data (at-stat:all-closed-ents) 3000 nil)"
+  "(at-stat:wall-area-data (at-stat:all-closed-ents) 3000 nil)"
   (if (null height) (setq height 3000.0))
   (setq res nil i 1)
   (foreach ent rooms
@@ -223,7 +223,7 @@
   "AI 调用入口：房间墙面面积统计（墙面面积=周长×层高），无交互、不弹窗。
   ents: 封闭房间图元列表（选择集或 ename 列表）；height: 层高（nil = 3000）。"
   "二维矩阵 ((房间编号 面积 墙面面积) ... 合计行)；无有效房间返回 nil。"
-  "示例: (at-stat:ai-wall-area (at-stat:all-closed-ents) 3000)"
+  "(at-stat:ai-wall-area (at-stat:all-closed-ents) 3000)"
   (setq data (at-stat:wall-area-data (at-stat:to-ents ents) height nil))
   (if data data nil))
 
@@ -233,7 +233,7 @@
   "归一化面积分摊方式：area 按面积比 / households 按户数比 / custom 自定义系数。
   mode: 字符串或符号，支持中文别名（面积比/户数比/自定义系数），nil/未知按 area。"
   "字符串 \"area\"/\"households\"/\"custom\""
-  "示例: (at-stat:area-mode-normalize \"户数比\") => \"households\""
+  "(at-stat:area-mode-normalize \"户数比\") => \"households\""
   (setq s (cond ((null mode) "")
                 ((eq 'str (type mode)) (strcase (at-stat:trim mode)))
                 ((eq 'sym (type mode)) (strcase (vl-symbol-name mode)))
@@ -250,7 +250,7 @@
 (defun at-stat:area-weight (weights idx / w)
   "取分摊基数列表 weights 的第 idx 项（缺省/非数/负数按 1.0）。"
   "数值"
-  "示例: (at-stat:area-weight '(2 3) 1) => 3"
+  "(at-stat:area-weight '(2 3) 1) => 3"
   (setq w (nth idx weights))
   (if (and (numberp w) (>= w 0.0)) w 1.0))
 
@@ -262,7 +262,7 @@
   分摊面积 = 原面积 + 分摊面积合计 × (本区域基数 / 基数合计)。
   返回: ((名称 面积 分摊面积) ... 合计行)；空输入、面积合计为 0 或基数合计为 0 返回 nil。"
   "二维矩阵或 nil"
-  "示例: (at-stat:area-alloc-rows '(("A" 100.0) ("B" 300.0)) 40.0 \"households\" '(1 3))"
+  "(at-stat:area-alloc-rows '(("A" 100.0) ("B" 300.0)) 40.0 \"households\" '(1 3))"
   (if (null shared-area) (setq shared-area 0.0))
   (if (null areas)
       nil
@@ -298,7 +298,7 @@
   weights: 与 pts 对齐的户数或系数列表（custom/households 模式使用，缺省按 1）。
   返回: 二维矩阵 ((编号 面积 分摊面积) ... 合计行)；未找到区域或基数合计 0 返回 nil。"
   "二维矩阵"
-  "示例: (at-stat:area-allocate-data '((5000 4000) (9000 6000)) 20.0 \"custom\" '(1 2))"
+  "(at-stat:area-allocate-data '((5000 4000) (9000 6000)) 20.0 \"custom\" '(1 2))"
   (if (null shared-area) (setq shared-area 0.0))
   (setq res nil wres nil i 1 idx 0)
   (foreach pt pts
@@ -322,7 +322,7 @@
   pts: 点列表（每个区域取一点）；shared-area: 分摊面积合计（nil = 0）。
   返回: 二维矩阵 ((编号 面积 分摊面积) ... 合计行)；未找到区域返回 nil。"
   "二维矩阵"
-  "示例: (at-stat:area-analyze-data '((5000 4000) (9000 6000)) 20.0)"
+  "(at-stat:area-analyze-data '((5000 4000) (9000 6000)) 20.0)"
   (at-stat:area-allocate-data pts shared-area "area" nil))
 
 (defun at-stat:area-analyze (/ pts shared mode weights i p w data pt title)
@@ -374,7 +374,7 @@
   zones: 点列表（每点位于一个封闭区域内）；shared-area: 分摊面积合计（nil = 0）；
   table: t = 在图纸左下角附近额外绘制表格。"
   "二维矩阵 ((编号 面积 分摊面积) ... 合计行)；未找到区域返回 nil。"
-  "示例: (at-stat:ai-area-analyze '((5000 4000) (9000 6000)) 20.0 nil)"
+  "(at-stat:ai-area-analyze '((5000 4000) (9000 6000)) 20.0 nil)"
   (setq data (at-stat:area-analyze-data zones shared-area))
   (if (and table data)
       (progn
@@ -421,7 +421,7 @@
 (defun at-stat:mmtj-str-cmp (a b / i n ca cb res sa sb)
   "字典序比较两字符串：a<b 返回 -1，相等 0，a>b 返回 1。"
   "整数 -1/0/1"
-  "示例: (at-stat:mmtj-str-cmp \"A\" \"B\") => -1"
+  "(at-stat:mmtj-str-cmp \"A\" \"B\") => -1"
   (setq sa (if (and a (= 'str (type a))) a "")
         sb (if (and b (= 'str (type b))) b "")
         n (min (strlen sa) (strlen sb))
@@ -442,7 +442,7 @@
   "归一化苗木属性标签参数：nil→nil；字符串→单标签列表；
   符号 all/t→'all（自动收集块上出现的全部属性）；列表→字符串标签列表（去空）。"
   "标签列表 / 'all / nil"
-  "示例: (at-stat:mmtj-tags-normalize \"规格\") => (\"规格\")"
+  "(at-stat:mmtj-tags-normalize \"规格\") => (\"规格\")"
   (cond
    ((null tags) nil)
    ((eq tags t) 'all)
@@ -464,7 +464,7 @@
 (defun at-stat:mmtj-attr-val (attrs tag / tn cn found)
   "从属性 alist 按标签取属性值（标签大小写不敏感，值去两端空白）；无此属性返回 \"\"。"
   "字符串"
-  "示例: (at-stat:mmtj-attr-val '((\"规格\" . \"Φ15\")) \"规格\") => \"Φ15\""
+  "(at-stat:mmtj-attr-val '((\"规格\" . \"Φ15\")) \"规格\") => \"Φ15\""
   (setq tn (strcase (if (and tag (= 'str (type tag))) tag "")))
   (foreach p attrs
     (if (and (consp p) (null found))
@@ -479,7 +479,7 @@
 (defun at-stat:mmtj-collect-tags (rows / res dup tag)
   "收集行数据中出现的全部属性标签（去重、保持首次出现顺序）。"
   "字符串列表"
-  "示例: (at-stat:mmtj-collect-tags '((\"香樟\" ((\"规格\" . \"Φ15\")))))"
+  "(at-stat:mmtj-collect-tags '((\"香樟\" ((\"规格\" . \"Φ15\")))))"
   (setq res nil)
   (foreach r rows
     (foreach p (cadr r)
@@ -500,7 +500,7 @@
   返回：tags 为 nil 时 ((名称 数量) ...)（按数量降序）；
         否则 ((名称 值1 ... 值n 数量) ...)（按块名+属性值字典序）。"
   "二维矩阵或 nil"
-  "示例: (at-stat:mmtj-group '((\"香樟\" ((\"规格\" . \"Φ15\")))) '(\"规格\"))"
+  "(at-stat:mmtj-group '((\"香樟\" ((\"规格\" . \"Φ15\")))) '(\"规格\"))"
   (setq real-tags (at-stat:mmtj-tags-normalize tags))
   (if (eq real-tags 'all)
       (setq real-tags (at-stat:mmtj-collect-tags rows)))
@@ -534,7 +534,7 @@
 (defun at-stat:mmtj-attrs (ent / e d res tag val)
   "读取 INSERT 的属性 alist（((标签 . 值) ...)），无属性或非 INSERT 返回 nil。"
   "属性 alist 或 nil"
-  "示例: (at-stat:mmtj-attrs (car (entsel)))"
+  "(at-stat:mmtj-attrs (car (entsel)))"
   (if (= "INSERT" (entity:getdxf ent 0))
       (progn
         (setq e (entnext ent))
@@ -552,7 +552,7 @@
 (defun at-stat:mmtj-area-row (label a ncol / blank i)
   "构造苗木表的面积追加行：首列 label、末列 a，中间以空串补足到 ncol 列。"
   "行列表"
-  "示例: (at-stat:mmtj-area-row \"指定面积\" 100.0 4) => (\"指定面积\" \"\" \"\" 100.0)"
+  "(at-stat:mmtj-area-row \"指定面积\" 100.0 4) => (\"指定面积\" \"\" \"\" 100.0)"
   (if (or (null ncol) (< ncol 2)) (setq ncol 2))
   (setq blank nil i 2)
   (while (< i ncol)
@@ -565,7 +565,7 @@
   tags: 属性标签列表（如 '(\"规格\" \"胸径\")，nil = 仅按块名，'all/t = 所有属性）。"
   "二维矩阵: 仅按名称时 ((名称 数量) ...)（数量降序）；
   按属性分组时 ((名称 规格... 数量) ...)（名称+属性字典序）"
-  "示例: (at-stat:mmtj-data '(\"香樟\" \"银杏\")) / (at-stat:mmtj-data nil '(\"规格\" \"胸径\"))"
+  "(at-stat:mmtj-data '(\"香樟\" \"银杏\")) / (at-stat:mmtj-data nil '(\"规格\" \"胸径\"))"
   (if (null block:get-effectivename) (require 'block:*))
   (setq rows nil)
   (foreach ent (at-stat:ss-ents (ssget "x" '((0 . "INSERT"))))
@@ -620,7 +620,7 @@
   "二维矩阵；仅按名称时 ((名称 数量) ...)；按属性分组时
    ((名称 规格... 数量) ...)；追加指定面积行时首列\"指定面积\"、末列面积；
    无数据返回 nil。"
-  "示例: (at-stat:ai-mmtj '(\"香樟\" \"银杏\") nil '((attrs . (\"规格\" \"胸径\"))))"
+  "(at-stat:ai-mmtj '(\"香樟\" \"银杏\") nil '((attrs . (\"规格\" \"胸径\"))))"
   (setq tags (at-stat:mmtj-tags-normalize (at-stat:--ap-opt opts 'attrs nil))
         data (at-stat:mmtj-data blk-names tags))
   (if (and area-ent (at-stat:closed-p area-ent)

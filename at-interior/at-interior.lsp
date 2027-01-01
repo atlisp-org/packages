@@ -211,7 +211,7 @@
 
 (defun mi-fill-spec (kind)
   "材料 → (填充名 . 比例)：glass/wood/ply/stone/conc/其他"
-  (cond ((= "glass" kind) (list "SLANT" 2.0))
+  (cond ((= "glass" kind) (list "ANSI31" 2.0))
     ((= "wood" kind)  (list "STITCH" 1.0))
     ((= "ply" kind)   (list "STITCH" 0.5))
     ((= "stone" kind) (list "SAND" 1.0))

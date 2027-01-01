@@ -524,6 +524,12 @@
           "handle": {
             "type": "string"
           },
+          "source_handles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "layer": {
             "type": "string"
           },
@@ -555,6 +561,12 @@
           "handle": {
             "type": "string"
           },
+          "source_handles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "type": {
             "type": "string"
           },
@@ -563,6 +575,11 @@
           },
           "width": {
             "type": "number"
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
           },
           "bbox": {
             "type": "array",
@@ -597,6 +614,12 @@
           "handle": {
             "type": "string"
           },
+          "source_handles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "type": {
             "type": "string"
           },
@@ -605,6 +628,11 @@
           },
           "width": {
             "type": "number"
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
           },
           "bbox": {
             "type": "array",
@@ -646,6 +674,55 @@
             "type": "number"
           },
           "handle": {
+            "type": "string"
+          },
+          "source_handles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    },
+    "review_items": {
+      "type": "array",
+      "description": "低置信/缺证据/冲突等待人工复核项，按 kind+handle 与期望比对。",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "handle": {
+            "type": "string"
+          },
+          "source_handles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reason": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "suggestion": {
             "type": "string"
           }
         }
@@ -817,6 +894,114 @@
         },
         "reuse": {
           "type": "object"
+        }
+      }
+    },
+    "review_threshold": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "低置信/缺来源对象进入 review_items 的置信度阈值（可选，默认 0.7）。"
+    },
+    "confidence_stats": {
+      "type": "object",
+      "description": "语义对象置信度统计（可选）：count/mean/min/max/low_count/threshold。",
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mean": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "min": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "max": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "low_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "threshold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "description": "来源链接覆盖统计（可选）：总数/已链接/缺失/覆盖率与按对象类型明细。",
+      "properties": {
+        "object_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source_linked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source_missing": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source_coverage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "threshold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "by_type": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "source_linked": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "source_missing": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "source_coverage": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "confidence_mean": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "low_confidence": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
         }
       }
     }

@@ -3,7 +3,7 @@
         (:FULL-NAME . "@lisp BIM")
         (:AUTHOR . "VitalGG")
         (:EMAIL . "vitalgg@gmail.com")
-        (:VERSION . "0.8.0")
+        (:VERSION . "0.8.1")
         (:LOCALE . "CHS")
         (:CATEGORY . "建筑工程")
         (:REQUIRED . "base")

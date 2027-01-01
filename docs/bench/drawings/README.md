@@ -9,6 +9,7 @@ docs/bench/drawings/
   manifest.json                  # case 清单
   check-matrix.json              # 行业/图种/required_checks 检查矩阵（专业隔离）
   baseline-report.json           # 基线得分报告（--self-test 生成）
+  fixtures/<fixture-id>/         # 可选指标正反例回归夹具（不登记 manifest）
   cases/<case-id>/
     case.json                    # 输入引用/阈值/任务说明（成套 case 声明行业/图种/图幅/required_checks）
     expected.facts.json          # 期望识图事实（atlisp.drawing-facts.v1）
@@ -82,6 +83,23 @@ python3 scripts/test_gen_library_bench.py
 `library_reuse_rate_match`。未入库/无推荐块样本可用
 `(at-library:ai-reuse-feedback "/本地/路径/reuse-feedback.jsonl")` 在本机沉淀，重复运行按块名去重。
 
+## 负向与边界基准（DV-P1-4）
+
+以下 3 个 case 为离线合成脱敏的负向/边界场景，均为 `legacy_facts` 型（无 `input.dwg`、
+不涉及完整施工图 `required_checks`，因此无需登记 `check-matrix.json` 行业矩阵），
+但通过 `thresholds` 启用 DV-P0-3 的证据/置信度/复核项阈值：
+
+| case | 专业 | 场景 | 期望事实与阈值要点 |
+|---|---|---|---|
+| `case-020-exploded-blocks-nonstandard-layers` | 建筑 `arch` | 炸开图块（LINE/ARC）+ 非标准图层（0/WIN_旧/T-PLAN-OLD）门窗识别 | 保留炸开门窗的 `source_handles`；完整块门窗按块名+属性识别；低置信炸开对象进入 `review_items`；`min_provenance_coverage=1`、`min_confidence_coverage=1`、`min_confidence_mean>=0.75`、`low_confidence_max=2`、`review_items_recall/precision=1` |
+| `case-021-low-confidence-nameless-rooms` | 建筑 `arch` | 低置信房间 / 缺名文字（仅数值文字 3600 误命中）/ 未归属门 | 缺名房间保留空 `name` 与 `source_handles`，不把数值文字当房名；低置信房间与未归属门进入 `review_items`；`min_confidence_mean>=0.65`、`low_confidence_max=3`、`review_items_recall/precision=1` |
+| `case-022-conflicting-duplicate-grids-frames` | 结构 `struct` | 重复图号且图名冲突图框 / 缺图名图框 / 冲突重复轴号 / 缺轴号文字轴网 | 保留各图框与轴网 `source_handles`/`confidence`；重复图号、缺图名、冲突轴号、缺轴号均进入 `review_items`；`min_confidence_mean>=0.7`、`low_confidence_max=2`、`review_items_recall/precision=1` |
+
+`--self-test` 额外守卫 `boundary_evidence_review_enforced_<case-id>` 会验证：
+删除期望事实中的 `review_items`、语义对象 `confidence` 或 `handle`/`source_handles`
+后必须分别被 `review_items_recall` / `confidence_coverage` / `provenance_coverage` 扣分，
+防止负向基准退化为只做自比对。
+
 ## 评测
 
 ```bash
@@ -116,9 +134,29 @@ python3 scripts/eval_drawings.py --pred-dir /tmp/facts-out --report /tmp/report.
 | `subscores.consistency` | 目录-图签、尺寸文字-测量值、独立源尺寸一致性 | 同上 |
 | `subscores.delivery` | 问题清单、布局出图、provenance、summary 精确一致 | 同上 |
 
+### 识图证据 / 置信度 / 复核项指标（DV-P0-3）
+
+以下指标为**可选指标**：任何 case 未在 `thresholds` 中声明对应阈值时，只输出指标值，
+不改变既有分数与通过判定（旧 case 继续按原阈值通过）。
+
+| 指标 | 含义 | 可选阈值（`case.json.thresholds`） |
+|---|---|---|
+| `provenance_coverage` | `rooms`/`doors`/`windows`/`grids` 语义对象中带非空 `handle` 或非空 `source_handles[]` 的比例 | `min_provenance_coverage`（或直接写 `provenance_coverage`） |
+| `confidence_coverage` | 语义对象中带合法数值 `confidence`（0~1）的比例 | `min_confidence_coverage`（或 `confidence_coverage`） |
+| `confidence_mean` | 语义对象 `confidence` 均值；无对象时为 1.0，有对象但无置信度时为 0.0 | `min_confidence_mean`（或 `confidence_mean`） |
+| `confidence_low_count` | 语义对象中 `confidence < low_confidence_threshold` 的数量（默认阈值 `0.7`，可用 `low_confidence_threshold` 覆盖） | `low_confidence_max`（超过即扣分） |
+| `confidence_stats` | 置信度统计明细：`mean` / `low_count` / `low_threshold` / `coverage` / `total` / `with_confidence` | 仅展示，不直接作阈值 |
+| `review_items_recall/precision/f1` | 顶层 `review_items[]` 按 `kind + handle`（缺 `handle` 时退取首个 `source_handles[]`）多重集合匹配；漏报复核项扣 recall，多余/错报复核项扣 precision | `review_items_recall` / `review_items_precision`（0~1） |
+
+- 语义对象无 `handle` 且无 `source_handles` 时 `provenance_coverage` 下降；缺 `confidence`
+  时 `confidence_coverage` / `confidence_mean` 下降，低置信对象增加 `confidence_low_count`。
+- `--self-test` 会加载 `docs/bench/drawings/fixtures/*/fixture.json` 回归夹具，断言正例通过、
+  反例（缺证据、缺置信度、低置信、漏复核项、多报复核项）扣分，并验证旧 case 去掉
+  `confidence`/`review_items` 后仍通过。夹具不登记进 `manifest.json`，不改变 20 个基线 case。
+
 ## 基线报告与未验证范围
 
-- 基线得分报告：`docs/bench/drawings/baseline-report.json`（全部 20 个 case（含 2 个图库 case）/ 6 套完整施工图通过，
+- 基线得分报告：`docs/bench/drawings/baseline-report.json`（全部 23 个 case（含 2 个图库 case、3 个负向边界 case）/ 6 套完整施工图通过，
   五个分项均为 1.0）。
 - 未验证范围（也写入报告 `unverified_scope`）：基准为离线合成/脱敏期望事实，未在真机 CAD 中执行
   成套施工图生成、布局出图与 PDF 打印回读；独立源尺寸尚未接入外部项目任务书自动抽取；

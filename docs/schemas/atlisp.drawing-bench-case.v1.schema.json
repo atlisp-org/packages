@@ -105,7 +105,66 @@
       "type": "string"
     },
     "thresholds": {
-      "type": "object"
+      "type": "object",
+      "description": "可选阈值：既有指标阈值 + DV-P0-3 识图证据/置信度/复核指标阈值（未配置时不改变既有判定）。",
+      "properties": {
+        "summary_exact": {
+          "type": "boolean"
+        },
+        "min_provenance_coverage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "provenance_coverage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "min_confidence_coverage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "confidence_coverage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "min_confidence_mean": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "confidence_mean": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "low_confidence_threshold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "confidence_low_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "low_confidence_max": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "review_items_recall": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "review_items_precision": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
     },
     "notes": {
       "type": "array",

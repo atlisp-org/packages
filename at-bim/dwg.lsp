@@ -214,7 +214,7 @@ path 为 nil 时用临时 DXF。"
   "AI 入口：批量把 DXF/DWG 转 IFC；每文件导完清空 at-bim 构件，不影响源图元。
 opts 可带 FLOORS/MODE/LIMIT/... 和 OUTDIR（输出目录）。"
   "string"
-  "示例: (at-bim:ai-batch-to-ifc '("a.dxf" "b.dwg") '(("OUTDIR" . "C:/tmp")))"
+  "示例: (at-bim:ai-batch-to-ifc '(\"a.dxf\" \"b.dwg\") '((\"OUTDIR\" . \"C:/tmp\")))"
   (setq outdir (at-bim:opt opts "OUTDIR" nil)
         out "")
   (if (and outdir (not (vl-file-directory-p outdir)))

@@ -1,0 +1,299 @@
+{
+  "schema": "atlisp.drawing-facts.v1",
+  "generated": "2027-01-01T00:00:00+08:00",
+  "source": {
+    "drawing": "synthetic-conflicting-duplicate-grids-frames.dwg",
+    "path": null,
+    "units": "mm",
+    "scale": "1:100",
+    "cad_platform": "AutoCAD",
+    "cad_version": "24.1s",
+    "extractor": "synthetic",
+    "extractor_version": "1.0.0",
+    "privacy": {}
+  },
+  "summary": {
+    "entity_count": 11,
+    "layer_count": 2,
+    "block_count": 1,
+    "frame_count": 3,
+    "text_count": 4,
+    "dimension_count": 0,
+    "table_count": 0,
+    "room_count": 0,
+    "door_count": 0,
+    "window_count": 0,
+    "issue_count": 0
+  },
+  "frames": [
+    {
+      "name": "GJ-01",
+      "handle": "F101",
+      "layout": "Model",
+      "bbox": [0, 0, 420, 297],
+      "scale": "1:100",
+      "titleblock": {
+        "图号": "S-101",
+        "图名": "基础平面布置图",
+        "比例": "1:100",
+        "日期": "2027-01-01",
+        "版次": "1"
+      },
+      "confidence": 0.95
+    },
+    {
+      "name": "GJ-02",
+      "handle": "F102",
+      "layout": "Model",
+      "bbox": [500, 0, 920, 297],
+      "scale": "1:100",
+      "titleblock": {
+        "图号": "S-101",
+        "图名": "柱平面布置图",
+        "比例": "1:100",
+        "日期": "2027-01-01",
+        "版次": "2"
+      },
+      "confidence": 0.62
+    },
+    {
+      "name": "GJ-03",
+      "handle": "F103",
+      "layout": "Model",
+      "bbox": [1000, 0, 1420, 297],
+      "scale": "1:100",
+      "titleblock": {
+        "图号": "S-102",
+        "图名": "",
+        "比例": "1:100",
+        "日期": "2027-01-01"
+      },
+      "confidence": 0.58
+    }
+  ],
+  "layers": [
+    {
+      "name": "AXIS",
+      "color": 8,
+      "linetype": "CENTER",
+      "frozen": false,
+      "off": false,
+      "count": 8
+    },
+    {
+      "name": "TITLE",
+      "color": 7,
+      "linetype": "Continuous",
+      "frozen": false,
+      "off": false,
+      "count": 3
+    }
+  ],
+  "entities": [
+    {
+      "type": "LINE",
+      "handle": "G101",
+      "layer": "AXIS",
+      "bbox": [0, -500, 0, 7000]
+    },
+    {
+      "type": "LINE",
+      "handle": "G102",
+      "layer": "AXIS",
+      "bbox": [6000, -500, 6000, 7000]
+    },
+    {
+      "type": "LINE",
+      "handle": "G103",
+      "layer": "AXIS",
+      "bbox": [6000, -500, 6000, 7000]
+    },
+    {
+      "type": "LINE",
+      "handle": "G104",
+      "layer": "AXIS",
+      "bbox": [-500, 0, 7000, 0]
+    },
+    {
+      "type": "INSERT",
+      "handle": "F101",
+      "layer": "TITLE",
+      "block": "TK-A3",
+      "attribs": {
+        "图号": "S-101",
+        "图名": "基础平面布置图"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "F102",
+      "layer": "TITLE",
+      "block": "TK-A3",
+      "attribs": {
+        "图号": "S-101",
+        "图名": "柱平面布置图"
+      }
+    },
+    {
+      "type": "INSERT",
+      "handle": "F103",
+      "layer": "TITLE",
+      "block": "TK-A3",
+      "attribs": {
+        "图号": "S-102"
+      }
+    },
+    {
+      "type": "TEXT",
+      "handle": "T101",
+      "layer": "AXIS",
+      "text": "1"
+    },
+    {
+      "type": "TEXT",
+      "handle": "T102",
+      "layer": "AXIS",
+      "text": "2"
+    },
+    {
+      "type": "TEXT",
+      "handle": "T103",
+      "layer": "AXIS",
+      "text": "1"
+    },
+    {
+      "type": "TEXT",
+      "handle": "T104",
+      "layer": "AXIS",
+      "text": "?"
+    }
+  ],
+  "blocks": [
+    {
+      "name": "TK-A3",
+      "count": 3,
+      "layer": "TITLE",
+      "has_attributes": true,
+      "attrib_tags": ["图号", "图名", "比例", "日期", "版次"]
+    }
+  ],
+  "texts": [
+    {
+      "handle": "T101",
+      "layer": "AXIS",
+      "type": "TEXT",
+      "content": "1",
+      "x": 0,
+      "y": 7500,
+      "height": 400
+    },
+    {
+      "handle": "T102",
+      "layer": "AXIS",
+      "type": "TEXT",
+      "content": "2",
+      "x": 6000,
+      "y": 7500,
+      "height": 400
+    },
+    {
+      "handle": "T103",
+      "layer": "AXIS",
+      "type": "TEXT",
+      "content": "1",
+      "x": 6000,
+      "y": -900,
+      "height": 400
+    },
+    {
+      "handle": "T104",
+      "layer": "AXIS",
+      "type": "TEXT",
+      "content": "?",
+      "x": 7200,
+      "y": 0,
+      "height": 400
+    }
+  ],
+  "tables": [],
+  "dimensions": [],
+  "rooms": [],
+  "doors": [],
+  "windows": [],
+  "grids": [
+    {
+      "name": "1",
+      "direction": "vertical",
+      "coordinate": 0,
+      "handle": "G101",
+      "source_handles": ["G101", "T101"],
+      "confidence": 0.94
+    },
+    {
+      "name": "2",
+      "direction": "vertical",
+      "coordinate": 6000,
+      "handle": "G102",
+      "source_handles": ["G102", "T102"],
+      "confidence": 0.93
+    },
+    {
+      "name": "1",
+      "direction": "vertical",
+      "coordinate": 6000,
+      "source_handles": ["G103", "T103"],
+      "confidence": 0.52
+    },
+    {
+      "name": "",
+      "direction": "horizontal",
+      "coordinate": 0,
+      "source_handles": ["G104", "T104"],
+      "confidence": 0.46
+    }
+  ],
+  "review_items": [
+    {
+      "path": "frames[1]",
+      "kind": "frame",
+      "handle": "F102",
+      "reason": "duplicate-sheet-number",
+      "confidence": 0.62,
+      "suggestion": "核对重复图号 S-101（基础平面布置图/柱平面布置图），修正图框图号或合并图幅"
+    },
+    {
+      "path": "frames[2]",
+      "kind": "frame",
+      "handle": "F103",
+      "reason": "frame-title-missing",
+      "confidence": 0.58,
+      "suggestion": "补充图框 S-102 的图签图名"
+    },
+    {
+      "path": "grids[2]",
+      "kind": "grid",
+      "handle": "G103",
+      "source_handles": ["G103", "T103"],
+      "reason": "grid-label-conflict",
+      "confidence": 0.52,
+      "suggestion": "核对 x=6000 处重复/冲突轴号 1 与轴号 2，删除多余轴线或修正轴号"
+    },
+    {
+      "path": "grids[3]",
+      "kind": "grid",
+      "handle": "G104",
+      "source_handles": ["G104", "T104"],
+      "reason": "grid-label-missing",
+      "confidence": 0.46,
+      "suggestion": "补充水平轴线轴号文字（当前仅命中非轴号字符 ?）"
+    }
+  ],
+  "issues": [],
+  "provenance": {
+    "pipeline": "synthetic-negative-boundary-case",
+    "vision_used": false,
+    "model": "",
+    "extractor_version": "1.0.0",
+    "note": "合成脱敏负向/边界基准用例，自检结果，不替代专业审查"
+  }
+}

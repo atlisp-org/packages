@@ -798,7 +798,7 @@ catalog 可为行 alist 表 / CSV 路径 / nil（nil 读取配置 @wire:catalog-
 （读取配置 @wire:catalog-file）。块上编码缺省时用名称匹配。
 注：采用 ActiveX 新增失败时会重建块参照，调用方持有的旧 ename 可能失效。"
   "整数"
-  "(at-wire:ai-autofill (car (entsel)) nil)"
+  "(at-wire:ai-autofill (entlast) nil)"
   (setq rows (at-wire:catalog-rows catalog))
   (cond
     ((null rows)

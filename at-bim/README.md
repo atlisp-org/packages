@@ -303,15 +303,27 @@ PredefinedType 分别为 TEMPERATURESENSOR/CO2SENSOR/SMOKESENSOR；
 | `at-bim:ai-recognize-beams sel level z` | 梁：平行线对（间距=梁宽，按角度分组配对，先去重线再合并共线梁段）+ 梁号文字（`KL1(1) 300x600` 解析截面） |
 | `at-bim:ai-recognize-grids sel` | 轴网：长直线按角度分水平/垂直，返回 `(水平线表 垂直线表)` |
 | `at-bim:ai-recognize-openings sel level` | 门窗块：按块包围盒取宽高，找最近的墙开洞 |
-| `at-bim:ai-recognize-all sel level h` | 一键识别四类，返回汇总 |
+| `at-bim:ai-recognize-all sel level h` | 一键识别四类，返回汇总（旧返回字符串不变），证据汇总到 `at-bim:recog-evidence` |
+| `at-bim:ai-recognize-report sel level h opts` | 只读识别报告：返回 `counts/objects/confidence/review_items`（alist，schema `atlisp.bim-recognize-report.v1`），低置信/冲突项（门窗未落墙、梁无编号、轴网缺轴号等）进入 `review_items`，不改图元；`opts` 可传 `threshold`/`include-detail`/`z` |
+| `at-bim:recog-evidence [kind]` | 读取最近识别的证据记录（命中依据 `basis`、置信度 `confidence`、源图元 `source_handles`、`reviews`），`kind` 为 `COLUMN/BEAM/GRID/OPENING` 或省略取全部 |
+| `at-bim:analyze-columns/beams/grids/openings` | 上述入口共用的只读候选分析，返回带证据/置信度/复核项的记录表，不生成图元 |
 | `at-bim:line-cache ents angle-tol` | 提取 LINE 信息并按方向角分组缓存（移植 tg306 `bim:line-cache` 内核） |
 | `at-bim:unique-lines ents tol` | LINE 端点去重（忽略方向），避免重复线重复配对 |
 | `at-bim:recognize-highlight sel` | 识别结果高亮：已配对梁线→绿(3)，未配对→红(1)，返回 `(配对 未配对 总计)` |
 | `at-bim:recognize-highlight-reset sel` | 清除高亮：梁线颜色恢复随层(256)，返回恢复条数 |
 | `at-bim:recognize-*-ui` | 交互入口（菜单「BIM → 识别柱/梁/轴网/门窗/一键识别/高亮识别结果/清除识别高亮」） |
 
-识别配置集中在 `at-bim:recog-config`（图层通配符、文字匹配、尺寸范围、搜索半径），
-需要适配别的出图习惯时改这一处。
+识别配置集中在 `at-bim:recog-config`（图层通配符、文字匹配、尺寸范围、搜索半径、
+复核阈值 `REVIEW-THRESHOLD`），需要适配别的出图习惯时改这一处。
+
+识别证据与低置信复核：`ai-recognize-columns/beams/grids/openings` 在保持原返回值
+（ename 列表/轴网线表/洞口 ID 列表）不变的前提下，把每个候选的命中依据 `basis`、
+置信度 `confidence`、源图元句柄 `source_handles` 与 `reviews` 写入
+`(at-bim:recog-evidence kind)`；`ai-recognize-report` 为只读汇总（不生成/修改图元），
+返回 `counts/objects/confidence/review_items`，`confidence` 含 overall 与 by_type
+的 count/avg/min/low，低置信（默认 < 0.7）及冲突（门窗未落墙、梁无编号/截面文字、
+柱缺文字、轴网缺轴号）进入 `review_items`。离线静态验证（无需 CAD）：
+`python3 at-bim/scripts/test_recog_report.py`；真机回读待验证。
 
 **共线梁段合并**：同一根梁画成多段（或虚线断点）会先合并再出构件——
 实测 0–3000 + 3000–6000 两段识别为一根 6000 梁（1.08 m³）。
@@ -1009,8 +1021,10 @@ python3 -m unittest scripts/test_ifc_quality_audit_manifest.py
 | `at-bim:ai-level-align-grid` / `ai-level-align-fix` | 栅格设对齐点 / 栅格对齐并立即平移（修上下层错位） |
 | `at-bim:ai-wall-from-lines ents h z opts` | 双线识别成墙 |
 | `at-bim:ai-recognize-columns` / `ai-recognize-beams` | 识别柱 / 梁 |
-| `at-bim:ai-recognize-grids` / `ai-recognize-openings` | 识别轴网 / 门窗块 |
+| `at-bim:ai-recognize-grids` / `ai-recognize-openings` | 识别轴网 / 门窗块（证据写入 `at-bim:recog-evidence`） |
 | `at-bim:ai-recognize-all sel level h` | 一键识别 |
+| `at-bim:ai-recognize-report sel level h opts` | 只读识别证据/置信度/低置信复核报告 |
+| `at-bim:recog-evidence [kind]` | 读取最近识别证据（basis/confidence/source_handles/reviews） |
 | `at-bim:ai-pset-get` / `ai-pset-set` / `ai-pset-batch` | 属性读写 |
 | `at-bim:ai-import-json path` | 从 JSON 重建模型 |
 | `at-bim:ai-clip-box` / `ai-clip-reset` | 范围显示 / 恢复 |

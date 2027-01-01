@@ -259,7 +259,7 @@
   layer: 图层（nil 用当前层）。
   示例: (at-structure:ai-member-table rows '(0 0) nil nil nil nil)"
   "ename 列表或 nil"
-  "(at-structure:ai-member-table '(('A' 'B')) '(0 0) nil nil nil nil)"
+  "(at-structure:ai-member-table '((\"A\" \"B\")) '(0 0) nil nil nil nil)"
   (cond
     ((or (null rows) (null pt)) (princ "at-structure: 构件表 - 缺少行表或插入点") nil)
     (t
@@ -331,9 +331,9 @@
   "AI 入口：汇总构件文字并画出提料表，返回表格图元列表。
   ents: 文字或选择集；pt: 表格左上角；layer: 表格图层（nil 用当前层）。
   列: 序号 | 规格 | 长度(mm) | 数量 | 单重(kg) | 总重(kg)。
-  示例: (at-structure:ai-takeoff-table (ssget) '(0 0) nil)"
+  示例: (at-structure:ai-takeoff-table (ssget \"_X\") '(0 0) nil)"
   "ename 列表或 nil"
-  "(at-structure:ai-takeoff-table (ssget) '(0 0) nil)"
+  "(at-structure:ai-takeoff-table (ssget \"_X\") '(0 0) nil)"
   (setq data (at-structure:ai-takeoff ents))
   (cond
     ((null data) nil)

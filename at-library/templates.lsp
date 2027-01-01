@@ -381,8 +381,8 @@ degraded/degraded_reason/count/rows/headers/entities。布局无块参照时 deg
   (if (vl-catch-all-error-p rows) (setq rows nil))
   (setq last0 (entlast)
         res nil)
-  (if at-library:bom
-      (setq res (vl-catch-all-apply 'at-library:bom (list pt))))
+  (if at-library:--bom-draw
+      (setq res (vl-catch-all-apply 'at-library:--bom-draw (list pt))))
   (if (vl-catch-all-error-p res)
       (progn
         (setq ents (at-library:--tpl-ents-since last0))

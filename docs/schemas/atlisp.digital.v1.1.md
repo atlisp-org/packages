@@ -7,4 +7,8 @@
   - `blocks/xrefs` 在 confidential 下 `path` 可为空串。
 - 性能/选项：`ai-extract` opts `detail`（0 仅统计）、`quality`、`title-tags`、`title-block-patterns`、
   `redact-text`、`redact-tags`、`redact-layers`、`security-level`；不改默认返回结构。
-- 校验：`docs/schemas/atlisp.digital.v1.schema.json` 覆盖核心必填字段与类型。
+- 语义事实（DV-P0-1，可选追加）：`semantics`（`schema=atlisp.digital.semantics.v1`，
+  `rooms/doors/windows/grids/review_items/counts`）与顶层 `review_items` 镜像；每条含
+  `id/name/type/handle/layer/bbox/area/room/width/width_source/direction/coordinate/
+  confidence/source_handles` 中适用字段；`ai-extract` opts 支持 `semantics`（默认 T）。
+- 校验：`docs/schemas/atlisp.digital.v1.schema.json` 覆盖核心必填字段、类型与上述可选语义字段。

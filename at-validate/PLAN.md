@@ -90,6 +90,17 @@
     `include-quality` 返回 score=92；JSON 含 schema 与违规码；意见书 4 行 46 图元；
     旧 `ai-check`/`ai-check-sheet` 回归；lint 0 error；测试实体/文件已清理。
 
+## DV-P0-5 语义事实复核清单（facts.lsp，✅ 2027-01-01）
+
+- 新增 `facts.lsp`（加入 `:FILES`，版本 0.5.1）：无交互入口 `at-validate:ai-review-facts (facts opts)`，
+  兼容 `at-digital` 的 `semantics` 嵌套/顶层与 `atlisp.drawing-facts.v1` 顶层字段；
+  规则覆盖 `FACT-ROOM-NAME-EMPTY/DUPLICATE`、`FACT-DOOR/WINDOW-ROOM-MISSING/UNKNOWN`、
+  `FACT-DOOR/WINDOW-WIDTH-MISSING/AMBIGUOUS`、`FACT-GRID-NAME-MISSING/DUPLICATE`、
+  `FACT-CONFIDENCE-LOW`、`FACT-REVIEW-ITEM`；返回 `issues/summary/governance/skipped`；
+  可选 `include-governance` 合并 `ai-governance-check` 违规行，不改变旧入口行为。
+- 新增 `test.lsp` 纯逻辑自测；AutoCAD 24.1s 临时文档 26 项通过；lint 0 error；
+  未验证 ZWCAD/GStarCAD/BricsCAD 与真实项目语义抽取链路。
+
 ## 0.5.0（2026-12-25）
 - 新增 `profiles.lsp`：5 专业示例规则包 + `rules-validate`；`ai-governance-*` 支持 `profile`，
   summary 增加 `profile`；规则来源/状态字段。

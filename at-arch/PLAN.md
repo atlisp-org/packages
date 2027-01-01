@@ -179,8 +179,14 @@
     所有实体写 `AT_ARCH` XDATA 来源链接（project/sheet/source）。
   - `at-arch:ai-arch-drawing` 为同义组合入口。
   - `at-arch:ai-arch-plan-facts (sel)`：从图元 XDATA/几何回读 facts（rooms/doors/windows/
-    axes/grid/dimensions/tables/source_links）。
-  - `at-arch:ai-arch-plan-check (spec facts threshold)`：对比期望语义计算 recall/precision。
+    axes/grid/dimensions/tables/source_links）；每个语义对象附 `confidence`/`source_link`/
+    `source_handles`，返回 `review_items`/`confidence_stats`/`coverage`/`review_threshold`，
+    缺来源链接或低于阈值（默认 0.7，`at-arch:*plan-review-threshold*` 可配）进入复核项。
+  - `at-arch:ai-arch-plan-check (spec facts threshold)`：对比期望语义计算 recall/precision，
+    并输出按 room/door/window 的差异明细 `diffs`（missing/extra/attribute + 证据 handle）、
+    `diff_counts`、`review_items`、置信度/来源覆盖统计；旧字段 ok/recall/precision/threshold/
+    metrics/mismatches 保持兼容（DV-P1-2）。
+  - 离线回归：`python3 scripts/test_arch_plan_facts.py`（CLISP 提取纯逻辑块 + schema 校验）。
   - `at-arch:ai-arch-dim-check (facts)`：校验尺寸链合计=总尺寸、轴网间距=总尺寸、
     标注文字=实测值、门窗表宽高=图面门窗。
   - `at-arch:ai-arch-selftest`：生成最小平面并回读校验（recall/precision≥0.9、尺寸一致）后清理。
